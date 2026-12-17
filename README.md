@@ -190,6 +190,19 @@ them their own (Neon can create a database branch for each preview).
 | `pnpm db:restore <file> [--yes]` | Replace **all** data (accounts included) with a backup. Without `--yes` it only shows what the backup holds. |
 | `pnpm db:postgres` | Start the local PostgreSQL container |
 
+## Versions and releases
+
+The version only goes up when a PR is merged into `main`. Once CI passes, the merge gets a version tag (`vX.Y.Z`), a GitHub Release, and the same version in `package.json` (committed to `main` as "Release vX.Y.Z"). The first release is `v0.1.0`.
+
+| Merged PR | Bump |
+| --- | --- |
+| labelled `major` | major: `v1.4.2` → `v2.0.0` |
+| from a `hotfix/…` branch | patch: `v1.4.2` → `v1.4.3` |
+| from a `dependabot/…` branch | patch |
+| from any other branch | minor: `v1.4.2` → `v1.5.0` |
+
+Use `major` for changes that break something for whoever uses the app or its data: removing a feature, an API change that old clients can't follow, a data migration that can't be undone. See `.github/workflows/version.yml`.
+
 ## API
 
 All endpoints are under `/api/v1` and exchange JSON. They require the session
