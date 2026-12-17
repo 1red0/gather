@@ -49,6 +49,13 @@ export type { Guest } from "./guest-model";
  *   or unticking either one changes both. Pairing two guests ticks both for
  *   any ceremony either was ticked for. The bride, groom and godparents
  *   always attend both.
+ * - Children are not guests on the list: a guest the couple allows to bring
+ *   children holds how many come (`children_count`), and each takes a seat
+ *   at that guest's table. Only a guest with `children_allowed` holds any.
+ * - A single guest with `plus_one_allowed` may name a plus-one on their RSVP
+ *   link. That plus-one becomes a guest on the list (`added_by_rsvp`), linked
+ *   like any other, and is deleted again when the guest says they come alone
+ *   or not at all.
  */
 
 type Executor = Kysely<Database>;
@@ -115,6 +122,10 @@ interface NewGuestValues {
   gift_amount?: number | null;
   attends_church: boolean;
   attends_city_hall: boolean;
+  children_allowed?: boolean;
+  children_count?: number;
+  plus_one_allowed?: boolean;
+  added_by_rsvp?: boolean;
 }
 
 const bit = (value: boolean) => (value ? 1 : 0) as 0 | 1;
@@ -128,6 +139,10 @@ async function insertGuest(db: Executor, values: NewGuestValues): Promise<Guest>
       plus_one: bit(values.plus_one),
       attends_church: bit(values.attends_church),
       attends_city_hall: bit(values.attends_city_hall),
+      children_allowed: bit(values.children_allowed ?? false),
+      children_count: values.children_allowed ? (values.children_count ?? 0) : 0,
+      plus_one_allowed: bit(values.plus_one_allowed ?? false),
+      added_by_rsvp: bit(values.added_by_rsvp ?? false),
     })
     .returningAll()
     .executeTakeFirstOrThrow();
@@ -143,6 +158,11 @@ async function saveGuest(db: Executor, guest: Guest): Promise<void> {
     .set({
       ...values,
       plus_one: bit(values.plus_one),
+      children_allowed: bit(values.children_allowed),
+      // Only a guest allowed to bring children can bring any.
+      children_count: values.children_allowed ? values.children_count : 0,
+      plus_one_allowed: bit(values.plus_one_allowed),
+      added_by_rsvp: bit(values.added_by_rsvp),
       // The couple is at both ceremonies whatever was asked.
       attends_church: bit(values.attends_church || requiresConfirmedRsvp(values.guest_type)),
       attends_city_hall: bit(values.attends_city_hall || requiresConfirmedRsvp(values.guest_type)),
@@ -307,6 +327,9 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
       rsvp_status: special ? "yes" : input.rsvp_status,
       table_id: tableId,
       gift_amount: input.gift_amount,
+      children_allowed: input.children_allowed,
+      children_count: input.children_count,
+      plus_one_allowed: input.plus_one_allowed,
     });
     let partnerId: number | null = null;
 
@@ -421,6 +444,9 @@ export async function removeGuestPartner(db: DB, guestId: number): Promise<{ ok:
         await saveGuest(trx, { ...guest, plus_one: false });
       }
     }
+    // Once unlinked, a plus-one named on an RSVP link is an ordinary guest.
+    const ids = before.map((snap) => snap.id);
+    await trx.updateTable("guests").set({ added_by_rsvp: 0 }).where("id", "in", ids).execute();
     await recordGuestChange(trx, "update", before, [], guest.id, `Unpaired ${guest.name} from their plus-one`);
   });
   return { ok: true };
@@ -472,7 +498,17 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     const changes = Object.fromEntries(
       Object.entries(update).filter(([, value]) => value !== undefined),
     ) as Partial<Record<keyof GuestUpdate, unknown>>;
-    for (const field of ["name", "guest_type", "guest_side", "menu_type", "attends_church", "attends_city_hall"] as const) {
+    for (const field of [
+      "name",
+      "guest_type",
+      "guest_side",
+      "menu_type",
+      "attends_church",
+      "attends_city_hall",
+      "children_allowed",
+      "children_count",
+      "plus_one_allowed",
+    ] as const) {
       if (field in changes && changes[field] === null) {
         throw new HttpError(422, "Guest fields cannot be null");
       }
@@ -521,6 +557,15 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     if (has("gift_amount")) guest.gift_amount = update.gift_amount ?? null;
     if (update.attends_church !== undefined) guest.attends_church = update.attends_church;
     if (update.attends_city_hall !== undefined) guest.attends_city_hall = update.attends_city_hall;
+    if (update.children_allowed !== undefined) guest.children_allowed = update.children_allowed;
+    if (update.children_count !== undefined) {
+      if (update.children_count > 0 && !guest.children_allowed) {
+        throw new HttpError(422, "Allow children for this guest before counting them");
+      }
+      guest.children_count = update.children_count;
+    }
+    if (!guest.children_allowed) guest.children_count = 0;
+    if (update.plus_one_allowed !== undefined) guest.plus_one_allowed = update.plus_one_allowed;
     guest.guest_type = targetType;
     guest.guest_side = targetSide;
     if (has("table_id") || special) guest.table_id = tableId;
@@ -649,6 +694,14 @@ export interface Invitation {
   places: InvitationPlace[];
   /** Their answer for each ceremony on the invitation (null: not answered yet). */
   ceremony_answers: Partial<Record<Ceremony, CeremonyAnswer | null>>;
+  /** The couple lets this invitation bring children. */
+  children_allowed: boolean;
+  /** Children they said are coming. */
+  children_count: number;
+  /** A single guest who may bring a plus-one and name them here. */
+  plus_one_allowed: boolean;
+  /** The plus-one they named on this link (not listed in `guests`). */
+  plus_one: { id: number; name: string; menu_type: MenuType } | null;
 }
 
 export const NO_LINK_FOR_WEDDING_PARTY = "The bride, groom and godparents don't need an RSVP link";
@@ -670,7 +723,24 @@ export async function ensureRsvpToken(db: DB, guestId: number): Promise<{ token:
   });
 }
 
-async function findInvitation(db: Executor, token: string): Promise<{ holder: Guest; members: Guest[] } | null> {
+interface FoundInvitation {
+  holder: Guest;
+  /** Everyone on the invitation, the plus-one named on the link included. */
+  members: Guest[];
+}
+
+/** The plus-one the holder named on their link, while they may still change it there. */
+function rsvpPlusOne(found: FoundInvitation): Guest | null {
+  if (!found.holder.plus_one_allowed) return null;
+  return found.members.find((guest) => guest.id !== found.holder.id && guest.added_by_rsvp) ?? null;
+}
+
+/** A single guest the couple allows a plus-one (or who already named one here). */
+function allowsPlusOne(found: FoundInvitation): boolean {
+  return found.holder.plus_one_allowed && (found.members.length === 1 || rsvpPlusOne(found) !== null);
+}
+
+async function findInvitation(db: Executor, token: string): Promise<FoundInvitation | null> {
   if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return null;
   const row = await db.selectFrom("guests").selectAll().where("rsvp_token", "=", token).executeTakeFirst();
   if (!row) return null;
@@ -704,7 +774,7 @@ export function answerChangeDeadline(eventDate: string | null): string | null {
   return new Date(Date.UTC(year, month - 1, day - ANSWER_CHANGE_DAYS)).toISOString().slice(0, 10);
 }
 
-async function toInvitation(db: Executor, found: { holder: Guest; members: Guest[] }): Promise<Invitation> {
+async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invitation> {
   const event = await getEventDetails(db);
   const answered = found.holder.rsvp_responded_at != null && found.holder.rsvp_status !== "pending";
   const deadline = answerChangeDeadline(event.event_date);
@@ -712,8 +782,9 @@ async function toInvitation(db: Executor, found: { holder: Guest; members: Guest
     church: found.members.some((guest) => guest.attends_church),
     city_hall: found.members.some((guest) => guest.attends_city_hall),
   });
+  const plusOne = rsvpPlusOne(found);
   return {
-    guests: found.members.map((guest) => ({
+    guests: found.members.filter((guest) => guest !== plusOne).map((guest) => ({
       id: guest.id,
       name: guest.name,
       menu_type: guest.menu_type,
@@ -732,6 +803,10 @@ async function toInvitation(db: Executor, found: { holder: Guest; members: Guest
         .filter((kind): kind is Ceremony => kind !== "restaurant")
         .map((kind) => [kind, found.members.find((guest) => guest[CEREMONY_COLUMN[kind]])?.[CEREMONY_ANSWER_COLUMN[kind]] ?? null]),
     ),
+    children_allowed: found.members.some((guest) => guest.children_allowed),
+    children_count: found.members.reduce((sum, guest) => sum + guest.children_count, 0),
+    plus_one_allowed: allowsPlusOne(found),
+    plus_one: plusOne && { id: plusOne.id, name: plusOne.name, menu_type: plusOne.menu_type },
   };
 }
 
@@ -741,23 +816,83 @@ export async function getInvitation(db: DB, token: string): Promise<Invitation |
   return found ? toInvitation(db, found) : null;
 }
 
+/**
+ * Adds, renames or removes the plus-one a single guest names on their link.
+ * Returns the summary note and the id of a plus-one that was added.
+ */
+async function applyRsvpPlusOne(
+  trx: Executor,
+  found: FoundInvitation,
+  wanted: InvitationResponse["plus_one"],
+): Promise<{ note: string | null; addedId: number | null }> {
+  const current = rsvpPlusOne(found);
+  if (wanted === undefined) return { note: null, addedId: null };
+  if (wanted === null) {
+    if (!current) return { note: null, addedId: null };
+    // They come alone (or not at all): the plus-one leaves the list.
+    await trx.updateTable("guests").set({ partner_id: null, plus_one: 0 }).where("id", "in", [found.holder.id, current.id]).execute();
+    await trx.deleteFrom("guests").where("id", "=", current.id).execute();
+    return { note: `removed plus-one ${current.name}`, addedId: null };
+  }
+  if (current) {
+    await trx.updateTable("guests").set({ name: wanted.name, menu_type: wanted.menu_type }).where("id", "=", current.id).execute();
+    return { note: current.name === wanted.name ? null : `plus-one renamed to ${wanted.name}`, addedId: null };
+  }
+  const holder = await getGuest(trx, found.holder.id);
+  const partner = await insertGuest(trx, {
+    name: wanted.name,
+    menu_type: wanted.menu_type,
+    phone: null,
+    guest_type: holder.guest_type,
+    guest_side: holder.guest_side,
+    attends_church: holder.attends_church,
+    attends_city_hall: holder.attends_city_hall,
+    plus_one: false,
+    rsvp_status: holder.rsvp_status,
+    table_id: holder.table_id,
+    added_by_rsvp: true,
+  });
+  linkGuestRecords(holder, partner, null);
+  await saveGuest(trx, holder);
+  await saveGuest(trx, partner);
+  return { note: `brings plus-one ${partner.name}`, addedId: partner.id };
+}
+
 /** Records a guest's answer from their RSVP link; null when the token is unknown. */
 export async function respondToInvitation(db: DB, token: string, response: InvitationResponse): Promise<Invitation | null> {
   return db.transaction().execute(async (trx) => {
-    const found = await findInvitation(trx, token);
+    let found = await findInvitation(trx, token);
     if (!found) return null;
-    if (!(await toInvitation(trx, found)).can_change) {
+    const invitation = await toInvitation(trx, found);
+    if (!invitation.can_change) {
       throw new HttpError(409, "Your answer can no longer be changed here. If something has changed, please let the couple know.");
     }
+    if (response.plus_one && !invitation.plus_one_allowed) {
+      throw new HttpError(422, "This invitation does not include a plus-one");
+    }
+    if (response.children && !invitation.children_allowed) {
+      throw new HttpError(422, "This invitation does not include children");
+    }
+    const before = await snapshot(trx, guestRefs(found.members.map((guest) => guest.id)));
+    const status = requiresConfirmedRsvp(found.holder.guest_type) ? "yes" : response.status;
+
+    // Nobody comes along when they can't come themselves.
+    const plusOne = await applyRsvpPlusOne(trx, found, status === "no" && invitation.plus_one_allowed ? null : response.plus_one);
+    const children = status === "no" ? 0 : response.children;
+    found = (await findInvitation(trx, token))!;
     const ids = found.members.map((guest) => guest.id);
-    const before = await snapshot(trx, guestRefs(ids));
 
     for (const member of found.members) {
       const menu = response.menus[String(member.id)];
       if (menu) await trx.updateTable("guests").set({ menu_type: menu }).where("id", "=", member.id).execute();
     }
+    // The children are counted once, on a guest allowed to bring them.
+    if (children !== undefined && invitation.children_allowed) {
+      const parent = [found.holder, ...found.members].find((guest) => guest.children_allowed)!;
+      await trx.updateTable("guests").set({ children_count: 0 }).where("id", "in", ids).execute();
+      await trx.updateTable("guests").set({ children_count: children }).where("id", "=", parent.id).execute();
+    }
     const holder = await getGuest(trx, found.holder.id);
-    const status = requiresConfirmedRsvp(holder.guest_type) ? "yes" : response.status;
     await applyRsvp(trx, holder, status);
     await trx.updateTable("guests").set({ rsvp_responded_at: Date.now() }).where("id", "in", ids).execute();
 
@@ -771,7 +906,12 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     }
 
     const answer = status === "yes" ? "will attend" : "can't attend";
-    await recordGuestChange(trx, "update", before, [], holder.id, `${holder.name} replied through their RSVP link: ${answer}`);
+    const notes = [
+      children ? `${children} ${children === 1 ? "child" : "children"}` : null,
+      plusOne.note,
+    ].filter(Boolean);
+    const summary = `${holder.name} replied through their RSVP link: ${answer}${notes.map((note) => `; ${note}`).join("")}`;
+    await recordGuestChange(trx, "update", before, [plusOne.addedId], holder.id, summary);
     return toInvitation(trx, (await findInvitation(trx, token))!);
   });
 }

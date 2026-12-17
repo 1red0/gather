@@ -21,6 +21,19 @@ function verb(action: string, what: string): string {
   return t("Deleted {what}", { what });
 }
 
+/** What else an RSVP answer said: children, or the plus-one they named. */
+function rsvpNote(note: string): string {
+  let match = /^(\d+) (?:child|children)$/.exec(note);
+  if (match) return tn(Number(match[1]), "{n} child", "{n} children");
+  match = /^brings plus-one (.+)$/.exec(note);
+  if (match) return t("brings plus-one {name}", { name: match[1] });
+  match = /^removed plus-one (.+)$/.exec(note);
+  if (match) return t("removed plus-one {name}", { name: match[1] });
+  match = /^plus-one renamed to (.+)$/.exec(note);
+  if (match) return t("plus-one renamed to {name}", { name: match[1] });
+  return note;
+}
+
 const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Edited the event details$/, () => t("Edited the event details")],
   [
@@ -42,8 +55,14 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Seated (.+) and (.+) at table (\d+)$/, (m) => t("Seated {a} and {b} at table {n}", { a: m[1], b: m[2], n: m[3] })],
   [/^Seated (.+) at table (\d+)$/, (m) => t("Seated {a} at table {n}", { a: m[1], n: m[2] })],
   [
-    /^(.+) replied through their RSVP link: (will attend|can't attend)$/,
-    (m) => t(m[2] === "will attend" ? "{a} replied through their RSVP link: will attend" : "{a} replied through their RSVP link: can't attend", { a: m[1] }),
+    /^(.+?) replied through their RSVP link: (will attend|can't attend)((?:; .+)*)$/,
+    (m) =>
+      t(m[2] === "will attend" ? "{a} replied through their RSVP link: will attend" : "{a} replied through their RSVP link: can't attend", { a: m[1] }) +
+      m[3]
+        .split("; ")
+        .slice(1)
+        .map((note) => `; ${rsvpNote(note)}`)
+        .join(""),
   ],
   [
     /^(Added|Edited|Deleted) table (\d+)(?: \((.*?)\))?(?:; (\d+) guests? unseated)?$/,

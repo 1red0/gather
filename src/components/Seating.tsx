@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
-import { buildParties, type Party } from "@/lib/client/seating";
+import { buildParties, seatsFor, type Party } from "@/lib/client/seating";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
@@ -41,7 +41,8 @@ function PartyChip({
     >
       <span className="party-name">{names}</span>
       <span className="party-meta">
-        {party.members.length > 1 && <span className="tag">{t("2 seats")}</span>}
+        {party.seats > 1 && <span className="tag">{tn(party.seats, "{n} seat", "{n} seats")}</span>}
+        {party.children > 0 && <span className="tag tag-children">{tn(party.children, "{n} child", "{n} children")}</span>}
         {veg > 0 && <span className="tag tag-veg">{veg > 1 ? `${veg} ${t("veg")}` : t("veg")}</span>}
         {pending && <span className="tag tag-pending">{t("awaiting reply")}</span>}
         {party.declined && <span className="tag">{t("declined")}</span>}
@@ -87,8 +88,8 @@ export function Seating() {
     rsvpFilter === "all" || party.members.some((member) => member.rsvp_status === rsvpFilter);
   const unseatedAll = parties.filter((party) => party.tableId == null && !party.declined);
   const unseated = unseatedAll.filter((party) => matches(party) && matchesRsvp(party));
-  const unseatedCount = unseatedAll.reduce((sum, party) => sum + party.members.length, 0);
-  const freeSeats = (table: ApiRecord) => Number(table.capacity) - guests.filter((guest) => guest.table_id === table.id).length;
+  const unseatedCount = unseatedAll.reduce((sum, party) => sum + party.seats, 0);
+  const freeSeats = (table: ApiRecord) => Number(table.capacity) - seatsFor(guests.filter((guest) => guest.table_id === table.id));
   const toggleTable = (id: number) =>
     setOpenTables((current) => {
       const next = new Set(current);
@@ -103,13 +104,13 @@ export function Seating() {
     if (!party || party.locked || party.tableId === tableId) return;
     if (tableId != null) {
       const table = tables?.find((item) => item.id === tableId);
-      const free = table ? Number(table.capacity) - guests.filter((guest) => guest.table_id === tableId).length : 0;
-      if (free < party.members.length) {
+      const free = table ? freeSeats(table) : 0;
+      if (free < party.seats) {
         showToast(
           t("{table} has {free}; this needs {n}.", {
             table: table ? tableTitle(table) : t("That table"),
             free: tn(Math.max(0, free), "{n} free seat", "{n} free seats"),
-            n: party.members.length,
+            n: party.seats,
           }),
           true,
         );
@@ -223,18 +224,20 @@ export function Seating() {
           <div className="table-grid">
             {tables.map((table) => {
               const seatedParties = parties.filter((party) => party.tableId === table.id);
-              const seated = guests.filter((guest) => guest.table_id === table.id);
+              const seatedGuests = guests.filter((guest) => guest.table_id === table.id);
+              const taken = seatsFor(seatedGuests);
               const capacity = Number(table.capacity);
-              const over = seated.length > capacity;
-              const attending = seated.filter((guest) => guest.rsvp_status !== "no");
+              const over = taken > capacity;
+              const attending = seatedGuests.filter((guest) => guest.rsvp_status !== "no");
               const veg = attending.filter((guest) => guest.menu_type === "vegetarian").length;
+              const kids = seatsFor(attending) - attending.length;
               const canPlace = selected && selected.tableId !== table.id;
               const target = `table-${table.id}`;
               const open = openTables.has(table.id);
               return (
                 <article
                   key={table.id}
-                  className={`seat-table${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${seated.length >= capacity ? " is-full" : ""}`}
+                  className={`seat-table${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`}
                   {...dropProps(target, table.id)}
                 >
                   <button type="button" className="seat-table-heading" aria-expanded={open} onClick={() => toggleTable(table.id)}>
@@ -242,17 +245,17 @@ export function Seating() {
                       <strong className="seat-table-name">{tableTitle(table)}</strong>
                       <span>
                         {choiceLabel("table_type", table.table_type)}
-                        <span className="seat-table-menus"> · {attending.length - veg} {t("std")} · {veg} {t("veg")}</span>
+                        <span className="seat-table-menus"> · {attending.length - veg} {t("std")} · {veg} {t("veg")}{kids > 0 ? ` · ${kids} ${t("kids")}` : ""}</span>
                       </span>
                     </span>
-                    <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken: seated.length, capacity })}>
-                      {seated.length}/{capacity}
+                    <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken, capacity })}>
+                      {taken}/{capacity}
                     </strong>
                     <span className="chevron" aria-hidden="true" />
                   </button>
                   <div className="seat-dots" aria-hidden="true">
-                    {Array.from({ length: Math.max(capacity, seated.length) }, (_, index) => (
-                      <span key={index} className={index < seated.length ? (index >= capacity ? "is-over" : "is-taken") : undefined} />
+                    {Array.from({ length: Math.max(capacity, taken) }, (_, index) => (
+                      <span key={index} className={index < taken ? (index >= capacity ? "is-over" : "is-taken") : undefined} />
                     ))}
                   </div>
                   <div className="party-list">
@@ -264,6 +267,7 @@ export function Seating() {
                   <footer className="seat-table-footer">
                     <span>
                       {attending.length - veg} {t("standard")} · {veg} {t("vegetarian")}
+                      {kids > 0 && <> · {tn(kids, "{n} child", "{n} children")}</>}
                     </span>
                     {canPlace && (
                       <button className="button button-primary seat-here no-print" type="button" disabled={busy} onClick={() => move(selected.holder.id, table.id)}>
@@ -283,7 +287,7 @@ export function Seating() {
               <strong>{selected.members.map((member) => member.name).join(" & ")}</strong>
               <span>
                 {selected.tableId == null
-                  ? `${t("Not seated")} · ${tn(selected.members.length, "needs {n} seat", "needs {n} seats")}`
+                  ? `${t("Not seated")} · ${tn(selected.seats, "needs {n} seat", "needs {n} seats")}`
                   : t("Now at {table}", { table: tableTitle(tables.find((table) => table.id === selected.tableId) ?? { id: selected.tableId }) })}
               </span>
             </div>
@@ -296,7 +300,7 @@ export function Seating() {
                   .map((table) => {
                     const free = freeSeats(table);
                     return (
-                      <option key={table.id} value={table.id} disabled={free < selected.members.length}>
+                      <option key={table.id} value={table.id} disabled={free < selected.seats}>
                         {tableTitle(table)} · {free > 0 ? t("{n} free", { n: free }) : t("full")}
                       </option>
                     );

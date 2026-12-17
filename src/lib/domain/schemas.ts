@@ -64,6 +64,17 @@ function updateShape<T extends z.ZodRawShape>(shape: T) {
 // Guests
 // ---------------------------------------------------------------------------
 
+/** Children one invitation may bring. */
+export const MAX_CHILDREN = 10;
+const childrenCount = z.number().int().min(0).max(MAX_CHILDREN);
+
+/** A first and a last name at least: the couple needs the plus-one's full name. */
+export const fullNameSchema = z
+  .string()
+  .trim()
+  .max(120)
+  .refine((value) => /^\S+(\s+\S+)+$/.test(value), "Please write the plus-one's full name (first and last name)");
+
 export const guestPartnerCreateSchema = z.strictObject({
   name: requiredText,
   phone: optionalPhone,
@@ -85,11 +96,17 @@ export const guestCreateSchema = z
     /** Left out: the couple and godparents attend, others don't. */
     attends_church: z.boolean().optional(),
     attends_city_hall: z.boolean().optional(),
+    children_allowed: z.boolean().default(false),
+    children_count: childrenCount.default(0),
+    plus_one_allowed: z.boolean().default(false),
     partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
   })
   .superRefine((guest, ctx) => {
     if (!guest.plus_one && guest.partner_id !== null) {
       ctx.addIssue({ code: "custom", message: "partner_id must be null when plus_one is false" });
+    }
+    if (guest.children_count > 0 && !guest.children_allowed) {
+      ctx.addIssue({ code: "custom", message: "Allow children for this guest before counting them" });
     }
     if (isCoupleType(guest.guest_type) !== (guest.guest_side === "none")) {
       ctx.addIssue({
@@ -109,6 +126,9 @@ export const guestUpdateSchema = z.strictObject({
   gift_amount: z.number().finite().min(0).nullish(),
   attends_church: z.boolean().optional(),
   attends_city_hall: z.boolean().optional(),
+  children_allowed: z.boolean().optional(),
+  children_count: childrenCount.optional(),
+  plus_one_allowed: z.boolean().optional(),
 });
 
 /** A guest's own answer through their RSVP link. */
@@ -121,6 +141,15 @@ export const invitationResponseSchema = z.strictObject({
     .default({}),
   /** Menu choice per guest ID on the invitation. */
   menus: z.record(z.string().regex(/^\d+$/), z.enum(MENU_TYPES)).default({}),
+  /** Children coming along, when the invitation allows children; left out, it stays as it was. */
+  children: childrenCount.optional(),
+  /**
+   * The plus-one a single guest brings, when the invitation allows one:
+   * their full name and menu, or null for none. Left out, it stays as it was.
+   */
+  plus_one: z
+    .strictObject({ name: fullNameSchema, menu_type: z.enum(MENU_TYPES) })
+    .nullish(),
 });
 export type InvitationResponse = z.infer<typeof invitationResponseSchema>;
 
@@ -200,6 +229,8 @@ const venueShape = {
   capacity: optionalCount,
   price_menu_standard: optionalMoney,
   price_menu_vegetarian: optionalMoney,
+  /** Children's menu; empty: children are priced like the standard menu. */
+  price_menu_child: optionalMoney,
   price_drinks: optionalMoney,
   drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
   /** Flat fee of a church or City Hall (restaurants are priced per guest). */

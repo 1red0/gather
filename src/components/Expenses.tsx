@@ -120,6 +120,8 @@ function ExpensesContent({ data }: { data: PlannerData }) {
         {t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes; the church and City Hall add their fee.", {
           n: report.confirmedCount,
         })}
+        {report.childrenCount > 0 &&
+          ` ${tn(report.childrenCount, "{n} child coming with them gets a children's menu (no drinks).", "{n} children coming with them get a children's menu (no drinks).")}`}
       </p>
       <p className={`exchange-rate-status${exchangeRate.source === "Fallback" ? " is-fallback" : ""}`} aria-live="polite">
         {rateNote}

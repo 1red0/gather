@@ -4,7 +4,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { formatDate } from "@/lib/client/format";
-import { t, tServer } from "@/lib/i18n";
+import { t, tn, tServer } from "@/lib/i18n";
 
 import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
 import { LanguageSwitch } from "./Language";
@@ -28,7 +28,18 @@ interface Invitation {
   places?: InvitationPlace[];
   /** Their answer for each ceremony on the invitation. */
   ceremony_answers?: Partial<Record<Ceremony, Answer | null>>;
+  /** The couple invited children along; they say how many. */
+  children_allowed?: boolean;
+  children_count?: number;
+  /** A single guest who may bring a plus-one, named here. */
+  plus_one_allowed?: boolean;
+  plus_one?: { id: number; name: string; menu_type: "standard" | "vegetarian" } | null;
 }
+
+/** Most children one invitation can bring (the server's limit too). */
+const MAX_CHILDREN = 10;
+/** At least a first and a last name. */
+const FULL_NAME = /^\S+(\s+\S+)+$/;
 
 type Answer = "yes" | "no";
 type Ceremony = "church" | "city_hall";
@@ -83,6 +94,11 @@ export function RsvpForm() {
   const [ceremonyAnswers, setCeremonyAnswers] = useState<Partial<Record<Ceremony, Answer>>>({});
   const [menus, setMenus] = useState<Record<number, string>>({});
   const [saving, setSaving] = useState(false);
+  const [bringsChildren, setBringsChildren] = useState<Answer | "">("");
+  const [children, setChildren] = useState("1");
+  const [bringsPlusOne, setBringsPlusOne] = useState<Answer | "">("");
+  const [plusOneName, setPlusOneName] = useState("");
+  const [plusOneMenu, setPlusOneMenu] = useState("standard");
   // Guests who already answered see their answer first, and edit on request.
   const [editing, setEditing] = useState(false);
 
@@ -98,6 +114,17 @@ export function RsvpForm() {
           );
         }
         setMenus(Object.fromEntries(loaded.guests.map((guest) => [guest.id, guest.menu_type])));
+        if (loaded.answered && loaded.children_allowed) {
+          setBringsChildren(loaded.children_count ? "yes" : "no");
+          if (loaded.children_count) setChildren(String(loaded.children_count));
+        }
+        if (loaded.plus_one) {
+          setBringsPlusOne("yes");
+          setPlusOneName(loaded.plus_one.name);
+          setPlusOneMenu(loaded.plus_one.menu_type);
+        } else if (loaded.answered && loaded.plus_one_allowed) {
+          setBringsPlusOne("no");
+        }
         setEditing(!loaded.answered);
       })
       .catch((loadError) => setError((loadError as Error).message));
@@ -110,10 +137,15 @@ export function RsvpForm() {
     const answer = always ? "yes" : status;
     if (!answer || !invitation) return;
     const ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
+    const body: Record<string, unknown> = { status: answer, menus, ceremonies };
+    if (invitation.children_allowed) body.children = answer === "yes" && bringsChildren === "yes" ? Number(children) : 0;
+    if (invitation.plus_one_allowed) {
+      body.plus_one = answer === "yes" && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;
+    }
     setSaving(true);
     setError(null);
     try {
-      setInvitation(await request(token, { status: answer, menus, ceremonies }));
+      setInvitation(await request(token, body));
       setStatus(answer);
       setEditing(false);
     } catch (saveError) {
@@ -184,11 +216,18 @@ export function RsvpForm() {
           )}
           {party && (
             <ul>
-              {invitation.guests.map((guest) => (
+              {[...invitation.guests, ...(invitation.plus_one ? [invitation.plus_one] : [])].map((guest) => (
                 <li key={guest.id}>
                   {guest.name} · {guest.menu_type === "vegetarian" ? t("Vegetarian menu") : t("Standard menu")}
                 </li>
               ))}
+              {invitation.children_allowed && (
+                <li>
+                  {invitation.children_count
+                    ? tn(invitation.children_count, "{n} child", "{n} children")
+                    : t("No children")}
+                </li>
+              )}
             </ul>
           )}
         </div>
@@ -273,11 +312,80 @@ export function RsvpForm() {
         </fieldset>
       )}
 
+      {status === "yes" && invitation.plus_one_allowed && (
+        <fieldset className="rsvp-plus-one">
+          <legend>{t("Are you bringing a plus-one?")}</legend>
+          <div className="rsvp-choice is-compact">
+            {(["yes", "no"] as const).map((answer) => (
+              <label key={answer} className={bringsPlusOne === answer ? "is-checked" : undefined}>
+                <input type="radio" name="plus_one" value={answer} checked={bringsPlusOne === answer} onChange={() => setBringsPlusOne(answer)} required />
+                <span>{answer === "yes" ? t("Yes, I'm bringing someone") : t("No, I'm coming alone")}</span>
+              </label>
+            ))}
+          </div>
+          {bringsPlusOne === "yes" && (
+            <>
+              <label className="form-field">
+                <span>{t("Their full name (first and last name)")}</span>
+                <input
+                  type="text"
+                  name="plus_one_name"
+                  autoComplete="off"
+                  maxLength={120}
+                  required
+                  value={plusOneName}
+                  onChange={(event) => setPlusOneName(event.target.value)}
+                />
+                {plusOneName.trim() && !FULL_NAME.test(plusOneName.trim()) && (
+                  <small className="field-hint">{t("Please write the plus-one's full name (first and last name)")}</small>
+                )}
+              </label>
+              <label className="form-field">
+                <span>{t("Their menu")}</span>
+                <select value={plusOneMenu} onChange={(event) => setPlusOneMenu(event.target.value)}>
+                  <option value="standard">{t("Standard")}</option>
+                  <option value="vegetarian">{t("Vegetarian")}</option>
+                </select>
+              </label>
+            </>
+          )}
+        </fieldset>
+      )}
+
+      {status === "yes" && invitation.children_allowed && (
+        <fieldset className="rsvp-children">
+          <legend>{t("Are you bringing children?")}</legend>
+          <div className="rsvp-choice is-compact">
+            {(["yes", "no"] as const).map((answer) => (
+              <label key={answer} className={bringsChildren === answer ? "is-checked" : undefined}>
+                <input type="radio" name="children" value={answer} checked={bringsChildren === answer} onChange={() => setBringsChildren(answer)} required />
+                <span>{answer === "yes" ? t("Yes") : t("No")}</span>
+              </label>
+            ))}
+          </div>
+          {bringsChildren === "yes" && (
+            <label className="form-field">
+              <span>{t("How many children?")}</span>
+              <select value={children} onChange={(event) => setChildren(event.target.value)}>
+                {Array.from({ length: MAX_CHILDREN }, (_, index) => (
+                  <option key={index + 1} value={index + 1}>{index + 1}</option>
+                ))}
+              </select>
+            </label>
+          )}
+        </fieldset>
+      )}
+
       {error && <p className="form-error" role="alert">{error}</p>}
       <button
         className="button button-primary rsvp-submit"
         type="submit"
-        disabled={saving || (!fixed && (!status || ceremoniesOf(invitation).some((kind) => !ceremonyAnswers[kind])))}
+        disabled={
+          saving ||
+          (!fixed && (!status || ceremoniesOf(invitation).some((kind) => !ceremonyAnswers[kind]))) ||
+          (status === "yes" && invitation.plus_one_allowed && (!bringsPlusOne || (bringsPlusOne === "yes" && !FULL_NAME.test(plusOneName.trim())))) ||
+          (status === "yes" && invitation.children_allowed && !bringsChildren)
+        }
       >
         {saving ? t("Sending...") : t("Send my answer")}
       </button>

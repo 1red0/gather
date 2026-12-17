@@ -112,6 +112,9 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "attends_church", label: "Comes to the church", kind: "checkbox", default: false },
       { name: "attends_city_hall", label: "Comes to City Hall", kind: "checkbox", default: false },
       { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },
+      { name: "children_allowed", label: "May bring children", kind: "checkbox", default: false },
+      { name: "children_count", label: "Children coming", kind: "number", integer: true, default: 0 },
+      { name: "plus_one_allowed", label: "May bring a plus-one (named on the RSVP link)", kind: "checkbox", default: false },
     ],
     partnerFields: [
       { name: "partner_name", label: "Full name", required: true },
@@ -194,6 +197,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "capacity", label: "Guest capacity", kind: "number", integer: true },
       { name: "price_menu_standard", label: "Standard menu price (RON)", kind: "number", step: "0.01" },
       { name: "price_menu_vegetarian", label: "Vegetarian menu price (RON)", kind: "number", step: "0.01" },
+      { name: "price_menu_child", label: "Children's menu price (RON)", kind: "number", step: "0.01", hint: "Empty: children are counted at the standard menu price" },
       { name: "price_drinks", label: "Drinks price per person (RON)", kind: "number", step: "0.01" },
       { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
       { name: "price", label: "Fee (RON)", kind: "number", step: "0.01", hint: "What the church or City Hall charges, if anything. Added to the budget." },

@@ -31,10 +31,12 @@ interface RecordEditorProps {
 
 
 /** Venue fields that only matter for the restaurant (menus and drinks). */
-const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_drinks", "drinks_price_mode"]);
+const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_drinks", "drinks_price_mode"]);
 /** Venue fields that only matter for the church and City Hall (a flat fee). */
 const CEREMONY_ONLY_FIELDS = new Set(["price"]);
 const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
+/** What a guest may bring along: children (counted as seats) and a plus-one they name on the RSVP link. */
+const BRINGS_FIELDS = new Set(["children_allowed", "children_count", "plus_one_allowed"]);
 
 function editorFields(config: ResourceConfig, editing: boolean): FieldConfig[] {
   return config.fields.filter((field) => !field.createOnly || !editing);
@@ -194,6 +196,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   const sideChoices = choices("guest_side").filter(([value]) => (couple ? value === "none" : value !== "none"));
   const tableValue = special ? String(weddingPartyTable?.id ?? "") : String(values.table_id ?? "");
   const bringsPlusOne = !editing && isGuests && (couple || Boolean(values.plus_one));
+  // Only a single guest names a plus-one on their link (or one who already did).
+  const canAllowPlusOne = isGuests && !special && !bringsPlusOne && (!partner || Boolean(partner.added_by_rsvp));
 
   // ---- Derived table rules ------------------------------------------------
   const tableTypeChoices = choices("table_type").filter(([value]) => {
@@ -237,6 +241,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (isGuests && field.name === "guest_side" && couple) return "none";
     if (isGuests && field.name === "plus_one") return bringsPlusOne;
     if (isGuests && CEREMONY_FIELDS.has(field.name) && special) return true;
+    if (isGuests && field.name === "children_count") return values.children_allowed ? values.children_count ?? "" : "0";
+    if (isGuests && field.name === "plus_one_allowed") return canAllowPlusOne && Boolean(values.plus_one_allowed);
     if (config.key === "tables" && field.name === "capacity") return String(fixedCapacity);
     return values[field.name] ?? "";
   }
@@ -266,6 +272,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (bringsPlusOne) {
       payload.partner = personPayload(plusOne);
     }
+    if (isGuests) payload.children_count = values.children_allowed ? Number.parseInt(String(values.children_count ?? ""), 10) || 0 : 0;
     return payload;
   }
 
@@ -355,6 +362,53 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
                     {special
                       ? t("The bride, groom and godparents are at both ceremonies.")
                       : t("Everyone comes to the restaurant. A plus-one comes along to the ceremonies.")}
+                  </small>
+                </div>
+              )
+            ) : isGuests && BRINGS_FIELDS.has(field.name) ? (
+              field.name === "children_allowed" && (
+                <div key="brings" className="form-field is-wide" role="group" aria-labelledby="brings-label">
+                  <span id="brings-label">{t("Children and plus-one")}</span>
+                  <div className="ceremony-choice">
+                    <label className={`checkbox-field${values.children_allowed ? " is-checked" : ""}`}>
+                      <input
+                        type="checkbox"
+                        name="children_allowed"
+                        checked={Boolean(values.children_allowed)}
+                        onChange={(event) => setValue("children_allowed", event.target.checked)}
+                      />
+                      <span>{t("May bring children")}</span>
+                    </label>
+                    {canAllowPlusOne && (
+                      <label className={`checkbox-field${values.plus_one_allowed ? " is-checked" : ""}`}>
+                        <input
+                          type="checkbox"
+                          name="plus_one_allowed"
+                          checked={Boolean(values.plus_one_allowed)}
+                          onChange={(event) => setValue("plus_one_allowed", event.target.checked)}
+                        />
+                        <span>{t("May bring a plus-one")}</span>
+                      </label>
+                    )}
+                  </div>
+                  {Boolean(values.children_allowed) && (
+                    <label className="form-field children-count-field">
+                      <span>{t("Children coming")}</span>
+                      <input
+                        type="number"
+                        name="children_count"
+                        min={0}
+                        max={10}
+                        step={1}
+                        inputMode="numeric"
+                        value={String(values.children_count ?? "")}
+                        onChange={(event) => setValue("children_count", event.target.value)}
+                      />
+                    </label>
+                  )}
+                  <small className="field-hint">
+                    {t("Children are not on the guest list, but each takes a seat at this guest's table. The guest says how many on their RSVP link.")}
+                    {canAllowPlusOne && <> {t("A single guest allowed a plus-one names them on the RSVP link, and the plus-one is added to the list.")}</>}
                   </small>
                 </div>
               )

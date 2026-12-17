@@ -44,6 +44,14 @@ export interface GuestsTable {
   church_answer: ColumnType<CeremonyAnswer | null, CeremonyAnswer | null | undefined, CeremonyAnswer | null>;
   /** The guest's own answer for City Hall (null: no answer yet). */
   city_hall_answer: ColumnType<CeremonyAnswer | null, CeremonyAnswer | null | undefined, CeremonyAnswer | null>;
+  /** The couple lets this guest bring children (they are asked how many on the RSVP link). */
+  children_allowed: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
+  /** Children coming with this guest: not on the list, but they take seats. */
+  children_count: ColumnType<number, number | undefined, number>;
+  /** A single guest who may name a plus-one on their RSVP link. */
+  plus_one_allowed: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
+  /** This plus-one was added by their guest through the RSVP link. */
+  added_by_rsvp: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
 }
 
 export interface TablesTable {
@@ -66,6 +74,8 @@ export interface VenuesTable {
   capacity: number | null;
   price_menu_standard: number | null;
   price_menu_vegetarian: number | null;
+  /** Children's menu; the standard menu rate when empty. */
+  price_menu_child: ColumnType<number | null, number | null | undefined, number | null>;
   price_drinks: number | null;
   drinks_price_mode: DrinksPriceMode;
   /** Flat fee of a church or City Hall (restaurants are priced per guest). */

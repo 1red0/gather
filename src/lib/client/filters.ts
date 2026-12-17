@@ -64,14 +64,36 @@ const companyFilter = (): ListFilter => ({
     ["alone", t("Comes alone")],
     ["brings", t("Brings a plus-one")],
     ["is_plus_one", t("Is a plus-one")],
+    ["allowed", t("May bring one, none named yet")],
+    ["from_link", t("Named on the RSVP link")],
   ],
   matches: (record, value, records) => {
     const partner = findPartner(record, records);
     if (value === "alone") return !partner;
+    if (value === "allowed") return !partner && Boolean(record.plus_one_allowed);
+    if (value === "from_link") return Boolean(record.added_by_rsvp);
     if (!partner) return false;
     // The bride and groom are each other's partner: both count as bringing someone, neither as a plus-one.
     const brings = isCouple(record.guest_type) || record.partner_id === partner.id;
     return value === "brings" ? brings : !brings;
+  },
+});
+
+/** Children: coming (they take seats), allowed but none said yet, or not invited. */
+const childrenFilter = (): ListFilter => ({
+  key: "children",
+  label: t("Children"),
+  allLabel: t("With or without children"),
+  options: () => [
+    ["coming", t("Bringing children")],
+    ["allowed", t("May bring children, none yet")],
+    ["not_allowed", t("Children not invited")],
+  ],
+  matches: (record, value) => {
+    const count = Number(record.children_count ?? 0);
+    if (value === "coming") return count > 0;
+    if (value === "allowed") return Boolean(record.children_allowed) && count === 0;
+    return !record.children_allowed;
   },
 });
 
@@ -121,6 +143,7 @@ export function guestFilters(): ListFilter[] {
     tableFilter(),
     ceremonyFilter(),
     companyFilter(),
+    childrenFilter(),
     presenceFilter("phone", t("Phone"), t("With or without a phone"), t("Has a phone number"), t("No phone number")),
     presenceFilter("gift_amount", t("Gift"), t("With or without a gift"), t("Gift recorded"), t("No gift recorded")),
     rsvpLinkFilter(),

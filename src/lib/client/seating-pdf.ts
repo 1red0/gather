@@ -9,7 +9,7 @@
  */
 import type { ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
-import { buildParties, type Party } from "@/lib/client/seating";
+import { buildParties, childrenOf, seatsFor, type Party } from "@/lib/client/seating";
 import { locale, t, tn } from "@/lib/i18n";
 
 import {
@@ -64,7 +64,14 @@ const isVeg = (guest: ApiRecord) => guest.menu_type === "vegetarian";
 const isPending = (guest: ApiRecord) => guest.rsvp_status === "pending";
 const menus = (guests: ApiRecord[]) => {
   const veg = guests.filter(isVeg).length;
-  return t("{standard} standard, {veg} vegetarian menus", { standard: guests.length - veg, veg });
+  const text = t("{standard} standard, {veg} vegetarian menus", { standard: guests.length - veg, veg });
+  const children = seatsFor(guests) - guests.length;
+  return children > 0 ? `${text}, ${tn(children, "{n} child", "{n} children")}` : text;
+};
+/** The guest's name, with the children who come with them (they have no name on the list). */
+const nameWithChildren = (guest: ApiRecord) => {
+  const children = childrenOf(guest);
+  return children > 0 ? `${clean(guest.name)} + ${tn(children, "{n} child", "{n} children")}` : clean(guest.name);
 };
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
 
@@ -167,7 +174,7 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
   for (const entry of seated) {
     const capacity = Number(entry.table.capacity);
     const rows = entry.guests.map((guest, index) => {
-      const lines = w.wrap(clean(guest.name), regular, CARD.size, nameWidth);
+      const lines = w.wrap(nameWithChildren(guest), regular, CARD.size, nameWidth);
       return { guest, number: index + 1, lines, height: lines.length * CARD.line };
     });
     const sum = (from: number, to: number) => rows.slice(from, to).reduce((total, row) => total + row.height, 0);
@@ -205,14 +212,15 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
 
       page.drawRectangle({ x, y: top - height, width: flow.width, height, color: COLORS.white, borderColor: COLORS.line, borderWidth: 0.75 });
       page.drawRectangle({ x, y: top - CARD.header, width: flow.width, height: CARD.header, color: COLORS.forest });
-      const count = `${entry.guests.length}/${capacity}`;
+      const taken = seatsFor(entry.guests);
+      const count = `${taken}/${capacity}`;
       const countWidth = bold.widthOfTextAtSize(count, 10);
       const title = first ? entry.title : t("{table} (continued)", { table: entry.title });
       const titleLine = w.wrap(title, bold, 10, flow.width - CARD.padX * 2 - countWidth - 10)[0];
       w.text(titleLine, x + CARD.padX, 10, { font: bold, color: COLORS.white, top: top - 7 });
       w.textRight(count, right - CARD.padX, 10, {
         font: bold,
-        color: entry.guests.length > capacity ? COLORS.coral : COLORS.lime,
+        color: taken > capacity ? COLORS.coral : COLORS.lime,
         top: top - 7,
       });
       let y = top - CARD.header;
@@ -314,7 +322,7 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): 
   w.heading(t("STILL TO SEAT"), `${t("Without a table")} (${unseated.length})`, 60);
   w.paragraph(
     unseated.length
-      ? unseated.map((guest) => `${clean(guest.name)}${isPending(guest) ? " *" : ""}`).join(", ")
+      ? unseated.map((guest) => `${nameWithChildren(guest)}${isPending(guest) ? " *" : ""}`).join(", ")
       : t("Everyone who is coming has a seat."),
     9,
     unseated.length ? COLORS.ink : COLORS.muted,

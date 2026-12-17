@@ -58,6 +58,7 @@ describe("guest filters (unit)", () => {
       "table_id",
       "ceremonies",
       "company",
+      "children",
       "phone",
       "gift_amount",
       "rsvp_link",
