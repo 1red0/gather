@@ -10,6 +10,7 @@ import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type Reso
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { usePlanner } from "./PlannerContext";
+import { PlaceIcon } from "./EventInfo";
 import { NavIcon } from "./Icons";
 import { RecordEditor } from "./RecordEditor";
 import { useToast } from "./Toast";
@@ -30,10 +31,11 @@ function enumLabel(field: string, value: unknown): string | null {
 const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status", "ceremonies"]);
 
 /** One ceremony, with the guest's own answer: ✓ coming, ✕ not coming, nothing while unanswered. */
-function CeremonyBadge({ kind, label, answer }: { kind: string; label: string; answer: unknown }) {
+function CeremonyBadge({ kind, label, answer }: { kind: "church" | "city_hall"; label: string; answer: unknown }) {
   const title = answer === "yes" ? t("Confirmed") : answer === "no" ? t("Not coming") : t("Awaiting reply");
   return (
     <span className={`type-badge type-${kind}${answer === "no" ? " is-declined" : ""}`} title={`${label}: ${title}`}>
+      <PlaceIcon kind={kind} bare />
       {label}
       {answer === "yes" ? " ✓" : answer === "no" ? " ✕" : ""}
     </span>
@@ -145,14 +147,17 @@ function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
     case "venue_summary":
       return (
         <div className="venue-main-cell">
-          <strong>{venue.name}</strong>
-          <span className={`type-badge venue-type-badge type-${venue.venue_type ?? "restaurant"}`}>{choiceLabel("venue_type", venue.venue_type ?? "restaurant")}</span>
-          <span>{venue.address || t("Address not set")}</span>
-          {/^https?:\/\//i.test(String(venue.map_url ?? "")) && (
-            <a className="venue-map-link" href={venue.map_url} target="_blank" rel="noopener noreferrer">
-              {t("Open in maps")} ↗
-            </a>
-          )}
+          <PlaceIcon kind={venue.venue_type ?? "restaurant"} />
+          <div>
+            <strong>{venue.name}</strong>
+            <span className={`type-badge venue-type-badge type-${venue.venue_type ?? "restaurant"}`}>{choiceLabel("venue_type", venue.venue_type ?? "restaurant")}</span>
+            <span>{venue.address || t("Address not set")}</span>
+            {/^https?:\/\//i.test(String(venue.map_url ?? "")) && (
+              <a className="venue-map-link" href={venue.map_url} target="_blank" rel="noopener noreferrer">
+                {t("Open in maps")} ↗
+              </a>
+            )}
+          </div>
         </div>
       );
     case "capacity":
@@ -349,7 +354,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         <div className="heading-actions">
           {isGuests && (
             <a className="button button-secondary" href="/api/v1/export/guests" download>
-              {t("Download CSV")}
+              <NavIcon name="download" /> {t("Download CSV")}
             </a>
           )}
           <button className="button button-primary" id="add-button" type="button" onClick={() => setEditing({ record: null })}>

@@ -20,6 +20,7 @@ export function IconLibrary() {
       <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM13.5 6.5l4 4" /></symbol>
       <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></symbol>
       <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.2" /></symbol>
+      <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></symbol>
       <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
     </svg>
   );
@@ -32,3 +33,12 @@ export function NavIcon({ name }: { name: string }) {
     </svg>
   );
 }
+
+/** Sidebar icon of each budget category, so the same drawing marks it everywhere. */
+export const CATEGORY_ICON: Record<string, string> = {
+  Venue: "venues",
+  Attire: "attire",
+  Decor: "decor",
+  Entertainment: "entertainment",
+  "Photo + video": "photo",
+};
