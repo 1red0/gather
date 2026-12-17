@@ -1,0 +1,395 @@
+/**
+ * The budget as a PDF file: totals, cost per category, what is owed to
+ * each vendor and the itemised estimate, laid out for A4 paper.
+ *
+ * Built in the browser with pdf-lib so the file uses exactly what the
+ * Budget page shows (the selected venue, currency and language). The fonts
+ * (DejaVu Sans, in public/fonts) are embedded and subset, so Romanian
+ * diacritics print correctly in every PDF viewer.
+ */
+import fontkit from "@pdf-lib/fontkit";
+import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
+
+import { formatDate } from "@/lib/client/format";
+import { currentLang, t, tn } from "@/lib/i18n";
+
+import type { ExpenseReport, GiftSummary, PaymentReport } from "./expenses";
+
+export interface ExpensesPdfInput {
+  report: ExpenseReport;
+  payments: PaymentReport;
+  gifts: GiftSummary;
+  formatMoney: (ronAmount: number) => string;
+  /** Guests who replied yes (the venue estimate uses them). */
+  confirmedCount: number;
+  /** Currency and exchange-rate sentence, as shown on the page. */
+  rateNote: string;
+  /** "Saturday, 12 September 2027 · Restaurant, Street 1", when known. */
+  eventLine?: string | null;
+  /** YYYY-MM-DD. */
+  generatedOn: string;
+}
+
+export interface PdfFonts {
+  regular: ArrayBuffer | Uint8Array;
+  bold: ArrayBuffer | Uint8Array;
+}
+
+// A4 in points.
+const PAGE_WIDTH = 595.28;
+const PAGE_HEIGHT = 841.89;
+const MARGIN = 42;
+const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
+const FOOTER_SPACE = 34;
+
+const hex = (value: string): RGB => {
+  const number = parseInt(value.slice(1), 16);
+  return rgb(((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255);
+};
+const INK = hex("#1d2b24");
+const MUTED = hex("#6b7a71");
+const FOREST = hex("#203a2f");
+const LINE = hex("#d2dacd");
+const SOFT = hex("#f3f5ee");
+const LEAF = hex("#7fa36a");
+
+interface Column {
+  header: string;
+  /** Share of the content width. */
+  width: number;
+  align?: "left" | "right";
+}
+
+interface TableRow {
+  cells: string[];
+  bold?: boolean;
+  muted?: boolean;
+}
+
+/** User text on one line: PDF text has no line breaks or tabs. */
+const clean = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim();
+
+/** Lays out pages top to bottom, starting a new page when one is full. */
+class Writer {
+  page!: PDFPage;
+  y = 0;
+
+  constructor(
+    readonly doc: PDFDocument,
+    readonly regular: PDFFont,
+    readonly bold: PDFFont,
+  ) {
+    this.newPage();
+  }
+
+  newPage() {
+    this.page = this.doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    this.y = PAGE_HEIGHT - MARGIN;
+  }
+
+  /** Starts a new page unless `height` more points fit on this one. */
+  ensure(height: number) {
+    if (this.y - height < MARGIN + FOOTER_SPACE) this.newPage();
+  }
+
+  text(value: string, x: number, size: number, options: { font?: PDFFont; color?: RGB } = {}) {
+    this.page.drawText(value, { x, y: this.y - size, size, font: options.font ?? this.regular, color: options.color ?? INK });
+  }
+
+  /** Splits text into lines no wider than `width`; very long words are cut. */
+  wrap(value: string, font: PDFFont, size: number, width: number): string[] {
+    const lines: string[] = [];
+    let line = "";
+    const fits = (candidate: string) => font.widthOfTextAtSize(candidate, size) <= width;
+    for (const word of clean(value).split(" ")) {
+      const candidate = line ? `${line} ${word}` : word;
+      if (fits(candidate)) {
+        line = candidate;
+        continue;
+      }
+      if (line) lines.push(line);
+      line = "";
+      let rest = word;
+      while (rest && !fits(rest)) {
+        let cut = rest.length - 1;
+        while (cut > 1 && !fits(rest.slice(0, cut))) cut--;
+        lines.push(rest.slice(0, cut));
+        rest = rest.slice(cut);
+      }
+      line = rest;
+    }
+    if (line || !lines.length) lines.push(line);
+    return lines;
+  }
+
+  paragraph(value: string, size = 9, color = MUTED) {
+    for (const line of this.wrap(value, this.regular, size, CONTENT_WIDTH)) {
+      this.ensure(size + 3);
+      this.text(line, MARGIN, size, { color });
+      this.y -= size + 3;
+    }
+  }
+
+  heading(eyebrow: string, title: string) {
+    // Keep a heading with at least the first rows below it.
+    this.ensure(80);
+    this.y -= 14;
+    this.text(eyebrow, MARGIN, 7.5, { font: this.bold, color: hex("#8b735c") });
+    this.y -= 12;
+    this.text(title, MARGIN, 14, { font: this.bold, color: FOREST });
+    this.y -= 22;
+  }
+
+  table(columns: Column[], rows: TableRow[], empty: string) {
+    const size = 8.5;
+    const pad = 5;
+    const lineHeight = size + 3;
+    const widths = columns.map((column) => column.width * CONTENT_WIDTH);
+    const xs = widths.map((_, index) => MARGIN + widths.slice(0, index).reduce((sum, width) => sum + width, 0));
+
+    const drawRow = (cells: string[], options: { header?: boolean; bold?: boolean; muted?: boolean; shade?: boolean }) => {
+      const font = options.header || options.bold ? this.bold : this.regular;
+      const lines = cells.map((cell, index) => this.wrap(cell, font, size, widths[index] - pad * 2));
+      const height = Math.max(...lines.map((cellLines) => cellLines.length)) * lineHeight + pad * 2 - 3;
+      if (this.y - height < MARGIN + FOOTER_SPACE) {
+        this.newPage();
+        if (!options.header) drawRow(columns.map((column) => column.header), { header: true });
+      }
+      if (options.header || options.shade) {
+        this.page.drawRectangle({ x: MARGIN, y: this.y - height, width: CONTENT_WIDTH, height, color: options.header ? FOREST : SOFT });
+      }
+      lines.forEach((cellLines, index) => {
+        const column = columns[index];
+        cellLines.forEach((line, lineIndex) => {
+          const width = font.widthOfTextAtSize(line, size);
+          const x = column.align === "right" ? xs[index] + widths[index] - pad - width : xs[index] + pad;
+          this.page.drawText(line, {
+            x,
+            y: this.y - pad - size + 1 - lineIndex * lineHeight,
+            size,
+            font,
+            color: options.header ? rgb(1, 1, 1) : options.muted ? MUTED : INK,
+          });
+        });
+      });
+      this.y -= height;
+      if (!options.header) {
+        this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: MARGIN + CONTENT_WIDTH, y: this.y }, thickness: 0.5, color: LINE });
+      }
+    };
+
+    drawRow(columns.map((column) => column.header), { header: true });
+    if (!rows.length) {
+      // The empty message spans the whole table.
+      this.y -= 6;
+      this.paragraph(empty, size);
+      this.y -= 3;
+      this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: MARGIN + CONTENT_WIDTH, y: this.y }, thickness: 0.5, color: LINE });
+      return;
+    }
+    for (const row of rows) drawRow(row.cells, { bold: row.bold, muted: row.muted, shade: row.bold });
+  }
+
+  /** Label/value boxes, two per row. */
+  metrics(items: Array<{ label: string; value: string; note?: string }>) {
+    const gap = 10;
+    const width = (CONTENT_WIDTH - gap) / 2;
+    const height = 46;
+    for (let index = 0; index < items.length; index += 2) {
+      this.ensure(height + gap);
+      items.slice(index, index + 2).forEach((item, column) => {
+        const x = MARGIN + column * (width + gap);
+        this.page.drawRectangle({ x, y: this.y - height, width, height, color: SOFT, borderColor: LINE, borderWidth: 0.5 });
+        this.page.drawText(clean(item.label), { x: x + 10, y: this.y - 15, size: 8, font: this.regular, color: MUTED });
+        this.page.drawText(clean(item.value), { x: x + 10, y: this.y - 31, size: 13, font: this.bold, color: INK });
+        if (item.note) {
+          const note = this.wrap(item.note, this.regular, 7, width - 20)[0];
+          this.page.drawText(note, { x: x + 10, y: this.y - 41, size: 7, font: this.regular, color: MUTED });
+        }
+      });
+      this.y -= height + gap;
+    }
+  }
+
+  /** "Page 1 of 3" and the title at the bottom of every page. */
+  footers(title: string) {
+    const pages = this.doc.getPages();
+    pages.forEach((page, index) => {
+      const label = t("Page {n} of {total}", { n: index + 1, total: pages.length });
+      page.drawLine({ start: { x: MARGIN, y: MARGIN + 14 }, end: { x: PAGE_WIDTH - MARGIN, y: MARGIN + 14 }, thickness: 0.5, color: LINE });
+      page.drawText(title, { x: MARGIN, y: MARGIN, size: 7.5, font: this.regular, color: MUTED });
+      const width = this.regular.widthOfTextAtSize(label, 7.5);
+      page.drawText(label, { x: PAGE_WIDTH - MARGIN - width, y: MARGIN, size: 7.5, font: this.regular, color: MUTED });
+    });
+  }
+}
+
+/** The PDF file's bytes. */
+export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
+  const { report, payments, gifts, formatMoney } = input;
+  const doc = await PDFDocument.create();
+  doc.registerFontkit(fontkit);
+  const regular = await doc.embedFont(fonts.regular, { subset: true });
+  const bold = await doc.embedFont(fonts.bold, { subset: true });
+  const title = t("Wedding budget");
+  doc.setTitle(title);
+  doc.setCreator("Gather");
+  doc.setProducer("Gather");
+  doc.setLanguage(currentLang());
+
+  const w = new Writer(doc, regular, bold);
+
+  // Header
+  w.text("GATHER", MARGIN, 8, { font: bold, color: LEAF });
+  const generated = t("Generated on {date}", { date: formatDate(input.generatedOn) });
+  w.page.drawText(generated, {
+    x: PAGE_WIDTH - MARGIN - regular.widthOfTextAtSize(generated, 8),
+    y: w.y - 8,
+    size: 8,
+    font: regular,
+    color: MUTED,
+  });
+  w.y -= 16;
+  w.text(title, MARGIN, 24, { font: bold, color: FOREST });
+  w.y -= 32;
+  if (input.eventLine) {
+    w.paragraph(input.eventLine, 10, INK);
+    w.y -= 2;
+  }
+  w.paragraph(input.rateNote, 8);
+  w.paragraph(
+    report.selectedVenue
+      ? tn(
+          input.confirmedCount,
+          "Venue estimate: {venue}, for {n} guest who replied yes.",
+          "Venue estimate: {venue}, for {n} guests who replied yes.",
+          { venue: clean(report.selectedVenue.name) },
+        )
+      : t("No venue selected. Venue options are alternatives and are never added together."),
+    8,
+  );
+  w.y -= 4;
+  w.page.drawLine({ start: { x: MARGIN, y: w.y }, end: { x: PAGE_WIDTH - MARGIN, y: w.y }, thickness: 1.5, color: FOREST });
+  w.y -= 12;
+
+  // Totals
+  w.metrics([
+    { label: t("Estimated total"), value: formatMoney(report.total), note: t("Known costs only; unpriced items are excluded.") },
+    { label: t("Paid so far"), value: formatMoney(payments.totalPaid), note: t("Deposits and payments entered on vendors") },
+    { label: t("Still to pay"), value: formatMoney(payments.totalRemaining), note: t("Priced items only") },
+    {
+      label: t("Gifts received"),
+      value: formatMoney(gifts.total),
+      note: tn(gifts.givers, "{n} guest with a gift recorded", "{n} guests with a gift recorded"),
+    },
+    {
+      label: t("Gifts minus costs"),
+      value: formatMoney(gifts.balance),
+      note: gifts.costPerGuest == null ? t("No confirmed guests yet") : t("{amount} per confirmed guest", { amount: formatMoney(gifts.costPerGuest) }),
+    },
+  ]);
+
+  // By category
+  w.heading(t("BY CATEGORY"), t("Cost breakdown"));
+  const share = (amount: number) => (report.total > 0 ? `${Math.round((amount / report.total) * 100)}%` : "—");
+  w.table(
+    [
+      { header: t("Category"), width: 0.6 },
+      { header: t("Share"), width: 0.15, align: "right" },
+      { header: t("Estimate"), width: 0.25, align: "right" },
+    ],
+    [
+      ...report.categories.map((category) => ({ cells: [t(category.name), share(category.amount), formatMoney(category.amount)] })),
+      { cells: [t("Total"), report.total > 0 ? "100%" : "—", formatMoney(report.total)], bold: true },
+    ],
+    "",
+  );
+
+  // Payments
+  w.heading(t("WHAT IS OWED"), t("Payments"));
+  w.table(
+    [
+      { header: t("Item"), width: 0.25 },
+      { header: t("Category"), width: 0.13 },
+      { header: t("Next due"), width: 0.14 },
+      { header: t("Cost"), width: 0.16, align: "right" },
+      { header: t("Paid"), width: 0.16, align: "right" },
+      { header: t("Remaining"), width: 0.16, align: "right" },
+    ],
+    payments.lines.length
+      ? [
+          ...payments.lines.map((line) => ({
+            cells: [
+              clean(line.item),
+              t(line.category),
+              line.remaining === 0 ? t("Paid") : line.due_date ? formatDate(line.due_date) : t("No date"),
+              line.cost == null ? t("Not priced") : formatMoney(line.cost),
+              formatMoney(line.paid),
+              line.remaining == null ? "—" : formatMoney(line.remaining),
+            ],
+            muted: line.remaining === 0,
+          })),
+          {
+            cells: [t("Total"), "", "", formatMoney(report.total), formatMoney(payments.totalPaid), formatMoney(payments.totalRemaining)],
+            bold: true,
+          },
+        ]
+      : [],
+    t("No vendors or items yet."),
+  );
+
+  // Itemised
+  w.heading(t("ITEMIZED"), t("Cost details"));
+  w.table(
+    [
+      { header: t("Category"), width: 0.15 },
+      { header: t("Item"), width: 0.31 },
+      { header: t("Calculation"), width: 0.36 },
+      { header: t("Estimate"), width: 0.18, align: "right" },
+    ],
+    report.rows.length
+      ? [
+          ...report.rows.map((row) => ({
+            cells: [t(row.category), clean(row.item), clean(row.basis), row.amount == null ? t("Not priced") : formatMoney(row.amount)],
+            muted: row.amount == null,
+          })),
+          { cells: [t("Total"), "", "", formatMoney(report.total)], bold: true },
+        ]
+      : [],
+    t("No priced items yet. Add prices to attire, decor, entertainment, or photo + video records."),
+  );
+
+  w.footers(`Gather · ${title}`);
+  return doc.save();
+}
+
+let fontCache: Promise<PdfFonts> | null = null;
+
+function loadFonts(): Promise<PdfFonts> {
+  const load = async (name: string) => {
+    const response = await fetch(`/fonts/${name}`);
+    if (!response.ok) throw new Error(`Font ${name} could not be loaded (${response.status})`);
+    return response.arrayBuffer();
+  };
+  fontCache ??= Promise.all([load("DejaVuSans.ttf"), load("DejaVuSans-Bold.ttf")])
+    .then(([regular, bold]) => ({ regular, bold }))
+    .catch((error) => {
+      fontCache = null;
+      throw error;
+    });
+  return fontCache;
+}
+
+/** Builds the PDF and saves it through the browser's download. */
+export async function downloadExpensesPdf(input: ExpensesPdfInput): Promise<void> {
+  const bytes = await buildExpensesPdf(input, await loadFonts());
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = t("wedding-budget-{date}.pdf", { date: input.generatedOn });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Give the browser time to start the download before releasing the file.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}

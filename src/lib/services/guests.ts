@@ -623,10 +623,14 @@ export interface Invitation {
   places: InvitationPlace[];
 }
 
+export const NO_LINK_FOR_WEDDING_PARTY = "The bride, groom and godparents don't need an RSVP link";
+
 /** Returns the invitation's link token, creating one if needed. */
 export async function ensureRsvpToken(db: DB, guestId: number): Promise<{ token: string }> {
   return db.transaction().execute(async (trx) => {
     const guest = await getGuest(trx, guestId);
+    // They always attend and know the plan; a link would only ask them again.
+    if (requiresConfirmedRsvp(guest.guest_type)) throw new HttpError(422, NO_LINK_FOR_WEDDING_PARTY);
     const linked = await findLinkedGuest(trx, guest);
     const existing = guest.rsvp_token ?? linked?.rsvp_token;
     if (existing) return { token: existing };
@@ -643,6 +647,8 @@ async function findInvitation(db: Executor, token: string): Promise<{ holder: Gu
   const row = await db.selectFrom("guests").selectAll().where("rsvp_token", "=", token).executeTakeFirst();
   if (!row) return null;
   const holder = toGuest(row);
+  // A link made before the guest became bride, groom or godparent no longer opens.
+  if (requiresConfirmedRsvp(holder.guest_type)) return null;
   const linked = await findLinkedGuest(db, holder);
   return { holder, members: linked ? [holder, linked] : [holder] };
 }

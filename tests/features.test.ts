@@ -318,6 +318,42 @@ describe("RSVP links", () => {
     expect((await call("publicRsvp", "POST", { params: { token: otherToken }, body: { status: "yes", menus: {} } })).status).toBe(200);
   });
 
+  it("gives no RSVP link to the bride, groom or godparents", async () => {
+    const table = await call("tables", "POST", { body: { table_type: "wedding_party" } });
+    expect(table.status).toBe(200);
+    const bride = await addGuest({
+      name: "Maria",
+      guest_type: "bride",
+      guest_side: "none",
+      plus_one: true,
+      partner: { name: "Andrei", menu_type: "standard" },
+    });
+    const godparent = await addGuest({ name: "Nas", guest_type: "godparent", guest_side: "both" });
+    for (const id of [bride.id, bride.partner_id as number, godparent.id]) {
+      const link = await call("rsvpLink", "POST", { params: { id: String(id) } });
+      expect(link.status).toBe(422);
+      expect(link.body.detail).toBe("The bride, groom and godparents don't need an RSVP link");
+    }
+    const linked = await call("guests", "GET");
+    const holders = (linked.body as Array<{ rsvp_token?: string | null }>).filter((guest) => guest.rsvp_token);
+    expect(holders).toEqual([]);
+
+    // A link made before the guest became a godparent stops working.
+    const friend = await addGuest({ name: "Vlad" });
+    const { token } = (await call("rsvpLink", "POST", { params: { id: String(friend.id) } })).body as { token: string };
+    expect((await call("publicRsvp", "GET", { params: { token } })).status).toBe(200);
+    const withLink = ((await call("guests", "GET")).body as Array<{ name: string; rsvp_token?: string | null }>).filter((guest) => guest.rsvp_token);
+    expect(withLink.map((guest) => guest.name)).toEqual(["Vlad"]);
+    const promoted = await call("guest", "PATCH", {
+      params: { id: String(friend.id) },
+      body: { guest_type: "godparent", guest_side: "both", table_id: table.body.id },
+    });
+    expect(promoted.status).toBe(200);
+    expect((await call("publicRsvp", "GET", { params: { token } })).status).toBe(404);
+    expect((await call("publicRsvp", "POST", { params: { token }, body: { status: "no", menus: {} } })).status).toBe(404);
+    expect((await call("guest", "GET", { params: { id: String(friend.id) } })).body.rsvp_status).toBe("yes");
+  });
+
   it("rejects unknown links and slows down guessing", async () => {
     cookieJar.clear();
     const headers = { "x-forwarded-for": "203.0.113.7" };

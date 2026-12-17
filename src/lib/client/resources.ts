@@ -100,9 +100,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     endpoint: "/api/v1/guests",
     eyebrow: "THE PEOPLE WHO MAKE IT YOURS",
     description: "Keep your favorite people close and the details in order.",
-    filter: "guest_type",
-    filterLabel: "Guest type",
-    filterOptions: enumChoices.guest_type,
     columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"], ["ceremonies", "Ceremonies"]],
     fields: [
       { name: "name", label: "Full name", required: true },

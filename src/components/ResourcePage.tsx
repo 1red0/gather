@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
+import { activeFilterCount, applyFilters, LIST_FILTERS, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { t, tn, tServer } from "@/lib/i18n";
@@ -174,7 +175,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
-  const [tableFilter, setTableFilter] = useState("");
+  const [filterState, setFilterState] = useState<FilterState>({});
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
   const [savingRsvp, setSavingRsvp] = useState<number | null>(null);
   const [savingTask, setSavingTask] = useState<number | null>(null);
@@ -210,23 +212,22 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     };
   }, [config.endpoint, reloadCount, showToast, resourceKey]);
 
+  // Built on each render so the labels follow the chosen language.
+  const listFilters: ListFilter[] = LIST_FILTERS[resourceKey]?.() ?? [];
+  const activeFilters = activeFilterCount(listFilters, filterState);
+
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return records.filter((record) => {
+    const matching = records.filter((record) => {
       const matchesQuery = !query || JSON.stringify(record).toLowerCase().includes(query);
       const matchesCategory = !category || !config.filter || record[config.filter] === category;
-      const matchesTable =
-        !tableFilter || (tableFilter === "unassigned" ? record.table_id == null : String(record.table_id) === tableFilter);
-      return matchesQuery && matchesCategory && matchesTable;
+      return matchesQuery && matchesCategory;
     });
-  }, [records, search, category, tableFilter, config.filter]);
+    const filters = LIST_FILTERS[resourceKey]?.() ?? [];
+    return applyFilters(matching, filters, filterState);
+  }, [records, search, category, config.filter, resourceKey, filterState]);
 
-  const tableIds = useMemo(
-    () =>
-      [...new Set(records.map((guest) => guest.table_id).filter((id) => id != null))].sort((a, b) => Number(a) - Number(b)),
-    [records],
-  );
-  const hasUnassigned = records.some((guest) => guest.table_id == null);
+  const setFilter = (key: string, value: string) => setFilterState((current) => ({ ...current, [key]: value }));
 
   async function updateRsvp(guest: ApiRecord, status: string) {
     setSavingRsvp(guest.id);
@@ -327,22 +328,72 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
             </select>
           </label>
         )}
-        {resourceKey === "guests" && (
-          <label className="filter-control">
-            <span className="visually-hidden">{t("Filter guests by table")}</span>
-            <select value={tableFilter} onChange={(event) => setTableFilter(event.target.value)}>
-              <option value="">{t("All tables")}</option>
-              {tableIds.map((id) => (
-                <option key={id} value={String(id)}>{t("Table {id}", { id })}</option>
-              ))}
-              {hasUnassigned && <option value="unassigned">{t("Unassigned")}</option>}
-            </select>
-          </label>
+        {listFilters.length > 0 && (
+          <button
+            className={`button button-secondary filter-toggle${activeFilters ? " has-active" : ""}`}
+            type="button"
+            aria-expanded={filtersOpen}
+            aria-controls="list-filters"
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            {t("Filters")}
+            {activeFilters > 0 && <span className="filter-count">{activeFilters}</span>}
+          </button>
+        )}
+        {activeFilters > 0 && (
+          <button className="link-button" type="button" onClick={() => setFilterState({})}>
+            {t("Clear filters")}
+          </button>
         )}
         <span className="record-count" aria-live="polite">
           {tn(filtered.length, "{n} record", "{n} records")}
         </span>
       </div>
+
+      {listFilters.length > 0 && filtersOpen && (
+        <div className="filter-panel" id="list-filters" role="group" aria-label={t("Filters")}>
+          {listFilters.map((filter) => {
+            const value = filterState[filter.key] ?? "";
+            const options = filter.options(records);
+            return (
+              <label key={filter.key} className={`filter-field${value ? " is-active" : ""}`}>
+                <span>{filter.label}</span>
+                <select value={value} onChange={(event) => setFilter(filter.key, event.target.value)}>
+                  <option value="">{filter.allLabel}</option>
+                  {options.map(([optionValue, label]) => (
+                    <option key={optionValue} value={optionValue}>{label}</option>
+                  ))}
+                  {/* Keep a chosen value visible even if no record has it any more (e.g. a table emptied). */}
+                  {value && !options.some(([optionValue]) => optionValue === value) && <option value={value}>{value}</option>}
+                </select>
+              </label>
+            );
+          })}
+        </div>
+      )}
+      {listFilters.length > 0 && !filtersOpen && activeFilters > 0 && (
+        <ul className="filter-chips" aria-label={t("Active filters")}>
+          {listFilters
+            .filter((filter) => filterState[filter.key])
+            .map((filter) => {
+              const value = filterState[filter.key];
+              const label = filter.options(records).find(([optionValue]) => optionValue === value)?.[1] ?? value;
+              return (
+                <li key={filter.key}>
+                  <button
+                    className="filter-chip"
+                    type="button"
+                    aria-label={t("Remove filter {filter}", { filter: `${filter.label}: ${label}` })}
+                    onClick={() => setFilter(filter.key, "")}
+                  >
+                    <span>{filter.label}: <strong>{label}</strong></span>
+                    <span aria-hidden="true">×</span>
+                  </button>
+                </li>
+              );
+            })}
+        </ul>
+      )}
 
       <div className="list-frame">
         {loading && <div className="loading-state">{t("Gathering the details...")}</div>}
@@ -396,7 +447,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                     ))}
                     <td className="cell-actions">
                       <div className="row-actions">
-                        {isGuests && (
+                        {/* The couple and godparents always attend: no RSVP link for them. */}
+                        {isGuests && !isSpecialGuest(String(record.guest_type)) && (
                           <button
                             className="action-button icon-action rsvp-link-action"
                             type="button"
@@ -442,7 +494,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
             <p>
               {records.length === 0
                 ? config.phrases.emptyHint
-                : t("Try another search or clear the category filter.")}
+                : t("Try another search or clear the filters.")}
             </p>
             {records.length === 0 && (
               <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>
