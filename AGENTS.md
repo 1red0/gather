@@ -54,6 +54,14 @@ Merging a PR into `main` sets the next version automatically (`.github/workflows
 - Never edit `package.json`'s `version`, create `v*` tags or releases by hand: the workflow does it after CI passes on `main`.
 - For release notes beyond the list of PRs, add a `## X.Y.Z` section to `CHANGELOG.md` in the PR that will produce that version.
 
+## Tests
+
+- A new feature comes with the tests it needs: a Vitest test in `tests/` for rules, calculations and API behaviour, a Playwright test in `e2e/` only for a flow a user clicks through that a unit test can't cover. Test what could break, not every line; a feature with no logic of its own (a label, a style, a link) needs none.
+- A bug fix gets a test that fails without the fix, when one can be written in reasonable effort.
+- When a change alters behaviour that a test checks, update that test to the new behaviour. Don't touch tests the change doesn't affect, and don't rewrite or reorganise passing tests for style.
+- No tests for the framework or libraries themselves, no duplicates of an existing test with other data, no snapshot tests of whole pages.
+- Never delete, skip or loosen a test to make it pass; fix the code, or, when the old behaviour was intended to change, update the test and say so in the PR.
+
 ## Verification
 
 - `pnpm test` (SQLite) and `TEST_DATABASE_URL=postgres://… pnpm test` (Postgres; `pnpm db:postgres` provides one, use a separate `_test` database because it is wiped).
