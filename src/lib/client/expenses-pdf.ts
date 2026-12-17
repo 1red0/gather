@@ -134,8 +134,14 @@ class Writer {
       line = "";
       let rest = word;
       while (rest && !fits(rest)) {
-        let cut = rest.length - 1;
-        while (cut > 1 && !fits(rest.slice(0, cut))) cut--;
+        // Longest prefix that fits (at least one character), found by halving.
+        let cut = 1;
+        let high = rest.length - 1;
+        while (cut < high) {
+          const mid = Math.ceil((cut + high) / 2);
+          if (fits(rest.slice(0, mid))) cut = mid;
+          else high = mid - 1;
+        }
         lines.push(rest.slice(0, cut));
         rest = rest.slice(cut);
       }
