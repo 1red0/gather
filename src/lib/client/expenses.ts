@@ -11,14 +11,30 @@ export interface ExpenseRow {
   item: string;
   basis: string;
   amount: number | null;
+  /** The venue this row prices, for venue rows. */
+  venueId?: number;
+}
+
+export interface VenueCost {
+  venue: ApiRecord;
+  type: VenueType;
+  /** Null when nothing about it is priced yet. */
+  cost: number | null;
 }
 
 export interface ExpenseReport {
   rows: ExpenseRow[];
   categories: Array<{ name: string; amount: number }>;
   total: number;
-  selectedVenue: ApiRecord | undefined;
+  /** Every venue, restaurant first, then City Hall and church. */
+  venues: VenueCost[];
+  /** Guests who replied yes: the restaurant's menus and drinks are for them. */
+  confirmedCount: number;
 }
+
+export type VenueType = "restaurant" | "church" | "city_hall";
+const VENUE_ORDER: VenueType[] = ["restaurant", "city_hall", "church"];
+export const venueType = (venue: ApiRecord): VenueType => (VENUE_ORDER.includes(venue.venue_type) ? venue.venue_type : "restaurant");
 
 const photoVideoLabel = (type: string) => choiceLabel("photo_video_type", type);
 const attireLabel = (item: ApiRecord) => item.description || t("{who} attire", { who: choiceLabel("attire_type", item.attire_type) });
@@ -27,18 +43,14 @@ export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", 
 
 /**
  * Estimates the wedding's known costs. Item prices are taken as listed
- * (decor multiplies by quantity); the selected venue adds menus and drinks
- * for every guest who replied yes. Venues are alternatives, so only one is
- * ever included.
+ * (decor multiplies by quantity). Every venue is added by its type: the
+ * restaurant charges menus and drinks for every guest who replied yes, the
+ * church and City Hall their flat fee.
  */
-export function buildExpenseReport(
-  data: PlannerData,
-  venueId: string,
-  formatMoney: (value: number) => string,
-): ExpenseReport {
+export function buildExpenseReport(data: PlannerData, formatMoney: (value: number) => string): ExpenseReport {
   const rows: ExpenseRow[] = [];
-  const add = (category: string, item: string, basis: string, amount: number | null) =>
-    rows.push({ category, item, basis, amount });
+  const add = (category: string, item: string, basis: string, amount: number | null, venueId?: number) =>
+    rows.push({ category, item, basis, amount, venueId });
   const listed = (price: unknown) => (price == null ? t("Price not entered") : t("Listed price"));
   const amount = (price: unknown) => (price == null ? null : Number(price));
 
@@ -61,40 +73,53 @@ export function buildExpenseReport(
     add("Photo + video", item.description || photoVideoLabel(item.type), listed(item.price), amount(item.price));
   }
 
-  const selectedVenue = data.venues.find((venue) => String(venue.id) === String(venueId));
-  if (selectedVenue) {
-    const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
-    const guestsLabel = (count: number) => tn(count, "{n} guest", "{n} guests");
+  const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
+  const guestsLabel = (count: number) => tn(count, "{n} guest", "{n} guests");
+  const venues = [...data.venues].sort(
+    (left, right) => VENUE_ORDER.indexOf(venueType(left)) - VENUE_ORDER.indexOf(venueType(right)) || left.id - right.id,
+  );
+  for (const venue of venues) {
+    if (venueType(venue) !== "restaurant") {
+      add("Venue", `${venue.name}: ${t("Fee")}`, listed(venue.price), amount(venue.price), venue.id);
+      continue;
+    }
     const menus: Array<[string, number, unknown]> = [
-      [t("Standard menus"), confirmed.filter((guest) => guest.menu_type === "standard").length, selectedVenue.price_menu_standard],
-      [t("Vegetarian menus"), confirmed.filter((guest) => guest.menu_type === "vegetarian").length, selectedVenue.price_menu_vegetarian],
+      [t("Standard menus"), confirmed.filter((guest) => guest.menu_type === "standard").length, venue.price_menu_standard],
+      [t("Vegetarian menus"), confirmed.filter((guest) => guest.menu_type === "vegetarian").length, venue.price_menu_vegetarian],
     ];
     for (const [label, count, rate] of menus) {
       add(
         "Venue",
-        `${selectedVenue.name}: ${label}`,
+        `${venue.name}: ${label}`,
         rate == null ? t("Rate not entered") : t("{n} × {price} each", { n: guestsLabel(count), price: formatMoney(Number(rate)) }),
         rate == null ? null : count * Number(rate),
+        venue.id,
       );
     }
-    const drinksRate = selectedVenue.price_drinks;
-    const estimated = selectedVenue.drinks_price_mode === "average_per_person";
+    const drinksRate = venue.price_drinks;
+    const estimated = venue.drinks_price_mode === "average_per_person";
     add(
       "Venue",
-      `${selectedVenue.name}: ${t("Drinks")}`,
+      `${venue.name}: ${t("Drinks")}`,
       drinksRate == null
         ? t("Rate not entered")
         : `${estimated ? t("Estimated average") : t("Fixed open bar")}: ${t("{n} × {price} each", { n: guestsLabel(confirmed.length), price: formatMoney(Number(drinksRate)) })}`,
       drinksRate == null ? null : confirmed.length * Number(drinksRate),
+      venue.id,
     );
   }
+  const venueCosts = venues.map((venue) => {
+    const venueRows = rows.filter((row) => row.venueId === venue.id);
+    const priced = venueRows.some((row) => row.amount != null);
+    return { venue, type: venueType(venue), cost: priced ? venueRows.reduce((sum, row) => sum + (row.amount ?? 0), 0) : null };
+  });
 
   const categories = EXPENSE_CATEGORIES.map((name) => ({
     name,
     amount: rows.filter((row) => row.category === name).reduce((sum, row) => sum + (row.amount ?? 0), 0),
   }));
   const total = rows.reduce((sum, row) => sum + (row.amount ?? 0), 0);
-  return { rows, categories, total, selectedVenue };
+  return { rows, categories, total, venues: venueCosts, confirmedCount: confirmed.length };
 }
 
 // ---------------------------------------------------------------------------
@@ -112,7 +137,14 @@ export interface PaymentLine {
   /** cost - paid, never negative; null when not priced. */
   remaining: number | null;
   due_date: string | null;
+  /**
+   * "paid" only when the whole known cost is paid; "partial" when some money
+   * was paid but the cost is not (or not yet known to be) covered.
+   */
+  status: PaymentStatus;
 }
+
+export type PaymentStatus = "paid" | "partial" | "unpaid";
 
 export interface PaymentReport {
   lines: PaymentLine[];
@@ -121,13 +153,17 @@ export interface PaymentReport {
 }
 
 /**
- * What each vendor costs, what has been paid and what is still owed. Only
- * the selected venue counts; its cost is the venue estimate (menus, drinks).
+ * What each vendor costs, what has been paid and what is still owed. A
+ * venue's cost is its estimate (menus and drinks, or its fee).
  */
 export function buildPaymentReport(data: PlannerData, report: ExpenseReport): PaymentReport {
   const lines: PaymentLine[] = [];
-  const add = (resource: string, record: ApiRecord, category: string, item: string, cost: number | null) => {
+  // The restaurant's estimate counts only guests who replied yes, so while
+  // others have not answered it can sit below what was already paid.
+  const awaitingReplies = data.guests.some((guest) => guest.rsvp_status === "pending");
+  const add = (resource: string, record: ApiRecord, category: string, item: string, cost: number | null, perGuest = false) => {
     const paid = Number(record.amount_paid ?? 0);
+    const covered = cost != null && cost > 0 && paid >= cost && !(perGuest && awaitingReplies);
     lines.push({
       resource,
       id: record.id,
@@ -137,16 +173,12 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
       paid,
       remaining: cost == null ? null : Math.max(0, cost - paid),
       due_date: record.due_date ?? null,
+      status: covered ? "paid" : paid > 0 ? "partial" : "unpaid",
     });
   };
   const price = (value: unknown) => (value == null ? null : Number(value));
 
-  if (report.selectedVenue) {
-    const venueRows = report.rows.filter((row) => row.category === "Venue");
-    const priced = venueRows.some((row) => row.amount != null);
-    const cost = priced ? venueRows.reduce((sum, row) => sum + (row.amount ?? 0), 0) : null;
-    add("venues", report.selectedVenue, "Venue", report.selectedVenue.name, cost);
-  }
+  for (const { venue, type, cost } of report.venues) add("venues", venue, "Venue", venue.name, cost, type === "restaurant");
   for (const item of data.attires) add("attires", item, "Attire", attireLabel(item), price(item.price));
   for (const item of data.decorations) {
     add("decorations", item, "Decor", item.name, item.price == null ? null : Number(item.price) * (item.quantity ?? 1));
@@ -155,7 +187,7 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || photoVideoLabel(item.type), price(item.price));
 
   // Open payments by due date first, then the rest.
-  const sortKey = (line: PaymentLine) => (line.remaining === 0 ? "2" : line.due_date ? `0${line.due_date}` : "1");
+  const sortKey = (line: PaymentLine) => (line.status === "paid" ? "2" : line.due_date ? `0${line.due_date}` : "1");
   lines.sort((left, right) => sortKey(left).localeCompare(sortKey(right)));
   return {
     lines,
@@ -177,7 +209,7 @@ export interface GiftSummary {
 export function buildGiftSummary(data: PlannerData, report: ExpenseReport): GiftSummary {
   const withGift = data.guests.filter((guest) => guest.gift_amount != null && Number(guest.gift_amount) > 0);
   const total = withGift.reduce((sum, guest) => sum + Number(guest.gift_amount), 0);
-  const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes").length;
+  const confirmed = report.confirmedCount;
   return {
     total,
     givers: withGift.length,

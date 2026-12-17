@@ -202,6 +202,8 @@ const venueShape = {
   price_menu_vegetarian: optionalMoney,
   price_drinks: optionalMoney,
   drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
+  /** Flat fee of a church or City Hall (restaurants are priced per guest). */
+  price: optionalMoney,
   ...paymentShape,
 };
 export const venueCreateSchema = z.strictObject({

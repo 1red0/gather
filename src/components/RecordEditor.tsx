@@ -32,6 +32,8 @@ interface RecordEditorProps {
 
 /** Venue fields that only matter for the restaurant (menus and drinks). */
 const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_drinks", "drinks_price_mode"]);
+/** Venue fields that only matter for the church and City Hall (a flat fee). */
+const CEREMONY_ONLY_FIELDS = new Set(["price"]);
 const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
 
 function editorFields(config: ResourceConfig, editing: boolean): FieldConfig[] {
@@ -249,9 +251,12 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     return false;
   }
 
-  // Church and City Hall venues have no menus or drinks.
-  const isHidden = (field: FieldConfig) =>
-    config.key === "venues" && Boolean(values.venue_type) && values.venue_type !== "restaurant" && PARTY_ONLY_FIELDS.has(field.name);
+  // Church and City Hall venues have a fee instead of menus and drinks.
+  const isHidden = (field: FieldConfig) => {
+    if (config.key !== "venues") return false;
+    const restaurant = (values.venue_type || "restaurant") === "restaurant";
+    return restaurant ? CEREMONY_ONLY_FIELDS.has(field.name) : PARTY_ONLY_FIELDS.has(field.name);
+  };
 
   function buildPayload(): Record<string, unknown> {
     const payload: Record<string, unknown> = {};

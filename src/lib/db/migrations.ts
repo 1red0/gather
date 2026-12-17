@@ -322,5 +322,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("guests").dropColumn("church_answer").execute();
       },
     },
+
+    // The budget adds every venue: churches and City Halls get a flat fee.
+    "2026_12_17_0008_venue_fee": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("venues").addColumn("price", "double precision").execute();
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("venues").dropColumn("price").execute();
+      },
+    },
   };
 }

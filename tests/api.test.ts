@@ -59,6 +59,15 @@ describe("simple resources", () => {
     expect((await call("venue", "PATCH", { params: { id }, body: { unknown: 1 } })).status).toBe(422);
 
     expect((await call("venue", "DELETE", { params: { id } })).body).toEqual({ ok: true });
+
+    // Churches and City Halls carry a flat fee; it survives an unrelated edit and can be cleared.
+    const church = await call("venues", "POST", { body: { name: "Biserica", venue_type: "church", price: 800 } });
+    expect(church.status).toBe(200);
+    expect(church.body).toMatchObject({ venue_type: "church", price: 800 });
+    const churchId = String(church.body.id);
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { address: "Str. Mare 1" } })).body).toMatchObject({ price: 800 });
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { price: null } })).body).toMatchObject({ price: null });
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { price: -5 } })).status).toBe(422);
     expect((await call("venue", "GET", { params: { id } })).status).toBe(404);
   });
 

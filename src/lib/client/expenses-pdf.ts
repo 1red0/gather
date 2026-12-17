@@ -11,6 +11,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 
 import { formatDate } from "@/lib/client/format";
+import { choiceLabel } from "@/lib/client/resources";
 import { currentLang, t, tn } from "@/lib/i18n";
 
 import type { ExpenseReport, GiftSummary, PaymentReport } from "./expenses";
@@ -21,8 +22,6 @@ export interface ExpensesPdfInput {
   gifts: GiftSummary;
   /** RON for one euro: every amount is shown in RON with its EUR equivalent. */
   ronPerEur: number;
-  /** Guests who replied yes (the venue estimate uses them). */
-  confirmedCount: number;
   /** Exchange-rate sentence, as shown on the page. */
   rateNote: string;
   /** "Saturday, 12 September 2027 · Restaurant, Street 1", when known. */
@@ -304,14 +303,9 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   }
   w.paragraph(`${t("Amounts in RON, with the EUR equivalent next to or under each one.")} ${input.rateNote}`, 8);
   w.paragraph(
-    report.selectedVenue
-      ? tn(
-          input.confirmedCount,
-          "Venue estimate: {venue}, for {n} guest who replied yes.",
-          "Venue estimate: {venue}, for {n} guests who replied yes.",
-          { venue: clean(report.selectedVenue.name) },
-        )
-      : t("No venue selected. Venue options are alternatives and are never added together."),
+    t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes; the church and City Hall add their fee.", {
+      n: report.confirmedCount,
+    }),
     8,
   );
   w.y -= 4;
@@ -337,6 +331,35 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
           : t("{amount} per confirmed guest", { amount: `${w.ron(gifts.costPerGuest)} (${w.eur(gifts.costPerGuest)})` }),
     },
   ]);
+
+  // Venues
+  w.heading(t("ALL VENUES INCLUDED"), t("Venues"));
+  w.table(
+    [
+      { header: t("Venue"), width: 0.36 },
+      { header: t("Venue type"), width: 0.2 },
+      { header: t("Priced by"), width: 0.26 },
+      { header: t("Estimate"), width: 0.18, align: "right" },
+    ],
+    report.venues.length
+      ? [
+          ...report.venues.map(({ venue, type, cost }) => ({
+            cells: [
+              clean(venue.name),
+              choiceLabel("venue_type", type),
+              type === "restaurant" ? tn(report.confirmedCount, "Menus and drinks, {n} guest", "Menus and drinks, {n} guests") : t("Fee"),
+              cost == null ? t("Not priced") : money(cost),
+            ],
+            muted: cost == null,
+          })),
+          {
+            cells: [t("Total"), "", "", money(report.venues.reduce((sum, { cost }) => sum + (cost ?? 0), 0))],
+            bold: true,
+          },
+        ]
+      : [],
+    t("No venues yet."),
+  );
 
   // By category
   w.heading(t("BY CATEGORY"), t("Cost breakdown"));
@@ -371,12 +394,16 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
             cells: [
               clean(line.item),
               t(line.category),
-              line.remaining === 0 ? t("Paid") : line.due_date ? formatDate(line.due_date) : t("No date"),
+              line.status === "paid"
+                ? t("Paid")
+                : [line.status === "partial" ? t("Partly paid") : null, line.due_date ? formatDate(line.due_date) : t("No date")]
+                    .filter(Boolean)
+                    .join(" · "),
               line.cost == null ? t("Not priced") : money(line.cost),
               money(line.paid),
               line.remaining == null ? "—" : money(line.remaining),
             ],
-            muted: line.remaining === 0,
+            muted: line.status === "paid",
           })),
           {
             cells: [t("Total"), "", "", money(report.total), money(payments.totalPaid), money(payments.totalRemaining)],

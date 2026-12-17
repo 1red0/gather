@@ -196,6 +196,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "price_menu_vegetarian", label: "Vegetarian menu price (RON)", kind: "number", step: "0.01" },
       { name: "price_drinks", label: "Drinks price per person (RON)", kind: "number", step: "0.01" },
       { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
+      { name: "price", label: "Fee (RON)", kind: "number", step: "0.01", hint: "What the church or City Hall charges, if anything. Added to the budget." },
       ...paymentFields,
     ],
   },
