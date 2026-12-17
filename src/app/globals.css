@@ -283,6 +283,12 @@ h1 { font-size: 38px; line-height: 1.1; }
 .form-field > span { color: var(--text); font-size: 13px; font-weight: 650; }
 .form-field input:not([type="checkbox"]):not([type="radio"]), .form-field select, .form-field textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); outline: 0; color: var(--ink); background: #fff; font-size: 15px; }
 .form-field textarea { min-height: 84px; resize: vertical; }
+/* iOS Safari gives native date/time inputs a fixed intrinsic width that
+   ignores width: 100%, so they spill out of narrow cards; it also centres
+   the value and collapses an empty field. Drop the native box and keep the
+   value left-aligned like the other fields. */
+.form-field input[type="date"], .form-field input[type="time"], .form-field input[type="datetime-local"] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; }
+.form-field input::-webkit-date-and-time-value { min-height: 1.4em; text-align: left; }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #7f9583; box-shadow: 0 0 0 3px rgba(32,58,47,.08); }
 .form-field input:disabled, .form-field select:disabled { color: var(--muted); background: var(--soft); }
 .field-hint { color: var(--faint); font-size: 12px; }
@@ -679,6 +685,12 @@ h1 { font-size: 38px; line-height: 1.1; }
   .history-item { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px; }
   .history-undo { width: 100%; }
   .table-grid { grid-template-columns: 1fr; }
+  /* A guest card's name shares its row with the badges and note: let those
+     drop below the name instead of squeezing it into a narrow column. */
+  .records-table td.cell-name { flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; }
+  .records-table td.cell-name .record-note { flex-basis: 100%; max-width: none; }
+  .ceremony-guests-heading { flex-direction: column; align-items: stretch; }
+  .ceremony-guests-heading .button { width: 100%; }
 
   /* Dialogs become full-screen sheets with the buttons always in reach. */
   .editor-dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
