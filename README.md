@@ -199,7 +199,8 @@ The version only goes up when a PR is merged into `main`. Once CI passes, the me
 | labelled `major` | major: `v1.4.2` → `v2.0.0` |
 | from a `hotfix/…` or `bugfix/…` branch | patch: `v1.4.2` → `v1.4.3` |
 | from a `dependabot/…` branch | patch |
-| from any other branch | minor: `v1.4.2` → `v1.5.0` |
+| from a `feature/…` (or any other) branch | minor: `v1.4.2` → `v1.5.0` |
+| from a `quiet/…` branch (docs, `.github/` workflows and config) | none, and CI skips the tests |
 
 Use `major` for changes that break something for whoever uses the app or its data: removing a feature, an API change that old clients can't follow, a data migration that can't be undone. A `## X.Y.Z` section in `CHANGELOG.md` goes at the top of that version's release notes. See `.github/workflows/version.yml`.
 

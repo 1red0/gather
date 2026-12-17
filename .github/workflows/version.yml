@@ -8,7 +8,8 @@ name: Version
 #   - PR labelled "major"              -> major  v1.4.2 -> v2.0.0
 #   - hotfix/* or bugfix/* branch      -> patch  v1.4.2 -> v1.4.3
 #   - dependabot/* branch              -> patch
-#   - any other branch                 -> minor  v1.4.2 -> v1.5.0
+#   - feature/* or any other branch    -> minor  v1.4.2 -> v1.5.0
+#   - quiet/* branch (docs, .github/)  -> no new version
 # Only merges of a PR into main raise the version; a push to main that isn't
 # a PR merge is left alone.
 #
@@ -85,6 +86,11 @@ jobs:
             exit 0
           fi
           [[ "$labels" == "-" ]] && labels=""
+          if [[ "$branch" == quiet/* ]]; then
+            echo "PR #$pr is from $branch (no app changes), so the version stays."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
 
           if [[ "$first" == true ]]; then
             next="$current"
