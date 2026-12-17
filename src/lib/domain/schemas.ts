@@ -1,0 +1,200 @@
+import { z } from "zod";
+
+import {
+  ATTIRE_TYPES,
+  DECORATION_TYPES,
+  DRINKS_PRICE_MODES,
+  ENTERTAINMENT_TYPES,
+  GUEST_SIDES,
+  GUEST_TYPES,
+  MENU_TYPES,
+  PHOTO_VIDEO_TYPES,
+  RSVP_STATUSES,
+  TABLE_CAPACITY,
+  TABLE_TYPES,
+  isCoupleType,
+} from "./enums";
+
+// ---------------------------------------------------------------------------
+// Shared field rules
+// ---------------------------------------------------------------------------
+
+/** Common phone formatting is allowed; 7-15 digits are required. */
+export const phoneSchema = z
+  .string()
+  .trim()
+  .refine((value) => /^\+?[0-9().\s-]+$/.test(value), "Phone number contains unsupported characters")
+  .refine((value) => {
+    const digits = value.replace(/\D/g, "").length;
+    return digits >= 7 && digits <= 15;
+  }, "Phone number must contain between 7 and 15 digits");
+
+const requiredText = z.string().trim().min(1, "Must not be empty");
+const optionalText = z.string().trim().nullish().transform((value) => value || null);
+const optionalPhone = phoneSchema.nullish().transform((value) => value ?? null);
+const optionalEmail = z.email().nullish().transform((value) => value ?? null);
+const optionalMoney = z.number().finite().min(0).nullish().transform((value) => value ?? null);
+const optionalCount = z.number().int().min(0).nullish().transform((value) => value ?? null);
+const optionalId = z.number().int().positive().nullish().transform((value) => value ?? null);
+
+/**
+ * Turns a create schema's shape into an update shape: every field becomes
+ * optional, and only fields present in the request body are returned.
+ * Shapes passed here must not contain `.default(...)`: a default would be
+ * applied to absent fields and overwrite stored values on PATCH.
+ */
+function updateShape<T extends z.ZodRawShape>(shape: T) {
+  return Object.fromEntries(
+    Object.entries(shape).map(([key, schema]) => [key, (schema as z.ZodType).optional()]),
+  ) as unknown as { [K in keyof T]: z.ZodOptional<T[K]> };
+}
+
+// ---------------------------------------------------------------------------
+// Guests
+// ---------------------------------------------------------------------------
+
+export const guestPartnerCreateSchema = z.strictObject({
+  name: requiredText,
+  phone: optionalPhone,
+  menu_type: z.enum(MENU_TYPES),
+});
+
+export const guestCreateSchema = z
+  .strictObject({
+    name: requiredText,
+    guest_type: z.enum(GUEST_TYPES),
+    guest_side: z.enum(GUEST_SIDES),
+    phone: optionalPhone,
+    partner_id: optionalId,
+    plus_one: z.boolean().default(false),
+    rsvp_status: z.enum(RSVP_STATUSES).default("pending"),
+    table_id: optionalId,
+    menu_type: z.enum(MENU_TYPES),
+    partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
+  })
+  .superRefine((guest, ctx) => {
+    if (!guest.plus_one && guest.partner_id !== null) {
+      ctx.addIssue({ code: "custom", message: "partner_id must be null when plus_one is false" });
+    }
+    if (isCoupleType(guest.guest_type) !== (guest.guest_side === "none")) {
+      ctx.addIssue({
+        code: "custom",
+        message: "Bride and groom guests must use the no-side value; other guests require a side",
+      });
+    }
+  });
+
+export const guestUpdateSchema = z.strictObject({
+  name: requiredText.nullish(),
+  guest_type: z.enum(GUEST_TYPES).nullish(),
+  guest_side: z.enum(GUEST_SIDES).nullish(),
+  phone: phoneSchema.nullish(),
+  table_id: z.number().int().positive().nullish(),
+  menu_type: z.enum(MENU_TYPES).nullish(),
+});
+
+export const guestPartnerAssignmentSchema = z
+  .strictObject({
+    partner_guest_id: optionalId,
+    new_partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
+  })
+  .refine(
+    (value) => (value.partner_guest_id === null) !== (value.new_partner === null),
+    "Provide either an existing partner guest ID or new partner details",
+  );
+
+export const guestRsvpUpdateSchema = z.strictObject({
+  status: z.enum(RSVP_STATUSES),
+});
+
+export type GuestCreate = z.infer<typeof guestCreateSchema>;
+export type GuestUpdate = z.infer<typeof guestUpdateSchema>;
+export type GuestPartnerCreate = z.infer<typeof guestPartnerCreateSchema>;
+export type GuestPartnerAssignment = z.infer<typeof guestPartnerAssignmentSchema>;
+
+// ---------------------------------------------------------------------------
+// Tables
+// ---------------------------------------------------------------------------
+
+export const tableCreateSchema = z
+  .strictObject({
+    name: optionalText,
+    table_type: z.enum(TABLE_TYPES).default("guests_10"),
+    capacity: z.number().int().positive().optional(),
+  })
+  .transform((table, ctx) => {
+    const expected = TABLE_CAPACITY[table.table_type];
+    if (table.capacity !== undefined && table.capacity !== expected) {
+      ctx.addIssue({ code: "custom", message: `${table.table_type} tables have a fixed capacity of ${expected}` });
+      return z.NEVER;
+    }
+    return { ...table, capacity: expected };
+  });
+
+export const tableUpdateSchema = z.strictObject({
+  name: z.string().trim().nullish(),
+  table_type: z.enum(TABLE_TYPES).nullish(),
+  capacity: z.number().int().positive().nullish(),
+});
+
+export type TableCreate = z.infer<typeof tableCreateSchema>;
+export type TableUpdate = z.infer<typeof tableUpdateSchema>;
+
+// ---------------------------------------------------------------------------
+// Vendors and items
+// ---------------------------------------------------------------------------
+
+const venueShape = {
+  name: requiredText,
+  address: optionalText,
+  contact_email: optionalEmail,
+  contact_phone: optionalText,
+  contact_website: optionalText,
+  capacity: optionalCount,
+  price_menu_standard: optionalMoney,
+  price_menu_vegetarian: optionalMoney,
+  price_drinks: optionalMoney,
+  drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
+};
+export const venueCreateSchema = z.strictObject({
+  ...venueShape,
+  drinks_price_mode: venueShape.drinks_price_mode.default("fixed_per_person"),
+});
+export const venueUpdateSchema = z.strictObject(updateShape(venueShape));
+
+const attireShape = {
+  attire_type: z.enum(ATTIRE_TYPES),
+  description: optionalText,
+  price: optionalMoney,
+};
+export const attireCreateSchema = z.strictObject(attireShape);
+export const attireUpdateSchema = z.strictObject(updateShape(attireShape));
+
+const decorationShape = {
+  name: requiredText,
+  description: optionalText,
+  price: optionalMoney,
+  quantity: optionalCount,
+  decoration_type: z.enum(DECORATION_TYPES),
+};
+export const decorationCreateSchema = z.strictObject(decorationShape);
+export const decorationUpdateSchema = z.strictObject(updateShape(decorationShape));
+
+const entertainmentShape = {
+  type: z.enum(ENTERTAINMENT_TYPES),
+  description: optionalText,
+  price: optionalMoney,
+};
+export const entertainmentCreateSchema = z.strictObject(entertainmentShape);
+export const entertainmentUpdateSchema = z.strictObject(updateShape(entertainmentShape));
+
+const photoVideoShape = {
+  type: z.enum(PHOTO_VIDEO_TYPES),
+  description: optionalText,
+  contact_email: optionalEmail,
+  contact_phone: optionalText,
+  contact_website: optionalText,
+  price: optionalMoney,
+};
+export const photoVideoCreateSchema = z.strictObject(photoVideoShape);
+export const photoVideoUpdateSchema = z.strictObject(updateShape(photoVideoShape));

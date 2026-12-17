@@ -1,0 +1,39 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+# Project guidelines
+
+## Structure
+
+- `src/app/api/v1/**/route.ts` are thin: parse params/body, call a service, wrap with `respond()` from `src/lib/http.ts`. Keep URL paths stable; they are the public API contract (shared with the old FastAPI version).
+- Business rules live in `src/lib/services/`. Guests and tables have dedicated services; plain CRUD resources are configured in `simple-resource.ts`.
+- Validation lives in `src/lib/domain/schemas.ts` (zod, `strictObject` so unknown fields are rejected). Enums and fixed rules live in `src/lib/domain/enums.ts`.
+- The UI is client components in `src/components/`, fed by the API. Resource screens are driven by the config in `src/lib/client/resources.ts`.
+
+## Database
+
+- One code path for SQLite and PostgreSQL via Kysely. `DATABASE_URL` picks the dialect (`src/lib/db/config.ts`). Use `getDb()` from `src/lib/db`; never create another Kysely instance in app code.
+- Write SQL that runs on both: no `ilike` (use `lower(...) like ... escape`), no dialect-specific types in queries. Booleans are stored as 0/1 on SQLite: write `0 | 1`, read with `Boolean()`. `count()` returns a string on Postgres: wrap it in `Number()`.
+- Schema changes: add a new entry to `buildMigrations()` in `src/lib/db/migrations.ts` and branch on `dialect` only where the DDL differs. Never edit a migration that has already run.
+- Multi-row changes (guest pairing, deletes) run inside `db.transaction()`; throwing an `HttpError` rolls the change back.
+- Update schemas must not use `.default()`. A default would overwrite stored values on PATCH.
+
+## Verification
+
+- `pnpm test` (SQLite) and `TEST_DATABASE_URL=postgres://… pnpm test` (Postgres; `pnpm db:postgres` provides one, use a separate `_test` database because it is wiped).
+- `pnpm lint`, `pnpm typecheck`, `pnpm build` before finishing.

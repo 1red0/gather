@@ -1,0 +1,24 @@
+/** SVG symbols used by the navigation; render once, reference with <NavIcon>. */
+export function IconLibrary() {
+  return (
+    <svg className="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="icon-dashboard" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1" /><rect x="13.5" y="3.5" width="7" height="7" rx="1" /><rect x="3.5" y="13.5" width="7" height="7" rx="1" /><rect x="13.5" y="13.5" width="7" height="7" rx="1" /></symbol>
+      <symbol id="icon-expenses" viewBox="0 0 24 24"><path d="M12 3v18M17 7.5c-.6-1.2-2-2-4.2-2-2.5 0-4.1 1.2-4.1 3s1.5 2.6 4.2 3.1 4.2 1.3 4.2 3.2-1.7 3.2-4.4 3.2c-2.2 0-3.9-.8-4.8-2.2" /></symbol>
+      <symbol id="icon-guests" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19v-1.3a5.5 5.5 0 0 1 11 0V19zM16 5.2a3.2 3.2 0 0 1 0 6.2M17 14a4.8 4.8 0 0 1 3.5 4.6V19h-3" /></symbol>
+      <symbol id="icon-tables" viewBox="0 0 24 24"><path d="M4 8h16l-1.2 5H5.2L4 8zM7 13v6M17 13v6M3 19h18M8 5h8" /></symbol>
+      <symbol id="icon-venues" viewBox="0 0 24 24"><path d="M3.5 20.5h17M5 20V8l7-4 7 4v12M9 20v-5h6v5M8.5 9.5h.1M12 9.5h.1M15.5 9.5h.1" /></symbol>
+      <symbol id="icon-attire" viewBox="0 0 24 24"><path d="m9 4 3 2 3-2 3 3-2.2 3 2.7 9H5.5l2.7-9L6 7zM9 4l3 6 3-6M8 10h8" /></symbol>
+      <symbol id="icon-decor" viewBox="0 0 24 24"><path d="M12 20c0-4.5-2.5-7-7-7 0 4.5 2.5 7 7 7zM12 20c0-7 3.3-11 8-11 0 5.5-3 9-8 11zM12 20V8M12 8c-2.8 0-4.5-1.8-4.5-4.5C10.2 3.5 12 5.2 12 8z" /></symbol>
+      <symbol id="icon-entertainment" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2M6 21a3 2.2 0 1 0 0-4.4A3 2.2 0 0 0 6 21zM17 19a3 2.2 0 1 0 0-4.4A3 2.2 0 0 0 17 19z" /></symbol>
+      <symbol id="icon-photo" viewBox="0 0 24 24"><path d="M3.5 8h4l1.5-2h6l1.5 2h4v11h-17z" /><circle cx="12" cy="13.5" r="3.5" /><path d="M18 10h.1" /></symbol>
+    </svg>
+  );
+}
+
+export function NavIcon({ name }: { name: string }) {
+  return (
+    <svg className="nav-icon" aria-hidden="true">
+      <use href={`#icon-${name}`} />
+    </svg>
+  );
+}

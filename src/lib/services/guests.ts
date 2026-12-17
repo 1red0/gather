@@ -1,0 +1,451 @@
+import { sql, type Kysely } from "kysely";
+
+import type { Database, DB } from "@/lib/db";
+import {
+  isCoupleType,
+  oppositeCoupleType,
+  requiresConfirmedRsvp,
+  type GuestSide,
+  type GuestType,
+  type MenuType,
+  type RsvpStatus,
+} from "@/lib/domain/enums";
+import type { GuestCreate, GuestPartnerAssignment, GuestPartnerCreate, GuestUpdate } from "@/lib/domain/schemas";
+import { HttpError, notFound } from "@/lib/http";
+
+import { toGuest, type Guest } from "./guest-model";
+import { tableExists } from "./tables";
+
+export type { Guest } from "./guest-model";
+
+/*
+ * Guest rules (ported from the FastAPI version):
+ *
+ * - There is at most one bride and one groom. They are created as a pair,
+ *   are each other's plus-one, have side "none", and can't be unpaired.
+ * - Bride, groom and godparents always RSVP "yes" and sit at the single
+ *   wedding party table, which must exist before they are added.
+ * - A plus-one is another guest row. The guest who brings them holds
+ *   `partner_id`; the plus-one follows the guest's type, side, table and RSVP.
+ * - Deleting a guest also deletes their partner.
+ */
+
+type Executor = Kysely<Database>;
+
+const COUPLE_PAIR_ONLY = "The bride and groom can only be paired with each other";
+
+export async function getGuest(db: Executor, id: number, label = "Guest"): Promise<Guest> {
+  const row = await db.selectFrom("guests").selectAll().where("id", "=", id).executeTakeFirst();
+  if (!row) throw notFound(label);
+  return toGuest(row);
+}
+
+async function findGuest(db: Executor, id: number): Promise<Guest | null> {
+  const row = await db.selectFrom("guests").selectAll().where("id", "=", id).executeTakeFirst();
+  return row ? toGuest(row) : null;
+}
+
+/** The guest whose `partner_id` points at this guest, if any. */
+async function findPartnerOwner(db: Executor, guestId: number): Promise<Guest | null> {
+  const row = await db.selectFrom("guests").selectAll().where("partner_id", "=", guestId).executeTakeFirst();
+  return row ? toGuest(row) : null;
+}
+
+/** The guest linked to this one in either direction. */
+async function findLinkedGuest(db: Executor, guest: Guest): Promise<Guest | null> {
+  return guest.partner_id !== null ? findGuest(db, guest.partner_id) : findPartnerOwner(db, guest.id);
+}
+
+interface NewGuestValues {
+  name: string;
+  guest_type: GuestType;
+  guest_side: GuestSide;
+  phone: string | null;
+  menu_type: MenuType;
+  plus_one: boolean;
+  rsvp_status: RsvpStatus;
+  table_id: number | null;
+}
+
+async function insertGuest(db: Executor, values: NewGuestValues): Promise<Guest> {
+  const row = await db
+    .insertInto("guests")
+    .values({ ...values, partner_id: null, plus_one: values.plus_one ? 1 : 0 })
+    .returningAll()
+    .executeTakeFirstOrThrow();
+  return toGuest(row);
+}
+
+async function saveGuest(db: Executor, guest: Guest): Promise<void> {
+  const { id, ...values } = guest;
+  await db
+    .updateTable("guests")
+    .set({ ...values, plus_one: values.plus_one ? 1 : 0 })
+    .where("id", "=", id)
+    .execute();
+}
+
+async function ensureUniqueCoupleType(db: Executor, type: GuestType, excludeGuestId?: number): Promise<void> {
+  if (!isCoupleType(type)) return;
+  let query = db.selectFrom("guests").select("id").where("guest_type", "=", type);
+  if (excludeGuestId !== undefined) query = query.where("id", "!=", excludeGuestId);
+  if (await query.executeTakeFirst()) {
+    throw new HttpError(409, `Only one ${type} can be added`);
+  }
+}
+
+async function getWeddingPartyTableId(db: Executor): Promise<number> {
+  const table = await db
+    .selectFrom("tables")
+    .select("id")
+    .where("table_type", "=", "wedding_party")
+    .executeTakeFirst();
+  if (!table) {
+    throw new HttpError(409, "A Wedding Party table must exist before seating the couple or godparents");
+  }
+  return table.id;
+}
+
+/**
+ * Links `guest` (who brings the plus-one) with `partner`, aligning the
+ * partner's type, side, table and RSVP with the guest. Mutates both.
+ */
+function linkGuestRecords(guest: Guest, partner: Guest, weddingPartyTableId: number | null): void {
+  const roles = new Set([guest.guest_type, partner.guest_type]);
+  const couplePair = roles.has("bride") && roles.has("groom");
+  const godparentPair = roles.has("godparent");
+  if ((isCoupleType(guest.guest_type) || isCoupleType(partner.guest_type)) && !couplePair) {
+    throw new HttpError(422, COUPLE_PAIR_ONLY);
+  }
+
+  guest.plus_one = true;
+  guest.partner_id = partner.id;
+  partner.table_id = couplePair || godparentPair ? weddingPartyTableId : guest.table_id;
+  const rsvp = requiresConfirmedRsvp(guest.guest_type) ? "yes" : guest.rsvp_status;
+  guest.rsvp_status = rsvp;
+  partner.rsvp_status = rsvp;
+
+  if (couplePair) {
+    guest.guest_side = "none";
+    partner.guest_side = "none";
+    guest.rsvp_status = "yes";
+    partner.rsvp_status = "yes";
+    partner.plus_one = true;
+    partner.partner_id = guest.id;
+  } else if (godparentPair) {
+    const sharedSide = guest.guest_type === "godparent" ? guest.guest_side : partner.guest_side;
+    guest.guest_type = "godparent";
+    partner.guest_type = "godparent";
+    guest.guest_side = sharedSide;
+    partner.guest_side = sharedSide;
+    guest.table_id = weddingPartyTableId;
+    guest.rsvp_status = "yes";
+    partner.rsvp_status = "yes";
+    partner.plus_one = false;
+    partner.partner_id = null;
+  } else {
+    partner.guest_type = guest.guest_type;
+    partner.guest_side = guest.guest_side;
+    partner.plus_one = false;
+    partner.partner_id = null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Queries
+// ---------------------------------------------------------------------------
+
+export async function listGuests(
+  db: DB,
+  options: {
+    offset: number;
+    limit: number;
+    guestType?: GuestType;
+    guestSide?: GuestSide;
+    menuType?: MenuType;
+  },
+): Promise<Guest[]> {
+  let query = db.selectFrom("guests").selectAll();
+  if (options.guestType) query = query.where("guest_type", "=", options.guestType);
+  if (options.guestSide) query = query.where("guest_side", "=", options.guestSide);
+  if (options.menuType) query = query.where("menu_type", "=", options.menuType);
+  const rows = await query.orderBy("id").offset(options.offset).limit(options.limit).execute();
+  return rows.map(toGuest);
+}
+
+/** Case-insensitive substring search on the guest name. */
+export async function searchGuestsByName(db: DB, term: string): Promise<Guest[]> {
+  const search = term.trim().toLowerCase();
+  if (!search) return [];
+  const pattern = `%${search.replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+  const rows = await db
+    .selectFrom("guests")
+    .selectAll()
+    // Postgres and SQLite both accept an explicit ESCAPE character.
+    .where(sql<boolean>`lower(name) like ${pattern} escape '\\'`)
+    .orderBy("id")
+    .limit(1000)
+    .execute();
+  return rows.map(toGuest);
+}
+
+export async function findGuestByExactName(db: DB, name: string): Promise<Guest> {
+  const row = await db.selectFrom("guests").selectAll().where("name", "=", name).orderBy("id").executeTakeFirst();
+  if (!row) throw notFound("Guest");
+  return toGuest(row);
+}
+
+// ---------------------------------------------------------------------------
+// Commands
+// ---------------------------------------------------------------------------
+
+export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
+  return db.transaction().execute(async (trx) => {
+    if (input.partner_id !== null) {
+      throw new HttpError(422, "partner_id is assigned automatically");
+    }
+    if (isCoupleType(input.guest_type) && (!input.plus_one || input.partner === null)) {
+      throw new HttpError(422, "The bride and groom must be created as a pair");
+    }
+    await ensureUniqueCoupleType(trx, input.guest_type);
+    if (input.plus_one !== (input.partner !== null)) {
+      throw new HttpError(422, "plus_one must be true exactly when partner details are provided");
+    }
+
+    const special = requiresConfirmedRsvp(input.guest_type);
+    const weddingPartyTableId = special ? await getWeddingPartyTableId(trx) : null;
+    const tableId = special ? weddingPartyTableId : input.table_id;
+    if (tableId !== null && !(await tableExists(trx, tableId))) {
+      throw new HttpError(422, "Selected table does not exist");
+    }
+
+    const guest = await insertGuest(trx, {
+      name: input.name,
+      guest_type: input.guest_type,
+      guest_side: input.guest_side,
+      phone: input.phone,
+      menu_type: input.menu_type,
+      plus_one: input.plus_one,
+      rsvp_status: special ? "yes" : input.rsvp_status,
+      table_id: tableId,
+    });
+
+    if (input.partner !== null) {
+      const couple = isCoupleType(input.guest_type);
+      const partnerType = couple ? oppositeCoupleType(input.guest_type) : input.guest_type;
+      const partnerSide = couple ? "none" : input.guest_side;
+      await ensureUniqueCoupleType(trx, partnerType);
+      const partner = await insertGuest(trx, {
+        ...input.partner,
+        guest_type: partnerType,
+        guest_side: partnerSide,
+        plus_one: false,
+        rsvp_status: requiresConfirmedRsvp(partnerType) ? "yes" : "pending",
+        table_id: tableId,
+      });
+      linkGuestRecords(guest, partner, weddingPartyTableId);
+      await saveGuest(trx, guest);
+      await saveGuest(trx, partner);
+    }
+
+    return getGuest(trx, guest.id);
+  });
+}
+
+export async function assignGuestPartner(db: DB, guestId: number, assignment: GuestPartnerAssignment): Promise<Guest> {
+  return db.transaction().execute(async (trx) => {
+    const guest = await getGuest(trx, guestId);
+    let weddingPartyTableId: number | null = null;
+    if (requiresConfirmedRsvp(guest.guest_type)) {
+      weddingPartyTableId = await getWeddingPartyTableId(trx);
+      guest.table_id = weddingPartyTableId;
+    }
+
+    let partner: Guest;
+    if (assignment.partner_guest_id !== null) {
+      partner = await getGuest(trx, assignment.partner_guest_id, "Plus-one guest");
+    } else {
+      const newPartner = assignment.new_partner as GuestPartnerCreate;
+      const couple = isCoupleType(guest.guest_type);
+      const partnerType = couple ? oppositeCoupleType(guest.guest_type) : guest.guest_type;
+      if (couple) await ensureUniqueCoupleType(trx, partnerType);
+      partner = await insertGuest(trx, {
+        ...newPartner,
+        guest_type: partnerType,
+        guest_side: couple ? "none" : guest.guest_side,
+        plus_one: false,
+        rsvp_status: guest.rsvp_status,
+        table_id: weddingPartyTableId ?? guest.table_id,
+      });
+    }
+
+    if (guest.id === partner.id) {
+      throw new HttpError(422, "A guest cannot be their own plus-one");
+    }
+    if (guest.partner_id === partner.id && partner.partner_id === guest.id) {
+      return guest;
+    }
+    if (guest.partner_id !== null) {
+      throw new HttpError(409, "Guest already has a plus-one");
+    }
+    if (await findPartnerOwner(trx, guest.id)) {
+      throw new HttpError(409, "Guest is already another guest's plus-one");
+    }
+    if (partner.partner_id !== null || partner.plus_one || (await findPartnerOwner(trx, partner.id))) {
+      throw new HttpError(409, "Selected guest is already paired");
+    }
+    if (requiresConfirmedRsvp(partner.guest_type)) {
+      weddingPartyTableId = await getWeddingPartyTableId(trx);
+      guest.table_id = weddingPartyTableId;
+    }
+
+    if (isCoupleType(guest.guest_type)) {
+      const expectedPartnerType = oppositeCoupleType(guest.guest_type);
+      if (partner.guest_type !== expectedPartnerType) throw new HttpError(422, COUPLE_PAIR_ONLY);
+      await ensureUniqueCoupleType(trx, guest.guest_type, guest.id);
+      await ensureUniqueCoupleType(trx, expectedPartnerType, partner.id);
+    } else if (isCoupleType(partner.guest_type)) {
+      throw new HttpError(422, COUPLE_PAIR_ONLY);
+    }
+
+    linkGuestRecords(guest, partner, weddingPartyTableId);
+    await saveGuest(trx, guest);
+    await saveGuest(trx, partner);
+    return getGuest(trx, guest.id);
+  });
+}
+
+export async function removeGuestPartner(db: DB, guestId: number): Promise<{ ok: true }> {
+  await db.transaction().execute(async (trx) => {
+    const guest = await getGuest(trx, guestId);
+    if (isCoupleType(guest.guest_type)) {
+      throw new HttpError(409, "The bride and groom must remain paired");
+    }
+    if (guest.partner_id !== null) {
+      await saveGuest(trx, { ...guest, partner_id: null, plus_one: false });
+      return;
+    }
+    const owner = await findPartnerOwner(trx, guest.id);
+    if (owner) {
+      await saveGuest(trx, { ...owner, partner_id: null, plus_one: false });
+    } else {
+      await saveGuest(trx, { ...guest, plus_one: false });
+    }
+  });
+  return { ok: true };
+}
+
+/** Sets a guest's RSVP; their linked partner gets the same answer. */
+export async function updateGuestRsvp(db: DB, guestId: number, status: RsvpStatus): Promise<Guest> {
+  return db.transaction().execute(async (trx) => {
+    const guest = await getGuest(trx, guestId);
+    const special = requiresConfirmedRsvp(guest.guest_type);
+    if (special && status !== "yes") {
+      throw new HttpError(422, "Bride, groom, and godparent RSVP is always yes");
+    }
+    guest.rsvp_status = special ? "yes" : status;
+    if (special) guest.table_id = await getWeddingPartyTableId(trx);
+    await saveGuest(trx, guest);
+
+    const linked = await findLinkedGuest(trx, guest);
+    if (linked) {
+      linked.rsvp_status = status;
+      if (special) linked.table_id = guest.table_id;
+      await saveGuest(trx, linked);
+    }
+    return getGuest(trx, guest.id);
+  });
+}
+
+export async function updateGuest(db: DB, guestId: number, update: GuestUpdate): Promise<Guest> {
+  return db.transaction().execute(async (trx) => {
+    const guest = await getGuest(trx, guestId);
+
+    const changes = Object.fromEntries(
+      Object.entries(update).filter(([, value]) => value !== undefined),
+    ) as Partial<Record<keyof GuestUpdate, unknown>>;
+    for (const field of ["name", "guest_type", "guest_side", "menu_type"] as const) {
+      if (field in changes && changes[field] === null) {
+        throw new HttpError(422, "Guest fields cannot be null");
+      }
+    }
+    const has = (field: keyof GuestUpdate) => field in changes;
+
+    if (update.table_id != null && !(await tableExists(trx, update.table_id))) {
+      throw new HttpError(422, "Selected table does not exist");
+    }
+
+    const placementChanged = has("table_id") || has("guest_type") || has("guest_side");
+    const linked = isCoupleType(guest.guest_type) || placementChanged ? await findLinkedGuest(trx, guest) : null;
+
+    const targetType = update.guest_type ?? guest.guest_type;
+    const targetSide = update.guest_side ?? guest.guest_side;
+    const special = requiresConfirmedRsvp(targetType);
+    if (isCoupleType(guest.guest_type) && targetType !== guest.guest_type) {
+      throw new HttpError(409, "The bride and groom roles cannot be changed after pairing");
+    }
+    if (isCoupleType(targetType)) {
+      if (targetSide !== "none") throw new HttpError(422, "Bride and groom guests must have no side");
+      if (!linked) throw new HttpError(409, "Pair the bride and groom before assigning a couple role");
+      const expectedPartnerType = oppositeCoupleType(targetType);
+      if (linked.guest_type !== expectedPartnerType) {
+        throw new HttpError(409, "The bride and groom must remain paired with each other");
+      }
+      await ensureUniqueCoupleType(trx, targetType, guest.id);
+      await ensureUniqueCoupleType(trx, expectedPartnerType, linked.id);
+    } else if (targetSide === "none") {
+      throw new HttpError(422, "No side is reserved for bride and groom guests");
+    }
+
+    let tableId = has("table_id") ? (update.table_id ?? null) : guest.table_id;
+    if (special) {
+      const weddingPartyTableId = await getWeddingPartyTableId(trx);
+      if (has("table_id") && tableId !== weddingPartyTableId) {
+        throw new HttpError(422, "Bride, groom, and godparents must use the Wedding Party table");
+      }
+      tableId = weddingPartyTableId;
+    }
+
+    if (update.name != null) guest.name = update.name;
+    if (has("phone")) guest.phone = update.phone ?? null;
+    if (update.menu_type != null) guest.menu_type = update.menu_type;
+    guest.guest_type = targetType;
+    guest.guest_side = targetSide;
+    if (has("table_id") || special) guest.table_id = tableId;
+    if (special) guest.rsvp_status = "yes";
+    await saveGuest(trx, guest);
+
+    // As in the Python version, special guests always resync their partner.
+    if (linked && (placementChanged || special)) {
+      if (has("table_id") || special) linked.table_id = tableId;
+      if (isCoupleType(targetType)) {
+        linked.guest_type = oppositeCoupleType(targetType);
+        linked.guest_side = "none";
+        linked.rsvp_status = "yes";
+        linked.table_id = tableId;
+      } else if (targetType === "godparent") {
+        linked.guest_type = "godparent";
+        linked.guest_side = targetSide;
+        linked.rsvp_status = "yes";
+        linked.table_id = tableId;
+      } else {
+        if (has("guest_type")) linked.guest_type = targetType;
+        if (has("guest_side")) linked.guest_side = targetSide;
+      }
+      await saveGuest(trx, linked);
+    }
+
+    return getGuest(trx, guest.id);
+  });
+}
+
+/** Deletes a guest together with their linked partner. */
+export async function deleteGuest(db: DB, guestId: number): Promise<{ ok: true }> {
+  await db.transaction().execute(async (trx) => {
+    const guest = await getGuest(trx, guestId);
+    const linked = await findLinkedGuest(trx, guest);
+    const ids = linked ? [guest.id, linked.id] : [guest.id];
+    await trx.deleteFrom("guests").where("id", "in", ids).execute();
+  });
+  return { ok: true };
+}

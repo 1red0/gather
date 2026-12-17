@@ -1,0 +1,47 @@
+export const GUEST_TYPES = ["family", "friend", "godparent", "bride", "groom"] as const;
+export const GUEST_SIDES = ["bride", "groom", "both", "none"] as const;
+export const MENU_TYPES = ["standard", "vegetarian"] as const;
+export const RSVP_STATUSES = ["yes", "no", "pending"] as const;
+export const TABLE_TYPES = ["guests_8", "guests_10", "parents", "wedding_party"] as const;
+export const DRINKS_PRICE_MODES = ["fixed_per_person", "average_per_person"] as const;
+export const ATTIRE_TYPES = ["bride", "groom", "common"] as const;
+export const DECORATION_TYPES = ["flowers", "lighting", "tableware", "furniture", "other"] as const;
+export const ENTERTAINMENT_TYPES = ["music", "objects", "other"] as const;
+export const PHOTO_VIDEO_TYPES = ["photography", "videography", "other"] as const;
+
+export type GuestType = (typeof GUEST_TYPES)[number];
+export type GuestSide = (typeof GUEST_SIDES)[number];
+export type MenuType = (typeof MENU_TYPES)[number];
+export type RsvpStatus = (typeof RSVP_STATUSES)[number];
+export type TableType = (typeof TABLE_TYPES)[number];
+export type DrinksPriceMode = (typeof DRINKS_PRICE_MODES)[number];
+export type AttireType = (typeof ATTIRE_TYPES)[number];
+export type DecorationType = (typeof DECORATION_TYPES)[number];
+export type EntertainmentType = (typeof ENTERTAINMENT_TYPES)[number];
+export type PhotoVideoType = (typeof PHOTO_VIDEO_TYPES)[number];
+
+/** Every table type has a fixed number of seats. */
+export const TABLE_CAPACITY: Record<TableType, number> = {
+  guests_8: 8,
+  guests_10: 10,
+  parents: 4,
+  wedding_party: 4,
+};
+
+/** Table types of which only one may exist. */
+export const SINGLE_TABLE_TYPES: readonly TableType[] = ["parents", "wedding_party"];
+
+export const COUPLE_TYPES: readonly GuestType[] = ["bride", "groom"];
+
+export function isCoupleType(type: GuestType): boolean {
+  return COUPLE_TYPES.includes(type);
+}
+
+/** Bride, groom and godparents always attend and sit at the wedding party table. */
+export function requiresConfirmedRsvp(type: GuestType): boolean {
+  return type === "bride" || type === "groom" || type === "godparent";
+}
+
+export function oppositeCoupleType(type: GuestType): GuestType {
+  return type === "bride" ? "groom" : "bride";
+}

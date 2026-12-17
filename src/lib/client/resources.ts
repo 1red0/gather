@@ -1,0 +1,210 @@
+export type Choice = readonly [value: string, label: string];
+
+export const enumChoices = {
+  guest_type: [["family", "Family"], ["friend", "Friend"], ["godparent", "Godparent"], ["bride", "Bride"], ["groom", "Groom"]],
+  guest_side: [["bride", "Bride's side"], ["groom", "Groom's side"], ["both", "Both sides"], ["none", "No side"]],
+  menu_type: [["standard", "Standard"], ["vegetarian", "Vegetarian"]],
+  rsvp_status: [["yes", "Yes"], ["no", "No"], ["pending", "Awaiting reply"]],
+  drinks_price_mode: [["fixed_per_person", "Fixed per person · open bar"], ["average_per_person", "Estimated average per person"]],
+  table_type: [["guests_8", "Guests · 8 seats"], ["guests_10", "Guests · 10 seats"], ["parents", "Parents · 4 seats"], ["wedding_party", "Wedding party · 4 seats"]],
+  attire_type: [["bride", "Bride"], ["groom", "Groom"], ["common", "Shared"]],
+  decoration_type: [["flowers", "Flowers"], ["lighting", "Lighting"], ["tableware", "Tableware"], ["furniture", "Furniture"], ["other", "Other"]],
+  entertainment_type: [["music", "Music"], ["objects", "Objects"], ["other", "Other"]],
+  photo_video_type: [["photography", "Photography"], ["videography", "Videography"], ["other", "Other"]],
+} satisfies Record<string, Choice[]>;
+
+export interface FieldConfig {
+  name: string;
+  label: string;
+  kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "tel" | "email" | "url";
+  choices?: readonly Choice[];
+  required?: boolean;
+  wide?: boolean;
+  integer?: boolean;
+  step?: string;
+  default?: string | number | boolean;
+  /** Only shown when adding a record. */
+  createOnly?: boolean;
+}
+
+export type ResourceKey = "guests" | "tables" | "venues" | "attires" | "decorations" | "entertainments" | "photo-videos";
+
+export interface ResourceConfig {
+  key: ResourceKey;
+  title: string;
+  singular: string;
+  endpoint: string;
+  eyebrow: string;
+  description: string;
+  icon: string;
+  navLabel: string;
+  filter?: string;
+  filterLabel?: string;
+  filterOptions?: readonly Choice[];
+  columns: ReadonlyArray<readonly [field: string, label: string]>;
+  fields: FieldConfig[];
+  partnerFields?: FieldConfig[];
+}
+
+export const resources: Record<ResourceKey, ResourceConfig> = {
+  guests: {
+    key: "guests",
+    title: "Guests",
+    navLabel: "Guests",
+    icon: "guests",
+    singular: "guest",
+    endpoint: "/api/v1/guests",
+    eyebrow: "THE PEOPLE WHO MAKE IT YOURS",
+    description: "Keep your favorite people close and the details in order.",
+    filter: "guest_type",
+    filterLabel: "Guest type",
+    filterOptions: enumChoices.guest_type,
+    columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["table_id", "Table"]],
+    fields: [
+      { name: "name", label: "Full name", required: true },
+      { name: "guest_type", label: "Guest type", kind: "select", choices: enumChoices.guest_type, required: true },
+      { name: "guest_side", label: "Side", kind: "select", choices: enumChoices.guest_side, required: true },
+      { name: "menu_type", label: "Menu", kind: "select", choices: enumChoices.menu_type, required: true },
+      { name: "phone", label: "Phone", kind: "tel" },
+      { name: "table_id", label: "Table", kind: "select" },
+      { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },
+    ],
+    partnerFields: [
+      { name: "partner_name", label: "Full name", required: true },
+      { name: "partner_menu_type", label: "Menu", kind: "select", choices: enumChoices.menu_type, required: true },
+      { name: "partner_phone", label: "Phone", kind: "tel" },
+    ],
+  },
+  tables: {
+    key: "tables",
+    title: "Tables",
+    navLabel: "Tables",
+    icon: "tables",
+    singular: "table",
+    endpoint: "/api/v1/tables",
+    eyebrow: "A PLACE FOR EVERYONE",
+    description: "Keep the seating plan comfortable and easy to scan.",
+    columns: [["id", "Table"], ["name", "Name"], ["table_type", "Type"], ["capacity", "Seats"], ["available_seats", "Available seats"]],
+    fields: [
+      { name: "name", label: "Optional name" },
+      { name: "table_type", label: "Table type", kind: "select", choices: enumChoices.table_type, default: "guests_10", required: true },
+      { name: "capacity", label: "Seat capacity", kind: "number", integer: true, default: 10, required: true },
+    ],
+  },
+  venues: {
+    key: "venues",
+    title: "Venues",
+    navLabel: "Venues",
+    icon: "venues",
+    singular: "venue",
+    endpoint: "/api/v1/venues",
+    eyebrow: "FIND YOUR PLACE",
+    description: "Compare spaces, contacts, capacities, and menu costs.",
+    columns: [["venue_summary", "Venue"], ["capacity", "Capacity"], ["menu_pricing", "Menu rates"], ["drinks_pricing", "Drinks"], ["contact_summary", "Contact"]],
+    fields: [
+      { name: "name", label: "Venue name", required: true },
+      { name: "address", label: "Address", wide: true },
+      { name: "contact_email", label: "Contact email", kind: "email" },
+      { name: "contact_phone", label: "Contact phone", kind: "tel" },
+      { name: "contact_website", label: "Website", kind: "url", wide: true },
+      { name: "capacity", label: "Guest capacity", kind: "number", integer: true },
+      { name: "price_menu_standard", label: "Standard menu price (RON)", kind: "number", step: "0.01" },
+      { name: "price_menu_vegetarian", label: "Vegetarian menu price (RON)", kind: "number", step: "0.01" },
+      { name: "price_drinks", label: "Drinks price per person (RON)", kind: "number", step: "0.01" },
+      { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
+    ],
+  },
+  attires: {
+    key: "attires",
+    title: "Attire",
+    navLabel: "Attire",
+    icon: "attire",
+    singular: "attire item",
+    endpoint: "/api/v1/attires",
+    eyebrow: "THE LOOK AND FEEL",
+    description: "Track the outfits and details that bring the day together.",
+    filter: "attire_type",
+    filterLabel: "Attire type",
+    filterOptions: enumChoices.attire_type,
+    columns: [["attire_type", "For"], ["description", "Description"], ["price", "Price (RON)"]],
+    fields: [
+      { name: "attire_type", label: "For", kind: "select", choices: enumChoices.attire_type, required: true },
+      { name: "description", label: "Description", kind: "textarea", wide: true },
+      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+    ],
+  },
+  decorations: {
+    key: "decorations",
+    title: "Decor",
+    navLabel: "Decor",
+    icon: "decor",
+    singular: "decor item",
+    endpoint: "/api/v1/decorations",
+    eyebrow: "MAKE THE SPACE YOURS",
+    description: "Keep flowers, lighting, and finishing touches in one place.",
+    filter: "decoration_type",
+    filterLabel: "Decor type",
+    filterOptions: enumChoices.decoration_type,
+    columns: [["name", "Item"], ["decoration_type", "Category"], ["quantity", "Quantity"], ["price", "Unit price (RON)"]],
+    fields: [
+      { name: "name", label: "Item name", required: true },
+      { name: "decoration_type", label: "Category", kind: "select", choices: enumChoices.decoration_type, required: true },
+      { name: "description", label: "Description", kind: "textarea", wide: true },
+      { name: "quantity", label: "Quantity", kind: "number", integer: true },
+      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+    ],
+  },
+  entertainments: {
+    key: "entertainments",
+    title: "Entertainment",
+    navLabel: "Entertainment",
+    icon: "entertainment",
+    singular: "entertainment item",
+    endpoint: "/api/v1/entertainments",
+    eyebrow: "GIVE THE DAY ITS RHYTHM",
+    description: "Organize music and all the little moments in between.",
+    filter: "type",
+    filterLabel: "Entertainment type",
+    filterOptions: enumChoices.entertainment_type,
+    columns: [["type", "Category"], ["description", "Description"], ["price", "Price (RON)"]],
+    fields: [
+      { name: "type", label: "Category", kind: "select", choices: enumChoices.entertainment_type, required: true },
+      { name: "description", label: "Description", kind: "textarea", wide: true },
+      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+    ],
+  },
+  "photo-videos": {
+    key: "photo-videos",
+    title: "Photo + video",
+    navLabel: "Photo + video",
+    icon: "photo",
+    singular: "photo/video service",
+    endpoint: "/api/v1/photo-videos",
+    eyebrow: "SAVE THE GOOD PARTS",
+    description: "Keep creative teams, contact details, and pricing together.",
+    filter: "type",
+    filterLabel: "Service type",
+    filterOptions: enumChoices.photo_video_type,
+    columns: [["type", "Service"], ["description", "Description"], ["contact_email", "Email"], ["price", "Price (RON)"]],
+    fields: [
+      { name: "type", label: "Service type", kind: "select", choices: enumChoices.photo_video_type, required: true },
+      { name: "description", label: "Description", kind: "textarea", wide: true },
+      { name: "contact_email", label: "Contact email", kind: "email" },
+      { name: "contact_phone", label: "Contact phone", kind: "tel" },
+      { name: "contact_website", label: "Website", kind: "url", wide: true },
+      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+    ],
+  },
+};
+
+export const resourceKeys = Object.keys(resources) as ResourceKey[];
+
+export const TABLE_CAPACITY: Record<string, number> = { guests_8: 8, guests_10: 10, parents: 4, wedding_party: 4 };
+
+export function isCouple(type: unknown): boolean {
+  return type === "bride" || type === "groom";
+}
+
+export function isSpecialGuest(type: unknown): boolean {
+  return type === "bride" || type === "groom" || type === "godparent";
+}
