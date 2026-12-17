@@ -395,15 +395,15 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
                     <label className="form-field children-count-field">
                       <span>{t("Children coming")}</span>
                       <input
-                        type="number"
+                        type="text"
                         name="children_count"
-                        min={0}
-                        max={10}
-                        step={1}
                         inputMode="numeric"
+                        pattern="[0-9]*"
+                        maxLength={2}
                         value={String(values.children_count ?? "")}
-                        onChange={(event) => setValue("children_count", event.target.value)}
+                        onChange={(event) => setValue("children_count", event.target.value.replace(/\D/g, "").slice(0, 2))}
                       />
+                      <small className="field-hint">{t("Shown on their RSVP link; they can change it.")}</small>
                     </label>
                   )}
                   <small className="field-hint">
