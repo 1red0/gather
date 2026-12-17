@@ -13,6 +13,7 @@ import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
 import { NavIcon } from "./Icons";
 import { RecordEditor } from "./RecordEditor";
+import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
 import { useToast } from "./Toast";
 
 const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type"]);
@@ -232,6 +233,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [filterState, setFilterState] = useState<FilterState>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
+  const [linkShown, setLinkShown] = useState<{ name: string; url: string } | null>(null);
   const [savingRsvp, setSavingRsvp] = useState<number | null>(null);
   const [savingTask, setSavingTask] = useState<number | null>(null);
 
@@ -315,19 +317,37 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   }
 
   async function copyRsvpLink(guest: ApiRecord) {
-    try {
-      const { token } = await api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" });
-      const url = `${window.location.origin}/rsvp/${token}`;
+    // iPhone Safari only lets a page copy during the tap itself, not after a
+    // fetch. Handing the clipboard a promise of the link starts the copy now
+    // and fills it in once the link arrives.
+    const link = api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" })
+      .then(({ token }) => `${window.location.origin}/rsvp/${token}`);
+    let copied = false;
+    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
       try {
-        await navigator.clipboard.writeText(url);
-        showToast(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
+        await navigator.clipboard.write([
+          new ClipboardItem({ "text/plain": link.then((url) => new Blob([url], { type: "text/plain" })) }),
+        ]);
+        copied = true;
       } catch {
-        window.prompt(t("RSVP link for {name}:", { name: guest.name }), url);
+        // Not allowed here, or the link failed: handled below.
       }
-      reload();
+    }
+    let url: string;
+    try {
+      url = await link;
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not create the RSVP link."), true);
+      return;
     }
+    if (!copied) copied = await copyText(url);
+    if (copied) {
+      showToast(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
+    } else {
+      // Show the link with its own Copy and Share buttons, which work from a fresh tap.
+      setLinkShown({ name: String(guest.name), url });
+    }
+    reload();
   }
 
   async function deleteRecord(id: number) {
@@ -586,6 +606,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           }}
         />
       )}
+      {linkShown && <RsvpLinkDialog name={linkShown.name} url={linkShown.url} onClose={() => setLinkShown(null)} />}
     </section>
   );
 }
