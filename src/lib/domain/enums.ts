@@ -13,9 +13,20 @@ export const VENUE_TYPES = ["restaurant", "church", "city_hall"] as const;
 /** The ceremonies only some guests attend; everyone comes to the restaurant. */
 export const CEREMONIES = ["church", "city_hall"] as const;
 
+/** What a child eats: the children's menu, or one of the guests' menus. */
+export const CHILD_MENU_TYPES = ["child", "standard", "vegetarian"] as const;
+/** Children one invitation may bring. */
+export const MAX_CHILDREN = 10;
+
 export type GuestType = (typeof GUEST_TYPES)[number];
 export type GuestSide = (typeof GUEST_SIDES)[number];
 export type MenuType = (typeof MENU_TYPES)[number];
+export type ChildMenu = (typeof CHILD_MENU_TYPES)[number];
+
+/** One menu per child: keeps the chosen ones, fills the rest with the children's menu. */
+export function childMenusFor(count: number, menus: readonly ChildMenu[] = []): ChildMenu[] {
+  return Array.from({ length: count }, (_, index) => menus[index] ?? "child");
+}
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 export type TableType = (typeof TABLE_TYPES)[number];
 export type DrinksPriceMode = (typeof DRINKS_PRICE_MODES)[number];

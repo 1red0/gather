@@ -115,9 +115,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "attends_church", label: "Comes to the church", kind: "checkbox", default: false },
       { name: "attends_city_hall", label: "Comes to City Hall", kind: "checkbox", default: false },
       { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },
-      { name: "children_allowed", label: "May bring children", kind: "checkbox", default: false },
       { name: "children_count", label: "Children coming", kind: "number", integer: true, default: 0 },
-      { name: "plus_one_allowed", label: "May bring a plus-one (named on the RSVP link)", kind: "checkbox", default: false },
       { ...notesField, hint: "Only you see these; never shown on their RSVP link." },
     ],
     partnerFields: [

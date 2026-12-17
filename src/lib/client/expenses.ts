@@ -2,6 +2,7 @@ import type { ApiRecord } from "./api";
 import { t, tn } from "@/lib/i18n";
 
 import { choiceLabel } from "./resources";
+import { menuCounts } from "./seating";
 import type { ResourceKey } from "./resources";
 
 export type PlannerData = Record<ResourceKey, ApiRecord[]>;
@@ -77,7 +78,12 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
 
   const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
   const children = confirmed.reduce((sum, guest) => sum + Number(guest.children_count ?? 0), 0);
+  // Children eat the children's menu, or a standard or vegetarian one.
+  const menuCount = menuCounts(confirmed);
   const childrenLabel = (count: number) => tn(count, "{n} child", "{n} children");
+  /** "12 guests" or "12 guests + 2 children" when children eat this menu too. */
+  const withChildren = (kids: number) => (count: number) =>
+    kids ? t("{guests} + {children}", { guests: guestsLabel(count - kids), children: childrenLabel(kids) }) : guestsLabel(count);
   const guestsLabel = (count: number) => tn(count, "{n} guest", "{n} guests");
   const venues = [...data.venues].sort(
     (left, right) => VENUE_ORDER.indexOf(venueType(left)) - VENUE_ORDER.indexOf(venueType(right)) || left.id - right.id,
@@ -88,11 +94,11 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
       continue;
     }
     const menus: Array<[string, number, unknown, (count: number) => string]> = [
-      [t("Standard menus"), confirmed.filter((guest) => guest.menu_type === "standard").length, venue.price_menu_standard, guestsLabel],
-      [t("Vegetarian menus"), confirmed.filter((guest) => guest.menu_type === "vegetarian").length, venue.price_menu_vegetarian, guestsLabel],
+      [t("Standard menus"), menuCount.standard, venue.price_menu_standard, withChildren(menuCount.childrenStandard)],
+      [t("Vegetarian menus"), menuCount.vegetarian, venue.price_menu_vegetarian, withChildren(menuCount.childrenVegetarian)],
     ];
-    // Children get the children's menu, or the standard one while it has no price of its own.
-    if (children > 0) menus.push([t("Children's menus"), children, venue.price_menu_child ?? venue.price_menu_standard, childrenLabel]);
+    // The children's menu costs the standard one while it has no price of its own.
+    if (menuCount.child > 0) menus.push([t("Children's menus"), menuCount.child, venue.price_menu_child ?? venue.price_menu_standard, childrenLabel]);
     for (const [label, count, rate, countLabel] of menus) {
       add(
         "Venue",

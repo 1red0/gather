@@ -412,5 +412,24 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         }
       },
     },
+
+    // Each child gets a menu: the children's menu, standard or vegetarian
+    // (a JSON list, one entry per child). Children counted so far get the children's menu.
+    "2026_12_17_0013_children_menus": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("guests").addColumn("children_menus", "text").execute();
+        const rows = await db.selectFrom("guests").select(["id", "children_count"]).where("children_count", ">", 0).execute();
+        for (const row of rows) {
+          const menus = JSON.stringify(Array.from({ length: Number(row.children_count) }, () => "child"));
+          await db.updateTable("guests").set({ children_menus: menus }).where("id", "=", row.id).execute();
+        }
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("guests").dropColumn("children_menus").execute();
+      },
+    },
   };
 }

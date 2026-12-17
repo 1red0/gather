@@ -15,6 +15,7 @@ import {
 } from "@/lib/client/resources";
 import { t, tServer } from "@/lib/i18n";
 
+import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { GuestCombobox } from "./GuestCombobox";
 import { useToast } from "./Toast";
 
@@ -35,8 +36,6 @@ const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian
 /** Venue fields that only matter for the church and City Hall (a flat fee). */
 const CEREMONY_ONLY_FIELDS = new Set(["price"]);
 const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
-/** What a guest may bring along: children (counted as seats) and a plus-one they name on the RSVP link. */
-const BRINGS_FIELDS = new Set(["children_allowed", "children_count", "plus_one_allowed"]);
 
 function editorFields(config: ResourceConfig, editing: boolean): FieldConfig[] {
   return config.fields.filter((field) => !field.createOnly || !editing);
@@ -155,6 +154,9 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   const fields = editorFields(config, editing);
 
   const [values, setValues] = useState<Values>(() => initialValues(fields, record));
+  const [childMenus, setChildMenus] = useState<ChildMenu[]>(() =>
+    resizeMenus((record?.children_menus as ChildMenu[] | undefined) ?? [], Number(record?.children_count ?? 0)),
+  );
   const [tables, setTables] = useState<ApiRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -201,7 +203,6 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   const giftHolder = isGuests && record && partner && !isCouple(record.guest_type) && record.partner_id == null ? partner : undefined;
   const pairingNow = editing && isGuests && !partner && ((partnerMode === "existing" && Boolean(partnerGuestId)) || (partnerMode === "new" && Boolean(String(newPartner.name ?? "").trim())));
   const pickedPartner = partnerMode === "existing" && partnerGuestId ? records.find((item) => String(item.id) === partnerGuestId) : undefined;
-  const canAllowPlusOne = isGuests && !special && !bringsPlusOne && (!partner || Boolean(partner.added_by_rsvp));
 
   // ---- Derived table rules ------------------------------------------------
   const tableTypeChoices = choices("table_type").filter(([value]) => {
@@ -246,8 +247,6 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (isGuests && field.name === "plus_one") return bringsPlusOne;
     if (isGuests && CEREMONY_FIELDS.has(field.name) && special) return true;
     if (isGuests && field.name === "gift_amount" && giftHolder) return "";
-    if (isGuests && field.name === "children_count") return values.children_allowed ? values.children_count ?? "" : "0";
-    if (isGuests && field.name === "plus_one_allowed") return canAllowPlusOne && Boolean(values.plus_one_allowed);
     if (config.key === "tables" && field.name === "capacity") return String(fixedCapacity);
     return values[field.name] ?? "";
   }
@@ -287,7 +286,10 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     }
     // The plus-one's gift is the pair's, kept on their guest.
     if (giftHolder) delete payload.gift_amount;
-    if (isGuests) payload.children_count = values.children_allowed ? Number.parseInt(String(values.children_count ?? ""), 10) || 0 : 0;
+    if (isGuests) {
+      delete payload.children_count;
+      payload.children_menus = childMenus;
+    }
     return payload;
   }
 
@@ -388,53 +390,13 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
                   </small>
                 </div>
               )
-            ) : isGuests && BRINGS_FIELDS.has(field.name) ? (
-              field.name === "children_allowed" && (
-                <div key="brings" className="form-field is-wide" role="group" aria-labelledby="brings-label">
-                  <span id="brings-label">{t("Children and plus-one")}</span>
-                  <div className="ceremony-choice">
-                    <label className={`checkbox-field${values.children_allowed ? " is-checked" : ""}`}>
-                      <input
-                        type="checkbox"
-                        name="children_allowed"
-                        checked={Boolean(values.children_allowed)}
-                        onChange={(event) => setValue("children_allowed", event.target.checked)}
-                      />
-                      <span>{t("May bring children")}</span>
-                    </label>
-                    {canAllowPlusOne && (
-                      <label className={`checkbox-field${values.plus_one_allowed ? " is-checked" : ""}`}>
-                        <input
-                          type="checkbox"
-                          name="plus_one_allowed"
-                          checked={Boolean(values.plus_one_allowed)}
-                          onChange={(event) => setValue("plus_one_allowed", event.target.checked)}
-                        />
-                        <span>{t("May bring a plus-one")}</span>
-                      </label>
-                    )}
-                  </div>
-                  {Boolean(values.children_allowed) && (
-                    <label className="form-field children-count-field">
-                      <span>{t("Children coming")}</span>
-                      <input
-                        type="text"
-                        name="children_count"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        maxLength={2}
-                        value={String(values.children_count ?? "")}
-                        onChange={(event) => setValue("children_count", event.target.value.replace(/\D/g, "").slice(0, 2))}
-                      />
-                      <small className="field-hint">{t("Shown on their RSVP link; they can change it.")}</small>
-                    </label>
-                  )}
-                  <small className="field-hint">
-                    {t("Children are not on the guest list, but each takes a seat at this guest's table. The guest says how many on their RSVP link.")}
-                    {canAllowPlusOne && <> {t("A single guest allowed a plus-one names them on the RSVP link, and the plus-one is added to the list.")}</>}
-                  </small>
-                </div>
-              )
+            ) : isGuests && field.name === "children_count" ? (
+              <div key="children" className="form-field is-wide">
+                <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={0} label={t("Children coming")} idPrefix="editor-children" />
+                <small className="field-hint">
+                  {t("Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.")}
+                </small>
+              </div>
             ) : (
             <Control
               key={field.name}

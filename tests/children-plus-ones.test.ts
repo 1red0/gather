@@ -52,26 +52,28 @@ const answer = (token: string, body: Record<string, unknown>) => call("publicRsv
 const lastSummary = async () => ((await call("history", "GET", { query: "limit=1" })).body as Array<{ id: number; summary: string }>)[0];
 
 describe("children", () => {
-  it("are allowed per guest, counted by the couple, and only for guests allowed them", async () => {
-    const ana = await addGuest({ name: "Ana Pop", children_allowed: true, children_count: 2 });
-    expect(ana).toMatchObject({ children_allowed: true, children_count: 2, plus_one_allowed: false, added_by_rsvp: false });
+  it("can be counted by the couple on any guest, from 0 to 10", async () => {
+    const ana = await addGuest({ name: "Ana Pop", children_count: 2 });
+    expect(ana).toMatchObject({ children_count: 2, added_by_rsvp: false });
+    expect(ana).not.toHaveProperty("children_allowed");
+    expect(ana).not.toHaveProperty("plus_one_allowed");
 
-    // Counting children without allowing them is refused, on create and on edit.
-    expect((await call("guests", "POST", { body: { name: "X", guest_side: "bride", guest_type: "friend", menu_type: "standard", children_count: 1 } })).status).toBe(422);
     const dan = await addGuest({ name: "Dan Ion" });
-    expect((await patchGuest(dan.id, { children_count: 1 })).status).toBe(422);
+    expect(dan).toMatchObject({ children_count: 0 });
     expect((await patchGuest(dan.id, { children_count: -1 })).status).toBe(422);
-    expect((await patchGuest(dan.id, { children_allowed: true, children_count: 11 })).status).toBe(422);
-    expect((await patchGuest(dan.id, { children_allowed: true, children_count: 3 })).body).toMatchObject({ children_count: 3 });
+    expect((await patchGuest(dan.id, { children_count: 11 })).status).toBe(422);
+    expect((await patchGuest(dan.id, { children_count: 3 })).body).toMatchObject({ children_count: 3 });
+    // The old switches are gone from the API.
+    expect((await patchGuest(dan.id, { children_allowed: true })).status).toBe(422);
+    expect((await patchGuest(dan.id, { plus_one_allowed: true })).status).toBe(422);
 
-    // Other edits keep the count; disallowing children clears it.
+    // Other edits keep the count.
     expect((await patchGuest(ana.id, { name: "Ana Popescu" })).body).toMatchObject({ children_count: 2 });
-    expect((await patchGuest(ana.id, { children_allowed: false })).body).toMatchObject({ children_allowed: false, children_count: 0 });
   });
 
   it("take seats at their guest's table", async () => {
     const table = (await call("tables", "POST", { body: { table_type: "guests_8" } })).body as Rec;
-    await addGuest({ name: "Ana Pop", table_id: table.id, children_allowed: true, children_count: 3 });
+    await addGuest({ name: "Ana Pop", table_id: table.id, children_count: 3 });
     await addGuest({ name: "Dan Ion", table_id: table.id, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
 
     const [summary] = (await call("tables", "GET")).body as Rec[];
@@ -80,17 +82,19 @@ describe("children", () => {
 
     // Two free seats left: still offered; full once two more children come.
     expect(((await call("available", "GET")).body as Rec[]).map((item) => item.id)).toEqual([table.id]);
-    await addGuest({ name: "Radu Mic", table_id: table.id, children_allowed: true, children_count: 1 });
+    await addGuest({ name: "Radu Mic", table_id: table.id, children_count: 1 });
     expect((await call("available", "GET")).body).toEqual([]);
 
     // Children count as taken seats in the table summary too.
     expect((await call("tables", "GET")).body[0]).toMatchObject({ occupied: 8, available_seats: 0 });
   });
 
-  it("are asked on the RSVP link when the invitation allows them", async () => {
-    const ana = await addGuest({ name: "Ana Pop", children_allowed: true });
+  it("are asked on every RSVP link", async () => {
+    const ana = await addGuest({ name: "Ana Pop" });
     const token = await linkFor(ana.id);
-    expect(await open(token)).toMatchObject({ children_allowed: true, children_count: 0, plus_one_allowed: false, plus_one: null });
+    const invitation = await open(token);
+    expect(invitation).toMatchObject({ children_count: 0, plus_one: null });
+    expect(invitation).not.toHaveProperty("children_allowed");
 
     let result = await answer(token, { status: "yes", children: 2 });
     expect(result.status, JSON.stringify(result.body)).toBe(200);
@@ -109,9 +113,9 @@ describe("children", () => {
   });
 
   it("shows the couple's count on the RSVP link, and the guest can change it", async () => {
-    const ana = await addGuest({ name: "Ana Pop", children_allowed: true, children_count: 3 });
+    const ana = await addGuest({ name: "Ana Pop", children_count: 3 });
     const token = await linkFor(ana.id);
-    expect(await open(token)).toMatchObject({ children_allowed: true, children_count: 3, answered: false });
+    expect(await open(token)).toMatchObject({ children_count: 3, answered: false });
     expect((await answer(token, { status: "yes", children: 1 })).body).toMatchObject({ children_count: 1 });
     expect(await getGuest(ana.id)).toMatchObject({ children_count: 1 });
     // Not a whole number: refused.
@@ -119,42 +123,34 @@ describe("children", () => {
     expect((await answer(token, { status: "yes", children: "2" })).status).toBe(422);
   });
 
-  it("are refused on an invitation that does not include them", async () => {
-    const dan = await addGuest({ name: "Dan Ion" });
-    const token = await linkFor(dan.id);
-    expect((await answer(token, { status: "yes", children: 1 })).status).toBe(422);
-    expect((await answer(token, { status: "yes", children: 0 })).status).toBe(200);
-    expect(await getGuest(dan.id)).toMatchObject({ children_count: 0 });
-  });
-
-  it("are counted once for a couple, on the guest allowed to bring them", async () => {
+  it("are counted once for a couple, on the guest holding the link", async () => {
     const dan = await addGuest({ name: "Dan Ion", plus_one: true, partner: { name: "Ioana Ion", menu_type: "vegetarian" } });
     const ioanaId = dan.partner_id as number;
-    // Only the plus-one was allowed children: the invitation is.
-    await patchGuest(ioanaId, { children_allowed: true });
+    // The couple entered them on the plus-one: the invitation shows them.
+    await patchGuest(ioanaId, { children_count: 2 });
     const token = await linkFor(dan.id);
-    expect(await open(token)).toMatchObject({ children_allowed: true });
+    expect(await open(token)).toMatchObject({ children_count: 2, plus_one_allowed: false });
 
     expect((await answer(token, { status: "yes", children: 1 })).body).toMatchObject({ children_count: 1 });
-    expect(await getGuest(ioanaId)).toMatchObject({ children_count: 1 });
-    expect(await getGuest(dan.id)).toMatchObject({ children_count: 0 });
+    expect(await getGuest(dan.id)).toMatchObject({ children_count: 1 });
+    expect(await getGuest(ioanaId)).toMatchObject({ children_count: 0 });
   });
 
   it("are listed in the CSV exports", async () => {
     const table = (await call("tables", "POST", { body: { table_type: "guests_10" } })).body as Rec;
-    await addGuest({ name: "Ana Pop", table_id: table.id, rsvp_status: "yes", children_allowed: true, children_count: 2 });
+    await addGuest({ name: "Ana Pop", table_id: table.id, rsvp_status: "yes", children_menus: ["child", "vegetarian"] });
     const guests = ((await call("exportGuests", "GET")).body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
-    expect(guests[1]).toBe(`Ana Pop,friend,bride,Yes,standard,${table.id},,,,2,,,`);
+    expect(guests[1]).toBe(`Ana Pop,friend,bride,Yes,standard,${table.id},,,,2,"child, vegetarian",,,`);
     const seating = ((await call("exportSeating", "GET")).body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
-    expect(seating[0]).toBe("Table,Table name,Table type,Guest,Menu,RSVP,Children");
-    expect(seating[1]).toBe(`${table.id},,guests 10,Ana Pop,standard,Yes,2`);
+    expect(seating[0]).toBe("Table,Table name,Table type,Guest,Menu,RSVP,Children,Children's menus");
+    expect(seating[1]).toBe(`${table.id},,guests 10,Ana Pop,standard,Yes,2,"child, vegetarian"`);
   });
 });
 
 describe("plus-ones named on the RSVP link", () => {
   it("adds the plus-one to the list, linked to their guest, and removes them again", async () => {
     const table = (await call("tables", "POST", { body: { table_type: "guests_10" } })).body as Rec;
-    const mara = await addGuest({ name: "Mara Pop", guest_side: "groom", guest_type: "family", table_id: table.id, plus_one_allowed: true });
+    const mara = await addGuest({ name: "Mara Pop", guest_side: "groom", guest_type: "family", table_id: table.id });
     const token = await linkFor(mara.id);
     expect(await open(token)).toMatchObject({ plus_one_allowed: true, plus_one: null });
 
@@ -192,7 +188,7 @@ describe("plus-ones named on the RSVP link", () => {
 
     // Coming alone: the plus-one leaves the list.
     result = await answer(token, { status: "yes", plus_one: null });
-    expect(result.body).toMatchObject({ plus_one: null, plus_one_allowed: true });
+    expect(result.body).toMatchObject({ plus_one: null });
     expect((await call("guest", "GET", { params: { id: String(plusOne.id) } })).status).toBe(404);
     expect(await getGuest(mara.id)).toMatchObject({ partner_id: null, plus_one: false });
     expect((await lastSummary()).summary).toBe("Mara Pop replied through their RSVP link: will attend; removed plus-one Vlad Ionescu-Pop");
@@ -206,16 +202,15 @@ describe("plus-ones named on the RSVP link", () => {
     expect((await allGuests()).map((guest) => guest.name)).toEqual(["Mara Pop"]);
   });
 
-  it("is only offered to a single guest the couple allowed one", async () => {
+  it("is offered to every single guest, and not to a guest invited with a partner", async () => {
     const solo = await addGuest({ name: "Solo Guest" });
     let token = await linkFor(solo.id);
-    expect(await open(token)).toMatchObject({ plus_one_allowed: false });
-    expect((await answer(token, { status: "yes", plus_one: { name: "Some One", menu_type: "standard" } })).status).toBe(422);
-    // Saying "no plus-one" is fine where none is allowed.
+    expect(await open(token)).toMatchObject({ plus_one_allowed: true });
     expect((await answer(token, { status: "yes", plus_one: null })).status).toBe(200);
+    expect((await answer(token, { status: "yes", plus_one: { name: "Some One", menu_type: "standard" } })).status).toBe(200);
 
     // A guest already invited with a partner is not single.
-    const dan = await addGuest({ name: "Dan Ion", plus_one_allowed: true, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const dan = await addGuest({ name: "Dan Ion", plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
     token = await linkFor(dan.id);
     const invitation = await open(token);
     expect(invitation).toMatchObject({ plus_one_allowed: false, plus_one: null });
@@ -241,7 +236,7 @@ describe("plus-ones named on the RSVP link", () => {
         city_hall_time: null,
       },
     });
-    const mara = await addGuest({ name: "Mara Pop", attends_church: true, plus_one_allowed: true });
+    const mara = await addGuest({ name: "Mara Pop", attends_church: true });
     const token = await linkFor(mara.id);
     const result = await answer(token, { status: "yes", ceremonies: { church: "no" }, plus_one: { name: "Vlad Ionescu", menu_type: "standard" } });
     expect(result.status, JSON.stringify(result.body)).toBe(200);
@@ -251,7 +246,7 @@ describe("plus-ones named on the RSVP link", () => {
   });
 
   it("can be undone from the history, and an unlinked one becomes an ordinary guest", async () => {
-    const mara = await addGuest({ name: "Mara Pop", plus_one_allowed: true });
+    const mara = await addGuest({ name: "Mara Pop" });
     const token = await linkFor(mara.id);
     const result = await answer(token, { status: "yes", plus_one: { name: "Vlad Ionescu", menu_type: "standard" } });
     const plusOneId = (result.body.plus_one as Rec).id;
@@ -267,11 +262,11 @@ describe("plus-ones named on the RSVP link", () => {
     expect(vladId).not.toBe(plusOneId);
     expect((await call("partner", "DELETE", { params: { id: String(mara.id) } })).status).toBe(200);
     expect(await getGuest(vladId)).toMatchObject({ added_by_rsvp: false });
-    expect(await open(token)).toMatchObject({ plus_one: null, plus_one_allowed: true });
+    expect(await open(token)).toMatchObject({ plus_one: null });
   });
 
   it("is deleted along with their guest", async () => {
-    const mara = await addGuest({ name: "Mara Pop", plus_one_allowed: true });
+    const mara = await addGuest({ name: "Mara Pop" });
     const token = await linkFor(mara.id);
     await answer(token, { status: "yes", plus_one: { name: "Vlad Ionescu", menu_type: "standard" } });
     expect((await call("guest", "DELETE", { params: { id: String(mara.id) } })).status).toBe(200);
@@ -284,17 +279,17 @@ describe("plus-ones named on the RSVP link", () => {
     await call("event", "PUT", {
       body: { event_date: tomorrow, event_time: null, venue_id: null, church_venue_id: null, church_date: null, church_time: null, city_hall_venue_id: null, city_hall_date: null, city_hall_time: null },
     });
-    const mara = await addGuest({ name: "Mara Pop", plus_one_allowed: true });
+    const mara = await addGuest({ name: "Mara Pop" });
     const token = await linkFor(mara.id);
     expect((await answer(token, { status: "yes" })).status).toBe(200);
     expect((await answer(token, { status: "yes", plus_one: { name: "Vlad Ionescu", menu_type: "standard" } })).status).toBe(409);
     expect((await allGuests()).length).toBe(1);
   });
 
-  it("needs a session to change who may bring someone", async () => {
+  it("needs a session to change the children count", async () => {
     const mara = await addGuest({ name: "Mara Pop" });
     cookieJar.clear();
-    expect((await patchGuest(mara.id, { plus_one_allowed: true })).status).toBe(401);
+    expect((await patchGuest(mara.id, { children_count: 1 })).status).toBe(401);
   });
 });
 
@@ -305,10 +300,10 @@ describe("client totals", () => {
     const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
     setCurrentLang("en");
     const guest = (fields: Record<string, unknown>) => ({ guest_type: "friend", rsvp_status: "yes", menu_type: "standard", partner_id: null, table_id: null, children_count: 0, ...fields }) as unknown as Rec;
-    const ana = guest({ id: 1, name: "Ana", children_count: 2, children_allowed: true });
+    const ana = guest({ id: 1, name: "Ana", children_count: 2 });
     const dan = guest({ id: 2, name: "Dan", partner_id: 3 });
     const ioana = guest({ id: 3, name: "Ioana", menu_type: "vegetarian" });
-    const radu = guest({ id: 4, name: "Radu", rsvp_status: "pending", children_count: 1, children_allowed: true });
+    const radu = guest({ id: 4, name: "Radu", rsvp_status: "pending", children_count: 1 });
 
     const parties = buildParties([ana, dan, ioana, radu]);
     expect(parties.map((party) => [party.holder.name, party.seats, party.children])).toEqual([

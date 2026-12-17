@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
-import { buildParties, seatsFor, type Party } from "@/lib/client/seating";
+import { buildParties, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
@@ -229,8 +229,7 @@ export function Seating() {
               const capacity = Number(table.capacity);
               const over = taken > capacity;
               const attending = seatedGuests.filter((guest) => guest.rsvp_status !== "no");
-              const veg = attending.filter((guest) => guest.menu_type === "vegetarian").length;
-              const kids = seatsFor(attending) - attending.length;
+              const menus = menuCounts(attending);
               const canPlace = selected && selected.tableId !== table.id;
               const target = `table-${table.id}`;
               const open = openTables.has(table.id);
@@ -245,7 +244,7 @@ export function Seating() {
                       <strong className="seat-table-name">{tableTitle(table)}</strong>
                       <span>
                         {choiceLabel("table_type", table.table_type)}
-                        <span className="seat-table-menus"> · {attending.length - veg} {t("std")} · {veg} {t("veg")}{kids > 0 ? ` · ${kids} ${t("kids")}` : ""}</span>
+                        <span className="seat-table-menus"> · {menus.standard} {t("std")} · {menus.vegetarian} {t("veg")}{menus.child > 0 ? ` · ${menus.child} ${t("kids")}` : ""}</span>
                       </span>
                       {typeof table.notes === "string" && table.notes && (
                         <span className="record-note" title={table.notes}>{table.notes}</span>
@@ -269,8 +268,8 @@ export function Seating() {
                   </div>
                   <footer className="seat-table-footer">
                     <span>
-                      {attending.length - veg} {t("standard")} · {veg} {t("vegetarian")}
-                      {kids > 0 && <> · {tn(kids, "{n} child", "{n} children")}</>}
+                      {menus.standard} {t("standard")} · {menus.vegetarian} {t("vegetarian")}
+                      {menus.child > 0 && <> · {tn(menus.child, "{n} children's menu", "{n} children's menus")}</>}
                     </span>
                     {canPlace && (
                       <button className="button button-primary seat-here no-print" type="button" disabled={busy} onClick={() => move(selected.holder.id, table.id)}>

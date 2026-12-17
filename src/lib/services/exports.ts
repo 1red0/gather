@@ -1,6 +1,6 @@
 import type { DB } from "@/lib/db";
 
-import { toGuest } from "./guest-model";
+import { toGuest, type Guest } from "./guest-model";
 
 /*
  * CSV downloads for vendors and spreadsheets. Cells that a spreadsheet would
@@ -34,6 +34,8 @@ export function csvResponse(filename: string, csv: string): Response {
 const label = (value: string) => value.replaceAll("_", " ");
 /** Empty when not invited; otherwise the guest's answer, or "Invited" until they answer. */
 const ceremonyCell = (invited: boolean, answer: string | null) => (!invited ? "" : answer === "yes" ? "Yes" : answer === "no" ? "No" : "Invited");
+/** "child, vegetarian": each child's menu, in order. */
+const childMenusCell = (guest: Guest) => guest.children_menus.join(", ");
 const RSVP_LABEL: Record<string, string> = { yes: "Yes", no: "No", pending: "Awaiting reply" };
 
 async function loadAll(db: DB) {
@@ -54,7 +56,7 @@ export async function guestListCsv(db: DB): Promise<string> {
     return guests.find((other) => other.partner_id === guestId)?.name;
   };
   return toCsv(
-    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Children", "Phone", "Gift (RON)", "Notes"],
+    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Children", "Children's menus", "Phone", "Gift (RON)", "Notes"],
     guests.map((guest) => [
       guest.name,
       label(guest.guest_type),
@@ -65,7 +67,8 @@ export async function guestListCsv(db: DB): Promise<string> {
       ceremonyCell(guest.attends_church, guest.church_answer),
       ceremonyCell(guest.attends_city_hall, guest.city_hall_answer),
       partnerOf(guest.id),
-      guest.children_allowed ? guest.children_count : "",
+      guest.children_count || "",
+      childMenusCell(guest),
       guest.phone,
       guest.gift_amount,
       guest.notes,
@@ -79,8 +82,8 @@ export async function seatingCsv(db: DB): Promise<string> {
   for (const table of tables) {
     const seated = guests.filter((guest) => guest.table_id === table.id && guest.rsvp_status !== "no");
     for (const guest of seated) {
-      rows.push([table.id, table.name, label(table.table_type), guest.name, label(guest.menu_type), RSVP_LABEL[guest.rsvp_status], guest.children_count || ""]);
+      rows.push([table.id, table.name, label(table.table_type), guest.name, label(guest.menu_type), RSVP_LABEL[guest.rsvp_status], guest.children_count || "", childMenusCell(guest)]);
     }
   }
-  return toCsv(["Table", "Table name", "Table type", "Guest", "Menu", "RSVP", "Children"], rows);
+  return toCsv(["Table", "Table name", "Table type", "Guest", "Menu", "RSVP", "Children", "Children's menus"], rows);
 }

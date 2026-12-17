@@ -9,7 +9,7 @@
  */
 import type { ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
-import { buildParties, childrenOf, seatsFor, type Party } from "@/lib/client/seating";
+import { buildParties, childrenOf, describeChildMenus, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
 import { locale, t, tn } from "@/lib/i18n";
 
 import {
@@ -62,16 +62,16 @@ const tableTitle = (table: ApiRecord) =>
 
 const isVeg = (guest: ApiRecord) => guest.menu_type === "vegetarian";
 const isPending = (guest: ApiRecord) => guest.rsvp_status === "pending";
+/** The menus a table needs, its children's included. */
 const menus = (guests: ApiRecord[]) => {
-  const veg = guests.filter(isVeg).length;
-  const text = t("{standard} standard, {veg} vegetarian menus", { standard: guests.length - veg, veg });
-  const children = seatsFor(guests) - guests.length;
-  return children > 0 ? `${text}, ${tn(children, "{n} child", "{n} children")}` : text;
+  const counts = menuCounts(guests);
+  const text = t("{standard} standard, {veg} vegetarian menus", { standard: counts.standard, veg: counts.vegetarian });
+  return counts.child > 0 ? `${text}, ${tn(counts.child, "{n} children's menu", "{n} children's menus")}` : text;
 };
 /** The guest's name, with the children who come with them (they have no name on the list). */
 const nameWithChildren = (guest: ApiRecord) => {
   const children = childrenOf(guest);
-  return children > 0 ? `${clean(guest.name)} + ${tn(children, "{n} child", "{n} children")}` : clean(guest.name);
+  return children > 0 ? `${clean(guest.name)} + ${tn(children, "{n} child", "{n} children")} (${describeChildMenus(guest)})` : clean(guest.name);
 };
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
 
