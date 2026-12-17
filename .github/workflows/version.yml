@@ -1,8 +1,8 @@
 name: Version
 
-# Releases what was merged into main: bumps the version, writes it into
-# package.json, tags the commit vX.Y.Z and publishes a GitHub Release whose
-# notes list the merged PRs. It runs after CI passes on main, so a broken
+# Releases what was merged into main: tags the last merged change vX.Y.Z,
+# publishes a GitHub Release whose notes list the merged PRs, and commits the
+# new version to package.json ("Release vX.Y.Z", right after the tag). It runs after CI passes on main, so a broken
 # merge never gets a version.
 #
 # A release covers every PR merged since the last tag, so two merges in quick
@@ -98,6 +98,9 @@ jobs:
             next=$($v apply "${latest#v}" "$bump")
             echo "Releasing v$next ($bump) with ${prs[*]}"
 
+            # The release points at the last merged change, not at the
+            # package.json commit that follows it.
+            target=$(git rev-parse HEAD)
             npm pkg set version="$next"
             git commit --quiet -am "Release v$next"
             if git push --quiet origin HEAD:main; then
@@ -117,7 +120,7 @@ jobs:
             on && /^## / { exit }
             on { print }
           ' CHANGELOG.md 2>/dev/null || true)
-          args=(--repo "$REPO" --target "$(git rev-parse HEAD)" --title "v$next"
+          args=(--repo "$REPO" --target "$target" --title "v$next"
                 --notes-start-tag "$latest" --generate-notes)
           if [[ -n "${notes//[[:space:]]/}" ]]; then
             printf '%s\n\n---\n' "$notes" > notes.md
