@@ -1,5 +1,6 @@
 import type { ApiRecord } from "./api";
 import { humanize } from "./format";
+import { enumChoices } from "./resources";
 import type { ResourceKey } from "./resources";
 
 export type PlannerData = Record<ResourceKey, ApiRecord[]>;
@@ -17,6 +18,9 @@ export interface ExpenseReport {
   total: number;
   selectedVenue: ApiRecord | undefined;
 }
+
+const photoVideoLabel = (type: string) =>
+  enumChoices.photo_video_type.find(([value]) => value === type)?.[1] ?? humanize(type);
 
 export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", "Photo + video"] as const;
 
@@ -53,7 +57,7 @@ export function buildExpenseReport(
     add("Entertainment", item.description || humanize(item.type), listed(item.price), amount(item.price));
   }
   for (const item of data["photo-videos"]) {
-    add("Photo + video", item.description || humanize(item.type), listed(item.price), amount(item.price));
+    add("Photo + video", item.description || photoVideoLabel(item.type), listed(item.price), amount(item.price));
   }
 
   const selectedVenue = data.venues.find((venue) => String(venue.id) === String(venueId));
@@ -147,7 +151,7 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
     add("decorations", item, "Decor", item.name, item.price == null ? null : Number(item.price) * (item.quantity ?? 1));
   }
   for (const item of data.entertainments) add("entertainments", item, "Entertainment", item.description || humanize(item.type), price(item.price));
-  for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || humanize(item.type), price(item.price));
+  for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || photoVideoLabel(item.type), price(item.price));
 
   // Open payments by due date first, then the rest.
   const sortKey = (line: PaymentLine) => (line.remaining === 0 ? "2" : line.due_date ? `0${line.due_date}` : "1");

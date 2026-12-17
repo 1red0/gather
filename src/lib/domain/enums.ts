@@ -7,7 +7,7 @@ export const DRINKS_PRICE_MODES = ["fixed_per_person", "average_per_person"] as 
 export const ATTIRE_TYPES = ["bride", "groom", "common"] as const;
 export const DECORATION_TYPES = ["flowers", "lighting", "tableware", "furniture", "other"] as const;
 export const ENTERTAINMENT_TYPES = ["music", "objects", "other"] as const;
-export const PHOTO_VIDEO_TYPES = ["photography", "videography", "other"] as const;
+export const PHOTO_VIDEO_TYPES = ["photography", "videography", "photo_video", "other"] as const;
 
 export type GuestType = (typeof GUEST_TYPES)[number];
 export type GuestSide = (typeof GUEST_SIDES)[number];

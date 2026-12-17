@@ -10,7 +10,7 @@ export const enumChoices = {
   attire_type: [["bride", "Bride"], ["groom", "Groom"], ["common", "Shared"]],
   decoration_type: [["flowers", "Flowers"], ["lighting", "Lighting"], ["tableware", "Tableware"], ["furniture", "Furniture"], ["other", "Other"]],
   entertainment_type: [["music", "Music"], ["objects", "Objects"], ["other", "Other"]],
-  photo_video_type: [["photography", "Photography"], ["videography", "Videography"], ["other", "Other"]],
+  photo_video_type: [["photography", "Photography"], ["videography", "Videography"], ["photo_video", "Photo + video package"], ["other", "Other"]],
 } satisfies Record<string, Choice[]>;
 
 export interface FieldConfig {

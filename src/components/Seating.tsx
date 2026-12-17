@@ -90,6 +90,11 @@ export function Seating() {
   const [selected, setSelected] = useState<Party | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  // Phones show one list at a time.
+  const [view, setView] = useState<"guests" | "tables">("guests");
+  const [rsvpFilter, setRsvpFilter] = useState<"all" | "yes" | "pending">("all");
+  const [openTables, setOpenTables] = useState<Set<number>>(new Set());
+  const [pickedTable, setPickedTable] = useState("");
   const [busy, setBusy] = useState(false);
   const [reloadCount, setReloadCount] = useState(0);
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
@@ -111,7 +116,19 @@ export function Seating() {
   const parties = useMemo(() => buildParties(guests), [guests]);
   const query = search.trim().toLowerCase();
   const matches = (party: Party) => !query || party.members.some((member) => member.name.toLowerCase().includes(query));
-  const unseated = parties.filter((party) => party.tableId == null && !party.declined && matches(party));
+  const matchesRsvp = (party: Party) =>
+    rsvpFilter === "all" || party.members.some((member) => member.rsvp_status === rsvpFilter);
+  const unseatedAll = parties.filter((party) => party.tableId == null && !party.declined);
+  const unseated = unseatedAll.filter((party) => matches(party) && matchesRsvp(party));
+  const unseatedCount = unseatedAll.reduce((sum, party) => sum + party.members.length, 0);
+  const freeSeats = (table: ApiRecord) => Number(table.capacity) - guests.filter((guest) => guest.table_id === table.id).length;
+  const toggleTable = (id: number) =>
+    setOpenTables((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   const declinedCount = parties.filter((party) => party.tableId == null && party.declined).length;
 
   async function move(holderId: number, tableId: number | null) {
@@ -128,7 +145,10 @@ export function Seating() {
     setBusy(true);
     try {
       await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } });
+      const table = tables?.find((item) => item.id === tableId);
+      showToast(table ? `${party.members.map((m) => m.name).join(" & ")} → ${tableTitle(table)}` : `${party.members[0].name} is no longer seated.`);
       setSelected(null);
+      setPickedTable("");
       reload();
     } catch (error) {
       showToast((error as Error).message || "Could not move the guest.", true);
@@ -151,7 +171,10 @@ export function Seating() {
     },
   });
 
-  const select = (party: Party) => setSelected((current) => (current?.key === party.key ? null : party));
+  const select = (party: Party) => {
+    setPickedTable("");
+    setSelected((current) => (current?.key === party.key ? null : party));
+  };
 
   return (
     <section className="page-content seating-page" aria-labelledby="seating-title">
@@ -159,7 +182,7 @@ export function Seating() {
         <div>
           <p className="eyebrow">A PLACE FOR EVERYONE</p>
           <h1 id="seating-title">Seating plan</h1>
-          <p className="page-description">Drag guests onto tables, or tap a guest and then a table. Plus-ones always move together.</p>
+          <p className="page-description">Drag guests onto tables, or tap a guest and choose a table. Plus-ones always move together.</p>
         </div>
         <div className="heading-actions no-print">
           <a className="button button-secondary" href="/api/v1/export/seating" download>Download CSV</a>
@@ -176,7 +199,16 @@ export function Seating() {
           <a className="button button-secondary" href="/tables">Add tables</a>
         </div>
       ) : (
-        <div className="seating-layout">
+        <>
+        <div className="seating-tabs no-print" role="tablist" aria-label="Show">
+          <button type="button" role="tab" aria-selected={view === "guests"} onClick={() => setView("guests")}>
+            Not seated <span>{unseatedCount}</span>
+          </button>
+          <button type="button" role="tab" aria-selected={view === "tables"} onClick={() => setView("tables")}>
+            Tables <span>{tables.length}</span>
+          </button>
+        </div>
+        <div className={`seating-layout show-${view}${selected ? " has-selection" : ""}`}>
           <aside
             className={`unseated-panel no-print${dropTarget === "unseated" ? " is-drop-target" : ""}`}
             aria-label="Guests without a table"
@@ -184,23 +216,25 @@ export function Seating() {
           >
             <div className="unseated-heading">
               <h2>Not seated</h2>
-              <span className="count-pill">{unseated.reduce((sum, party) => sum + party.members.length, 0)}</span>
+              <span className="count-pill">{unseatedCount}</span>
+            </div>
+            <div className="filter-chips" role="radiogroup" aria-label="Filter by RSVP">
+              {([["all", "All"], ["yes", "Coming"], ["pending", "Awaiting reply"]] as const).map(([value, label]) => (
+                <button key={value} type="button" role="radio" aria-checked={rsvpFilter === value} onClick={() => setRsvpFilter(value)}>
+                  {label}
+                </button>
+              ))}
             </div>
             <label className="search-box">
               <span className="search-icon" aria-hidden="true" />
               <span className="visually-hidden">Find a guest</span>
               <input type="search" placeholder="Find a guest..." value={search} onChange={(event) => setSearch(event.target.value)} />
             </label>
-            {selected && selected.tableId != null && (
-              <button className="button button-secondary unseat-button" type="button" disabled={busy} onClick={() => move(selected.holder.id, null)}>
-                Remove {selected.members[0].name} from their table
-              </button>
-            )}
             <div className="party-list">
               {unseated.length ? (
                 unseated.map((party) => <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} />)
               ) : (
-                <p className="panel-empty">{query ? "No unseated guest matches." : "Everyone who is coming has a seat."}</p>
+                <p className="panel-empty">{query || rsvpFilter !== "all" ? "No unseated guest matches." : "Everyone who is coming has a seat."}</p>
               )}
             </div>
             {declinedCount > 0 && <p className="panel-note">{plural(declinedCount, "declined invitation")} not shown.</p>}
@@ -216,21 +250,26 @@ export function Seating() {
               const veg = attending.filter((guest) => guest.menu_type === "vegetarian").length;
               const canPlace = selected && selected.tableId !== table.id;
               const target = `table-${table.id}`;
+              const open = openTables.has(table.id);
               return (
                 <article
                   key={table.id}
-                  className={`seat-table${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${seated.length >= capacity ? " is-full" : ""}`}
+                  className={`seat-table${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${seated.length >= capacity ? " is-full" : ""}`}
                   {...dropProps(target, table.id)}
                 >
-                  <header className="seat-table-heading">
-                    <div>
-                      <h2>{tableTitle(table)}</h2>
-                      <span>{tableTypeLabel[table.table_type] ?? humanize(table.table_type)}</span>
-                    </div>
+                  <button type="button" className="seat-table-heading" aria-expanded={open} onClick={() => toggleTable(table.id)}>
+                    <span>
+                      <strong className="seat-table-name">{tableTitle(table)}</strong>
+                      <span>
+                        {tableTypeLabel[table.table_type] ?? humanize(table.table_type)}
+                        <span className="seat-table-menus"> · {attending.length - veg} std · {veg} veg</span>
+                      </span>
+                    </span>
                     <strong className="seat-count" aria-label={`${seated.length} of ${capacity} seats taken`}>
                       {seated.length}/{capacity}
                     </strong>
-                  </header>
+                    <span className="chevron" aria-hidden="true" />
+                  </button>
                   <div className="seat-dots" aria-hidden="true">
                     {Array.from({ length: Math.max(capacity, seated.length) }, (_, index) => (
                       <span key={index} className={index < seated.length ? (index >= capacity ? "is-over" : "is-taken") : undefined} />
@@ -257,6 +296,52 @@ export function Seating() {
             })}
           </div>
         </div>
+
+        {selected && (
+          <div className="seat-action-bar no-print" role="region" aria-label="Seat the selected guest">
+            <div className="seat-action-who">
+              <strong>{selected.members.map((member) => member.name).join(" & ")}</strong>
+              <span>
+                {selected.tableId == null
+                  ? `Not seated · needs ${plural(selected.members.length, "seat")}`
+                  : `Now at ${tableTitle(tables.find((table) => table.id === selected.tableId) ?? { id: selected.tableId })}`}
+              </span>
+            </div>
+            <div className="seat-action-controls">
+              <label className="visually-hidden" htmlFor="seat-picker">Table</label>
+              <select id="seat-picker" value={pickedTable} onChange={(event) => setPickedTable(event.target.value)}>
+                <option value="">Choose a table…</option>
+                {tables
+                  .filter((table) => table.id !== selected.tableId)
+                  .map((table) => {
+                    const free = freeSeats(table);
+                    return (
+                      <option key={table.id} value={table.id} disabled={free < selected.members.length}>
+                        {tableTitle(table)} · {free > 0 ? `${free} free` : "full"}
+                      </option>
+                    );
+                  })}
+              </select>
+              <button
+                className="button button-primary"
+                type="button"
+                disabled={busy || !pickedTable}
+                onClick={() => move(selected.holder.id, Number(pickedTable))}
+              >
+                Seat
+              </button>
+              {selected.tableId != null && (
+                <button className="button button-secondary" type="button" disabled={busy} onClick={() => move(selected.holder.id, null)}>
+                  Unseat
+                </button>
+              )}
+              <button className="icon-button" type="button" aria-label="Cancel" onClick={() => setSelected(null)}>
+                ×
+              </button>
+            </div>
+          </div>
+        )}
+        </>
       )}
     </section>
   );

@@ -11,6 +11,8 @@ import { RecordEditor } from "./RecordEditor";
 import { useToast } from "./Toast";
 
 const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type"]);
+/** Labels for the generic "type" column (entertainment, photo + video). */
+const TYPE_LABELS: Record<string, string> = Object.fromEntries([...enumChoices.entertainment_type, ...enumChoices.photo_video_type]);
 /** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
 const ENUM_FIELDS = new Set(["guest_side", "menu_type", "rsvp_status", "drinks_price_mode"]);
 /** Columns that render something meaningful even without a value. */
@@ -56,7 +58,10 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   if (field === "notes" || field === "description") return <span className="cell-wrap">{String(value)}</span>;
   if (field === "price" || field.startsWith("price_")) return <>{formatMoney(Number(value))}</>;
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">No side</span>;
-  if (BADGE_FIELDS.has(field)) return <span className={`type-badge type-${value}`}>{humanize(value)}</span>;
+  if (BADGE_FIELDS.has(field)) {
+    const label = field === "type" ? (TYPE_LABELS[value] ?? humanize(value)) : humanize(value);
+    return <span className={`type-badge type-${value}`}>{label}</span>;
+  }
   if (ENUM_FIELDS.has(field)) return <>{humanize(value)}</>;
   return <>{String(value)}</>;
 }

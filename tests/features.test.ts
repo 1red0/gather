@@ -70,7 +70,17 @@ describe("payments, tasks and gifts", () => {
     expect((await call("tasks", "POST", { body: { title: " " } })).status).toBe(422);
   });
 
-  it("records a gift on a guest", async () => {
+  it("accepts a combined photo + video package", async () => {
+    const photoVideos = await import("@/app/api/v1/photo-videos/route");
+    const byType = await import("@/app/api/v1/photo-videos/by-type/[type]/route");
+    const created = await callRoute(photoVideos as Routes, "POST", { body: { type: "photo_video", description: "Shared package", price: 14000 } });
+    expect(created.status).toBe(200);
+    expect(created.body).toMatchObject({ type: "photo_video", price: 14000 });
+    const listed = await callRoute(byType as Routes, "GET", { params: { type: "photo_video" } });
+    expect(listed.body).toHaveLength(1);
+  });
+
+    it("records a gift on a guest", async () => {
     const guest = await addGuest({ name: "Ana", gift_amount: 500 });
     expect(guest.gift_amount).toBe(500);
     const updated = await call("guest", "PATCH", { params: { id: String(guest.id) }, body: { gift_amount: 750 } });
