@@ -1,0 +1,263 @@
+import { AsyncLocalStorage } from "node:async_hooks";
+
+import { sql, type Kysely } from "kysely";
+
+import type { Database } from "@/lib/db/types";
+import { HttpError } from "@/lib/errors";
+
+/*
+ * Change history. Every write through the API records which rows it touched,
+ * as they were before and after, and who made the change. An entry can be
+ * undone as long as those rows still look exactly as the change left them.
+ */
+
+export interface Actor {
+  userId: number | null;
+  name: string;
+}
+
+const actorStorage = new AsyncLocalStorage<Actor>();
+
+/** Runs `work` with `actor` recorded as the author of any change it makes. */
+export function runAs<T>(actor: Actor, work: () => Promise<T>): Promise<T> {
+  return actorStorage.run(actor, work);
+}
+
+export function currentActor(): Actor {
+  return actorStorage.getStore() ?? { userId: null, name: "system" };
+}
+
+export const AUDITED_TABLES = [
+  "tables",
+  "venues",
+  "attires",
+  "decorations",
+  "entertainments",
+  "photo_videos",
+  "tasks",
+  "guests",
+] as const;
+export type AuditedTable = (typeof AUDITED_TABLES)[number];
+
+export type Row = Record<string, unknown>;
+export interface RowRef {
+  table: AuditedTable;
+  id: number;
+}
+export interface Snapshot extends RowRef {
+  /** The row's columns, or null when the row does not exist. */
+  row: Row | null;
+}
+
+type Executor = Kysely<Database>;
+// Kysely cannot type queries over a table chosen at runtime.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const untyped = (db: Executor) => db as unknown as Kysely<any>;
+
+/**
+ * Columns left out of history: RSVP link tokens are access keys, not planning
+ * data, and are never restored by an undo.
+ */
+const UNTRACKED_COLUMNS = new Set(["rsvp_token"]);
+
+/** Values as they compare across drivers: booleans as 0/1, bigints as numbers. */
+function normalizeRow(row: Row): Row {
+  const out: Row = {};
+  for (const [key, value] of Object.entries(row)) {
+    if (UNTRACKED_COLUMNS.has(key)) continue;
+    if (typeof value === "boolean") out[key] = value ? 1 : 0;
+    else if (typeof value === "string" && (key.endsWith("_at") || key === "at") && /^\d+$/.test(value)) out[key] = Number(value);
+    else out[key] = value ?? null;
+  }
+  return out;
+}
+
+const refKey = (ref: RowRef) => `${ref.table}:${ref.id}`;
+
+function uniqueRefs(refs: Array<RowRef | null | undefined>): RowRef[] {
+  const seen = new Map<string, RowRef>();
+  for (const ref of refs) if (ref) seen.set(refKey(ref), { table: ref.table, id: ref.id });
+  return [...seen.values()];
+}
+
+export async function snapshot(db: Executor, refs: Array<RowRef | null | undefined>): Promise<Snapshot[]> {
+  const out: Snapshot[] = [];
+  for (const ref of uniqueRefs(refs)) {
+    const row = await untyped(db).selectFrom(ref.table).selectAll().where("id", "=", ref.id).executeTakeFirst();
+    out.push({ ...ref, row: row ? normalizeRow(row) : null });
+  }
+  return out;
+}
+
+const sameRow = (left: Row | null, right: Row | null) => JSON.stringify(left) === JSON.stringify(right);
+
+export interface ChangeInput {
+  action: "create" | "update" | "delete" | "undo";
+  entity: string;
+  entityId: number | null;
+  summary: string;
+  before: Snapshot[];
+  after: Snapshot[];
+}
+
+/** Stores a history entry, unless nothing actually changed. */
+export async function recordChange(db: Executor, change: ChangeInput): Promise<void> {
+  const before = new Map(change.before.map((snap) => [refKey(snap), snap]));
+  const after = new Map(change.after.map((snap) => [refKey(snap), snap]));
+  const keys = new Set([...before.keys(), ...after.keys()]);
+  const changed = [...keys].filter((key) => !sameRow(before.get(key)?.row ?? null, after.get(key)?.row ?? null));
+  if (changed.length === 0) return;
+
+  const pick = (map: Map<string, Snapshot>) =>
+    changed.map((key) => {
+      const [table, id] = key.split(":");
+      return map.get(key) ?? { table: table as AuditedTable, id: Number(id), row: null };
+    });
+  const actor = currentActor();
+  await db
+    .insertInto("audit_log")
+    .values({
+      at: Date.now(),
+      user_id: actor.userId,
+      actor: actor.name,
+      action: change.action,
+      entity: change.entity,
+      entity_id: change.entityId,
+      summary: change.summary.slice(0, 500),
+      before_rows: JSON.stringify(pick(before)),
+      after_rows: JSON.stringify(pick(after)),
+    })
+    .execute();
+}
+
+/**
+ * Snapshots `refs`, runs `work`, snapshots again (plus any rows `work`
+ * reports as created) and records the difference as one history entry.
+ */
+export async function audited<T>(
+  db: Executor,
+  meta: { action: ChangeInput["action"]; entity: string; refs: Array<RowRef | null | undefined> },
+  work: () => Promise<{ result: T; summary: string; entityId?: number | null; created?: RowRef[]; touched?: RowRef[] }>,
+): Promise<T> {
+  const before = await snapshot(db, meta.refs);
+  const outcome = await work();
+  const after = await snapshot(db, [...meta.refs, ...(outcome.created ?? []), ...(outcome.touched ?? [])]);
+  await recordChange(db, {
+    action: meta.action,
+    entity: meta.entity,
+    entityId: outcome.entityId ?? meta.refs.find(Boolean)?.id ?? outcome.created?.[0]?.id ?? null,
+    summary: outcome.summary,
+    before,
+    after,
+  });
+  return outcome.result;
+}
+
+export interface HistoryEntry {
+  id: number;
+  at: number;
+  actor: string;
+  action: string;
+  entity: string;
+  entity_id: number | null;
+  summary: string;
+  before: Snapshot[];
+  after: Snapshot[];
+  undone_at: number | null;
+}
+
+type AuditRow = Awaited<ReturnType<typeof loadEntry>>;
+async function loadEntry(db: Executor, id: number) {
+  return db.selectFrom("audit_log").selectAll().where("id", "=", id).executeTakeFirst();
+}
+
+function toEntry(row: NonNullable<AuditRow>): HistoryEntry {
+  return {
+    id: row.id,
+    at: Number(row.at),
+    actor: row.actor,
+    action: row.action,
+    entity: row.entity,
+    entity_id: row.entity_id,
+    summary: row.summary,
+    before: JSON.parse(row.before_rows) as Snapshot[],
+    after: JSON.parse(row.after_rows) as Snapshot[],
+    undone_at: row.undone_at == null ? null : Number(row.undone_at),
+  };
+}
+
+export async function listHistory(db: Executor, offset: number, limit: number): Promise<HistoryEntry[]> {
+  const rows = await db.selectFrom("audit_log").selectAll().orderBy("id", "desc").offset(offset).limit(limit).execute();
+  return rows.map(toEntry);
+}
+
+/** Guests last, because they reference tables and each other. */
+const RESTORE_ORDER: readonly AuditedTable[] = AUDITED_TABLES;
+
+/**
+ * Puts the rows of a history entry back the way they were before it, inside
+ * the caller's transaction, and records the undo as its own entry.
+ */
+export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<HistoryEntry> {
+  const row = await loadEntry(db, id);
+  if (!row) throw new HttpError(404, "History entry not found");
+  const entry = toEntry(row);
+  if (entry.undone_at !== null) throw new HttpError(409, "This change has already been undone");
+
+  const current = await snapshot(db, entry.after);
+  const expected = new Map(entry.after.map((snap) => [refKey(snap), snap.row]));
+  if (current.some((snap) => !sameRow(snap.row, expected.get(refKey(snap)) ?? null))) {
+    throw new HttpError(409, "These records were changed again afterwards. Undo the later changes first.");
+  }
+
+  const target = new Map(entry.before.map((snap) => [refKey(snap), snap]));
+  const ordered = [...entry.before].sort((a, b) => RESTORE_ORDER.indexOf(a.table) - RESTORE_ORDER.indexOf(b.table));
+  const q = untyped(db);
+
+  // 1. Detach guest pairs so rows can be removed or rewritten in any order.
+  for (const snap of current) {
+    if (snap.table === "guests" && snap.row) await q.updateTable("guests").set({ partner_id: null }).where("id", "=", snap.id).execute();
+  }
+  // 2. Remove rows the change created (guests first).
+  for (const snap of [...current].reverse().sort((a, b) => RESTORE_ORDER.indexOf(b.table) - RESTORE_ORDER.indexOf(a.table))) {
+    if (snap.row && !target.get(refKey(snap))?.row) await q.deleteFrom(snap.table).where("id", "=", snap.id).execute();
+  }
+  // 3. Rewrite or re-create rows as they were, with guest pairs still detached.
+  const inserted = new Set<AuditedTable>();
+  for (const snap of ordered) {
+    if (!snap.row) continue;
+    const values = snap.table === "guests" ? { ...snap.row, partner_id: null } : { ...snap.row };
+    const exists = await q.selectFrom(snap.table).select("id").where("id", "=", snap.id).executeTakeFirst();
+    if (exists) {
+      const rest: Row = { ...values };
+      delete rest.id;
+      await q.updateTable(snap.table).set(rest).where("id", "=", snap.id).execute();
+    } else {
+      await q.insertInto(snap.table).values(values).execute();
+      inserted.add(snap.table);
+    }
+  }
+  // 4. Re-link guest pairs.
+  for (const snap of ordered) {
+    if (snap.table === "guests" && snap.row?.partner_id != null) {
+      await q.updateTable("guests").set({ partner_id: snap.row.partner_id }).where("id", "=", snap.id).execute();
+    }
+  }
+  if (dialect === "postgres") {
+    for (const table of inserted) {
+      await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(db);
+    }
+  }
+
+  const after = await snapshot(db, entry.after);
+  await recordChange(db, {
+    action: "undo",
+    entity: entry.entity,
+    entityId: entry.entity_id,
+    summary: `Undid: ${entry.summary}`,
+    before: current,
+    after,
+  });
+  await db.updateTable("audit_log").set({ undone_at: Date.now() }).where("id", "=", id).execute();
+  return toEntry((await loadEntry(db, id))!);
+}

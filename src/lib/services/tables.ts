@@ -1,5 +1,6 @@
 import type { Kysely } from "kysely";
 
+import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { TableRow } from "@/lib/db/types";
 import { SINGLE_TABLE_TYPES, TABLE_CAPACITY, type TableType } from "@/lib/domain/enums";
@@ -94,11 +95,19 @@ export async function listAvailableTables(db: DB, offset: number, limit: number)
   return summarizeTables(db, tables);
 }
 
+const tableLabel = (table: { id: number; name: string | null }) => `table ${table.id}${table.name ? ` (${table.name})` : ""}`;
+
 export async function createTable(db: DB, input: TableCreate): Promise<TableSummary> {
   return db.transaction().execute(async (trx) => {
     await ensureSingleTableType(trx, input.table_type);
-    const table = await trx.insertInto("tables").values(input).returningAll().executeTakeFirstOrThrow();
-    return (await summarizeTables(trx, [table]))[0];
+    return audited(trx, { action: "create", entity: "tables", refs: [] }, async () => {
+      const table = await trx.insertInto("tables").values(input).returningAll().executeTakeFirstOrThrow();
+      return {
+        result: (await summarizeTables(trx, [table]))[0],
+        summary: `Added ${tableLabel(table)}`,
+        created: [{ table: "tables", id: table.id }],
+      };
+    });
   });
 }
 
@@ -119,17 +128,25 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
 
     const patch: Partial<TableRow> = { table_type: targetType, capacity: expectedCapacity };
     if (changes.name !== undefined) patch.name = changes.name || null;
-    const updated = await trx.updateTable("tables").set(patch).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
-    return (await summarizeTables(trx, [updated]))[0];
+    return audited(trx, { action: "update", entity: "tables", refs: [{ table: "tables", id }] }, async () => {
+      const updated = await trx.updateTable("tables").set(patch).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
+      return { result: (await summarizeTables(trx, [updated]))[0], summary: `Edited ${tableLabel(updated)}` };
+    });
   });
 }
 
 /** Deletes a table; guests seated there become unassigned. */
 export async function deleteTable(db: DB, id: number): Promise<{ ok: true }> {
   await db.transaction().execute(async (trx) => {
-    await getTable(trx, id);
-    await trx.updateTable("guests").set({ table_id: null }).where("table_id", "=", id).execute();
-    await trx.deleteFrom("tables").where("id", "=", id).execute();
+    const table = await getTable(trx, id);
+    const seated = await trx.selectFrom("guests").select("id").where("table_id", "=", id).execute();
+    const refs = [{ table: "tables" as const, id }, ...seated.map((guest) => ({ table: "guests" as const, id: guest.id }))];
+    await audited(trx, { action: "delete", entity: "tables", refs }, async () => {
+      await trx.updateTable("guests").set({ table_id: null }).where("table_id", "=", id).execute();
+      await trx.deleteFrom("tables").where("id", "=", id).execute();
+      const unseated = seated.length ? `; ${seated.length} guest${seated.length === 1 ? "" : "s"} unseated` : "";
+      return { result: undefined, summary: `Deleted ${tableLabel(table)}${unseated}`, entityId: id };
+    });
   });
   return { ok: true };
 }

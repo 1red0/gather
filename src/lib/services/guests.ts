@@ -1,5 +1,8 @@
+import { randomBytes } from "node:crypto";
+
 import { sql, type Kysely } from "kysely";
 
+import { recordChange, snapshot, type ChangeInput, type Snapshot } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import {
   isCoupleType,
@@ -10,7 +13,13 @@ import {
   type MenuType,
   type RsvpStatus,
 } from "@/lib/domain/enums";
-import type { GuestCreate, GuestPartnerAssignment, GuestPartnerCreate, GuestUpdate } from "@/lib/domain/schemas";
+import type {
+  GuestCreate,
+  GuestPartnerAssignment,
+  GuestPartnerCreate,
+  GuestUpdate,
+  InvitationResponse,
+} from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
 import { toGuest, type Guest } from "./guest-model";
@@ -56,6 +65,32 @@ async function findLinkedGuest(db: Executor, guest: Guest): Promise<Guest | null
   return guest.partner_id !== null ? findGuest(db, guest.partner_id) : findPartnerOwner(db, guest.id);
 }
 
+// ---------------------------------------------------------------------------
+// History
+// ---------------------------------------------------------------------------
+
+const guestRefs = (ids: Array<number | null | undefined>) =>
+  ids.filter((id): id is number => typeof id === "number").map((id) => ({ table: "guests" as const, id }));
+
+/** Snapshot of a guest and whoever is linked to them. */
+async function snapshotPair(db: Executor, guestId: number, extra: Array<number | null | undefined> = []): Promise<Snapshot[]> {
+  const guest = await findGuest(db, guestId);
+  const linked = guest ? await findLinkedGuest(db, guest) : null;
+  return snapshot(db, guestRefs([guestId, linked?.id, ...extra]));
+}
+
+async function recordGuestChange(
+  db: Executor,
+  action: ChangeInput["action"],
+  before: Snapshot[],
+  ids: Array<number | null | undefined>,
+  entityId: number,
+  summary: string,
+): Promise<void> {
+  const after = await snapshot(db, guestRefs([...before.map((snap) => snap.id), ...ids]));
+  await recordChange(db, { action, entity: "guests", entityId, summary, before, after });
+}
+
 interface NewGuestValues {
   name: string;
   guest_type: GuestType;
@@ -65,6 +100,7 @@ interface NewGuestValues {
   plus_one: boolean;
   rsvp_status: RsvpStatus;
   table_id: number | null;
+  gift_amount?: number | null;
 }
 
 async function insertGuest(db: Executor, values: NewGuestValues): Promise<Guest> {
@@ -77,7 +113,9 @@ async function insertGuest(db: Executor, values: NewGuestValues): Promise<Guest>
 }
 
 async function saveGuest(db: Executor, guest: Guest): Promise<void> {
-  const { id, ...values } = guest;
+  // The RSVP link fields are managed by their own functions below.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id, rsvp_token, rsvp_responded_at, ...values } = guest;
   await db
     .updateTable("guests")
     .set({ ...values, plus_one: values.plus_one ? 1 : 0 })
@@ -228,7 +266,9 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
       plus_one: input.plus_one,
       rsvp_status: special ? "yes" : input.rsvp_status,
       table_id: tableId,
+      gift_amount: input.gift_amount,
     });
+    let partnerId: number | null = null;
 
     if (input.partner !== null) {
       const couple = isCoupleType(input.guest_type);
@@ -246,14 +286,18 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
       linkGuestRecords(guest, partner, weddingPartyTableId);
       await saveGuest(trx, guest);
       await saveGuest(trx, partner);
+      partnerId = partner.id;
     }
 
+    const summary = input.partner ? `Added guest ${guest.name} with plus-one ${input.partner.name}` : `Added guest ${guest.name}`;
+    await recordGuestChange(trx, "create", [], [guest.id, partnerId], guest.id, summary);
     return getGuest(trx, guest.id);
   });
 }
 
 export async function assignGuestPartner(db: DB, guestId: number, assignment: GuestPartnerAssignment): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
+    const before = await snapshotPair(trx, guestId, [assignment.partner_guest_id]);
     const guest = await getGuest(trx, guestId);
     let weddingPartyTableId: number | null = null;
     if (requiresConfirmedRsvp(guest.guest_type)) {
@@ -311,26 +355,29 @@ export async function assignGuestPartner(db: DB, guestId: number, assignment: Gu
     linkGuestRecords(guest, partner, weddingPartyTableId);
     await saveGuest(trx, guest);
     await saveGuest(trx, partner);
+    await recordGuestChange(trx, "update", before, [partner.id], guest.id, `Paired ${guest.name} with ${partner.name}`);
     return getGuest(trx, guest.id);
   });
 }
 
 export async function removeGuestPartner(db: DB, guestId: number): Promise<{ ok: true }> {
   await db.transaction().execute(async (trx) => {
+    const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
     if (isCoupleType(guest.guest_type)) {
       throw new HttpError(409, "The bride and groom must remain paired");
     }
     if (guest.partner_id !== null) {
       await saveGuest(trx, { ...guest, partner_id: null, plus_one: false });
-      return;
-    }
-    const owner = await findPartnerOwner(trx, guest.id);
-    if (owner) {
-      await saveGuest(trx, { ...owner, partner_id: null, plus_one: false });
     } else {
-      await saveGuest(trx, { ...guest, plus_one: false });
+      const owner = await findPartnerOwner(trx, guest.id);
+      if (owner) {
+        await saveGuest(trx, { ...owner, partner_id: null, plus_one: false });
+      } else {
+        await saveGuest(trx, { ...guest, plus_one: false });
+      }
     }
+    await recordGuestChange(trx, "update", before, [], guest.id, `Unpaired ${guest.name} from their plus-one`);
   });
   return { ok: true };
 }
@@ -338,27 +385,35 @@ export async function removeGuestPartner(db: DB, guestId: number): Promise<{ ok:
 /** Sets a guest's RSVP; their linked partner gets the same answer. */
 export async function updateGuestRsvp(db: DB, guestId: number, status: RsvpStatus): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
+    const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
-    const special = requiresConfirmedRsvp(guest.guest_type);
-    if (special && status !== "yes") {
-      throw new HttpError(422, "Bride, groom, and godparent RSVP is always yes");
-    }
-    guest.rsvp_status = special ? "yes" : status;
-    if (special) guest.table_id = await getWeddingPartyTableId(trx);
-    await saveGuest(trx, guest);
-
-    const linked = await findLinkedGuest(trx, guest);
-    if (linked) {
-      linked.rsvp_status = status;
-      if (special) linked.table_id = guest.table_id;
-      await saveGuest(trx, linked);
-    }
+    await applyRsvp(trx, guest, status);
+    await recordGuestChange(trx, "update", before, [], guest.id, `Set RSVP of ${guest.name} to ${status}`);
     return getGuest(trx, guest.id);
   });
 }
 
+/** Sets the RSVP of `guest` (mutated) and their linked partner. */
+async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus): Promise<void> {
+  const special = requiresConfirmedRsvp(guest.guest_type);
+  if (special && status !== "yes") {
+    throw new HttpError(422, "Bride, groom, and godparent RSVP is always yes");
+  }
+  guest.rsvp_status = special ? "yes" : status;
+  if (special) guest.table_id = await getWeddingPartyTableId(trx);
+  await saveGuest(trx, guest);
+
+  const linked = await findLinkedGuest(trx, guest);
+  if (linked) {
+    linked.rsvp_status = status;
+    if (special) linked.table_id = guest.table_id;
+    await saveGuest(trx, linked);
+  }
+}
+
 export async function updateGuest(db: DB, guestId: number, update: GuestUpdate): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
+    const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
 
     const changes = Object.fromEntries(
@@ -409,6 +464,7 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     if (update.name != null) guest.name = update.name;
     if (has("phone")) guest.phone = update.phone ?? null;
     if (update.menu_type != null) guest.menu_type = update.menu_type;
+    if (has("gift_amount")) guest.gift_amount = update.gift_amount ?? null;
     guest.guest_type = targetType;
     guest.guest_side = targetSide;
     if (has("table_id") || special) guest.table_id = tableId;
@@ -435,6 +491,13 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
       await saveGuest(trx, linked);
     }
 
+    const onlySeating = Object.keys(changes).every((field) => field === "table_id");
+    const summary = !onlySeating
+      ? `Edited guest ${guest.name}`
+      : guest.table_id === null
+        ? `Removed ${guest.name} from their table`
+        : `Seated ${guest.name}${linked ? ` and ${linked.name}` : ""} at table ${guest.table_id}`;
+    await recordGuestChange(trx, "update", before, [], guest.id, summary);
     return getGuest(trx, guest.id);
   });
 }
@@ -445,7 +508,93 @@ export async function deleteGuest(db: DB, guestId: number): Promise<{ ok: true }
     const guest = await getGuest(trx, guestId);
     const linked = await findLinkedGuest(trx, guest);
     const ids = linked ? [guest.id, linked.id] : [guest.id];
+    const before = await snapshot(trx, guestRefs(ids));
+    // Unlink first so the rows can go in any order on every database.
+    await trx.updateTable("guests").set({ partner_id: null }).where("id", "in", ids).execute();
     await trx.deleteFrom("guests").where("id", "in", ids).execute();
+    const summary = linked ? `Deleted guest ${guest.name} and plus-one ${linked.name}` : `Deleted guest ${guest.name}`;
+    await recordGuestChange(trx, "delete", before, [], guest.id, summary);
   });
   return { ok: true };
+}
+
+// ---------------------------------------------------------------------------
+// RSVP links
+// ---------------------------------------------------------------------------
+
+/*
+ * Each invitation (a guest, plus their partner if they have one) can get a
+ * private link /rsvp/<token>. The token is 128 random bits; whoever holds the
+ * link can answer for everyone on that invitation, and nothing else.
+ */
+
+export interface Invitation {
+  guests: Array<{ id: number; name: string; menu_type: MenuType; rsvp_status: RsvpStatus; always_attending: boolean }>;
+  responded_at: number | null;
+}
+
+/** Returns the invitation's link token, creating one if needed. */
+export async function ensureRsvpToken(db: DB, guestId: number): Promise<{ token: string }> {
+  return db.transaction().execute(async (trx) => {
+    const guest = await getGuest(trx, guestId);
+    const linked = await findLinkedGuest(trx, guest);
+    const existing = guest.rsvp_token ?? linked?.rsvp_token;
+    if (existing) return { token: existing };
+    // The guest who brought the plus-one holds the link for both.
+    const holder = linked && linked.partner_id === guest.id && guest.partner_id === null ? linked : guest;
+    const token = randomBytes(16).toString("base64url");
+    await trx.updateTable("guests").set({ rsvp_token: token }).where("id", "=", holder.id).execute();
+    return { token };
+  });
+}
+
+async function findInvitation(db: Executor, token: string): Promise<{ holder: Guest; members: Guest[] } | null> {
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return null;
+  const row = await db.selectFrom("guests").selectAll().where("rsvp_token", "=", token).executeTakeFirst();
+  if (!row) return null;
+  const holder = toGuest(row);
+  const linked = await findLinkedGuest(db, holder);
+  return { holder, members: linked ? [holder, linked] : [holder] };
+}
+
+function toInvitation(found: { holder: Guest; members: Guest[] }): Invitation {
+  return {
+    guests: found.members.map((guest) => ({
+      id: guest.id,
+      name: guest.name,
+      menu_type: guest.menu_type,
+      rsvp_status: guest.rsvp_status,
+      always_attending: requiresConfirmedRsvp(guest.guest_type),
+    })),
+    responded_at: found.holder.rsvp_responded_at,
+  };
+}
+
+/** The invitation behind a link, or null when the token is unknown. */
+export async function getInvitation(db: DB, token: string): Promise<Invitation | null> {
+  const found = await findInvitation(db, token);
+  return found ? toInvitation(found) : null;
+}
+
+/** Records a guest's answer from their RSVP link; null when the token is unknown. */
+export async function respondToInvitation(db: DB, token: string, response: InvitationResponse): Promise<Invitation | null> {
+  return db.transaction().execute(async (trx) => {
+    const found = await findInvitation(trx, token);
+    if (!found) return null;
+    const ids = found.members.map((guest) => guest.id);
+    const before = await snapshot(trx, guestRefs(ids));
+
+    for (const member of found.members) {
+      const menu = response.menus[String(member.id)];
+      if (menu) await trx.updateTable("guests").set({ menu_type: menu }).where("id", "=", member.id).execute();
+    }
+    const holder = await getGuest(trx, found.holder.id);
+    const status = requiresConfirmedRsvp(holder.guest_type) ? "yes" : response.status;
+    await applyRsvp(trx, holder, status);
+    await trx.updateTable("guests").set({ rsvp_responded_at: Date.now() }).where("id", "=", holder.id).execute();
+
+    const answer = status === "yes" ? "will attend" : "can't attend";
+    await recordGuestChange(trx, "update", before, [], holder.id, `${holder.name} replied through their RSVP link: ${answer}`);
+    return toInvitation((await findInvitation(trx, token))!);
+  });
 }

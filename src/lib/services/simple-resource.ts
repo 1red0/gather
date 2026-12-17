@@ -1,5 +1,6 @@
 import type { z } from "zod";
 
+import { audited } from "@/lib/audit";
 import { getDb, type Database } from "@/lib/db";
 import {
   ATTIRE_TYPES,
@@ -16,6 +17,8 @@ import {
   entertainmentUpdateSchema,
   photoVideoCreateSchema,
   photoVideoUpdateSchema,
+  taskCreateSchema,
+  taskUpdateSchema,
   venueCreateSchema,
   venueUpdateSchema,
 } from "@/lib/domain/schemas";
@@ -30,7 +33,7 @@ import {
   type RouteParams,
 } from "@/lib/http";
 
-type SimpleTable = "venues" | "attires" | "decorations" | "entertainments" | "photo_videos";
+type SimpleTable = "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "tasks";
 
 /**
  * A resource with plain create/read/update/delete behavior and no
@@ -44,13 +47,21 @@ export interface SimpleResource<T extends SimpleTable = SimpleTable> {
   updateSchema: z.ZodType<Record<string, unknown>>;
   /** Optional `/by-type/{value}` filter. */
   filter?: { column: keyof Database[T] & string; values: readonly string[]; label: string };
+  /** Shapes a stored row for the API (e.g. 0/1 into booleans). */
+  toApi?: (row: Record<string, unknown>) => Record<string, unknown>;
+  /** A short name for one record, used in the change history. */
+  describe: (row: Record<string, unknown>) => string;
 }
+
+const text = (value: unknown, fallback: string) => (value == null || value === "" ? fallback : String(value));
+const humanType = (value: unknown) => String(value ?? "").replaceAll("_", " ");
 
 export const venuesResource: SimpleResource<"venues"> = {
   table: "venues",
   label: "Venue",
   createSchema: venueCreateSchema,
   updateSchema: venueUpdateSchema,
+  describe: (row) => `venue "${text(row.name, "unnamed")}"`,
 };
 
 export const attiresResource: SimpleResource<"attires"> = {
@@ -59,6 +70,7 @@ export const attiresResource: SimpleResource<"attires"> = {
   createSchema: attireCreateSchema,
   updateSchema: attireUpdateSchema,
   filter: { column: "attire_type", values: ATTIRE_TYPES, label: "attire_type" },
+  describe: (row) => `attire "${text(row.description, `${humanType(row.attire_type)} attire`)}"`,
 };
 
 export const decorationsResource: SimpleResource<"decorations"> = {
@@ -67,6 +79,7 @@ export const decorationsResource: SimpleResource<"decorations"> = {
   createSchema: decorationCreateSchema,
   updateSchema: decorationUpdateSchema,
   filter: { column: "decoration_type", values: DECORATION_TYPES, label: "decoration_type" },
+  describe: (row) => `decor "${text(row.name, "item")}"`,
 };
 
 export const entertainmentsResource: SimpleResource<"entertainments"> = {
@@ -75,6 +88,7 @@ export const entertainmentsResource: SimpleResource<"entertainments"> = {
   createSchema: entertainmentCreateSchema,
   updateSchema: entertainmentUpdateSchema,
   filter: { column: "type", values: ENTERTAINMENT_TYPES, label: "entertainment_type" },
+  describe: (row) => `entertainment "${text(row.description, humanType(row.type))}"`,
 };
 
 export const photoVideosResource: SimpleResource<"photo_videos"> = {
@@ -83,6 +97,16 @@ export const photoVideosResource: SimpleResource<"photo_videos"> = {
   createSchema: photoVideoCreateSchema,
   updateSchema: photoVideoUpdateSchema,
   filter: { column: "type", values: PHOTO_VIDEO_TYPES, label: "photo_video_type" },
+  describe: (row) => `photo/video "${text(row.description, humanType(row.type))}"`,
+};
+
+export const tasksResource: SimpleResource<"tasks"> = {
+  table: "tasks",
+  label: "Task",
+  createSchema: taskCreateSchema,
+  updateSchema: taskUpdateSchema,
+  toApi: (row) => ({ ...row, done: Boolean(row.done) }),
+  describe: (row) => `task "${text(row.title, "untitled")}"`,
 };
 
 // Kysely cannot type queries over a table chosen at runtime, so the shared
@@ -91,12 +115,15 @@ export const photoVideosResource: SimpleResource<"photo_videos"> = {
 type AnyDb = import("kysely").Kysely<any>;
 const anyDb = async () => (await getDb()) as unknown as AnyDb;
 const tableOf = (resource: { table: SimpleTable }) => resource.table as string;
+/** The audit helpers are typed against the real schema. */
+const typed = (db: AnyDb) => db as unknown as import("kysely").Kysely<Database>;
 
-async function findById<T extends SimpleTable>(resource: SimpleResource<T>, id: number) {
-  const db = await anyDb();
+const shape = (resource: Pick<SimpleResource, "toApi">, row: Record<string, unknown>) => (resource.toApi ? resource.toApi(row) : row);
+
+async function findById<T extends SimpleTable>(db: AnyDb, resource: SimpleResource<T>, id: number) {
   const row = await db.selectFrom(tableOf(resource)).selectAll().where("id", "=", id).executeTakeFirst();
   if (!row) throw notFound(resource.label);
-  return row;
+  return row as Record<string, unknown>;
 }
 
 /** Handlers for `/api/v1/<resource>`: list (GET) and create (POST). */
@@ -106,13 +133,23 @@ export function collectionRoutes<T extends SimpleTable>(resource: SimpleResource
       respond(async () => {
         const { offset, limit } = parsePagination(request);
         const db = await anyDb();
-        return db.selectFrom(tableOf(resource)).selectAll().orderBy("id").offset(offset).limit(limit).execute();
+        const rows = await db.selectFrom(tableOf(resource)).selectAll().orderBy("id").offset(offset).limit(limit).execute();
+        return rows.map((row) => shape(resource, row));
       }),
     POST: (request: Request) =>
       respond(async () => {
         const values = await readJson(request, resource.createSchema);
         const db = await anyDb();
-        return db.insertInto(tableOf(resource)).values(values).returningAll().executeTakeFirstOrThrow();
+        return db.transaction().execute((trx) =>
+          audited(typed(trx), { action: "create", entity: resource.table, refs: [] }, async () => {
+            const row = await trx.insertInto(tableOf(resource)).values(values).returningAll().executeTakeFirstOrThrow();
+            return {
+              result: shape(resource, row),
+              summary: `Added ${resource.describe(row)}`,
+              created: [{ table: resource.table, id: Number(row.id) }],
+            };
+          }),
+        );
       }),
   };
 }
@@ -121,23 +158,32 @@ export function collectionRoutes<T extends SimpleTable>(resource: SimpleResource
 export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
   return {
     GET: (_request: Request, { params }: RouteParams<"id">) =>
-      respond(async () => findById(resource, parseId((await params).id))),
+      respond(async () => shape(resource, await findById(await anyDb(), resource, parseId((await params).id)))),
     PATCH: (request: Request, { params }: RouteParams<"id">) =>
       respond(async () => {
         const id = parseId((await params).id);
-        await findById(resource, id);
         const changes = definedFields(await readJson(request, resource.updateSchema));
-        if (Object.keys(changes).length === 0) return findById(resource, id);
         const db = await anyDb();
-        return db.updateTable(tableOf(resource)).set(changes).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
+        return db.transaction().execute(async (trx) => {
+          const existing = await findById(trx, resource, id);
+          if (Object.keys(changes).length === 0) return shape(resource, existing);
+          return audited(typed(trx), { action: "update", entity: resource.table, refs: [{ table: resource.table, id }] }, async () => {
+            const row = await trx.updateTable(tableOf(resource)).set(changes).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
+            return { result: shape(resource, row), summary: `Edited ${resource.describe(row)}` };
+          });
+        });
       }),
     DELETE: (_request: Request, { params }: RouteParams<"id">) =>
       respond(async () => {
         const id = parseId((await params).id);
-        await findById(resource, id);
         const db = await anyDb();
-        await db.deleteFrom(tableOf(resource)).where("id", "=", id).execute();
-        return { ok: true };
+        return db.transaction().execute(async (trx) => {
+          const existing = await findById(trx, resource, id);
+          return audited(typed(trx), { action: "delete", entity: resource.table, refs: [{ table: resource.table, id }] }, async () => {
+            await trx.deleteFrom(tableOf(resource)).where("id", "=", id).execute();
+            return { result: { ok: true }, summary: `Deleted ${resource.describe(existing)}` };
+          });
+        });
       }),
   };
 }
@@ -152,7 +198,7 @@ export function byTypeRoute<T extends SimpleTable>(resource: SimpleResource<T>) 
         const value = parseEnum((await params).type, filter.values, filter.label);
         const { offset, limit } = parsePagination(request);
         const db = await anyDb();
-        return db
+        const rows = await db
           .selectFrom(tableOf(resource))
           .selectAll()
           .where(filter.column as string, "=", value)
@@ -160,6 +206,7 @@ export function byTypeRoute<T extends SimpleTable>(resource: SimpleResource<T>) 
           .offset(offset)
           .limit(limit)
           .execute();
+        return rows.map((row) => shape(resource, row));
       }),
   };
 }

@@ -16,7 +16,7 @@ export const enumChoices = {
 export interface FieldConfig {
   name: string;
   label: string;
-  kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "tel" | "email" | "url";
+  kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "tel" | "email" | "url" | "date";
   choices?: readonly Choice[];
   required?: boolean;
   wide?: boolean;
@@ -25,9 +25,25 @@ export interface FieldConfig {
   default?: string | number | boolean;
   /** Only shown when adding a record. */
   createOnly?: boolean;
+  /** Shown under the field. */
+  hint?: string;
 }
 
-export type ResourceKey = "guests" | "tables" | "venues" | "attires" | "decorations" | "entertainments" | "photo-videos";
+/** What has been paid to a vendor, and when the rest is due. */
+const paymentFields: FieldConfig[] = [
+  { name: "amount_paid", label: "Paid so far (RON)", kind: "number", step: "0.01", hint: "Deposits and payments made" },
+  { name: "due_date", label: "Next payment due", kind: "date" },
+];
+
+export type ResourceKey =
+  | "guests"
+  | "tables"
+  | "venues"
+  | "attires"
+  | "decorations"
+  | "entertainments"
+  | "photo-videos"
+  | "tasks";
 
 export interface ResourceConfig {
   key: ResourceKey;
@@ -59,7 +75,7 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     filter: "guest_type",
     filterLabel: "Guest type",
     filterOptions: enumChoices.guest_type,
-    columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["table_id", "Table"]],
+    columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"]],
     fields: [
       { name: "name", label: "Full name", required: true },
       { name: "guest_type", label: "Guest type", kind: "select", choices: enumChoices.guest_type, required: true },
@@ -67,6 +83,7 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
       { name: "menu_type", label: "Menu", kind: "select", choices: enumChoices.menu_type, required: true },
       { name: "phone", label: "Phone", kind: "tel" },
       { name: "table_id", label: "Table", kind: "select" },
+      { name: "gift_amount", label: "Gift received (RON)", kind: "number", step: "0.01" },
       { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },
     ],
     partnerFields: [
@@ -100,7 +117,7 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     endpoint: "/api/v1/venues",
     eyebrow: "FIND YOUR PLACE",
     description: "Compare spaces, contacts, capacities, and menu costs.",
-    columns: [["venue_summary", "Venue"], ["capacity", "Capacity"], ["menu_pricing", "Menu rates"], ["drinks_pricing", "Drinks"], ["contact_summary", "Contact"]],
+    columns: [["venue_summary", "Venue"], ["capacity", "Capacity"], ["menu_pricing", "Menu rates"], ["drinks_pricing", "Drinks"], ["contact_summary", "Contact"], ["payment_status", "Payment"]],
     fields: [
       { name: "name", label: "Venue name", required: true },
       { name: "address", label: "Address", wide: true },
@@ -112,6 +129,7 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
       { name: "price_menu_vegetarian", label: "Vegetarian menu price (RON)", kind: "number", step: "0.01" },
       { name: "price_drinks", label: "Drinks price per person (RON)", kind: "number", step: "0.01" },
       { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
+      ...paymentFields,
     ],
   },
   attires: {
@@ -126,11 +144,12 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     filter: "attire_type",
     filterLabel: "Attire type",
     filterOptions: enumChoices.attire_type,
-    columns: [["attire_type", "For"], ["description", "Description"], ["price", "Price (RON)"]],
+    columns: [["attire_type", "For"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
     fields: [
       { name: "attire_type", label: "For", kind: "select", choices: enumChoices.attire_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      ...paymentFields,
     ],
   },
   decorations: {
@@ -145,13 +164,14 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     filter: "decoration_type",
     filterLabel: "Decor type",
     filterOptions: enumChoices.decoration_type,
-    columns: [["name", "Item"], ["decoration_type", "Category"], ["quantity", "Quantity"], ["price", "Unit price (RON)"]],
+    columns: [["name", "Item"], ["decoration_type", "Category"], ["quantity", "Quantity"], ["price", "Unit price"], ["payment_status", "Payment"]],
     fields: [
       { name: "name", label: "Item name", required: true },
       { name: "decoration_type", label: "Category", kind: "select", choices: enumChoices.decoration_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "quantity", label: "Quantity", kind: "number", integer: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      ...paymentFields,
     ],
   },
   entertainments: {
@@ -166,11 +186,12 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     filter: "type",
     filterLabel: "Entertainment type",
     filterOptions: enumChoices.entertainment_type,
-    columns: [["type", "Category"], ["description", "Description"], ["price", "Price (RON)"]],
+    columns: [["type", "Category"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
     fields: [
       { name: "type", label: "Category", kind: "select", choices: enumChoices.entertainment_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      ...paymentFields,
     ],
   },
   "photo-videos": {
@@ -185,7 +206,7 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     filter: "type",
     filterLabel: "Service type",
     filterOptions: enumChoices.photo_video_type,
-    columns: [["type", "Service"], ["description", "Description"], ["contact_email", "Email"], ["price", "Price (RON)"]],
+    columns: [["type", "Service"], ["description", "Description"], ["contact_email", "Email"], ["price", "Price"], ["payment_status", "Payment"]],
     fields: [
       { name: "type", label: "Service type", kind: "select", choices: enumChoices.photo_video_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
@@ -193,11 +214,32 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
       { name: "contact_phone", label: "Contact phone", kind: "tel" },
       { name: "contact_website", label: "Website", kind: "url", wide: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      ...paymentFields,
+    ],
+  },
+  tasks: {
+    key: "tasks",
+    title: "To-do",
+    navLabel: "To-do",
+    icon: "tasks",
+    singular: "task",
+    endpoint: "/api/v1/tasks",
+    eyebrow: "ONE THING AT A TIME",
+    description: "Everything still to book, send or decide, with its deadline.",
+    columns: [["done", "Done"], ["title", "Task"], ["due_date", "Due"], ["notes", "Notes"]],
+    fields: [
+      { name: "title", label: "Task", required: true, wide: true },
+      { name: "due_date", label: "Due date", kind: "date" },
+      { name: "done", label: "Done", kind: "checkbox", default: false },
+      { name: "notes", label: "Notes", kind: "textarea", wide: true },
     ],
   },
 };
 
 export const resourceKeys = Object.keys(resources) as ResourceKey[];
+
+/** Resources that are vendors or items with a price, i.e. something to pay. */
+export const VENDOR_KEYS = ["venues", "attires", "decorations", "entertainments", "photo-videos"] as const satisfies readonly ResourceKey[];
 
 export const TABLE_CAPACITY: Record<string, number> = { guests_8: 8, guests_10: 10, parents: 4, wedding_party: 4 };
 

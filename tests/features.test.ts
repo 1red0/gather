@@ -1,0 +1,276 @@
+/**
+ * Tests for payments, tasks, gifts, change history with undo, RSVP links,
+ * per-network throttling, CSV exports and backups.
+ */
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { call as callRoute, cookieJar, signIn, TEST_USER, type Routes } from "./helpers";
+
+let routes: Record<string, Routes>;
+
+beforeAll(async () => {
+  routes = {
+    guests: await import("@/app/api/v1/guests/route"),
+    guest: await import("@/app/api/v1/guests/[id]/route"),
+    rsvpLink: await import("@/app/api/v1/guests/[id]/rsvp-link/route"),
+    publicRsvp: await import("@/app/api/rsvp/[token]/route"),
+    tables: await import("@/app/api/v1/tables/route"),
+    table: await import("@/app/api/v1/tables/[id]/route"),
+    venues: await import("@/app/api/v1/venues/route"),
+    venue: await import("@/app/api/v1/venues/[id]/route"),
+    attires: await import("@/app/api/v1/attires/route"),
+    attire: await import("@/app/api/v1/attires/[id]/route"),
+    tasks: await import("@/app/api/v1/tasks/route"),
+    task: await import("@/app/api/v1/tasks/[id]/route"),
+    history: await import("@/app/api/v1/history/route"),
+    undo: await import("@/app/api/v1/history/[id]/undo/route"),
+    exportGuests: await import("@/app/api/v1/export/guests/route"),
+    exportSeating: await import("@/app/api/v1/export/seating/route"),
+    login: await import("@/app/api/auth/login/route"),
+  } as Record<string, Routes>;
+});
+
+beforeEach(signIn);
+
+const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) =>
+  callRoute(routes[route], method, options);
+
+async function history() {
+  return (await call("history", "GET", { query: "limit=100" })).body as Array<Record<string, unknown>>;
+}
+
+async function addGuest(body: Record<string, unknown>) {
+  const result = await call("guests", "POST", { body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body } });
+  expect(result.status).toBe(200);
+  return result.body as Record<string, unknown> & { id: number };
+}
+
+describe("payments, tasks and gifts", () => {
+  it("stores what was paid and when the rest is due", async () => {
+    const created = await call("venues", "POST", { body: { name: "Hall", amount_paid: 5000, due_date: "2027-05-01" } });
+    expect(created.body).toMatchObject({ amount_paid: 5000, due_date: "2027-05-01" });
+    const id = String(created.body.id);
+    expect((await call("venue", "PATCH", { params: { id }, body: { due_date: "1 May" } })).status).toBe(422);
+    expect((await call("venue", "PATCH", { params: { id }, body: { amount_paid: -1 } })).status).toBe(422);
+    const patched = await call("venue", "PATCH", { params: { id }, body: { amount_paid: 7500 } });
+    expect(patched.body).toMatchObject({ amount_paid: 7500, due_date: "2027-05-01", name: "Hall" });
+  });
+
+  it("manages tasks with a real boolean done flag", async () => {
+    const created = await call("tasks", "POST", { body: { title: "Book the band", due_date: "2027-01-15" } });
+    expect(created.body).toMatchObject({ title: "Book the band", done: false, due_date: "2027-01-15", notes: null });
+    const id = String(created.body.id);
+    const done = await call("task", "PATCH", { params: { id }, body: { done: true } });
+    expect(done.body).toMatchObject({ done: true, title: "Book the band" });
+    expect((await call("tasks", "GET")).body[0].done).toBe(true);
+    expect((await call("tasks", "POST", { body: { title: " " } })).status).toBe(422);
+  });
+
+  it("records a gift on a guest", async () => {
+    const guest = await addGuest({ name: "Ana", gift_amount: 500 });
+    expect(guest.gift_amount).toBe(500);
+    const updated = await call("guest", "PATCH", { params: { id: String(guest.id) }, body: { gift_amount: 750 } });
+    expect(updated.body).toMatchObject({ gift_amount: 750, name: "Ana" });
+    const cleared = await call("guest", "PATCH", { params: { id: String(guest.id) }, body: { gift_amount: null } });
+    expect(cleared.body.gift_amount).toBeNull();
+  });
+});
+
+describe("change history", () => {
+  it("records who changed what, and undoes a delete", async () => {
+    const created = await call("attires", "POST", { body: { attire_type: "bride", description: "Dress", price: 3000 } });
+    const id = String(created.body.id);
+    await call("attire", "PATCH", { params: { id }, body: { price: 3500 } });
+    await call("attire", "DELETE", { params: { id } });
+
+    const entries = await history();
+    expect(entries.map((entry) => entry.summary)).toEqual([
+      'Deleted attire "Dress"',
+      'Edited attire "Dress"',
+      'Added attire "Dress"',
+    ]);
+    expect(entries[0]).toMatchObject({ actor: TEST_USER.username, action: "delete", entity: "attires" });
+
+    const undone = await call("undo", "POST", { params: { id: String(entries[0].id) } });
+    expect(undone.status).toBe(200);
+    expect(undone.body.undone_at).toEqual(expect.any(Number));
+    const restored = await call("attire", "GET", { params: { id } });
+    expect(restored.body).toMatchObject({ description: "Dress", price: 3500 });
+    expect((await history())[0].summary).toBe('Undid: Deleted attire "Dress"');
+
+    // Already undone.
+    expect((await call("undo", "POST", { params: { id: String(entries[0].id) } })).status).toBe(409);
+    // The edit can be undone too, back to the first price.
+    expect((await call("undo", "POST", { params: { id: String(entries[1].id) } })).status).toBe(200);
+    expect((await call("attire", "GET", { params: { id } })).body.price).toBe(3000);
+    // A new attire created after the restore gets a fresh ID.
+    const next = await call("attires", "POST", { body: { attire_type: "groom" } });
+    expect(next.status).toBe(200);
+    expect(next.body.id).toBeGreaterThan(Number(id));
+  });
+
+  it("refuses to undo a change that was edited again afterwards", async () => {
+    const created = await call("attires", "POST", { body: { attire_type: "bride", price: 10 } });
+    const id = String(created.body.id);
+    await call("attire", "PATCH", { params: { id }, body: { price: 20 } });
+    await call("attire", "PATCH", { params: { id }, body: { price: 30 } });
+    const [latest, earlier] = await history();
+    expect((await call("undo", "POST", { params: { id: String(earlier.id) } })).status).toBe(409);
+    expect((await call("undo", "POST", { params: { id: String(latest.id) } })).status).toBe(200);
+    expect((await call("undo", "POST", { params: { id: String(earlier.id) } })).status).toBe(200);
+    expect((await call("attire", "GET", { params: { id } })).body.price).toBe(10);
+  });
+
+  it("brings back a deleted guest together with their plus-one", async () => {
+    const guest = await addGuest({ name: "Dan", plus_one: true, partner: { name: "Ioana", menu_type: "vegetarian" } });
+    await call("guest", "DELETE", { params: { id: String(guest.id) } });
+    expect((await call("guests", "GET")).body).toHaveLength(0);
+
+    const [deletion] = await history();
+    expect(deletion.summary).toBe("Deleted guest Dan and plus-one Ioana");
+    expect((await call("undo", "POST", { params: { id: String(deletion.id) } })).status).toBe(200);
+    const guests = (await call("guests", "GET")).body as Array<Record<string, unknown>>;
+    expect(guests).toHaveLength(2);
+    const dan = guests.find((row) => row.name === "Dan")!;
+    const ioana = guests.find((row) => row.name === "Ioana")!;
+    expect(dan.partner_id).toBe(ioana.id);
+    expect(ioana.menu_type).toBe("vegetarian");
+  });
+
+  it("re-seats guests when a deleted table is restored", async () => {
+    const table = await call("tables", "POST", { body: { table_type: "guests_8" } });
+    const guest = await addGuest({ name: "Mara", table_id: table.body.id });
+    await call("table", "DELETE", { params: { id: String(table.body.id) } });
+    expect((await call("guest", "GET", { params: { id: String(guest.id) } })).body.table_id).toBeNull();
+
+    const [deletion] = await history();
+    expect(deletion.summary).toContain("1 guest unseated");
+    expect((await call("undo", "POST", { params: { id: String(deletion.id) } })).status).toBe(200);
+    expect((await call("guest", "GET", { params: { id: String(guest.id) } })).body.table_id).toBe(table.body.id);
+  });
+
+  it("does not record edits that change nothing", async () => {
+    const created = await call("attires", "POST", { body: { attire_type: "bride", price: 10 } });
+    await call("attire", "PATCH", { params: { id: String(created.body.id) }, body: { price: 10 } });
+    expect(await history()).toHaveLength(1);
+  });
+});
+
+describe("RSVP links", () => {
+  it("lets a guest answer for themselves and their plus-one without an account", async () => {
+    const guest = await addGuest({ name: "Radu", plus_one: true, partner: { name: "Elena", menu_type: "standard" } });
+    const partnerId = guest.partner_id as number;
+    const link = await call("rsvpLink", "POST", { params: { id: String(partnerId) } });
+    expect(link.body.token).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    // Same invitation, same link, whichever partner asks.
+    expect((await call("rsvpLink", "POST", { params: { id: String(guest.id) } })).body.token).toBe(link.body.token);
+
+    cookieJar.clear(); // Signed out, like a guest's phone.
+    const token = link.body.token as string;
+    const invitation = await call("publicRsvp", "GET", { params: { token } });
+    expect(invitation.status).toBe(200);
+    expect(invitation.body.guests.map((row: { name: string }) => row.name)).toEqual(["Radu", "Elena"]);
+    expect(invitation.body.guests[0]).not.toHaveProperty("phone");
+
+    const answer = await call("publicRsvp", "POST", {
+      params: { token },
+      body: { status: "yes", menus: { [String(partnerId)]: "vegetarian" } },
+    });
+    expect(answer.status).toBe(200);
+    expect(answer.body.responded_at).toEqual(expect.any(Number));
+    expect(answer.body.guests).toEqual([
+      expect.objectContaining({ name: "Radu", rsvp_status: "yes", menu_type: "standard" }),
+      expect.objectContaining({ name: "Elena", rsvp_status: "yes", menu_type: "vegetarian" }),
+    ]);
+
+    const login = await call("login", "POST", { body: TEST_USER });
+    expect(login.status).toBe(200);
+    const [entry] = await history();
+    expect(entry).toMatchObject({ actor: "RSVP link", summary: "Radu replied through their RSVP link: will attend" });
+  });
+
+  it("rejects unknown links and slows down guessing", async () => {
+    cookieJar.clear();
+    const headers = { "x-forwarded-for": "203.0.113.7" };
+    expect((await call("publicRsvp", "GET", { params: { token: "short" }, headers })).status).toBe(404);
+    for (let attempt = 1; attempt < 30; attempt++) {
+      await call("publicRsvp", "GET", { params: { token: "A".repeat(22) }, headers });
+    }
+    const blocked = await call("publicRsvp", "GET", { params: { token: "A".repeat(22) }, headers });
+    expect(blocked.status).toBe(429);
+    // Another network is not affected.
+    expect((await call("publicRsvp", "GET", { params: { token: "A".repeat(22) }, headers: { "x-forwarded-for": "198.51.100.1" } })).status).toBe(404);
+  });
+});
+
+describe("login throttling per network", () => {
+  it("refuses logins from a network after many failures, even for other accounts", async () => {
+    cookieJar.clear();
+    const headers = { "x-forwarded-for": "203.0.113.9" };
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const result = await call("login", "POST", { body: { username: `nobody${attempt}`, password: "wrong" }, headers });
+      expect(result.status).toBe(401);
+    }
+    expect((await call("login", "POST", { body: TEST_USER, headers })).status).toBe(429);
+    expect((await call("login", "POST", { body: TEST_USER, headers: { "x-forwarded-for": "198.51.100.2" } })).status).toBe(200);
+  });
+});
+
+describe("exports", () => {
+  it("downloads the guest list and seating plan as CSV, with formulas defused", async () => {
+    const table = await call("tables", "POST", { body: { table_type: "guests_10", name: "Roses" } });
+    await addGuest({ name: "=HYPERLINK(\"x\")", table_id: table.body.id, gift_amount: 200 });
+    await addGuest({ name: "Șerban, Jr.", rsvp_status: "yes", table_id: table.body.id });
+
+    const guests = await call("exportGuests", "GET");
+    expect(guests.status).toBe(200);
+    const lines = (guests.body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
+    expect(lines[0]).toBe("Name,Type,Side,RSVP,Menu,Table,Plus-one / partner,Phone,Gift (RON)");
+    expect(lines).toContain(`"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,200`.replace("1 · Roses", `${table.body.id} · Roses`));
+    expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.id} · Roses,,,`);
+
+    const seating = await call("exportSeating", "GET");
+    expect((seating.body as string).split("\r\n")).toHaveLength(4); // header, 2 guests, final newline
+
+    cookieJar.clear();
+    expect((await call("exportGuests", "GET")).status).toBe(401);
+  });
+});
+
+describe("backups", () => {
+  it("copies every row into a fresh SQLite file and back", async () => {
+    const { getDb, createDb, migrateToLatest } = await import("@/lib/db");
+    const { copyAllData, countRows } = await import("@/lib/db/copy");
+    await addGuest({ name: "Vlad", plus_one: true, partner: { name: "Irina", menu_type: "standard" } });
+    await call("tasks", "POST", { body: { title: "Send invitations", done: true } });
+
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-backup-"));
+    const backup = createDb({ dialect: "sqlite", location: path.join(dir, "backup.db") });
+    try {
+      await migrateToLatest(backup, "sqlite");
+      const db = await getDb();
+      await copyAllData(db, backup, "sqlite");
+      const counts = await countRows(backup);
+      expect(counts).toMatchObject({ users: 1, guests: 2, tasks: 1 });
+      expect(counts.audit_log).toBeGreaterThan(0);
+      const copied = await backup.selectFrom("guests").selectAll().orderBy("id").execute();
+      expect(copied[0].partner_id).toBe(copied[1].id);
+
+      // Restore over changed data.
+      await call("tasks", "POST", { body: { title: "Extra" } });
+      const { getDialect } = await import("@/lib/db");
+      await copyAllData(backup, db, getDialect());
+      // Accounts come from the backup, so sessions are gone: sign in again.
+      expect((await call("login", "POST", { body: TEST_USER })).status).toBe(200);
+      const tasks = (await call("tasks", "GET")).body as Array<Record<string, unknown>>;
+      expect(tasks).toEqual([expect.objectContaining({ title: "Send invitations", done: true })]);
+    } finally {
+      await backup.destroy();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});

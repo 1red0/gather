@@ -57,6 +57,7 @@ function FormField({ field, wideOverride, children }: { field: FieldConfig; wide
     <label className={`form-field${wide ? " is-wide" : ""}`}>
       <span>{field.label}{field.required ? " *" : ""}</span>
       {children}
+      {field.hint && <small className="field-hint">{field.hint}</small>}
     </label>
   );
 }
@@ -107,6 +108,7 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
         disabled={disabled}
         step={field.integer ? "1" : field.step}
         min={field.kind === "number" ? 0 : undefined}
+        inputMode={field.kind === "number" ? (field.integer ? "numeric" : "decimal") : undefined}
         value={String(value)}
         onChange={(event) => onChange(event.target.value)}
       />

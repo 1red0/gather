@@ -3,7 +3,8 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { buildExpenseReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { daysUntil, dueLabel, formatDate } from "@/lib/client/format";
 
 import { usePlanner } from "./PlannerContext";
 import { usePlannerData } from "./usePlannerData";
@@ -38,6 +39,25 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const maxCost = Math.max(1, ...report.categories.map((category) => category.amount));
   const yesShare = guests.length ? (confirmed.length / guests.length) * 100 : 0;
 
+  // Open tasks and unpaid bills, soonest first.
+  const payments = buildPaymentReport(data, report);
+  const upcoming = [
+    ...data.tasks
+      .filter((task) => !task.done)
+      .map((task) => ({ key: `task-${task.id}`, kind: "To-do", title: String(task.title), due: task.due_date as string | null, href: "/tasks" })),
+    ...payments.lines
+      .filter((line) => line.due_date && line.remaining !== 0)
+      .map((line) => ({
+        key: `pay-${line.resource}-${line.id}`,
+        kind: "Payment",
+        title: `${line.item}${line.remaining ? ` · ${formatMoney(line.remaining)}` : ""}`,
+        due: line.due_date,
+        href: "/expenses",
+      })),
+  ]
+    .sort((a, b) => String(a.due ?? "9999").localeCompare(String(b.due ?? "9999")))
+    .slice(0, 6);
+
   return (
     <>
       <div className="metric-grid">
@@ -52,6 +72,38 @@ function DashboardContent({ data }: { data: PlannerData }) {
         />
       </div>
 
+      <section className="insight-panel">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">NEXT UP</p>
+            <h2>Coming up</h2>
+          </div>
+          <Link href="/tasks">All tasks</Link>
+        </div>
+        {upcoming.length ? (
+          <ul className="upcoming-list">
+            {upcoming.map((item) => {
+              const overdue = item.due != null && daysUntil(item.due) < 0;
+              return (
+                <li key={item.key}>
+                  <Link href={item.href}>
+                    <span className={`upcoming-kind kind-${item.kind === "To-do" ? "task" : "payment"}`}>{item.kind}</span>
+                    <span className="upcoming-title">{item.title}</span>
+                    <span className={`upcoming-due${overdue ? " is-overdue" : ""}`}>
+                      {item.due ? `${formatDate(item.due)} · ${dueLabel(item.due)}` : "No date"}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="panel-empty">
+            Nothing pending. <Link href="/tasks">Add a task</Link> or set payment due dates on your vendors.
+          </p>
+        )}
+      </section>
+
       <div className="insight-grid">
         <section className="insight-panel">
           <div className="panel-heading">
@@ -59,7 +111,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
               <p className="eyebrow">SEATING</p>
               <h2>Table plan</h2>
             </div>
-            <Link href="/tables">Manage tables</Link>
+            <Link href="/seating">Seating plan</Link>
           </div>
           {tables.length ? (
             <div className="seat-list">
@@ -172,7 +224,7 @@ export function Dashboard() {
           <h1 id="dashboard-title">Dashboard</h1>
           <p className="page-description">A quick read on your guest list, seating, and estimated costs.</p>
         </div>
-        <Link className="button button-primary" href="/expenses">View expenses</Link>
+        <Link className="button button-primary" href="/seating">Seating plan</Link>
       </div>
       <div className="insight-content">
         {error ? <div className="report-error">{error}</div> : data ? <DashboardContent data={data} /> : <div className="loading-state">Gathering the details...</div>}

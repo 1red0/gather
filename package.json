@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:import-legacy": "tsx scripts/import-legacy.ts",
+    "db:backup": "tsx scripts/backup.ts",
+    "db:restore": "tsx scripts/restore.ts",
     "db:postgres": "docker compose up -d postgres",
     "test": "vitest run",
     "user:add": "tsx scripts/users.ts add",

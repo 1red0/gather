@@ -1,0 +1,80 @@
+import type { DB } from "@/lib/db";
+
+import { toGuest } from "./guest-model";
+
+/*
+ * CSV downloads for vendors and spreadsheets. Cells that a spreadsheet would
+ * run as a formula (=, +, -, @ …) are prefixed with an apostrophe.
+ */
+
+type Cell = string | number | null | undefined;
+
+function csvCell(value: Cell): string {
+  if (value === null || value === undefined) return "";
+  let text = String(value);
+  if (typeof value === "string" && /^[=+\-@\t\r]/.test(text)) text = `'${text}`;
+  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+export function toCsv(header: string[], rows: Cell[][]): string {
+  // The BOM makes Excel read the file as UTF-8 (names with diacritics).
+  return `\uFEFF${[header, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n")}\r\n`;
+}
+
+export function csvResponse(filename: string, csv: string): Response {
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+const label = (value: string) => value.replaceAll("_", " ");
+const RSVP_LABEL: Record<string, string> = { yes: "Yes", no: "No", pending: "Awaiting reply" };
+
+async function loadAll(db: DB) {
+  const [guestRows, tables] = await Promise.all([
+    db.selectFrom("guests").selectAll().orderBy("name").execute(),
+    db.selectFrom("tables").selectAll().orderBy("id").execute(),
+  ]);
+  return { guests: guestRows.map(toGuest), tables };
+}
+
+export async function guestListCsv(db: DB): Promise<string> {
+  const { guests, tables } = await loadAll(db);
+  const tableName = new Map(tables.map((table) => [table.id, table.name ? `${table.id} · ${table.name}` : String(table.id)]));
+  const byId = new Map(guests.map((guest) => [guest.id, guest]));
+  const partnerOf = (guestId: number) => {
+    const guest = byId.get(guestId)!;
+    if (guest.partner_id !== null) return byId.get(guest.partner_id)?.name;
+    return guests.find((other) => other.partner_id === guestId)?.name;
+  };
+  return toCsv(
+    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Plus-one / partner", "Phone", "Gift (RON)"],
+    guests.map((guest) => [
+      guest.name,
+      label(guest.guest_type),
+      guest.guest_side === "none" ? "" : label(guest.guest_side),
+      RSVP_LABEL[guest.rsvp_status],
+      label(guest.menu_type),
+      guest.table_id === null ? "" : tableName.get(guest.table_id),
+      partnerOf(guest.id),
+      guest.phone,
+      guest.gift_amount,
+    ]),
+  );
+}
+
+export async function seatingCsv(db: DB): Promise<string> {
+  const { guests, tables } = await loadAll(db);
+  const rows: Cell[][] = [];
+  for (const table of tables) {
+    const seated = guests.filter((guest) => guest.table_id === table.id && guest.rsvp_status !== "no");
+    for (const guest of seated) {
+      rows.push([table.id, table.name, label(table.table_type), guest.name, label(guest.menu_type), RSVP_LABEL[guest.rsvp_status]]);
+    }
+  }
+  return toCsv(["Table", "Table name", "Table type", "Guest", "Menu", "RSVP"], rows);
+}

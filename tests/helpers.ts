@@ -8,18 +8,19 @@ export type Routes = Partial<Record<"GET" | "POST" | "PATCH" | "DELETE", Handler
 export async function call(
   routes: Routes,
   method: keyof Routes,
-  options: { body?: unknown; params?: Record<string, string>; query?: string } = {},
+  options: { body?: unknown; params?: Record<string, string>; query?: string; headers?: Record<string, string> } = {},
 ) {
   const handler = routes[method];
   if (!handler) throw new Error(`No ${method} handler`);
   const request = new Request(`http://test.local/api${options.query ? `?${options.query}` : ""}`, {
     method,
-    headers: { "content-type": "application/json" },
+    headers: { "content-type": "application/json", ...options.headers },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
   const response = await handler(request, { params: Promise.resolve(options.params ?? {}) });
+  const isJson = response.headers.get("content-type")?.includes("json") ?? true;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return { status: response.status, body: (await response.json()) as any };
+  return { status: response.status, body: (isJson ? await response.json() : await response.text()) as any };
 }
 
 export const TEST_USER = { username: "tester", password: "a long test password" };

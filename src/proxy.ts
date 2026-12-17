@@ -9,10 +9,13 @@ import { SESSION_COOKIE } from "@/lib/auth/cookie";
  * pages hold no data of their own.
  */
 const PUBLIC_PATHS = new Set(["/login", "/api/auth/login", "/api/auth/logout", "/api/health"]);
+/** Guests' own RSVP pages; the route checks the link's token itself. */
+const PUBLIC_PREFIXES = ["/rsvp/", "/api/rsvp/"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  if (PUBLIC_PATHS.has(pathname) || request.cookies.has(SESSION_COOKIE)) {
+  const isPublic = PUBLIC_PATHS.has(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+  if (isPublic || request.cookies.has(SESSION_COOKIE)) {
     return NextResponse.next();
   }
 

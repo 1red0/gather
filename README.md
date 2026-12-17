@@ -5,6 +5,18 @@ Plan guests, seating, venues, vendors and costs for a wedding. It is a Next.js
 **PostgreSQL**. It was ported from the Python/FastAPI version in
 `../../python/wedding-planner`, and the API paths and rules are unchanged.
 
+Besides guests, tables and vendors it has:
+
+- **Seating plan**: drag guests onto tables (or tap a guest, then a table on a
+  phone); plus-ones move together. Print it or download it as CSV.
+- **Budget**: estimated costs, what is paid and still owed per vendor (with due
+  dates), and money gifts from guests against the total.
+- **To-do** list with deadlines; the dashboard shows what is coming up.
+- **RSVP links**: each invitation gets a private link where guests answer and
+  pick their menu, without an account.
+- **History**: every change with who made it, and an Undo button.
+- **CSV exports** of the guest list and seating plan.
+
 ## Run it locally
 
 Requirements: Node.js 22+ and pnpm.
@@ -114,6 +126,8 @@ them their own (Neon can create a database branch for each preview).
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks |
 | `pnpm db:migrate` | Apply pending schema migrations |
 | `pnpm db:import-legacy <file> [--replace]` | Import the Python version's SQLite database |
+| `pnpm db:backup [file]` | Copy the database in `DATABASE_URL` into a new SQLite file (default `backups/wedding-planner-<date-time>.db`). Read-only on the source. |
+| `pnpm db:restore <file> [--yes]` | Replace **all** data (accounts included) with a backup. Without `--yes` it only shows what the backup holds. |
 | `pnpm db:postgres` | Start the local PostgreSQL container |
 
 ## API
@@ -130,7 +144,11 @@ they answer 401. `POST /api/auth/logout` ends the session and
 | Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}`, `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp`, `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
 | Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
-| Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}` |
+| Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Vendors also take `amount_paid` and `due_date` (YYYY-MM-DD). |
+| Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
+| History | `GET /history` (newest first), `POST /history/{id}/undo` |
+| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}` (`{ "status": "yes" \| "no", "menus": { "<guest id>": "vegetarian" } }`) |
+| Exports | `GET /export/guests`, `GET /export/seating` (CSV) |
 
 ### Rules the API enforces
 

@@ -1,9 +1,10 @@
 import { z } from "zod";
 
+import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { authenticate } from "@/lib/auth/users";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
-import { readJson, respond } from "@/lib/http";
+import { HttpError, readJson, respond } from "@/lib/http";
 
 const loginSchema = z.strictObject({
   username: z.string().max(256),
@@ -16,7 +17,16 @@ export function POST(request: Request) {
     async () => {
       const { username, password } = await readJson(request, loginSchema);
       const db = await getDb();
-      const user = await authenticate(db, username, password);
+      // Per-network limit, on top of the per-account lockout in authenticate().
+      const address = clientAddress(request);
+      await assertNotThrottled(db, LOGIN_RULE, address);
+      let user;
+      try {
+        user = await authenticate(db, username, password);
+      } catch (error) {
+        if (error instanceof HttpError && error.status === 401) await noteFailure(db, LOGIN_RULE, address);
+        throw error;
+      }
       const { token, expiresAt } = await createSession(db, user.id);
       await setSessionCookie(token, expiresAt);
       return user;

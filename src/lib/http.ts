@@ -1,6 +1,7 @@
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
+import { runAs, type Actor } from "./audit";
 import { HttpError } from "./errors";
 import { requireUser } from "./auth/session";
 
@@ -48,10 +49,29 @@ export function errorResponse(error: unknown): Response {
  * Runs a handler and serializes its result (or error) as JSON. Every API
  * route requires a signed-in user unless it passes `{ public: true }`.
  */
-export async function respond(work: () => Promise<unknown>, options: { public?: boolean } = {}): Promise<Response> {
+export async function respond(
+  work: () => Promise<unknown>,
+  options: { public?: boolean; actor?: Actor } = {},
+): Promise<Response> {
+  return respondWith(async () => Response.json(await work()), options);
+}
+
+/**
+ * Like respond(), for handlers that build their own Response (e.g. a file
+ * download). Changes made by `work` are recorded under the signed-in user,
+ * or under `options.actor` for public routes.
+ */
+export async function respondWith(
+  work: () => Promise<Response>,
+  options: { public?: boolean; actor?: Actor } = {},
+): Promise<Response> {
   try {
-    if (!options.public) await requireUser();
-    return Response.json(await work());
+    let actor: Actor = options.actor ?? { userId: null, name: "system" };
+    if (!options.public) {
+      const user = await requireUser();
+      actor = { userId: user.id, name: user.username };
+    }
+    return await runAs(actor, work);
   } catch (error) {
     // Let Next.js's own control-flow errors (e.g. "this route is dynamic")
     // through instead of turning them into a 500 response.

@@ -38,7 +38,20 @@ beforeEach(async () => {
   const { getDb } = await import("@/lib/db");
   const db = await getDb();
   await db.updateTable("guests").set({ partner_id: null }).execute();
-  for (const table of ["sessions", "users", "guests", "tables", "venues", "attires", "decorations", "entertainments", "photo_videos"] as const) {
+  for (const table of [
+    "sessions",
+    "users",
+    "guests",
+    "tables",
+    "venues",
+    "attires",
+    "decorations",
+    "entertainments",
+    "photo_videos",
+    "tasks",
+    "audit_log",
+    "throttle_events",
+  ] as const) {
     await db.deleteFrom(table).execute();
   }
 });

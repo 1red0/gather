@@ -13,6 +13,12 @@ export interface Guest {
   rsvp_status: RsvpStatus;
   table_id: number | null;
   menu_type: MenuType;
+  /** Money gift received (RON). */
+  gift_amount: number | null;
+  /** Token of the guest's RSVP link, once one was created. */
+  rsvp_token: string | null;
+  /** When the guest last answered through their RSVP link (epoch ms). */
+  rsvp_responded_at: number | null;
 }
 
 export function toGuest(row: GuestRow): Guest {
@@ -27,5 +33,8 @@ export function toGuest(row: GuestRow): Guest {
     rsvp_status: row.rsvp_status,
     table_id: row.table_id,
     menu_type: row.menu_type,
+    gift_amount: row.gift_amount == null ? null : Number(row.gift_amount),
+    rsvp_token: row.rsvp_token ?? null,
+    rsvp_responded_at: row.rsvp_responded_at == null ? null : Number(row.rsvp_responded_at),
   };
 }

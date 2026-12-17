@@ -91,3 +91,92 @@ export function buildExpenseReport(
   const total = rows.reduce((sum, row) => sum + (row.amount ?? 0), 0);
   return { rows, categories, total, selectedVenue };
 }
+
+// ---------------------------------------------------------------------------
+// Payments and gifts
+// ---------------------------------------------------------------------------
+
+export interface PaymentLine {
+  resource: string;
+  id: number;
+  category: string;
+  item: string;
+  /** Estimated cost, or null when not priced. */
+  cost: number | null;
+  paid: number;
+  /** cost - paid, never negative; null when not priced. */
+  remaining: number | null;
+  due_date: string | null;
+}
+
+export interface PaymentReport {
+  lines: PaymentLine[];
+  totalPaid: number;
+  totalRemaining: number;
+}
+
+/**
+ * What each vendor costs, what has been paid and what is still owed. Only
+ * the selected venue counts; its cost is the venue estimate (menus, drinks).
+ */
+export function buildPaymentReport(data: PlannerData, report: ExpenseReport): PaymentReport {
+  const lines: PaymentLine[] = [];
+  const add = (resource: string, record: ApiRecord, category: string, item: string, cost: number | null) => {
+    const paid = Number(record.amount_paid ?? 0);
+    lines.push({
+      resource,
+      id: record.id,
+      category,
+      item,
+      cost,
+      paid,
+      remaining: cost == null ? null : Math.max(0, cost - paid),
+      due_date: record.due_date ?? null,
+    });
+  };
+  const price = (value: unknown) => (value == null ? null : Number(value));
+
+  if (report.selectedVenue) {
+    const venueRows = report.rows.filter((row) => row.category === "Venue");
+    const priced = venueRows.some((row) => row.amount != null);
+    const cost = priced ? venueRows.reduce((sum, row) => sum + (row.amount ?? 0), 0) : null;
+    add("venues", report.selectedVenue, "Venue", report.selectedVenue.name, cost);
+  }
+  for (const item of data.attires) add("attires", item, "Attire", item.description || `${humanize(item.attire_type)} attire`, price(item.price));
+  for (const item of data.decorations) {
+    add("decorations", item, "Decor", item.name, item.price == null ? null : Number(item.price) * (item.quantity ?? 1));
+  }
+  for (const item of data.entertainments) add("entertainments", item, "Entertainment", item.description || humanize(item.type), price(item.price));
+  for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || humanize(item.type), price(item.price));
+
+  // Open payments by due date first, then the rest.
+  const sortKey = (line: PaymentLine) => (line.remaining === 0 ? "2" : line.due_date ? `0${line.due_date}` : "1");
+  lines.sort((left, right) => sortKey(left).localeCompare(sortKey(right)));
+  return {
+    lines,
+    totalPaid: lines.reduce((sum, line) => sum + line.paid, 0),
+    totalRemaining: lines.reduce((sum, line) => sum + (line.remaining ?? 0), 0),
+  };
+}
+
+export interface GiftSummary {
+  total: number;
+  /** Guests with a gift recorded. */
+  givers: number;
+  /** Total gifts minus the estimated total cost. */
+  balance: number;
+  /** Estimated total cost per confirmed guest. */
+  costPerGuest: number | null;
+}
+
+export function buildGiftSummary(data: PlannerData, report: ExpenseReport): GiftSummary {
+  const withGift = data.guests.filter((guest) => guest.gift_amount != null && Number(guest.gift_amount) > 0);
+  const total = withGift.reduce((sum, guest) => sum + Number(guest.gift_amount), 0);
+  const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes").length;
+  return {
+    total,
+    givers: withGift.length,
+    balance: total - report.total,
+    costPerGuest: confirmed ? report.total / confirmed : null,
+  };
+}

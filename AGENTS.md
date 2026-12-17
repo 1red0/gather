@@ -39,6 +39,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Schema changes: add a new entry to `buildMigrations()` in `src/lib/db/migrations.ts` and branch on `dialect` only where the DDL differs. Never edit a migration that has already run.
 - Multi-row changes (guest pairing, deletes) run inside `db.transaction()`; throwing an `HttpError` rolls the change back.
 - Update schemas must not use `.default()`. A default would overwrite stored values on PATCH.
+- Every write must be recorded in the change history (`src/lib/audit.ts`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. A new table that holds planning data goes into `AUDITED_TABLES` (audit.ts) and `BACKUP_TABLES` (`src/lib/db/copy.ts`).
+- Public routes (RSVP links) pass `{ public: true, actor }` to `respond()` and count bad tokens with `src/lib/auth/throttle.ts`; they must never return phone numbers, gifts or other guests' data.
 
 ## Verification
 

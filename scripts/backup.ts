@@ -1,0 +1,60 @@
+/**
+ * Copies the database in DATABASE_URL (e.g. the Vercel Postgres database)
+ * into a new SQLite file. The source is only read, never changed.
+ *
+ *   pnpm db:backup                    # backups/wedding-planner-<date-time>.db
+ *   pnpm db:backup path/to/file.db
+ *
+ * Everything is copied except login sessions. Restore with `pnpm db:restore`.
+ */
+import "./load-env";
+
+import fs from "node:fs";
+import path from "node:path";
+
+import { createDb, migrateToLatest } from "@/lib/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
+import { copyAllData } from "@/lib/db/copy";
+
+function defaultTarget(): string {
+  const now = new Date();
+  const pad = (value: number) => String(value).padStart(2, "0");
+  const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}`;
+  return path.resolve("backups", `wedding-planner-${stamp}.db`);
+}
+
+async function main() {
+  const target = path.resolve(process.argv[2] ?? defaultTarget());
+  if (fs.existsSync(target)) throw new Error(`${target} already exists; choose another file name.`);
+
+  const sourceConfig = resolveDatabaseConfig();
+  if (sourceConfig.dialect === "sqlite" && path.resolve(sourceConfig.location) === target) {
+    throw new Error("The backup file cannot be the database itself.");
+  }
+  console.log(`Backing up ${describeDatabase(sourceConfig)}\n        to ${target}`);
+
+  const source = createDb(sourceConfig);
+  const backup = createDb({ dialect: "sqlite", location: target });
+  try {
+    const { error } = await migrateToLatest(backup, "sqlite");
+    if (error) throw error;
+    await copyAllData(source, backup, "sqlite", console.log);
+    await backup.destroy();
+    // Guest details and password hashes: readable by this user only.
+    fs.chmodSync(target, 0o600);
+    console.log("Done.");
+  } catch (error) {
+    await backup.destroy();
+    fs.rmSync(target, { force: true });
+    for (const suffix of ["-wal", "-shm"]) fs.rmSync(`${target}${suffix}`, { force: true });
+    throw error;
+  } finally {
+    await source.destroy();
+    await backup.destroy().catch(() => {});
+  }
+}
+
+main().catch((error) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

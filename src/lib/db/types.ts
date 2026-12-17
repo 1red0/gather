@@ -31,6 +31,9 @@ export interface GuestsTable {
   rsvp_status: RsvpStatus;
   table_id: number | null;
   menu_type: MenuType;
+  gift_amount: ColumnType<number | null, number | null | undefined, number | null>;
+  rsvp_token: ColumnType<string | null, string | null | undefined, string | null>;
+  rsvp_responded_at: ColumnType<number | string | null, number | null | undefined, number | null>;
 }
 
 export interface TablesTable {
@@ -52,6 +55,8 @@ export interface VenuesTable {
   price_menu_vegetarian: number | null;
   price_drinks: number | null;
   drinks_price_mode: DrinksPriceMode;
+  amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
+  due_date: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface AttiresTable {
@@ -59,6 +64,8 @@ export interface AttiresTable {
   attire_type: AttireType;
   description: string | null;
   price: number | null;
+  amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
+  due_date: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface DecorationsTable {
@@ -68,6 +75,8 @@ export interface DecorationsTable {
   price: number | null;
   quantity: number | null;
   decoration_type: DecorationType;
+  amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
+  due_date: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface EntertainmentsTable {
@@ -75,6 +84,8 @@ export interface EntertainmentsTable {
   type: EntertainmentType;
   description: string | null;
   price: number | null;
+  amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
+  due_date: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface PhotoVideosTable {
@@ -85,6 +96,8 @@ export interface PhotoVideosTable {
   contact_phone: string | null;
   contact_website: string | null;
   price: number | null;
+  amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
+  due_date: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 /** Epoch milliseconds. Postgres returns BIGINT as a string, so read with Number(). */
@@ -110,6 +123,37 @@ export interface SessionsTable {
   expires_at: Millis;
 }
 
+export interface TasksTable {
+  id: Generated<number>;
+  title: string;
+  /** ISO date (YYYY-MM-DD). */
+  due_date: string | null;
+  done: DbBoolean;
+  notes: string | null;
+}
+
+export interface AuditLogTable {
+  id: Generated<number>;
+  at: Millis;
+  user_id: number | null;
+  /** Username, or a label such as "RSVP link" for public changes. */
+  actor: string;
+  action: string;
+  entity: string;
+  entity_id: number | null;
+  summary: string;
+  before_rows: string;
+  after_rows: string;
+  undone_at: Millis | null;
+}
+
+export interface ThrottleEventsTable {
+  id: Generated<number>;
+  kind: string;
+  key: string;
+  at: Millis;
+}
+
 export interface Database {
   guests: GuestsTable;
   tables: TablesTable;
@@ -120,6 +164,9 @@ export interface Database {
   photo_videos: PhotoVideosTable;
   users: UsersTable;
   sessions: SessionsTable;
+  tasks: TasksTable;
+  audit_log: AuditLogTable;
+  throttle_events: ThrottleEventsTable;
 }
 
 export type GuestRow = Selectable<GuestsTable>;

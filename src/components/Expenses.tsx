@@ -2,7 +2,10 @@
 
 import type { CSSProperties } from "react";
 
-import { buildExpenseReport, type PlannerData } from "@/lib/client/expenses";
+import Link from "next/link";
+
+import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { daysUntil, dueLabel, formatDate, plural } from "@/lib/client/format";
 
 import { usePlanner, type Currency } from "./PlannerContext";
 import { usePlannerData } from "./usePlannerData";
@@ -12,6 +15,8 @@ const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProper
 function ExpensesContent({ data }: { data: PlannerData }) {
   const { formatMoney, venueId, setVenueId, currency, setCurrency, exchangeRate } = usePlanner();
   const report = buildExpenseReport(data, venueId, formatMoney);
+  const payments = buildPaymentReport(data, report);
+  const gifts = buildGiftSummary(data, report);
   const maxAmount = Math.max(1, ...report.categories.map((category) => category.amount));
   const confirmedCount = data.guests.filter((guest) => guest.rsvp_status === "yes").length;
   const pricedLines = report.rows.filter((row) => row.amount != null).length;
@@ -87,6 +92,89 @@ function ExpensesContent({ data }: { data: PlannerData }) {
         </section>
       )}
 
+      <div className="metric-grid money-grid">
+        <article className="metric-card metric-green">
+          <span>Paid so far</span>
+          <strong>{formatMoney(payments.totalPaid)}</strong>
+          <small>Deposits and payments entered on vendors</small>
+        </article>
+        <article className="metric-card metric-coral">
+          <span>Still to pay</span>
+          <strong>{formatMoney(payments.totalRemaining)}</strong>
+          <small>Priced items only</small>
+        </article>
+        <article className="metric-card metric-gold">
+          <span>Gifts received</span>
+          <strong>{formatMoney(gifts.total)}</strong>
+          <small>{plural(gifts.givers, "guest")} with a gift recorded</small>
+        </article>
+        <article className={`metric-card ${gifts.balance >= 0 ? "metric-green" : ""}`}>
+          <span>Gifts minus costs</span>
+          <strong>{formatMoney(gifts.balance)}</strong>
+          <small>{gifts.costPerGuest == null ? "No confirmed guests yet" : `${formatMoney(gifts.costPerGuest)} per confirmed guest`}</small>
+        </article>
+      </div>
+
+      <section className="insight-panel expense-lines">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">WHAT IS OWED</p>
+            <h2>Payments</h2>
+          </div>
+          <span>Enter what you paid and the next due date when editing a vendor.</span>
+        </div>
+        <div className="table-scroll">
+          <table className="records-table expense-table payments-table">
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Next due</th>
+                <th scope="col">Cost</th>
+                <th scope="col">Paid</th>
+                <th scope="col">Remaining</th>
+              </tr>
+            </thead>
+            <tbody>
+              {payments.lines.length ? (
+                payments.lines.map((line) => {
+                  const settled = line.remaining === 0;
+                  const overdue = !settled && line.due_date != null && daysUntil(line.due_date) < 0;
+                  return (
+                    <tr key={`${line.resource}-${line.id}`} className={settled ? "is-done" : undefined}>
+                      <td data-label="Item">
+                        <Link className="item-link" href={`/${line.resource}`}>
+                          <small>{line.category}</small>
+                          {line.item}
+                        </Link>
+                      </td>
+                      <td data-label="Next due">
+                        {settled ? (
+                          <span className="pay-badge is-paid">Paid</span>
+                        ) : line.due_date ? (
+                          <span className="due-cell">
+                            {formatDate(line.due_date)}
+                            <small className={overdue ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small>
+                          </span>
+                        ) : (
+                          <span className="cell-muted">No date</span>
+                        )}
+                      </td>
+                      <td data-label="Cost" className="amount-cell">{line.cost == null ? <span className="cell-muted">Not priced</span> : formatMoney(line.cost)}</td>
+                      <td data-label="Paid" className="amount-cell">{formatMoney(line.paid)}</td>
+                      <td data-label="Remaining" className="amount-cell">{line.remaining == null ? "—" : formatMoney(line.remaining)}</td>
+                    </tr>
+                  );
+                })
+              ) : (
+                <tr>
+                  <td colSpan={5} className="empty-table-cell">No vendors or items yet.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <div className="insight-grid expense-grid">
         <section className="insight-panel">
           <div className="panel-heading">
@@ -140,10 +228,10 @@ function ExpensesContent({ data }: { data: PlannerData }) {
               {report.rows.length ? (
                 report.rows.map((row, index) => (
                   <tr key={`${row.category}-${index}`}>
-                    <td>{row.category}</td>
-                    <td>{row.item}</td>
-                    <td>{row.basis}</td>
-                    <td className="amount-cell">{row.amount == null ? <span className="cell-muted">Not priced</span> : formatMoney(row.amount)}</td>
+                    <td data-label="Category">{row.category}</td>
+                    <td data-label="Item">{row.item}</td>
+                    <td data-label="Calculation">{row.basis}</td>
+                    <td data-label="Estimate" className="amount-cell">{row.amount == null ? <span className="cell-muted">Not priced</span> : formatMoney(row.amount)}</td>
                   </tr>
                 ))
               ) : (
@@ -167,9 +255,9 @@ export function Expenses() {
     <section className="page-content insight-page" aria-labelledby="expenses-title">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">A WORKING ESTIMATE, NOT A BOOKING LEDGER</p>
-          <h1 id="expenses-title">Expenses</h1>
-          <p className="page-description">Costs calculated from the items, vendors, and guest menu counts you have entered.</p>
+          <p className="eyebrow">COSTS, PAYMENTS AND GIFTS</p>
+          <h1 id="expenses-title">Budget</h1>
+          <p className="page-description">Estimated costs from your vendors and guest menus, what is paid, and what is still owed.</p>
         </div>
       </div>
       <div className="insight-content">

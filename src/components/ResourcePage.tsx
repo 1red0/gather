@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { capitalize, humanize } from "@/lib/client/format";
+import { capitalize, daysUntil, dueLabel, formatDate, humanize } from "@/lib/client/format";
 import { enumChoices, isSpecialGuest, resources, type ResourceKey } from "@/lib/client/resources";
 
 import { usePlanner } from "./PlannerContext";
@@ -11,19 +11,54 @@ import { RecordEditor } from "./RecordEditor";
 import { useToast } from "./Toast";
 
 const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type"]);
+/** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
+const ENUM_FIELDS = new Set(["guest_side", "menu_type", "rsvp_status", "drinks_price_mode"]);
+/** Columns that render something meaningful even without a value. */
+const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status"]);
 
 function Muted({ children = "Not set" }: { children?: string }) {
   return <span className="cell-muted">{children}</span>;
 }
 
+/** Paid in full, partly paid (with the due date), or nothing yet. */
+function PaymentCell({ record }: { record: ApiRecord }) {
+  const { formatMoney } = usePlanner();
+  const paid = Number(record.amount_paid ?? 0);
+  const price = record.price == null ? null : Number(record.price) * (record.quantity ?? 1);
+  if (price !== null && price > 0 && paid >= price) return <span className="pay-badge is-paid">Paid</span>;
+  const due = record.due_date ? <small className={daysUntil(record.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(record.due_date)}</small> : null;
+  return (
+    <span className="pay-cell">
+      <span className={`pay-badge${paid > 0 ? " is-partial" : ""}`}>{paid > 0 ? `${formatMoney(paid)} paid` : "Not paid"}</span>
+      {due}
+    </span>
+  );
+}
+
+function DueCell({ record }: { record: ApiRecord }) {
+  if (!record.due_date) return <Muted>No date</Muted>;
+  const overdue = !record.done && daysUntil(record.due_date) < 0;
+  return (
+    <span className="due-cell">
+      {formatDate(record.due_date)}
+      {!record.done && <small className={overdue ? "is-overdue" : undefined}>{dueLabel(record.due_date)}</small>}
+    </span>
+  );
+}
+
 function Cell({ record, field }: { record: ApiRecord; field: string }) {
   const { formatMoney } = usePlanner();
   const value = record[field];
+  if (field === "payment_status") return <PaymentCell record={record} />;
+  if (field === "due_date") return <DueCell record={record} />;
   if (value === null || value === undefined || value === "") return <Muted />;
+  if (field === "table_id") return <>Table {value}</>;
+  if (field === "notes" || field === "description") return <span className="cell-wrap">{String(value)}</span>;
   if (field === "price" || field.startsWith("price_")) return <>{formatMoney(Number(value))}</>;
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">No side</span>;
   if (BADGE_FIELDS.has(field)) return <span className={`type-badge type-${value}`}>{humanize(value)}</span>;
-  return <>{humanize(value)}</>;
+  if (ENUM_FIELDS.has(field)) return <>{humanize(value)}</>;
+  return <>{String(value)}</>;
 }
 
 function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
@@ -103,6 +138,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [tableFilter, setTableFilter] = useState("");
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
   const [savingRsvp, setSavingRsvp] = useState<number | null>(null);
+  const [savingTask, setSavingTask] = useState<number | null>(null);
 
   const [reloadCount, setReloadCount] = useState(0);
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
@@ -110,7 +146,19 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   useEffect(() => {
     let cancelled = false;
     listAll(config.endpoint)
-      .then((loaded) => !cancelled && setRecords(loaded))
+      .then((loaded) => {
+        if (cancelled) return;
+        if (resourceKey === "tasks") {
+          // Open tasks first, soonest deadline first; undated tasks after dated ones.
+          loaded.sort(
+            (a, b) =>
+              Number(a.done) - Number(b.done) ||
+              String(a.due_date ?? "9999").localeCompare(String(b.due_date ?? "9999")) ||
+              a.id - b.id,
+          );
+        }
+        setRecords(loaded);
+      })
       .catch((error) => {
         if (cancelled) return;
         setRecords([]);
@@ -120,7 +168,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     return () => {
       cancelled = true;
     };
-  }, [config.endpoint, reloadCount, showToast]);
+  }, [config.endpoint, reloadCount, showToast, resourceKey]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -153,8 +201,43 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     }
   }
 
+  async function toggleTask(task: ApiRecord) {
+    const done = !task.done;
+    // Tick the box right away; undo the tick if saving fails.
+    const setDone = (value: boolean) =>
+      setRecords((current) => current.map((record) => (record.id === task.id ? { ...record, done: value } : record)));
+    setDone(done);
+    setSavingTask(task.id);
+    try {
+      await api(`${config.endpoint}/${task.id}`, { method: "PATCH", body: { done } });
+      reload();
+    } catch (error) {
+      setDone(!done);
+      showToast((error as Error).message || "Could not update the task.", true);
+    } finally {
+      setSavingTask(null);
+    }
+  }
+
+  async function copyRsvpLink(guest: ApiRecord) {
+    try {
+      const { token } = await api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" });
+      const url = `${window.location.origin}/rsvp/${token}`;
+      try {
+        await navigator.clipboard.writeText(url);
+        showToast(`RSVP link for ${guest.name} copied. Send it by message or email.`);
+      } catch {
+        window.prompt(`RSVP link for ${guest.name}:`, url);
+      }
+      reload();
+    } catch (error) {
+      showToast((error as Error).message || "Could not create the RSVP link.", true);
+    }
+  }
+
   async function deleteRecord(id: number) {
-    if (!window.confirm(`Delete this ${config.singular}? This cannot be undone.`)) return;
+    const extra = resourceKey === "guests" ? " Their plus-one is removed too." : "";
+    if (!window.confirm(`Delete this ${config.singular}?${extra} You can bring it back from History.`)) return;
     try {
       await api(`${config.endpoint}/${id}`, { method: "DELETE" });
       showToast(`${capitalize(config.singular)} deleted.`);
@@ -165,6 +248,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   }
 
   const isVenues = resourceKey === "venues";
+  const isGuests = resourceKey === "guests";
   const isEmpty = !loading && filtered.length === 0;
 
   return (
@@ -175,9 +259,16 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           <h1 id="page-title">{config.title}</h1>
           <p className="page-description">{config.description}</p>
         </div>
-        <button className="button button-primary" id="add-button" type="button" onClick={() => setEditing({ record: null })}>
-          <span aria-hidden="true">+</span> Add {config.singular}
-        </button>
+        <div className="heading-actions">
+          {isGuests && (
+            <a className="button button-secondary" href="/api/v1/export/guests" download>
+              Download CSV
+            </a>
+          )}
+          <button className="button button-primary" id="add-button" type="button" onClick={() => setEditing({ record: null })}>
+            <span aria-hidden="true">+</span> Add {config.singular}
+          </button>
+        </div>
       </div>
 
       <div className="toolbar">
@@ -218,7 +309,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         {loading && <div className="loading-state">Gathering the details...</div>}
         {!loading && !isEmpty && (
           <div className="table-scroll">
-            <table className={`records-table${isVenues ? " venue-table" : ""}`}>
+            <table className={`records-table records-${resourceKey}${isVenues ? " venue-table" : ""}`}>
               <thead>
                 <tr>
                   {config.columns.map(([, label]) => (
@@ -229,10 +320,26 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
               </thead>
               <tbody>
                 {filtered.map((record) => (
-                  <tr key={record.id}>
-                    {config.columns.map(([field]) => (
-                      <td key={field} className={isVenues ? "venue-cell" : undefined}>
-                        {field === "rsvp_status" ? (
+                  <tr key={record.id} className={record.done ? "is-done" : undefined}>
+                    {config.columns.map(([field, label]) => (
+                      <td
+                        key={field}
+                        data-label={label}
+                        className={`cell-${field}${isVenues ? " venue-cell" : ""}${
+                          !ALWAYS_SHOWN.has(field) && (record[field] == null || record[field] === "") && !isVenues ? " is-empty" : ""
+                        }`}
+                      >
+                        {field === "done" ? (
+                          <label className="task-check">
+                            <input
+                              type="checkbox"
+                              checked={Boolean(record.done)}
+                              disabled={savingTask === record.id}
+                              onChange={() => toggleTask(record)}
+                            />
+                            <span className="visually-hidden">Mark &quot;{record.title}&quot; as {record.done ? "not done" : "done"}</span>
+                          </label>
+                        ) : field === "rsvp_status" ? (
                           <RsvpSelector guest={record} disabled={savingRsvp === record.id} onChange={(status) => updateRsvp(record, status)} />
                         ) : isVenues ? (
                           <VenueCell venue={record} field={field} />
@@ -241,8 +348,18 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                         )}
                       </td>
                     ))}
-                    <td>
+                    <td className="cell-actions">
                       <div className="row-actions">
+                        {isGuests && (
+                          <button
+                            className="action-button"
+                            type="button"
+                            title={record.rsvp_responded_at ? "The guest has answered through their link" : "Copy a private link the guest can use to answer"}
+                            onClick={() => copyRsvpLink(record)}
+                          >
+                            {record.rsvp_responded_at ? "RSVP link ✓" : "RSVP link"}
+                          </button>
+                        )}
                         <button className="action-button" type="button" onClick={() => setEditing({ record })}>Edit</button>
                         <button className="action-button delete" type="button" onClick={() => deleteRecord(record.id)}>Delete</button>
                       </div>
@@ -270,7 +387,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           </div>
         )}
       </div>
-      <p className="page-footnote">Changes are saved to your wedding planner.</p>
+      <p className="page-footnote">Changes are saved right away. Anything can be undone from History.</p>
 
       {editing && (
         <RecordEditor

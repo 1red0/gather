@@ -43,3 +43,6 @@ next-env.d.ts
 
 # local SQLite database
 /data/
+
+# database backups (guest details and password hashes)
+/backups/

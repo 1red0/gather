@@ -36,6 +36,14 @@ const optionalEmail = z.email().nullish().transform((value) => value ?? null);
 const optionalMoney = z.number().finite().min(0).nullish().transform((value) => value ?? null);
 const optionalCount = z.number().int().min(0).nullish().transform((value) => value ?? null);
 const optionalId = z.number().int().positive().nullish().transform((value) => value ?? null);
+/** A calendar date as YYYY-MM-DD. */
+const optionalDate = z.iso.date().nullish().transform((value) => value ?? null);
+
+/** What has been paid to a vendor so far, and when the rest is due. */
+const paymentShape = {
+  amount_paid: optionalMoney,
+  due_date: optionalDate,
+};
 
 /**
  * Turns a create schema's shape into an update shape: every field becomes
@@ -70,6 +78,7 @@ export const guestCreateSchema = z
     rsvp_status: z.enum(RSVP_STATUSES).default("pending"),
     table_id: optionalId,
     menu_type: z.enum(MENU_TYPES),
+    gift_amount: optionalMoney,
     partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
   })
   .superRefine((guest, ctx) => {
@@ -91,7 +100,16 @@ export const guestUpdateSchema = z.strictObject({
   phone: phoneSchema.nullish(),
   table_id: z.number().int().positive().nullish(),
   menu_type: z.enum(MENU_TYPES).nullish(),
+  gift_amount: z.number().finite().min(0).nullish(),
 });
+
+/** A guest's own answer through their RSVP link. */
+export const invitationResponseSchema = z.strictObject({
+  status: z.enum(["yes", "no"]),
+  /** Menu choice per guest ID on the invitation. */
+  menus: z.record(z.string().regex(/^\d+$/), z.enum(MENU_TYPES)).default({}),
+});
+export type InvitationResponse = z.infer<typeof invitationResponseSchema>;
 
 export const guestPartnerAssignmentSchema = z
   .strictObject({
@@ -155,6 +173,7 @@ const venueShape = {
   price_menu_vegetarian: optionalMoney,
   price_drinks: optionalMoney,
   drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
+  ...paymentShape,
 };
 export const venueCreateSchema = z.strictObject({
   ...venueShape,
@@ -166,6 +185,7 @@ const attireShape = {
   attire_type: z.enum(ATTIRE_TYPES),
   description: optionalText,
   price: optionalMoney,
+  ...paymentShape,
 };
 export const attireCreateSchema = z.strictObject(attireShape);
 export const attireUpdateSchema = z.strictObject(updateShape(attireShape));
@@ -176,6 +196,7 @@ const decorationShape = {
   price: optionalMoney,
   quantity: optionalCount,
   decoration_type: z.enum(DECORATION_TYPES),
+  ...paymentShape,
 };
 export const decorationCreateSchema = z.strictObject(decorationShape);
 export const decorationUpdateSchema = z.strictObject(updateShape(decorationShape));
@@ -184,6 +205,7 @@ const entertainmentShape = {
   type: z.enum(ENTERTAINMENT_TYPES),
   description: optionalText,
   price: optionalMoney,
+  ...paymentShape,
 };
 export const entertainmentCreateSchema = z.strictObject(entertainmentShape);
 export const entertainmentUpdateSchema = z.strictObject(updateShape(entertainmentShape));
@@ -195,6 +217,26 @@ const photoVideoShape = {
   contact_phone: optionalText,
   contact_website: optionalText,
   price: optionalMoney,
+  ...paymentShape,
 };
 export const photoVideoCreateSchema = z.strictObject(photoVideoShape);
 export const photoVideoUpdateSchema = z.strictObject(updateShape(photoVideoShape));
+
+// ---------------------------------------------------------------------------
+// Tasks
+// ---------------------------------------------------------------------------
+
+const taskShape = {
+  title: requiredText,
+  due_date: optionalDate,
+  done: z.boolean().transform((value) => (value ? 1 : 0) as 0 | 1),
+  notes: optionalText,
+};
+export const taskCreateSchema = z.strictObject({
+  ...taskShape,
+  done: z
+    .boolean()
+    .default(false)
+    .transform((value) => (value ? 1 : 0) as 0 | 1),
+});
+export const taskUpdateSchema = z.strictObject(updateShape(taskShape));
