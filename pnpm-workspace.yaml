@@ -3,8 +3,3 @@ allowBuilds:
   unrs-resolver: false
   better-sqlite3: true
   esbuild: true
-minimumReleaseAgeExclude:
-  - '@vercel/cli-config@0.6.1'
-  - '@vercel/cli-exec@2.0.2'
-  - '@vercel/functions@4.0.3'
-  - '@vercel/oidc@6.0.3'
