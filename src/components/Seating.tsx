@@ -6,6 +6,8 @@ import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { choiceLabel, isSpecialGuest } from "@/lib/client/resources";
 import { t, tn, tServer } from "@/lib/i18n";
 
+import { EMPTY_EVENT, type EventDetails } from "./EventInfo";
+import { SeatingPrint } from "./SeatingPrint";
 import { useToast } from "./Toast";
 
 /** A guest together with their plus-one: they are always seated together. */
@@ -96,11 +98,16 @@ export function Seating() {
   const [openTables, setOpenTables] = useState<Set<number>>(new Set());
   const [pickedTable, setPickedTable] = useState("");
   const [busy, setBusy] = useState(false);
+  const [event, setEvent] = useState<EventDetails | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
   useEffect(() => {
     let cancelled = false;
+    // Only for the printed header; the plan works without it.
+    api<EventDetails>("/api/v1/event")
+      .then((loaded) => !cancelled && setEvent(loaded))
+      .catch(() => !cancelled && setEvent(EMPTY_EVENT));
     Promise.all([listAll("/api/v1/tables"), listAll("/api/v1/guests")])
       .then(([loadedTables, loadedGuests]) => {
         if (cancelled) return;
@@ -354,6 +361,7 @@ export function Seating() {
             </div>
           </div>
         )}
+        <SeatingPrint tables={tables} parties={parties} event={event} />
         </>
       )}
     </section>

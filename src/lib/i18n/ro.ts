@@ -652,4 +652,14 @@ export const ro: Record<string, string> = {
   "location name": "locație",
   "location address": "adresă",
   "location url": "link hartă",
+
+  // ---- Printed seating plan ---------------------------------------------------
+  "Printed on {date}": "Tipărit pe {date}",
+  "{n} guest seated": "{n} invitat așezat",
+  "{n} guests seated": "{n} {de}invitați așezați",
+  "{n} table": "{n} masă",
+  "{n} tables": "{n} {de}mese",
+  "{standard} standard, {veg} vegetarian menus": "meniuri: {standard} standard, {veg} vegetariene",
+  "Without a table": "Fără masă",
+  "has not replied yet": "nu a răspuns încă",
 };
