@@ -184,7 +184,7 @@ them their own (Neon can create a database branch for each preview).
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build and server |
 | `pnpm test` | API and auth tests on a throwaway SQLite database. Set `TEST_DATABASE_URL=postgres://…` to run them on PostgreSQL; **that database is wiped**. |
-| `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks |
+| `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks (`tsc` is TypeScript 7; ESLint uses the TypeScript 6 API package until typescript-eslint supports 7) |
 | `pnpm db:migrate` | Apply pending schema migrations |
 | `pnpm db:backup [file]` | Copy the database in `DATABASE_URL` into a new SQLite file (default `backups/wedding-planner-<date-time>.db`). Read-only on the source. |
 | `pnpm db:restore <file> [--yes]` | Replace **all** data (accounts included) with a backup. Without `--yes` it only shows what the backup holds. |
