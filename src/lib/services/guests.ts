@@ -5,12 +5,15 @@ import { sql, type Kysely } from "kysely";
 import { recordChange, snapshot, type ChangeInput, type Snapshot } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import {
+  CEREMONY_ANSWER_COLUMN,
   CEREMONY_COLUMN,
+  CEREMONIES,
   isCoupleType,
   oppositeCoupleType,
   requiresConfirmedRsvp,
   type GuestSide,
   type Ceremony,
+  type CeremonyAnswer,
   type GuestType,
   type MenuType,
   type RsvpStatus,
@@ -41,10 +44,11 @@ export type { Guest } from "./guest-model";
  * - A plus-one is another guest row. The guest who brings them holds
  *   `partner_id`; the plus-one follows the guest's type, side, table and RSVP.
  * - Deleting a guest also deletes their partner.
- * - Everyone comes to the restaurant. Each guest is ticked for the church
- *   and City Hall ceremonies on their own (a new plus-one starts with the
- *   guest's choice). The bride and groom always attend both; godparents
- *   start ticked for both but can be unticked.
+ * - Everyone comes to the restaurant. Guests are ticked for the church and
+ *   City Hall ceremonies, and a plus-one always follows their guest: ticking
+ *   or unticking either one changes both. Pairing two guests ticks both for
+ *   any ceremony either was ticked for. The bride and groom always attend
+ *   both; godparents start ticked for both but can be unticked.
  */
 
 type Executor = Kysely<Database>;
@@ -142,6 +146,9 @@ async function saveGuest(db: Executor, guest: Guest): Promise<void> {
       // The couple is at both ceremonies whatever was asked.
       attends_church: bit(values.attends_church || isCoupleType(values.guest_type)),
       attends_city_hall: bit(values.attends_city_hall || isCoupleType(values.guest_type)),
+      // An answer only stands while the guest is invited to that ceremony.
+      church_answer: values.attends_church || isCoupleType(values.guest_type) ? values.church_answer : null,
+      city_hall_answer: values.attends_city_hall || isCoupleType(values.guest_type) ? values.city_hall_answer : null,
     })
     .where("id", "=", id)
     .execute();
@@ -182,6 +189,9 @@ function linkGuestRecords(guest: Guest, partner: Guest, weddingPartyTableId: num
 
   guest.plus_one = true;
   guest.partner_id = partner.id;
+  // A plus-one comes along to every ceremony.
+  guest.attends_church = partner.attends_church = guest.attends_church || partner.attends_church;
+  guest.attends_city_hall = partner.attends_city_hall = guest.attends_city_hall || partner.attends_city_hall;
   partner.table_id = couplePair || godparentPair ? weddingPartyTableId : guest.table_id;
   const rsvp = requiresConfirmedRsvp(guest.guest_type) ? "yes" : guest.rsvp_status;
   guest.rsvp_status = rsvp;
@@ -473,7 +483,8 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     }
 
     const placementChanged = has("table_id") || has("guest_type") || has("guest_side");
-    const linked = isCoupleType(guest.guest_type) || placementChanged ? await findLinkedGuest(trx, guest) : null;
+    const ceremoniesChanged = update.attends_church !== undefined || update.attends_city_hall !== undefined;
+    const linked = isCoupleType(guest.guest_type) || placementChanged || ceremoniesChanged ? await findLinkedGuest(trx, guest) : null;
 
     const targetType = update.guest_type ?? guest.guest_type;
     const targetSide = update.guest_side ?? guest.guest_side;
@@ -534,6 +545,12 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
       }
       await saveGuest(trx, linked);
     }
+    // The plus-one follows to the church and City Hall.
+    if (linked && ceremoniesChanged) {
+      linked.attends_church = guest.attends_church;
+      linked.attends_city_hall = guest.attends_city_hall;
+      await saveGuest(trx, linked);
+    }
 
     const onlySeating = Object.keys(changes).every((field) => field === "table_id");
     const summary = !onlySeating
@@ -549,16 +566,22 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
 const CEREMONY_NAME: Record<Ceremony, string> = { church: "church", city_hall: "City Hall" };
 
 /**
- * Sets exactly who attends a ceremony: the listed guests are ticked, all
- * others unticked. The bride and groom stay ticked either way.
+ * Sets exactly who attends a ceremony: the listed guests and their plus-ones
+ * are ticked, all others unticked. The bride and groom stay ticked either way.
  */
 export async function setCeremonyGuests(db: DB, input: CeremonyGuests): Promise<Guest[]> {
   return db.transaction().execute(async (trx) => {
     const column = CEREMONY_COLUMN[input.ceremony];
-    const wanted = new Set(input.guest_ids);
-    const rows = await trx.selectFrom("guests").select(["id", "guest_type", column]).execute();
+    const rows = await trx.selectFrom("guests").select(["id", "guest_type", "partner_id", column]).execute();
     const known = new Set(rows.map((row) => row.id));
     if (input.guest_ids.some((id) => !known.has(id))) throw new HttpError(422, "Some of the selected guests do not exist");
+    // A plus-one comes along with their guest, whichever of the two was listed.
+    const wanted = new Set(input.guest_ids);
+    for (const row of rows) {
+      if (row.partner_id == null) continue;
+      if (wanted.has(row.id)) wanted.add(row.partner_id);
+      else if (wanted.has(row.partner_id)) wanted.add(row.id);
+    }
 
     const changed = rows.filter((row) => Boolean(row[column]) !== (wanted.has(row.id) || isCoupleType(row.guest_type)));
     if (changed.length) {
@@ -566,7 +589,9 @@ export async function setCeremonyGuests(db: DB, input: CeremonyGuests): Promise<
       const add = changed.filter((row) => !row[column]).map((row) => row.id);
       const remove = changed.filter((row) => row[column]).map((row) => row.id);
       if (add.length) await trx.updateTable("guests").set({ [column]: 1 }).where("id", "in", add).execute();
-      if (remove.length) await trx.updateTable("guests").set({ [column]: 0 }).where("id", "in", remove).execute();
+      if (remove.length) {
+        await trx.updateTable("guests").set({ [column]: 0, [CEREMONY_ANSWER_COLUMN[input.ceremony]]: null }).where("id", "in", remove).execute();
+      }
       const count = rows.filter((row) => wanted.has(row.id) || isCoupleType(row.guest_type)).length;
       await recordChange(trx, {
         action: "update",
@@ -621,6 +646,8 @@ export interface Invitation {
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
   places: InvitationPlace[];
+  /** Their answer for each ceremony on the invitation (null: not answered yet). */
+  ceremony_answers: Partial<Record<Ceremony, CeremonyAnswer | null>>;
 }
 
 export const NO_LINK_FOR_WEDDING_PARTY = "The bride, groom and godparents don't need an RSVP link";
@@ -680,6 +707,10 @@ async function toInvitation(db: Executor, found: { holder: Guest; members: Guest
   const event = await getEventDetails(db);
   const answered = found.holder.rsvp_responded_at != null && found.holder.rsvp_status !== "pending";
   const deadline = answerChangeDeadline(event.event_date);
+  const places = invitationPlaces(event, {
+    church: found.members.some((guest) => guest.attends_church),
+    city_hall: found.members.some((guest) => guest.attends_city_hall),
+  });
   return {
     guests: found.members.map((guest) => ({
       id: guest.id,
@@ -693,10 +724,13 @@ async function toInvitation(db: Executor, found: { holder: Guest; members: Guest
     change_deadline: deadline,
     can_change: !answered || deadline === null || eventToday() <= deadline,
     event: guestEventView(event),
-    places: invitationPlaces(event, {
-      church: found.members.some((guest) => guest.attends_church),
-      city_hall: found.members.some((guest) => guest.attends_city_hall),
-    }),
+    places,
+    ceremony_answers: Object.fromEntries(
+      places
+        .map((place) => place.kind)
+        .filter((kind): kind is Ceremony => kind !== "restaurant")
+        .map((kind) => [kind, found.members.find((guest) => guest[CEREMONY_COLUMN[kind]])?.[CEREMONY_ANSWER_COLUMN[kind]] ?? null]),
+    ),
   };
 }
 
@@ -725,6 +759,15 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     const status = requiresConfirmedRsvp(holder.guest_type) ? "yes" : response.status;
     await applyRsvp(trx, holder, status);
     await trx.updateTable("guests").set({ rsvp_responded_at: Date.now() }).where("id", "in", ids).execute();
+
+    // Each ceremony on the invitation gets its own answer (the party's when none is given).
+    const invited = new Set((await toInvitation(trx, found)).places.map((place) => place.kind));
+    for (const ceremony of CEREMONIES) {
+      if (!invited.has(ceremony)) continue;
+      const answer: CeremonyAnswer = requiresConfirmedRsvp(holder.guest_type) ? "yes" : (response.ceremonies[ceremony] ?? response.status);
+      const attending = found.members.filter((guest) => guest[CEREMONY_COLUMN[ceremony]]).map((guest) => guest.id);
+      await trx.updateTable("guests").set({ [CEREMONY_ANSWER_COLUMN[ceremony]]: answer }).where("id", "in", attending).execute();
+    }
 
     const answer = status === "yes" ? "will attend" : "can't attend";
     await recordGuestChange(trx, "update", before, [], holder.id, `${holder.name} replied through their RSVP link: ${answer}`);

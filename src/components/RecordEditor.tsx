@@ -325,7 +325,35 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
         </div>
 
         <div className="form-grid">
-          {fields.filter((field) => !isHidden(field)).map((field) => (
+          {fields.filter((field) => !isHidden(field)).map((field) =>
+            isGuests && CEREMONY_FIELDS.has(field.name) ? (
+              field.name === "attends_church" && (
+                <div key="ceremonies" className="form-field is-wide" role="group" aria-labelledby="ceremonies-label">
+                  <span id="ceremonies-label">{t("Ceremonies")}</span>
+                  <div className="ceremony-choice">
+                    {fields
+                      .filter((item) => CEREMONY_FIELDS.has(item.name))
+                      .map((item) => (
+                        <label key={item.name} className={`checkbox-field${effectiveValue(item) ? " is-checked" : ""}`}>
+                          <input
+                            type="checkbox"
+                            name={item.name}
+                            checked={Boolean(effectiveValue(item))}
+                            disabled={isDisabled(item)}
+                            onChange={(event) => setValue(item.name, event.target.checked)}
+                          />
+                          <span>{item.label}</span>
+                        </label>
+                      ))}
+                  </div>
+                  <small className="field-hint">
+                    {couple
+                      ? t("The bride and groom are at both ceremonies.")
+                      : t("Everyone comes to the restaurant. A plus-one comes along to the ceremonies.")}
+                  </small>
+                </div>
+              )
+            ) : (
             <Control
               key={field.name}
               field={field}
@@ -336,7 +364,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
               emptyLabel={field.name === "table_id" ? t("No table assigned") : undefined}
               allowEmpty={field.name === "table_id"}
             />
-          ))}
+            ),
+          )}
 
           {bringsPlusOne && (
             <section className="partner-details">

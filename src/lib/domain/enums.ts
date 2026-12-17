@@ -25,9 +25,14 @@ export type EntertainmentType = (typeof ENTERTAINMENT_TYPES)[number];
 export type PhotoVideoType = (typeof PHOTO_VIDEO_TYPES)[number];
 export type VenueType = (typeof VENUE_TYPES)[number];
 export type Ceremony = (typeof CEREMONIES)[number];
+/** A guest's answer for one ceremony. */
+export const CEREMONY_ANSWERS = ["yes", "no"] as const;
+export type CeremonyAnswer = (typeof CEREMONY_ANSWERS)[number];
 
 /** The guest column that says whether they attend a ceremony. */
 export const CEREMONY_COLUMN = { church: "attends_church", city_hall: "attends_city_hall" } as const satisfies Record<Ceremony, string>;
+/** The guest column holding their answer for a ceremony. */
+export const CEREMONY_ANSWER_COLUMN = { church: "church_answer", city_hall: "city_hall_answer" } as const satisfies Record<Ceremony, string>;
 
 /** Every table type has a fixed number of seats. */
 export const TABLE_CAPACITY: Record<TableType, number> = {

@@ -2,6 +2,7 @@ import type { ColumnType, Generated, Insertable, Selectable, Updateable } from "
 
 import type {
   AttireType,
+  CeremonyAnswer,
   DecorationType,
   DrinksPriceMode,
   EntertainmentType,
@@ -39,6 +40,10 @@ export interface GuestsTable {
   attends_church: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
   /** Invited to the civil ceremony at City Hall. */
   attends_city_hall: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
+  /** The guest's own answer for the church ceremony (null: no answer yet). */
+  church_answer: ColumnType<CeremonyAnswer | null, CeremonyAnswer | null | undefined, CeremonyAnswer | null>;
+  /** The guest's own answer for City Hall (null: no answer yet). */
+  city_hall_answer: ColumnType<CeremonyAnswer | null, CeremonyAnswer | null | undefined, CeremonyAnswer | null>;
 }
 
 export interface TablesTable {

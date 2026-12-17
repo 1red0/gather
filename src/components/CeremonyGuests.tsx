@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { api, type ApiRecord } from "@/lib/client/api";
-import { choiceLabel, isCouple, partnerLabel } from "@/lib/client/resources";
+import { choiceLabel, findPartner, isCouple, partnerLabel } from "@/lib/client/resources";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { useToast } from "./Toast";
@@ -11,6 +11,7 @@ import { useToast } from "./Toast";
 export type Ceremony = "church" | "city_hall";
 
 const COLUMN: Record<Ceremony, "attends_church" | "attends_city_hall"> = { church: "attends_church", city_hall: "attends_city_hall" };
+const ANSWER: Record<Ceremony, "church_answer" | "city_hall_answer"> = { church: "church_answer", city_hall: "city_hall_answer" };
 
 /** The couple first, then godparents, then everyone else by name. */
 const rank = (guest: ApiRecord) => (isCouple(guest.guest_type) ? 0 : guest.guest_type === "godparent" ? 1 : 2);
@@ -58,13 +59,20 @@ export function CeremonyGuests({
     (guest) => (!query || String(guest.name).toLowerCase().includes(query)) && (!onlyPicked || picked.has(guest.id) || isCouple(guest.guest_type)),
   );
   const count = guests.filter((guest) => picked.has(guest.id) || isCouple(guest.guest_type)).length;
+  const confirmed = guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "yes").length;
+  const declined = guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "no").length;
   const changed = currentKey !== [...picked].sort().join(",");
 
-  function toggle(id: number) {
+  // A guest and their plus-one are ticked and unticked together.
+  function toggle(guest: ApiRecord) {
+    const partner = findPartner(guest, guests);
     setPicked((current) => {
       const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      const on = !next.has(guest.id);
+      for (const id of partner ? [guest.id, partner.id] : [guest.id]) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
       return next;
     });
   }
@@ -89,7 +97,11 @@ export function CeremonyGuests({
       <div className="ceremony-guests-heading">
         <div>
           <h2>{title}</h2>
-          <p className="field-hint">{tn(count, "{n} guest ticked", "{n} guests ticked")}</p>
+          <p className="field-hint">
+            {tn(count, "{n} guest ticked", "{n} guests ticked")} · {t("{yes} confirmed, {no} not coming", { yes: confirmed, no: declined })}
+            <br />
+            {t("A plus-one comes along with their guest.")}
+          </p>
         </div>
         <button className="button button-primary" type="button" disabled={!changed || saving} onClick={save}>
           {saving ? t("Saving...") : t("Save list")}
@@ -115,11 +127,16 @@ export function CeremonyGuests({
             return (
               <li key={guest.id}>
                 <label className={picked.has(guest.id) || couple ? "is-checked" : undefined}>
-                  <input type="checkbox" checked={couple || picked.has(guest.id)} disabled={couple || saving} onChange={() => toggle(guest.id)} />
+                  <input type="checkbox" checked={couple || picked.has(guest.id)} disabled={couple || saving} onChange={() => toggle(guest)} />
                   <span className="ceremony-guest-name">
                     {guest.name}
                     {guest.partner_label && <small>{guest.partner_label}</small>}
                   </span>
+                  {guest[column] && guest[ANSWER[ceremony]] && (
+                    <span className={`answer-tag${guest[ANSWER[ceremony]] === "no" ? " is-declined" : ""}`}>
+                      {guest[ANSWER[ceremony]] === "yes" ? t("Confirmed") : t("Not coming")}
+                    </span>
+                  )}
                   {guest.guest_type === "godparent" || couple ? (
                     <span className={`type-badge type-${guest.guest_type}`}>{choiceLabel("guest_type", guest.guest_type)}</span>
                   ) : null}

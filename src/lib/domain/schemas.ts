@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   ATTIRE_TYPES,
   CEREMONIES,
+  CEREMONY_ANSWERS,
   DECORATION_TYPES,
   DRINKS_PRICE_MODES,
   ENTERTAINMENT_TYPES,
@@ -112,7 +113,12 @@ export const guestUpdateSchema = z.strictObject({
 
 /** A guest's own answer through their RSVP link. */
 export const invitationResponseSchema = z.strictObject({
+  /** Coming to the party at the restaurant. */
   status: z.enum(["yes", "no"]),
+  /** Coming to each ceremony they are invited to; left out, it follows `status`. */
+  ceremonies: z
+    .strictObject({ church: z.enum(CEREMONY_ANSWERS).optional(), city_hall: z.enum(CEREMONY_ANSWERS).optional() })
+    .default({}),
   /** Menu choice per guest ID on the invitation. */
   menus: z.record(z.string().regex(/^\d+$/), z.enum(MENU_TYPES)).default({}),
 });
