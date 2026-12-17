@@ -1,0 +1,33 @@
+version: 2
+updates:
+  # JavaScript packages (pnpm). Patch and minor updates arrive together in one
+  # PR; each major update gets its own PR, since those can break things.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: Europe/Bucharest
+    # Wait a few days after a release before proposing it (also matches the
+    # pnpm release-age policy, which refuses brand-new versions).
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 10
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  # Versions of the actions used in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: Europe/Bucharest
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: ci
