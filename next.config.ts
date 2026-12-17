@@ -11,7 +11,9 @@ const isDev = process.env.NODE_ENV === "development";
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline' https://vercel.live${isDev ? " 'unsafe-eval'" : ""}`,
+  // In development the analytics scripts come from va.vercel-scripts.com (debug
+  // builds that send nothing); on Vercel they are served from /_vercel/.
+  `script-src 'self' 'unsafe-inline' https://vercel.live${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://vercel.live https://vercel.com",
   "font-src 'self' data: https://vercel.live",
