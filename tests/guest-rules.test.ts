@@ -1,0 +1,170 @@
+/**
+ * The rules for pairing guests with a plus-one and for editing guests:
+ * every combination the API refuses, and the ones it allows.
+ */
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import { call as callRoute, signIn, type Routes } from "./helpers";
+
+let routes: Record<string, Routes>;
+
+beforeAll(async () => {
+  routes = {
+    guests: await import("@/app/api/v1/guests/route"),
+    guest: await import("@/app/api/v1/guests/[id]/route"),
+    partner: await import("@/app/api/v1/guests/[id]/partner/route"),
+    tables: await import("@/app/api/v1/tables/route"),
+    byName: await import("@/app/api/v1/guests/by-name/[name]/route"),
+  } as Record<string, Routes>;
+});
+
+beforeEach(signIn);
+
+const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) =>
+  callRoute(routes[route], method, options);
+
+type Guest = Record<string, unknown> & { id: number; partner_id: number | null };
+
+async function add(name: string, extra: Record<string, unknown> = {}): Promise<Guest> {
+  const result = await call("guests", "POST", { body: { name, guest_type: "friend", guest_side: "bride", menu_type: "standard", ...extra } });
+  expect(result.status, JSON.stringify(result.body)).toBe(200);
+  return result.body;
+}
+
+const get = async (id: number): Promise<Guest> => (await call("guest", "GET", { params: { id: String(id) } })).body;
+const pair = (id: number, body: Record<string, unknown>) => call("partner", "PATCH", { params: { id: String(id) }, body });
+const unpair = (id: number) => call("partner", "DELETE", { params: { id: String(id) } });
+const edit = (id: number, body: Record<string, unknown>) => call("guest", "PATCH", { params: { id: String(id) }, body });
+
+async function expectRefused(result: { status: number; body: { detail: string } }, status: number, detail: string | RegExp) {
+  expect(result.status, JSON.stringify(result.body)).toBe(status);
+  expect(result.body.detail).toMatch(detail);
+}
+
+async function weddingParty() {
+  return (await call("tables", "POST", { body: { table_type: "wedding_party" } })).body.id as number;
+}
+
+async function couple() {
+  const table = await weddingParty();
+  const bride = await add("Maria Pop", { guest_type: "bride", guest_side: "none", plus_one: true, partner: { name: "Ion Pop", menu_type: "standard" } });
+  return { table, bride, groom: await get(bride.partner_id as number) };
+}
+
+describe("adding guests", () => {
+  it("refuses a partner id, or a plus-one without details", async () => {
+    await expectRefused(await call("guests", "POST", { body: { name: "Ana Pop", guest_type: "friend", guest_side: "bride", menu_type: "standard", plus_one: true, partner_id: 5 } }), 422, "partner_id is assigned automatically");
+    await expectRefused(await call("guests", "POST", { body: { name: "Ana Pop", guest_type: "friend", guest_side: "bride", menu_type: "standard", plus_one: true } }), 422, "plus_one must be true exactly when partner details are provided");
+    await expectRefused(await call("guests", "POST", { body: { name: "Ana Pop", guest_type: "friend", guest_side: "bride", menu_type: "standard", partner: { name: "Dan Pop", menu_type: "standard" } } }), 422, "plus_one must be true exactly when partner details are provided");
+  });
+
+  it("finds nobody for an empty search", async () => {
+    await add("Ana Pop");
+    expect((await call("byName", "GET", { params: { name: "   " } })).body).toEqual([]);
+  });
+});
+
+describe("pairing a plus-one", () => {
+  it("pairs an existing guest once", async () => {
+    const ana = await add("Ana Pop");
+    const dan = await add("Dan Pop");
+    const paired = await pair(ana.id, { partner_guest_id: dan.id });
+    expect(paired.status, JSON.stringify(paired.body)).toBe(200);
+    expect(paired.body).toMatchObject({ partner_id: dan.id, plus_one: true });
+    await expectRefused(await pair(ana.id, { partner_guest_id: dan.id }), 409, "Guest already has a plus-one");
+  });
+
+  it("refuses every pairing that would break a pair", async () => {
+    const ana = await add("Ana Pop");
+    const dan = await add("Dan Pop");
+    const eva = await add("Eva Pop");
+    const ion = await add("Ion Pop");
+
+    await expectRefused(await pair(ana.id, { partner_guest_id: ana.id }), 422, "A guest cannot be their own plus-one");
+    await expectRefused(await pair(ana.id, {}), 422, "Provide either an existing partner guest ID or new partner details");
+    await expectRefused(await pair(ana.id, { partner_guest_id: 999999 }), 404, "Plus-one guest not found");
+
+    expect((await pair(ana.id, { partner_guest_id: dan.id })).status).toBe(200);
+    await expectRefused(await pair(ana.id, { partner_guest_id: eva.id }), 409, "Guest already has a plus-one");
+    await expectRefused(await pair(dan.id, { partner_guest_id: eva.id }), 409, "Guest is already another guest's plus-one");
+    await expectRefused(await pair(eva.id, { partner_guest_id: dan.id }), 409, "Selected guest is already paired");
+    await expectRefused(await pair(eva.id, { partner_guest_id: ana.id }), 409, "Selected guest is already paired");
+    expect((await pair(eva.id, { partner_guest_id: ion.id })).status).toBe(200);
+  });
+
+  it("keeps the bride and groom only with each other", async () => {
+    const { bride, groom } = await couple();
+    const ana = await add("Ana Pop");
+    // Pairing the couple again changes nothing.
+    expect((await pair(bride.id, { partner_guest_id: groom.id })).body).toMatchObject({ id: bride.id, partner_id: groom.id });
+    await expectRefused(await pair(ana.id, { partner_guest_id: bride.id }), 409, "Selected guest is already paired");
+    await expectRefused(await unpair(bride.id), 409, "The bride and groom must remain paired");
+    await expectRefused(await unpair(groom.id), 409, "The bride and groom must remain paired");
+  });
+
+  it("seats a godparent's new plus-one at the wedding party table", async () => {
+    const table = await weddingParty();
+    const godparent = await add("Nașa Pop", { guest_type: "godparent" });
+    const result = await pair(godparent.id, { new_partner: { name: "Nașul Pop", menu_type: "standard" } });
+    expect(result.status, JSON.stringify(result.body)).toBe(200);
+    const partner = await get(result.body.partner_id);
+    expect(partner).toMatchObject({ guest_type: "godparent", table_id: table, guest_side: "bride" });
+  });
+
+  it("unpairs from either side, and from a guest without a plus-one", async () => {
+    const ana = await add("Ana Pop", { plus_one: true, partner: { name: "Dan Pop", menu_type: "standard" } });
+    expect((await unpair(ana.partner_id as number)).status).toBe(200);
+    expect(await get(ana.id)).toMatchObject({ partner_id: null, plus_one: false });
+
+    const eva = await add("Eva Pop");
+    expect((await unpair(eva.id)).status).toBe(200);
+    expect(await get(eva.id)).toMatchObject({ plus_one: false });
+  });
+});
+
+describe("editing guests", () => {
+  it("refuses empty required fields and unknown tables", async () => {
+    const ana = await add("Ana Pop");
+    for (const field of ["name", "guest_type", "guest_side", "menu_type"]) {
+      await expectRefused(await edit(ana.id, { [field]: null }), 422, "Guest fields cannot be null");
+    }
+    for (const field of ["attends_church", "attends_city_hall", "children_count"]) {
+      await expectRefused(await edit(ana.id, { [field]: null }), 422, new RegExp(`^${field}: `));
+    }
+    await expectRefused(await edit(ana.id, { table_id: 999999 }), 422, "Selected table does not exist");
+    await expectRefused(await edit(ana.id, { guest_side: "none" }), 422, "No side is reserved for bride and groom guests");
+    await expectRefused(await edit(ana.id, { guest_type: "bride", guest_side: "none" }), 409, "Pair the bride and groom before assigning a couple role");
+  });
+
+  it("protects the couple's roles", async () => {
+    const { bride, groom, table } = await couple();
+    await expectRefused(await edit(bride.id, { guest_type: "friend" }), 409, "The bride and groom roles cannot be changed after pairing");
+    await expectRefused(await edit(bride.id, { guest_side: "groom" }), 422, "Bride and groom guests must have no side");
+    await expectRefused(await edit(groom.id, { table_id: null }), 422, "Bride, groom, and godparents must use the Wedding Party table");
+
+    const edited = await edit(bride.id, { phone: "0722 123 456", table_id: table, name: "Maria Ionescu" });
+    expect(edited.status, JSON.stringify(edited.body)).toBe(200);
+    expect(edited.body).toMatchObject({ name: "Maria Ionescu", rsvp_status: "yes", table_id: table });
+    expect(await get(groom.id)).toMatchObject({ guest_type: "groom", table_id: table, rsvp_status: "yes" });
+  });
+
+  it("refuses pairing guests into a couple role with the wrong partner", async () => {
+    await weddingParty();
+    const ana = await add("Ana Pop", { plus_one: true, partner: { name: "Dan Pop", menu_type: "standard" } });
+    await expectRefused(await edit(ana.id, { guest_type: "bride", guest_side: "none" }), 409, "The bride and groom must remain paired with each other");
+  });
+
+  it("turns a pair into godparents, who both move to the wedding party table", async () => {
+    const table = await weddingParty();
+    const ana = await add("Ana Pop", { plus_one: true, partner: { name: "Dan Pop", menu_type: "standard" } });
+    const result = await edit(ana.id, { guest_type: "godparent", guest_side: "groom" });
+    expect(result.status, JSON.stringify(result.body)).toBe(200);
+    expect(await get(ana.partner_id as number)).toMatchObject({ guest_type: "godparent", guest_side: "groom", rsvp_status: "yes", table_id: table });
+  });
+
+  it("moves a plus-one along when their guest changes side or type", async () => {
+    const ana = await add("Ana Pop", { plus_one: true, partner: { name: "Dan Pop", menu_type: "standard" } });
+    expect((await edit(ana.id, { guest_side: "groom", guest_type: "family" })).status).toBe(200);
+    expect(await get(ana.partner_id as number)).toMatchObject({ guest_side: "groom", guest_type: "family" });
+  });
+});
