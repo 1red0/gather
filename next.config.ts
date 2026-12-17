@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+import { PLAIN_HTTP } from "./src/lib/plain-http";
+
 const isDev = process.env.NODE_ENV === "development";
 
 /*
@@ -23,7 +25,7 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
+  ...(isDev || PLAIN_HTTP ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 const securityHeaders = [
@@ -33,7 +35,7 @@ const securityHeaders = [
   // RSVP links carry their token in the URL: never send it to other sites.
   { key: "Referrer-Policy", value: "same-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=()" },
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  ...(PLAIN_HTTP ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
 ];
 
 const nextConfig: NextConfig = {
