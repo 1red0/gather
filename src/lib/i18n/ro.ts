@@ -686,4 +686,19 @@ export const ro: Record<string, string> = {
   "Keep my answer": "Păstrez răspunsul",
   "Your answer can no longer be changed here. If something has changed, please let the couple know.":
     "Răspunsul nu mai poate fi schimbat aici. Dacă s-a schimbat ceva, vă rugăm să le spuneți mirilor.",
+
+  // ---- Budget PDF export ------------------------------------------------------
+  "Export PDF": "Exportă PDF",
+  "Creating PDF...": "Se creează PDF-ul...",
+  "Could not create the PDF. Please try again.": "PDF-ul nu a putut fi creat. Încercați din nou.",
+  "Amounts in {currency}.": "Sume în {currency}.",
+  "Wedding budget": "Bugetul nunții",
+  "Generated on {date}": "Generat pe {date}",
+  "Venue estimate: {venue}, for {n} guest who replied yes.": "Estimare locație: {venue}, pentru {n} invitat care a confirmat.",
+  "Venue estimate: {venue}, for {n} guests who replied yes.": "Estimare locație: {venue}, pentru {n} {de}invitați care au confirmat.",
+  "Estimated total": "Total estimat",
+  Share: "Pondere",
+  Total: "Total",
+  "Page {n} of {total}": "Pagina {n} din {total}",
+  "wedding-budget-{date}.pdf": "buget-nunta-{date}.pdf",
 };
