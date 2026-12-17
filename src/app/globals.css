@@ -342,6 +342,12 @@ h1 { font-size: 38px; line-height: 1.1; }
 .partner-mode-toggle input:checked + span { color: #fff; background: var(--forest); }
 .partner-mode-toggle input:focus-visible + span { outline: 2px solid #6b8c71; outline-offset: 2px; }
 .form-error { margin: 0 0 14px; padding: 11px 13px; border-radius: var(--radius-sm); color: var(--danger); background: #fff3ef; font-size: 14px; }
+.link-dialog { width: min(480px, calc(100% - 28px)); padding: 20px 22px 22px; border: 0; border-radius: 14px; color: var(--ink); background: var(--surface); box-shadow: 0 24px 80px rgba(17,35,24,.25); }
+.link-dialog::backdrop { background: rgba(19,36,27,.45); }
+.link-dialog .dialog-heading h2 { font-size: 20px; }
+.link-dialog-url { width: 100%; min-width: 0; margin: 16px 0 14px; font-size: 16px; }
+.link-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.link-dialog-actions .button { flex: 1; }
 .dialog-actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 0 -26px; padding: 14px 26px 18px; border-top: 1px solid var(--line); background: var(--surface); }
 .toast { position: fixed; z-index: 50; right: 24px; bottom: 24px; max-width: min(420px, calc(100vw - 32px)); padding: 13px 17px; transform: translateY(12px); opacity: 0; border-radius: var(--radius-sm); color: #fff; background: var(--forest); box-shadow: 0 10px 30px rgba(17,35,24,.22); font-size: 14px; pointer-events: none; transition: opacity 160ms ease, transform 160ms ease; }
 .toast.visible { transform: translateY(0); opacity: 1; }
