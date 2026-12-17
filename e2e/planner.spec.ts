@@ -1,0 +1,134 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { MOCK_COUPLE, MOCK_TABLE, MOCK_VENUES } from "./mock-data";
+
+/** The planner screens beyond plain lists: seating, budget, dashboard, event, exports. */
+
+/** On a phone the tables have their own tab (a tap before the page is ready is lost, so retry). */
+async function showTables(page: Page) {
+  const tab = page.getByRole("tab", { name: new RegExp(`^${ro("Tables")}`) });
+  // Loaded: the list of guests without a table shows (the tabs only on a phone).
+  await expect(page.getByRole("complementary", { name: ro("Guests without a table") })).toBeAttached();
+  if (!(await tab.isVisible())) return;
+  await expect(async () => {
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+  }).toPass();
+}
+
+/** Opens a table's card when it is folded (on a phone). */
+async function openTable(page: Page, title: RegExp) {
+  const heading = page.getByRole("button", { name: title }).and(page.locator("[aria-expanded]"));
+  if ((await heading.getAttribute("aria-expanded")) === "false") await heading.click();
+}
+
+test("seating: a confirmed guest is seated at a table and taken off again", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Sorin");
+  const guest = await addGuest(request, name, { rsvp_status: "yes" });
+  const tableOf = async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { table_id: number | null }).table_id;
+
+  await page.goto("/seating");
+  await page.getByRole("searchbox").fill(name);
+  await page.getByRole("button", { name: new RegExp(name) }).first().click();
+  const bar = page.getByRole("region", { name: ro("Seat the selected guest") });
+  const picker = bar.getByLabel(ro("Table"));
+  const option = picker.locator("option").filter({ hasText: MOCK_TABLE });
+  await picker.selectOption((await option.getAttribute("value"))!);
+  await bar.getByRole("button", { name: ro("Seat"), exact: true }).click();
+  await expect.poll(tableOf).not.toBeNull();
+  await expectNoHorizontalScroll(page);
+
+  // On a phone, the tables are on their own tab.
+  await page.goto("/seating");
+  await showTables(page);
+  await openTable(page, new RegExp(MOCK_TABLE));
+  await page.getByRole("button", { name: new RegExp(name) }).first().click();
+  await page.getByRole("region", { name: ro("Seat the selected guest") }).getByRole("button", { name: ro("Unseat") }).click();
+  await expect.poll(tableOf).toBeNull();
+});
+
+test("seating: the plan downloads as a PDF and a CSV", async ({ page }) => {
+  await page.goto("/seating");
+  await showTables(page);
+  await openTable(page, /^Masa 1 /);
+  await expect(page.getByRole("button", { name: new RegExp(MOCK_COUPLE.bride) }).first()).toBeVisible();
+  await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+  const csv = await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+  expect(csv.toString("utf8")).toContain(MOCK_COUPLE.bride);
+});
+
+test("budget: totals include the venues, switch to EUR, and download as a PDF", async ({ page }) => {
+  await page.goto("/expenses");
+  // The church and City Hall fees are in the cost details.
+  for (const fee of [MOCK_VENUES.church.fees[0].name, MOCK_VENUES.cityHall.fees[0].name]) {
+    await expect(page.getByText(fee).first()).toBeVisible();
+  }
+  const total = page.getByText(/RON$/).first();
+  await expect(total).not.toHaveText(/^0,00 RON$/);
+  await page.getByRole("radio", { name: "EUR" }).check();
+  await expect(page.getByText(/EUR$/).first()).toBeVisible();
+  await page.getByRole("radio", { name: "RON" }).check();
+  await expectNoHorizontalScroll(page);
+  await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+});
+
+test("dashboard: counts everyone and exports the children report", async ({ page }) => {
+  await page.goto("/dashboard");
+  // At least the 7 mock guests (other tests add more while this runs).
+  const guests = page.getByRole("article").filter({ hasText: ro("Guests") }).first().locator("strong");
+  await expect.poll(async () => Number(await guests.textContent())).toBeGreaterThanOrEqual(7);
+  await expect(page.getByRole("rowheader", { name: ro("Restaurant") })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+  await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+});
+
+test("event: shows the chosen venues and saves a new time", async ({ page, request }) => {
+  await page.goto("/event");
+  const party = page.getByRole("group", { name: new RegExp(ro("Restaurant")) }).first();
+  await expect(party.getByRole("combobox")).toHaveValue(/\d+/);
+  await expect(party.getByRole("combobox").locator("option:checked")).toHaveText(MOCK_VENUES.restaurant.name);
+
+  const before = (await (await request.get("/api/v1/event")).json()) as { event_time: string };
+  const time = party.getByLabel(ro("Time"), { exact: true });
+  await time.fill(before.event_time === "18:00" ? "18:30" : "18:00");
+  await page.getByRole("button", { name: ro("Save changes"), exact: true }).click();
+  await expect
+    .poll(async () => ((await (await request.get("/api/v1/event")).json()) as { event_time: string }).event_time)
+    .not.toBe(before.event_time);
+  await expectNoHorizontalScroll(page);
+});
+
+test("event: guests are invited to the church ceremony", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Bogdan");
+  const guest = await addGuest(request, name);
+  await page.goto("/event");
+  const church = page.getByRole("region", { name: ro("Coming to the church") });
+  await church.getByRole("searchbox").fill(name);
+  await church.getByRole("checkbox", { name }).check();
+  await church.getByRole("button", { name: ro("Save list") }).click();
+  await expect
+    .poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { attends_church: boolean }).attends_church)
+    .toBe(true);
+});
+
+test("signing out ends the session", async ({ browser }, testInfo) => {
+  // Its own session, so the other tests stay signed in.
+  const context = await browser.newContext({ ...testInfo.project.use, storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  const { E2E_USER } = await import("./user");
+  await page.goto("/login");
+  await page.getByLabel(ro("Username")).fill(E2E_USER.username);
+  await page.getByLabel(ro("Password")).fill(E2E_USER.password);
+  await page.getByRole("button", { name: ro("Sign in") }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+
+  const menu = page.getByRole("button", { name: ro("Open menu") });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("button", { name: ro("Sign out") }).click();
+  await expect(page).toHaveURL(/\/login/);
+  await page.goto("/guests");
+  await expect(page).toHaveURL(/\/login\?next=%2Fguests$/);
+  await context.close();
+});

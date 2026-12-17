@@ -21,13 +21,17 @@ function useHydrated(): boolean {
 
 export function LoginForm() {
   const hydrated = useHydrated();
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // Read the fields themselves: what was typed or autofilled before the
+    // page's script ran is in them, never in React state.
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const username = String(fields.get("username") ?? "");
+    const password = String(fields.get("password") ?? "");
     setBusy(true);
     setError(null);
     try {
@@ -36,7 +40,7 @@ export function LoginForm() {
       window.location.assign(safeNext());
     } catch (loginError) {
       setError(tServer((loginError as Error).message));
-      setPassword("");
+      (form.elements.namedItem("password") as HTMLInputElement).value = "";
       setBusy(false);
     }
   }
@@ -65,8 +69,6 @@ export function LoginForm() {
             spellCheck={false}
             required
             autoFocus
-            value={username}
-            onChange={(event) => setUsername(event.target.value)}
           />
         </label>
         <label className="form-field">
@@ -76,8 +78,6 @@ export function LoginForm() {
             type="password"
             autoComplete="current-password"
             required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
           />
         </label>
 

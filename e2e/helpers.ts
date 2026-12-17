@@ -1,3 +1,5 @@
+import fs from "node:fs";
+
 import { expect, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
 
 import { ro as romanian } from "../src/lib/i18n/ro";
@@ -44,3 +46,18 @@ export function ro(english: string, vars: Record<string, string | number> = {}):
   const text = romanian[english] ?? english;
   return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
 }
+
+/**
+ * Clicks something that downloads a file and checks the file: its name, and
+ * that it is a real PDF or a CSV with a header row.
+ */
+export async function expectDownload(page: Page, click: () => Promise<unknown>, kind: "pdf" | "csv") {
+  const [download] = await Promise.all([page.waitForEvent("download"), click()]);
+  expect(download.suggestedFilename()).toMatch(kind === "pdf" ? /\.pdf$/ : /\.csv$/);
+  const file = await download.path();
+  const bytes = fs.readFileSync(file);
+  if (kind === "pdf") expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
+  else expect(bytes.toString("utf8").replace(/^\uFEFF/, "").split("\r\n")[0].length).toBeGreaterThan(0);
+  return bytes;
+}
+

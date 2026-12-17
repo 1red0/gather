@@ -1,0 +1,122 @@
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+import { resource, type FieldConfig, type ResourceKey } from "../src/lib/client/resources";
+import { setCurrentLang } from "../src/lib/i18n";
+import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+
+// The labels the screens show, in Romanian (the default language).
+setCurrentLang("ro");
+
+/**
+ * Every list screen built on the shared resource page: add a record through
+ * its form, find it, edit it, delete it, and bring it back from History.
+ */
+const SCREENS: Array<[key: ResourceKey, path: string]> = [
+  ["venues", "/venues"],
+  ["attires", "/attires"],
+  ["decorations", "/decorations"],
+  ["entertainments", "/entertainments"],
+  ["photo-videos", "/photo-videos"],
+  ["other-expenses", "/other-expenses"],
+  ["tasks", "/tasks"],
+  ["tables", "/tables"],
+];
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A form field by its label; required fields add " *", and a hint may follow. */
+function field(dialog: Locator, spec: FieldConfig): Locator {
+  // The hint follows the label without a space, and starts with a capital.
+  return dialog.getByLabel(new RegExp(`^${escape(spec.label)}( \\*)?(?!\\p{Ll})`, "u")).first();
+}
+
+/** Fills what the form needs, with a marker the test can search for. */
+async function fillForm(dialog: Locator, key: ResourceKey, marker: string) {
+  const config = resource(key);
+  for (const spec of config.fields) {
+    const input = field(dialog, spec);
+    // Some fields only show for some choices (a church's fees, say).
+    if (!(await input.isVisible())) continue;
+    // The name or description is what History shows for the record.
+    if (["notes", "name", "description"].includes(spec.name)) {
+      await input.fill(marker);
+    } else if (spec.required && (spec.kind ?? "text") === "text") {
+      await input.fill(marker);
+    } else if (spec.required && spec.kind === "select" && !(await input.inputValue())) {
+      await input.selectOption({ index: 1 });
+    } else if (spec.name === "price") {
+      await input.fill("1234");
+    }
+  }
+}
+
+/** The list row (a card on the phone) holding this text. */
+const rowWith = (page: Page, text: string) => page.getByRole("row").filter({ hasText: text });
+
+for (const [key, path] of SCREENS) {
+  test(`${path}: add, edit, delete and undo`, async ({ page }, testInfo) => {
+    const config = resource(key);
+    const marker = uniqueName(testInfo, "Proba");
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(config.title);
+
+    // Add
+    await page.getByRole("button", { name: config.phrases.add }).click();
+    const addDialog = page.getByRole("dialog", { name: config.phrases.add });
+    await fillForm(addDialog, key, marker);
+    await expectNoHorizontalScroll(page);
+    await addDialog.getByRole("button", { name: ro("Save details") }).click();
+    await expect(addDialog).toBeHidden();
+    await expect(page.getByRole("status")).toContainText(config.phrases.added);
+
+    const search = page.getByRole("searchbox");
+    await search.fill(marker);
+    await expect(rowWith(page, marker)).toHaveCount(1);
+
+    // Edit
+    const edited = `${marker} edited`;
+    await rowWith(page, marker).getByRole("button", { name: ro("Edit") }).click();
+    const editDialog = page.getByRole("dialog", { name: config.phrases.edit });
+    const notes = config.fields.find((spec) => spec.name === "notes")!;
+    await field(editDialog, notes).fill(edited);
+    await editDialog.getByRole("button", { name: ro("Save changes") }).click();
+    await expect(editDialog).toBeHidden();
+    await expect(page.getByRole("status")).toContainText(config.phrases.updated);
+    await search.fill(edited);
+    await expect(rowWith(page, marker)).toHaveCount(1);
+
+    // Delete, after the browser's confirmation
+    page.once("dialog", (dialog) => dialog.accept());
+    await rowWith(page, marker).getByRole("button", { name: ro("Delete") }).click();
+    await expect(page.getByRole("status")).toContainText(config.phrases.deleted);
+    await expect(rowWith(page, marker)).toHaveCount(0);
+
+    // Undo from History
+    await page.goto("/history");
+    const entry = page.locator(".history-item").filter({ hasText: marker }).filter({ hasText: ro("Deleted") }).first();
+    await expect(entry).toBeVisible();
+    page.once("dialog", (dialog) => dialog.accept());
+    await entry.getByRole("button", { name: ro("Undo") }).click();
+    await expect(page.getByRole("status")).toContainText(ro("Change undone."));
+    await page.goto(path);
+    await page.getByRole("searchbox").fill(marker);
+    await expect(rowWith(page, marker)).toHaveCount(1);
+  });
+}
+
+test("tasks are ticked off and back", async ({ page, request }, testInfo) => {
+  const title = uniqueName(testInfo, "Sarcina");
+  expect((await request.post("/api/v1/tasks", { data: { title } })).ok()).toBeTruthy();
+  await page.goto("/tasks");
+  await page.getByRole("searchbox").fill(title);
+  const done = rowWith(page, title).getByRole("checkbox");
+  await expect(done).not.toBeChecked();
+  await done.check();
+  await expect(done).toBeChecked();
+  await expect.poll(async () => {
+    const tasks = (await (await request.get("/api/v1/tasks?limit=1000")).json()) as Array<{ title: string; done: boolean }>;
+    return tasks.find((task) => task.title === title)?.done;
+  }).toBe(true);
+  await done.uncheck();
+  await expect(done).not.toBeChecked();
+});

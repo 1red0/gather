@@ -93,6 +93,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - name: Add coverage to the summary
+        if: ${{ !cancelled() && hashFiles('test-results/coverage/coverage-summary.json') != '' }}
+        run: |
+          node -e '
+            const total = require("./test-results/coverage/coverage-summary.json").total;
+            const row = (name) => `| ${name} | ${total[name.toLowerCase()].pct}% | ${total[name.toLowerCase()].covered} / ${total[name.toLowerCase()].total} |`;
+            console.log(["## Unit test coverage (server and helpers)", "", "| | Covered | |", "| --- | ---: | ---: |",
+              ...["Lines", "Statements", "Functions", "Branches"].map(row), "",
+              "The full report is in the run'"'"'s test-report-sqlite artifact, under coverage/."].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

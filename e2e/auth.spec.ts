@@ -43,3 +43,20 @@ test("the sign-in button waits for the page's script, so the password never land
   await page.getByLabel(ro("Password")).press("Enter");
   await expect(page).toHaveURL(/\/login$/);
 });
+
+test("what was typed before the page's script ran is what gets sent", async ({ page }) => {
+  // Hold the app's scripts back while typing, like a slow phone or autofill.
+  let release!: () => void;
+  const scriptsMayLoad = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js", async (route) => {
+    await scriptsMayLoad;
+    await route.continue();
+  });
+  await page.goto("/login", { waitUntil: "commit" });
+  await page.getByLabel(ro("Username")).fill(E2E_USER.username);
+  await page.getByLabel(ro("Password")).fill(E2E_USER.password);
+  release();
+
+  await page.getByRole("button", { name: ro("Sign in") }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+});

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { MOCK_COUPLE } from "./mock-data";
 
 test("the couple adds a guest and sets their answer", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Andreea");
@@ -36,4 +37,82 @@ test("the guest list shows the mock guests", async ({ page }) => {
     await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
   }
   await expectNoHorizontalScroll(page);
+});
+
+test("the couple adds a guest with a plus-one through the form", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Victor");
+  const partner = uniqueName(testInfo, "Irina");
+  await page.goto("/guests");
+  await page.getByRole("button", { name: ro("Add guest") }).click();
+  const dialog = page.getByRole("dialog", { name: ro("Add guest") });
+  await dialog.getByLabel(ro("Full name")).first().fill(name);
+  await dialog.getByLabel(ro("Guest type")).selectOption("family");
+  await dialog.getByLabel(ro("Side")).selectOption("bride");
+  await dialog.getByLabel(ro("Menu")).first().selectOption("standard");
+  await dialog.getByLabel(ro("Comes to the church")).check();
+  await dialog.getByLabel(ro("Bringing a plus-one")).check();
+  const plusOne = dialog.locator(".partner-details");
+  await plusOne.getByLabel(ro("Full name")).fill(partner);
+  await plusOne.getByLabel(ro("Menu")).selectOption("vegetarian");
+  await dialog.getByRole("button", { name: ro("Save details") }).click();
+  await expect(dialog).toBeHidden();
+
+  const guests = (await (await request.get("/api/v1/guests?limit=1000")).json()) as Array<Record<string, unknown>>;
+  const guest = guests.find((g) => g.name === name)!;
+  expect(guest).toMatchObject({ guest_type: "family", attends_church: true, plus_one: true });
+  // The plus-one follows the guest to the church.
+  expect(guests.find((g) => g.id === guest.partner_id)).toMatchObject({ name: partner, menu_type: "vegetarian", attends_church: true });
+});
+
+test("the couple renames a guest and then deletes them", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Gelu");
+  const guest = await addGuest(request, name);
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const row = page.getByRole("row").filter({ hasText: name });
+  await row.getByRole("button", { name: ro("Edit") }).click();
+  const dialog = page.getByRole("dialog");
+  const renamed = `${name} Pop`;
+  await dialog.getByLabel(ro("Full name")).first().fill(renamed);
+  await dialog.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(dialog).toBeHidden();
+  await expect.poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { name: string }).name).toBe(renamed);
+
+  page.once("dialog", (confirm) => confirm.accept());
+  await page.getByRole("row").filter({ hasText: renamed }).getByRole("button", { name: ro("Delete") }).click();
+  await expect.poll(async () => (await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(404);
+});
+
+test("the couple gets a guest's private RSVP link", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Lavinia");
+  await addGuest(request, name);
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  await page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) }).click();
+  // Copied straight away where the browser allows it, otherwise shown with its own Copy button.
+  const copied = page.getByRole("status").filter({ hasText: ro("RSVP link for {name} copied. Send it by message or email.", { name }) });
+  const dialog = page.getByRole("dialog", { name: ro("RSVP link for {name}:", { name }) });
+  await expect(copied.or(dialog)).toBeVisible();
+  if (await dialog.isVisible()) {
+    await expect(dialog.getByRole("textbox", { name: ro("RSVP link") })).toHaveValue(/\/rsvp\/[\w-]{20,}$/);
+    await expectNoHorizontalScroll(page);
+    await dialog.getByRole("button", { name: ro("Close dialog") }).click();
+    await expect(dialog).toBeHidden();
+  }
+});
+
+test("the guest list downloads as a CSV", async ({ page }) => {
+  await page.goto("/guests");
+  const csv = await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+  expect(csv.toString("utf8")).toContain("Ioana Exemplu");
+});
+
+test("the couple and godparents get no RSVP link", async ({ page }) => {
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(MOCK_COUPLE.bride);
+  // The bride's row and the groom's (shown as her partner).
+  const rows = page.getByRole("row").filter({ hasText: MOCK_COUPLE.bride });
+  await expect(rows).toHaveCount(2);
+  await expect(rows.getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })).toHaveCount(0);
+  await expect(rows.first().getByRole("button", { name: ro("Edit") })).toBeVisible();
 });
