@@ -111,6 +111,19 @@ const ceremonyFilter = (): ListFilter => ({
   },
 });
 
+/** Where a guest's RSVP link stands: none yet, created but no reply, or replied. */
+export type RsvpLinkState = "none" | "sent" | "replied";
+
+/**
+ * A plus-one shares their guest's link, which only one of the two holds, so the
+ * partner's token counts too.
+ */
+export function rsvpLinkState(record: ApiRecord, records: ApiRecord[]): RsvpLinkState {
+  if (record.rsvp_responded_at != null) return "replied";
+  if (record.rsvp_token != null || findPartner(record, records)?.rsvp_token != null) return "sent";
+  return "none";
+}
+
 /** Whether the guest has an RSVP link, and whether they answered through it. */
 const rsvpLinkFilter = (): ListFilter => ({
   key: "rsvp_link",
@@ -121,11 +134,7 @@ const rsvpLinkFilter = (): ListFilter => ({
     ["sent", t("Link created, no online reply")],
     ["replied", t("Replied online")],
   ],
-  matches: (record, value) => {
-    if (value === "replied") return record.rsvp_responded_at != null;
-    if (value === "sent") return record.rsvp_token != null && record.rsvp_responded_at == null;
-    return record.rsvp_token == null && record.rsvp_responded_at == null;
-  },
+  matches: (record, value, records) => rsvpLinkState(record, records) === value,
 });
 
 /** Every filter of the guest list, in the order they are shown. Built per call so labels follow the language. */

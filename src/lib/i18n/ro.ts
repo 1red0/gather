@@ -282,6 +282,7 @@ export const ro: Record<string, string> = {
   'Mark "{title}" as not done': "Marchează „{title}” ca nefăcut",
   'Mark "{title}" as done': "Marchează „{title}” ca făcut",
   "Replied {when}. Click to copy their RSVP link.": "A răspuns {when}. Apasă pentru a copia linkul de răspuns.",
+  "Link created, no reply yet. Click to copy it again.": "Link creat, încă fără răspuns. Apasă pentru a-l copia din nou.",
   "Copy a private link the guest can use to answer": "Copiază un link privat prin care invitatul poate răspunde",
   "RSVP link": "Link răspuns",
   "No matches found": "Niciun rezultat",

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { activeFilterCount, applyFilters, LIST_FILTERS, type FilterState, type ListFilter } from "@/lib/client/filters";
+import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
@@ -497,23 +497,34 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                     <td className="cell-actions">
                       <div className="row-actions">
                         {/* The couple and godparents always attend: no RSVP link for them. */}
-                        {isGuests && !isSpecialGuest(String(record.guest_type)) && (
-                          <button
-                            className="action-button icon-action rsvp-link-action"
-                            type="button"
-                            aria-label={record.rsvp_responded_at ? `${t("RSVP link")} ✓` : t("RSVP link")}
-                            title={
-                              record.rsvp_responded_at
-                                ? t("Replied {when}. Click to copy their RSVP link.", { when: formatDateTime(Number(record.rsvp_responded_at)) })
-                                : t("Copy a private link the guest can use to answer")
-                            }
-                            onClick={() => copyRsvpLink(record)}
-                          >
-                            <NavIcon name="link" />
-                            {record.rsvp_responded_at && <span className="replied" aria-hidden="true">✓</span>}
-                            <span className="action-text">{t("RSVP link")}</span>
-                          </button>
-                        )}
+                        {isGuests && !isSpecialGuest(String(record.guest_type)) && (() => {
+                          // Coloured by state: grey (no link yet), amber (link created, no reply), green (replied).
+                          const linkState = rsvpLinkState(record, records);
+                          const stateText = {
+                            none: t("No link yet"),
+                            sent: t("Link created, no online reply"),
+                            replied: t("Replied online"),
+                          }[linkState];
+                          return (
+                            <button
+                              className={`action-button icon-action rsvp-link-action is-${linkState}`}
+                              type="button"
+                              aria-label={`${t("RSVP link")}: ${stateText}`}
+                              title={
+                                linkState === "replied"
+                                  ? t("Replied {when}. Click to copy their RSVP link.", { when: formatDateTime(Number(record.rsvp_responded_at)) })
+                                  : linkState === "sent"
+                                    ? t("Link created, no reply yet. Click to copy it again.")
+                                    : t("Copy a private link the guest can use to answer")
+                              }
+                              onClick={() => copyRsvpLink(record)}
+                            >
+                              <NavIcon name="link" />
+                              {linkState === "replied" && <span className="replied" aria-hidden="true">✓</span>}
+                              <span className="action-text">{t("RSVP link")}</span>
+                            </button>
+                          );
+                        })()}
                         <button className="action-button icon-action" type="button" title={t("Edit")} aria-label={t("Edit")} onClick={() => setEditing({ record })}>
                           <NavIcon name="edit" />
                           <span className="action-text">{t("Edit")}</span>
