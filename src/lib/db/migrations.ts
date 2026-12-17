@@ -218,5 +218,26 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         }
       },
     },
+
+    // When and where the wedding is: shown on every RSVP link.
+    "2026_12_17_0004_event_details": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema
+          .createTable("event_details")
+          .addColumn("id", "integer", id)
+          .addColumn("event_date", "text")
+          .addColumn("event_time", "text")
+          .addColumn("location_name", "text")
+          .addColumn("location_address", "text")
+          .addColumn("location_url", "text")
+          .execute();
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropTable("event_details").ifExists().execute();
+      },
+    },
   };
 }

@@ -1,0 +1,84 @@
+/**
+ * Interface language. The English text is the message key: `t("Guests")`
+ * shows "Invitați" in Romanian and falls back to the English text when a
+ * translation is missing. Romanian is the default; the choice is kept in a
+ * cookie so it also applies to the public RSVP page.
+ *
+ * The API stays in English (it is the public contract); the client passes
+ * server messages through `t()` too.
+ */
+import { ro } from "./ro";
+
+export type Lang = "ro" | "en";
+
+export const LANGS: readonly Lang[] = ["ro", "en"];
+export const DEFAULT_LANG: Lang = "ro";
+export const LANG_COOKIE = "gather.lang";
+
+// The language being rendered. Set by <LanguageProvider> before its children
+// render; the server always renders the default language.
+let current: Lang = DEFAULT_LANG;
+
+export function currentLang(): Lang {
+  return current;
+}
+
+export function setCurrentLang(lang: Lang): void {
+  current = lang;
+}
+
+export function isLang(value: unknown): value is Lang {
+  return value === "ro" || value === "en";
+}
+
+/** Locale for dates and numbers. */
+export function locale(): string {
+  return current === "ro" ? "ro-RO" : "en-GB";
+}
+
+type Vars = Record<string, string | number>;
+
+function fill(text: string, vars?: Vars): string {
+  if (!vars) return text;
+  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
+}
+
+/** Translates an English message; `{name}` placeholders are filled from `vars`. */
+export function t(text: string, vars?: Vars): string {
+  return fill(current === "ro" ? (ro[text] ?? text) : text, vars);
+}
+
+/**
+ * A counted phrase: `tn(n, "{n} guest", "{n} guests")`. Romanian adds "de"
+ * after 20 and more ("20 de invitați"): its plural entries use `{de}`.
+ */
+export function tn(count: number, one: string, many: string, vars?: Vars): string {
+  const rest = count % 100;
+  const de = current === "ro" && (rest >= 20 || (rest === 0 && count !== 0)) ? "de " : "";
+  return t(count === 1 ? one : many, { ...vars, n: count, de });
+}
+
+const SERVER_PATTERNS: Array<[RegExp, string]> = [
+  [/^Too many failed attempts\. Try again in (\d+) minutes?\.$/, "Too many failed attempts. Try again in {1} minutes."],
+  [/^(.+) not found$/, "{1} not found"],
+  [/^Only one (.+) can be added$/, "Only one {1} can be added"],
+  [/^Only one (.+) table is allowed$/, "Only one {1} table is allowed"],
+  [/^(\S+) tables have a fixed capacity of (\d+)$/, "{1} tables have a fixed capacity of {2}"],
+];
+
+/**
+ * Translates a message from the API. Fixed messages are looked up as they
+ * are; a few carry a value, matched by pattern. Unknown text is shown as is.
+ */
+export function tServer(message: string): string {
+  if (current === "en") return message;
+  if (ro[message]) return ro[message];
+  // Validation errors read "field: message".
+  const field = /^[\w.]+: (.+)$/.exec(message);
+  if (field && ro[field[1]]) return ro[field[1]];
+  for (const [pattern, key] of SERVER_PATTERNS) {
+    const match = pattern.exec(message);
+    if (match && ro[key]) return ro[key].replace(/\{(\d)\}/g, (_, index: string) => t(match[Number(index)]));
+  }
+  return message;
+}

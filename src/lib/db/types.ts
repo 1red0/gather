@@ -123,6 +123,19 @@ export interface SessionsTable {
   expires_at: Millis;
 }
 
+/** The wedding's date, time and place (a single row). */
+export interface EventDetailsTable {
+  id: Generated<number>;
+  /** ISO date (YYYY-MM-DD). */
+  event_date: string | null;
+  /** 24-hour time (HH:MM). */
+  event_time: string | null;
+  location_name: string | null;
+  location_address: string | null;
+  /** Map link (http or https). */
+  location_url: string | null;
+}
+
 export interface TasksTable {
   id: Generated<number>;
   title: string;
@@ -165,6 +178,7 @@ export interface Database {
   users: UsersTable;
   sessions: SessionsTable;
   tasks: TasksTable;
+  event_details: EventDetailsTable;
   audit_log: AuditLogTable;
   throttle_events: ThrottleEventsTable;
 }

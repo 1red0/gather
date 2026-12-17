@@ -1,6 +1,7 @@
 import type { ApiRecord } from "./api";
-import { humanize } from "./format";
-import { enumChoices } from "./resources";
+import { t, tn } from "@/lib/i18n";
+
+import { choiceLabel } from "./resources";
 import type { ResourceKey } from "./resources";
 
 export type PlannerData = Record<ResourceKey, ApiRecord[]>;
@@ -19,8 +20,8 @@ export interface ExpenseReport {
   selectedVenue: ApiRecord | undefined;
 }
 
-const photoVideoLabel = (type: string) =>
-  enumChoices.photo_video_type.find(([value]) => value === type)?.[1] ?? humanize(type);
+const photoVideoLabel = (type: string) => choiceLabel("photo_video_type", type);
+const attireLabel = (item: ApiRecord) => item.description || t("{who} attire", { who: choiceLabel("attire_type", item.attire_type) });
 
 export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", "Photo + video"] as const;
 
@@ -38,23 +39,23 @@ export function buildExpenseReport(
   const rows: ExpenseRow[] = [];
   const add = (category: string, item: string, basis: string, amount: number | null) =>
     rows.push({ category, item, basis, amount });
-  const listed = (price: unknown) => (price == null ? "Price not entered" : "Listed price");
+  const listed = (price: unknown) => (price == null ? t("Price not entered") : t("Listed price"));
   const amount = (price: unknown) => (price == null ? null : Number(price));
 
   for (const item of data.attires) {
-    add("Attire", item.description || `${humanize(item.attire_type)} attire`, listed(item.price), amount(item.price));
+    add("Attire", attireLabel(item), listed(item.price), amount(item.price));
   }
   for (const item of data.decorations) {
     const quantity = item.quantity ?? 1;
     add(
       "Decor",
       item.name,
-      item.price == null ? "Price not entered" : `${quantity} × ${formatMoney(Number(item.price))} each`,
+      item.price == null ? t("Price not entered") : t("{n} × {price} each", { n: quantity, price: formatMoney(Number(item.price)) }),
       item.price == null ? null : Number(item.price) * quantity,
     );
   }
   for (const item of data.entertainments) {
-    add("Entertainment", item.description || humanize(item.type), listed(item.price), amount(item.price));
+    add("Entertainment", item.description || choiceLabel("entertainment_type", item.type), listed(item.price), amount(item.price));
   }
   for (const item of data["photo-videos"]) {
     add("Photo + video", item.description || photoVideoLabel(item.type), listed(item.price), amount(item.price));
@@ -63,16 +64,16 @@ export function buildExpenseReport(
   const selectedVenue = data.venues.find((venue) => String(venue.id) === String(venueId));
   if (selectedVenue) {
     const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
-    const guestsLabel = (count: number) => `${count} ${count === 1 ? "guest" : "guests"}`;
+    const guestsLabel = (count: number) => tn(count, "{n} guest", "{n} guests");
     const menus: Array<[string, number, unknown]> = [
-      ["Standard menus", confirmed.filter((guest) => guest.menu_type === "standard").length, selectedVenue.price_menu_standard],
-      ["Vegetarian menus", confirmed.filter((guest) => guest.menu_type === "vegetarian").length, selectedVenue.price_menu_vegetarian],
+      [t("Standard menus"), confirmed.filter((guest) => guest.menu_type === "standard").length, selectedVenue.price_menu_standard],
+      [t("Vegetarian menus"), confirmed.filter((guest) => guest.menu_type === "vegetarian").length, selectedVenue.price_menu_vegetarian],
     ];
     for (const [label, count, rate] of menus) {
       add(
         "Venue",
         `${selectedVenue.name}: ${label}`,
-        rate == null ? "Rate not entered" : `${guestsLabel(count)} × ${formatMoney(Number(rate))} each`,
+        rate == null ? t("Rate not entered") : t("{n} × {price} each", { n: guestsLabel(count), price: formatMoney(Number(rate)) }),
         rate == null ? null : count * Number(rate),
       );
     }
@@ -80,10 +81,10 @@ export function buildExpenseReport(
     const estimated = selectedVenue.drinks_price_mode === "average_per_person";
     add(
       "Venue",
-      `${selectedVenue.name}: Drinks`,
+      `${selectedVenue.name}: ${t("Drinks")}`,
       drinksRate == null
-        ? "Rate not entered"
-        : `${estimated ? "Estimated average" : "Fixed open bar"}: ${guestsLabel(confirmed.length)} × ${formatMoney(Number(drinksRate))} each`,
+        ? t("Rate not entered")
+        : `${estimated ? t("Estimated average") : t("Fixed open bar")}: ${t("{n} × {price} each", { n: guestsLabel(confirmed.length), price: formatMoney(Number(drinksRate)) })}`,
       drinksRate == null ? null : confirmed.length * Number(drinksRate),
     );
   }
@@ -146,11 +147,11 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
     const cost = priced ? venueRows.reduce((sum, row) => sum + (row.amount ?? 0), 0) : null;
     add("venues", report.selectedVenue, "Venue", report.selectedVenue.name, cost);
   }
-  for (const item of data.attires) add("attires", item, "Attire", item.description || `${humanize(item.attire_type)} attire`, price(item.price));
+  for (const item of data.attires) add("attires", item, "Attire", attireLabel(item), price(item.price));
   for (const item of data.decorations) {
     add("decorations", item, "Decor", item.name, item.price == null ? null : Number(item.price) * (item.quantity ?? 1));
   }
-  for (const item of data.entertainments) add("entertainments", item, "Entertainment", item.description || humanize(item.type), price(item.price));
+  for (const item of data.entertainments) add("entertainments", item, "Entertainment", item.description || choiceLabel("entertainment_type", item.type), price(item.price));
   for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || photoVideoLabel(item.type), price(item.price));
 
   // Open payments by due date first, then the rest.

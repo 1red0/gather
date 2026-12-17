@@ -22,6 +22,7 @@ import type {
 } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
+import { getEventDetails, type EventDetails } from "./event";
 import { toGuest, type Guest } from "./guest-model";
 import { tableExists } from "./tables";
 
@@ -399,6 +400,7 @@ async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus): Promi
   if (special && status !== "yes") {
     throw new HttpError(422, "Bride, groom, and godparent RSVP is always yes");
   }
+  const changed = !special && guest.rsvp_status !== status;
   guest.rsvp_status = special ? "yes" : status;
   if (special) guest.table_id = await getWeddingPartyTableId(trx);
   await saveGuest(trx, guest);
@@ -408,6 +410,14 @@ async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus): Promi
     linked.rsvp_status = status;
     if (special) linked.table_id = guest.table_id;
     await saveGuest(trx, linked);
+  }
+
+  // An answer counts as a reply however it arrived (RSVP link or set by
+  // hand); going back to "pending" clears it.
+  if (changed) {
+    const ids = linked ? [guest.id, linked.id] : [guest.id];
+    const respondedAt = status === "pending" ? null : Date.now();
+    await trx.updateTable("guests").set({ rsvp_responded_at: respondedAt }).where("id", "in", ids).execute();
   }
 }
 
@@ -531,6 +541,8 @@ export async function deleteGuest(db: DB, guestId: number): Promise<{ ok: true }
 export interface Invitation {
   guests: Array<{ id: number; name: string; menu_type: MenuType; rsvp_status: RsvpStatus; always_attending: boolean }>;
   responded_at: number | null;
+  /** When and where: the same for every invitation. */
+  event: EventDetails;
 }
 
 /** Returns the invitation's link token, creating one if needed. */
@@ -557,7 +569,7 @@ async function findInvitation(db: Executor, token: string): Promise<{ holder: Gu
   return { holder, members: linked ? [holder, linked] : [holder] };
 }
 
-function toInvitation(found: { holder: Guest; members: Guest[] }): Invitation {
+async function toInvitation(db: Executor, found: { holder: Guest; members: Guest[] }): Promise<Invitation> {
   return {
     guests: found.members.map((guest) => ({
       id: guest.id,
@@ -567,13 +579,14 @@ function toInvitation(found: { holder: Guest; members: Guest[] }): Invitation {
       always_attending: requiresConfirmedRsvp(guest.guest_type),
     })),
     responded_at: found.holder.rsvp_responded_at,
+    event: await getEventDetails(db),
   };
 }
 
 /** The invitation behind a link, or null when the token is unknown. */
 export async function getInvitation(db: DB, token: string): Promise<Invitation | null> {
   const found = await findInvitation(db, token);
-  return found ? toInvitation(found) : null;
+  return found ? toInvitation(db, found) : null;
 }
 
 /** Records a guest's answer from their RSVP link; null when the token is unknown. */
@@ -591,10 +604,10 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     const holder = await getGuest(trx, found.holder.id);
     const status = requiresConfirmedRsvp(holder.guest_type) ? "yes" : response.status;
     await applyRsvp(trx, holder, status);
-    await trx.updateTable("guests").set({ rsvp_responded_at: Date.now() }).where("id", "=", holder.id).execute();
+    await trx.updateTable("guests").set({ rsvp_responded_at: Date.now() }).where("id", "in", ids).execute();
 
     const answer = status === "yes" ? "will attend" : "can't attend";
     await recordGuestChange(trx, "update", before, [], holder.id, `${holder.name} replied through their RSVP link: ${answer}`);
-    return toInvitation((await findInvitation(trx, token))!);
+    return toInvitation(trx, (await findInvitation(trx, token))!);
   });
 }

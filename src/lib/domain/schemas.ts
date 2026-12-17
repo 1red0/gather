@@ -240,3 +240,28 @@ export const taskCreateSchema = z.strictObject({
     .transform((value) => (value ? 1 : 0) as 0 | 1),
 });
 export const taskUpdateSchema = z.strictObject(updateShape(taskShape));
+
+// ---------------------------------------------------------------------------
+// Event details: replaced as a whole (PUT), so no field is left unset.
+// ---------------------------------------------------------------------------
+
+const eventText = (max: number) => z.string().trim().max(max).nullish().transform((value) => value || null);
+
+export const eventDetailsSchema = z.strictObject({
+  event_date: optionalDate,
+  event_time: z
+    .string()
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must look like 16:30")
+    .nullish()
+    .transform((value) => value ?? null),
+  location_name: eventText(200),
+  location_address: eventText(500),
+  // Shown as a link to guests: only plain web addresses are accepted.
+  location_url: z
+    .url({ protocol: /^https?$/, error: "The map link must start with http:// or https://" })
+    .max(2000)
+    .nullish()
+    .transform((value) => value ?? null),
+});
+export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
+

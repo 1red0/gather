@@ -5,9 +5,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { api } from "@/lib/client/api";
-import { resources, type ResourceKey } from "@/lib/client/resources";
+import { resource, type ResourceKey } from "@/lib/client/resources";
+import { t } from "@/lib/i18n";
 
 import { IconLibrary, NavIcon } from "./Icons";
+import { LanguageSwitch } from "./Language";
 import { PlannerProvider } from "./PlannerContext";
 import { ToastProvider } from "./Toast";
 
@@ -17,36 +19,38 @@ interface NavItem {
   icon: string;
 }
 
-const resourceItem = (key: ResourceKey): NavItem => ({ href: `/${key}`, label: resources[key].navLabel, icon: resources[key].icon });
+const resourceItem = (key: ResourceKey): NavItem => ({ href: `/${key}`, label: resource(key).navLabel, icon: resource(key).icon });
 
-const navigation: Array<{ title: string; items: NavItem[] }> = [
+/** The menu, in the current language. */
+const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
   {
-    title: "Overview",
+    title: t("Overview"),
     items: [
-      { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
+      { href: "/dashboard", label: t("Dashboard"), icon: "dashboard" },
+      { href: "/event", label: t("The event"), icon: "event" },
       resourceItem("tasks"),
-      { href: "/expenses", label: "Budget", icon: "expenses" },
+      { href: "/expenses", label: t("Budget"), icon: "expenses" },
     ],
   },
   {
-    title: "People",
-    items: [resourceItem("guests"), { href: "/seating", label: "Seating plan", icon: "seating" }, resourceItem("tables")],
+    title: t("People"),
+    items: [resourceItem("guests"), { href: "/seating", label: t("Seating plan"), icon: "seating" }, resourceItem("tables")],
   },
   {
-    title: "Vendors",
+    title: t("Vendors"),
     items: (["venues", "attires", "decorations", "entertainments", "photo-videos"] as const).map(resourceItem),
   },
   {
-    title: "Records",
-    items: [{ href: "/history", label: "History", icon: "history" }],
+    title: t("Records"),
+    items: [{ href: "/history", label: t("History"), icon: "history" }],
   },
 ];
-const allItems = navigation.flatMap((group) => group.items);
 
 export function PlannerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const current = allItems.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const [navigation] = useState(buildNavigation);
+  const current = navigation.flatMap((group) => group.items).find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   const [username, setUsername] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   // Close the phone menu whenever the page changes.
@@ -63,6 +67,11 @@ export function PlannerShell({ children }: { children: ReactNode }) {
         // A 401 already redirected to the login page.
       });
   }, []);
+
+  // Tab title in the current language.
+  useEffect(() => {
+    if (current) document.title = `${current.label} | Gather`;
+  }, [current]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -85,10 +94,10 @@ export function PlannerShell({ children }: { children: ReactNode }) {
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
           <header className="mobile-bar">
-            <button className="menu-button" type="button" aria-label="Open menu" aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+            <button className="menu-button" type="button" aria-label={t("Open menu")} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
               <NavIcon name="menu" />
             </button>
-            <Link className="brand" href="/dashboard" aria-label="Gather home">
+            <Link className="brand" href="/dashboard" aria-label={t("Gather home")}>
               <span className="brand-mark" aria-hidden="true">G</span>
               <span className="brand-name">gather<span>.</span></span>
             </Link>
@@ -96,8 +105,8 @@ export function PlannerShell({ children }: { children: ReactNode }) {
           </header>
           <div className="nav-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
 
-          <aside className="sidebar" aria-label="Main navigation">
-            <Link className="brand" href="/dashboard" aria-label="Gather home">
+          <aside className="sidebar" aria-label={t("Main navigation")}>
+            <Link className="brand" href="/dashboard" aria-label={t("Gather home")}>
               <span className="brand-mark" aria-hidden="true">G</span>
               <span className="brand-name">gather<span>.</span></span>
             </Link>
@@ -116,11 +125,12 @@ export function PlannerShell({ children }: { children: ReactNode }) {
                 </div>
               ))}
             </nav>
+            <LanguageSwitch className="sidebar-lang" />
             <div className="sidebar-user">
               <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
               <span className="user-name">{username ?? "…"}</span>
               <button className="sign-out" type="button" onClick={signOut}>
-                Sign out
+                {t("Sign out")}
               </button>
             </div>
           </aside>

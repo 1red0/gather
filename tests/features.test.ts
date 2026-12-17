@@ -17,6 +17,8 @@ beforeAll(async () => {
     guests: await import("@/app/api/v1/guests/route"),
     guest: await import("@/app/api/v1/guests/[id]/route"),
     rsvpLink: await import("@/app/api/v1/guests/[id]/rsvp-link/route"),
+    rsvp: await import("@/app/api/v1/guests/[id]/rsvp/route"),
+    event: await import("@/app/api/v1/event/route"),
     publicRsvp: await import("@/app/api/rsvp/[token]/route"),
     tables: await import("@/app/api/v1/tables/route"),
     table: await import("@/app/api/v1/tables/[id]/route"),
@@ -201,6 +203,62 @@ describe("RSVP links", () => {
     expect(login.status).toBe(200);
     const [entry] = await history();
     expect(entry).toMatchObject({ actor: "RSVP link", summary: "Radu replied through their RSVP link: will attend" });
+  });
+
+  it("marks an answer set by hand as a reply too, and clears it back at pending", async () => {
+    const guest = await addGuest({ name: "Ana", plus_one: true, partner: { name: "Mihai", menu_type: "standard" } });
+    const id = String(guest.id);
+    expect(guest.rsvp_responded_at).toBeNull();
+
+    const answered = await call("rsvp", "PATCH", { params: { id }, body: { status: "no" } });
+    expect(answered.status).toBe(200);
+    expect(answered.body.rsvp_responded_at).toEqual(expect.any(Number));
+    const partner = await call("guest", "GET", { params: { id: String(guest.partner_id) } });
+    expect(partner.body).toMatchObject({ rsvp_status: "no", rsvp_responded_at: expect.any(Number) });
+
+    // Saving the same answer again keeps the original reply time.
+    const again = await call("rsvp", "PATCH", { params: { id }, body: { status: "no" } });
+    expect(again.body.rsvp_responded_at).toBe(answered.body.rsvp_responded_at);
+
+    const reset = await call("rsvp", "PATCH", { params: { id }, body: { status: "pending" } });
+    expect(reset.body.rsvp_responded_at).toBeNull();
+  });
+
+  it("shows the event's date, time and place on the link, before and after answering", async () => {
+    expect((await call("event", "GET")).body).toEqual({
+      event_date: null,
+      event_time: null,
+      location_name: null,
+      location_address: null,
+      location_url: null,
+    });
+    const details = {
+      event_date: "2027-09-11",
+      event_time: "17:00",
+      location_name: "Grand Ballroom",
+      location_address: "Str. Florilor 1, Brașov",
+      location_url: "https://maps.app.goo.gl/abc123",
+    };
+    expect((await call("event", "PUT", { body: { ...details, location_url: "javascript:alert(1)" } })).status).toBe(422);
+    expect((await call("event", "PUT", { body: { ...details, event_time: "5pm" } })).status).toBe(422);
+    expect((await call("event", "PUT", { body: { ...details, extra: 1 } })).status).toBe(422);
+    const saved = await call("event", "PUT", { body: details });
+    expect(saved.status).toBe(200);
+    expect(saved.body).toEqual(details);
+    // Saving again updates the same single row.
+    const moved = await call("event", "PUT", { body: { ...details, event_time: "18:30" } });
+    expect(moved.body.event_time).toBe("18:30");
+    expect((await history()).map((entry) => entry.summary)).toEqual(["Edited the event details", "Edited the event details"]);
+
+    const guest = await addGuest({ name: "Ioana" });
+    const { token } = (await call("rsvpLink", "POST", { params: { id: String(guest.id) } })).body as { token: string };
+    cookieJar.clear();
+    const before = await call("publicRsvp", "GET", { params: { token } });
+    expect(before.body.event).toEqual({ ...details, event_time: "18:30" });
+    const after = await call("publicRsvp", "POST", { params: { token }, body: { status: "yes", menus: {} } });
+    expect(after.body.event.location_url).toBe(details.location_url);
+    // Signed out, the event details themselves stay private.
+    expect((await call("event", "GET")).status).toBe(401);
   });
 
   it("rejects unknown links and slows down guessing", async () => {

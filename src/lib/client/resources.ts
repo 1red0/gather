@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n";
+
 export type Choice = readonly [value: string, label: string];
 
 export const enumChoices = {
@@ -45,10 +47,24 @@ export type ResourceKey =
   | "photo-videos"
   | "tasks";
 
+/** Whole sentences per resource: Romanian grammar can't be assembled from a noun. */
+export interface ResourcePhrases {
+  add: string;
+  edit: string;
+  added: string;
+  updated: string;
+  deleted: string;
+  confirmDelete: string;
+  empty: string;
+  emptyHint: string;
+  allFilter?: string;
+  details: string;
+}
+
 export interface ResourceConfig {
   key: ResourceKey;
   title: string;
-  singular: string;
+  phrases: ResourcePhrases;
   endpoint: string;
   eyebrow: string;
   description: string;
@@ -62,20 +78,31 @@ export interface ResourceConfig {
   partnerFields?: FieldConfig[];
 }
 
-export const resources: Record<ResourceKey, ResourceConfig> = {
+const definitions: Record<ResourceKey, ResourceConfig> = {
   guests: {
     key: "guests",
     title: "Guests",
     navLabel: "Guests",
     icon: "guests",
-    singular: "guest",
+    phrases: {
+      add: "Add guest",
+      edit: "Edit guest",
+      added: "Guest added.",
+      updated: "Guest updated.",
+      deleted: "Guest deleted.",
+      confirmDelete: "Delete this guest? Their plus-one is removed too.",
+      empty: "No guests yet",
+      emptyHint: "Add your first guest to get things moving.",
+      allFilter: "All guest types",
+      details: "GUEST DETAILS",
+    },
     endpoint: "/api/v1/guests",
     eyebrow: "THE PEOPLE WHO MAKE IT YOURS",
     description: "Keep your favorite people close and the details in order.",
     filter: "guest_type",
     filterLabel: "Guest type",
     filterOptions: enumChoices.guest_type,
-    columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"]],
+    columns: [["name", "Name"], ["partner_label", "Plus-one"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"]],
     fields: [
       { name: "name", label: "Full name", required: true },
       { name: "guest_type", label: "Guest type", kind: "select", choices: enumChoices.guest_type, required: true },
@@ -97,7 +124,17 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     title: "Tables",
     navLabel: "Tables",
     icon: "tables",
-    singular: "table",
+    phrases: {
+      add: "Add table",
+      edit: "Edit table",
+      added: "Table added.",
+      updated: "Table updated.",
+      deleted: "Table deleted.",
+      confirmDelete: "Delete this table?",
+      empty: "No tables yet",
+      emptyHint: "Add your first table to get things moving.",
+      details: "TABLE DETAILS",
+    },
     endpoint: "/api/v1/tables",
     eyebrow: "A PLACE FOR EVERYONE",
     description: "Keep the seating plan comfortable and easy to scan.",
@@ -113,7 +150,17 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     title: "Venues",
     navLabel: "Venues",
     icon: "venues",
-    singular: "venue",
+    phrases: {
+      add: "Add venue",
+      edit: "Edit venue",
+      added: "Venue added.",
+      updated: "Venue updated.",
+      deleted: "Venue deleted.",
+      confirmDelete: "Delete this venue?",
+      empty: "No venues yet",
+      emptyHint: "Add your first venue to get things moving.",
+      details: "VENUE DETAILS",
+    },
     endpoint: "/api/v1/venues",
     eyebrow: "FIND YOUR PLACE",
     description: "Compare spaces, contacts, capacities, and menu costs.",
@@ -137,7 +184,18 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     title: "Attire",
     navLabel: "Attire",
     icon: "attire",
-    singular: "attire item",
+    phrases: {
+      add: "Add attire item",
+      edit: "Edit attire item",
+      added: "Attire item added.",
+      updated: "Attire item updated.",
+      deleted: "Attire item deleted.",
+      confirmDelete: "Delete this attire item?",
+      empty: "No attire yet",
+      emptyHint: "Add your first attire item to get things moving.",
+      allFilter: "All attire types",
+      details: "ATTIRE DETAILS",
+    },
     endpoint: "/api/v1/attires",
     eyebrow: "THE LOOK AND FEEL",
     description: "Track the outfits and details that bring the day together.",
@@ -157,7 +215,18 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     title: "Decor",
     navLabel: "Decor",
     icon: "decor",
-    singular: "decor item",
+    phrases: {
+      add: "Add decor item",
+      edit: "Edit decor item",
+      added: "Decor item added.",
+      updated: "Decor item updated.",
+      deleted: "Decor item deleted.",
+      confirmDelete: "Delete this decor item?",
+      empty: "No decor yet",
+      emptyHint: "Add your first decor item to get things moving.",
+      allFilter: "All decor types",
+      details: "DECOR DETAILS",
+    },
     endpoint: "/api/v1/decorations",
     eyebrow: "MAKE THE SPACE YOURS",
     description: "Keep flowers, lighting, and finishing touches in one place.",
@@ -179,7 +248,18 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     title: "Entertainment",
     navLabel: "Entertainment",
     icon: "entertainment",
-    singular: "entertainment item",
+    phrases: {
+      add: "Add entertainment",
+      edit: "Edit entertainment",
+      added: "Entertainment added.",
+      updated: "Entertainment updated.",
+      deleted: "Entertainment deleted.",
+      confirmDelete: "Delete this entertainment item?",
+      empty: "No entertainment yet",
+      emptyHint: "Add your first entertainment item to get things moving.",
+      allFilter: "All entertainment types",
+      details: "ENTERTAINMENT DETAILS",
+    },
     endpoint: "/api/v1/entertainments",
     eyebrow: "GIVE THE DAY ITS RHYTHM",
     description: "Organize music and all the little moments in between.",
@@ -199,7 +279,18 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     title: "Photo + video",
     navLabel: "Photo + video",
     icon: "photo",
-    singular: "photo/video service",
+    phrases: {
+      add: "Add photo/video service",
+      edit: "Edit photo/video service",
+      added: "Photo/video service added.",
+      updated: "Photo/video service updated.",
+      deleted: "Photo/video service deleted.",
+      confirmDelete: "Delete this photo/video service?",
+      empty: "No photo + video services yet",
+      emptyHint: "Add your first photo/video service to get things moving.",
+      allFilter: "All service types",
+      details: "PHOTO + VIDEO DETAILS",
+    },
     endpoint: "/api/v1/photo-videos",
     eyebrow: "SAVE THE GOOD PARTS",
     description: "Keep creative teams, contact details, and pricing together.",
@@ -222,7 +313,17 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
     title: "To-do",
     navLabel: "To-do",
     icon: "tasks",
-    singular: "task",
+    phrases: {
+      add: "Add task",
+      edit: "Edit task",
+      added: "Task added.",
+      updated: "Task updated.",
+      deleted: "Task deleted.",
+      confirmDelete: "Delete this task?",
+      empty: "No tasks yet",
+      emptyHint: "Add your first task to get things moving.",
+      details: "TASK DETAILS",
+    },
     endpoint: "/api/v1/tasks",
     eyebrow: "ONE THING AT A TIME",
     description: "Everything still to book, send or decide, with its deadline.",
@@ -236,12 +337,68 @@ export const resources: Record<ResourceKey, ResourceConfig> = {
   },
 };
 
-export const resourceKeys = Object.keys(resources) as ResourceKey[];
+export const resourceKeys = Object.keys(definitions) as ResourceKey[];
+
+const translateChoices = (list: readonly Choice[]): Choice[] => list.map(([value, label]) => [value, t(label)] as const);
+
+const translateField = (field: FieldConfig): FieldConfig => ({
+  ...field,
+  label: t(field.label),
+  hint: field.hint && t(field.hint),
+  choices: field.choices && translateChoices(field.choices),
+});
+
+/** A resource's screen configuration, in the current language. */
+export function resource(key: ResourceKey): ResourceConfig {
+  const config = definitions[key];
+  return {
+    ...config,
+    title: t(config.title),
+    navLabel: t(config.navLabel),
+    eyebrow: t(config.eyebrow),
+    description: t(config.description),
+    filterLabel: config.filterLabel && t(config.filterLabel),
+    filterOptions: config.filterOptions && translateChoices(config.filterOptions),
+    columns: config.columns.map(([field, label]) => [field, t(label)] as const),
+    fields: config.fields.map(translateField),
+    partnerFields: config.partnerFields?.map(translateField),
+    phrases: Object.fromEntries(Object.entries(config.phrases).map(([name, text]) => [name, t(text)])) as unknown as ResourcePhrases,
+  };
+}
+
+/** The values of a fixed list with their labels, in the current language. */
+export function choices(name: keyof typeof enumChoices): Choice[] {
+  return translateChoices(enumChoices[name]);
+}
+
+/** The label of one value of a fixed list ("photo_video" → "Photo + video package"). */
+export function choiceLabel(name: keyof typeof enumChoices, value: unknown): string {
+  const label = (enumChoices[name] as readonly Choice[]).find(([option]) => option === value)?.[1];
+  return label ? t(label) : String(value ?? "");
+}
 
 /** Resources that are vendors or items with a price, i.e. something to pay. */
 export const VENDOR_KEYS = ["venues", "attires", "decorations", "entertainments", "photo-videos"] as const satisfies readonly ResourceKey[];
 
 export const TABLE_CAPACITY: Record<string, number> = { guests_8: 8, guests_10: 10, parents: 4, wedding_party: 4 };
+
+/** The guest linked to this one, in either direction. */
+export function findPartner(guest: ApiRecordLike, guests: ApiRecordLike[]): ApiRecordLike | undefined {
+  if (guest.partner_id != null) return guests.find((other) => other.id === guest.partner_id);
+  return guests.find((other) => other.partner_id === guest.id);
+}
+
+/** "Brings X", "Plus-one of X", or for the couple "Partner of X". */
+export function partnerLabel(guest: ApiRecordLike, guests: ApiRecordLike[]): string | null {
+  const partner = findPartner(guest, guests);
+  if (!partner) return null;
+  const name = String(partner.name);
+  if (isCouple(guest.guest_type)) return t("Partner of {name}", { name });
+  return guest.partner_id === partner.id ? t("Brings {name}", { name }) : t("Plus-one of {name}", { name });
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ApiRecordLike = Record<string, any> & { id: number };
 
 export function isCouple(type: unknown): boolean {
   return type === "bride" || type === "groom";

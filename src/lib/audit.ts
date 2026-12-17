@@ -36,6 +36,7 @@ export const AUDITED_TABLES = [
   "photo_videos",
   "tasks",
   "guests",
+  "event_details",
 ] as const;
 export type AuditedTable = (typeof AUDITED_TABLES)[number];
 

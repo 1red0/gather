@@ -14,7 +14,7 @@ export default function RsvpPage() {
   return (
     <main className="rsvp-page">
       {/* The token comes from the URL, which is only known at request time. */}
-      <Suspense fallback={<div className="rsvp-card"><p className="page-description">Opening your invitation…</p></div>}>
+      <Suspense fallback={<div className="rsvp-card"><p className="page-description">Se deschide invitația…</p></div>}>
         <RsvpForm />
       </Suspense>
     </main>

@@ -49,6 +49,7 @@ beforeEach(async () => {
     "entertainments",
     "photo_videos",
     "tasks",
+    "event_details",
     "audit_log",
     "throttle_events",
   ] as const) {

@@ -2,7 +2,7 @@
 export const cookieJar = new Map<string, string>();
 
 type Handler = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response>;
-export type Routes = Partial<Record<"GET" | "POST" | "PATCH" | "DELETE", Handler>>;
+export type Routes = Partial<Record<"GET" | "POST" | "PUT" | "PATCH" | "DELETE", Handler>>;
 
 /** Calls a route handler as if through HTTP and returns status and JSON body. */
 export async function call(

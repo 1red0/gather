@@ -5,6 +5,7 @@ import type { CSSProperties } from "react";
 
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { daysUntil, dueLabel, formatDate } from "@/lib/client/format";
+import { t, tn } from "@/lib/i18n";
 
 import { usePlanner } from "./PlannerContext";
 import { usePlannerData } from "./usePlannerData";
@@ -44,12 +45,12 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const upcoming = [
     ...data.tasks
       .filter((task) => !task.done)
-      .map((task) => ({ key: `task-${task.id}`, kind: "To-do", title: String(task.title), due: task.due_date as string | null, href: "/tasks" })),
+      .map((task) => ({ key: `task-${task.id}`, kind: "task", title: String(task.title), due: task.due_date as string | null, href: "/tasks" })),
     ...payments.lines
       .filter((line) => line.due_date && line.remaining !== 0)
       .map((line) => ({
         key: `pay-${line.resource}-${line.id}`,
-        kind: "Payment",
+        kind: "payment",
         title: `${line.item}${line.remaining ? ` · ${formatMoney(line.remaining)}` : ""}`,
         due: line.due_date,
         href: "/expenses",
@@ -61,13 +62,18 @@ function DashboardContent({ data }: { data: PlannerData }) {
   return (
     <>
       <div className="metric-grid">
-        <Metric label="Guests on list" value={guests.length} detail="Across both sides" />
-        <Metric label="RSVP yes" value={confirmed.length} detail={`${awaiting.length} awaiting a reply`} accent="metric-green" />
-        <Metric label="Seat capacity" value={totalCapacity} detail={`${assigned.length} guests assigned to tables`} accent="metric-gold" />
+        <Metric label={t("Guests on list")} value={guests.length} detail={t("Across both sides")} />
+        <Metric label={t("RSVP yes")} value={confirmed.length} detail={t("{n} awaiting a reply", { n: awaiting.length })} accent="metric-green" />
         <Metric
-          label="Needs a table"
+          label={t("Seat capacity")}
+          value={totalCapacity}
+          detail={tn(assigned.length, "{n} guest assigned to tables", "{n} guests assigned to tables")}
+          accent="metric-gold"
+        />
+        <Metric
+          label={t("Needs a table")}
           value={needsTable.length}
-          detail="Confirmed guests without a valid table"
+          detail={t("Confirmed guests without a valid table")}
           accent={needsTable.length ? "metric-coral" : "metric-green"}
         />
       </div>
@@ -75,10 +81,10 @@ function DashboardContent({ data }: { data: PlannerData }) {
       <section className="insight-panel">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">NEXT UP</p>
-            <h2>Coming up</h2>
+            <p className="eyebrow">{t("NEXT UP")}</p>
+            <h2>{t("Coming up")}</h2>
           </div>
-          <Link href="/tasks">All tasks</Link>
+          <Link href="/tasks">{t("All tasks")}</Link>
         </div>
         {upcoming.length ? (
           <ul className="upcoming-list">
@@ -87,10 +93,10 @@ function DashboardContent({ data }: { data: PlannerData }) {
               return (
                 <li key={item.key}>
                   <Link href={item.href}>
-                    <span className={`upcoming-kind kind-${item.kind === "To-do" ? "task" : "payment"}`}>{item.kind}</span>
+                    <span className={`upcoming-kind kind-${item.kind}`}>{item.kind === "task" ? t("To-do") : t("Payment")}</span>
                     <span className="upcoming-title">{item.title}</span>
                     <span className={`upcoming-due${overdue ? " is-overdue" : ""}`}>
-                      {item.due ? `${formatDate(item.due)} · ${dueLabel(item.due)}` : "No date"}
+                      {item.due ? `${formatDate(item.due)} · ${dueLabel(item.due)}` : t("No date")}
                     </span>
                   </Link>
                 </li>
@@ -99,7 +105,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
           </ul>
         ) : (
           <p className="panel-empty">
-            Nothing pending. <Link href="/tasks">Add a task</Link> or set payment due dates on your vendors.
+            {t("Nothing pending.")} <Link href="/tasks">{t("Add a task")}</Link> {t("or set payment due dates on your vendors.")}
           </p>
         )}
       </section>
@@ -108,10 +114,10 @@ function DashboardContent({ data }: { data: PlannerData }) {
         <section className="insight-panel">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">SEATING</p>
-              <h2>Table plan</h2>
+              <p className="eyebrow">{t("SEATING")}</p>
+              <h2>{t("Table plan")}</h2>
             </div>
-            <Link href="/seating">Seating plan</Link>
+            <Link href="/seating">{t("Seating plan")}</Link>
           </div>
           {tables.length ? (
             <div className="seat-list">
@@ -122,8 +128,8 @@ function DashboardContent({ data }: { data: PlannerData }) {
                 return (
                   <div className="seat-row" key={table.id}>
                     <div className="seat-label">
-                      <strong>{table.name ? `Table ${table.id} · ${table.name}` : `Table ${table.id}`}</strong>
-                      <span>{available} available · {seated} / {capacity} assigned</span>
+                      <strong>{table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id })}</strong>
+                      <span>{t("{available} available · {seated} / {capacity} assigned", { available, seated, capacity })}</span>
                     </div>
                     <div className="seat-track"><span style={bar(capacity ? Math.min(100, (seated / capacity) * 100) : 0)} /></div>
                   </div>
@@ -131,11 +137,11 @@ function DashboardContent({ data }: { data: PlannerData }) {
               })}
             </div>
           ) : (
-            <p className="panel-empty">No tables added yet.</p>
+            <p className="panel-empty">{t("No tables added yet.")}</p>
           )}
           {needsTable.length > 0 && (
             <p className="inline-notice">
-              {needsTable.length} confirmed {needsTable.length === 1 ? "guest needs" : "guests need"} a table assignment.
+              {tn(needsTable.length, "{n} confirmed guest needs a table assignment.", "{n} confirmed guests need a table assignment.")}
             </p>
           )}
         </section>
@@ -143,22 +149,22 @@ function DashboardContent({ data }: { data: PlannerData }) {
         <section className="insight-panel">
           <div className="panel-heading">
             <div>
-              <p className="eyebrow">GUEST DETAILS</p>
-              <h2>RSVP summary</h2>
+              <p className="eyebrow">{t("GUEST DETAILS")}</p>
+              <h2>{t("RSVP summary")}</h2>
             </div>
-            <Link href="/guests">View guests</Link>
+            <Link href="/guests">{t("View guests")}</Link>
           </div>
-          <div className="mix-summary"><span>Yes responses</span><strong>{Math.round(yesShare)}%</strong></div>
+          <div className="mix-summary"><span>{t("Yes responses")}</span><strong>{Math.round(yesShare)}%</strong></div>
           <div className="mix-track"><span style={bar(yesShare)} /></div>
           <div className="mix-list">
             {([["Yes", confirmed.length], ["No", declined.length], ["Awaiting reply", awaiting.length]] as const).map(([label, count]) => (
-              <div className="mix-row" key={label}><span>{label}</span><strong>{count}</strong></div>
+              <div className="mix-row" key={label}><span>{t(label)}</span><strong>{count}</strong></div>
             ))}
           </div>
-          <p className="menu-counts-label">Confirmed menu counts</p>
+          <p className="menu-counts-label">{t("Confirmed menu counts")}</p>
           <div className="mix-list">
-            <div className="mix-row"><span>Standard menu</span><strong>{menuCounts.standard}</strong></div>
-            <div className="mix-row"><span>Vegetarian menu</span><strong>{menuCounts.vegetarian}</strong></div>
+            <div className="mix-row"><span>{t("Standard menu")}</span><strong>{menuCounts.standard}</strong></div>
+            <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{menuCounts.vegetarian}</strong></div>
           </div>
         </section>
       </div>
@@ -166,12 +172,12 @@ function DashboardContent({ data }: { data: PlannerData }) {
       <section className="insight-panel cost-overview">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">ONE VENUE SCENARIO</p>
-            <h2>Estimated expenses</h2>
+            <p className="eyebrow">{t("ONE VENUE SCENARIO")}</p>
+            <h2>{t("Estimated expenses")}</h2>
           </div>
           {venues.length > 0 && (
             <label className="dashboard-venue-picker">
-              <span>Venue estimate · list order</span>
+              <span>{t("Venue estimate · list order")}</span>
               <select value={venueId} onChange={(event) => setVenueId(event.target.value)}>
                 {venues.map((venue) => (
                   <option key={venue.id} value={String(venue.id)}>{venue.name}</option>
@@ -179,22 +185,22 @@ function DashboardContent({ data }: { data: PlannerData }) {
               </select>
             </label>
           )}
-          <Link href="/expenses">Open report</Link>
+          <Link href="/expenses">{t("Open report")}</Link>
         </div>
         <div className="cost-overview-grid">
           <div className="cost-total">
             <strong>{formatMoney(report.total)}</strong>
-            <span>Known costs, including the selected venue</span>
+            <span>{t("Known costs, including the selected venue")}</span>
             <small>
               {report.selectedVenue
-                ? `Includes ${report.selectedVenue.name}; other venue options are not added.`
-                : "No venue option is available; venue costs are excluded."}
+                ? t("Includes {venue}; other venue options are not added.", { venue: report.selectedVenue.name })
+                : t("No venue option is available; venue costs are excluded.")}
             </small>
           </div>
           <div className="cost-list">
             {report.categories.map((category) => (
               <div className="cost-row" key={category.name}>
-                <div className="cost-label"><span>{category.name}</span><strong>{formatMoney(category.amount)}</strong></div>
+                <div className="cost-label"><span>{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
                 <div className="cost-track"><span style={bar((category.amount / maxCost) * 100)} /></div>
               </div>
             ))}
@@ -203,12 +209,12 @@ function DashboardContent({ data }: { data: PlannerData }) {
       </section>
 
       <div className="quick-links">
-        <span>Plan</span>
-        <Link href="/venues">Venues</Link>
-        <Link href="/attires">Attire</Link>
-        <Link href="/decorations">Decor</Link>
-        <Link href="/entertainments">Entertainment</Link>
-        <Link href="/photo-videos">Photo + video</Link>
+        <span>{t("Plan")}</span>
+        <Link href="/venues">{t("Venues")}</Link>
+        <Link href="/attires">{t("Attire")}</Link>
+        <Link href="/decorations">{t("Decor")}</Link>
+        <Link href="/entertainments">{t("Entertainment")}</Link>
+        <Link href="/photo-videos">{t("Photo + video")}</Link>
       </div>
     </>
   );
@@ -220,14 +226,14 @@ export function Dashboard() {
     <section className="page-content insight-page" aria-labelledby="dashboard-title">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">THE WHOLE DAY, AT A GLANCE</p>
-          <h1 id="dashboard-title">Dashboard</h1>
-          <p className="page-description">A quick read on your guest list, seating, and estimated costs.</p>
+          <p className="eyebrow">{t("THE WHOLE DAY, AT A GLANCE")}</p>
+          <h1 id="dashboard-title">{t("Dashboard")}</h1>
+          <p className="page-description">{t("A quick read on your guest list, seating, and estimated costs.")}</p>
         </div>
-        <Link className="button button-primary" href="/seating">Seating plan</Link>
+        <Link className="button button-primary" href="/seating">{t("Seating plan")}</Link>
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : data ? <DashboardContent data={data} /> : <div className="loading-state">Gathering the details...</div>}
+        {error ? <div className="report-error">{error}</div> : data ? <DashboardContent data={data} /> : <div className="loading-state">{t("Gathering the details...")}</div>}
       </div>
     </section>
   );

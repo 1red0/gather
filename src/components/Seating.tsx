@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { humanize, plural } from "@/lib/client/format";
-import { enumChoices, isSpecialGuest } from "@/lib/client/resources";
+import { choiceLabel, isSpecialGuest } from "@/lib/client/resources";
+import { t, tn, tServer } from "@/lib/i18n";
 
 import { useToast } from "./Toast";
 
@@ -43,8 +43,8 @@ function buildParties(guests: ApiRecord[]): Party[] {
   return parties;
 }
 
-const tableTitle = (table: ApiRecord) => (table.name ? `Table ${table.id} · ${table.name}` : `Table ${table.id}`);
-const tableTypeLabel = Object.fromEntries(enumChoices.table_type);
+const tableTitle = (table: ApiRecord) =>
+  table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id });
 
 function PartyChip({
   party,
@@ -65,7 +65,7 @@ function PartyChip({
       draggable={!party.locked}
       aria-pressed={selected}
       disabled={party.locked}
-      title={party.locked ? "The couple and godparents always sit at the wedding party table" : "Drag to a table, or tap and then choose a table"}
+      title={party.locked ? t("The couple and godparents always sit at the wedding party table") : t("Drag to a table, or tap and then choose a table")}
       onDragStart={(event: DragEvent) => {
         event.dataTransfer.setData("text/plain", String(party.holder.id));
         event.dataTransfer.effectAllowed = "move";
@@ -74,10 +74,10 @@ function PartyChip({
     >
       <span className="party-name">{names}</span>
       <span className="party-meta">
-        {party.members.length > 1 && <span className="tag">2 seats</span>}
-        {veg > 0 && <span className="tag tag-veg">{veg > 1 ? `${veg} veg` : "veg"}</span>}
-        {pending && <span className="tag tag-pending">awaiting reply</span>}
-        {party.declined && <span className="tag">declined</span>}
+        {party.members.length > 1 && <span className="tag">{t("2 seats")}</span>}
+        {veg > 0 && <span className="tag tag-veg">{veg > 1 ? `${veg} ${t("veg")}` : t("veg")}</span>}
+        {pending && <span className="tag tag-pending">{t("awaiting reply")}</span>}
+        {party.declined && <span className="tag">{t("declined")}</span>}
       </span>
     </button>
   );
@@ -107,7 +107,7 @@ export function Seating() {
         setTables(loadedTables.sort((a, b) => a.id - b.id));
         setGuests(loadedGuests);
       })
-      .catch((error) => !cancelled && showToast((error as Error).message || "Could not load the seating plan.", true));
+      .catch((error) => !cancelled && showToast(tServer((error as Error).message) || t("Could not load the seating plan."), true));
     return () => {
       cancelled = true;
     };
@@ -138,7 +138,14 @@ export function Seating() {
       const table = tables?.find((item) => item.id === tableId);
       const free = table ? Number(table.capacity) - guests.filter((guest) => guest.table_id === tableId).length : 0;
       if (free < party.members.length) {
-        showToast(`${table ? tableTitle(table) : "That table"} has ${plural(Math.max(0, free), "free seat")}; this needs ${party.members.length}.`, true);
+        showToast(
+          t("{table} has {free}; this needs {n}.", {
+            table: table ? tableTitle(table) : t("That table"),
+            free: tn(Math.max(0, free), "{n} free seat", "{n} free seats"),
+            n: party.members.length,
+          }),
+          true,
+        );
         return;
       }
     }
@@ -146,12 +153,16 @@ export function Seating() {
     try {
       await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } });
       const table = tables?.find((item) => item.id === tableId);
-      showToast(table ? `${party.members.map((m) => m.name).join(" & ")} → ${tableTitle(table)}` : `${party.members[0].name} is no longer seated.`);
+      showToast(
+        table
+          ? `${party.members.map((m) => m.name).join(" & ")} → ${tableTitle(table)}`
+          : t("{name} is no longer seated.", { name: party.members[0].name }),
+      );
       setSelected(null);
       setPickedTable("");
       reload();
     } catch (error) {
-      showToast((error as Error).message || "Could not move the guest.", true);
+      showToast(tServer((error as Error).message) || t("Could not move the guest."), true);
     } finally {
       setBusy(false);
     }
@@ -180,64 +191,66 @@ export function Seating() {
     <section className="page-content seating-page" aria-labelledby="seating-title">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">A PLACE FOR EVERYONE</p>
-          <h1 id="seating-title">Seating plan</h1>
-          <p className="page-description">Drag guests onto tables, or tap a guest and choose a table. Plus-ones always move together.</p>
+          <p className="eyebrow">{t("A PLACE FOR EVERYONE")}</p>
+          <h1 id="seating-title">{t("Seating plan")}</h1>
+          <p className="page-description">{t("Drag guests onto tables, or tap a guest and choose a table. Plus-ones always move together.")}</p>
         </div>
         <div className="heading-actions no-print">
-          <a className="button button-secondary" href="/api/v1/export/seating" download>Download CSV</a>
-          <button className="button button-primary" type="button" onClick={() => window.print()}>Print</button>
+          <a className="button button-secondary" href="/api/v1/export/seating" download>{t("Download CSV")}</a>
+          <button className="button button-primary" type="button" onClick={() => window.print()}>{t("Print")}</button>
         </div>
       </div>
 
       {tables === null ? (
-        <div className="loading-state">Gathering the details...</div>
+        <div className="loading-state">{t("Gathering the details...")}</div>
       ) : tables.length === 0 ? (
         <div className="empty-state list-frame">
-          <h2>No tables yet</h2>
-          <p>Add tables first, then seat your guests here.</p>
-          <a className="button button-secondary" href="/tables">Add tables</a>
+          <h2>{t("No tables yet")}</h2>
+          <p>{t("Add tables first, then seat your guests here.")}</p>
+          <a className="button button-secondary" href="/tables">{t("Add tables")}</a>
         </div>
       ) : (
         <>
-        <div className="seating-tabs no-print" role="tablist" aria-label="Show">
+        <div className="seating-tabs no-print" role="tablist" aria-label={t("Show")}>
           <button type="button" role="tab" aria-selected={view === "guests"} onClick={() => setView("guests")}>
-            Not seated <span>{unseatedCount}</span>
+            {t("Not seated")} <span>{unseatedCount}</span>
           </button>
           <button type="button" role="tab" aria-selected={view === "tables"} onClick={() => setView("tables")}>
-            Tables <span>{tables.length}</span>
+            {t("Tables")} <span>{tables.length}</span>
           </button>
         </div>
         <div className={`seating-layout show-${view}${selected ? " has-selection" : ""}`}>
           <aside
             className={`unseated-panel no-print${dropTarget === "unseated" ? " is-drop-target" : ""}`}
-            aria-label="Guests without a table"
+            aria-label={t("Guests without a table")}
             {...dropProps("unseated", null)}
           >
             <div className="unseated-heading">
-              <h2>Not seated</h2>
+              <h2>{t("Not seated")}</h2>
               <span className="count-pill">{unseatedCount}</span>
             </div>
-            <div className="filter-chips" role="radiogroup" aria-label="Filter by RSVP">
+            <div className="filter-chips" role="radiogroup" aria-label={t("Filter by RSVP")}>
               {([["all", "All"], ["yes", "Coming"], ["pending", "Awaiting reply"]] as const).map(([value, label]) => (
                 <button key={value} type="button" role="radio" aria-checked={rsvpFilter === value} onClick={() => setRsvpFilter(value)}>
-                  {label}
+                  {t(label)}
                 </button>
               ))}
             </div>
             <label className="search-box">
               <span className="search-icon" aria-hidden="true" />
-              <span className="visually-hidden">Find a guest</span>
-              <input type="search" placeholder="Find a guest..." value={search} onChange={(event) => setSearch(event.target.value)} />
+              <span className="visually-hidden">{t("Find a guest")}</span>
+              <input type="search" placeholder={t("Find a guest...")} value={search} onChange={(event) => setSearch(event.target.value)} />
             </label>
             <div className="party-list">
               {unseated.length ? (
                 unseated.map((party) => <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} />)
               ) : (
-                <p className="panel-empty">{query || rsvpFilter !== "all" ? "No unseated guest matches." : "Everyone who is coming has a seat."}</p>
+                <p className="panel-empty">{query || rsvpFilter !== "all" ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}</p>
               )}
             </div>
-            {declinedCount > 0 && <p className="panel-note">{plural(declinedCount, "declined invitation")} not shown.</p>}
+            {declinedCount > 0 && (
+              <p className="panel-note">{tn(declinedCount, "{n} declined invitation not shown.", "{n} declined invitations not shown.")}</p>
+            )}
           </aside>
 
           <div className="table-grid">
@@ -261,11 +274,11 @@ export function Seating() {
                     <span>
                       <strong className="seat-table-name">{tableTitle(table)}</strong>
                       <span>
-                        {tableTypeLabel[table.table_type] ?? humanize(table.table_type)}
-                        <span className="seat-table-menus"> · {attending.length - veg} std · {veg} veg</span>
+                        {choiceLabel("table_type", table.table_type)}
+                        <span className="seat-table-menus"> · {attending.length - veg} {t("std")} · {veg} {t("veg")}</span>
                       </span>
                     </span>
-                    <strong className="seat-count" aria-label={`${seated.length} of ${capacity} seats taken`}>
+                    <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken: seated.length, capacity })}>
                       {seated.length}/{capacity}
                     </strong>
                     <span className="chevron" aria-hidden="true" />
@@ -279,15 +292,15 @@ export function Seating() {
                     {seatedParties.map((party) => (
                       <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} />
                     ))}
-                    {seatedParties.length === 0 && <p className="panel-empty">Empty table</p>}
+                    {seatedParties.length === 0 && <p className="panel-empty">{t("Empty table")}</p>}
                   </div>
                   <footer className="seat-table-footer">
                     <span>
-                      {attending.length - veg} standard · {veg} vegetarian
+                      {attending.length - veg} {t("standard")} · {veg} {t("vegetarian")}
                     </span>
                     {canPlace && (
                       <button className="button button-primary seat-here no-print" type="button" disabled={busy} onClick={() => move(selected.holder.id, table.id)}>
-                        Seat here
+                        {t("Seat here")}
                       </button>
                     )}
                   </footer>
@@ -298,26 +311,26 @@ export function Seating() {
         </div>
 
         {selected && (
-          <div className="seat-action-bar no-print" role="region" aria-label="Seat the selected guest">
+          <div className="seat-action-bar no-print" role="region" aria-label={t("Seat the selected guest")}>
             <div className="seat-action-who">
               <strong>{selected.members.map((member) => member.name).join(" & ")}</strong>
               <span>
                 {selected.tableId == null
-                  ? `Not seated · needs ${plural(selected.members.length, "seat")}`
-                  : `Now at ${tableTitle(tables.find((table) => table.id === selected.tableId) ?? { id: selected.tableId })}`}
+                  ? `${t("Not seated")} · ${tn(selected.members.length, "needs {n} seat", "needs {n} seats")}`
+                  : t("Now at {table}", { table: tableTitle(tables.find((table) => table.id === selected.tableId) ?? { id: selected.tableId }) })}
               </span>
             </div>
             <div className="seat-action-controls">
-              <label className="visually-hidden" htmlFor="seat-picker">Table</label>
+              <label className="visually-hidden" htmlFor="seat-picker">{t("Table")}</label>
               <select id="seat-picker" value={pickedTable} onChange={(event) => setPickedTable(event.target.value)}>
-                <option value="">Choose a table…</option>
+                <option value="">{t("Choose a table…")}</option>
                 {tables
                   .filter((table) => table.id !== selected.tableId)
                   .map((table) => {
                     const free = freeSeats(table);
                     return (
                       <option key={table.id} value={table.id} disabled={free < selected.members.length}>
-                        {tableTitle(table)} · {free > 0 ? `${free} free` : "full"}
+                        {tableTitle(table)} · {free > 0 ? t("{n} free", { n: free }) : t("full")}
                       </option>
                     );
                   })}
@@ -328,14 +341,14 @@ export function Seating() {
                 disabled={busy || !pickedTable}
                 onClick={() => move(selected.holder.id, Number(pickedTable))}
               >
-                Seat
+                {t("Seat")}
               </button>
               {selected.tableId != null && (
                 <button className="button button-secondary" type="button" disabled={busy} onClick={() => move(selected.holder.id, null)}>
-                  Unseat
+                  {t("Unseat")}
                 </button>
               )}
-              <button className="icon-button" type="button" aria-label="Cancel" onClick={() => setSelected(null)}>
+              <button className="icon-button" type="button" aria-label={t("Cancel")} onClick={() => setSelected(null)}>
                 ×
               </button>
             </div>

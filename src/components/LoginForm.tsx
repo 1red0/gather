@@ -3,6 +3,9 @@
 import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
+import { t, tServer } from "@/lib/i18n";
+
+import { LanguageSwitch } from "./Language";
 
 /** Only same-site paths are allowed as a post-login destination. */
 function safeNext(): string {
@@ -25,7 +28,7 @@ export function LoginForm() {
       // Full navigation so every page starts with the new session.
       window.location.assign(safeNext());
     } catch (loginError) {
-      setError((loginError as Error).message);
+      setError(tServer((loginError as Error).message));
       setPassword("");
       setBusy(false);
     }
@@ -34,16 +37,17 @@ export function LoginForm() {
   return (
     <main className="login-page">
       <form className="login-card" onSubmit={handleSubmit}>
+        <LanguageSwitch className="card-lang" />
         <div className="brand login-brand">
           <span className="brand-mark" aria-hidden="true">G</span>
           <span className="brand-name">gather<span>.</span></span>
         </div>
-        <p className="eyebrow">YOUR CELEBRATION</p>
-        <h1>Sign in</h1>
-        <p className="page-description">Use the account you were given to open the wedding plan.</p>
+        <p className="eyebrow">{t("YOUR CELEBRATION")}</p>
+        <h1>{t("Sign in")}</h1>
+        <p className="page-description">{t("Use the account you were given to open the wedding plan.")}</p>
 
         <label className="form-field">
-          <span>Username</span>
+          <span>{t("Username")}</span>
           <input
             name="username"
             autoComplete="username"
@@ -56,7 +60,7 @@ export function LoginForm() {
           />
         </label>
         <label className="form-field">
-          <span>Password</span>
+          <span>{t("Password")}</span>
           <input
             name="password"
             type="password"
@@ -69,7 +73,7 @@ export function LoginForm() {
 
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button button-primary login-submit" type="submit" disabled={busy}>
-          {busy ? "Signing in..." : "Sign in"}
+          {busy ? t("Signing in...") : t("Sign in")}
         </button>
       </form>
     </main>

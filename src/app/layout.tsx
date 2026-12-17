@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
 
+import { LanguageProvider } from "@/components/Language";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Gather | Wedding planner",
-  description: "Plan guests, seating, vendors and costs for the wedding.",
+  title: "Gather | Planificator de nuntă",
+  description: "Invitați, mese, furnizori și costuri pentru nuntă, într-un singur loc.",
 };
 
 export const viewport: Viewport = {
@@ -13,8 +15,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="ro">
+      <body>
+        <LanguageProvider>{children}</LanguageProvider>
+      </body>
     </html>
   );
 }

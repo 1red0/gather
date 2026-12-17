@@ -1,0 +1,62 @@
+import { t, tn } from "@/lib/i18n";
+
+/**
+ * History summaries are stored in English by the server (see the services);
+ * these patterns show them in the current language. Anything unknown is
+ * shown as stored.
+ */
+const ANSWERS: Record<string, string> = { yes: "Yes", no: "No", pending: "Awaiting reply" };
+const KINDS: Record<string, string> = {
+  venue: "venue",
+  attire: "attire",
+  decor: "decor",
+  entertainment: "entertainment",
+  "photo/video": "photo/video",
+  task: "task",
+};
+
+function verb(action: string, what: string): string {
+  if (action === "Added") return t("Added {what}", { what });
+  if (action === "Edited") return t("Edited {what}", { what });
+  return t("Deleted {what}", { what });
+}
+
+const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
+  [/^Edited the event details$/, () => t("Edited the event details")],
+  [/^Added guest (.+) with plus-one (.+)$/, (m) => t("Added guest {a} with plus-one {b}", { a: m[1], b: m[2] })],
+  [/^Added guest (.+)$/, (m) => t("Added guest {a}", { a: m[1] })],
+  [/^Edited guest (.+)$/, (m) => t("Edited guest {a}", { a: m[1] })],
+  [/^Deleted guest (.+) and plus-one (.+)$/, (m) => t("Deleted guest {a} and plus-one {b}", { a: m[1], b: m[2] })],
+  [/^Deleted guest (.+)$/, (m) => t("Deleted guest {a}", { a: m[1] })],
+  [/^Paired (.+) with (.+)$/, (m) => t("Paired {a} with {b}", { a: m[1], b: m[2] })],
+  [/^Unpaired (.+) from their plus-one$/, (m) => t("Unpaired {a} from their plus-one", { a: m[1] })],
+  [/^Set RSVP of (.+) to (yes|no|pending)$/, (m) => t("Set RSVP of {a} to {b}", { a: m[1], b: t(ANSWERS[m[2]]) })],
+  [/^Removed (.+) from their table$/, (m) => t("Removed {a} from their table", { a: m[1] })],
+  [/^Seated (.+) and (.+) at table (\d+)$/, (m) => t("Seated {a} and {b} at table {n}", { a: m[1], b: m[2], n: m[3] })],
+  [/^Seated (.+) at table (\d+)$/, (m) => t("Seated {a} at table {n}", { a: m[1], n: m[2] })],
+  [
+    /^(.+) replied through their RSVP link: (will attend|can't attend)$/,
+    (m) => t(m[2] === "will attend" ? "{a} replied through their RSVP link: will attend" : "{a} replied through their RSVP link: can't attend", { a: m[1] }),
+  ],
+  [
+    /^(Added|Edited|Deleted) table (\d+)(?: \((.*?)\))?(?:; (\d+) guests? unseated)?$/,
+    (m) => {
+      const table = `${t("Table {id}", { id: m[2] })}${m[3] ? ` (${m[3]})` : ""}`;
+      const text = verb(m[1], table);
+      return m[4] ? `${text}; ${tn(Number(m[4]), "{n} guest unseated", "{n} guests unseated")}` : text;
+    },
+  ],
+  [
+    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|task) "([\s\S]*)"$/,
+    (m) => verb(m[1], `${t(KINDS[m[2]])} ${t('"{text}"', { text: m[3] })}`),
+  ],
+];
+
+export function translateSummary(summary: string): string {
+  if (summary.startsWith("Undid: ")) return `${t("Undid:")} ${translateSummary(summary.slice(7))}`;
+  for (const [pattern, render] of PATTERNS) {
+    const match = pattern.exec(summary);
+    if (match) return render(match);
+  }
+  return summary;
+}

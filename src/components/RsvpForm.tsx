@@ -3,6 +3,11 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { t, tServer } from "@/lib/i18n";
+
+import { EventInfo, hasEventDetails, type EventDetails } from "./EventInfo";
+import { LanguageSwitch } from "./Language";
+
 interface InvitedGuest {
   id: number;
   name: string;
@@ -14,6 +19,7 @@ interface InvitedGuest {
 interface Invitation {
   guests: InvitedGuest[];
   responded_at: number | null;
+  event?: EventDetails;
 }
 
 async function request(token: string, body?: unknown): Promise<Invitation> {
@@ -24,7 +30,7 @@ async function request(token: string, body?: unknown): Promise<Invitation> {
     cache: "no-store",
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.detail ?? "Something went wrong. Please try again.");
+  if (!response.ok) throw new Error(data?.detail ? tServer(data.detail) : t("Something went wrong. Please try again."));
   return data as Invitation;
 }
 
@@ -70,8 +76,9 @@ export function RsvpForm() {
   if (!invitation) {
     return (
       <div className="rsvp-card">
-        <p className="eyebrow">YOU&apos;RE INVITED</p>
-        {error ? <p className="form-error">{error}</p> : <p className="page-description">Opening your invitation…</p>}
+        <LanguageSwitch className="card-lang" />
+        <p className="eyebrow">{t("YOU'RE INVITED")}</p>
+        {error ? <p className="form-error">{error}</p> : <p className="page-description">{t("Opening your invitation…")}</p>}
       </div>
     );
   }
@@ -83,13 +90,15 @@ export function RsvpForm() {
   if (saved) {
     return (
       <div className="rsvp-card rsvp-done">
+        <LanguageSwitch className="card-lang" />
         <span className="rsvp-check" aria-hidden="true">✓</span>
-        <h1>Thank you, {names}!</h1>
+        <h1>{t("Thank you, {names}!", { names })}</h1>
         <p className="page-description">
-          {status === "yes" ? "We can't wait to celebrate with you." : "We'll miss you. Thank you for letting us know."}
+          {status === "yes" ? t("We can't wait to celebrate with you.") : t("We'll miss you. Thank you for letting us know.")}
         </p>
+        {hasEventDetails(invitation.event) && <EventInfo event={invitation.event} />}
         <button className="button button-quiet" type="button" onClick={() => setSaved(false)}>
-          Change my answer
+          {t("Change my answer")}
         </button>
       </div>
     );
@@ -97,35 +106,37 @@ export function RsvpForm() {
 
   return (
     <form className="rsvp-card" onSubmit={submit}>
-      <p className="eyebrow">YOU&apos;RE INVITED</p>
-      <h1>Dear {names},</h1>
+      <LanguageSwitch className="card-lang" />
+      <p className="eyebrow">{t("YOU'RE INVITED")}</p>
+      <h1>{t("Dear {names},", { names })}</h1>
       <p className="page-description">
-        {invitation.responded_at ? "You have already answered; you can change it here." : "Will you celebrate with us?"}
+        {invitation.responded_at ? t("You have already answered; you can change it here.") : t("Will you celebrate with us?")}
       </p>
+      {hasEventDetails(invitation.event) && <EventInfo event={invitation.event} />}
 
       {!fixed && (
         <fieldset className="rsvp-choice">
-          <legend className="visually-hidden">Your answer</legend>
+          <legend className="visually-hidden">{t("Your answer")}</legend>
           <label className={status === "yes" ? "is-checked" : undefined}>
             <input type="radio" name="status" value="yes" checked={status === "yes"} onChange={() => setStatus("yes")} required />
-            <span>Yes, {invitation.guests.length > 1 ? "we'll" : "I'll"} be there</span>
+            <span>{invitation.guests.length > 1 ? t("Yes, we'll be there") : t("Yes, I'll be there")}</span>
           </label>
           <label className={status === "no" ? "is-checked" : undefined}>
             <input type="radio" name="status" value="no" checked={status === "no"} onChange={() => setStatus("no")} />
-            <span>Sorry, {invitation.guests.length > 1 ? "we" : "I"} can&apos;t make it</span>
+            <span>{invitation.guests.length > 1 ? t("Sorry, we can't make it") : t("Sorry, I can't make it")}</span>
           </label>
         </fieldset>
       )}
 
       {(status === "yes" || fixed) && (
         <fieldset className="rsvp-menus">
-          <legend>Menu</legend>
+          <legend>{t("Menu")}</legend>
           {invitation.guests.map((guest) => (
             <label key={guest.id} className="form-field">
               <span>{guest.name}</span>
               <select value={menus[guest.id]} onChange={(event) => setMenus((current) => ({ ...current, [guest.id]: event.target.value }))}>
-                <option value="standard">Standard</option>
-                <option value="vegetarian">Vegetarian</option>
+                <option value="standard">{t("Standard")}</option>
+                <option value="vegetarian">{t("Vegetarian")}</option>
               </select>
             </label>
           ))}
@@ -138,7 +149,7 @@ export function RsvpForm() {
         type="submit"
         disabled={saving || (!status && !fixed)}
       >
-        {saving ? "Sending..." : "Send my answer"}
+        {saving ? t("Sending...") : t("Send my answer")}
       </button>
     </form>
   );

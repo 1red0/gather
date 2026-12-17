@@ -3,16 +3,17 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { capitalize } from "@/lib/client/format";
 import {
   TABLE_CAPACITY,
-  enumChoices,
+  choices,
+  findPartner,
   isCouple,
   isSpecialGuest,
   type Choice,
   type FieldConfig,
   type ResourceConfig,
 } from "@/lib/client/resources";
+import { t, tServer } from "@/lib/i18n";
 
 import { useToast } from "./Toast";
 
@@ -27,7 +28,6 @@ interface RecordEditorProps {
   onSaved: (message: string) => void | Promise<void>;
 }
 
-const partnerMenuChoices = enumChoices.menu_type;
 
 function editorFields(config: ResourceConfig, editing: boolean): FieldConfig[] {
   return config.fields.filter((field) => !field.createOnly || !editing);
@@ -88,7 +88,7 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
     control = (
       <select name={field.name} required={field.required} disabled={disabled} value={String(value)} onChange={(event) => onChange(event.target.value)}>
         <option value="" disabled={field.required && !allowEmpty}>
-          {emptyLabel ?? `Choose ${field.label.toLowerCase()}`}
+          {emptyLabel ?? t("Choose {label}", { label: field.label.toLowerCase() })}
         </option>
         {options.map(([optionValue, label]) => (
           <option key={optionValue} value={optionValue}>{label}</option>
@@ -121,13 +121,13 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
 function PersonFields({ values, onChange }: { values: Values; onChange: (name: string, value: string) => void }) {
   return (
     <div className="partner-field-grid">
-      <Control field={{ name: "name", label: "Full name", required: true }} value={values.name ?? ""} onChange={(value) => onChange("name", String(value))} />
+      <Control field={{ name: "name", label: t("Full name"), required: true }} value={values.name ?? ""} onChange={(value) => onChange("name", String(value))} />
       <Control
-        field={{ name: "menu_type", label: "Menu", kind: "select", choices: partnerMenuChoices, required: true }}
+        field={{ name: "menu_type", label: t("Menu"), kind: "select", choices: choices("menu_type"), required: true }}
         value={values.menu_type ?? ""}
         onChange={(value) => onChange("menu_type", String(value))}
       />
-      <Control field={{ name: "phone", label: "Phone", kind: "tel" }} value={values.phone ?? ""} onChange={(value) => onChange("phone", String(value))} />
+      <Control field={{ name: "phone", label: t("Phone"), kind: "tel" }} value={values.phone ?? ""} onChange={(value) => onChange("phone", String(value))} />
     </div>
   );
 }
@@ -153,6 +153,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   const [plusOne, setPlusOne] = useState<Values>({});
   // Existing guest without a partner: pick one or add one.
   const [partnerGuestId, setPartnerGuestId] = useState("");
+  const [partnerSearch, setPartnerSearch] = useState("");
   const [newPartner, setNewPartner] = useState<Values>({});
   // Existing couple: edit the other half alongside.
   const partner = isGuests && record ? findPartner(record, records) : undefined;
@@ -163,6 +164,11 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   }));
 
   const candidates = isGuests && record && !partner ? pairingCandidates(record, records) : [];
+  const filteredCandidates = candidates
+    .filter((guest) => guest.name.toLowerCase().includes(partnerSearch.trim().toLowerCase()))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  // A single search match is picked automatically.
+  const effectivePartnerId = partnerGuestId || (partnerSearch.trim() && filteredCandidates.length === 1 ? String(filteredCandidates[0].id) : "");
   const [partnerMode, setPartnerMode] = useState<"existing" | "new">(candidates.length ? "existing" : "new");
 
   useEffect(() => {
@@ -176,7 +182,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (!isGuests) return;
     listAll("/api/v1/tables")
       .then(setTables)
-      .catch((loadError) => showToast((loadError as Error).message || "Could not load existing tables.", true));
+      .catch((loadError) => showToast(tServer((loadError as Error).message) || t("Could not load existing tables."), true));
   }, [isGuests, showToast]);
 
   // ---- Derived guest rules -------------------------------------------------
@@ -184,12 +190,12 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   const couple = isGuests && isCouple(guestType);
   const special = isGuests && isSpecialGuest(guestType);
   const weddingPartyTable = tables.find((table) => table.table_type === "wedding_party");
-  const sideChoices = couple ? enumChoices.guest_side.filter(([value]) => value === "none") : enumChoices.guest_side.filter(([value]) => value !== "none");
+  const sideChoices = choices("guest_side").filter(([value]) => (couple ? value === "none" : value !== "none"));
   const tableValue = special ? String(weddingPartyTable?.id ?? "") : String(values.table_id ?? "");
   const bringsPlusOne = !editing && isGuests && (couple || Boolean(values.plus_one));
 
   // ---- Derived table rules ------------------------------------------------
-  const tableTypeChoices = enumChoices.table_type.filter(([value]) => {
+  const tableTypeChoices = choices("table_type").filter(([value]) => {
     if (value !== "parents" && value !== "wedding_party") return true;
     if (record?.table_type === value) return true;
     return !records.some((table) => table.table_type === value && table.id !== record?.id);
@@ -212,7 +218,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (field.name === "table_id") {
       return tables.map((table) => [
         String(table.id),
-        `Table ${table.id}${table.name ? ` · ${table.name}` : ""} · ${table.available_seats} available`,
+        `${t("Table {id}", { id: table.id })}${table.name ? ` · ${table.name}` : ""} · ${t("{n} available", { n: table.available_seats })}`,
       ]);
     }
     if (field.name === "guest_side" && isGuests) return sideChoices;
@@ -253,8 +259,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     try {
       const payload = buildPayload();
       if (editing && isGuests && !partner) {
-        if (partnerMode === "existing" && partnerGuestId) {
-          await api(`/api/v1/guests/${record.id}/partner`, { method: "PATCH", body: { partner_guest_id: Number(partnerGuestId) } });
+        if (partnerMode === "existing" && effectivePartnerId) {
+          await api(`/api/v1/guests/${record.id}/partner`, { method: "PATCH", body: { partner_guest_id: Number(effectivePartnerId) } });
         } else if (partnerMode === "new" && String(newPartner.name ?? "").trim()) {
           await api(`/api/v1/guests/${record.id}/partner`, { method: "PATCH", body: { new_partner: personPayload(newPartner) } });
         }
@@ -266,21 +272,22 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
       if (editing && partner && isCouple(record.guest_type)) {
         await api(`/api/v1/guests/${partner.id}`, { method: "PATCH", body: personPayload(coupleValues) });
       }
-      await onSaved(`${capitalize(config.singular)} ${editing ? "updated" : "added"}.`);
+      await onSaved(editing ? config.phrases.updated : config.phrases.added);
     } catch (saveError) {
-      setError((saveError as Error).message || "Could not save these details.");
+      setError(tServer((saveError as Error).message) || t("Could not save these details."));
     } finally {
       setSaving(false);
     }
   }
 
   async function unlinkPartner() {
-    if (!record) return;
+    if (!record || !partner) return;
+    if (!window.confirm(t("Unlink {a} and {b}? Both stay on the guest list as separate guests.", { a: record.name, b: partner.name }))) return;
     try {
       await api(`/api/v1/guests/${record.id}/partner`, { method: "DELETE" });
-      await onSaved("Guest pairing removed.");
+      await onSaved(t("Guest pairing removed."));
     } catch (unlinkError) {
-      setError((unlinkError as Error).message || "Could not unlink these guests.");
+      setError(tServer((unlinkError as Error).message) || t("Could not unlink these guests."));
     }
   }
 
@@ -297,10 +304,10 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
       <form onSubmit={handleSubmit}>
         <div className="dialog-heading">
           <div>
-            <p className="eyebrow">{config.title.toUpperCase()} DETAILS</p>
-            <h2 id="dialog-title">{editing ? `Edit ${config.singular}` : `Add ${config.singular}`}</h2>
+            <p className="eyebrow">{config.phrases.details}</p>
+            <h2 id="dialog-title">{editing ? config.phrases.edit : config.phrases.add}</h2>
           </div>
-          <button className="icon-button" type="button" aria-label="Close dialog" title="Close" onClick={() => dialogRef.current?.close()}>
+          <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={() => dialogRef.current?.close()}>
             ×
           </button>
         </div>
@@ -314,7 +321,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
               onChange={(value) => setValue(field.name, value)}
               choices={choicesFor(field)}
               disabled={isDisabled(field)}
-              emptyLabel={field.name === "table_id" ? "No table assigned" : undefined}
+              emptyLabel={field.name === "table_id" ? t("No table assigned") : undefined}
               allowEmpty={field.name === "table_id"}
             />
           ))}
@@ -322,8 +329,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
           {bringsPlusOne && (
             <section className="partner-details">
               <div className="partner-heading">
-                <h3>Plus-one details</h3>
-                <p>They will be added as a guest and seated with you.</p>
+                <h3>{t("Plus-one details")}</h3>
+                <p>{t("They will be added as a guest and seated with you.")}</p>
               </div>
               <PersonFields values={plusOne} onChange={(name, value) => setPlusOne((current) => ({ ...current, [name]: value }))} />
             </section>
@@ -332,31 +339,48 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
           {isGuests && record && partner && (
             <section className="partner-details">
               <div className="partner-heading">
-                <h3>Plus-one</h3>
-                <p>{isCouple(record.guest_type) ? "Each other's plus-one" : `Paired with ${partner.name}`}.</p>
+                <h3>{t("Plus-one")}</h3>
+                {isCouple(record.guest_type) ? (
+                  <p>{t("The bride and groom are each other's plus-one.")}</p>
+                ) : (
+                  <div className="pair-card">
+                    <p className="pair-names">
+                      {record.partner_id === partner.id ? (
+                        <>
+                          <strong>{record.name}</strong> {t("brings")} <strong>{partner.name}</strong>
+                        </>
+                      ) : (
+                        <>
+                          <strong>{record.name}</strong> {t("is the plus-one of")} <strong>{partner.name}</strong>
+                        </>
+                      )}
+                    </p>
+                    <p>{t("They sit together and share the same RSVP.")}</p>
+                  </div>
+                )}
               </div>
               {isCouple(record.guest_type) ? (
                 <div className="couple-edit-grid">
                   <Control
-                    field={{ name: "couple_partner_name", label: `${partner.guest_type === "bride" ? "Bride" : "Groom"} name`, required: true }}
+                    field={{ name: "couple_partner_name", label: partner.guest_type === "bride" ? t("Bride's name") : t("Groom's name"), required: true }}
                     value={coupleValues.name}
                     onChange={(value) => setCoupleValues((current) => ({ ...current, name: value }))}
                   />
                   <Control
-                    field={{ name: "couple_partner_menu_type", label: "Menu", kind: "select", choices: partnerMenuChoices, required: true }}
+                    field={{ name: "couple_partner_menu_type", label: t("Menu"), kind: "select", choices: choices("menu_type"), required: true }}
                     value={coupleValues.menu_type}
                     onChange={(value) => setCoupleValues((current) => ({ ...current, menu_type: value }))}
                   />
                   <Control
-                    field={{ name: "couple_partner_phone", label: "Phone", kind: "tel" }}
+                    field={{ name: "couple_partner_phone", label: t("Phone"), kind: "tel" }}
                     value={coupleValues.phone}
                     onChange={(value) => setCoupleValues((current) => ({ ...current, phone: value }))}
                   />
-                  <p className="couple-rsvp-fixed"><span>RSVP</span><strong>Yes</strong></p>
+                  <p className="couple-rsvp-fixed"><span>RSVP</span><strong>{t("Yes")}</strong></p>
                 </div>
               ) : (
-                <button className="button button-secondary" type="button" onClick={unlinkPartner}>
-                  Unlink guests
+                <button className="button button-secondary unlink-button" type="button" onClick={unlinkPartner}>
+                  {t("Unlink {name}", { name: partner.name })}
                 </button>
               )}
             </section>
@@ -365,32 +389,51 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
           {isGuests && record && !partner && (
             <section className="partner-details">
               <div className="partner-heading">
-                <h3>Plus-one</h3>
+                <h3>{t("Plus-one")}</h3>
                 <p>
                   {isCouple(record.guest_type)
-                    ? `Add the ${record.guest_type === "bride" ? "groom" : "bride"} or select the existing one.`
-                    : "Add a new guest or select someone already on the list."}{" "}
-                  Type and side will stay aligned with this guest.
+                    ? record.guest_type === "bride"
+                      ? t("Add the groom or select the existing one.")
+                      : t("Add the bride or select the existing one.")
+                    : t("Add a new guest or select someone already on the list.")}{" "}
+                  {t("Type and side will stay aligned with this guest.")}
                 </p>
               </div>
-              <div className="partner-mode-toggle" role="radiogroup" aria-label="Plus-one entry method">
+              <div className="partner-mode-toggle" role="radiogroup" aria-label={t("Plus-one entry method")}>
                 {(["existing", "new"] as const).map((mode) => (
                   <label key={mode}>
                     <input type="radio" name="partner_mode" value={mode} checked={partnerMode === mode} onChange={() => setPartnerMode(mode)} />
-                    <span>{mode === "existing" ? "Existing guest" : "New guest"}</span>
+                    <span>{mode === "existing" ? t("Existing guest") : t("New guest")}</span>
                   </label>
                 ))}
               </div>
               {partnerMode === "existing" ? (
-                <label className="form-field">
-                  <span>Choose guest</span>
-                  <select value={partnerGuestId} onChange={(event) => setPartnerGuestId(event.target.value)}>
-                    <option value="">Select a guest</option>
-                    {candidates.map((guest) => (
-                      <option key={guest.id} value={guest.id}>{guest.name}</option>
-                    ))}
-                  </select>
-                </label>
+                <div className="partner-picker">
+                  <label className="form-field">
+                    <span>{t("Find a guest")}</span>
+                    <input
+                      type="search"
+                      placeholder={t("Type a name…")}
+                      value={partnerSearch}
+                      onChange={(event) => {
+                        setPartnerSearch(event.target.value);
+                        setPartnerGuestId("");
+                      }}
+                    />
+                  </label>
+                  <label className="form-field">
+                    <span>{t("Plus-one")}</span>
+                    <select value={effectivePartnerId} onChange={(event) => setPartnerGuestId(event.target.value)}>
+                      <option value="">
+                        {filteredCandidates.length ? t("Choose ({n})", { n: filteredCandidates.length }) : t("No matching guest")}
+                      </option>
+                      {filteredCandidates.map((guest) => (
+                        <option key={guest.id} value={guest.id}>{guest.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <p className="field-hint">{t("Only guests who are not paired yet are listed.")}</p>
+                </div>
               ) : (
                 <NewPartnerFields values={newPartner} onChange={(name, value) => setNewPartner((current) => ({ ...current, [name]: value }))} />
               )}
@@ -400,9 +443,9 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
 
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="dialog-actions">
-          <button className="button button-quiet" type="button" onClick={() => dialogRef.current?.close()}>Cancel</button>
+          <button className="button button-quiet" type="button" onClick={() => dialogRef.current?.close()}>{t("Cancel")}</button>
           <button className="button button-primary" type="submit" disabled={saving}>
-            {saving ? "Saving..." : editing ? "Save changes" : "Save details"}
+            {saving ? t("Saving...") : editing ? t("Save changes") : t("Save details")}
           </button>
         </div>
       </form>
@@ -418,21 +461,17 @@ function NewPartnerFields({ values, onChange }: { values: Values; onChange: (nam
   const started = Boolean(String(values.name ?? "").trim() || values.menu_type || String(values.phone ?? "").trim());
   return (
     <div className="partner-field-grid">
-      <Control field={{ name: "new_partner_name", label: "Full name", required: started }} value={values.name ?? ""} onChange={(value) => onChange("name", String(value))} />
+      <Control field={{ name: "new_partner_name", label: t("Full name"), required: started }} value={values.name ?? ""} onChange={(value) => onChange("name", String(value))} />
       <Control
-        field={{ name: "new_partner_menu_type", label: "Menu", kind: "select", choices: partnerMenuChoices, required: started }}
+        field={{ name: "new_partner_menu_type", label: t("Menu"), kind: "select", choices: choices("menu_type"), required: started }}
         value={values.menu_type ?? ""}
         onChange={(value) => onChange("menu_type", String(value))}
       />
-      <Control field={{ name: "new_partner_phone", label: "Phone", kind: "tel" }} value={values.phone ?? ""} onChange={(value) => onChange("phone", String(value))} />
+      <Control field={{ name: "new_partner_phone", label: t("Phone"), kind: "tel" }} value={values.phone ?? ""} onChange={(value) => onChange("phone", String(value))} />
     </div>
   );
 }
 
-function findPartner(guest: ApiRecord, guests: ApiRecord[]): ApiRecord | undefined {
-  if (guest.partner_id != null) return guests.find((other) => other.id === guest.partner_id);
-  return guests.find((other) => other.partner_id === guest.id);
-}
 
 function pairingCandidates(guest: ApiRecord, guests: ApiRecord[]): ApiRecord[] {
   const opposite = guest.guest_type === "bride" ? "groom" : "bride";
