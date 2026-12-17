@@ -143,6 +143,17 @@ h1 { font-size: 38px; line-height: 1.1; }
 .search-box input::placeholder { color: var(--faint); }
 .filter-control select { height: 42px; min-width: 150px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); color: var(--text); background: var(--surface); font-size: 14px; }
 .record-count { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.filter-toggle { gap: 8px; }
+.filter-toggle.has-active { border-color: var(--leaf); }
+.filter-count { min-width: 20px; height: 20px; display: inline-grid; place-items: center; padding: 0 6px; border-radius: 999px; color: var(--forest); background: var(--lime); font-size: 12px; font-variant-numeric: tabular-nums; }
+.link-button { padding: 4px 2px; border: 0; color: var(--forest-light); background: none; font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.filter-panel { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; margin-bottom: 14px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--soft); }
+.filter-field { display: grid; gap: 5px; color: var(--muted); font-size: 12px; font-weight: 650; text-transform: uppercase; letter-spacing: .04em; }
+.filter-field select { height: 40px; width: 100%; min-width: 0; padding: 0 10px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 400; text-transform: none; letter-spacing: 0; }
+.filter-field.is-active select { border-color: var(--leaf); box-shadow: 0 0 0 2px rgba(127,163,106,.18); }
+.filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px; padding: 0; list-style: none; }
+.filter-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: 999px; color: var(--text); background: var(--surface); font-size: 13px; cursor: pointer; }
+.filter-chip:hover { border-color: var(--leaf); }
 .list-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .table-scroll { overflow-x: auto; }
 .records-table { width: 100%; border-collapse: collapse; text-align: left; }
@@ -564,6 +575,7 @@ h1 { font-size: 38px; line-height: 1.1; }
   .filter-control { flex: 1; }
   .filter-control select { width: 100%; min-width: 0; }
   .record-count { width: 100%; margin: 0; }
+  .filter-panel { grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; }
 
 
   .metric-grid { gap: 10px; }
