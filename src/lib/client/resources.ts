@@ -102,7 +102,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "guest_type",
     filterLabel: "Guest type",
     filterOptions: enumChoices.guest_type,
-    columns: [["name", "Name"], ["partner_label", "Plus-one"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"]],
+    columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"]],
     fields: [
       { name: "name", label: "Full name", required: true },
       { name: "guest_type", label: "Guest type", kind: "select", choices: enumChoices.guest_type, required: true },

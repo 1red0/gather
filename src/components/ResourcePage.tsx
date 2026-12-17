@@ -8,6 +8,7 @@ import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type Reso
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { usePlanner } from "./PlannerContext";
+import { NavIcon } from "./Icons";
 import { RecordEditor } from "./RecordEditor";
 import { useToast } from "./Toast";
 
@@ -61,7 +62,7 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   const value = record[field];
   if (field === "payment_status") return <PaymentCell record={record} />;
   if (field === "due_date") return <DueCell record={record} />;
-  if (value === null || value === undefined || value === "") return field === "partner_label" ? <Muted>—</Muted> : <Muted />;
+  if (value === null || value === undefined || value === "") return <Muted />;
   if (field === "table_id") return <>{t("Table {id}", { id: value })}</>;
   if (field === "notes" || field === "description") return <span className="cell-wrap">{String(value)}</span>;
   if (field === "price" || field.startsWith("price_")) return <>{formatMoney(Number(value))}</>;
@@ -359,6 +360,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                           </label>
                         ) : field === "rsvp_status" ? (
                           <RsvpSelector guest={record} disabled={savingRsvp === record.id} onChange={(status) => updateRsvp(record, status)} />
+                        ) : isGuests && field === "name" ? (
+                          <>
+                            {record.name}
+                            {record.partner_label && <span className="guest-partner">{record.partner_label}</span>}
+                          </>
                         ) : isVenues ? (
                           <VenueCell venue={record} field={field} />
                         ) : (
@@ -370,8 +376,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                       <div className="row-actions">
                         {isGuests && (
                           <button
-                            className="action-button"
+                            className="action-button icon-action rsvp-link-action"
                             type="button"
+                            aria-label={record.rsvp_responded_at ? `${t("RSVP link")} ✓` : t("RSVP link")}
                             title={
                               record.rsvp_responded_at
                                 ? t("Replied {when}. Click to copy their RSVP link.", { when: formatDateTime(Number(record.rsvp_responded_at)) })
@@ -379,11 +386,25 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             }
                             onClick={() => copyRsvpLink(record)}
                           >
-                            {record.rsvp_responded_at ? `${t("RSVP link")} ✓` : t("RSVP link")}
+                            <NavIcon name="link" />
+                            {record.rsvp_responded_at && <span className="replied" aria-hidden="true">✓</span>}
+                            <span className="action-text">{t("RSVP link")}</span>
                           </button>
                         )}
-                        <button className="action-button" type="button" onClick={() => setEditing({ record })}>{t("Edit")}</button>
-                        <button className="action-button delete" type="button" onClick={() => deleteRecord(record.id)}>{t("Delete")}</button>
+                        <button className="action-button icon-action" type="button" title={t("Edit")} aria-label={t("Edit")} onClick={() => setEditing({ record })}>
+                          <NavIcon name="edit" />
+                          <span className="action-text">{t("Edit")}</span>
+                        </button>
+                        <button
+                          className="action-button icon-action delete"
+                          type="button"
+                          title={t("Delete")}
+                          aria-label={t("Delete")}
+                          onClick={() => deleteRecord(record.id)}
+                        >
+                          <NavIcon name="trash" />
+                          <span className="action-text">{t("Delete")}</span>
+                        </button>
                       </div>
                     </td>
                   </tr>
