@@ -23,8 +23,8 @@ function Metric({ label, value, detail, accent = "" }: { label: string; value: n
 }
 
 function DashboardContent({ data }: { data: PlannerData }) {
-  const { formatMoney, venueId, setVenueId } = usePlanner();
-  const { guests, tables, venues } = data;
+  const { formatMoney } = usePlanner();
+  const { guests, tables } = data;
   const confirmed = guests.filter((guest) => guest.rsvp_status === "yes");
   const declined = guests.filter((guest) => guest.rsvp_status === "no");
   const awaiting = guests.filter((guest) => guest.rsvp_status === "pending");
@@ -36,7 +36,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
     standard: confirmed.filter((guest) => guest.menu_type === "standard").length,
     vegetarian: confirmed.filter((guest) => guest.menu_type === "vegetarian").length,
   };
-  const report = buildExpenseReport(data, venueId, formatMoney);
+  const report = buildExpenseReport(data, formatMoney);
   const maxCost = Math.max(1, ...report.categories.map((category) => category.amount));
   const yesShare = guests.length ? (confirmed.length / guests.length) * 100 : 0;
 
@@ -47,7 +47,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
       .filter((task) => !task.done)
       .map((task) => ({ key: `task-${task.id}`, kind: "task", title: String(task.title), due: task.due_date as string | null, href: "/tasks" })),
     ...payments.lines
-      .filter((line) => line.due_date && line.remaining !== 0)
+      .filter((line) => line.due_date && line.status !== "paid")
       .map((line) => ({
         key: `pay-${line.resource}-${line.id}`,
         kind: "payment",
@@ -172,29 +172,19 @@ function DashboardContent({ data }: { data: PlannerData }) {
       <section className="insight-panel cost-overview">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">{t("ONE VENUE SCENARIO")}</p>
+            <p className="eyebrow">{t("ALL VENUES INCLUDED")}</p>
             <h2>{t("Estimated expenses")}</h2>
           </div>
-          {venues.length > 0 && (
-            <label className="dashboard-venue-picker">
-              <span>{t("Venue estimate · list order")}</span>
-              <select value={venueId} onChange={(event) => setVenueId(event.target.value)}>
-                {venues.map((venue) => (
-                  <option key={venue.id} value={String(venue.id)}>{venue.name}</option>
-                ))}
-              </select>
-            </label>
-          )}
           <Link href="/expenses">{t("Open report")}</Link>
         </div>
         <div className="cost-overview-grid">
           <div className="cost-total">
             <strong>{formatMoney(report.total)}</strong>
-            <span>{t("Known costs, including the selected venue")}</span>
+            <span>{t("Known costs, including every venue")}</span>
             <small>
-              {report.selectedVenue
-                ? t("Includes {venue}; other venue options are not added.", { venue: report.selectedVenue.name })
-                : t("No venue option is available; venue costs are excluded.")}
+              {report.venues.length
+                ? t("Includes {venues}.", { venues: report.venues.map(({ venue }) => venue.name).join(", ") })
+                : t("No venues yet; venue costs are excluded.")}
             </small>
           </div>
           <div className="cost-list">

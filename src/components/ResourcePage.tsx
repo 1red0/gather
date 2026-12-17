@@ -102,9 +102,16 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
 function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
   const { formatMoney } = usePlanner();
   const money = (value: unknown) => (value == null ? <em>{t("Not set")}</em> : formatMoney(Number(value)));
-  // Ceremony venues have no menus or drinks.
-  if ((field === "menu_pricing" || field === "drinks_pricing") && (venue.venue_type ?? "restaurant") !== "restaurant") {
-    return <Muted>{t("Not used for ceremonies")}</Muted>;
+  // Ceremony venues have a flat fee instead of menus and drinks.
+  if ((venue.venue_type ?? "restaurant") !== "restaurant") {
+    if (field === "menu_pricing") {
+      return (
+        <div className="venue-detail-list">
+          <span><small>{t("Fee")}</small>{money(venue.price)}</span>
+        </div>
+      );
+    }
+    if (field === "drinks_pricing") return <Muted>{t("Not used for ceremonies")}</Muted>;
   }
   switch (field) {
     case "venue_summary":

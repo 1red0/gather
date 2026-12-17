@@ -420,13 +420,8 @@ export const ro: Record<string, string> = {
   "Confirmed menu counts": "Meniuri confirmate",
   "Standard menu": "Meniu standard",
   "Vegetarian menu": "Meniu vegetarian",
-  "ONE VENUE SCENARIO": "O SINGURĂ LOCAȚIE",
   "Estimated expenses": "Cheltuieli estimate",
-  "Venue estimate · list order": "Estimare locație · ordinea din listă",
   "Open report": "Deschide raportul",
-  "Known costs, including the selected venue": "Costuri cunoscute, inclusiv locația aleasă",
-  "Includes {venue}; other venue options are not added.": "Include {venue}; celelalte locații nu se adună.",
-  "No venue option is available; venue costs are excluded.": "Nu există nicio locație; costurile locației nu sunt incluse.",
   Plan: "Planifică",
 
   // ---- Budget ----------------------------------------------------------------
@@ -436,19 +431,6 @@ export const ro: Record<string, string> = {
   "ESTIMATED TOTAL": "TOTAL ESTIMAT",
   "Known costs only; unpriced items are excluded.": "Doar costurile cunoscute; elementele fără preț nu sunt incluse.",
   "Expense display currency": "Moneda afișată",
-  "Venue estimate": "Estimare locație",
-  "No venue selected": "Nicio locație aleasă",
-  "Venue estimate uses {n} guests who replied yes.": "Estimarea locației folosește {n} invitați care au confirmat.",
-  "Drinks are priced per person using an estimated average consumption.": "Băuturile se calculează de persoană, după un consum mediu estimat.",
-  "Drinks are priced per person at the fixed open-bar rate.": "Băuturile se calculează de persoană, la prețul fix de open bar.",
-  "No venue selected. Venue options are alternatives and are never added together.":
-    "Nicio locație aleasă. Locațiile sunt variante și nu se adună între ele.",
-  "VENUE OPTIONS · LIST ORDER": "VARIANTE DE LOCAȚIE · ORDINEA DIN LISTĂ",
-  "Compare estimates": "Compară estimările",
-  "Only one option is included in the total.": "Doar o variantă intră în total.",
-  "Venue: {cost} · Total with this venue: {total}": "Locație: {cost} · Total cu această locație: {total}",
-  Selected: "Aleasă",
-  "Use this venue": "Alege locația",
   "Paid so far": "Plătit până acum",
   "Deposits and payments entered on vendors": "Avansuri și plăți trecute la furnizori",
   "Still to pay": "Rămas de plată",
@@ -474,10 +456,8 @@ export const ro: Record<string, string> = {
   "Estimate basis": "Baza estimării",
   "All entered prices are treated as RON. Attire, entertainment, and photo/video use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.":
     "Toate prețurile sunt în RON. Ținutele, divertismentul și foto/video folosesc prețul trecut. La decor, prețul unitar se înmulțește cu cantitatea; fără cantitate se ia 1.",
-  "Venue menu rates multiply the standard and vegetarian yes RSVP counts. Drinks multiply the selected per-person rate by confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate.":
-    "Prețurile de meniu se înmulțesc cu numărul de confirmări standard și vegetariene. Băuturile se înmulțesc cu numărul de invitați confirmați. Consumul mediu este o estimare; open barul fix folosește prețul din contract.",
-  "Guests and tables have no direct expense fields. Their counts affect the optional venue estimate only.":
-    "Invitații și mesele nu au costuri proprii. Numărul lor contează doar pentru estimarea locației.",
+  "Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.":
+    "Invitații și mesele nu au costuri proprii. Numărul lor contează doar pentru estimarea restaurantului.",
   "EUR equivalents divide the RON total by the latest EUR/RON rate; the exchange rate is shown above.":
     "Valorile în EUR împart totalul în RON la cel mai recent curs EUR/RON, afișat mai sus.",
   ITEMIZED: "DETALIAT",
@@ -784,11 +764,28 @@ export const ro: Record<string, string> = {
   "Amounts in RON, with the EUR equivalent next to or under each one.": "Sume în RON, cu echivalentul în EUR alături sau dedesubt.",
   "Wedding budget": "Bugetul nunții",
   "Generated on {date}": "Generat pe {date}",
-  "Venue estimate: {venue}, for {n} guest who replied yes.": "Estimare locație: {venue}, pentru {n} invitat care a confirmat.",
-  "Venue estimate: {venue}, for {n} guests who replied yes.": "Estimare locație: {venue}, pentru {n} {de}invitați care au confirmat.",
   "Estimated total": "Total estimat",
   Share: "Pondere",
   Total: "Total",
   "Page {n} of {total}": "Pagina {n} din {total}",
   "wedding-budget-{date}.pdf": "buget-nunta-{date}.pdf",
+
+  // ---- Budget with every venue ----------------------------------------------
+  "Venues in the total": "Locații incluse în total",
+  "No venues yet.": "Nicio locație încă.",
+  "Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes; the church and City Hall add their fee.":
+    "Fiecare locație se adaugă după tipul ei: restaurantul calculează meniuri și băuturi pentru cei {n} invitați care au confirmat; biserica și primăria adaugă taxa lor.",
+  "ALL VENUES INCLUDED": "TOATE LOCAȚIILE INCLUSE",
+  "Known costs, including every venue": "Costuri cunoscute, cu toate locațiile",
+  "Includes {venues}.": "Include {venues}.",
+  "No venues yet; venue costs are excluded.": "Nicio locație încă; costurile locației nu sunt incluse.",
+  "Partly paid": "Plătit parțial",
+  Fee: "Taxă",
+  "Fee (RON)": "Taxă (RON)",
+  "What the church or City Hall charges, if anything. Added to the budget.": "Cât percepe biserica sau primăria, dacă e cazul. Se adaugă la buget.",
+  "Priced by": "Calculat după",
+  "Menus and drinks, {n} guest": "Meniuri și băuturi, {n} invitat",
+  "Menus and drinks, {n} guests": "Meniuri și băuturi, {n} {de}invitați",
+  "The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fee.":
+    "La restaurant, prețurile meniurilor se înmulțesc cu numărul de confirmări pentru meniul standard și cel vegetarian, iar prețul băuturilor cu invitații confirmați. Consumul mediu estimat este o aproximare; open bar-ul fix folosește prețul din contract. Biserica și primăria adaugă taxa lor.",
 };

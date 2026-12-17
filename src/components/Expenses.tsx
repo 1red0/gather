@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
+import { choiceLabel } from "@/lib/client/resources";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
@@ -24,7 +25,7 @@ function rateNoteText(exchangeRate: ExchangeRate): string {
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
 function ExportPdfButton({ data }: { data: PlannerData | null }) {
-  const { venueId, exchangeRate } = usePlanner();
+  const { exchangeRate } = usePlanner();
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
 
@@ -39,7 +40,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
         api<EventDetails>("/api/v1/event").catch(() => null),
       ]);
       // The PDF shows RON and EUR side by side, whatever the page shows.
-      const report = buildExpenseReport(data, venueId, formatRon);
+      const report = buildExpenseReport(data, formatRon);
       const payments = buildPaymentReport(data, report);
       const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
       const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
@@ -50,7 +51,6 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
         payments,
         gifts: buildGiftSummary(data, report),
         ronPerEur: exchangeRate.rate,
-        confirmedCount: data.guests.filter((guest) => guest.rsvp_status === "yes").length,
         rateNote: rateNoteText(exchangeRate),
         eventLine: [when, place].filter(Boolean).join(" · ") || null,
         generatedOn: todayIso(),
@@ -73,12 +73,11 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
 }
 
 function ExpensesContent({ data }: { data: PlannerData }) {
-  const { formatMoney, venueId, setVenueId, currency, setCurrency, exchangeRate } = usePlanner();
-  const report = buildExpenseReport(data, venueId, formatMoney);
+  const { formatMoney, currency, setCurrency, exchangeRate } = usePlanner();
+  const report = buildExpenseReport(data, formatMoney);
   const payments = buildPaymentReport(data, report);
   const gifts = buildGiftSummary(data, report);
   const maxAmount = Math.max(1, ...report.categories.map((category) => category.amount));
-  const confirmedCount = data.guests.filter((guest) => guest.rsvp_status === "yes").length;
   const pricedLines = report.rows.filter((row) => row.amount != null).length;
   const rateNote = rateNoteText(exchangeRate);
 
@@ -97,59 +96,34 @@ function ExpensesContent({ data }: { data: PlannerData }) {
             ))}
           </div>
         </div>
-        <label className="venue-picker">
-          <span>{t("Venue estimate")}</span>
-          <select value={venueId} onChange={(event) => setVenueId(event.target.value)}>
-            <option value="">{t("No venue selected")}</option>
-            {data.venues.map((venue) => (
-              <option key={venue.id} value={String(venue.id)}>{venue.name}</option>
-            ))}
-          </select>
-        </label>
+        <div className="venue-included">
+          <span>{t("Venues in the total")}</span>
+          {report.venues.length ? (
+            <ul>
+              {report.venues.map(({ venue, type, cost }) => (
+                <li key={venue.id}>
+                  <span>
+                    <small>{choiceLabel("venue_type", type)}</small>
+                    {venue.name}
+                  </span>
+                  <strong>{cost == null ? t("Not priced") : formatMoney(cost)}</strong>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>{t("No venues yet.")}</p>
+          )}
+        </div>
       </div>
 
       <p className="calculation-note">
-        {report.selectedVenue
-          ? `${t("Venue estimate uses {n} guests who replied yes.", { n: confirmedCount })} ${
-              report.selectedVenue.drinks_price_mode === "average_per_person"
-                ? t("Drinks are priced per person using an estimated average consumption.")
-                : t("Drinks are priced per person at the fixed open-bar rate.")
-            }`
-          : t("No venue selected. Venue options are alternatives and are never added together.")}
+        {t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes; the church and City Hall add their fee.", {
+          n: report.confirmedCount,
+        })}
       </p>
       <p className={`exchange-rate-status${exchangeRate.source === "Fallback" ? " is-fallback" : ""}`} aria-live="polite">
         {rateNote}
       </p>
-
-      {data.venues.length > 0 && (
-        <section className="insight-panel venue-scenarios">
-          <div className="panel-heading">
-            <div>
-              <p className="eyebrow">{t("VENUE OPTIONS · LIST ORDER")}</p>
-              <h2>{t("Compare estimates")}</h2>
-            </div>
-            <span>{t("Only one option is included in the total.")}</span>
-          </div>
-          <div className="venue-scenario-list">
-            {data.venues.map((venue) => {
-              const scenario = buildExpenseReport(data, String(venue.id), formatMoney);
-              const venueCost = scenario.categories.find((category) => category.name === "Venue")?.amount ?? 0;
-              const selected = String(venue.id) === venueId;
-              return (
-                <article key={venue.id} className={`venue-scenario${selected ? " is-selected" : ""}`}>
-                  <div>
-                    <strong>{venue.name}</strong>
-                    <span>{t("Venue: {cost} · Total with this venue: {total}", { cost: formatMoney(venueCost), total: formatMoney(scenario.total) })}</span>
-                  </div>
-                  <button className="action-button" type="button" onClick={() => setVenueId(String(venue.id))}>
-                    {selected ? t("Selected") : t("Use this venue")}
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      )}
 
       <div className="metric-grid money-grid">
         <article className="metric-card metric-green">
@@ -198,7 +172,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
             <tbody>
               {payments.lines.length ? (
                 payments.lines.map((line) => {
-                  const settled = line.remaining === 0;
+                  const settled = line.status === "paid";
                   const overdue = !settled && line.due_date != null && daysUntil(line.due_date) < 0;
                   return (
                     <tr key={`${line.resource}-${line.id}`} className={settled ? "is-done" : undefined}>
@@ -211,13 +185,18 @@ function ExpensesContent({ data }: { data: PlannerData }) {
                       <td data-label={t("Next due")}>
                         {settled ? (
                           <span className="pay-badge is-paid">{t("Paid")}</span>
-                        ) : line.due_date ? (
-                          <span className="due-cell">
-                            {formatDate(line.due_date)}
-                            <small className={overdue ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small>
-                          </span>
                         ) : (
-                          <span className="cell-muted">{t("No date")}</span>
+                          <span className="due-cell">
+                            {line.status === "partial" && <span className="pay-badge is-partial">{t("Partly paid")}</span>}
+                            {line.due_date ? (
+                              <>
+                                {formatDate(line.due_date)}
+                                <small className={overdue ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small>
+                              </>
+                            ) : (
+                              <span className="cell-muted">{t("No date")}</span>
+                            )}
+                          </span>
                         )}
                       </td>
                       <td data-label={t("Cost")} className="amount-cell">{line.cost == null ? <span className="cell-muted">{t("Not priced")}</span> : formatMoney(line.cost)}</td>
@@ -261,8 +240,8 @@ function ExpensesContent({ data }: { data: PlannerData }) {
             </div>
           </div>
           <p>{t("All entered prices are treated as RON. Attire, entertainment, and photo/video use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
-          <p>{t("Venue menu rates multiply the standard and vegetarian yes RSVP counts. Drinks multiply the selected per-person rate by confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate.")}</p>
-          <p>{t("Guests and tables have no direct expense fields. Their counts affect the optional venue estimate only.")}</p>
+          <p>{t("The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fee.")}</p>
+          <p>{t("Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.")}</p>
           <p>{t("EUR equivalents divide the RON total by the latest EUR/RON rate; the exchange rate is shown above.")}</p>
         </section>
       </div>

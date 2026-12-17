@@ -60,14 +60,13 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
 const RATE = 5;
 const eurText = (ron: number) => plain(eur.format(ron / RATE));
 
-function input(data: PlannerData, venueId = "7"): ExpensesPdfInput {
-  const report = buildExpenseReport(data, venueId, formatRon);
+function input(data: PlannerData): ExpensesPdfInput {
+  const report = buildExpenseReport(data, formatRon);
   return {
     report,
     payments: buildPaymentReport(data, report),
     gifts: buildGiftSummary(data, report),
     ronPerEur: RATE,
-    confirmedCount: data.guests.filter((guest) => guest.rsvp_status === "yes").length,
     rateNote: "Curs EUR/RON: 1 EUR = 5 RON",
     eventLine: "sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
     generatedOn: "2026-12-17",
@@ -120,7 +119,9 @@ describe("budget PDF", () => {
       "Rămas de plată",
       ronText(2450),
       ronText(1000),
-      "Estimare locație: Conacul Bălănești, pentru 2 invitați care au confirmat.",
+      "Fiecare locație se adaugă după tipul ei",
+      "Meniuri și băuturi, 2 invitați",
+      "Plătit parțial",
       "Rochie de mireasă cu dantelă",
       "Lumânări",
       "Pagina 1 din",
@@ -173,10 +174,10 @@ describe("budget PDF", () => {
   it("works with no venue and no data at all", async () => {
     setCurrentLang("en");
     const empty = plannerData({ guests: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [] });
-    const bytes = await buildExpensesPdf({ ...input(empty, ""), eventLine: null }, fonts);
+    const bytes = await buildExpensesPdf({ ...input(empty), eventLine: null }, fonts);
     const text = (await pageTexts(bytes)).join("\n");
 
-    expect(text).toContain("No venue selected.");
+    expect(text).toContain("No venues yet.");
     expect(text).toContain("No vendors or items yet.");
     expect(text).toContain("No priced items yet.");
     expect(text).toContain("No confirmed guests yet");

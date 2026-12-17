@@ -68,6 +68,8 @@ export interface VenuesTable {
   price_menu_vegetarian: number | null;
   price_drinks: number | null;
   drinks_price_mode: DrinksPriceMode;
+  /** Flat fee of a church or City Hall (restaurants are priced per guest). */
+  price: ColumnType<number | null, number | null | undefined, number | null>;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
 }
