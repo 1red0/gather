@@ -846,4 +846,6 @@ export const ro: Record<string, string> = {
   "This invitation does not include a plus-one": "Această invitație nu include un însoțitor",
   "This invitation does not include children": "Această invitație nu include copii",
   "Allow children for this guest before counting them": "Permiteți întâi copiii pentru acest invitat",
+  "Please enter a number from 1 to {max}.": "Vă rugăm să scrieți un număr de la 1 la {max}.",
+  "Shown on their RSVP link; they can change it.": "Apare pe linkul lor de confirmare; îl pot schimba.",
 };

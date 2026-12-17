@@ -108,6 +108,17 @@ describe("children", () => {
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_status: "no", children_count: 0 });
   });
 
+  it("shows the couple's count on the RSVP link, and the guest can change it", async () => {
+    const ana = await addGuest({ name: "Ana Pop", children_allowed: true, children_count: 3 });
+    const token = await linkFor(ana.id);
+    expect(await open(token)).toMatchObject({ children_allowed: true, children_count: 3, answered: false });
+    expect((await answer(token, { status: "yes", children: 1 })).body).toMatchObject({ children_count: 1 });
+    expect(await getGuest(ana.id)).toMatchObject({ children_count: 1 });
+    // Not a whole number: refused.
+    expect((await answer(token, { status: "yes", children: 1.5 })).status).toBe(422);
+    expect((await answer(token, { status: "yes", children: "2" })).status).toBe(422);
+  });
+
   it("are refused on an invitation that does not include them", async () => {
     const dan = await addGuest({ name: "Dan Ion" });
     const token = await linkFor(dan.id);

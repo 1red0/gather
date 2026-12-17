@@ -38,6 +38,15 @@ interface Invitation {
 
 /** Most children one invitation can bring (the server's limit too). */
 const MAX_CHILDREN = 10;
+/** Keeps only digits, at most two of them. */
+const digitsOnly = (value: string) => value.replace(/\D/g, "").slice(0, 2);
+/** A whole number of children from 1 to MAX_CHILDREN, or null. */
+function childrenNumber(value: string): number | null {
+  if (!/^\d+$/.test(value)) return null;
+  const count = Number(value);
+  return count >= 1 && count <= MAX_CHILDREN ? count : null;
+}
+
 /** At least a first and a last name. */
 const FULL_NAME = /^\S+(\s+\S+)+$/;
 
@@ -95,7 +104,7 @@ export function RsvpForm() {
   const [menus, setMenus] = useState<Record<number, string>>({});
   const [saving, setSaving] = useState(false);
   const [bringsChildren, setBringsChildren] = useState<Answer | "">("");
-  const [children, setChildren] = useState("1");
+  const [children, setChildren] = useState("");
   const [bringsPlusOne, setBringsPlusOne] = useState<Answer | "">("");
   const [plusOneName, setPlusOneName] = useState("");
   const [plusOneMenu, setPlusOneMenu] = useState("standard");
@@ -114,9 +123,12 @@ export function RsvpForm() {
           );
         }
         setMenus(Object.fromEntries(loaded.guests.map((guest) => [guest.id, guest.menu_type])));
-        if (loaded.answered && loaded.children_allowed) {
-          setBringsChildren(loaded.children_count ? "yes" : "no");
-          if (loaded.children_count) setChildren(String(loaded.children_count));
+        // The count the couple entered (or the guest's last answer) is filled in; the guest can change it.
+        if (loaded.children_allowed && loaded.children_count) {
+          setBringsChildren("yes");
+          setChildren(String(loaded.children_count));
+        } else if (loaded.answered && loaded.children_allowed) {
+          setBringsChildren("no");
         }
         if (loaded.plus_one) {
           setBringsPlusOne("yes");
@@ -138,7 +150,7 @@ export function RsvpForm() {
     if (!answer || !invitation) return;
     const ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
     const body: Record<string, unknown> = { status: answer, menus, ceremonies };
-    if (invitation.children_allowed) body.children = answer === "yes" && bringsChildren === "yes" ? Number(children) : 0;
+    if (invitation.children_allowed) body.children = answer === "yes" && bringsChildren === "yes" ? (childrenNumber(children) ?? 0) : 0;
     if (invitation.plus_one_allowed) {
       body.plus_one = answer === "yes" && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;
     }
@@ -366,11 +378,20 @@ export function RsvpForm() {
           {bringsChildren === "yes" && (
             <label className="form-field">
               <span>{t("How many children?")}</span>
-              <select value={children} onChange={(event) => setChildren(event.target.value)}>
-                {Array.from({ length: MAX_CHILDREN }, (_, index) => (
-                  <option key={index + 1} value={index + 1}>{index + 1}</option>
-                ))}
-              </select>
+              <input
+                type="text"
+                name="children_count"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                autoComplete="off"
+                maxLength={2}
+                required
+                value={children}
+                onChange={(event) => setChildren(digitsOnly(event.target.value))}
+              />
+              {children !== "" && childrenNumber(children) === null && (
+                <small className="field-hint">{t("Please enter a number from 1 to {max}.", { max: MAX_CHILDREN })}</small>
+              )}
             </label>
           )}
         </fieldset>
@@ -384,7 +405,7 @@ export function RsvpForm() {
           saving ||
           (!fixed && (!status || ceremoniesOf(invitation).some((kind) => !ceremonyAnswers[kind]))) ||
           (status === "yes" && invitation.plus_one_allowed && (!bringsPlusOne || (bringsPlusOne === "yes" && !FULL_NAME.test(plusOneName.trim())))) ||
-          (status === "yes" && invitation.children_allowed && !bringsChildren)
+          (status === "yes" && invitation.children_allowed && (!bringsChildren || (bringsChildren === "yes" && childrenNumber(children) === null)))
         }
       >
         {saving ? t("Sending...") : t("Send my answer")}
