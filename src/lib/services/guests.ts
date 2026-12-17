@@ -130,6 +130,7 @@ interface NewGuestValues {
   children_count?: number;
   plus_one_allowed?: boolean;
   added_by_rsvp?: boolean;
+  notes?: string | null;
 }
 
 const bit = (value: boolean) => (value ? 1 : 0) as 0 | 1;
@@ -344,6 +345,7 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
       children_allowed: input.children_allowed,
       children_count: input.children_count,
       plus_one_allowed: input.plus_one_allowed,
+      notes: input.notes,
     });
     let partnerId: number | null = null;
 
@@ -596,6 +598,7 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     }
     if (!guest.children_allowed) guest.children_count = 0;
     if (update.plus_one_allowed !== undefined) guest.plus_one_allowed = update.plus_one_allowed;
+    if (has("notes")) guest.notes = update.notes ?? null;
     guest.guest_type = targetType;
     guest.guest_side = targetSide;
     if (has("table_id") || special) guest.table_id = tableId;

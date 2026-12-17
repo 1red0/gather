@@ -38,6 +38,9 @@ const paymentFields: FieldConfig[] = [
   { name: "due_date", label: "Next payment due", kind: "date" },
 ];
 
+/** Private notes: only the couple sees them, never a guest. */
+const notesField: FieldConfig = { name: "notes", label: "Private notes", kind: "textarea", wide: true, hint: "Only you see these." };
+
 export type ResourceKey =
   | "guests"
   | "tables"
@@ -115,6 +118,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "children_allowed", label: "May bring children", kind: "checkbox", default: false },
       { name: "children_count", label: "Children coming", kind: "number", integer: true, default: 0 },
       { name: "plus_one_allowed", label: "May bring a plus-one (named on the RSVP link)", kind: "checkbox", default: false },
+      { ...notesField, hint: "Only you see these; never shown on their RSVP link." },
     ],
     partnerFields: [
       { name: "partner_name", label: "Full name", required: true },
@@ -146,6 +150,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "name", label: "Optional name" },
       { name: "table_type", label: "Table type", kind: "select", choices: enumChoices.table_type, default: "guests_10", required: true },
       { name: "capacity", label: "Seat capacity", kind: "number", integer: true, default: 10, required: true },
+      notesField,
     ],
   },
   venues: {
@@ -202,6 +207,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
       { name: "price", label: "Fee (RON)", kind: "number", step: "0.01", hint: "What the church or City Hall charges, if anything. Added to the budget." },
       ...paymentFields,
+      notesField,
     ],
   },
   attires: {
@@ -233,6 +239,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
       ...paymentFields,
+      notesField,
     ],
   },
   decorations: {
@@ -266,6 +273,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "quantity", label: "Quantity", kind: "number", integer: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
       ...paymentFields,
+      notesField,
     ],
   },
   entertainments: {
@@ -297,6 +305,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
       ...paymentFields,
+      notesField,
     ],
   },
   "photo-videos": {
@@ -331,6 +340,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "contact_website", label: "Website", kind: "url", wide: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
       ...paymentFields,
+      notesField,
     ],
   },
   tasks: {

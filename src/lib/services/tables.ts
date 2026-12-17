@@ -14,6 +14,7 @@ export interface TableSummary {
   name: string | null;
   table_type: TableType;
   capacity: number;
+  notes: string | null;
   occupied: number;
   available_seats: number;
 }
@@ -131,6 +132,7 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
 
     const patch: Partial<TableRow> = { table_type: targetType, capacity: expectedCapacity };
     if (changes.name !== undefined) patch.name = changes.name || null;
+    if (changes.notes !== undefined) patch.notes = changes.notes;
     return audited(trx, { action: "update", entity: "tables", refs: [{ table: "tables", id }] }, async () => {
       const updated = await trx.updateTable("tables").set(patch).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
       return { result: (await summarizeTables(trx, [updated]))[0], summary: `Edited ${tableLabel(updated)}` };

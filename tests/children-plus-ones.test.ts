@@ -144,7 +144,7 @@ describe("children", () => {
     const table = (await call("tables", "POST", { body: { table_type: "guests_10" } })).body as Rec;
     await addGuest({ name: "Ana Pop", table_id: table.id, rsvp_status: "yes", children_allowed: true, children_count: 2 });
     const guests = ((await call("exportGuests", "GET")).body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
-    expect(guests[1]).toBe(`Ana Pop,friend,bride,Yes,standard,${table.id},,,,2,,`);
+    expect(guests[1]).toBe(`Ana Pop,friend,bride,Yes,standard,${table.id},,,,2,,,`);
     const seating = ((await call("exportSeating", "GET")).body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(seating[0]).toBe("Table,Table name,Table type,Guest,Menu,RSVP,Children");
     expect(seating[1]).toBe(`${table.id},,guests 10,Ana Pop,standard,Yes,2`);

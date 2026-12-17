@@ -68,6 +68,17 @@ function GuestExtras({ guest }: { guest: ApiRecord }) {
   );
 }
 
+/** The record's private notes, under its first column (tasks show them in their own column). */
+function NoteLine({ notes }: { notes: unknown }) {
+  if (typeof notes !== "string" || !notes) return null;
+  return (
+    <span className="record-note" title={notes}>
+      <span className="visually-hidden">{t("Private notes")}: </span>
+      {notes}
+    </span>
+  );
+}
+
 function Muted({ children }: { children?: string }) {
   return <span className="cell-muted">{children ?? t("Not set")}</span>;
 }
@@ -448,7 +459,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
               <tbody>
                 {filtered.map((record) => (
                   <tr key={record.id} className={record.done ? "is-done" : undefined}>
-                    {config.columns.map(([field, label]) => (
+                    {config.columns.map(([field, label], column) => (
                       <td
                         key={field}
                         data-label={label}
@@ -481,6 +492,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                         ) : (
                           <Cell record={record} field={field} />
                         )}
+                        {column === 0 && resourceKey !== "tasks" && <NoteLine notes={record.notes} />}
                       </td>
                     ))}
                     <td className="cell-actions">
