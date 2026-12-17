@@ -848,4 +848,11 @@ export const ro: Record<string, string> = {
   "Allow children for this guest before counting them": "Permiteți întâi copiii pentru acest invitat",
   "Please enter a number from 1 to {max}.": "Vă rugăm să scrieți un număr de la 1 la {max}.",
   "Shown on their RSVP link; they can change it.": "Apare pe linkul lor de confirmare; îl pot schimba.",
+
+  // ---- One gift per couple --------------------------------------------------
+  "A couple gives one gift: it is recorded on {name}, who brings them. Unlink them to record a separate gift.":
+    "Un cuplu dă un singur dar: se trece la {name}, care îl aduce. Despărțiți-i pentru a trece un dar separat.",
+  "The gift of the couple ({name} included).": "Darul cuplului (inclusiv {name}).",
+  "{name}'s gift will be added to this one when you save.": "Darul lui {name} se adaugă la acesta când salvați.",
+  "A couple's gift is recorded on the guest who brings the plus-one": "Darul unui cuplu se trece la invitatul care vine cu însoțitorul",
 };

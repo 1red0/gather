@@ -52,6 +52,10 @@ export type { Guest } from "./guest-model";
  * - Children are not guests on the list: a guest the couple allows to bring
  *   children holds how many come (`children_count`), and each takes a seat
  *   at that guest's table. Only a guest with `children_allowed` holds any.
+ * - A pair gives one gift, recorded on the guest who brings the plus-one.
+ *   Linking moves the plus-one's amount onto that guest (added to theirs);
+ *   while linked the plus-one has none. Once unlinked, each can have one.
+ *   The bride and groom don't give gifts, so they are left alone.
  * - A single guest with `plus_one_allowed` may name a plus-one on their RSVP
  *   link. That plus-one becomes a guest on the list (`added_by_rsvp`), linked
  *   like any other, and is deleted again when the guest says they come alone
@@ -241,7 +245,17 @@ function linkGuestRecords(guest: Guest, partner: Guest, weddingPartyTableId: num
     partner.plus_one = false;
     partner.partner_id = null;
   }
+  if (!couplePair) moveGiftToHolder(guest, partner);
 }
+
+/** The pair's gift is recorded once, on the guest who brings the plus-one. */
+function moveGiftToHolder(holder: Guest, plusOne: Guest): void {
+  if (plusOne.gift_amount == null) return;
+  holder.gift_amount = (holder.gift_amount ?? 0) + plusOne.gift_amount;
+  plusOne.gift_amount = null;
+}
+
+export const PLUS_ONE_GIFT = "A couple's gift is recorded on the guest who brings the plus-one";
 
 // ---------------------------------------------------------------------------
 // Queries
@@ -554,7 +568,12 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     if (update.name != null) guest.name = update.name;
     if (has("phone")) guest.phone = update.phone ?? null;
     if (update.menu_type != null) guest.menu_type = update.menu_type;
-    if (has("gift_amount")) guest.gift_amount = update.gift_amount ?? null;
+    if (has("gift_amount") && (update.gift_amount ?? null) !== guest.gift_amount) {
+      if (update.gift_amount != null && guest.partner_id === null && !isCoupleType(guest.guest_type) && (await findPartnerOwner(trx, guest.id))) {
+        throw new HttpError(422, PLUS_ONE_GIFT);
+      }
+      guest.gift_amount = update.gift_amount ?? null;
+    }
     if (update.attends_church !== undefined) guest.attends_church = update.attends_church;
     if (update.attends_city_hall !== undefined) guest.attends_city_hall = update.attends_city_hall;
     if (update.children_allowed !== undefined) guest.children_allowed = update.children_allowed;
