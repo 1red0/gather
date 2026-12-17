@@ -163,6 +163,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .venue-main-cell, .venue-detail-list, .venue-contact-list { display: flex; flex-direction: column; gap: 4px; }
 .venue-main-cell strong { color: var(--ink); font-size: 15px; overflow-wrap: anywhere; }
 .venue-main-cell span, .venue-contact-list span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.venue-map-link { width: fit-content; color: var(--forest); font-size: 13px; font-weight: 650; }
 .venue-detail-list > span:not(.venue-mode-badge) { display: flex; flex-direction: column; gap: 1px; color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .venue-detail-list small { color: var(--faint); font-size: 12px; font-weight: 600; }
 .venue-detail-list em { color: var(--faint); font-style: normal; }

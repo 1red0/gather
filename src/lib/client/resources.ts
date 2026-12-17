@@ -168,6 +168,13 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     fields: [
       { name: "name", label: "Venue name", required: true },
       { name: "address", label: "Address", wide: true },
+      {
+        name: "map_url",
+        label: "Map link",
+        kind: "url",
+        wide: true,
+        hint: "Share link from Google Maps or Waze. Guests open it from their RSVP link when this venue hosts the event.",
+      },
       { name: "contact_email", label: "Contact email", kind: "email" },
       { name: "contact_phone", label: "Contact phone", kind: "tel" },
       { name: "contact_website", label: "Website", kind: "url", wide: true },

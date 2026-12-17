@@ -50,6 +50,8 @@ export interface VenuesTable {
   contact_email: string | null;
   contact_phone: string | null;
   contact_website: string | null;
+  /** Map link (http or https), shown to guests when this venue hosts the event. */
+  map_url: ColumnType<string | null, string | null | undefined, string | null>;
   capacity: number | null;
   price_menu_standard: number | null;
   price_menu_vegetarian: number | null;
@@ -123,17 +125,15 @@ export interface SessionsTable {
   expires_at: Millis;
 }
 
-/** The wedding's date, time and place (a single row). */
+/** The wedding's date, time and venue (a single row). */
 export interface EventDetailsTable {
   id: Generated<number>;
   /** ISO date (YYYY-MM-DD). */
   event_date: string | null;
   /** 24-hour time (HH:MM). */
   event_time: string | null;
-  location_name: string | null;
-  location_address: string | null;
-  /** Map link (http or https). */
-  location_url: string | null;
+  /** Where it takes place; name, address and map link come from the venue. */
+  venue_id: number | null;
 }
 
 export interface TasksTable {

@@ -662,4 +662,20 @@ export const ro: Record<string, string> = {
   "{standard} standard, {veg} vegetarian menus": "meniuri: {standard} standard, {veg} vegetariene",
   "Without a table": "Fără masă",
   "has not replied yet": "nu a răspuns încă",
+
+  // ---- Event venue ------------------------------------------------------------
+  "Choose a venue": "Alege o locație",
+  "The address and map link come from the venue.": "Adresa și linkul hărții vin de la locație.",
+  "Edit them on the Venues page.": "Le poți modifica la Locații.",
+  "Add a venue first.": "Adaugă întâi o locație.",
+  "This venue has no address or map link yet. Add them on the Venues page so guests can find it.":
+    "Locația nu are încă adresă sau link de hartă. Adaugă-le la Locații ca invitații să o găsească.",
+  "This venue has no map link; guests get a map search for its address.":
+    "Locația nu are link de hartă; invitații primesc o căutare pe hartă după adresă.",
+  "Not saved yet.": "Nesalvat încă.",
+  "Share link from Google Maps or Waze. Guests open it from their RSVP link when this venue hosts the event.":
+    "Linkul de distribuire din Google Maps sau Waze. Invitații îl deschid din linkul de răspuns când nunta are loc aici.",
+  "Selected venue does not exist": "Locația aleasă nu există",
+  "venue id": "locație",
+  "map url": "link hartă",
 };

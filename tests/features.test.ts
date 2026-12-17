@@ -224,41 +224,58 @@ describe("RSVP links", () => {
     expect(reset.body.rsvp_responded_at).toBeNull();
   });
 
-  it("shows the event's date, time and place on the link, before and after answering", async () => {
+  it("shows the event's date, time and venue on the link, before and after answering", async () => {
     expect((await call("event", "GET")).body).toEqual({
       event_date: null,
       event_time: null,
+      venue_id: null,
       location_name: null,
       location_address: null,
       location_url: null,
     });
-    const details = {
-      event_date: "2027-09-11",
-      event_time: "17:00",
+    // The place is a venue, with its own map link.
+    expect((await call("venues", "POST", { body: { name: "Hall", map_url: "javascript:alert(1)" } })).status).toBe(422);
+    const venue = await call("venues", "POST", {
+      body: { name: "Grand Ballroom", address: "Str. Florilor 1, Brașov", map_url: "https://maps.app.goo.gl/abc123" },
+    });
+    expect(venue.body.map_url).toBe("https://maps.app.goo.gl/abc123");
+    const venueId = venue.body.id as number;
+
+    const details = { event_date: "2027-09-11", event_time: "17:00", venue_id: venueId };
+    expect((await call("event", "PUT", { body: { ...details, venue_id: 9999 } })).status).toBe(422);
+    expect((await call("event", "PUT", { body: { ...details, event_time: "5pm" } })).status).toBe(422);
+    expect((await call("event", "PUT", { body: { ...details, location_name: "x" } })).status).toBe(422);
+    const expected = {
+      ...details,
       location_name: "Grand Ballroom",
       location_address: "Str. Florilor 1, Brașov",
       location_url: "https://maps.app.goo.gl/abc123",
     };
-    expect((await call("event", "PUT", { body: { ...details, location_url: "javascript:alert(1)" } })).status).toBe(422);
-    expect((await call("event", "PUT", { body: { ...details, event_time: "5pm" } })).status).toBe(422);
-    expect((await call("event", "PUT", { body: { ...details, extra: 1 } })).status).toBe(422);
     const saved = await call("event", "PUT", { body: details });
     expect(saved.status).toBe(200);
-    expect(saved.body).toEqual(details);
+    expect(saved.body).toEqual(expected);
     // Saving again updates the same single row.
     const moved = await call("event", "PUT", { body: { ...details, event_time: "18:30" } });
     expect(moved.body.event_time).toBe("18:30");
-    expect((await history()).map((entry) => entry.summary)).toEqual(["Edited the event details", "Edited the event details"]);
+    expect((await history()).slice(0, 2).map((entry) => entry.summary)).toEqual(["Edited the event details", "Edited the event details"]);
+
+    // Editing the venue changes what guests see.
+    await call("venue", "PATCH", { params: { id: String(venueId) }, body: { address: "Str. Lalelelor 2, Brașov" } });
 
     const guest = await addGuest({ name: "Ioana" });
     const { token } = (await call("rsvpLink", "POST", { params: { id: String(guest.id) } })).body as { token: string };
     cookieJar.clear();
     const before = await call("publicRsvp", "GET", { params: { token } });
-    expect(before.body.event).toEqual({ ...details, event_time: "18:30" });
+    expect(before.body.event).toEqual({ ...expected, event_time: "18:30", location_address: "Str. Lalelelor 2, Brașov" });
     const after = await call("publicRsvp", "POST", { params: { token }, body: { status: "yes", menus: {} } });
-    expect(after.body.event.location_url).toBe(details.location_url);
-    // Signed out, the event details themselves stay private.
+    expect(after.body.event.location_url).toBe("https://maps.app.goo.gl/abc123");
+    // Signed out, the planner's own event endpoint stays private.
     expect((await call("event", "GET")).status).toBe(401);
+
+    // Deleting the venue leaves the date and time, without a place.
+    await call("login", "POST", { body: TEST_USER });
+    expect((await call("venue", "DELETE", { params: { id: String(venueId) } })).status).toBe(200);
+    expect((await call("event", "GET")).body).toMatchObject({ event_time: "18:30", venue_id: null, location_name: null });
   });
 
   it("rejects unknown links and slows down guessing", async () => {

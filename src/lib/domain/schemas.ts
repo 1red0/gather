@@ -162,9 +162,17 @@ export type TableUpdate = z.infer<typeof tableUpdateSchema>;
 // Vendors and items
 // ---------------------------------------------------------------------------
 
+/** A web link guests may open: only http(s), so it can't run script. */
+const optionalMapUrl = z
+  .url({ protocol: /^https?$/, error: "The map link must start with http:// or https://" })
+  .max(2000)
+  .nullish()
+  .transform((value) => value ?? null);
+
 const venueShape = {
   name: requiredText,
   address: optionalText,
+  map_url: optionalMapUrl,
   contact_email: optionalEmail,
   contact_phone: optionalText,
   contact_website: optionalText,
@@ -245,8 +253,6 @@ export const taskUpdateSchema = z.strictObject(updateShape(taskShape));
 // Event details: replaced as a whole (PUT), so no field is left unset.
 // ---------------------------------------------------------------------------
 
-const eventText = (max: number) => z.string().trim().max(max).nullish().transform((value) => value || null);
-
 export const eventDetailsSchema = z.strictObject({
   event_date: optionalDate,
   event_time: z
@@ -254,14 +260,7 @@ export const eventDetailsSchema = z.strictObject({
     .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must look like 16:30")
     .nullish()
     .transform((value) => value ?? null),
-  location_name: eventText(200),
-  location_address: eventText(500),
-  // Shown as a link to guests: only plain web addresses are accepted.
-  location_url: z
-    .url({ protocol: /^https?$/, error: "The map link must start with http:// or https://" })
-    .max(2000)
-    .nullish()
-    .transform((value) => value ?? null),
+  venue_id: optionalId,
 });
 export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
 

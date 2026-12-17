@@ -12,8 +12,8 @@ Besides guests, tables and vendors it has:
 - **Budget**: estimated costs, what is paid and still owed per vendor (with due
   dates), and money gifts from guests against the total.
 - **To-do** list with deadlines; the dashboard shows what is coming up.
-- **The event**: date, time and location (with a map link), shown on every
-  RSVP link before and after the guest answers.
+- **The event**: date, time and venue (its address and map link come from the
+  Venues page), shown on every RSVP link before and after the guest answers.
 - **RSVP links**: each invitation gets a private link where guests answer and
   pick their menu, without an account.
 - **History**: every change with who made it, and an Undo button.
@@ -150,7 +150,7 @@ they answer 401. `POST /api/auth/logout` ends the session and
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Vendors also take `amount_paid` and `due_date` (YYYY-MM-DD). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
-| Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM, `location_name`, `location_address`, `location_url` http(s); all replaced at once) |
+| Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM, `venue_id`; all replaced at once). The location (name, address, map link) is read from the venue, which has a `map_url` (http/https). |
 | History | `GET /history` (newest first), `POST /history/{id}/undo` |
 | RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}` (`{ "status": "yes" \| "no", "menus": { "<guest id>": "vegetarian" } }`); the answer includes the event details |
 | Exports | `GET /export/guests`, `GET /export/seating` (CSV) |

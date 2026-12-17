@@ -4,6 +4,8 @@ import { locale, t } from "@/lib/i18n";
 export interface EventDetails {
   event_date: string | null;
   event_time: string | null;
+  /** Only on the planner's own API; RSVP links get the place itself. */
+  venue_id?: number | null;
   location_name: string | null;
   location_address: string | null;
   location_url: string | null;

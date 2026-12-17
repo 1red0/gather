@@ -239,5 +239,29 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.dropTable("event_details").ifExists().execute();
       },
     },
+
+    // The event's location is one of the venues; venues get a map link.
+    "2026_12_17_0005_event_venue": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("venues").addColumn("map_url", "text").execute();
+        await db.schema
+          .alterTable("event_details")
+          .addColumn("venue_id", "integer", (col) => col.references("venues.id").onDelete("set null"))
+          .execute();
+        for (const column of ["location_name", "location_address", "location_url"]) {
+          await db.schema.alterTable("event_details").dropColumn(column).execute();
+        }
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        for (const column of ["location_name", "location_address", "location_url"]) {
+          await db.schema.alterTable("event_details").addColumn(column, "text").execute();
+        }
+        await db.schema.alterTable("event_details").dropColumn("venue_id").execute();
+        await db.schema.alterTable("venues").dropColumn("map_url").execute();
+      },
+    },
   };
 }

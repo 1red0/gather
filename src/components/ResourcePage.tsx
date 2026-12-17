@@ -84,6 +84,11 @@ function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
         <div className="venue-main-cell">
           <strong>{venue.name}</strong>
           <span>{venue.address || t("Address not set")}</span>
+          {/^https?:\/\//i.test(String(venue.map_url ?? "")) && (
+            <a className="venue-map-link" href={venue.map_url} target="_blank" rel="noopener noreferrer">
+              {t("Open in maps")} ↗
+            </a>
+          )}
         </div>
       );
     case "capacity":
