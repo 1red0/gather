@@ -1,0 +1,187 @@
+/**
+ * The budget PDF: it opens, holds the same figures as the Budget page,
+ * keeps Romanian diacritics, follows the chosen language and currency, and
+ * spreads long reports over several pages with numbered footers.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { PDFDocument } from "pdf-lib";
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { ApiRecord } from "@/lib/client/api";
+import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpensesPdf, type ExpensesPdfInput } from "@/lib/client/expenses-pdf";
+import { setCurrentLang } from "@/lib/i18n";
+
+const fontDir = path.resolve(import.meta.dirname, "../public/fonts");
+const fonts = {
+  regular: fs.readFileSync(path.join(fontDir, "DejaVuSans.ttf")),
+  bold: fs.readFileSync(path.join(fontDir, "DejaVuSans-Bold.ttf")),
+};
+
+const ron = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
+const eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+const formatRon = (value: number) => ron.format(value);
+const ronText = (value: number) => plain(formatRon(value));
+
+const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
+
+function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
+  return {
+    guests: [
+      record({ id: 1, name: "Ștefan Țurcanu", rsvp_status: "yes", menu_type: "standard", gift_amount: 1000 }),
+      record({ id: 2, name: "Ana", rsvp_status: "yes", menu_type: "vegetarian" }),
+      record({ id: 3, name: "Mihai", rsvp_status: "pending", menu_type: "standard" }),
+    ],
+    tables: [],
+    venues: [
+      record({
+        id: 7,
+        name: "Conacul Bălănești",
+        price_menu_standard: 300,
+        price_menu_vegetarian: 250,
+        price_drinks: 100,
+        drinks_price_mode: "fixed_open_bar",
+        amount_paid: 500,
+        due_date: "2027-05-01",
+      }),
+    ],
+    attires: [record({ id: 1, attire_type: "bride", description: "Rochie de mireasă cu dantelă", price: 4000, amount_paid: 4000 })],
+    decorations: [record({ id: 1, name: "Lumânări", price: 20, quantity: 10 })],
+    entertainments: [record({ id: 1, type: "dj", description: "DJ\tnight\nset", price: null })],
+    "photo-videos": [record({ id: 1, type: "photo", description: "Fotograf", price: 3000, amount_paid: 1000, due_date: "2027-03-01" })],
+    tasks: [],
+    ...overrides,
+  } as PlannerData;
+}
+
+function input(data: PlannerData, formatMoney = formatRon, venueId = "7"): ExpensesPdfInput {
+  const report = buildExpenseReport(data, venueId, formatMoney);
+  return {
+    report,
+    payments: buildPaymentReport(data, report),
+    gifts: buildGiftSummary(data, report),
+    formatMoney,
+    confirmedCount: data.guests.filter((guest) => guest.rsvp_status === "yes").length,
+    rateNote: "Sume în RON. Curs EUR/RON: 1 EUR = 4.9765 RON",
+    eventLine: "sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
+    generatedOn: "2026-12-17",
+  };
+}
+
+/** Amounts as they read back from the PDF. */
+const plain = (value: string) => value.replace(/[\u00a0\u202f]/g, " ");
+
+/** The text of each page, as a PDF reader extracts it. */
+async function pageTexts(bytes: Uint8Array): Promise<string[]> {
+  const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false });
+  const pdf = await task.promise;
+  const pages: string[] = [];
+  for (let number = 1; number <= pdf.numPages; number++) {
+    const content = await (await pdf.getPage(number)).getTextContent();
+    // Non-breaking spaces (used in amounts) read back as plain spaces.
+    pages.push(content.items.map((item) => ("str" in item ? item.str : "")).join("\n").replace(/[\u00a0\u202f]/g, " "));
+  }
+  await task.destroy();
+  return pages;
+}
+
+afterEach(() => setCurrentLang("ro"));
+
+describe("budget PDF", () => {
+  it("is a valid A4 PDF with the page's totals, in Romanian with diacritics", async () => {
+    setCurrentLang("ro");
+    const data = plannerData();
+    const pdfInput = input(data);
+    const bytes = await buildExpensesPdf(pdfInput, fonts);
+
+    expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe("%PDF-");
+    const parsed = await PDFDocument.load(bytes);
+    expect(parsed.getTitle()).toBe("Bugetul nunții");
+    const { width, height } = parsed.getPage(0).getSize();
+    expect([Math.round(width), Math.round(height)]).toEqual([595, 842]);
+
+    const text = (await pageTexts(bytes)).join("\n");
+    // Venue: 300 + 250 menus + 2 × 100 drinks = 750; attire 4000; decor 200; photo 3000.
+    expect(pdfInput.report.total).toBe(7950);
+    for (const expected of [
+      "Bugetul nunții",
+      "Generat pe",
+      "sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
+      "Total estimat",
+      ronText(7950),
+      "Plătit până acum",
+      ronText(5500),
+      "Rămas de plată",
+      ronText(2450),
+      ronText(1000),
+      "Estimare locație: Conacul Bălănești, pentru 2 invitați care au confirmat.",
+      "Rochie de mireasă cu dantelă",
+      "Lumânări",
+      "Pagina 1 din",
+    ]) {
+      expect(text).toContain(expected);
+    }
+    // Every category of the breakdown, with its share of the total.
+    expect(text).toContain("Ținute");
+    expect(text).toContain("Fără preț");
+    expect(text).toContain("50%");
+    // Line breaks and tabs in user text are flattened.
+    expect(text).toContain("DJ night set");
+  });
+
+  it("follows the language and the currency shown on the page", async () => {
+    setCurrentLang("en");
+    const rate = 5;
+    const formatEur = (value: number) => eur.format(value / rate);
+    const bytes = await buildExpensesPdf(input(plannerData(), formatEur), fonts);
+    const text = (await pageTexts(bytes)).join("\n");
+
+    expect((await PDFDocument.load(bytes)).getTitle()).toBe("Wedding budget");
+    for (const expected of ["Wedding budget", "Estimated total", "Cost breakdown", "Payments", "Cost details", "Page 1 of", plain(formatEur(7950))]) {
+      expect(text).toContain(expected);
+    }
+    expect(text).not.toContain("RON 7");
+    expect(text).not.toContain("Bugetul");
+  });
+
+  it("works with no venue and no data at all", async () => {
+    setCurrentLang("en");
+    const empty = plannerData({ guests: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [] });
+    const bytes = await buildExpensesPdf({ ...input(empty, formatRon, ""), eventLine: null }, fonts);
+    const text = (await pageTexts(bytes)).join("\n");
+
+    expect(text).toContain("No venue selected.");
+    expect(text).toContain("No vendors or items yet.");
+    expect(text).toContain("No priced items yet.");
+    expect(text).toContain("No confirmed guests yet");
+  });
+
+  it("spreads long reports over pages, repeating table headers and numbering pages", async () => {
+    setCurrentLang("en");
+    const decorations = Array.from({ length: 120 }, (_, index) =>
+      record({ id: index + 1, name: `Decor item ${index + 1} ${"with a rather long description ".repeat(index % 3)}`, price: 10, quantity: 2 }),
+    );
+    const bytes = await buildExpensesPdf(input(plannerData({ decorations })), fonts);
+    const pages = await pageTexts(bytes);
+
+    expect(pages.length).toBeGreaterThan(3);
+    pages.forEach((page, index) => expect(page).toContain(`Page ${index + 1} of ${pages.length}`));
+    // Every item is present exactly once in each of the two item tables.
+    const all = pages.join("\n");
+    expect(all.match(/Decor item 120\b/g)).toHaveLength(2);
+    // Continued tables repeat their header on the next page.
+    expect(pages.slice(1).every((page) => page.includes("Item"))).toBe(true);
+  });
+
+  it("does not fail on characters the font lacks or on very long words", async () => {
+    setCurrentLang("ro");
+    const decorations = [record({ id: 1, name: `🎉 Baloane ${"x".repeat(300)}`, price: 5, quantity: 1 })];
+    const bytes = await buildExpensesPdf(input(plannerData({ decorations })), fonts);
+    const text = (await pageTexts(bytes)).join("");
+    expect(text).toContain("Baloane");
+    expect(text.replace(/\s/g, "")).toContain("x".repeat(300));
+  });
+});

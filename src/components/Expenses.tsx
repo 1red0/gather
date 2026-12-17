@@ -1,17 +1,75 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 import Link from "next/link";
 
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
-import { daysUntil, dueLabel, formatDate } from "@/lib/client/format";
+import { api } from "@/lib/client/api";
+import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
-import { usePlanner, type Currency } from "./PlannerContext";
+import { longDate, type EventDetails } from "./EventInfo";
+import { usePlanner, type Currency, type ExchangeRate } from "./PlannerContext";
+import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
 
 const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProperties;
+
+function rateNoteText(exchangeRate: ExchangeRate): string {
+  return exchangeRate.source === "Frankfurter"
+    ? t("EUR/RON rate: 1 EUR = {rate} RON · Frankfurter · {date}", { rate: exchangeRate.rate.toFixed(4), date: String(exchangeRate.date) })
+    : t("Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.", { rate: exchangeRate.rate.toFixed(2) });
+}
+
+/** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
+function ExportPdfButton({ data }: { data: PlannerData | null }) {
+  const { formatMoney, venueId, currency, exchangeRate } = usePlanner();
+  const showToast = useToast();
+  const [busy, setBusy] = useState(false);
+
+  const exportPdf = async () => {
+    if (!data) return;
+    setBusy(true);
+    try {
+      // Loaded on demand: the PDF library is only needed for this button.
+      const [{ downloadExpensesPdf }, event] = await Promise.all([
+        import("@/lib/client/expenses-pdf"),
+        // Only for the header; the export works without it.
+        api<EventDetails>("/api/v1/event").catch(() => null),
+      ]);
+      const report = buildExpenseReport(data, venueId, formatMoney);
+      const payments = buildPaymentReport(data, report);
+      const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
+      const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
+        .filter(Boolean)
+        .join(" ");
+      await downloadExpensesPdf({
+        report,
+        payments,
+        gifts: buildGiftSummary(data, report),
+        formatMoney,
+        confirmedCount: data.guests.filter((guest) => guest.rsvp_status === "yes").length,
+        rateNote: `${t("Amounts in {currency}.", { currency })} ${rateNoteText(exchangeRate)}`,
+        eventLine: [when, place].filter(Boolean).join(" · ") || null,
+        generatedOn: todayIso(),
+      });
+    } catch (error) {
+      console.error("PDF export failed:", error);
+      showToast(t("Could not create the PDF. Please try again."), true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="heading-actions no-print">
+      <button className="button button-primary" type="button" disabled={!data || busy} onClick={exportPdf}>
+        {busy ? t("Creating PDF...") : t("Export PDF")}
+      </button>
+    </div>
+  );
+}
 
 function ExpensesContent({ data }: { data: PlannerData }) {
   const { formatMoney, venueId, setVenueId, currency, setCurrency, exchangeRate } = usePlanner();
@@ -21,10 +79,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
   const maxAmount = Math.max(1, ...report.categories.map((category) => category.amount));
   const confirmedCount = data.guests.filter((guest) => guest.rsvp_status === "yes").length;
   const pricedLines = report.rows.filter((row) => row.amount != null).length;
-  const rateNote =
-    exchangeRate.source === "Frankfurter"
-      ? t("EUR/RON rate: 1 EUR = {rate} RON · Frankfurter · {date}", { rate: exchangeRate.rate.toFixed(4), date: String(exchangeRate.date) })
-      : t("Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.", { rate: exchangeRate.rate.toFixed(2) });
+  const rateNote = rateNoteText(exchangeRate);
 
   return (
     <>
@@ -266,6 +321,7 @@ export function Expenses() {
           <h1 id="expenses-title">{t("Budget")}</h1>
           <p className="page-description">{t("Estimated costs from your vendors and guest menus, what is paid, and what is still owed.")}</p>
         </div>
+        <ExportPdfButton data={data} />
       </div>
       <div className="insight-content">
         {error ? <div className="report-error">{error}</div> : data ? <ExpensesContent data={data} /> : <div className="loading-state">{t("Gathering the details...")}</div>}
