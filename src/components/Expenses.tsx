@@ -24,7 +24,7 @@ function rateNoteText(exchangeRate: ExchangeRate): string {
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
 function ExportPdfButton({ data }: { data: PlannerData | null }) {
-  const { formatMoney, venueId, currency, exchangeRate } = usePlanner();
+  const { venueId, exchangeRate } = usePlanner();
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
 
@@ -33,12 +33,13 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
     setBusy(true);
     try {
       // Loaded on demand: the PDF library is only needed for this button.
-      const [{ downloadExpensesPdf }, event] = await Promise.all([
+      const [{ downloadExpensesPdf, formatRon }, event] = await Promise.all([
         import("@/lib/client/expenses-pdf"),
         // Only for the header; the export works without it.
         api<EventDetails>("/api/v1/event").catch(() => null),
       ]);
-      const report = buildExpenseReport(data, venueId, formatMoney);
+      // The PDF shows RON and EUR side by side, whatever the page shows.
+      const report = buildExpenseReport(data, venueId, formatRon);
       const payments = buildPaymentReport(data, report);
       const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
       const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
@@ -48,9 +49,9 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
         report,
         payments,
         gifts: buildGiftSummary(data, report),
-        formatMoney,
+        ronPerEur: exchangeRate.rate,
         confirmedCount: data.guests.filter((guest) => guest.rsvp_status === "yes").length,
-        rateNote: `${t("Amounts in {currency}.", { currency })} ${rateNoteText(exchangeRate)}`,
+        rateNote: rateNoteText(exchangeRate),
         eventLine: [when, place].filter(Boolean).join(" · ") || null,
         generatedOn: todayIso(),
       });
