@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { Kysely, PostgresDialect, SqliteDialect } from "kysely";
+import { Kysely, PostgresDialect, SqliteDialect, sql } from "kysely";
 import { Migrator, type MigrationResultSet } from "kysely/migration";
 
 import { resolveDatabaseConfig, type DatabaseConfig, type DialectName } from "./config";
@@ -51,6 +51,38 @@ export async function migrateToLatest(db: DB, dialect: DialectName): Promise<Mig
   return migrator.migrateToLatest();
 }
 
+/**
+ * True when every known migration is already recorded. Checked without a
+ * lock, so the usual case (nothing to do) never touches the migration lock.
+ */
+async function isUpToDate(db: DB, dialect: DialectName): Promise<boolean> {
+  try {
+    const { rows } = await sql<{ name: string }>`select name from kysely_migration`.execute(db);
+    const applied = new Set(rows.map((row) => row.name));
+    return Object.keys(buildMigrations(dialect)).every((name) => applied.has(name));
+  } catch {
+    return false; // No migration table yet.
+  }
+}
+
+/**
+ * Brings the schema up to date. On Postgres the migration runs over the
+ * direct connection (`DATABASE_URL_UNPOOLED`) when there is one: Kysely's
+ * migration lock is a session-level advisory lock, which a transaction-mode
+ * pooler such as Neon's pgbouncer can leave held forever.
+ */
+async function ensureMigrated(db: DB, config: DatabaseConfig): Promise<void> {
+  if (await isUpToDate(db, config.dialect)) return;
+  const direct = config.dialect === "postgres" ? process.env.DATABASE_URL_UNPOOLED?.trim() : undefined;
+  const migrationDb = direct ? createDb({ ...config, location: direct }) : db;
+  try {
+    const { error } = await migrateToLatest(migrationDb, config.dialect);
+    if (error) throw error;
+  } finally {
+    if (migrationDb !== db) await migrationDb.destroy();
+  }
+}
+
 interface DbState {
   db: DB;
   ready: Promise<DB>;
@@ -61,7 +93,7 @@ const globalForDb = globalThis as typeof globalThis & { __weddingPlannerDb?: DbS
 
 /**
  * The application's single database handle. The schema is migrated on first
- * use (Kysely's migrator takes a lock, so concurrent cold starts are safe);
+ * use when migrations are pending (see ensureMigrated);
  * set `DATABASE_AUTO_MIGRATE=false` to only migrate with `pnpm db:migrate`.
  */
 export function getDb(): Promise<DB> {
@@ -70,10 +102,7 @@ export function getDb(): Promise<DB> {
     const db = createDb(config);
     const autoMigrate = process.env.DATABASE_AUTO_MIGRATE !== "false";
     const ready = autoMigrate
-      ? migrateToLatest(db, config.dialect).then(({ error }) => {
-          if (error) throw error;
-          return db;
-        })
+      ? ensureMigrated(db, config).then(() => db)
       : Promise.resolve(db);
     ready.catch(() => {
       // Let the next request try again instead of caching the failure.
