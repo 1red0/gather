@@ -210,8 +210,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
         const nowCouple = isCouple(value);
         if (nowCouple) next.guest_side = "none";
         else if (next.guest_side === "none") next.guest_side = "";
-        // A new godparent usually comes to both ceremonies; it can be unticked.
-        if (!editing && value === "godparent") {
+        // The couple and godparents always come to both ceremonies.
+        if (isSpecialGuest(value)) {
           next.attends_church = true;
           next.attends_city_hall = true;
         }
@@ -236,7 +236,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (isGuests && field.name === "table_id") return tableValue;
     if (isGuests && field.name === "guest_side" && couple) return "none";
     if (isGuests && field.name === "plus_one") return bringsPlusOne;
-    if (isGuests && CEREMONY_FIELDS.has(field.name) && couple) return true;
+    if (isGuests && CEREMONY_FIELDS.has(field.name) && special) return true;
     if (config.key === "tables" && field.name === "capacity") return String(fixedCapacity);
     return values[field.name] ?? "";
   }
@@ -246,7 +246,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (isGuests && field.name === "guest_type") return editing && isCouple(record?.guest_type);
     if (isGuests && field.name === "table_id") return special;
     if (isGuests && field.name === "plus_one") return couple;
-    if (isGuests && CEREMONY_FIELDS.has(field.name)) return couple;
+    if (isGuests && CEREMONY_FIELDS.has(field.name)) return special;
     if (config.key === "tables" && field.name === "capacity") return true;
     return false;
   }
@@ -352,8 +352,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
                       ))}
                   </div>
                   <small className="field-hint">
-                    {couple
-                      ? t("The bride and groom are at both ceremonies.")
+                    {special
+                      ? t("The bride, groom and godparents are at both ceremonies.")
                       : t("Everyone comes to the restaurant. A plus-one comes along to the ceremonies.")}
                   </small>
                 </div>

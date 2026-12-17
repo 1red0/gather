@@ -85,6 +85,23 @@ h1 { font-size: 38px; line-height: 1.1; }
 .event-line > div { display: grid; gap: 3px; }
 .event-place-title { margin: 0; color: var(--forest); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .invitation-places { display: grid; gap: 10px; }
+/* One colour and drawing per place: green restaurant, purple church, blue City Hall. */
+.place-icon { width: 30px; height: 30px; flex: 0 0 auto; display: inline-grid; place-items: center; border-radius: 50%; }
+.place-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.place-restaurant { color: #4f6b51; background: #e3efdb; }
+.place-church { color: #6b4f86; background: #ece3f6; }
+.place-city_hall { color: #45598a; background: #e2e9f7; }
+.event-place-title { display: flex; align-items: center; gap: 10px; }
+.event-info.is-church { background: #f6f2fa; }
+.event-info.is-city_hall { background: #f1f4fb; }
+.event-slot legend { display: flex; align-items: center; gap: 10px; }
+.event-slot { padding-left: 14px !important; border-left: 4px solid transparent !important; }
+.event-slot.is-restaurant { border-left-color: #b9d3ab !important; }
+.event-slot.is-church { border-left-color: #cdb8e3 !important; }
+.event-slot.is-city_hall { border-left-color: #b3c3e6 !important; }
+.ceremony-guests-heading h2 { display: flex; align-items: center; gap: 10px; }
+.ceremony-guests.is-church { border-top: 4px solid #cdb8e3; }
+.ceremony-guests.is-city_hall { border-top: 4px solid #b3c3e6; }
 .rsvp-done .invitation-places { justify-self: stretch; }
 .event-when { font-weight: 650; }
 .event-when::first-letter { text-transform: uppercase; }

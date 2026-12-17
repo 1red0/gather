@@ -7,7 +7,7 @@ import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
 
 import { CeremonyGuests } from "./CeremonyGuests";
-import { InvitationPlaces, type EventDetails, type InvitationPlace } from "./EventInfo";
+import { InvitationPlaces, PlaceIcon, type EventDetails, type InvitationPlace } from "./EventInfo";
 import { useToast } from "./Toast";
 
 interface Ceremony {
@@ -171,8 +171,11 @@ export function EventSettings() {
                 const options = venues.filter((item) => typeOf(item) === slot || String(item.id) === form[slot].venue_id);
                 const venue = venueOf(slot);
                 return (
-                  <fieldset key={slot} className="event-slot">
-                    <legend>{t(title)}</legend>
+                  <fieldset key={slot} className={`event-slot is-${slot}`}>
+                    <legend>
+                      <PlaceIcon kind={slot} />
+                      {t(title)}
+                    </legend>
                     <p className="field-hint">{t(who)}</p>
                     <div className="form-grid">
                       <label className="form-field">

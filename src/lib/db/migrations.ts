@@ -323,8 +323,21 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
     },
 
+    // Godparents, like the couple, always attend both ceremonies.
+    "2026_12_17_0008_godparents_at_ceremonies": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        const yes = sql.raw(dialect === "postgres" ? "true" : "1");
+        await sql`UPDATE guests SET attends_church = ${yes}, attends_city_hall = ${yes} WHERE guest_type IN ('bride', 'groom', 'godparent')`.execute(db);
+      },
+
+      async down() {
+        // Nothing to undo: the ticks stay.
+      },
+    },
+
     // The budget adds every venue: churches and City Halls get a flat fee.
-    "2026_12_17_0008_venue_fee": {
+    "2026_12_17_0009_venue_fee": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
         await db.schema.alterTable("venues").addColumn("price", "double precision").execute();
