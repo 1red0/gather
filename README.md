@@ -192,7 +192,7 @@ them their own (Neon can create a database branch for each preview).
 
 ## Versions and releases
 
-The version only goes up when a PR is merged into `main`. Once CI passes, the merge gets a version tag (`vX.Y.Z`), a GitHub Release, and the same version in `package.json` (committed to `main` as "Release vX.Y.Z"). The first release is `v0.1.0`.
+The version only goes up when a PR is merged into `main`. Once CI passes, the merge gets a version tag (`vX.Y.Z`), a GitHub Release listing the merged PRs, and the same version in `package.json` (committed to `main` as "Release vX.Y.Z"). PRs merged close together share one release, which takes the biggest bump among them.
 
 | Merged PR | Bump |
 | --- | --- |
