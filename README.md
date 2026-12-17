@@ -96,7 +96,7 @@ again since.
 
 ## Run it locally
 
-Requirements: Node.js 22+ and pnpm.
+Requirements: Node.js 26 and pnpm.
 
 ```bash
 pnpm install
