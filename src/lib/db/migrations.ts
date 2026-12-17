@@ -296,5 +296,31 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("venues").dropColumn("venue_type").execute();
       },
     },
+
+    // A plus-one now always follows their guest to the ceremonies: pairs
+    // ticked differently are ticked for whatever either one was ticked for.
+    // Guests answer for each ceremony on their own (yes / no, empty = no answer).
+    "2026_12_17_0007_ceremony_pairs_and_answers": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("guests").addColumn("church_answer", "text").execute();
+        await db.schema.alterTable("guests").addColumn("city_hall_answer", "text").execute();
+        const yes = sql.raw(dialect === "postgres" ? "true" : "1");
+        for (const column of ["attends_church", "attends_city_hall"]) {
+          const col = sql.ref(column);
+          await sql`UPDATE guests SET ${col} = ${yes} WHERE ${col} <> ${yes} AND (
+            EXISTS (SELECT 1 FROM guests AS other WHERE other.partner_id = guests.id AND other.${col} = ${yes})
+            OR EXISTS (SELECT 1 FROM guests AS other WHERE other.id = guests.partner_id AND other.${col} = ${yes})
+          )`.execute(db);
+        }
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        // The ticks stay; only the answers go.
+        await db.schema.alterTable("guests").dropColumn("city_hall_answer").execute();
+        await db.schema.alterTable("guests").dropColumn("church_answer").execute();
+      },
+    },
   };
 }

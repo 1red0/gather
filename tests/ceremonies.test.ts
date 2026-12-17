@@ -161,27 +161,43 @@ describe("who attends which ceremony", () => {
     expect((await addGuest({ name: "Nașa", guest_type: "godparent", attends_church: false })).attends_church).toBe(false);
   });
 
-  it("sets each guest on their own, and a new plus-one starts with the guest's choice", async () => {
+  it("brings a plus-one along to every ceremony their guest attends, and back", async () => {
     const dan = await addGuest({ name: "Dan", attends_church: true, plus_one: true, partner: { name: "Ana", menu_type: "vegetarian" } });
     const ana = await getGuest(dan.partner_id as number);
     expect(dan).toMatchObject({ attends_church: true, attends_city_hall: false });
     expect(ana).toMatchObject({ attends_church: true, attends_city_hall: false });
 
-    // Individually: changing Dan leaves Ana as she is.
+    // Changing either one changes both.
     await patchGuest(dan.id, { attends_city_hall: true, attends_church: false });
     expect(await getGuest(dan.id)).toMatchObject({ attends_church: false, attends_city_hall: true });
-    expect(await getGuest(ana.id)).toMatchObject({ attends_church: true, attends_city_hall: false });
+    expect(await getGuest(ana.id)).toMatchObject({ attends_church: false, attends_city_hall: true });
+    await patchGuest(ana.id, { attends_church: true });
+    expect(await getGuest(dan.id)).toMatchObject({ attends_church: true, attends_city_hall: true });
+    await patchGuest(ana.id, { attends_city_hall: false, attends_church: false });
+    expect(await getGuest(dan.id)).toMatchObject({ attends_church: false, attends_city_hall: false });
     // Other edits leave the ceremonies alone.
+    await patchGuest(dan.id, { attends_city_hall: true });
     await patchGuest(dan.id, { name: "Dan P." });
-    expect(await getGuest(dan.id)).toMatchObject({ name: "Dan P.", attends_city_hall: true });
+    expect(await getGuest(ana.id)).toMatchObject({ attends_city_hall: true });
     expect((await patchGuest(dan.id, { attends_church: null })).status).toBe(422);
     expect((await patchGuest(dan.id, { attends_church: "yes" })).status).toBe(422);
 
-    // A plus-one added later takes the guest's current choice.
+    // A plus-one added later takes the guest's choice.
     const solo = await addGuest({ name: "Vlad", attends_city_hall: true });
     const paired = await call("partner", "PATCH", { params: { id: String(solo.id) }, body: { new_partner: { name: "Irina", menu_type: "standard" } } });
     expect(paired.status).toBe(200);
     expect(await getGuest(paired.body.partner_id)).toMatchObject({ name: "Irina", attends_city_hall: true, attends_church: false });
+
+    // Pairing two guests already on the list ticks both for what either had.
+    const mihai = await addGuest({ name: "Mihai", attends_church: true });
+    const oana = await addGuest({ name: "Oana", attends_city_hall: true });
+    expect((await call("partner", "PATCH", { params: { id: String(mihai.id) }, body: { partner_guest_id: oana.id } })).status).toBe(200);
+    expect(await getGuest(mihai.id)).toMatchObject({ attends_church: true, attends_city_hall: true });
+    expect(await getGuest(oana.id)).toMatchObject({ attends_church: true, attends_city_hall: true });
+    // Unpaired, each keeps their ticks and is edited alone again.
+    expect((await call("partner", "DELETE", { params: { id: String(mihai.id) } })).status).toBe(200);
+    await patchGuest(mihai.id, { attends_church: false });
+    expect(await getGuest(oana.id)).toMatchObject({ attends_church: true });
   });
 
   it("ticks exactly the chosen guests for a ceremony, keeps the couple, and can be undone", async () => {
@@ -216,6 +232,16 @@ describe("who attends which ceremony", () => {
       "Invited 3 guests to the City Hall ceremony",
     );
 
+    // Listing either half of a pair brings the other along.
+    const dan = await addGuest({ name: "Dan", plus_one: true, partner: { name: "Ana", menu_type: "standard" } });
+    await setCeremony("city_hall", [b.id, dan.partner_id as number]);
+    expect(await getGuest(dan.id)).toMatchObject({ attends_city_hall: true });
+    await setCeremony("city_hall", [b.id, dan.id]);
+    expect(await getGuest(dan.partner_id as number)).toMatchObject({ attends_city_hall: true });
+    await setCeremony("city_hall", [b.id]);
+    expect(await getGuest(dan.id)).toMatchObject({ attends_city_hall: false });
+    expect(await getGuest(dan.partner_id as number)).toMatchObject({ attends_city_hall: false });
+
     expect((await setCeremony("city_hall", [9999])).status).toBe(422);
     expect((await setCeremony("restaurant", [a.id])).status).toBe(422);
     expect((await call("ceremonyGuests", "PUT", { body: { ceremony: "church", guest_ids: [a.id], extra: 1 } })).status).toBe(422);
@@ -226,7 +252,7 @@ describe("who attends which ceremony", () => {
   it("adds the ceremonies to the guest list CSV", async () => {
     await addGuest({ name: "Ioana", attends_city_hall: true });
     const csv = (await call("exportGuests", "GET")).body as string;
-    expect(csv).toContain("Ioana,friend,bride,Awaiting reply,standard,,,Yes,,,");
+    expect(csv).toContain("Ioana,friend,bride,Awaiting reply,standard,,,Invited,,,");
   });
 });
 
@@ -296,6 +322,54 @@ describe("the invitation", () => {
     expect(JSON.stringify(invitation)).not.toContain("venue_id");
   });
 
+  async function answer(guestId: number, body: Record<string, unknown>) {
+    const { token } = (await call("rsvpLink", "POST", { params: { id: String(guestId) } })).body as { token: string };
+    const jar = new Map(cookieJar);
+    cookieJar.clear();
+    const result = await call("publicRsvp", "POST", { params: { token }, body: { menus: {}, ...body } });
+    for (const [key, value] of jar) cookieJar.set(key, value);
+    return result;
+  }
+
+  it("lets guests answer each place on its own", async () => {
+    await setUp();
+    const dan = await addGuest({ name: "Dan", attends_church: true, attends_city_hall: true, plus_one: true, partner: { name: "Ana", menu_type: "standard" } });
+    expect((await open(dan.id)) as unknown).toMatchObject({ ceremony_answers: { church: null, city_hall: null } });
+
+    // Church yes, City Hall no, party no.
+    const result = await answer(dan.id, { status: "no", ceremonies: { church: "yes", city_hall: "no" } });
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({ answered: true, ceremony_answers: { church: "yes", city_hall: "no" }, guests: [{ rsvp_status: "no" }, { rsvp_status: "no" }] });
+    for (const id of [dan.id, dan.partner_id as number]) {
+      expect(await getGuest(id)).toMatchObject({ rsvp_status: "no", church_answer: "yes", city_hall_answer: "no" });
+    }
+    // The opposite: party yes, ceremonies no.
+    await answer(dan.id, { status: "yes", ceremonies: { church: "no", city_hall: "no" } });
+    expect(await getGuest(dan.id)).toMatchObject({ rsvp_status: "yes", church_answer: "no", city_hall_answer: "no" });
+    // Left out, a ceremony takes the party's answer (older clients).
+    await answer(dan.id, { status: "yes" });
+    expect(await getGuest(dan.id)).toMatchObject({ church_answer: "yes", city_hall_answer: "yes" });
+    expect((await answer(dan.id, { status: "yes", ceremonies: { church: "maybe" } })).status).toBe(422);
+    expect((await answer(dan.id, { status: "yes", ceremonies: { restaurant: "yes" } })).status).toBe(422);
+
+    // Unticked from a ceremony, the answer goes too.
+    await patchGuest(dan.id, { attends_church: false });
+    expect(await getGuest(dan.partner_id as number)).toMatchObject({ attends_church: false, church_answer: null, city_hall_answer: "yes" });
+    await setCeremony("city_hall", []);
+    expect(await getGuest(dan.id)).toMatchObject({ city_hall_answer: null });
+
+    const csv = (await call("exportGuests", "GET")).body as string;
+    expect(csv).toContain("Dan,friend,bride,Yes,standard,,,,Ana");
+  });
+
+  it("ignores ceremony answers for a ceremony the guest is not invited to", async () => {
+    await setUp();
+    const ioana = await addGuest({ name: "Ioana", attends_church: true });
+    const result = await answer(ioana.id, { status: "yes", ceremonies: { church: "no", city_hall: "yes" } });
+    expect(result.body.ceremony_answers).toEqual({ church: "no" });
+    expect(await getGuest(ioana.id)).toMatchObject({ church_answer: "no", city_hall_answer: null });
+  });
+
   it("leaves out a ceremony that is not set up yet", async () => {
     await call("event", "PUT", { body: { ...EVENT } });
     const guest = await addGuest({ name: "Ioana", attends_church: true, attends_city_hall: true });
@@ -334,6 +408,38 @@ describe("migration", () => {
         church_venue_id: null,
         city_hall_date: null,
       });
+    } finally {
+      await db.destroy();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("ticks both halves of a pair that were ticked differently", async () => {
+    if (process.env.TEST_DATABASE_URL) return;
+    const { createDb } = await import("@/lib/db");
+    const { buildMigrations } = await import("@/lib/db/migrations");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-migration-"));
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    try {
+      const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
+      expect((await migrator.migrateTo("2026_12_17_0006_ceremonies")).error).toBeUndefined();
+      const insert = (name: string, church: number, hall: number, partner: number | null) =>
+        sql`INSERT INTO guests (name, guest_type, guest_side, menu_type, attends_church, attends_city_hall, partner_id, plus_one)
+            VALUES (${name}, 'friend', 'bride', 'standard', ${church}, ${hall}, ${partner}, ${partner ? 1 : 0})`.execute(db);
+      await insert("Ana", 0, 1, null); // id 1, plus-one of Dan
+      await insert("Dan", 1, 0, 1); // id 2
+      await insert("Ioana", 1, 0, null); // id 3, alone
+      await insert("Radu", 0, 0, null); // id 4, plus-one of Vlad
+      await insert("Vlad", 0, 0, 4); // id 5
+      expect((await migrator.migrateToLatest()).error).toBeUndefined();
+      const rows = await db.selectFrom("guests").select(["name", "attends_church", "attends_city_hall"]).orderBy("id").execute();
+      expect(rows.map((row) => [row.name, Number(row.attends_church), Number(row.attends_city_hall)])).toEqual([
+        ["Ana", 1, 1],
+        ["Dan", 1, 1],
+        ["Ioana", 1, 0],
+        ["Radu", 0, 0],
+        ["Vlad", 0, 0],
+      ]);
     } finally {
       await db.destroy();
       fs.rmSync(dir, { recursive: true, force: true });

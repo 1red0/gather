@@ -26,7 +26,23 @@ interface Invitation {
   event?: EventDetails;
   /** The ceremonies this invitation's guests attend, then the party. */
   places?: InvitationPlace[];
+  /** Their answer for each ceremony on the invitation. */
+  ceremony_answers?: Partial<Record<Ceremony, Answer | null>>;
 }
+
+type Answer = "yes" | "no";
+type Ceremony = "church" | "city_hall";
+
+/** Where each answer is asked: the ceremonies on the invitation, then the party. */
+const PLACE_QUESTION: Record<InvitationPlace["kind"], string> = {
+  city_hall: "Civil ceremony",
+  church: "Religious ceremony",
+  restaurant: "Party",
+};
+
+/** The ceremonies on the invitation, in the order of the day. */
+const ceremoniesOf = (invitation: Invitation): Ceremony[] =>
+  (invitation.places ?? []).map((place) => place.kind).filter((kind): kind is Ceremony => kind !== "restaurant");
 
 async function request(token: string, body?: unknown): Promise<Invitation> {
   const response = await fetch(`/api/rsvp/${encodeURIComponent(token)}`, {
@@ -52,12 +68,19 @@ function localToday(): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 
+/** "We'll be there" / "I can't make it" for one place. */
+function yesNoLabel(yes: boolean, several: boolean): string {
+  if (several) return yes ? t("We'll be there") : t("We can't make it");
+  return yes ? t("I'll be there") : t("I can't make it");
+}
+
 /** The page a guest opens from their private link to answer the invitation. */
 export function RsvpForm() {
   const token = String(useParams<{ token: string }>().token ?? "");
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [status, setStatus] = useState<"yes" | "no" | "">("");
+  const [status, setStatus] = useState<Answer | "">("");
+  const [ceremonyAnswers, setCeremonyAnswers] = useState<Partial<Record<Ceremony, Answer>>>({});
   const [menus, setMenus] = useState<Record<number, string>>({});
   const [saving, setSaving] = useState(false);
   // Guests who already answered see their answer first, and edit on request.
@@ -69,6 +92,11 @@ export function RsvpForm() {
         setInvitation(loaded);
         const current = loaded.guests[0]?.rsvp_status;
         if (loaded.answered && (current === "yes" || current === "no")) setStatus(current);
+        if (loaded.answered) {
+          setCeremonyAnswers(
+            Object.fromEntries(Object.entries(loaded.ceremony_answers ?? {}).filter(([, answer]) => answer)) as Partial<Record<Ceremony, Answer>>,
+          );
+        }
         setMenus(Object.fromEntries(loaded.guests.map((guest) => [guest.id, guest.menu_type])));
         setEditing(!loaded.answered);
       })
@@ -78,12 +106,14 @@ export function RsvpForm() {
   async function submit(event: FormEvent) {
     event.preventDefault();
     // The couple and godparents always attend; they only choose menus.
-    const answer = invitation?.guests.some((guest) => guest.always_attending) ? "yes" : status;
-    if (!answer) return;
+    const always = invitation?.guests.some((guest) => guest.always_attending);
+    const answer = always ? "yes" : status;
+    if (!answer || !invitation) return;
+    const ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
     setSaving(true);
     setError(null);
     try {
-      setInvitation(await request(token, { status: answer, menus }));
+      setInvitation(await request(token, { status: answer, menus, ceremonies }));
       setStatus(answer);
       setEditing(false);
     } catch (saveError) {
@@ -111,8 +141,10 @@ export function RsvpForm() {
     invitation.change_deadline && localToday() <= invitation.change_deadline ? invitation.change_deadline : null;
 
   if (!editing) {
-    // Their answer as stored: coming (with menus) or not.
-    const coming = invitation.guests[0]?.rsvp_status !== "no";
+    // Their answer as stored: coming (with menus) or not, per place when there are ceremonies.
+    const party = invitation.guests[0]?.rsvp_status !== "no";
+    const kinds = ceremoniesOf(invitation);
+    const coming = party || kinds.some((kind) => invitation.ceremony_answers?.[kind] === "yes");
     return (
       <div className="rsvp-card rsvp-done">
         <LanguageSwitch className="card-lang" />
@@ -122,19 +154,35 @@ export function RsvpForm() {
           {coming ? t("We can't wait to celebrate with you.") : t("We'll miss you. Thank you for letting us know.")}
         </p>
         <div className="rsvp-answer">
-          <p className="rsvp-answer-title">
-            {t("Your answer")}:{" "}
-            <strong>
-              {invitation.guests.length > 1
-                ? coming
-                  ? t("Yes, we'll be there")
-                  : t("Sorry, we can't make it")
-                : coming
-                  ? t("Yes, I'll be there")
-                  : t("Sorry, I can't make it")}
-            </strong>
-          </p>
-          {coming && (
+          {kinds.length === 0 ? (
+            <p className="rsvp-answer-title">
+              {t("Your answer")}:{" "}
+              <strong>
+                {invitation.guests.length > 1
+                  ? coming
+                    ? t("Yes, we'll be there")
+                    : t("Sorry, we can't make it")
+                  : coming
+                    ? t("Yes, I'll be there")
+                    : t("Sorry, I can't make it")}
+              </strong>
+            </p>
+          ) : (
+            <>
+              <p className="rsvp-answer-title">{t("Your answer")}:</p>
+              <ul className="rsvp-answer-places">
+                {[...kinds, "restaurant" as const].map((kind) => {
+                  const yes = kind === "restaurant" ? party : invitation.ceremony_answers?.[kind] === "yes";
+                  return (
+                    <li key={kind} className={yes ? undefined : "is-declined"}>
+                      {t(PLACE_QUESTION[kind])}: <strong>{yesNoLabel(yes, invitation.guests.length > 1)}</strong>
+                    </li>
+                  );
+                })}
+              </ul>
+            </>
+          )}
+          {party && (
             <ul>
               {invitation.guests.map((guest) => (
                 <li key={guest.id}>
@@ -175,7 +223,28 @@ export function RsvpForm() {
       {respondBy && <p className="rsvp-deadline">{t("You can respond until {date}.", { date: formatDate(respondBy) })}</p>}
       <Places invitation={invitation} />
 
-      {!fixed && (
+      {!fixed && ceremoniesOf(invitation).length > 0 && (
+        <div className="rsvp-places-choice">
+          {[...ceremoniesOf(invitation), "restaurant" as const].map((kind) => {
+            const value = kind === "restaurant" ? status : (ceremonyAnswers[kind] ?? "");
+            const set = (answer: Answer) =>
+              kind === "restaurant" ? setStatus(answer) : setCeremonyAnswers((current) => ({ ...current, [kind]: answer }));
+            return (
+              <fieldset key={kind} className="rsvp-choice is-compact">
+                <legend>{t(PLACE_QUESTION[kind])}</legend>
+                {(["yes", "no"] as const).map((answer) => (
+                  <label key={answer} className={value === answer ? "is-checked" : undefined}>
+                    <input type="radio" name={`answer-${kind}`} value={answer} checked={value === answer} onChange={() => set(answer)} required />
+                    <span>{yesNoLabel(answer === "yes", invitation.guests.length > 1)}</span>
+                  </label>
+                ))}
+              </fieldset>
+            );
+          })}
+        </div>
+      )}
+
+      {!fixed && ceremoniesOf(invitation).length === 0 && (
         <fieldset className="rsvp-choice">
           <legend className="visually-hidden">{t("Your answer")}</legend>
           <label className={status === "yes" ? "is-checked" : undefined}>
@@ -208,7 +277,7 @@ export function RsvpForm() {
       <button
         className="button button-primary rsvp-submit"
         type="submit"
-        disabled={saving || (!status && !fixed)}
+        disabled={saving || (!fixed && (!status || ceremoniesOf(invitation).some((kind) => !ceremonyAnswers[kind])))}
       >
         {saving ? t("Sending...") : t("Send my answer")}
       </button>

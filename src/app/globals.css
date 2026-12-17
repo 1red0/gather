@@ -233,6 +233,9 @@ h1 { font-size: 38px; line-height: 1.1; }
 .type-church { color: #6b4f86; background: #f1ebf8; }
 .type-city_hall { color: #45598a; background: #ebf0fa; }
 .ceremony-badges { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.type-badge.is-declined { color: #7a4a3f; background: #f6e3dc; text-decoration: line-through; }
+.answer-tag { padding: 2px 8px; border-radius: 999px; color: #3f6b3f; background: #e4f1dc; font-size: 12px; font-weight: 650; white-space: nowrap; }
+.answer-tag.is-declined { color: #7a4a3f; background: #f6e3dc; }
 .type-photography, .type-videography { color: #45598a; background: #ebf0fa; }
 .type-photo_video { color: #6b4f86; background: #f1ebf8; }
 .status-pill { gap: 6px; color: #4f6b51; background: #ecf4e7; }
@@ -269,6 +272,10 @@ h1 { font-size: 38px; line-height: 1.1; }
 .checkbox-field { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
 .checkbox-field input { width: 18px; height: 18px; margin: 0; accent-color: var(--forest); }
 .checkbox-field > span { font-size: 14px; font-weight: 500; }
+.ceremony-choice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ceremony-choice .checkbox-field { display: flex; }
+.ceremony-choice .checkbox-field.is-checked { border-color: #9fb39c; background: #f4f6ee; }
+@media (max-width: 560px) { .ceremony-choice { grid-template-columns: 1fr; } }
 .partner-details { grid-column: 1 / -1; margin-top: 2px; padding-top: 16px; border-top: 1px solid var(--line); }
 .partner-heading { margin-bottom: 12px; }
 .partner-heading h3 { font-size: 20px; }
@@ -485,6 +492,12 @@ h1 { font-size: 38px; line-height: 1.1; }
 .rsvp-choice label { min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 1px solid var(--line-dark); border-radius: var(--radius); cursor: pointer; font-weight: 600; }
 .rsvp-choice label.is-checked { border-color: var(--forest); background: #f1f6e4; }
 .rsvp-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--forest); }
+.rsvp-places-choice { display: grid; gap: 14px; }
+.rsvp-choice.is-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rsvp-choice.is-compact legend { grid-column: 1 / -1; margin-bottom: 6px; padding: 0; color: var(--forest); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.rsvp-choice.is-compact label { min-height: 46px; padding: 0 12px; font-size: 14px; }
+.rsvp-answer-places { list-style: none; padding-left: 0 !important; }
+.rsvp-answer-places li.is-declined strong { color: #7a4a3f; }
 .rsvp-done { justify-items: center; text-align: center; }
 .rsvp-check { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; color: var(--forest); background: var(--lime); font-size: 26px; }
 

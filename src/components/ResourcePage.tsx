@@ -28,13 +28,24 @@ function enumLabel(field: string, value: unknown): string | null {
 /** Columns that render something meaningful even without a value. */
 const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status", "ceremonies"]);
 
+/** One ceremony, with the guest's own answer: ✓ coming, ✕ not coming, nothing while unanswered. */
+function CeremonyBadge({ kind, label, answer }: { kind: string; label: string; answer: unknown }) {
+  const title = answer === "yes" ? t("Confirmed") : answer === "no" ? t("Not coming") : t("Awaiting reply");
+  return (
+    <span className={`type-badge type-${kind}${answer === "no" ? " is-declined" : ""}`} title={`${label}: ${title}`}>
+      {label}
+      {answer === "yes" ? " ✓" : answer === "no" ? " ✕" : ""}
+    </span>
+  );
+}
+
 /** Church and City Hall badges; everyone comes to the restaurant, so it isn't shown. */
 function CeremoniesCell({ guest }: { guest: ApiRecord }) {
   if (!guest.attends_church && !guest.attends_city_hall) return <Muted>{t("Restaurant only")}</Muted>;
   return (
     <span className="ceremony-badges">
-      {guest.attends_city_hall && <span className="type-badge type-city_hall">{t("City Hall")}</span>}
-      {guest.attends_church && <span className="type-badge type-church">{t("Church")}</span>}
+      {guest.attends_city_hall && <CeremonyBadge kind="city_hall" label={t("City Hall")} answer={guest.city_hall_answer} />}
+      {guest.attends_church && <CeremonyBadge kind="church" label={t("Church")} answer={guest.church_answer} />}
     </span>
   );
 }

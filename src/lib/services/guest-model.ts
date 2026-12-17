@@ -1,5 +1,5 @@
 import type { GuestRow } from "@/lib/db/types";
-import type { GuestSide, GuestType, MenuType, RsvpStatus } from "@/lib/domain/enums";
+import type { CeremonyAnswer, GuestSide, GuestType, MenuType, RsvpStatus } from "@/lib/domain/enums";
 
 /** A guest as returned by the API. */
 export interface Guest {
@@ -23,6 +23,10 @@ export interface Guest {
   attends_church: boolean;
   /** Invited to the civil ceremony at City Hall. */
   attends_city_hall: boolean;
+  /** Their answer for the church ceremony through their RSVP link; null until they answer. */
+  church_answer: CeremonyAnswer | null;
+  /** Their answer for City Hall; null until they answer. */
+  city_hall_answer: CeremonyAnswer | null;
 }
 
 export function toGuest(row: GuestRow): Guest {
@@ -42,5 +46,7 @@ export function toGuest(row: GuestRow): Guest {
     rsvp_responded_at: row.rsvp_responded_at == null ? null : Number(row.rsvp_responded_at),
     attends_church: Boolean(row.attends_church),
     attends_city_hall: Boolean(row.attends_city_hall),
+    church_answer: row.church_answer ?? null,
+    city_hall_answer: row.city_hall_answer ?? null,
   };
 }

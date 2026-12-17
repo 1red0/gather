@@ -32,6 +32,8 @@ export function csvResponse(filename: string, csv: string): Response {
 }
 
 const label = (value: string) => value.replaceAll("_", " ");
+/** Empty when not invited; otherwise the guest's answer, or "Invited" until they answer. */
+const ceremonyCell = (invited: boolean, answer: string | null) => (!invited ? "" : answer === "yes" ? "Yes" : answer === "no" ? "No" : "Invited");
 const RSVP_LABEL: Record<string, string> = { yes: "Yes", no: "No", pending: "Awaiting reply" };
 
 async function loadAll(db: DB) {
@@ -60,8 +62,8 @@ export async function guestListCsv(db: DB): Promise<string> {
       RSVP_LABEL[guest.rsvp_status],
       label(guest.menu_type),
       guest.table_id === null ? "" : tableName.get(guest.table_id),
-      guest.attends_church ? "Yes" : "",
-      guest.attends_city_hall ? "Yes" : "",
+      ceremonyCell(guest.attends_church, guest.church_answer),
+      ceremonyCell(guest.attends_city_hall, guest.city_hall_answer),
       partnerOf(guest.id),
       guest.phone,
       guest.gift_amount,
