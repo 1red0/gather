@@ -730,7 +730,7 @@ export const ro: Record<string, string> = {
   "We can't make it": "Nu putem veni",
   "I'll be there": "Vin",
   "I can't make it": "Nu pot veni",
-  "The bride and groom are at both ceremonies.": "Mirii sunt la ambele cununii.",
+  "The bride, groom and godparents are at both ceremonies.": "Mirii și nașii sunt la ambele cununii.",
   "Everyone comes to the restaurant. A plus-one comes along to the ceremonies.":
     "Toți vin la restaurant. Însoțitorul vine împreună cu invitatul la cununii.",
   "A plus-one comes along with their guest.": "Însoțitorul vine împreună cu invitatul.",
