@@ -3,6 +3,9 @@ import type { Migration } from "kysely/migration";
 
 import type { DialectName } from "./config";
 
+/** Tables that got a private notes column (tasks had one from the start). */
+const NOTE_TABLES = ["guests", "tables", "venues", "attires", "decorations", "entertainments", "photo_videos"] as const;
+
 /**
  * Schema migrations, written once for both SQLite and PostgreSQL.
  *
@@ -392,9 +395,27 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
     },
 
+    // Private notes for the couple on guests, tables, venues and vendors
+    // (tasks already have them). Never shown on RSVP links.
+    "2026_12_17_0012_private_notes": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        for (const table of NOTE_TABLES) {
+          await db.schema.alterTable(table).addColumn("notes", "text").execute();
+        }
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        for (const table of NOTE_TABLES) {
+          await db.schema.alterTable(table).dropColumn("notes").execute();
+        }
+      },
+    },
+
     // Each child gets a menu: the children's menu, standard or vegetarian
     // (a JSON list, one entry per child). Children counted so far get the children's menu.
-    "2026_12_17_0012_children_menus": {
+    "2026_12_17_0013_children_menus": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
         await db.schema.alterTable("guests").addColumn("children_menus", "text").execute();

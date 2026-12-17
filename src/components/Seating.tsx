@@ -246,6 +246,9 @@ export function Seating() {
                         {choiceLabel("table_type", table.table_type)}
                         <span className="seat-table-menus"> · {menus.standard} {t("std")} · {menus.vegetarian} {t("veg")}{menus.child > 0 ? ` · ${menus.child} ${t("kids")}` : ""}</span>
                       </span>
+                      {typeof table.notes === "string" && table.notes && (
+                        <span className="record-note" title={table.notes}>{table.notes}</span>
+                      )}
                     </span>
                     <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken, capacity })}>
                       {taken}/{capacity}

@@ -253,6 +253,9 @@ export const ro: Record<string, string> = {
   Task: "Sarcină",
   Due: "Termen",
   Notes: "Note",
+  "Private notes": "Note private",
+  "Only you see these.": "Doar tu le vezi.",
+  "Only you see these; never shown on their RSVP link.": "Doar tu le vezi; nu apar niciodată pe linkul de răspuns al invitatului.",
   "Due date": "Termen",
 
   "Paid so far (RON)": "Plătit până acum (RON)",

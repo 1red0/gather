@@ -132,6 +132,7 @@ interface NewGuestValues {
   children_count?: number;
   children_menus?: ChildMenu[];
   added_by_rsvp?: boolean;
+  notes?: string | null;
 }
 
 /** Stored form of the children's menus: one per child, null without children. */
@@ -360,6 +361,7 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
       table_id: tableId,
       gift_amount: input.gift_amount,
       ...childrenValues(changedChildMenus([], input.children_count, input.children_menus) ?? []),
+      notes: input.notes,
     });
     let partnerId: number | null = null;
 
@@ -603,6 +605,7 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     if (update.attends_city_hall !== undefined) guest.attends_city_hall = update.attends_city_hall;
     const children = changedChildMenus(guest.children_menus, update.children_count, update.children_menus);
     if (children) Object.assign(guest, childrenValues(children));
+    if (has("notes")) guest.notes = update.notes ?? null;
     guest.guest_type = targetType;
     guest.guest_side = targetSide;
     if (has("table_id") || special) guest.table_id = tableId;
