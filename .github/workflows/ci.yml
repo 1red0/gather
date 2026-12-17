@@ -155,9 +155,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Desktop Chrome, and WebKit for the iPhone Safari tests.
       - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm build
-      # Starts the built app on its own fresh SQLite database filled with
-      # made-up guests (e2e/prepare-db.ts); no real data is used.
+      # Builds the app for plain http://localhost, then starts it on its own
+      # fresh SQLite database filled with made-up guests (e2e/prepare-db.ts);
+      # no real data is used.
       - run: pnpm test:e2e
       - name: Upload test report
         if: ${{ !cancelled() }}

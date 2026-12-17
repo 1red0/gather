@@ -1,9 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * End-to-end tests: a real browser against the production build
- * (`pnpm build` first), with its own SQLite database that is created fresh
- * for every run (e2e/prepare-db.ts). Run with `pnpm test:e2e`.
+ * End-to-end tests: a real browser against a production build made for
+ * plain http://localhost (GATHER_PLAIN_HTTP, see src/lib/plain-http.ts), with
+ * its own SQLite database that is created fresh for every run
+ * (e2e/prepare-db.ts). Run with `pnpm test:e2e`; set E2E_SKIP_BUILD=1 to
+ * reuse the last build while writing tests.
  *
  * Two browsers: desktop Chrome, and Safari on iPhone (WebKit with the
  * iPhone's screen size, touch and user agent), where most layout bugs were.
@@ -62,13 +64,18 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm exec tsx e2e/prepare-db.ts && pnpm start --port " + PORT,
+    command: [
+      ...(process.env.E2E_SKIP_BUILD ? [] : ["pnpm build"]),
+      "pnpm exec tsx e2e/prepare-db.ts",
+      `pnpm start --port ${PORT}`,
+    ].join(" && "),
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
-    timeout: 120_000,
+    // Includes the production build.
+    timeout: 600_000,
     env: {
       DATABASE_URL: "file:./data/e2e/e2e.db",
-      GATHER_INSECURE_COOKIES: "1",
+      GATHER_PLAIN_HTTP: "1",
     },
   },
 });
