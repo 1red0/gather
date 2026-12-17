@@ -31,7 +31,7 @@ describe("overview", () => {
     const { status, body } = await call(overview, "GET");
     expect(status).toBe(200);
     expect(Object.keys(body).sort()).toEqual(
-      ["attires", "decorations", "entertainments", "guests", "photo-videos", "tables", "tasks", "venues"],
+      ["attires", "decorations", "entertainments", "guests", "other-expenses", "photo-videos", "tables", "tasks", "venues"],
     );
     expect(body.guests).toEqual((await call(guests, "GET", { query: "limit=1000" })).body);
     expect(body.tables).toEqual((await call(tables, "GET", { query: "limit=1000" })).body);

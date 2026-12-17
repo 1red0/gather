@@ -11,6 +11,7 @@ export function IconLibrary() {
       <symbol id="icon-decor" viewBox="0 0 24 24"><path d="M12 20c0-4.5-2.5-7-7-7 0 4.5 2.5 7 7 7zM12 20c0-7 3.3-11 8-11 0 5.5-3 9-8 11zM12 20V8M12 8c-2.8 0-4.5-1.8-4.5-4.5C10.2 3.5 12 5.2 12 8z" /></symbol>
       <symbol id="icon-entertainment" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2M6 21a3 2.2 0 1 0 0-4.4A3 2.2 0 0 0 6 21zM17 19a3 2.2 0 1 0 0-4.4A3 2.2 0 0 0 17 19z" /></symbol>
       <symbol id="icon-photo" viewBox="0 0 24 24"><path d="M3.5 8h4l1.5-2h6l1.5 2h4v11h-17z" /><circle cx="12" cy="13.5" r="3.5" /><path d="M18 10h.1" /></symbol>
+      <symbol id="icon-other" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4zM9 8h6M9 11.5h6M9 15h3.5" /></symbol>
       <symbol id="icon-seating" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><circle cx="12" cy="3.8" r="1.6" /><circle cx="12" cy="20.2" r="1.6" /><circle cx="3.8" cy="12" r="1.6" /><circle cx="20.2" cy="12" r="1.6" /></symbol>
       <symbol id="icon-tasks" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M3.8 6.5l1.2 1.2 2-2.4M3.8 12l1.2 1.2 2-2.4M4 17.5h2" /></symbol>
       <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 3.5V8H8M12 7.5V12l3 2" /></symbol>
@@ -41,4 +42,5 @@ export const CATEGORY_ICON: Record<string, string> = {
   Decor: "decor",
   Entertainment: "entertainment",
   "Photo + video": "photo",
+  Other: "other",
 };

@@ -49,6 +49,7 @@ export type ResourceKey =
   | "decorations"
   | "entertainments"
   | "photo-videos"
+  | "other-expenses"
   | "tasks";
 
 /** Whole sentences per resource: Romanian grammar can't be assembled from a noun. */
@@ -174,7 +175,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "venue_type",
     filterLabel: "Venue type",
     filterOptions: enumChoices.venue_type,
-    columns: [["venue_summary", "Venue"], ["capacity", "Capacity"], ["menu_pricing", "Menu rates"], ["drinks_pricing", "Drinks"], ["contact_summary", "Contact"], ["payment_status", "Payment"]],
+    columns: [["venue_summary", "Venue"], ["capacity", "Capacity"], ["venue_pricing", "Prices"], ["contact_summary", "Contact"], ["payment_status", "Payment"]],
     fields: [
       { name: "name", label: "Venue name", required: true },
       {
@@ -203,7 +204,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "price_menu_child", label: "Children's menu price (RON)", kind: "number", step: "0.01", hint: "Empty: children are counted at the standard menu price" },
       { name: "price_drinks", label: "Drinks price per person (RON)", kind: "number", step: "0.01" },
       { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
-      { name: "price", label: "Fee (RON)", kind: "number", step: "0.01", hint: "What the church or City Hall charges, if anything. Added to the budget." },
+      { name: "fees", label: "Fees", wide: true, hint: "Add each fee the church or City Hall charges, if any. They are added to the budget." },
       ...paymentFields,
       notesField,
     ],
@@ -337,6 +338,34 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "contact_phone", label: "Contact phone", kind: "tel" },
       { name: "contact_website", label: "Website", kind: "url", wide: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      ...paymentFields,
+      notesField,
+    ],
+  },
+  "other-expenses": {
+    key: "other-expenses",
+    title: "Other expenses",
+    navLabel: "Other expenses",
+    icon: "other",
+    phrases: {
+      add: "Add expense",
+      edit: "Edit expense",
+      added: "Expense added.",
+      updated: "Expense updated.",
+      deleted: "Expense deleted.",
+      confirmDelete: "Delete this expense?",
+      empty: "No other expenses yet",
+      emptyHint: "Add anything that is not a venue, attire, decor, entertainment or photo + video cost.",
+      details: "EXPENSE DETAILS",
+    },
+    endpoint: "/api/v1/other-expenses",
+    eyebrow: "EVERYTHING ELSE",
+    description: "Costs that fit no other category, such as rings, invitations, transport or the hairdresser.",
+    columns: [["name", "Expense"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
+    fields: [
+      { name: "name", label: "Expense", required: true },
+      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      { name: "description", label: "Description", kind: "textarea", wide: true },
       ...paymentFields,
       notesField,
     ],

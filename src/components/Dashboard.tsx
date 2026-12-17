@@ -225,6 +225,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
         <Link href="/decorations"><NavIcon name="decor" />{t("Decor")}</Link>
         <Link href="/entertainments"><NavIcon name="entertainment" />{t("Entertainment")}</Link>
         <Link href="/photo-videos"><NavIcon name="photo" />{t("Photo + video")}</Link>
+        <Link href="/other-expenses"><NavIcon name="other" />{t("Other expenses")}</Link>
       </div>
     </>
   );

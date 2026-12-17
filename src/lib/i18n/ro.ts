@@ -457,8 +457,8 @@ export const ro: Record<string, string> = {
   "Cost breakdown": "Costuri pe categorii",
   "HOW IT IS CALCULATED": "CUM SE CALCULEAZĂ",
   "Estimate basis": "Baza estimării",
-  "All entered prices are treated as RON. Attire, entertainment, and photo/video use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.":
-    "Toate prețurile sunt în RON. Ținutele, divertismentul și foto/video folosesc prețul trecut. La decor, prețul unitar se înmulțește cu cantitatea; fără cantitate se ia 1.",
+  "All entered prices are treated as RON. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.":
+    "Toate prețurile sunt în RON. Ținutele, divertismentul, foto/video și celelalte cheltuieli folosesc prețul trecut. La decor, prețul unitar se înmulțește cu cantitatea; fără cantitate se ia 1.",
   "Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.":
     "Invitații și mesele nu au costuri proprii. Numărul lor contează doar pentru estimarea restaurantului.",
   "EUR equivalents divide the RON total by the latest EUR/RON rate; the exchange rate is shown above.":
@@ -513,6 +513,7 @@ export const ro: Record<string, string> = {
   decor: "decorul",
   entertainment: "divertismentul",
   "photo/video": "foto/video",
+  "other expense": "cheltuiala",
   task: "sarcina",
   "Added guest {a} with plus-one {b}": "Adăugat invitatul {a} cu însoțitorul {b}",
   "Added guest {a}": "Adăugat invitatul {a}",
@@ -711,7 +712,6 @@ export const ro: Record<string, string> = {
   "All venue types": "Toate tipurile de locații",
   "The restaurant hosts the party; the church and City Hall host the ceremonies.":
     "La restaurant are loc petrecerea; la biserică și la primărie au loc cununiile.",
-  "Not used for ceremonies": "Nu se aplică la cununii",
   Ceremonies: "Cununii",
   "Restaurant only": "Doar restaurant",
   "Not coming": "Nu vine",
@@ -784,8 +784,8 @@ export const ro: Record<string, string> = {
   // ---- Budget with every venue ----------------------------------------------
   "Venues in the total": "Locații incluse în total",
   "No venues yet.": "Nicio locație încă.",
-  "Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fee.":
-    "Fiecare locație se adaugă după tipul ei: restaurantul calculează meniuri și băuturi pentru cei {n} invitați care au confirmat ({people}); biserica și primăria adaugă taxa lor.",
+  "Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.":
+    "Fiecare locație se adaugă după tipul ei: restaurantul calculează meniuri și băuturi pentru cei {n} invitați care au confirmat ({people}); biserica și primăria adaugă taxele lor.",
   "No table": "Fără masă",
   CHILDREN: "COPII",
   "Children and parents": "Copii și părinți",
@@ -816,14 +816,11 @@ export const ro: Record<string, string> = {
   "Includes {venues}.": "Include {venues}.",
   "No venues yet; venue costs are excluded.": "Nicio locație încă; costurile locației nu sunt incluse.",
   "Partly paid": "Plătit parțial",
-  Fee: "Taxă",
-  "Fee (RON)": "Taxă (RON)",
-  "What the church or City Hall charges, if anything. Added to the budget.": "Cât percepe biserica sau primăria, dacă e cazul. Se adaugă la buget.",
   "Priced by": "Calculat după",
   "Menus and drinks, {n} guest": "Meniuri și băuturi, {n} invitat",
   "Menus and drinks, {n} guests": "Meniuri și băuturi, {n} {de}invitați",
-  "The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fee.":
-    "La restaurant, prețurile meniurilor se înmulțesc cu numărul de confirmări pentru meniul standard și cel vegetarian, iar prețul băuturilor cu invitații confirmați. Consumul mediu estimat este o aproximare; open bar-ul fix folosește prețul din contract. Biserica și primăria adaugă taxa lor.",
+  "The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fees.":
+    "La restaurant, prețurile meniurilor se înmulțesc cu numărul de confirmări pentru meniul standard și cel vegetarian, iar prețul băuturilor cu invitații confirmați. Consumul mediu estimat este o aproximare; open bar-ul fix folosește prețul din contract. Biserica și primăria adaugă taxele lor.",
 
   // ---- Children and plus-ones from the RSVP link ----------------------------
   Children: "Copii",
@@ -883,4 +880,34 @@ export const ro: Record<string, string> = {
   "A couple's gift is recorded on the guest who brings the plus-one": "Darul unui cuplu se trece la invitatul care vine cu însoțitorul",
   "Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.":
     "Nu apar pe lista de invitați, dar fiecare ocupă un loc la masa acestui invitat. Apar pe linkul lor de confirmare, unde le pot schimba.",
+
+  // ---- Venue fees and other expenses ------------------------------------------
+  Fees: "Taxe",
+  "Add each fee the church or City Hall charges, if any. They are added to the budget.":
+    "Adaugă fiecare taxă a bisericii sau a primăriei, dacă există. Se adaugă la buget.",
+  "Add fee": "Adaugă taxă",
+  "Fee {n}: what it is": "Taxa {n}: ce este",
+  "Fee {n}: amount (RON)": "Taxa {n}: suma (RON)",
+  "Remove fee {n}": "Șterge taxa {n}",
+  "e.g. Religious service": "ex. Slujba religioasă",
+  "Total fees: {amount}": "Total taxe: {amount}",
+  "No fees": "Fără taxe",
+  "{n} fee": "{n} taxă",
+  "{n} fees": "{n} {de}taxe",
+  Prices: "Prețuri",
+  "Other expenses": "Alte cheltuieli",
+  "Add expense": "Adaugă cheltuială",
+  "Edit expense": "Modifică cheltuiala",
+  "Expense added.": "Cheltuială adăugată.",
+  "Expense updated.": "Cheltuială actualizată.",
+  "Expense deleted.": "Cheltuială ștearsă.",
+  "Delete this expense?": "Ștergi această cheltuială?",
+  "No other expenses yet": "Nicio altă cheltuială încă",
+  "Add anything that is not a venue, attire, decor, entertainment or photo + video cost.":
+    "Adaugă orice cost care nu ține de locații, ținute, decor, divertisment sau foto + video.",
+  "EXPENSE DETAILS": "DETALII CHELTUIALĂ",
+  "EVERYTHING ELSE": "TOT RESTUL",
+  "Costs that fit no other category, such as rings, invitations, transport or the hairdresser.":
+    "Costuri care nu intră în altă categorie, cum ar fi verighetele, invitațiile, transportul sau coaforul.",
+  Expense: "Cheltuială",
 };

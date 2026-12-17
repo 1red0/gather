@@ -88,7 +88,12 @@ function Muted({ children }: { children?: string }) {
 function PaymentCell({ record }: { record: ApiRecord }) {
   const { formatMoney } = usePlanner();
   const paid = Number(record.amount_paid ?? 0);
-  const price = record.price == null ? null : Number(record.price) * (record.quantity ?? 1);
+  const fees = Array.isArray(record.fees) && record.fees.length ? (record.fees as Array<{ amount: number }>) : null;
+  const price = fees
+    ? fees.reduce((sum, fee) => sum + Number(fee.amount), 0)
+    : record.price == null
+      ? null
+      : Number(record.price) * (record.quantity ?? 1);
   if (price !== null && price > 0 && paid >= price) return <span className="pay-badge is-paid">{t("Paid")}</span>;
   const due = record.due_date ? <small className={daysUntil(record.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(record.due_date)}</small> : null;
   return (
@@ -132,16 +137,18 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
 function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
   const { formatMoney } = usePlanner();
   const money = (value: unknown) => (value == null ? <em>{t("Not set")}</em> : formatMoney(Number(value)));
-  // Ceremony venues have a flat fee instead of menus and drinks.
-  if ((venue.venue_type ?? "restaurant") !== "restaurant") {
-    if (field === "menu_pricing") {
-      return (
-        <div className="venue-detail-list">
-          <span><small>{t("Fee")}</small>{money(venue.price)}</span>
-        </div>
-      );
-    }
-    if (field === "drinks_pricing") return <Muted>{t("Not used for ceremonies")}</Muted>;
+  // Church and City Hall: their fees, never menus or drinks.
+  if (field === "venue_pricing" && (venue.venue_type ?? "restaurant") !== "restaurant") {
+    const fees = Array.isArray(venue.fees) ? (venue.fees as Array<{ name: string; amount: number }>) : [];
+    return fees.length ? (
+      <div className="venue-detail-list">
+        {fees.map((fee, index) => (
+          <span key={index}><small>{fee.name}</small>{formatMoney(Number(fee.amount))}</span>
+        ))}
+      </div>
+    ) : (
+      <Muted>{t("No fees")}</Muted>
+    );
   }
   switch (field) {
     case "venue_summary":
@@ -162,19 +169,14 @@ function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
       );
     case "capacity":
       return venue.capacity == null ? <Muted /> : <>{tn(Number(venue.capacity), "{n} guest", "{n} guests")}</>;
-    case "menu_pricing":
+    case "venue_pricing": {
+      const estimate = venue.drinks_price_mode === "average_per_person";
       return (
         <div className="venue-detail-list">
           <span><small>{t("Standard")}</small>{money(venue.price_menu_standard)}</span>
           <span><small>{t("Vegetarian")}</small>{money(venue.price_menu_vegetarian)}</span>
           {venue.price_menu_child != null && <span><small>{t("Children")}</small>{money(venue.price_menu_child)}</span>}
-        </div>
-      );
-    case "drinks_pricing": {
-      const estimate = venue.drinks_price_mode === "average_per_person";
-      return (
-        <div className="venue-detail-list">
-          <strong>{money(venue.price_drinks)}</strong>
+          <span><small>{t("Drinks")}</small>{money(venue.price_drinks)}</span>
           <span className={`venue-mode-badge${estimate ? " is-estimate" : ""}`}>
             {estimate ? t("Estimated average") : t("Fixed open bar")} · {t("per person")}
           </span>

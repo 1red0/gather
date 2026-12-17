@@ -224,6 +224,19 @@ const optionalMapUrl = z
   .nullish()
   .transform((value) => value ?? null);
 
+/** Most fees one venue can list. */
+export const MAX_VENUE_FEES = 30;
+const venueFeeSchema = z.strictObject({
+  name: requiredText.max(120),
+  amount: z.number().finite().min(0),
+});
+/** Stored as a JSON list in the venues.fees column; an empty list is stored as null. */
+const venueFeesSchema = z
+  .array(venueFeeSchema)
+  .max(MAX_VENUE_FEES, `At most ${MAX_VENUE_FEES} fees per venue`)
+  .nullish()
+  .transform((fees) => (fees && fees.length ? JSON.stringify(fees) : null));
+
 const venueShape = {
   name: requiredText,
   venue_type: z.enum(VENUE_TYPES),
@@ -239,8 +252,8 @@ const venueShape = {
   price_menu_child: optionalMoney,
   price_drinks: optionalMoney,
   drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
-  /** Flat fee of a church or City Hall (restaurants are priced per guest). */
-  price: optionalMoney,
+  /** Fees of a church or City Hall, one by one (restaurants are priced per guest). */
+  fees: venueFeesSchema,
   notes: optionalNotes,
   ...paymentShape,
 };
@@ -295,6 +308,20 @@ const photoVideoShape = {
 };
 export const photoVideoCreateSchema = z.strictObject(photoVideoShape);
 export const photoVideoUpdateSchema = z.strictObject(updateShape(photoVideoShape));
+
+// ---------------------------------------------------------------------------
+// Other expenses (anything outside the vendor categories)
+// ---------------------------------------------------------------------------
+
+const otherExpenseShape = {
+  name: requiredText,
+  description: optionalText,
+  price: optionalMoney,
+  notes: optionalNotes,
+  ...paymentShape,
+};
+export const otherExpenseCreateSchema = z.strictObject(otherExpenseShape);
+export const otherExpenseUpdateSchema = z.strictObject(updateShape(otherExpenseShape));
 
 // ---------------------------------------------------------------------------
 // Tasks

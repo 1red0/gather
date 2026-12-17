@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 
 import Link from "next/link";
 
-import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees, type PlannerData } from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { describePeople } from "@/lib/client/seating";
@@ -110,7 +110,9 @@ function ExpensesContent({ data }: { data: PlannerData }) {
                     <small>{choiceLabel("venue_type", type)}</small>
                     {venue.name}
                   </span>
-                  <strong>{cost == null ? t("Not priced") : formatMoney(cost)}</strong>
+                  <strong>
+                    {type !== "restaurant" && !venueFees(venue).length ? t("No fees") : cost == null ? t("Not priced") : formatMoney(cost)}
+                  </strong>
                 </li>
               ))}
             </ul>
@@ -121,7 +123,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
       </div>
 
       <p className="calculation-note">
-        {t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fee.", {
+        {t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.", {
           n: report.guestCount,
           people: describePeople({ adults: report.confirmedCount, children: report.childrenCount, total: report.guestCount }),
         })}
@@ -246,8 +248,8 @@ function ExpensesContent({ data }: { data: PlannerData }) {
               <h2>{t("Estimate basis")}</h2>
             </div>
           </div>
-          <p>{t("All entered prices are treated as RON. Attire, entertainment, and photo/video use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
-          <p>{t("The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fee.")}</p>
+          <p>{t("All entered prices are treated as RON. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
+          <p>{t("The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fees.")}</p>
           <p>{t("Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.")}</p>
           <p>{t("EUR equivalents divide the RON total by the latest EUR/RON rate; the exchange rate is shown above.")}</p>
         </section>

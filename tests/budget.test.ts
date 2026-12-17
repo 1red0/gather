@@ -21,9 +21,9 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
     ],
     tables: [],
     venues: [
-      record({ id: 3, name: "Biserica Sf. Nicolae", venue_type: "church", price: 800 }),
+      record({ id: 3, name: "Biserica Sf. Nicolae", venue_type: "church", fees: [{ name: "Slujba", amount: 500 }, { name: "Cor", amount: 300 }] }),
       record({ id: 1, name: "Restaurant Lac", venue_type: "restaurant", price_menu_standard: 300, price_menu_vegetarian: 250, price_drinks: 100 }),
-      record({ id: 2, name: "Primăria Sector 1", venue_type: "city_hall", price: 150 }),
+      record({ id: 2, name: "Primăria Sector 1", venue_type: "city_hall", fees: [{ name: "Taxă oficiere", amount: 150 }] }),
     ],
     attires: [],
     decorations: [],
@@ -46,22 +46,28 @@ describe("budget with every venue", () => {
     expect(report.categories.find((category) => category.name === "Venue")?.amount).toBe(2100);
     expect(report.total).toBe(2100);
     expect(report.confirmedCount).toBe(3);
+    // Each fee is its own line in the cost details.
+    expect(report.rows.filter((row) => row.venueId === 3).map((row) => [row.item, row.amount])).toEqual([
+      ["Biserica Sf. Nicolae: Slujba", 500],
+      ["Biserica Sf. Nicolae: Cor", 300],
+    ]);
     // Ceremony venues ignore menu and drinks rates entered by mistake.
     const withRates = plannerData({
-      venues: [record({ id: 9, name: "Biserica", venue_type: "church", price: 500, price_menu_standard: 300, price_drinks: 100 })],
+      venues: [record({ id: 9, name: "Biserica", venue_type: "church", fees: [{ name: "Slujba", amount: 500 }], price_menu_standard: 300, price_drinks: 100 })],
     });
     expect(buildExpenseReport(withRates, money).total).toBe(500);
   });
 
-  it("treats a venue with no type as the restaurant and an unpriced fee as not priced", () => {
+  it("treats a venue with no type as the restaurant and a church without fees as costing nothing", () => {
     const data = plannerData({
-      venues: [record({ id: 1, name: "Old venue", price_menu_standard: 100 }), record({ id: 2, name: "Biserica", venue_type: "church", price: null })],
+      venues: [record({ id: 1, name: "Old venue", price_menu_standard: 100 }), record({ id: 2, name: "Biserica", venue_type: "church", fees: [] })],
     });
     const report = buildExpenseReport(data, money);
     expect(report.venues.map(({ type, cost }) => [type, cost])).toEqual([
       ["restaurant", 200],
-      ["church", null],
+      ["church", 0],
     ]);
+    expect(report.rows.some((row) => row.venueId === 2)).toBe(false);
     expect(report.total).toBe(200);
   });
 
@@ -118,5 +124,38 @@ describe("payment status", () => {
     expect(status(item(1000), "attires")).toBe("partial");
     expect(status(item(4000), "attires")).toBe("paid");
     expect(status(item(0), "attires")).toBe("unpaid");
+  });
+});
+
+describe("other expenses", () => {
+  it("are their own category, in the total and in the payments", () => {
+    const data = plannerData({
+      venues: [],
+      "other-expenses": [
+        record({ id: 1, name: "Verighete", price: 2400, amount_paid: 2400 }),
+        record({ id: 2, name: "Invitații", price: 600, amount_paid: 200, due_date: "2027-04-01" }),
+        record({ id: 3, name: "Coafor", price: null }),
+      ],
+    });
+    const report = buildExpenseReport(data, money);
+    expect(report.categories.find((category) => category.name === "Other")?.amount).toBe(3000);
+    expect(report.total).toBe(3000);
+    expect(report.rows.filter((row) => row.category === "Other").map((row) => [row.item, row.amount])).toEqual([
+      ["Verighete", 2400],
+      ["Invitații", 600],
+      ["Coafor", null],
+    ]);
+    const lines = buildPaymentReport(data, report).lines.filter((line) => line.resource === "other-expenses");
+    expect(lines.map((line) => [line.item, line.status, line.remaining])).toEqual([
+      ["Invitații", "partial", 400],
+      ["Coafor", "unpaid", null],
+      ["Verighete", "paid", 0],
+    ]);
+  });
+
+  it("works with data that has no other expenses list", () => {
+    const data = plannerData();
+    delete (data as Partial<PlannerData>)["other-expenses"];
+    expect(buildExpenseReport(data, money).total).toBe(2100);
   });
 });
