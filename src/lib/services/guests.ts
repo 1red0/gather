@@ -501,6 +501,17 @@ async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus): Promi
     const ids = linked ? [guest.id, linked.id] : [guest.id];
     const respondedAt = status === "pending" ? null : Date.now();
     await trx.updateTable("guests").set({ rsvp_responded_at: respondedAt }).where("id", "in", ids).execute();
+    // The answer covers the ceremonies they are invited to as well: back to
+    // "pending" clears those answers, yes / no applies to them too. (An RSVP
+    // link sets each ceremony's own answer right after this.)
+    const ceremonyAnswer = status === "pending" ? null : status;
+    // Booleans differ between SQLite and Postgres, so pick the invited guests here.
+    const rows = await trx.selectFrom("guests").select(["id", "attends_church", "attends_city_hall"]).where("id", "in", ids).execute();
+    for (const ceremony of CEREMONIES) {
+      const invited = rows.filter((row) => Boolean(row[CEREMONY_COLUMN[ceremony]])).map((row) => row.id);
+      if (!invited.length) continue;
+      await trx.updateTable("guests").set({ [CEREMONY_ANSWER_COLUMN[ceremony]]: ceremonyAnswer }).where("id", "in", invited).execute();
+    }
   }
 }
 

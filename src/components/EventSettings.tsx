@@ -124,9 +124,12 @@ export function EventSettings() {
     }
   }
 
+  // Take the saved guests as the server returns them: unticked guests lose
+  // their answer for that ceremony, so no stale "Confirmed" stays behind.
   function guestsSaved(column: "attends_church" | "attends_city_hall", attending: ApiRecord[]) {
-    const ids = new Set(attending.map((guest) => guest.id));
-    setGuests((current) => current.map((guest) => ({ ...guest, [column]: ids.has(guest.id) })));
+    const answer = column === "attends_church" ? "church_answer" : "city_hall_answer";
+    const saved = new Map(attending.map((guest) => [guest.id, guest]));
+    setGuests((current) => current.map((guest) => saved.get(guest.id) ?? { ...guest, [column]: false, [answer]: null }));
   }
 
   const venueOf = (slot: Slot) => venues.find((item) => String(item.id) === form?.[slot].venue_id);

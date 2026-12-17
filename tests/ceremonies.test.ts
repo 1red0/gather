@@ -370,6 +370,28 @@ describe("the invitation", () => {
     expect(csv).toContain("Dan,friend,bride,Yes,standard,,,,Ana");
   });
 
+  it("keeps ceremony answers in step when the planner changes the RSVP by hand", async () => {
+    await setUp();
+    const rsvpRoute = (await import("@/app/api/v1/guests/[id]/rsvp/route")) as Routes;
+    const setRsvp = (id: number, status: string) => callRoute(rsvpRoute, "PATCH", { params: { id: String(id) }, body: { status } });
+    const dan = await addGuest({ name: "Dan", attends_church: true, plus_one: true, partner: { name: "Ana", menu_type: "standard" } });
+    const ana = dan.partner_id as number;
+    await answer(dan.id, { status: "yes", ceremonies: { church: "yes" } });
+    expect(await getGuest(ana)).toMatchObject({ church_answer: "yes" });
+
+    // Back to "awaiting reply": the church no longer shows them as confirmed.
+    expect((await setRsvp(dan.id, "pending")).status).toBe(200);
+    for (const id of [dan.id, ana]) expect(await getGuest(id)).toMatchObject({ rsvp_status: "pending", church_answer: null, city_hall_answer: null });
+    // Yes / no by hand covers the ceremonies they are invited to, and no others.
+    await setRsvp(dan.id, "no");
+    expect(await getGuest(ana)).toMatchObject({ church_answer: "no", city_hall_answer: null });
+    await setRsvp(ana, "yes");
+    expect(await getGuest(dan.id)).toMatchObject({ church_answer: "yes", city_hall_answer: null });
+    // The Event page list returns the answers with the guests.
+    const listed = (await setCeremony("church", [dan.id])).body as Record_[];
+    expect(listed.find((guest) => guest.id === ana)).toMatchObject({ church_answer: "yes" });
+  });
+
   it("ignores ceremony answers for a ceremony the guest is not invited to", async () => {
     await setUp();
     const ioana = await addGuest({ name: "Ioana", attends_church: true });
