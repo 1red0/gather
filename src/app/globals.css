@@ -795,3 +795,16 @@ h1 { font-size: 38px; line-height: 1.1; }
 .places-table td strong { display: block; font-size: 18px; }
 .places-table td small { display: block; font-size: 12px; }
 .places-table tbody tr:last-child > * { border-bottom: 0; }
+
+/* Phones: the head-count table becomes one card per place, with the four
+   counts in a 2 x 2 grid, so it never runs past the panel. */
+@media (max-width: 640px) {
+  .places-panel .table-scroll { overflow-x: auto; }
+  .places-table, .places-table tbody { display: block; }
+  .places-table thead { display: none; }
+  .places-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .places-table tbody tr:last-child { border-bottom: 0; }
+  .places-table th, .places-table td { padding: 0; border: 0; text-align: left; }
+  .places-table tbody th { grid-column: 1 / -1; font-size: 15px; }
+  .places-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+}

@@ -236,9 +236,9 @@ function DashboardContent({ data }: { data: PlannerData }) {
 const PLACE_LABEL: Record<Place, string> = { city_hall: "City Hall", church: "Church", restaurant: "Restaurant" };
 
 /** The number, with "4 adults · 2 children" under it when children come too. */
-function PeopleCell({ people }: { people: PeopleCount }) {
+function PeopleCell({ people, label }: { people: PeopleCount; label: string }) {
   return (
-    <td>
+    <td data-label={label}>
       <strong>{people.total}</strong>
       {people.children > 0 && <small className="cell-muted">{describePeople(people)}</small>}
     </td>
@@ -272,10 +272,10 @@ function PlacesPanel({ guests }: { guests: ApiRecord[] }) {
             {counts.map((count) => (
               <tr key={count.place}>
                 <th scope="row">{t(PLACE_LABEL[count.place])}</th>
-                <PeopleCell people={count.coming} />
-                <PeopleCell people={count.awaiting} />
-                <PeopleCell people={count.notComing} />
-                <PeopleCell people={count.invited} />
+                <PeopleCell people={count.coming} label={t("Coming")} />
+                <PeopleCell people={count.awaiting} label={t("Awaiting reply")} />
+                <PeopleCell people={count.notComing} label={t("Not coming")} />
+                <PeopleCell people={count.invited} label={t("Invited")} />
               </tr>
             ))}
           </tbody>
