@@ -770,7 +770,7 @@ export const ro: Record<string, string> = {
   "Export PDF": "Exportă PDF",
   "Creating PDF...": "Se creează PDF-ul...",
   "Could not create the PDF. Please try again.": "PDF-ul nu a putut fi creat. Încercați din nou.",
-  "Amounts in {currency}.": "Sume în {currency}.",
+  "Amounts in RON, with the EUR equivalent next to or under each one.": "Sume în RON, cu echivalentul în EUR alături sau dedesubt.",
   "Wedding budget": "Bugetul nunții",
   "Generated on {date}": "Generat pe {date}",
   "Venue estimate: {venue}, for {n} guest who replied yes.": "Estimare locație: {venue}, pentru {n} invitat care a confirmat.",

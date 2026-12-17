@@ -57,15 +57,18 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
   } as PlannerData;
 }
 
-function input(data: PlannerData, formatMoney = formatRon, venueId = "7"): ExpensesPdfInput {
-  const report = buildExpenseReport(data, venueId, formatMoney);
+const RATE = 5;
+const eurText = (ron: number) => plain(eur.format(ron / RATE));
+
+function input(data: PlannerData, venueId = "7"): ExpensesPdfInput {
+  const report = buildExpenseReport(data, venueId, formatRon);
   return {
     report,
     payments: buildPaymentReport(data, report),
     gifts: buildGiftSummary(data, report),
-    formatMoney,
+    ronPerEur: RATE,
     confirmedCount: data.guests.filter((guest) => guest.rsvp_status === "yes").length,
-    rateNote: "Sume în RON. Curs EUR/RON: 1 EUR = 4.9765 RON",
+    rateNote: "Curs EUR/RON: 1 EUR = 5 RON",
     eventLine: "sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
     generatedOn: "2026-12-17",
   };
@@ -132,25 +135,45 @@ describe("budget PDF", () => {
     expect(text).toContain("DJ night set");
   });
 
-  it("follows the language and the currency shown on the page", async () => {
+  it("follows the language", async () => {
     setCurrentLang("en");
-    const rate = 5;
-    const formatEur = (value: number) => eur.format(value / rate);
-    const bytes = await buildExpensesPdf(input(plannerData(), formatEur), fonts);
+    const bytes = await buildExpensesPdf(input(plannerData()), fonts);
     const text = (await pageTexts(bytes)).join("\n");
 
     expect((await PDFDocument.load(bytes)).getTitle()).toBe("Wedding budget");
-    for (const expected of ["Wedding budget", "Estimated total", "Cost breakdown", "Payments", "Cost details", "Page 1 of", plain(formatEur(7950))]) {
+    for (const expected of ["Wedding budget", "Estimated total", "Cost breakdown", "Payments", "Cost details", "Page 1 of", "Amounts in RON, with the EUR equivalent"]) {
       expect(text).toContain(expected);
     }
-    expect(text).not.toContain("RON 7");
     expect(text).not.toContain("Bugetul");
+  });
+
+  it("shows every amount in RON and in EUR", async () => {
+    setCurrentLang("ro");
+    const bytes = await buildExpensesPdf(input(plannerData()), fonts);
+    const text = (await pageTexts(bytes)).join("\n");
+
+    // Totals: 7950 RON = 1590 EUR at 5 RON per euro, both beside each other.
+    expect(text).toContain(ronText(7950));
+    expect(text).toContain(`≈ ${eurText(7950)}`);
+    // Paid, still to pay, gifts and their balance.
+    for (const ron of [5500, 2450, 1000, -6950]) {
+      expect(text).toContain(ronText(ron));
+      expect(text).toContain(eurText(ron));
+    }
+    // Table amounts carry the euro value under them: photo 3000 RON, decor 200 RON, venue 750 RON.
+    for (const ron of [3000, 200, 750]) {
+      const at = text.indexOf(ronText(ron));
+      expect(at).toBeGreaterThan(-1);
+      expect(text.slice(at, at + 60)).toContain(eurText(ron));
+    }
+    // Cost per confirmed guest in both currencies.
+    expect(text).toContain(`${ronText(3975)} (${eurText(3975)})`);
   });
 
   it("works with no venue and no data at all", async () => {
     setCurrentLang("en");
     const empty = plannerData({ guests: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [] });
-    const bytes = await buildExpensesPdf({ ...input(empty, formatRon, ""), eventLine: null }, fonts);
+    const bytes = await buildExpensesPdf({ ...input(empty, ""), eventLine: null }, fonts);
     const text = (await pageTexts(bytes)).join("\n");
 
     expect(text).toContain("No venue selected.");

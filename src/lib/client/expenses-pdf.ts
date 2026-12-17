@@ -19,10 +19,11 @@ export interface ExpensesPdfInput {
   report: ExpenseReport;
   payments: PaymentReport;
   gifts: GiftSummary;
-  formatMoney: (ronAmount: number) => string;
+  /** RON for one euro: every amount is shown in RON with its EUR equivalent. */
+  ronPerEur: number;
   /** Guests who replied yes (the venue estimate uses them). */
   confirmedCount: number;
-  /** Currency and exchange-rate sentence, as shown on the page. */
+  /** Exchange-rate sentence, as shown on the page. */
   rateNote: string;
   /** "Saturday, 12 September 2027 · Restaurant, Street 1", when known. */
   eventLine?: string | null;
@@ -52,6 +53,7 @@ const FOREST = hex("#203a2f");
 const LINE = hex("#d2dacd");
 const SOFT = hex("#f3f5ee");
 const LEAF = hex("#7fa36a");
+const EUR_COLOR = hex("#8b735c");
 
 interface Column {
   header: string;
@@ -60,14 +62,26 @@ interface Column {
   align?: "left" | "right";
 }
 
+/** An amount in RON, printed with its EUR equivalent below it. */
+interface MoneyCell {
+  ron: number;
+}
+type Cell = string | MoneyCell;
+
 interface TableRow {
-  cells: string[];
+  cells: Cell[];
   bold?: boolean;
   muted?: boolean;
 }
 
 /** User text on one line: PDF text has no line breaks or tabs. */
 const clean = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim();
+
+const ronFormat = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
+const eurFormat = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+
+/** RON amounts as the PDF writes them; use it for the report's calculation text too. */
+export const formatRon = (amount: number) => ronFormat.format(amount);
 
 /** Lays out pages top to bottom, starting a new page when one is full. */
 class Writer {
@@ -78,8 +92,17 @@ class Writer {
     readonly doc: PDFDocument,
     readonly regular: PDFFont,
     readonly bold: PDFFont,
+    readonly ronPerEur: number,
   ) {
     this.newPage();
+  }
+
+  ron(amount: number) {
+    return ronFormat.format(amount);
+  }
+
+  eur(ronAmount: number) {
+    return eurFormat.format(ronAmount / this.ronPerEur);
   }
 
   newPage() {
@@ -147,10 +170,15 @@ class Writer {
     const widths = columns.map((column) => column.width * CONTENT_WIDTH);
     const xs = widths.map((_, index) => MARGIN + widths.slice(0, index).reduce((sum, width) => sum + width, 0));
 
-    const drawRow = (cells: string[], options: { header?: boolean; bold?: boolean; muted?: boolean; shade?: boolean }) => {
+    const subSize = 7;
+    const drawRow = (cells: Cell[], options: { header?: boolean; bold?: boolean; muted?: boolean; shade?: boolean }) => {
       const font = options.header || options.bold ? this.bold : this.regular;
-      const lines = cells.map((cell, index) => this.wrap(cell, font, size, widths[index] - pad * 2));
-      const height = Math.max(...lines.map((cellLines) => cellLines.length)) * lineHeight + pad * 2 - 3;
+      const lines = cells.map((cell, index) =>
+        typeof cell === "string" ? this.wrap(cell, font, size, widths[index] - pad * 2) : [this.ron(cell.ron)],
+      );
+      const hasMoney = cells.some((cell) => typeof cell !== "string");
+      const textHeight = Math.max(...lines.map((cellLines) => cellLines.length)) * lineHeight;
+      const height = Math.max(textHeight, hasMoney ? lineHeight + subSize + 2 : 0) + pad * 2 - 3;
       if (this.y - height < MARGIN + FOOTER_SPACE) {
         this.newPage();
         if (!options.header) drawRow(columns.map((column) => column.header), { header: true });
@@ -158,19 +186,32 @@ class Writer {
       if (options.header || options.shade) {
         this.page.drawRectangle({ x: MARGIN, y: this.y - height, width: CONTENT_WIDTH, height, color: options.header ? FOREST : SOFT });
       }
+      const place = (index: number, text: string, textFont: PDFFont, textSize: number) => {
+        const width = textFont.widthOfTextAtSize(text, textSize);
+        return columns[index].align === "right" ? xs[index] + widths[index] - pad - width : xs[index] + pad;
+      };
       lines.forEach((cellLines, index) => {
-        const column = columns[index];
         cellLines.forEach((line, lineIndex) => {
-          const width = font.widthOfTextAtSize(line, size);
-          const x = column.align === "right" ? xs[index] + widths[index] - pad - width : xs[index] + pad;
           this.page.drawText(line, {
-            x,
+            x: place(index, line, font, size),
             y: this.y - pad - size + 1 - lineIndex * lineHeight,
             size,
             font,
             color: options.header ? rgb(1, 1, 1) : options.muted ? MUTED : INK,
           });
         });
+        const cell = cells[index];
+        if (typeof cell !== "string") {
+          // The EUR equivalent, smaller and lighter, under the RON amount.
+          const eur = this.eur(cell.ron);
+          this.page.drawText(eur, {
+            x: place(index, eur, this.regular, subSize),
+            y: this.y - pad - size + 1 - lineHeight - 1,
+            size: subSize,
+            font: this.regular,
+            color: EUR_COLOR,
+          });
+        }
       });
       this.y -= height;
       if (!options.header) {
@@ -191,20 +232,24 @@ class Writer {
   }
 
   /** Label/value boxes, two per row. */
-  metrics(items: Array<{ label: string; value: string; note?: string }>) {
+  metrics(items: Array<{ label: string; ron: number; note?: string }>) {
     const gap = 10;
     const width = (CONTENT_WIDTH - gap) / 2;
-    const height = 46;
+    const height = 50;
     for (let index = 0; index < items.length; index += 2) {
       this.ensure(height + gap);
       items.slice(index, index + 2).forEach((item, column) => {
         const x = MARGIN + column * (width + gap);
         this.page.drawRectangle({ x, y: this.y - height, width, height, color: SOFT, borderColor: LINE, borderWidth: 0.5 });
         this.page.drawText(clean(item.label), { x: x + 10, y: this.y - 15, size: 8, font: this.regular, color: MUTED });
-        this.page.drawText(clean(item.value), { x: x + 10, y: this.y - 31, size: 13, font: this.bold, color: INK });
+        // RON large, the EUR equivalent beside it on the same baseline.
+        const ron = this.ron(item.ron);
+        this.page.drawText(ron, { x: x + 10, y: this.y - 32, size: 14, font: this.bold, color: INK });
+        const ronWidth = this.bold.widthOfTextAtSize(ron, 14);
+        this.page.drawText(`≈ ${this.eur(item.ron)}`, { x: x + 10 + ronWidth + 8, y: this.y - 32, size: 9.5, font: this.regular, color: EUR_COLOR });
         if (item.note) {
           const note = this.wrap(item.note, this.regular, 7, width - 20)[0];
-          this.page.drawText(note, { x: x + 10, y: this.y - 41, size: 7, font: this.regular, color: MUTED });
+          this.page.drawText(note, { x: x + 10, y: this.y - 44, size: 7, font: this.regular, color: MUTED });
         }
       });
       this.y -= height + gap;
@@ -226,7 +271,8 @@ class Writer {
 
 /** The PDF file's bytes. */
 export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
-  const { report, payments, gifts, formatMoney } = input;
+  const { report, payments, gifts } = input;
+  const money = (ron: number): MoneyCell => ({ ron });
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const regular = await doc.embedFont(fonts.regular, { subset: true });
@@ -237,7 +283,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   doc.setProducer("Gather");
   doc.setLanguage(currentLang());
 
-  const w = new Writer(doc, regular, bold);
+  const w = new Writer(doc, regular, bold, input.ronPerEur);
 
   // Header
   w.text("GATHER", MARGIN, 8, { font: bold, color: LEAF });
@@ -256,7 +302,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
     w.paragraph(input.eventLine, 10, INK);
     w.y -= 2;
   }
-  w.paragraph(input.rateNote, 8);
+  w.paragraph(`${t("Amounts in RON, with the EUR equivalent next to or under each one.")} ${input.rateNote}`, 8);
   w.paragraph(
     report.selectedVenue
       ? tn(
@@ -274,18 +320,21 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
 
   // Totals
   w.metrics([
-    { label: t("Estimated total"), value: formatMoney(report.total), note: t("Known costs only; unpriced items are excluded.") },
-    { label: t("Paid so far"), value: formatMoney(payments.totalPaid), note: t("Deposits and payments entered on vendors") },
-    { label: t("Still to pay"), value: formatMoney(payments.totalRemaining), note: t("Priced items only") },
+    { label: t("Estimated total"), ron: report.total, note: t("Known costs only; unpriced items are excluded.") },
+    { label: t("Paid so far"), ron: payments.totalPaid, note: t("Deposits and payments entered on vendors") },
+    { label: t("Still to pay"), ron: payments.totalRemaining, note: t("Priced items only") },
     {
       label: t("Gifts received"),
-      value: formatMoney(gifts.total),
+      ron: gifts.total,
       note: tn(gifts.givers, "{n} guest with a gift recorded", "{n} guests with a gift recorded"),
     },
     {
       label: t("Gifts minus costs"),
-      value: formatMoney(gifts.balance),
-      note: gifts.costPerGuest == null ? t("No confirmed guests yet") : t("{amount} per confirmed guest", { amount: formatMoney(gifts.costPerGuest) }),
+      ron: gifts.balance,
+      note:
+        gifts.costPerGuest == null
+          ? t("No confirmed guests yet")
+          : t("{amount} per confirmed guest", { amount: `${w.ron(gifts.costPerGuest)} (${w.eur(gifts.costPerGuest)})` }),
     },
   ]);
 
@@ -299,8 +348,8 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
       { header: t("Estimate"), width: 0.25, align: "right" },
     ],
     [
-      ...report.categories.map((category) => ({ cells: [t(category.name), share(category.amount), formatMoney(category.amount)] })),
-      { cells: [t("Total"), report.total > 0 ? "100%" : "—", formatMoney(report.total)], bold: true },
+      ...report.categories.map((category) => ({ cells: [t(category.name), share(category.amount), money(category.amount)] })),
+      { cells: [t("Total"), report.total > 0 ? "100%" : "—", money(report.total)], bold: true },
     ],
     "",
   );
@@ -323,14 +372,14 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
               clean(line.item),
               t(line.category),
               line.remaining === 0 ? t("Paid") : line.due_date ? formatDate(line.due_date) : t("No date"),
-              line.cost == null ? t("Not priced") : formatMoney(line.cost),
-              formatMoney(line.paid),
-              line.remaining == null ? "—" : formatMoney(line.remaining),
+              line.cost == null ? t("Not priced") : money(line.cost),
+              money(line.paid),
+              line.remaining == null ? "—" : money(line.remaining),
             ],
             muted: line.remaining === 0,
           })),
           {
-            cells: [t("Total"), "", "", formatMoney(report.total), formatMoney(payments.totalPaid), formatMoney(payments.totalRemaining)],
+            cells: [t("Total"), "", "", money(report.total), money(payments.totalPaid), money(payments.totalRemaining)],
             bold: true,
           },
         ]
@@ -350,10 +399,10 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
     report.rows.length
       ? [
           ...report.rows.map((row) => ({
-            cells: [t(row.category), clean(row.item), clean(row.basis), row.amount == null ? t("Not priced") : formatMoney(row.amount)],
+            cells: [t(row.category), clean(row.item), clean(row.basis), row.amount == null ? t("Not priced") : money(row.amount)],
             muted: row.amount == null,
           })),
-          { cells: [t("Total"), "", "", formatMoney(report.total)], bold: true },
+          { cells: [t("Total"), "", "", money(report.total)], bold: true },
         ]
       : [],
     t("No priced items yet. Add prices to attire, decor, entertainment, or photo + video records."),
