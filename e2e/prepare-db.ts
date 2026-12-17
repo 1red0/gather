@@ -1,0 +1,39 @@
+/**
+ * Gives the end-to-end tests a fresh database with one login account.
+ * Runs before the server starts (see the webServer command in
+ * playwright.config.ts). The SQLite file is deleted and created again,
+ * then filled with the made-up guests below. No real data is ever used.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+import { createUser } from "@/lib/auth/users";
+import { createDb, migrateToLatest } from "@/lib/db";
+import { guestCreateSchema } from "@/lib/domain/schemas";
+import { createGuest } from "@/lib/services/guests";
+import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
+
+import { MOCK_GUESTS } from "./mock-data";
+import { E2E_USER } from "./user";
+
+async function main() {
+  const config = resolveDatabaseConfig();
+  if (config.dialect !== "sqlite") throw new Error("The end-to-end tests use their own SQLite file.");
+  for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(config.location + suffix, { force: true });
+  fs.mkdirSync(path.dirname(config.location), { recursive: true });
+  const db = createDb(config);
+  try {
+    const { error } = await migrateToLatest(db, config.dialect);
+    if (error) throw error;
+    await createUser(db, E2E_USER.username, E2E_USER.password);
+    for (const guest of MOCK_GUESTS) await createGuest(db, guestCreateSchema.parse(guest));
+    console.log(`E2E database ready: ${describeDatabase(config)}`);
+  } finally {
+    await db.destroy();
+  }
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

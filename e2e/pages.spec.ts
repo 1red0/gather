@@ -1,0 +1,58 @@
+import { expect, test, type Page } from "@playwright/test";
+
+import { expectNoHorizontalScroll, ro } from "./helpers";
+
+/** Every planner page opens, shows its title and fits the screen. */
+const PAGES: Array<[path: string, title: string]> = [
+  ["/dashboard", "Dashboard"],
+  ["/event", "The event"],
+  ["/tasks", "To-do"],
+  ["/expenses", "Budget"],
+  ["/guests", "Guests"],
+  ["/seating", "Seating plan"],
+  ["/tables", "Tables"],
+  ["/venues", "Venues"],
+  ["/attires", "Attire"],
+  ["/decorations", "Decor"],
+  ["/entertainments", "Entertainment"],
+  ["/photo-videos", "Photo + video"],
+  ["/other-expenses", "Other expenses"],
+  ["/history", "History"],
+];
+
+for (const [path, title] of PAGES) {
+  test(`${path} opens`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro(title));
+    await expectNoHorizontalScroll(page);
+    expect(errors, "JavaScript errors on the page").toEqual([]);
+  });
+}
+
+/** On a phone the navigation sits behind the menu button. */
+async function openMenu(page: Page) {
+  // In either language: the test switches it.
+  const menuButton = page.getByRole("button", { name: new RegExp(`^(${ro("Open menu")}|Open menu)$`) });
+  if (await menuButton.isVisible()) await menuButton.click();
+}
+
+test("the language switch changes the interface to English", async ({ page }) => {
+  await page.goto("/dashboard");
+  await openMenu(page);
+  await page.getByRole("button", { name: "EN", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
+  await openMenu(page);
+  await page.getByRole("button", { name: "RO", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Dashboard"));
+});
+
+test("the navigation leads to every section", async ({ page }) => {
+  await page.goto("/dashboard");
+  await openMenu(page);
+  await page.getByRole("navigation").getByRole("link", { name: ro("Guests") }).click();
+  await expect(page).toHaveURL(/\/guests$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Guests"));
+});

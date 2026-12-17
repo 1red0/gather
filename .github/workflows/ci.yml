@@ -138,3 +138,31 @@ jobs:
           name: test-report-postgres
           path: test-results/
           retention-days: 30
+
+  e2e:
+    name: End-to-end tests (Playwright)
+    needs: scope
+    if: needs.scope.outputs.quiet != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # Desktop Chrome, and WebKit for the iPhone Safari tests.
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm build
+      # Starts the built app on its own fresh SQLite database filled with
+      # made-up guests (e2e/prepare-db.ts); no real data is used.
+      - run: pnpm test:e2e
+      - name: Upload test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-report
+          path: e2e-results/
+          retention-days: 30
