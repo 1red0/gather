@@ -752,8 +752,17 @@ h1 { font-size: 38px; line-height: 1.1; }
 .children-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
 .children-stats > div { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--soft); }
 .children-stats span { color: var(--muted); font-size: 13px; }
+.children-stats small { font-size: 12px; }
 .children-stats strong { font-family: var(--display); font-size: 26px; font-weight: 400; }
 .children-panel .cell-muted.is-pending { color: #8b735c !important; }
 @media (max-width: 720px) {
   .children-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.places-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.places-table th, .places-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+.places-table thead th { color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
+.places-table th:first-child { text-align: left; }
+.places-table tbody th { font-weight: 650; color: var(--ink); }
+.places-table td strong { display: block; font-size: 18px; }
+.places-table td small { display: block; font-size: 12px; }
+.places-table tbody tr:last-child > * { border-bottom: 0; }

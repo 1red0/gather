@@ -4,9 +4,10 @@
  * children report (PDF).
  */
 import type { ApiRecord } from "@/lib/client/api";
-import { buildParties, childMenusOf, childrenOf, type ChildMenu } from "@/lib/client/seating";
+import { answerFor, buildParties, childMenusOf, childrenOf, type ChildMenu } from "@/lib/client/seating";
 
-export type RsvpStatus = "yes" | "no" | "pending";
+/** "ceremony": not at the party, but at a ceremony (no menus needed). */
+export type RsvpStatus = "yes" | "ceremony" | "no" | "pending";
 
 export interface ChildrenFamily {
   key: number;
@@ -22,8 +23,10 @@ export interface ChildrenFamily {
 
 export interface ChildrenReport {
   families: ChildrenFamily[];
-  /** Children by their parents' answer. */
+  /** Children by their parents' answer; coming counts those at a ceremony only too. */
   coming: number;
+  /** Of those coming, at a ceremony only (no menu). */
+  ceremonyOnly: number;
   awaiting: number;
   notComing: number;
   /** Menus for the children who are coming. */
@@ -32,10 +35,13 @@ export interface ChildrenReport {
   awaitingMenus: Record<ChildMenu, number>;
 }
 
-const STATUS_ORDER: Record<RsvpStatus, number> = { yes: 0, pending: 1, no: 2 };
+const STATUS_ORDER: Record<RsvpStatus, number> = { yes: 0, ceremony: 1, pending: 2, no: 3 };
 
-const statusOf = (guest: ApiRecord): RsvpStatus =>
-  guest.rsvp_status === "yes" || guest.rsvp_status === "no" ? guest.rsvp_status : "pending";
+const statusOf = (guest: ApiRecord): RsvpStatus => {
+  if (guest.rsvp_status === "yes") return "yes";
+  if (answerFor(guest, "church") === "yes" || answerFor(guest, "city_hall") === "yes") return "ceremony";
+  return guest.rsvp_status === "no" ? "no" : "pending";
+};
 
 /** Every invitation with children: coming first, then awaiting a reply, then not coming; by name within each. */
 export function buildChildrenReport(guests: ApiRecord[]): ChildrenReport {
@@ -62,7 +68,7 @@ export function buildChildrenReport(guests: ApiRecord[]): ChildrenReport {
     for (const family of families) if (family.status === status) for (const menu of family.menus) counts[menu]++;
     return counts;
   };
-  return { families, coming: sum("yes"), awaiting: sum("pending"), notComing: sum("no"), menus: menusFor("yes"), awaitingMenus: menusFor("pending") };
+  return { families, coming: sum("yes") + sum("ceremony"), ceremonyOnly: sum("ceremony"), awaiting: sum("pending"), notComing: sum("no"), menus: menusFor("yes"), awaitingMenus: menusFor("pending") };
 }
 
 /** Parents' names, "Ana Pop & Dan Pop". */

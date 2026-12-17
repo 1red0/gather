@@ -156,9 +156,11 @@ export function RsvpForm() {
     if (!answer || !invitation) return;
     const ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
     const body: Record<string, unknown> = { status: answer, menus, ceremonies };
-    body.children_menus = answer === "yes" && bringsChildren === "yes" ? childMenus : [];
+    // Coming anywhere (the party or a ceremony): a plus-one and children come along to every place they said yes to.
+    const anywhere = answer === "yes" || Object.values(ceremonies).includes("yes");
+    body.children_menus = anywhere && bringsChildren === "yes" ? childMenus : [];
     if (invitation.plus_one_allowed) {
-      body.plus_one = answer === "yes" && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;
+      body.plus_one = anywhere && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;
     }
     setSaving(true);
     setError(null);
@@ -195,6 +197,7 @@ export function RsvpForm() {
     const party = invitation.guests[0]?.rsvp_status !== "no";
     const kinds = ceremoniesOf(invitation);
     const coming = party || kinds.some((kind) => invitation.ceremony_answers?.[kind] === "yes");
+    const people = [...invitation.guests, ...(invitation.plus_one ? [invitation.plus_one] : [])];
     return (
       <div className="rsvp-card rsvp-done">
         <LanguageSwitch className="card-lang" />
@@ -232,15 +235,20 @@ export function RsvpForm() {
               </ul>
             </>
           )}
-          {party && (
+          {coming && (
             <ul>
-              {[...invitation.guests, ...(invitation.plus_one ? [invitation.plus_one] : [])].map((guest) => (
+              {/* Menus only matter at the party; at the ceremonies only who comes. */}
+              {(party ? people : invitation.plus_one ? people : []).map((guest) => (
                 <li key={guest.id}>
-                  {guest.name} · {guest.menu_type === "vegetarian" ? t("Vegetarian menu") : t("Standard menu")}
+                  {party ? `${guest.name} · ${guest.menu_type === "vegetarian" ? t("Vegetarian menu") : t("Standard menu")}` : guest.name}
                 </li>
               ))}
               <li>
-                {invitation.children_count ? childrenSummary(invitation) : t("No children")}
+                {invitation.children_count
+                  ? party
+                    ? childrenSummary(invitation)
+                    : tn(invitation.children_count, "{n} child", "{n} children")
+                  : t("No children")}
               </li>
             </ul>
           )}
@@ -263,6 +271,10 @@ export function RsvpForm() {
       </div>
     );
   }
+
+  // Coming to at least one place: then they may bring a plus-one and children, who come along everywhere they said yes.
+  const comingAnywhere = fixed || status === "yes" || ceremoniesOf(invitation).some((kind) => ceremonyAnswers[kind] === "yes");
+  const atParty = fixed || status === "yes";
 
   return (
     <form className="rsvp-card" onSubmit={submit}>
@@ -326,7 +338,7 @@ export function RsvpForm() {
         </fieldset>
       )}
 
-      {status === "yes" && invitation.plus_one_allowed && (
+      {comingAnywhere && invitation.plus_one_allowed && (
         <fieldset className="rsvp-plus-one">
           <legend>{t("Are you bringing a plus-one?")}</legend>
           <div className="rsvp-choice is-compact">
@@ -354,19 +366,21 @@ export function RsvpForm() {
                   <small className="field-hint">{t("Please write the plus-one's full name (first and last name)")}</small>
                 )}
               </label>
-              <label className="form-field">
-                <span>{t("Their menu")}</span>
-                <select value={plusOneMenu} onChange={(event) => setPlusOneMenu(event.target.value)}>
-                  <option value="standard">{t("Standard")}</option>
-                  <option value="vegetarian">{t("Vegetarian")}</option>
-                </select>
-              </label>
+              {atParty && (
+                <label className="form-field">
+                  <span>{t("Their menu")}</span>
+                  <select value={plusOneMenu} onChange={(event) => setPlusOneMenu(event.target.value)}>
+                    <option value="standard">{t("Standard")}</option>
+                    <option value="vegetarian">{t("Vegetarian")}</option>
+                  </select>
+                </label>
+              )}
             </>
           )}
         </fieldset>
       )}
 
-      {status === "yes" && (
+      {comingAnywhere && (
         <fieldset className="rsvp-children">
           <legend>{t("Are you bringing children?")}</legend>
           <div className="rsvp-choice is-compact">
@@ -378,9 +392,13 @@ export function RsvpForm() {
             ))}
           </div>
           {bringsChildren === "yes" && (
-            <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={1} label={t("How many children?")} idPrefix="rsvp-children" />
+            <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={1} label={t("How many children?")} idPrefix="rsvp-children" withMenus={atParty} />
           )}
         </fieldset>
+      )}
+
+      {comingAnywhere && ceremoniesOf(invitation).length > 0 && (invitation.plus_one_allowed || bringsChildren === "yes") && (
+        <p className="field-hint rsvp-follow-hint">{t("Whoever comes with you joins you everywhere you said yes.")}</p>
       )}
 
       {error && <p className="form-error" role="alert">{error}</p>}
@@ -390,8 +408,8 @@ export function RsvpForm() {
         disabled={
           saving ||
           (!fixed && (!status || ceremoniesOf(invitation).some((kind) => !ceremonyAnswers[kind]))) ||
-          (status === "yes" && invitation.plus_one_allowed && (!bringsPlusOne || (bringsPlusOne === "yes" && !FULL_NAME.test(plusOneName.trim())))) ||
-          (status === "yes" && (!bringsChildren || (bringsChildren === "yes" && childMenus.length === 0)))
+          (comingAnywhere && invitation.plus_one_allowed && (!bringsPlusOne || (bringsPlusOne === "yes" && !FULL_NAME.test(plusOneName.trim())))) ||
+          (comingAnywhere && (!bringsChildren || (bringsChildren === "yes" && childMenus.length === 0)))
         }
       >
         {saving ? t("Sending...") : t("Send my answer")}

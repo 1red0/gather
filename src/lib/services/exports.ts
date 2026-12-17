@@ -108,7 +108,7 @@ export async function childrenCsv(db: DB): Promise<string> {
       return guest.children_menus.map((menu, index) => [
         guest.name,
         partner?.name,
-        RSVP_LABEL[guest.rsvp_status],
+        guest.rsvp_status !== "yes" && (guest.church_answer === "yes" || guest.city_hall_answer === "yes") ? "Ceremony only" : RSVP_LABEL[guest.rsvp_status],
         tableId === null ? "" : tableName.get(tableId),
         index + 1,
         guest.children_count,

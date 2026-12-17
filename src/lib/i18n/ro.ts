@@ -531,6 +531,7 @@ export const ro: Record<string, string> = {
   "Seated {a} at table {n}": "{a} așezat la masa {n}",
   "{a} replied through their RSVP link: will attend": "{a} a răspuns prin link: vine",
   "{a} replied through their RSVP link: can't attend": "{a} a răspuns prin link: nu poate veni",
+  "{a} replied through their RSVP link: will attend the ceremony only": "{a} a răspuns prin link: vine doar la cununie",
   "{n} guest unseated": "{n} invitat scos de la masă",
   "{n} guests unseated": "{n} {de}invitați scoși de la masă",
   // Field and value names shown in change details.
@@ -790,6 +791,15 @@ export const ro: Record<string, string> = {
   "Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.":
     "Fiecare locație se adaugă după tipul ei: restaurantul calculează meniuri și băuturi pentru cei {n} invitați care au confirmat ({people}); biserica și primăria adaugă taxele lor.",
   "No table": "Fără masă",
+  "HEAD COUNT": "NUMĂR DE PERSOANE",
+  "Ceremony only": "Doar la cununie",
+  "{n} at a ceremony only": "{n} doar la cununie",
+  "Who comes where": "Cine vine unde",
+  Place: "Loc",
+  Invited: "Invitați",
+  "A plus-one and children come with their guest to every place the guest said yes to. Menus are only for the restaurant.":
+    "Însoțitorul și copiii vin cu invitatul lor oriunde a confirmat acesta. Meniurile sunt doar pentru restaurant.",
+  "Whoever comes with you joins you everywhere you said yes.": "Cei care vin cu voi vă însoțesc oriunde ați confirmat.",
   CHILDREN: "COPII",
   "Children and parents": "Copii și părinți",
   "Families with children": "Familii cu copii",
