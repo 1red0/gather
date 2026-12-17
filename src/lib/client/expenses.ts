@@ -30,6 +30,8 @@ export interface ExpenseReport {
   venues: VenueCost[];
   /** Guests who replied yes: the restaurant's menus and drinks are for them. */
   confirmedCount: number;
+  /** Children coming with those guests: each gets a children's menu (no drinks). */
+  childrenCount: number;
 }
 
 export type VenueType = "restaurant" | "church" | "city_hall";
@@ -74,6 +76,8 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   }
 
   const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
+  const children = confirmed.reduce((sum, guest) => sum + Number(guest.children_count ?? 0), 0);
+  const childrenLabel = (count: number) => tn(count, "{n} child", "{n} children");
   const guestsLabel = (count: number) => tn(count, "{n} guest", "{n} guests");
   const venues = [...data.venues].sort(
     (left, right) => VENUE_ORDER.indexOf(venueType(left)) - VENUE_ORDER.indexOf(venueType(right)) || left.id - right.id,
@@ -83,15 +87,17 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
       add("Venue", `${venue.name}: ${t("Fee")}`, listed(venue.price), amount(venue.price), venue.id);
       continue;
     }
-    const menus: Array<[string, number, unknown]> = [
-      [t("Standard menus"), confirmed.filter((guest) => guest.menu_type === "standard").length, venue.price_menu_standard],
-      [t("Vegetarian menus"), confirmed.filter((guest) => guest.menu_type === "vegetarian").length, venue.price_menu_vegetarian],
+    const menus: Array<[string, number, unknown, (count: number) => string]> = [
+      [t("Standard menus"), confirmed.filter((guest) => guest.menu_type === "standard").length, venue.price_menu_standard, guestsLabel],
+      [t("Vegetarian menus"), confirmed.filter((guest) => guest.menu_type === "vegetarian").length, venue.price_menu_vegetarian, guestsLabel],
     ];
-    for (const [label, count, rate] of menus) {
+    // Children get the children's menu, or the standard one while it has no price of its own.
+    if (children > 0) menus.push([t("Children's menus"), children, venue.price_menu_child ?? venue.price_menu_standard, childrenLabel]);
+    for (const [label, count, rate, countLabel] of menus) {
       add(
         "Venue",
         `${venue.name}: ${label}`,
-        rate == null ? t("Rate not entered") : t("{n} × {price} each", { n: guestsLabel(count), price: formatMoney(Number(rate)) }),
+        rate == null ? t("Rate not entered") : t("{n} × {price} each", { n: countLabel(count), price: formatMoney(Number(rate)) }),
         rate == null ? null : count * Number(rate),
         venue.id,
       );
@@ -119,7 +125,7 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
     amount: rows.filter((row) => row.category === name).reduce((sum, row) => sum + (row.amount ?? 0), 0),
   }));
   const total = rows.reduce((sum, row) => sum + (row.amount ?? 0), 0);
-  return { rows, categories, total, venues: venueCosts, confirmedCount: confirmed.length };
+  return { rows, categories, total, venues: venueCosts, confirmedCount: confirmed.length, childrenCount: children };
 }
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
@@ -30,10 +30,13 @@ export async function tableExists(db: Executor, id: number): Promise<boolean> {
   return Boolean(await db.selectFrom("tables").select("id").where("id", "=", id).executeTakeFirst());
 }
 
+/** Seats the guests at a table take: each guest and the children they bring. */
+const seatsTaken = sql<number | string | null>`sum(1 + children_count)`;
+
 export async function countSeated(db: Executor, tableId: number): Promise<number> {
   const row = await db
     .selectFrom("guests")
-    .select((eb) => eb.fn.countAll().as("count"))
+    .select(seatsTaken.as("count"))
     .where("table_id", "=", tableId)
     .executeTakeFirstOrThrow();
   return Number(row.count);
@@ -53,7 +56,7 @@ export async function summarizeTables(db: Executor, tables: TableRow[]): Promise
   if (tables.length === 0) return [];
   const rows = await db
     .selectFrom("guests")
-    .select((eb) => ["table_id", eb.fn.countAll().as("count")])
+    .select(["table_id", seatsTaken.as("count")])
     .where(
       "table_id",
       "in",
@@ -84,7 +87,7 @@ export async function listAvailableTables(db: DB, offset: number, limit: number)
         ">",
         eb
           .selectFrom("guests")
-          .select((sub) => sub.fn.countAll<number>().as("count"))
+          .select(sql<number>`coalesce(sum(1 + guests.children_count), 0)`.as("count"))
           .whereRef("guests.table_id", "=", "tables.id"),
       ),
     )

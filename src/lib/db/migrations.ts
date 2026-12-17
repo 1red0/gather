@@ -348,5 +348,27 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("venues").dropColumn("price").execute();
       },
     },
+
+    // Guests may be allowed to bring children (who take seats but are not on
+    // the list) or a plus-one they name themselves on their RSVP link.
+    "2026_12_17_0010_children_and_rsvp_plus_ones": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        const no = sql.raw(dialect === "postgres" ? "false" : "0");
+        for (const column of ["children_allowed", "plus_one_allowed", "added_by_rsvp"]) {
+          await db.schema.alterTable("guests").addColumn(column, booleanType, (col) => col.notNull().defaultTo(no)).execute();
+        }
+        await db.schema.alterTable("guests").addColumn("children_count", "integer", (col) => col.notNull().defaultTo(0)).execute();
+        await db.schema.alterTable("venues").addColumn("price_menu_child", "double precision").execute();
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("venues").dropColumn("price_menu_child").execute();
+        for (const column of ["children_count", "added_by_rsvp", "plus_one_allowed", "children_allowed"]) {
+          await db.schema.alterTable("guests").dropColumn(column).execute();
+        }
+      },
+    },
   };
 }

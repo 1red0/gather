@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { childrenOf, seatsFor } from "@/lib/client/seating";
 import { daysUntil, dueLabel, formatDate } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
@@ -36,6 +37,9 @@ function DashboardContent({ data }: { data: PlannerData }) {
     standard: confirmed.filter((guest) => guest.menu_type === "standard").length,
     vegetarian: confirmed.filter((guest) => guest.menu_type === "vegetarian").length,
   };
+  // Children are not on the list but come with their guest and take seats.
+  const childrenComing = confirmed.reduce((sum, guest) => sum + childrenOf(guest), 0);
+  const withChildren = guests.filter((guest) => childrenOf(guest) > 0 || guest.children_allowed).sort((a, b) => childrenOf(b) - childrenOf(a) || String(a.name).localeCompare(String(b.name)));
   const report = buildExpenseReport(data, formatMoney);
   const maxCost = Math.max(1, ...report.categories.map((category) => category.amount));
   const yesShare = guests.length ? (confirmed.length / guests.length) * 100 : 0;
@@ -63,11 +67,16 @@ function DashboardContent({ data }: { data: PlannerData }) {
     <>
       <div className="metric-grid">
         <Metric label={t("Guests on list")} value={guests.length} detail={t("Across both sides")} />
-        <Metric label={t("RSVP yes")} value={confirmed.length} detail={t("{n} awaiting a reply", { n: awaiting.length })} accent="metric-green" />
+        <Metric
+          label={t("RSVP yes")}
+          value={confirmed.length}
+          detail={`${childrenComing ? `${tn(childrenComing, "+{n} child", "+{n} children")} · ` : ""}${t("{n} awaiting a reply", { n: awaiting.length })}`}
+          accent="metric-green"
+        />
         <Metric
           label={t("Seat capacity")}
           value={totalCapacity}
-          detail={tn(assigned.length, "{n} guest assigned to tables", "{n} guests assigned to tables")}
+          detail={tn(seatsFor(assigned), "{n} seat assigned at tables", "{n} seats assigned at tables")}
           accent="metric-gold"
         />
         <Metric
@@ -122,7 +131,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
           {tables.length ? (
             <div className="seat-list">
               {tables.map((table) => {
-                const seated = assigned.filter((guest) => guest.table_id === table.id).length;
+                const seated = seatsFor(assigned.filter((guest) => guest.table_id === table.id));
                 const capacity = Number(table.capacity || 0);
                 const available = table.available_seats ?? Math.max(0, capacity - seated);
                 return (
@@ -165,7 +174,25 @@ function DashboardContent({ data }: { data: PlannerData }) {
           <div className="mix-list">
             <div className="mix-row"><span>{t("Standard menu")}</span><strong>{menuCounts.standard}</strong></div>
             <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{menuCounts.vegetarian}</strong></div>
+            <div className="mix-row"><span>{t("Children")}</span><strong>{childrenComing}</strong></div>
+            <div className="mix-row"><span>{t("Seats for confirmed guests")}</span><strong>{confirmed.length + childrenComing}</strong></div>
           </div>
+          {withChildren.length > 0 && (
+            <>
+              <p className="menu-counts-label">{t("Children per invitation")}</p>
+              <div className="mix-list">
+                {withChildren.map((guest) => (
+                  <div className="mix-row" key={guest.id}>
+                    <span>
+                      {guest.name}
+                      {guest.rsvp_status !== "yes" && <small className="cell-muted"> · {t(guest.rsvp_status === "no" ? "No" : "Awaiting reply")}</small>}
+                    </span>
+                    <strong>{childrenOf(guest) || t("none yet")}</strong>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </section>
       </div>
 

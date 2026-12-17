@@ -54,7 +54,7 @@ export async function guestListCsv(db: DB): Promise<string> {
     return guests.find((other) => other.partner_id === guestId)?.name;
   };
   return toCsv(
-    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Phone", "Gift (RON)"],
+    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Children", "Phone", "Gift (RON)"],
     guests.map((guest) => [
       guest.name,
       label(guest.guest_type),
@@ -65,6 +65,7 @@ export async function guestListCsv(db: DB): Promise<string> {
       ceremonyCell(guest.attends_church, guest.church_answer),
       ceremonyCell(guest.attends_city_hall, guest.city_hall_answer),
       partnerOf(guest.id),
+      guest.children_allowed ? guest.children_count : "",
       guest.phone,
       guest.gift_amount,
     ]),
@@ -77,8 +78,8 @@ export async function seatingCsv(db: DB): Promise<string> {
   for (const table of tables) {
     const seated = guests.filter((guest) => guest.table_id === table.id && guest.rsvp_status !== "no");
     for (const guest of seated) {
-      rows.push([table.id, table.name, label(table.table_type), guest.name, label(guest.menu_type), RSVP_LABEL[guest.rsvp_status]]);
+      rows.push([table.id, table.name, label(table.table_type), guest.name, label(guest.menu_type), RSVP_LABEL[guest.rsvp_status], guest.children_count || ""]);
     }
   }
-  return toCsv(["Table", "Table name", "Table type", "Guest", "Menu", "RSVP"], rows);
+  return toCsv(["Table", "Table name", "Table type", "Guest", "Menu", "RSVP", "Children"], rows);
 }

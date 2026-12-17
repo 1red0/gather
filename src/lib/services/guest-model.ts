@@ -27,7 +27,18 @@ export interface Guest {
   church_answer: CeremonyAnswer | null;
   /** Their answer for City Hall; null until they answer. */
   city_hall_answer: CeremonyAnswer | null;
+  /** May bring children; they say how many on the RSVP link. */
+  children_allowed: boolean;
+  /** Children coming with this guest: not guests on the list, but seats. */
+  children_count: number;
+  /** A single guest who may name a plus-one on their RSVP link. */
+  plus_one_allowed: boolean;
+  /** This plus-one was named by their guest on the RSVP link. */
+  added_by_rsvp: boolean;
 }
+
+/** Seats a guest takes: themselves and any children they bring. */
+export const guestSeats = (guest: { children_count?: number | null }) => 1 + Number(guest.children_count ?? 0);
 
 export function toGuest(row: GuestRow): Guest {
   return {
@@ -48,5 +59,9 @@ export function toGuest(row: GuestRow): Guest {
     attends_city_hall: Boolean(row.attends_city_hall),
     church_answer: row.church_answer ?? null,
     city_hall_answer: row.city_hall_answer ?? null,
+    children_allowed: Boolean(row.children_allowed),
+    children_count: Number(row.children_count ?? 0),
+    plus_one_allowed: Boolean(row.plus_one_allowed),
+    added_by_rsvp: Boolean(row.added_by_rsvp),
   };
 }

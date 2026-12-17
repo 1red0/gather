@@ -50,6 +50,24 @@ function CeremoniesCell({ guest }: { guest: ApiRecord }) {
   );
 }
 
+/** Children coming (or allowed) and a plus-one the guest may name or named on their link. */
+function GuestExtras({ guest }: { guest: ApiRecord }) {
+  const children = Number(guest.children_count ?? 0);
+  const tags: Array<[string, string]> = [];
+  if (children > 0) tags.push(["tag-children", tn(children, "+{n} child", "+{n} children")]);
+  else if (guest.children_allowed) tags.push(["", t("Children allowed")]);
+  if (guest.added_by_rsvp) tags.push(["", t("Named on the RSVP link")]);
+  else if (guest.plus_one_allowed && guest.partner_id == null && !guest.partner_label) tags.push(["", t("May bring a plus-one")]);
+  if (!tags.length) return null;
+  return (
+    <span className="guest-extras">
+      {tags.map(([className, label]) => (
+        <span key={label} className={`tag ${className}`.trim()}>{label}</span>
+      ))}
+    </span>
+  );
+}
+
 function Muted({ children }: { children?: string }) {
   return <span className="cell-muted">{children ?? t("Not set")}</span>;
 }
@@ -134,6 +152,7 @@ function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
         <div className="venue-detail-list">
           <span><small>{t("Standard")}</small>{money(venue.price_menu_standard)}</span>
           <span><small>{t("Vegetarian")}</small>{money(venue.price_menu_vegetarian)}</span>
+          {venue.price_menu_child != null && <span><small>{t("Children")}</small>{money(venue.price_menu_child)}</span>}
         </div>
       );
     case "drinks_pricing": {
@@ -455,6 +474,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                           <>
                             {record.name}
                             {record.partner_label && <span className="guest-partner">{record.partner_label}</span>}
+                            <GuestExtras guest={record} />
                           </>
                         ) : isVenues ? (
                           <VenueCell venue={record} field={field} />

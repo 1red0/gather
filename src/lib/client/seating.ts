@@ -1,6 +1,13 @@
 import type { ApiRecord } from "@/lib/client/api";
 import { isSpecialGuest } from "@/lib/client/resources";
 
+/** Children coming with a guest: not on the list, but each takes a seat. */
+export const childrenOf = (guest: ApiRecord): number => Number(guest.children_count ?? 0);
+/** Seats a guest takes: themselves and their children. */
+export const seatsOf = (guest: ApiRecord): number => 1 + childrenOf(guest);
+/** Seats a group of guests takes. */
+export const seatsFor = (guests: ApiRecord[]): number => guests.reduce((sum, guest) => sum + seatsOf(guest), 0);
+
 /** A guest together with their plus-one: they are always seated together. */
 export interface Party {
   key: number;
@@ -11,6 +18,10 @@ export interface Party {
   tableId: number | null;
   locked: boolean;
   declined: boolean;
+  /** Children coming with the party. */
+  children: number;
+  /** Seats the party needs: guests and children. */
+  seats: number;
 }
 
 /** Groups guests with their plus-ones, sorted by name. */
@@ -33,6 +44,8 @@ export function buildParties(guests: ApiRecord[]): Party[] {
       tableId: holder.table_id ?? null,
       locked: members.some((member) => isSpecialGuest(member.guest_type)),
       declined: members.every((member) => member.rsvp_status === "no"),
+      children: members.reduce((sum, member) => sum + childrenOf(member), 0),
+      seats: seatsFor(members),
     });
   }
   return parties;
