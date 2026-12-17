@@ -1,25 +1,98 @@
 # Gather: wedding planner
 
-Plan guests, seating, venues, vendors and costs for a wedding. It is a Next.js
-16 app with a JSON API under `/api/v1`, and it runs on **SQLite** or
-**PostgreSQL**. It was ported from the Python/FastAPI version in
-`../../python/wedding-planner`, and the API paths and rules are unchanged.
+A private web app for planning one wedding: guests and their RSVP links,
+the ceremonies and the reception, seating, vendors, budget and PDF exports.
+It is built with Next.js 16 and React 19, has a JSON API under `/api/v1`, and
+runs on **SQLite** locally or **PostgreSQL** in production.
 
-Besides guests, tables and vendors it has:
+Every page works on a phone. The interface is in Romanian by default, with an
+RO/EN switch in the sidebar, on the sign-in page and on RSVP links (remembered
+in a cookie).
 
-- **Seating plan**: drag guests onto tables (or tap a guest, then a table on a
-  phone); plus-ones move together. Print it or download it as CSV.
-- **Budget**: estimated costs, what is paid and still owed per vendor (with due
-  dates), and money gifts from guests against the total.
-- **To-do** list with deadlines; the dashboard shows what is coming up.
-- **The event**: date, time and venue (its address and map link come from the
-  Venues page), shown on every RSVP link before and after the guest answers.
-- **RSVP links**: each invitation gets a private link where guests answer and
-  pick their menu, without an account.
-- **History**: every change with who made it, and an Undo button.
-- **CSV exports** of the guest list and seating plan.
-- **Romanian and English**: Romanian by default; the RO/EN switch (sidebar,
-  sign-in page, RSVP page) is remembered in a cookie.
+## What it does
+
+### Dashboard
+
+The whole wedding at a glance: guests on the list and RSVP answers (adults and
+children), how many are seated and who still needs a table, confirmed menu
+counts (standard, vegetarian, children's), the estimated budget, and the next
+tasks and vendor payments that are due. A **Children and parents** panel lists
+each family with their children and menus, and exports to PDF or CSV.
+
+### Guests
+
+- Each guest has a type (bride, groom, godparent, family, friend), a side
+  (bride's, groom's, both, none), a menu, a phone number, a table, a money gift
+  and private notes that only you see.
+- **Plus-ones** are guests of their own: pick someone already on the list or
+  add a new person. They share their guest's type, side, table and RSVP, and
+  can be unlinked later. The bride and groom are added as a pair.
+- **Children** are not on the guest list but each takes a seat at their
+  parents' table and counts in every total. Each child has a menu (children's,
+  standard or vegetarian).
+- **Gifts**: a couple gives one gift, recorded on the guest who brings the
+  plus-one.
+- Search plus filters by type, side, RSVP, menu, table, plus-one, children,
+  RSVP link state, phone and gift. CSV export of the list.
+
+### RSVP links
+
+Each invitation gets a private link (one click copies it) that the guest opens
+without an account. It greets them by name, shows the date, time and map link
+of every venue they are invited to, and lets them:
+
+- answer yes or no for the party and for each ceremony they are invited to;
+- choose their menu (and their partner's);
+- name a plus-one with their menu, if they come alone;
+- say how many children they bring and pick each child's menu.
+
+They can change the answer until 30 days before the wedding. The bride, groom
+and godparents get no link: their answer is always yes. The guest list shows
+who has a link and who replied online.
+
+### Event and venues
+
+- **Venues** come in three types: the restaurant (menu prices per person,
+  children's menu price, drinks priced as an open bar or an average per
+  person, capacity, contacts), the church and City Hall (an optional fee).
+  Each has an address and a Google Maps or Waze link.
+- The **Event** page sets the date and time of the party at the restaurant and,
+  optionally, of the religious ceremony at the church and the civil ceremony at
+  City Hall. Everyone goes to the restaurant; for each ceremony you tick which
+  guests are invited. Plus-ones follow their guest, and the couple and
+  godparents are at both ceremonies. A preview shows what guests see.
+
+### Seating
+
+Tables of 8 or 10 guests, plus one parents table and one wedding party table
+(4 seats each, where the couple and godparents always sit). On the seating plan
+you drag guests onto tables, or tap a guest and then a table on a phone.
+Plus-ones and children move with their guest, and full tables refuse them. The
+plan downloads as a **PDF** (each table, who still needs a seat, and an A to Z
+list to find a seat) or as CSV.
+
+### Budget
+
+Estimated costs from everything that is priced: the restaurant (menus for
+everyone who said yes, children included, plus drinks), the church and City
+Hall fees, attire, decor (unit price × quantity), entertainment and
+photo/video. For each vendor it shows what is paid, what is still owed and the
+next due date, then the gifts received and gifts minus costs. Amounts can be
+shown in RON or EUR (live rate from Frankfurter), and the **PDF** export lists
+both currencies.
+
+### Vendors and to-do
+
+Separate lists for attire (bride, groom, shared), decor (flowers, lighting,
+tableware, furniture), entertainment (music, objects) and photo/video, each
+with price, payments, due date and notes. The to-do list tracks tasks with
+deadlines; the dashboard shows what is overdue or coming up.
+
+### History
+
+Every change is recorded with who made it, including answers that came through
+RSVP links. Any change can be undone as long as the records have not changed
+again since.
 
 ## Run it locally
 
@@ -49,16 +122,6 @@ pnpm dev
 ```
 
 `GET /api/health` shows which database the app is using.
-
-### Bring over the data from the Python version
-
-```bash
-pnpm db:import-legacy ../../python/wedding-planner/database.db
-```
-
-The script writes into the database in `DATABASE_URL` (SQLite by default) and
-keeps every record's ID. If the target already has data it stops; add
-`--replace` to empty the target first.
 
 ## Configuration
 
@@ -111,12 +174,6 @@ without one.
    DATABASE_URL="<the Neon connection string>" pnpm user:add <your-name>
    ```
 
-5. Optional: copy your existing data there too:
-
-   ```bash
-   DATABASE_URL="<the Neon connection string>" pnpm db:import-legacy ../../python/wedding-planner/database.db
-   ```
-
 Preview deployments use the same `DATABASE_URL` as production unless you give
 them their own (Neon can create a database branch for each preview).
 
@@ -129,7 +186,6 @@ them their own (Neon can create a database branch for each preview).
 | `pnpm test` | API and auth tests on a throwaway SQLite database. Set `TEST_DATABASE_URL=postgres://…` to run them on PostgreSQL; **that database is wiped**. |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks |
 | `pnpm db:migrate` | Apply pending schema migrations |
-| `pnpm db:import-legacy <file> [--replace]` | Import the Python version's SQLite database |
 | `pnpm db:backup [file]` | Copy the database in `DATABASE_URL` into a new SQLite file (default `backups/wedding-planner-<date-time>.db`). Read-only on the source. |
 | `pnpm db:restore <file> [--yes]` | Replace **all** data (accounts included) with a backup. Without `--yes` it only shows what the backup holds. |
 | `pnpm db:postgres` | Start the local PostgreSQL container |
@@ -140,8 +196,8 @@ All endpoints are under `/api/v1` and exchange JSON. They require the session
 cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
 they answer 401. `POST /api/auth/logout` ends the session and
 `GET /api/auth/me` returns the signed-in user. Errors look like
-`{ "detail": "…" }`, as in the FastAPI version. List endpoints take `offset`
-(default 0) and `limit` (1-1000, default 25).
+`{ "detail": "…" }`. List endpoints take `offset` (default 0) and `limit`
+(1-1000, default 25).
 
 | Resource | Endpoints |
 | --- | --- |
@@ -150,10 +206,12 @@ they answer 401. `POST /api/auth/logout` ends the session and
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Vendors also take `amount_paid` and `due_date` (YYYY-MM-DD). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
-| Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM, `venue_id`; all replaced at once). The location (name, address, map link) is read from the venue, which has a `map_url` (http/https). |
+| Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
+| Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
+| Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | History | `GET /history` (newest first), `POST /history/{id}/undo` |
-| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}` (`{ "status": "yes" \| "no", "menus": { "<guest id>": "vegetarian" } }`); the answer includes the event details |
-| Exports | `GET /export/guests`, `GET /export/seating` (CSV) |
+| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}` (the guest's answer, per-venue answers, menus, plus-one and children); the answer includes the event and venue details |
+| Exports | `GET /export/guests`, `GET /export/seating`, `GET /export/children` (CSV). The PDFs are built in the browser. |
 
 ### Rules the API enforces
 
@@ -180,6 +238,6 @@ src/lib/services/        business rules (guests, tables, generic CRUD)
 src/lib/auth/            password hashing, users, sessions
 src/lib/client/          browser-side helpers: API client, resource config, expense maths
 src/proxy.ts             sends signed-out visitors to /login
-scripts/                 migrate, legacy-import and user-management CLIs
+scripts/                 migrate, backup/restore and user-management CLIs
 tests/                   API tests (Vitest)
 ```
