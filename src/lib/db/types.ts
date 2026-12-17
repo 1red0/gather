@@ -52,6 +52,8 @@ export interface GuestsTable {
   plus_one_allowed: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
   /** This plus-one was added by their guest through the RSVP link. */
   added_by_rsvp: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
+  /** Private notes for the couple; never shown on RSVP links. */
+  notes: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface TablesTable {
@@ -59,6 +61,8 @@ export interface TablesTable {
   name: string | null;
   table_type: TableType;
   capacity: number;
+  /** Private notes for the couple; never shown on RSVP links. */
+  notes: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface VenuesTable {
@@ -82,6 +86,8 @@ export interface VenuesTable {
   price: ColumnType<number | null, number | null | undefined, number | null>;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Private notes for the couple; never shown on RSVP links. */
+  notes: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface AttiresTable {
@@ -91,6 +97,8 @@ export interface AttiresTable {
   price: number | null;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Private notes for the couple; never shown on RSVP links. */
+  notes: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface DecorationsTable {
@@ -102,6 +110,8 @@ export interface DecorationsTable {
   decoration_type: DecorationType;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Private notes for the couple; never shown on RSVP links. */
+  notes: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface EntertainmentsTable {
@@ -111,6 +121,8 @@ export interface EntertainmentsTable {
   price: number | null;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Private notes for the couple; never shown on RSVP links. */
+  notes: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface PhotoVideosTable {
@@ -123,6 +135,8 @@ export interface PhotoVideosTable {
   price: number | null;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Private notes for the couple; never shown on RSVP links. */
+  notes: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 /** Epoch milliseconds. Postgres returns BIGINT as a string, so read with Number(). */

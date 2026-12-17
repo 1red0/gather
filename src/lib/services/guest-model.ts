@@ -35,6 +35,8 @@ export interface Guest {
   plus_one_allowed: boolean;
   /** This plus-one was named by their guest on the RSVP link. */
   added_by_rsvp: boolean;
+  /** Private notes for the couple; never on the RSVP link. */
+  notes: string | null;
 }
 
 /** Seats a guest takes: themselves and any children they bring. */
@@ -63,5 +65,6 @@ export function toGuest(row: GuestRow): Guest {
     children_count: Number(row.children_count ?? 0),
     plus_one_allowed: Boolean(row.plus_one_allowed),
     added_by_rsvp: Boolean(row.added_by_rsvp),
+    notes: row.notes ?? null,
   };
 }

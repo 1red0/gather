@@ -34,6 +34,9 @@ export const phoneSchema = z
 
 const requiredText = z.string().trim().min(1, "Must not be empty");
 const optionalText = z.string().trim().nullish().transform((value) => value || null);
+/** Private notes for the couple; never shown to guests. */
+export const MAX_NOTES_LENGTH = 5000;
+const optionalNotes = z.string().trim().max(MAX_NOTES_LENGTH).nullish().transform((value) => value || null);
 const optionalPhone = phoneSchema.nullish().transform((value) => value ?? null);
 const optionalEmail = z.email().nullish().transform((value) => value ?? null);
 const optionalMoney = z.number().finite().min(0).nullish().transform((value) => value ?? null);
@@ -99,6 +102,7 @@ export const guestCreateSchema = z
     children_allowed: z.boolean().default(false),
     children_count: childrenCount.default(0),
     plus_one_allowed: z.boolean().default(false),
+    notes: optionalNotes,
     partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
   })
   .superRefine((guest, ctx) => {
@@ -129,6 +133,7 @@ export const guestUpdateSchema = z.strictObject({
   children_allowed: z.boolean().optional(),
   children_count: childrenCount.optional(),
   plus_one_allowed: z.boolean().optional(),
+  notes: optionalNotes.optional(),
 });
 
 /** A guest's own answer through their RSVP link. */
@@ -188,6 +193,7 @@ export const tableCreateSchema = z
     name: optionalText,
     table_type: z.enum(TABLE_TYPES).default("guests_10"),
     capacity: z.number().int().positive().optional(),
+    notes: optionalNotes,
   })
   .transform((table, ctx) => {
     const expected = TABLE_CAPACITY[table.table_type];
@@ -202,6 +208,7 @@ export const tableUpdateSchema = z.strictObject({
   name: z.string().trim().nullish(),
   table_type: z.enum(TABLE_TYPES).nullish(),
   capacity: z.number().int().positive().nullish(),
+  notes: optionalNotes.optional(),
 });
 
 export type TableCreate = z.infer<typeof tableCreateSchema>;
@@ -235,6 +242,7 @@ const venueShape = {
   drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
   /** Flat fee of a church or City Hall (restaurants are priced per guest). */
   price: optionalMoney,
+  notes: optionalNotes,
   ...paymentShape,
 };
 export const venueCreateSchema = z.strictObject({
@@ -248,6 +256,7 @@ const attireShape = {
   attire_type: z.enum(ATTIRE_TYPES),
   description: optionalText,
   price: optionalMoney,
+  notes: optionalNotes,
   ...paymentShape,
 };
 export const attireCreateSchema = z.strictObject(attireShape);
@@ -259,6 +268,7 @@ const decorationShape = {
   price: optionalMoney,
   quantity: optionalCount,
   decoration_type: z.enum(DECORATION_TYPES),
+  notes: optionalNotes,
   ...paymentShape,
 };
 export const decorationCreateSchema = z.strictObject(decorationShape);
@@ -268,6 +278,7 @@ const entertainmentShape = {
   type: z.enum(ENTERTAINMENT_TYPES),
   description: optionalText,
   price: optionalMoney,
+  notes: optionalNotes,
   ...paymentShape,
 };
 export const entertainmentCreateSchema = z.strictObject(entertainmentShape);
@@ -280,6 +291,7 @@ const photoVideoShape = {
   contact_phone: optionalText,
   contact_website: optionalText,
   price: optionalMoney,
+  notes: optionalNotes,
   ...paymentShape,
 };
 export const photoVideoCreateSchema = z.strictObject(photoVideoShape);
@@ -293,7 +305,7 @@ const taskShape = {
   title: requiredText,
   due_date: optionalDate,
   done: z.boolean().transform((value) => (value ? 1 : 0) as 0 | 1),
-  notes: optionalText,
+  notes: optionalNotes,
 };
 export const taskCreateSchema = z.strictObject({
   ...taskShape,
