@@ -3,47 +3,12 @@
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { choiceLabel, isSpecialGuest } from "@/lib/client/resources";
+import { choiceLabel } from "@/lib/client/resources";
+import { buildParties, type Party } from "@/lib/client/seating";
 import { t, tn, tServer } from "@/lib/i18n";
 
-import { EMPTY_EVENT, type EventDetails } from "./EventInfo";
-import { SeatingPrint } from "./SeatingPrint";
+import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { useToast } from "./Toast";
-
-/** A guest together with their plus-one: they are always seated together. */
-interface Party {
-  key: number;
-  /** The guest whose table change moves the whole party. */
-  holder: ApiRecord;
-  members: ApiRecord[];
-  tableId: number | null;
-  locked: boolean;
-  declined: boolean;
-}
-
-function buildParties(guests: ApiRecord[]): Party[] {
-  const byId = new Map(guests.map((guest) => [guest.id, guest]));
-  const seen = new Set<number>();
-  const parties: Party[] = [];
-  for (const guest of [...guests].sort((a, b) => a.name.localeCompare(b.name))) {
-    if (seen.has(guest.id)) continue;
-    const partner =
-      guest.partner_id != null ? byId.get(guest.partner_id) : guests.find((other) => other.partner_id === guest.id);
-    const members = partner && !seen.has(partner.id) ? [guest, partner] : [guest];
-    members.forEach((member) => seen.add(member.id));
-    // Whoever brought the plus-one holds the pair.
-    const holder = partner && partner.partner_id === guest.id && guest.partner_id == null ? partner : guest;
-    parties.push({
-      key: Math.min(...members.map((member) => member.id)),
-      holder,
-      members: holder === guest ? members : [...members].reverse(),
-      tableId: holder.table_id ?? null,
-      locked: members.some((member) => isSpecialGuest(member.guest_type)),
-      declined: members.every((member) => member.rsvp_status === "no"),
-    });
-  }
-  return parties;
-}
 
 const tableTitle = (table: ApiRecord) =>
   table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id });
@@ -98,16 +63,11 @@ export function Seating() {
   const [openTables, setOpenTables] = useState<Set<number>>(new Set());
   const [pickedTable, setPickedTable] = useState("");
   const [busy, setBusy] = useState(false);
-  const [event, setEvent] = useState<EventDetails | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
   useEffect(() => {
     let cancelled = false;
-    // Only for the printed header; the plan works without it.
-    api<EventDetails>("/api/v1/event")
-      .then((loaded) => !cancelled && setEvent(loaded))
-      .catch(() => !cancelled && setEvent(EMPTY_EVENT));
     Promise.all([listAll("/api/v1/tables"), listAll("/api/v1/guests")])
       .then(([loadedTables, loadedGuests]) => {
         if (cancelled) return;
@@ -204,7 +164,7 @@ export function Seating() {
         </div>
         <div className="heading-actions no-print">
           <a className="button button-secondary" href="/api/v1/export/seating" download>{t("Download CSV")}</a>
-          <button className="button button-primary" type="button" onClick={() => window.print()}>{t("Print")}</button>
+          <ExportSeatingPdfButton tables={tables} guests={guests} />
         </div>
       </div>
 
@@ -361,7 +321,6 @@ export function Seating() {
             </div>
           </div>
         )}
-        <SeatingPrint tables={tables} parties={parties} event={event} />
         </>
       )}
     </section>

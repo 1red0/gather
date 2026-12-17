@@ -1,0 +1,194 @@
+/**
+ * The seating plan PDF: it opens, shows every attending guest at their
+ * table (plus-ones beside their guest), leaves out guests who declined,
+ * lists who still has no table, follows the language, keeps Romanian
+ * diacritics, and splits big plans and big tables over pages and columns.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import { PDFDocument } from "pdf-lib";
+import { afterEach, describe, expect, it } from "vitest";
+
+import type { ApiRecord } from "@/lib/client/api";
+import { buildSeatingPdf, seatingSummary, type SeatingPdfInput } from "@/lib/client/seating-pdf";
+import { setCurrentLang } from "@/lib/i18n";
+
+const fontDir = path.resolve(import.meta.dirname, "../public/fonts");
+const fonts = {
+  regular: fs.readFileSync(path.join(fontDir, "DejaVuSans.ttf")),
+  bold: fs.readFileSync(path.join(fontDir, "DejaVuSans-Bold.ttf")),
+};
+
+const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
+const guest = (id: number, name: string, fields: Partial<ApiRecord> = {}) =>
+  record({ id, name, rsvp_status: "yes", menu_type: "standard", guest_type: "guest", table_id: null, partner_id: null, ...fields });
+
+function plan(): SeatingPdfInput {
+  return {
+    tables: [
+      record({ id: 1, name: "Prezidiu", table_type: "wedding_party", capacity: 4 }),
+      record({ id: 2, name: null, table_type: "guests_10", capacity: 10 }),
+      record({ id: 3, name: "Familia", table_type: "guests_8", capacity: 8 }),
+    ],
+    guests: [
+      guest(1, "Ștefan Țurcanu", { table_id: 2, partner_id: 2 }),
+      // Plus-one of Ștefan: follows him.
+      guest(2, "Ioana Țurcanu", { table_id: 2, menu_type: "vegetarian" }),
+      guest(3, "Mihai Pop", { table_id: 2, rsvp_status: "pending" }),
+      guest(4, "Radu Declinat", { table_id: 2, rsvp_status: "no" }),
+      guest(5, "Ana Mireasa", { table_id: 1, guest_type: "bride" }),
+      guest(6, "Bogdan Mire", { table_id: 1, guest_type: "groom" }),
+      guest(7, "Elena Fără Masă", { rsvp_status: "pending" }),
+      guest(8, "Victor Refuz", { rsvp_status: "no" }),
+    ],
+    eventLine: "sâmbătă, 12 septembrie 2027 la 17:00 · Conacul Bălănești, Strada Mare 1",
+    generatedOn: "2026-12-17",
+  };
+}
+
+/** The text of each page, as a PDF reader extracts it. */
+async function pageTexts(bytes: Uint8Array): Promise<string[]> {
+  const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false });
+  const pdf = await task.promise;
+  const pages: string[] = [];
+  for (let number = 1; number <= pdf.numPages; number++) {
+    const content = await (await pdf.getPage(number)).getTextContent();
+    pages.push(content.items.map((item) => ("str" in item ? item.str : "")).join("\n"));
+  }
+  await task.destroy();
+  return pages;
+}
+
+const count = (text: string, part: string) => text.split(part).length - 1;
+
+afterEach(() => setCurrentLang("ro"));
+
+describe("seating plan PDF", () => {
+  it("is a valid A4 PDF with every table and guest, in Romanian with diacritics", async () => {
+    setCurrentLang("ro");
+    const bytes = await buildSeatingPdf(plan(), fonts);
+
+    expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe("%PDF-");
+    const parsed = await PDFDocument.load(bytes);
+    expect(parsed.getTitle()).toBe("Așezarea la mese");
+    const { width, height } = parsed.getPage(0).getSize();
+    expect([Math.round(width), Math.round(height)]).toEqual([595, 842]);
+
+    const text = (await pageTexts(bytes)).join("\n");
+    for (const expected of [
+      "GATHER",
+      "Așezarea la mese",
+      "Generat pe",
+      // The event line starts with a capital letter.
+      "Sâmbătă, 12 septembrie 2027 la 17:00 · Conacul Bălănești, Strada Mare 1",
+      "Invitați așezați",
+      "Mese ocupate",
+      "2 din 3",
+      "1 masă goală",
+      "Masa 1 · Prezidiu",
+      "Masa 2",
+      "Ștefan Țurcanu",
+      "Ioana Țurcanu",
+      "Ana Mireasa",
+      "2/4",
+      "3/10",
+      "meniuri: 2 standard, 1 vegetariene",
+      "Fără masă (1)",
+      "Elena Fără Masă *",
+      "* nu a răspuns încă",
+      "Invitații de la A la Z",
+      "Pagina 1 din 1",
+    ]) {
+      expect(text).toContain(expected);
+    }
+    // An empty table gets no card.
+    expect(text).not.toContain("Familia");
+  });
+
+  it("leaves out guests who declined and keeps plus-ones beside their guest", () => {
+    const { seated, unseated } = seatingSummary(plan().tables, plan().guests);
+    const table2 = seated.find((entry) => entry.table.id === 2)!;
+    expect(table2.guests.map((g) => g.name)).toEqual(["Ștefan Țurcanu", "Ioana Țurcanu", "Mihai Pop"]);
+    expect(unseated.map((g) => g.name)).toEqual(["Elena Fără Masă"]);
+  });
+
+  it("marks vegetarian menus and guests who have not replied", async () => {
+    setCurrentLang("en");
+    const text = (await pageTexts(await buildSeatingPdf(plan(), fonts))).join("\n");
+    expect(text).toContain("veg");
+    expect(text).toContain("* has not replied yet");
+    expect(text).toContain("2 standard, 1 vegetarian menus");
+  });
+
+  it("follows the language", async () => {
+    setCurrentLang("en");
+    const bytes = await buildSeatingPdf(plan(), fonts);
+    const text = (await pageTexts(bytes)).join("\n");
+    expect((await PDFDocument.load(bytes)).getTitle()).toBe("Seating plan");
+    for (const expected of ["Seating plan", "Guests seated", "Tables in use", "2 of 3", "Table 1 · Prezidiu", "Without a table (1)", "Guests A to Z", "Page 1 of 1"]) {
+      expect(text).toContain(expected);
+    }
+    expect(text).not.toContain("Masa");
+  });
+
+  it("works with no tables, nobody seated, or everyone seated", async () => {
+    setCurrentLang("en");
+    const none = (await pageTexts(await buildSeatingPdf({ tables: [], guests: [], generatedOn: "2026-12-17" }, fonts))).join("\n");
+    expect(none).toContain("No tables yet");
+    expect(none).toContain("Everyone who is coming has a seat.");
+    expect(none).not.toContain("Guests A to Z");
+
+    const unseated = plan().guests.map((g) => ({ ...g, table_id: null }));
+    const nobody = (await pageTexts(await buildSeatingPdf({ ...plan(), guests: unseated, eventLine: null }, fonts))).join("\n");
+    expect(nobody).toContain("No one is seated yet.");
+    expect(nobody).toContain("0 of 3");
+
+    const all = plan().guests.filter((g) => g.id !== 7);
+    const everyone = (await pageTexts(await buildSeatingPdf({ ...plan(), guests: all }, fonts))).join("\n");
+    expect(everyone).toContain("Without a table (0)");
+    expect(everyone).toContain("Everyone who is coming has a seat.");
+  });
+
+  it("spreads a big plan over numbered pages with every guest once per section", async () => {
+    setCurrentLang("en");
+    const tables = Array.from({ length: 30 }, (_, index) => record({ id: index + 1, name: `T${index + 1}`, table_type: "guests_10", capacity: 10 }));
+    const guests = Array.from({ length: 300 }, (_, index) =>
+      guest(index + 1, `Guest${String(index + 1).padStart(3, "0")} ${"Longname ".repeat(index % 4)}`, {
+        table_id: (index % 30) + 1,
+        menu_type: index % 7 === 0 ? "vegetarian" : "standard",
+      }),
+    );
+    const pages = await pageTexts(await buildSeatingPdf({ tables, guests, generatedOn: "2026-12-17" }, fonts));
+    expect(pages.length).toBeGreaterThan(4);
+    pages.forEach((page, index) => expect(page).toContain(`Page ${index + 1} of ${pages.length}`));
+    const all = pages.join("\n");
+    // Once on its table card and once in the A–Z list.
+    for (const name of ["Guest001", "Guest150", "Guest300"]) expect(count(all, name)).toBe(2);
+    expect(all).toContain("Table 30 · T30");
+    expect(all).toContain("30 of 30");
+  });
+
+  it("splits a table too long for one column, repeating its title", async () => {
+    setCurrentLang("en");
+    const tables = [record({ id: 1, name: "Huge", table_type: "guests_10", capacity: 120 })];
+    const guests = Array.from({ length: 120 }, (_, index) => guest(index + 1, `Person${String(index + 1).padStart(3, "0")}`, { table_id: 1 }));
+    const pages = await pageTexts(await buildSeatingPdf({ tables, guests, generatedOn: "2026-12-17" }, fonts));
+    const all = pages.join("\n");
+    expect(all).toContain("Table 1 · Huge (continued)");
+    for (let n = 1; n <= 120; n++) expect(count(all, `Person${String(n).padStart(3, "0")}`)).toBe(2);
+    // The menu summary closes the card once, after the last guest.
+    expect(count(all, "120 standard, 0 vegetarian menus")).toBe(2); // card footer + summary box
+  });
+
+  it("does not fail on characters the font lacks, line breaks or very long names", async () => {
+    setCurrentLang("ro");
+    const input = plan();
+    input.guests.push(guest(20, `🎉 Petrică\t${"x".repeat(200)}\nPopescu`, { table_id: 3 }));
+    const text = (await pageTexts(await buildSeatingPdf(input, fonts))).join("");
+    expect(text).toContain("Petrică");
+    expect(text.replace(/\s/g, "")).toContain("x".repeat(200));
+    expect(text).toContain("Masa 3 · Familia");
+  });
+});

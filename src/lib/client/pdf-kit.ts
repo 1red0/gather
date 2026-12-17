@@ -1,0 +1,232 @@
+/**
+ * Shared pieces of the app's PDF exports: A4 page layout, the app's colours,
+ * the embedded DejaVu fonts (so Romanian diacritics print in every viewer),
+ * the title block, numbered footers and the browser download.
+ *
+ * The budget PDF (expenses-pdf.ts) predates this module and still carries its
+ * own copy of these constants; new exports should build on this one.
+ */
+import fontkit from "@pdf-lib/fontkit";
+import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
+
+import { formatDate } from "@/lib/client/format";
+import { currentLang, t } from "@/lib/i18n";
+
+export interface PdfFonts {
+  regular: ArrayBuffer | Uint8Array;
+  bold: ArrayBuffer | Uint8Array;
+}
+
+// A4 in points.
+export const PAGE_WIDTH = 595.28;
+export const PAGE_HEIGHT = 841.89;
+export const MARGIN = 42;
+export const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
+/** Kept free at the bottom of each page for the footer. */
+export const FOOTER_SPACE = 34;
+/** The lowest y content may reach. */
+export const CONTENT_BOTTOM = MARGIN + FOOTER_SPACE;
+
+export const hex = (value: string): RGB => {
+  const number = parseInt(value.slice(1), 16);
+  return rgb(((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255);
+};
+
+/** The app's palette (see the variables at the top of globals.css). */
+export const COLORS = {
+  ink: hex("#1d2b24"),
+  muted: hex("#6b7a71"),
+  forest: hex("#203a2f"),
+  line: hex("#d2dacd"),
+  soft: hex("#f3f5ee"),
+  leaf: hex("#7fa36a"),
+  lime: hex("#d5e785"),
+  clay: hex("#8b735c"),
+  coral: hex("#d2654f"),
+  white: rgb(1, 1, 1),
+};
+
+/** User text on one line: PDF text has no line breaks or tabs. */
+export const clean = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim();
+
+/** Splits text into lines no wider than `width`; very long words are cut. */
+export function wrapText(value: string, font: PDFFont, size: number, width: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  const fits = (candidate: string) => font.widthOfTextAtSize(candidate, size) <= width;
+  for (const word of clean(value).split(" ")) {
+    const candidate = line ? `${line} ${word}` : word;
+    if (fits(candidate)) {
+      line = candidate;
+      continue;
+    }
+    if (line) lines.push(line);
+    line = "";
+    let rest = word;
+    while (rest && !fits(rest)) {
+      let cut = rest.length - 1;
+      while (cut > 1 && !fits(rest.slice(0, cut))) cut--;
+      lines.push(rest.slice(0, cut));
+      rest = rest.slice(cut);
+    }
+    line = rest;
+  }
+  if (line || !lines.length) lines.push(line);
+  return lines;
+}
+
+/** A new A4 document with the app's fonts embedded (subset) and its metadata set. */
+export async function createPdf(title: string, fonts: PdfFonts) {
+  const doc = await PDFDocument.create();
+  doc.registerFontkit(fontkit);
+  const regular = await doc.embedFont(fonts.regular, { subset: true });
+  const bold = await doc.embedFont(fonts.bold, { subset: true });
+  doc.setTitle(title);
+  doc.setCreator("Gather");
+  doc.setProducer("Gather");
+  doc.setLanguage(currentLang());
+  return new PdfWriter(doc, regular, bold);
+}
+
+/** Lays out pages top to bottom, starting a new page when one is full. */
+export class PdfWriter {
+  page!: PDFPage;
+  y = 0;
+
+  constructor(
+    readonly doc: PDFDocument,
+    readonly regular: PDFFont,
+    readonly bold: PDFFont,
+  ) {
+    this.newPage();
+  }
+
+  newPage() {
+    this.page = this.doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
+    this.y = PAGE_HEIGHT - MARGIN;
+  }
+
+  /** Starts a new page unless `height` more points fit on this one. */
+  ensure(height: number) {
+    if (this.y - height < CONTENT_BOTTOM) this.newPage();
+  }
+
+  /** Text whose top sits at `top` (default: the current line). */
+  text(value: string, x: number, size: number, options: { font?: PDFFont; color?: RGB; top?: number } = {}) {
+    this.page.drawText(value, {
+      x,
+      y: (options.top ?? this.y) - size,
+      size,
+      font: options.font ?? this.regular,
+      color: options.color ?? COLORS.ink,
+    });
+  }
+
+  /** Text ending at `right`. */
+  textRight(value: string, right: number, size: number, options: { font?: PDFFont; color?: RGB; top?: number } = {}) {
+    const width = (options.font ?? this.regular).widthOfTextAtSize(value, size);
+    this.text(value, right - width, size, options);
+  }
+
+  wrap(value: string, font: PDFFont, size: number, width: number) {
+    return wrapText(value, font, size, width);
+  }
+
+  paragraph(value: string, size = 9, color = COLORS.muted, font = this.regular) {
+    for (const line of this.wrap(value, font, size, CONTENT_WIDTH)) {
+      this.ensure(size + 3);
+      this.text(line, MARGIN, size, { color, font });
+      this.y -= size + 3;
+    }
+  }
+
+  /** A small capitalised label above a section title, as on the app's pages. */
+  heading(eyebrow: string, title: string, keepWith = 80) {
+    this.ensure(keepWith);
+    this.y -= 14;
+    this.text(eyebrow, MARGIN, 7.5, { font: this.bold, color: COLORS.clay });
+    this.y -= 12;
+    this.text(title, MARGIN, 14, { font: this.bold, color: COLORS.forest });
+    this.y -= 22;
+  }
+
+  /** "GATHER" and the date, the document's title, then a few lines under it. */
+  titleBlock(title: string, generatedOn: string, lines: Array<{ text: string; size?: number; strong?: boolean }> = []) {
+    this.text("GATHER", MARGIN, 8, { font: this.bold, color: COLORS.leaf });
+    this.textRight(t("Generated on {date}", { date: formatDate(generatedOn) }), PAGE_WIDTH - MARGIN, 8, { color: COLORS.muted });
+    this.y -= 16;
+    this.text(title, MARGIN, 24, { font: this.bold, color: COLORS.forest });
+    this.y -= 32;
+    for (const line of lines) {
+      this.paragraph(line.text, line.size ?? 8, line.strong ? COLORS.ink : COLORS.muted);
+      if (line.strong) this.y -= 2;
+    }
+    this.y -= 4;
+    this.rule(1.5, COLORS.forest);
+    this.y -= 12;
+  }
+
+  rule(thickness = 0.5, color = COLORS.line) {
+    this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: PAGE_WIDTH - MARGIN, y: this.y }, thickness, color });
+  }
+
+  /** Label/value boxes in one row, in the app's soft colour. */
+  stats(items: Array<{ label: string; value: string; note?: string }>) {
+    const gap = 10;
+    const height = 50;
+    const width = (CONTENT_WIDTH - gap * (items.length - 1)) / items.length;
+    this.ensure(height + gap);
+    items.forEach((item, index) => {
+      const x = MARGIN + index * (width + gap);
+      this.page.drawRectangle({ x, y: this.y - height, width, height, color: COLORS.soft, borderColor: COLORS.line, borderWidth: 0.5 });
+      const label = this.wrap(item.label, this.regular, 8, width - 20)[0];
+      this.text(label, x + 10, 8, { color: COLORS.muted, top: this.y - 8 });
+      this.text(this.wrap(item.value, this.bold, 15, width - 20)[0], x + 10, 15, { font: this.bold, top: this.y - 21 });
+      if (item.note) this.text(this.wrap(item.note, this.regular, 7, width - 20)[0], x + 10, 7, { color: COLORS.muted, top: this.y - 39 });
+    });
+    this.y -= height + gap;
+  }
+
+  /** "Page 1 of 3" and the title at the bottom of every page. */
+  footers(title: string) {
+    const pages = this.doc.getPages();
+    pages.forEach((page, index) => {
+      const label = t("Page {n} of {total}", { n: index + 1, total: pages.length });
+      page.drawLine({ start: { x: MARGIN, y: MARGIN + 14 }, end: { x: PAGE_WIDTH - MARGIN, y: MARGIN + 14 }, thickness: 0.5, color: COLORS.line });
+      page.drawText(title, { x: MARGIN, y: MARGIN, size: 7.5, font: this.regular, color: COLORS.muted });
+      const width = this.regular.widthOfTextAtSize(label, 7.5);
+      page.drawText(label, { x: PAGE_WIDTH - MARGIN - width, y: MARGIN, size: 7.5, font: this.regular, color: COLORS.muted });
+    });
+  }
+}
+
+let fontCache: Promise<PdfFonts> | null = null;
+
+/** The DejaVu fonts from public/fonts, fetched once. */
+export function loadPdfFonts(): Promise<PdfFonts> {
+  const load = async (name: string) => {
+    const response = await fetch(`/fonts/${name}`);
+    if (!response.ok) throw new Error(`Font ${name} could not be loaded (${response.status})`);
+    return response.arrayBuffer();
+  };
+  fontCache ??= Promise.all([load("DejaVuSans.ttf"), load("DejaVuSans-Bold.ttf")])
+    .then(([regular, bold]) => ({ regular, bold }))
+    .catch((error) => {
+      fontCache = null;
+      throw error;
+    });
+  return fontCache;
+}
+
+/** Saves PDF bytes through the browser's download. */
+export function downloadPdfFile(bytes: Uint8Array, filename: string) {
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Give the browser time to start the download before releasing the file.
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
