@@ -33,6 +33,8 @@ export interface ExpenseReport {
   confirmedCount: number;
   /** Children coming with those guests: each gets a children's menu (no drinks). */
   childrenCount: number;
+  /** Everyone coming: the confirmed guests and their children. */
+  guestCount: number;
 }
 
 export type VenueType = "restaurant" | "church" | "city_hall";
@@ -131,7 +133,7 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
     amount: rows.filter((row) => row.category === name).reduce((sum, row) => sum + (row.amount ?? 0), 0),
   }));
   const total = rows.reduce((sum, row) => sum + (row.amount ?? 0), 0);
-  return { rows, categories, total, venues: venueCosts, confirmedCount: confirmed.length, childrenCount: children };
+  return { rows, categories, total, venues: venueCosts, confirmedCount: confirmed.length, childrenCount: children, guestCount: confirmed.length + children };
 }
 
 // ---------------------------------------------------------------------------
@@ -221,7 +223,8 @@ export interface GiftSummary {
 export function buildGiftSummary(data: PlannerData, report: ExpenseReport): GiftSummary {
   const withGift = data.guests.filter((guest) => guest.gift_amount != null && Number(guest.gift_amount) > 0);
   const total = withGift.reduce((sum, guest) => sum + Number(guest.gift_amount), 0);
-  const confirmed = report.confirmedCount;
+  // Children count as guests here too.
+  const confirmed = report.guestCount;
   return {
     total,
     givers: withGift.length,

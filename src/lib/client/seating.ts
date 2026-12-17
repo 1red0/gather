@@ -101,3 +101,22 @@ export function buildParties(guests: ApiRecord[]): Party[] {
   }
   return parties;
 }
+
+/** People a group of guests brings: the guests on the list and their children. */
+export interface PeopleCount {
+  adults: number;
+  children: number;
+  /** Adults and children together: what counts as guests. */
+  total: number;
+}
+
+export function countPeople(guests: ApiRecord[]): PeopleCount {
+  const children = guests.reduce((sum, guest) => sum + childrenOf(guest), 0);
+  return { adults: guests.length, children, total: guests.length + children };
+}
+
+/** "12 adults · 3 children", or just "12 adults" without children. */
+export function describePeople(people: PeopleCount): string {
+  const adults = tn(people.adults, "{n} adult", "{n} adults");
+  return people.children ? `${adults} · ${tn(people.children, "{n} child", "{n} children")}` : adults;
+}

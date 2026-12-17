@@ -707,3 +707,14 @@ h1 { font-size: 38px; line-height: 1.1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* Dashboard: children and parents */
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.children-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 18px; }
+.children-stats > div { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--soft); }
+.children-stats span { color: var(--muted); font-size: 13px; }
+.children-stats strong { font-family: var(--display); font-size: 26px; font-weight: 400; }
+.children-panel .cell-muted.is-pending { color: #8b735c !important; }
+@media (max-width: 720px) {
+  .children-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
+import { describePeople } from "@/lib/client/seating";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
@@ -117,8 +118,9 @@ function ExpensesContent({ data }: { data: PlannerData }) {
       </div>
 
       <p className="calculation-note">
-        {t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes; the church and City Hall add their fee.", {
-          n: report.confirmedCount,
+        {t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fee.", {
+          n: report.guestCount,
+          people: describePeople({ adults: report.confirmedCount, children: report.childrenCount, total: report.guestCount }),
         })}
         {report.childrenCount > 0 &&
           ` ${tn(report.childrenCount, "{n} child comes with them and is counted at the menu their parents chose (no drinks).", "{n} children come with them and are counted at the menus their parents chose (no drinks).")}`}
