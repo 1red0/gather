@@ -13,6 +13,12 @@ updates:
     cooldown:
       default-days: 3
     open-pull-requests-limit: 10
+    ignore:
+      # Node's type definitions should match the Node version the app runs on
+      # (engines: >=22), not the newest Node release. Bump this by hand when
+      # the runtime moves up.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
