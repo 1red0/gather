@@ -30,6 +30,7 @@ export function ChildrenPicker({
   min = 0,
   label,
   idPrefix = "children",
+  withMenus = true,
 }: {
   menus: ChildMenu[];
   onChange: (menus: ChildMenu[]) => void;
@@ -37,6 +38,8 @@ export function ChildrenPicker({
   min?: number;
   label: string;
   idPrefix?: string;
+  /** False where no meal is served (a guest coming to the ceremonies only): just the count. */
+  withMenus?: boolean;
 }) {
   const count = menus.length;
   // What is being typed, which may be empty for a moment; otherwise the count.
@@ -77,7 +80,7 @@ export function ChildrenPicker({
           +
         </button>
       </div>
-      {count > 0 && (
+      {withMenus && count > 0 && (
         <div className="children-menus">
           {menus.map((menu, index) => (
             <label key={index} className="form-field">

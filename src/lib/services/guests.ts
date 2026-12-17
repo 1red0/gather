@@ -912,10 +912,14 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     const before = await snapshot(trx, guestRefs(found.members.map((guest) => guest.id)));
     const status = requiresConfirmedRsvp(found.holder.guest_type) ? "yes" : response.status;
 
-    // Nobody comes along when they can't come themselves.
-    const plusOne = await applyRsvpPlusOne(trx, found, status === "no" && invitation.plus_one_allowed ? null : response.plus_one);
-    // Not coming: no children either.
-    const children = status === "no" ? [] : changedChildMenus(invitation.children_menus, response.children, response.children_menus);
+    // Coming to at least one place: the party, or a ceremony they are invited to.
+    const invitedCeremonies = invitation.places.map((place) => place.kind).filter((kind): kind is Ceremony => kind !== "restaurant");
+    const comingAnywhere =
+      status === "yes" || invitedCeremonies.some((ceremony) => (response.ceremonies[ceremony] ?? response.status) === "yes");
+    // Nobody comes along when they don't come anywhere themselves. A plus-one and
+    // children come with them to every place they said yes to.
+    const plusOne = await applyRsvpPlusOne(trx, found, !comingAnywhere && invitation.plus_one_allowed ? null : response.plus_one);
+    const children = comingAnywhere ? changedChildMenus(invitation.children_menus, response.children, response.children_menus) : [];
     found = (await findInvitation(trx, token))!;
     const ids = found.members.map((guest) => guest.id);
 
@@ -945,7 +949,7 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
       await trx.updateTable("guests").set({ [CEREMONY_ANSWER_COLUMN[ceremony]]: answer }).where("id", "in", attending).execute();
     }
 
-    const answer = status === "yes" ? "will attend" : "can't attend";
+    const answer = status === "yes" ? "will attend" : comingAnywhere ? "will attend the ceremony only" : "can't attend";
     const notes = [
       children?.length ? `${children.length} ${children.length === 1 ? "child" : "children"}` : null,
       plusOne.note,

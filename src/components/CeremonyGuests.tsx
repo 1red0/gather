@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 
 import { api, type ApiRecord } from "@/lib/client/api";
 import { choiceLabel, findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/lib/client/resources";
+import { countPeople, describePeople } from "@/lib/client/seating";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { PlaceIcon } from "./EventInfo";
@@ -60,7 +61,9 @@ export function CeremonyGuests({
     (guest) => (!query || String(guest.name).toLowerCase().includes(query)) && (!onlyPicked || picked.has(guest.id) || isSpecialGuest(guest.guest_type)),
   );
   const count = guests.filter((guest) => picked.has(guest.id) || isSpecialGuest(guest.guest_type)).length;
-  const confirmed = guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "yes").length;
+  // Children come along with their guest: they count among those coming.
+  const coming = countPeople(guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "yes"));
+  const confirmed = coming.children ? `${coming.total} (${describePeople(coming)})` : String(coming.total);
   const declined = guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "no").length;
   const changed = currentKey !== [...picked].sort().join(",");
 

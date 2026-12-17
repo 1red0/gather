@@ -120,3 +120,48 @@ export function describePeople(people: PeopleCount): string {
   const adults = tn(people.adults, "{n} adult", "{n} adults");
   return people.children ? `${adults} · ${tn(people.children, "{n} child", "{n} children")}` : adults;
 }
+
+export type Place = "city_hall" | "church" | "restaurant";
+
+export interface PlaceHeadcount {
+  place: Place;
+  /** Everyone asked to this place: the guests and their children. */
+  invited: PeopleCount;
+  coming: PeopleCount;
+  awaiting: PeopleCount;
+  notComing: PeopleCount;
+}
+
+const CEREMONY_FIELDS = {
+  church: ["attends_church", "church_answer"],
+  city_hall: ["attends_city_hall", "city_hall_answer"],
+} as const;
+
+/** A guest's answer for one place: yes, no, or not yet ("pending"); null when not invited there. */
+export function answerFor(guest: ApiRecord, place: Place): "yes" | "no" | "pending" | null {
+  if (place === "restaurant") return guest.rsvp_status === "yes" || guest.rsvp_status === "no" ? guest.rsvp_status : "pending";
+  const [invitedField, answerField] = CEREMONY_FIELDS[place];
+  if (!guest[invitedField]) return null;
+  const answer = guest[answerField];
+  if (answer === "yes" || answer === "no") return answer;
+  // The couple and godparents are at both ceremonies whether or not they answered.
+  return isSpecialGuest(guest.guest_type) ? "yes" : "pending";
+}
+
+/**
+ * How many people come to each place: the guests who said yes there and the
+ * children they bring (children and a plus-one go wherever their guest goes).
+ * City Hall and the church only when someone is invited there.
+ */
+export function placeHeadcounts(guests: ApiRecord[]): PlaceHeadcount[] {
+  return (["city_hall", "church", "restaurant"] as const)
+    .map((place) => {
+      const by = (wanted: "yes" | "no" | "pending" | "any") =>
+        countPeople(guests.filter((guest) => {
+          const answer = answerFor(guest, place);
+          return answer !== null && (wanted === "any" || answer === wanted);
+        }));
+      return { place, invited: by("any"), coming: by("yes"), awaiting: by("pending"), notComing: by("no") };
+    })
+    .filter((count) => count.place === "restaurant" || count.invited.adults > 0);
+}

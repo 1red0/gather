@@ -5,7 +5,7 @@
  */
 import type { ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames, type ChildrenFamily } from "@/lib/client/children-report";
-import { countPeople, type ChildMenu } from "@/lib/client/seating";
+import { countPeople, describePeople, placeHeadcounts, type ChildMenu, type PeopleCount, type Place } from "@/lib/client/seating";
 import { t, tn } from "@/lib/i18n";
 
 import { CONTENT_WIDTH, COLORS, MARGIN, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
@@ -25,7 +25,7 @@ const MENU_COUNT: Record<ChildMenu, [string, string]> = {
   standard: ["{n} standard menu", "{n} standard menus"],
   vegetarian: ["{n} vegetarian menu", "{n} vegetarian menus"],
 };
-const STATUS_LABEL = { yes: "Coming", pending: "Awaiting reply", no: "Not coming" } as const;
+const STATUS_LABEL = { yes: "Coming", ceremony: "Ceremony only", pending: "Awaiting reply", no: "Not coming" } as const;
 
 /** "2 children's menus, 1 vegetarian menu": a count per menu, in a fixed order. */
 function menuSummary(counts: Record<ChildMenu, number>): string {
@@ -85,6 +85,34 @@ function drawFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]) {
   w.y -= 6;
 }
 
+const PLACE_LABEL: Record<Place, string> = { city_hall: "City Hall", church: "Church", restaurant: "Restaurant" };
+const PLACE_COLUMNS = [120, 110, 110, 85] as const;
+
+/** How many people come to each place, children included. */
+function drawPlaces(w: PdfWriter, guests: ApiRecord[]) {
+  w.heading(t("HEAD COUNT"), t("Who comes where"), 110);
+  const labels = [t("Place"), t("Coming"), t("Awaiting reply"), t("Not coming"), t("Invited")];
+  const cell = (people: PeopleCount) => (people.children ? `${people.total} (${describePeople(people)})` : String(people.total));
+  const row = (cells: string[], header: boolean) => {
+    w.ensure(18);
+    let x = MARGIN;
+    cells.forEach((text, index) => {
+      const width = PLACE_COLUMNS[index] ?? CONTENT_WIDTH - PLACE_COLUMNS.reduce((sum, item) => sum + item, 0);
+      const line = w.wrap(text, header || index === 0 ? w.bold : w.regular, header ? 7 : SIZE, width - 6)[0];
+      w.text(header ? line.toLocaleUpperCase() : line, x, header ? 7 : SIZE, { font: header || index === 0 ? w.bold : w.regular, color: header ? COLORS.muted : COLORS.ink });
+      x += width;
+    });
+    w.y -= header ? 12 : 16;
+    w.rule(header ? 0.75 : 0.5, header ? COLORS.forest : COLORS.line);
+    w.y -= 6;
+  };
+  row(labels, true);
+  for (const count of placeHeadcounts(guests)) {
+    row([t(PLACE_LABEL[count.place]), cell(count.coming), cell(count.awaiting), cell(count.notComing), cell(count.invited)], false);
+  }
+  w.paragraph(t("A plus-one and children come with their guest to every place the guest said yes to. Menus are only for the restaurant."), 8);
+}
+
 /** The PDF file's bytes. */
 export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
   const title = t("Children and parents");
@@ -94,11 +122,13 @@ export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfFonts)
 
   w.titleBlock(title, input.generatedOn, input.eventLine ? [{ text: clean(input.eventLine), size: 10, strong: true }] : []);
   w.stats([
-    { label: t("Children coming"), value: String(report.coming) },
+    { label: t("Children coming"), value: String(report.coming), note: report.ceremonyOnly ? t("{n} at a ceremony only", { n: report.ceremonyOnly }) : undefined },
     { label: t("Awaiting reply"), value: String(report.awaiting), note: tn(report.awaiting, "{n} child not confirmed yet", "{n} children not confirmed yet") },
     { label: t("Families with children"), value: String(report.families.length), note: report.notComing ? tn(report.notComing, "{n} child not coming", "{n} children not coming") : undefined },
     { label: t("Guests coming"), value: String(confirmed.total), note: t("{adults} adults, {children} children", { adults: confirmed.adults, children: confirmed.children }) },
   ]);
+
+  drawPlaces(w, input.guests);
 
   w.heading(t("MENUS"), t("Children's menus"), 60);
   w.paragraph(`${t("Coming")}: ${menuSummary(report.menus)}`, 9, COLORS.ink);

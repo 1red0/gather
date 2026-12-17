@@ -6,7 +6,7 @@ import { useState, type CSSProperties } from "react";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { api, type ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
-import { countPeople, describeChildMenus, describePeople, menuCounts, seatsFor } from "@/lib/client/seating";
+import { countPeople, describeChildMenus, describePeople, menuCounts, placeHeadcounts, seatsFor, type PeopleCount, type Place } from "@/lib/client/seating";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
@@ -187,6 +187,8 @@ function DashboardContent({ data }: { data: PlannerData }) {
         </section>
       </div>
 
+      <PlacesPanel guests={guests} />
+
       <ChildrenPanel guests={guests} tables={tables} />
 
       <section className="insight-panel cost-overview">
@@ -231,7 +233,60 @@ function DashboardContent({ data }: { data: PlannerData }) {
   );
 }
 
-const STATUS_LABEL = { yes: "Coming", pending: "Awaiting reply", no: "Not coming" } as const;
+const PLACE_LABEL: Record<Place, string> = { city_hall: "City Hall", church: "Church", restaurant: "Restaurant" };
+
+/** The number, with "4 adults · 2 children" under it when children come too. */
+function PeopleCell({ people }: { people: PeopleCount }) {
+  return (
+    <td>
+      <strong>{people.total}</strong>
+      {people.children > 0 && <small className="cell-muted">{describePeople(people)}</small>}
+    </td>
+  );
+}
+
+/** How many people come to each place: guests and the children they bring. */
+function PlacesPanel({ guests }: { guests: ApiRecord[] }) {
+  const counts = placeHeadcounts(guests);
+  return (
+    <section className="insight-panel places-panel">
+      <div className="panel-heading">
+        <div>
+          <p className="eyebrow">{t("HEAD COUNT")}</p>
+          <h2>{t("Who comes where")}</h2>
+        </div>
+        <Link href="/event">{t("The event")}</Link>
+      </div>
+      <div className="table-scroll">
+        <table className="places-table">
+          <thead>
+            <tr>
+              <th scope="col">{t("Place")}</th>
+              <th scope="col">{t("Coming")}</th>
+              <th scope="col">{t("Awaiting reply")}</th>
+              <th scope="col">{t("Not coming")}</th>
+              <th scope="col">{t("Invited")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {counts.map((count) => (
+              <tr key={count.place}>
+                <th scope="row">{t(PLACE_LABEL[count.place])}</th>
+                <PeopleCell people={count.coming} />
+                <PeopleCell people={count.awaiting} />
+                <PeopleCell people={count.notComing} />
+                <PeopleCell people={count.invited} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="panel-note">{t("A plus-one and children come with their guest to every place the guest said yes to. Menus are only for the restaurant.")}</p>
+    </section>
+  );
+}
+
+const STATUS_LABEL = { yes: "Coming", ceremony: "Ceremony only", pending: "Awaiting reply", no: "Not coming" } as const;
 
 /** Children and their parents: counts, menus and one row per family, with the report downloads. */
 function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRecord[] }) {
@@ -254,7 +309,11 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
         </div>
       </div>
       <div className="children-stats">
-        <div><span>{t("Children coming")}</span><strong>{report.coming}</strong></div>
+        <div>
+          <span>{t("Children coming")}</span>
+          <strong>{report.coming}</strong>
+          {report.ceremonyOnly > 0 && <small className="cell-muted">{t("{n} at a ceremony only", { n: report.ceremonyOnly })}</small>}
+        </div>
         <div><span>{t("Awaiting reply")}</span><strong>{report.awaiting}</strong></div>
         <div><span>{t("Not coming")}</span><strong>{report.notComing}</strong></div>
         <div><span>{t("Families with children")}</span><strong>{report.families.length}</strong></div>
