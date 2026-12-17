@@ -61,6 +61,21 @@ const asEvent = (place: InvitationPlace): EventDetails => ({
   location_url: place.location_url,
 });
 
+/** A small drawing for each kind of place: wine glasses, a church, a columned City Hall. */
+export function PlaceIcon({ kind }: { kind: InvitationPlace["kind"] }) {
+  return (
+    <span className={`place-icon place-${kind}`} aria-hidden="true">
+      <svg viewBox="0 0 24 24">
+        {kind === "restaurant" && (
+          <path d="M8 3h5l-.4 5a2.1 2.1 0 0 1-4.2 0zM10.5 10.2V18M8 18h5M14.5 5h4.5l-.4 4.5a1.9 1.9 0 0 1-3.8 0zM16.7 11.4V19M14.6 19h4.2" />
+        )}
+        {kind === "church" && <path d="M12 2.5v5M9.8 4.7h4.4M7 21v-8.5l5-4.5 5 4.5V21M4 21h16M10.3 21v-4a1.7 1.7 0 0 1 3.4 0v4" />}
+        {kind === "city_hall" && <path d="M3.5 9 12 4l8.5 5M5 9.5h14M6.5 11.5v6.5M10 11.5v6.5M14 11.5v6.5M17.5 11.5v6.5M4 20.5h16M5 18.5h14" />}
+      </svg>
+    </span>
+  );
+}
+
 /**
  * Every place on an invitation, in the order of the day. A single place is
  * shown as before; with ceremonies each place gets a title.
@@ -72,21 +87,26 @@ export function InvitationPlaces({ places }: { places: InvitationPlace[] }) {
   return (
     <div className="invitation-places">
       {shown.map((place) => (
-        <EventInfo key={place.kind} event={asEvent(place)} title={t(PLACE_TITLE[place.kind])} />
+        <EventInfo key={place.kind} event={asEvent(place)} title={t(PLACE_TITLE[place.kind])} kind={place.kind} />
       ))}
     </div>
   );
 }
 
 /** Date, time and place, with a link that opens the location in a map app. */
-export function EventInfo({ event, title }: { event: EventDetails; title?: string }) {
+export function EventInfo({ event, title, kind }: { event: EventDetails; title?: string; kind?: InvitationPlace["kind"] }) {
   const map = mapLink(event);
   const when = [event.event_date ? longDate(event.event_date) : null, event.event_time ? t("at {time}", { time: event.event_time }) : null]
     .filter(Boolean)
     .join(" ");
   return (
-    <section className="event-info" aria-label={title ?? t("When and where")}>
-      {title && <p className="event-place-title">{title}</p>}
+    <section className={`event-info${kind ? ` is-${kind}` : ""}`} aria-label={title ?? t("When and where")}>
+      {title && (
+        <p className="event-place-title">
+          {kind && <PlaceIcon kind={kind} />}
+          {title}
+        </p>
+      )}
       {when && (
         <p className="event-line">
           <svg className="nav-icon" aria-hidden="true" viewBox="0 0 24 24">

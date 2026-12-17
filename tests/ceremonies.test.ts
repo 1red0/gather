@@ -155,10 +155,18 @@ describe("who attends which ceremony", () => {
 
     const godparent = await addGuest({ name: "Nașul", guest_type: "godparent" });
     expect(godparent).toMatchObject({ attends_church: true, attends_city_hall: true });
-    // Godparents can be left out of a ceremony; the couple can't.
-    expect((await patchGuest(godparent.id, { attends_city_hall: false })).body).toMatchObject({ attends_church: true, attends_city_hall: false });
+    // Neither the couple nor godparents can be left out of a ceremony.
+    expect((await patchGuest(godparent.id, { attends_city_hall: false })).body).toMatchObject({ attends_church: true, attends_city_hall: true });
     expect((await patchGuest(groom.id, { attends_church: false })).body.attends_church).toBe(true);
-    expect((await addGuest({ name: "Nașa", guest_type: "godparent", attends_church: false })).attends_church).toBe(false);
+    expect((await addGuest({ name: "Nașa", guest_type: "godparent", attends_church: false })).attends_church).toBe(true);
+    // Nor through the Event page lists.
+    await setCeremony("church", []);
+    await setCeremony("city_hall", []);
+    for (const id of [godparent.id, groom.id]) expect(await getGuest(id)).toMatchObject({ attends_church: true, attends_city_hall: true });
+    // A friend who becomes a godparent is ticked for both.
+    await call("tables", "POST", { body: { table_type: "guests_10" } });
+    const friend2 = await addGuest({ name: "Radu" });
+    expect((await patchGuest(friend2.id, { guest_type: "godparent" })).body).toMatchObject({ attends_church: true, attends_city_hall: true });
   });
 
   it("brings a plus-one along to every ceremony their guest attends, and back", async () => {
@@ -439,6 +447,28 @@ describe("migration", () => {
         ["Ioana", 1, 0],
         ["Radu", 0, 0],
         ["Vlad", 0, 0],
+      ]);
+    } finally {
+      await db.destroy();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("ticks godparents unticked before for both ceremonies", async () => {
+    if (process.env.TEST_DATABASE_URL) return;
+    const { createDb } = await import("@/lib/db");
+    const { buildMigrations } = await import("@/lib/db/migrations");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-migration-"));
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    try {
+      const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
+      expect((await migrator.migrateTo("2026_12_17_0007_ceremony_pairs_and_answers")).error).toBeUndefined();
+      await sql`INSERT INTO guests (name, guest_type, guest_side, menu_type, attends_church, attends_city_hall) VALUES ('Nașul', 'godparent', 'bride', 'standard', 1, 0), ('Ioana', 'friend', 'bride', 'standard', 0, 0)`.execute(db);
+      expect((await migrator.migrateToLatest()).error).toBeUndefined();
+      const rows = await db.selectFrom("guests").select(["name", "attends_church", "attends_city_hall"]).orderBy("id").execute();
+      expect(rows.map((row) => [row.name, Number(row.attends_church), Number(row.attends_city_hall)])).toEqual([
+        ["Nașul", 1, 1],
+        ["Ioana", 0, 0],
       ]);
     } finally {
       await db.destroy();

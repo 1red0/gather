@@ -47,8 +47,8 @@ export type { Guest } from "./guest-model";
  * - Everyone comes to the restaurant. Guests are ticked for the church and
  *   City Hall ceremonies, and a plus-one always follows their guest: ticking
  *   or unticking either one changes both. Pairing two guests ticks both for
- *   any ceremony either was ticked for. The bride and groom always attend
- *   both; godparents start ticked for both but can be unticked.
+ *   any ceremony either was ticked for. The bride, groom and godparents
+ *   always attend both.
  */
 
 type Executor = Kysely<Database>;
@@ -144,11 +144,11 @@ async function saveGuest(db: Executor, guest: Guest): Promise<void> {
       ...values,
       plus_one: bit(values.plus_one),
       // The couple is at both ceremonies whatever was asked.
-      attends_church: bit(values.attends_church || isCoupleType(values.guest_type)),
-      attends_city_hall: bit(values.attends_city_hall || isCoupleType(values.guest_type)),
+      attends_church: bit(values.attends_church || requiresConfirmedRsvp(values.guest_type)),
+      attends_city_hall: bit(values.attends_city_hall || requiresConfirmedRsvp(values.guest_type)),
       // An answer only stands while the guest is invited to that ceremony.
-      church_answer: values.attends_church || isCoupleType(values.guest_type) ? values.church_answer : null,
-      city_hall_answer: values.attends_city_hall || isCoupleType(values.guest_type) ? values.city_hall_answer : null,
+      church_answer: values.attends_church || requiresConfirmedRsvp(values.guest_type) ? values.church_answer : null,
+      city_hall_answer: values.attends_city_hall || requiresConfirmedRsvp(values.guest_type) ? values.city_hall_answer : null,
     })
     .where("id", "=", id)
     .execute();
@@ -292,8 +292,9 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
     }
 
     // The couple and godparents attend both ceremonies unless told otherwise.
-    const attends_church = isCoupleType(input.guest_type) || (input.attends_church ?? special);
-    const attends_city_hall = isCoupleType(input.guest_type) || (input.attends_city_hall ?? special);
+    // The couple and godparents always attend both ceremonies.
+    const attends_church = special || (input.attends_church ?? false);
+    const attends_city_hall = special || (input.attends_city_hall ?? false);
     const guest = await insertGuest(trx, {
       name: input.name,
       attends_church,
@@ -567,7 +568,7 @@ const CEREMONY_NAME: Record<Ceremony, string> = { church: "church", city_hall: "
 
 /**
  * Sets exactly who attends a ceremony: the listed guests and their plus-ones
- * are ticked, all others unticked. The bride and groom stay ticked either way.
+ * are ticked, all others unticked. The couple and godparents stay ticked either way.
  */
 export async function setCeremonyGuests(db: DB, input: CeremonyGuests): Promise<Guest[]> {
   return db.transaction().execute(async (trx) => {
@@ -583,7 +584,7 @@ export async function setCeremonyGuests(db: DB, input: CeremonyGuests): Promise<
       else if (wanted.has(row.partner_id)) wanted.add(row.id);
     }
 
-    const changed = rows.filter((row) => Boolean(row[column]) !== (wanted.has(row.id) || isCoupleType(row.guest_type)));
+    const changed = rows.filter((row) => Boolean(row[column]) !== (wanted.has(row.id) || requiresConfirmedRsvp(row.guest_type)));
     if (changed.length) {
       const before = await snapshot(trx, guestRefs(changed.map((row) => row.id)));
       const add = changed.filter((row) => !row[column]).map((row) => row.id);
@@ -592,7 +593,7 @@ export async function setCeremonyGuests(db: DB, input: CeremonyGuests): Promise<
       if (remove.length) {
         await trx.updateTable("guests").set({ [column]: 0, [CEREMONY_ANSWER_COLUMN[input.ceremony]]: null }).where("id", "in", remove).execute();
       }
-      const count = rows.filter((row) => wanted.has(row.id) || isCoupleType(row.guest_type)).length;
+      const count = rows.filter((row) => wanted.has(row.id) || requiresConfirmedRsvp(row.guest_type)).length;
       await recordChange(trx, {
         action: "update",
         entity: "guests",

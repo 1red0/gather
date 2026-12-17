@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 
 import { api, type ApiRecord } from "@/lib/client/api";
-import { choiceLabel, findPartner, isCouple, partnerLabel } from "@/lib/client/resources";
+import { choiceLabel, findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/lib/client/resources";
 import { t, tn, tServer } from "@/lib/i18n";
 
+import { PlaceIcon } from "./EventInfo";
 import { useToast } from "./Toast";
 
 export type Ceremony = "church" | "city_hall";
@@ -19,7 +20,7 @@ const rank = (guest: ApiRecord) => (isCouple(guest.guest_type) ? 0 : guest.guest
 /**
  * Who comes to one ceremony: a checklist of every guest. Everyone comes to
  * the restaurant; here the planner ticks the few who also come to the church
- * or City Hall, then saves the whole list at once. The couple is always ticked.
+ * or City Hall, then saves the whole list at once. The couple and godparents are always ticked.
  */
 export function CeremonyGuests({
   ceremony,
@@ -56,9 +57,9 @@ export function CeremonyGuests({
   );
   const query = search.trim().toLowerCase();
   const shown = sorted.filter(
-    (guest) => (!query || String(guest.name).toLowerCase().includes(query)) && (!onlyPicked || picked.has(guest.id) || isCouple(guest.guest_type)),
+    (guest) => (!query || String(guest.name).toLowerCase().includes(query)) && (!onlyPicked || picked.has(guest.id) || isSpecialGuest(guest.guest_type)),
   );
-  const count = guests.filter((guest) => picked.has(guest.id) || isCouple(guest.guest_type)).length;
+  const count = guests.filter((guest) => picked.has(guest.id) || isSpecialGuest(guest.guest_type)).length;
   const confirmed = guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "yes").length;
   const declined = guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "no").length;
   const changed = currentKey !== [...picked].sort().join(",");
@@ -93,10 +94,13 @@ export function CeremonyGuests({
 
   const title = ceremony === "church" ? t("Coming to the church") : t("Coming to City Hall");
   return (
-    <section className="insight-panel ceremony-guests" aria-label={title}>
+    <section className={`insight-panel ceremony-guests is-${ceremony}`} aria-label={title}>
       <div className="ceremony-guests-heading">
         <div>
-          <h2>{title}</h2>
+          <h2>
+            <PlaceIcon kind={ceremony} />
+            {title}
+          </h2>
           <p className="field-hint">
             {tn(count, "{n} guest ticked", "{n} guests ticked")} · {t("{yes} confirmed, {no} not coming", { yes: confirmed, no: declined })}
             <br />
@@ -123,7 +127,8 @@ export function CeremonyGuests({
       ) : (
         <ul className="ceremony-guest-list">
           {shown.map((guest) => {
-            const couple = isCouple(guest.guest_type);
+            // The couple and godparents are always at both ceremonies.
+            const couple = isSpecialGuest(guest.guest_type);
             return (
               <li key={guest.id}>
                 <label className={picked.has(guest.id) || couple ? "is-checked" : undefined}>
