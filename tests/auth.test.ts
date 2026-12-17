@@ -5,7 +5,7 @@ import { SESSION_COOKIE } from "@/lib/auth/cookie";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { MAX_FAILED_LOGINS, createUser, setPassword } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
-import { proxy } from "@/proxy";
+import { config as proxyConfig, proxy } from "@/proxy";
 
 import { TEST_USER, call, cookieJar, signIn, type Routes } from "./helpers";
 
@@ -129,5 +129,11 @@ describe("proxy", () => {
       expect(proxy(request(path)).headers.get("x-middleware-next")).toBe("1");
     }
     expect(proxy(request("/guests", true)).headers.get("x-middleware-next")).toBe("1");
+  });
+
+  it("skips the browser tab icons so signed-out pages show them", () => {
+    const matcher = new RegExp(`^${proxyConfig.matcher[0]}$`);
+    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png"]) expect(matcher.test(path)).toBe(false);
+    for (const path of ["/", "/guests", "/rsvp/abc", "/api/v1/guests"]) expect(matcher.test(path)).toBe(true);
   });
 });
