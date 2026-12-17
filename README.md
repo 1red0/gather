@@ -5,30 +5,94 @@ the ceremonies and the reception, seating, vendors, budget and PDF exports.
 It is built with Next.js 16 and React 19, has a JSON API under `/api/v1`, and
 runs on **SQLite** locally or **PostgreSQL** in production.
 
-What it covers:
+Every page works on a phone. The interface is in Romanian by default, with an
+RO/EN switch in the sidebar, on the sign-in page and on RSVP links (remembered
+in a cookie).
 
-- **Guests**: sides, types (bride and groom, godparents, family, friends),
-  menus, plus-ones, children with their own menus, money gifts and private
-  notes. A couple gives one gift together.
-- **Venues**: the restaurant (everyone), the church and City Hall (only the
-  guests you choose). Each guest is marked for the ceremonies they attend, and
-  a plus-one always goes where their guest goes.
-- **RSVP links**: each invitation gets a private link, no account needed. Guests
-  see the date, time and every venue they are invited to, answer yes or no per
-  venue, pick their menus, name a plus-one and say how many children are coming
-  (each with a menu). The bride, groom and godparents get no link.
-- **Seating plan**: drag guests onto tables (or tap a guest, then a table on a
-  phone); plus-ones and children move with their guest.
-- **Budget**: the restaurant priced per confirmed guest (adults and children),
-  church and City Hall fees, vendors with what is paid and still owed (with due
-  dates), and gifts against the total.
-- **To-do** list with deadlines; the dashboard shows what is coming up, guest
-  and menu totals, and a children and parents report.
-- **PDF exports**: the budget (in RON and EUR), the seating plan and the
-  children report. CSV exports of the guest list, seating plan and children.
-- **History**: every change with who made it, and an Undo button.
-- **Romanian and English**: Romanian by default; the RO/EN switch (sidebar,
-  sign-in page, RSVP page) is remembered in a cookie.
+## What it does
+
+### Dashboard
+
+The whole wedding at a glance: guests on the list and RSVP answers (adults and
+children), how many are seated and who still needs a table, confirmed menu
+counts (standard, vegetarian, children's), the estimated budget, and the next
+tasks and vendor payments that are due. A **Children and parents** panel lists
+each family with their children and menus, and exports to PDF or CSV.
+
+### Guests
+
+- Each guest has a type (bride, groom, godparent, family, friend), a side
+  (bride's, groom's, both, none), a menu, a phone number, a table, a money gift
+  and private notes that only you see.
+- **Plus-ones** are guests of their own: pick someone already on the list or
+  add a new person. They share their guest's type, side, table and RSVP, and
+  can be unlinked later. The bride and groom are added as a pair.
+- **Children** are not on the guest list but each takes a seat at their
+  parents' table and counts in every total. Each child has a menu (children's,
+  standard or vegetarian).
+- **Gifts**: a couple gives one gift, recorded on the guest who brings the
+  plus-one.
+- Search plus filters by type, side, RSVP, menu, table, plus-one, children,
+  RSVP link state, phone and gift. CSV export of the list.
+
+### RSVP links
+
+Each invitation gets a private link (one click copies it) that the guest opens
+without an account. It greets them by name, shows the date, time and map link
+of every venue they are invited to, and lets them:
+
+- answer yes or no for the party and for each ceremony they are invited to;
+- choose their menu (and their partner's);
+- name a plus-one with their menu, if they come alone;
+- say how many children they bring and pick each child's menu.
+
+They can change the answer until 30 days before the wedding. The bride, groom
+and godparents get no link: their answer is always yes. The guest list shows
+who has a link and who replied online.
+
+### Event and venues
+
+- **Venues** come in three types: the restaurant (menu prices per person,
+  children's menu price, drinks priced as an open bar or an average per
+  person, capacity, contacts), the church and City Hall (an optional fee).
+  Each has an address and a Google Maps or Waze link.
+- The **Event** page sets the date and time of the party at the restaurant and,
+  optionally, of the religious ceremony at the church and the civil ceremony at
+  City Hall. Everyone goes to the restaurant; for each ceremony you tick which
+  guests are invited. Plus-ones follow their guest, and the couple and
+  godparents are at both ceremonies. A preview shows what guests see.
+
+### Seating
+
+Tables of 8 or 10 guests, plus one parents table and one wedding party table
+(4 seats each, where the couple and godparents always sit). On the seating plan
+you drag guests onto tables, or tap a guest and then a table on a phone.
+Plus-ones and children move with their guest, and full tables refuse them. The
+plan downloads as a **PDF** (each table, who still needs a seat, and an A to Z
+list to find a seat) or as CSV.
+
+### Budget
+
+Estimated costs from everything that is priced: the restaurant (menus for
+everyone who said yes, children included, plus drinks), the church and City
+Hall fees, attire, decor (unit price × quantity), entertainment and
+photo/video. For each vendor it shows what is paid, what is still owed and the
+next due date, then the gifts received and gifts minus costs. Amounts can be
+shown in RON or EUR (live rate from Frankfurter), and the **PDF** export lists
+both currencies.
+
+### Vendors and to-do
+
+Separate lists for attire (bride, groom, shared), decor (flowers, lighting,
+tableware, furniture), entertainment (music, objects) and photo/video, each
+with price, payments, due date and notes. The to-do list tracks tasks with
+deadlines; the dashboard shows what is overdue or coming up.
+
+### History
+
+Every change is recorded with who made it, including answers that came through
+RSVP links. Any change can be undone as long as the records have not changed
+again since.
 
 ## Run it locally
 
