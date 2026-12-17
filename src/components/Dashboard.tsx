@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
-import { childrenOf, describeChildMenus, menuCounts, seatsFor } from "@/lib/client/seating";
-import { daysUntil, dueLabel, formatDate } from "@/lib/client/format";
+import { api, type ApiRecord } from "@/lib/client/api";
+import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
+import { countPeople, describeChildMenus, describePeople, menuCounts, seatsFor } from "@/lib/client/seating";
+import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
+import { longDate, type EventDetails } from "./EventInfo";
 import { usePlanner } from "./PlannerContext";
+import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
 
 const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProperties;
@@ -35,12 +39,14 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const needsTable = confirmed.filter((guest) => !tableIds.has(guest.table_id));
   // Menus for everyone who confirmed, their children's included.
   const menus = menuCounts(confirmed);
-  // Children are not on the list but come with their guest and take seats.
-  const childrenComing = confirmed.reduce((sum, guest) => sum + childrenOf(guest), 0);
-  const withChildren = guests.filter((guest) => childrenOf(guest) > 0).sort((a, b) => childrenOf(b) - childrenOf(a) || String(a.name).localeCompare(String(b.name)));
+  // Children are not on the list, but they count as guests: they come with their parents and take seats.
+  const everyone = countPeople(guests);
+  const coming = countPeople(confirmed);
+  const notComing = countPeople(declined);
+  const notReplied = countPeople(awaiting);
   const report = buildExpenseReport(data, formatMoney);
   const maxCost = Math.max(1, ...report.categories.map((category) => category.amount));
-  const yesShare = guests.length ? (confirmed.length / guests.length) * 100 : 0;
+  const yesShare = everyone.total ? (coming.total / everyone.total) * 100 : 0;
 
   // Open tasks and unpaid bills, soonest first.
   const payments = buildPaymentReport(data, report);
@@ -64,11 +70,11 @@ function DashboardContent({ data }: { data: PlannerData }) {
   return (
     <>
       <div className="metric-grid">
-        <Metric label={t("Guests on list")} value={guests.length} detail={t("Across both sides")} />
+        <Metric label={t("Guests")} value={everyone.total} detail={describePeople(everyone)} />
         <Metric
           label={t("RSVP yes")}
-          value={confirmed.length}
-          detail={`${childrenComing ? `${tn(childrenComing, "+{n} child", "+{n} children")} · ` : ""}${t("{n} awaiting a reply", { n: awaiting.length })}`}
+          value={coming.total}
+          detail={`${describePeople(coming)} · ${t("{n} awaiting a reply", { n: notReplied.total })}`}
           accent="metric-green"
         />
         <Metric
@@ -164,8 +170,11 @@ function DashboardContent({ data }: { data: PlannerData }) {
           <div className="mix-summary"><span>{t("Yes responses")}</span><strong>{Math.round(yesShare)}%</strong></div>
           <div className="mix-track"><span style={bar(yesShare)} /></div>
           <div className="mix-list">
-            {([["Yes", confirmed.length], ["No", declined.length], ["Awaiting reply", awaiting.length]] as const).map(([label, count]) => (
-              <div className="mix-row" key={label}><span>{t(label)}</span><strong>{count}</strong></div>
+            {([["Yes", coming], ["No", notComing], ["Awaiting reply", notReplied]] as const).map(([label, people]) => (
+              <div className="mix-row" key={label}>
+                <span>{t(label)}{people.children > 0 && <small className="cell-muted"> · {describePeople(people)}</small>}</span>
+                <strong>{people.total}</strong>
+              </div>
             ))}
           </div>
           <p className="menu-counts-label">{t("Confirmed menu counts")}</p>
@@ -173,28 +182,11 @@ function DashboardContent({ data }: { data: PlannerData }) {
             <div className="mix-row"><span>{t("Standard menu")}</span><strong>{menus.standard}</strong></div>
             <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{menus.vegetarian}</strong></div>
             <div className="mix-row"><span>{t("Children's menu")}</span><strong>{menus.child}</strong></div>
-            <div className="mix-row"><span>{t("Children coming")}</span><strong>{childrenComing}</strong></div>
-            <div className="mix-row"><span>{t("Seats for confirmed guests")}</span><strong>{confirmed.length + childrenComing}</strong></div>
           </div>
-          {withChildren.length > 0 && (
-            <>
-              <p className="menu-counts-label">{t("Children per invitation")}</p>
-              <div className="mix-list">
-                {withChildren.map((guest) => (
-                  <div className="mix-row" key={guest.id}>
-                    <span>
-                      {guest.name}
-                      {guest.rsvp_status !== "yes" && <small className="cell-muted"> · {t(guest.rsvp_status === "no" ? "No" : "Awaiting reply")}</small>}
-                      <small className="cell-muted"> · {describeChildMenus(guest)}</small>
-                    </span>
-                    <strong>{childrenOf(guest)}</strong>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
         </section>
       </div>
+
+      <ChildrenPanel guests={guests} tables={tables} />
 
       <section className="insight-panel cost-overview">
         <div className="panel-heading">
@@ -234,6 +226,93 @@ function DashboardContent({ data }: { data: PlannerData }) {
         <Link href="/photo-videos">{t("Photo + video")}</Link>
       </div>
     </>
+  );
+}
+
+const STATUS_LABEL = { yes: "Coming", pending: "Awaiting reply", no: "Not coming" } as const;
+
+/** Children and their parents: counts, menus and one row per family, with the report downloads. */
+function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRecord[] }) {
+  const report = buildChildrenReport(guests);
+  const tableLabel = (id: number | null) => {
+    if (id == null) return t("No table");
+    const table = tables.find((item) => item.id === id);
+    return table?.name ? `${t("Table {id}", { id })} · ${table.name}` : t("Table {id}", { id });
+  };
+  return (
+    <section className="insight-panel children-panel">
+      <div className="panel-heading">
+        <div>
+          <p className="eyebrow">{t("CHILDREN")}</p>
+          <h2>{t("Children and parents")}</h2>
+        </div>
+        <div className="panel-actions">
+          <a className="button button-secondary" href="/api/v1/export/children" download>{t("Download CSV")}</a>
+          <ExportChildrenPdfButton guests={guests} tables={tables} />
+        </div>
+      </div>
+      <div className="children-stats">
+        <div><span>{t("Children coming")}</span><strong>{report.coming}</strong></div>
+        <div><span>{t("Awaiting reply")}</span><strong>{report.awaiting}</strong></div>
+        <div><span>{t("Not coming")}</span><strong>{report.notComing}</strong></div>
+        <div><span>{t("Families with children")}</span><strong>{report.families.length}</strong></div>
+      </div>
+      <p className="menu-counts-label">{t("Menus for the children coming")}</p>
+      <div className="mix-list">
+        <div className="mix-row"><span>{t("Children's menu")}</span><strong>{report.menus.child}</strong></div>
+        <div className="mix-row"><span>{t("Standard menu")}</span><strong>{report.menus.standard}</strong></div>
+        <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{report.menus.vegetarian}</strong></div>
+      </div>
+      <p className="menu-counts-label">{t("Children per invitation")}</p>
+      {report.families.length ? (
+        <div className="mix-list">
+          {report.families.map((family) => (
+            <div className="mix-row" key={family.key}>
+              <span>
+                {parentNames(family)}
+                <small className={`cell-muted${family.status === "yes" ? "" : " is-pending"}`}> · {t(STATUS_LABEL[family.status])}</small>
+                <small className="cell-muted"> · {tableLabel(family.tableId)}</small>
+                <small className="cell-muted"> · {describeChildMenus({ ...family.parents[0], children_count: family.children, children_menus: family.menus })}</small>
+              </span>
+              <strong>{family.children}</strong>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className="panel-empty">{t("No guest is bringing children.")}</p>
+      )}
+    </section>
+  );
+}
+
+/** Downloads the children report as a PDF. */
+function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tables: ApiRecord[] }) {
+  const showToast = useToast();
+  const [busy, setBusy] = useState(false);
+  const exportPdf = async () => {
+    setBusy(true);
+    try {
+      // Loaded on demand: the PDF library is only needed for this button.
+      const [{ downloadChildrenPdf }, event] = await Promise.all([
+        import("@/lib/client/children-pdf"),
+        api<EventDetails>("/api/v1/event").catch(() => null),
+      ]);
+      const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
+        .filter(Boolean)
+        .join(" ");
+      const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
+      await downloadChildrenPdf({ guests, tables, eventLine: [when, place].filter(Boolean).join(" · ") || null, generatedOn: todayIso() });
+    } catch (error) {
+      console.error("PDF export failed:", error);
+      showToast(t("Could not create the PDF. Please try again."), true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <button className="button button-primary" type="button" disabled={busy} onClick={exportPdf}>
+      {busy ? t("Creating PDF...") : t("Export PDF")}
+    </button>
   );
 }
 

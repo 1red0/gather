@@ -12,6 +12,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib"
 
 import { formatDate } from "@/lib/client/format";
 import { choiceLabel } from "@/lib/client/resources";
+import { describePeople } from "@/lib/client/seating";
 import { currentLang, t, tn } from "@/lib/i18n";
 
 import type { ExpenseReport, GiftSummary, PaymentReport } from "./expenses";
@@ -303,8 +304,9 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   }
   w.paragraph(`${t("Amounts in RON, with the EUR equivalent next to or under each one.")} ${input.rateNote}`, 8);
   w.paragraph(
-    t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes; the church and City Hall add their fee.", {
-      n: report.confirmedCount,
+    t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fee.", {
+      n: report.guestCount,
+      people: describePeople({ adults: report.confirmedCount, children: report.childrenCount, total: report.guestCount }),
     }),
     8,
   );
@@ -347,7 +349,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
             cells: [
               clean(venue.name),
               choiceLabel("venue_type", type),
-              type === "restaurant" ? tn(report.confirmedCount, "Menus and drinks, {n} guest", "Menus and drinks, {n} guests") : t("Fee"),
+              type === "restaurant" ? tn(report.guestCount, "Menus and drinks, {n} guest", "Menus and drinks, {n} guests") : t("Fee"),
               cost == null ? t("Not priced") : money(cost),
             ],
             muted: cost == null,
