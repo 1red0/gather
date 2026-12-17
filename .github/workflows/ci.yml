@@ -52,9 +52,9 @@ jobs:
           if [[ "$EVENT" == pull_request ]]; then
             # Allowed: Markdown and text files, LICENSE, docs/, .github/.
             others=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' \
-              | grep -Ev '(\.md|\.txt)$|^LICENSE$|^docs/|^\.github/' || true)
+              | grep -Ev '(\.md|\.txt)$|^LICENSE$|^docs/|^\.github/|^vercel\.json$' || true)
             if [[ -n "$others" ]]; then
-              echo "::error::quiet/ branches may only change docs and GitHub config (*.md, *.txt, LICENSE, docs/, .github/). Use a feature/ or bugfix/ branch for:"
+              echo "::error::quiet/ branches may only change docs and GitHub config (*.md, *.txt, LICENSE, docs/, .github/, vercel.json). Use a feature/ or bugfix/ branch for:"
               echo "$others"
               exit 1
             fi
