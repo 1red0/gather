@@ -15,8 +15,8 @@ updates:
     open-pull-requests-limit: 10
     ignore:
       # Node's type definitions should match the Node version the app runs on
-      # (engines: >=22), not the newest Node release. Bump this by hand when
-      # the runtime moves up.
+      # (engines: 26.x, also used by CI), not the newest Node release. Bump
+      # this by hand together with engines and CI when the runtime moves up.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
     groups:
