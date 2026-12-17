@@ -489,7 +489,15 @@ export async function updateGuestRsvp(db: DB, guestId: number, status: RsvpStatu
   return db.transaction().execute(async (trx) => {
     const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
+    const previous = guest.rsvp_status;
     await applyRsvp(trx, guest, status);
+    // A message belongs to the guest's own answer: once the couple changes
+    // the answer by hand it goes; the guest can leave a new one on their link.
+    if (guest.rsvp_status !== previous) {
+      const linked = await findLinkedGuest(trx, guest);
+      const ids = linked ? [guest.id, linked.id] : [guest.id];
+      await trx.updateTable("guests").set({ rsvp_message: null }).where("id", "in", ids).execute();
+    }
     await recordGuestChange(trx, "update", before, [], guest.id, `Set RSVP of ${guest.name} to ${status}`);
     return getGuest(trx, guest.id);
   });
