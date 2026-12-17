@@ -7,7 +7,8 @@
 #   - PR labelled "major"                       -> major  (X+1.0.0)
 #   - branch hotfix/* or bugfix/* (or -*)      -> patch  (X.Y.Z+1)
 #   - branch dependabot/* (dependency updates)  -> patch
-#   - any other branch                          -> minor  (X.Y+1.0)
+#   - feature/* or any other branch             -> minor  (X.Y+1.0)
+# (quiet/* branches never get here: the Version workflow skips them.)
 set -euo pipefail
 
 current="$1" branch="${2:-}" labels="${3:-}"

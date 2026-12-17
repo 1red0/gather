@@ -12,10 +12,59 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
+  # quiet/* branches only change docs: their PRs and merges skip the checks
+  # and tests below (and the Version workflow skips the version bump). A quiet
+  # PR that touches anything other than docs fails here instead.
+  scope:
+    name: Scope
+    runs-on: ubuntu-latest
+    outputs:
+      quiet: ${{ steps.scope.outputs.quiet }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      EVENT: ${{ github.event_name }}
+      HEAD_REF: ${{ github.head_ref }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.sha }}
+    steps:
+      - id: scope
+        run: |
+          if [[ "$EVENT" == pull_request ]]; then
+            branch="$HEAD_REF"
+          elif [[ "$EVENT" == push ]]; then
+            # The branch of the PR whose merge made this commit, if any.
+            branch=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '
+              [.[] | select(.merged_at != null)][0].head.ref // ""')
+          else
+            branch=""
+          fi
+
+          if [[ "$branch" != quiet/* ]]; then
+            echo "quiet=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [[ "$EVENT" == pull_request ]]; then
+            # Docs only: Markdown and text files, LICENSE, anything in docs/.
+            others=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' \
+              | grep -Ev '(\.md|\.txt)$|^LICENSE$|^docs/' || true)
+            if [[ -n "$others" ]]; then
+              echo "::error::quiet/ branches may only change docs (*.md, *.txt, LICENSE, docs/). Use a feature/ or bugfix/ branch for:"
+              echo "$others"
+              exit 1
+            fi
+          fi
+          echo "quiet/ branch ($branch): skipping checks and tests."
+          echo "quiet=true" >> "$GITHUB_OUTPUT"
+
   check:
     name: Lint, typecheck, build
+    needs: scope
+    if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -31,6 +80,8 @@ jobs:
 
   test-sqlite:
     name: Tests (SQLite)
+    needs: scope
+    if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -51,6 +102,8 @@ jobs:
 
   test-postgres:
     name: Tests (PostgreSQL)
+    needs: scope
+    if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
     services:
       postgres:
