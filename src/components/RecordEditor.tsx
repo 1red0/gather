@@ -182,7 +182,12 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     const dialog = dialogRef.current;
     if (!dialog) return;
     dialog.showModal();
-    dialog.querySelector<HTMLElement>(".form-grid input, .form-grid select, .form-grid textarea")?.focus();
+    // With a mouse, start typing in the first field. On a phone, focusing a
+    // field pops up the keyboard or, for a select, the iOS picker, so leave
+    // focus on the dialog's close button instead.
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      dialog.querySelector<HTMLElement>(".form-grid input, .form-grid select, .form-grid textarea")?.focus();
+    }
   }, []);
 
   useEffect(() => {
