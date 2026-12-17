@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
@@ -13,7 +13,14 @@ function safeNext(): string {
   return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard";
 }
 
+/** False in the server's HTML, true once React runs in the browser. */
+const noSubscription = () => () => {};
+function useHydrated(): boolean {
+  return useSyncExternalStore(noSubscription, () => true, () => false);
+}
+
 export function LoginForm() {
+  const hydrated = useHydrated();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +43,10 @@ export function LoginForm() {
 
   return (
     <main className="login-page">
-      <form className="login-card" onSubmit={handleSubmit}>
+      {/* Until the page's script runs, the browser would send the form by
+          itself, putting the password in the address: the button waits, and
+          method="post" keeps it out of the address even then. */}
+      <form className="login-card" method="post" onSubmit={handleSubmit}>
         <LanguageSwitch className="card-lang" />
         <div className="brand login-brand">
           <span className="brand-mark" aria-hidden="true">G</span>
@@ -72,7 +82,7 @@ export function LoginForm() {
         </label>
 
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button button-primary login-submit" type="submit" disabled={busy}>
+        <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated}>
           {busy ? t("Signing in...") : t("Sign in")}
         </button>
       </form>

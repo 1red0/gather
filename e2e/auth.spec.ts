@@ -32,3 +32,14 @@ test("a wrong password is refused", async ({ page }) => {
 test("the API answers 401 without a session", async ({ request }) => {
   expect((await request.get("/api/v1/guests")).status()).toBe(401);
 });
+
+test("the sign-in button waits for the page's script, so the password never lands in the address", async ({ page }) => {
+  // Hold back the app's scripts: the page stays as the server sent it.
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await page.goto("/login");
+  await page.getByLabel(ro("Username")).fill(E2E_USER.username);
+  await page.getByLabel(ro("Password")).fill(E2E_USER.password);
+  await expect(page.getByRole("button", { name: ro("Sign in") })).toBeDisabled();
+  await page.getByLabel(ro("Password")).press("Enter");
+  await expect(page).toHaveURL(/\/login$/);
+});
