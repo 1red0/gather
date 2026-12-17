@@ -12,6 +12,7 @@ const KINDS: Record<string, string> = {
   decor: "decor",
   entertainment: "entertainment",
   "photo/video": "photo/video",
+  "other expense": "other expense",
   task: "task",
 };
 
@@ -73,7 +74,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     },
   ],
   [
-    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|task) "([\s\S]*)"$/,
+    /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task) "([\s\S]*)"$/,
     (m) => verb(m[1], `${t(KINDS[m[2]])} ${t('"{text}"', { text: m[3] })}`),
   ],
 ];

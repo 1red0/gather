@@ -38,7 +38,7 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
   },
   {
     title: t("Vendors"),
-    items: (["venues", "attires", "decorations", "entertainments", "photo-videos"] as const).map(resourceItem),
+    items: (["venues", "attires", "decorations", "entertainments", "photo-videos", "other-expenses"] as const).map(resourceItem),
   },
   {
     title: t("Records"),

@@ -16,6 +16,8 @@ import {
   decorationUpdateSchema,
   entertainmentCreateSchema,
   entertainmentUpdateSchema,
+  otherExpenseCreateSchema,
+  otherExpenseUpdateSchema,
   photoVideoCreateSchema,
   photoVideoUpdateSchema,
   taskCreateSchema,
@@ -35,7 +37,7 @@ import {
   type RouteParams,
 } from "@/lib/http";
 
-type SimpleTable = "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "tasks";
+type SimpleTable = "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "other_expenses" | "tasks";
 
 /**
  * A resource with plain create/read/update/delete behavior and no
@@ -57,6 +59,17 @@ export interface SimpleResource<T extends SimpleTable = SimpleTable> {
   checkUpdate?: (db: import("kysely").Kysely<Database>, existing: Record<string, unknown>, changes: Record<string, unknown>) => Promise<void>;
 }
 
+/** A venue's fees as the API returns them: always a list. */
+function parseFees(value: unknown): Array<{ name: string; amount: number }> {
+  if (typeof value !== "string" || !value) return [];
+  try {
+    const fees = JSON.parse(value);
+    return Array.isArray(fees) ? fees.map((fee) => ({ name: String(fee?.name ?? ""), amount: Number(fee?.amount ?? 0) })) : [];
+  } catch {
+    return [];
+  }
+}
+
 const text = (value: unknown, fallback: string) => (value == null || value === "" ? fallback : String(value));
 const humanType = (value: unknown) => String(value ?? "").replaceAll("_", " ");
 
@@ -65,6 +78,7 @@ export const venuesResource: SimpleResource<"venues"> = {
   label: "Venue",
   createSchema: venueCreateSchema,
   updateSchema: venueUpdateSchema,
+  toApi: (row) => ({ ...row, fees: parseFees(row.fees) }),
   describe: (row) => `venue "${text(row.name, "unnamed")}"`,
   // The event's restaurant, church and City Hall must keep their type.
   checkUpdate: async (db, existing, changes) => {
@@ -113,6 +127,14 @@ export const photoVideosResource: SimpleResource<"photo_videos"> = {
   updateSchema: photoVideoUpdateSchema,
   filter: { column: "type", values: PHOTO_VIDEO_TYPES, label: "photo_video_type" },
   describe: (row) => `photo/video "${text(row.description, humanType(row.type))}"`,
+};
+
+export const otherExpensesResource: SimpleResource<"other_expenses"> = {
+  table: "other_expenses",
+  label: "Expense",
+  createSchema: otherExpenseCreateSchema,
+  updateSchema: otherExpenseUpdateSchema,
+  describe: (row) => `other expense "${text(row.name, "unnamed")}"`,
 };
 
 export const tasksResource: SimpleResource<"tasks"> = {

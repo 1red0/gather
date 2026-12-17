@@ -44,13 +44,20 @@ export const venueType = (venue: ApiRecord): VenueType => (VENUE_ORDER.includes(
 const photoVideoLabel = (type: string) => choiceLabel("photo_video_type", type);
 const attireLabel = (item: ApiRecord) => item.description || t("{who} attire", { who: choiceLabel("attire_type", item.attire_type) });
 
-export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", "Photo + video"] as const;
+export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", "Photo + video", "Other"] as const;
+
+/** A church's or City Hall's fees, one by one. */
+export const venueFees = (venue: ApiRecord): Array<{ name: string; amount: number }> =>
+  Array.isArray(venue.fees) ? venue.fees.map((fee: { name?: unknown; amount?: unknown }) => ({ name: String(fee?.name ?? ""), amount: Number(fee?.amount ?? 0) })) : [];
+
+/** Costs outside the vendor categories (older data may not have the list). */
+const otherExpenses = (data: PlannerData) => data["other-expenses"] ?? [];
 
 /**
  * Estimates the wedding's known costs. Item prices are taken as listed
  * (decor multiplies by quantity). Every venue is added by its type: the
  * restaurant charges menus and drinks for every guest who replied yes, the
- * church and City Hall their flat fee.
+ * church and City Hall the fees listed on them. Other expenses are added as listed.
  */
 export function buildExpenseReport(data: PlannerData, formatMoney: (value: number) => string): ExpenseReport {
   const rows: ExpenseRow[] = [];
@@ -77,6 +84,9 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   for (const item of data["photo-videos"]) {
     add("Photo + video", item.description || photoVideoLabel(item.type), listed(item.price), amount(item.price));
   }
+  for (const item of otherExpenses(data)) {
+    add("Other", item.name, listed(item.price), amount(item.price));
+  }
 
   const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
   const children = confirmed.reduce((sum, guest) => sum + Number(guest.children_count ?? 0), 0);
@@ -92,7 +102,7 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   );
   for (const venue of venues) {
     if (venueType(venue) !== "restaurant") {
-      add("Venue", `${venue.name}: ${t("Fee")}`, listed(venue.price), amount(venue.price), venue.id);
+      for (const fee of venueFees(venue)) add("Venue", `${venue.name}: ${fee.name}`, t("Listed price"), fee.amount, venue.id);
       continue;
     }
     const menus: Array<[string, number, unknown, (count: number) => string]> = [
@@ -124,7 +134,8 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   }
   const venueCosts = venues.map((venue) => {
     const venueRows = rows.filter((row) => row.venueId === venue.id);
-    const priced = venueRows.some((row) => row.amount != null);
+    // A church or City Hall with no fees costs nothing; a restaurant without rates is not priced yet.
+    const priced = venueType(venue) !== "restaurant" || venueRows.some((row) => row.amount != null);
     return { venue, type: venueType(venue), cost: priced ? venueRows.reduce((sum, row) => sum + (row.amount ?? 0), 0) : null };
   });
 
@@ -199,6 +210,7 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   }
   for (const item of data.entertainments) add("entertainments", item, "Entertainment", item.description || choiceLabel("entertainment_type", item.type), price(item.price));
   for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || photoVideoLabel(item.type), price(item.price));
+  for (const item of otherExpenses(data)) add("other-expenses", item, "Other", item.name, price(item.price));
 
   // Open payments by due date first, then the rest.
   const sortKey = (line: PaymentLine) => (line.status === "paid" ? "2" : line.due_date ? `0${line.due_date}` : "1");

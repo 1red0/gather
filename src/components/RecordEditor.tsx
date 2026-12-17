@@ -16,6 +16,7 @@ import {
 import { t, tServer } from "@/lib/i18n";
 
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
+import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
 import { useToast } from "./Toast";
 
@@ -33,8 +34,8 @@ interface RecordEditorProps {
 
 /** Venue fields that only matter for the restaurant (menus and drinks). */
 const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_drinks", "drinks_price_mode"]);
-/** Venue fields that only matter for the church and City Hall (a flat fee). */
-const CEREMONY_ONLY_FIELDS = new Set(["price"]);
+/** Venue fields that only matter for the church and City Hall (their fees). */
+const CEREMONY_ONLY_FIELDS = new Set(["fees"]);
 const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
 
 function editorFields(config: ResourceConfig, editing: boolean): FieldConfig[] {
@@ -157,6 +158,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   const [childMenus, setChildMenus] = useState<ChildMenu[]>(() =>
     resizeMenus((record?.children_menus as ChildMenu[] | undefined) ?? [], Number(record?.children_count ?? 0)),
   );
+  const [fees, setFees] = useState<FeeDraft[]>(() => feeDrafts(record?.fees));
   const [tables, setTables] = useState<ApiRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -269,7 +271,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     return false;
   }
 
-  // Church and City Hall venues have a fee instead of menus and drinks.
+  // Church and City Hall venues list fees instead of menus and drinks.
   const isHidden = (field: FieldConfig) => {
     if (config.key !== "venues") return false;
     const restaurant = (values.venue_type || "restaurant") === "restaurant";
@@ -279,8 +281,9 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   function buildPayload(): Record<string, unknown> {
     const payload: Record<string, unknown> = {};
     for (const field of fields) {
-      if (!isHidden(field)) payload[field.name] = toPayloadValue(field, effectiveValue(field));
+      if (!isHidden(field) && field.name !== "fees") payload[field.name] = toPayloadValue(field, effectiveValue(field));
     }
+    if (config.key === "venues" && !isHidden({ name: "fees", label: "" })) payload.fees = feePayload(fees);
     if (bringsPlusOne) {
       payload.partner = personPayload(plusOne);
     }
@@ -390,6 +393,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
                   </small>
                 </div>
               )
+            ) : config.key === "venues" && field.name === "fees" ? (
+              <FeesEditor key="fees" fees={fees} onChange={setFees} label={field.label} hint={field.hint} />
             ) : isGuests && field.name === "children_count" ? (
               <div key="children" className="form-field is-wide">
                 <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={0} label={t("Children coming")} idPrefix="editor-children" />

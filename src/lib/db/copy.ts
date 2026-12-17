@@ -17,6 +17,7 @@ export const BACKUP_TABLES = [
   "decorations",
   "entertainments",
   "photo_videos",
+  "other_expenses",
   "guests",
   "tasks",
   "event_details",

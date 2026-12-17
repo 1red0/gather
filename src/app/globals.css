@@ -493,6 +493,12 @@ h1 { font-size: 38px; line-height: 1.1; }
 .children-count-field { max-width: 180px; margin-top: 10px; }
 .rsvp-plus-one, .rsvp-children { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; border: 0; }
 .rsvp-plus-one legend, .rsvp-children legend { margin-bottom: 8px; font-weight: 650; }
+.fees-editor .fee-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.fee-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 36px; align-items: center; gap: 8px; }
+.fee-remove { width: 36px; height: 36px; }
+.fee-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fee-actions small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .fee-row { grid-template-columns: minmax(0, 1fr) 110px 36px; } }
 .children-picker { display: grid; gap: 8px; }
 .children-picker > .form-field { margin: 0; }
 .stepper { display: inline-flex; align-items: stretch; width: max-content; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }

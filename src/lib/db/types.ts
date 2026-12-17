@@ -84,8 +84,8 @@ export interface VenuesTable {
   price_menu_child: ColumnType<number | null, number | null | undefined, number | null>;
   price_drinks: number | null;
   drinks_price_mode: DrinksPriceMode;
-  /** Flat fee of a church or City Hall (restaurants are priced per guest). */
-  price: ColumnType<number | null, number | null | undefined, number | null>;
+  /** Fees of a church or City Hall: a JSON list of { name, amount }; null when none. */
+  fees: ColumnType<string | null, string | null | undefined, string | null>;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
@@ -214,6 +214,18 @@ export interface ThrottleEventsTable {
   at: Millis;
 }
 
+/** Costs that fit none of the vendor categories. */
+export interface OtherExpensesTable {
+  id: Generated<number>;
+  name: string;
+  description: string | null;
+  price: number | null;
+  amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
+  due_date: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Private notes for the couple. */
+  notes: ColumnType<string | null, string | null | undefined, string | null>;
+}
+
 export interface Database {
   guests: GuestsTable;
   tables: TablesTable;
@@ -222,6 +234,7 @@ export interface Database {
   decorations: DecorationsTable;
   entertainments: EntertainmentsTable;
   photo_videos: PhotoVideosTable;
+  other_expenses: OtherExpensesTable;
   users: UsersTable;
   sessions: SessionsTable;
   tasks: TasksTable;

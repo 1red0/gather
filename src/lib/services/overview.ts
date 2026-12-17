@@ -6,6 +6,7 @@ import {
   decorationsResource,
   entertainmentsResource,
   listResource,
+  otherExpensesResource,
   photoVideosResource,
   tasksResource,
   venuesResource,
@@ -17,12 +18,12 @@ const ALL = { offset: 0, limit: 100_000 };
 
 /**
  * Every planning list in one response, keyed like the client's resources
- * (`photo-videos` included). The dashboard and the expense report need all
+ * (`photo-videos` and `other-expenses` included). The dashboard and the expense report need all
  * of them; one request costs one session check and one round trip instead
  * of eight.
  */
 export async function getOverview(db: DB) {
-  const [guests, tables, venues, attires, decorations, entertainments, photoVideos, tasks] = await Promise.all([
+  const [guests, tables, venues, attires, decorations, entertainments, photoVideos, otherExpenses, tasks] = await Promise.all([
     listGuests(db, ALL),
     listTables(db, ALL.offset, ALL.limit),
     listResource(db, venuesResource, ALL.offset, ALL.limit),
@@ -30,7 +31,8 @@ export async function getOverview(db: DB) {
     listResource(db, decorationsResource, ALL.offset, ALL.limit),
     listResource(db, entertainmentsResource, ALL.offset, ALL.limit),
     listResource(db, photoVideosResource, ALL.offset, ALL.limit),
+    listResource(db, otherExpensesResource, ALL.offset, ALL.limit),
     listResource(db, tasksResource, ALL.offset, ALL.limit),
   ]);
-  return { guests, tables, venues, attires, decorations, entertainments, "photo-videos": photoVideos, tasks };
+  return { guests, tables, venues, attires, decorations, entertainments, "photo-videos": photoVideos, "other-expenses": otherExpenses, tasks };
 }

@@ -48,6 +48,7 @@ beforeEach(async () => {
     "decorations",
     "entertainments",
     "photo_videos",
+    "other_expenses",
     "tasks",
     "event_details",
     "audit_log",

@@ -34,6 +34,7 @@ export const AUDITED_TABLES = [
   "decorations",
   "entertainments",
   "photo_videos",
+  "other_expenses",
   "tasks",
   "guests",
   "event_details",

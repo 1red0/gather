@@ -60,14 +60,33 @@ describe("simple resources", () => {
 
     expect((await call("venue", "DELETE", { params: { id } })).body).toEqual({ ok: true });
 
-    // Churches and City Halls carry a flat fee; it survives an unrelated edit and can be cleared.
-    const church = await call("venues", "POST", { body: { name: "Biserica", venue_type: "church", price: 800 } });
+    // Churches and City Halls list fees one by one; they survive an unrelated edit and can be cleared.
+    const fees = [
+      { name: "Slujba", amount: 800 },
+      { name: "Cor", amount: 250.5 },
+    ];
+    const church = await call("venues", "POST", { body: { name: "Biserica", venue_type: "church", fees } });
     expect(church.status).toBe(200);
-    expect(church.body).toMatchObject({ venue_type: "church", price: 800 });
+    expect(church.body).toMatchObject({ venue_type: "church", fees });
+    expect(church.body).not.toHaveProperty("price");
     const churchId = String(church.body.id);
-    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { address: "Str. Mare 1" } })).body).toMatchObject({ price: 800 });
-    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { price: null } })).body).toMatchObject({ price: null });
-    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { price: -5 } })).status).toBe(422);
+    expect((await call("venue", "GET", { params: { id: churchId } })).body).toMatchObject({ fees });
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { address: "Str. Mare 1" } })).body).toMatchObject({ fees });
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { fees: [] } })).body).toMatchObject({ fees: [] });
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { fees: null } })).body).toMatchObject({ fees: [] });
+    for (const bad of [
+      [{ name: "Slujba", amount: -5 }],
+      [{ name: "", amount: 5 }],
+      [{ name: "Slujba" }],
+      [{ name: "Slujba", amount: 5, extra: 1 }],
+      Array.from({ length: 31 }, (_, index) => ({ name: `Taxa ${index}`, amount: 1 })),
+    ]) {
+      expect((await call("venue", "PATCH", { params: { id: churchId }, body: { fees: bad } })).status).toBe(422);
+    }
+    // The old single fee field is gone.
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { price: 5 } })).status).toBe(422);
+    // A restaurant lists no fees.
+    expect((await call("venues", "POST", { body: { name: "Restaurant" } })).body).toMatchObject({ fees: [] });
     expect((await call("venue", "GET", { params: { id } })).status).toBe(404);
   });
 
