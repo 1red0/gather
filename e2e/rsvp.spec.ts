@@ -63,3 +63,45 @@ test("a wrong link shows no invitation", async ({ browser }, testInfo) => {
   await expect(page.getByRole("button", { name: ro("Send my answer") })).toHaveCount(0);
   await context.close();
 });
+
+test("a guest invited to the church brings a plus-one and two children, then changes the answer", async ({ request, browser }, testInfo) => {
+  const name = uniqueName(testInfo, "Carmen");
+  const plusOne = uniqueName(testInfo, "Paul");
+  const guest = await addGuest(request, name, { attends_church: true });
+  const link = await rsvpLink(request, guest.id);
+
+  const guestContext = await browser.newContext({ ...testInfo.project.use, storageState: { cookies: [], origins: [] } });
+  const page = await guestContext.newPage();
+  await page.goto(link);
+
+  // One answer for each place: the church, then the party.
+  await page.getByRole("group", { name: ro("Religious ceremony") }).getByLabel(ro("I'll be there")).check();
+  await page.getByRole("group", { name: ro("Party") }).getByLabel(ro("I'll be there")).check();
+
+  const plusOneGroup = page.getByRole("group", { name: ro("Are you bringing a plus-one?") });
+  await plusOneGroup.getByLabel(ro("Yes, I'm bringing someone")).check();
+  await page.getByLabel(ro("Their full name (first and last name)")).fill(plusOne);
+  await page.getByLabel(ro("Their menu")).selectOption("vegetarian");
+
+  await page.getByRole("group", { name: ro("Are you bringing children?") }).getByLabel(ro("Yes")).check();
+  await page.getByRole("button", { name: ro("One child more") }).click();
+  await page.getByLabel(ro("Child {n}", { n: 2 })).selectOption("vegetarian");
+  await expectNoHorizontalScroll(page);
+  await page.getByRole("button", { name: ro("Send my answer") }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+
+  const saved = (await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as Record<string, unknown>;
+  expect(saved).toMatchObject({ rsvp_status: "yes", attends_church: true, children_count: 2, children_menus: ["child", "vegetarian"] });
+  const partner = (await (await request.get(`/api/v1/guests/${saved.partner_id}`)).json()) as Record<string, unknown>;
+  expect(partner).toMatchObject({ name: plusOne, menu_type: "vegetarian", attends_church: true });
+
+  // Changing the answer: no longer coming to the party.
+  await page.getByRole("button", { name: ro("Change my answer") }).click();
+  await page.getByRole("group", { name: ro("Party") }).getByLabel(ro("I can't make it")).check();
+  await page.getByRole("button", { name: ro("Send my answer") }).click();
+  await expect(page.getByRole("button", { name: ro("Change my answer") })).toBeVisible();
+  await expect
+    .poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { rsvp_status: string }).rsvp_status)
+    .toBe("no");
+  await guestContext.close();
+});

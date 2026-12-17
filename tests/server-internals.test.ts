@@ -94,22 +94,24 @@ describe("request parsing", () => {
 });
 
 describe("database selection", () => {
+  const env = (vars: Record<string, string>) => vars as unknown as NodeJS.ProcessEnv;
+
   it("picks PostgreSQL or a SQLite file from the environment", () => {
-    expect(resolveDatabaseConfig({ DATABASE_URL: "postgres://u:p@db.example.com:5432/wedding" })).toEqual({
+    expect(resolveDatabaseConfig(env({ DATABASE_URL: "postgres://u:p@db.example.com:5432/wedding" }))).toEqual({
       dialect: "postgres",
       location: "postgres://u:p@db.example.com:5432/wedding",
     });
-    expect(resolveDatabaseConfig({ POSTGRES_URL: "postgresql://u:p@neon.tech/db" }).dialect).toBe("postgres");
-    expect(resolveDatabaseConfig({ DATABASE_URL: " ", POSTGRES_URL: "postgres://x/y" }).dialect).toBe("postgres");
+    expect(resolveDatabaseConfig(env({ POSTGRES_URL: "postgresql://u:p@neon.tech/db" })).dialect).toBe("postgres");
+    expect(resolveDatabaseConfig(env({ DATABASE_URL: " ", POSTGRES_URL: "postgres://x/y" })).dialect).toBe("postgres");
 
-    const sqlite = resolveDatabaseConfig({ DATABASE_URL: "file:./data/other.db" });
+    const sqlite = resolveDatabaseConfig(env({ DATABASE_URL: "file:./data/other.db" }));
     expect(sqlite.dialect).toBe("sqlite");
     expect(sqlite.location).toMatch(/data[/\\]other\.db$/);
-    expect(resolveDatabaseConfig({ DATABASE_URL: "sqlite://tmp/x.db" }).location).toMatch(/tmp[/\\]x\.db$/);
-    expect(resolveDatabaseConfig({}).location).toMatch(/data[/\\]wedding-planner\.db$/);
+    expect(resolveDatabaseConfig(env({ DATABASE_URL: "sqlite://tmp/x.db" })).location).toMatch(/tmp[/\\]x\.db$/);
+    expect(resolveDatabaseConfig(env({})).location).toMatch(/data[/\\]wedding-planner\.db$/);
 
-    expect(() => resolveDatabaseConfig({ VERCEL: "1" })).toThrow(/SQLite cannot be used on Vercel/);
-    expect(resolveDatabaseConfig({ VERCEL: "1", DATABASE_URL: "postgres://x/y" }).dialect).toBe("postgres");
+    expect(() => resolveDatabaseConfig(env({ VERCEL: "1" }))).toThrow(/SQLite cannot be used on Vercel/);
+    expect(resolveDatabaseConfig(env({ VERCEL: "1", DATABASE_URL: "postgres://x/y" })).dialect).toBe("postgres");
   });
 
   it("describes the database without its password", () => {

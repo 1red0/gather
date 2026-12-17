@@ -183,7 +183,7 @@ them their own (Neon can create a database branch for each preview).
 | --- | --- |
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build and server |
-| `pnpm test` | API and auth tests on a throwaway SQLite database. Set `TEST_DATABASE_URL=postgres://…` to run them on PostgreSQL; **that database is wiped**. |
+| `pnpm test` | API and auth tests on a throwaway SQLite database. Set `TEST_DATABASE_URL=postgres://…` to run them on PostgreSQL; **that database is wiped**. Add `--coverage` for a report of what they run (`test-results/coverage`; always on CI, shown on the run page). |
 | `pnpm test:e2e` | End-to-end tests in real browsers (desktop Chrome and Safari on iPhone) against a production build it makes itself (`pnpm exec playwright install chromium webkit` once first). Each run starts the app on a fresh SQLite database (`data/e2e/`) with made-up guests, never your data. The HTML report is written to `e2e-results/report`. |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks (`tsc` is TypeScript 7; ESLint uses the TypeScript 6 API package until typescript-eslint supports 7) |
 | `pnpm db:migrate` | Apply pending schema migrations |

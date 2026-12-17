@@ -52,14 +52,15 @@ export default defineConfig({
   },
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/, use: chromium },
+    { name: "seed", testMatch: /seed\.setup\.ts/, dependencies: ["setup"], use: chromium },
     {
       name: "desktop-chrome",
-      dependencies: ["setup"],
+      dependencies: ["seed"],
       use: { ...chromium, storageState: STORAGE_STATE },
     },
     {
       name: "iphone-safari",
-      dependencies: ["setup"],
+      dependencies: ["seed"],
       use: { ...devices["iPhone 15"], storageState: STORAGE_STATE },
     },
   ],

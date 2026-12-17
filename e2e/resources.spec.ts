@@ -24,9 +24,10 @@ const SCREENS: Array<[key: ResourceKey, path: string]> = [
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** A form field by its label; required fields add " *". */
+/** A form field by its label; required fields add " *", and a hint may follow. */
 function field(dialog: Locator, spec: FieldConfig): Locator {
-  return dialog.getByLabel(new RegExp(`^${escape(spec.label)}( \\*)?$`));
+  // The hint follows the label without a space, and starts with a capital.
+  return dialog.getByLabel(new RegExp(`^${escape(spec.label)}( \\*)?(?!\\p{Ll})`, "u")).first();
 }
 
 /** Fills what the form needs, with a marker the test can search for. */
@@ -34,7 +35,10 @@ async function fillForm(dialog: Locator, key: ResourceKey, marker: string) {
   const config = resource(key);
   for (const spec of config.fields) {
     const input = field(dialog, spec);
-    if (spec.name === "notes") {
+    // Some fields only show for some choices (a church's fees, say).
+    if (!(await input.isVisible())) continue;
+    // The name or description is what History shows for the record.
+    if (["notes", "name", "description"].includes(spec.name)) {
       await input.fill(marker);
     } else if (spec.required && (spec.kind ?? "text") === "text") {
       await input.fill(marker);
@@ -89,10 +93,11 @@ for (const [key, path] of SCREENS) {
 
     // Undo from History
     await page.goto("/history");
-    const entry = page.getByRole("listitem").filter({ hasText: marker }).first();
+    const entry = page.locator(".history-item").filter({ hasText: marker }).filter({ hasText: ro("Deleted") }).first();
     await expect(entry).toBeVisible();
     page.once("dialog", (dialog) => dialog.accept());
     await entry.getByRole("button", { name: ro("Undo") }).click();
+    await expect(page.getByRole("status")).toContainText(ro("Change undone."));
     await page.goto(path);
     await page.getByRole("searchbox").fill(marker);
     await expect(rowWith(page, marker)).toHaveCount(1);
