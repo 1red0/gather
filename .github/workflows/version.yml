@@ -1,21 +1,20 @@
 name: Version
 
-# Tags every merge into main with the next version (vX.Y.Z) and publishes a
-# GitHub Release with the merged PRs as notes. It runs after CI passes on
-# main, so a broken merge never gets a version.
+# Releases what was merged into main: bumps the version, writes it into
+# package.json, tags the commit vX.Y.Z and publishes a GitHub Release whose
+# notes list the merged PRs. It runs after CI passes on main, so a broken
+# merge never gets a version.
 #
-# How the version is picked (see .github/scripts/next-version.sh):
-#   - PR labelled "major"              -> major  v1.4.2 -> v2.0.0
-#   - hotfix/* or bugfix/* branch      -> patch  v1.4.2 -> v1.4.3
-#   - dependabot/* branch              -> patch
-#   - feature/* or any other branch    -> minor  v1.4.2 -> v1.5.0
-#   - quiet/* branch (docs, .github/)  -> no new version
-# Only merges of a PR into main raise the version; a push to main that isn't
-# a PR merge is left alone.
+# A release covers every PR merged since the last tag, so two merges in quick
+# succession end up in one release with the right notes, and the bump is the
+# biggest any of them asks for (see .github/scripts/next-version.sh):
+#   - PR labelled "major"                  -> major  v1.4.2 -> v2.0.0
+#   - feature/* or any other branch        -> minor  v1.4.2 -> v1.5.0
+#   - hotfix/*, bugfix/*, dependabot/*     -> patch  v1.4.2 -> v1.4.3
+#   - quiet/* (docs, .github/)             -> no new version
+# Pushes to main that aren't a PR merge (like the "Release vX.Y.Z" commits)
+# don't count.
 #
-# The first run (no tags yet) releases package.json's version as is (v0.1.0).
-# After that, the workflow writes the new version into package.json, commits
-# it to main ("Release vX.Y.Z") and tags that commit, so the two stay in sync.
 # If CHANGELOG.md has a "## X.Y.Z" section, it goes at the top of the
 # release notes, above the generated list of merged PRs.
 
@@ -50,112 +49,84 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Work out the next version
-        id: version
+      - name: Release what was merged since the last tag
         run: |
-          git fetch --tags --force --quiet
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          v=.github/scripts/next-version.sh
 
-          existing=$(git tag --points-at "$SHA" --list 'v*' | head -n1)
-          if [[ -n "$existing" ]]; then
-            echo "Commit $SHA is already $existing, nothing to do."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
+          for attempt in 1 2 3; do
+            git fetch --quiet --force --tags origin
+            git reset --quiet --hard origin/main
 
-          first=false
-          latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
-          if [[ -n "$latest" ]]; then
-            current="${latest#v}"
-          else
-            # No tags yet: the first release is package.json's version as is.
-            current=$(node -p "require('./package.json').version")
-            first=true
-          fi
+            latest=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -n1)
+            if [[ -z "$latest" ]]; then
+              echo "No version tag yet; tag the first version by hand." >&2
+              exit 1
+            fi
+            if git merge-base --is-ancestor "$SHA" "$latest"; then
+              echo "Commit $SHA is already in $latest, nothing to do."
+              exit 0
+            fi
 
-          # The PR whose merge produced this commit.
-          read -r pr branch labels < <(
-            gh api "repos/$REPO/commits/$SHA/pulls" --jq '
-              [.[] | select(.merged_at != null and .base.ref == "main")][0]
-              | if . == null then "- - -"
-                else "\(.number) \(.head.ref) \([.labels[].name] | join(",") | if . == "" then "-" else . end)"
-                end'
-          )
-          if [[ "$pr" == "-" ]]; then
-            echo "Commit $SHA isn't a PR merge, so the version stays."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          [[ "$labels" == "-" ]] && labels=""
-          if [[ "$branch" == quiet/* ]]; then
-            echo "PR #$pr is from $branch (no app changes), so the version stays."
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [[ "$first" == true ]]; then
-            next="$current"
-          else
-            next=$(.github/scripts/next-version.sh "$current" "$branch" "$labels")
-          fi
-          echo "current=$current branch=${branch:-none} pr=${pr:-none} labels=${labels:-none} -> v$next"
-          {
-            echo "skip=false"
-            echo "next=$next"
-            echo "pr=$pr"
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Write the version into package.json
-        id: commit
-        if: steps.version.outputs.skip == 'false'
-        env:
-          NEXT: ${{ steps.version.outputs.next }}
-        run: |
-          target="$SHA"
-          if [[ "$(node -p "require('./package.json').version")" != "$NEXT" ]]; then
-            npm pkg set version="$NEXT"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit --quiet -am "Release v$NEXT"
-            # Another merge may have landed meanwhile; put the release commit
-            # on top of it (its own run will then take the next number).
-            for attempt in 1 2 3; do
-              git push origin HEAD:main && break
-              git pull --rebase --quiet origin main
+            # Every PR merged into main since the last tag (main's own history only).
+            bump=none prs=()
+            for commit in $(git rev-list --first-parent --reverse "$latest..HEAD"); do
+              read -r pr branch labels < <(
+                gh api "repos/$REPO/commits/$commit/pulls" --jq '
+                  [.[] | select(.merged_at != null and .base.ref == "main")][0]
+                  | if . == null then "- - -"
+                    else "\(.number) \(.head.ref) \([.labels[].name] | join(",") | if . == "" then "-" else . end)"
+                    end'
+              )
+              [[ "$pr" == "-" ]] && continue
+              [[ "$labels" == "-" ]] && labels=""
+              this=$($v bump-type "$branch" "$labels")
+              echo "#$pr ($branch${labels:+, $labels}) -> $this"
+              [[ "$this" == none ]] && continue
+              prs+=("#$pr")
+              case "$bump/$this" in
+                none/*|patch/minor|patch/major|minor/major) bump="$this" ;;
+              esac
             done
-            target=$(git rev-parse HEAD)
-          fi
-          echo "target=$target" >> "$GITHUB_OUTPUT"
 
-      - name: Tag and publish the release
-        if: steps.version.outputs.skip == 'false'
-        env:
-          NEXT: v${{ steps.version.outputs.next }}
-          PR: ${{ steps.version.outputs.pr }}
-          TARGET: ${{ steps.commit.outputs.target }}
-        run: |
+            if [[ "$bump" == none ]]; then
+              echo "Nothing to release since $latest (no PRs, or only quiet/ ones)."
+              exit 0
+            fi
+
+            next=$($v apply "${latest#v}" "$bump")
+            echo "Releasing v$next ($bump) with ${prs[*]}"
+
+            npm pkg set version="$next"
+            git commit --quiet -am "Release v$next"
+            if git push --quiet origin HEAD:main; then
+              break
+            fi
+            # main moved meanwhile: start over so the new merge is counted too.
+            echo "main moved, trying again."
+            if [[ "$attempt" == 3 ]]; then
+              echo "Couldn't push the release commit." >&2
+              exit 1
+            fi
+          done
+
           # Hand-written notes for this version from CHANGELOG.md, if any.
-          notes=$(awk -v v="## ${NEXT#v}" '
-            $0 == v { on = 1; next }
+          notes=$(awk -v h="## $next" '
+            $0 == h { on = 1; next }
             on && /^## / { exit }
             on { print }
           ' CHANGELOG.md 2>/dev/null || true)
+          args=(--repo "$REPO" --target "$(git rev-parse HEAD)" --title "v$next"
+                --notes-start-tag "$latest" --generate-notes)
           if [[ -n "${notes//[[:space:]]/}" ]]; then
             printf '%s\n\n---\n' "$notes" > notes.md
-            gh release create "$NEXT" \
-              --repo "$REPO" \
-              --target "$TARGET" \
-              --title "$NEXT" \
-              --notes-file notes.md \
-              --generate-notes
-          else
-            gh release create "$NEXT" \
-              --repo "$REPO" \
-              --target "$TARGET" \
-              --title "$NEXT" \
-              --generate-notes
+            args+=(--notes-file notes.md)
           fi
+          gh release create "v$next" "${args[@]}"
+
           {
-            echo "### Released $NEXT"
-            [[ -n "$PR" ]] && echo "From #$PR."
-            echo "https://github.com/$REPO/releases/tag/$NEXT"
+            echo "### Released v$next ($bump)"
+            echo "PRs: ${prs[*]}"
+            echo "https://github.com/$REPO/releases/tag/v$next"
           } >> "$GITHUB_STEP_SUMMARY"
