@@ -379,7 +379,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                     ))}
                     <td className="cell-actions">
                       <div className="row-actions">
-                        {isGuests && (
+                        {/* The couple and godparents always attend: no RSVP link for them. */}
+                        {isGuests && !isSpecialGuest(String(record.guest_type)) && (
                           <button
                             className="action-button icon-action rsvp-link-action"
                             type="button"
