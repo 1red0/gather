@@ -23,7 +23,21 @@ export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
           const { Pool } = await import("pg");
           // Serverless functions are short-lived: keep few connections per
           // instance and use the provider's pooled connection string.
-          return new Pool({ connectionString: config.location, max: Number(process.env.DATABASE_POOL_MAX ?? 3) });
+          // Opening a connection to a hosted database takes several round
+          // trips (TCP, TLS, sign-in), so idle connections are kept for a
+          // while and the next click reuses them (pg's default is 10 s).
+          const pool = new Pool({
+            connectionString: config.location,
+            max: Number(process.env.DATABASE_POOL_MAX ?? 3),
+            idleTimeoutMillis: Number(process.env.DATABASE_POOL_IDLE_MS ?? 60_000),
+          });
+          if (process.env.VERCEL) {
+            // On Vercel (Fluid compute), close idle connections cleanly
+            // before the instance is suspended instead of leaking them.
+            const { attachDatabasePool } = await import("@vercel/functions");
+            attachDatabasePool(pool);
+          }
+          return pool;
         },
       }),
     });

@@ -1,3 +1,4 @@
+import type { Kysely } from "kysely";
 import type { z } from "zod";
 
 import { audited } from "@/lib/audit";
@@ -140,15 +141,19 @@ async function findById<T extends SimpleTable>(db: AnyDb, resource: SimpleResour
   return row as Record<string, unknown>;
 }
 
+/** One page of a resource's records, shaped for the API, oldest first. */
+export async function listResource<T extends SimpleTable>(db: Kysely<Database>, resource: SimpleResource<T>, offset: number, limit: number) {
+  const rows = await (db as unknown as AnyDb).selectFrom(tableOf(resource)).selectAll().orderBy("id").offset(offset).limit(limit).execute();
+  return rows.map((row) => shape(resource, row));
+}
+
 /** Handlers for `/api/v1/<resource>`: list (GET) and create (POST). */
 export function collectionRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
   return {
     GET: (request: Request) =>
       respond(async () => {
         const { offset, limit } = parsePagination(request);
-        const db = await anyDb();
-        const rows = await db.selectFrom(tableOf(resource)).selectAll().orderBy("id").offset(offset).limit(limit).execute();
-        return rows.map((row) => shape(resource, row));
+        return listResource(await getDb(), resource, offset, limit);
       }),
     POST: (request: Request) =>
       respond(async () => {

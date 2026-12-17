@@ -65,19 +65,36 @@ export async function respondWith(
   work: () => Promise<Response>,
   options: { public?: boolean; actor?: Actor } = {},
 ): Promise<Response> {
+  const started = performance.now();
+  let response: Response;
   try {
     let actor: Actor = options.actor ?? { userId: null, name: "system" };
     if (!options.public) {
       const user = await requireUser();
       actor = { userId: user.id, name: user.username };
     }
-    return await runAs(actor, work);
+    response = await runAs(actor, work);
   } catch (error) {
     // Let Next.js's own control-flow errors (e.g. "this route is dynamic")
     // through instead of turning them into a 500 response.
     unstable_rethrow(error);
-    return errorResponse(error);
+    response = errorResponse(error);
   }
+  return withServerTiming(response, performance.now() - started);
+}
+
+/**
+ * Adds how long the server spent on the request (session check, database,
+ * work) as a Server-Timing header, shown in the browser's Network tab under
+ * Timing. Anything above it there is network or cold-start time.
+ */
+function withServerTiming(response: Response, ms: number): Response {
+  try {
+    response.headers.append("Server-Timing", `app;desc="Server";dur=${ms.toFixed(1)}`);
+  } catch {
+    // Some responses have immutable headers; the timing is only a hint.
+  }
+  return response;
 }
 
 export async function readJson<T extends z.ZodType>(request: Request, schema: T): Promise<z.output<T>> {
