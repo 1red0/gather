@@ -56,6 +56,8 @@ export interface GuestsTable {
   added_by_rsvp: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
   /** Private notes for the couple; never shown on RSVP links. */
   notes: ColumnType<string | null, string | null | undefined, string | null>;
+  /** The message the guest left the couple with their RSVP answer (on the link holder). */
+  rsvp_message: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface TablesTable {

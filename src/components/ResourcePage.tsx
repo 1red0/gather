@@ -81,6 +81,19 @@ function NoteLine({ notes }: { notes: unknown }) {
   );
 }
 
+/** The message a guest left with their RSVP answer, for the couple to read. */
+function GuestMessage({ message }: { message: unknown }) {
+  if (typeof message !== "string" || !message) return null;
+  return (
+    <span className="guest-message" title={message}>
+      <span className="visually-hidden">{t("Their message")}: </span>
+      <span aria-hidden="true">“</span>
+      {message}
+      <span aria-hidden="true">”</span>
+    </span>
+  );
+}
+
 function Muted({ children }: { children?: string }) {
   return <span className="cell-muted">{children ?? t("Not set")}</span>;
 }
@@ -512,6 +525,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             {record.name}
                             {record.partner_label && <span className="guest-partner">{record.partner_label}</span>}
                             <GuestExtras guest={record} />
+                            <GuestMessage message={record.rsvp_message} />
                           </>
                         ) : isVenues ? (
                           <VenueCell venue={record} field={field} />

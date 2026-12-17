@@ -194,6 +194,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
 
   // ---- Derived guest rules -------------------------------------------------
   const guestType = values.guest_type;
+  // The message is kept on the guest who holds the link; their plus-one sees it too.
+  const guestMessage = isGuests && record ? ((record.rsvp_message ?? partner?.rsvp_message) as string | null | undefined) : null;
   const couple = isGuests && isCouple(guestType);
   const special = isGuests && isSpecialGuest(guestType);
   const weddingPartyTable = tables.find((table) => table.table_type === "wedding_party");
@@ -365,6 +367,13 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
         </div>
 
         <div className="form-grid">
+          {guestMessage && (
+            <div className="form-field is-wide">
+              <span>{t("Their message")}</span>
+              <blockquote className="guest-message-full">{guestMessage}</blockquote>
+              <small className="field-hint">{t("Left with their RSVP answer. Only they can change it, on their link.")}</small>
+            </div>
+          )}
           {fields.filter((field) => !isHidden(field)).map((field) =>
             isGuests && CEREMONY_FIELDS.has(field.name) ? (
               field.name === "attends_church" && (

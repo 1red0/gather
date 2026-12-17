@@ -38,6 +38,8 @@ const requiredText = z.string().trim().min(1, "Must not be empty");
 const optionalText = z.string().trim().nullish().transform((value) => value || null);
 /** Private notes for the couple; never shown to guests. */
 export const MAX_NOTES_LENGTH = 5000;
+/** Longest message a guest can leave with their RSVP answer. */
+export const MAX_RSVP_MESSAGE_LENGTH = 1000;
 const optionalNotes = z.string().trim().max(MAX_NOTES_LENGTH).nullish().transform((value) => value || null);
 const optionalPhone = phoneSchema.nullish().transform((value) => value ?? null);
 const optionalEmail = z.email().nullish().transform((value) => value ?? null);
@@ -154,6 +156,13 @@ export const invitationResponseSchema = z.strictObject({
   plus_one: z
     .strictObject({ name: fullNameSchema, menu_type: z.enum(MENU_TYPES) })
     .nullish(),
+  /** A message for the couple; empty or null removes it, left out it stays as it was. */
+  message: z
+    .string()
+    .trim()
+    .max(MAX_RSVP_MESSAGE_LENGTH)
+    .nullish()
+    .transform((value) => (value === undefined ? undefined : value || null)),
 });
 export type InvitationResponse = z.infer<typeof invitationResponseSchema>;
 

@@ -36,6 +36,8 @@ export interface Guest {
   added_by_rsvp: boolean;
   /** Private notes for the couple; never on the RSVP link. */
   notes: string | null;
+  /** The message the guest left with their RSVP answer; only they write it. */
+  rsvp_message: string | null;
 }
 
 function parseChildMenus(value: string | null | undefined): ChildMenu[] {
@@ -74,5 +76,6 @@ export function toGuest(row: GuestRow): Guest {
     children_menus: childMenusFor(Number(row.children_count ?? 0), parseChildMenus(row.children_menus)),
     added_by_rsvp: Boolean(row.added_by_rsvp),
     notes: row.notes ?? null,
+    rsvp_message: row.rsvp_message ?? null,
   };
 }
