@@ -5,7 +5,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
-import { activeFilterCount, applyFilters, guestFilters, LIST_FILTERS, type FilterState } from "@/lib/client/filters";
+import { activeFilterCount, applyFilters, guestFilters, LIST_FILTERS, rsvpLinkState, type FilterState } from "@/lib/client/filters";
 import { setCurrentLang } from "@/lib/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
@@ -101,8 +101,10 @@ describe("guest filters (unit)", () => {
     expect(filter(all, { gift_amount: "yes" })).toEqual(["Ana"]);
     expect(filter(all, { gift_amount: "no" })).toContain("Nas");
     expect(filter(all, { rsvp_link: "replied" })).toEqual(["Ana"]);
-    expect(filter(all, { rsvp_link: "sent" })).toEqual(["Dan"]);
-    expect(filter(all, { rsvp_link: "none" })).toEqual(["Andrei", "Ioana", "Maria", "Nas", "Radu"]);
+    // Ioana is Dan's plus-one and shares the link he holds.
+    expect(filter(all, { rsvp_link: "sent" })).toEqual(["Dan", "Ioana"]);
+    expect(filter(all, { rsvp_link: "none" })).toEqual(["Andrei", "Maria", "Nas", "Radu"]);
+    expect(all.map((record) => rsvpLinkState(record, all))).toEqual(["replied", "sent", "sent", "none", "none", "none", "none"]);
   });
 
   it("filters by the ceremonies a guest comes to", () => {
@@ -189,8 +191,8 @@ describe("guest filters on guests from the API", () => {
     expect(filter(guests, { menu_type: "vegetarian" })).toEqual(["Ioana"]);
     expect(filter(guests, { rsvp_status: "no" })).toEqual(["Radu"]);
     expect(filter(guests, { rsvp_link: "replied" })).toEqual(["Radu"]);
-    expect(filter(guests, { rsvp_link: "sent" })).toEqual(["Dan"]);
-    expect(filter(guests, { rsvp_link: "none" })).toEqual(["Ana", "Ioana"]);
+    expect(filter(guests, { rsvp_link: "sent" })).toEqual(["Dan", "Ioana"]);
+    expect(filter(guests, { rsvp_link: "none" })).toEqual(["Ana"]);
     expect(filter(guests, { guest_type: "family", rsvp_link: "replied", rsvp_status: "no" })).toEqual(["Radu"]);
   });
 });
