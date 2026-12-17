@@ -51,7 +51,7 @@ Merging a PR into `main` sets the next version automatically (`.github/workflows
 - `feature/<short-name>`: new features, changes to how the app works, refactors, tooling, dependency or config changes. Minor bump, `v1.4.2` → `v1.5.0`. Use it for every PR that isn't a fix or docs-only.
 - `quiet/<short-name>`: changes that don't affect the app at all: README, AGENTS.md, CHANGELOG.md, other `.md`/`.txt` files, `LICENSE`, `docs/`, anything under `.github/` (workflows, Dependabot config) and `vercel.json`. No tests run, no new version and no Vercel preview. CI fails the PR if it touches any other file; move that work to a `feature/` or `bugfix/` branch.
 - Add the `major` label to the PR only for a change that breaks something for whoever uses the app or its data: a removed feature, an API change old clients can't follow, a data migration that can't be undone. Major bump, `v1.4.2` → `v2.0.0`. Never add it on your own judgement without saying so in the PR.
-- Never edit `package.json`'s `version`, create `v*` tags or releases by hand: the workflow does it after CI passes on `main`.
+- Never edit `package.json`'s `version`, create `v*` tags or releases by hand: the workflow does it after CI passes on `main`. Production on Vercel is deployed only by that release, not by every push to `main`.
 - For release notes beyond the list of PRs, add a `## X.Y.Z` section to `CHANGELOG.md` in the PR that will produce that version.
 
 ## Tests

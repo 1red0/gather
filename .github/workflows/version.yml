@@ -15,6 +15,11 @@ name: Version
 # Pushes to main that aren't a PR merge (like the "Release vX.Y.Z" commits)
 # don't count.
 #
+# Production deploys happen here, once per release: vercel.json turns off
+# Vercel's automatic deploys of main, and this workflow calls the Vercel
+# Deploy Hook stored in the VERCEL_DEPLOY_HOOK_URL secret after releasing.
+# Quiet merges and the "Release" commits therefore never deploy.
+#
 # If CHANGELOG.md has a "## X.Y.Z" section, it goes at the top of the
 # release notes, above the generated list of merged PRs.
 
@@ -50,6 +55,7 @@ jobs:
           fetch-depth: 0
 
       - name: Release what was merged since the last tag
+        id: release
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -127,9 +133,23 @@ jobs:
             args+=(--notes-file notes.md)
           fi
           gh release create "v$next" "${args[@]}"
+          echo "released=true" >> "$GITHUB_OUTPUT"
 
           {
             echo "### Released v$next ($bump)"
             echo "PRs: ${prs[*]}"
             echo "https://github.com/$REPO/releases/tag/v$next"
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deploy to production
+        if: steps.release.outputs.released == 'true'
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          if [[ -z "$HOOK" ]]; then
+            echo "::warning::VERCEL_DEPLOY_HOOK_URL secret is not set, so production was not deployed."
+            echo "Production NOT deployed: add the VERCEL_DEPLOY_HOOK_URL secret." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          curl -fsS -X POST "$HOOK" > /dev/null
+          echo "Production deploy started on Vercel." >> "$GITHUB_STEP_SUMMARY"
