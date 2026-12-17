@@ -5,7 +5,7 @@
 #
 # Rules:
 #   - PR labelled "major"                       -> major  (X+1.0.0)
-#   - branch hotfix/* (or hotfix-*)             -> patch  (X.Y.Z+1)
+#   - branch hotfix/* or bugfix/* (or -*)      -> patch  (X.Y.Z+1)
 #   - branch dependabot/* (dependency updates)  -> patch
 #   - any other branch                          -> minor  (X.Y+1.0)
 set -euo pipefail
@@ -20,7 +20,7 @@ major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
 
 if [[ ",$labels," == *",major,"* ]]; then
   bump=major
-elif [[ "$branch" == hotfix/* || "$branch" == hotfix-* || "$branch" == dependabot/* ]]; then
+elif [[ "$branch" == hotfix/* || "$branch" == hotfix-* || "$branch" == bugfix/* || "$branch" == bugfix-* || "$branch" == dependabot/* ]]; then
   bump=patch
 else
   bump=minor

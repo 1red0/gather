@@ -43,6 +43,16 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Every write must be recorded in the change history (`src/lib/audit.ts`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. A new table that holds planning data goes into `AUDITED_TABLES` (audit.ts) and `BACKUP_TABLES` (`src/lib/db/copy.ts`).
 - Public routes (RSVP links) pass `{ public: true, actor }` to `respond()` and count bad tokens with `src/lib/auth/throttle.ts`; they must never return phone numbers, gifts or other guests' data.
 
+## Branches, PRs and versions
+
+Merging a PR into `main` sets the next version automatically (`.github/workflows/version.yml`), from the PR's branch name and labels. Name the branch for what the PR does:
+
+- `bugfix/<short-name>` or `hotfix/<short-name>`: fixes something broken (a bug, a crash, a wrong number). Patch bump, `v1.4.2` → `v1.4.3`. Use `hotfix/` for an urgent fix to production, `bugfix/` for any other fix.
+- Any other branch name (for example `feature/<short-name>`): new features, changes, refactors, tooling, docs. Minor bump, `v1.4.2` → `v1.5.0`.
+- Add the `major` label to the PR only for a change that breaks something for whoever uses the app or its data: a removed feature, an API change old clients can't follow, a data migration that can't be undone. Major bump, `v1.4.2` → `v2.0.0`. Never add it on your own judgement without saying so in the PR.
+- Never edit `package.json`'s `version`, create `v*` tags or releases by hand: the workflow does it after CI passes on `main`.
+- For release notes beyond the list of PRs, add a `## X.Y.Z` section to `CHANGELOG.md` in the PR that will produce that version.
+
 ## Verification
 
 - `pnpm test` (SQLite) and `TEST_DATABASE_URL=postgres://… pnpm test` (Postgres; `pnpm db:postgres` provides one, use a separate `_test` database because it is wiped).
