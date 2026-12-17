@@ -8,6 +8,7 @@ import { buildParties, menuCounts, seatsFor, type Party } from "@/lib/client/sea
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
+import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
 
 const tableTitle = (table: ApiRecord) =>
@@ -164,7 +165,7 @@ export function Seating() {
           <p className="page-description">{t("Drag guests onto tables, or tap a guest and choose a table. Plus-ones always move together.")}</p>
         </div>
         <div className="heading-actions no-print">
-          <a className="button button-secondary" href="/api/v1/export/seating" download>{t("Download CSV")}</a>
+          <a className="button button-secondary" href="/api/v1/export/seating" download><NavIcon name="download" />{t("Download CSV")}</a>
           <ExportSeatingPdfButton tables={tables} guests={guests} />
         </div>
       </div>

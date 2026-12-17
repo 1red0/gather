@@ -11,6 +11,7 @@ import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
 import { longDate, type EventDetails } from "./EventInfo";
+import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
@@ -209,7 +210,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
           <div className="cost-list">
             {report.categories.map((category) => (
               <div className="cost-row" key={category.name}>
-                <div className="cost-label"><span>{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
+                <div className="cost-label"><span><NavIcon name={CATEGORY_ICON[category.name]} />{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
                 <div className="cost-track"><span style={bar((category.amount / maxCost) * 100)} /></div>
               </div>
             ))}
@@ -219,11 +220,11 @@ function DashboardContent({ data }: { data: PlannerData }) {
 
       <div className="quick-links">
         <span>{t("Plan")}</span>
-        <Link href="/venues">{t("Venues")}</Link>
-        <Link href="/attires">{t("Attire")}</Link>
-        <Link href="/decorations">{t("Decor")}</Link>
-        <Link href="/entertainments">{t("Entertainment")}</Link>
-        <Link href="/photo-videos">{t("Photo + video")}</Link>
+        <Link href="/venues"><NavIcon name="venues" />{t("Venues")}</Link>
+        <Link href="/attires"><NavIcon name="attire" />{t("Attire")}</Link>
+        <Link href="/decorations"><NavIcon name="decor" />{t("Decor")}</Link>
+        <Link href="/entertainments"><NavIcon name="entertainment" />{t("Entertainment")}</Link>
+        <Link href="/photo-videos"><NavIcon name="photo" />{t("Photo + video")}</Link>
       </div>
     </>
   );
@@ -247,7 +248,7 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
           <h2>{t("Children and parents")}</h2>
         </div>
         <div className="panel-actions">
-          <a className="button button-secondary" href="/api/v1/export/children" download>{t("Download CSV")}</a>
+          <a className="button button-secondary" href="/api/v1/export/children" download><NavIcon name="download" />{t("Download CSV")}</a>
           <ExportChildrenPdfButton guests={guests} tables={tables} />
         </div>
       </div>
@@ -311,6 +312,7 @@ function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tabl
   };
   return (
     <button className="button button-primary" type="button" disabled={busy} onClick={exportPdf}>
+      <NavIcon name="download" />
       {busy ? t("Creating PDF...") : t("Export PDF")}
     </button>
   );

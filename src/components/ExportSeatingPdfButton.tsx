@@ -7,6 +7,7 @@ import { todayIso } from "@/lib/client/format";
 import { t } from "@/lib/i18n";
 
 import { longDate, type EventDetails } from "./EventInfo";
+import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
 
 /** Downloads the seating plan, as the page shows it, as a PDF. */
@@ -39,6 +40,7 @@ export function ExportSeatingPdfButton({ tables, guests }: { tables: ApiRecord[]
 
   return (
     <button className="button button-primary" type="button" disabled={!tables || busy} onClick={exportPdf}>
+      <NavIcon name="download" />
       {busy ? t("Creating PDF...") : t("Export PDF")}
     </button>
   );

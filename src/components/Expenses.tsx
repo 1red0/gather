@@ -11,7 +11,8 @@ import { describePeople } from "@/lib/client/seating";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
-import { longDate, type EventDetails } from "./EventInfo";
+import { longDate, PlaceIcon, type EventDetails } from "./EventInfo";
+import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { usePlanner, type Currency, type ExchangeRate } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
@@ -67,6 +68,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
   return (
     <div className="heading-actions no-print">
       <button className="button button-primary" type="button" disabled={!data || busy} onClick={exportPdf}>
+        <NavIcon name="download" />
         {busy ? t("Creating PDF...") : t("Export PDF")}
       </button>
     </div>
@@ -103,6 +105,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
             <ul>
               {report.venues.map(({ venue, type, cost }) => (
                 <li key={venue.id}>
+                  <PlaceIcon kind={type} />
                   <span>
                     <small>{choiceLabel("venue_type", type)}</small>
                     {venue.name}
@@ -230,7 +233,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           <div className="expense-breakdown">
             {report.categories.map((category) => (
               <div className="expense-category" key={category.name}>
-                <div className="cost-label"><span>{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
+                <div className="cost-label"><span><NavIcon name={CATEGORY_ICON[category.name]} />{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
                 <div className="cost-track"><span style={bar((category.amount / maxAmount) * 100)} /></div>
               </div>
             ))}
