@@ -29,7 +29,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except build assets and the tab icons, which contain no planner
-  // data and must load on the login and RSVP pages too.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png).*)"],
+  // Everything except build assets, the tab icons and Vercel's analytics
+  // scripts and endpoints (/_vercel/…), which contain no planner data and must
+  // load on the login and RSVP pages too.
+  matcher: ["/((?!_next/static|_next/image|_vercel|favicon.ico|icon.svg|apple-icon.png).*)"],
 };

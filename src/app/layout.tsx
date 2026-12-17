@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { LanguageProvider } from "@/components/Language";
+import { VercelInsights } from "@/components/VercelInsights";
 
 import "./globals.css";
 
@@ -18,6 +19,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="ro">
       <body>
         <LanguageProvider>{children}</LanguageProvider>
+        <VercelInsights />
       </body>
     </html>
   );
