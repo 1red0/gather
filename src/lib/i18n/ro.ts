@@ -567,13 +567,15 @@ export const ro: Record<string, string> = {
   none: "niciuna",
 
   // ---- RSVP page -------------------------------------------------------------
-  "YOU'RE INVITED": "SUNTEȚI INVITAȚI",
+  "YOU'RE INVITED": "VĂ INVITĂM",
   "Opening your invitation…": "Se deschide invitația…",
   "Thank you, {names}!": "Mulțumim, {names}!",
   "We can't wait to celebrate with you.": "Abia așteptăm să sărbătorim împreună.",
   "We'll miss you. Thank you for letting us know.": "Ne va lipsi prezența voastră. Mulțumim că ne-ați anunțat.",
   "Change my answer": "Schimbă răspunsul",
-  "Dear {names},": "Dragi {names},",
+  "Dear {names}": "Dragi {names}",
+  "Dear {name}": "Dragă {name}",
+  "You can respond until {date}.": "Puteți răspunde până pe {date}.",
   "You have already answered; you can change it here.": "Ați răspuns deja; puteți schimba răspunsul aici.",
   "Will you celebrate with us?": "Veniți să sărbătorim împreună?",
   "Your answer": "Răspunsul vostru",
@@ -620,6 +622,7 @@ export const ro: Record<string, string> = {
   "A referenced record does not exist": "O înregistrare legată nu există",
   "Internal server error": "Eroare de server",
   "Request body must be valid JSON": "Cererea nu este validă",
+  "The bride, groom and godparents don't need an RSVP link": "Mirii și nașii nu au nevoie de link de confirmare",
   "This RSVP link is not valid. Please ask the couple for a new one.": "Linkul nu este valid. Cereți mirilor unul nou.",
   "The request could not be completed.": "Cererea nu a putut fi finalizată.",
 

@@ -38,6 +38,12 @@ async function request(token: string, body?: unknown): Promise<Invitation> {
   return data as Invitation;
 }
 
+/** Today's date (YYYY-MM-DD) on the guest's device. */
+function localToday(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
 /** The page a guest opens from their private link to answer the invitation. */
 export function RsvpForm() {
   const token = String(useParams<{ token: string }>().token ?? "");
@@ -92,6 +98,9 @@ export function RsvpForm() {
   // Full names: the list may hold "Surname Given" or "Given Surname".
   const names = invitation.guests.map((guest) => guest.name).join(" & ");
   const fixed = invitation.guests.some((guest) => guest.always_attending);
+  // The answer deadline (30 days before the wedding), while it is still ahead.
+  const respondBy =
+    invitation.change_deadline && localToday() <= invitation.change_deadline ? invitation.change_deadline : null;
 
   if (!editing) {
     // Their answer as stored: coming (with menus) or not.
@@ -150,10 +159,12 @@ export function RsvpForm() {
     <form className="rsvp-card" onSubmit={submit}>
       <LanguageSwitch className="card-lang" />
       <p className="eyebrow">{t("YOU'RE INVITED")}</p>
-      <h1>{t("Dear {names},", { names })}</h1>
+      {/* No comma after the names; one guest gets the singular greeting ("Dragă"). */}
+      <h1>{invitation.guests.length > 1 ? t("Dear {names}", { names }) : t("Dear {name}", { name: names })}</h1>
       <p className="page-description">
         {invitation.answered ? t("You have already answered; you can change it here.") : t("Will you celebrate with us?")}
       </p>
+      {respondBy && <p className="rsvp-deadline">{t("You can respond until {date}.", { date: formatDate(respondBy) })}</p>}
       {hasEventDetails(invitation.event) && <EventInfo event={invitation.event} />}
 
       {!fixed && (
