@@ -266,7 +266,10 @@ describe("RSVP links", () => {
     const { token } = (await call("rsvpLink", "POST", { params: { id: String(guest.id) } })).body as { token: string };
     cookieJar.clear();
     const before = await call("publicRsvp", "GET", { params: { token } });
-    expect(before.body.event).toEqual({ ...expected, event_time: "18:30", location_address: "Str. Lalelelor 2, Brașov" });
+    // Guests get the place itself, not the planner's venue id.
+    const shown = { ...expected } as Partial<typeof expected>;
+    delete shown.venue_id;
+    expect(before.body.event).toEqual({ ...shown, event_time: "18:30", location_address: "Str. Lalelelor 2, Brașov" });
     const after = await call("publicRsvp", "POST", { params: { token }, body: { status: "yes", menus: {} } });
     expect(after.body.event.location_url).toBe("https://maps.app.goo.gl/abc123");
     // Signed out, the planner's own event endpoint stays private.
@@ -276,6 +279,36 @@ describe("RSVP links", () => {
     await call("login", "POST", { body: TEST_USER });
     expect((await call("venue", "DELETE", { params: { id: String(venueId) } })).status).toBe(200);
     expect((await call("event", "GET")).body).toMatchObject({ event_time: "18:30", venue_id: null, location_name: null });
+  });
+
+  it("lets guests change their answer until 30 days before the event", async () => {
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
+    const guest = await addGuest({ name: "Dan", plus_one: true, partner: { name: "Maria", menu_type: "standard" } });
+    const { token } = (await call("rsvpLink", "POST", { params: { id: String(guest.id) } })).body as { token: string };
+    const open = async () => (await call("publicRsvp", "GET", { params: { token } })).body;
+    const answer = (status: string) => call("publicRsvp", "POST", { params: { token }, body: { status, menus: {} } });
+
+    // No event date: no deadline.
+    expect(await open()).toMatchObject({ answered: false, change_deadline: null, can_change: true });
+
+    await call("event", "PUT", { body: { event_date: inDays(60), event_time: null, venue_id: null } });
+    expect((await answer("yes")).status).toBe(200);
+    const answered = await open();
+    expect(answered).toMatchObject({ answered: true, can_change: true, change_deadline: inDays(30) });
+    expect((await answer("no")).body).toMatchObject({ answered: true, guests: [{ rsvp_status: "no" }, { rsvp_status: "no" }] });
+
+    // Within 30 days of the event the answer is kept.
+    await call("event", "PUT", { body: { event_date: inDays(10), event_time: null, venue_id: null } });
+    expect(await open()).toMatchObject({ answered: true, can_change: false });
+    const late = await answer("yes");
+    expect(late.status).toBe(409);
+    expect((await open()).guests[0].rsvp_status).toBe("no");
+
+    // Someone who never answered can still answer late.
+    const other = await addGuest({ name: "Late Larry" });
+    const otherToken = (await call("rsvpLink", "POST", { params: { id: String(other.id) } })).body.token as string;
+    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body).toMatchObject({ answered: false, can_change: true });
+    expect((await call("publicRsvp", "POST", { params: { token: otherToken }, body: { status: "yes", menus: {} } })).status).toBe(200);
   });
 
   it("rejects unknown links and slows down guessing", async () => {

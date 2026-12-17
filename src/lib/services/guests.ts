@@ -541,8 +541,14 @@ export async function deleteGuest(db: DB, guestId: number): Promise<{ ok: true }
 export interface Invitation {
   guests: Array<{ id: number; name: string; menu_type: MenuType; rsvp_status: RsvpStatus; always_attending: boolean }>;
   responded_at: number | null;
+  /** The invitation has a yes or no answer (from the link or set by the couple). */
+  answered: boolean;
+  /** Last day (YYYY-MM-DD) an answer can still be changed; null without an event date. */
+  change_deadline: string | null;
+  /** False once an answer exists and the deadline has passed. */
+  can_change: boolean;
   /** When and where: the same for every invitation. */
-  event: EventDetails;
+  event: Omit<EventDetails, "venue_id">;
 }
 
 /** Returns the invitation's link token, creating one if needed. */
@@ -569,7 +575,34 @@ async function findInvitation(db: Executor, token: string): Promise<{ holder: Gu
   return { holder, members: linked ? [holder, linked] : [holder] };
 }
 
+/** What guests see of the event: the place itself, not the planner's venue record. */
+function guestEventView(event: EventDetails): Omit<EventDetails, "venue_id"> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { venue_id, ...shown } = event;
+  return shown;
+}
+
+/** Answers can be changed until this many days before the event. */
+export const ANSWER_CHANGE_DAYS = 30;
+/** The wedding's time zone: the deadline ends at midnight there. */
+const EVENT_TIME_ZONE = "Europe/Bucharest";
+
+/** Today's date (YYYY-MM-DD) where the wedding takes place. */
+export function eventToday(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: EVENT_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}
+
+/** The last day an answer may be changed: the event date minus ANSWER_CHANGE_DAYS. */
+export function answerChangeDeadline(eventDate: string | null): string | null {
+  if (!eventDate) return null;
+  const [year, month, day] = eventDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day - ANSWER_CHANGE_DAYS)).toISOString().slice(0, 10);
+}
+
 async function toInvitation(db: Executor, found: { holder: Guest; members: Guest[] }): Promise<Invitation> {
+  const event = await getEventDetails(db);
+  const answered = found.holder.rsvp_responded_at != null && found.holder.rsvp_status !== "pending";
+  const deadline = answerChangeDeadline(event.event_date);
   return {
     guests: found.members.map((guest) => ({
       id: guest.id,
@@ -579,7 +612,10 @@ async function toInvitation(db: Executor, found: { holder: Guest; members: Guest
       always_attending: requiresConfirmedRsvp(guest.guest_type),
     })),
     responded_at: found.holder.rsvp_responded_at,
-    event: await getEventDetails(db),
+    answered,
+    change_deadline: deadline,
+    can_change: !answered || deadline === null || eventToday() <= deadline,
+    event: guestEventView(event),
   };
 }
 
@@ -594,6 +630,9 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
   return db.transaction().execute(async (trx) => {
     const found = await findInvitation(trx, token);
     if (!found) return null;
+    if (!(await toInvitation(trx, found)).can_change) {
+      throw new HttpError(409, "Your answer can no longer be changed here. If something has changed, please let the couple know.");
+    }
     const ids = found.members.map((guest) => guest.id);
     const before = await snapshot(trx, guestRefs(ids));
 

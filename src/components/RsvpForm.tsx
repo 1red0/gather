@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
+import { formatDate } from "@/lib/client/format";
 import { t, tServer } from "@/lib/i18n";
 
 import { EventInfo, hasEventDetails, type EventDetails } from "./EventInfo";
@@ -19,6 +20,9 @@ interface InvitedGuest {
 interface Invitation {
   guests: InvitedGuest[];
   responded_at: number | null;
+  answered: boolean;
+  change_deadline: string | null;
+  can_change: boolean;
   event?: EventDetails;
 }
 
@@ -42,15 +46,17 @@ export function RsvpForm() {
   const [status, setStatus] = useState<"yes" | "no" | "">("");
   const [menus, setMenus] = useState<Record<number, string>>({});
   const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
+  // Guests who already answered see their answer first, and edit on request.
+  const [editing, setEditing] = useState(false);
 
   useEffect(() => {
     request(token)
       .then((loaded) => {
         setInvitation(loaded);
         const current = loaded.guests[0]?.rsvp_status;
-        if (loaded.responded_at && (current === "yes" || current === "no")) setStatus(current);
+        if (loaded.answered && (current === "yes" || current === "no")) setStatus(current);
         setMenus(Object.fromEntries(loaded.guests.map((guest) => [guest.id, guest.menu_type])));
+        setEditing(!loaded.answered);
       })
       .catch((loadError) => setError((loadError as Error).message));
   }, [token]);
@@ -65,7 +71,7 @@ export function RsvpForm() {
     try {
       setInvitation(await request(token, { status: answer, menus }));
       setStatus(answer);
-      setSaved(true);
+      setEditing(false);
     } catch (saveError) {
       setError((saveError as Error).message);
     } finally {
@@ -87,19 +93,55 @@ export function RsvpForm() {
   const names = invitation.guests.map((guest) => guest.name).join(" & ");
   const fixed = invitation.guests.some((guest) => guest.always_attending);
 
-  if (saved) {
+  if (!editing) {
+    // Their answer as stored: coming (with menus) or not.
+    const coming = invitation.guests[0]?.rsvp_status !== "no";
     return (
       <div className="rsvp-card rsvp-done">
         <LanguageSwitch className="card-lang" />
-        <span className="rsvp-check" aria-hidden="true">✓</span>
+        <span className={`rsvp-check${coming ? "" : " is-declined"}`} aria-hidden="true">{coming ? "✓" : "✕"}</span>
         <h1>{t("Thank you, {names}!", { names })}</h1>
         <p className="page-description">
-          {status === "yes" ? t("We can't wait to celebrate with you.") : t("We'll miss you. Thank you for letting us know.")}
+          {coming ? t("We can't wait to celebrate with you.") : t("We'll miss you. Thank you for letting us know.")}
         </p>
+        <div className="rsvp-answer">
+          <p className="rsvp-answer-title">
+            {t("Your answer")}:{" "}
+            <strong>
+              {invitation.guests.length > 1
+                ? coming
+                  ? t("Yes, we'll be there")
+                  : t("Sorry, we can't make it")
+                : coming
+                  ? t("Yes, I'll be there")
+                  : t("Sorry, I can't make it")}
+            </strong>
+          </p>
+          {coming && (
+            <ul>
+              {invitation.guests.map((guest) => (
+                <li key={guest.id}>
+                  {guest.name} · {guest.menu_type === "vegetarian" ? t("Vegetarian menu") : t("Standard menu")}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
         {hasEventDetails(invitation.event) && <EventInfo event={invitation.event} />}
-        <button className="button button-quiet" type="button" onClick={() => setSaved(false)}>
-          {t("Change my answer")}
-        </button>
+        {invitation.can_change ? (
+          <div className="rsvp-change">
+            <button className="button button-secondary" type="button" onClick={() => setEditing(true)}>
+              {t("Change my answer")}
+            </button>
+            {invitation.change_deadline && (
+              <small>{t("You can change it until {date}.", { date: formatDate(invitation.change_deadline) })}</small>
+            )}
+          </div>
+        ) : (
+          <p className="inline-notice rsvp-locked">
+            {t("You have already answered. Answers can no longer be changed here in the last 30 days before the wedding; if something has changed, please let the couple know.")}
+          </p>
+        )}
       </div>
     );
   }
@@ -110,7 +152,7 @@ export function RsvpForm() {
       <p className="eyebrow">{t("YOU'RE INVITED")}</p>
       <h1>{t("Dear {names},", { names })}</h1>
       <p className="page-description">
-        {invitation.responded_at ? t("You have already answered; you can change it here.") : t("Will you celebrate with us?")}
+        {invitation.answered ? t("You have already answered; you can change it here.") : t("Will you celebrate with us?")}
       </p>
       {hasEventDetails(invitation.event) && <EventInfo event={invitation.event} />}
 
@@ -151,6 +193,11 @@ export function RsvpForm() {
       >
         {saving ? t("Sending...") : t("Send my answer")}
       </button>
+      {invitation.answered && (
+        <button className="button button-quiet" type="button" onClick={() => setEditing(false)}>
+          {t("Keep my answer")}
+        </button>
+      )}
     </form>
   );
 }

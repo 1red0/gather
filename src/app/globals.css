@@ -89,6 +89,13 @@ h1 { font-size: 38px; line-height: 1.1; }
 .event-map-link { justify-self: start; margin-top: 6px; padding: 8px 14px; border-radius: 999px; color: #fff; background: var(--forest); font-size: 14px; font-weight: 650; text-decoration: none; }
 .event-map-link:hover { background: var(--forest-light); }
 .rsvp-done .event-info { justify-self: stretch; }
+.rsvp-check.is-declined { color: #7a4a3f; background: #f6e3dc; }
+.rsvp-answer { justify-self: stretch; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; text-align: left; }
+.rsvp-answer-title { margin: 0; }
+.rsvp-answer ul { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 14px; }
+.rsvp-change { display: grid; justify-items: center; gap: 6px; }
+.rsvp-change small { color: var(--muted); font-size: 13px; }
+.rsvp-locked { justify-self: stretch; margin: 0; text-align: left; }
 @media (max-width: 860px) {
   .event-layout { grid-template-columns: 1fr; }
   .event-preview { position: static; }

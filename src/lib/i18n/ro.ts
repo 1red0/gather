@@ -678,4 +678,12 @@ export const ro: Record<string, string> = {
   "Selected venue does not exist": "Locația aleasă nu există",
   "venue id": "locație",
   "map url": "link hartă",
+
+  // ---- Changing an answer -----------------------------------------------------
+  "You can change it until {date}.": "Îl puteți schimba până pe {date}.",
+  "You have already answered. Answers can no longer be changed here in the last 30 days before the wedding; if something has changed, please let the couple know.":
+    "Ați răspuns deja. În ultimele 30 de zile dinaintea nunții răspunsul nu mai poate fi schimbat aici; dacă s-a schimbat ceva, vă rugăm să le spuneți mirilor.",
+  "Keep my answer": "Păstrez răspunsul",
+  "Your answer can no longer be changed here. If something has changed, please let the couple know.":
+    "Răspunsul nu mai poate fi schimbat aici. Dacă s-a schimbat ceva, vă rugăm să le spuneți mirilor.",
 };
