@@ -6,7 +6,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { formatDate } from "@/lib/client/format";
 import { t, tServer } from "@/lib/i18n";
 
-import { EventInfo, hasEventDetails, type EventDetails } from "./EventInfo";
+import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
 import { LanguageSwitch } from "./Language";
 
 interface InvitedGuest {
@@ -24,6 +24,8 @@ interface Invitation {
   change_deadline: string | null;
   can_change: boolean;
   event?: EventDetails;
+  /** The ceremonies this invitation's guests attend, then the party. */
+  places?: InvitationPlace[];
 }
 
 async function request(token: string, body?: unknown): Promise<Invitation> {
@@ -36,6 +38,12 @@ async function request(token: string, body?: unknown): Promise<Invitation> {
   const data = await response.json().catch(() => null);
   if (!response.ok) throw new Error(data?.detail ? tServer(data.detail) : t("Something went wrong. Please try again."));
   return data as Invitation;
+}
+
+/** Where and when: City Hall and church for the guests invited there, then the party. */
+function Places({ invitation }: { invitation: Invitation }) {
+  if (invitation.places) return <InvitationPlaces places={invitation.places} />;
+  return hasEventDetails(invitation.event) ? <EventInfo event={invitation.event} /> : null;
 }
 
 /** Today's date (YYYY-MM-DD) on the guest's device. */
@@ -136,7 +144,7 @@ export function RsvpForm() {
             </ul>
           )}
         </div>
-        {hasEventDetails(invitation.event) && <EventInfo event={invitation.event} />}
+        <Places invitation={invitation} />
         {invitation.can_change ? (
           <div className="rsvp-change">
             <button className="button button-secondary" type="button" onClick={() => setEditing(true)}>
@@ -165,7 +173,7 @@ export function RsvpForm() {
         {invitation.answered ? t("You have already answered; you can change it here.") : t("Will you celebrate with us?")}
       </p>
       {respondBy && <p className="rsvp-deadline">{t("You can respond until {date}.", { date: formatDate(respondBy) })}</p>}
-      {hasEventDetails(invitation.event) && <EventInfo event={invitation.event} />}
+      <Places invitation={invitation} />
 
       {!fixed && (
         <fieldset className="rsvp-choice">

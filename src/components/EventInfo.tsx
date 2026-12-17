@@ -37,14 +37,56 @@ export function hasEventDetails(event: EventDetails | null | undefined): event i
   return Boolean(event && (event.event_date || event.event_time || event.location_name || event.location_address || event.location_url));
 }
 
+/** One place on an invitation: a ceremony (City Hall, church) or the party at the restaurant. */
+export interface InvitationPlace {
+  kind: "restaurant" | "church" | "city_hall";
+  date: string | null;
+  time: string | null;
+  location_name: string | null;
+  location_address: string | null;
+  location_url: string | null;
+}
+
+const PLACE_TITLE: Record<InvitationPlace["kind"], string> = {
+  city_hall: "Civil ceremony",
+  church: "Religious ceremony",
+  restaurant: "Party",
+};
+
+const asEvent = (place: InvitationPlace): EventDetails => ({
+  event_date: place.date,
+  event_time: place.time,
+  location_name: place.location_name,
+  location_address: place.location_address,
+  location_url: place.location_url,
+});
+
+/**
+ * Every place on an invitation, in the order of the day. A single place is
+ * shown as before; with ceremonies each place gets a title.
+ */
+export function InvitationPlaces({ places }: { places: InvitationPlace[] }) {
+  const shown = places.filter((place) => hasEventDetails(asEvent(place)));
+  if (!shown.length) return null;
+  if (shown.length === 1 && shown[0].kind === "restaurant") return <EventInfo event={asEvent(shown[0])} />;
+  return (
+    <div className="invitation-places">
+      {shown.map((place) => (
+        <EventInfo key={place.kind} event={asEvent(place)} title={t(PLACE_TITLE[place.kind])} />
+      ))}
+    </div>
+  );
+}
+
 /** Date, time and place, with a link that opens the location in a map app. */
-export function EventInfo({ event }: { event: EventDetails }) {
+export function EventInfo({ event, title }: { event: EventDetails; title?: string }) {
   const map = mapLink(event);
   const when = [event.event_date ? longDate(event.event_date) : null, event.event_time ? t("at {time}", { time: event.event_time }) : null]
     .filter(Boolean)
     .join(" ");
   return (
-    <section className="event-info" aria-label={t("When and where")}>
+    <section className="event-info" aria-label={title ?? t("When and where")}>
+      {title && <p className="event-place-title">{title}</p>}
       {when && (
         <p className="event-line">
           <svg className="nav-icon" aria-hidden="true" viewBox="0 0 24 24">

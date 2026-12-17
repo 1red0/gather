@@ -11,6 +11,7 @@ import type {
   PhotoVideoType,
   RsvpStatus,
   TableType,
+  VenueType,
 } from "@/lib/domain/enums";
 
 /**
@@ -34,6 +35,10 @@ export interface GuestsTable {
   gift_amount: ColumnType<number | null, number | null | undefined, number | null>;
   rsvp_token: ColumnType<string | null, string | null | undefined, string | null>;
   rsvp_responded_at: ColumnType<number | string | null, number | null | undefined, number | null>;
+  /** Invited to the religious ceremony (everyone comes to the restaurant). */
+  attends_church: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
+  /** Invited to the civil ceremony at City Hall. */
+  attends_city_hall: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
 }
 
 export interface TablesTable {
@@ -46,6 +51,7 @@ export interface TablesTable {
 export interface VenuesTable {
   id: Generated<number>;
   name: string;
+  venue_type: ColumnType<VenueType, VenueType | undefined, VenueType>;
   address: string | null;
   contact_email: string | null;
   contact_phone: string | null;
@@ -134,6 +140,14 @@ export interface EventDetailsTable {
   event_time: string | null;
   /** Where it takes place; name, address and map link come from the venue. */
   venue_id: number | null;
+  /** Religious ceremony; its date defaults to the event date when empty. */
+  church_venue_id: ColumnType<number | null, number | null | undefined, number | null>;
+  church_date: ColumnType<string | null, string | null | undefined, string | null>;
+  church_time: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Civil ceremony; its date defaults to the event date when empty. */
+  city_hall_venue_id: ColumnType<number | null, number | null | undefined, number | null>;
+  city_hall_date: ColumnType<string | null, string | null | undefined, string | null>;
+  city_hall_time: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface TasksTable {

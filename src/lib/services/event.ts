@@ -2,63 +2,101 @@ import type { Kysely } from "kysely";
 
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
+import type { Ceremony, VenueType } from "@/lib/domain/enums";
 import type { EventDetailsInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/http";
 
 type Executor = Kysely<Database>;
 
-/**
- * When and where the wedding is. The place is one of the venues: its name,
- * address and map link are read from the venue, so editing the venue
- * updates every RSVP link. Every field may still be empty.
- */
-export interface EventDetails {
-  event_date: string | null;
-  event_time: string | null;
-  venue_id: number | null;
+/** A place as guests see it: read from the venue, so editing the venue updates every RSVP link. */
+export interface Place {
   location_name: string | null;
   location_address: string | null;
   location_url: string | null;
 }
 
-const EMPTY: EventDetails = {
-  event_date: null,
-  event_time: null,
-  venue_id: null,
-  location_name: null,
-  location_address: null,
-  location_url: null,
+/** A ceremony some guests attend (church, City Hall). An empty date means the event date. */
+export interface CeremonyDetails extends Place {
+  venue_id: number | null;
+  date: string | null;
+  time: string | null;
+}
+
+/**
+ * When and where the wedding is. The party is at the restaurant (venue_id),
+ * where everyone goes; the church and City Hall ceremonies are only for the
+ * guests ticked for them. Every field may still be empty.
+ */
+export interface EventDetails extends Place {
+  event_date: string | null;
+  event_time: string | null;
+  venue_id: number | null;
+  church: CeremonyDetails;
+  city_hall: CeremonyDetails;
+}
+
+const NO_PLACE: Place = { location_name: null, location_address: null, location_url: null };
+const EMPTY_CEREMONY: CeremonyDetails = { venue_id: null, date: null, time: null, ...NO_PLACE };
+
+/** The venue type each slot of the event takes. */
+const SLOT_TYPE: Record<"venue_id" | "church_venue_id" | "city_hall_venue_id", VenueType> = {
+  venue_id: "restaurant",
+  church_venue_id: "church",
+  city_hall_venue_id: "city_hall",
+};
+
+const SLOT_MESSAGE: Record<VenueType, string> = {
+  restaurant: "The event venue must be a restaurant",
+  church: "The church ceremony needs a church venue",
+  city_hall: "The civil ceremony needs a City Hall venue",
 };
 
 /** The single event row (the first one, should there ever be more). */
 async function findRow(db: Executor) {
-  return db.selectFrom("event_details").select(["id", "event_date", "event_time", "venue_id"]).orderBy("id").limit(1).executeTakeFirst();
+  return db.selectFrom("event_details").selectAll().orderBy("id").limit(1).executeTakeFirst();
+}
+
+async function loadPlaces(db: Executor, ids: Array<number | null>): Promise<Map<number, Place>> {
+  const wanted = ids.filter((id): id is number => id != null);
+  if (!wanted.length) return new Map();
+  const rows = await db.selectFrom("venues").select(["id", "name", "address", "map_url"]).where("id", "in", wanted).execute();
+  return new Map(rows.map((row) => [row.id, { location_name: row.name, location_address: row.address, location_url: row.map_url ?? null }]));
 }
 
 export async function getEventDetails(db: Executor): Promise<EventDetails> {
   const row = await findRow(db);
-  if (!row) return { ...EMPTY };
-  const venue =
-    row.venue_id == null
-      ? undefined
-      : await db.selectFrom("venues").select(["name", "address", "map_url"]).where("id", "=", row.venue_id).executeTakeFirst();
+  if (!row) return { event_date: null, event_time: null, venue_id: null, ...NO_PLACE, church: { ...EMPTY_CEREMONY }, city_hall: { ...EMPTY_CEREMONY } };
+  const places = await loadPlaces(db, [row.venue_id, row.church_venue_id, row.city_hall_venue_id]);
+  const ceremony = (venueId: number | null, date: string | null, time: string | null): CeremonyDetails => {
+    const place = venueId == null ? undefined : places.get(venueId);
+    return { venue_id: place ? venueId : null, date, time, ...(place ?? NO_PLACE) };
+  };
+  const main = row.venue_id == null ? undefined : places.get(row.venue_id);
   return {
     event_date: row.event_date,
     event_time: row.event_time,
-    venue_id: venue ? row.venue_id : null,
-    location_name: venue?.name ?? null,
-    location_address: venue?.address ?? null,
-    location_url: venue?.map_url ?? null,
+    venue_id: main ? row.venue_id : null,
+    ...(main ?? NO_PLACE),
+    church: ceremony(row.church_venue_id, row.church_date, row.church_time),
+    city_hall: ceremony(row.city_hall_venue_id, row.city_hall_date, row.city_hall_time),
   };
+}
+
+/** Each chosen venue must exist and be of the right type. */
+async function checkVenues(db: Executor, input: EventDetailsInput): Promise<void> {
+  for (const slot of Object.keys(SLOT_TYPE) as Array<keyof typeof SLOT_TYPE>) {
+    const id = input[slot];
+    if (id == null) continue;
+    const venue = await db.selectFrom("venues").select(["id", "venue_type"]).where("id", "=", id).executeTakeFirst();
+    if (!venue) throw new HttpError(422, "Selected venue does not exist");
+    if (venue.venue_type !== SLOT_TYPE[slot]) throw new HttpError(422, SLOT_MESSAGE[SLOT_TYPE[slot]]);
+  }
 }
 
 /** Replaces the event details; recorded in the history like any other change. */
 export async function saveEventDetails(db: DB, input: EventDetailsInput): Promise<EventDetails> {
   return db.transaction().execute(async (trx) => {
-    if (input.venue_id != null) {
-      const venue = await trx.selectFrom("venues").select("id").where("id", "=", input.venue_id).executeTakeFirst();
-      if (!venue) throw new HttpError(422, "Selected venue does not exist");
-    }
+    await checkVenues(trx, input);
     const existing = await findRow(trx);
     if (existing) {
       const ref = { table: "event_details" as const, id: existing.id };
@@ -76,4 +114,42 @@ export async function saveEventDetails(db: DB, input: EventDetailsInput): Promis
       };
     });
   });
+}
+
+/** What a guest sees of one place on their invitation. */
+export interface InvitationPlace extends Place {
+  kind: "restaurant" | Ceremony;
+  date: string | null;
+  time: string | null;
+}
+
+/**
+ * The places on an invitation, in the order of the day: City Hall and church
+ * (only when someone on the invitation attends and the ceremony is set up),
+ * then the party. A ceremony without its own date takes the event date.
+ */
+export function invitationPlaces(event: EventDetails, attends: Record<Ceremony, boolean>): InvitationPlace[] {
+  const places: InvitationPlace[] = [];
+  for (const kind of ["city_hall", "church"] as const) {
+    const ceremony = event[kind];
+    const set = ceremony.venue_id != null || ceremony.date != null || ceremony.time != null;
+    if (!attends[kind] || !set) continue;
+    places.push({
+      kind,
+      date: ceremony.date ?? event.event_date,
+      time: ceremony.time,
+      location_name: ceremony.location_name,
+      location_address: ceremony.location_address,
+      location_url: ceremony.location_url,
+    });
+  }
+  places.push({
+    kind: "restaurant",
+    date: event.event_date,
+    time: event.event_time,
+    location_name: event.location_name,
+    location_address: event.location_address,
+    location_url: event.location_url,
+  });
+  return places;
 }

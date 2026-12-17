@@ -75,6 +75,25 @@ const companyFilter = (): ListFilter => ({
   },
 });
 
+/** Which ceremonies the guest comes to (everyone comes to the restaurant); one option per combination. */
+const ceremonyFilter = (): ListFilter => ({
+  key: "ceremonies",
+  label: t("Ceremonies"),
+  allLabel: t("Any ceremony"),
+  options: () => [
+    ["both", t("Church and City Hall")],
+    ["church", t("Church, not City Hall")],
+    ["city_hall", t("City Hall, not the church")],
+    ["none", t("Restaurant only")],
+  ],
+  matches: (record, value) => {
+    const church = Boolean(record.attends_church);
+    const hall = Boolean(record.attends_city_hall);
+    const kind = church && hall ? "both" : church ? "church" : hall ? "city_hall" : "none";
+    return kind === value;
+  },
+});
+
 /** Whether the guest has an RSVP link, and whether they answered through it. */
 const rsvpLinkFilter = (): ListFilter => ({
   key: "rsvp_link",
@@ -100,6 +119,7 @@ export function guestFilters(): ListFilter[] {
     fieldFilter("rsvp_status", t("RSVP"), t("All RSVP answers"), () => choices("rsvp_status")),
     fieldFilter("menu_type", t("Menu"), t("All menus"), () => choices("menu_type")),
     tableFilter(),
+    ceremonyFilter(),
     companyFilter(),
     presenceFilter("phone", t("Phone"), t("With or without a phone"), t("Has a phone number"), t("No phone number")),
     presenceFilter("gift_amount", t("Gift"), t("With or without a gift"), t("Gift recorded"), t("No gift recorded")),

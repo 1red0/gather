@@ -23,6 +23,7 @@ import {
   venueUpdateSchema,
 } from "@/lib/domain/schemas";
 import {
+  HttpError,
   definedFields,
   notFound,
   parseEnum,
@@ -51,6 +52,8 @@ export interface SimpleResource<T extends SimpleTable = SimpleTable> {
   toApi?: (row: Record<string, unknown>) => Record<string, unknown>;
   /** A short name for one record, used in the change history. */
   describe: (row: Record<string, unknown>) => string;
+  /** Rejects an update (by throwing an HttpError) that would break another record. */
+  checkUpdate?: (db: import("kysely").Kysely<Database>, existing: Record<string, unknown>, changes: Record<string, unknown>) => Promise<void>;
 }
 
 const text = (value: unknown, fallback: string) => (value == null || value === "" ? fallback : String(value));
@@ -62,6 +65,17 @@ export const venuesResource: SimpleResource<"venues"> = {
   createSchema: venueCreateSchema,
   updateSchema: venueUpdateSchema,
   describe: (row) => `venue "${text(row.name, "unnamed")}"`,
+  // The event's restaurant, church and City Hall must keep their type.
+  checkUpdate: async (db, existing, changes) => {
+    if (changes.venue_type === undefined || changes.venue_type === existing.venue_type) return;
+    const id = Number(existing.id);
+    const used = await db
+      .selectFrom("event_details")
+      .select("id")
+      .where((eb) => eb.or([eb("venue_id", "=", id), eb("church_venue_id", "=", id), eb("city_hall_venue_id", "=", id)]))
+      .executeTakeFirst();
+    if (used) throw new HttpError(409, "This venue is chosen on the Event page. Choose another venue there before changing its type.");
+  },
 };
 
 export const attiresResource: SimpleResource<"attires"> = {
@@ -167,6 +181,7 @@ export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
         return db.transaction().execute(async (trx) => {
           const existing = await findById(trx, resource, id);
           if (Object.keys(changes).length === 0) return shape(resource, existing);
+          await resource.checkUpdate?.(typed(trx), existing, changes);
           return audited(typed(trx), { action: "update", entity: resource.table, refs: [{ table: resource.table, id }] }, async () => {
             const row = await trx.updateTable(tableOf(resource)).set(changes).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
             return { result: shape(resource, row), summary: `Edited ${resource.describe(row)}` };

@@ -30,6 +30,10 @@ interface RecordEditorProps {
 }
 
 
+/** Venue fields that only matter for the restaurant (menus and drinks). */
+const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_drinks", "drinks_price_mode"]);
+const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
+
 function editorFields(config: ResourceConfig, editing: boolean): FieldConfig[] {
   return config.fields.filter((field) => !field.createOnly || !editing);
 }
@@ -204,6 +208,11 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
         const nowCouple = isCouple(value);
         if (nowCouple) next.guest_side = "none";
         else if (next.guest_side === "none") next.guest_side = "";
+        // A new godparent usually comes to both ceremonies; it can be unticked.
+        if (!editing && value === "godparent") {
+          next.attends_church = true;
+          next.attends_city_hall = true;
+        }
       }
       return next;
     });
@@ -225,6 +234,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (isGuests && field.name === "table_id") return tableValue;
     if (isGuests && field.name === "guest_side" && couple) return "none";
     if (isGuests && field.name === "plus_one") return bringsPlusOne;
+    if (isGuests && CEREMONY_FIELDS.has(field.name) && couple) return true;
     if (config.key === "tables" && field.name === "capacity") return String(fixedCapacity);
     return values[field.name] ?? "";
   }
@@ -234,13 +244,20 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (isGuests && field.name === "guest_type") return editing && isCouple(record?.guest_type);
     if (isGuests && field.name === "table_id") return special;
     if (isGuests && field.name === "plus_one") return couple;
+    if (isGuests && CEREMONY_FIELDS.has(field.name)) return couple;
     if (config.key === "tables" && field.name === "capacity") return true;
     return false;
   }
 
+  // Church and City Hall venues have no menus or drinks.
+  const isHidden = (field: FieldConfig) =>
+    config.key === "venues" && Boolean(values.venue_type) && values.venue_type !== "restaurant" && PARTY_ONLY_FIELDS.has(field.name);
+
   function buildPayload(): Record<string, unknown> {
     const payload: Record<string, unknown> = {};
-    for (const field of fields) payload[field.name] = toPayloadValue(field, effectiveValue(field));
+    for (const field of fields) {
+      if (!isHidden(field)) payload[field.name] = toPayloadValue(field, effectiveValue(field));
+    }
     if (bringsPlusOne) {
       payload.partner = personPayload(plusOne);
     }
@@ -308,7 +325,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
         </div>
 
         <div className="form-grid">
-          {fields.map((field) => (
+          {fields.filter((field) => !isHidden(field)).map((field) => (
             <Control
               key={field.name}
               field={field}

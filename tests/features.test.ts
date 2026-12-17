@@ -225,6 +225,7 @@ describe("RSVP links", () => {
   });
 
   it("shows the event's date, time and venue on the link, before and after answering", async () => {
+    const noCeremony = { venue_id: null, date: null, time: null, location_name: null, location_address: null, location_url: null };
     expect((await call("event", "GET")).body).toEqual({
       event_date: null,
       event_time: null,
@@ -232,6 +233,8 @@ describe("RSVP links", () => {
       location_name: null,
       location_address: null,
       location_url: null,
+      church: noCeremony,
+      city_hall: noCeremony,
     });
     // The place is a venue, with its own map link.
     expect((await call("venues", "POST", { body: { name: "Hall", map_url: "javascript:alert(1)" } })).status).toBe(422);
@@ -250,6 +253,8 @@ describe("RSVP links", () => {
       location_name: "Grand Ballroom",
       location_address: "Str. Florilor 1, Brașov",
       location_url: "https://maps.app.goo.gl/abc123",
+      church: noCeremony,
+      city_hall: noCeremony,
     };
     const saved = await call("event", "PUT", { body: details });
     expect(saved.status).toBe(200);
@@ -269,6 +274,8 @@ describe("RSVP links", () => {
     // Guests get the place itself, not the planner's venue id.
     const shown = { ...expected } as Partial<typeof expected>;
     delete shown.venue_id;
+    delete shown.church;
+    delete shown.city_hall;
     expect(before.body.event).toEqual({ ...shown, event_time: "18:30", location_address: "Str. Lalelelor 2, Brașov" });
     const after = await call("publicRsvp", "POST", { params: { token }, body: { status: "yes", menus: {} } });
     expect(after.body.event.location_url).toBe("https://maps.app.goo.gl/abc123");
@@ -383,9 +390,9 @@ describe("exports", () => {
     const guests = await call("exportGuests", "GET");
     expect(guests.status).toBe(200);
     const lines = (guests.body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
-    expect(lines[0]).toBe("Name,Type,Side,RSVP,Menu,Table,Plus-one / partner,Phone,Gift (RON)");
-    expect(lines).toContain(`"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,200`.replace("1 · Roses", `${table.body.id} · Roses`));
-    expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.id} · Roses,,,`);
+    expect(lines[0]).toBe("Name,Type,Side,RSVP,Menu,Table,Church,City Hall,Plus-one / partner,Phone,Gift (RON)");
+    expect(lines).toContain(`"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,,,200`.replace("1 · Roses", `${table.body.id} · Roses`));
+    expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.id} · Roses,,,,,`);
 
     const seating = await call("exportSeating", "GET");
     expect((seating.body as string).split("\r\n")).toHaveLength(4); // header, 2 guests, final newline

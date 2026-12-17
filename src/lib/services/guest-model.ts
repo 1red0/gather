@@ -19,6 +19,10 @@ export interface Guest {
   rsvp_token: string | null;
   /** When the guest last answered through their RSVP link (epoch ms). */
   rsvp_responded_at: number | null;
+  /** Invited to the church ceremony; everyone comes to the restaurant. */
+  attends_church: boolean;
+  /** Invited to the civil ceremony at City Hall. */
+  attends_city_hall: boolean;
 }
 
 export function toGuest(row: GuestRow): Guest {
@@ -36,5 +40,7 @@ export function toGuest(row: GuestRow): Guest {
     gift_amount: row.gift_amount == null ? null : Number(row.gift_amount),
     rsvp_token: row.rsvp_token ?? null,
     rsvp_responded_at: row.rsvp_responded_at == null ? null : Number(row.rsvp_responded_at),
+    attends_church: Boolean(row.attends_church),
+    attends_city_hall: Boolean(row.attends_city_hall),
   };
 }

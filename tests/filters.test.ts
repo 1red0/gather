@@ -26,6 +26,8 @@ function guest(fields: Partial<ApiRecord>): ApiRecord {
     gift_amount: null,
     rsvp_token: null,
     rsvp_responded_at: null,
+    attends_church: false,
+    attends_city_hall: false,
     ...fields,
   };
 }
@@ -42,6 +44,9 @@ describe("guest filters (unit)", () => {
   const maria = guest({ name: "Maria", guest_type: "bride", guest_side: "none", rsvp_status: "yes" });
   const andrei = guest({ name: "Andrei", guest_type: "groom", guest_side: "none", rsvp_status: "yes", partner_id: maria.id });
   const radu = guest({ name: "Radu", rsvp_status: "no", phone: "" });
+  for (const couple of [maria, andrei, nas]) Object.assign(couple, { attends_church: true, attends_city_hall: true });
+  dan.attends_church = true;
+  ioana.attends_city_hall = true;
   const all = [ana, dan, ioana, nas, maria, andrei, radu];
 
   it("has a filter for every guest property shown or edited", () => {
@@ -51,6 +56,7 @@ describe("guest filters (unit)", () => {
       "rsvp_status",
       "menu_type",
       "table_id",
+      "ceremonies",
       "company",
       "phone",
       "gift_amount",
@@ -96,6 +102,14 @@ describe("guest filters (unit)", () => {
     expect(filter(all, { rsvp_link: "replied" })).toEqual(["Ana"]);
     expect(filter(all, { rsvp_link: "sent" })).toEqual(["Dan"]);
     expect(filter(all, { rsvp_link: "none" })).toEqual(["Andrei", "Ioana", "Maria", "Nas", "Radu"]);
+  });
+
+  it("filters by the ceremonies a guest comes to", () => {
+    expect(filter(all, { ceremonies: "both" })).toEqual(["Andrei", "Maria", "Nas"]);
+    expect(filter(all, { ceremonies: "church" })).toEqual(["Dan"]);
+    expect(filter(all, { ceremonies: "city_hall" })).toEqual(["Ioana"]);
+    expect(filter(all, { ceremonies: "none" })).toEqual(["Ana", "Radu"]);
+    expect(filter(all, { ceremonies: "church", guest_side: "bride" })).toEqual([]);
   });
 
   it("combines filters: a guest must match all of them", () => {

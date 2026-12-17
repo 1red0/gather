@@ -26,7 +26,18 @@ function enumLabel(field: string, value: unknown): string | null {
   return field in ENUM_FIELDS ? choiceLabel(ENUM_FIELDS[field as keyof typeof ENUM_FIELDS], value) : null;
 }
 /** Columns that render something meaningful even without a value. */
-const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status"]);
+const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status", "ceremonies"]);
+
+/** Church and City Hall badges; everyone comes to the restaurant, so it isn't shown. */
+function CeremoniesCell({ guest }: { guest: ApiRecord }) {
+  if (!guest.attends_church && !guest.attends_city_hall) return <Muted>{t("Restaurant only")}</Muted>;
+  return (
+    <span className="ceremony-badges">
+      {guest.attends_city_hall && <span className="type-badge type-city_hall">{t("City Hall")}</span>}
+      {guest.attends_church && <span className="type-badge type-church">{t("Church")}</span>}
+    </span>
+  );
+}
 
 function Muted({ children }: { children?: string }) {
   return <span className="cell-muted">{children ?? t("Not set")}</span>;
@@ -62,6 +73,7 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   const { formatMoney } = usePlanner();
   const value = record[field];
   if (field === "payment_status") return <PaymentCell record={record} />;
+  if (field === "ceremonies") return <CeremoniesCell guest={record} />;
   if (field === "due_date") return <DueCell record={record} />;
   if (value === null || value === undefined || value === "") return <Muted />;
   if (field === "table_id") return <>{t("Table {id}", { id: value })}</>;
@@ -79,11 +91,16 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
 function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
   const { formatMoney } = usePlanner();
   const money = (value: unknown) => (value == null ? <em>{t("Not set")}</em> : formatMoney(Number(value)));
+  // Ceremony venues have no menus or drinks.
+  if ((field === "menu_pricing" || field === "drinks_pricing") && (venue.venue_type ?? "restaurant") !== "restaurant") {
+    return <Muted>{t("Not used for ceremonies")}</Muted>;
+  }
   switch (field) {
     case "venue_summary":
       return (
         <div className="venue-main-cell">
           <strong>{venue.name}</strong>
+          <span className={`type-badge venue-type-badge type-${venue.venue_type ?? "restaurant"}`}>{choiceLabel("venue_type", venue.venue_type ?? "restaurant")}</span>
           <span>{venue.address || t("Address not set")}</span>
           {/^https?:\/\//i.test(String(venue.map_url ?? "")) && (
             <a className="venue-map-link" href={venue.map_url} target="_blank" rel="noopener noreferrer">

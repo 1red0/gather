@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import {
   ATTIRE_TYPES,
+  CEREMONIES,
   DECORATION_TYPES,
   DRINKS_PRICE_MODES,
   ENTERTAINMENT_TYPES,
@@ -12,6 +13,7 @@ import {
   RSVP_STATUSES,
   TABLE_CAPACITY,
   TABLE_TYPES,
+  VENUE_TYPES,
   isCoupleType,
 } from "./enums";
 
@@ -79,6 +81,9 @@ export const guestCreateSchema = z
     table_id: optionalId,
     menu_type: z.enum(MENU_TYPES),
     gift_amount: optionalMoney,
+    /** Left out: the couple and godparents attend, others don't. */
+    attends_church: z.boolean().optional(),
+    attends_city_hall: z.boolean().optional(),
     partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
   })
   .superRefine((guest, ctx) => {
@@ -101,6 +106,8 @@ export const guestUpdateSchema = z.strictObject({
   table_id: z.number().int().positive().nullish(),
   menu_type: z.enum(MENU_TYPES).nullish(),
   gift_amount: z.number().finite().min(0).nullish(),
+  attends_church: z.boolean().optional(),
+  attends_city_hall: z.boolean().optional(),
 });
 
 /** A guest's own answer through their RSVP link. */
@@ -124,6 +131,13 @@ export const guestPartnerAssignmentSchema = z
 export const guestRsvpUpdateSchema = z.strictObject({
   status: z.enum(RSVP_STATUSES),
 });
+
+/** Who attends a ceremony: exactly these guests (the couple always does). */
+export const ceremonyGuestsSchema = z.strictObject({
+  ceremony: z.enum(CEREMONIES),
+  guest_ids: z.array(z.number().int().positive()).max(5000),
+});
+export type CeremonyGuests = z.infer<typeof ceremonyGuestsSchema>;
 
 export type GuestCreate = z.infer<typeof guestCreateSchema>;
 export type GuestUpdate = z.infer<typeof guestUpdateSchema>;
@@ -171,6 +185,7 @@ const optionalMapUrl = z
 
 const venueShape = {
   name: requiredText,
+  venue_type: z.enum(VENUE_TYPES),
   address: optionalText,
   map_url: optionalMapUrl,
   contact_email: optionalEmail,
@@ -185,6 +200,7 @@ const venueShape = {
 };
 export const venueCreateSchema = z.strictObject({
   ...venueShape,
+  venue_type: venueShape.venue_type.default("restaurant"),
   drinks_price_mode: venueShape.drinks_price_mode.default("fixed_per_person"),
 });
 export const venueUpdateSchema = z.strictObject(updateShape(venueShape));
@@ -253,14 +269,23 @@ export const taskUpdateSchema = z.strictObject(updateShape(taskShape));
 // Event details: replaced as a whole (PUT), so no field is left unset.
 // ---------------------------------------------------------------------------
 
+const optionalTime = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must look like 16:30")
+  .nullish()
+  .transform((value) => value ?? null);
+
+/** The restaurant (venue_id) is where everyone goes; the ceremonies are optional. */
 export const eventDetailsSchema = z.strictObject({
   event_date: optionalDate,
-  event_time: z
-    .string()
-    .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must look like 16:30")
-    .nullish()
-    .transform((value) => value ?? null),
+  event_time: optionalTime,
   venue_id: optionalId,
+  church_venue_id: optionalId,
+  church_date: optionalDate,
+  church_time: optionalTime,
+  city_hall_venue_id: optionalId,
+  city_hall_date: optionalDate,
+  city_hall_time: optionalTime,
 });
 export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
 
