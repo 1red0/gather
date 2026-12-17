@@ -6,7 +6,7 @@ name: Version
 #
 # How the version is picked (see .github/scripts/next-version.sh):
 #   - PR labelled "major"              -> major  v1.4.2 -> v2.0.0
-#   - hotfix/* branch                  -> patch  v1.4.2 -> v1.4.3
+#   - hotfix/* or bugfix/* branch      -> patch  v1.4.2 -> v1.4.3
 #   - dependabot/* branch              -> patch
 #   - any other branch                 -> minor  v1.4.2 -> v1.5.0
 # Only merges of a PR into main raise the version; a push to main that isn't
@@ -15,6 +15,8 @@ name: Version
 # The first run (no tags yet) releases package.json's version as is (v0.1.0).
 # After that, the workflow writes the new version into package.json, commits
 # it to main ("Release vX.Y.Z") and tags that commit, so the two stay in sync.
+# If CHANGELOG.md has a "## X.Y.Z" section, it goes at the top of the
+# release notes, above the generated list of merged PRs.
 
 on:
   workflow_run:
@@ -125,11 +127,27 @@ jobs:
           PR: ${{ steps.version.outputs.pr }}
           TARGET: ${{ steps.commit.outputs.target }}
         run: |
-          gh release create "$NEXT" \
-            --repo "$REPO" \
-            --target "$TARGET" \
-            --title "$NEXT" \
-            --generate-notes
+          # Hand-written notes for this version from CHANGELOG.md, if any.
+          notes=$(awk -v v="## ${NEXT#v}" '
+            $0 == v { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md 2>/dev/null || true)
+          if [[ -n "${notes//[[:space:]]/}" ]]; then
+            printf '%s\n\n---\n' "$notes" > notes.md
+            gh release create "$NEXT" \
+              --repo "$REPO" \
+              --target "$TARGET" \
+              --title "$NEXT" \
+              --notes-file notes.md \
+              --generate-notes
+          else
+            gh release create "$NEXT" \
+              --repo "$REPO" \
+              --target "$TARGET" \
+              --title "$NEXT" \
+              --generate-notes
+          fi
           {
             echo "### Released $NEXT"
             [[ -n "$PR" ]] && echo "From #$PR."
