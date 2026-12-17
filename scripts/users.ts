@@ -1,0 +1,111 @@
+/**
+ * Manages login accounts in the database from DATABASE_URL.
+ *
+ *   pnpm user:add <username>        create a user (prompts for the password)
+ *   pnpm user:passwd <username>     set a new password; signs the user out everywhere
+ *   pnpm user:remove <username>     delete a user and their sessions
+ *   pnpm user:list                  list users
+ *
+ * Passwords are read from a hidden prompt, or from stdin when piped
+ * (`echo "$PASSWORD" | pnpm user:add anna`), never from the command line.
+ */
+import "./load-env";
+
+import readline from "node:readline";
+
+import { createDb, migrateToLatest } from "@/lib/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
+import { HttpError } from "@/lib/errors";
+import { createUser, deleteUser, listUsers, passwordSchema, setPassword } from "@/lib/auth/users";
+
+function usage(): never {
+  console.error("Usage: pnpm user:add|user:passwd|user:remove <username>, or pnpm user:list");
+  process.exit(1);
+}
+
+/** Reads one line without echoing it to the terminal. */
+function promptHidden(question: string): Promise<string> {
+  return new Promise((resolve) => {
+    const rl = readline.createInterface({ input: process.stdin, output: process.stdout, terminal: true });
+    const output = rl as unknown as { _writeToOutput: (text: string) => void };
+    let muted = false;
+    output._writeToOutput = (text) => {
+      if (!muted) process.stdout.write(text);
+    };
+    rl.question(question, (answer) => {
+      rl.close();
+      process.stdout.write("\n");
+      resolve(answer);
+    });
+    muted = true;
+  });
+}
+
+async function readPiped(): Promise<string> {
+  let data = "";
+  for await (const chunk of process.stdin) data += chunk;
+  return data.split(/\r?\n/)[0];
+}
+
+async function readNewPassword(): Promise<string> {
+  if (!process.stdin.isTTY) return readPiped();
+  for (;;) {
+    const first = await promptHidden("New password: ");
+    const check = passwordSchema.safeParse(first);
+    if (!check.success) {
+      console.error(check.error.issues[0].message);
+      continue;
+    }
+    if ((await promptHidden("Repeat password: ")) === first) return first;
+    console.error("The passwords did not match. Try again.");
+  }
+}
+
+async function main() {
+  const [command, username] = process.argv.slice(2);
+  if (!command || (command !== "list" && !username)) usage();
+
+  const config = resolveDatabaseConfig();
+  console.log(`Database: ${describeDatabase(config)}`);
+  const db = createDb(config);
+  try {
+    const { error } = await migrateToLatest(db, config.dialect);
+    if (error) throw error;
+
+    switch (command) {
+      case "add": {
+        const user = await createUser(db, username, await readNewPassword());
+        console.log(`Created user "${user.username}".`);
+        break;
+      }
+      case "passwd":
+        await setPassword(db, username, await readNewPassword());
+        console.log(`Password changed for "${username.toLowerCase()}". Existing sessions were signed out.`);
+        break;
+      case "remove":
+        await deleteUser(db, username);
+        console.log(`Removed user "${username.toLowerCase()}".`);
+        break;
+      case "list": {
+        const users = await listUsers(db);
+        if (!users.length) console.log("No users yet. Add one with: pnpm user:add <username>");
+        for (const user of users) {
+          const lastLogin = user.lastLoginAt ? user.lastLoginAt.toISOString().slice(0, 16).replace("T", " ") : "never";
+          console.log(`  ${user.username.padEnd(24)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`);
+        }
+        break;
+      }
+      default:
+        usage();
+    }
+  } finally {
+    await db.destroy();
+  }
+}
+
+main().catch((error) => {
+  if (error instanceof HttpError) console.error(error.detail);
+  else if (error?.issues) console.error(error.issues.map((issue: { message: string }) => issue.message).join("\n"));
+  else console.error(error);
+  process.exit(1);
+});

@@ -25,6 +25,13 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Validation lives in `src/lib/domain/schemas.ts` (zod, `strictObject` so unknown fields are rejected). Enums and fixed rules live in `src/lib/domain/enums.ts`.
 - The UI is client components in `src/components/`, fed by the API. Resource screens are driven by the config in `src/lib/client/resources.ts`.
 
+## Authentication
+
+- `respond()` in `src/lib/http.ts` requires a valid session for every API route; only pass `{ public: true }` for routes that must work signed out (login, logout, health).
+- `src/proxy.ts` only checks that the session cookie exists (redirect/401). It must not import database code; shared constants live in `src/lib/auth/cookie.ts`.
+- Passwords: `src/lib/auth/password.ts` (scrypt). Never log, return or store plain passwords or session tokens; the `sessions.id` column holds the token's SHA-256.
+- Tests sign in through `tests/helpers.ts`; `tests/setup.ts` mocks `next/headers` cookies with an in-memory jar.
+
 ## Database
 
 - One code path for SQLite and PostgreSQL via Kysely. `DATABASE_URL` picks the dialect (`src/lib/db/config.ts`). Use `getDb()` from `src/lib/db`; never create another Kysely instance in app code.

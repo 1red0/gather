@@ -1,43 +1,28 @@
-import { timingSafeEqual } from "node:crypto";
-
 import { NextResponse, type NextRequest } from "next/server";
 
-/**
- * Optional password protection for the whole app (pages and API).
- *
- * When APP_PASSWORD is set, browsers ask for it with the standard HTTP Basic
- * Auth prompt (any user name, or APP_USERNAME if set). When it is not set,
- * the app is open, which is fine locally but not on a public URL.
- */
-export function proxy(request: NextRequest) {
-  const password = process.env.APP_PASSWORD;
-  if (!password) return NextResponse.next();
+import { SESSION_COOKIE } from "@/lib/auth/cookie";
 
-  const expectedUser = process.env.APP_USERNAME;
-  const header = request.headers.get("authorization") ?? "";
-  if (header.startsWith("Basic ")) {
-    const decoded = Buffer.from(header.slice(6), "base64").toString("utf8");
-    const separator = decoded.indexOf(":");
-    const user = decoded.slice(0, separator);
-    const given = decoded.slice(separator + 1);
-    if (separator >= 0 && safeEqual(given, password) && (!expectedUser || safeEqual(user, expectedUser))) {
-      return NextResponse.next();
-    }
+/**
+ * Sends visitors without a session cookie to the login page (or answers 401
+ * for API calls). This is only a fast first check: every API route verifies
+ * the session against the database (see `respond()` in src/lib/http.ts), and
+ * pages hold no data of their own.
+ */
+const PUBLIC_PATHS = new Set(["/login", "/api/auth/login", "/api/auth/logout", "/api/health"]);
+
+export function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  if (PUBLIC_PATHS.has(pathname) || request.cookies.has(SESSION_COOKIE)) {
+    return NextResponse.next();
   }
 
-  return new NextResponse(JSON.stringify({ detail: "Authentication required" }), {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": 'Basic realm="Wedding planner", charset="UTF-8"',
-      "Content-Type": "application/json",
-    },
-  });
-}
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json({ detail: "Authentication required" }, { status: 401 });
+  }
 
-function safeEqual(a: string, b: string): boolean {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
+  const loginUrl = new URL("/login", request.url);
+  if (pathname !== "/") loginUrl.searchParams.set("next", `${pathname}${search}`);
+  return NextResponse.redirect(loginUrl);
 }
 
 export const config = {

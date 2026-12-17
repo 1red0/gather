@@ -87,6 +87,29 @@ export interface PhotoVideosTable {
   price: number | null;
 }
 
+/** Epoch milliseconds. Postgres returns BIGINT as a string, so read with Number(). */
+type Millis = ColumnType<number | string, number, number>;
+
+export interface UsersTable {
+  id: Generated<number>;
+  /** Stored lowercase; compared case-insensitively. */
+  username: string;
+  /** scrypt hash in the format produced by src/lib/auth/password.ts. */
+  password_hash: string;
+  failed_logins: ColumnType<number, number | undefined, number>;
+  locked_until: Millis | null;
+  created_at: Millis;
+  last_login_at: Millis | null;
+}
+
+export interface SessionsTable {
+  /** SHA-256 (hex) of the session token held in the cookie. */
+  id: string;
+  user_id: number;
+  created_at: Millis;
+  expires_at: Millis;
+}
+
 export interface Database {
   guests: GuestsTable;
   tables: TablesTable;
@@ -95,9 +118,12 @@ export interface Database {
   decorations: DecorationsTable;
   entertainments: EntertainmentsTable;
   photo_videos: PhotoVideosTable;
+  users: UsersTable;
+  sessions: SessionsTable;
 }
 
 export type GuestRow = Selectable<GuestsTable>;
 export type NewGuest = Insertable<GuestsTable>;
 export type GuestPatch = Updateable<GuestsTable>;
 export type TableRow = Selectable<TablesTable>;
+export type UserRow = Selectable<UsersTable>;

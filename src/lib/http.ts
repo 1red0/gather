@@ -1,18 +1,10 @@
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
-/**
- * An error with an HTTP status. Responses use FastAPI's `{ "detail": … }`
- * shape so API clients written for the Python version keep working.
- */
-export class HttpError extends Error {
-  constructor(
-    readonly status: number,
-    readonly detail: string,
-  ) {
-    super(detail);
-  }
-}
+import { HttpError } from "./errors";
+import { requireUser } from "./auth/session";
+
+export { HttpError };
 
 export const notFound = (what: string) => new HttpError(404, `${what} not found`);
 
@@ -52,10 +44,14 @@ export function errorResponse(error: unknown): Response {
   return Response.json({ detail: "Internal server error" }, { status: 500 });
 }
 
-/** Runs a handler and serializes its result (or error) as JSON. */
-export async function respond(work: () => Promise<unknown>, status = 200): Promise<Response> {
+/**
+ * Runs a handler and serializes its result (or error) as JSON. Every API
+ * route requires a signed-in user unless it passes `{ public: true }`.
+ */
+export async function respond(work: () => Promise<unknown>, options: { public?: boolean } = {}): Promise<Response> {
   try {
-    return Response.json(await work(), { status });
+    if (!options.public) await requireUser();
+    return Response.json(await work());
   } catch (error) {
     // Let Next.js's own control-flow errors (e.g. "this route is dynamic")
     // through instead of turning them into a 500 response.

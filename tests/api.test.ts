@@ -1,24 +1,14 @@
 /**
- * API tests. They call the route handlers directly against a throwaway
- * SQLite database, or against PostgreSQL when TEST_DATABASE_URL is set:
+ * API tests. They call the route handlers directly, signed in as a test
+ * user, against a throwaway SQLite database (or PostgreSQL when
+ * TEST_DATABASE_URL is set; see tests/setup.ts):
  *
  *   pnpm test
  *   TEST_DATABASE_URL=postgres://wedding:wedding@localhost:5432/wedding_planner_test pnpm test
- *
- * Every table is emptied before each test, so never point TEST_DATABASE_URL
- * at a database whose data you want to keep.
  */
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-planner-test-"));
-process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || `file:${path.join(tempDir, "test.db")}`;
-
-type Handler = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response>;
-type Routes = Partial<Record<"GET" | "POST" | "PATCH" | "DELETE", Handler>>;
+import { call as callRoute, signIn, type Routes } from "./helpers";
 
 let routes: Record<string, Routes>;
 
@@ -40,37 +30,10 @@ beforeAll(async () => {
   } as Record<string, Routes>;
 });
 
-beforeEach(async () => {
-  const { getDb } = await import("@/lib/db");
-  const db = await getDb();
-  await db.updateTable("guests").set({ partner_id: null }).execute();
-  for (const table of ["guests", "tables", "venues", "attires", "decorations", "entertainments", "photo_videos"] as const) {
-    await db.deleteFrom(table).execute();
-  }
-});
+beforeEach(signIn);
 
-afterAll(async () => {
-  const { getDb } = await import("@/lib/db");
-  await (await getDb()).destroy();
-  fs.rmSync(tempDir, { recursive: true, force: true });
-});
-
-async function call(
-  route: string,
-  method: keyof Routes,
-  options: { body?: unknown; params?: Record<string, string>; query?: string } = {},
-) {
-  const handler = routes[route][method];
-  if (!handler) throw new Error(`${route} has no ${method} handler`);
-  const request = new Request(`http://test.local/api${options.query ? `?${options.query}` : ""}`, {
-    method,
-    headers: { "content-type": "application/json" },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
-  });
-  const response = await handler(request, { params: Promise.resolve(options.params ?? {}) });
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return { status: response.status, body: (await response.json()) as any };
-}
+const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) =>
+  callRoute(routes[route], method, options);
 
 async function weddingPartyTable() {
   const { status, body } = await call("tables", "POST", { body: { table_type: "wedding_party" } });

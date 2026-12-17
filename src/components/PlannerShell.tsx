@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type ReactNode } from "react";
+
+import { api } from "@/lib/client/api";
 
 import { resourceKeys, resources } from "@/lib/client/resources";
 
@@ -18,9 +20,27 @@ const navigation = [
 
 export function PlannerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
   const current = navigation.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   const section = current?.href.slice(1) as keyof typeof resources | undefined;
   const sectionTitle = section && section in resources ? resources[section].title : current?.label;
+  const [username, setUsername] = useState<string | null>(null);
+
+  useEffect(() => {
+    api<{ username: string }>("/api/auth/me")
+      .then((user) => setUsername(user.username))
+      .catch(() => {
+        // A 401 already redirected to the login page.
+      });
+  }, []);
+
+  async function signOut() {
+    try {
+      await api("/api/auth/logout", { method: "POST", redirectOn401: false });
+    } finally {
+      router.replace("/login");
+    }
+  }
 
   return (
     <PlannerProvider>
@@ -57,9 +77,14 @@ export function PlannerShell({ children }: { children: ReactNode }) {
                 <span className="breadcrumb-slash">/</span>
                 <span>{(sectionTitle ?? "").toUpperCase()}</span>
               </div>
-              <div className="topbar-right">
+              <div className="topbar-right user-menu">
                 <span className="api-indicator" aria-hidden="true" />
-                <span>Workspace</span>
+                <span>
+                  Signed in as <strong>{username ?? "…"}</strong>
+                </span>
+                <button className="sign-out" type="button" onClick={signOut}>
+                  Sign out
+                </button>
               </div>
             </header>
             {children}

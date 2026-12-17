@@ -9,8 +9,23 @@ function readError(data: unknown): string {
   return "The request could not be completed.";
 }
 
-/** Fetches JSON from the API; throws an Error with the server's message on failure. */
-export async function api<T = unknown>(path: string, init?: { method?: string; body?: unknown }): Promise<T> {
+/** Sends the browser to the login page, returning here afterwards. */
+export function redirectToLogin(): void {
+  const here = `${window.location.pathname}${window.location.search}`;
+  // A full page load on purpose: it drops all client state of the old session.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  window.location.assign(`/login?next=${encodeURIComponent(here)}`);
+}
+
+/**
+ * Fetches JSON from the API; throws an Error with the server's message on
+ * failure. A 401 (session expired or signed out elsewhere) goes to the login
+ * page unless `redirectOn401` is false.
+ */
+export async function api<T = unknown>(
+  path: string,
+  init?: { method?: string; body?: unknown; redirectOn401?: boolean },
+): Promise<T> {
   const response = await fetch(path, {
     method: init?.method ?? "GET",
     headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" },
@@ -23,6 +38,7 @@ export async function api<T = unknown>(path: string, init?: { method?: string; b
   } catch {
     // Non-JSON responses (e.g. a proxy error page) fall through to the status check.
   }
+  if (response.status === 401 && init?.redirectOn401 !== false) redirectToLogin();
   if (!response.ok) throw new Error(readError(data));
   return data as T;
 }

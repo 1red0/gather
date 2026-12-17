@@ -14,8 +14,13 @@ pnpm install
 pnpm dev
 ```
 
-Open <http://localhost:3000>. With no configuration the app uses a SQLite file
-at `data/wedding-planner.db`. The schema is created on the first request.
+With no configuration the app uses a SQLite file at `data/wedding-planner.db`,
+and the schema is created on the first request. Create an account, then open
+<http://localhost:3000> and sign in:
+
+```bash
+pnpm user:add anna          # asks for the password (at least 10 characters)
+```
 
 ### Use PostgreSQL locally
 
@@ -46,10 +51,31 @@ keeps every record's ID. If the target already has data it stops; add
 | `DATABASE_URL` | SQLite at `data/wedding-planner.db` | `postgres://…` for PostgreSQL, or `file:./path.db` for SQLite. `POSTGRES_URL` is used if `DATABASE_URL` is not set. |
 | `DATABASE_AUTO_MIGRATE` | `true` | Apply pending migrations on the first request. Set to `false` to migrate only with `pnpm db:migrate`. |
 | `DATABASE_POOL_MAX` | `3` | Maximum PostgreSQL connections per server instance. |
-| `APP_PASSWORD` | unset | Protects every page and API route with a browser password prompt (HTTP Basic Auth). |
-| `APP_USERNAME` | unset | If set, the user name must match as well. |
 
 `pnpm dev` and the `pnpm db:*` scripts both read `.env.local`.
+
+## Accounts and sign-in
+
+Every page and API route requires a signed-in user. Only `/login`,
+`/api/auth/*` and `/api/health` are public. There is no public sign-up page:
+accounts are managed from the command line, against whatever database
+`DATABASE_URL` points to (your local file, or production on Vercel).
+
+| Command | What it does |
+| --- | --- |
+| `pnpm user:add <name>` | Create an account. Prompts for the password twice. |
+| `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout. |
+| `pnpm user:remove <name>` | Delete an account and its sessions. |
+| `pnpm user:list` | List accounts, their last sign-in, and whether they are locked. |
+
+Passwords are never stored. When a password is set, the app stores only a
+salted scrypt hash (N=2^15, r=8, p=1). When the user signs in, they get a
+random 256-bit session token. It is kept in an `HttpOnly`, `SameSite=Lax`
+cookie (also `Secure` and `__Host-` prefixed in production), and the database
+keeps only its SHA-256. Sessions last 30 days and are extended while the app is
+in use. After 5 wrong passwords an account is locked for 15 minutes. Unknown
+usernames get the same answer as wrong passwords, so the error reveals
+nothing about which accounts exist.
 
 ## Deploy to Vercel
 
@@ -62,11 +88,14 @@ without one.
 2. Add a database: **Storage → Marketplace → Neon** (or another Postgres
    provider) and connect it to the project. This sets `DATABASE_URL`. Use the
    pooled connection string.
-3. Under **Settings → Environment Variables**, add `APP_PASSWORD`. Without it,
-   anyone with the URL can read and change the guest list.
-4. Deploy. The tables are created on the first request.
-5. Optional: copy your existing data into the production database from your
-   machine:
+3. Deploy. The tables are created on the first request.
+4. Create your account in the production database, from your machine:
+
+   ```bash
+   DATABASE_URL="<the Neon connection string>" pnpm user:add <your-name>
+   ```
+
+5. Optional: copy your existing data there too:
 
    ```bash
    DATABASE_URL="<the Neon connection string>" pnpm db:import-legacy ../../python/wedding-planner/database.db
@@ -81,7 +110,7 @@ them their own (Neon can create a database branch for each preview).
 | --- | --- |
 | `pnpm dev` | Development server |
 | `pnpm build` / `pnpm start` | Production build and server |
-| `pnpm test` | API tests on a throwaway SQLite database. Set `TEST_DATABASE_URL=postgres://…` to run them on PostgreSQL; **that database is wiped**. |
+| `pnpm test` | API and auth tests on a throwaway SQLite database. Set `TEST_DATABASE_URL=postgres://…` to run them on PostgreSQL; **that database is wiped**. |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks |
 | `pnpm db:migrate` | Apply pending schema migrations |
 | `pnpm db:import-legacy <file> [--replace]` | Import the Python version's SQLite database |
@@ -89,7 +118,10 @@ them their own (Neon can create a database branch for each preview).
 
 ## API
 
-All endpoints are under `/api/v1` and exchange JSON. Errors look like
+All endpoints are under `/api/v1` and exchange JSON. They require the session
+cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
+they answer 401. `POST /api/auth/logout` ends the session and
+`GET /api/auth/me` returns the signed-in user. Errors look like
 `{ "detail": "…" }`, as in the FastAPI version. List endpoints take `offset`
 (default 0) and `limit` (1-1000, default 25).
 
@@ -122,8 +154,9 @@ src/components/          React UI (client components)
 src/lib/db/              Kysely setup, SQLite/Postgres selection, migrations, table types
 src/lib/domain/          enums and zod validation schemas
 src/lib/services/        business rules (guests, tables, generic CRUD)
+src/lib/auth/            password hashing, users, sessions
 src/lib/client/          browser-side helpers: API client, resource config, expense maths
-src/proxy.ts             optional password protection
-scripts/                 migrate and legacy-import CLIs
+src/proxy.ts             sends signed-out visitors to /login
+scripts/                 migrate, legacy-import and user-management CLIs
 tests/                   API tests (Vitest)
 ```

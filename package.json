@@ -11,7 +11,11 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:import-legacy": "tsx scripts/import-legacy.ts",
     "db:postgres": "docker compose up -d postgres",
-    "test": "vitest run"
+    "test": "vitest run",
+    "user:add": "tsx scripts/users.ts add",
+    "user:passwd": "tsx scripts/users.ts passwd",
+    "user:remove": "tsx scripts/users.ts remove",
+    "user:list": "tsx scripts/users.ts list"
   },
   "dependencies": {
     "kysely": "^0.29.9",
