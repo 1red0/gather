@@ -32,6 +32,8 @@ function rsvpNote(note: string): string {
   if (match) return t("removed plus-one {name}", { name: match[1] });
   match = /^plus-one renamed to (.+)$/.exec(note);
   if (match) return t("plus-one renamed to {name}", { name: match[1] });
+  if (note === "left a message") return t("left a message");
+  if (note === "removed their message") return t("removed their message");
   return note;
 }
 

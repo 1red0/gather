@@ -36,7 +36,12 @@ interface Invitation {
   /** A single guest, who may bring a plus-one, named here. */
   plus_one_allowed?: boolean;
   plus_one?: { id: number; name: string; menu_type: "standard" | "vegetarian" } | null;
+  /** The message they left the couple. */
+  message?: string | null;
 }
+
+/** Longest message a guest can leave (the server's MAX_RSVP_MESSAGE_LENGTH). */
+const MESSAGE_MAX = 1000;
 
 const CHILD_MENU_LABEL: Record<ChildMenu, string> = { child: "children's menu", standard: "standard menu", vegetarian: "vegetarian menu" };
 
@@ -108,6 +113,7 @@ export function RsvpForm() {
   const [bringsPlusOne, setBringsPlusOne] = useState<Answer | "">("");
   const [plusOneName, setPlusOneName] = useState("");
   const [plusOneMenu, setPlusOneMenu] = useState("standard");
+  const [message, setMessage] = useState("");
   // Guests who already answered see their answer first, and edit on request.
   const [editing, setEditing] = useState(false);
 
@@ -137,6 +143,7 @@ export function RsvpForm() {
         } else if (loaded.answered && loaded.plus_one_allowed) {
           setBringsPlusOne("no");
         }
+        setMessage(loaded.message ?? "");
         setEditing(!loaded.answered);
       })
       .catch((loadError) => setError((loadError as Error).message));
@@ -155,7 +162,7 @@ export function RsvpForm() {
     const answer = always ? "yes" : status;
     if (!answer || !invitation) return;
     const ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
-    const body: Record<string, unknown> = { status: answer, menus, ceremonies };
+    const body: Record<string, unknown> = { status: answer, menus, ceremonies, message: message.trim() || null };
     // Coming anywhere (the party or a ceremony): a plus-one and children come along to every place they said yes to.
     const anywhere = answer === "yes" || Object.values(ceremonies).includes("yes");
     body.children_menus = anywhere && bringsChildren === "yes" ? childMenus : [];
@@ -253,6 +260,12 @@ export function RsvpForm() {
             </ul>
           )}
         </div>
+        {invitation.message && (
+          <div className="rsvp-message-sent">
+            <p className="rsvp-answer-title">{t("Your message")}:</p>
+            <blockquote>{invitation.message}</blockquote>
+          </div>
+        )}
         <Places invitation={invitation} />
         {invitation.can_change ? (
           <div className="rsvp-change">
@@ -399,6 +412,20 @@ export function RsvpForm() {
 
       {comingAnywhere && ceremoniesOf(invitation).length > 0 && (invitation.plus_one_allowed || bringsChildren === "yes") && (
         <p className="field-hint rsvp-follow-hint">{t("Whoever comes with you joins you everywhere you said yes.")}</p>
+      )}
+
+      {(status || fixed) && (
+        <label className="form-field rsvp-message">
+          <span>{t("A message for the couple (optional)")}</span>
+          <textarea
+            name="message"
+            rows={3}
+            maxLength={MESSAGE_MAX}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder={t("Wishes, a question, anything you'd like us to know")}
+          />
+        </label>
       )}
 
       {error && <p className="form-error" role="alert">{error}</p>}

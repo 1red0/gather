@@ -178,7 +178,7 @@ async function insertGuest(db: Executor, values: NewGuestValues): Promise<Guest>
 async function saveGuest(db: Executor, guest: Guest): Promise<void> {
   // The RSVP link fields are managed by their own functions below.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id, rsvp_token, rsvp_responded_at, ...values } = guest;
+  const { id, rsvp_token, rsvp_responded_at, rsvp_message, ...values } = guest;
   await db
     .updateTable("guests")
     .set({
@@ -742,6 +742,8 @@ export interface Invitation {
   plus_one_allowed: boolean;
   /** The plus-one they named on this link (not listed in `guests`). */
   plus_one: { id: number; name: string; menu_type: MenuType } | null;
+  /** The message they left the couple with their answer. */
+  message: string | null;
 }
 
 export const NO_LINK_FOR_WEDDING_PARTY = "The bride, groom and godparents don't need an RSVP link";
@@ -846,6 +848,7 @@ async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invit
     children_menus: found.members.flatMap((guest) => guest.children_menus),
     plus_one_allowed: allowsPlusOne(found),
     plus_one: plusOne && { id: plusOne.id, name: plusOne.name, menu_type: plusOne.menu_type },
+    message: found.holder.rsvp_message,
   };
 }
 
@@ -936,6 +939,11 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
         .where("id", "=", found.holder.id)
         .execute();
     }
+    // Their message to the couple is kept on the guest who holds the link.
+    const messageChanged = response.message !== undefined && response.message !== found.holder.rsvp_message;
+    if (messageChanged) {
+      await trx.updateTable("guests").set({ rsvp_message: response.message ?? null }).where("id", "=", found.holder.id).execute();
+    }
     const holder = await getGuest(trx, found.holder.id);
     await applyRsvp(trx, holder, status);
     await trx.updateTable("guests").set({ rsvp_responded_at: Date.now() }).where("id", "in", ids).execute();
@@ -953,6 +961,7 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     const notes = [
       children?.length ? `${children.length} ${children.length === 1 ? "child" : "children"}` : null,
       plusOne.note,
+      messageChanged ? (response.message ? "left a message" : "removed their message") : null,
     ].filter(Boolean);
     const summary = `${holder.name} replied through their RSVP link: ${answer}${notes.map((note) => `; ${note}`).join("")}`;
     await recordGuestChange(trx, "update", before, [plusOne.addedId], holder.id, summary);

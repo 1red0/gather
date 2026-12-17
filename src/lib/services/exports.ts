@@ -56,7 +56,7 @@ export async function guestListCsv(db: DB): Promise<string> {
     return guests.find((other) => other.partner_id === guestId)?.name;
   };
   return toCsv(
-    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Children", "Children's menus", "Phone", "Gift (RON)", "Notes"],
+    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Children", "Children's menus", "Phone", "Gift (RON)", "Notes", "Guest's message"],
     guests.map((guest) => [
       guest.name,
       label(guest.guest_type),
@@ -72,6 +72,7 @@ export async function guestListCsv(db: DB): Promise<string> {
       guest.phone,
       guest.gift_amount,
       guest.notes,
+      guest.rsvp_message,
     ]),
   );
 }

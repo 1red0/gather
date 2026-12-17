@@ -471,5 +471,19 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("venues").dropColumn("fees").execute();
       },
     },
+
+    // Guests can leave the couple a message with their RSVP answer (kept on
+    // the guest who holds the link).
+    "2026_12_17_0015_rsvp_message": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("guests").addColumn("rsvp_message", "text").execute();
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("guests").dropColumn("rsvp_message").execute();
+      },
+    },
   };
 }

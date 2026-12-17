@@ -923,4 +923,12 @@ export const ro: Record<string, string> = {
   "Costs that fit no other category, such as rings, invitations, transport or the hairdresser.":
     "Costuri care nu intră în altă categorie, cum ar fi verighetele, invitațiile, transportul sau coaforul.",
   Expense: "Cheltuială",
+  // ---- Guest messages on the RSVP link ----------------------------------------
+  "A message for the couple (optional)": "Un mesaj pentru miri (opțional)",
+  "Wishes, a question, anything you'd like us to know": "Urări, o întrebare, orice vreți să ne spuneți",
+  "Your message": "Mesajul vostru",
+  "Their message": "Mesajul invitatului",
+  "Left with their RSVP answer. Only they can change it, on their link.": "Lăsat odată cu răspunsul la invitație. Doar invitatul îl poate schimba, din linkul său.",
+  "left a message": "a lăsat un mesaj",
+  "removed their message": "și-a șters mesajul",
 };
