@@ -1,0 +1,45 @@
+# Changelog
+
+Versions follow `MAJOR.MINOR.PATCH`: merging a PR into `main` raises the minor
+version, a `hotfix/…` branch the patch version, and a PR labelled `major` the
+major version. Each version has a tag and a GitHub Release with the merged PRs.
+
+## 1.0.0
+
+**Gather 1.0: the first stable release.** Everything needed to plan the
+wedding, from the guest list to the last payment, in one app.
+
+### Highlights
+
+- **Dashboard**: guests and RSVP answers (adults and children), who still needs
+  a seat, menu counts, the budget estimate, and the tasks and payments due next.
+  A "Who comes where" head count for the party and each ceremony.
+- **Guests**: types, sides, menus, tables, gifts and private notes; plus-ones
+  as linked guests; children with their own menus who count in every total;
+  one gift per couple; search, filters and CSV export.
+- **RSVP links**: a private link per invitation, no account needed. Guests
+  answer for the party and each ceremony, pick menus, name a plus-one and add
+  their children. Answers stay open until 30 days before the wedding.
+- **Event and venues**: the restaurant, the church and City Hall, each with its
+  date, time, address and map link; ceremony guest lists chosen per guest.
+- **Seating**: drag and drop (or tap on a phone) onto tables of 8 or 10, the
+  parents table and the wedding party table; seating plan as PDF or CSV.
+- **Budget**: costs from the restaurant, ceremony fees, vendors and other
+  expenses, with what is paid, what is owed and when; gifts against costs; RON
+  and EUR, and a PDF export with both.
+- **Vendors and to-do**: attire, decor, entertainment and photo/video with
+  payments and due dates; a task list with deadlines.
+- **History**: every change recorded, including RSVP answers, and undoable.
+- **Romanian and English** interface, built for phones (iOS Safari included).
+
+### Under the hood
+
+- Next.js 16, React 19, Node.js 26, TypeScript 7 type checking.
+- SQLite locally, PostgreSQL (Neon) in production, one code path for both.
+- CI on every PR and merge: lint, typecheck, build, and the test suite on
+  SQLite and PostgreSQL, with downloadable test reports.
+- Daily Dependabot updates, automatic versions, tags and releases.
+
+## 0.1.0
+
+First tagged version: everything built before versioning started.
