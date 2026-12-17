@@ -86,7 +86,7 @@ describe("one gift per couple", () => {
     expect(await getGuest(nasa.id)).toMatchObject({ gift_amount: null });
     expect((await patchGuest(nasa.id, { gift_amount: 5 })).status).toBe(422);
 
-    const mara = await addGuest({ name: "Mara Pop", gift_amount: 400, plus_one_allowed: true });
+    const mara = await addGuest({ name: "Mara Pop", gift_amount: 400 });
     const { token } = (await call("rsvpLink", "POST", { params: { id: String(mara.id) } })).body as { token: string };
     const answer = await call("publicRsvp", "POST", { params: { token }, body: { status: "yes", menus: {}, plus_one: { name: "Vlad Ionescu", menu_type: "standard" } } });
     const vladId = (answer.body.plus_one as Rec).id;

@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/client/format";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
+import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { LanguageSwitch } from "./Language";
 
 interface InvitedGuest {
@@ -28,23 +29,22 @@ interface Invitation {
   places?: InvitationPlace[];
   /** Their answer for each ceremony on the invitation. */
   ceremony_answers?: Partial<Record<Ceremony, Answer | null>>;
-  /** The couple invited children along; they say how many. */
-  children_allowed?: boolean;
+  /** Children coming: what the couple entered, or the guests' own answer. */
   children_count?: number;
-  /** A single guest who may bring a plus-one, named here. */
+  /** Each child's menu, one per child. */
+  children_menus?: ChildMenu[];
+  /** A single guest, who may bring a plus-one, named here. */
   plus_one_allowed?: boolean;
   plus_one?: { id: number; name: string; menu_type: "standard" | "vegetarian" } | null;
 }
 
-/** Most children one invitation can bring (the server's limit too). */
-const MAX_CHILDREN = 10;
-/** Keeps only digits, at most two of them. */
-const digitsOnly = (value: string) => value.replace(/\D/g, "").slice(0, 2);
-/** A whole number of children from 1 to MAX_CHILDREN, or null. */
-function childrenNumber(value: string): number | null {
-  if (!/^\d+$/.test(value)) return null;
-  const count = Number(value);
-  return count >= 1 && count <= MAX_CHILDREN ? count : null;
+const CHILD_MENU_LABEL: Record<ChildMenu, string> = { child: "children's menu", standard: "standard menu", vegetarian: "vegetarian menu" };
+
+/** "2 children: children's menu, vegetarian menu". */
+function childrenSummary(invitation: Invitation): string {
+  const count = invitation.children_count ?? 0;
+  const menus = resizeMenus(invitation.children_menus ?? [], count).map((menu) => t(CHILD_MENU_LABEL[menu]));
+  return `${tn(count, "{n} child", "{n} children")}: ${menus.join(", ")}`;
 }
 
 /** At least a first and a last name. */
@@ -104,7 +104,7 @@ export function RsvpForm() {
   const [menus, setMenus] = useState<Record<number, string>>({});
   const [saving, setSaving] = useState(false);
   const [bringsChildren, setBringsChildren] = useState<Answer | "">("");
-  const [children, setChildren] = useState("");
+  const [childMenus, setChildMenus] = useState<ChildMenu[]>([]);
   const [bringsPlusOne, setBringsPlusOne] = useState<Answer | "">("");
   const [plusOneName, setPlusOneName] = useState("");
   const [plusOneMenu, setPlusOneMenu] = useState("standard");
@@ -124,10 +124,10 @@ export function RsvpForm() {
         }
         setMenus(Object.fromEntries(loaded.guests.map((guest) => [guest.id, guest.menu_type])));
         // The count the couple entered (or the guest's last answer) is filled in; the guest can change it.
-        if (loaded.children_allowed && loaded.children_count) {
+        if (loaded.children_count) {
           setBringsChildren("yes");
-          setChildren(String(loaded.children_count));
-        } else if (loaded.answered && loaded.children_allowed) {
+          setChildMenus(resizeMenus(loaded.children_menus ?? [], loaded.children_count));
+        } else if (loaded.answered) {
           setBringsChildren("no");
         }
         if (loaded.plus_one) {
@@ -142,6 +142,12 @@ export function RsvpForm() {
       .catch((loadError) => setError((loadError as Error).message));
   }, [token]);
 
+  /** "Yes" starts at one child (or what was there); "No" brings none. */
+  function chooseChildren(answer: Answer) {
+    setBringsChildren(answer);
+    if (answer === "yes" && childMenus.length === 0) setChildMenus(["child"]);
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault();
     // The couple and godparents always attend; they only choose menus.
@@ -150,7 +156,7 @@ export function RsvpForm() {
     if (!answer || !invitation) return;
     const ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
     const body: Record<string, unknown> = { status: answer, menus, ceremonies };
-    if (invitation.children_allowed) body.children = answer === "yes" && bringsChildren === "yes" ? (childrenNumber(children) ?? 0) : 0;
+    body.children_menus = answer === "yes" && bringsChildren === "yes" ? childMenus : [];
     if (invitation.plus_one_allowed) {
       body.plus_one = answer === "yes" && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;
     }
@@ -233,13 +239,9 @@ export function RsvpForm() {
                   {guest.name} · {guest.menu_type === "vegetarian" ? t("Vegetarian menu") : t("Standard menu")}
                 </li>
               ))}
-              {invitation.children_allowed && (
-                <li>
-                  {invitation.children_count
-                    ? tn(invitation.children_count, "{n} child", "{n} children")
-                    : t("No children")}
-                </li>
-              )}
+              <li>
+                {invitation.children_count ? childrenSummary(invitation) : t("No children")}
+              </li>
             </ul>
           )}
         </div>
@@ -364,35 +366,19 @@ export function RsvpForm() {
         </fieldset>
       )}
 
-      {status === "yes" && invitation.children_allowed && (
+      {status === "yes" && (
         <fieldset className="rsvp-children">
           <legend>{t("Are you bringing children?")}</legend>
           <div className="rsvp-choice is-compact">
             {(["yes", "no"] as const).map((answer) => (
               <label key={answer} className={bringsChildren === answer ? "is-checked" : undefined}>
-                <input type="radio" name="children" value={answer} checked={bringsChildren === answer} onChange={() => setBringsChildren(answer)} required />
+                <input type="radio" name="children" value={answer} checked={bringsChildren === answer} onChange={() => chooseChildren(answer)} required />
                 <span>{answer === "yes" ? t("Yes") : t("No")}</span>
               </label>
             ))}
           </div>
           {bringsChildren === "yes" && (
-            <label className="form-field">
-              <span>{t("How many children?")}</span>
-              <input
-                type="text"
-                name="children_count"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                autoComplete="off"
-                maxLength={2}
-                required
-                value={children}
-                onChange={(event) => setChildren(digitsOnly(event.target.value))}
-              />
-              {children !== "" && childrenNumber(children) === null && (
-                <small className="field-hint">{t("Please enter a number from 1 to {max}.", { max: MAX_CHILDREN })}</small>
-              )}
-            </label>
+            <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={1} label={t("How many children?")} idPrefix="rsvp-children" />
           )}
         </fieldset>
       )}
@@ -405,7 +391,7 @@ export function RsvpForm() {
           saving ||
           (!fixed && (!status || ceremoniesOf(invitation).some((kind) => !ceremonyAnswers[kind]))) ||
           (status === "yes" && invitation.plus_one_allowed && (!bringsPlusOne || (bringsPlusOne === "yes" && !FULL_NAME.test(plusOneName.trim())))) ||
-          (status === "yes" && invitation.children_allowed && (!bringsChildren || (bringsChildren === "yes" && childrenNumber(children) === null)))
+          (status === "yes" && (!bringsChildren || (bringsChildren === "yes" && childMenus.length === 0)))
         }
       >
         {saving ? t("Sending...") : t("Send my answer")}

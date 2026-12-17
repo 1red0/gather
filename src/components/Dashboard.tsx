@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
-import { childrenOf, seatsFor } from "@/lib/client/seating";
+import { childrenOf, describeChildMenus, menuCounts, seatsFor } from "@/lib/client/seating";
 import { daysUntil, dueLabel, formatDate } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
@@ -33,13 +33,11 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const assigned = guests.filter((guest) => guest.table_id != null);
   const tableIds = new Set(tables.map((table) => table.id));
   const needsTable = confirmed.filter((guest) => !tableIds.has(guest.table_id));
-  const menuCounts = {
-    standard: confirmed.filter((guest) => guest.menu_type === "standard").length,
-    vegetarian: confirmed.filter((guest) => guest.menu_type === "vegetarian").length,
-  };
+  // Menus for everyone who confirmed, their children's included.
+  const menus = menuCounts(confirmed);
   // Children are not on the list but come with their guest and take seats.
   const childrenComing = confirmed.reduce((sum, guest) => sum + childrenOf(guest), 0);
-  const withChildren = guests.filter((guest) => childrenOf(guest) > 0 || guest.children_allowed).sort((a, b) => childrenOf(b) - childrenOf(a) || String(a.name).localeCompare(String(b.name)));
+  const withChildren = guests.filter((guest) => childrenOf(guest) > 0).sort((a, b) => childrenOf(b) - childrenOf(a) || String(a.name).localeCompare(String(b.name)));
   const report = buildExpenseReport(data, formatMoney);
   const maxCost = Math.max(1, ...report.categories.map((category) => category.amount));
   const yesShare = guests.length ? (confirmed.length / guests.length) * 100 : 0;
@@ -172,9 +170,10 @@ function DashboardContent({ data }: { data: PlannerData }) {
           </div>
           <p className="menu-counts-label">{t("Confirmed menu counts")}</p>
           <div className="mix-list">
-            <div className="mix-row"><span>{t("Standard menu")}</span><strong>{menuCounts.standard}</strong></div>
-            <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{menuCounts.vegetarian}</strong></div>
-            <div className="mix-row"><span>{t("Children")}</span><strong>{childrenComing}</strong></div>
+            <div className="mix-row"><span>{t("Standard menu")}</span><strong>{menus.standard}</strong></div>
+            <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{menus.vegetarian}</strong></div>
+            <div className="mix-row"><span>{t("Children's menu")}</span><strong>{menus.child}</strong></div>
+            <div className="mix-row"><span>{t("Children coming")}</span><strong>{childrenComing}</strong></div>
             <div className="mix-row"><span>{t("Seats for confirmed guests")}</span><strong>{confirmed.length + childrenComing}</strong></div>
           </div>
           {withChildren.length > 0 && (
@@ -186,8 +185,9 @@ function DashboardContent({ data }: { data: PlannerData }) {
                     <span>
                       {guest.name}
                       {guest.rsvp_status !== "yes" && <small className="cell-muted"> · {t(guest.rsvp_status === "no" ? "No" : "Awaiting reply")}</small>}
+                      <small className="cell-muted"> · {describeChildMenus(guest)}</small>
                     </span>
-                    <strong>{childrenOf(guest) || t("none yet")}</strong>
+                    <strong>{childrenOf(guest)}</strong>
                   </div>
                 ))}
               </div>

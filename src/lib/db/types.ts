@@ -44,11 +44,13 @@ export interface GuestsTable {
   church_answer: ColumnType<CeremonyAnswer | null, CeremonyAnswer | null | undefined, CeremonyAnswer | null>;
   /** The guest's own answer for City Hall (null: no answer yet). */
   city_hall_answer: ColumnType<CeremonyAnswer | null, CeremonyAnswer | null | undefined, CeremonyAnswer | null>;
-  /** The couple lets this guest bring children (they are asked how many on the RSVP link). */
+  /** No longer used: every guest may bring children (kept for older history entries). */
   children_allowed: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
   /** Children coming with this guest: not on the list, but they take seats. */
   children_count: ColumnType<number, number | undefined, number>;
-  /** A single guest who may name a plus-one on their RSVP link. */
+  /** JSON list of each child's menu ("child", "standard", "vegetarian"); as long as children_count. */
+  children_menus: ColumnType<string | null, string | null | undefined, string | null>;
+  /** No longer used: every single guest may name a plus-one (kept for older history entries). */
   plus_one_allowed: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
   /** This plus-one was added by their guest through the RSVP link. */
   added_by_rsvp: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;

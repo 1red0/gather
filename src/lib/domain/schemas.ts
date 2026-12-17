@@ -3,6 +3,8 @@ import { z } from "zod";
 import {
   ATTIRE_TYPES,
   CEREMONIES,
+  CHILD_MENU_TYPES,
+  MAX_CHILDREN,
   CEREMONY_ANSWERS,
   DECORATION_TYPES,
   DRINKS_PRICE_MODES,
@@ -64,9 +66,9 @@ function updateShape<T extends z.ZodRawShape>(shape: T) {
 // Guests
 // ---------------------------------------------------------------------------
 
-/** Children one invitation may bring. */
-export const MAX_CHILDREN = 10;
 const childrenCount = z.number().int().min(0).max(MAX_CHILDREN);
+/** One menu per child; its length is the number of children. */
+const childrenMenus = z.array(z.enum(CHILD_MENU_TYPES)).max(MAX_CHILDREN);
 
 /** A first and a last name at least: the couple needs the plus-one's full name. */
 export const fullNameSchema = z
@@ -96,17 +98,13 @@ export const guestCreateSchema = z
     /** Left out: the couple and godparents attend, others don't. */
     attends_church: z.boolean().optional(),
     attends_city_hall: z.boolean().optional(),
-    children_allowed: z.boolean().default(false),
-    children_count: childrenCount.default(0),
-    plus_one_allowed: z.boolean().default(false),
+    children_count: childrenCount.optional(),
+    children_menus: childrenMenus.optional(),
     partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
   })
   .superRefine((guest, ctx) => {
     if (!guest.plus_one && guest.partner_id !== null) {
       ctx.addIssue({ code: "custom", message: "partner_id must be null when plus_one is false" });
-    }
-    if (guest.children_count > 0 && !guest.children_allowed) {
-      ctx.addIssue({ code: "custom", message: "Allow children for this guest before counting them" });
     }
     if (isCoupleType(guest.guest_type) !== (guest.guest_side === "none")) {
       ctx.addIssue({
@@ -126,9 +124,8 @@ export const guestUpdateSchema = z.strictObject({
   gift_amount: z.number().finite().min(0).nullish(),
   attends_church: z.boolean().optional(),
   attends_city_hall: z.boolean().optional(),
-  children_allowed: z.boolean().optional(),
   children_count: childrenCount.optional(),
-  plus_one_allowed: z.boolean().optional(),
+  children_menus: childrenMenus.optional(),
 });
 
 /** A guest's own answer through their RSVP link. */
@@ -141,10 +138,12 @@ export const invitationResponseSchema = z.strictObject({
     .default({}),
   /** Menu choice per guest ID on the invitation. */
   menus: z.record(z.string().regex(/^\d+$/), z.enum(MENU_TYPES)).default({}),
-  /** Children coming along, when the invitation allows children; left out, it stays as it was. */
+  /** Children coming along; left out, it stays as it was. */
   children: childrenCount.optional(),
+  /** Each child's menu; its length is the number of children (then `children` may be left out). */
+  children_menus: childrenMenus.optional(),
   /**
-   * The plus-one a single guest brings, when the invitation allows one:
+   * The plus-one a single guest brings:
    * their full name and menu, or null for none. Left out, it stays as it was.
    */
   plus_one: z

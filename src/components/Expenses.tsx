@@ -121,7 +121,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           n: report.confirmedCount,
         })}
         {report.childrenCount > 0 &&
-          ` ${tn(report.childrenCount, "{n} child coming with them gets a children's menu (no drinks).", "{n} children coming with them get a children's menu (no drinks).")}`}
+          ` ${tn(report.childrenCount, "{n} child comes with them and is counted at the menu their parents chose (no drinks).", "{n} children come with them and are counted at the menus their parents chose (no drinks).")}`}
       </p>
       <p className={`exchange-rate-status${exchangeRate.source === "Fallback" ? " is-fallback" : ""}`} aria-live="polite">
         {rateNote}

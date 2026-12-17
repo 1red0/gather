@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { activeFilterCount, applyFilters, LIST_FILTERS, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
+import { describeChildMenus } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { t, tn, tServer } from "@/lib/i18n";
 
@@ -50,14 +51,12 @@ function CeremoniesCell({ guest }: { guest: ApiRecord }) {
   );
 }
 
-/** Children coming (or allowed) and a plus-one the guest may name or named on their link. */
+/** Children coming, and whether this plus-one was named on their guest's RSVP link. */
 function GuestExtras({ guest }: { guest: ApiRecord }) {
   const children = Number(guest.children_count ?? 0);
   const tags: Array<[string, string]> = [];
-  if (children > 0) tags.push(["tag-children", tn(children, "+{n} child", "+{n} children")]);
-  else if (guest.children_allowed) tags.push(["", t("Children allowed")]);
+  if (children > 0) tags.push(["tag-children", `${tn(children, "+{n} child", "+{n} children")} · ${describeChildMenus(guest)}`]);
   if (guest.added_by_rsvp) tags.push(["", t("Named on the RSVP link")]);
-  else if (guest.plus_one_allowed && guest.partner_id == null && !guest.partner_label) tags.push(["", t("May bring a plus-one")]);
   if (!tags.length) return null;
   return (
     <span className="guest-extras">

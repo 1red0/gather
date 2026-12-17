@@ -1,4 +1,5 @@
 import type { GuestRow } from "@/lib/db/types";
+import { CHILD_MENU_TYPES, childMenusFor, type ChildMenu } from "@/lib/domain/enums";
 import type { CeremonyAnswer, GuestSide, GuestType, MenuType, RsvpStatus } from "@/lib/domain/enums";
 
 /** A guest as returned by the API. */
@@ -27,14 +28,22 @@ export interface Guest {
   church_answer: CeremonyAnswer | null;
   /** Their answer for City Hall; null until they answer. */
   city_hall_answer: CeremonyAnswer | null;
-  /** May bring children; they say how many on the RSVP link. */
-  children_allowed: boolean;
   /** Children coming with this guest: not guests on the list, but seats. */
   children_count: number;
-  /** A single guest who may name a plus-one on their RSVP link. */
-  plus_one_allowed: boolean;
+  /** Each child's menu, one per child. */
+  children_menus: ChildMenu[];
   /** This plus-one was named by their guest on the RSVP link. */
   added_by_rsvp: boolean;
+}
+
+function parseChildMenus(value: string | null | undefined): ChildMenu[] {
+  if (!value) return [];
+  try {
+    const list: unknown = JSON.parse(value);
+    return Array.isArray(list) ? list.map((menu) => (CHILD_MENU_TYPES.includes(menu) ? menu : "child")) : [];
+  } catch {
+    return [];
+  }
 }
 
 /** Seats a guest takes: themselves and any children they bring. */
@@ -59,9 +68,8 @@ export function toGuest(row: GuestRow): Guest {
     attends_city_hall: Boolean(row.attends_city_hall),
     church_answer: row.church_answer ?? null,
     city_hall_answer: row.city_hall_answer ?? null,
-    children_allowed: Boolean(row.children_allowed),
     children_count: Number(row.children_count ?? 0),
-    plus_one_allowed: Boolean(row.plus_one_allowed),
+    children_menus: childMenusFor(Number(row.children_count ?? 0), parseChildMenus(row.children_menus)),
     added_by_rsvp: Boolean(row.added_by_rsvp),
   };
 }
