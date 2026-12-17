@@ -8,6 +8,8 @@ export default defineConfig({
   resolve: { alias: { "@": path.resolve(import.meta.dirname, "src") } },
   test: {
     environment: "node",
+    // e2e/ holds the Playwright tests (pnpm test:e2e).
+    include: ["tests/**/*.test.ts"],
     setupFiles: ["tests/setup.ts"],
     // Tests share one database, so run files one after another.
     fileParallelism: false,

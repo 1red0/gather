@@ -14,6 +14,7 @@
     "db:restore": "tsx scripts/restore.ts",
     "db:postgres": "docker compose up -d postgres",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "user:add": "tsx scripts/users.ts add",
     "user:passwd": "tsx scripts/users.ts passwd",
     "user:remove": "tsx scripts/users.ts remove",
@@ -33,6 +34,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
