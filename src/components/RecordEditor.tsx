@@ -15,6 +15,7 @@ import {
 } from "@/lib/client/resources";
 import { t, tServer } from "@/lib/i18n";
 
+import { GuestCombobox } from "./GuestCombobox";
 import { useToast } from "./Toast";
 
 type Values = Record<string, string | boolean>;
@@ -153,7 +154,6 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   const [plusOne, setPlusOne] = useState<Values>({});
   // Existing guest without a partner: pick one or add one.
   const [partnerGuestId, setPartnerGuestId] = useState("");
-  const [partnerSearch, setPartnerSearch] = useState("");
   const [newPartner, setNewPartner] = useState<Values>({});
   // Existing couple: edit the other half alongside.
   const partner = isGuests && record ? findPartner(record, records) : undefined;
@@ -164,11 +164,6 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   }));
 
   const candidates = isGuests && record && !partner ? pairingCandidates(record, records) : [];
-  const filteredCandidates = candidates
-    .filter((guest) => guest.name.toLowerCase().includes(partnerSearch.trim().toLowerCase()))
-    .sort((a, b) => a.name.localeCompare(b.name));
-  // A single search match is picked automatically.
-  const effectivePartnerId = partnerGuestId || (partnerSearch.trim() && filteredCandidates.length === 1 ? String(filteredCandidates[0].id) : "");
   const [partnerMode, setPartnerMode] = useState<"existing" | "new">(candidates.length ? "existing" : "new");
 
   useEffect(() => {
@@ -259,8 +254,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     try {
       const payload = buildPayload();
       if (editing && isGuests && !partner) {
-        if (partnerMode === "existing" && effectivePartnerId) {
-          await api(`/api/v1/guests/${record.id}/partner`, { method: "PATCH", body: { partner_guest_id: Number(effectivePartnerId) } });
+        if (partnerMode === "existing" && partnerGuestId) {
+          await api(`/api/v1/guests/${record.id}/partner`, { method: "PATCH", body: { partner_guest_id: Number(partnerGuestId) } });
         } else if (partnerMode === "new" && String(newPartner.name ?? "").trim()) {
           await api(`/api/v1/guests/${record.id}/partner`, { method: "PATCH", body: { new_partner: personPayload(newPartner) } });
         }
@@ -408,32 +403,13 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
                 ))}
               </div>
               {partnerMode === "existing" ? (
-                <div className="partner-picker">
-                  <label className="form-field">
-                    <span>{t("Find a guest")}</span>
-                    <input
-                      type="search"
-                      placeholder={t("Type a name…")}
-                      value={partnerSearch}
-                      onChange={(event) => {
-                        setPartnerSearch(event.target.value);
-                        setPartnerGuestId("");
-                      }}
-                    />
-                  </label>
-                  <label className="form-field">
-                    <span>{t("Plus-one")}</span>
-                    <select value={effectivePartnerId} onChange={(event) => setPartnerGuestId(event.target.value)}>
-                      <option value="">
-                        {filteredCandidates.length ? t("Choose ({n})", { n: filteredCandidates.length }) : t("No matching guest")}
-                      </option>
-                      {filteredCandidates.map((guest) => (
-                        <option key={guest.id} value={guest.id}>{guest.name}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <p className="field-hint">{t("Only guests who are not paired yet are listed.")}</p>
-                </div>
+                <GuestCombobox
+                  label={t("Plus-one")}
+                  guests={candidates}
+                  value={partnerGuestId}
+                  onChange={setPartnerGuestId}
+                  hint={t("Only guests who are not paired yet are listed.")}
+                />
               ) : (
                 <NewPartnerFields values={newPartner} onChange={(name, value) => setNewPartner((current) => ({ ...current, [name]: value }))} />
               )}
