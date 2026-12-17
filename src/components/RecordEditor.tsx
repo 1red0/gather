@@ -197,6 +197,10 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
   const tableValue = special ? String(weddingPartyTable?.id ?? "") : String(values.table_id ?? "");
   const bringsPlusOne = !editing && isGuests && (couple || Boolean(values.plus_one));
   // Only a single guest names a plus-one on their link (or one who already did).
+  // A pair gives one gift, recorded on the guest who brings the plus-one.
+  const giftHolder = isGuests && record && partner && !isCouple(record.guest_type) && record.partner_id == null ? partner : undefined;
+  const pairingNow = editing && isGuests && !partner && ((partnerMode === "existing" && Boolean(partnerGuestId)) || (partnerMode === "new" && Boolean(String(newPartner.name ?? "").trim())));
+  const pickedPartner = partnerMode === "existing" && partnerGuestId ? records.find((item) => String(item.id) === partnerGuestId) : undefined;
   const canAllowPlusOne = isGuests && !special && !bringsPlusOne && (!partner || Boolean(partner.added_by_rsvp));
 
   // ---- Derived table rules ------------------------------------------------
@@ -241,16 +245,25 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (isGuests && field.name === "guest_side" && couple) return "none";
     if (isGuests && field.name === "plus_one") return bringsPlusOne;
     if (isGuests && CEREMONY_FIELDS.has(field.name) && special) return true;
+    if (isGuests && field.name === "gift_amount" && giftHolder) return "";
     if (isGuests && field.name === "children_count") return values.children_allowed ? values.children_count ?? "" : "0";
     if (isGuests && field.name === "plus_one_allowed") return canAllowPlusOne && Boolean(values.plus_one_allowed);
     if (config.key === "tables" && field.name === "capacity") return String(fixedCapacity);
     return values[field.name] ?? "";
   }
 
+  function giftHint(): string | undefined {
+    if (giftHolder) return t("A couple gives one gift: it is recorded on {name}, who brings them. Unlink them to record a separate gift.", { name: giftHolder.name });
+    if (partner && !isCouple(record?.guest_type)) return t("The gift of the couple ({name} included).", { name: partner.name });
+    if (pickedPartner?.gift_amount != null) return t("{name}'s gift will be added to this one when you save.", { name: pickedPartner.name });
+    return undefined;
+  }
+
   function isDisabled(field: FieldConfig): boolean {
     if (isGuests && field.name === "guest_side") return couple;
     if (isGuests && field.name === "guest_type") return editing && isCouple(record?.guest_type);
     if (isGuests && field.name === "table_id") return special;
+    if (isGuests && field.name === "gift_amount") return Boolean(giftHolder);
     if (isGuests && field.name === "plus_one") return couple;
     if (isGuests && CEREMONY_FIELDS.has(field.name)) return special;
     if (config.key === "tables" && field.name === "capacity") return true;
@@ -272,6 +285,8 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     if (bringsPlusOne) {
       payload.partner = personPayload(plusOne);
     }
+    // The plus-one's gift is the pair's, kept on their guest.
+    if (giftHolder) delete payload.gift_amount;
     if (isGuests) payload.children_count = values.children_allowed ? Number.parseInt(String(values.children_count ?? ""), 10) || 0 : 0;
     return payload;
   }
@@ -282,6 +297,14 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
     setError(null);
     try {
       const payload = buildPayload();
+      if (pairingNow) {
+        // Pairing adds the plus-one's gift to this guest's: save a changed amount first, then leave it alone.
+        const gift = payload.gift_amount ?? null;
+        if (gift !== (record.gift_amount == null ? null : Number(record.gift_amount))) {
+          await api(`${config.endpoint}/${record.id}`, { method: "PATCH", body: { gift_amount: gift } });
+        }
+        delete payload.gift_amount;
+      }
       if (editing && isGuests && !partner) {
         if (partnerMode === "existing" && partnerGuestId) {
           await api(`/api/v1/guests/${record.id}/partner`, { method: "PATCH", body: { partner_guest_id: Number(partnerGuestId) } });
@@ -415,7 +438,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
             ) : (
             <Control
               key={field.name}
-              field={field}
+              field={isGuests && field.name === "gift_amount" ? { ...field, hint: giftHint() } : field}
               value={effectiveValue(field)}
               onChange={(value) => setValue(field.name, value)}
               choices={choicesFor(field)}
