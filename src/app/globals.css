@@ -653,42 +653,15 @@ h1 { font-size: 38px; line-height: 1.1; }
   .login-card, .rsvp-card { padding: 26px 20px 22px; }
 }
 
-/* ---------------------------------------------------------------- Print (seating plan) */
-.print-plan { display: none; }
-
+/* ---------------------------------------------------------------- Print */
+/* The seating plan and the budget are exported as PDF files; a printed page
+   only drops the navigation and buttons. */
 @media print {
   @page { size: A4; margin: 14mm 12mm; }
   body { background: #fff; color: #000; font-size: 11pt; }
   .sidebar, .mobile-bar, .nav-backdrop, .no-print, .toast { display: none !important; }
   .app-shell { display: block; }
   .page-content { width: 100%; padding: 0; }
-  .seating-layout { display: block; }
-  .table-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
-  .seat-table { break-inside: avoid; box-shadow: none; }
-  .party-chip { padding: 3px 0; border: 0; background: none; }
-  .seat-dots { display: none; }
-
-  /* Seating: print the paper version instead of the interactive plan. */
-  .seating-page > :not(.print-plan) { display: none !important; }
-  .print-plan { display: block; color: #000; }
-  .print-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding-bottom: 8px; border-bottom: 2px solid #000; }
-  .print-header h1 { margin: 0; font-size: 22pt; }
-  .print-header p { margin: 4px 0 0; font-size: 10.5pt; }
-  .print-header p::first-letter { text-transform: uppercase; }
-  .print-date { color: #555; font-size: 9pt !important; white-space: nowrap; }
-  .print-summary { margin: 8px 0 12px; font-size: 10pt; }
-  .print-tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .print-table { break-inside: avoid; padding: 8px 10px; border: 1px solid #999; border-radius: 6px; }
-  .print-table h2 { margin: 0; font: 700 12.5pt/1.2 var(--display); }
-  .print-table-type, .print-table-menus { margin: 2px 0 0; color: #444; font-size: 8.5pt; }
-  .print-table ol { margin: 6px 0 4px; padding-left: 20px; font-size: 10pt; line-height: 1.35; }
-  .print-table-menus { padding-top: 4px; border-top: 1px solid #ddd; }
-  .print-veg { color: #2f6b2f; font-size: 8pt; font-weight: 700; }
-  .print-mark { font-weight: 700; }
-  .print-unseated { break-inside: avoid; margin-top: 12px; padding: 8px 10px; border: 1px dashed #999; border-radius: 6px; font-size: 10pt; }
-  .print-unseated h2 { margin: 0 0 4px; font-size: 11pt; }
-  .print-unseated p { margin: 0; }
-  .print-legend { margin: 8px 0 0; color: #444; font-size: 8.5pt; }
 }
 
 @media (prefers-reduced-motion: reduce) {

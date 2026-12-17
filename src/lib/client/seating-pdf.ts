@@ -1,0 +1,336 @@
+/**
+ * The seating plan as a PDF file, laid out for A4 paper in the app's look:
+ * a summary, one card per occupied table (numbered guests, vegetarian menus,
+ * who has not replied yet), who still has no table, and an A–Z list of
+ * guests with their table for finding a seat at the venue.
+ *
+ * Built in the browser with pdf-lib from the same guests and tables the
+ * Seating page shows, in the chosen language.
+ */
+import type { ApiRecord } from "@/lib/client/api";
+import { choiceLabel } from "@/lib/client/resources";
+import { buildParties, type Party } from "@/lib/client/seating";
+import { locale, t, tn } from "@/lib/i18n";
+
+import {
+  CONTENT_BOTTOM,
+  CONTENT_WIDTH,
+  COLORS,
+  MARGIN,
+  PAGE_HEIGHT,
+  clean,
+  createPdf,
+  downloadPdfFile,
+  loadPdfFonts,
+  type PdfFonts,
+  type PdfWriter,
+} from "./pdf-kit";
+
+export interface SeatingPdfInput {
+  tables: ApiRecord[];
+  guests: ApiRecord[];
+  /** "Saturday, 12 September 2027 at 17:00 · Restaurant, Street 1", when known. */
+  eventLine?: string | null;
+  /** YYYY-MM-DD. */
+  generatedOn: string;
+}
+
+export interface SeatedTable {
+  table: ApiRecord;
+  title: string;
+  guests: ApiRecord[];
+}
+
+/** What the PDF shows: who sits where, leaving out guests who declined. */
+export function seatingSummary(tables: ApiRecord[], guests: ApiRecord[]) {
+  const parties = buildParties(guests);
+  const attending = (party: Party) => party.members.filter((member) => member.rsvp_status !== "no");
+  const seated: SeatedTable[] = [...tables]
+    .sort((a, b) => a.id - b.id)
+    .map((table) => ({
+      table,
+      title: tableTitle(table),
+      guests: parties.filter((party) => party.tableId === table.id).flatMap(attending),
+    }))
+    .filter((entry) => entry.guests.length > 0);
+  const unseated = parties.filter((party) => party.tableId == null && !party.declined).flatMap(attending);
+  return { seated, unseated };
+}
+
+const tableTitle = (table: ApiRecord) =>
+  table.name ? `${t("Table {id}", { id: table.id })} · ${clean(table.name)}` : t("Table {id}", { id: table.id });
+
+const isVeg = (guest: ApiRecord) => guest.menu_type === "vegetarian";
+const isPending = (guest: ApiRecord) => guest.rsvp_status === "pending";
+const menus = (guests: ApiRecord[]) => {
+  const veg = guests.filter(isVeg).length;
+  return t("{standard} standard, {veg} vegetarian menus", { standard: guests.length - veg, veg });
+};
+const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
+
+/**
+ * Places blocks in side-by-side columns and moves on to a new page when they
+ * are full. In order (the A–Z list) a column is filled before the next one,
+ * so it reads down; balanced (the table cards) each block goes into the
+ * column with the most room left, so cards sit side by side by number.
+ */
+class ColumnFlow {
+  column = 0;
+  top: number;
+  /** Where the next block starts in each column. */
+  ys: number[];
+  /** The lowest point used on the current page. */
+  lowest: number;
+  readonly width: number;
+
+  constructor(
+    readonly w: PdfWriter,
+    readonly options: { columns: number; gap: number; balanced: boolean },
+  ) {
+    this.top = this.lowest = w.y;
+    this.ys = Array.from({ length: options.columns }, () => w.y);
+    this.width = (CONTENT_WIDTH - options.gap * (options.columns - 1)) / options.columns;
+  }
+
+  get x() {
+    return MARGIN + this.column * (this.width + this.options.gap);
+  }
+
+  /** Room left in this column. */
+  get space() {
+    return this.ys[this.column] - CONTENT_BOTTOM;
+  }
+
+  get atTop() {
+    return this.ys[this.column] === this.top;
+  }
+
+  /** Room in an empty column of a new page. */
+  static readonly pageHeight = PAGE_HEIGHT - MARGIN - CONTENT_BOTTOM;
+
+  /** Balanced: moves to the column with the most room left. */
+  pick() {
+    if (!this.options.balanced) return;
+    this.column = this.ys.indexOf(Math.max(...this.ys));
+  }
+
+  /** Reserves `height` points; returns the top of the block. */
+  take(height: number) {
+    const top = this.ys[this.column];
+    this.ys[this.column] -= height;
+    this.lowest = Math.min(this.lowest, this.ys[this.column]);
+    return top;
+  }
+
+  newPage() {
+    this.w.newPage();
+    this.top = this.lowest = this.w.y;
+    this.ys = this.ys.map(() => this.w.y);
+    this.column = 0;
+  }
+
+  /** Closes this column and moves on: the next one, or a new page. */
+  next() {
+    this.ys[this.column] = CONTENT_BOTTOM;
+    if (this.options.balanced) this.pick();
+    else this.column++;
+    if (this.column >= this.options.columns || this.space <= 0) this.newPage();
+  }
+
+  /** Continues the page below the lowest block. */
+  finish() {
+    this.w.y = this.lowest;
+  }
+}
+
+// Table card measurements, in points.
+const CARD = {
+  header: 24,
+  sub: 15,
+  padTop: 5,
+  padBottom: 6,
+  footer: 18,
+  line: 12.5,
+  size: 9,
+  numberWidth: 18,
+  padX: 9,
+  gap: 10,
+};
+
+function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
+  const flow = new ColumnFlow(w, { columns: 2, gap: 14, balanced: true });
+  const { regular, bold } = w;
+  const tagSize = 6.5;
+  const vegWidth = bold.widthOfTextAtSize(t("veg"), tagSize) + 6;
+  const nameWidth = flow.width - CARD.padX * 2 - CARD.numberWidth - vegWidth - 14;
+
+  for (const entry of seated) {
+    const capacity = Number(entry.table.capacity);
+    const rows = entry.guests.map((guest, index) => {
+      const lines = w.wrap(clean(guest.name), regular, CARD.size, nameWidth);
+      return { guest, number: index + 1, lines, height: lines.length * CARD.line };
+    });
+    const sum = (from: number, to: number) => rows.slice(from, to).reduce((total, row) => total + row.height, 0);
+
+    let start = 0;
+    let first = true;
+    while (start < rows.length) {
+      flow.pick();
+      const head = CARD.header + (first ? CARD.sub : 0) + CARD.padTop;
+      const whole = head + sum(start, rows.length) + CARD.padBottom + CARD.footer;
+      let end = rows.length;
+      if (whole > flow.space) {
+        // Keep the card in one piece when it fits on a new page.
+        if (!flow.atTop && whole <= ColumnFlow.pageHeight) {
+          flow.newPage();
+          continue;
+        }
+        // Otherwise split it, keeping at least one guest with the footer.
+        end = start;
+        while (end < rows.length - 1 && head + sum(start, end + 1) + CARD.padBottom <= flow.space) end++;
+        if (end === start) {
+          if (!flow.atTop) {
+            flow.next();
+            continue;
+          }
+          end = start + 1;
+        }
+      }
+      const last = end === rows.length;
+      const height = head + sum(start, end) + CARD.padBottom + (last ? CARD.footer : 0);
+      const top = flow.take(height);
+      const x = flow.x;
+      const right = x + flow.width;
+      const page = w.page;
+
+      page.drawRectangle({ x, y: top - height, width: flow.width, height, color: COLORS.white, borderColor: COLORS.line, borderWidth: 0.75 });
+      page.drawRectangle({ x, y: top - CARD.header, width: flow.width, height: CARD.header, color: COLORS.forest });
+      const count = `${entry.guests.length}/${capacity}`;
+      const countWidth = bold.widthOfTextAtSize(count, 10);
+      const title = first ? entry.title : t("{table} (continued)", { table: entry.title });
+      const titleLine = w.wrap(title, bold, 10, flow.width - CARD.padX * 2 - countWidth - 10)[0];
+      w.text(titleLine, x + CARD.padX, 10, { font: bold, color: COLORS.white, top: top - 7 });
+      w.textRight(count, right - CARD.padX, 10, {
+        font: bold,
+        color: entry.guests.length > capacity ? COLORS.coral : COLORS.lime,
+        top: top - 7,
+      });
+      let y = top - CARD.header;
+      if (first) {
+        w.text(choiceLabel("table_type", entry.table.table_type), x + CARD.padX, 7.5, { color: COLORS.muted, top: y - 5 });
+        y -= CARD.sub;
+        page.drawLine({ start: { x: x + CARD.padX, y }, end: { x: right - CARD.padX, y }, thickness: 0.5, color: COLORS.line });
+      }
+      y -= CARD.padTop;
+
+      for (const row of rows.slice(start, end)) {
+        w.textRight(`${row.number}.`, x + CARD.padX + CARD.numberWidth - 4, CARD.size, { color: COLORS.muted, top: y - 2 });
+        const nameX = x + CARD.padX + CARD.numberWidth;
+        row.lines.forEach((line, index) => w.text(line, nameX, CARD.size, { top: y - 2 - index * CARD.line }));
+        // Marks after the last line of the name.
+        let markX = nameX + regular.widthOfTextAtSize(row.lines[row.lines.length - 1], CARD.size) + 3;
+        const markTop = y - 2 - (row.lines.length - 1) * CARD.line;
+        if (isPending(row.guest)) {
+          w.text("*", markX, CARD.size, { font: bold, color: COLORS.clay, top: markTop });
+          markX += bold.widthOfTextAtSize("*", CARD.size) + 3;
+        }
+        if (isVeg(row.guest)) {
+          page.drawRectangle({ x: markX, y: markTop - 9.5, width: vegWidth, height: 10, color: COLORS.lime });
+          w.text(t("veg"), markX + 3, tagSize, { font: bold, color: COLORS.forest, top: markTop - 1.5 });
+        }
+        y -= row.height;
+      }
+      y -= CARD.padBottom;
+
+      if (last) {
+        page.drawRectangle({ x: x + 0.5, y: y - CARD.footer + 0.5, width: flow.width - 1, height: CARD.footer - 0.5, color: COLORS.soft });
+        page.drawLine({ start: { x, y }, end: { x: right, y }, thickness: 0.5, color: COLORS.line });
+        w.text(menus(entry.guests), x + CARD.padX, 7.5, { color: COLORS.muted, top: y - 5.5 });
+      }
+      flow.take(CARD.gap);
+      start = end;
+      first = false;
+      if (!last) flow.next();
+    }
+  }
+  flow.finish();
+}
+
+/** Every seated guest by name, with their table: for finding a seat at the venue. */
+function drawGuestIndex(w: PdfWriter, seated: SeatedTable[]) {
+  const collator = new Intl.Collator(locale());
+  const entries = seated
+    .flatMap((entry) => entry.guests.map((guest) => ({ name: clean(guest.name), table: t("Table {id}", { id: entry.table.id }) })))
+    .sort((a, b) => collator.compare(a.name, b.name));
+  const flow = new ColumnFlow(w, { columns: 3, gap: 16, balanced: false });
+  const size = 8.5;
+  const lineHeight = 11;
+  for (const entry of entries) {
+    const tableWidth = w.bold.widthOfTextAtSize(entry.table, size);
+    const lines = w.wrap(entry.name, w.regular, size, flow.width - tableWidth - 12);
+    const height = lines.length * lineHeight + 6;
+    if (height > flow.space) flow.next();
+    const top = flow.take(height);
+    lines.forEach((line, index) => w.text(line, flow.x, size, { top: top - 3 - index * lineHeight }));
+    w.textRight(entry.table, flow.x + flow.width, size, { font: w.bold, color: COLORS.forest, top: top - 3 });
+    w.page.drawLine({ start: { x: flow.x, y: top - height }, end: { x: flow.x + flow.width, y: top - height }, thickness: 0.4, color: COLORS.line });
+  }
+  flow.finish();
+}
+
+/** The PDF file's bytes. */
+export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
+  const title = t("Seating plan");
+  const w = await createPdf(title, fonts);
+  const { seated, unseated } = seatingSummary(input.tables, input.guests);
+  const seatedGuests = seated.flatMap((entry) => entry.guests);
+
+  w.titleBlock(title, input.generatedOn, input.eventLine ? [{ text: capitalize(clean(input.eventLine)), size: 10, strong: true }] : []);
+
+  const emptyTables = input.tables.length - seated.length;
+  w.stats([
+    { label: t("Guests seated"), value: String(seatedGuests.length), note: menus(seatedGuests) },
+    {
+      label: t("Tables in use"),
+      value: t("{used} of {total}", { used: seated.length, total: input.tables.length }),
+      note: emptyTables > 0 ? tn(emptyTables, "{n} empty table", "{n} empty tables") : undefined,
+    },
+    { label: t("Without a table"), value: String(unseated.length), note: t("Coming or not replied yet") },
+  ]);
+
+  w.heading(t("AT THE TABLES"), t("Tables"));
+  if (!input.tables.length) {
+    w.paragraph(t("No tables yet"), 9);
+  } else if (!seated.length) {
+    w.paragraph(t("No one is seated yet."), 9);
+  } else {
+    drawTableCards(w, seated);
+  }
+  if ([...seatedGuests, ...unseated].some(isPending)) {
+    w.y -= 2;
+    w.paragraph(`* ${t("has not replied yet")}`, 7.5);
+  }
+
+  w.heading(t("STILL TO SEAT"), `${t("Without a table")} (${unseated.length})`, 60);
+  w.paragraph(
+    unseated.length
+      ? unseated.map((guest) => `${clean(guest.name)}${isPending(guest) ? " *" : ""}`).join(", ")
+      : t("Everyone who is coming has a seat."),
+    9,
+    unseated.length ? COLORS.ink : COLORS.muted,
+  );
+
+  if (seatedGuests.length) {
+    w.heading(t("FIND A SEAT"), t("Guests A to Z"));
+    drawGuestIndex(w, seated);
+  }
+
+  w.footers(`Gather · ${title}`);
+  return w.doc.save();
+}
+
+/** Builds the PDF and saves it through the browser's download. */
+export async function downloadSeatingPdf(input: SeatingPdfInput): Promise<void> {
+  const bytes = await buildSeatingPdf(input, await loadPdfFonts());
+  downloadPdfFile(bytes, t("seating-plan-{date}.pdf", { date: input.generatedOn }));
+}
