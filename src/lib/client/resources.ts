@@ -12,6 +12,7 @@ export const enumChoices = {
   attire_type: [["bride", "Bride"], ["groom", "Groom"], ["common", "Shared"]],
   decoration_type: [["flowers", "Flowers"], ["lighting", "Lighting"], ["tableware", "Tableware"], ["furniture", "Furniture"], ["other", "Other"]],
   entertainment_type: [["music", "Music"], ["objects", "Objects"], ["other", "Other"]],
+  venue_type: [["restaurant", "Restaurant"], ["church", "Church"], ["city_hall", "City Hall"]],
   photo_video_type: [["photography", "Photography"], ["videography", "Videography"], ["photo_video", "Photo + video package"], ["other", "Other"]],
 } satisfies Record<string, Choice[]>;
 
@@ -102,7 +103,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "guest_type",
     filterLabel: "Guest type",
     filterOptions: enumChoices.guest_type,
-    columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"]],
+    columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"], ["ceremonies", "Ceremonies"]],
     fields: [
       { name: "name", label: "Full name", required: true },
       { name: "guest_type", label: "Guest type", kind: "select", choices: enumChoices.guest_type, required: true },
@@ -111,6 +112,8 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "phone", label: "Phone", kind: "tel" },
       { name: "table_id", label: "Table", kind: "select" },
       { name: "gift_amount", label: "Gift received (RON)", kind: "number", step: "0.01" },
+      { name: "attends_church", label: "Comes to the church", kind: "checkbox", default: false },
+      { name: "attends_city_hall", label: "Comes to City Hall", kind: "checkbox", default: false },
       { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },
     ],
     partnerFields: [
@@ -159,14 +162,27 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       confirmDelete: "Delete this venue?",
       empty: "No venues yet",
       emptyHint: "Add your first venue to get things moving.",
+      allFilter: "All venue types",
       details: "VENUE DETAILS",
     },
     endpoint: "/api/v1/venues",
     eyebrow: "FIND YOUR PLACE",
     description: "Compare spaces, contacts, capacities, and menu costs.",
+    filter: "venue_type",
+    filterLabel: "Venue type",
+    filterOptions: enumChoices.venue_type,
     columns: [["venue_summary", "Venue"], ["capacity", "Capacity"], ["menu_pricing", "Menu rates"], ["drinks_pricing", "Drinks"], ["contact_summary", "Contact"], ["payment_status", "Payment"]],
     fields: [
       { name: "name", label: "Venue name", required: true },
+      {
+        name: "venue_type",
+        label: "Venue type",
+        kind: "select",
+        choices: enumChoices.venue_type,
+        default: "restaurant",
+        required: true,
+        hint: "The restaurant hosts the party; the church and City Hall host the ceremonies.",
+      },
       { name: "address", label: "Address", wide: true },
       {
         name: "map_url",

@@ -21,6 +21,8 @@ export function usePlannerData() {
       .then((entries) => {
         if (cancelled) return;
         const loaded = Object.fromEntries(entries) as PlannerData;
+        // Restaurants are the cost alternatives; church and City Hall venues aren't.
+        loaded.venues = loaded.venues.filter((venue) => (venue.venue_type ?? "restaurant") === "restaurant");
         loaded.venues.sort((left, right) => left.id - right.id);
         setData(loaded);
       })

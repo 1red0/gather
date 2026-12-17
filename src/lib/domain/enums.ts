@@ -8,6 +8,10 @@ export const ATTIRE_TYPES = ["bride", "groom", "common"] as const;
 export const DECORATION_TYPES = ["flowers", "lighting", "tableware", "furniture", "other"] as const;
 export const ENTERTAINMENT_TYPES = ["music", "objects", "other"] as const;
 export const PHOTO_VIDEO_TYPES = ["photography", "videography", "photo_video", "other"] as const;
+/** What a venue is used for: the party (restaurant), the religious or the civil ceremony. */
+export const VENUE_TYPES = ["restaurant", "church", "city_hall"] as const;
+/** The ceremonies only some guests attend; everyone comes to the restaurant. */
+export const CEREMONIES = ["church", "city_hall"] as const;
 
 export type GuestType = (typeof GUEST_TYPES)[number];
 export type GuestSide = (typeof GUEST_SIDES)[number];
@@ -19,6 +23,11 @@ export type AttireType = (typeof ATTIRE_TYPES)[number];
 export type DecorationType = (typeof DECORATION_TYPES)[number];
 export type EntertainmentType = (typeof ENTERTAINMENT_TYPES)[number];
 export type PhotoVideoType = (typeof PHOTO_VIDEO_TYPES)[number];
+export type VenueType = (typeof VENUE_TYPES)[number];
+export type Ceremony = (typeof CEREMONIES)[number];
+
+/** The guest column that says whether they attend a ceremony. */
+export const CEREMONY_COLUMN = { church: "attends_church", city_hall: "attends_city_hall" } as const satisfies Record<Ceremony, string>;
 
 /** Every table type has a fixed number of seats. */
 export const TABLE_CAPACITY: Record<TableType, number> = {

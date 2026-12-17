@@ -263,5 +263,38 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("venues").dropColumn("map_url").execute();
       },
     },
+
+    // Venues get a type (restaurant, church, City Hall); the event gets a
+    // church and a City Hall ceremony, and guests say which ones they attend.
+    "2026_12_17_0006_ceremonies": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        const no = sql.raw(dialect === "postgres" ? "false" : "0");
+        await db.schema.alterTable("venues").addColumn("venue_type", "text", (col) => col.notNull().defaultTo("restaurant")).execute();
+        for (const ceremony of ["church", "city_hall"]) {
+          await db.schema
+            .alterTable("event_details")
+            .addColumn(`${ceremony}_venue_id`, "integer", (col) => col.references("venues.id").onDelete("set null"))
+            .execute();
+          await db.schema.alterTable("event_details").addColumn(`${ceremony}_date`, "text").execute();
+          await db.schema.alterTable("event_details").addColumn(`${ceremony}_time`, "text").execute();
+          await db.schema.alterTable("guests").addColumn(`attends_${ceremony}`, booleanType, (col) => col.notNull().defaultTo(no)).execute();
+        }
+        // The couple and the godparents are at both ceremonies.
+        const yes = sql.raw(dialect === "postgres" ? "true" : "1");
+        await sql`UPDATE guests SET attends_church = ${yes}, attends_city_hall = ${yes} WHERE guest_type IN ('bride', 'groom', 'godparent')`.execute(db);
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        for (const ceremony of ["church", "city_hall"]) {
+          await db.schema.alterTable("guests").dropColumn(`attends_${ceremony}`).execute();
+          for (const column of ["time", "date", "venue_id"]) {
+            await db.schema.alterTable("event_details").dropColumn(`${ceremony}_${column}`).execute();
+          }
+        }
+        await db.schema.alterTable("venues").dropColumn("venue_type").execute();
+      },
+    },
   };
 }

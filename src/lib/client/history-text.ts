@@ -23,6 +23,13 @@ function verb(action: string, what: string): string {
 
 const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Edited the event details$/, () => t("Edited the event details")],
+  [
+    /^Invited (\d+) guests? to the (church|City Hall) ceremony$/,
+    (m) =>
+      m[2] === "church"
+        ? tn(Number(m[1]), "Invited {n} guest to the church ceremony", "Invited {n} guests to the church ceremony")
+        : tn(Number(m[1]), "Invited {n} guest to the City Hall ceremony", "Invited {n} guests to the City Hall ceremony"),
+  ],
   [/^Added guest (.+) with plus-one (.+)$/, (m) => t("Added guest {a} with plus-one {b}", { a: m[1], b: m[2] })],
   [/^Added guest (.+)$/, (m) => t("Added guest {a}", { a: m[1] })],
   [/^Edited guest (.+)$/, (m) => t("Edited guest {a}", { a: m[1] })],
