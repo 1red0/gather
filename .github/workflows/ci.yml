@@ -15,9 +15,10 @@ permissions:
   pull-requests: read
 
 jobs:
-  # quiet/* branches only change docs: their PRs and merges skip the checks
-  # and tests below (and the Version workflow skips the version bump). A quiet
-  # PR that touches anything other than docs fails here instead.
+  # quiet/* branches don't change the app (docs, GitHub workflows and config):
+  # their PRs and merges skip the checks and tests below, and the Version
+  # workflow skips the version bump. A quiet PR that touches app files fails
+  # here instead.
   scope:
     name: Scope
     runs-on: ubuntu-latest
@@ -49,11 +50,11 @@ jobs:
           fi
 
           if [[ "$EVENT" == pull_request ]]; then
-            # Docs only: Markdown and text files, LICENSE, anything in docs/.
+            # Allowed: Markdown and text files, LICENSE, docs/, .github/.
             others=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' \
-              | grep -Ev '(\.md|\.txt)$|^LICENSE$|^docs/' || true)
+              | grep -Ev '(\.md|\.txt)$|^LICENSE$|^docs/|^\.github/' || true)
             if [[ -n "$others" ]]; then
-              echo "::error::quiet/ branches may only change docs (*.md, *.txt, LICENSE, docs/). Use a feature/ or bugfix/ branch for:"
+              echo "::error::quiet/ branches may only change docs and GitHub config (*.md, *.txt, LICENSE, docs/, .github/). Use a feature/ or bugfix/ branch for:"
               echo "$others"
               exit 1
             fi
