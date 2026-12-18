@@ -5,6 +5,15 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.9.0](https://github.com/1red0/gather/compare/v1.8.0...v1.9.0) (2026-12-18)
+
+
+### Features
+
+* add vendor team menus to the budget and categories to other expenses ([#71](https://github.com/1red0/gather/issues/71)) ([015a3c1](https://github.com/1red0/gather/commit/015a3c1df342d9829eac42c631a9255cb0d9a54e581b44052474d4033d8f6b1e))
+* children choose the children's standard or vegetarian menu ([#70](https://github.com/1red0/gather/issues/70)) ([5f7af5c](https://github.com/1red0/gather/commit/5f7af5c35a67ea0d76132d505a8692686e9bb236cecb2d808ea35169fe3a4b60))
+* smoother, clearer UI with undo, phone tab bar and calm animations ([#68](https://github.com/1red0/gather/issues/68)) ([2569984](https://github.com/1red0/gather/commit/2569984fce2bc01ed8fd9f34bc36b2802713a5fc6f473a33745cff189048ad19))
+
 ## [1.8.0](https://github.com/1red0/gather/compare/v1.7.1...v1.8.0) (2026-12-18)
 
 
