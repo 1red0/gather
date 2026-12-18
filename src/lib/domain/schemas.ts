@@ -337,7 +337,8 @@ export const photoVideoUpdateSchema = z.strictObject(updateShape(photoVideoShape
 // ---------------------------------------------------------------------------
 
 const otherExpenseShape = {
-  name: requiredText,
+  /** Optional: the category names the expense when it is empty (stored as ""). */
+  name: z.string().trim().nullish().transform((value) => value ?? ""),
   category: z.enum(OTHER_EXPENSE_CATEGORIES),
   description: optionalText,
   price: optionalMoney,

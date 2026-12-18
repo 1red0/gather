@@ -44,9 +44,10 @@ describe("other expenses", () => {
     expect((await call("expenses", "GET")).body).toEqual([expect.objectContaining({ name: "Verighete" })]);
     expect((await call("expense", "PATCH", { params: { id }, body: { amount_paid: 2400 } })).body).toMatchObject({ price: 2400, amount_paid: 2400 });
 
-    expect((await call("expenses", "POST", { body: { price: 5 } })).status).toBe(422);
+    // The name is optional: the category names the expense.
+    expect((await call("expenses", "POST", { body: { category: "rings", price: 5 } })).body).toMatchObject({ name: "", category: "rings" });
     expect((await call("expenses", "POST", { body: { name: "X", price: -1 } })).status).toBe(422);
-    expect((await call("expense", "PATCH", { params: { id }, body: { name: null } })).status).toBe(422);
+    expect((await call("expense", "PATCH", { params: { id }, body: { name: null } })).body).toMatchObject({ name: "" });
     expect((await call("expense", "PATCH", { params: { id }, body: { unknown: 1 } })).status).toBe(422);
 
     expect((await call("expense", "DELETE", { params: { id } })).body).toEqual({ ok: true });

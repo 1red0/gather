@@ -9,6 +9,8 @@ export type PlannerData = Record<ResourceKey, ApiRecord[]>;
 
 export interface ExpenseRow {
   category: string;
+  /** For other expenses: their own category ("Rings"), shown next to "Other". */
+  subcategory?: string;
   item: string;
   basis: string;
   amount: number | null;
@@ -75,9 +77,12 @@ export const venueType = (venue: ApiRecord): VenueType => (VENUE_ORDER.includes(
 
 const photoVideoLabel = (type: string) => choiceLabel("photo_video_type", type);
 const entertainmentLabel = (item: ApiRecord) => item.description || choiceLabel("entertainment_type", item.type);
-/** "Rings · Wedding bands", or just the name for uncategorised expenses. */
-const otherExpenseLabel = (item: ApiRecord) =>
-  item.category && item.category !== "other" ? `${choiceLabel("other_expense_category", item.category)} · ${item.name}` : String(item.name);
+/** An other expense's category, in the current language ("Rings"). */
+export const otherExpenseCategory = (item: ApiRecord) => choiceLabel("other_expense_category", item.category ?? "other");
+/** The category shown beside "Other", only when the name doesn't already stand in for it. */
+const otherExpenseSubcategory = (item: ApiRecord) => (item.name ? otherExpenseCategory(item) : undefined);
+/** What an other expense is called: its name, or its category when it has none. */
+export const otherExpenseLabel = (item: ApiRecord) => (item.name ? String(item.name) : otherExpenseCategory(item));
 const OTHER_ORDER = ["rings", "invitations", "beauty", "transport", "favors", "documents", "other"];
 /** Other expenses grouped by category, in the list's order (older data may not have the list). */
 const otherExpenses = (data: PlannerData) =>
@@ -148,7 +153,7 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
     add("Photo + video", item.description || photoVideoLabel(item.type), listed(item.price), amount(item.price));
   }
   for (const item of otherExpenses(data)) {
-    add("Other", otherExpenseLabel(item), listed(item.price), amount(item.price));
+    rows.push({ category: "Other", subcategory: otherExpenseSubcategory(item), item: otherExpenseLabel(item), basis: listed(item.price), amount: amount(item.price) });
   }
 
   const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
@@ -250,6 +255,8 @@ export interface PaymentLine {
   resource: string;
   id: number;
   category: string;
+  /** For other expenses: their own category ("Rings"). */
+  subcategory?: string;
   item: string;
   /** Estimated cost, or null when not priced. */
   cost: number | null;
@@ -305,7 +312,10 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   }
   for (const item of data.entertainments) add("entertainments", item, "Entertainment", entertainmentLabel(item), price(item.price));
   for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || photoVideoLabel(item.type), price(item.price));
-  for (const item of otherExpenses(data)) add("other-expenses", item, "Other", otherExpenseLabel(item), price(item.price));
+  for (const item of otherExpenses(data)) {
+    add("other-expenses", item, "Other", otherExpenseLabel(item), price(item.price));
+    lines[lines.length - 1].subcategory = otherExpenseSubcategory(item);
+  }
 
   // Open payments by due date first, then the rest.
   const sortKey = (line: PaymentLine) => (line.status === "paid" ? "2" : line.due_date ? `0${line.due_date}` : "1");

@@ -134,7 +134,7 @@ export const otherExpensesResource: SimpleResource<"other_expenses"> = {
   label: "Expense",
   createSchema: otherExpenseCreateSchema,
   updateSchema: otherExpenseUpdateSchema,
-  describe: (row) => `other expense "${text(row.name, "unnamed")}"`,
+  describe: (row) => `other expense "${text(row.name, humanType(row.category ?? "other"))}"`,
 };
 
 export const tasksResource: SimpleResource<"tasks"> = {

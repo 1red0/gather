@@ -85,11 +85,18 @@ describe("other expense categories in the budget", () => {
           record({ id: 1, name: "Taxi", category: "transport", price: 200 }),
           record({ id: 2, name: "Diverse", category: "other", price: 50 }),
           record({ id: 3, name: "Verighete aur", category: "rings", price: 2400 }),
+          record({ id: 4, name: "", category: "beauty", price: 600 }),
         ],
       }),
       money,
     );
-    expect(report.rows.filter((row) => row.category === "Other").map((row) => row.item)).toEqual(["Rings · Verighete aur", "Transport · Taxi", "Diverse"]);
+    // The name alone, without repeating the category; an expense with no name is called by its category.
+    expect(report.rows.filter((row) => row.category === "Other").map((row) => [row.subcategory, row.item])).toEqual([
+      ["Rings", "Verighete aur"],
+      [undefined, "Hair & makeup"],
+      ["Transport", "Taxi"],
+      ["Other", "Diverse"],
+    ]);
   });
 });
 

@@ -396,10 +396,10 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "category",
     filterLabel: "Category",
     filterOptions: enumChoices.other_expense_category,
-    columns: [["name", "Expense"], ["category", "Category"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
+    columns: [["category", "Category"], ["name", "Details"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
     fields: [
-      { name: "name", label: "Expense", required: true },
       { name: "category", label: "Category", kind: "select", choices: enumChoices.other_expense_category, default: "other", required: true },
+      { name: "name", label: "Details", hint: "Optional, such as the shop or what exactly. Leave empty if the category says it all." },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       ...paymentFields,

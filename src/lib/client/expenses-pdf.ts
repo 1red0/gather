@@ -408,7 +408,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
           ...payments.lines.map((line) => ({
             cells: [
               clean(line.item),
-              t(line.category),
+              line.subcategory ? `${t(line.category)} · ${clean(line.subcategory)}` : t(line.category),
               line.status === "paid"
                 ? t("Paid")
                 : [line.status === "partial" ? t("Partly paid") : null, line.due_date ? formatDate(line.due_date) : t("No date")]
@@ -441,7 +441,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
     report.rows.length
       ? [
           ...report.rows.map((row) => ({
-            cells: [t(row.category), clean(row.item), clean(row.basis), row.amount == null ? t("Not priced") : money(row.amount)],
+            cells: [row.subcategory ? `${t(row.category)} · ${clean(row.subcategory)}` : t(row.category), clean(row.item), clean(row.basis), row.amount == null ? t("Not priced") : money(row.amount)],
             muted: row.amount == null,
           })),
           { cells: [t("Total"), "", "", money(report.total)], bold: true },
