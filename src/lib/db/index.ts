@@ -64,6 +64,9 @@ export async function migrateToLatest(db: DB, dialect: DialectName): Promise<Mig
   const migrator = new Migrator({
     db,
     provider: { getMigrations: async () => buildMigrations(dialect) },
+    // Preview builds share the database with production, so a branch's
+    // migration can run before one that sorts earlier: run whatever is missing.
+    allowUnorderedMigrations: true,
   });
   return migrator.migrateToLatest();
 }

@@ -520,28 +520,50 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
 
     // Vendor teams (band, photographers) eat at the restaurant: their menus
     // and an optional vendor menu price. Other expenses get a category.
-    "2026_12_18_0004_vendor_team_menus_and_expense_categories": {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      async up(db: Kysely<any>) {
-        for (const table of ["entertainments", "photo_videos"]) {
-          await db.schema.alterTable(table).addColumn("team_menus_standard", "integer").execute();
-          await db.schema.alterTable(table).addColumn("team_menus_vegetarian", "integer").execute();
-        }
-        await db.schema.alterTable("venues").addColumn("price_menu_vendor", "double precision").execute();
-        await db.schema.alterTable("other_expenses").addColumn("category", "text", (col) => col.notNull().defaultTo("other")).execute();
-      },
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      async down(db: Kysely<any>) {
-        await db.schema.alterTable("other_expenses").dropColumn("category").execute();
-        await db.schema.alterTable("venues").dropColumn("price_menu_vendor").execute();
-        for (const table of ["entertainments", "photo_videos"]) {
-          await db.schema.alterTable(table).dropColumn("team_menus_vegetarian").execute();
-          await db.schema.alterTable(table).dropColumn("team_menus_standard").execute();
-        }
-      },
-    },
+    // It first shipped (on a preview build, which shares the database) as
+    // 0003_vendor_…, then was renamed 0004_… when another 0003 landed. Both
+    // names stay, and both only add what is missing, so a database that ran
+    // either one (or both) ends up the same.
+    "2026_12_18_0003_vendor_team_menus_and_expense_categories": { up: addVendorTeamMenus, down: dropVendorTeamMenus },
+    "2026_12_18_0004_vendor_team_menus_and_expense_categories": { up: addVendorTeamMenus, down: async () => {} },
   };
+}
+
+/** Columns added for vendor team menus and other expense categories. */
+const VENDOR_TEAM_COLUMNS = [
+  { table: "entertainments", column: "team_menus_standard", type: "integer" },
+  { table: "entertainments", column: "team_menus_vegetarian", type: "integer" },
+  { table: "photo_videos", column: "team_menus_standard", type: "integer" },
+  { table: "photo_videos", column: "team_menus_vegetarian", type: "integer" },
+  { table: "venues", column: "price_menu_vendor", type: "double precision" },
+  { table: "other_expenses", column: "category", type: "text" },
+] as const;
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function existingColumns(db: Kysely<any>): Promise<Set<string>> {
+  const tables = await db.introspection.getTables();
+  return new Set(tables.flatMap((table) => table.columns.map((column) => `${table.name}.${column.name}`)));
+}
+
+/** Adds the vendor team menu columns and the expense category, skipping any already there. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function addVendorTeamMenus(db: Kysely<any>) {
+  const existing = await existingColumns(db);
+  for (const { table, column, type } of VENDOR_TEAM_COLUMNS) {
+    if (existing.has(`${table}.${column}`)) continue;
+    await db.schema
+      .alterTable(table)
+      .addColumn(column, type, (col) => (column === "category" ? col.notNull().defaultTo("other") : col))
+      .execute();
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function dropVendorTeamMenus(db: Kysely<any>) {
+  const existing = await existingColumns(db);
+  for (const { table, column } of [...VENDOR_TEAM_COLUMNS].reverse()) {
+    if (existing.has(`${table}.${column}`)) await db.schema.alterTable(table).dropColumn(column).execute();
+  }
 }
 
 /** Rewrites every stored list of children's menus so it holds only "child" or "vegetarian". */

@@ -152,3 +152,36 @@ describe("migration", () => {
     }
   });
 });
+
+describe("migration renamed after a preview build ran it", () => {
+  // Preview builds share the database: one ran the vendor migration as
+  // 0003_vendor_…, before it was renamed 0004_… and another 0003 landed.
+  async function migrateFrom(applied: (name: string) => boolean) {
+    const { createDb, migrateToLatest } = await import("@/lib/db");
+    const { buildMigrations } = await import("@/lib/db/migrations");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    try {
+      const all = buildMigrations("sqlite");
+      const subset = Object.fromEntries(Object.entries(all).filter(([name]) => applied(name)));
+      const old = new Migrator({ db, provider: { getMigrations: async () => subset }, allowUnorderedMigrations: true });
+      expect((await old.migrateToLatest()).error).toBeUndefined();
+      expect((await migrateToLatest(db, "sqlite")).error).toBeUndefined();
+      const columns = (await db.introspection.getTables()).flatMap((table) => table.columns.map((column) => `${table.name}.${column.name}`));
+      expect(columns).toEqual(expect.arrayContaining(["entertainments.team_menus_standard", "photo_videos.team_menus_vegetarian", "venues.price_menu_vendor", "other_expenses.category"]));
+      const names = (await db.selectFrom("kysely_migration" as never).select("name" as never).execute()) as Array<{ name: string }>;
+      expect(names.map((row) => row.name).sort()).toEqual(Object.keys(all).sort());
+    } finally {
+      await db.destroy();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  }
+
+  it("upgrades a database that ran the old name before the children's menus migration", async () => {
+    await migrateFrom((name) => name < "2026_12_18_0003" || name === "2026_12_18_0003_vendor_team_menus_and_expense_categories");
+  });
+
+  it("upgrades a database that ran the new name", async () => {
+    await migrateFrom((name) => name !== "2026_12_18_0003_vendor_team_menus_and_expense_categories");
+  });
+});
