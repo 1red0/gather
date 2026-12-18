@@ -12,7 +12,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
-import { NavIcon } from "./Icons";
+import { BadgeIcon, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
@@ -160,7 +160,8 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">{t("No side")}</span>;
   if (BADGE_FIELDS.has(field)) {
     const label = enumLabel(field, value) ?? humanize(value);
-    return <span className={`type-badge type-${value}`}>{label}</span>;
+    const icon = field === "category" ? OTHER_EXPENSE_ICON[String(value)] : undefined;
+    return <span className={`type-badge type-${value}`}>{icon && <BadgeIcon name={icon} />}{label}</span>;
   }
   if (field === "menu_type" && (value === "standard" || value === "vegetarian")) {
     return <span className="menu-with-icon"><MenuIcon kind={value} />{enumLabel(field, value)}</span>;

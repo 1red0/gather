@@ -39,6 +39,8 @@ export interface FieldConfig {
   createOnly?: boolean;
   /** Shown under the field. */
   hint?: string;
+  /** A menu's icon next to the label. */
+  menuIcon?: "standard" | "vegetarian";
 }
 
 /** What has been paid to a vendor, and when the rest is due. */
@@ -54,9 +56,10 @@ const teamMenuFields: FieldConfig[] = [
     label: "Team menus · standard",
     kind: "number",
     integer: true,
+    menuIcon: "standard",
     hint: "Meals the restaurant serves their team. Added to the restaurant's bill in the budget.",
   },
-  { name: "team_menus_vegetarian", label: "Team menus · vegetarian", kind: "number", integer: true },
+  { name: "team_menus_vegetarian", label: "Team menus · vegetarian", kind: "number", integer: true, menuIcon: "vegetarian" },
 ];
 
 /** Private notes: only the couple sees them, never a guest. */

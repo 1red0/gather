@@ -634,6 +634,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .menu-icon-vegetarian { color: #4f7a2c; }
 .menu-with-icon { white-space: nowrap; }
 .team-menus { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.mix-row .team-menus { display: flex; margin-top: 2px; }
 .menu-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .menu-choice label { position: relative; min-height: 44px; min-width: 0; display: flex; text-align: center; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: #fff; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); }
 .menu-choice label.is-checked { border-color: var(--forest); background: #f1f6e4; box-shadow: inset 0 0 0 1px var(--forest); }

@@ -16,7 +16,7 @@ import {
 import { t, tServer } from "@/lib/i18n";
 
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
-import { MenuChoice } from "./MenuIcon";
+import { MenuChoice, MenuIcon } from "./MenuIcon";
 
 type MenuType = "standard" | "vegetarian";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
@@ -72,7 +72,10 @@ function FormField({ field, wideOverride, children }: { field: FieldConfig; wide
   const wide = wideOverride ?? field.wide;
   return (
     <label className={`form-field${wide ? " is-wide" : ""}`}>
-      <span>{field.label}{field.required ? " *" : ""}</span>
+      <span className={field.menuIcon ? "menu-with-icon" : undefined}>
+        {field.menuIcon && <MenuIcon kind={field.menuIcon} />}
+        {field.label}{field.required ? " *" : ""}
+      </span>
       {children}
       {field.hint && <small className="field-hint">{field.hint}</small>}
     </label>

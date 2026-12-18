@@ -976,7 +976,6 @@ export const ro: Record<string, string> = {
   "{n} standard × {price} each": "{n} standard × {price} fiecare",
   "{n} vegetarian × {price} each": "{n} vegetarian × {price} fiecare",
   "Vendor team menus": "Meniuri echipe furnizori",
-  "{standard} standard, {vegetarian} vegetarian": "{standard} standard, {vegetarian} vegetarian",
   "The restaurant also serves {n} menu to the vendors' teams (entertainment, photo + video).":
     "Restaurantul servește și {n} meniu echipelor furnizorilor (divertisment, foto + video).",
   "The restaurant also serves {n} menus to the vendors' teams (entertainment, photo + video).":

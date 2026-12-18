@@ -12,6 +12,7 @@ import { t, tn } from "@/lib/i18n";
 
 import { longDate, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
+import { MenuIcon } from "./MenuIcon";
 import { usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
@@ -189,7 +190,10 @@ function DashboardContent({ data }: { data: PlannerData }) {
               <div className="mix-row">
                 <span>
                   {t("Vendor team menus")}
-                  <small className="cell-muted"> · {t("{standard} standard, {vegetarian} vegetarian", { standard: report.teamMenus.standard, vegetarian: report.teamMenus.vegetarian })}</small>
+                  <small className="cell-muted team-menus">
+                    <span className="menu-with-icon"><MenuIcon kind="standard" />{t("{n} standard", { n: report.teamMenus.standard })}</span>
+                    <span className="menu-with-icon"><MenuIcon kind="vegetarian" />{t("{n} vegetarian", { n: report.teamMenus.vegetarian })}</span>
+                  </small>
                 </span>
                 <strong>{report.teamMenus.total}</strong>
               </div>
