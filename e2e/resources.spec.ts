@@ -85,8 +85,7 @@ for (const [key, path] of SCREENS) {
     await search.fill(edited);
     await expect(rowWith(page, marker)).toHaveCount(1);
 
-    // Delete, after the browser's confirmation
-    page.once("dialog", (dialog) => dialog.accept());
+    // Delete: no confirmation box, the message offers Undo instead
     await rowWith(page, marker).getByRole("button", { name: ro("Delete") }).click();
     await expect(page.getByRole("status")).toContainText(config.phrases.deleted);
     await expect(rowWith(page, marker)).toHaveCount(0);
@@ -95,7 +94,6 @@ for (const [key, path] of SCREENS) {
     await page.goto("/history");
     const entry = page.locator(".history-item").filter({ hasText: marker }).filter({ hasText: ro("Deleted") }).first();
     await expect(entry).toBeVisible();
-    page.once("dialog", (dialog) => dialog.accept());
     await entry.getByRole("button", { name: ro("Undo") }).click();
     await expect(page.getByRole("status")).toContainText(ro("Change undone."));
     await page.goto(path);

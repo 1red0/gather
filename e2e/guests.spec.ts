@@ -78,9 +78,13 @@ test("the couple renames a guest and then deletes them", async ({ page, request 
   await expect(dialog).toBeHidden();
   await expect.poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { name: string }).name).toBe(renamed);
 
-  page.once("dialog", (confirm) => confirm.accept());
   await page.getByRole("row").filter({ hasText: renamed }).getByRole("button", { name: ro("Delete") }).click();
   await expect.poll(async () => (await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(404);
+
+  // The message that confirms the delete brings the guest back.
+  await page.getByRole("status").getByRole("button", { name: ro("Undo") }).click();
+  await expect(page.getByRole("status")).toContainText(ro("Change undone."));
+  await expect.poll(async () => (await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(200);
 });
 
 test("the couple gets a guest's private RSVP link", async ({ page, request }, testInfo) => {

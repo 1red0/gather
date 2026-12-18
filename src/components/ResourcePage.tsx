@@ -7,6 +7,7 @@ import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type Filt
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
+import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit, usePlanner } from "./PlannerContext";
@@ -15,7 +16,9 @@ import { NavIcon } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
+import { SearchBox } from "./SearchBox";
 import { useToast } from "./Toast";
+import { Loading } from "./Loading";
 
 const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type"]);
 /** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
@@ -376,13 +379,25 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   }
 
   async function deleteRecord(id: number) {
-    if (!window.confirm(`${config.phrases.confirmDelete} ${t("You can bring it back from History.")}`)) return;
+    // No "are you sure?" box: the delete happens at once and the message
+    // offers Undo, which restores it (the same as Undo on the History page).
     try {
       await api(`${config.endpoint}/${id}`, { method: "DELETE" });
-      showToast(config.phrases.deleted);
       reload();
+      const entryId = await findDeleteEntry(id).catch(() => null);
+      showToast(config.phrases.deleted, false, entryId === null ? undefined : { label: t("Undo"), onClick: () => undoDelete(entryId) });
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not delete this item."), true);
+    }
+  }
+
+  async function undoDelete(entryId: number) {
+    try {
+      await undoChange(entryId);
+      showToast(t("Change undone."));
+      reload();
+    } catch (error) {
+      showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
     }
   }
 
@@ -413,11 +428,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       </div>
 
       <div className="toolbar">
-        <label className="search-box">
-          <span className="search-icon" aria-hidden="true" />
-          <span className="visually-hidden">{t("Search this list")}</span>
-          <input type="search" placeholder={t("Search this list...")} autoComplete="off" value={search} onChange={(event) => setSearch(event.target.value)} />
-        </label>
+        <SearchBox label={t("Search this list")} placeholder={t("Search this list...")} value={search} onChange={setSearch} />
         {config.filterOptions && (
           <label className="filter-control">
             <span className="visually-hidden">{t("Filter list")}</span>
@@ -497,7 +508,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       )}
 
       <div className="list-frame">
-        {loading && <div className="loading-state">{t("Gathering the details...")}</div>}
+        {loading && <Loading />}
         {!loading && !isEmpty && (
           <div className="table-scroll">
             <table className={`records-table records-${resourceKey}${isVenues ? " venue-table" : ""}`}>
@@ -613,13 +624,25 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         )}
         {isEmpty && (
           <div className="empty-state">
-            <span className="empty-mark" aria-hidden="true">+</span>
+            <span className="empty-mark" aria-hidden="true">{records.length === 0 ? "+" : <span className="search-icon" />}</span>
             <h2>{records.length === 0 ? config.phrases.empty : t("No matches found")}</h2>
             <p>
               {records.length === 0
                 ? config.phrases.emptyHint
                 : t("Try another search or clear the filters.")}
             </p>
+            {records.length > 0 && (search || activeFilters > 0) && (
+              <button
+                className="button button-secondary"
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setFilterState({});
+                }}
+              >
+                {t("Show everything")}
+              </button>
+            )}
             {canEdit && records.length === 0 && (
               <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>
                 {t("Add the first one")}

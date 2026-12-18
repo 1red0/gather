@@ -90,6 +90,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
 
 export function translateSummary(summary: string): string {
   if (summary.startsWith("Undid: ")) return `${t("Undid:")} ${translateSummary(summary.slice(7))}`;
+  if (summary.startsWith("Redid: ")) return `${t("Redid:")} ${translateSummary(summary.slice(7))}`;
   for (const [pattern, render] of PATTERNS) {
     const match = pattern.exec(summary);
     if (match) return render(match);

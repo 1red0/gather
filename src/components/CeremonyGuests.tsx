@@ -116,7 +116,7 @@ export function CeremonyGuests({
           </p>
         </div>
         {canEdit && (
-          <button className="button button-primary" type="button" disabled={!changed || saving} onClick={save}>
+          <button className="button button-primary" type="button" disabled={!changed || saving} aria-busy={saving} onClick={save}>
             {saving ? t("Saving...") : t("Save list")}
           </button>
         )}

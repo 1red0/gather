@@ -46,10 +46,19 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
   },
 ];
 
+/** The bottom bar on phones: short labels for the pages used most. */
+const buildTabs = (): NavItem[] => [
+  { href: "/dashboard", label: t("Dashboard"), icon: "dashboard" },
+  { href: "/guests", label: resource("guests").navLabel, icon: resource("guests").icon },
+  { href: "/seating", label: t("Tables"), icon: "seating" },
+  { href: "/expenses", label: t("Budget"), icon: "expenses" },
+];
+
 export function PlannerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [navigation] = useState(buildNavigation);
+  const [tabs] = useState(buildTabs);
   const current = navigation.flatMap((group) => group.items).find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   const [user, setUser] = useState<{ username: string; role: string } | null>(null);
   const username = user?.username ?? null;
@@ -95,6 +104,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
+          <a className="skip-link" href="#main-content">{t("Skip to content")}</a>
           <header className="mobile-bar">
             <button className="menu-button" type="button" aria-label={t("Open menu")} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
               <NavIcon name="menu" />
@@ -140,7 +150,25 @@ export function PlannerShell({ children }: { children: ReactNode }) {
             </div>
           </aside>
 
-          <main className="main-content">{children}</main>
+          {/* The key replays the short fade-in on every page change. */}
+          <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>{children}</main>
+
+          {/* Phones: the pages used most, a thumb away; "More" opens the full menu. */}
+          <nav className="tab-bar" aria-label={t("Quick links")}>
+            {tabs.map((item) => {
+              const active = item.href === current?.href;
+              return (
+                <Link key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
+                  <NavIcon name={item.icon} />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+            <button type="button" className={menuOpen ? "active" : undefined} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+              <NavIcon name="menu" />
+              <span>{t("More")}</span>
+            </button>
+          </nav>
         </div>
       </ToastProvider>
     </PlannerProvider>

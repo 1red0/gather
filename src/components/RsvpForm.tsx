@@ -194,6 +194,8 @@ export function RsvpForm() {
       setInvitation(await request(token, body));
       setStatus(answer);
       setEditing(false);
+      // The thank-you card is short: show it from the top, not half scrolled.
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (saveError) {
       setError((saveError as Error).message);
     } finally {
@@ -457,6 +459,7 @@ export function RsvpForm() {
       <button
         className="button button-primary rsvp-submit"
         type="submit"
+        aria-busy={saving}
         disabled={
           saving ||
           (!fixed && (!status || ceremoniesOf(invitation).some((kind) => !ceremonyAnswers[kind]))) ||

@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { t } from "@/lib/i18n";
+
+import { useModalDialog } from "./useModalDialog";
 
 /**
  * Copies text right away, inside the tap that called it. Falls back to the old
@@ -35,9 +37,7 @@ export function RsvpLinkDialog({ name, url, onClose }: { name: string; url: stri
   const [copied, setCopied] = useState(false);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
-  useEffect(() => {
-    dialogRef.current?.showModal();
-  }, []);
+  const { close, dialogProps } = useModalDialog(dialogRef);
 
   async function copy() {
     setCopied(await copyText(url, inputRef.current));
@@ -57,13 +57,11 @@ export function RsvpLinkDialog({ name, url, onClose }: { name: string; url: stri
       className="link-dialog"
       aria-labelledby="link-dialog-title"
       onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) dialogRef.current.close();
-      }}
+      {...dialogProps}
     >
       <div className="dialog-heading">
         <h2 id="link-dialog-title">{t("RSVP link for {name}:", { name })}</h2>
-        <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={() => dialogRef.current?.close()}>
+        <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={close}>
           ×
         </button>
       </div>

@@ -57,7 +57,7 @@ test("the language switch changes the interface to English", async ({ page }) =>
 test("the navigation leads to every section", async ({ page }) => {
   await page.goto("/dashboard");
   await openMenu(page);
-  await page.getByRole("navigation").getByRole("link", { name: ro("Guests") }).click();
+  await page.getByRole("complementary", { name: ro("Main navigation") }).getByRole("link", { name: ro("Guests") }).click();
   await expect(page).toHaveURL(/\/guests$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Guests"));
 });

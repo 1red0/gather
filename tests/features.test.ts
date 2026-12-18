@@ -9,6 +9,7 @@ import path from "node:path";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { call as callRoute, cookieJar, signIn, TEST_USER, type Routes } from "./helpers";
+import { undoSummary } from "@/lib/audit";
 
 let routes: Record<string, Routes>;
 
@@ -433,5 +434,13 @@ describe("backups", () => {
       await backup.destroy();
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("undo summaries", () => {
+  it("say Redid when an undo is undone, without stacking prefixes", () => {
+    expect(undoSummary('Deleted attire "Dress"')).toBe('Undid: Deleted attire "Dress"');
+    expect(undoSummary('Undid: Deleted attire "Dress"')).toBe('Redid: Deleted attire "Dress"');
+    expect(undoSummary('Redid: Deleted attire "Dress"')).toBe('Undid: Deleted attire "Dress"');
   });
 });

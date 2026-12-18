@@ -16,6 +16,7 @@ import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { usePlanner, type Currency, type ExchangeRate } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
+import { Loading } from "./Loading";
 
 const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProperties;
 
@@ -67,7 +68,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
 
   return (
     <div className="heading-actions no-print">
-      <button className="button button-primary" type="button" disabled={!data || busy} onClick={exportPdf}>
+      <button className="button button-primary" type="button" disabled={!data || busy} aria-busy={busy} onClick={exportPdf}>
         <NavIcon name="download" />
         {busy ? t("Creating PDF...") : t("Export PDF")}
       </button>
@@ -313,7 +314,7 @@ export function Expenses() {
         <ExportPdfButton data={data} />
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : data ? <ExpensesContent data={data} /> : <div className="loading-state">{t("Gathering the details...")}</div>}
+        {error ? <div className="report-error">{error}</div> : data ? <ExpensesContent data={data} /> : <Loading variant="cards" rows={4} />}
       </div>
     </section>
   );

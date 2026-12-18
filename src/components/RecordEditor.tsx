@@ -22,6 +22,7 @@ type MenuType = "standard" | "vegetarian";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
 import { useToast } from "./Toast";
+import { useModalDialog } from "./useModalDialog";
 import { lockProps, useViewOnly, ViewOnlyFields } from "./ViewOnly";
 
 type Values = Record<string, string | boolean>;
@@ -208,10 +209,14 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   const candidates = isGuests && record && !partner ? pairingCandidates(record, records) : [];
   const [partnerMode, setPartnerMode] = useState<"existing" | "new">(candidates.length ? "existing" : "new");
 
+  // Typing in the form: a stray tap outside or Escape then shakes the dialog
+  // instead of closing it and losing the typing.
+  const dirty = useRef(false);
+  const { close, dismiss, dialogProps, askedToDiscard, keepEditing } = useModalDialog(dialogRef, () => dirty.current);
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    dialog.showModal();
     // With a mouse, start typing in the first field. On a phone, focusing a
     // field pops up the keyboard or, for a select, the iOS picker, so leave
     // focus on the dialog's close button instead.
@@ -387,11 +392,35 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
       className="editor-dialog"
       aria-labelledby="dialog-title"
       onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) dialogRef.current.close();
-      }}
+      {...dialogProps}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        onSubmit={handleSubmit}
+        onInput={() => {
+          dirty.current = true;
+        }}
+        onChange={(event) => {
+          dirty.current = true;
+          const target = event.target as HTMLElement;
+          target.closest(".form-field")?.classList.remove("is-invalid");
+          target.removeAttribute("aria-invalid");
+        }}
+        // A required field left empty: mark it in red and say so in the
+        // app's own words, instead of the browser's bubble in English.
+        onInvalidCapture={(event) => {
+          event.preventDefault();
+          const field = event.target as HTMLElement;
+          field.setAttribute("aria-invalid", "true");
+          field.closest(".form-field, fieldset")?.classList.add("is-invalid");
+          const form = event.currentTarget;
+          // The first empty field (a fieldset around it counts as invalid too, so skip those).
+          if (form.querySelector("input:invalid, select:invalid, textarea:invalid") === field) {
+            field.focus({ preventScroll: true });
+            field.scrollIntoView({ block: "center", behavior: "smooth" });
+            setError(t("Fill in the fields marked in red."));
+          }
+        }}
+      >
         <div className="dialog-heading">
           <div>
             <p className="eyebrow">{config.phrases.details}</p>
@@ -399,7 +428,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
               {readOnly ? String(record?.name ?? record?.title ?? config.phrases.details) : editing ? config.phrases.edit : config.phrases.add}
             </h2>
           </div>
-          <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={() => dialogRef.current?.close()}>
+          <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={dismiss}>
             ×
           </button>
         </div>
@@ -563,14 +592,31 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
 
         </ViewOnlyFields>
 
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="dialog-actions">
-          {readOnly ? (
-            <button className="button button-primary" type="button" onClick={() => dialogRef.current?.close()}>{t("Close")}</button>
+        <div className={`dialog-actions${askedToDiscard ? " is-asking" : ""}`}>
+          {/* In the sticky footer, beside Save, so it is seen wherever the form is scrolled. */}
+          {error && !askedToDiscard && <p className="form-error" role="alert">{error}</p>}
+          {askedToDiscard && !readOnly ? (
+            <>
+              <p className="discard-question" role="alert">{t("You have unsaved changes.")}</p>
+              <button className="button button-quiet discard-button" type="button" onClick={close}>{t("Discard")}</button>
+              <button
+                className="button button-primary"
+                type="button"
+                onClick={() => {
+                  keepEditing();
+                  // The bar goes away with this button: put focus back in the form.
+                  dialogRef.current?.querySelector<HTMLElement>(".form-grid :is(input, select, textarea):not(:disabled)")?.focus({ preventScroll: true });
+                }}
+              >
+                {t("Keep editing")}
+              </button>
+            </>
+          ) : readOnly ? (
+            <button className="button button-primary" type="button" onClick={close}>{t("Close")}</button>
           ) : (
             <>
-              <button className="button button-quiet" type="button" onClick={() => dialogRef.current?.close()}>{t("Cancel")}</button>
-              <button className="button button-primary" type="submit" disabled={saving}>
+              <button className="button button-quiet" type="button" onClick={close}>{t("Cancel")}</button>
+              <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
                 {saving ? t("Saving...") : editing ? t("Save changes") : t("Save details")}
               </button>
             </>

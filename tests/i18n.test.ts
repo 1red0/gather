@@ -37,7 +37,7 @@ function usedKeys(): Set<string> {
   // Labels in the screen configuration are translated when it is read.
   const config = fs.readFileSync(path.join(root, "src/lib/client/resources.ts"), "utf8");
   const configPart = config.slice(config.indexOf("export const enumChoices"), config.indexOf("export const resourceKeys"));
-  for (const match of configPart.matchAll(/(?:label|title|navLabel|eyebrow|description|filterLabel|hint|add|edit|added|updated|deleted|confirmDelete|empty|emptyHint|allFilter|details): "([^"]+)"/g)) {
+  for (const match of configPart.matchAll(/(?:label|title|navLabel|eyebrow|description|filterLabel|hint|add|edit|added|updated|deleted|empty|emptyHint|allFilter|details): "([^"]+)"/g)) {
     keys.add(match[1]);
   }
   for (const match of configPart.matchAll(/\["[a-z_0-9]+", "([^"]+)"\]/g)) keys.add(match[1]);
@@ -51,7 +51,7 @@ describe("translations", () => {
     const keys = usedKeys();
     expect(keys.size).toBeGreaterThan(450);
     expect(keys).toContain("Photo + video package");
-    expect(keys).toContain("Delete this guest? Their plus-one is removed too.");
+    expect(keys).toContain("Guest deleted.");
     const missing = [...keys].filter((key) => !(key in ro));
     expect(missing).toEqual([]);
   });
