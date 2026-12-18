@@ -130,6 +130,8 @@ function ExpensesContent({ data }: { data: PlannerData }) {
         })}
         {report.childrenCount > 0 &&
           ` ${tn(report.childrenCount, "{n} child comes with them and is counted at the menu their parents chose (no drinks).", "{n} children come with them and are counted at the menus their parents chose (no drinks).")}`}
+        {report.teamMenus.total > 0 &&
+          ` ${tn(report.teamMenus.total, "The restaurant also serves {n} menu to the vendors' teams (entertainment, photo + video).", "The restaurant also serves {n} menus to the vendors' teams (entertainment, photo + video).")}`}
       </p>
       <p className={`exchange-rate-status${exchangeRate.source === "Fallback" ? " is-fallback" : ""}`} aria-live="polite">
         {rateNote}
@@ -251,6 +253,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           </div>
           <p>{t("All entered prices are treated as RON. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
           <p>{t("The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fees.")}</p>
+          <p>{t("Team menus entered on entertainment and photo + video vendors are added to the restaurant's bill, at its vendor team menu price or, when that is empty, its standard and vegetarian rates.")}</p>
           <p>{t("Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.")}</p>
           <p>{t("EUR equivalents divide the RON total by the latest EUR/RON rate; the exchange rate is shown above.")}</p>
         </section>

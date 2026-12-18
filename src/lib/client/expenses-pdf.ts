@@ -313,7 +313,10 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
     t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.", {
       n: report.guestCount,
       people: describePeople({ adults: report.confirmedCount, children: report.childrenCount, total: report.guestCount }),
-    }),
+    }) +
+      (report.teamMenus.total > 0
+        ? ` ${tn(report.teamMenus.total, "The restaurant also serves {n} menu to the vendors' teams (entertainment, photo + video).", "The restaurant also serves {n} menus to the vendors' teams (entertainment, photo + video).")}`
+        : ""),
     8,
   );
   w.y -= 4;

@@ -23,6 +23,12 @@ export function IconLibrary() {
       <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></symbol>
       <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.2" /></symbol>
       <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></symbol>
+      <symbol id="icon-rings" viewBox="0 0 24 24"><circle cx="9" cy="14" r="5.5" /><circle cx="15" cy="14" r="5.5" /><path d="M10.5 4.5 12 3l1.5 1.5L12 6.5z" /></symbol>
+      <symbol id="icon-invitations" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="1.5" /><path d="m3.8 6.8 8.2 6.4 8.2-6.4M12 15.6c-1.3-1-2.2-1.7-2.2-2.6a1.1 1.1 0 0 1 2.2-.3 1.1 1.1 0 0 1 2.2.3c0 .9-.9 1.6-2.2 2.6z" /></symbol>
+      <symbol id="icon-beauty" viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /><path d="M8.5 16 19 4M15.5 16 5 4" /></symbol>
+      <symbol id="icon-transport" viewBox="0 0 24 24"><path d="M4 16.5v-4l2-5h12l2 5v4zM4 12.5h16M3.5 16.5h17" /><circle cx="7.5" cy="17.5" r="1.8" /><circle cx="16.5" cy="17.5" r="1.8" /></symbol>
+      <symbol id="icon-favors" viewBox="0 0 24 24"><path d="M4 9.5h16v3H4zM5.5 12.5h13v8h-13zM12 9.5v11M12 9.5c-1.5-3-5-3.6-5-1.5 0 1.3 2.4 1.5 5 1.5zM12 9.5c1.5-3 5-3.6 5-1.5 0 1.3-2.4 1.5-5 1.5z" /></symbol>
+      <symbol id="icon-documents" viewBox="0 0 24 24"><path d="M14 3.5H6.5v17h11V7zM14 3.5V7h3.5M9 10.5h6M9 13.5h3" /><circle cx="14" cy="16.5" r="1.8" /></symbol>
       <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
     </svg>
   );
@@ -45,3 +51,23 @@ export const CATEGORY_ICON: Record<string, string> = {
   "Photo + video": "photo",
   Other: "other",
 };
+
+/** Icon of each other-expense category. */
+export const OTHER_EXPENSE_ICON: Record<string, string> = {
+  rings: "rings",
+  invitations: "invitations",
+  beauty: "beauty",
+  transport: "transport",
+  favors: "favors",
+  documents: "documents",
+  other: "other",
+};
+
+/** A small category icon inside a badge. */
+export function BadgeIcon({ name }: { name: string }) {
+  return (
+    <svg className="place-glyph" aria-hidden="true">
+      <use href={`#icon-${name}`} />
+    </svg>
+  );
+}

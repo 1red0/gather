@@ -6,6 +6,7 @@ import type {
   DecorationType,
   DrinksPriceMode,
   EntertainmentType,
+  OtherExpenseCategory,
   GuestSide,
   GuestType,
   MenuType,
@@ -87,6 +88,8 @@ export interface VenuesTable {
   price_menu_child: ColumnType<number | null, number | null | undefined, number | null>;
   /** A child's vegetarian menu; the vegetarian menu rate when empty. */
   price_menu_child_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
+  /** One price for every vendor team menu; empty: they cost the standard or vegetarian menu. */
+  price_menu_vendor: ColumnType<number | null, number | null | undefined, number | null>;
   price_drinks: number | null;
   drinks_price_mode: DrinksPriceMode;
   /** Fees of a church or City Hall: a JSON list of { name, amount }; null when none. */
@@ -126,6 +129,9 @@ export interface EntertainmentsTable {
   type: EntertainmentType;
   description: string | null;
   price: number | null;
+  /** Menus the restaurant serves this vendor's team. */
+  team_menus_standard: ColumnType<number | null, number | null | undefined, number | null>;
+  team_menus_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
@@ -140,6 +146,9 @@ export interface PhotoVideosTable {
   contact_phone: string | null;
   contact_website: string | null;
   price: number | null;
+  /** Menus the restaurant serves this vendor's team. */
+  team_menus_standard: ColumnType<number | null, number | null | undefined, number | null>;
+  team_menus_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
@@ -227,6 +236,8 @@ export interface ThrottleEventsTable {
 export interface OtherExpensesTable {
   id: Generated<number>;
   name: string;
+  /** Rings, invitations, transport…; "other" for anything else. */
+  category: ColumnType<OtherExpenseCategory, OtherExpenseCategory | undefined, OtherExpenseCategory>;
   description: string | null;
   price: number | null;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;

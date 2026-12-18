@@ -12,7 +12,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
-import { NavIcon } from "./Icons";
+import { BadgeIcon, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
@@ -20,9 +20,9 @@ import { SearchBox } from "./SearchBox";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
 
-const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type"]);
+const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type", "category"]);
 /** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
-const ENUM_FIELDS = { guest_side: "guest_side", menu_type: "menu_type", rsvp_status: "rsvp_status", drinks_price_mode: "drinks_price_mode", guest_type: "guest_type", table_type: "table_type", decoration_type: "decoration_type", attire_type: "attire_type" } as const;
+const ENUM_FIELDS = { guest_side: "guest_side", menu_type: "menu_type", rsvp_status: "rsvp_status", drinks_price_mode: "drinks_price_mode", guest_type: "guest_type", table_type: "table_type", decoration_type: "decoration_type", attire_type: "attire_type", category: "other_expense_category" } as const;
 
 /** Label of a fixed value; the generic "type" column belongs to entertainment or photo + video. */
 function enumLabel(field: string, value: unknown): string | null {
@@ -33,7 +33,20 @@ function enumLabel(field: string, value: unknown): string | null {
   return field in ENUM_FIELDS ? choiceLabel(ENUM_FIELDS[field as keyof typeof ENUM_FIELDS], value) : null;
 }
 /** Columns that render something meaningful even without a value. */
-const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status", "ceremonies"]);
+const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status", "ceremonies", "team_menus"]);
+
+/** A vendor's team menus: "2 standard · 1 vegetarian", with the menu icons. */
+function TeamMenusCell({ record }: { record: ApiRecord }) {
+  const standard = Number(record.team_menus_standard ?? 0);
+  const vegetarian = Number(record.team_menus_vegetarian ?? 0);
+  if (standard + vegetarian === 0) return <Muted>{t("None")}</Muted>;
+  return (
+    <span className="team-menus">
+      {standard > 0 && <span className="menu-with-icon"><MenuIcon kind="standard" />{t("{n} standard", { n: standard })}</span>}
+      {vegetarian > 0 && <span className="menu-with-icon"><MenuIcon kind="vegetarian" />{t("{n} vegetarian", { n: vegetarian })}</span>}
+    </span>
+  );
+}
 
 /** One ceremony, with the guest's own answer: ✓ coming, ✕ not coming, nothing while unanswered. */
 function CeremonyBadge({ kind, label, answer }: { kind: "church" | "city_hall"; label: string; answer: unknown }) {
@@ -138,6 +151,7 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   const value = record[field];
   if (field === "payment_status") return <PaymentCell record={record} />;
   if (field === "ceremonies") return <CeremoniesCell guest={record} />;
+  if (field === "team_menus") return <TeamMenusCell record={record} />;
   if (field === "due_date") return <DueCell record={record} />;
   if (value === null || value === undefined || value === "") return <Muted />;
   if (field === "table_id") return <>{t("Table {id}", { id: value })}</>;
@@ -146,7 +160,8 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">{t("No side")}</span>;
   if (BADGE_FIELDS.has(field)) {
     const label = enumLabel(field, value) ?? humanize(value);
-    return <span className={`type-badge type-${value}`}>{label}</span>;
+    const icon = field === "category" ? OTHER_EXPENSE_ICON[String(value)] : undefined;
+    return <span className={`type-badge type-${value}`}>{icon && <BadgeIcon name={icon} />}{label}</span>;
   }
   if (field === "menu_type" && (value === "standard" || value === "vegetarian")) {
     return <span className="menu-with-icon"><MenuIcon kind={value} />{enumLabel(field, value)}</span>;
@@ -201,6 +216,7 @@ function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
           </span>
           {venue.price_menu_child != null && <span><small>{t("Children")}</small>{money(venue.price_menu_child)}</span>}
           {venue.price_menu_child_vegetarian != null && <span><small>{t("Children · vegetarian")}</small>{money(venue.price_menu_child_vegetarian)}</span>}
+          {venue.price_menu_vendor != null && <span><small>{t("Vendor teams")}</small>{money(venue.price_menu_vendor)}</span>}
           <span><small>{t("Drinks")}</small>{money(venue.price_drinks)}</span>
           <span className={`venue-mode-badge${estimate ? " is-estimate" : ""}`}>
             {estimate ? t("Estimated average") : t("Fixed open bar")} · {t("per person")}

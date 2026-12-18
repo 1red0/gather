@@ -16,7 +16,7 @@ import {
 import { t, tServer } from "@/lib/i18n";
 
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
-import { MenuChoice } from "./MenuIcon";
+import { MenuChoice, MenuIcon } from "./MenuIcon";
 
 type MenuType = "standard" | "vegetarian";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
@@ -40,7 +40,7 @@ interface RecordEditorProps {
 
 
 /** Venue fields that only matter for the restaurant (menus and drinks). */
-const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_menu_child_vegetarian", "price_drinks", "drinks_price_mode"]);
+const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_menu_child_vegetarian", "price_menu_vendor", "price_drinks", "drinks_price_mode"]);
 /** Venue fields that only matter for the church and City Hall (their fees). */
 const CEREMONY_ONLY_FIELDS = new Set(["fees"]);
 const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
@@ -72,7 +72,10 @@ function FormField({ field, wideOverride, children }: { field: FieldConfig; wide
   const wide = wideOverride ?? field.wide;
   return (
     <label className={`form-field${wide ? " is-wide" : ""}`}>
-      <span>{field.label}{field.required ? " *" : ""}</span>
+      <span className={field.menuIcon ? "menu-with-icon" : undefined}>
+        {field.menuIcon && <MenuIcon kind={field.menuIcon} />}
+        {field.label}{field.required ? " *" : ""}
+      </span>
       {children}
       {field.hint && <small className="field-hint">{field.hint}</small>}
     </label>

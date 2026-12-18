@@ -960,4 +960,33 @@ export const ro: Record<string, string> = {
   "See who sits at each table, and who has no seat yet.": "Vezi cine stă la fiecare masă și cine nu are încă loc.",
   "This account can only view the plan": "Acest cont poate doar să vadă planul, fără să-l modifice",
   Details: "Detalii",
+
+  // ---- Vendor team menus, other expense categories ---------------------------
+  "Team menus": "Meniuri echipă",
+  "Team menus · standard": "Meniuri echipă · standard",
+  "Team menus · vegetarian": "Meniuri echipă · vegetarian",
+  "Meals the restaurant serves their team. Added to the restaurant's bill in the budget.":
+    "Mesele pe care restaurantul le servește echipei lor. Se adaugă la nota restaurantului în buget.",
+  "Vendor team menu price (RON)": "Preț meniu echipă furnizori (RON)",
+  "Many restaurants charge less for the band's or photographers' meals. Empty: counted at the standard or vegetarian menu price":
+    "Multe restaurante cer mai puțin pentru mesele formației sau fotografilor. Gol: se socotește la prețul meniului standard sau vegetarian",
+  "Vendor teams": "Echipe furnizori",
+  None: "Niciunul",
+  "{vendor} team menus": "Meniuri echipă {vendor}",
+  "{n} standard × {price} each": "{n} standard × {price} fiecare",
+  "{n} vegetarian × {price} each": "{n} vegetarian × {price} fiecare",
+  "Vendor team menus": "Meniuri echipe furnizori",
+  "The restaurant also serves {n} menu to the vendors' teams (entertainment, photo + video).":
+    "Restaurantul servește și {n} meniu echipelor furnizorilor (divertisment, foto + video).",
+  "The restaurant also serves {n} menus to the vendors' teams (entertainment, photo + video).":
+    "Restaurantul servește și {n} {de}meniuri echipelor furnizorilor (divertisment, foto + video).",
+  "Team menus entered on entertainment and photo + video vendors are added to the restaurant's bill, at its vendor team menu price or, when that is empty, its standard and vegetarian rates.":
+    "Meniurile echipă trecute la furnizorii de divertisment și foto + video se adaugă la nota restaurantului, la prețul meniului pentru echipe sau, dacă lipsește, la prețurile meniului standard și vegetarian.",
+  Rings: "Verighete",
+  "Invitations & stationery": "Invitații și papetărie",
+  "Hair & makeup": "Coafură și machiaj",
+  Transport: "Transport",
+  "Guest favors": "Mărturii",
+  "Documents & fees": "Acte și taxe",
+  "All categories": "Toate categoriile",
 };

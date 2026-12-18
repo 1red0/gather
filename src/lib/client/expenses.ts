@@ -35,6 +35,38 @@ export interface ExpenseReport {
   childrenCount: number;
   /** Everyone coming: the confirmed guests and their children. */
   guestCount: number;
+  /** Menus for the vendors' teams (band, photographers), served by the restaurant. */
+  teamMenus: { standard: number; vegetarian: number; total: number };
+}
+
+export interface VendorTeam {
+  category: "Entertainment" | "Photo + video";
+  item: string;
+  standard: number;
+  vegetarian: number;
+}
+
+const count = (value: unknown) => Math.max(0, Math.trunc(Number(value ?? 0)) || 0);
+
+/** Entertainment and photo + video vendors whose team eats at the restaurant. */
+export function vendorTeams(data: PlannerData): VendorTeam[] {
+  const teams: VendorTeam[] = [];
+  const add = (category: VendorTeam["category"], item: string, record: ApiRecord) => {
+    const standard = count(record.team_menus_standard);
+    const vegetarian = count(record.team_menus_vegetarian);
+    if (standard + vegetarian > 0) teams.push({ category, item, standard, vegetarian });
+  };
+  for (const item of data.entertainments) add("Entertainment", entertainmentLabel(item), item);
+  for (const item of data["photo-videos"]) add("Photo + video", item.description || photoVideoLabel(item.type), item);
+  return teams;
+}
+
+/** All vendor team menus together. */
+export function teamMenuTotals(data: PlannerData) {
+  const teams = vendorTeams(data);
+  const standard = teams.reduce((sum, team) => sum + team.standard, 0);
+  const vegetarian = teams.reduce((sum, team) => sum + team.vegetarian, 0);
+  return { standard, vegetarian, total: standard + vegetarian };
 }
 
 export type VenueType = "restaurant" | "church" | "city_hall";
@@ -42,6 +74,16 @@ const VENUE_ORDER: VenueType[] = ["restaurant", "city_hall", "church"];
 export const venueType = (venue: ApiRecord): VenueType => (VENUE_ORDER.includes(venue.venue_type) ? venue.venue_type : "restaurant");
 
 const photoVideoLabel = (type: string) => choiceLabel("photo_video_type", type);
+const entertainmentLabel = (item: ApiRecord) => item.description || choiceLabel("entertainment_type", item.type);
+/** "Rings · Wedding bands", or just the name for uncategorised expenses. */
+const otherExpenseLabel = (item: ApiRecord) =>
+  item.category && item.category !== "other" ? `${choiceLabel("other_expense_category", item.category)} · ${item.name}` : String(item.name);
+const OTHER_ORDER = ["rings", "invitations", "beauty", "transport", "favors", "documents", "other"];
+/** Other expenses grouped by category, in the list's order (older data may not have the list). */
+const otherExpenses = (data: PlannerData) =>
+  [...(data["other-expenses"] ?? [])].sort(
+    (left, right) => OTHER_ORDER.indexOf(left.category ?? "other") - OTHER_ORDER.indexOf(right.category ?? "other") || left.id - right.id,
+  );
 const attireLabel = (item: ApiRecord) => item.description || t("{who} attire", { who: choiceLabel("attire_type", item.attire_type) });
 
 export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", "Photo + video", "Other"] as const;
@@ -50,11 +92,17 @@ export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", 
 export const venueFees = (venue: ApiRecord): Array<{ name: string; amount: number }> =>
   Array.isArray(venue.fees) ? venue.fees.map((fee: { name?: unknown; amount?: unknown }) => ({ name: String(fee?.name ?? ""), amount: Number(fee?.amount ?? 0) })) : [];
 
-/** Costs outside the vendor categories (older data may not have the list). */
-const otherExpenses = (data: PlannerData) => data["other-expenses"] ?? [];
 
 /** A restaurant's rate per menu; an empty one costs what the menu it stands in for costs (null: not priced). */
-export function menuRates(venue: ApiRecord): { standard: number | null; vegetarian: number | null; child: number | null; childVegetarian: number | null } {
+export function menuRates(venue: ApiRecord): {
+  standard: number | null;
+  vegetarian: number | null;
+  child: number | null;
+  childVegetarian: number | null;
+  /** Vendor team menus, standard and vegetarian. */
+  vendorStandard: number | null;
+  vendorVegetarian: number | null;
+} {
   const rate = (value: unknown) => (value == null || value === "" ? null : Number(value));
   const standard = rate(venue.price_menu_standard);
   const vegetarian = rate(venue.price_menu_vegetarian) ?? standard;
@@ -63,6 +111,8 @@ export function menuRates(venue: ApiRecord): { standard: number | null; vegetari
     vegetarian,
     child: rate(venue.price_menu_child) ?? standard,
     childVegetarian: rate(venue.price_menu_child_vegetarian) ?? vegetarian,
+    vendorStandard: rate(venue.price_menu_vendor) ?? standard,
+    vendorVegetarian: rate(venue.price_menu_vendor) ?? vegetarian,
   };
 }
 
@@ -92,13 +142,13 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
     );
   }
   for (const item of data.entertainments) {
-    add("Entertainment", item.description || choiceLabel("entertainment_type", item.type), listed(item.price), amount(item.price));
+    add("Entertainment", entertainmentLabel(item), listed(item.price), amount(item.price));
   }
   for (const item of data["photo-videos"]) {
     add("Photo + video", item.description || photoVideoLabel(item.type), listed(item.price), amount(item.price));
   }
   for (const item of otherExpenses(data)) {
-    add("Other", item.name, listed(item.price), amount(item.price));
+    add("Other", otherExpenseLabel(item), listed(item.price), amount(item.price));
   }
 
   const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
@@ -110,6 +160,9 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   const venues = [...data.venues].sort(
     (left, right) => VENUE_ORDER.indexOf(venueType(left)) - VENUE_ORDER.indexOf(venueType(right)) || left.id - right.id,
   );
+  // Vendor teams eat at the (first) restaurant, on its bill.
+  const teams = vendorTeams(data);
+  const teamRestaurant = venues.find((venue) => venueType(venue) === "restaurant");
   for (const venue of venues) {
     if (venueType(venue) !== "restaurant") {
       for (const fee of venueFees(venue)) add("Venue", `${venue.name}: ${fee.name}`, t("Listed price"), fee.amount, venue.id);
@@ -144,6 +197,26 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
       drinksRate == null ? null : confirmed.length * Number(drinksRate),
       venue.id,
     );
+    if (venue !== teamRestaurant) continue;
+    for (const team of teams) {
+      const parts: Array<[number, number | null, (price: string) => string]> = [
+        [team.standard, rates.vendorStandard, (price) => t("{n} standard × {price} each", { n: team.standard, price })],
+        [team.vegetarian, rates.vendorVegetarian, (price) => t("{n} vegetarian × {price} each", { n: team.vegetarian, price })],
+      ];
+      const used = parts.filter(([menus]) => menus > 0);
+      const priced = used.every(([, rate]) => rate != null);
+      add(
+        "Venue",
+        `${venue.name}: ${t("{vendor} team menus", { vendor: team.item })}`,
+        priced ? used.map(([, rate, text]) => text(formatMoney(Number(rate)))).join(" + ") : t("Rate not entered"),
+        priced ? used.reduce((sum, [menus, rate]) => sum + menus * Number(rate), 0) : null,
+        venue.id,
+      );
+    }
+  }
+  // No restaurant yet: the team menus are listed, not priced.
+  if (!teamRestaurant) {
+    for (const team of teams) add("Venue", t("{vendor} team menus", { vendor: team.item }), t("No restaurant yet"), null);
   }
   const venueCosts = venues.map((venue) => {
     const venueRows = rows.filter((row) => row.venueId === venue.id);
@@ -157,7 +230,16 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
     amount: rows.filter((row) => row.category === name).reduce((sum, row) => sum + (row.amount ?? 0), 0),
   }));
   const total = rows.reduce((sum, row) => sum + (row.amount ?? 0), 0);
-  return { rows, categories, total, venues: venueCosts, confirmedCount: confirmed.length, childrenCount: children, guestCount: confirmed.length + children };
+  return {
+    rows,
+    categories,
+    total,
+    venues: venueCosts,
+    confirmedCount: confirmed.length,
+    childrenCount: children,
+    guestCount: confirmed.length + children,
+    teamMenus: teamMenuTotals(data),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -221,9 +303,9 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   for (const item of data.decorations) {
     add("decorations", item, "Decor", item.name, item.price == null ? null : Number(item.price) * (item.quantity ?? 1));
   }
-  for (const item of data.entertainments) add("entertainments", item, "Entertainment", item.description || choiceLabel("entertainment_type", item.type), price(item.price));
+  for (const item of data.entertainments) add("entertainments", item, "Entertainment", entertainmentLabel(item), price(item.price));
   for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || photoVideoLabel(item.type), price(item.price));
-  for (const item of otherExpenses(data)) add("other-expenses", item, "Other", item.name, price(item.price));
+  for (const item of otherExpenses(data)) add("other-expenses", item, "Other", otherExpenseLabel(item), price(item.price));
 
   // Open payments by due date first, then the rest.
   const sortKey = (line: PaymentLine) => (line.status === "paid" ? "2" : line.due_date ? `0${line.due_date}` : "1");
