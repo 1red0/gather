@@ -5,10 +5,13 @@ name: CodeQL
 # security-and-quality query suite (see .github/codeql/codeql-config.yml).
 # Alerts show up in the Security tab and as annotations on the PR.
 #
-# The "CodeQL" job is a required check for merging into main, so it runs on
+# The "CodeQL" job is a required check for merging into main, so it reports on
 # every PR: no path filters and no skipped branches (quiet/*, release-please
 # and Dependabot PRs included), or a required check that never reports would
-# block the PR. It also runs on pushes to main (the baseline PRs are compared
+# block the PR. On release PRs (release-please--*) the analysis itself is
+# skipped and "CodeQL" passes straight away: they only change the version and
+# CHANGELOG.md, so their code is main's, which was already scanned (as in
+# ci.yml). It also runs on pushes to main (the baseline PRs are compared
 # against) and weekly, to pick up new queries for code that hasn't changed.
 #
 # CodeQL "default setup" must stay disabled in Settings -> Code security:
@@ -31,6 +34,7 @@ permissions: {}
 jobs:
   analyze:
     name: CodeQL (${{ matrix.language }})
+    if: ${{ !startsWith(github.head_ref, 'release-please--') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -67,7 +71,12 @@ jobs:
       - name: All languages analysed
         env:
           RESULT: ${{ needs.analyze.result }}
+          HEAD_REF: ${{ github.head_ref }}
         run: |
+          if [[ "$RESULT" == skipped && "$HEAD_REF" == release-please--* ]]; then
+            echo "Release PR ($HEAD_REF): only the version and changelog change, skipping CodeQL."
+            exit 0
+          fi
           if [[ "$RESULT" != success ]]; then
             echo "::error::CodeQL analysis did not succeed ($RESULT)."
             exit 1
