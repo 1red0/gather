@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.9.1](https://github.com/1red0/gather/compare/v1.9.0...v1.9.1) (2026-12-18)
+
+
+### Bug fixes
+
+* start again on databases that ran the vendor team menus migration under its first name ([#73](https://github.com/1red0/gather/issues/73)) ([8443930](https://github.com/1red0/gather/commit/84439305cc48ef42650bf4c839682c61d5f67cd9a6483e0a2a725a61e56ff772))
+
 ## [1.9.0](https://github.com/1red0/gather/compare/v1.8.0...v1.9.0) (2026-12-18)
 
 
