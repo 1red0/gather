@@ -64,7 +64,7 @@ export function buildChildrenReport(guests: ApiRecord[]): ChildrenReport {
 
   const sum = (status: RsvpStatus) => families.filter((family) => family.status === status).reduce((total, family) => total + family.children, 0);
   const menusFor = (status: RsvpStatus) => {
-    const counts: Record<ChildMenu, number> = { child: 0, standard: 0, vegetarian: 0 };
+    const counts: Record<ChildMenu, number> = { child: 0, vegetarian: 0 };
     for (const family of families) if (family.status === status) for (const menu of family.menus) counts[menu]++;
     return counts;
   };

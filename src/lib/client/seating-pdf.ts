@@ -66,7 +66,11 @@ const isPending = (guest: ApiRecord) => guest.rsvp_status === "pending";
 const menus = (guests: ApiRecord[]) => {
   const counts = menuCounts(guests);
   const text = t("{standard} standard, {veg} vegetarian menus", { standard: counts.standard, veg: counts.vegetarian });
-  return counts.child > 0 ? `${text}, ${tn(counts.child, "{n} children's menu", "{n} children's menus")}` : text;
+  const children = [
+    counts.child > 0 ? tn(counts.child, "{n} children's standard menu", "{n} children's standard menus") : null,
+    counts.childVegetarian > 0 ? tn(counts.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus") : null,
+  ].filter(Boolean);
+  return [text, ...children].join(", ");
 };
 /** The guest's name, with the children who come with them (they have no name on the list). */
 const nameWithChildren = (guest: ApiRecord) => {

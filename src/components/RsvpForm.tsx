@@ -44,7 +44,7 @@ interface Invitation {
 /** Longest message a guest can leave (the server's MAX_RSVP_MESSAGE_LENGTH). */
 const MESSAGE_MAX = 1000;
 
-const CHILD_MENU_LABEL: Record<ChildMenu, string> = { child: "children's menu", standard: "standard menu", vegetarian: "vegetarian menu" };
+const CHILD_MENU_LABEL: Record<ChildMenu, string> = { child: "children's standard menu", vegetarian: "children's vegetarian menu" };
 
 type MenuType = "standard" | "vegetarian";
 /** The two menus a guest chooses from. */

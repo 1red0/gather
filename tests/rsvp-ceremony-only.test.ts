@@ -118,10 +118,10 @@ describe("children report with ceremonies", () => {
       ({ guest_type: "friend", rsvp_status: "pending", partner_id: null, children_count: 0, children_menus: [], attends_church: false, church_answer: null, attends_city_hall: false, city_hall_answer: null, ...fields }) as unknown as ApiRecord;
     const report = buildChildrenReport([
       guest({ id: 1, name: "Mara", rsvp_status: "no", attends_church: true, church_answer: "yes", children_count: 2, children_menus: ["child", "child"] }),
-      guest({ id: 2, name: "Radu", rsvp_status: "yes", children_count: 1, children_menus: ["standard"] }),
+      guest({ id: 2, name: "Radu", rsvp_status: "yes", children_count: 1, children_menus: ["vegetarian"] }),
     ]);
     expect(report.families.map((family) => [family.parents[0].name, family.status])).toEqual([["Radu", "yes"], ["Mara", "ceremony"]]);
     expect([report.coming, report.ceremonyOnly, report.notComing]).toEqual([3, 2, 0]);
-    expect(report.menus).toEqual({ child: 0, standard: 1, vegetarian: 0 });
+    expect(report.menus).toEqual({ child: 0, vegetarian: 1 });
   });
 });

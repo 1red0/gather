@@ -19,17 +19,16 @@ export interface ChildrenPdfInput {
   generatedOn: string;
 }
 
-const MENU_LABEL: Record<ChildMenu, string> = { child: "children's menu", standard: "standard menu", vegetarian: "vegetarian menu" };
+const MENU_LABEL: Record<ChildMenu, string> = { child: "children's standard menu", vegetarian: "children's vegetarian menu" };
 const MENU_COUNT: Record<ChildMenu, [string, string]> = {
-  child: ["{n} children's menu", "{n} children's menus"],
-  standard: ["{n} standard menu", "{n} standard menus"],
-  vegetarian: ["{n} vegetarian menu", "{n} vegetarian menus"],
+  child: ["{n} children's standard menu", "{n} children's standard menus"],
+  vegetarian: ["{n} children's vegetarian menu", "{n} children's vegetarian menus"],
 };
 const STATUS_LABEL = { yes: "Coming", ceremony: "Ceremony only", pending: "Awaiting reply", no: "Not coming" } as const;
 
 /** "2 children's menus, 1 vegetarian menu": a count per menu, in a fixed order. */
 function menuSummary(counts: Record<ChildMenu, number>): string {
-  const parts = (["child", "standard", "vegetarian"] as ChildMenu[])
+  const parts = (["child", "vegetarian"] as ChildMenu[])
     .filter((menu) => counts[menu] > 0)
     .map((menu) => tn(counts[menu], ...MENU_COUNT[menu]));
   return parts.length ? parts.join(", ") : "—";
@@ -133,7 +132,7 @@ export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfFonts)
   w.heading(t("MENUS"), t("Children's menus"), 60);
   w.paragraph(`${t("Coming")}: ${menuSummary(report.menus)}`, 9, COLORS.ink);
   if (report.awaiting) w.paragraph(`${t("Awaiting reply")}: ${menuSummary(report.awaitingMenus)}`, 9, COLORS.muted);
-  w.paragraph(t("Children don't get drinks. Children on the standard or vegetarian menu are counted in those menus."), 8);
+  w.paragraph(t("Children don't get drinks."), 8);
 
   w.heading(t("FAMILIES"), t("Children per invitation"));
   if (!report.families.length) {
