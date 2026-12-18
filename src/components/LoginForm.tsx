@@ -68,7 +68,6 @@ export function LoginForm() {
             autoCapitalize="none"
             spellCheck={false}
             required
-            autoFocus
           />
         </label>
         <label className="form-field">
