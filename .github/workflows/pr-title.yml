@@ -1,0 +1,68 @@
+name: PR title
+
+# PRs are squash-merged with the PR title as the commit message, and
+# release-please reads that title to pick the next version (see release.yml).
+# This checks that the title is a Conventional Commit ("feat: ...",
+# "fix(rsvp): ...", "feat!: ...") and that its type matches the branch:
+#   hotfix/*, bugfix/*  -> fix (or revert)
+#   quiet/*             -> docs, ci or chore (no release), never with "!"
+#   feature/*           -> anything but fix and docs
+#   other branches      -> any type
+# Bots' branches (dependabot/*, release-please--*) aren't checked.
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  pull-requests: read
+
+jobs:
+  title:
+    name: Conventional title
+    if: >-
+      !startsWith(github.head_ref, 'dependabot/') &&
+      !startsWith(github.head_ref, 'release-please--')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: amannn/action-semantic-pull-request@v6
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        with:
+          types: |
+            feat
+            fix
+            perf
+            revert
+            refactor
+            docs
+            test
+            build
+            ci
+            chore
+            style
+
+      - name: Type matches the branch
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          if [[ ! "$TITLE" =~ ^([a-z]+)(\([^\)]*\))?(!)?: ]]; then
+            echo "::error::Can't read the type from the title: $TITLE"
+            exit 1
+          fi
+          type="${BASH_REMATCH[1]}" breaking="${BASH_REMATCH[3]}"
+
+          fail() {
+            echo "::error::A $1 branch needs a $2 title, not \"$type${breaking}:\". Rename the PR or the branch."
+            exit 1
+          }
+          case "$BRANCH" in
+            hotfix/*|hotfix-*|bugfix/*|bugfix-*)
+              [[ "$type" == fix || "$type" == revert ]] || fail "${BRANCH%%[/-]*}/" "fix: (or revert:)" ;;
+            quiet/*)
+              [[ "$type" =~ ^(docs|ci|chore)$ && -z "$breaking" ]] || fail "quiet/" "docs:, ci: or chore: (no !)" ;;
+            feature/*)
+              [[ "$type" != fix && "$type" != docs ]] || fail "feature/" "feat: (or refactor:, perf:, test:, build:, ci:, chore:)" ;;
+          esac
+          echo "\"$type${breaking}:\" fits $BRANCH."

@@ -19,6 +19,9 @@ const ANSWER: Record<Ceremony, "church_answer" | "city_hall_answer"> = { church:
 /** The couple first, then godparents, then everyone else by name. */
 const rank = (guest: ApiRecord) => (isCouple(guest.guest_type) ? 0 : guest.guest_type === "godparent" ? 1 : 2);
 
+/** The same text for the same guests, whatever order they were picked in. */
+const idsKey = (ids: Iterable<number>) => [...ids].sort((a, b) => a - b).join(",");
+
 /**
  * Who comes to one ceremony: a checklist of every guest. Everyone comes to
  * the restaurant; here the planner ticks the few who also come to the church
@@ -44,8 +47,8 @@ export function CeremonyGuests({
   const [error, setError] = useState<string | null>(null);
 
   // Start over from the stored list when it changes (after saving, or an edit elsewhere).
-  const [storedKey, setStoredKey] = useState(() => [...stored].sort().join(","));
-  const currentKey = [...stored].sort().join(",");
+  const [storedKey, setStoredKey] = useState(() => idsKey(stored));
+  const currentKey = idsKey(stored);
   if (currentKey !== storedKey) {
     setStoredKey(currentKey);
     setPicked(stored);
@@ -67,7 +70,7 @@ export function CeremonyGuests({
   const coming = countPeople(guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "yes"));
   const confirmed = coming.children ? `${coming.total} (${describePeople(coming)})` : String(coming.total);
   const declined = guests.filter((guest) => guest[column] && guest[ANSWER[ceremony]] === "no").length;
-  const changed = currentKey !== [...picked].sort().join(",");
+  const changed = currentKey !== idsKey(picked);
 
   // A guest and their plus-one are ticked and unticked together.
   function toggle(guest: ApiRecord) {

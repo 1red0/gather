@@ -1,8 +1,9 @@
 # Changelog
 
-Versions follow `MAJOR.MINOR.PATCH`: merging a PR into `main` raises the minor
-version, a `hotfix/…` branch the patch version, and a PR labelled `major` the
-major version. Each version has a tag and a GitHub Release with the merged PRs.
+Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
+`feat:` raises the minor version, `fix:` the patch version, and `feat!:` or
+`fix!:` the major version. release-please adds each new version's section here
+in its release PR; each version has a tag and a GitHub Release.
 
 ## 1.0.0
 

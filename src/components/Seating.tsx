@@ -177,7 +177,7 @@ export function Seating() {
       event.preventDefault();
       setDropTarget(null);
       const holderId = Number(event.dataTransfer.getData("text/plain"));
-      if (holderId) move(holderId, tableId);
+      if (holderId) void move(holderId, tableId); // move() shows its own errors
     },
   });
 

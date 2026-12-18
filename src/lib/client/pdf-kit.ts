@@ -28,7 +28,7 @@ export const FOOTER_SPACE = 34;
 export const CONTENT_BOTTOM = MARGIN + FOOTER_SPACE;
 
 export const hex = (value: string): RGB => {
-  const number = parseInt(value.slice(1), 16);
+  const number = Number.parseInt(value.slice(1), 16);
   return rgb(((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255);
 };
 

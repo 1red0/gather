@@ -29,8 +29,11 @@ updates:
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    # "fix(deps): ..." titles: release-please turns a merged update into a
+    # patch release.
     commit-message:
-      prefix: deps
+      prefix: fix
+      include: scope
 
   # Versions of the actions used in .github/workflows.
   - package-ecosystem: github-actions
@@ -42,5 +45,7 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+    # "ci(deps): ..." titles: action updates don't change the app, no release.
     commit-message:
       prefix: ci
+      include: scope

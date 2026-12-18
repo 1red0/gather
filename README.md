@@ -195,17 +195,17 @@ them their own (Neon can create a database branch for each preview).
 
 ## Versions and releases
 
-The version only goes up when a PR is merged into `main`. Once CI passes, the merge gets a version tag (`vX.Y.Z`), a GitHub Release listing the merged PRs, and the same version in `package.json` (committed to `main` as "Release vX.Y.Z"). PRs merged close together share one release, which takes the biggest bump among them.
+PRs are squash-merged, so each PR becomes one commit on `main` titled after the PR. [release-please](https://github.com/googleapis/release-please) reads those titles and keeps one open PR, "chore(main): release X.Y.Z", up to date with everything merged since the last release: the next version in `package.json` and `sonar-project.properties`, and the new `CHANGELOG.md` entries. Merging that PR tags the merge `vX.Y.Z` and publishes a GitHub Release. Release whenever you like; everything merged since the last one goes out together, with the biggest bump among them.
 
-| Merged PR | Bump |
+| PR title (branch) | Bump |
 | --- | --- |
-| labelled `major` | major: `v1.4.2` → `v2.0.0` |
-| from a `hotfix/…` or `bugfix/…` branch | patch: `v1.4.2` → `v1.4.3` |
-| from a `dependabot/…` branch | patch |
-| from a `feature/…` (or any other) branch | minor: `v1.4.2` → `v1.5.0` |
-| from a `quiet/…` branch (docs, `.github/`, `vercel.json`) | none; CI skips the tests and Vercel makes no preview |
+| `feat!: ...` or `fix!: ...` (breaking change) | major: `v1.4.2` → `v2.0.0` |
+| `feat: ...` (`feature/…`) | minor: `v1.4.2` → `v1.5.0` |
+| `fix: ...` (`hotfix/…` or `bugfix/…`), Dependabot's `fix(deps): ...` | patch: `v1.4.2` → `v1.4.3` |
+| `refactor:`, `test:`, `build:`, `ci:`, `chore:` (`feature/…`) | none on its own |
+| `docs:`, `ci:`, `chore:` (`quiet/…`: docs, `.github/`, `vercel.json`) | none; CI skips the tests and Vercel makes no preview |
 
-Use `major` for changes that break something for whoever uses the app or its data: removing a feature, an API change that old clients can't follow, a data migration that can't be undone. A `## X.Y.Z` section in `CHANGELOG.md` goes at the top of that version's release notes. See `.github/workflows/version.yml`.
+The PR title check (`.github/workflows/pr-title.yml`) fails a PR whose title isn't in this form or doesn't fit its branch. Use `!` for changes that break something for whoever uses the app or its data: removing a feature, an API change that old clients can't follow, a data migration that can't be undone. For release notes beyond the generated list, edit `CHANGELOG.md` on the release PR's branch just before merging it. See `.github/workflows/release.yml` and `release-please-config.json`.
 
 ## API
 

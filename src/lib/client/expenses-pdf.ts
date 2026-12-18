@@ -44,7 +44,7 @@ const CONTENT_WIDTH = PAGE_WIDTH - MARGIN * 2;
 const FOOTER_SPACE = 34;
 
 const hex = (value: string): RGB => {
-  const number = parseInt(value.slice(1), 16);
+  const number = Number.parseInt(value.slice(1), 16);
   return rgb(((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255);
 };
 const INK = hex("#1d2b24");
