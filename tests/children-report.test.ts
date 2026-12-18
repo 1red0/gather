@@ -31,7 +31,7 @@ function family() {
     // Dan brought Ioana; the children are recorded on Dan.
     guest(1, "Dan Ion", { partner_id: 2, table_id: 3, children_count: 2, children_menus: ["child", "vegetarian"] }),
     guest(2, "Ioana Ion", { table_id: 3, menu_type: "vegetarian" }),
-    guest(3, "Ana Pop", { rsvp_status: "pending", children_count: 1, children_menus: ["standard"] }),
+    guest(3, "Ana Pop", { rsvp_status: "pending", children_count: 1, children_menus: ["vegetarian"] }),
     guest(4, "Radu Matei", { rsvp_status: "no", children_count: 3, children_menus: ["child", "child", "child"] }),
     guest(5, "Elena Dobre"),
   ];
@@ -78,12 +78,12 @@ describe("children report", () => {
     const report = buildChildrenReport(family());
     expect(report.families.map((item) => [parentNames(item), item.status, item.tableId, item.children, item.menus])).toEqual([
       ["Dan Ion & Ioana Ion", "yes", 3, 2, ["child", "vegetarian"]],
-      ["Ana Pop", "pending", null, 1, ["standard"]],
+      ["Ana Pop", "pending", null, 1, ["vegetarian"]],
       ["Radu Matei", "no", null, 3, ["child", "child", "child"]],
     ]);
     expect([report.coming, report.awaiting, report.notComing]).toEqual([2, 1, 3]);
-    expect(report.menus).toEqual({ child: 1, standard: 0, vegetarian: 1 });
-    expect(report.awaitingMenus).toEqual({ child: 0, standard: 1, vegetarian: 0 });
+    expect(report.menus).toEqual({ child: 1, vegetarian: 1 });
+    expect(report.awaitingMenus).toEqual({ child: 0, vegetarian: 1 });
   });
 
   it("finds children recorded on the plus-one too", () => {
@@ -97,7 +97,7 @@ describe("children report", () => {
     const bytes = await buildChildrenPdf({ guests: family(), tables, eventLine: null, generatedOn: "2026-12-17" }, fonts);
     expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe("%PDF-");
     const text = await pdfText(bytes);
-    for (const expected of ["Copii și părinți", "Dan Ion & Ioana Ion", "Ana Pop", "Radu Matei", "Masa 3 · Trandafiri", "Copilul 2: meniu vegetarian", "Fără masă", "Vin: 1 meniu de copii, 1 meniu vegetarian", "3 copii nu vin"]) {
+    for (const expected of ["Copii și părinți", "Dan Ion & Ioana Ion", "Ana Pop", "Radu Matei", "Masa 3 · Trandafiri", "Copilul 2: meniu copii vegetarian", "Fără masă", "Vin: 1 meniu copii standard, 1 meniu copii vegetarian", "3 copii nu vin"]) {
       expect(text).toContain(expected);
     }
     expect(text).not.toContain("Elena Dobre");
@@ -126,7 +126,7 @@ describe("children CSV", () => {
     const table = (await call("tables", "POST", { body: { table_type: "guests_10", name: "Roses" } })).body as { id: number };
     const base = { guest_side: "bride", guest_type: "friend", menu_type: "standard" };
     await call("guests", "POST", { body: { ...base, name: "Dan Ion", rsvp_status: "yes", table_id: table.id, children_menus: ["child", "vegetarian"], plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } } });
-    await call("guests", "POST", { body: { ...base, name: "Ana Pop", children_menus: ["standard"] } });
+    await call("guests", "POST", { body: { ...base, name: "Ana Pop", children_menus: ["vegetarian"] } });
     await call("guests", "POST", { body: { ...base, name: "Elena Dobre" } });
 
     const result = await call("exportChildren", "GET");
@@ -134,9 +134,9 @@ describe("children CSV", () => {
     const lines = (result.body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(lines).toEqual([
       "Parent,Partner,RSVP,Table,Child,Children in family,Menu",
-      `Dan Ion,Ioana Ion,Yes,${table.id} · Roses,1,2,Children's menu`,
-      `Dan Ion,Ioana Ion,Yes,${table.id} · Roses,2,2,Vegetarian`,
-      "Ana Pop,,Awaiting reply,,1,1,Standard",
+      `Dan Ion,Ioana Ion,Yes,${table.id} · Roses,1,2,Children's standard menu`,
+      `Dan Ion,Ioana Ion,Yes,${table.id} · Roses,2,2,Children's vegetarian menu`,
+      "Ana Pop,,Awaiting reply,,1,1,Children's vegetarian menu",
     ]);
   });
 

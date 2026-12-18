@@ -182,7 +182,8 @@ function DashboardContent({ data }: { data: PlannerData }) {
           <div className="mix-list">
             <div className="mix-row"><span>{t("Standard menu")}</span><strong>{menus.standard}</strong></div>
             <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{menus.vegetarian}</strong></div>
-            <div className="mix-row"><span>{t("Children's menu")}</span><strong>{menus.child}</strong></div>
+            <div className="mix-row"><span>{t("Children's standard menu")}</span><strong>{menus.child}</strong></div>
+            <div className="mix-row"><span>{t("Children's vegetarian menu")}</span><strong>{menus.childVegetarian}</strong></div>
           </div>
         </section>
       </div>
@@ -320,9 +321,8 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
       </div>
       <p className="menu-counts-label">{t("Menus for the children coming")}</p>
       <div className="mix-list">
-        <div className="mix-row"><span>{t("Children's menu")}</span><strong>{report.menus.child}</strong></div>
-        <div className="mix-row"><span>{t("Standard menu")}</span><strong>{report.menus.standard}</strong></div>
-        <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{report.menus.vegetarian}</strong></div>
+        <div className="mix-row"><span>{t("Children's standard menu")}</span><strong>{report.menus.child}</strong></div>
+        <div className="mix-row"><span>{t("Children's vegetarian menu")}</span><strong>{report.menus.vegetarian}</strong></div>
       </div>
       <p className="menu-counts-label">{t("Children per invitation")}</p>
       {report.families.length ? (

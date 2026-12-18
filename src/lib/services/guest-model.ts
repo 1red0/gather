@@ -44,7 +44,7 @@ function parseChildMenus(value: string | null | undefined): ChildMenu[] {
   if (!value) return [];
   try {
     const list: unknown = JSON.parse(value);
-    return Array.isArray(list) ? list.map((menu) => (CHILD_MENU_TYPES.includes(menu) ? menu : "child")) : [];
+    return Array.isArray(list) ? list.map((menu) => (CHILD_MENU_TYPES.includes(menu as ChildMenu) ? (menu as ChildMenu) : "child")) : [];
   } catch {
     return [];
   }

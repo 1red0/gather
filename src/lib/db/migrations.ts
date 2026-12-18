@@ -512,5 +512,29 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("venues").dropColumn("price_menu_child_vegetarian").execute();
       },
     },
+
+    // Children only get children's menus now (standard or vegetarian): a child
+    // who had the adults' standard menu gets the children's standard menu.
+    "2026_12_18_0003_children_menus_only": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        const rows = await db.selectFrom("guests").select(["id", "children_menus"]).where("children_menus", "like", "%standard%").execute();
+        for (const row of rows) {
+          let menus: unknown;
+          try {
+            menus = JSON.parse(String(row.children_menus));
+          } catch {
+            continue;
+          }
+          if (!Array.isArray(menus)) continue;
+          const fixed = menus.map((menu) => (menu === "vegetarian" ? "vegetarian" : "child"));
+          await db.updateTable("guests").set({ children_menus: JSON.stringify(fixed) }).where("id", "=", row.id).execute();
+        }
+      },
+
+      async down() {
+        // Nothing to undo: which children had the adults' menu isn't kept.
+      },
+    },
   };
 }
