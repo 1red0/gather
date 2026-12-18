@@ -9,6 +9,7 @@ import {
   DECORATION_TYPES,
   DRINKS_PRICE_MODES,
   ENTERTAINMENT_TYPES,
+  OTHER_EXPENSE_CATEGORIES,
   GUEST_SIDES,
   GUEST_TYPES,
   MENU_TYPES,
@@ -262,6 +263,8 @@ const venueShape = {
   price_menu_child: optionalMoney,
   /** A child's vegetarian menu; empty: priced like the vegetarian menu. */
   price_menu_child_vegetarian: optionalMoney,
+  /** Vendor team menus; empty: priced like the standard or vegetarian menu. */
+  price_menu_vendor: optionalMoney,
   price_drinks: optionalMoney,
   drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
   /** Fees of a church or City Hall, one by one (restaurants are priced per guest). */
@@ -298,10 +301,17 @@ const decorationShape = {
 export const decorationCreateSchema = z.strictObject(decorationShape);
 export const decorationUpdateSchema = z.strictObject(updateShape(decorationShape));
 
+/** Menus the restaurant serves a vendor's team (band, photographers…). */
+const teamMenusShape = {
+  team_menus_standard: optionalCount,
+  team_menus_vegetarian: optionalCount,
+};
+
 const entertainmentShape = {
   type: z.enum(ENTERTAINMENT_TYPES),
   description: optionalText,
   price: optionalMoney,
+  ...teamMenusShape,
   notes: optionalNotes,
   ...paymentShape,
 };
@@ -315,6 +325,7 @@ const photoVideoShape = {
   contact_phone: optionalText,
   contact_website: optionalText,
   price: optionalMoney,
+  ...teamMenusShape,
   notes: optionalNotes,
   ...paymentShape,
 };
@@ -327,12 +338,13 @@ export const photoVideoUpdateSchema = z.strictObject(updateShape(photoVideoShape
 
 const otherExpenseShape = {
   name: requiredText,
+  category: z.enum(OTHER_EXPENSE_CATEGORIES),
   description: optionalText,
   price: optionalMoney,
   notes: optionalNotes,
   ...paymentShape,
 };
-export const otherExpenseCreateSchema = z.strictObject(otherExpenseShape);
+export const otherExpenseCreateSchema = z.strictObject({ ...otherExpenseShape, category: otherExpenseShape.category.default("other") });
 export const otherExpenseUpdateSchema = z.strictObject(updateShape(otherExpenseShape));
 
 // ---------------------------------------------------------------------------

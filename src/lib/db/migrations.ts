@@ -512,5 +512,29 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("venues").dropColumn("price_menu_child_vegetarian").execute();
       },
     },
+
+    // Vendor teams (band, photographers) eat at the restaurant: their menus
+    // and an optional vendor menu price. Other expenses get a category.
+    "2026_12_18_0003_vendor_team_menus_and_expense_categories": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        for (const table of ["entertainments", "photo_videos"]) {
+          await db.schema.alterTable(table).addColumn("team_menus_standard", "integer").execute();
+          await db.schema.alterTable(table).addColumn("team_menus_vegetarian", "integer").execute();
+        }
+        await db.schema.alterTable("venues").addColumn("price_menu_vendor", "double precision").execute();
+        await db.schema.alterTable("other_expenses").addColumn("category", "text", (col) => col.notNull().defaultTo("other")).execute();
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("other_expenses").dropColumn("category").execute();
+        await db.schema.alterTable("venues").dropColumn("price_menu_vendor").execute();
+        for (const table of ["entertainments", "photo_videos"]) {
+          await db.schema.alterTable(table).dropColumn("team_menus_vegetarian").execute();
+          await db.schema.alterTable(table).dropColumn("team_menus_standard").execute();
+        }
+      },
+    },
   };
 }

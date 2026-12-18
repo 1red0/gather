@@ -8,6 +8,8 @@ export const ATTIRE_TYPES = ["bride", "groom", "common"] as const;
 export const DECORATION_TYPES = ["flowers", "lighting", "tableware", "furniture", "other"] as const;
 export const ENTERTAINMENT_TYPES = ["music", "objects", "other"] as const;
 export const PHOTO_VIDEO_TYPES = ["photography", "videography", "photo_video", "other"] as const;
+/** Kinds of other expenses, so the list and the budget can be grouped. */
+export const OTHER_EXPENSE_CATEGORIES = ["rings", "invitations", "beauty", "transport", "favors", "documents", "other"] as const;
 /** What a venue is used for: the party (restaurant), the religious or the civil ceremony. */
 export const VENUE_TYPES = ["restaurant", "church", "city_hall"] as const;
 /** The ceremonies only some guests attend; everyone comes to the restaurant. */
@@ -34,6 +36,7 @@ export type AttireType = (typeof ATTIRE_TYPES)[number];
 export type DecorationType = (typeof DECORATION_TYPES)[number];
 export type EntertainmentType = (typeof ENTERTAINMENT_TYPES)[number];
 export type PhotoVideoType = (typeof PHOTO_VIDEO_TYPES)[number];
+export type OtherExpenseCategory = (typeof OTHER_EXPENSE_CATEGORIES)[number];
 export type VenueType = (typeof VENUE_TYPES)[number];
 export type Ceremony = (typeof CEREMONIES)[number];
 /** A guest's answer for one ceremony. */

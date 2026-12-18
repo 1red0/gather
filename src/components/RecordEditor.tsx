@@ -40,7 +40,7 @@ interface RecordEditorProps {
 
 
 /** Venue fields that only matter for the restaurant (menus and drinks). */
-const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_menu_child_vegetarian", "price_drinks", "drinks_price_mode"]);
+const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_menu_child_vegetarian", "price_menu_vendor", "price_drinks", "drinks_price_mode"]);
 /** Venue fields that only matter for the church and City Hall (their fees). */
 const CEREMONY_ONLY_FIELDS = new Set(["fees"]);
 const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);

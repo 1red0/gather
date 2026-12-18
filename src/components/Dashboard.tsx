@@ -184,6 +184,15 @@ function DashboardContent({ data }: { data: PlannerData }) {
             <div className="mix-row"><span>{t("Standard menu")}</span><strong>{menus.standard}</strong></div>
             <div className="mix-row"><span>{t("Vegetarian menu")}</span><strong>{menus.vegetarian}</strong></div>
             <div className="mix-row"><span>{t("Children's menu")}</span><strong>{menus.child}</strong></div>
+            {report.teamMenus.total > 0 && (
+              <div className="mix-row">
+                <span>
+                  {t("Vendor team menus")}
+                  <small className="cell-muted"> · {t("{standard} standard, {vegetarian} vegetarian", { standard: report.teamMenus.standard, vegetarian: report.teamMenus.vegetarian })}</small>
+                </span>
+                <strong>{report.teamMenus.total}</strong>
+              </div>
+            )}
           </div>
         </section>
       </div>

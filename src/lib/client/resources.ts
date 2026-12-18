@@ -13,6 +13,15 @@ export const enumChoices = {
   decoration_type: [["flowers", "Flowers"], ["lighting", "Lighting"], ["tableware", "Tableware"], ["furniture", "Furniture"], ["other", "Other"]],
   entertainment_type: [["music", "Music"], ["objects", "Objects"], ["other", "Other"]],
   venue_type: [["restaurant", "Restaurant"], ["church", "Church"], ["city_hall", "City Hall"]],
+  other_expense_category: [
+    ["rings", "Rings"],
+    ["invitations", "Invitations & stationery"],
+    ["beauty", "Hair & makeup"],
+    ["transport", "Transport"],
+    ["favors", "Guest favors"],
+    ["documents", "Documents & fees"],
+    ["other", "Other"],
+  ],
   photo_video_type: [["photography", "Photography"], ["videography", "Videography"], ["photo_video", "Photo + video package"], ["other", "Other"]],
 } satisfies Record<string, Choice[]>;
 
@@ -36,6 +45,18 @@ export interface FieldConfig {
 const paymentFields: FieldConfig[] = [
   { name: "amount_paid", label: "Paid so far (RON)", kind: "number", step: "0.01", hint: "Deposits and payments made" },
   { name: "due_date", label: "Next payment due", kind: "date" },
+];
+
+/** Menus the restaurant serves a vendor's team; priced in the budget at the restaurant's rates. */
+const teamMenuFields: FieldConfig[] = [
+  {
+    name: "team_menus_standard",
+    label: "Team menus · standard",
+    kind: "number",
+    integer: true,
+    hint: "Meals the restaurant serves their team. Added to the restaurant's bill in the budget.",
+  },
+  { name: "team_menus_vegetarian", label: "Team menus · vegetarian", kind: "number", integer: true },
 ];
 
 /** Private notes: only the couple sees them, never a guest. */
@@ -205,6 +226,13 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
         step: "0.01",
         hint: "Empty: children who eat vegetarian are counted at the vegetarian menu price",
       },
+      {
+        name: "price_menu_vendor",
+        label: "Vendor team menu price (RON)",
+        kind: "number",
+        step: "0.01",
+        hint: "Many restaurants charge less for the band's or photographers' meals. Empty: counted at the standard or vegetarian menu price",
+      },
       { name: "price_drinks", label: "Drinks price per person (RON)", kind: "number", step: "0.01" },
       { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
       { name: "fees", label: "Fees", wide: true, hint: "Add each fee the church or City Hall charges, if any. They are added to the budget." },
@@ -298,10 +326,11 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "type",
     filterLabel: "Entertainment type",
     filterOptions: enumChoices.entertainment_type,
-    columns: [["type", "Category"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
+    columns: [["type", "Category"], ["description", "Description"], ["price", "Price"], ["team_menus", "Team menus"], ["payment_status", "Payment"]],
     fields: [
       { name: "type", label: "Category", kind: "select", choices: enumChoices.entertainment_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
+      ...teamMenuFields,
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
       ...paymentFields,
       notesField,
@@ -329,13 +358,14 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "type",
     filterLabel: "Service type",
     filterOptions: enumChoices.photo_video_type,
-    columns: [["type", "Service"], ["description", "Description"], ["contact_email", "Email"], ["price", "Price"], ["payment_status", "Payment"]],
+    columns: [["type", "Service"], ["description", "Description"], ["contact_email", "Email"], ["price", "Price"], ["team_menus", "Team menus"], ["payment_status", "Payment"]],
     fields: [
       { name: "type", label: "Service type", kind: "select", choices: enumChoices.photo_video_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "contact_email", label: "Contact email", kind: "email" },
       { name: "contact_phone", label: "Contact phone", kind: "tel" },
       { name: "contact_website", label: "Website", kind: "url", wide: true },
+      ...teamMenuFields,
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
       ...paymentFields,
       notesField,
@@ -354,14 +384,19 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       deleted: "Expense deleted.",
       empty: "No other expenses yet",
       emptyHint: "Add anything that is not a venue, attire, decor, entertainment or photo + video cost.",
+      allFilter: "All categories",
       details: "EXPENSE DETAILS",
     },
     endpoint: "/api/v1/other-expenses",
     eyebrow: "EVERYTHING ELSE",
     description: "Costs that fit no other category, such as rings, invitations, transport or the hairdresser.",
-    columns: [["name", "Expense"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
+    filter: "category",
+    filterLabel: "Category",
+    filterOptions: enumChoices.other_expense_category,
+    columns: [["name", "Expense"], ["category", "Category"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
     fields: [
       { name: "name", label: "Expense", required: true },
+      { name: "category", label: "Category", kind: "select", choices: enumChoices.other_expense_category, default: "other", required: true },
       { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       ...paymentFields,
