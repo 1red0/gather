@@ -19,6 +19,11 @@ jobs:
   # their PRs and merges skip the checks and tests below, and their
   # docs:/ci:/chore: titles make no release. A quiet PR that touches app files fails
   # here instead.
+  #
+  # Release PRs (release-please--*) are skipped the same way: they only change
+  # the version and CHANGELOG.md, so their code is main's, which CI already
+  # tested. CI still runs when a release PR is merged: the Release report
+  # workflow reads that run's test reports, and SonarQube analyses main there.
   scope:
     name: Scope
     runs-on: ubuntu-latest
@@ -42,6 +47,12 @@ jobs:
               [.[] | select(.merged_at != null)][0].head.ref // ""')
           else
             branch=""
+          fi
+
+          if [[ "$EVENT" == pull_request && "$branch" == release-please--* ]]; then
+            echo "Release PR ($branch): only the version and changelog change, skipping checks and tests."
+            echo "quiet=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           if [[ "$branch" != quiet/* ]]; then

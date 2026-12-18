@@ -55,6 +55,7 @@ GitHub only accepts new branches named `feature/<short-name>`, `bugfix/<short-na
 - Add `!` to the type (`feat!: ...`, `fix!: ...`) only for a change that breaks something for whoever uses the app or its data: a removed feature, an API change old clients can't follow, a data migration that can't be undone. Major bump, `v1.4.2` → `v2.0.0`. Never add it on your own judgement without saying so in the PR.
 - Never edit the version in `package.json`, `sonar-project.properties` or `.release-please-manifest.json`, create `v*` tags or releases by hand: the release PR does it.
 - For release notes beyond the generated list, edit that version's section in `CHANGELOG.md` on the release PR's branch just before merging it (release-please rewrites the file whenever another PR merges first).
+- CI skips its checks, tests and SonarQube on the release PR itself (it only changes the version and changelog), but runs them again when it's merged: the release report reads that run.
 
 PR titles (they set the version and become the changelog line):
 
