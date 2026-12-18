@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.10.0](https://github.com/1red0/gather/compare/v1.9.2...v1.10.0) (2026-12-18)
+
+
+### Features
+
+* sort every table by column and make the other expense name optional ([#78](https://github.com/1red0/gather/issues/78)) ([c3204a9](https://github.com/1red0/gather/commit/c3204a9d6dc0a7c005c4733ce606d0af12022703d6efeeaa358b632b3a5892b9))
+
 ## [1.9.2](https://github.com/1red0/gather/compare/v1.9.1...v1.9.2) (2026-12-18)
 
 
