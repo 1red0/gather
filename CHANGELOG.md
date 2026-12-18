@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.9.2](https://github.com/1red0/gather/compare/v1.9.1...v1.9.2) (2026-12-18)
+
+
+### Bug fixes
+
+* close CodeQL findings in login redirect and history text ([#76](https://github.com/1red0/gather/issues/76)) ([8e85c38](https://github.com/1red0/gather/commit/8e85c3868d32fde78379a0b1e3ec8cf2de619319d657b7c648b58e653e50cceb))
+
 ## [1.9.1](https://github.com/1red0/gather/compare/v1.9.0...v1.9.1) (2026-12-18)
 
 
