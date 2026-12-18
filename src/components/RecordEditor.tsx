@@ -19,6 +19,7 @@ import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
 import { useToast } from "./Toast";
+import { lockProps, useViewOnly, ViewOnlyFields } from "./ViewOnly";
 
 type Values = Record<string, string | boolean>;
 
@@ -39,6 +40,7 @@ const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian
 /** Venue fields that only matter for the church and City Hall (their fees). */
 const CEREMONY_ONLY_FIELDS = new Set(["fees"]);
 const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
+const DATE_KINDS = new Set(["date", "time", "datetime-local"]);
 
 function editorFields(config: ResourceConfig, editing: boolean): FieldConfig[] {
   return config.fields.filter((field) => !field.createOnly || !editing);
@@ -85,10 +87,13 @@ interface ControlProps {
 }
 
 function Control({ field, value, onChange, choices, disabled, emptyLabel, allowEmpty }: ControlProps) {
+  const viewOnly = useViewOnly();
+  // Choices can't be read-only, so they are disabled for view-only accounts.
+  const choiceDisabled = disabled || viewOnly;
   if (field.kind === "checkbox") {
     return (
       <label className={`form-field checkbox-field${field.wide ? " is-wide" : ""}`}>
-        <input type="checkbox" name={field.name} checked={Boolean(value)} disabled={disabled} onChange={(event) => onChange(event.target.checked)} />
+        <input type="checkbox" name={field.name} checked={Boolean(value)} disabled={choiceDisabled} onChange={(event) => onChange(event.target.checked)} />
         <span>{field.label}</span>
       </label>
     );
@@ -97,7 +102,7 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
   if (field.kind === "select") {
     const options = choices ?? field.choices ?? [];
     control = (
-      <select name={field.name} required={field.required} disabled={disabled} value={String(value)} onChange={(event) => onChange(event.target.value)}>
+      <select name={field.name} required={field.required} disabled={choiceDisabled} value={String(value)} onChange={(event) => onChange(event.target.value)}>
         <option value="" disabled={field.required && !allowEmpty}>
           {emptyLabel ?? t("Choose {label}", { label: field.label.toLowerCase() })}
         </option>
@@ -108,7 +113,7 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
     );
   } else if (field.kind === "textarea") {
     control = (
-      <textarea name={field.name} rows={3} required={field.required} disabled={disabled} value={String(value)} onChange={(event) => onChange(event.target.value)} />
+      <textarea name={field.name} rows={3} required={field.required} {...lockProps(viewOnly, disabled)} value={String(value)} onChange={(event) => onChange(event.target.value)} />
     );
   } else {
     control = (
@@ -116,7 +121,8 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
         type={field.kind ?? "text"}
         name={field.name}
         required={field.required}
-        disabled={disabled}
+        // Date and time pickers can still open on a read-only field (iOS), so lock them fully.
+        {...lockProps(viewOnly, disabled || (viewOnly && DATE_KINDS.has(field.kind ?? "")))}
         step={field.integer ? "1" : field.step}
         min={field.kind === "number" ? 0 : undefined}
         inputMode={field.kind === "number" ? (field.integer ? "numeric" : "decimal") : undefined}
@@ -376,8 +382,8 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
           </button>
         </div>
 
-        {/* View-only accounts see every field, but disabled. */}
-        <fieldset className="view-only-fields" disabled={readOnly}>
+        {/* View-only accounts see every field, locked but still copyable. */}
+        <ViewOnlyFields viewOnly={readOnly}>
         <div className="form-grid">
           {guestMessage && (
             <div className="form-field is-wide">
@@ -400,7 +406,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
                             type="checkbox"
                             name={item.name}
                             checked={Boolean(effectiveValue(item))}
-                            disabled={isDisabled(item)}
+                            disabled={readOnly || isDisabled(item)}
                             onChange={(event) => setValue(item.name, event.target.checked)}
                           />
                           <span>{item.label}</span>
@@ -533,7 +539,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
           )}
         </div>
 
-        </fieldset>
+        </ViewOnlyFields>
 
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="dialog-actions">

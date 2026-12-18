@@ -2,6 +2,8 @@
 
 import { t } from "@/lib/i18n";
 
+import { useViewOnly } from "./ViewOnly";
+
 export type MenuKind = "standard" | "vegetarian" | "child";
 
 /**
@@ -54,11 +56,12 @@ export function MenuChoice<Kind extends MenuKind>({
   options: ReadonlyArray<readonly [Kind, string]>;
   onChange: (value: Kind) => void;
 }) {
+  const viewOnly = useViewOnly();
   return (
     <div className="menu-choice" role="radiogroup" aria-label={label}>
       {options.map(([kind, text]) => (
         <label key={kind} className={value === kind ? "is-checked" : undefined}>
-          <input type="radio" name={name} value={kind} checked={value === kind} onChange={() => onChange(kind)} />
+          <input type="radio" name={name} value={kind} checked={value === kind} disabled={viewOnly} onChange={() => onChange(kind)} />
           <MenuIcon kind={kind} />
           <span>{text}</span>
         </label>
