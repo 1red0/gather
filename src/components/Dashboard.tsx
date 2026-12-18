@@ -15,6 +15,7 @@ import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
+import { Loading } from "./Loading";
 
 const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProperties;
 
@@ -371,7 +372,7 @@ function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tabl
     }
   };
   return (
-    <button className="button button-primary" type="button" disabled={busy} onClick={exportPdf}>
+    <button className="button button-primary" type="button" disabled={busy} aria-busy={busy} onClick={exportPdf}>
       <NavIcon name="download" />
       {busy ? t("Creating PDF...") : t("Export PDF")}
     </button>
@@ -391,7 +392,7 @@ export function Dashboard() {
         <Link className="button button-primary" href="/seating">{t("Tables & seating")}</Link>
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : data ? <DashboardContent data={data} /> : <div className="loading-state">{t("Gathering the details...")}</div>}
+        {error ? <div className="report-error">{error}</div> : data ? <DashboardContent data={data} /> : <Loading variant="cards" rows={4} />}
       </div>
     </section>
   );

@@ -10,6 +10,7 @@ import { CeremonyGuests } from "./CeremonyGuests";
 import { InvitationPlaces, PlaceIcon, type EventDetails, type InvitationPlace } from "./EventInfo";
 import { useCanEdit } from "./PlannerContext";
 import { useToast } from "./Toast";
+import { Loading } from "./Loading";
 
 interface Ceremony {
   venue_id: number | null;
@@ -167,7 +168,7 @@ export function EventSettings() {
       </div>
 
       {form === null ? (
-        error ? <div className="report-error">{error}</div> : <div className="loading-state">{t("Gathering the details...")}</div>
+        error ? <div className="report-error">{error}</div> : <Loading variant="cards" rows={2} />
       ) : (
         <>
           <div className="event-layout">
@@ -225,7 +226,7 @@ export function EventSettings() {
                   </small>
                   {error && <p className="form-error" role="alert">{error}</p>}
                   <div className="event-actions">
-                    <button className="button button-primary" type="submit" disabled={saving || !changed}>
+                    <button className="button button-primary" type="submit" disabled={saving || !changed} aria-busy={saving}>
                       {saving ? t("Saving...") : t("Save changes")}
                     </button>
                   </div>

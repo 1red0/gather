@@ -24,6 +24,12 @@
   --radius: 10px;
   --radius-sm: 7px;
   --shadow: 0 1px 2px rgba(29, 43, 36, 0.04), 0 6px 20px rgba(29, 43, 36, 0.05);
+  --shadow-lift: 0 2px 4px rgba(29, 43, 36, 0.05), 0 14px 32px rgba(29, 43, 36, 0.09);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.4, .5, 1);
+  --fast: 140ms;
+  --medium: 240ms;
+  --tab-bar: 0px;
   --display: Georgia, "Times New Roman", serif;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
@@ -821,9 +827,6 @@ h1 { font-size: 38px; line-height: 1.1; }
   .page-content { width: 100%; padding: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
-}
 
 /* Dashboard: children and parents */
 .panel-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -856,4 +859,168 @@ h1 { font-size: 38px; line-height: 1.1; }
   .places-table th, .places-table td { padding: 0; border: 0; text-align: left; }
   .places-table tbody th { grid-column: 1 / -1; font-size: 15px; }
   .places-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: 12px; font-weight: 600; }
+}
+
+/* ================================================================ Motion and feel
+ * Calm, quick movement that explains what happened: pages and lists ease in,
+ * dialogs grow from the centre (slide up on phones), messages slide in, and
+ * everything that can be pressed answers the press. Nothing loops except the
+ * loading shimmer, and all of it stops for "reduce motion".
+ */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes dialog-in { from { opacity: 0; transform: translateY(10px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes dialog-out { to { opacity: 0; transform: translateY(6px) scale(.98); } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes nudge { 0%, 100% { transform: none; } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+@keyframes grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes shimmer { from { background-position: 120% 0; } to { background-position: -20% 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Pages ease in when opened; cards and rows follow one after another. */
+.main-content > * { animation: rise var(--medium) var(--ease) both; }
+.metric-grid > *, .insight-grid > *, .insight-content > *, .table-grid > *, .children-stats > *, .event-layout > *, .ceremony-guests-grid > * { animation: rise 320ms var(--ease) both; }
+.records-table tbody tr, .history-item, .unseated-panel .party-list > * { animation: rise 280ms var(--ease) both; }
+:is(.metric-grid, .insight-grid, .insight-content, .table-grid, .children-stats, .event-layout, .ceremony-guests-grid, .records-table tbody, .history-list) > :nth-child(2) { animation-delay: 40ms; }
+:is(.metric-grid, .insight-grid, .insight-content, .table-grid, .children-stats, .event-layout, .ceremony-guests-grid, .records-table tbody, .history-list) > :nth-child(3) { animation-delay: 80ms; }
+:is(.metric-grid, .insight-grid, .insight-content, .table-grid, .children-stats, .event-layout, .ceremony-guests-grid, .records-table tbody, .history-list) > :nth-child(4) { animation-delay: 120ms; }
+:is(.metric-grid, .insight-grid, .insight-content, .table-grid, .children-stats, .event-layout, .ceremony-guests-grid, .records-table tbody, .history-list) > :nth-child(5) { animation-delay: 160ms; }
+:is(.metric-grid, .insight-grid, .insight-content, .table-grid, .children-stats, .event-layout, .ceremony-guests-grid, .records-table tbody, .history-list) > :nth-child(n+6) { animation-delay: 200ms; }
+/* Bars fill from the left when they appear. */
+.seat-track > span, .cost-track > span, .mix-track > span { transform-origin: left center; animation: grow-x 700ms var(--ease) both; animation-delay: 150ms; transition: width 300ms var(--ease); }
+.seat-dots span { transition: background-color var(--medium) var(--ease), border-color var(--medium) var(--ease), transform var(--fast) var(--ease); }
+.seat-dots span.is-taken, .seat-dots span.is-over { animation: pop 300ms var(--ease) both; }
+.rsvp-check { animation: pop 420ms var(--ease-spring) both; }
+
+/* Loading: grey shapes where the content will be, with a soft shimmer. */
+.skeleton { display: grid; gap: 12px; padding: 18px; }
+.skeleton-cards { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); padding: 0; }
+.skeleton-item { display: grid; gap: 10px; padding: 14px 16px; border-radius: var(--radius); animation: fade 300ms var(--ease) both; }
+.skeleton-rows .skeleton-item { padding: 12px 4px; border-radius: 0; }
+.skeleton-rows .skeleton-item + .skeleton-item { border-top: 1px solid var(--line); }
+.skeleton-cards .skeleton-item { min-height: 120px; align-content: center; border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+.skeleton-line { height: 12px; width: 38%; border-radius: 6px; background: linear-gradient(90deg, #eef1e9 0%, #f7f8f3 50%, #eef1e9 100%) 0 0 / 220% 100%; animation: shimmer 1.4s ease-in-out infinite; }
+.skeleton-line.is-wide { height: 16px; width: 62%; }
+
+/* Everything pressable answers the press. */
+.button { transition: transform var(--fast) var(--ease), background-color var(--fast) ease, border-color var(--fast) ease, box-shadow var(--fast) ease, color var(--fast) ease; }
+.button:active:not(:disabled) { transform: translateY(1px) scale(.985); }
+.button-primary:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(32, 58, 47, .18); }
+.button-secondary:hover:not(:disabled) { background: #fbfcf8; box-shadow: 0 3px 10px rgba(29, 43, 36, .06); }
+.action-button, .icon-button, .link-button, .filter-chip, .filter-chips button, .lang-switch button, .currency-toggle button, .partner-mode-toggle span, .stepper-button, .seating-tabs button, .sign-out, .menu-button {
+  transition: background-color var(--fast) ease, border-color var(--fast) ease, color var(--fast) ease, box-shadow var(--fast) ease, transform var(--fast) var(--ease);
+}
+:is(.action-button, .icon-button, .filter-chip, .filter-chips button, .stepper-button, .menu-button):active:not(:disabled) { transform: scale(.94); }
+/* A busy button shows a small spinner beside its "Saving..." text. */
+.button[aria-busy="true"]::before { content: ""; width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
+.button[aria-busy="true"] { opacity: .85; cursor: progress; }
+/* Softer, rounder focus ring. */
+:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(127, 163, 106, .45); }
+.primary-nav a:focus-visible, .sidebar :focus-visible { box-shadow: 0 0 0 3px rgba(213, 231, 133, .55); }
+.form-field input, .form-field select, .form-field textarea, .search-box, .filter-control select, .filter-field select, .rsvp-select { transition: border-color var(--fast) ease, box-shadow var(--fast) ease, background-color var(--fast) ease; }
+.form-field input:hover:not(:disabled):not([readonly]):not(:focus), .form-field select:hover:not(:disabled):not(:focus), .form-field textarea:hover:not(:disabled):not([readonly]):not(:focus) { border-color: #b9c6b8; }
+.rsvp-select:hover:not(:disabled) { filter: brightness(.97); }
+.checkbox-field, .rsvp-choice label, .menu-choice label, .ceremony-guest-list label, .party-chip { transition: border-color var(--fast) ease, background-color var(--fast) ease, box-shadow var(--fast) ease, transform var(--fast) var(--ease); }
+.checkbox-field:hover:not(:has(input:disabled)), .rsvp-choice label:hover, .menu-choice label:hover:not(:has(input:disabled)) { border-color: #9fb39c; }
+.ceremony-guest-list label:hover:not(:has(input:disabled)) { background: #f8faf4; }
+.rsvp-choice label:active, .menu-choice label:active:not(:has(input:disabled)) { transform: scale(.985); }
+
+/* Sidebar: a lime marker slides to the page you are on. */
+.primary-nav a { position: relative; transition: background-color var(--fast) ease, color var(--fast) ease, transform var(--fast) var(--ease); }
+.primary-nav a:hover:not(.active) { transform: translateX(2px); }
+.primary-nav a .nav-icon { transition: color var(--fast) ease; }
+.primary-nav a:hover .nav-icon { color: #d5e785; }
+.primary-nav a.active { box-shadow: 0 4px 14px rgba(0, 0, 0, .12); }
+
+/* Things you can open lift a little under the pointer. */
+.upcoming-list a, .quick-links a, .panel-heading > a, .item-link, .venue-map-link { transition: background-color var(--fast) ease, color var(--fast) ease, border-color var(--fast) ease, transform var(--fast) var(--ease); }
+.quick-links a:hover { border-color: var(--line-dark); transform: translateY(-1px); }
+.seat-table { transition: border-color var(--fast) ease, box-shadow var(--medium) var(--ease), transform var(--medium) var(--ease); }
+@media (hover: hover) {
+  .seat-table:hover { box-shadow: var(--shadow-lift); }
+  .party-chip:hover:not(:disabled):not(.is-static):not(.is-locked) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(29, 43, 36, .07); }
+  .records-table tbody tr { transition: background-color var(--fast) ease; }
+}
+.party-chip:active:not(:disabled):not(.is-static) { cursor: grabbing; transform: scale(.98); }
+.is-drop-target { transform: scale(1.01); }
+.history-details[open] ul { animation: rise 200ms var(--ease) both; }
+.filter-panel, .filter-chips li { animation: rise 200ms var(--ease) both; }
+
+/* Search: a × to clear it, and a "/" hint on computers. */
+.search-box { position: relative; cursor: text; }
+.search-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.search-clear { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; margin-right: -6px; padding: 0; border: 0; border-radius: 50%; color: var(--muted); background: var(--soft); font-size: 18px; line-height: 1; animation: pop 200ms var(--ease) both; }
+.search-clear:hover { color: var(--ink); background: var(--line); }
+.search-shortcut { flex: 0 0 auto; min-width: 22px; height: 22px; display: grid; place-items: center; margin-right: -4px; border: 1px solid var(--line-dark); border-radius: 5px; color: var(--faint); background: var(--soft); font: 600 12px var(--body); }
+.search-box:focus-within .search-shortcut { opacity: 0; }
+@media (hover: none), (pointer: coarse) { .search-shortcut { display: none; } }
+
+/* Dialogs grow in from the centre; the backdrop fades. */
+.editor-dialog[open], .link-dialog[open] { animation: dialog-in var(--medium) var(--ease) both; }
+.editor-dialog[open]::backdrop, .link-dialog[open]::backdrop { animation: fade var(--medium) ease both; }
+.editor-dialog.is-closing, .link-dialog.is-closing { animation: dialog-out 180ms ease-in both; }
+.editor-dialog.is-closing::backdrop, .link-dialog.is-closing::backdrop { animation: fade-out 180ms ease-in both; }
+/* A tap outside a form with unsaved typing: a small shake instead of closing. */
+.editor-dialog.is-nudged { animation: nudge 360ms ease both; }
+.link-dialog::backdrop { backdrop-filter: blur(2px); }
+.dialog-heading .icon-button { transition: background-color var(--fast) ease, color var(--fast) ease, transform var(--medium) var(--ease); }
+.dialog-heading .icon-button:hover { transform: rotate(90deg); }
+.form-error { animation: rise 200ms var(--ease) both; }
+
+/* Messages: slide in with a mark, an Undo button when there is one, and a ×. */
+.toast { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; transform: translateY(16px) scale(.98); transition: opacity 200ms ease, transform 280ms var(--ease-spring); pointer-events: none; }
+.toast.visible { transform: none; pointer-events: auto; }
+.toast-icon { width: 22px; height: 22px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--forest); background: var(--lime); font-size: 13px; font-weight: 800; }
+.toast.error .toast-icon { color: var(--danger); background: #fff; }
+.toast-message { flex: 1; min-width: 0; animation: fade 200ms ease both; }
+.toast-action { min-height: 32px; flex: 0 0 auto; padding: 0 12px; border: 0; border-radius: 6px; color: var(--forest); background: var(--lime); font-size: 13px; font-weight: 750; transition: background-color var(--fast) ease, transform var(--fast) var(--ease); }
+.toast-action:hover { background: #e2f09c; }
+.toast-action:active { transform: scale(.95); }
+.toast-close { width: 28px; height: 28px; flex: 0 0 auto; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: rgba(255, 255, 255, .7); background: transparent; font-size: 18px; line-height: 1; }
+.toast-close:hover { color: #fff; background: rgba(255, 255, 255, .12); }
+
+/* Phones: the pages used most in a bar at the bottom, in reach of a thumb. */
+.tab-bar { display: none; }
+@media (max-width: 860px) {
+  :root { --tab-bar: calc(62px + env(safe-area-inset-bottom)); }
+  .tab-bar { position: fixed; z-index: 25; right: 0; bottom: 0; left: 0; height: var(--tab-bar); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 6px env(safe-area-inset-bottom); border-top: 1px solid var(--line); background: rgba(255, 255, 255, .92); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px); box-shadow: 0 -6px 24px rgba(29, 43, 36, .06); }
+  .tab-bar a, .tab-bar button { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; border-radius: 12px; color: var(--muted); background: transparent; font-size: 11px; font-weight: 650; letter-spacing: .01em; }
+  .tab-bar span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tab-bar .nav-icon { width: 34px; height: 26px; flex: 0 0 auto; padding: 3px 7px; border-radius: 999px; color: currentColor; transition: background-color var(--medium) var(--ease), transform var(--medium) var(--ease-spring); }
+  .tab-bar .active { color: var(--forest); }
+  .tab-bar .active .nav-icon { background: var(--lime); transform: translateY(-1px); }
+  .tab-bar a:active .nav-icon, .tab-bar button:active .nav-icon { transform: scale(.88); }
+  .main-content { padding-bottom: var(--tab-bar); }
+  .toast { bottom: calc(var(--tab-bar) + 10px); }
+  .seat-action-bar { bottom: calc(var(--tab-bar) + 8px); }
+  .seating-layout.has-selection { padding-bottom: 170px; }
+}
+
+/* Phones: dialogs are sheets that slide up from the bottom. */
+@media (max-width: 640px) {
+  .editor-dialog[open] { animation: sheet-in 320ms var(--ease) both; }
+  .editor-dialog.is-closing { animation: sheet-out 220ms ease-in both; }
+  .toast { right: 10px; left: 10px; }
+  /* Press feedback where there is no hover. */
+  .records-table tr { transition: transform var(--fast) var(--ease), box-shadow var(--fast) ease; }
+  .upcoming-list a:active, .quick-links a:active { background: var(--soft); }
+}
+
+/* Sign-in and RSVP cards rise into place. */
+.login-card, .rsvp-card { animation: rise 420ms var(--ease) both; }
+.rsvp-card > * { animation: rise 360ms var(--ease) both; }
+.rsvp-card > :nth-child(2) { animation-delay: 40ms; }
+.rsvp-card > :nth-child(3) { animation-delay: 80ms; }
+.rsvp-card > :nth-child(4) { animation-delay: 120ms; }
+.rsvp-card > :nth-child(n+5) { animation-delay: 160ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media print {
+  .tab-bar { display: none !important; }
+  .main-content > *, .main-content * { animation: none !important; }
 }

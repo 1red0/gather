@@ -81,7 +81,7 @@ export function LoginForm() {
         </label>
 
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated}>
+        <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
           {busy ? t("Signing in...") : t("Sign in")}
         </button>
       </form>

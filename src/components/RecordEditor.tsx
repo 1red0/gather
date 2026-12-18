@@ -22,6 +22,7 @@ type MenuType = "standard" | "vegetarian";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
 import { useToast } from "./Toast";
+import { useModalDialog } from "./useModalDialog";
 import { lockProps, useViewOnly, ViewOnlyFields } from "./ViewOnly";
 
 type Values = Record<string, string | boolean>;
@@ -208,10 +209,14 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   const candidates = isGuests && record && !partner ? pairingCandidates(record, records) : [];
   const [partnerMode, setPartnerMode] = useState<"existing" | "new">(candidates.length ? "existing" : "new");
 
+  // Typing in the form: a stray tap outside or Escape then shakes the dialog
+  // instead of closing it and losing the typing.
+  const dirty = useRef(false);
+  const { close, dialogProps } = useModalDialog(dialogRef, () => dirty.current);
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    dialog.showModal();
     // With a mouse, start typing in the first field. On a phone, focusing a
     // field pops up the keyboard or, for a select, the iOS picker, so leave
     // focus on the dialog's close button instead.
@@ -387,11 +392,17 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
       className="editor-dialog"
       aria-labelledby="dialog-title"
       onClose={onClose}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) dialogRef.current.close();
-      }}
+      {...dialogProps}
     >
-      <form onSubmit={handleSubmit}>
+      <form
+        onSubmit={handleSubmit}
+        onInput={() => {
+          dirty.current = true;
+        }}
+        onChange={() => {
+          dirty.current = true;
+        }}
+      >
         <div className="dialog-heading">
           <div>
             <p className="eyebrow">{config.phrases.details}</p>
@@ -399,7 +410,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
               {readOnly ? String(record?.name ?? record?.title ?? config.phrases.details) : editing ? config.phrases.edit : config.phrases.add}
             </h2>
           </div>
-          <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={() => dialogRef.current?.close()}>
+          <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={close}>
             ×
           </button>
         </div>
@@ -566,11 +577,11 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="dialog-actions">
           {readOnly ? (
-            <button className="button button-primary" type="button" onClick={() => dialogRef.current?.close()}>{t("Close")}</button>
+            <button className="button button-primary" type="button" onClick={close}>{t("Close")}</button>
           ) : (
             <>
-              <button className="button button-quiet" type="button" onClick={() => dialogRef.current?.close()}>{t("Cancel")}</button>
-              <button className="button button-primary" type="submit" disabled={saving}>
+              <button className="button button-quiet" type="button" onClick={close}>{t("Cancel")}</button>
+              <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
                 {saving ? t("Saving...") : editing ? t("Save changes") : t("Save details")}
               </button>
             </>

@@ -2,35 +2,85 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 
-type ShowToast = (message: string, isError?: boolean) => void;
+import { t } from "@/lib/i18n";
+
+/** A button on the message, such as Undo after a delete. */
+export interface ToastAction {
+  label: string;
+  onClick: () => void | Promise<void>;
+}
+
+type ShowToast = (message: string, isError?: boolean, action?: ToastAction) => void;
 
 const ToastContext = createContext<ShowToast | null>(null);
 
-export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState<{ message: string; isError: boolean; visible: boolean }>({
-    message: "",
-    isError: false,
-    visible: false,
-  });
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+/** Long enough to read; longer when there is a button to reach. */
+const SHOW_FOR = 3200;
+const SHOW_WITH_ACTION_FOR = 7000;
 
-  const show = useCallback<ShowToast>((message, isError = false) => {
+interface ToastState {
+  id: number;
+  message: string;
+  isError: boolean;
+  visible: boolean;
+  action?: ToastAction;
+}
+
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [toast, setToast] = useState<ToastState>({ id: 0, message: "", isError: false, visible: false });
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const duration = useRef(SHOW_FOR);
+
+  const hide = useCallback(() => setToast((current) => ({ ...current, visible: false })), []);
+  const schedule = useCallback(() => {
     clearTimeout(timer.current);
-    setToast({ message, isError, visible: true });
-    timer.current = setTimeout(() => setToast((current) => ({ ...current, visible: false })), 2800);
-  }, []);
+    timer.current = setTimeout(hide, duration.current);
+  }, [hide]);
+
+  const show = useCallback<ShowToast>(
+    (message, isError = false, action) => {
+      duration.current = action ? SHOW_WITH_ACTION_FOR : SHOW_FOR;
+      setToast((current) => ({ id: current.id + 1, message, isError, visible: true, action }));
+      schedule();
+    },
+    [schedule],
+  );
 
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  const action = toast.visible ? toast.action : undefined;
 
   return (
     <ToastContext.Provider value={show}>
       {children}
       <div
-        className={`toast${toast.visible ? " visible" : ""}${toast.isError ? " error" : ""}`}
+        className={`toast${toast.visible ? " visible" : ""}${toast.isError ? " error" : ""}${action ? " has-action" : ""}`}
         role="status"
         aria-live="polite"
+        // Keep the message while the pointer rests on it, so Undo stays in reach.
+        onMouseEnter={() => clearTimeout(timer.current)}
+        onMouseLeave={() => toast.visible && schedule()}
       >
-        {toast.message}
+        <span className="toast-icon" aria-hidden="true">{toast.isError ? "!" : "✓"}</span>
+        {/* The key replays the entry animation when a new message replaces a shown one. */}
+        <span className="toast-message" key={toast.id}>{toast.message}</span>
+        {action && (
+          <button
+            className="toast-action"
+            type="button"
+            onClick={() => {
+              hide();
+              void action.onClick();
+            }}
+          >
+            {action.label}
+          </button>
+        )}
+        {toast.visible && (
+          <button className="toast-close" type="button" aria-label={t("Dismiss message")} onClick={hide}>
+            ×
+          </button>
+        )}
       </div>
     </ToastContext.Provider>
   );

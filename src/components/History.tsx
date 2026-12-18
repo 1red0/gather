@@ -9,6 +9,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit } from "./PlannerContext";
 import { useToast } from "./Toast";
+import { Loading } from "./Loading";
 
 interface Snapshot {
   table: string;
@@ -102,7 +103,7 @@ export function History() {
       </div>
 
       {entries === null ? (
-        <div className="loading-state">{t("Gathering the details...")}</div>
+        <Loading />
       ) : entries.length === 0 ? (
         <div className="empty-state list-frame">
           <h2>{t("No changes yet")}</h2>

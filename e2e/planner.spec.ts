@@ -82,8 +82,7 @@ test("seating: a table is added, edited, deleted and brought back", async ({ pag
   await expect(page.getByRole("status")).toContainText(ro("Table updated."));
   await expect(card).toContainText(notes);
 
-  // Delete, after the browser's confirmation
-  page.once("dialog", (dialog) => dialog.accept());
+  // Delete: no confirmation box, the message offers Undo instead
   await card.getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) }).click();
   await expect(page.getByRole("status")).toContainText(ro("Table deleted."));
   await expect(card).toHaveCount(0);

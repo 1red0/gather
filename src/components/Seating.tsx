@@ -5,13 +5,16 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { choiceLabel, resource } from "@/lib/client/resources";
 import { buildParties, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
+import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { NavIcon } from "./Icons";
 import { useCanEdit } from "./PlannerContext";
 import { RecordEditor } from "./RecordEditor";
+import { SearchBox } from "./SearchBox";
 import { useToast } from "./Toast";
+import { Loading } from "./Loading";
 
 const tableTitle = (table: ApiRecord) =>
   table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id });
@@ -155,15 +158,27 @@ export function Seating() {
 
   async function deleteTable(table: ApiRecord) {
     const seated = parties.filter((party) => party.tableId === table.id).reduce((sum, party) => sum + party.seats, 0);
-    const warning = seated > 0 ? ` ${tn(seated, "{n} seated guest will have no table.", "{n} seated guests will have no table.")}` : "";
-    if (!window.confirm(`${tablesConfig.phrases.confirmDelete}${warning} ${t("You can bring it back from History.")}`)) return;
+    const warning = seated > 0 ? ` ${tn(seated, "{n} guest from it has no table now.", "{n} guests from it have no table now.")}` : "";
+    // Deleted at once; the message offers Undo instead of asking first.
     try {
       await api(`/api/v1/tables/${table.id}`, { method: "DELETE" });
-      showToast(tablesConfig.phrases.deleted);
       if (selected?.tableId === table.id) setSelected(null);
       reload();
+      const entryId = await findDeleteEntry(table.id).catch(() => null);
+      const undo = entryId === null ? undefined : { label: t("Undo"), onClick: () => undoDelete(entryId) };
+      showToast(`${tablesConfig.phrases.deleted}${warning}`, false, undo);
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not delete this item."), true);
+    }
+  }
+
+  async function undoDelete(entryId: number) {
+    try {
+      await undoChange(entryId);
+      showToast(t("Change undone."));
+      reload();
+    } catch (error) {
+      showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
     }
   }
 
@@ -210,7 +225,7 @@ export function Seating() {
       </div>
 
       {tables === null ? (
-        <div className="loading-state">{t("Gathering the details...")}</div>
+        <Loading variant="cards" rows={3} />
       ) : tables.length === 0 ? (
         <div className="empty-state list-frame">
           <h2>{t("No tables yet")}</h2>
@@ -244,11 +259,7 @@ export function Seating() {
                 </button>
               ))}
             </div>
-            <label className="search-box">
-              <span className="search-icon" aria-hidden="true" />
-              <span className="visually-hidden">{t("Find a guest")}</span>
-              <input type="search" placeholder={t("Find a guest...")} value={search} onChange={(event) => setSearch(event.target.value)} />
-            </label>
+            <SearchBox label={t("Find a guest")} placeholder={t("Find a guest...")} value={search} onChange={setSearch} />
             <div className="party-list">
               {unseated.length ? (
                 unseated.map((party) => <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} readOnly={!canEdit} />)

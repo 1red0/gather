@@ -59,7 +59,6 @@ export interface ResourcePhrases {
   added: string;
   updated: string;
   deleted: string;
-  confirmDelete: string;
   empty: string;
   emptyHint: string;
   allFilter?: string;
@@ -95,7 +94,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Guest added.",
       updated: "Guest updated.",
       deleted: "Guest deleted.",
-      confirmDelete: "Delete this guest? Their plus-one is removed too.",
       empty: "No guests yet",
       emptyHint: "Add your first guest to get things moving.",
       allFilter: "All guest types",
@@ -136,7 +134,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Table added.",
       updated: "Table updated.",
       deleted: "Table deleted.",
-      confirmDelete: "Delete this table?",
       empty: "No tables yet",
       emptyHint: "Add your first table to get things moving.",
       details: "TABLE DETAILS",
@@ -163,7 +160,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Venue added.",
       updated: "Venue updated.",
       deleted: "Venue deleted.",
-      confirmDelete: "Delete this venue?",
       empty: "No venues yet",
       emptyHint: "Add your first venue to get things moving.",
       allFilter: "All venue types",
@@ -227,7 +223,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Attire item added.",
       updated: "Attire item updated.",
       deleted: "Attire item deleted.",
-      confirmDelete: "Delete this attire item?",
       empty: "No attire yet",
       emptyHint: "Add your first attire item to get things moving.",
       allFilter: "All attire types",
@@ -259,7 +254,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Decor item added.",
       updated: "Decor item updated.",
       deleted: "Decor item deleted.",
-      confirmDelete: "Delete this decor item?",
       empty: "No decor yet",
       emptyHint: "Add your first decor item to get things moving.",
       allFilter: "All decor types",
@@ -293,7 +287,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Entertainment added.",
       updated: "Entertainment updated.",
       deleted: "Entertainment deleted.",
-      confirmDelete: "Delete this entertainment item?",
       empty: "No entertainment yet",
       emptyHint: "Add your first entertainment item to get things moving.",
       allFilter: "All entertainment types",
@@ -325,7 +318,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Photo/video service added.",
       updated: "Photo/video service updated.",
       deleted: "Photo/video service deleted.",
-      confirmDelete: "Delete this photo/video service?",
       empty: "No photo + video services yet",
       emptyHint: "Add your first photo/video service to get things moving.",
       allFilter: "All service types",
@@ -360,7 +352,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Expense added.",
       updated: "Expense updated.",
       deleted: "Expense deleted.",
-      confirmDelete: "Delete this expense?",
       empty: "No other expenses yet",
       emptyHint: "Add anything that is not a venue, attire, decor, entertainment or photo + video cost.",
       details: "EXPENSE DETAILS",
@@ -388,7 +379,6 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       added: "Task added.",
       updated: "Task updated.",
       deleted: "Task deleted.",
-      confirmDelete: "Delete this task?",
       empty: "No tasks yet",
       emptyHint: "Add your first task to get things moving.",
       details: "TASK DETAILS",
