@@ -298,7 +298,7 @@ export function Seating() {
                       <strong className="seat-table-name">{tableTitle(table)}</strong>
                       <span>
                         {choiceLabel("table_type", table.table_type)}
-                        <span className="seat-table-menus"> · {menus.standard} {t("std")} · {menus.vegetarian} {t("veg")}{menus.child > 0 ? ` · ${menus.child} ${t("kids")}` : ""}</span>
+                        <span className="seat-table-menus"> · {menus.standard} {t("std")} · {menus.vegetarian} {t("veg")}{menus.child + menus.childVegetarian > 0 ? ` · ${menus.child + menus.childVegetarian} ${t("kids")}` : ""}</span>
                       </span>
                       {typeof table.notes === "string" && table.notes && (
                         <span className="record-note" title={table.notes}>{table.notes}</span>
@@ -323,7 +323,8 @@ export function Seating() {
                   <footer className="seat-table-footer">
                     <span>
                       {menus.standard} {t("standard")} · {menus.vegetarian} {t("vegetarian")}
-                      {menus.child > 0 && <> · {tn(menus.child, "{n} children's menu", "{n} children's menus")}</>}
+                      {menus.child > 0 && <> · {tn(menus.child, "{n} children's standard menu", "{n} children's standard menus")}</>}
+                      {menus.childVegetarian > 0 && <> · {tn(menus.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus")}</>}
                     </span>
                     <span className="seat-table-actions no-print">
                       {canPlace && (

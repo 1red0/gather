@@ -7,15 +7,15 @@ import { t } from "@/lib/i18n";
 import { MenuChoice } from "./MenuIcon";
 import { lockProps, useViewOnly } from "./ViewOnly";
 
-export type ChildMenu = "child" | "standard" | "vegetarian";
+/** A child's menu: the children's standard ("child") or vegetarian menu. */
+export type ChildMenu = "child" | "vegetarian";
 
 /** Most children one invitation can bring (the server's limit too). */
 export const MAX_CHILDREN = 10;
 
 const MENU_LABEL: Record<ChildMenu, string> = {
-  child: "Children's menu",
-  standard: "Standard",
-  vegetarian: "Vegetarian",
+  child: "Children's standard menu",
+  vegetarian: "Children's vegetarian menu",
 };
 
 /** One menu per child; new children get the children's menu. */

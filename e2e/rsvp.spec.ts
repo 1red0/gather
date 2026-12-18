@@ -89,7 +89,7 @@ test("a guest invited to the church brings a plus-one and two children, then cha
 
   await page.getByRole("group", { name: ro("Are you bringing children?") }).getByLabel(ro("Yes")).check();
   await page.getByRole("button", { name: ro("One child more") }).click();
-  await page.getByRole("radiogroup", { name: ro("Child {n}", { n: 2 }) }).getByLabel(ro("Vegetarian")).check();
+  await page.getByRole("radiogroup", { name: ro("Child {n}", { n: 2 }) }).getByLabel(ro("Children's vegetarian menu")).check();
   await expectNoHorizontalScroll(page);
   await page.getByRole("button", { name: ro("Send my answer") }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(name);

@@ -628,11 +628,10 @@ h1 { font-size: 38px; line-height: 1.1; }
 .rsvp-choice label.is-checked { border-color: var(--forest); background: #f1f6e4; }
 .rsvp-choice input { width: 18px; height: 18px; margin: 0; accent-color: var(--forest); }
 .rsvp-places-choice { display: grid; gap: 14px; }
-/* Menus: a button per menu, each with its drawing (drumstick, leaves, lollipop). */
+/* Menus: a button per menu, each with its drawing (drumstick or leaves). */
 .menu-icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; margin-right: 4px; }
 .menu-icon-standard { color: #a4553a; }
 .menu-icon-vegetarian { color: #4f7a2c; }
-.menu-icon-child { color: #b5547c; }
 .menu-with-icon { white-space: nowrap; }
 .team-menus { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
 .menu-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
@@ -644,9 +643,9 @@ h1 { font-size: 38px; line-height: 1.1; }
 .menu-choice label.is-checked:has(input:disabled) { border-color: var(--line-dark); color: var(--text); background: #eef2e4; box-shadow: none; }
 .menu-choice input:disabled { cursor: not-allowed; }
 .menu-choice .menu-icon { width: 20px; height: 20px; margin: 0; }
-/* Three menus (a child's) on a phone: the drawing above the name, so they fit on one row. */
+/* A child's menus on a phone: the drawing above the (longer) name. */
 @media (max-width: 520px) {
-  .menu-choice:has(label:nth-child(3)) label { flex-direction: column; gap: 2px; min-height: 58px; padding: 6px 4px; font-size: 13px; line-height: 1.2; }
+  .children-menus .menu-choice label { flex-direction: column; gap: 2px; min-height: 58px; padding: 6px 4px; font-size: 13px; line-height: 1.2; }
 }
 .rsvp-choice.is-compact { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .rsvp-choice.is-compact legend { grid-column: 1 / -1; margin-bottom: 6px; padding: 0; color: var(--forest); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }

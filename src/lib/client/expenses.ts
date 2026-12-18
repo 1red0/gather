@@ -153,12 +153,9 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
 
   const confirmed = data.guests.filter((guest) => guest.rsvp_status === "yes");
   const children = confirmed.reduce((sum, guest) => sum + Number(guest.children_count ?? 0), 0);
-  // Children eat the children's menu, or a standard or vegetarian one.
+  // Children eat the children's standard or vegetarian menu.
   const menuCount = menuCounts(confirmed);
   const childrenLabel = (count: number) => tn(count, "{n} child", "{n} children");
-  /** "12 guests" or "12 guests + 2 children" when children eat this menu too. */
-  const withChildren = (kids: number) => (count: number) =>
-    kids ? t("{guests} + {children}", { guests: guestsLabel(count - kids), children: childrenLabel(kids) }) : guestsLabel(count);
   const guestsLabel = (count: number) => tn(count, "{n} guest", "{n} guests");
   const venues = [...data.venues].sort(
     (left, right) => VENUE_ORDER.indexOf(venueType(left)) - VENUE_ORDER.indexOf(venueType(right)) || left.id - right.id,
@@ -174,15 +171,12 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
     // An empty rate falls back: vegetarian to standard, the children's menu to
     // standard, a child's vegetarian menu to the (adult) vegetarian rate.
     const rates = menuRates(venue);
-    const adultsVegetarian = menuCount.vegetarian - menuCount.childrenVegetarian;
     const menus: Array<[string, number, unknown, (count: number) => string]> = [
-      [t("Standard menus"), menuCount.standard, rates.standard, withChildren(menuCount.childrenStandard)],
+      [t("Standard menus"), menuCount.standard, rates.standard, guestsLabel],
+      [t("Vegetarian menus"), menuCount.vegetarian, rates.vegetarian, guestsLabel],
     ];
-    if (adultsVegetarian > 0 || menuCount.childrenVegetarian === 0) menus.push([t("Vegetarian menus"), adultsVegetarian, rates.vegetarian, guestsLabel]);
     if (menuCount.child > 0) menus.push([t("Children's menus"), menuCount.child, rates.child, childrenLabel]);
-    if (menuCount.childrenVegetarian > 0) {
-      menus.push([t("Children's vegetarian menus"), menuCount.childrenVegetarian, rates.childVegetarian, childrenLabel]);
-    }
+    if (menuCount.childVegetarian > 0) menus.push([t("Children's vegetarian menus"), menuCount.childVegetarian, rates.childVegetarian, childrenLabel]);
     for (const [label, count, rate, countLabel] of menus) {
       add(
         "Venue",

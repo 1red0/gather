@@ -9,50 +9,42 @@ export const seatsOf = (guest: ApiRecord): number => 1 + childrenOf(guest);
 /** Seats a group of guests takes. */
 export const seatsFor = (guests: ApiRecord[]): number => guests.reduce((sum, guest) => sum + seatsOf(guest), 0);
 
-export type ChildMenu = "child" | "standard" | "vegetarian";
+/** A child's menu: the children's standard ("child") or vegetarian menu. */
+export type ChildMenu = "child" | "vegetarian";
 /** Each child's menu (the children's menu when none was chosen). */
 export const childMenusOf = (guest: ApiRecord): ChildMenu[] =>
-  Array.from({ length: childrenOf(guest) }, (_, index) => (guest.children_menus?.[index] as ChildMenu | undefined) ?? "child");
+  Array.from({ length: childrenOf(guest) }, (_, index) => (guest.children_menus?.[index] === "vegetarian" ? "vegetarian" : "child"));
 
 export interface MenuCounts {
-  /** Standard menus: guests and children who chose it. */
+  /** Guests' standard and vegetarian menus. */
   standard: number;
   vegetarian: number;
-  /** Children's menus. */
+  /** Children's standard menus. */
   child: number;
-  /** Of the standard and vegetarian menus, how many are for children. */
-  childrenStandard: number;
-  childrenVegetarian: number;
+  /** Children's vegetarian menus. */
+  childVegetarian: number;
 }
 
 /** The menus a group of guests needs, their children's included. */
 export function menuCounts(guests: ApiRecord[]): MenuCounts {
-  const counts: MenuCounts = { standard: 0, vegetarian: 0, child: 0, childrenStandard: 0, childrenVegetarian: 0 };
+  const counts: MenuCounts = { standard: 0, vegetarian: 0, child: 0, childVegetarian: 0 };
   for (const guest of guests) {
     if (guest.menu_type === "vegetarian") counts.vegetarian++;
     else counts.standard++;
     for (const menu of childMenusOf(guest)) {
-      if (menu === "child") {
-        counts.child++;
-      } else if (menu === "vegetarian") {
-        counts.vegetarian++;
-        counts.childrenVegetarian++;
-      } else {
-        counts.standard++;
-        counts.childrenStandard++;
-      }
+      if (menu === "vegetarian") counts.childVegetarian++;
+      else counts.child++;
     }
   }
   return counts;
 }
 
-/** "2 children's menus, 1 vegetarian": what a guest's children eat. */
+/** "2 children's standard menus, 1 vegetarian": what a guest's children eat. */
 export function describeChildMenus(guest: ApiRecord): string {
   const menus = childMenusOf(guest);
   const count = (menu: ChildMenu) => menus.filter((item) => item === menu).length;
   return [
-    count("child") ? tn(count("child"), "{n} children's menu", "{n} children's menus") : null,
-    count("standard") ? t("{n} standard", { n: count("standard") }) : null,
+    count("child") ? tn(count("child"), "{n} children's standard menu", "{n} children's standard menus") : null,
     count("vegetarian") ? t("{n} vegetarian", { n: count("vegetarian") }) : null,
   ]
     .filter(Boolean)

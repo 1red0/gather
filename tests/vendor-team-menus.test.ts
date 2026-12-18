@@ -139,13 +139,13 @@ describe("migration", () => {
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
     const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
     try {
-      expect((await migrator.migrateTo("2026_12_18_0002_child_vegetarian_menu_price")).error).toBeUndefined();
+      expect((await migrator.migrateTo("2026_12_18_0003_children_menus_only")).error).toBeUndefined();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const old = db as any;
       await old.insertInto("other_expenses").values({ name: "Verighete", price: 100 }).execute();
       expect((await migrator.migrateToLatest()).error).toBeUndefined();
       expect(await old.selectFrom("other_expenses").select(["name", "category"]).execute()).toEqual([{ name: "Verighete", category: "other" }]);
-      expect((await migrator.migrateTo("2026_12_18_0002_child_vegetarian_menu_price")).error).toBeUndefined();
+      expect((await migrator.migrateTo("2026_12_18_0003_children_menus_only")).error).toBeUndefined();
     } finally {
       await db.destroy();
       fs.rmSync(dir, { recursive: true, force: true });

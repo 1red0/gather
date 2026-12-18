@@ -89,7 +89,7 @@ export async function seatingCsv(db: DB): Promise<string> {
   return toCsv(["Table", "Table name", "Table type", "Guest", "Menu", "RSVP", "Children", "Children's menus"], rows);
 }
 
-const CHILD_MENU_LABEL: Record<string, string> = { child: "Children's menu", standard: "Standard", vegetarian: "Vegetarian" };
+const CHILD_MENU_LABEL: Record<string, string> = { child: "Children's standard menu", vegetarian: "Children's vegetarian menu" };
 
 /** One row per child: their parents, the parents' answer, the table and the child's menu. */
 export async function childrenCsv(db: DB): Promise<string> {

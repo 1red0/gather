@@ -15,8 +15,11 @@ export const VENUE_TYPES = ["restaurant", "church", "city_hall"] as const;
 /** The ceremonies only some guests attend; everyone comes to the restaurant. */
 export const CEREMONIES = ["church", "city_hall"] as const;
 
-/** What a child eats: the children's menu, or one of the guests' menus. */
-export const CHILD_MENU_TYPES = ["child", "standard", "vegetarian"] as const;
+/**
+ * What a child eats: the children's standard menu ("child") or the children's
+ * vegetarian menu. (Older answers with "standard" are read as "child".)
+ */
+export const CHILD_MENU_TYPES = ["child", "vegetarian"] as const;
 /** Children one invitation may bring. */
 export const MAX_CHILDREN = 10;
 
