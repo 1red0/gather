@@ -225,6 +225,8 @@ PRs are squash-merged, so each PR becomes one commit on `main` titled after the 
 
 The PR title check (`.github/workflows/pr-title.yml`) fails a PR whose title isn't in this form or doesn't fit its branch. Use `!` for changes that break something for whoever uses the app or its data: removing a feature, an API change that old clients can't follow, a data migration that can't be undone. For release notes beyond the generated list, edit `CHANGELOG.md` on the release PR's branch just before merging it. See `.github/workflows/release.yml` and `release-please-config.json`.
 
+Once CI has passed on the release's commit, `.github/workflows/release-report.yml` adds a test report to the release notes (each test suite, unit test coverage, the SonarQube quality gate) and attaches the full HTML reports as zip files. To add it to an older release, run that workflow by hand with the tag.
+
 ## API
 
 All endpoints are under `/api/v1` and exchange JSON. They require the session
