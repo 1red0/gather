@@ -227,6 +227,8 @@ The PR title check (`.github/workflows/pr-title.yml`) fails a PR whose title isn
 
 Once CI has passed on the release's commit, `.github/workflows/release-report.yml` adds a test report to the release notes (each test suite, unit test coverage, the SonarQube quality gate) and attaches the full HTML reports as zip files. To add it to an older release, run that workflow by hand with the tag.
 
+Vercel deploys to production only when a release PR is merged (`.github/scripts/vercel-ignore-build.sh`, the `ignoreCommand` in `vercel.json`): other merges into `main` go live with the next release, so each release is deployed once. PRs still get their preview deployments.
+
 ## API
 
 All endpoints are under `/api/v1` and exchange JSON. They require the session
