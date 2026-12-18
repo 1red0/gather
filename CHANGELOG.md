@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.11.0](https://github.com/1red0/gather/compare/v1.10.0...v1.11.0) (2026-12-18)
+
+
+### Features
+
+* add categories with icons to attire and decor ([#82](https://github.com/1red0/gather/issues/82)) ([164cb80](https://github.com/1red0/gather/commit/164cb80b612ba7a5f34736e6d86eb9e4a934c2d870205d9ec55c35cdbf51d2d5))
+
 ## [1.10.0](https://github.com/1red0/gather/compare/v1.9.2...v1.10.0) (2026-12-18)
 
 
