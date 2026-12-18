@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.7.1](https://github.com/1red0/gather/compare/v1.7.0...v1.7.1) (2026-12-18)
+
+
+### Bug fixes
+
+* don't move the cursor into the login form on page load ([#62](https://github.com/1red0/gather/issues/62)) ([fe1a54d](https://github.com/1red0/gather/commit/fe1a54de54ffd6dba6ecda4045b100500cf4b62239aabda60d6ab50f666f1150))
+
 ## 1.0.0
 
 **Gather 1.0: the first stable release.** Everything needed to plan the
