@@ -16,6 +16,9 @@ import {
 import { t, tServer } from "@/lib/i18n";
 
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
+import { MenuChoice } from "./MenuIcon";
+
+type MenuType = "standard" | "vegetarian";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
 import { useToast } from "./Toast";
@@ -96,6 +99,25 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
         <input type="checkbox" name={field.name} checked={Boolean(value)} disabled={choiceDisabled} onChange={(event) => onChange(event.target.checked)} />
         <span>{field.label}</span>
       </label>
+    );
+  }
+  // Menus: a button per menu with its icon, like on the RSVP link.
+  if (field.kind === "select" && field.name.endsWith("menu_type")) {
+    const options = (choices ?? field.choices ?? []).filter(([kind]) => kind === "standard" || kind === "vegetarian");
+    return (
+      <div className={`form-field${field.wide ? " is-wide" : ""}`}>
+        <span>{field.label}{field.required ? " *" : ""}</span>
+        <MenuChoice
+          name={field.name}
+          label={field.label}
+          value={value === "standard" || value === "vegetarian" ? value : ""}
+          options={options as Array<[MenuType, string]>}
+          onChange={onChange}
+          required={field.required}
+          disabled={choiceDisabled}
+        />
+        {field.hint && <small className="field-hint">{field.hint}</small>}
+      </div>
     );
   }
   let control: ReactNode;

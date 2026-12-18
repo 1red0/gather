@@ -41,7 +41,7 @@ test("guests: the list and each guest's details show, but nothing can be changed
   // Text stays selectable (to copy it) but can't be changed; choices are disabled.
   await expect(dialog.locator('input[name="name"]')).toBeEnabled();
   await expect(dialog.locator('input[name="name"]')).not.toBeEditable();
-  await expect(dialog.locator('select[name="menu_type"]')).toBeDisabled();
+  await expect(dialog.getByRole("radiogroup", { name: ro("Menu") }).first().getByRole("radio").first()).toBeDisabled();
   await expect(dialog.getByRole("button", { name: ro("Save changes") })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await dialog.getByRole("button", { name: ro("Close"), exact: true }).click();
