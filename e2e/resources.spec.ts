@@ -125,9 +125,12 @@ test("a list sorts by one column at a time", async ({ page, request }, testInfo)
     expect((await request.post("/api/v1/other-expenses", { data: { name: `${marker} ${name}`, price } })).ok()).toBeTruthy();
   }
   await page.goto("/other-expenses");
-  await page.getByRole("searchbox").fill(marker);
   const rows = page.locator("tbody tr");
-  await expect(rows).toHaveCount(3);
+  // Typed before hydration (WebKit is slower), the search is lost: type again until it filters.
+  await expect(async () => {
+    await page.getByRole("searchbox").fill(marker);
+    await expect(rows).toHaveCount(3, { timeout: 1000 });
+  }).toPass();
   const order = async () => (await rows.locator("td.cell-name").allInnerTexts()).map((text) => text.trim().slice(-1));
 
   // Phones show the rows as cards, with a "sort by" list instead of the headers.
