@@ -99,7 +99,7 @@ export const attiresResource: SimpleResource<"attires"> = {
   createSchema: attireCreateSchema,
   updateSchema: attireUpdateSchema,
   filter: { column: "attire_type", values: ATTIRE_TYPES, label: "attire_type" },
-  describe: (row) => `attire "${text(row.description, `${humanType(row.attire_type)} attire`)}"`,
+  describe: (row) => `attire "${text(row.description, `${humanType(row.attire_category ?? "other")} (${humanType(row.attire_type)})`)}"`,
 };
 
 export const decorationsResource: SimpleResource<"decorations"> = {

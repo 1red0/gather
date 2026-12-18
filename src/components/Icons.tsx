@@ -29,6 +29,13 @@ export function IconLibrary() {
       <symbol id="icon-transport" viewBox="0 0 24 24"><path d="M4 16.5v-4l2-5h12l2 5v4zM4 12.5h16M3.5 16.5h17" /><circle cx="7.5" cy="17.5" r="1.8" /><circle cx="16.5" cy="17.5" r="1.8" /></symbol>
       <symbol id="icon-favors" viewBox="0 0 24 24"><path d="M4 9.5h16v3H4zM5.5 12.5h13v8h-13zM12 9.5v11M12 9.5c-1.5-3-5-3.6-5-1.5 0 1.3 2.4 1.5 5 1.5zM12 9.5c1.5-3 5-3.6 5-1.5 0 1.3-2.4 1.5-5 1.5z" /></symbol>
       <symbol id="icon-documents" viewBox="0 0 24 24"><path d="M14 3.5H6.5v17h11V7zM14 3.5V7h3.5M9 10.5h6M9 13.5h3" /><circle cx="14" cy="16.5" r="1.8" /></symbol>
+      <symbol id="icon-dress" viewBox="0 0 24 24"><path d="M9.5 3v3.5L8 9.5l2 1.5-5 9.5h14l-5-9.5 2-1.5-1.5-3V3M9.5 6.5h5" /></symbol>
+      <symbol id="icon-suit" viewBox="0 0 24 24"><path d="M8 3.5 4 6v14.5h16V6l-4-2.5M8 3.5 12 9l4-5.5M12 9v11.5M8 3.5 9.5 12 12 9l2.5 3L16 3.5M14.5 15h2" /></symbol>
+      <symbol id="icon-shirt" viewBox="0 0 24 24"><path d="m8.5 3.5-5 3 2 4.5 2-1v10.5h9V10l2 1 2-4.5-5-3c-.5 1.5-1.8 2.5-3.5 2.5s-3-1-3.5-2.5zM12 6v13.5" /></symbol>
+      <symbol id="icon-shoes" viewBox="0 0 24 24"><path d="M3.5 17.5V9l4 .5 3 4 6 1.5c2.3.6 4 1.6 4 2.5v1h-17zM3.5 15h17M7 9.5 9 7" /></symbol>
+      <symbol id="icon-accessories" viewBox="0 0 24 24"><path d="M12 12 4 7.5v9zM12 12l8-4.5v9zM10.5 10.5h3v3h-3z" /></symbol>
+      <symbol id="icon-jewelry" viewBox="0 0 24 24"><path d="M7 4h10l3.5 5L12 20.5 3.5 9zM3.5 9h17M9 4l-1.5 5L12 20.5 16.5 9 15 4" /></symbol>
+      <symbol id="icon-alterations" viewBox="0 0 24 24"><path d="M19.5 4.5 8 16M17.5 4.5a1 1 0 1 0 2 2M8 16l-3.5 3.5M5 13c2-3 6-3 7-1s-1 4-3 3-1-4 3-6 7 0 7 3" /></symbol>
       <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
     </svg>
   );
@@ -61,6 +68,18 @@ export const OTHER_EXPENSE_ICON: Record<string, string> = {
   favors: "favors",
   documents: "documents",
   other: "other",
+};
+
+/** Icon of each attire category. */
+export const ATTIRE_ICON: Record<string, string> = {
+  dress: "dress",
+  suit: "suit",
+  shirt: "shirt",
+  shoes: "shoes",
+  accessories: "accessories",
+  jewelry: "jewelry",
+  alterations: "alterations",
+  other: "attire",
 };
 
 /** A small category icon inside a badge. */

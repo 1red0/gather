@@ -9,7 +9,7 @@ export type PlannerData = Record<ResourceKey, ApiRecord[]>;
 
 export interface ExpenseRow {
   category: string;
-  /** For other expenses: their own category ("Rings"), shown next to "Other". */
+  /** For other expenses and attire: their own category ("Rings", "Dress"), shown next to the main one. */
   subcategory?: string;
   item: string;
   basis: string;
@@ -89,7 +89,13 @@ const otherExpenses = (data: PlannerData) =>
   [...(data["other-expenses"] ?? [])].sort(
     (left, right) => OTHER_ORDER.indexOf(left.category ?? "other") - OTHER_ORDER.indexOf(right.category ?? "other") || left.id - right.id,
   );
-const attireLabel = (item: ApiRecord) => item.description || t("{who} attire", { who: choiceLabel("attire_type", item.attire_type) });
+/** An attire item's category, in the current language ("Dress"). */
+const attireCategory = (item: ApiRecord) => choiceLabel("attire_category", item.attire_category ?? "other");
+/** What an attire item is called: its details, or its category and who it is for ("Dress · Bride"). */
+const attireLabel = (item: ApiRecord) =>
+  item.description ? String(item.description) : `${attireCategory(item)} · ${choiceLabel("attire_type", item.attire_type)}`;
+/** The category shown beside "Attire", only when the details stand in for it. */
+const attireSubcategory = (item: ApiRecord) => (item.description ? attireCategory(item) : undefined);
 
 export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", "Photo + video", "Other"] as const;
 
@@ -135,7 +141,7 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   const amount = (price: unknown) => (price == null ? null : Number(price));
 
   for (const item of data.attires) {
-    add("Attire", attireLabel(item), listed(item.price), amount(item.price));
+    rows.push({ category: "Attire", subcategory: attireSubcategory(item), item: attireLabel(item), basis: listed(item.price), amount: amount(item.price) });
   }
   for (const item of data.decorations) {
     const quantity = item.quantity ?? 1;
@@ -306,7 +312,10 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   const price = (value: unknown) => (value == null ? null : Number(value));
 
   for (const { venue, type, cost } of report.venues) add("venues", venue, "Venue", venue.name, cost, type === "restaurant");
-  for (const item of data.attires) add("attires", item, "Attire", attireLabel(item), price(item.price));
+  for (const item of data.attires) {
+    add("attires", item, "Attire", attireLabel(item), price(item.price));
+    lines[lines.length - 1].subcategory = attireSubcategory(item);
+  }
   for (const item of data.decorations) {
     add("decorations", item, "Decor", item.name, item.price == null ? null : Number(item.price) * (item.quantity ?? 1));
   }

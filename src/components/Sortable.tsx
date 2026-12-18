@@ -62,7 +62,7 @@ export function PhoneSort({
           onChange(field ? { field, dir: dir === "desc" ? "desc" : "asc" } : null);
         }}
       >
-        <option value="">{t("Sort: usual order")}</option>
+        <option value="">{t("Default sort")}</option>
         {columns.flatMap(([field, label]) => [
           <option key={`${field}:asc`} value={`${field}:asc`}>{t("{column}, ascending", { column: label })}</option>,
           <option key={`${field}:desc`} value={`${field}:desc`}>{t("{column}, descending", { column: label })}</option>,

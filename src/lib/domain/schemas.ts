@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  ATTIRE_CATEGORIES,
   ATTIRE_TYPES,
   CEREMONIES,
   CHILD_MENU_TYPES,
@@ -281,12 +282,13 @@ export const venueUpdateSchema = z.strictObject(updateShape(venueShape));
 
 const attireShape = {
   attire_type: z.enum(ATTIRE_TYPES),
+  attire_category: z.enum(ATTIRE_CATEGORIES),
   description: optionalText,
   price: optionalMoney,
   notes: optionalNotes,
   ...paymentShape,
 };
-export const attireCreateSchema = z.strictObject(attireShape);
+export const attireCreateSchema = z.strictObject({ ...attireShape, attire_category: attireShape.attire_category.default("other") });
 export const attireUpdateSchema = z.strictObject(updateShape(attireShape));
 
 const decorationShape = {
