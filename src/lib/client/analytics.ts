@@ -11,6 +11,6 @@ export function redactUrl(url: string): string {
     parsed.hash = "";
     return parsed.toString();
   } catch {
-    return url.replace(/\/rsvp\/[^/?#]+/, "/rsvp/[token]").replace(/[?#].*$/, "");
+    return url.replace(/\/rsvp\/[^/?#]+/, "/rsvp/[token]").split(/[?#]/, 1)[0];
   }
 }
