@@ -615,6 +615,8 @@ h1 { font-size: 38px; line-height: 1.1; }
 .menu-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .menu-choice label { position: relative; min-height: 44px; min-width: 0; display: flex; text-align: center; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: #fff; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); }
 .menu-choice label.is-checked { border-color: var(--forest); background: #f1f6e4; box-shadow: inset 0 0 0 1px var(--forest); }
+.menu-choice label.is-disabled, .menu-choice label:has(input:disabled) { cursor: default; opacity: .7; }
+.menu-choice input:disabled { cursor: default; }
 .menu-choice label:has(input:focus-visible) { outline: 2px solid var(--forest); outline-offset: 2px; }
 .menu-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .menu-choice .menu-icon { width: 20px; height: 20px; margin: 0; }

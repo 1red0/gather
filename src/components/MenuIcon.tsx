@@ -1,5 +1,7 @@
 "use client";
 
+import { useId } from "react";
+
 import { t } from "@/lib/i18n";
 
 export type MenuKind = "standard" | "vegetarian" | "child";
@@ -45,20 +47,26 @@ export function MenuChoice<Kind extends MenuKind>({
   value,
   options,
   onChange,
+  required = false,
+  disabled = false,
 }: {
-  /** The radio group's form name; unique on the page. */
+  required?: boolean;
+  disabled?: boolean;
+  /** The radio group's form name (made unique on the page, so two pickers never share one group). */
   name: string;
   /** Read out for the whole group (the guest's or child's name). */
   label: string;
-  value: Kind;
+  /** Empty while nothing is chosen yet. */
+  value: Kind | "";
   options: ReadonlyArray<readonly [Kind, string]>;
   onChange: (value: Kind) => void;
 }) {
+  const group = `${name}-${useId()}`;
   return (
     <div className="menu-choice" role="radiogroup" aria-label={label}>
       {options.map(([kind, text]) => (
-        <label key={kind} className={value === kind ? "is-checked" : undefined}>
-          <input type="radio" name={name} value={kind} checked={value === kind} onChange={() => onChange(kind)} />
+        <label key={kind} className={[value === kind && "is-checked", disabled && "is-disabled"].filter(Boolean).join(" ") || undefined}>
+          <input type="radio" name={group} value={kind} checked={value === kind} required={required} disabled={disabled} onChange={() => onChange(kind)} />
           <MenuIcon kind={kind} />
           <span>{text}</span>
         </label>

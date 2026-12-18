@@ -12,7 +12,7 @@ test("the couple adds a guest and sets their answer", async ({ page, request }, 
   await dialog.getByLabel(ro("Full name")).fill(name);
   await dialog.getByLabel(ro("Guest type")).selectOption({ label: ro("Friend") });
   await dialog.getByLabel(ro("Side")).selectOption({ label: ro("Groom's side") });
-  await dialog.getByLabel(ro("Menu")).selectOption({ label: ro("Standard") });
+  await dialog.getByRole("radiogroup", { name: ro("Menu") }).getByLabel(ro("Standard")).check();
   await expectNoHorizontalScroll(page);
   await dialog.getByRole("button", { name: ro("Save details") }).click();
   await expect(dialog).toBeHidden();
@@ -48,12 +48,12 @@ test("the couple adds a guest with a plus-one through the form", async ({ page, 
   await dialog.getByLabel(ro("Full name")).first().fill(name);
   await dialog.getByLabel(ro("Guest type")).selectOption("family");
   await dialog.getByLabel(ro("Side")).selectOption("bride");
-  await dialog.getByLabel(ro("Menu")).first().selectOption("standard");
+  await dialog.getByRole("radiogroup", { name: ro("Menu") }).first().getByLabel(ro("Standard")).check();
   await dialog.getByLabel(ro("Comes to the church")).check();
   await dialog.getByLabel(ro("Bringing a plus-one")).check();
   const plusOne = dialog.locator(".partner-details");
   await plusOne.getByLabel(ro("Full name")).fill(partner);
-  await plusOne.getByLabel(ro("Menu")).selectOption("vegetarian");
+  await plusOne.getByRole("radiogroup", { name: ro("Menu") }).getByLabel(ro("Vegetarian")).check();
   await dialog.getByRole("button", { name: ro("Save details") }).click();
   await expect(dialog).toBeHidden();
 
