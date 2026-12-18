@@ -5,7 +5,9 @@ export const RSVP_STATUSES = ["yes", "no", "pending"] as const;
 export const TABLE_TYPES = ["guests_8", "guests_10", "parents", "wedding_party"] as const;
 export const DRINKS_PRICE_MODES = ["fixed_per_person", "average_per_person"] as const;
 export const ATTIRE_TYPES = ["bride", "groom", "common"] as const;
-export const DECORATION_TYPES = ["flowers", "lighting", "tableware", "furniture", "other"] as const;
+/** What an attire item is, so it reads the same in Romanian and English. */
+export const ATTIRE_CATEGORIES = ["dress", "suit", "shirt", "shoes", "accessories", "jewelry", "alterations", "other"] as const;
+export const DECORATION_TYPES = ["flowers", "lighting", "candles", "textiles", "tableware", "furniture", "backdrop", "signage", "other"] as const;
 export const ENTERTAINMENT_TYPES = ["music", "objects", "other"] as const;
 export const PHOTO_VIDEO_TYPES = ["photography", "videography", "photo_video", "other"] as const;
 /** Kinds of other expenses, so the list and the budget can be grouped. */
@@ -36,6 +38,7 @@ export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 export type TableType = (typeof TABLE_TYPES)[number];
 export type DrinksPriceMode = (typeof DRINKS_PRICE_MODES)[number];
 export type AttireType = (typeof ATTIRE_TYPES)[number];
+export type AttireCategory = (typeof ATTIRE_CATEGORIES)[number];
 export type DecorationType = (typeof DECORATION_TYPES)[number];
 export type EntertainmentType = (typeof ENTERTAINMENT_TYPES)[number];
 export type PhotoVideoType = (typeof PHOTO_VIDEO_TYPES)[number];

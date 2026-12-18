@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import {
+  ATTIRE_CATEGORIES,
   ATTIRE_TYPES,
   CEREMONIES,
   CHILD_MENU_TYPES,
@@ -281,16 +282,18 @@ export const venueUpdateSchema = z.strictObject(updateShape(venueShape));
 
 const attireShape = {
   attire_type: z.enum(ATTIRE_TYPES),
+  attire_category: z.enum(ATTIRE_CATEGORIES),
   description: optionalText,
   price: optionalMoney,
   notes: optionalNotes,
   ...paymentShape,
 };
-export const attireCreateSchema = z.strictObject(attireShape);
+export const attireCreateSchema = z.strictObject({ ...attireShape, attire_category: attireShape.attire_category.default("other") });
 export const attireUpdateSchema = z.strictObject(updateShape(attireShape));
 
 const decorationShape = {
-  name: requiredText,
+  /** Optional: the category names the item when it is empty (stored as ""). */
+  name: z.string().trim().nullish().transform((value) => value ?? ""),
   description: optionalText,
   price: optionalMoney,
   quantity: optionalCount,
@@ -298,7 +301,7 @@ const decorationShape = {
   notes: optionalNotes,
   ...paymentShape,
 };
-export const decorationCreateSchema = z.strictObject(decorationShape);
+export const decorationCreateSchema = z.strictObject({ ...decorationShape, decoration_type: decorationShape.decoration_type.default("other") });
 export const decorationUpdateSchema = z.strictObject(updateShape(decorationShape));
 
 /** Menus the restaurant serves a vendor's team (band, photographers…). */

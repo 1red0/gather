@@ -1,6 +1,7 @@
 import type { ColumnType, Generated, Insertable, Selectable, Updateable } from "kysely";
 
 import type {
+  AttireCategory,
   AttireType,
   CeremonyAnswer,
   DecorationType,
@@ -103,6 +104,8 @@ export interface VenuesTable {
 export interface AttiresTable {
   id: Generated<number>;
   attire_type: AttireType;
+  /** Dress, suit, shoes…; "other" for anything else. */
+  attire_category: ColumnType<AttireCategory, AttireCategory | undefined, AttireCategory>;
   description: string | null;
   price: number | null;
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;

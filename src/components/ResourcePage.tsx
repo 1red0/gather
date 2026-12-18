@@ -13,7 +13,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
-import { BadgeIcon, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
+import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
@@ -22,9 +22,9 @@ import { PhoneSort, SortHeader, useSort } from "./Sortable";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
 
-const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type", "category"]);
+const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type", "category", "attire_category"]);
 /** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
-const ENUM_FIELDS = { guest_side: "guest_side", menu_type: "menu_type", rsvp_status: "rsvp_status", drinks_price_mode: "drinks_price_mode", guest_type: "guest_type", table_type: "table_type", decoration_type: "decoration_type", attire_type: "attire_type", category: "other_expense_category" } as const;
+const ENUM_FIELDS = { guest_side: "guest_side", menu_type: "menu_type", rsvp_status: "rsvp_status", drinks_price_mode: "drinks_price_mode", guest_type: "guest_type", table_type: "table_type", decoration_type: "decoration_type", attire_type: "attire_type", category: "other_expense_category", attire_category: "attire_category" } as const;
 
 /** Label of a fixed value; the generic "type" column belongs to entertainment or photo + video. */
 function enumLabel(field: string, value: unknown): string | null {
@@ -162,7 +162,8 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">{t("No side")}</span>;
   if (BADGE_FIELDS.has(field)) {
     const label = enumLabel(field, value) ?? humanize(value);
-    const icon = field === "category" ? OTHER_EXPENSE_ICON[String(value)] : undefined;
+    const icons: Record<string, Record<string, string>> = { category: OTHER_EXPENSE_ICON, attire_category: ATTIRE_ICON, decoration_type: DECOR_ICON };
+    const icon = icons[field]?.[String(value)];
     return <span className={`type-badge type-${value}`}>{icon && <BadgeIcon name={icon} />}{label}</span>;
   }
   if (field === "menu_type" && (value === "standard" || value === "vegetarian")) {
