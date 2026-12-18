@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { sql } from "kysely";
+import { sql, type Kysely } from "kysely";
 import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -134,50 +134,47 @@ describe("children's menus", () => {
   });
 });
 
+/** Migrates a fresh SQLite file up to `from`, runs `seed`, migrates to the latest and returns each guest's children's menus. */
+async function migratedMenus(from: string, seed: (db: Kysely<never>) => Promise<unknown>) {
+  const { createDb } = await import("@/lib/db");
+  const { buildMigrations } = await import("@/lib/db/migrations");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-children-"));
+  const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+  try {
+    const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
+    expect((await migrator.migrateTo(from)).error).toBeUndefined();
+    await seed(db as never);
+    expect((await migrator.migrateToLatest()).error).toBeUndefined();
+    const rows = await db.selectFrom("guests").select(["name", "children_menus"]).orderBy("id").execute();
+    return rows.map((row) => [row.name, row.children_menus]);
+  } finally {
+    await db.destroy();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 describe("migration", () => {
   it("gives the children already counted the children's menu", async () => {
     if (process.env.TEST_DATABASE_URL) return;
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-children-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
-    try {
-      const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
-      expect((await migrator.migrateTo("2026_12_17_0011_one_gift_per_pair")).error).toBeUndefined();
-      await sql`INSERT INTO guests (name, guest_type, guest_side, menu_type, children_count) VALUES ('Ana', 'friend', 'bride', 'standard', 2), ('Dan', 'friend', 'bride', 'standard', 0)`.execute(db);
-      expect((await migrator.migrateToLatest()).error).toBeUndefined();
-      const rows = await db.selectFrom("guests").select(["name", "children_menus"]).orderBy("id").execute();
-      expect(rows.map((row) => [row.name, row.children_menus])).toEqual([
-        ["Ana", JSON.stringify(["child", "child"])],
-        ["Dan", null],
-      ]);
-    } finally {
-      await db.destroy();
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
+    const rows = await migratedMenus("2026_12_17_0011_one_gift_per_pair", (db) =>
+      sql`INSERT INTO guests (name, guest_type, guest_side, menu_type, children_count) VALUES ('Ana', 'friend', 'bride', 'standard', 2), ('Dan', 'friend', 'bride', 'standard', 0)`.execute(db),
+    );
+    expect(rows).toEqual([
+      ["Ana", JSON.stringify(["child", "child"])],
+      ["Dan", null],
+    ]);
   });
 
   it("moves children on the adults' standard menu to the children's standard menu", async () => {
     if (process.env.TEST_DATABASE_URL) return;
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
-    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-children-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
-    try {
-      const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
-      expect((await migrator.migrateTo("2026_12_18_0002_child_vegetarian_menu_price")).error).toBeUndefined();
-      await sql`INSERT INTO guests (name, guest_type, guest_side, menu_type, children_count, children_menus) VALUES
+    const rows = await migratedMenus("2026_12_18_0002_child_vegetarian_menu_price", (db) =>
+      sql`INSERT INTO guests (name, guest_type, guest_side, menu_type, children_count, children_menus) VALUES
         ('Ana', 'friend', 'bride', 'standard', 3, ${JSON.stringify(["standard", "vegetarian", "child"])}),
-        ('Dan', 'friend', 'bride', 'standard', 1, ${JSON.stringify(["vegetarian"])})`.execute(db);
-      expect((await migrator.migrateToLatest()).error).toBeUndefined();
-      const rows = await db.selectFrom("guests").select(["name", "children_menus"]).orderBy("id").execute();
-      expect(rows.map((row) => [row.name, row.children_menus])).toEqual([
-        ["Ana", JSON.stringify(["child", "vegetarian", "child"])],
-        ["Dan", JSON.stringify(["vegetarian"])],
-      ]);
-    } finally {
-      await db.destroy();
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
+        ('Dan', 'friend', 'bride', 'standard', 1, ${JSON.stringify(["vegetarian"])})`.execute(db),
+    );
+    expect(rows).toEqual([
+      ["Ana", JSON.stringify(["child", "vegetarian", "child"])],
+      ["Dan", JSON.stringify(["vegetarian"])],
+    ]);
   });
 });
