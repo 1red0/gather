@@ -149,6 +149,42 @@ jobs:
           path: test-results/
           retention-days: 30
 
+  # SonarQube Cloud analysis of the PR (or of main after a merge), with the
+  # coverage from the SQLite tests. Fails when the quality gate fails (see
+  # sonar-project.properties). Needs the SONAR_TOKEN secret, also as a
+  # Dependabot secret for Dependabot's PRs, and Automatic Analysis turned off
+  # in SonarQube Cloud.
+  sonarqube:
+    name: SonarQube
+    needs: [scope, test-sqlite]
+    if: ${{ !cancelled() && needs.scope.outputs.quiet != 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      # No tests results means the tests didn't pass: fail instead of skipping,
+      # since a skipped job counts as passed for the required checks.
+      - name: Tests passed
+        if: needs.test-sqlite.result != 'success'
+        run: |
+          echo "::error::Tests (SQLite) didn't pass, so there's no coverage to analyse."
+          exit 1
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history, for blame and new-code detection
+      - uses: actions/download-artifact@v8
+        with:
+          name: test-report-sqlite
+          path: test-results
+      - name: Cache SonarQube packages
+        uses: actions/cache@v6
+        with:
+          path: ~/.sonar/cache
+          key: ${{ runner.os }}-sonar
+          restore-keys: ${{ runner.os }}-sonar
+      - name: SonarQube scan and quality gate
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
   e2e:
     name: End-to-end tests (Playwright)
     needs: scope

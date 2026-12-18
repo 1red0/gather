@@ -31,8 +31,11 @@ export default defineConfig({
       enabled: !!process.env.CI,
       provider: "v8",
       include: ["src/lib/**", "src/app/api/**", "src/proxy.ts"],
-      reporter: ["text-summary", "html", "json-summary"],
+      // lcov.info is what SonarQube Cloud reads (the SonarQube job in ci.yml).
+      reporter: ["text-summary", "html", "json-summary", "lcov"],
       reportsDirectory: "test-results/coverage",
+      // Below 80% on any of these, the test run fails (and CI with it).
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
     },
   },
 });

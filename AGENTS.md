@@ -45,7 +45,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Branches, PRs and versions
 
-PRs are squash-merged, and the PR title becomes the commit on `main`. release-please (`.github/workflows/release.yml`) reads those titles and keeps one open "chore(main): release X.Y.Z" PR with the next version; merging that PR tags and publishes the release. Title every PR as a Conventional Commit, and name the branch to match (the PR title check enforces it):
+PRs are squash-merged, and the PR title becomes the commit on `main`. release-please (`.github/workflows/release.yml`) reads those titles and keeps one open "chore(main): release X.Y.Z" PR with the next version; merging that PR tags and publishes the release. Title every PR as a Conventional Commit, and name the branch to match (the PR title check enforces it).
+
+GitHub only accepts new branches named `feature/<short-name>`, `bugfix/<short-name>`, `hotfix/<short-name>` or `quiet/<short-name>` (one level, no further `/`); any other name, `claude/…` included, is rejected on push. Agents that create their own branch name must use one of these. Dependabot's and release-please's branches are the only exceptions. `main` takes changes only through a squash-merged PR whose checks pass, and `v*` tags can't be moved or deleted.
 
 - `bugfix/<short-name>` or `hotfix/<short-name>`, title `fix: ...`: fixes something broken (a bug, a crash, a wrong number). Patch bump, `v1.4.2` → `v1.4.3`. Use `hotfix/` for an urgent fix to production, `bugfix/` for any other fix. To ship a hotfix right away, merge it and then the release PR.
 - `feature/<short-name>`, title `feat: ...`: new features and changes to how the app works. Minor bump, `v1.4.2` → `v1.5.0`. Refactors, tooling, tests and other config changes also go on `feature/` branches, titled `refactor:`, `build:`, `test:`, `ci:` or `chore:`: those make no release on their own.
