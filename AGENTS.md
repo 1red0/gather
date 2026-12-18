@@ -45,14 +45,14 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Branches, PRs and versions
 
-Merging a PR into `main` sets the next version automatically (`.github/workflows/version.yml`), from the PR's branch name and labels. Name the branch for what the PR does:
+PRs are squash-merged, and the PR title becomes the commit on `main`. release-please (`.github/workflows/release.yml`) reads those titles and keeps one open "chore(main): release X.Y.Z" PR with the next version; merging that PR tags and publishes the release. Title every PR as a Conventional Commit, and name the branch to match (the PR title check enforces it):
 
-- `bugfix/<short-name>` or `hotfix/<short-name>`: fixes something broken (a bug, a crash, a wrong number). Patch bump, `v1.4.2` → `v1.4.3`. Use `hotfix/` for an urgent fix to production, `bugfix/` for any other fix.
-- `feature/<short-name>`: new features, changes to how the app works, refactors, tooling, dependency or config changes. Minor bump, `v1.4.2` → `v1.5.0`. Use it for every PR that isn't a fix or docs-only.
-- `quiet/<short-name>`: changes that don't affect the app at all: README, AGENTS.md, CHANGELOG.md, other `.md`/`.txt` files, `LICENSE`, `docs/`, anything under `.github/` (workflows, Dependabot config) and `vercel.json`. No tests run, no new version and no Vercel preview. CI fails the PR if it touches any other file; move that work to a `feature/` or `bugfix/` branch.
-- Add the `major` label to the PR only for a change that breaks something for whoever uses the app or its data: a removed feature, an API change old clients can't follow, a data migration that can't be undone. Major bump, `v1.4.2` → `v2.0.0`. Never add it on your own judgement without saying so in the PR.
-- Never edit `package.json`'s `version`, create `v*` tags or releases by hand: the workflow does it after CI passes on `main`.
-- For release notes beyond the list of PRs, add a `## X.Y.Z` section to `CHANGELOG.md` in the PR that will produce that version.
+- `bugfix/<short-name>` or `hotfix/<short-name>`, title `fix: ...`: fixes something broken (a bug, a crash, a wrong number). Patch bump, `v1.4.2` → `v1.4.3`. Use `hotfix/` for an urgent fix to production, `bugfix/` for any other fix. To ship a hotfix right away, merge it and then the release PR.
+- `feature/<short-name>`, title `feat: ...`: new features and changes to how the app works. Minor bump, `v1.4.2` → `v1.5.0`. Refactors, tooling, tests and other config changes also go on `feature/` branches, titled `refactor:`, `build:`, `test:`, `ci:` or `chore:`: those make no release on their own.
+- `quiet/<short-name>`, title `docs:`, `ci:` or `chore:`: changes that don't affect the app at all: README, AGENTS.md, CHANGELOG.md, other `.md`/`.txt` files, `LICENSE`, `docs/`, anything under `.github/` (workflows, Dependabot config), `vercel.json`, `sonar-project.properties` and `release-please-config.json`. No tests run, no new version and no Vercel preview. CI fails the PR if it touches any other file; move that work to a `feature/` or `bugfix/` branch.
+- Add `!` to the type (`feat!: ...`, `fix!: ...`) only for a change that breaks something for whoever uses the app or its data: a removed feature, an API change old clients can't follow, a data migration that can't be undone. Major bump, `v1.4.2` → `v2.0.0`. Never add it on your own judgement without saying so in the PR.
+- Never edit the version in `package.json`, `sonar-project.properties` or `.release-please-manifest.json`, create `v*` tags or releases by hand: the release PR does it.
+- For release notes beyond the generated list, edit that version's section in `CHANGELOG.md` on the release PR's branch just before merging it (release-please rewrites the file whenever another PR merges first).
 
 ## Tests
 

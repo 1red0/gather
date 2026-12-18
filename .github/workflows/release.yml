@@ -1,0 +1,54 @@
+name: Release
+
+# release-please keeps one open "chore(main): release X.Y.Z" PR up to date
+# with everything merged into main since the last release: the next version in
+# package.json and sonar-project.properties, and the new CHANGELOG.md entries.
+# Merging that PR tags the merge vX.Y.Z and publishes the GitHub Release.
+#
+# The version comes from the titles of the merged PRs (squash merges, so each
+# PR is one commit titled after the PR):
+#   fix: ...              -> patch  v1.4.2 -> v1.4.3
+#   feat: ...             -> minor  v1.4.2 -> v1.5.0
+#   feat!: ... / fix!: .. -> major  v1.4.2 -> v2.0.0
+#   docs:, ci:, chore:, refactor:, test:, build:, style: -> no release
+# Config: release-please-config.json and .release-please-manifest.json.
+#
+# RELEASE_PLEASE_TOKEN (a fine-grained token with Contents and Pull requests
+# read/write on this repo) lets CI run on the release PR; PRs opened with the
+# built-in GITHUB_TOKEN don't trigger other workflows.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Summary
+        if: steps.release.outputs.release_created == 'true'
+        env:
+          TAG: ${{ steps.release.outputs.tag_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          {
+            echo "### Released $TAG"
+            echo "https://github.com/$REPO/releases/tag/$TAG"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -16,8 +16,8 @@ permissions:
 
 jobs:
   # quiet/* branches don't change the app (docs, GitHub workflows and config):
-  # their PRs and merges skip the checks and tests below, and the Version
-  # workflow skips the version bump. A quiet PR that touches app files fails
+  # their PRs and merges skip the checks and tests below, and their
+  # docs:/ci:/chore: titles make no release. A quiet PR that touches app files fails
   # here instead.
   scope:
     name: Scope
@@ -52,9 +52,9 @@ jobs:
           if [[ "$EVENT" == pull_request ]]; then
             # Allowed: Markdown and text files, LICENSE, docs/, .github/.
             others=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' \
-              | grep -Ev '(\.md|\.txt)$|^LICENSE$|^docs/|^\.github/|^vercel\.json$' || true)
+              | grep -Ev '(\.md|\.txt)$|^LICENSE$|^docs/|^\.github/|^vercel\.json$|^sonar-project\.properties$|^release-please-config\.json$' || true)
             if [[ -n "$others" ]]; then
-              echo "::error::quiet/ branches may only change docs and GitHub config (*.md, *.txt, LICENSE, docs/, .github/, vercel.json). Use a feature/ or bugfix/ branch for:"
+              echo "::error::quiet/ branches may only change docs and GitHub config (*.md, *.txt, LICENSE, docs/, .github/, vercel.json, sonar-project.properties, release-please-config.json). Use a feature/ or bugfix/ branch for:"
               echo "$others"
               exit 1
             fi
