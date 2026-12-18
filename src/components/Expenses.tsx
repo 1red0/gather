@@ -8,6 +8,7 @@ import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees, ty
 import { api } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { describePeople } from "@/lib/client/seating";
+import { sortItems } from "@/lib/client/sort";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
@@ -17,6 +18,7 @@ import { usePlanner, type Currency, type ExchangeRate } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
+import { PhoneSort, SortHeader, useSort } from "./Sortable";
 
 const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProperties;
 
@@ -84,6 +86,16 @@ function ExpensesContent({ data }: { data: PlannerData }) {
   const maxAmount = Math.max(1, ...report.categories.map((category) => category.amount));
   const pricedLines = report.rows.filter((row) => row.amount != null).length;
   const rateNote = rateNoteText(exchangeRate);
+  const paymentSort = useSort();
+  const detailSort = useSort();
+  const paymentColumns = [["item", t("Item")], ["due_date", t("Next due")], ["cost", t("Cost")], ["paid", t("Paid")], ["remaining", t("Remaining")]] as const;
+  const detailColumns = [["category", t("Category")], ["item", t("Item")], ["basis", t("Calculation")], ["amount", t("Estimate")]] as const;
+  const paymentLines = sortItems(payments.lines, paymentSort.sort, (line, field) =>
+    field === "item" ? line.item : field === "due_date" ? (line.status === "paid" ? null : line.due_date) : line[field as "cost" | "paid" | "remaining"],
+  );
+  const detailRows = sortItems(report.rows, detailSort.sort, (row, field) =>
+    field === "category" ? `${t(row.category)} ${row.subcategory ?? ""}` : row[field as "item" | "basis" | "amount"],
+  );
 
   return (
     <>
@@ -170,20 +182,19 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           </div>
           <span>{t("Enter what you paid and the next due date when editing a vendor.")}</span>
         </div>
+        <PhoneSort columns={paymentColumns} sort={paymentSort.sort} onChange={paymentSort.setSort} />
         <div className="table-scroll">
           <table className="records-table expense-table payments-table">
             <thead>
               <tr>
-                <th scope="col">{t("Item")}</th>
-                <th scope="col">{t("Next due")}</th>
-                <th scope="col">{t("Cost")}</th>
-                <th scope="col">{t("Paid")}</th>
-                <th scope="col">{t("Remaining")}</th>
+                {paymentColumns.map(([field, label]) => (
+                  <SortHeader key={field} field={field} label={label} sort={paymentSort.sort} onToggle={paymentSort.toggle} />
+                ))}
               </tr>
             </thead>
             <tbody>
-              {payments.lines.length ? (
-                payments.lines.map((line) => {
+              {paymentLines.length ? (
+                paymentLines.map((line) => {
                   const settled = line.status === "paid";
                   const overdue = !settled && line.due_date != null && daysUntil(line.due_date) < 0;
                   return (
@@ -267,19 +278,19 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           </div>
           <span>{tn(pricedLines, "{n} priced line item", "{n} priced line items")}</span>
         </div>
+        <PhoneSort columns={detailColumns} sort={detailSort.sort} onChange={detailSort.setSort} />
         <div className="table-scroll">
           <table className="records-table expense-table">
             <thead>
               <tr>
-                <th scope="col">{t("Category")}</th>
-                <th scope="col">{t("Item")}</th>
-                <th scope="col">{t("Calculation")}</th>
-                <th scope="col">{t("Estimate")}</th>
+                {detailColumns.map(([field, label]) => (
+                  <SortHeader key={field} field={field} label={label} sort={detailSort.sort} onToggle={detailSort.toggle} />
+                ))}
               </tr>
             </thead>
             <tbody>
-              {report.rows.length ? (
-                report.rows.map((row, index) => (
+              {detailRows.length ? (
+                detailRows.map((row, index) => (
                   <tr key={`${row.category}-${index}`}>
                     <td data-label={t("Category")}>{t(row.category)}{row.subcategory && <small className="cell-muted"> · {row.subcategory}</small>}</td>
                     <td data-label={t("Item")}>{row.item}</td>

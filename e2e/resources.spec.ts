@@ -118,3 +118,38 @@ test("tasks are ticked off and back", async ({ page, request }, testInfo) => {
   await done.uncheck();
   await expect(done).not.toBeChecked();
 });
+
+test("a list sorts by one column at a time", async ({ page, request }, testInfo) => {
+  const marker = uniqueName(testInfo, "Sortare");
+  for (const [name, price] of [["B", 300], ["A", 100], ["C", 200]] as const) {
+    expect((await request.post("/api/v1/other-expenses", { data: { name: `${marker} ${name}`, price } })).ok()).toBeTruthy();
+  }
+  await page.goto("/other-expenses");
+  await page.getByRole("searchbox").fill(marker);
+  const rows = page.locator("tbody tr");
+  await expect(rows).toHaveCount(3);
+  const order = async () => (await rows.locator("td.cell-name").allInnerTexts()).map((text) => text.trim().slice(-1));
+
+  // Phones show the rows as cards, with a "sort by" list instead of the headers.
+  const phone = page.locator(".phone-sort select");
+  const sortBy = async (column: string, dir: "ascending" | "descending") => {
+    if (await phone.isVisible()) {
+      await phone.selectOption({ label: ro(`{column}, ${dir}`, { column: ro(column) }) });
+    } else {
+      const header = page.getByRole("columnheader", { name: ro(column) });
+      while ((await header.getAttribute("aria-sort")) !== dir) await header.getByRole("button").click();
+    }
+  };
+
+  await expect.poll(order).toEqual(["B", "A", "C"]);
+  await sortBy("Price", "ascending");
+  await expect.poll(order).toEqual(["A", "C", "B"]);
+  await sortBy("Price", "descending");
+  await expect.poll(order).toEqual(["B", "C", "A"]);
+  // Another column replaces the price sort.
+  await sortBy("Details", "ascending");
+  await expect.poll(order).toEqual(["A", "B", "C"]);
+  if (!(await phone.isVisible())) {
+    await expect(page.getByRole("columnheader", { name: ro("Price") })).toHaveAttribute("aria-sort", "none");
+  }
+});

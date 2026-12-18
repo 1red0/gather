@@ -7,6 +7,7 @@ import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type Filt
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
+import { sortItems } from "@/lib/client/sort";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
@@ -17,6 +18,7 @@ import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
 import { SearchBox } from "./SearchBox";
+import { PhoneSort, SortHeader, useSort } from "./Sortable";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
 
@@ -266,6 +268,38 @@ function RsvpSelector({ guest, disabled, readOnly, onChange }: { guest: ApiRecor
   );
 }
 
+/** What a column is sorted by: the words or number it shows, not the stored code. */
+export function sortValue(record: ApiRecord, field: string): unknown {
+  const number = (value: unknown) => (value == null || value === "" ? null : Number(value));
+  switch (field) {
+    case "venue_summary":
+      return record.name;
+    case "venue_pricing":
+      return Array.isArray(record.fees) && record.fees.length
+        ? record.fees.reduce((sum: number, fee: { amount: unknown }) => sum + Number(fee.amount ?? 0), 0)
+        : number(record.price_menu_standard);
+    case "contact_summary":
+      return record.contact_email || record.contact_phone || record.contact_website;
+    case "payment_status":
+      return Number(record.amount_paid ?? 0);
+    case "ceremonies":
+      return Number(Boolean(record.attends_church)) + Number(Boolean(record.attends_city_hall));
+    case "team_menus":
+      return Number(record.team_menus_standard ?? 0) + Number(record.team_menus_vegetarian ?? 0);
+    case "done":
+      return Boolean(record.done);
+    case "table_id":
+    case "id":
+    case "capacity":
+    case "available_seats":
+    case "quantity":
+      return number(record[field]);
+  }
+  if (field === "price" || field.startsWith("price_")) return number(record[field]);
+  const label = record[field] == null || record[field] === "" ? null : enumLabel(field, record[field]);
+  return label ?? record[field];
+}
+
 export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const canEdit = useCanEdit();
   const config = resource(resourceKey);
@@ -281,6 +315,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [savingRsvp, setSavingRsvp] = useState<number | null>(null);
   const [savingTask, setSavingTask] = useState<number | null>(null);
 
+  const { sort, setSort, toggle: toggleSort } = useSort();
   const [reloadCount, setReloadCount] = useState(0);
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
@@ -324,8 +359,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       return matchesQuery && matchesCategory;
     });
     const filters = LIST_FILTERS[resourceKey]?.() ?? [];
-    return applyFilters(matching, filters, filterState);
-  }, [records, search, category, config.filter, resourceKey, filterState]);
+    return sortItems(applyFilters(matching, filters, filterState), sort, sortValue);
+  }, [records, search, category, config.filter, resourceKey, filterState, sort]);
 
   const setFilter = (key: string, value: string) => setFilterState((current) => ({ ...current, [key]: value }));
 
@@ -456,6 +491,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
             </select>
           </label>
         )}
+        <PhoneSort columns={config.columns} sort={sort} onChange={setSort} />
         {listFilters.length > 0 && (
           <button
             className={`button button-secondary filter-toggle${activeFilters ? " has-active" : ""}`}
@@ -530,8 +566,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
             <table className={`records-table records-${resourceKey}${isVenues ? " venue-table" : ""}`}>
               <thead>
                 <tr>
-                  {config.columns.map(([, label]) => (
-                    <th key={label} scope="col">{label}</th>
+                  {config.columns.map(([field, label]) => (
+                    <SortHeader key={field} field={field} label={label} sort={sort} onToggle={toggleSort} />
                   ))}
                   <th scope="col">{t("Actions")}</th>
                 </tr>
