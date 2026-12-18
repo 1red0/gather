@@ -1,6 +1,6 @@
-@AGENTS.md
-
 # Claude Code notes
+
+@AGENTS.md
 
 AGENTS.md (imported above) holds the project rules: structure, auth, database,
 tests, branches and PR titles. Follow it first. This file only adds what a
@@ -61,8 +61,9 @@ assuming it passes. For changes only under `.github/`, see "CI" below.
   free-form.
 - Commit or push only when the user asks. Never edit versions, create `v*`
   tags or releases, or touch the release-please PR.
-- `gh` may not be installed on this machine: if it is missing, say so and give
-  the user the PR title and body to paste instead of failing silently.
+- Use `gh` for PRs, checks and repo settings. If `gh`, `node` or `pnpm` seem
+  missing, look in Homebrew's bin (`/home/linuxbrew/.linuxbrew/bin` on Linux)
+  before concluding they aren't installed.
 
 ## Secrets and configuration
 
