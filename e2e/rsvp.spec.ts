@@ -19,6 +19,8 @@ test("a guest says yes with a message, and the couple sees it", async ({ page, r
 
   const send = guestPage.getByRole("button", { name: ro("Send my answer") });
   await expect(send).toBeDisabled();
+  // The message box is there from the start, before any answer.
+  await expect(guestPage.getByRole("textbox", { name: ro("A message for the couple (optional)") })).toBeVisible();
   await guestPage.getByLabel(ro("Yes, I'll be there")).check();
   await guestPage.getByRole("radiogroup", { name }).getByLabel(ro("Vegetarian")).check();
   await guestPage.getByLabel(ro("No, I'm coming alone")).check();
@@ -76,6 +78,8 @@ test("a guest invited to the church brings a plus-one and two children, then cha
 
   // One answer for each place: the church, then the party.
   await page.getByRole("group", { name: ro("Religious ceremony") }).getByLabel(ro("I'll be there")).check();
+  // The message box shows before the party is answered too.
+  await expect(page.getByRole("textbox", { name: ro("A message for the couple (optional)") })).toBeVisible();
   await page.getByRole("group", { name: ro("Party") }).getByLabel(ro("I'll be there")).check();
 
   const plusOneGroup = page.getByRole("group", { name: ro("Are you bringing a plus-one?") });

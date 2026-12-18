@@ -440,19 +440,18 @@ export function RsvpForm() {
         <p className="field-hint rsvp-follow-hint">{t("Whoever comes with you joins you everywhere you said yes.")}</p>
       )}
 
-      {(status || fixed) && (
-        <label className="form-field rsvp-message">
-          <span>{t("A message for the couple (optional)")}</span>
-          <textarea
-            name="message"
-            rows={3}
-            maxLength={MESSAGE_MAX}
-            value={message}
-            onChange={(event) => setMessage(event.target.value)}
-            placeholder={t("Wishes, a question, anything you'd like us to know")}
-          />
-        </label>
-      )}
+      {/* Always shown: guests can leave a message whatever (and in whichever order) they answer. */}
+      <label className="form-field rsvp-message">
+        <span>{t("A message for the couple (optional)")}</span>
+        <textarea
+          name="message"
+          rows={3}
+          maxLength={MESSAGE_MAX}
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+          placeholder={t("Wishes, a question, anything you'd like us to know")}
+        />
+      </label>
 
       {error && <p className="form-error" role="alert">{error}</p>}
       <button
