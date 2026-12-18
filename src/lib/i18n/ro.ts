@@ -317,7 +317,6 @@ export const ro: Record<string, string> = {
   "With or without a gift": "Cu sau fără dar",
   "Gift recorded": "Dar înregistrat",
   "No gift recorded": "Fără dar înregistrat",
-  "Add the first one": "Adaugă primul",
   "Changes are saved right away. Anything can be undone from History.": "Modificările se salvează imediat. Orice poate fi anulat din Istoric.",
   "Partner of {name}": "Partener cu {name}",
   "Brings {name}": "Vine cu {name}",
@@ -989,4 +988,6 @@ export const ro: Record<string, string> = {
   "Guest favors": "Mărturii",
   "Documents & fees": "Acte și taxe",
   "All categories": "Toate categoriile",
+  "Optional, such as the shop or what exactly. Leave empty if the category says it all.":
+    "Opțional, de exemplu magazinul sau ce anume. Lasă gol dacă ajunge categoria.",
 };

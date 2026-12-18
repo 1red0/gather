@@ -190,7 +190,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
                     <tr key={`${line.resource}-${line.id}`} className={settled ? "is-done" : undefined}>
                       <td data-label={t("Item")}>
                         <Link className="item-link" href={`/${line.resource}`}>
-                          <small>{t(line.category)}</small>
+                          <small>{t(line.category)}{line.subcategory && ` · ${line.subcategory}`}</small>
                           {line.item}
                         </Link>
                       </td>
@@ -281,7 +281,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
               {report.rows.length ? (
                 report.rows.map((row, index) => (
                   <tr key={`${row.category}-${index}`}>
-                    <td data-label={t("Category")}>{t(row.category)}</td>
+                    <td data-label={t("Category")}>{t(row.category)}{row.subcategory && <small className="cell-muted"> · {row.subcategory}</small>}</td>
                     <td data-label={t("Item")}>{row.item}</td>
                     <td data-label={t("Calculation")}>{row.basis}</td>
                     <td data-label={t("Estimate")} className="amount-cell">

@@ -233,7 +233,6 @@ export function Seating() {
         <div className="empty-state list-frame">
           <h2>{t("No tables yet")}</h2>
           <p>{t("Add tables first, then seat your guests here.")}</p>
-          {canEdit && <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>{t("Add the first one")}</button>}
         </div>
       ) : (
         <>

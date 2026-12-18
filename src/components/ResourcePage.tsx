@@ -659,11 +659,6 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                 {t("Show everything")}
               </button>
             )}
-            {canEdit && records.length === 0 && (
-              <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>
-                {t("Add the first one")}
-              </button>
-            )}
           </div>
         )}
       </div>
