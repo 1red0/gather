@@ -10,9 +10,8 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-permissions:
-  contents: read
-  pull-requests: read
+# Each job asks for what it needs.
+permissions: {}
 
 jobs:
   # quiet/* branches don't change the app (docs, GitHub workflows and config):
@@ -27,6 +26,9 @@ jobs:
   scope:
     name: Scope
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # the PR's files, and the PR a pushed commit came from
     outputs:
       quiet: ${{ steps.scope.outputs.quiet }}
     env:
@@ -78,10 +80,14 @@ jobs:
     needs: scope
     if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -95,10 +101,14 @@ jobs:
     needs: scope
     if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -107,16 +117,17 @@ jobs:
       - name: Add coverage to the summary
         if: ${{ !cancelled() && hashFiles('test-results/coverage/coverage-summary.json') != '' }}
         run: |
-          node -e '
-            const total = require("./test-results/coverage/coverage-summary.json").total;
+          node - >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+            const fs = require("node:fs");
+            const total = JSON.parse(fs.readFileSync("test-results/coverage/coverage-summary.json", "utf8")).total;
             const row = (name) => `| ${name} | ${total[name.toLowerCase()].pct}% | ${total[name.toLowerCase()].covered} / ${total[name.toLowerCase()].total} |`;
             console.log(["## Unit test coverage (server and helpers)", "", "| | Covered | |", "| --- | ---: | ---: |",
               ...["Lines", "Statements", "Functions", "Branches"].map(row), "",
-              "The full report is in the run'"'"'s test-report-sqlite artifact, under coverage/."].join("\n"));
-          ' >> "$GITHUB_STEP_SUMMARY"
+              "The full report is in the run's test-report-sqlite artifact, under coverage/."].join("\n"));
+          EOF
       - name: Upload test report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-report-sqlite
           path: test-results/
@@ -127,26 +138,49 @@ jobs:
     needs: scope
     if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: wedding
-          POSTGRES_PASSWORD: wedding
-          POSTGRES_DB: wedding_planner_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U wedding -d wedding_planner_test"
-          --health-interval 2s
-          --health-timeout 3s
-          --health-retries 15
-    env:
-      TEST_DATABASE_URL: postgres://wedding:wedding@localhost:5432/wedding_planner_test
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      # A throwaway database with a password made up for this run, so none is
+      # written here or needed as a secret (Dependabot and fork PRs get no
+      # Actions secrets). The container lives only as long as the runner.
+      - name: Start PostgreSQL
+        run: |
+          POSTGRES_PASSWORD=$(openssl rand -hex 24)
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          export POSTGRES_PASSWORD
+          {
+            echo "POSTGRES_PASSWORD=$POSTGRES_PASSWORD"
+            echo "TEST_DATABASE_URL=postgres://wedding:$POSTGRES_PASSWORD@localhost:5432/wedding_planner_test"
+          } >> "$GITHUB_ENV"
+
+          docker run -d --name postgres \
+            -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_USER=wedding \
+            -e POSTGRES_PASSWORD \
+            -e POSTGRES_DB=wedding_planner_test \
+            --health-cmd "pg_isready -h 127.0.0.1 -U wedding -d wedding_planner_test" \
+            --health-interval 2s \
+            --health-timeout 3s \
+            --health-retries 15 \
+            postgres:17-alpine
+
+          for _ in $(seq 1 60); do
+            status=$(docker inspect --format '{{.State.Health.Status}}' postgres)
+            if [[ "$status" == healthy ]]; then
+              echo "PostgreSQL is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs postgres
+          echo "::error::PostgreSQL didn't become healthy within 2 minutes (last status: $status)."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -154,7 +188,7 @@ jobs:
       - run: pnpm test
       - name: Upload test report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-report-postgres
           path: test-results/
@@ -170,6 +204,8 @@ jobs:
     needs: [scope, test-sqlite]
     if: ${{ !cancelled() && needs.scope.outputs.quiet != 'true' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       # No tests results means the tests didn't pass: fail instead of skipping,
       # since a skipped job counts as passed for the required checks.
@@ -178,15 +214,16 @@ jobs:
         run: |
           echo "::error::Tests (SQLite) didn't pass, so there's no coverage to analyse."
           exit 1
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0 # full history, for blame and new-code detection
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: test-report-sqlite
           path: test-results
       - name: Cache SonarQube packages
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
@@ -201,11 +238,15 @@ jobs:
     needs: scope
     if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 26
           cache: pnpm
@@ -218,7 +259,7 @@ jobs:
       - run: pnpm test:e2e
       - name: Upload test report
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: e2e-report
           path: e2e-results/

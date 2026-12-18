@@ -8,10 +8,11 @@ updates:
       interval: daily
       time: "06:00"
       timezone: Europe/Bucharest
-    # Wait a few days after a release before proposing it (also matches the
-    # pnpm release-age policy, which refuses brand-new versions).
+    # Wait a week after a release before proposing it, so a compromised or
+    # broken version is usually caught and pulled first (pnpm's release-age
+    # policy also refuses brand-new versions).
     cooldown:
-      default-days: 3
+      default-days: 7
     open-pull-requests-limit: 10
     ignore:
       # Node's type definitions should match the Node version the app runs on
@@ -42,6 +43,10 @@ updates:
       interval: daily
       time: "06:00"
       timezone: Europe/Bucharest
+    # The workflows pin each action to a commit SHA (with its version in a
+    # comment); Dependabot moves both, a week after the release.
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]

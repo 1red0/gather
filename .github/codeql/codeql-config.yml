@@ -1,0 +1,15 @@
+# Configuration for the CodeQL workflow (.github/workflows/codeql.yml).
+# Only source in the repository is scanned: build output, dependencies and
+# test reports are generated, so alerts in them would be noise.
+name: CodeQL config
+
+queries:
+  - uses: security-and-quality
+
+paths-ignore:
+  - node_modules
+  - .next
+  - coverage
+  - test-results
+  - e2e-results
+  - playwright-report
