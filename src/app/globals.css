@@ -63,8 +63,6 @@ h1 { font-size: 38px; line-height: 1.1; }
 .user-role { display: block; font-size: 11px; color: #c9d2bc; }
 /* Read-only details dialog: a fieldset that only disables its fields. */
 .view-only-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
-/* Keep read-only values easy to read (iOS greys out disabled fields). */
-.view-only-fields:disabled :is(input, select, textarea) { opacity: 1; color: var(--ink); -webkit-text-fill-color: var(--ink); background-color: #fff; }
 .sign-out { min-height: 32px; padding: 0 10px; border: 1px solid rgba(255,255,255,.22); border-radius: var(--radius-sm); color: #e6ece2; background: transparent; font-size: 13px; }
 .sign-out:hover { background: rgba(255,255,255,.1); }
 /* Language switch: RO / EN */
@@ -313,7 +311,21 @@ h1 { font-size: 38px; line-height: 1.1; }
 .form-field input[type="date"], .form-field input[type="time"], .form-field input[type="datetime-local"] { display: block; min-width: 0; max-width: 100%; -webkit-appearance: none; appearance: none; text-align: left; }
 .form-field input::-webkit-date-and-time-value { min-height: 1.4em; text-align: left; }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus { border-color: #7f9583; box-shadow: 0 0 0 3px rgba(32,58,47,.08); }
-.form-field input:disabled, .form-field select:disabled { color: var(--muted); background: var(--soft); }
+/* Locked fields: a value fixed by a rule (disabled) or shown to a view-only
+   account (read-only, so it can still be selected and copied). Both get the
+   same grey, flat look: no focus ring, no caret, no spinner or select arrow.
+   iOS fades disabled fields on its own; keep the text readable. */
+.form-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):is(:disabled, [readonly]) { border-color: var(--line); color: var(--muted); -webkit-text-fill-color: var(--muted); background-color: var(--soft); opacity: 1; caret-color: transparent; cursor: not-allowed; }
+.form-field :is(input, textarea)[readonly] { cursor: default; }
+.form-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):is(:disabled, [readonly]):focus { border-color: var(--line); box-shadow: none; }
+.form-field textarea[readonly] { resize: none; }
+.form-field select:disabled { -webkit-appearance: none; appearance: none; }
+.form-field input[type="number"]:is(:disabled, [readonly]) { -moz-appearance: textfield; appearance: textfield; }
+.form-field input[type="number"]:is(:disabled, [readonly])::-webkit-inner-spin-button,
+.form-field input[type="number"]:is(:disabled, [readonly])::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.checkbox-field:has(input:disabled), .checkbox-inline:has(input:disabled), .ceremony-guest-list label:has(input:disabled), .task-check:has(input:disabled) { cursor: not-allowed; }
+.checkbox-field:has(input:disabled), .ceremony-choice .checkbox-field.is-checked:has(input:disabled) { border-color: var(--line); color: var(--muted); background: var(--soft); }
+:is(.checkbox-field, .ceremony-guest-list, .task-check) input:disabled { cursor: not-allowed; opacity: .7; }
 .field-hint { color: var(--faint); font-size: 12px; }
 .checkbox-field { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
 .checkbox-field input { width: 18px; height: 18px; margin: 0; accent-color: var(--forest); }
@@ -480,9 +492,9 @@ h1 { font-size: 38px; line-height: 1.1; }
 .seat-dots span.is-over { border-color: var(--coral); background: var(--coral); }
 .party-list { display: grid; gap: 6px; }
 .party-chip { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fbfcf9; text-align: left; cursor: grab; transition: border-color 120ms ease, background-color 120ms ease; }
-.party-chip:hover { border-color: var(--line-dark); background: #fff; }
+.party-chip:hover:not(:disabled):not(.is-static) { border-color: var(--line-dark); background: #fff; }
 .party-chip.is-selected { border-color: var(--forest); background: #f1f6e4; box-shadow: 0 0 0 2px rgba(32,58,47,.12); }
-.party-chip.is-locked { cursor: default; opacity: 1; background: #f7f5ee; }
+.party-chip.is-locked { cursor: not-allowed; opacity: 1; background: #f7f5ee; }
 .party-chip.is-declined { opacity: .6; }
 .party-chip:disabled { color: inherit; }
 .party-chip.is-static { cursor: default; }
@@ -537,9 +549,10 @@ h1 { font-size: 38px; line-height: 1.1; }
 .fees-editor .fee-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .fee-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 36px; align-items: center; gap: 8px; }
 .fee-remove { width: 36px; height: 36px; }
+.fee-row.is-locked { grid-template-columns: minmax(0, 1fr) 140px; }
 .fee-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .fee-actions small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
-@media (max-width: 520px) { .fee-row { grid-template-columns: minmax(0, 1fr) 110px 36px; } }
+@media (max-width: 520px) { .fee-row { grid-template-columns: minmax(0, 1fr) 110px 36px; } .fee-row.is-locked { grid-template-columns: minmax(0, 1fr) 110px; } }
 .children-picker { display: grid; gap: 8px; }
 .children-picker > .form-field { margin: 0; }
 .stepper { display: inline-flex; align-items: stretch; width: max-content; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }
@@ -548,6 +561,9 @@ h1 { font-size: 38px; line-height: 1.1; }
 .stepper-button { width: 44px; min-height: 42px; border: 0; color: var(--forest); background: var(--surface); font-size: 20px; font-weight: 600; cursor: pointer; }
 .stepper-button:hover:not(:disabled) { background: var(--line); }
 .stepper-button:disabled { color: var(--line-dark); cursor: not-allowed; }
+.stepper.is-locked { border-color: var(--line); background: var(--soft); }
+.stepper.is-locked .stepper-button { background: transparent; }
+.children-picker .stepper.is-locked input:not([type="checkbox"]):not([type="radio"]) { color: var(--muted); -webkit-text-fill-color: var(--muted); caret-color: transparent; cursor: default; box-shadow: none; }
 .children-menus { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 4px; }
 .children-menus .form-field { margin: 0; }
 .seat-table-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
@@ -615,10 +631,11 @@ h1 { font-size: 38px; line-height: 1.1; }
 .menu-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .menu-choice label { position: relative; min-height: 44px; min-width: 0; display: flex; text-align: center; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: #fff; cursor: pointer; font-size: 14px; font-weight: 600; color: var(--text); }
 .menu-choice label.is-checked { border-color: var(--forest); background: #f1f6e4; box-shadow: inset 0 0 0 1px var(--forest); }
-.menu-choice label.is-disabled, .menu-choice label:has(input:disabled) { cursor: default; opacity: .7; }
-.menu-choice input:disabled { cursor: default; }
 .menu-choice label:has(input:focus-visible) { outline: 2px solid var(--forest); outline-offset: 2px; }
 .menu-choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.menu-choice label:has(input:disabled) { border-color: var(--line); color: var(--muted); background: var(--soft); cursor: not-allowed; }
+.menu-choice label.is-checked:has(input:disabled) { border-color: var(--line-dark); color: var(--text); background: #eef2e4; box-shadow: none; }
+.menu-choice input:disabled { cursor: not-allowed; }
 .menu-choice .menu-icon { width: 20px; height: 20px; margin: 0; }
 /* Three menus (a child's) on a phone: the drawing above the name, so they fit on one row. */
 @media (max-width: 520px) {

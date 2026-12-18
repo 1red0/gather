@@ -5,6 +5,7 @@ import { useState } from "react";
 import { t } from "@/lib/i18n";
 
 import { MenuChoice } from "./MenuIcon";
+import { lockProps, useViewOnly } from "./ViewOnly";
 
 export type ChildMenu = "child" | "standard" | "vegetarian";
 
@@ -44,6 +45,7 @@ export function ChildrenPicker({
   withMenus?: boolean;
 }) {
   const count = menus.length;
+  const viewOnly = useViewOnly();
   // What is being typed, which may be empty for a moment; otherwise the count.
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -58,8 +60,8 @@ export function ChildrenPicker({
       <label className="form-field" htmlFor={`${idPrefix}-count`}>
         <span>{label}</span>
       </label>
-      <div className="stepper" role="group" aria-label={label}>
-        <button type="button" className="stepper-button" aria-label={t("One child less")} disabled={count <= min} onClick={() => step(-1)}>
+      <div className={`stepper${viewOnly ? " is-locked" : ""}`} role="group" aria-label={label}>
+        <button type="button" className="stepper-button" aria-label={t("One child less")} disabled={viewOnly || count <= min} onClick={() => step(-1)}>
           −
         </button>
         <input
@@ -70,6 +72,7 @@ export function ChildrenPicker({
           pattern="[0-9]*"
           maxLength={2}
           autoComplete="off"
+          {...lockProps(viewOnly)}
           value={draft ?? String(count)}
           onChange={(event) => {
             const digits = event.target.value.replace(/\D/g, "").slice(0, 2);
@@ -78,7 +81,7 @@ export function ChildrenPicker({
           }}
           onBlur={() => setDraft(null)}
         />
-        <button type="button" className="stepper-button" aria-label={t("One child more")} disabled={count >= MAX_CHILDREN} onClick={() => step(1)}>
+        <button type="button" className="stepper-button" aria-label={t("One child more")} disabled={viewOnly || count >= MAX_CHILDREN} onClick={() => step(1)}>
           +
         </button>
       </div>

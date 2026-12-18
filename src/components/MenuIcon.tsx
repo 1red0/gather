@@ -4,6 +4,8 @@ import { useId } from "react";
 
 import { t } from "@/lib/i18n";
 
+import { useViewOnly } from "./ViewOnly";
+
 export type MenuKind = "standard" | "vegetarian" | "child";
 
 /**
@@ -61,12 +63,14 @@ export function MenuChoice<Kind extends MenuKind>({
   options: ReadonlyArray<readonly [Kind, string]>;
   onChange: (value: Kind) => void;
 }) {
+  const viewOnly = useViewOnly();
+  const locked = disabled || viewOnly;
   const group = `${name}-${useId()}`;
   return (
     <div className="menu-choice" role="radiogroup" aria-label={label}>
       {options.map(([kind, text]) => (
-        <label key={kind} className={[value === kind && "is-checked", disabled && "is-disabled"].filter(Boolean).join(" ") || undefined}>
-          <input type="radio" name={group} value={kind} checked={value === kind} required={required} disabled={disabled} onChange={() => onChange(kind)} />
+        <label key={kind} className={[value === kind && "is-checked", locked && "is-disabled"].filter(Boolean).join(" ") || undefined}>
+          <input type="radio" name={group} value={kind} checked={value === kind} required={required} disabled={locked} onChange={() => onChange(kind)} />
           <MenuIcon kind={kind} />
           <span>{text}</span>
         </label>
