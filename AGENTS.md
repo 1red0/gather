@@ -54,6 +54,15 @@ PRs are squash-merged, and the PR title becomes the commit on `main`. release-pl
 - Never edit the version in `package.json`, `sonar-project.properties` or `.release-please-manifest.json`, create `v*` tags or releases by hand: the release PR does it.
 - For release notes beyond the generated list, edit that version's section in `CHANGELOG.md` on the release PR's branch just before merging it (release-please rewrites the file whenever another PR merges first).
 
+PR titles (they set the version and become the changelog line):
+
+- Form: `type: description` or `type(area): description`, with `!` before the colon for a breaking change. Types: `feat`, `fix`, `perf`, `revert` (these release), `refactor`, `docs`, `test`, `build`, `ci`, `chore`, `style` (these don't). Examples: `feat: add seating plan export to PDF`, `fix(rsvp): children's menus not saved`, `docs: explain the backup command`.
+- Write the description for someone reading the release notes: what changed for the user, in lower case, imperative, no trailing period. Not "updates" or "fix bug".
+- Pick the type for what the PR does, not for the size of the change; a PR that mixes a feature and a fix is `feat:`. If a PR's type is unclear, split it.
+- Only the PR title counts: commit messages inside the PR can be anything, since the PR is squash-merged. Merge PRs with "Squash and merge", never with a merge commit or rebase, or release-please misses them.
+- When the "PR title" check fails, fix the title (`gh pr edit <n> --title "..."`), or the branch name if the branch is the wrong kind; no new commit is needed.
+- Don't edit, close or merge the release-please PR ("chore(main): release X.Y.Z") unless asked: merging it publishes a release.
+
 ## Tests
 
 - A new feature comes with the tests it needs: a Vitest test in `tests/` for rules, calculations and API behaviour, a Playwright test in `e2e/` only for a flow a user clicks through that a unit test can't cover. Test what could break, not every line; a feature with no logic of its own (a label, a style, a link) needs none.
