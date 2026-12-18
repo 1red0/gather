@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.8.0](https://github.com/1red0/gather/compare/v1.7.1...v1.8.0) (2026-12-18)
+
+
+### Features
+
+* release 1.8.0 ([#64](https://github.com/1red0/gather/issues/64)) ([04ebd0b](https://github.com/1red0/gather/commit/04ebd0b424f8e8f8e4fd358bbd2b35780ce0d149b77e12a2466e7c3f198a106a))
+
 ## [1.7.1](https://github.com/1red0/gather/compare/v1.7.0...v1.7.1) (2026-12-18)
 
 
