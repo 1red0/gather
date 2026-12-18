@@ -36,6 +36,14 @@ export function IconLibrary() {
       <symbol id="icon-accessories" viewBox="0 0 24 24"><path d="M12 12 4 7.5v9zM12 12l8-4.5v9zM10.5 10.5h3v3h-3z" /></symbol>
       <symbol id="icon-jewelry" viewBox="0 0 24 24"><path d="M7 4h10l3.5 5L12 20.5 3.5 9zM3.5 9h17M9 4l-1.5 5L12 20.5 16.5 9 15 4" /></symbol>
       <symbol id="icon-alterations" viewBox="0 0 24 24"><path d="M19.5 4.5 8 16M17.5 4.5a1 1 0 1 0 2 2M8 16l-3.5 3.5M5 13c2-3 6-3 7-1s-1 4-3 3-1-4 3-6 7 0 7 3" /></symbol>
+      <symbol id="icon-flowers" viewBox="0 0 24 24"><circle cx="12" cy="8" r="2" /><path d="M12 6c0-2 1-3 2.5-3S16 5 14 6.5M14 8c2 0 3 1 3 2.5S15 12 13.5 10M12 10c0 2-1 3-2.5 3S8 11 10 9.5M10 8C8 8 7 7 7 5.5S9 4 10.5 6M12 10v10.5M12 17c-1-2.5-3-3.5-5-3.5 0 2.5 2 3.5 5 3.5zM12 15.5c1-2 2.5-3 4.5-3 0 2.2-1.8 3-4.5 3z" /></symbol>
+      <symbol id="icon-lighting" viewBox="0 0 24 24"><path d="M9 17.5h6M10 20.5h4M12 3a6 6 0 0 0-3.5 10.9c.4.3.5.8.5 1.3v2.3h5v-2.3c0-.5.2-1 .5-1.3A6 6 0 0 0 12 3z" /></symbol>
+      <symbol id="icon-candles" viewBox="0 0 24 24"><path d="M8 11h8v9.5H8zM12 11V8.5M12 8.5c-1.3 0-2-1-2-2.2C10 4.8 12 3 12 3s2 1.8 2 3.3c0 1.2-.7 2.2-2 2.2zM5.5 20.5h13" /></symbol>
+      <symbol id="icon-textiles" viewBox="0 0 24 24"><path d="M3.5 7h17v5H3.5zM5 12l-.5 8M19 12l.5 8M8 12v5.5M12 12v6.5M16 12v5.5" /></symbol>
+      <symbol id="icon-tableware" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5" /><circle cx="12" cy="12" r="2.8" /><path d="M3.5 4v5a1.5 1.5 0 0 0 1.5 1.5V20M5 4v6.5M6.5 4v5A1.5 1.5 0 0 1 5 10.5M20.5 20V4c-1.5 1-2 3-2 5.5V12h2" /></symbol>
+      <symbol id="icon-furniture" viewBox="0 0 24 24"><path d="M7 3.5h10l-1 8H8zM6 11.5h12v3H6zM7 14.5l-1 6M17 14.5l1 6M8.5 14.5l-.5 3h8l-.5-3" /></symbol>
+      <symbol id="icon-backdrop" viewBox="0 0 24 24"><path d="M4.5 20.5V11a7.5 7.5 0 0 1 15 0v9.5M8 20.5V11a4 4 0 0 1 8 0v9.5M3 20.5h18M6.5 6.5l1.2 1.2M17.5 6.5l-1.2 1.2M12 3.5v1.7" /></symbol>
+      <symbol id="icon-signage" viewBox="0 0 24 24"><path d="M4 4.5h16v10H4zM9 14.5 7 20.5M15 14.5l2 6M8 8h8M8 11h5" /></symbol>
       <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
     </svg>
   );
@@ -80,6 +88,19 @@ export const ATTIRE_ICON: Record<string, string> = {
   jewelry: "jewelry",
   alterations: "alterations",
   other: "attire",
+};
+
+/** Icon of each decor category. */
+export const DECOR_ICON: Record<string, string> = {
+  flowers: "flowers",
+  lighting: "lighting",
+  candles: "candles",
+  textiles: "textiles",
+  tableware: "tableware",
+  furniture: "furniture",
+  backdrop: "backdrop",
+  signage: "signage",
+  other: "decor",
 };
 
 /** A small category icon inside a badge. */

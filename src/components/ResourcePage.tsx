@@ -13,7 +13,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
-import { ATTIRE_ICON, BadgeIcon, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
+import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
@@ -162,7 +162,8 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">{t("No side")}</span>;
   if (BADGE_FIELDS.has(field)) {
     const label = enumLabel(field, value) ?? humanize(value);
-    const icon = field === "category" ? OTHER_EXPENSE_ICON[String(value)] : field === "attire_category" ? ATTIRE_ICON[String(value)] : undefined;
+    const icons: Record<string, Record<string, string>> = { category: OTHER_EXPENSE_ICON, attire_category: ATTIRE_ICON, decoration_type: DECOR_ICON };
+    const icon = icons[field]?.[String(value)];
     return <span className={`type-badge type-${value}`}>{icon && <BadgeIcon name={icon} />}{label}</span>;
   }
   if (field === "menu_type" && (value === "standard" || value === "vegetarian")) {

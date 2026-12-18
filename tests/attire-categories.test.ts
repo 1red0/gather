@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { Migrator } from "kysely/migration";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";

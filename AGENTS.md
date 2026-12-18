@@ -63,6 +63,7 @@ PR titles (they set the version and become the changelog line):
 - Write the description for someone reading the release notes: what changed for the user, in lower case, imperative, no trailing period. Not "updates" or "fix bug".
 - Pick the type for what the PR does, not for the size of the change; a PR that mixes a feature and a fix is `feat:`. If a PR's type is unclear, split it.
 - Only the PR title counts: commit messages inside the PR can be anything, since the PR is squash-merged. Merge PRs with "Squash and merge", never with a merge commit or rebase, or release-please misses them.
+- After every push to a PR, read the review comments from `github-advanced-security[bot]` (CodeQL code scanning: `gh api repos/{owner}/{repo}/pulls/<n>/comments`) and fix each valid one in the same PR before calling it done. If one is a false positive, say why in a reply to that comment instead of leaving it unanswered.
 - When the "PR title" check fails, fix the title (`gh pr edit <n> --title "..."`), or the branch name if the branch is the wrong kind; no new commit is needed.
 - Don't edit, close or merge the release-please PR ("chore(main): release X.Y.Z") unless asked: merging it publishes a release.
 

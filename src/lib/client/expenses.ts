@@ -96,6 +96,18 @@ const attireLabel = (item: ApiRecord) =>
   item.description ? String(item.description) : `${attireCategory(item)} · ${choiceLabel("attire_type", item.attire_type)}`;
 /** The category shown beside "Attire", only when the details stand in for it. */
 const attireSubcategory = (item: ApiRecord) => (item.description ? attireCategory(item) : undefined);
+/** A decor item's category, in the current language ("Flowers"). */
+const decorCategory = (item: ApiRecord) => choiceLabel("decoration_type", item.decoration_type ?? "other");
+/** What a decor item is called: its details, or its category when it has none. */
+const decorLabel = (item: ApiRecord) => (item.name ? String(item.name) : decorCategory(item));
+/** The category shown beside "Decor", only when the details stand in for it. */
+const decorSubcategory = (item: ApiRecord) => (item.name ? decorCategory(item) : undefined);
+const DECOR_ORDER = ["flowers", "lighting", "candles", "textiles", "tableware", "furniture", "backdrop", "signage", "other"];
+/** Decor grouped by category, in the list's order. */
+const decorations = (data: PlannerData) =>
+  [...data.decorations].sort(
+    (left, right) => DECOR_ORDER.indexOf(left.decoration_type ?? "other") - DECOR_ORDER.indexOf(right.decoration_type ?? "other") || left.id - right.id,
+  );
 
 export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", "Photo + video", "Other"] as const;
 
@@ -143,14 +155,15 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   for (const item of data.attires) {
     rows.push({ category: "Attire", subcategory: attireSubcategory(item), item: attireLabel(item), basis: listed(item.price), amount: amount(item.price) });
   }
-  for (const item of data.decorations) {
+  for (const item of decorations(data)) {
     const quantity = item.quantity ?? 1;
-    add(
-      "Decor",
-      item.name,
-      item.price == null ? t("Price not entered") : t("{n} × {price} each", { n: quantity, price: formatMoney(Number(item.price)) }),
-      item.price == null ? null : Number(item.price) * quantity,
-    );
+    rows.push({
+      category: "Decor",
+      subcategory: decorSubcategory(item),
+      item: decorLabel(item),
+      basis: item.price == null ? t("Price not entered") : t("{n} × {price} each", { n: quantity, price: formatMoney(Number(item.price)) }),
+      amount: item.price == null ? null : Number(item.price) * quantity,
+    });
   }
   for (const item of data.entertainments) {
     add("Entertainment", entertainmentLabel(item), listed(item.price), amount(item.price));
@@ -316,8 +329,9 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
     add("attires", item, "Attire", attireLabel(item), price(item.price));
     lines[lines.length - 1].subcategory = attireSubcategory(item);
   }
-  for (const item of data.decorations) {
-    add("decorations", item, "Decor", item.name, item.price == null ? null : Number(item.price) * (item.quantity ?? 1));
+  for (const item of decorations(data)) {
+    add("decorations", item, "Decor", decorLabel(item), item.price == null ? null : Number(item.price) * (item.quantity ?? 1));
+    lines[lines.length - 1].subcategory = decorSubcategory(item);
   }
   for (const item of data.entertainments) add("entertainments", item, "Entertainment", entertainmentLabel(item), price(item.price));
   for (const item of data["photo-videos"]) add("photo-videos", item, "Photo + video", item.description || photoVideoLabel(item.type), price(item.price));

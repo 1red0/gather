@@ -211,7 +211,6 @@ export const ro: Record<string, string> = {
   Category: "Categorie",
   Quantity: "Cantitate",
   "Unit price": "Preț unitar",
-  "Item name": "Denumire",
 
   Entertainment: "Divertisment",
   "Add entertainment": "Adaugă divertisment",
@@ -989,6 +988,12 @@ export const ro: Record<string, string> = {
   "All categories": "Toate categoriile",
   "Optional, such as the shop or what exactly. Leave empty if the category says it all.":
     "Opțional, de exemplu magazinul sau ce anume. Lasă gol dacă ajunge categoria.",
+  Candles: "Lumânări",
+  "Linens & textiles": "Textile și fețe de masă",
+  "Arches & backdrops": "Arcade și panouri foto",
+  "Signs & table numbers": "Plăcuțe și numere de masă",
+  "Optional, such as the model, colour or supplier. Leave empty if the category says it all.":
+    "Opțional, de exemplu modelul, culoarea sau furnizorul. Lasă gol dacă ajunge categoria.",
   "Sorted ascending; click to sort descending": "Sortat crescător; apasă pentru descrescător",
   "Sorted descending; click for the usual order": "Sortat descrescător; apasă pentru ordinea obișnuită",
   "Sort by this column": "Sortează după această coloană",
