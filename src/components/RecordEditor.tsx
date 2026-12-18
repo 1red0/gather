@@ -212,7 +212,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   // Typing in the form: a stray tap outside or Escape then shakes the dialog
   // instead of closing it and losing the typing.
   const dirty = useRef(false);
-  const { close, dialogProps } = useModalDialog(dialogRef, () => dirty.current);
+  const { close, dialogProps, askedToDiscard, keepEditing } = useModalDialog(dialogRef, () => dirty.current);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -399,8 +399,22 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
         onInput={() => {
           dirty.current = true;
         }}
-        onChange={() => {
+        onChange={(event) => {
           dirty.current = true;
+          (event.target as HTMLElement).closest(".form-field")?.classList.remove("is-invalid");
+        }}
+        // A required field left empty: mark it in red and say so in the
+        // app's own words, instead of the browser's bubble in English.
+        onInvalidCapture={(event) => {
+          event.preventDefault();
+          const field = event.target as HTMLElement;
+          field.closest(".form-field, fieldset")?.classList.add("is-invalid");
+          const form = event.currentTarget;
+          if (form.querySelector(":invalid") === field) {
+            field.focus({ preventScroll: true });
+            field.scrollIntoView({ block: "center", behavior: "smooth" });
+            setError(t("Fill in the fields marked in red."));
+          }
         }}
       >
         <div className="dialog-heading">
@@ -575,8 +589,14 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
         </ViewOnlyFields>
 
         {error && <p className="form-error" role="alert">{error}</p>}
-        <div className="dialog-actions">
-          {readOnly ? (
+        <div className={`dialog-actions${askedToDiscard ? " is-asking" : ""}`}>
+          {askedToDiscard && !readOnly ? (
+            <>
+              <p className="discard-question" role="alert">{t("You have unsaved changes.")}</p>
+              <button className="button button-quiet discard-button" type="button" onClick={close}>{t("Discard")}</button>
+              <button className="button button-primary" type="button" onClick={keepEditing}>{t("Keep editing")}</button>
+            </>
+          ) : readOnly ? (
             <button className="button button-primary" type="button" onClick={close}>{t("Close")}</button>
           ) : (
             <>

@@ -194,6 +194,8 @@ export function RsvpForm() {
       setInvitation(await request(token, body));
       setStatus(answer);
       setEditing(false);
+      // The thank-you card is short: show it from the top, not half scrolled.
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (saveError) {
       setError((saveError as Error).message);
     } finally {

@@ -624,13 +624,25 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         )}
         {isEmpty && (
           <div className="empty-state">
-            <span className="empty-mark" aria-hidden="true">+</span>
+            <span className="empty-mark" aria-hidden="true">{records.length === 0 ? "+" : <span className="search-icon" />}</span>
             <h2>{records.length === 0 ? config.phrases.empty : t("No matches found")}</h2>
             <p>
               {records.length === 0
                 ? config.phrases.emptyHint
                 : t("Try another search or clear the filters.")}
             </p>
+            {records.length > 0 && (search || activeFilters > 0) && (
+              <button
+                className="button button-secondary"
+                type="button"
+                onClick={() => {
+                  setSearch("");
+                  setFilterState({});
+                }}
+              >
+                {t("Show everything")}
+              </button>
+            )}
             {canEdit && records.length === 0 && (
               <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>
                 {t("Add the first one")}

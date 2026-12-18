@@ -56,7 +56,7 @@ function changes(entry: Entry): string[] {
   return lines;
 }
 
-const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited", delete: "Deleted", undo: "Undo" };
+const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited", delete: "Deleted", undo: "Undone" };
 
 
 export function History() {
@@ -79,7 +79,7 @@ export function History() {
   }, [limit, reloadCount, showToast]);
 
   async function undo(entry: Entry) {
-    if (!window.confirm(t("Undo \"{summary}\"?", { summary: translateSummary(entry.summary) }))) return;
+    // No confirmation box: an undo is itself a change that can be undone here.
     setBusy(entry.id);
     try {
       await api(`/api/v1/history/${entry.id}/undo`, { method: "POST" });
@@ -135,7 +135,7 @@ export function History() {
                 </div>
                 {canEdit && !entry.undone_at && (
                   <button className="button button-secondary history-undo" type="button" disabled={busy !== null} onClick={() => undo(entry)}>
-                    {busy === entry.id ? t("Undoing...") : t("Undo")}
+                    {busy === entry.id ? t("Undoing...") : entry.action === "undo" ? t("Redo") : t("Undo")}
                   </button>
                 )}
               </li>

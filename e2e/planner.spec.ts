@@ -90,7 +90,6 @@ test("seating: a table is added, edited, deleted and brought back", async ({ pag
   // Undo from History
   await page.goto("/history");
   const entry = page.locator(".history-item").filter({ hasText: name }).filter({ hasText: ro("Deleted") }).first();
-  page.once("dialog", (dialog) => dialog.accept());
   await entry.getByRole("button", { name: ro("Undo") }).click();
   await expect(page.getByRole("status")).toContainText(ro("Change undone."));
   await page.goto("/seating");

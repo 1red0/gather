@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { choiceLabel, resource } from "@/lib/client/resources";
 import { buildParties, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
-import { findDeleteEntry, undoChange } from "@/lib/client/undo";
+import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
@@ -141,10 +141,13 @@ export function Seating() {
     try {
       await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } });
       const table = tables?.find((item) => item.id === tableId);
+      const entryId = await findChangeEntry("update", holderId).catch(() => null);
       showToast(
         table
           ? `${party.members.map((m) => m.name).join(" & ")} → ${tableTitle(table)}`
           : t("{name} is no longer seated.", { name: party.members[0].name }),
+        false,
+        entryId === null ? undefined : { label: t("Undo"), onClick: () => undoLast(entryId) },
       );
       setSelected(null);
       setPickedTable("");
@@ -165,14 +168,14 @@ export function Seating() {
       if (selected?.tableId === table.id) setSelected(null);
       reload();
       const entryId = await findDeleteEntry(table.id).catch(() => null);
-      const undo = entryId === null ? undefined : { label: t("Undo"), onClick: () => undoDelete(entryId) };
+      const undo = entryId === null ? undefined : { label: t("Undo"), onClick: () => undoLast(entryId) };
       showToast(`${tablesConfig.phrases.deleted}${warning}`, false, undo);
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not delete this item."), true);
     }
   }
 
-  async function undoDelete(entryId: number) {
+  async function undoLast(entryId: number) {
     try {
       await undoChange(entryId);
       showToast(t("Change undone."));
@@ -324,8 +327,13 @@ export function Seating() {
                     </span>
                     <span className="seat-table-actions no-print">
                       {canPlace && (
-                        <button className="button button-primary seat-here" type="button" disabled={busy} onClick={() => move(selected.holder.id, table.id)}>
-                          {t("Seat here")}
+                        <button
+                          className="button button-primary seat-here"
+                          type="button"
+                          disabled={busy || freeSeats(table) < selected.seats}
+                          onClick={() => move(selected.holder.id, table.id)}
+                        >
+                          {freeSeats(table) < selected.seats ? t("No room") : t("Seat here")}
                         </button>
                       )}
                       {canEdit && (

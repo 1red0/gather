@@ -153,6 +153,27 @@ export function EventSettings() {
         })
     : [];
   const changed = Boolean(saved && form && JSON.stringify(toForm(saved)) !== JSON.stringify(form));
+
+  // Unsaved changes: ask before leaving the page, through a link in the app
+  // or by closing or reloading the tab.
+  useEffect(() => {
+    if (!changed) return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as HTMLElement | null)?.closest?.("a[href]");
+      if (!link || link.getAttribute("target") === "_blank" || link.hasAttribute("download")) return;
+      if (!window.confirm(t("Leave without saving your changes?"))) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [changed]);
   const hasPreview = preview.some((place) => place.date || place.time || place.location_name);
 
   return (
@@ -225,7 +246,9 @@ export function EventSettings() {
                     {t("The address and map link come from the venue.")} <Link href="/venues">{t("Edit them on the Venues page.")}</Link>
                   </small>
                   {error && <p className="form-error" role="alert">{error}</p>}
-                  <div className="event-actions">
+                  {/* Sticks to the bottom of the screen while there is something to save. */}
+                  <div className={`event-actions${changed ? " is-pending" : ""}`}>
+                    {changed && <span className="event-actions-note">{t("You have unsaved changes.")}</span>}
                     <button className="button button-primary" type="submit" disabled={saving || !changed} aria-busy={saving}>
                       {saving ? t("Saving...") : t("Save changes")}
                     </button>

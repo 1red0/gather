@@ -104,6 +104,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
+          <a className="skip-link" href="#main-content">{t("Skip to content")}</a>
           <header className="mobile-bar">
             <button className="menu-button" type="button" aria-label={t("Open menu")} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
               <NavIcon name="menu" />
@@ -150,7 +151,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
           </aside>
 
           {/* The key replays the short fade-in on every page change. */}
-          <main className="main-content" key={pathname}>{children}</main>
+          <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>{children}</main>
 
           {/* Phones: the pages used most, a thumb away; "More" opens the full menu. */}
           <nav className="tab-bar" aria-label={t("Quick links")}>

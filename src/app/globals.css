@@ -384,7 +384,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 /* ---------------------------------------------------------------- Dashboard and budget */
 .insight-content { display: grid; gap: 18px; }
 .metric-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.metric-card { min-height: 120px; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.metric-card { min-height: 120px; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .metric-card::before { content: ""; width: 28px; height: 4px; margin-bottom: 4px; border-radius: 4px; background: #9aab9d; }
 .metric-card.metric-green::before { background: var(--leaf); }
 .metric-card.metric-gold::before { background: var(--gold); }
@@ -422,7 +422,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .cost-label strong { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .seat-track, .cost-track, .mix-track { height: 7px; overflow: hidden; border-radius: 10px; background: #edf0e8; }
 .seat-track > span, .cost-track > span, .mix-track > span { width: var(--bar-width); height: 100%; display: block; border-radius: inherit; background: var(--leaf); transition: width 180ms ease; }
-.mix-track > span { background: var(--coral); }
+.mix-track > span { background: var(--leaf); }
 .inline-notice { margin: 16px 0 0; padding: 11px 13px; border-radius: var(--radius-sm); color: #835548; background: #fff3ee; font-size: 14px; }
 .mix-summary { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 8px; color: var(--muted); font-size: 14px; }
 .mix-summary strong { color: var(--forest); font: 26px var(--display); }
@@ -881,9 +881,9 @@ h1 { font-size: 38px; line-height: 1.1; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Pages ease in when opened; cards and rows follow one after another. */
-.main-content > * { animation: rise var(--medium) var(--ease) both; }
-.metric-grid > *, .insight-grid > *, .insight-content > *, .table-grid > *, .children-stats > *, .event-layout > *, .ceremony-guests-grid > * { animation: rise 320ms var(--ease) both; }
-.records-table tbody tr, .history-item, .unseated-panel .party-list > * { animation: rise 280ms var(--ease) both; }
+.main-content > * { animation: rise var(--medium) var(--ease) backwards; }
+.metric-grid > *, .insight-grid > *, .insight-content > *, .table-grid > *, .children-stats > *, .event-layout > *, .ceremony-guests-grid > * { animation: rise 320ms var(--ease) backwards; }
+.records-table tbody tr, .history-item, .unseated-panel .party-list > * { animation: rise 280ms var(--ease) backwards; }
 :is(.metric-grid, .insight-grid, .insight-content, .table-grid, .children-stats, .event-layout, .ceremony-guests-grid, .records-table tbody, .history-list) > :nth-child(2) { animation-delay: 40ms; }
 :is(.metric-grid, .insight-grid, .insight-content, .table-grid, .children-stats, .event-layout, .ceremony-guests-grid, .records-table tbody, .history-list) > :nth-child(3) { animation-delay: 80ms; }
 :is(.metric-grid, .insight-grid, .insight-content, .table-grid, .children-stats, .event-layout, .ceremony-guests-grid, .records-table tbody, .history-list) > :nth-child(4) { animation-delay: 120ms; }
@@ -918,8 +918,9 @@ h1 { font-size: 38px; line-height: 1.1; }
 .button[aria-busy="true"]::before { content: ""; width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
 .button[aria-busy="true"] { opacity: .85; cursor: progress; }
 /* Softer, rounder focus ring. */
-:focus-visible { outline: 0; box-shadow: 0 0 0 3px rgba(127, 163, 106, .45); }
-.primary-nav a:focus-visible, .sidebar :focus-visible { box-shadow: 0 0 0 3px rgba(213, 231, 133, .55); }
+:focus-visible { outline: 2px solid var(--forest-light); outline-offset: 2px; }
+.sidebar :focus-visible, .seat-action-bar :focus-visible, .toast :focus-visible, .expense-total-panel :focus-visible { outline-color: var(--lime); }
+.party-chip:focus-visible, .seat-table-heading:focus-visible { outline-offset: 1px; }
 .form-field input, .form-field select, .form-field textarea, .search-box, .filter-control select, .filter-field select, .rsvp-select { transition: border-color var(--fast) ease, box-shadow var(--fast) ease, background-color var(--fast) ease; }
 .form-field input:hover:not(:disabled):not([readonly]):not(:focus), .form-field select:hover:not(:disabled):not(:focus), .form-field textarea:hover:not(:disabled):not([readonly]):not(:focus) { border-color: #b9c6b8; }
 .rsvp-select:hover:not(:disabled) { filter: brightness(.97); }
@@ -946,8 +947,8 @@ h1 { font-size: 38px; line-height: 1.1; }
 }
 .party-chip:active:not(:disabled):not(.is-static) { cursor: grabbing; transform: scale(.98); }
 .is-drop-target { transform: scale(1.01); }
-.history-details[open] ul { animation: rise 200ms var(--ease) both; }
-.filter-panel, .filter-chips li { animation: rise 200ms var(--ease) both; }
+.history-details[open] ul { animation: rise 200ms var(--ease) backwards; }
+.filter-panel, .filter-chips li { animation: rise 200ms var(--ease) backwards; }
 
 /* Search: a × to clear it, and a "/" hint on computers. */
 .search-box { position: relative; cursor: text; }
@@ -968,7 +969,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .link-dialog::backdrop { backdrop-filter: blur(2px); }
 .dialog-heading .icon-button { transition: background-color var(--fast) ease, color var(--fast) ease, transform var(--medium) var(--ease); }
 .dialog-heading .icon-button:hover { transform: rotate(90deg); }
-.form-error { animation: rise 200ms var(--ease) both; }
+.form-error { animation: rise 200ms var(--ease) backwards; }
 
 /* Messages: slide in with a mark, an Undo button when there is one, and a ×. */
 .toast { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; transform: translateY(16px) scale(.98); transition: opacity 200ms ease, transform 280ms var(--ease-spring); pointer-events: none; }
@@ -995,7 +996,7 @@ h1 { font-size: 38px; line-height: 1.1; }
   .tab-bar a:active .nav-icon, .tab-bar button:active .nav-icon { transform: scale(.88); }
   .main-content { padding-bottom: var(--tab-bar); }
   .toast { bottom: calc(var(--tab-bar) + 10px); }
-  .seat-action-bar { bottom: calc(var(--tab-bar) + 8px); }
+  .seat-action-bar { z-index: 26; bottom: calc(var(--tab-bar) + 8px); }
   .seating-layout.has-selection { padding-bottom: 170px; }
 }
 
@@ -1010,12 +1011,64 @@ h1 { font-size: 38px; line-height: 1.1; }
 }
 
 /* Sign-in and RSVP cards rise into place. */
-.login-card, .rsvp-card { animation: rise 420ms var(--ease) both; }
-.rsvp-card > * { animation: rise 360ms var(--ease) both; }
+.login-card, .rsvp-card { animation: rise 420ms var(--ease) backwards; }
+.rsvp-card > * { animation: rise 360ms var(--ease) backwards; }
 .rsvp-card > :nth-child(2) { animation-delay: 40ms; }
 .rsvp-card > :nth-child(3) { animation-delay: 80ms; }
 .rsvp-card > :nth-child(4) { animation-delay: 120ms; }
 .rsvp-card > :nth-child(n+5) { animation-delay: 160ms; }
+
+/* ---------------------------------------------------------------- Round 2: clearer states */
+.skip-link { position: fixed; z-index: 60; top: 10px; left: 10px; padding: 10px 16px; border-radius: var(--radius-sm); color: var(--forest); background: var(--lime); font-weight: 700; transform: translateY(-160%); transition: transform var(--fast) var(--ease); }
+.skip-link:focus { transform: none; }
+.main-content:focus { outline: 0; }
+/* The guest you picked on the seating page stands out clearly. */
+.party-chip.is-selected { position: relative; border-color: var(--forest); background: #eef5d6; box-shadow: 0 0 0 2px rgba(32, 58, 47, .18), 0 6px 16px rgba(29, 43, 36, .08); }
+.party-chip.is-selected::after { content: "✓"; position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; color: var(--lime); background: var(--forest); font-size: 12px; font-weight: 800; animation: pop 240ms var(--ease-spring) both; }
+.seat-here:disabled { color: var(--muted); background: var(--soft); border-color: var(--line); box-shadow: none; }
+/* Unsaved typing and a tap outside: the dialog says so and offers a way out. */
+.dialog-actions.is-asking { align-items: center; background: #fffaf0; animation: fade 200ms ease both; }
+.discard-question { flex: 1; margin: 0; color: #7a5b1f; font-size: 14px; font-weight: 650; }
+.discard-button { color: var(--danger); }
+.discard-button:hover { background: #fff1ec; }
+/* A required field left empty. */
+.form-field.is-invalid > span, fieldset.is-invalid legend { color: var(--danger); }
+.form-field.is-invalid :is(input, select, textarea), fieldset.is-invalid .menu-choice label { border-color: #d98b7a !important; box-shadow: 0 0 0 3px rgba(168, 64, 47, .1); }
+/* Event page: the Save bar stays in view while something is unsaved. */
+.event-actions { align-items: center; }
+.event-actions.is-pending { position: sticky; z-index: 12; bottom: calc(var(--tab-bar) + 12px); justify-content: space-between; padding: 10px 10px 10px 16px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: rgba(255, 255, 255, .96); box-shadow: var(--shadow-lift); animation: rise 220ms var(--ease) backwards; }
+.event-actions-note { color: #7a5b1f; font-size: 14px; font-weight: 650; }
+.empty-mark .search-icon { width: 16px; height: 16px; border-color: currentColor; }
+.empty-mark .search-icon::after { background: currentColor; }
+/* Shorter laptop screens: the whole menu, language and sign-out fit. */
+@media (min-width: 1181px) and (max-height: 860px) {
+  .sidebar { gap: 14px; padding-top: 18px; }
+  .primary-nav { gap: 10px; }
+  .primary-nav a { min-height: 34px; }
+  .nav-group-title { margin-bottom: 2px; }
+}
+/* The closed phone menu is out of reach of Tab and screen readers too. */
+@media (max-width: 1180px) {
+  .sidebar { visibility: hidden; transition: transform 240ms var(--ease), visibility 0s linear 240ms; }
+  .menu-open .sidebar { visibility: visible; transition: transform 240ms var(--ease), visibility 0s; }
+}
+@media (max-width: 640px) {
+  /* 16px text in fields: iPhone Safari zooms into anything smaller. */
+  .form-field input:not([type="checkbox"]):not([type="radio"]), .form-field select, .form-field textarea, .search-box input, .filter-control select, .filter-field select, .seat-action-controls select, .rsvp-select, .rsvp-message textarea, .link-dialog-url { font-size: 16px; }
+  /* Bigger targets for thumbs. */
+  .toast-action { min-height: 40px; padding: 0 14px; }
+  .toast-close { width: 36px; height: 36px; }
+  .search-clear { width: 34px; height: 34px; }
+  .filter-chips button, .filter-chip, .currency-toggle button, .lang-switch button { min-height: 40px; }
+  .dialog-heading .icon-button { width: 42px; height: 42px; }
+  .panel-heading > a { padding: 8px 0; }
+  .event-actions.is-pending { margin: 18px -4px 0; }
+}
+/* The smallest phones: page buttons stack instead of pushing the page sideways. */
+@media (max-width: 380px) {
+  .heading-actions { grid-auto-flow: row; grid-template-columns: 1fr; }
+  .heading-actions .button { white-space: normal; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, ::backdrop { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

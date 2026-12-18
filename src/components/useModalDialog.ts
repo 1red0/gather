@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, type RefObject, type SyntheticEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type RefObject, type SyntheticEvent } from "react";
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -8,11 +8,12 @@ const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
  * Opens a native <dialog> as a modal when it mounts and closes it with a
  * short exit animation. A click on the backdrop or Escape closes it too,
  * unless `isDirty()` says the form holds unsaved typing: then the dialog
- * gives a small shake instead of throwing the typing away. The Cancel and ×
- * buttons always close.
+ * gives a small shake and `askedToDiscard` turns true, so the dialog can say
+ * why and offer Discard. The Cancel and × buttons always close.
  */
 export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty: () => boolean = () => false) {
   const closing = useRef(false);
+  const [askedToDiscard, setAskedToDiscard] = useState(false);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -54,9 +55,23 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
   }, [ref]);
 
   /** Escape, or a tap outside: close, or shake when there is unsaved typing. */
-  const dismiss = useCallback(() => (isDirty() ? nudge() : close()), [isDirty, nudge, close]);
+  const dismiss = useCallback(() => {
+    if (!isDirty()) return close();
+    setAskedToDiscard(true);
+    nudge();
+  }, [isDirty, nudge, close]);
 
   const dialogProps = {
+    // Escape is caught here rather than through the dialog's cancel event:
+    // browsers let a page refuse that event only once per key press series,
+    // so a third Escape would close the dialog and lose the typing.
+    onKeyDown: (event: KeyboardEvent<HTMLDialogElement>) => {
+      if (event.key !== "Escape") return;
+      // A field's own Escape (closing a suggestion list, clearing search) comes first.
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      dismiss();
+    },
     onCancel: (event: SyntheticEvent<HTMLDialogElement>) => {
       event.preventDefault();
       dismiss();
@@ -66,5 +81,5 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
     },
   };
 
-  return { close, dialogProps };
+  return { close, dialogProps, askedToDiscard, keepEditing: () => setAskedToDiscard(false) };
 }
