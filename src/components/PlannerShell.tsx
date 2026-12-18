@@ -34,7 +34,7 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
   },
   {
     title: t("People"),
-    items: [resourceItem("guests"), { href: "/seating", label: t("Seating plan"), icon: "seating" }, resourceItem("tables")],
+    items: [resourceItem("guests"), { href: "/seating", label: t("Tables & seating"), icon: "seating" }],
   },
   {
     title: t("Vendors"),

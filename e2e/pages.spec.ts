@@ -9,8 +9,7 @@ const PAGES: Array<[path: string, title: string]> = [
   ["/tasks", "To-do"],
   ["/expenses", "Budget"],
   ["/guests", "Guests"],
-  ["/seating", "Seating plan"],
-  ["/tables", "Tables"],
+  ["/seating", "Tables & seating"],
   ["/venues", "Venues"],
   ["/attires", "Attire"],
   ["/decorations", "Decor"],
@@ -31,6 +30,12 @@ for (const [path, title] of PAGES) {
     expect(errors, "JavaScript errors on the page").toEqual([]);
   });
 }
+
+test("the old tables page leads to tables & seating", async ({ page }) => {
+  await page.goto("/tables");
+  await expect(page).toHaveURL(/\/seating$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Tables & seating"));
+});
 
 /** On a phone the navigation sits behind the menu button. */
 async function openMenu(page: Page) {

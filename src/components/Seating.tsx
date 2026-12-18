@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { choiceLabel } from "@/lib/client/resources";
+import { choiceLabel, resource } from "@/lib/client/resources";
 import { buildParties, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { NavIcon } from "./Icons";
+import { RecordEditor } from "./RecordEditor";
 import { useToast } from "./Toast";
 
 const tableTitle = (table: ApiRecord) =>
@@ -65,6 +66,9 @@ export function Seating() {
   const [openTables, setOpenTables] = useState<Set<number>>(new Set());
   const [pickedTable, setPickedTable] = useState("");
   const [busy, setBusy] = useState(false);
+  // The table being added (record null) or edited.
+  const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
+  const tablesConfig = resource("tables");
   const [reloadCount, setReloadCount] = useState(0);
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
@@ -137,6 +141,20 @@ export function Seating() {
     }
   }
 
+  async function deleteTable(table: ApiRecord) {
+    const seated = parties.filter((party) => party.tableId === table.id).reduce((sum, party) => sum + party.seats, 0);
+    const warning = seated > 0 ? ` ${tn(seated, "{n} seated guest will have no table.", "{n} seated guests will have no table.")}` : "";
+    if (!window.confirm(`${tablesConfig.phrases.confirmDelete}${warning} ${t("You can bring it back from History.")}`)) return;
+    try {
+      await api(`/api/v1/tables/${table.id}`, { method: "DELETE" });
+      showToast(tablesConfig.phrases.deleted);
+      if (selected?.tableId === table.id) setSelected(null);
+      reload();
+    } catch (error) {
+      showToast(tServer((error as Error).message) || t("Could not delete this item."), true);
+    }
+  }
+
   const dropProps = (target: string, tableId: number | null) => ({
     onDragOver: (event: DragEvent) => {
       event.preventDefault();
@@ -161,10 +179,13 @@ export function Seating() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("A PLACE FOR EVERYONE")}</p>
-          <h1 id="seating-title">{t("Seating plan")}</h1>
-          <p className="page-description">{t("Drag guests onto tables, or tap a guest and choose a table. Plus-ones always move together.")}</p>
+          <h1 id="seating-title">{t("Tables & seating")}</h1>
+          <p className="page-description">{t("Add your tables, then drag guests onto them, or tap a guest and choose a table. Plus-ones always move together.")}</p>
         </div>
-        <div className="heading-actions no-print">
+        <div className="heading-actions seating-actions no-print">
+          <button className="button button-primary" type="button" onClick={() => setEditing({ record: null })}>
+            <span aria-hidden="true">+</span> {tablesConfig.phrases.add}
+          </button>
           <a className="button button-secondary" href="/api/v1/export/seating" download><NavIcon name="download" />{t("Download CSV")}</a>
           <ExportSeatingPdfButton tables={tables} guests={guests} />
         </div>
@@ -176,7 +197,7 @@ export function Seating() {
         <div className="empty-state list-frame">
           <h2>{t("No tables yet")}</h2>
           <p>{t("Add tables first, then seat your guests here.")}</p>
-          <a className="button button-secondary" href="/tables">{t("Add tables")}</a>
+          <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>{t("Add the first one")}</button>
         </div>
       ) : (
         <>
@@ -272,11 +293,31 @@ export function Seating() {
                       {menus.standard} {t("standard")} · {menus.vegetarian} {t("vegetarian")}
                       {menus.child > 0 && <> · {tn(menus.child, "{n} children's menu", "{n} children's menus")}</>}
                     </span>
-                    {canPlace && (
-                      <button className="button button-primary seat-here no-print" type="button" disabled={busy} onClick={() => move(selected.holder.id, table.id)}>
-                        {t("Seat here")}
+                    <span className="seat-table-actions no-print">
+                      {canPlace && (
+                        <button className="button button-primary seat-here" type="button" disabled={busy} onClick={() => move(selected.holder.id, table.id)}>
+                          {t("Seat here")}
+                        </button>
+                      )}
+                      <button
+                        className="action-button icon-action"
+                        type="button"
+                        title={tablesConfig.phrases.edit}
+                        aria-label={`${t("Edit")}: ${tableTitle(table)}`}
+                        onClick={() => setEditing({ record: table })}
+                      >
+                        <NavIcon name="edit" />
                       </button>
-                    )}
+                      <button
+                        className="action-button icon-action delete"
+                        type="button"
+                        title={t("Delete")}
+                        aria-label={`${t("Delete")}: ${tableTitle(table)}`}
+                        onClick={() => deleteTable(table)}
+                      >
+                        <NavIcon name="trash" />
+                      </button>
+                    </span>
                   </footer>
                 </article>
               );
@@ -329,6 +370,20 @@ export function Seating() {
           </div>
         )}
         </>
+      )}
+
+      {editing && (
+        <RecordEditor
+          config={tablesConfig}
+          record={editing.record}
+          records={tables ?? []}
+          onClose={() => setEditing(null)}
+          onSaved={(message) => {
+            setEditing(null);
+            showToast(message);
+            reload();
+          }}
+        />
       )}
     </section>
   );

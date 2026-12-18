@@ -131,7 +131,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
               <p className="eyebrow">{t("SEATING")}</p>
               <h2>{t("Table plan")}</h2>
             </div>
-            <Link href="/seating">{t("Seating plan")}</Link>
+            <Link href="/seating">{t("Tables & seating")}</Link>
           </div>
           {tables.length ? (
             <div className="seat-list">
@@ -388,7 +388,7 @@ export function Dashboard() {
           <h1 id="dashboard-title">{t("Dashboard")}</h1>
           <p className="page-description">{t("A quick read on your guest list, seating, and estimated costs.")}</p>
         </div>
-        <Link className="button button-primary" href="/seating">{t("Seating plan")}</Link>
+        <Link className="button button-primary" href="/seating">{t("Tables & seating")}</Link>
       </div>
       <div className="insight-content">
         {error ? <div className="report-error">{error}</div> : data ? <DashboardContent data={data} /> : <div className="loading-state">{t("Gathering the details...")}</div>}
