@@ -31,7 +31,7 @@ export default class SummaryReporter implements Reporter {
       else {
         counts.failed++;
         const message = (last.error?.message ?? "").split("\n")[0].replace(/\u001b\[[0-9;]*m/g, "");
-        failures.push(`| ${project} | ${test.titlePath().slice(3).join(" › ")} | ${message.replace(/\|/g, "\\|")} |`);
+        failures.push(`| ${project} | ${test.titlePath().slice(3).join(" › ")} | ${message.replace(/[\\|]/g, "\\$&")} |`);
       }
       byProject.set(project, counts);
     }

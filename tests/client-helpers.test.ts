@@ -202,6 +202,14 @@ describe("history summaries", () => {
     expect(translateSummary("Deleted table 3 (Family); 1 guest unseated")).toBe("Deleted Table 3 (Family); 1 guest unseated");
   });
 
+  it("don't hang on a long RSVP summary that matches no pattern", () => {
+    // Many "; note" parts followed by a line break used to backtrack exponentially.
+    const summary = `Ana replied through their RSVP link: will attend${"; a".repeat(40)}\n`;
+    const started = performance.now();
+    expect(translateSummary(summary)).toBe(summary);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("are translated to Romanian", () => {
     setCurrentLang("ro");
     expect(translateSummary("Set RSVP of Ana to pending")).toBe("Răspunsul lui Ana: În așteptare");
