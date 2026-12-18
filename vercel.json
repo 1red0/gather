@@ -4,7 +4,8 @@
   "git": {
     "deploymentEnabled": {
       "quiet/*": false,
-      "dependabot/*": false
+      "dependabot/*": false,
+      "release-please--*": false
     }
   }
 }
