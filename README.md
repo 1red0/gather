@@ -1,5 +1,23 @@
 # Gather: wedding planner
 
+<!-- Badges read their values live (GitHub Actions, SonarQube Cloud, the latest
+release, package.json on main), so they never need editing when versions
+change. TypeScript is installed under an alias (@typescript/native), so its
+badge pulls the version out of that line with a regex. -->
+[![CI](https://github.com/1red0/gather/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1red0/gather/actions/workflows/ci.yml?query=branch%3Amain)
+[![Release](https://github.com/1red0/gather/actions/workflows/release.yml/badge.svg)](https://github.com/1red0/gather/actions/workflows/release.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=1red0_gather)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=coverage)](https://sonarcloud.io/component_measures?id=1red0_gather&metric=coverage)
+[![Latest release](https://img.shields.io/github/v/release/1red0/gather?label=release)](https://github.com/1red0/gather/releases/latest)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed-Vercel-black?logo=vercel)](https://gather-wp.vercel.app)
+
+[![Next.js](https://img.shields.io/github/package-json/dependency-version/1red0/gather/next?label=Next.js&logo=nextdotjs&color=black)](https://nextjs.org/)
+[![React](https://img.shields.io/github/package-json/dependency-version/1red0/gather/react?label=React&logo=react&color=149eca)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/dynamic/regex?url=https%3A%2F%2Fraw.githubusercontent.com%2F1red0%2Fgather%2Fmain%2Fpackage.json&search=%22%40typescript%2Fnative%22%3A%20%22npm%3Atypescript%40%5C%5E%3F%28%5Cd%2B%5C.%5Cd%2B%29&replace=%241&label=TypeScript&logo=typescript&color=3178c6)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2F1red0%2Fgather%2Fmain%2Fpackage.json&query=%24.engines.node&label=Node.js&logo=nodedotjs&color=5fa04e)](https://nodejs.org/)
+[![Database](https://img.shields.io/badge/database-SQLite%20%7C%20PostgreSQL-4169e1?logo=postgresql&logoColor=white)](#)
+[![License](https://img.shields.io/github/license/1red0/gather)](LICENSE)
+
 A private web app for planning one wedding: guests and their RSVP links,
 the ceremonies and the reception, seating, vendors, budget and PDF exports.
 It is built with Next.js 16 and React 19, has a JSON API under `/api/v1`, and
