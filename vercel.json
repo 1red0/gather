@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "ignoreCommand": "bash .github/scripts/vercel-ignore-build.sh",
   "git": {
     "deploymentEnabled": {
       "quiet/*": false,
