@@ -1062,7 +1062,12 @@ h1 { font-size: 38px; line-height: 1.1; }
   .filter-chips button, .filter-chip, .currency-toggle button, .lang-switch button { min-height: 40px; }
   .dialog-heading .icon-button { width: 42px; height: 42px; }
   .panel-heading > a { padding: 8px 0; }
-  .event-actions.is-pending { margin: 18px -4px 0; }
+  .event-actions.is-pending { margin: 18px -4px 0; padding: 8px 8px 8px 12px; gap: 8px; flex-wrap: nowrap; }
+  .event-actions.is-pending .event-actions-note { font-size: 13px; line-height: 1.25; }
+  .event-actions.is-pending .button { min-height: 40px; padding: 0 14px; }
+  /* The unsaved-changes question gets its own line above the two buttons. */
+  .dialog-actions.is-asking { flex-wrap: wrap; }
+  .dialog-actions.is-asking .discard-question { flex: 1 0 100%; text-align: center; }
 }
 /* The smallest phones: page buttons stack instead of pushing the page sideways. */
 @media (max-width: 380px) {

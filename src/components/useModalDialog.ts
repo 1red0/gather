@@ -81,5 +81,5 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
     },
   };
 
-  return { close, dialogProps, askedToDiscard, keepEditing: () => setAskedToDiscard(false) };
+  return { close, dismiss, dialogProps, askedToDiscard, keepEditing: () => setAskedToDiscard(false) };
 }

@@ -78,12 +78,15 @@ export function History() {
     };
   }, [limit, reloadCount, showToast]);
 
+  /** An undo entry that took a change back: undoing it brings the change back again. */
+  const isUndo = (entry: Entry) => entry.action === "undo" && !entry.summary.startsWith("Redid: ");
+
   async function undo(entry: Entry) {
     // No confirmation box: an undo is itself a change that can be undone here.
     setBusy(entry.id);
     try {
       await api(`/api/v1/history/${entry.id}/undo`, { method: "POST" });
-      showToast(t("Change undone."));
+      showToast(isUndo(entry) ? t("Change redone.") : t("Change undone."));
       reload();
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
@@ -115,7 +118,9 @@ export function History() {
             const details = changes(entry);
             return (
               <li key={entry.id} className={`history-item${entry.undone_at ? " is-undone" : ""}`}>
-                <span className={`history-action action-${entry.action}`}>{ACTION_LABEL[entry.action] ? t(ACTION_LABEL[entry.action]) : humanize(entry.action)}</span>
+                <span className={`history-action action-${entry.action}`}>
+                  {entry.action === "undo" && !isUndo(entry) ? t("Redone") : ACTION_LABEL[entry.action] ? t(ACTION_LABEL[entry.action]) : humanize(entry.action)}
+                </span>
                 <div className="history-body">
                   <p className="history-summary">{translateSummary(entry.summary)}</p>
                   <p className="history-meta">
@@ -135,7 +140,7 @@ export function History() {
                 </div>
                 {canEdit && !entry.undone_at && (
                   <button className="button button-secondary history-undo" type="button" disabled={busy !== null} onClick={() => undo(entry)}>
-                    {busy === entry.id ? t("Undoing...") : entry.action === "undo" ? t("Redo") : t("Undo")}
+                    {busy === entry.id ? t("Undoing...") : isUndo(entry) ? t("Redo") : t("Undo")}
                   </button>
                 )}
               </li>

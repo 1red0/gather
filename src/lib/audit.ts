@@ -199,6 +199,17 @@ export async function listHistory(db: Executor, offset: number, limit: number): 
 const RESTORE_ORDER: readonly AuditedTable[] = AUDITED_TABLES;
 
 /**
+ * The summary of an undo. Undoing an undo brings the change back, so it reads
+ * "Redid: …", and undoing that reads "Undid: …" again, instead of stacking
+ * "Undid: Undid: …" prefixes.
+ */
+export function undoSummary(summary: string): string {
+  if (summary.startsWith("Undid: ")) return `Redid: ${summary.slice(7)}`;
+  if (summary.startsWith("Redid: ")) return `Undid: ${summary.slice(7)}`;
+  return `Undid: ${summary}`;
+}
+
+/**
  * Puts the rows of a history entry back the way they were before it, inside
  * the caller's transaction, and records the undo as its own entry.
  */
@@ -258,7 +269,7 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
     action: "undo",
     entity: entry.entity,
     entityId: entry.entity_id,
-    summary: `Undid: ${entry.summary}`,
+    summary: undoSummary(entry.summary),
     before: current,
     after,
   });

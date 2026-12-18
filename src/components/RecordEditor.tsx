@@ -212,7 +212,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   // Typing in the form: a stray tap outside or Escape then shakes the dialog
   // instead of closing it and losing the typing.
   const dirty = useRef(false);
-  const { close, dialogProps, askedToDiscard, keepEditing } = useModalDialog(dialogRef, () => dirty.current);
+  const { close, dismiss, dialogProps, askedToDiscard, keepEditing } = useModalDialog(dialogRef, () => dirty.current);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -410,7 +410,8 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
           const field = event.target as HTMLElement;
           field.closest(".form-field, fieldset")?.classList.add("is-invalid");
           const form = event.currentTarget;
-          if (form.querySelector(":invalid") === field) {
+          // The first empty field (a fieldset around it counts as invalid too, so skip those).
+          if (form.querySelector("input:invalid, select:invalid, textarea:invalid") === field) {
             field.focus({ preventScroll: true });
             field.scrollIntoView({ block: "center", behavior: "smooth" });
             setError(t("Fill in the fields marked in red."));
@@ -424,7 +425,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
               {readOnly ? String(record?.name ?? record?.title ?? config.phrases.details) : editing ? config.phrases.edit : config.phrases.add}
             </h2>
           </div>
-          <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={close}>
+          <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={dismiss}>
             ×
           </button>
         </div>
@@ -594,7 +595,17 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
             <>
               <p className="discard-question" role="alert">{t("You have unsaved changes.")}</p>
               <button className="button button-quiet discard-button" type="button" onClick={close}>{t("Discard")}</button>
-              <button className="button button-primary" type="button" onClick={keepEditing}>{t("Keep editing")}</button>
+              <button
+                className="button button-primary"
+                type="button"
+                onClick={() => {
+                  keepEditing();
+                  // The bar goes away with this button: put focus back in the form.
+                  dialogRef.current?.querySelector<HTMLElement>(".form-grid :is(input, select, textarea):not(:disabled)")?.focus({ preventScroll: true });
+                }}
+              >
+                {t("Keep editing")}
+              </button>
             </>
           ) : readOnly ? (
             <button className="button button-primary" type="button" onClick={close}>{t("Close")}</button>
