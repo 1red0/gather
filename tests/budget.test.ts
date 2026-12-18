@@ -63,12 +63,13 @@ describe("budget with every venue", () => {
       venues: [record({ id: 1, name: "Old venue", price_menu_standard: 100 }), record({ id: 2, name: "Biserica", venue_type: "church", fees: [] })],
     });
     const report = buildExpenseReport(data, money);
+    // The vegetarian guest is priced like the standard menu while it has no rate of its own.
     expect(report.venues.map(({ type, cost }) => [type, cost])).toEqual([
-      ["restaurant", 200],
+      ["restaurant", 300],
       ["church", 0],
     ]);
     expect(report.rows.some((row) => row.venueId === 2)).toBe(false);
-    expect(report.total).toBe(200);
+    expect(report.total).toBe(300);
   });
 
   it("lists every venue in the payments, each with its own cost", () => {

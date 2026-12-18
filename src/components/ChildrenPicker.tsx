@@ -4,6 +4,8 @@ import { useState } from "react";
 
 import { t } from "@/lib/i18n";
 
+import { MenuChoice } from "./MenuIcon";
+
 export type ChildMenu = "child" | "standard" | "vegetarian";
 
 /** Most children one invitation can bring (the server's limit too). */
@@ -83,18 +85,16 @@ export function ChildrenPicker({
       {withMenus && count > 0 && (
         <div className="children-menus">
           {menus.map((menu, index) => (
-            <label key={index} className="form-field">
+            <div key={index} className="form-field">
               <span>{t("Child {n}", { n: index + 1 })}</span>
-              <select
-                name={`child_menu_${index + 1}`}
+              <MenuChoice
+                name={`${idPrefix}-menu-${index + 1}`}
+                label={t("Child {n}", { n: index + 1 })}
                 value={menu}
-                onChange={(event) => onChange(menus.map((item, at) => (at === index ? (event.target.value as ChildMenu) : item)))}
-              >
-                {(Object.keys(MENU_LABEL) as ChildMenu[]).map((value) => (
-                  <option key={value} value={value}>{t(MENU_LABEL[value])}</option>
-                ))}
-              </select>
-            </label>
+                options={(Object.keys(MENU_LABEL) as ChildMenu[]).map((value) => [value, t(MENU_LABEL[value])] as const)}
+                onChange={(value) => onChange(menus.map((item, at) => (at === index ? value : item)))}
+              />
+            </div>
           ))}
         </div>
       )}

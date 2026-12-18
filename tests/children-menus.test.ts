@@ -105,10 +105,25 @@ describe("children's menus", () => {
     const venue = { id: 1, name: "Hall", venue_type: "restaurant", price_menu_standard: 100, price_menu_vegetarian: 90, price_menu_child: 40, price_drinks: 50, drinks_price_mode: "fixed_per_person" };
     const data = { guests: [ana, dan, radu], venues: [venue], attires: [], decorations: [], entertainments: [], "photo-videos": [], tables: [], tasks: [] };
     const report = buildExpenseReport(data as never, String);
+    // The vegetarian child has a row of its own, at the vegetarian rate while it has no price of its own.
     expect(report.rows.map((row) => [row.item, row.amount])).toEqual([
       ["Hall: Standard menus", 200],
-      ["Hall: Vegetarian menus", 180],
+      ["Hall: Vegetarian menus", 90],
       ["Hall: Children's menus", 40],
+      ["Hall: Children's vegetarian menus", 90],
+      ["Hall: Drinks", 100],
+    ]);
+    const priced = buildExpenseReport({ ...data, venues: [{ ...venue, price_menu_child_vegetarian: 35 }] } as never, String);
+    expect(priced.rows.find((row) => row.item === "Hall: Children's vegetarian menus")?.amount).toBe(35);
+
+    // Empty rates: vegetarian costs the standard menu, and so does the children's vegetarian menu through it.
+    const standardOnly = { ...venue, price_menu_vegetarian: null, price_menu_child: null };
+    const fallback = buildExpenseReport({ ...data, venues: [standardOnly] } as never, String);
+    expect(fallback.rows.map((row) => [row.item, row.amount])).toEqual([
+      ["Hall: Standard menus", 200],
+      ["Hall: Vegetarian menus", 100],
+      ["Hall: Children's menus", 100],
+      ["Hall: Children's vegetarian menus", 100],
       ["Hall: Drinks", 100],
     ]);
     setCurrentLang(DEFAULT_LANG);

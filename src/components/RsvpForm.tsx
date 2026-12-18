@@ -8,6 +8,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
+import { MenuChoice, MenuIcon } from "./MenuIcon";
 import { LanguageSwitch } from "./Language";
 
 interface InvitedGuest {
@@ -45,11 +46,29 @@ const MESSAGE_MAX = 1000;
 
 const CHILD_MENU_LABEL: Record<ChildMenu, string> = { child: "children's menu", standard: "standard menu", vegetarian: "vegetarian menu" };
 
-/** "2 children: children's menu, vegetarian menu". */
-function childrenSummary(invitation: Invitation): string {
+type MenuType = "standard" | "vegetarian";
+/** The two menus a guest chooses from. */
+const guestMenuOptions = (): Array<[MenuType, string]> => [
+  ["standard", t("Standard")],
+  ["vegetarian", t("Vegetarian")],
+];
+
+/** "2 children: children's menu, vegetarian menu", each menu with its icon. */
+function childrenSummary(invitation: Invitation) {
   const count = invitation.children_count ?? 0;
-  const menus = resizeMenus(invitation.children_menus ?? [], count).map((menu) => t(CHILD_MENU_LABEL[menu]));
-  return `${tn(count, "{n} child", "{n} children")}: ${menus.join(", ")}`;
+  const menus = resizeMenus(invitation.children_menus ?? [], count);
+  return (
+    <>
+      {tn(count, "{n} child", "{n} children")}:{" "}
+      {menus.map((menu, index) => (
+        <span key={index} className="menu-with-icon">
+          <MenuIcon kind={menu} />
+          {t(CHILD_MENU_LABEL[menu])}
+          {index < menus.length - 1 ? ", " : ""}
+        </span>
+      ))}
+    </>
+  );
 }
 
 /** At least a first and a last name. */
@@ -112,7 +131,7 @@ export function RsvpForm() {
   const [childMenus, setChildMenus] = useState<ChildMenu[]>([]);
   const [bringsPlusOne, setBringsPlusOne] = useState<Answer | "">("");
   const [plusOneName, setPlusOneName] = useState("");
-  const [plusOneMenu, setPlusOneMenu] = useState("standard");
+  const [plusOneMenu, setPlusOneMenu] = useState<MenuType>("standard");
   const [message, setMessage] = useState("");
   // Guests who already answered see their answer first, and edit on request.
   const [editing, setEditing] = useState(false);
@@ -247,7 +266,14 @@ export function RsvpForm() {
               {/* Menus only matter at the party; at the ceremonies only who comes. */}
               {(party ? people : invitation.plus_one ? people : []).map((guest) => (
                 <li key={guest.id}>
-                  {party ? `${guest.name} · ${guest.menu_type === "vegetarian" ? t("Vegetarian menu") : t("Standard menu")}` : guest.name}
+                  {party ? (
+                    <>
+                      {guest.name} · <MenuIcon kind={guest.menu_type === "vegetarian" ? "vegetarian" : "standard"} />
+                      {guest.menu_type === "vegetarian" ? t("Vegetarian menu") : t("Standard menu")}
+                    </>
+                  ) : (
+                    guest.name
+                  )}
                 </li>
               ))}
               <li>
@@ -340,13 +366,16 @@ export function RsvpForm() {
         <fieldset className="rsvp-menus">
           <legend>{t("Menu")}</legend>
           {invitation.guests.map((guest) => (
-            <label key={guest.id} className="form-field">
+            <div key={guest.id} className="form-field">
               <span>{guest.name}</span>
-              <select value={menus[guest.id]} onChange={(event) => setMenus((current) => ({ ...current, [guest.id]: event.target.value }))}>
-                <option value="standard">{t("Standard")}</option>
-                <option value="vegetarian">{t("Vegetarian")}</option>
-              </select>
-            </label>
+              <MenuChoice
+                name={`menu_${guest.id}`}
+                label={guest.name}
+                value={(menus[guest.id] ?? "standard") as MenuType}
+                options={guestMenuOptions()}
+                onChange={(menu) => setMenus((current) => ({ ...current, [guest.id]: menu }))}
+              />
+            </div>
           ))}
         </fieldset>
       )}
@@ -380,13 +409,10 @@ export function RsvpForm() {
                 )}
               </label>
               {atParty && (
-                <label className="form-field">
+                <div className="form-field">
                   <span>{t("Their menu")}</span>
-                  <select value={plusOneMenu} onChange={(event) => setPlusOneMenu(event.target.value)}>
-                    <option value="standard">{t("Standard")}</option>
-                    <option value="vegetarian">{t("Vegetarian")}</option>
-                  </select>
-                </label>
+                  <MenuChoice name="plus_one_menu" label={t("Their menu")} value={plusOneMenu} options={guestMenuOptions()} onChange={setPlusOneMenu} />
+                </div>
               )}
             </>
           )}

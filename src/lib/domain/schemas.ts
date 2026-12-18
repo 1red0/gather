@@ -256,9 +256,12 @@ const venueShape = {
   contact_website: optionalText,
   capacity: optionalCount,
   price_menu_standard: optionalMoney,
+  /** Empty: priced like the standard menu. */
   price_menu_vegetarian: optionalMoney,
   /** Children's menu; empty: children are priced like the standard menu. */
   price_menu_child: optionalMoney,
+  /** A child's vegetarian menu; empty: priced like the vegetarian menu. */
+  price_menu_child_vegetarian: optionalMoney,
   price_drinks: optionalMoney,
   drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
   /** Fees of a church or City Hall, one by one (restaurants are priced per guest). */

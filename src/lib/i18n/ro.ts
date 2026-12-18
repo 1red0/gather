@@ -839,6 +839,8 @@ export const ro: Record<string, string> = {
 
   // ---- Children and plus-ones from the RSVP link ----------------------------
   Children: "Copii",
+  "Children · vegetarian": "Copii · vegetarian",
+  "Same as standard": "Ca la standard",
   "Seats for confirmed guests": "Locuri pentru confirmați",
   "Children per invitation": "Copii pe invitație",
   "+{n} child": "+{n} copil",
@@ -879,6 +881,10 @@ export const ro: Record<string, string> = {
   "Children's menus": "Meniuri copii",
   "Children's menu price (RON)": "Preț meniu copii (RON)",
   "Empty: children are counted at the standard menu price": "Gol: copiii se socotesc la prețul meniului standard",
+  "Empty: counted at the standard menu price": "Gol: se socotește la prețul meniului standard",
+  "Children's vegetarian menu price (RON)": "Preț meniu vegetarian copii (RON)",
+  "Empty: children who eat vegetarian are counted at the vegetarian menu price": "Gol: copiii cu meniu vegetarian se socotesc la prețul meniului vegetarian",
+  "Children's vegetarian menus": "Meniuri vegetariene copii",
   "With or without children": "Cu sau fără copii",
   "Bringing children": "Vin cu copii",
   "brings plus-one {name}": "vine cu însoțitorul {name}",
