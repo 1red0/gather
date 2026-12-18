@@ -401,13 +401,16 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
         }}
         onChange={(event) => {
           dirty.current = true;
-          (event.target as HTMLElement).closest(".form-field")?.classList.remove("is-invalid");
+          const target = event.target as HTMLElement;
+          target.closest(".form-field")?.classList.remove("is-invalid");
+          target.removeAttribute("aria-invalid");
         }}
         // A required field left empty: mark it in red and say so in the
         // app's own words, instead of the browser's bubble in English.
         onInvalidCapture={(event) => {
           event.preventDefault();
           const field = event.target as HTMLElement;
+          field.setAttribute("aria-invalid", "true");
           field.closest(".form-field, fieldset")?.classList.add("is-invalid");
           const form = event.currentTarget;
           // The first empty field (a fieldset around it counts as invalid too, so skip those).
@@ -589,8 +592,9 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
 
         </ViewOnlyFields>
 
-        {error && <p className="form-error" role="alert">{error}</p>}
         <div className={`dialog-actions${askedToDiscard ? " is-asking" : ""}`}>
+          {/* In the sticky footer, beside Save, so it is seen wherever the form is scrolled. */}
+          {error && !askedToDiscard && <p className="form-error" role="alert">{error}</p>}
           {askedToDiscard && !readOnly ? (
             <>
               <p className="discard-question" role="alert">{t("You have unsaved changes.")}</p>

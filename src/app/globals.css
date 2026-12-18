@@ -1028,6 +1028,8 @@ h1 { font-size: 38px; line-height: 1.1; }
 .seat-here:disabled { color: var(--muted); background: var(--soft); border-color: var(--line); box-shadow: none; }
 /* Unsaved typing and a tap outside: the dialog says so and offers a way out. */
 .dialog-actions.is-asking { align-items: center; background: #fffaf0; animation: fade 200ms ease both; }
+.dialog-actions { flex-wrap: wrap; }
+.dialog-actions .form-error { flex: 1 0 100%; margin: 0 0 2px; }
 .discard-question { flex: 1; margin: 0; color: #7a5b1f; font-size: 14px; font-weight: 650; }
 .discard-button { color: var(--danger); }
 .discard-button:hover { background: #fff1ec; }
@@ -1067,7 +1069,9 @@ h1 { font-size: 38px; line-height: 1.1; }
   .event-actions.is-pending .button { min-height: 40px; padding: 0 14px; }
   /* The unsaved-changes question gets its own line above the two buttons. */
   .dialog-actions.is-asking { flex-wrap: wrap; }
-  .dialog-actions.is-asking .discard-question { flex: 1 0 100%; text-align: center; }
+  .dialog-actions.is-asking .dialog-actions { flex-wrap: wrap; }
+.dialog-actions .form-error { flex: 1 0 100%; margin: 0 0 2px; }
+.discard-question { flex: 1 0 100%; text-align: center; }
 }
 /* The smallest phones: page buttons stack instead of pushing the page sideways. */
 @media (max-width: 380px) {
