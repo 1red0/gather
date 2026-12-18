@@ -58,7 +58,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Seated (.+) and (.+) at table (\d+)$/, (m) => t("Seated {a} and {b} at table {n}", { a: m[1], b: m[2], n: m[3] })],
   [/^Seated (.+) at table (\d+)$/, (m) => t("Seated {a} at table {n}", { a: m[1], n: m[2] })],
   [
-    /^(.+?) replied through their RSVP link: (will attend the ceremony only|will attend|can't attend)((?:; .+)*)$/,
+    /^(.+?) replied through their RSVP link: (will attend the ceremony only|will attend|can't attend)((?:; .*)?)$/,
     (m) =>
       t(
         m[2] === "will attend"

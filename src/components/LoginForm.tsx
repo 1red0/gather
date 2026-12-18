@@ -10,7 +10,11 @@ import { LanguageSwitch } from "./Language";
 /** Only same-site paths are allowed as a post-login destination. */
 function safeNext(): string {
   const next = new URLSearchParams(window.location.search).get("next");
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/dashboard";
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/dashboard";
+  // Resolve it against this site and keep only the path, so whatever the
+  // browser makes of it, the destination can't be another site.
+  const url = new URL(next, window.location.origin);
+  return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : "/dashboard";
 }
 
 /** False in the server's HTML, true once React runs in the browser. */
