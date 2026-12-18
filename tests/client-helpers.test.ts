@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api, listAll } from "@/lib/client/api";
 import { capitalize, daysUntil, dueLabel, formatDate, formatDateTime, humanize, todayIso } from "@/lib/client/format";
 import { translateSummary } from "@/lib/client/history-text";
+import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
 import {
   choiceLabel,
   choices,
@@ -139,6 +140,35 @@ describe("API client", () => {
   });
 });
 
+describe("undo from a message", () => {
+  const entries = [
+    { id: 9, action: "update", entity_id: 4, undone_at: null },
+    { id: 8, action: "delete", entity_id: 4, undone_at: 123 },
+    { id: 7, action: "delete", entity_id: 4, undone_at: null },
+    { id: 6, action: "delete", entity_id: 5, undone_at: null },
+  ];
+
+  beforeEach(() => {
+    vi.stubGlobal("window", { location: { pathname: "/guests", search: "", assign: vi.fn() } });
+  });
+
+  it("finds the latest change to that record that is not undone yet", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(entries), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await findDeleteEntry(4)).toBe(7);
+    expect(await findChangeEntry("update", 4)).toBe(9);
+    expect(await findDeleteEntry(99)).toBeNull();
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/history?offset=0&limit=10", expect.objectContaining({ method: "GET" }));
+  });
+
+  it("undoes it through the history endpoint", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: 7 }), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await undoChange(7);
+    expect(fetchMock).toHaveBeenCalledWith("/api/v1/history/7/undo", expect.objectContaining({ method: "POST" }));
+  });
+});
+
 describe("history summaries", () => {
   it("are shown as stored in English", () => {
     setCurrentLang("en");
@@ -181,6 +211,7 @@ describe("history summaries", () => {
     expect(translateSummary("Added table 3")).not.toBe("Added table 3");
     expect(translateSummary('Added photo/video "Studio"')).toMatch(/„Studio”$/);
     expect(translateSummary("Undid: Undid: Added guest Ana")).toMatch(/^Anulat: Anulat: .*Ana/);
+    expect(translateSummary("Redid: Added guest Ana")).toMatch(/^Refăcut: .*Ana/);
   });
 });
 
