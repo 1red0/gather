@@ -1,0 +1,75 @@
+name: CodeQL
+
+# CodeQL code scanning (advanced setup). It scans the app's JavaScript and
+# TypeScript and the GitHub workflows themselves ("actions"), with the
+# security-and-quality query suite (see .github/codeql/codeql-config.yml).
+# Alerts show up in the Security tab and as annotations on the PR.
+#
+# The "CodeQL" job is a required check for merging into main, so it runs on
+# every PR: no path filters and no skipped branches (quiet/*, release-please
+# and Dependabot PRs included), or a required check that never reports would
+# block the PR. It also runs on pushes to main (the baseline PRs are compared
+# against) and weekly, to pick up new queries for code that hasn't changed.
+#
+# CodeQL "default setup" must stay disabled in Settings -> Code security:
+# GitHub rejects results from an advanced workflow while default setup is on.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "27 4 * * 1"
+  workflow_dispatch:
+
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  analyze:
+    name: CodeQL (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read # lets CodeQL read the workflow run it reports for
+      contents: read # checks out the code
+      security-events: write # uploads the results to code scanning
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [javascript-typescript, actions]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}
+
+  # One check to require in branch protection, whatever the languages above.
+  result:
+    name: CodeQL
+    needs: analyze
+    if: always()
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: All languages analysed
+        env:
+          RESULT: ${{ needs.analyze.result }}
+        run: |
+          if [[ "$RESULT" != success ]]; then
+            echo "::error::CodeQL analysis did not succeed ($RESULT)."
+            exit 1
+          fi
+          echo "CodeQL analysis succeeded for every language."

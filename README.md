@@ -132,10 +132,11 @@ pnpm user:add anna          # asks for the password (at least 10 characters)
 ### Use PostgreSQL locally
 
 ```bash
-pnpm db:postgres            # starts PostgreSQL 17 in Docker (docker-compose.yml)
 cp .env.example .env.local
-# in .env.local:
-# DATABASE_URL=postgres://wedding:wedding@localhost:5432/wedding_planner
+# in .env.local (generate the password with `openssl rand -hex 24`):
+# POSTGRES_PASSWORD=<your-password>
+# DATABASE_URL=postgres://wedding:<your-password>@localhost:5432/wedding_planner
+pnpm db:postgres            # starts PostgreSQL 17 in Docker (docker-compose.yml)
 pnpm dev
 ```
 

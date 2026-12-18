@@ -12,7 +12,7 @@
     "db:import-legacy": "tsx scripts/import-legacy.ts",
     "db:backup": "tsx scripts/backup.ts",
     "db:restore": "tsx scripts/restore.ts",
-    "db:postgres": "docker compose up -d postgres",
+    "db:postgres": "docker compose --env-file .env.local up -d postgres",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "user:add": "tsx scripts/users.ts add",

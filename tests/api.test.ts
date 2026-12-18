@@ -4,7 +4,7 @@
  * TEST_DATABASE_URL is set; see tests/setup.ts):
  *
  *   pnpm test
- *   TEST_DATABASE_URL=postgres://wedding:wedding@localhost:5432/wedding_planner_test pnpm test
+ *   TEST_DATABASE_URL=postgres://wedding:<password>@localhost:5432/wedding_planner_test pnpm test
  */
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 

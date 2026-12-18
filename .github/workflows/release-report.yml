@@ -41,8 +41,9 @@ jobs:
       RUN_ID: ${{ github.event.workflow_run.id }}
       TAG: ${{ inputs.tag }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           sparse-checkout: .github/scripts
 
       - name: Find the release and its CI run
@@ -61,14 +62,14 @@ jobs:
             # release-please tags the merge right after it lands, while CI is
             # still running, so the tag is normally there already; wait a
             # little in case it isn't.
-            for attempt in 1 2 3 4 5 6; do
+            for _ in 1 2 3 4 5 6; do
               TAG=$(gh api "repos/$REPO/git/matching-refs/tags/v" \
                 --jq "[.[] | select(.object.sha == \"$SHA\") | .ref | sub(\"refs/tags/\"; \"\")][0] // empty")
               [[ -n "$TAG" ]] && break
               # Most CI runs on main aren't releases: only wait if a release
               # PR was merged here.
-              gh api "repos/$REPO/commits/$SHA/pulls" \
-                --jq '.[] | select(.merged_at != null) | .head.ref' | grep -q '^release-please--' || break
+              grep -q '^release-please--' <<< "$(gh api "repos/$REPO/commits/$SHA/pulls" \
+                --jq '.[] | select(.merged_at != null) | .head.ref')" || break
               sleep 20
             done
             if [[ -z "$TAG" ]]; then
@@ -105,6 +106,7 @@ jobs:
         env:
           TAG: ${{ steps.find.outputs.tag }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.find.outputs.run_id }}
+          SERVER_URL: ${{ github.server_url }}
         run: |
           python3 -I .github/scripts/test-report.py reports "$RUN_URL" sonar.json > report.md
 
@@ -124,5 +126,5 @@ jobs:
 
           {
             echo "### Test report added to $TAG"
-            echo "${{ github.server_url }}/$REPO/releases/tag/$TAG"
+            echo "$SERVER_URL/$REPO/releases/tag/$TAG"
           } >> "$GITHUB_STEP_SUMMARY"
