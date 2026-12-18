@@ -9,6 +9,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { NavIcon } from "./Icons";
+import { useCanEdit } from "./PlannerContext";
 import { RecordEditor } from "./RecordEditor";
 import { useToast } from "./Toast";
 
@@ -19,14 +20,31 @@ function PartyChip({
   party,
   selected,
   onSelect,
+  readOnly,
 }: {
   party: Party;
   selected: boolean;
   onSelect: (party: Party) => void;
+  readOnly: boolean;
 }) {
   const names = party.members.map((member) => member.name).join(" & ");
   const veg = party.members.filter((member) => member.menu_type === "vegetarian").length;
   const pending = party.members.some((member) => member.rsvp_status === "pending");
+  const details = (
+    <>
+      <span className="party-name">{names}</span>
+      <span className="party-meta">
+        {party.seats > 1 && <span className="tag">{tn(party.seats, "{n} seat", "{n} seats")}</span>}
+        {party.children > 0 && <span className="tag tag-children">{tn(party.children, "{n} child", "{n} children")}</span>}
+        {veg > 0 && <span className="tag tag-veg">{veg > 1 ? `${veg} ${t("veg")}` : t("veg")}</span>}
+        {pending && <span className="tag tag-pending">{t("awaiting reply")}</span>}
+        {party.declined && <span className="tag">{t("declined")}</span>}
+      </span>
+    </>
+  );
+  if (readOnly) {
+    return <div className={`party-chip is-static${party.declined ? " is-declined" : ""}`}>{details}</div>;
+  }
   return (
     <button
       type="button"
@@ -41,20 +59,14 @@ function PartyChip({
       }}
       onClick={() => onSelect(party)}
     >
-      <span className="party-name">{names}</span>
-      <span className="party-meta">
-        {party.seats > 1 && <span className="tag">{tn(party.seats, "{n} seat", "{n} seats")}</span>}
-        {party.children > 0 && <span className="tag tag-children">{tn(party.children, "{n} child", "{n} children")}</span>}
-        {veg > 0 && <span className="tag tag-veg">{veg > 1 ? `${veg} ${t("veg")}` : t("veg")}</span>}
-        {pending && <span className="tag tag-pending">{t("awaiting reply")}</span>}
-        {party.declined && <span className="tag">{t("declined")}</span>}
-      </span>
+      {details}
     </button>
   );
 }
 
 export function Seating() {
   const showToast = useToast();
+  const canEdit = useCanEdit();
   const [tables, setTables] = useState<ApiRecord[] | null>(null);
   const [guests, setGuests] = useState<ApiRecord[]>([]);
   const [selected, setSelected] = useState<Party | null>(null);
@@ -180,12 +192,18 @@ export function Seating() {
         <div>
           <p className="eyebrow">{t("A PLACE FOR EVERYONE")}</p>
           <h1 id="seating-title">{t("Tables & seating")}</h1>
-          <p className="page-description">{t("Add your tables, then drag guests onto them, or tap a guest and choose a table. Plus-ones always move together.")}</p>
+          <p className="page-description">
+            {canEdit
+              ? t("Add your tables, then drag guests onto them, or tap a guest and choose a table. Plus-ones always move together.")
+              : t("See who sits at each table, and who has no seat yet.")}
+          </p>
         </div>
         <div className="heading-actions seating-actions no-print">
-          <button className="button button-primary" type="button" onClick={() => setEditing({ record: null })}>
-            <span aria-hidden="true">+</span> {tablesConfig.phrases.add}
-          </button>
+          {canEdit && (
+            <button className="button button-primary" type="button" onClick={() => setEditing({ record: null })}>
+              <span aria-hidden="true">+</span> {tablesConfig.phrases.add}
+            </button>
+          )}
           <a className="button button-secondary" href="/api/v1/export/seating" download><NavIcon name="download" />{t("Download CSV")}</a>
           <ExportSeatingPdfButton tables={tables} guests={guests} />
         </div>
@@ -197,7 +215,7 @@ export function Seating() {
         <div className="empty-state list-frame">
           <h2>{t("No tables yet")}</h2>
           <p>{t("Add tables first, then seat your guests here.")}</p>
-          <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>{t("Add the first one")}</button>
+          {canEdit && <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>{t("Add the first one")}</button>}
         </div>
       ) : (
         <>
@@ -213,7 +231,7 @@ export function Seating() {
           <aside
             className={`unseated-panel no-print${dropTarget === "unseated" ? " is-drop-target" : ""}`}
             aria-label={t("Guests without a table")}
-            {...dropProps("unseated", null)}
+            {...(canEdit ? dropProps("unseated", null) : {})}
           >
             <div className="unseated-heading">
               <h2>{t("Not seated")}</h2>
@@ -233,7 +251,7 @@ export function Seating() {
             </label>
             <div className="party-list">
               {unseated.length ? (
-                unseated.map((party) => <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} />)
+                unseated.map((party) => <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} readOnly={!canEdit} />)
               ) : (
                 <p className="panel-empty">{query || rsvpFilter !== "all" ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}</p>
               )}
@@ -259,7 +277,7 @@ export function Seating() {
                 <article
                   key={table.id}
                   className={`seat-table${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`}
-                  {...dropProps(target, table.id)}
+                  {...(canEdit ? dropProps(target, table.id) : {})}
                 >
                   <button type="button" className="seat-table-heading" aria-expanded={open} onClick={() => toggleTable(table.id)}>
                     <span>
@@ -284,7 +302,7 @@ export function Seating() {
                   </div>
                   <div className="party-list">
                     {seatedParties.map((party) => (
-                      <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} />
+                      <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} readOnly={!canEdit} />
                     ))}
                     {seatedParties.length === 0 && <p className="panel-empty">{t("Empty table")}</p>}
                   </div>
@@ -299,6 +317,8 @@ export function Seating() {
                           {t("Seat here")}
                         </button>
                       )}
+                      {canEdit && (
+                      <>
                       <button
                         className="action-button icon-action"
                         type="button"
@@ -317,6 +337,8 @@ export function Seating() {
                       >
                         <NavIcon name="trash" />
                       </button>
+                      </>
+                      )}
                     </span>
                   </footer>
                 </article>
@@ -325,7 +347,7 @@ export function Seating() {
           </div>
         </div>
 
-        {selected && (
+        {canEdit && selected && (
           <div className="seat-action-bar no-print" role="region" aria-label={t("Seat the selected guest")}>
             <div className="seat-action-who">
               <strong>{selected.members.map((member) => member.name).join(" & ")}</strong>

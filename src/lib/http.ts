@@ -71,7 +71,7 @@ export async function respondWith(
     let actor: Actor = options.actor ?? { userId: null, name: "system" };
     if (!options.public) {
       const user = await requireUser();
-      actor = { userId: user.id, name: user.username };
+      actor = { userId: user.id, name: user.username, readOnly: user.role === "viewer" };
     }
     response = await runAs(actor, work);
   } catch (error) {

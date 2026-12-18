@@ -7,6 +7,7 @@ import { formatDateTime, humanize } from "@/lib/client/format";
 import { translateSummary } from "@/lib/client/history-text";
 import { t, tn, tServer } from "@/lib/i18n";
 
+import { useCanEdit } from "./PlannerContext";
 import { useToast } from "./Toast";
 
 interface Snapshot {
@@ -59,6 +60,7 @@ const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited"
 
 export function History() {
   const showToast = useToast();
+  const canEdit = useCanEdit();
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [limit, setLimit] = useState(PAGE);
   const [busy, setBusy] = useState<number | null>(null);
@@ -130,7 +132,7 @@ export function History() {
                     </details>
                   )}
                 </div>
-                {!entry.undone_at && (
+                {canEdit && !entry.undone_at && (
                   <button className="button button-secondary history-undo" type="button" disabled={busy !== null} onClick={() => undo(entry)}>
                     {busy === entry.id ? t("Undoing...") : t("Undo")}
                   </button>

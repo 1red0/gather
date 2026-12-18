@@ -6,6 +6,7 @@ import { Migrator, type MigrationResultSet } from "kysely/migration";
 
 import { resolveDatabaseConfig, type DatabaseConfig, type DialectName } from "./config";
 import { buildMigrations } from "./migrations";
+import { ReadOnlyGuard } from "./read-only";
 import type { Database } from "./types";
 
 export type { Database } from "./types";
@@ -18,6 +19,7 @@ export type DB = Kysely<Database>;
 export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
   if (config.dialect === "postgres") {
     return new Kysely<Database>({
+      plugins: [new ReadOnlyGuard()],
       dialect: new PostgresDialect({
         pool: async () => {
           const { Pool } = await import("pg");
@@ -44,6 +46,7 @@ export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
   }
 
   return new Kysely<Database>({
+    plugins: [new ReadOnlyGuard()],
     dialect: new SqliteDialect({
       database: async () => {
         const { default: BetterSqlite3 } = await import("better-sqlite3");

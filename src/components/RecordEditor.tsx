@@ -27,6 +27,8 @@ interface RecordEditorProps {
   record: ApiRecord | null;
   /** The records currently listed, used for pairing and unique table types. */
   records: ApiRecord[];
+  /** Show the record's details without letting them be changed (view-only accounts). */
+  readOnly?: boolean;
   onClose: () => void;
   onSaved: (message: string) => void | Promise<void>;
 }
@@ -147,7 +149,7 @@ const personPayload = (values: Values) => ({
   phone: String(values.phone ?? "").trim() || null,
 });
 
-export function RecordEditor({ config, record, records, onClose, onSaved }: RecordEditorProps) {
+export function RecordEditor({ config, record, records, readOnly = false, onClose, onSaved }: RecordEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const showToast = useToast();
   const editing = record !== null;
@@ -305,6 +307,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (readOnly) return;
     setSaving(true);
     setError(null);
     try {
@@ -364,13 +367,17 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
         <div className="dialog-heading">
           <div>
             <p className="eyebrow">{config.phrases.details}</p>
-            <h2 id="dialog-title">{editing ? config.phrases.edit : config.phrases.add}</h2>
+            <h2 id="dialog-title">
+              {readOnly ? String(record?.name ?? record?.title ?? config.phrases.details) : editing ? config.phrases.edit : config.phrases.add}
+            </h2>
           </div>
           <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={() => dialogRef.current?.close()}>
             ×
           </button>
         </div>
 
+        {/* View-only accounts see every field, but disabled. */}
+        <fieldset className="view-only-fields" disabled={readOnly}>
         <div className="form-grid">
           {guestMessage && (
             <div className="form-field is-wide">
@@ -482,7 +489,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
                   />
                   <p className="couple-rsvp-fixed"><span>RSVP</span><strong>{t("Yes")}</strong></p>
                 </div>
-              ) : (
+              ) : readOnly ? null : (
                 <button className="button button-secondary unlink-button" type="button" onClick={unlinkPartner}>
                   {t("Unlink {name}", { name: partner.name })}
                 </button>
@@ -490,7 +497,7 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
             </section>
           )}
 
-          {isGuests && record && !partner && (
+          {isGuests && record && !partner && !readOnly && (
             <section className="partner-details">
               <div className="partner-heading">
                 <h3>{t("Plus-one")}</h3>
@@ -526,12 +533,20 @@ export function RecordEditor({ config, record, records, onClose, onSaved }: Reco
           )}
         </div>
 
+        </fieldset>
+
         {error && <p className="form-error" role="alert">{error}</p>}
         <div className="dialog-actions">
-          <button className="button button-quiet" type="button" onClick={() => dialogRef.current?.close()}>{t("Cancel")}</button>
-          <button className="button button-primary" type="submit" disabled={saving}>
-            {saving ? t("Saving...") : editing ? t("Save changes") : t("Save details")}
-          </button>
+          {readOnly ? (
+            <button className="button button-primary" type="button" onClick={() => dialogRef.current?.close()}>{t("Close")}</button>
+          ) : (
+            <>
+              <button className="button button-quiet" type="button" onClick={() => dialogRef.current?.close()}>{t("Cancel")}</button>
+              <button className="button button-primary" type="submit" disabled={saving}>
+                {saving ? t("Saving...") : editing ? t("Save changes") : t("Save details")}
+              </button>
+            </>
+          )}
         </div>
       </form>
     </dialog>

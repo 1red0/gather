@@ -48,7 +48,7 @@ export async function getSessionUser(
   const row = await db
     .selectFrom("sessions")
     .innerJoin("users", "users.id", "sessions.user_id")
-    .select(["users.id", "users.username", "sessions.id as sessionId", "sessions.expires_at"])
+    .select(["users.id", "users.username", "users.role", "sessions.id as sessionId", "sessions.expires_at"])
     .where("sessions.id", "=", hashToken(token))
     .executeTakeFirst();
   if (!row) return null;
@@ -65,7 +65,7 @@ export async function getSessionUser(
     renewed = true;
     await db.updateTable("sessions").set({ expires_at: expiresAt }).where("id", "=", row.sessionId).execute();
   }
-  return { id: row.id, username: row.username, expiresAt, renewed };
+  return { id: row.id, username: row.username, role: row.role, expiresAt, renewed };
 }
 
 export async function deleteSession(db: DB, token: string): Promise<void> {
@@ -94,5 +94,5 @@ export async function requireUser(): Promise<PublicUser> {
   const user = token ? await getSessionUser(await getDb(), token) : null;
   if (!user) throw new HttpError(401, "Authentication required");
   if (token && user.renewed) await setSessionCookie(token, user.expiresAt);
-  return { id: user.id, username: user.username };
+  return { id: user.id, username: user.username, role: user.role };
 }

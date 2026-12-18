@@ -143,9 +143,11 @@ accounts are managed from the command line, against whatever database
 | Command | What it does |
 | --- | --- |
 | `pnpm user:add <name>` | Create an account. Prompts for the password twice. |
+| `pnpm user:add <name> --viewer` | Create a view-only account (for the godparents): it sees every page and can download every export, but can't change anything. |
+| `pnpm user:role <name> viewer\|editor` | Make an existing account view-only, or give it full access again. |
 | `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout. |
 | `pnpm user:remove <name>` | Delete an account and its sessions. |
-| `pnpm user:list` | List accounts, their last sign-in, and whether they are locked. |
+| `pnpm user:list` | List accounts, whether they are view-only, their last sign-in, and whether they are locked. |
 
 Passwords are never stored. When a password is set, the app stores only a
 salted scrypt hash (N=2^15, r=8, p=1). When the user signs in, they get a
