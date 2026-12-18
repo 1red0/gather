@@ -53,6 +53,19 @@ export const venueFees = (venue: ApiRecord): Array<{ name: string; amount: numbe
 /** Costs outside the vendor categories (older data may not have the list). */
 const otherExpenses = (data: PlannerData) => data["other-expenses"] ?? [];
 
+/** A restaurant's rate per menu; an empty one costs what the menu it stands in for costs (null: not priced). */
+export function menuRates(venue: ApiRecord): { standard: number | null; vegetarian: number | null; child: number | null; childVegetarian: number | null } {
+  const rate = (value: unknown) => (value == null || value === "" ? null : Number(value));
+  const standard = rate(venue.price_menu_standard);
+  const vegetarian = rate(venue.price_menu_vegetarian) ?? standard;
+  return {
+    standard,
+    vegetarian,
+    child: rate(venue.price_menu_child) ?? standard,
+    childVegetarian: rate(venue.price_menu_child_vegetarian) ?? vegetarian,
+  };
+}
+
 /**
  * Estimates the wedding's known costs. Item prices are taken as listed
  * (decor multiplies by quantity). Every venue is added by its type: the
@@ -105,12 +118,18 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
       for (const fee of venueFees(venue)) add("Venue", `${venue.name}: ${fee.name}`, t("Listed price"), fee.amount, venue.id);
       continue;
     }
+    // An empty rate falls back: vegetarian to standard, the children's menu to
+    // standard, a child's vegetarian menu to the (adult) vegetarian rate.
+    const rates = menuRates(venue);
+    const adultsVegetarian = menuCount.vegetarian - menuCount.childrenVegetarian;
     const menus: Array<[string, number, unknown, (count: number) => string]> = [
-      [t("Standard menus"), menuCount.standard, venue.price_menu_standard, withChildren(menuCount.childrenStandard)],
-      [t("Vegetarian menus"), menuCount.vegetarian, venue.price_menu_vegetarian, withChildren(menuCount.childrenVegetarian)],
+      [t("Standard menus"), menuCount.standard, rates.standard, withChildren(menuCount.childrenStandard)],
     ];
-    // The children's menu costs the standard one while it has no price of its own.
-    if (menuCount.child > 0) menus.push([t("Children's menus"), menuCount.child, venue.price_menu_child ?? venue.price_menu_standard, childrenLabel]);
+    if (adultsVegetarian > 0 || menuCount.childrenVegetarian === 0) menus.push([t("Vegetarian menus"), adultsVegetarian, rates.vegetarian, guestsLabel]);
+    if (menuCount.child > 0) menus.push([t("Children's menus"), menuCount.child, rates.child, childrenLabel]);
+    if (menuCount.childrenVegetarian > 0) {
+      menus.push([t("Children's vegetarian menus"), menuCount.childrenVegetarian, rates.childVegetarian, childrenLabel]);
+    }
     for (const [label, count, rate, countLabel] of menus) {
       add(
         "Venue",

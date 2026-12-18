@@ -52,8 +52,8 @@ describe("simple resources", () => {
     expect(created.body).toMatchObject({ name: "Lake house", price_drinks: 120, drinks_price_mode: "fixed_per_person" });
 
     const id = String(created.body.id);
-    const patched = await call("venue", "PATCH", { params: { id }, body: { price_menu_standard: 350.5 } });
-    expect(patched.body).toMatchObject({ price_menu_standard: 350.5, price_drinks: 120, drinks_price_mode: "fixed_per_person" });
+    const patched = await call("venue", "PATCH", { params: { id }, body: { price_menu_standard: 350.5, price_menu_child_vegetarian: 120 } });
+    expect(patched.body).toMatchObject({ price_menu_standard: 350.5, price_menu_child_vegetarian: 120, price_drinks: 120, drinks_price_mode: "fixed_per_person" });
 
     expect((await call("venue", "PATCH", { params: { id }, body: { name: null } })).status).toBe(422);
     expect((await call("venue", "PATCH", { params: { id }, body: { unknown: 1 } })).status).toBe(422);

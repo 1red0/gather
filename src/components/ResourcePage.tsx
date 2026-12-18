@@ -12,6 +12,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
 import { NavIcon } from "./Icons";
+import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
 import { useToast } from "./Toast";
@@ -144,6 +145,9 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
     const label = enumLabel(field, value) ?? humanize(value);
     return <span className={`type-badge type-${value}`}>{label}</span>;
   }
+  if (field === "menu_type" && (value === "standard" || value === "vegetarian")) {
+    return <span className="menu-with-icon"><MenuIcon kind={value} />{enumLabel(field, value)}</span>;
+  }
   if (field in ENUM_FIELDS) return <>{enumLabel(field, value)}</>;
   return <>{String(value)}</>;
 }
@@ -188,8 +192,12 @@ function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
       return (
         <div className="venue-detail-list">
           <span><small>{t("Standard")}</small>{money(venue.price_menu_standard)}</span>
-          <span><small>{t("Vegetarian")}</small>{money(venue.price_menu_vegetarian)}</span>
+          <span>
+            <small>{t("Vegetarian")}</small>
+            {venue.price_menu_vegetarian == null && venue.price_menu_standard != null ? <em>{t("Same as standard")}</em> : money(venue.price_menu_vegetarian)}
+          </span>
           {venue.price_menu_child != null && <span><small>{t("Children")}</small>{money(venue.price_menu_child)}</span>}
+          {venue.price_menu_child_vegetarian != null && <span><small>{t("Children · vegetarian")}</small>{money(venue.price_menu_child_vegetarian)}</span>}
           <span><small>{t("Drinks")}</small>{money(venue.price_drinks)}</span>
           <span className={`venue-mode-badge${estimate ? " is-estimate" : ""}`}>
             {estimate ? t("Estimated average") : t("Fixed open bar")} · {t("per person")}

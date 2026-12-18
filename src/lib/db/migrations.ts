@@ -499,5 +499,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("users").dropColumn("role").execute();
       },
     },
+
+    // A price for children's vegetarian menus; empty, they cost the vegetarian menu.
+    "2026_12_18_0002_child_vegetarian_menu_price": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("venues").addColumn("price_menu_child_vegetarian", "double precision").execute();
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("venues").dropColumn("price_menu_child_vegetarian").execute();
+      },
+    },
   };
 }

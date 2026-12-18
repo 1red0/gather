@@ -20,7 +20,7 @@ test("a guest says yes with a message, and the couple sees it", async ({ page, r
   const send = guestPage.getByRole("button", { name: ro("Send my answer") });
   await expect(send).toBeDisabled();
   await guestPage.getByLabel(ro("Yes, I'll be there")).check();
-  await guestPage.getByRole("combobox", { name }).selectOption({ label: ro("Vegetarian") });
+  await guestPage.getByRole("radiogroup", { name }).getByLabel(ro("Vegetarian")).check();
   await guestPage.getByLabel(ro("No, I'm coming alone")).check();
   await guestPage.getByRole("group", { name: ro("Are you bringing children?") }).getByLabel(ro("No")).check();
   await guestPage.getByRole("textbox").fill("Abia așteptăm!");
@@ -81,11 +81,11 @@ test("a guest invited to the church brings a plus-one and two children, then cha
   const plusOneGroup = page.getByRole("group", { name: ro("Are you bringing a plus-one?") });
   await plusOneGroup.getByLabel(ro("Yes, I'm bringing someone")).check();
   await page.getByLabel(ro("Their full name (first and last name)")).fill(plusOne);
-  await page.getByLabel(ro("Their menu")).selectOption("vegetarian");
+  await page.getByRole("radiogroup", { name: ro("Their menu") }).getByLabel(ro("Vegetarian")).check();
 
   await page.getByRole("group", { name: ro("Are you bringing children?") }).getByLabel(ro("Yes")).check();
   await page.getByRole("button", { name: ro("One child more") }).click();
-  await page.getByLabel(ro("Child {n}", { n: 2 })).selectOption("vegetarian");
+  await page.getByRole("radiogroup", { name: ro("Child {n}", { n: 2 }) }).getByLabel(ro("Vegetarian")).check();
   await expectNoHorizontalScroll(page);
   await page.getByRole("button", { name: ro("Send my answer") }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(name);

@@ -81,9 +81,12 @@ export interface VenuesTable {
   map_url: ColumnType<string | null, string | null | undefined, string | null>;
   capacity: number | null;
   price_menu_standard: number | null;
+  /** The standard menu rate when empty. */
   price_menu_vegetarian: number | null;
   /** Children's menu; the standard menu rate when empty. */
   price_menu_child: ColumnType<number | null, number | null | undefined, number | null>;
+  /** A child's vegetarian menu; the vegetarian menu rate when empty. */
+  price_menu_child_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
   price_drinks: number | null;
   drinks_price_mode: DrinksPriceMode;
   /** Fees of a church or City Hall: a JSON list of { name, amount }; null when none. */
