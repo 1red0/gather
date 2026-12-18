@@ -1,9 +1,6 @@
-import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
 
-import { ResourcePage } from "@/components/ResourcePage";
-
-export const metadata: Metadata = { title: "Tables | Gather" };
-
+/** Tables are added and edited on the seating page now; old links and bookmarks land there. */
 export default function TablesPage() {
-  return <ResourcePage resourceKey="tables" />;
+  permanentRedirect("/seating");
 }

@@ -48,6 +48,57 @@ test("seating: a confirmed guest is seated at a table and taken off again", asyn
   await expect.poll(tableOf).toBeNull();
 });
 
+test("seating: a table is added, edited, deleted and brought back", async ({ page }, testInfo) => {
+  const name = uniqueName(testInfo, "Masa");
+  await page.goto("/seating");
+  await expect(page.getByRole("complementary", { name: ro("Guests without a table") })).toBeAttached();
+
+  // Add (the button works on a phone too, without switching tabs)
+  await expect(async () => {
+    await page.getByRole("button", { name: ro("Add table") }).click();
+    await expect(page.getByRole("dialog", { name: ro("Add table") })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const addDialog = page.getByRole("dialog", { name: ro("Add table") });
+  await addDialog.getByLabel(ro("Optional name")).fill(name);
+  await addDialog.getByLabel(new RegExp(`^${ro("Table type")}`)).selectOption("guests_8");
+  await expectNoHorizontalScroll(page);
+  await addDialog.getByRole("button", { name: ro("Save details") }).click();
+  await expect(addDialog).toBeHidden();
+  await expect(page.getByRole("status")).toContainText(ro("Table added."));
+
+  await showTables(page);
+  const card = page.locator("article.seat-table").filter({ hasText: name });
+  await expect(card).toHaveCount(1);
+  await expect(card.locator(".seat-count")).toHaveText("0/8");
+  await openTable(page, new RegExp(name));
+
+  // Edit its notes
+  const notes = `${name} lângă fereastră`;
+  await card.getByRole("button", { name: new RegExp(`^${ro("Edit")}: `) }).click();
+  const editDialog = page.getByRole("dialog", { name: ro("Edit table") });
+  await editDialog.getByLabel(new RegExp(`^${ro("Private notes")}`)).fill(notes);
+  await editDialog.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(editDialog).toBeHidden();
+  await expect(page.getByRole("status")).toContainText(ro("Table updated."));
+  await expect(card).toContainText(notes);
+
+  // Delete, after the browser's confirmation
+  page.once("dialog", (dialog) => dialog.accept());
+  await card.getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) }).click();
+  await expect(page.getByRole("status")).toContainText(ro("Table deleted."));
+  await expect(card).toHaveCount(0);
+
+  // Undo from History
+  await page.goto("/history");
+  const entry = page.locator(".history-item").filter({ hasText: name }).filter({ hasText: ro("Deleted") }).first();
+  page.once("dialog", (dialog) => dialog.accept());
+  await entry.getByRole("button", { name: ro("Undo") }).click();
+  await expect(page.getByRole("status")).toContainText(ro("Change undone."));
+  await page.goto("/seating");
+  await showTables(page);
+  await expect(page.locator("article.seat-table").filter({ hasText: name })).toHaveCount(1);
+});
+
 test("seating: the plan downloads as a PDF and a CSV", async ({ page }) => {
   await page.goto("/seating");
   await showTables(page);

@@ -369,10 +369,12 @@ export const ro: Record<string, string> = {
   "That table": "Masa",
   "{name} is no longer seated.": "{name} nu mai are masă.",
   "Could not move the guest.": "Invitatul nu a putut fi mutat.",
-  "Drag guests onto tables, or tap a guest and choose a table. Plus-ones always move together.":
-    "Trage invitații la mese sau atinge un invitat și alege masa. Însoțitorii se mută împreună.",
+  "Tables & seating": "Mese și așezare",
+  "Add your tables, then drag guests onto them, or tap a guest and choose a table. Plus-ones always move together.":
+    "Adaugă mesele, apoi trage invitații pe ele sau atinge un invitat și alege o masă. Însoțitorii se mută mereu împreună.",
+  "{n} seated guest will have no table.": "{n} invitat așezat aici va rămâne fără masă.",
+  "{n} seated guests will have no table.": "{n} {de}invitați așezați aici vor rămâne fără masă.",
   "Add tables first, then seat your guests here.": "Adaugă întâi mese, apoi așază invitații aici.",
-  "Add tables": "Adaugă mese",
   Show: "Arată",
   "Not seated": "Fără masă",
   "Guests without a table": "Invitați fără masă",

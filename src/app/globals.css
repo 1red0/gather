@@ -545,6 +545,8 @@ h1 { font-size: 38px; line-height: 1.1; }
 .children-menus .form-field { margin: 0; }
 .seat-table-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 .seat-here { min-height: 36px; padding: 0 14px; }
+.seating-actions { flex-wrap: nowrap; flex-shrink: 0; }
+.seat-table-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; }
 
 .seating-tabs { display: none; }
 .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -652,6 +654,9 @@ h1 { font-size: 38px; line-height: 1.1; }
   .seat-table .seat-dots, .seat-table .party-list, .seat-table-footer { display: none; }
   .seat-table.is-open .party-list { display: grid; padding: 0 14px 14px; }
   .seat-here { display: none; }
+  /* Open on a phone: only the edit and delete buttons; the menus are in the heading. */
+  .seat-table.is-open .seat-table-footer { display: flex; margin: 0 14px; padding: 10px 0 14px; }
+  .seat-table.is-open .seat-table-footer > span:first-child { display: none; }
   .seat-action-bar { position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px; margin: 0; }
   .seat-action-controls { width: 100%; display: grid; grid-template-columns: 1fr auto; }
   .seat-action-controls select { min-width: 0; grid-column: 1 / -1; }
@@ -716,6 +721,8 @@ h1 { font-size: 38px; line-height: 1.1; }
   .page-description { font-size: 14px; }
   .heading-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .heading-actions .button { width: 100%; }
+  .seating-actions { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .seating-actions > :first-child { grid-column: 1 / -1; }
   .toolbar { gap: 8px; }
   .search-box { width: 100%; }
   .filter-control { flex: 1; }

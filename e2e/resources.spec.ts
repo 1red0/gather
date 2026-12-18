@@ -19,8 +19,8 @@ const SCREENS: Array<[key: ResourceKey, path: string]> = [
   ["photo-videos", "/photo-videos"],
   ["other-expenses", "/other-expenses"],
   ["tasks", "/tasks"],
-  ["tables", "/tables"],
 ];
+// Tables are added on the seating page: see planner.spec.ts.
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
