@@ -485,5 +485,19 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("guests").dropColumn("rsvp_message").execute();
       },
     },
+
+    // View-only accounts (the godparents'): role "viewer" sees everything
+    // but can't change anything. Existing accounts stay editors.
+    "2026_12_18_0001_user_roles": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("users").addColumn("role", "text", (col) => col.notNull().defaultTo("editor")).execute();
+      },
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("users").dropColumn("role").execute();
+      },
+    },
   };
 }

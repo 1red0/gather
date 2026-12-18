@@ -51,7 +51,9 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [navigation] = useState(buildNavigation);
   const current = navigation.flatMap((group) => group.items).find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
-  const [username, setUsername] = useState<string | null>(null);
+  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const username = user?.username ?? null;
+  const readOnly = user?.role === "viewer";
   const [menuOpen, setMenuOpen] = useState(false);
   // Close the phone menu whenever the page changes.
   const [lastPath, setLastPath] = useState(pathname);
@@ -61,8 +63,8 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    api<{ username: string }>("/api/auth/me")
-      .then((user) => setUsername(user.username))
+    api<{ username: string; role: string }>("/api/auth/me")
+      .then(setUser)
       .catch(() => {
         // A 401 already redirected to the login page.
       });
@@ -89,7 +91,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <PlannerProvider>
+    <PlannerProvider canEdit={user?.role === "editor"}>
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
@@ -128,7 +130,10 @@ export function PlannerShell({ children }: { children: ReactNode }) {
             <LanguageSwitch className="sidebar-lang" />
             <div className="sidebar-user">
               <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
-              <span className="user-name">{username ?? "…"}</span>
+              <span className="user-name">
+                {username ?? "…"}
+                {readOnly && <small className="user-role">{t("View only")}</small>}
+              </span>
               <button className="sign-out" type="button" onClick={signOut}>
                 {t("Sign out")}
               </button>

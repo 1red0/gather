@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { DB } from "@/lib/db";
+import type { UserRole } from "@/lib/db/types";
 import { HttpError } from "@/lib/errors";
 
 import { getDummyHash, hashPassword, needsRehash, verifyPassword } from "./password";
@@ -19,20 +20,30 @@ export const passwordSchema = z
   .min(10, "Password must be at least 10 characters")
   .max(256, "Password must be at most 256 characters");
 
+export const USER_ROLES: readonly UserRole[] = ["editor", "viewer"];
+export type { UserRole };
+
 export interface PublicUser {
   id: number;
   username: string;
+  /** "viewer" accounts (the godparents') can see everything but change nothing. */
+  role: UserRole;
 }
 
-export async function createUser(db: DB, username: string, password: string): Promise<PublicUser> {
+export function parseRole(value: string): UserRole {
+  if (!USER_ROLES.includes(value as UserRole)) throw new HttpError(422, `Role must be one of: ${USER_ROLES.join(", ")}`);
+  return value as UserRole;
+}
+
+export async function createUser(db: DB, username: string, password: string, role: UserRole = "editor"): Promise<PublicUser> {
   const name = usernameSchema.parse(username);
   const passwordHash = await hashPassword(passwordSchema.parse(password));
   const existing = await db.selectFrom("users").select("id").where("username", "=", name).executeTakeFirst();
   if (existing) throw new HttpError(409, `User "${name}" already exists`);
   return db
     .insertInto("users")
-    .values({ username: name, password_hash: passwordHash, created_at: Date.now() })
-    .returning(["id", "username"])
+    .values({ username: name, password_hash: passwordHash, created_at: Date.now(), role: parseRole(role) })
+    .returning(["id", "username", "role"])
     .executeTakeFirstOrThrow();
 }
 
@@ -52,6 +63,13 @@ export async function setPassword(db: DB, username: string, password: string): P
   });
 }
 
+/** Makes an account view-only ("viewer") or gives it full access ("editor"). */
+export async function setRole(db: DB, username: string, role: UserRole): Promise<void> {
+  const name = usernameSchema.parse(username);
+  const result = await db.updateTable("users").set({ role: parseRole(role) }).where("username", "=", name).executeTakeFirst();
+  if (!Number(result.numUpdatedRows)) throw new HttpError(404, `User "${name}" not found`);
+}
+
 export async function deleteUser(db: DB, username: string): Promise<void> {
   const name = usernameSchema.parse(username);
   const result = await db.deleteFrom("users").where("username", "=", name).executeTakeFirst();
@@ -59,10 +77,11 @@ export async function deleteUser(db: DB, username: string): Promise<void> {
 }
 
 export async function listUsers(db: DB) {
-  const rows = await db.selectFrom("users").select(["id", "username", "created_at", "last_login_at", "locked_until"]).orderBy("username").execute();
+  const rows = await db.selectFrom("users").select(["id", "username", "role", "created_at", "last_login_at", "locked_until"]).orderBy("username").execute();
   return rows.map((row) => ({
     id: row.id,
     username: row.username,
+    role: row.role,
     createdAt: new Date(Number(row.created_at)),
     lastLoginAt: row.last_login_at == null ? null : new Date(Number(row.last_login_at)),
     locked: row.locked_until != null && Number(row.locked_until) > Date.now(),
@@ -115,5 +134,5 @@ export async function authenticate(db: DB, username: string, password: string): 
     })
     .where("id", "=", user.id)
     .execute();
-  return { id: user.id, username: user.username };
+  return { id: user.id, username: user.username, role: user.role };
 }

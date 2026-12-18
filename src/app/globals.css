@@ -60,6 +60,11 @@ h1 { font-size: 38px; line-height: 1.1; }
 .sidebar-user { display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 14px 10px 0; border-top: 1px solid rgba(255,255,255,.12); font-size: 14px; }
 .user-avatar { width: 30px; height: 30px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; color: var(--forest); background: #e9efd9; font-weight: 700; font-size: 13px; }
 .user-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #eef1e6; }
+.user-role { display: block; font-size: 11px; color: #c9d2bc; }
+/* Read-only details dialog: a fieldset that only disables its fields. */
+.view-only-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+/* Keep read-only values easy to read (iOS greys out disabled fields). */
+.view-only-fields:disabled :is(input, select, textarea) { opacity: 1; color: var(--ink); -webkit-text-fill-color: var(--ink); background-color: #fff; }
 .sign-out { min-height: 32px; padding: 0 10px; border: 1px solid rgba(255,255,255,.22); border-radius: var(--radius-sm); color: #e6ece2; background: transparent; font-size: 13px; }
 .sign-out:hover { background: rgba(255,255,255,.1); }
 /* Language switch: RO / EN */
@@ -284,6 +289,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .rsvp-select.rsvp-no { color: #8a5a4d; background: #f8ece7; }
 .rsvp-select.rsvp-pending { color: #74704f; background: #f4f2e6; }
 .rsvp-select:disabled { opacity: .6; }
+.rsvp-select.is-static { display: inline-flex; align-items: center; width: auto; }
 .task-check { display: inline-flex; padding: 6px; margin: -6px; cursor: pointer; }
 .task-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--forest); cursor: pointer; }
 
@@ -479,6 +485,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .party-chip.is-locked { cursor: default; opacity: 1; background: #f7f5ee; }
 .party-chip.is-declined { opacity: .6; }
 .party-chip:disabled { color: inherit; }
+.party-chip.is-static { cursor: default; }
 .party-name { color: var(--ink); font-size: 14px; font-weight: 600; }
 .party-meta { display: flex; flex-wrap: wrap; gap: 4px; }
 .party-meta:empty { display: none; }

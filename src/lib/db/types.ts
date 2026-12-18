@@ -156,7 +156,11 @@ export interface UsersTable {
   locked_until: Millis | null;
   created_at: Millis;
   last_login_at: Millis | null;
+  /** "editor" (full access) or "viewer" (sees everything, changes nothing). */
+  role: ColumnType<UserRole, UserRole | undefined, UserRole>;
 }
+
+export type UserRole = "editor" | "viewer";
 
 export interface SessionsTable {
   /** SHA-256 (hex) of the session token held in the cookie. */

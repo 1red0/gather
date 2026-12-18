@@ -933,4 +933,9 @@ export const ro: Record<string, string> = {
   "Left with their RSVP answer. Only they can change it, on their link.": "Lăsat odată cu răspunsul la invitație. Doar invitatul îl poate schimba, din linkul său.",
   "left a message": "a lăsat un mesaj",
   "removed their message": "și-a șters mesajul",
+  // View-only account (the godparents')
+  "View only": "Doar vizualizare",
+  "See who sits at each table, and who has no seat yet.": "Vezi cine stă la fiecare masă și cine nu are încă loc.",
+  "This account can only view the plan": "Acest cont poate doar să vadă planul, fără să-l modifice",
+  Details: "Detalii",
 };

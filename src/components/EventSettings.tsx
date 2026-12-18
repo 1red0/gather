@@ -8,6 +8,7 @@ import { t, tServer } from "@/lib/i18n";
 
 import { CeremonyGuests } from "./CeremonyGuests";
 import { InvitationPlaces, PlaceIcon, type EventDetails, type InvitationPlace } from "./EventInfo";
+import { useCanEdit } from "./PlannerContext";
 import { useToast } from "./Toast";
 
 interface Ceremony {
@@ -86,6 +87,7 @@ const typeOf = (venue: ApiRecord) => String(venue.venue_type ?? "restaurant");
  */
 export function EventSettings() {
   const showToast = useToast();
+  const canEdit = useCanEdit();
   const [form, setForm] = useState<EventForm | null>(null);
   const [saved, setSaved] = useState<PlannerEvent | null>(null);
   const [venues, setVenues] = useState<ApiRecord[]>([]);
@@ -170,6 +172,8 @@ export function EventSettings() {
         <>
           <div className="event-layout">
             <form className="insight-panel event-form" onSubmit={save}>
+              {/* View-only accounts see the settings, disabled. */}
+              <fieldset className="view-only-fields" disabled={!canEdit}>
               {SLOTS.map(({ slot, title, who, choose, none }) => {
                 const options = venues.filter((item) => typeOf(item) === slot || String(item.id) === form[slot].venue_id);
                 const venue = venueOf(slot);
@@ -200,28 +204,33 @@ export function EventSettings() {
                             </option>
                           ))}
                         </select>
-                        {options.length === 0 && (
+                        {canEdit && options.length === 0 && (
                           <small className="field-hint">
                             <Link href="/venues">{t("Add one on the Venues page, with this venue type.")}</Link>
                           </small>
                         )}
                       </label>
                     </div>
-                    {venue && !venue.address && !venue.map_url && (
+                    {canEdit && venue && !venue.address && !venue.map_url && (
                       <p className="inline-notice">{t("This venue has no address or map link yet. Add them on the Venues page so guests can find it.")}</p>
                     )}
                   </fieldset>
                 );
               })}
-              <small className="field-hint">
-                {t("The address and map link come from the venue.")} <Link href="/venues">{t("Edit them on the Venues page.")}</Link>
-              </small>
-              {error && <p className="form-error" role="alert">{error}</p>}
-              <div className="event-actions">
-                <button className="button button-primary" type="submit" disabled={saving || !changed}>
-                  {saving ? t("Saving...") : t("Save changes")}
-                </button>
-              </div>
+              </fieldset>
+              {canEdit && (
+                <>
+                  <small className="field-hint">
+                    {t("The address and map link come from the venue.")} <Link href="/venues">{t("Edit them on the Venues page.")}</Link>
+                  </small>
+                  {error && <p className="form-error" role="alert">{error}</p>}
+                  <div className="event-actions">
+                    <button className="button button-primary" type="submit" disabled={saving || !changed}>
+                      {saving ? t("Saving...") : t("Save changes")}
+                    </button>
+                  </div>
+                </>
+              )}
             </form>
 
             <aside className="insight-panel event-preview">

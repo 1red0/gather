@@ -14,6 +14,8 @@ import { HttpError } from "@/lib/errors";
 export interface Actor {
   userId: number | null;
   name: string;
+  /** A view-only account (the godparents'): the database refuses its writes. */
+  readOnly?: boolean;
 }
 
 const actorStorage = new AsyncLocalStorage<Actor>();

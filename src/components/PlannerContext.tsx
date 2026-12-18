@@ -17,6 +17,11 @@ interface PlannerPreferences {
   setCurrency: (currency: Currency) => void;
   exchangeRate: ExchangeRate;
   formatMoney: (ronAmount: number) => string;
+  /**
+   * False for a view-only account (the godparents'), and until the account is
+   * known: edit controls stay hidden. The server refuses their changes anyway.
+   */
+  canEdit: boolean;
 }
 
 const PlannerContext = createContext<PlannerPreferences | null>(null);
@@ -24,7 +29,7 @@ const PlannerContext = createContext<PlannerPreferences | null>(null);
 const ronFormat = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
 const eurFormat = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
-export function PlannerProvider({ children }: { children: ReactNode }) {
+export function PlannerProvider({ children, canEdit }: { children: ReactNode; canEdit: boolean }) {
   const [currency, setCurrency] = useState<Currency>("RON");
   const [exchangeRate, setExchangeRate] = useState<ExchangeRate>({ rate: FALLBACK_RON_PER_EUR, date: null, source: "Fallback" });
 
@@ -50,8 +55,9 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
       setCurrency,
       exchangeRate,
       formatMoney: (amount) => (currency === "EUR" ? eurFormat.format(amount / exchangeRate.rate) : ronFormat.format(amount)),
+      canEdit,
     }),
-    [currency, exchangeRate],
+    [currency, exchangeRate, canEdit],
   );
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>;
@@ -61,4 +67,9 @@ export function usePlanner(): PlannerPreferences {
   const context = useContext(PlannerContext);
   if (!context) throw new Error("usePlanner must be used inside <PlannerProvider>");
   return context;
+}
+
+/** True when the signed-in account may change the plan (see PlannerPreferences.canEdit). */
+export function useCanEdit(): boolean {
+  return usePlanner().canEdit;
 }

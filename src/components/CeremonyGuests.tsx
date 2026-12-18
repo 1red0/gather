@@ -8,6 +8,7 @@ import { countPeople, describePeople } from "@/lib/client/seating";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { PlaceIcon } from "./EventInfo";
+import { useCanEdit } from "./PlannerContext";
 import { useToast } from "./Toast";
 
 export type Ceremony = "church" | "city_hall";
@@ -33,6 +34,7 @@ export function CeremonyGuests({
   onSaved: (saved: ApiRecord[]) => void;
 }) {
   const showToast = useToast();
+  const canEdit = useCanEdit();
   const column = COLUMN[ceremony];
   const stored = useMemo(() => new Set(guests.filter((guest) => guest[column]).map((guest) => guest.id)), [guests, column]);
   const [picked, setPicked] = useState<Set<number>>(stored);
@@ -110,9 +112,11 @@ export function CeremonyGuests({
             {t("A plus-one comes along with their guest.")}
           </p>
         </div>
-        <button className="button button-primary" type="button" disabled={!changed || saving} onClick={save}>
-          {saving ? t("Saving...") : t("Save list")}
-        </button>
+        {canEdit && (
+          <button className="button button-primary" type="button" disabled={!changed || saving} onClick={save}>
+            {saving ? t("Saving...") : t("Save list")}
+          </button>
+        )}
       </div>
       <div className="ceremony-guests-tools">
         <label className="search-box">
@@ -135,7 +139,7 @@ export function CeremonyGuests({
             return (
               <li key={guest.id}>
                 <label className={picked.has(guest.id) || couple ? "is-checked" : undefined}>
-                  <input type="checkbox" checked={couple || picked.has(guest.id)} disabled={couple || saving} onChange={() => toggle(guest)} />
+                  <input type="checkbox" checked={couple || picked.has(guest.id)} disabled={!canEdit || couple || saving} onChange={() => toggle(guest)} />
                   <span className="ceremony-guest-name">
                     {guest.name}
                     {guest.partner_label && <small>{guest.partner_label}</small>}

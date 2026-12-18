@@ -2,6 +2,11 @@
  * Manages login accounts in the database from DATABASE_URL.
  *
  *   pnpm user:add <username>        create a user (prompts for the password)
+ *   pnpm user:add <username> --viewer
+ *                                   create a view-only user (e.g. the godparents):
+ *                                   sees every page and export, changes nothing
+ *   pnpm user:role <username> viewer|editor
+ *                                   make an existing user view-only, or give full access
  *   pnpm user:passwd <username>     set a new password; signs the user out everywhere
  *   pnpm user:remove <username>     delete a user and their sessions
  *   pnpm user:list                  list users
@@ -16,10 +21,12 @@ import readline from "node:readline";
 import { createDb, migrateToLatest } from "@/lib/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
 import { HttpError } from "@/lib/errors";
-import { createUser, deleteUser, listUsers, passwordSchema, setPassword } from "@/lib/auth/users";
+import { createUser, deleteUser, listUsers, parseRole, passwordSchema, setPassword, setRole } from "@/lib/auth/users";
 
 function usage(): never {
-  console.error("Usage: pnpm user:add|user:passwd|user:remove <username>, or pnpm user:list");
+  console.error(
+    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:remove <username>, pnpm user:role <username> viewer|editor, or pnpm user:list",
+  );
   process.exit(1);
 }
 
@@ -62,8 +69,12 @@ async function readNewPassword(): Promise<string> {
 }
 
 async function main() {
-  const [command, username] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const viewer = args.includes("--viewer");
+  const [command, username, roleArg] = args.filter((arg) => arg !== "--viewer");
   if (!command || (command !== "list" && !username)) usage();
+  if (viewer && command !== "add") usage();
+  if (command === "role" && !roleArg) usage();
 
   const config = resolveDatabaseConfig();
   console.log(`Database: ${describeDatabase(config)}`);
@@ -74,14 +85,20 @@ async function main() {
 
     switch (command) {
       case "add": {
-        const user = await createUser(db, username, await readNewPassword());
-        console.log(`Created user "${user.username}".`);
+        const user = await createUser(db, username, await readNewPassword(), viewer ? "viewer" : "editor");
+        console.log(`Created ${user.role === "viewer" ? "view-only " : ""}user "${user.username}".`);
         break;
       }
       case "passwd":
         await setPassword(db, username, await readNewPassword());
         console.log(`Password changed for "${username.toLowerCase()}". Existing sessions were signed out.`);
         break;
+      case "role": {
+        const role = parseRole(roleArg);
+        await setRole(db, username, role);
+        console.log(`"${username.toLowerCase()}" is now ${role === "viewer" ? "view-only" : "an editor"}.`);
+        break;
+      }
       case "remove":
         await deleteUser(db, username);
         console.log(`Removed user "${username.toLowerCase()}".`);
@@ -91,7 +108,7 @@ async function main() {
         if (!users.length) console.log("No users yet. Add one with: pnpm user:add <username>");
         for (const user of users) {
           const lastLogin = user.lastLoginAt ? user.lastLoginAt.toISOString().slice(0, 16).replace("T", " ") : "never";
-          console.log(`  ${user.username.padEnd(24)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`);
+          console.log(`  ${user.username.padEnd(24)} ${(user.role === "viewer" ? "view-only" : "editor").padEnd(10)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`);
         }
         break;
       }

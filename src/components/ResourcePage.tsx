@@ -9,7 +9,7 @@ import { describeChildMenus } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { t, tn, tServer } from "@/lib/i18n";
 
-import { usePlanner } from "./PlannerContext";
+import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
 import { NavIcon } from "./Icons";
 import { RecordEditor } from "./RecordEditor";
@@ -210,7 +210,10 @@ function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
   }
 }
 
-function RsvpSelector({ guest, disabled, onChange }: { guest: ApiRecord; disabled: boolean; onChange: (status: string) => void }) {
+function RsvpSelector({ guest, disabled, readOnly, onChange }: { guest: ApiRecord; disabled: boolean; readOnly: boolean; onChange: (status: string) => void }) {
+  if (readOnly && !isSpecialGuest(guest.guest_type)) {
+    return <span className={`rsvp-select rsvp-${guest.rsvp_status} is-static`}>{choiceLabel("rsvp_status", guest.rsvp_status)}</span>;
+  }
   if (isSpecialGuest(guest.guest_type)) {
     return (
       <span className="status-pill" aria-label={t("{role}: RSVP is always yes", { role: choiceLabel("guest_type", guest.guest_type) })}>
@@ -237,6 +240,7 @@ function RsvpSelector({ guest, disabled, onChange }: { guest: ApiRecord; disable
 }
 
 export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
+  const canEdit = useCanEdit();
   const config = resource(resourceKey);
   const showToast = useToast();
   const [records, setRecords] = useState<ApiRecord[]>([]);
@@ -392,9 +396,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
               <NavIcon name="download" /> {t("Download CSV")}
             </a>
           )}
-          <button className="button button-primary" id="add-button" type="button" onClick={() => setEditing({ record: null })}>
-            <span aria-hidden="true">+</span> {config.phrases.add}
-          </button>
+          {canEdit && (
+            <button className="button button-primary" id="add-button" type="button" onClick={() => setEditing({ record: null })}>
+              <span aria-hidden="true">+</span> {config.phrases.add}
+            </button>
+          )}
         </div>
       </div>
 
@@ -511,7 +517,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             <input
                               type="checkbox"
                               checked={Boolean(record.done)}
-                              disabled={savingTask === record.id}
+                              disabled={!canEdit || savingTask === record.id}
                               onChange={() => toggleTask(record)}
                             />
                             <span className="visually-hidden">
@@ -519,7 +525,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             </span>
                           </label>
                         ) : field === "rsvp_status" ? (
-                          <RsvpSelector guest={record} disabled={savingRsvp === record.id} onChange={(status) => updateRsvp(record, status)} />
+                          <RsvpSelector guest={record} disabled={savingRsvp === record.id} readOnly={!canEdit} onChange={(status) => updateRsvp(record, status)} />
                         ) : isGuests && field === "name" ? (
                           <>
                             {record.name}
@@ -538,7 +544,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                     <td className="cell-actions">
                       <div className="row-actions">
                         {/* The couple and godparents always attend: no RSVP link for them. */}
-                        {isGuests && !isSpecialGuest(String(record.guest_type)) && (() => {
+                        {canEdit && isGuests && !isSpecialGuest(String(record.guest_type)) && (() => {
                           // Coloured by state: grey (no link yet), amber (link created, no reply), green (replied).
                           const linkState = rsvpLinkState(record, records);
                           const stateText = {
@@ -566,10 +572,18 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             </button>
                           );
                         })()}
-                        <button className="action-button icon-action" type="button" title={t("Edit")} aria-label={t("Edit")} onClick={() => setEditing({ record })}>
-                          <NavIcon name="edit" />
-                          <span className="action-text">{t("Edit")}</span>
-                        </button>
+                        {canEdit ? (
+                          <button className="action-button icon-action" type="button" title={t("Edit")} aria-label={t("Edit")} onClick={() => setEditing({ record })}>
+                            <NavIcon name="edit" />
+                            <span className="action-text">{t("Edit")}</span>
+                          </button>
+                        ) : (
+                          <button className="action-button icon-action" type="button" title={t("Details")} aria-label={t("Details")} onClick={() => setEditing({ record })}>
+                            <NavIcon name="eye" />
+                            <span className="action-text">{t("Details")}</span>
+                          </button>
+                        )}
+                        {canEdit && (
                         <button
                           className="action-button icon-action delete"
                           type="button"
@@ -580,6 +594,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                           <NavIcon name="trash" />
                           <span className="action-text">{t("Delete")}</span>
                         </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -597,7 +612,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                 ? config.phrases.emptyHint
                 : t("Try another search or clear the filters.")}
             </p>
-            {records.length === 0 && (
+            {canEdit && records.length === 0 && (
               <button className="button button-secondary" type="button" onClick={() => setEditing({ record: null })}>
                 {t("Add the first one")}
               </button>
@@ -605,13 +620,14 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           </div>
         )}
       </div>
-      <p className="page-footnote">{t("Changes are saved right away. Anything can be undone from History.")}</p>
+      {canEdit && <p className="page-footnote">{t("Changes are saved right away. Anything can be undone from History.")}</p>}
 
       {editing && (
         <RecordEditor
           config={config}
           record={editing.record}
           records={records}
+          readOnly={!canEdit}
           onClose={() => setEditing(null)}
           onSaved={(message) => {
             setEditing(null);
