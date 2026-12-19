@@ -77,6 +77,13 @@ PR titles (they set the version and become the changelog line):
 - When the "PR title" check fails, fix the title (`gh pr edit <n> --title "..."`), or the branch name if the branch is the wrong kind; no new commit is needed.
 - Don't edit, close or merge the release-please PR ("chore(main): release X.Y.Z") unless asked: merging it publishes a release.
 
+## Project board
+
+Work is tracked on the GitHub project board linked to this repository (the repo's Projects tab). The board adds every new issue and PR from this repository on its own and moves it to Done when it is closed or merged, so don't add or move items by hand.
+
+- Record new ideas, bugs and to-dos as issues in this repository, labelled `enhancement` or `bug`. Things only Andrei can do outside the code (Vercel or Neon settings, production accounts, GitHub settings) get the `to do: Andrei` label and are assigned to him.
+- Before starting work, look for an open issue that covers it. When a PR finishes an issue, put `Closes #<n>` in the PR description so the merge closes it.
+
 ## Tests
 
 - A new feature comes with the tests it needs: a Vitest test in `tests/` for rules, calculations and API behaviour, a Playwright test in `e2e/` only for a flow a user clicks through that a unit test can't cover. Test what could break, not every line; a feature with no logic of its own (a label, a style, a link) needs none.
