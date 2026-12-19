@@ -410,16 +410,23 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
     }
     const number = String(table.id);
     const count = `${taken}/${table.capacity}`;
+    // Like the screen: the seat count only where it fits inside the table, and readable.
     if (shape === "round") {
-      const size = Math.max(6, Math.min(11, tableWidth * scale * 0.36));
+      const diameter = tableWidth * scale;
+      const withCount = diameter >= 24;
+      const size = Math.max(6, Math.min(11, diameter * (withCount ? 0.36 : 0.5)));
       const small = size * 0.62;
-      const block = size + small + 1;
+      // Digits are about 0.72 em tall: a lone number centres with its top 0.64 em above the middle.
+      const block = withCount ? size + small + 1 : size * 1.28;
       w.text(number, center.x - w.bold.widthOfTextAtSize(number, size) / 2, size, { font: w.bold, color: COLORS.forest, top: center.y + block / 2 });
-      w.text(count, center.x - w.regular.widthOfTextAtSize(count, small) / 2, small, { color: taken > Number(table.capacity) ? COLORS.coral : COLORS.muted, top: center.y + block / 2 - size - 1 });
+      if (withCount) {
+        w.text(count, center.x - w.regular.widthOfTextAtSize(count, small) / 2, small, { color: taken > Number(table.capacity) ? COLORS.coral : COLORS.muted, top: center.y + block / 2 - size - 1 });
+      }
     } else {
       const size = Math.max(6, Math.min(10, depth * scale * 0.6));
-      const label = `${number}  ${count}`;
-      w.text(label, center.x - w.bold.widthOfTextAtSize(label, size) / 2, size, { font: w.bold, color: COLORS.forest, top: center.y + size / 2 });
+      const full = `${number}  ${count}`;
+      const label = w.bold.widthOfTextAtSize(full, size) <= tableWidth * scale * 0.92 ? full : number;
+      w.text(label, center.x - w.bold.widthOfTextAtSize(label, size) / 2, size, { font: w.bold, color: COLORS.forest, top: center.y + size * 0.64 });
     }
   }
   w.y = top - height - 12;

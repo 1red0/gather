@@ -57,6 +57,8 @@ const kindName = (kind: string) => featureName({ kind, label: null });
 const ZOOMS = [1, 1.5, 2, 3, 4] as const;
 /** Table numbers never get smaller than this on screen, in pixels. */
 const MIN_LABEL_PX = 11;
+// Room kept around the walls for the size labels, in screen pixels.
+const DIMENSION_ROOM_PX = 30;
 const tableTitle = (table: ApiRecord) =>
   table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id });
 const fmt = (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
@@ -376,7 +378,15 @@ function RoomPlanView({
 
   // What the plan shows: the room, and anything left outside its walls.
   const bounds = planBounds(planTables, positions, features, room);
-  const margin = Math.max(1.2, Math.max(room.width, room.length) / 25);
+  // The margin holds the room's size labels: at least DIMENSION_ROOM_PX on screen, whatever the zoom.
+  const baseMargin = Math.max(1.2, Math.max(room.width, room.length) / 25);
+  const phone = typeof window !== "undefined" && window.innerWidth <= 860;
+  const fitHeight = Math.max(180, phone ? screenHeight - 150 : screenHeight * 0.62);
+  const fitWidthFor = (width: number, height: number) => Math.max(120, Math.min(canvasWidth || 320, (fitHeight * width) / height));
+  const contentWidth = bounds.right - bounds.left;
+  const contentHeight = bounds.bottom - bounds.top;
+  const roughPx = (fitWidthFor(contentWidth + baseMargin * 2, contentHeight + baseMargin * 2) * zoom) / (contentWidth + baseMargin * 2);
+  const margin = Math.max(baseMargin, DIMENSION_ROOM_PX / roughPx);
   const view = {
     x: bounds.left - margin,
     y: bounds.top - margin,
@@ -385,14 +395,15 @@ function RoomPlanView({
   };
   // 100% fits the whole plan in the box's width and most of the screen's height.
   // On a phone: the height left between the top bar and the tab bar.
-  const phone = typeof window !== "undefined" && window.innerWidth <= 860;
-  const fitHeight = Math.max(180, phone ? screenHeight - 150 : screenHeight * 0.62);
-  const fitWidth = Math.max(120, Math.min(canvasWidth || 320, (fitHeight * view.width) / view.height));
+  const fitWidth = fitWidthFor(view.width, view.height);
   const svgWidth = fitWidth * zoom;
   const pxPerMetre = svgWidth / view.width;
   const minLabel = MIN_LABEL_PX / pxPerMetre;
   const gridStep = Math.max(room.width, room.length) > 60 ? 5 : 1;
-  const dimensionSize = Math.max(0.42, 12 / pxPerMetre);
+  const dimensionSize = 12 / pxPerMetre;
+  // Size labels sit halfway between the walls and the plan's edge (or 1.2 em off the wall when the
+  // plan reaches further, with tables left outside).
+  const dimensionGap = Math.min(margin / 2, dimensionSize * 1.2);
   const clashCount = clashes.size + outside.size;
   const zoomIndex = ZOOMS.indexOf(zoom as (typeof ZOOMS)[number]);
 
@@ -663,14 +674,15 @@ function RoomPlanView({
             <rect className="room-floor" x={0} y={0} width={room.width} height={room.length} />
             <rect className="room-grid" x={0} y={0} width={room.width} height={room.length} fill="url(#room-grid)" pointerEvents="none" />
             <rect className="room-walls" x={0} y={0} width={room.width} height={room.length} vectorEffect="non-scaling-stroke" pointerEvents="none" />
-            <text className="room-dimension" x={room.width / 2} y={-dimensionSize * 0.9} textAnchor="middle" fontSize={dimensionSize}>{fmt(room.width)} m</text>
+            <text className="room-dimension" x={room.width / 2} y={-dimensionGap} textAnchor="middle" dominantBaseline="central" fontSize={dimensionSize}>{fmt(room.width)} m</text>
             <text
               className="room-dimension"
-              x={-dimensionSize * 0.9}
+              x={-dimensionGap}
               y={room.length / 2}
               textAnchor="middle"
+              dominantBaseline="central"
               fontSize={dimensionSize}
-              transform={`rotate(-90 ${-dimensionSize * 0.9} ${room.length / 2})`}
+              transform={`rotate(-90 ${-dimensionGap} ${room.length / 2})`}
             >
               {fmt(room.length)} m
             </text>
@@ -741,8 +753,23 @@ function RoomPlanView({
               ]
                 .filter(Boolean)
                 .join(" ");
+              // Labels: as big as the table allows, never under MIN_LABEL_PX on screen. The seat count
+              // shows only where it fits inside the table (it's in the panel and tooltip otherwise).
               // Long tables are shallow: number and seats side by side on one line.
-              const textSize = Math.max(minLabel, shape === "round" ? Math.min(0.62, width * 0.34) : Math.min(0.5, depth * 0.6));
+              const digits = String(table.id).length;
+              const countText = `${taken}/${capacity}`;
+              const roundTwoLines = shape === "round" && width * pxPerMetre >= 34;
+              const textSize =
+                shape === "round"
+                  ? Math.max(minLabel, Math.min(0.62, width * (roundTwoLines ? 0.34 : 0.5) / Math.max(1, digits * 0.6)))
+                  : Math.max(minLabel, Math.min(0.5, depth * 0.6));
+              // Text width, roughly: 0.6 em a character.
+              const longFitsCount = (digits + 0.7 + countText.length * 0.75) * 0.6 * textSize <= width * 0.92;
+              // Zoomed out, a small round table is drawn just big enough to hold its number.
+              const roundRadius = shape === "round" ? Math.max(width / 2, textSize * (0.42 + 0.3 * digits)) : 0;
+              // A label wider than its table gets a halo so it still reads over the outline.
+              const overflows =
+                shape === "round" ? false : digits * 0.6 * textSize > width * 0.9 || textSize > depth * 1.1;
               return (
                 <g
                   key={`table-${table.id}`}
@@ -764,22 +791,32 @@ function RoomPlanView({
                       <circle key={index} className={`room-chair${index < taken ? " is-taken" : ""}`} cx={chair.x} cy={chair.y} r={0.21} vectorEffect="non-scaling-stroke" />
                     ))}
                     {shape === "round" ? (
-                      <circle className="room-tabletop" r={width / 2} vectorEffect="non-scaling-stroke" />
+                      <circle className="room-tabletop" r={roundRadius} vectorEffect="non-scaling-stroke" />
                     ) : (
                       <rect className="room-tabletop" x={-width / 2} y={-depth / 2} width={width} height={depth} rx={0.08} vectorEffect="non-scaling-stroke" />
                     )}
                   </g>
                   {shape === "round" ? (
                     <>
-                      <text className="room-table-number" textAnchor="middle" y={width * pxPerMetre >= 34 ? -textSize * 0.12 : textSize * 0.35} fontSize={textSize}>{table.id}</text>
-                      {width * pxPerMetre >= 34 && (
-                        <text className="room-table-count" textAnchor="middle" y={textSize * 0.78} fontSize={textSize * 0.62}>{taken}/{capacity}</text>
+                      <text
+                        className="room-table-number"
+                        textAnchor="middle"
+                        dominantBaseline="central"
+                        y={roundTwoLines ? -textSize * 0.32 : 0}
+                        fontSize={textSize}
+                      >
+                        {table.id}
+                      </text>
+                      {roundTwoLines && (
+                        <text className="room-table-count" textAnchor="middle" dominantBaseline="central" y={textSize * 0.5} fontSize={textSize * 0.62}>{countText}</text>
                       )}
                     </>
                   ) : (
-                    <text className="room-table-label" textAnchor="middle" dominantBaseline="central" fontSize={textSize}>
+                    <text className={`room-table-label${overflows ? " has-halo" : ""}`} strokeWidth={overflows ? 3 / pxPerMetre : undefined} textAnchor="middle" dominantBaseline="central" fontSize={textSize}>
                       <tspan className="room-table-number">{table.id}</tspan>
-                      <tspan className="room-table-count" fontSize={textSize * 0.75} dx={textSize * 0.4}>{taken}/{capacity}</tspan>
+                      {longFitsCount && (
+                        <tspan className="room-table-count" fontSize={textSize * 0.75} dx={textSize * 0.4}>{countText}</tspan>
+                      )}
                     </text>
                   )}
                 </g>
