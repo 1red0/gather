@@ -163,7 +163,8 @@ export function RsvpForm() {
           setBringsPlusOne("no");
         }
         setMessage(loaded.message ?? "");
-        setEditing(!loaded.answered);
+        // Past the deadline the link only shows the answer; nothing to fill in.
+        setEditing(!loaded.answered && loaded.can_change);
       })
       .catch((loadError) => setError((loadError as Error).message));
   }, [token]);
@@ -219,6 +220,25 @@ export function RsvpForm() {
   // The answer deadline (30 days before the wedding), while it is still ahead.
   const respondBy =
     invitation.change_deadline && localToday() <= invitation.change_deadline ? invitation.change_deadline : null;
+
+  if (!invitation.answered && !invitation.can_change) {
+    // The respond-by date has passed without an answer: the couple takes it from here.
+    return (
+      <div className="rsvp-card">
+        <LanguageSwitch className="card-lang" />
+        <p className="eyebrow">{t("YOU'RE INVITED")}</p>
+        <h1>{invitation.guests.length > 1 ? t("Dear {names}", { names }) : t("Dear {name}", { name: names })}</h1>
+        <p className="inline-notice rsvp-locked">
+          {invitation.change_deadline
+            ? t("The last day to answer here was {date}. Please let the couple know whether you can come.", {
+                date: formatDate(invitation.change_deadline),
+              })
+            : t("The date to answer here has passed. Please let the couple know whether you can come.")}
+        </p>
+        <Places invitation={invitation} />
+      </div>
+    );
+  }
 
   if (!editing) {
     // Their answer as stored: coming (with menus) or not, per place when there are ceremonies.

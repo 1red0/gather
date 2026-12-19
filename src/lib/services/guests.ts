@@ -733,9 +733,9 @@ export interface Invitation {
   responded_at: number | null;
   /** The invitation has a yes or no answer (from the link or set by the couple). */
   answered: boolean;
-  /** Last day (YYYY-MM-DD) an answer can still be changed; null without an event date. */
+  /** Last day (YYYY-MM-DD) the link takes an answer; null without an event date. */
   change_deadline: string | null;
-  /** False once an answer exists and the deadline has passed. */
+  /** False once the deadline has passed: the link then only shows the answer the couple has. */
   can_change: boolean;
   /** When and where the party is: the same for every invitation. */
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
@@ -807,7 +807,7 @@ function guestEventView(event: EventDetails): Invitation["event"] {
   return { event_date, event_time, location_name, location_address, location_url };
 }
 
-/** Answers can be changed until this many days before the event. */
+/** The link takes answers (first ones and changes) until this many days before the event. */
 export const ANSWER_CHANGE_DAYS = 30;
 /** The wedding's time zone: the deadline ends at midnight there. */
 const EVENT_TIME_ZONE = "Europe/Bucharest";
@@ -817,7 +817,7 @@ export function eventToday(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: EVENT_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-/** The last day an answer may be changed: the event date minus ANSWER_CHANGE_DAYS. */
+/** The last day the link takes an answer: the event date minus ANSWER_CHANGE_DAYS. */
 export function answerChangeDeadline(eventDate: string | null): string | null {
   if (!eventDate) return null;
   const [year, month, day] = eventDate.split("-").map(Number);
@@ -844,7 +844,8 @@ async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invit
     responded_at: found.holder.rsvp_responded_at,
     answered,
     change_deadline: deadline,
-    can_change: !answered || deadline === null || eventToday() <= deadline,
+    // After the deadline only the couple changes answers, in the guest editor.
+    can_change: deadline === null || eventToday() <= deadline,
     event: guestEventView(event),
     places,
     ceremony_answers: Object.fromEntries(
@@ -916,7 +917,12 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     if (!found) return null;
     const invitation = await toInvitation(trx, found);
     if (!invitation.can_change) {
-      throw new HttpError(409, "Your answer can no longer be changed here. If something has changed, please let the couple know.");
+      throw new HttpError(
+        409,
+        invitation.answered
+          ? "Your answer can no longer be changed here. If something has changed, please let the couple know."
+          : "The date to answer here has passed. Please let the couple know whether you can come.",
+      );
     }
     if (response.plus_one && !invitation.plus_one_allowed) {
       throw new HttpError(422, "This invitation does not include a plus-one");

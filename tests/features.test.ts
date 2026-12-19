@@ -289,7 +289,7 @@ describe("RSVP links", () => {
     expect((await call("event", "GET")).body).toMatchObject({ event_time: "18:30", venue_id: null, location_name: null });
   });
 
-  it("lets guests change their answer until 30 days before the event", async () => {
+  it("takes answers on the link until 30 days before the event", async () => {
     const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
     const guest = await addGuest({ name: "Dan", plus_one: true, partner: { name: "Maria", menu_type: "standard" } });
     const { token } = (await call("rsvpLink", "POST", { params: { id: String(guest.id) } })).body as { token: string };
@@ -312,11 +312,16 @@ describe("RSVP links", () => {
     expect(late.status).toBe(409);
     expect((await open()).guests[0].rsvp_status).toBe("no");
 
-    // Someone who never answered can still answer late.
+    // Someone who never answered can't answer late either; the couple still can.
     const other = await addGuest({ name: "Late Larry" });
     const otherToken = (await call("rsvpLink", "POST", { params: { id: String(other.id) } })).body.token as string;
-    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body).toMatchObject({ answered: false, can_change: true });
-    expect((await call("publicRsvp", "POST", { params: { token: otherToken }, body: { status: "yes", menus: {} } })).status).toBe(200);
+    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body).toMatchObject({ answered: false, can_change: false });
+    const tooLate = await call("publicRsvp", "POST", { params: { token: otherToken }, body: { status: "yes", menus: {} } });
+    expect(tooLate.status).toBe(409);
+    expect(tooLate.body.detail).toMatch(/date to answer here has passed/);
+    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body.guests[0].rsvp_status).toBe("pending");
+    expect((await call("rsvp", "PATCH", { params: { id: String(other.id) }, body: { status: "yes" } })).status).toBe(200);
+    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body).toMatchObject({ answered: true, can_change: false });
   });
 
   it("gives no RSVP link to the bride, groom or godparents", async () => {

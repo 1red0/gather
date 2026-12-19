@@ -720,6 +720,10 @@ export const ro: Record<string, string> = {
   "Keep my answer": "Păstrez răspunsul",
   "Your answer can no longer be changed here. If something has changed, please let the couple know.":
     "Răspunsul nu mai poate fi schimbat aici. Dacă s-a schimbat ceva, vă rugăm să le spuneți mirilor.",
+  "The date to answer here has passed. Please let the couple know whether you can come.":
+    "Termenul pentru răspuns aici a trecut. Vă rugăm să le spuneți mirilor dacă veniți.",
+  "The last day to answer here was {date}. Please let the couple know whether you can come.":
+    "Ultima zi pentru răspuns aici a fost {date}. Vă rugăm să le spuneți mirilor dacă veniți.",
 
   // ---- Church and City Hall ------------------------------------------------------
   Restaurant: "Restaurant",
