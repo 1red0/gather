@@ -5,6 +5,14 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.13.0](https://github.com/1red0/gather/compare/v1.12.0...v1.13.0) (2026-12-19)
+
+
+### Features
+
+* **rsvp:** close the RSVP link after the respond-by date ([#104](https://github.com/1red0/gather/issues/104)) ([17d2228](https://github.com/1red0/gather/commit/17d222821553b715d8f5ba5a75b49ebdf444b2ccbf1361d48ef0178eaf243449))
+* **seating:** number tables yourself, with the wedding party table always table 1 ([#90](https://github.com/1red0/gather/issues/90)) ([fadee82](https://github.com/1red0/gather/commit/fadee82a1ae919bd4230cdca1624acc8dc131f2821c41dce1c44558549f5cac0))
+
 ## [1.12.0](https://github.com/1red0/gather/compare/v1.11.0...v1.12.0) (2026-12-19)
 
 
