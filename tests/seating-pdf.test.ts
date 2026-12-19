@@ -211,15 +211,17 @@ describe("seating plan PDF", () => {
     const input = plan();
     input.room = { saved: true, width: 20, length: 14, features: [] };
     const pages = await pageTexts(await buildSeatingPdf(input, fonts));
-    const eyebrows = ["FROM ABOVE", "AT THE TABLES", "STILL TO SEAT", "FIND A SEAT"];
+    const eyebrows = ["AT THE TABLES", "STILL TO SEAT", "FIND A SEAT"];
+    // The room plan sits on the first page, under the summary numbers.
     expect(pages[0]).toContain("Guests seated");
+    expect(pages[0]).toContain("Room plan");
     for (const eyebrow of eyebrows) {
       const index = pages.findIndex((page) => page.includes(eyebrow));
       expect(index).toBeGreaterThan(0);
       // The section heading is the first thing on its page.
       expect(pages[index].trimStart().startsWith(eyebrow)).toBe(true);
     }
-    expect(pages).toHaveLength(5);
+    expect(pages).toHaveLength(4);
   });
 
   it("moves a table card that does not fit whole to the next page", async () => {

@@ -166,9 +166,12 @@ export class PdfWriter {
   /**
    * Starts a section on a new page (it takes as many pages as it needs):
    * a small capitalised label above its title, as on the app's pages.
+   * `samePage` continues the current page instead (the seating plan's room
+   * plan, which sits under the summary on page 1).
    */
-  section(eyebrow: string, title: string) {
-    if (!this.atPageTop) this.newPage();
+  section(eyebrow: string, title: string, options: { samePage?: boolean } = {}) {
+    if (options.samePage) this.y -= 14;
+    else if (!this.atPageTop) this.newPage();
     this.text(eyebrow, MARGIN, 7.5, { font: this.bold, color: COLORS.clay });
     this.y -= 12;
     this.text(title, MARGIN, 14, { font: this.bold, color: COLORS.forest });

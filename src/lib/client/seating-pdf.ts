@@ -464,8 +464,8 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): 
   ]);
 
   if (input.room && input.tables.length) {
-    // The plan has a page of its own, as large as the page allows.
-    w.section(t("FROM ABOVE"), t("Room plan"));
+    // On the first page, under the summary, as large as the rest of the page allows.
+    w.section(t("FROM ABOVE"), t("Room plan"), { samePage: true });
     drawRoomPlan(w, input.tables, input.guests, input.room);
   }
 
