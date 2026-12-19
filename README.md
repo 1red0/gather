@@ -102,8 +102,9 @@ from their seats (round by default, the wedding party at a long table facing
 the room). Drag tables to move them (or use the arrow keys), turn long tables,
 switch a table between round and long, and drop guests from the list onto a
 table. Set the room's size and add the dance floor, stage, DJ, bar, buffet, cake
-table, photo corner, entrance or anything else, each with its own size and
-label. "Arrange tables" lays them out in even rows around what is in the room.
+table, candy bar, salt bar, gentlemen's corner, photo corner, entrance, walls
+(drawn without a name, to shape the room) or anything else, each with its own
+size and label. "Arrange tables" lays them out in even rows around what is in the room.
 Tables that touch each other or the dance floor, or stick out of the room, are
 marked. Every move is in the history and can be undone.
 

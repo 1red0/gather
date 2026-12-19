@@ -206,10 +206,20 @@ describe("room plan API", () => {
     expect((await call("feature", "PATCH", { params: { id }, body: { label: "" } })).body.feature.label).toBeNull();
   });
 
+  it("adds thin walls and the other room items", async () => {
+    // A wall is thin (down to 0.1 m) and has no name of its own.
+    const wall = await call("features", "POST", { body: { kind: "wall", x: 5, y: 5, width: 4, length: 0.1 } });
+    expect(wall.status).toBe(200);
+    expect(wall.body.feature).toMatchObject({ kind: "wall", label: null, width: 4, length: 0.1 });
+    for (const kind of ["candy_bar", "salt_bar", "gentlemens_corner"]) {
+      expect((await call("features", "POST", { body: { kind, x: 10, y: 10, width: 3, length: 1 } })).status, kind).toBe(200);
+    }
+  });
+
   it("checks room items", async () => {
     const bad = [
       { kind: "pool", x: 1, y: 1, width: 2, length: 2 },
-      { kind: "bar", x: 1, y: 1, width: 0.1, length: 2 },
+      { kind: "bar", x: 1, y: 1, width: 0.05, length: 2 },
       { kind: "bar", x: 1, y: 1, width: 2 },
       { kind: "bar", x: 1, y: 1, width: 2, length: 2, label: "x".repeat(61) },
       { kind: "bar", x: 1, y: 1, width: 2, length: 2, colour: "red" },
@@ -345,6 +355,7 @@ describe("room plan history in Romanian", () => {
       expect(translateSummary("Moved table 3 (Familia) on the room plan")).toBe("Masa 3 (Familia) a fost mutată pe planul sălii");
       expect(translateSummary('Added room item dance_floor')).toBe("Ring de dans: adăugat pe planul sălii");
       expect(translateSummary('Deleted room item other "Fântână"')).toBe("Fântână: scos de pe planul sălii");
+      expect(translateSummary("Added room item wall")).toBe("Perete: adăugat pe planul sălii");
       expect(translateSummary("Undid: Arranged 12 tables on the room plan")).toMatch(/Au fost aranjate 12 mese pe planul sălii$/);
     } finally {
       setCurrentLang("en");

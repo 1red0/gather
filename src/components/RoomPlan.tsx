@@ -22,6 +22,7 @@ import { choiceLabel } from "@/lib/client/resources";
 import {
   FEATURE_KINDS,
   FEATURE_SIZES,
+  isUnlabelled,
   SNAP,
   arrangeTables,
   chairOffsets,
@@ -690,7 +691,7 @@ function RoomPlanView({
               // and the panel); on an item too thin for any text, no label.
               const fitsChars = Math.floor((along * 0.94) / (fontSize * 0.56));
               const thick = (sideways ? across : deep) >= fontSize * 1.1;
-              const label = !thick || fitsChars < 2 ? "" : name.length <= fitsChars ? name : `${name.slice(0, Math.max(1, fitsChars - 1)).trimEnd()}…`;
+              const label = isUnlabelled(feature.kind) || !thick || fitsChars < 2 ? "" : name.length <= fitsChars ? name : `${name.slice(0, Math.max(1, fitsChars - 1)).trimEnd()}…`;
               const at = { x: feature.x, y: feature.y };
               return (
                 <g
@@ -1046,9 +1047,9 @@ function FeaturePanel({
     const changes: Partial<PlanFeature> = {};
     if (label.trim() !== (feature.label ?? "")) changes.label = label.trim() || null;
     const limit = Math.max(room.width, room.length);
-    const valid = (value: number) => Number.isFinite(value) && value >= 0.3 && value <= limit;
+    const valid = (value: number) => Number.isFinite(value) && value >= 0.1 && value <= limit;
     if (!valid(w) || !valid(l)) {
-      onInvalid(t("Sizes go from 0.3 m up to the room's size ({max} m).", { max: fmt(limit) }));
+      onInvalid(t("Sizes go from 0.1 m up to the room's size ({max} m).", { max: fmt(limit) }));
       setWidth(String(feature.width));
       setLength(String(feature.length));
     } else {
@@ -1076,10 +1077,12 @@ function FeaturePanel({
             ))}
           </select>
         </label>
+        {!isUnlabelled(feature.kind) && (
         <label>
           <span>{t("Label")}</span>
           <input value={label} maxLength={60} placeholder={kindName(feature.kind)} onChange={(event) => setLabel(event.target.value)} onBlur={submit} />
         </label>
+        )}
         <label>
           <span>{t("Width (m)")}</span>
           <input inputMode="decimal" value={width} onChange={(event) => setWidth(event.target.value)} onBlur={submit} />

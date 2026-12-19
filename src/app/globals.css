@@ -634,6 +634,10 @@ h1 { font-size: 38px; line-height: 1.1; }
 .kind-cake .room-feature-shape { fill: #f8e4e0; stroke: #dba497; }
 .kind-photo_corner .room-feature-shape { fill: #eef5d2; stroke: var(--leaf); }
 .kind-entrance .room-feature-shape { fill: #fff; stroke: var(--forest); stroke-dasharray: 4 3; }
+.kind-candy_bar .room-feature-shape { fill: #fbe6ef; stroke: #d48aa8; }
+.kind-salt_bar .room-feature-shape { fill: #eaeef0; stroke: #8f9ea6; }
+.kind-gentlemens_corner .room-feature-shape { fill: #ece3d6; stroke: #8b735c; }
+.kind-wall .room-feature-shape { fill: var(--forest); stroke: var(--forest); }
 .room-chair { fill: #fff; stroke: #aab6a6; stroke-width: 1.2; }
 .room-chair.is-taken { fill: var(--leaf); stroke: var(--leaf); }
 .room-tabletop { fill: #fff; stroke: var(--forest); stroke-width: 1.8; }

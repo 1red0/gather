@@ -245,7 +245,8 @@ export type TableUpdate = z.infer<typeof tableUpdateSchema>;
 export const MAX_ROOM_SIZE = 200;
 const roomSize = z.number().finite().min(3).max(MAX_ROOM_SIZE);
 const planCoordinate = z.number().finite().min(0).max(MAX_ROOM_SIZE);
-const featureSize = z.number().finite().min(0.3).max(MAX_ROOM_SIZE);
+// 0.1 m: a thin wall.
+const featureSize = z.number().finite().min(0.1).max(MAX_ROOM_SIZE);
 /** Any whole angle; stored as 0-359. */
 const rotation = z.number().int().min(-3600).max(3600).transform((value) => ((value % 360) + 360) % 360);
 
