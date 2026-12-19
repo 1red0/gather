@@ -23,6 +23,9 @@ const chromium = {
 /** The session the "setup" project signs in with, reused by every test. */
 export const STORAGE_STATE = "e2e/.auth/user.json";
 
+/** Tests that change data every other test relies on: see the "wedding-party" project. */
+const RUN_LAST = /wedding-party\.spec\.ts/;
+
 export default defineConfig({
   testDir: "e2e",
   outputDir: "e2e-results/output",
@@ -56,12 +59,22 @@ export default defineConfig({
     {
       name: "desktop-chrome",
       dependencies: ["seed"],
+      testIgnore: RUN_LAST,
       use: { ...chromium, storageState: STORAGE_STATE },
     },
     {
       name: "iphone-safari",
       dependencies: ["seed"],
+      testIgnore: RUN_LAST,
       use: { ...devices["iPhone 15"], storageState: STORAGE_STATE },
+    },
+    // Tests that change the shared mock wedding (the wedding party table)
+    // run once the others are done, so they don't pull it from under them.
+    {
+      name: "wedding-party",
+      testMatch: RUN_LAST,
+      dependencies: ["desktop-chrome", "iphone-safari"],
+      use: { ...chromium, storageState: STORAGE_STATE },
     },
   ],
   webServer: {

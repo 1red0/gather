@@ -64,6 +64,7 @@ const SERVER_PATTERNS: Array<[RegExp, string]> = [
   [/^Only one (.+) can be added$/, "Only one {1} can be added"],
   [/^Only one (.+) table is allowed$/, "Only one {1} table is allowed"],
   [/^A table has (\d+) to (\d+) seats$/, "A table has {1} to {2} seats"],
+  [/^The wedding party table needs at least (\d+) seats for the couple and godparents$/, "The wedding party table needs at least {1} seats for the couple and godparents"],
 ];
 
 /**

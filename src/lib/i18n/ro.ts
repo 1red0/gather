@@ -633,6 +633,8 @@ export const ro: Record<string, string> = {
   "Only one {1} can be added": "Se poate adăuga o singură dată: {1}",
   "Only one {1} table is allowed": "Este permisă o singură masă de tip {1}",
   "A table has {1} to {2} seats": "O masă are între {1} și {2} locuri",
+  "The wedding party table needs at least {1} seats for the couple and godparents": "Masa mirilor are nevoie de cel puțin {1} locuri pentru miri și nași",
+  "The couple and godparents sit at the wedding party table, so it stays one": "Mirii și nașii stau la masa mirilor, așa că rămâne masa mirilor",
   "This change conflicts with an existing record": "Modificarea intră în conflict cu o înregistrare existentă",
   "A referenced record does not exist": "O înregistrare legată nu există",
   "Internal server error": "Eroare de server",
