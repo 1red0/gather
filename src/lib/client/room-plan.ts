@@ -275,8 +275,13 @@ export function arrangeTables(tables: PlanTable[], room: Room, features: PlanFea
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) cells.push({ x: round(left + column * cell.x), y: round(top + row * cell.y) });
     }
+    // Cells only fill up: a size that found no free cell won't find one later either.
+    const noCellFor = new Set<string>();
     for (const table of others) {
-      const index = cells.findIndex((at) => fits(table, at));
+      const half = tableHalfExtent(table, 0);
+      const size = `${half.x}x${half.y}`;
+      const index = noCellFor.has(size) ? -1 : cells.findIndex((at) => fits(table, at));
+      if (index < 0) noCellFor.add(size);
       let spot: Point | null = null;
       if (index >= 0) [spot] = cells.splice(index, 1);
       place(table, spot ?? scan(table));

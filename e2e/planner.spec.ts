@@ -111,7 +111,7 @@ test("seating: the plan downloads as a PDF and a CSV", async ({ page }) => {
 
 test("room plan: a table is dragged across the room, a room item is added and labelled, and the plan exports", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Plan");
-  const created = await request.post("/api/v1/tables", { data: { table_type: "guests_8", name } });
+  const created = await request.post("/api/v1/tables", { data: { table_type: "guests", capacity: 8, name } });
   expect(created.ok(), await created.text()).toBeTruthy();
   const { id } = (await created.json()) as { id: number };
   const tableRow = async () => (await (await request.get(`/api/v1/tables/${id}`)).json()) as { plan_x: number | null; plan_y: number | null };

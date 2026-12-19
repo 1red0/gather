@@ -49,7 +49,7 @@ const history = async () => (await call("history", "GET")).body as Array<{ id: n
 const undo = (id: number) => call("undo", "POST", { params: { id: String(id) } });
 
 async function addTable(fields: Record<string, unknown> = {}) {
-  const result = await call("tables", "POST", { body: { table_type: "guests_10", ...fields } });
+  const result = await call("tables", "POST", { body: { table_type: "guests", capacity: 10, ...fields } });
   expect(result.status, JSON.stringify(result.body)).toBe(200);
   return result.body as { id: number };
 }
@@ -111,7 +111,7 @@ describe("room plan API", () => {
 
   it("arranges many tables in one change, and undoes them together", async () => {
     const a = await addTable();
-    const b = await addTable({ table_type: "guests_8" });
+    const b = await addTable({ table_type: "guests", capacity: 8 });
     const c = await addTable({ table_type: "wedding_party" });
     const result = await call("roomTables", "PUT", {
       body: { tables: [{ id: a.id, x: 3, y: 3 }, { id: b.id, x: 7, y: 3 }, { id: c.id, x: 10, y: 1.5, rotation: 0 }] },
