@@ -11,7 +11,7 @@ import { degrees } from "pdf-lib";
 import type { ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
-import { buildParties, childrenOf, describeChildMenus, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
+import { buildParties, childrenOf, describeChildMenus, menuCounts, seatsFor, tableNumber, tableTitle as seatingTableTitle, type Party } from "@/lib/client/seating";
 import { locale, t, tn } from "@/lib/i18n";
 
 import {
@@ -75,8 +75,7 @@ export function seatingSummary(tables: ApiRecord[], guests: ApiRecord[]) {
   return { seated, unseated };
 }
 
-const tableTitle = (table: ApiRecord) =>
-  table.name ? `${t("Table {id}", { id: table.id })} · ${clean(table.name)}` : t("Table {id}", { id: table.id });
+const tableTitle = (table: ApiRecord) => seatingTableTitle(table, table.name ? clean(String(table.name)) : null);
 
 const isVeg = (guest: ApiRecord) => guest.menu_type === "vegetarian";
 const isPending = (guest: ApiRecord) => guest.rsvp_status === "pending";
@@ -291,7 +290,7 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
 function drawGuestIndex(w: PdfWriter, seated: SeatedTable[]) {
   const collator = new Intl.Collator(locale());
   const entries = seated
-    .flatMap((entry) => entry.guests.map((guest) => ({ name: clean(guest.name), table: t("Table {id}", { id: entry.table.id }) })))
+    .flatMap((entry) => entry.guests.map((guest) => ({ name: clean(guest.name), table: t("Table {id}", { id: tableNumber(entry.table) }) })))
     .sort((a, b) => collator.compare(a.name, b.name));
   const flow = new ColumnFlow(w, { columns: 3, gap: 16, balanced: false });
   const size = 8.5;
@@ -426,7 +425,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
     } else {
       page.drawSvgPath(turnedRectPath(at, tableWidth, depth, rotation), { x: left, y: top, scale, color: fill, borderColor: stroke, borderWidth: 1 / scale });
     }
-    const number = String(table.id);
+    const number = String(tableNumber(table));
     const count = `${taken}/${table.capacity}`;
     // Like the screen: the seat count only where it fits inside the table, and readable.
     if (shape === "round") {

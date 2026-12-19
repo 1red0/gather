@@ -43,6 +43,8 @@ test("seating: a new wedding party table seats the couple and godparents", async
 
   await expect(weddingTable).toHaveCount(1);
   await expect(weddingTable.locator(".seat-count")).toHaveText("4/4");
+  // Always table 1.
+  await expect(weddingTable.locator(".seat-table-name")).toHaveText(ro("Table {id}", { id: 1 }));
   for (const name of party) {
     await expect(weddingTable).toContainText(name);
     await expect(unseated).not.toContainText(name);

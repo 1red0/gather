@@ -74,15 +74,23 @@ test("seating: a table is added, edited, deleted and brought back", async ({ pag
   await expect(card.locator(".seat-count")).toHaveText("0/12");
   await openTable(page, new RegExp(name));
 
-  // Edit its notes
+  // Edit its notes and its number: 1 is the wedding party table's
   const notes = `${name} lângă fereastră`;
+  // A number no other test (or browser) picks, from the unique name.
+  const number = 100 + ([...name].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 800, 0));
   await card.getByRole("button", { name: new RegExp(`^${ro("Edit")}: `) }).click();
   const editDialog = page.getByRole("dialog", { name: ro("Edit table") });
   await editDialog.getByLabel(new RegExp(`^${ro("Private notes")}`)).fill(notes);
+  const numberField = editDialog.getByLabel(new RegExp(`^${ro("Table number")}`));
+  await numberField.fill("1");
+  await editDialog.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(editDialog.getByRole("alert")).toContainText(ro("Table {1} is kept for the wedding party table").replace("{1}", "1"));
+  await numberField.fill(String(number));
   await editDialog.getByRole("button", { name: ro("Save changes") }).click();
   await expect(editDialog).toBeHidden();
   await expect(page.getByRole("status")).toContainText(ro("Table updated."));
   await expect(card).toContainText(notes);
+  await expect(card.locator(".seat-table-name")).toHaveText(`${ro("Table {id}", { id: number })} · ${name}`);
 
   // Delete: no confirmation box, the message offers Undo instead
   await card.getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) }).click();

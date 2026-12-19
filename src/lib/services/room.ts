@@ -6,7 +6,7 @@ import type { RoomFeatureRow, TableRow } from "@/lib/db/types";
 import type { RoomFeatureCreate, RoomFeatureUpdate, RoomSize, TablePlacement } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
-import { summarizeTables, type TableSummary } from "./tables";
+import { summarizeTables, tableLabel, type TableSummary } from "./tables";
 
 /*
  * The room plan: the room's size, the things in it (dance floor, stage, bar…)
@@ -95,7 +95,6 @@ export async function saveRoomSize(db: DB, size: RoomSize): Promise<WithChange<R
   });
 }
 
-const tableLabel = (table: { id: number; name: string | null }) => `table ${table.id}${table.name ? ` (${table.name})` : ""}`;
 
 /** Moves, turns or reshapes tables on the plan, as one change. */
 export async function placeTables(db: DB, input: TablePlacement): Promise<WithChange<{ tables: TableSummary[] }>> {

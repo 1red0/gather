@@ -123,7 +123,7 @@ describe("children CSV", () => {
   const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) => callRoute(routes[route], method, options);
 
   it("has one row per child, with the parents, their answer, table and menu", async () => {
-    const table = (await call("tables", "POST", { body: { table_type: "guests", name: "Roses" } })).body as { id: number };
+    const table = (await call("tables", "POST", { body: { table_type: "guests", name: "Roses" } })).body as { id: number; table_number: number };
     const base = { guest_side: "bride", guest_type: "friend", menu_type: "standard" };
     await call("guests", "POST", { body: { ...base, name: "Dan Ion", rsvp_status: "yes", table_id: table.id, children_menus: ["child", "vegetarian"], plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } } });
     await call("guests", "POST", { body: { ...base, name: "Ana Pop", children_menus: ["vegetarian"] } });
@@ -134,8 +134,8 @@ describe("children CSV", () => {
     const lines = (result.body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(lines).toEqual([
       "Parent,Partner,RSVP,Table,Child,Children in family,Menu",
-      `Dan Ion,Ioana Ion,Yes,${table.id} · Roses,1,2,Children's standard menu`,
-      `Dan Ion,Ioana Ion,Yes,${table.id} · Roses,2,2,Children's vegetarian menu`,
+      `Dan Ion,Ioana Ion,Yes,${table.table_number} · Roses,1,2,Children's standard menu`,
+      `Dan Ion,Ioana Ion,Yes,${table.table_number} · Roses,2,2,Children's vegetarian menu`,
       "Ana Pop,,Awaiting reply,,1,1,Children's vegetarian menu",
     ]);
   });

@@ -392,8 +392,8 @@ describe("exports", () => {
     expect(guests.status).toBe(200);
     const lines = (guests.body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(lines[0]).toBe("Name,Type,Side,RSVP,Menu,Table,Church,City Hall,Plus-one / partner,Children,Children's menus,Phone,Gift (RON),Notes,Guest's message");
-    expect(lines).toContain(`"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,,,,,200,,`.replace("1 · Roses", `${table.body.id} · Roses`));
-    expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.id} · Roses,,,,,,,,,`);
+    expect(lines).toContain(`"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,,,,,200,,`.replace("1 · Roses", `${table.body.table_number} · Roses`));
+    expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.table_number} · Roses,,,,,,,,,`);
 
     const seating = await call("exportSeating", "GET");
     expect((seating.body as string).split("\r\n")).toHaveLength(4); // header, 2 guests, final newline

@@ -5,7 +5,7 @@
  */
 import type { ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames, type ChildrenFamily } from "@/lib/client/children-report";
-import { countPeople, describePeople, placeHeadcounts, type ChildMenu, type PeopleCount, type Place } from "@/lib/client/seating";
+import { countPeople, describePeople, placeHeadcounts, tableTitleById, type ChildMenu, type PeopleCount, type Place } from "@/lib/client/seating";
 import { t, tn } from "@/lib/i18n";
 
 import { CONTENT_WIDTH, COLORS, MARGIN, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
@@ -36,8 +36,7 @@ function menuSummary(counts: Record<ChildMenu, number>): string {
 
 const tableLabel = (tables: ApiRecord[], id: number | null) => {
   if (id == null) return t("No table");
-  const table = tables.find((item) => item.id === id);
-  return table?.name ? `${t("Table {id}", { id })} · ${clean(table.name)}` : t("Table {id}", { id });
+  return tableTitleById(tables, id, (table) => (table.name ? clean(String(table.name)) : null));
 };
 
 // Column widths: parents, answer, table, children, menus.

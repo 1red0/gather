@@ -13,6 +13,7 @@ import {
   type FieldConfig,
   type ResourceConfig,
 } from "@/lib/client/resources";
+import { tableTitle } from "@/lib/client/seating";
 import { t, tServer } from "@/lib/i18n";
 
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
@@ -262,9 +263,12 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   function setValue(name: string, value: string | boolean) {
     setValues((current) => {
       const next = { ...current, [name]: value };
-      // Picking a table type suggests its usual number of seats.
+      // Picking a table type suggests its usual number of seats; the wedding
+      // party table is always table 1, and leaving it frees that number.
       if (config.key === "tables" && name === "table_type") {
         next.capacity = String(DEFAULT_TABLE_CAPACITY[String(value)] ?? current.capacity);
+        if (value === "wedding_party") next.table_number = "1";
+        else if (current.table_type === "wedding_party") next.table_number = "";
       }
       if (isGuests && name === "guest_type") {
         const nowCouple = isCouple(value);
@@ -284,7 +288,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
     if (field.name === "table_id") {
       return tables.map((table) => [
         String(table.id),
-        `${t("Table {id}", { id: table.id })}${table.name ? ` · ${table.name}` : ""} · ${t("{n} available", { n: table.available_seats })}`,
+        `${tableTitle(table)} · ${t("{n} available", { n: table.available_seats })}`,
       ]);
     }
     if (field.name === "guest_side" && isGuests) return sideChoices;
@@ -309,6 +313,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   }
 
   function isDisabled(field: FieldConfig): boolean {
+    if (config.key === "tables" && field.name === "table_number") return values.table_type === "wedding_party";
     if (isGuests && field.name === "guest_side") return couple;
     if (isGuests && field.name === "guest_type") return editing && isCouple(record?.guest_type);
     if (isGuests && field.name === "table_id") return special;

@@ -3,6 +3,19 @@ import { isSpecialGuest } from "@/lib/client/resources";
 import { t, tn } from "@/lib/i18n";
 
 /** Children coming with a guest: not on the list, but each takes a seat. */
+/** The number a table shows ("Table 3"), chosen by the couple; older records fall back to the id. */
+export const tableNumber = (table: { id: number; table_number?: unknown }): number => Number(table.table_number ?? table.id);
+
+/** "Table 3 · Roses", or "Table 3" for a table without a name. */
+export const tableTitle = (table: ApiRecord, name: string | null = table.name ? String(table.name) : null): string =>
+  name ? `${t("Table {id}", { id: tableNumber(table) })} · ${name}` : t("Table {id}", { id: tableNumber(table) });
+
+/** The title of the table with this id, as a guest's seat is shown. */
+export const tableTitleById = (tables: ApiRecord[], id: unknown, name?: (table: ApiRecord) => string | null): string => {
+  const table = tables.find((item) => item.id === Number(id));
+  return table ? tableTitle(table, name ? name(table) : undefined) : t("Table {id}", { id: String(id) });
+};
+
 export const childrenOf = (guest: ApiRecord): number => Number(guest.children_count ?? 0);
 /** Seats a guest takes: themselves and their children. */
 export const seatsOf = (guest: ApiRecord): number => 1 + childrenOf(guest);

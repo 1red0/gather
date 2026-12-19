@@ -6,7 +6,7 @@ import { useState, type CSSProperties } from "react";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { api, type ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
-import { countPeople, describeChildMenus, describePeople, menuCounts, placeHeadcounts, seatsFor, type PeopleCount, type Place } from "@/lib/client/seating";
+import { countPeople, describeChildMenus, describePeople, menuCounts, placeHeadcounts, seatsFor, tableTitle, tableTitleById, type PeopleCount, type Place } from "@/lib/client/seating";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { t, tn } from "@/lib/i18n";
 
@@ -144,7 +144,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
                 return (
                   <div className="seat-row" key={table.id}>
                     <div className="seat-label">
-                      <strong>{table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id })}</strong>
+                      <strong>{tableTitle(table)}</strong>
                       <span>{t("{available} available · {seated} / {capacity} assigned", { available, seated, capacity })}</span>
                     </div>
                     <div className="seat-track"><span style={bar(capacity ? Math.min(100, (seated / capacity) * 100) : 0)} /></div>
@@ -308,8 +308,7 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
   const report = buildChildrenReport(guests);
   const tableLabel = (id: number | null) => {
     if (id == null) return t("No table");
-    const table = tables.find((item) => item.id === id);
-    return table?.name ? `${t("Table {id}", { id })} · ${table.name}` : t("Table {id}", { id });
+    return tableTitleById(tables, id);
   };
   return (
     <section className="insight-panel children-panel">

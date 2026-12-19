@@ -78,10 +78,19 @@ export const DEFAULT_TABLE_CAPACITY: Record<TableType, number> = {
 export const TABLE_TYPE_ORDER: Record<TableType, number> = { wedding_party: 0, parents: 1, guests: 2 };
 
 /** Sorts tables the way every list shows them (see TABLE_TYPE_ORDER). */
-export function compareTables(a: { id: number; table_type?: unknown }, b: { id: number; table_type?: unknown }): number {
+export function compareTables(
+  a: { id: number; table_type?: unknown; table_number?: unknown },
+  b: { id: number; table_type?: unknown; table_number?: unknown },
+): number {
   const rank = (type: unknown) => TABLE_TYPE_ORDER[type as TableType] ?? TABLE_TYPE_ORDER.guests;
-  return rank(a.table_type) - rank(b.table_type) || a.id - b.id;
+  const number = (table: { id: number; table_number?: unknown }) => Number(table.table_number ?? table.id);
+  return rank(a.table_type) - rank(b.table_type) || number(a) - number(b) || a.id - b.id;
 }
+
+/** The wedding party table's number; no other table may take it. */
+export const WEDDING_PARTY_TABLE_NUMBER = 1;
+/** The highest table number allowed. */
+export const MAX_TABLE_NUMBER = 999;
 
 /** Table types of which only one may exist. */
 export const SINGLE_TABLE_TYPES: readonly TableType[] = ["parents", "wedding_party"];

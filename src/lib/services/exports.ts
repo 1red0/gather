@@ -49,7 +49,7 @@ async function loadAll(db: DB) {
 
 export async function guestListCsv(db: DB): Promise<string> {
   const { guests, tables } = await loadAll(db);
-  const tableName = new Map(tables.map((table) => [table.id, table.name ? `${table.id} · ${table.name}` : String(table.id)]));
+  const tableName = new Map(tables.map((table) => [table.id, table.name ? `${table.table_number} · ${table.name}` : String(table.table_number)]));
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
   const partnerOf = (guestId: number) => {
     const guest = byId.get(guestId)!;
@@ -84,7 +84,7 @@ export async function seatingCsv(db: DB): Promise<string> {
   for (const table of tables) {
     const seated = guests.filter((guest) => guest.table_id === table.id && guest.rsvp_status !== "no");
     for (const guest of seated) {
-      rows.push([table.id, table.name, label(table.table_type), guest.name, label(guest.menu_type), RSVP_LABEL[guest.rsvp_status], guest.children_count || "", childMenusCell(guest)]);
+      rows.push([table.table_number, table.name, label(table.table_type), guest.name, label(guest.menu_type), RSVP_LABEL[guest.rsvp_status], guest.children_count || "", childMenusCell(guest)]);
     }
   }
   return toCsv(["Table", "Table name", "Table type", "Guest", "Menu", "RSVP", "Children", "Children's menus"], rows);
@@ -95,7 +95,7 @@ const CHILD_MENU_LABEL: Record<string, string> = { child: "Children's standard m
 /** One row per child: their parents, the parents' answer, the table and the child's menu. */
 export async function childrenCsv(db: DB): Promise<string> {
   const { guests, tables } = await loadAll(db);
-  const tableName = new Map(tables.map((table) => [table.id, table.name ? `${table.id} · ${table.name}` : String(table.id)]));
+  const tableName = new Map(tables.map((table) => [table.id, table.name ? `${table.table_number} · ${table.name}` : String(table.table_number)]));
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
   const partnerOf = (guest: Guest) =>
     guest.partner_id !== null ? byId.get(guest.partner_id) : guests.find((other) => other.partner_id === guest.id);

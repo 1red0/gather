@@ -190,6 +190,15 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     description: "Keep the seating plan comfortable and easy to scan.",
     columns: [["id", "Table"], ["name", "Name"], ["table_type", "Type"], ["capacity", "Seats"], ["available_seats", "Available seats"]],
     fields: [
+      {
+        name: "table_number",
+        label: "Table number",
+        kind: "number",
+        integer: true,
+        min: 1,
+        max: 999,
+        hint: "Leave empty for the next free number. Table 1 is the wedding party table.",
+      },
       { name: "name", label: "Optional name" },
       { name: "table_type", label: "Table type", kind: "select", choices: enumChoices.table_type, default: "guests", required: true },
       { name: "capacity", label: "Seat capacity", kind: "number", integer: true, min: 2, max: 15, default: 10, required: true, hint: "From 2 to 15 seats" },

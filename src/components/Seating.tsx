@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { choiceLabel, resource } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
-import { buildParties, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
+import { buildParties, menuCounts, seatsFor, tableTitle, type Party } from "@/lib/client/seating";
 import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
@@ -28,8 +28,6 @@ function storedTablesView(): string | null {
   }
 }
 
-const tableTitle = (table: ApiRecord) =>
-  table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id });
 
 function PartyChip({
   party,
