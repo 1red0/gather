@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.15.0](https://github.com/1red0/gather/compare/v1.14.0...v1.15.0) (2026-12-19)
+
+
+### Features
+
+* **rsvp:** let each guest on an invitation answer and bring another plus-one ([#109](https://github.com/1red0/gather/issues/109)) ([31bae27](https://github.com/1red0/gather/commit/31bae27c95cf500eaf3984817b253b04fd18133bee60cb9bc11c2413cb60d712))
+
 ## [1.14.0](https://github.com/1red0/gather/compare/v1.13.0...v1.14.0) (2026-12-19)
 
 
