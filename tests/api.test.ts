@@ -128,6 +128,33 @@ describe("tables", () => {
     expect((await call("table", "PATCH", { params: { id }, body: { capacity: 16 } })).status).toBe(422);
   });
 
+  it("seats the couple and godparents at a new wedding party table, and keeps it one while they sit there", async () => {
+    const first = await weddingPartyTable();
+    const couple = await call("guests", "POST", {
+      body: { name: "Maria", guest_type: "bride", guest_side: "none", menu_type: "standard", plus_one: true, partner: { name: "Ion", menu_type: "standard" } },
+    });
+    expect(couple.status).toBe(200);
+    expect((await call("guests", "POST", { body: { name: "Nașa", guest_type: "godparent", guest_side: "bride", menu_type: "standard" } })).status).toBe(200);
+    const seatsOf = async () => (await listGuests()).filter((guest) => guest.guest_type !== "friend").map((guest) => guest.table_id);
+    expect(await seatsOf()).toEqual([first, first, first]);
+
+    // Deleted, the couple and godparents have no table; a new one seats them at once.
+    await call("table", "DELETE", { params: { id: String(first) } });
+    expect(await seatsOf()).toEqual([null, null, null]);
+    expect((await call("tables", "POST", { body: { table_type: "wedding_party", capacity: 2 } })).status).toBe(409);
+    const second = await weddingPartyTable();
+    expect(await seatsOf()).toEqual([second, second, second]);
+    expect((await call("table", "GET", { params: { id: String(second) } })).body).toMatchObject({ occupied: 3, available_seats: 1 });
+
+    // It can't stop being the wedding party table while they sit there.
+    expect((await call("table", "PATCH", { params: { id: String(second) }, body: { table_type: "guests" } })).status).toBe(409);
+    // Turning another table into it moves them there.
+    await call("table", "DELETE", { params: { id: String(second) } });
+    const other = await call("tables", "POST", { body: { table_type: "guests" } });
+    expect((await call("table", "PATCH", { params: { id: String(other.body.id) }, body: { table_type: "wedding_party", capacity: 5 } })).body).toMatchObject({ occupied: 3 });
+    expect(await seatsOf()).toEqual([other.body.id, other.body.id, other.body.id]);
+  });
+
   it("unassigns guests when their table is deleted", async () => {
     const table = await call("tables", "POST", { body: { table_type: "guests" } });
     const guest = await call("guests", "POST", {

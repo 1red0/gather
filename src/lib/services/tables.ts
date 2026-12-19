@@ -101,14 +101,39 @@ export async function listAvailableTables(db: DB, offset: number, limit: number)
 
 const tableLabel = (table: { id: number; name: string | null }) => `table ${table.id}${table.name ? ` (${table.name})` : ""}`;
 
+/** The couple and godparents: they always sit at the wedding party table. */
+const WEDDING_PARTY_GUESTS = ["bride", "groom", "godparent"] as const;
+
+/** The couple and godparents not yet seated at `tableId`, with the seats they need there. */
+async function weddingPartyGuests(db: Executor, tableId: number | null) {
+  let query = db.selectFrom("guests").select(["id", "table_id", "children_count"]).where("guest_type", "in", WEDDING_PARTY_GUESTS);
+  if (tableId !== null) query = query.where((eb) => eb.or([eb("table_id", "is", null), eb("table_id", "!=", tableId)]));
+  const guests = await query.execute();
+  return { refs: guests.map((guest) => ({ table: "guests" as const, id: guest.id })), seats: guests.reduce((sum, guest) => sum + 1 + guest.children_count, 0) };
+}
+
+/** Seats the couple and godparents at the wedding party table, refusing when they don't fit. */
+async function seatWeddingParty(db: Executor, table: TableRow, guestIds: number[], seats: number): Promise<void> {
+  if (guestIds.length === 0) return;
+  const needed = seats + (await countSeated(db, table.id));
+  if (needed > table.capacity) {
+    throw new HttpError(409, `The wedding party table needs at least ${needed} seats for the couple and godparents`);
+  }
+  await db.updateTable("guests").set({ table_id: table.id }).where("id", "in", guestIds).execute();
+}
+
 export async function createTable(db: DB, input: TableCreate): Promise<TableSummary> {
   return db.transaction().execute(async (trx) => {
     await ensureSingleTableType(trx, input.table_type);
-    return audited(trx, { action: "create", entity: "tables", refs: [] }, async () => {
+    // A new wedding party table seats the couple and godparents at once.
+    const party = input.table_type === "wedding_party" ? await weddingPartyGuests(trx, null) : { refs: [], seats: 0 };
+    return audited(trx, { action: "create", entity: "tables", refs: party.refs }, async () => {
       const table = await trx.insertInto("tables").values(input).returningAll().executeTakeFirstOrThrow();
+      await seatWeddingParty(trx, table, party.refs.map((ref) => ref.id), party.seats);
       return {
         result: (await summarizeTables(trx, [table]))[0],
         summary: `Added ${tableLabel(table)}`,
+        entityId: table.id,
         created: [{ table: "tables", id: table.id }],
       };
     });
@@ -127,12 +152,18 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
     if (capacity < (await countSeated(trx, id))) {
       throw new HttpError(409, "Table capacity cannot be less than its assigned guest count");
     }
+    if (table.table_type === "wedding_party" && targetType !== "wedding_party" && (await weddingPartyGuests(trx, null)).refs.length > 0) {
+      throw new HttpError(409, "The couple and godparents sit at the wedding party table, so it stays one");
+    }
+    // Becoming the wedding party table seats the couple and godparents there.
+    const party = targetType === "wedding_party" ? await weddingPartyGuests(trx, id) : { refs: [], seats: 0 };
 
     const patch: Partial<TableRow> = { table_type: targetType, capacity };
     if (changes.name !== undefined) patch.name = changes.name || null;
     if (changes.notes !== undefined) patch.notes = changes.notes;
-    return audited(trx, { action: "update", entity: "tables", refs: [{ table: "tables", id }] }, async () => {
+    return audited(trx, { action: "update", entity: "tables", refs: [{ table: "tables", id }, ...party.refs] }, async () => {
       const updated = await trx.updateTable("tables").set(patch).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
+      await seatWeddingParty(trx, updated, party.refs.map((ref) => ref.id), party.seats);
       return { result: (await summarizeTables(trx, [updated]))[0], summary: `Edited ${tableLabel(updated)}` };
     });
   });

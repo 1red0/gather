@@ -569,6 +569,23 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
     },
 
+    // The couple and godparents lost their seats when the wedding party table
+    // was deleted, and a new one didn't seat them. Seat them there now.
+    "2026_12_19_0002_seat_wedding_party": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        const table = await db.selectFrom("tables").select("id").where("table_type", "=", "wedding_party").executeTakeFirst();
+        if (!table) return;
+        await db
+          .updateTable("guests")
+          .set({ table_id: table.id })
+          .where("guest_type", "in", ["bride", "groom", "godparent"])
+          .where("table_id", "is", null)
+          .execute();
+      },
+      down: async () => {},
+    },
+
     "2026_12_18_0006_decor_categories": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
