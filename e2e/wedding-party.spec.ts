@@ -3,12 +3,16 @@ import { expect, test } from "@playwright/test";
 import { ro } from "./helpers";
 import { MOCK_COUPLE, MOCK_GODPARENTS } from "./mock-data";
 
+test.describe.configure({ mode: "serial" });
+
 /**
  * The couple and godparents always sit at the wedding party table. Deleting
- * it and adding a new one seats them there again at once.
+ * it and adding a new one seats them there again at once. It is always the
+ * first table, and the parents' table the second.
  *
- * It deletes the shared mock wedding party table, so it runs on its own after
- * the other tests (the "wedding-party" project in playwright.config.ts).
+ * These change the shared mock tables, so they run on their own after the
+ * other tests (the "wedding-party" project in playwright.config.ts), one
+ * after the other.
  */
 test("seating: a new wedding party table seats the couple and godparents", async ({ page }) => {
   const party = [MOCK_COUPLE.bride, MOCK_COUPLE.groom, MOCK_GODPARENTS.first, MOCK_GODPARENTS.second];
@@ -45,4 +49,24 @@ test("seating: a new wedding party table seats the couple and godparents", async
   }
   // They can't be moved off it.
   await expect(weddingTable.getByRole("button", { name: new RegExp(MOCK_COUPLE.bride) })).toBeDisabled();
+});
+
+test("seating: the wedding party table comes first and the parents' table second, even when added last", async ({ page }) => {
+  const tables = page.locator("article.seat-table");
+  await page.goto("/seating");
+  await expect(tables.first()).toContainText(ro("Wedding party"));
+
+  await expect(async () => {
+    await page.getByRole("button", { name: ro("Add table") }).click();
+    await expect(page.getByRole("dialog", { name: ro("Add table") })).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const addDialog = page.getByRole("dialog", { name: ro("Add table") });
+  await addDialog.getByLabel(new RegExp(`^${ro("Table type")}`)).selectOption("parents");
+  await addDialog.getByRole("button", { name: ro("Save details") }).click();
+  await expect(addDialog).toBeHidden();
+  await expect(page.getByRole("status")).toContainText(ro("Table added."));
+
+  await expect(tables.nth(0)).toContainText(ro("Wedding party"));
+  await expect(tables.nth(1)).toContainText(ro("Parents"));
+  await expect(tables.nth(2)).not.toContainText(ro("Parents"));
 });

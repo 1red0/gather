@@ -155,6 +155,16 @@ describe("tables", () => {
     expect(await seatsOf()).toEqual([other.body.id, other.body.id, other.body.id]);
   });
 
+  it("lists the wedding party table first and the parents' table second, even when added last", async () => {
+    const friends = (await call("tables", "POST", { body: { name: "Prieteni" } })).body.id;
+    const parents = (await call("tables", "POST", { body: { table_type: "parents" } })).body.id;
+    const colleagues = (await call("tables", "POST", { body: { name: "Colegi" } })).body.id;
+    const wedding = await weddingPartyTable();
+    const order = [wedding, parents, friends, colleagues];
+    expect(((await call("tables", "GET")).body as Array<{ id: number }>).map((table) => table.id)).toEqual(order);
+    expect(((await call("availableTables", "GET")).body as Array<{ id: number }>).map((table) => table.id)).toEqual(order);
+  });
+
   it("unassigns guests when their table is deleted", async () => {
     const table = await call("tables", "POST", { body: { table_type: "guests" } });
     const guest = await call("guests", "POST", {

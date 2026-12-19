@@ -9,6 +9,7 @@
  */
 import type { ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
+import { compareTables } from "@/lib/domain/enums";
 import { buildParties, childrenOf, describeChildMenus, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
 import { locale, t, tn } from "@/lib/i18n";
 
@@ -46,7 +47,7 @@ export function seatingSummary(tables: ApiRecord[], guests: ApiRecord[]) {
   const parties = buildParties(guests);
   const attending = (party: Party) => party.members.filter((member) => member.rsvp_status !== "no");
   const seated: SeatedTable[] = [...tables]
-    .sort((a, b) => a.id - b.id)
+    .sort(compareTables)
     .map((table) => ({
       table,
       title: tableTitle(table),

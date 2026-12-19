@@ -3,7 +3,7 @@ import { sql, type Kysely } from "kysely";
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { TableRow } from "@/lib/db/types";
-import { DEFAULT_TABLE_CAPACITY, SINGLE_TABLE_TYPES, type TableType } from "@/lib/domain/enums";
+import { DEFAULT_TABLE_CAPACITY, SINGLE_TABLE_TYPES, TABLE_TYPE_ORDER, type TableType } from "@/lib/domain/enums";
 import type { TableCreate, TableUpdate } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
@@ -30,6 +30,9 @@ export async function getTable(db: Executor, id: number): Promise<TableRow> {
 export async function tableExists(db: Executor, id: number): Promise<boolean> {
   return Boolean(await db.selectFrom("tables").select("id").where("id", "=", id).executeTakeFirst());
 }
+
+/** Orders tables as every list shows them: wedding party, parents, then the rest (TABLE_TYPE_ORDER). */
+export const tableTypeOrder = sql<number>`case table_type when 'wedding_party' then ${TABLE_TYPE_ORDER.wedding_party} when 'parents' then ${TABLE_TYPE_ORDER.parents} else ${TABLE_TYPE_ORDER.guests} end`;
 
 /** Seats the guests at a table take: each guest and the children they bring. */
 const seatsTaken = sql<number | string | null>`sum(1 + children_count)`;
@@ -73,7 +76,7 @@ export async function summarizeTables(db: Executor, tables: TableRow[]): Promise
 }
 
 export async function listTables(db: DB, offset: number, limit: number): Promise<TableSummary[]> {
-  const tables = await db.selectFrom("tables").selectAll().orderBy("id").offset(offset).limit(limit).execute();
+  const tables = await db.selectFrom("tables").selectAll().orderBy(tableTypeOrder).orderBy("id").offset(offset).limit(limit).execute();
   return summarizeTables(db, tables);
 }
 
@@ -92,6 +95,7 @@ export async function listAvailableTables(db: DB, offset: number, limit: number)
           .whereRef("guests.table_id", "=", "tables.id"),
       ),
     )
+    .orderBy(tableTypeOrder)
     .orderBy("tables.id")
     .offset(offset)
     .limit(limit)

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { choiceLabel, resource } from "@/lib/client/resources";
+import { compareTables } from "@/lib/domain/enums";
 import { buildParties, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
 import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
@@ -92,7 +93,7 @@ export function Seating() {
     Promise.all([listAll("/api/v1/tables"), listAll("/api/v1/guests")])
       .then(([loadedTables, loadedGuests]) => {
         if (cancelled) return;
-        setTables(loadedTables.sort((a, b) => a.id - b.id));
+        setTables(loadedTables.sort(compareTables));
         setGuests(loadedGuests);
       })
       .catch((error) => !cancelled && showToast(tServer((error as Error).message) || t("Could not load the seating plan."), true));

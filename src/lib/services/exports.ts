@@ -1,6 +1,7 @@
 import type { DB } from "@/lib/db";
 
 import { toGuest, type Guest } from "./guest-model";
+import { tableTypeOrder } from "./tables";
 
 /*
  * CSV downloads for vendors and spreadsheets. Cells that a spreadsheet would
@@ -41,7 +42,7 @@ const RSVP_LABEL: Record<string, string> = { yes: "Yes", no: "No", pending: "Awa
 async function loadAll(db: DB) {
   const [guestRows, tables] = await Promise.all([
     db.selectFrom("guests").selectAll().orderBy("name").execute(),
-    db.selectFrom("tables").selectAll().orderBy("id").execute(),
+    db.selectFrom("tables").selectAll().orderBy(tableTypeOrder).orderBy("id").execute(),
   ]);
   return { guests: guestRows.map(toGuest), tables };
 }

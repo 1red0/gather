@@ -65,6 +65,18 @@ export const DEFAULT_TABLE_CAPACITY: Record<TableType, number> = {
   wedding_party: 4,
 };
 
+/**
+ * Where each type of table comes in every list: the wedding party table
+ * first, then the parents' table, then guest tables in the order added.
+ */
+export const TABLE_TYPE_ORDER: Record<TableType, number> = { wedding_party: 0, parents: 1, guests: 2 };
+
+/** Sorts tables the way every list shows them (see TABLE_TYPE_ORDER). */
+export function compareTables(a: { id: number; table_type?: unknown }, b: { id: number; table_type?: unknown }): number {
+  const rank = (type: unknown) => TABLE_TYPE_ORDER[type as TableType] ?? TABLE_TYPE_ORDER.guests;
+  return rank(a.table_type) - rank(b.table_type) || a.id - b.id;
+}
+
 /** Table types of which only one may exist. */
 export const SINGLE_TABLE_TYPES: readonly TableType[] = ["parents", "wedding_party"];
 

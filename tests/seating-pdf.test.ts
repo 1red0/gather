@@ -114,6 +114,16 @@ describe("seating plan PDF", () => {
     expect(unseated.map((g) => g.name)).toEqual(["Elena Fără Masă"]);
   });
 
+  it("puts the wedding party table first and the parents' table second, whatever their numbers", () => {
+    const tables = [
+      record({ id: 2, name: "Prieteni", table_type: "guests", capacity: 10 }),
+      record({ id: 5, name: null, table_type: "parents", capacity: 4 }),
+      record({ id: 7, name: null, table_type: "wedding_party", capacity: 4 }),
+    ];
+    const guests = [guest(1, "Ana Mireasa", { table_id: 7, guest_type: "bride" }), guest(2, "Maria Mama", { table_id: 5 }), guest(3, "Dan Prieten", { table_id: 2 })];
+    expect(seatingSummary(tables, guests).seated.map((entry) => entry.table.id)).toEqual([7, 5, 2]);
+  });
+
   it("marks vegetarian menus and guests who have not replied", async () => {
     setCurrentLang("en");
     const text = (await pageTexts(await buildSeatingPdf(plan(), fonts))).join("\n");
