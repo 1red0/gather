@@ -1024,6 +1024,10 @@ export const ro: Record<string, string> = {
   "Table list": "Listă",
   "Room plan": "Planul sălii",
   "FROM ABOVE": "VĂZUT DE SUS",
+  "AT A GLANCE": "PE SCURT",
+  "Tables at a glance": "Mesele pe scurt",
+  "{taken}/{capacity} seats taken": "{taken}/{capacity} locuri ocupate",
+  "marked * in this plan": "marcați cu * în acest plan",
   "Could not load the room plan.": "Planul sălii nu a putut fi încărcat.",
   "Could not save the room plan.": "Planul sălii nu a putut fi salvat.",
   "{item} added to the room.": "{item}: adăugat în sală.",
@@ -1095,7 +1099,7 @@ export const ro: Record<string, string> = {
   "Drag a table with your finger to move it. Tap a table to see who sits there; to seat someone, tap them under Not seated first, then tap a table here.":
     "Trage o masă cu degetul ca s-o muți. Atinge o masă ca să vezi cine stă la ea; ca să așezi pe cineva, atinge-l întâi la Fără masă, apoi atinge o masă aici.",
   "Tap a table on the plan to seat them.": "Atinge o masă pe plan ca să-i așezi.",
-  "Filled chairs are taken seats. Table numbers match the cards below.": "Scaunele pline sunt locuri ocupate. Numerele meselor sunt cele de pe fișele de mai jos.",
+  "Filled chairs are taken seats. Table numbers match the table cards on the next pages.": "Scaunele pline sunt locuri ocupate. Numerele meselor sunt cele de pe fișele meselor din paginile următoare.",
   "Sizes go from 0.1 m up to the room's size ({max} m).": "Dimensiunile pot fi între 0,1 m și mărimea sălii ({max} m).",
   "Select a table to see who sits there.": "Alege o masă ca să vezi cine stă la ea.",
 };

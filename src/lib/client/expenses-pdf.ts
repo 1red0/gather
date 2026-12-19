@@ -208,7 +208,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   ]);
 
   // Venues
-  w.heading(t("ALL VENUES INCLUDED"), t("Venues"));
+  w.section(t("ALL VENUES INCLUDED"), t("Venues"));
   budget.table(
     [
       { header: t("Venue"), width: 0.36 },
@@ -241,7 +241,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   );
 
   // By category
-  w.heading(t("BY CATEGORY"), t("Cost breakdown"));
+  w.section(t("BY CATEGORY"), t("Cost breakdown"));
   const share = (amount: number) => (report.total > 0 ? `${Math.round((amount / report.total) * 100)}%` : "—");
   budget.table(
     [
@@ -257,7 +257,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   );
 
   // Payments
-  w.heading(t("WHAT IS OWED"), t("Payments"));
+  w.section(t("WHAT IS OWED"), t("Payments"));
   budget.table(
     [
       { header: t("Item"), width: 0.25 },
@@ -294,7 +294,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   );
 
   // Itemised
-  w.heading(t("ITEMIZED"), t("Cost details"));
+  w.section(t("ITEMIZED"), t("Cost details"));
   budget.table(
     [
       { header: t("Category"), width: 0.15 },

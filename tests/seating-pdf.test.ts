@@ -2,7 +2,9 @@
  * The seating plan PDF: it opens, shows every attending guest at their
  * table (plus-ones beside their guest), leaves out guests who declined,
  * lists who still has no table, follows the language, keeps Romanian
- * diacritics, and splits big plans and big tables over pages and columns.
+ * diacritics, starts each section on a new page, and moves a table card
+ * that does not fit whole to the next page (only a card taller than a page
+ * is split).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -99,12 +101,13 @@ describe("seating plan PDF", () => {
       "Elena Fără Masă *",
       "* nu a răspuns încă",
       "Invitații de la A la Z",
-      "Pagina 1 din 1",
+      "Pagina 1 din 3",
     ]) {
       expect(text).toContain(expected);
     }
-    // An empty table gets no card.
-    expect(text).not.toContain("Familia");
+    // An empty table gets no card, only its tile on the first page.
+    expect(count(text, "Masa 3 · Familia")).toBe(1);
+    expect(text).toContain("0/8 locuri ocupate");
   });
 
   it("draws the room plan with the room items and every table's number", async () => {
@@ -161,7 +164,7 @@ describe("seating plan PDF", () => {
     const bytes = await buildSeatingPdf(plan(), fonts);
     const text = (await pageTexts(bytes)).join("\n");
     expect((await PDFDocument.load(bytes)).getTitle()).toBe("Seating plan");
-    for (const expected of ["Seating plan", "Guests seated", "Tables in use", "2 of 3", "Table 1 · Prezidiu", "Without a table (1)", "Guests A to Z", "Page 1 of 1"]) {
+    for (const expected of ["Seating plan", "Guests seated", "Tables in use", "2 of 3", "Table 1 · Prezidiu", "Without a table (1)", "Guests A to Z", "Page 1 of 3"]) {
       expect(text).toContain(expected);
     }
     expect(text).not.toContain("Masa");
@@ -171,7 +174,7 @@ describe("seating plan PDF", () => {
     setCurrentLang("en");
     const none = (await pageTexts(await buildSeatingPdf({ tables: [], guests: [], generatedOn: "2026-12-17" }, fonts))).join("\n");
     expect(none).toContain("No tables yet");
-    expect(none).toContain("Everyone who is coming has a seat.");
+    expect(none).not.toContain("Without a table (");
     expect(none).not.toContain("Guests A to Z");
 
     const unseated = plan().guests.map((g) => ({ ...g, table_id: null }));
@@ -181,8 +184,9 @@ describe("seating plan PDF", () => {
 
     const all = plan().guests.filter((g) => g.id !== 7);
     const everyone = (await pageTexts(await buildSeatingPdf({ ...plan(), guests: all }, fonts))).join("\n");
-    expect(everyone).toContain("Without a table (0)");
-    expect(everyone).toContain("Everyone who is coming has a seat.");
+    // Nobody left to seat: no "without a table" list at all.
+    expect(everyone).not.toContain("Without a table (");
+    expect(everyone).not.toContain("STILL TO SEAT");
   });
 
   it("spreads a big plan over numbered pages with every guest once per section", async () => {
@@ -202,6 +206,46 @@ describe("seating plan PDF", () => {
     for (const name of ["Guest001", "Guest150", "Guest300"]) expect(count(all, name)).toBe(2);
     expect(all).toContain("Table 30 · T30");
     expect(all).toContain("30 of 30");
+  });
+
+  it("starts every section on a page of its own", async () => {
+    setCurrentLang("en");
+    const input = plan();
+    input.room = { saved: true, width: 20, length: 14, features: [] };
+    const pages = await pageTexts(await buildSeatingPdf(input, fonts));
+    // The first page: summary, menus, tables at a glance and who has no table yet.
+    for (const expected of ["Guests seated", "Vegetarian menus", "Tables at a glance", "Table 3 · Familia", "0/8 seats taken", "STILL TO SEAT", "Elena Fără Masă *"]) {
+      expect(pages[0]).toContain(expected);
+    }
+    // Then the room plan, the table cards and the A–Z list, each starting a page.
+    const eyebrows = ["FROM ABOVE", "AT THE TABLES", "FIND A SEAT"];
+    eyebrows.forEach((eyebrow, number) => {
+      const index = pages.findIndex((page) => page.includes(eyebrow));
+      expect(index).toBe(number + 1);
+      // The section heading is the first thing on its page.
+      expect(pages[index].trimStart().startsWith(eyebrow)).toBe(true);
+    });
+    expect(pages).toHaveLength(4);
+  });
+
+  it("moves a table card that does not fit whole to the next page", async () => {
+    setCurrentLang("en");
+    const tables = Array.from({ length: 30 }, (_, index) => record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }));
+    const guests = Array.from({ length: 300 }, (_, index) =>
+      guest(index + 1, `Guest${String(index + 1).padStart(3, "0")}`, { table_id: (index % 30) + 1 }),
+    );
+    const pages = await pageTexts(await buildSeatingPdf({ tables, guests, generatedOn: "2026-12-17" }, fonts));
+    const all = pages.join("\n");
+    expect(all).not.toContain("(continued)");
+    for (const table of tables) {
+      // Page 1 has the tiles; the cards come after.
+      const cardPage = pages.slice(1).find((page) => page.includes(`Table ${table.id} · T${table.id}\n`));
+      expect(cardPage).toBeDefined();
+      // Every guest of the table is on the same page as its title.
+      guests
+        .filter((entry) => entry.table_id === table.id)
+        .forEach((entry) => expect(cardPage).toContain(String(entry.name)));
+    }
   });
 
   it("splits a table too long for one column, repeating its title", async () => {

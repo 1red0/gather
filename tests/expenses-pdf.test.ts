@@ -197,7 +197,19 @@ describe("budget PDF", () => {
     const all = pages.join("\n");
     expect(all.match(/Decor item 120\b/g)).toHaveLength(2);
     // Continued tables repeat their header on the next page.
-    expect(pages.slice(1).every((page) => page.includes("Item"))).toBe(true);
+    expect(pages.filter((page) => page.includes("Decor item")).every((page) => page.includes("Item"))).toBe(true);
+  });
+
+  it("starts every section on a page of its own, after the totals", async () => {
+    setCurrentLang("en");
+    const pages = await pageTexts(await buildExpensesPdf(input(plannerData()), fonts));
+    expect(pages[0]).toContain("Estimated total");
+    const starts = ["ALL VENUES INCLUDED", "BY CATEGORY", "WHAT IS OWED", "ITEMIZED"].map((eyebrow) => {
+      const index = pages.findIndex((page) => page.includes(eyebrow));
+      expect(pages[index].trimStart().startsWith(eyebrow)).toBe(true);
+      return index;
+    });
+    expect(starts).toEqual([1, 2, 3, 4]);
   });
 
   it("does not fail on characters the font lacks or on very long words", async () => {

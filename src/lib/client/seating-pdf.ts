@@ -33,7 +33,6 @@ import {
   CONTENT_WIDTH,
   COLORS,
   MARGIN,
-  PAGE_HEIGHT,
   clean,
   createPdf,
   hex,
@@ -134,9 +133,6 @@ class ColumnFlow {
     return this.ys[this.column] === this.top;
   }
 
-  /** Room in an empty column of a new page. */
-  static readonly pageHeight = PAGE_HEIGHT - MARGIN - CONTENT_BOTTOM;
-
   /** Balanced: moves to the column with the most room left. */
   pick() {
     if (!this.options.balanced) return;
@@ -209,21 +205,15 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       const whole = head + sum(start, rows.length) + CARD.padBottom + CARD.footer;
       let end = rows.length;
       if (whole > flow.space) {
-        // Keep the card in one piece when it fits on a new page.
-        if (!flow.atTop && whole <= ColumnFlow.pageHeight) {
+        // A card that does not fit moves whole to a new page, never split or beside it.
+        if (!flow.atTop) {
           flow.newPage();
           continue;
         }
-        // Otherwise split it, keeping at least one guest with the footer.
+        // Only a card taller than a whole column is split, keeping at least one guest with the footer.
         end = start;
         while (end < rows.length - 1 && head + sum(start, end + 1) + CARD.padBottom <= flow.space) end++;
-        if (end === start) {
-          if (!flow.atTop) {
-            flow.next();
-            continue;
-          }
-          end = start + 1;
-        }
+        end = Math.max(end, start + 1);
       }
       const last = end === rows.length;
       const height = head + sum(start, end) + CARD.padBottom + (last ? CARD.footer : 0);
@@ -453,12 +443,37 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
     }
   }
   w.y = top - height - 12;
-  w.text(t("Filled chairs are taken seats. Table numbers match the cards below."), MARGIN, 7.5, { color: COLORS.muted });
+  w.text(t("Filled chairs are taken seats. Table numbers match the table cards on the next pages."), MARGIN, 7.5, { color: COLORS.muted });
   w.y -= 16;
 }
 
-/** Room the plan needs below its heading, or it goes on a new page. */
-const PLAN_MIN_SPACE = 360;
+/** Every table as a small tile (its colour, title and seats taken), four to a row, for the first page. */
+function drawTableOverview(w: PdfWriter, tables: ApiRecord[], seated: SeatedTable[]) {
+  const columns = 4;
+  const gap = 8;
+  const height = 34;
+  const width = (CONTENT_WIDTH - gap * (columns - 1)) / columns;
+  const taken = new Map(seated.map((entry) => [entry.table.id, seatsFor(entry.guests)]));
+  [...tables].sort(compareTables).forEach((table, index) => {
+    const column = index % columns;
+    if (column === 0) {
+      if (index > 0) w.y -= height + gap;
+      w.ensure(height);
+    }
+    const x = MARGIN + column * (width + gap);
+    const special = TABLE_TYPE_COLORS[String(table.table_type)];
+    const seats = taken.get(table.id) ?? 0;
+    const capacity = Number(table.capacity);
+    w.page.drawRectangle({ x, y: w.y - height, width, height, color: COLORS.soft, borderColor: COLORS.line, borderWidth: 0.5 });
+    w.page.drawRectangle({ x, y: w.y - height, width: 3, height, color: special ? hex(special.stroke) : COLORS.forest });
+    w.text(w.wrap(tableTitle(table), w.bold, 8.5, width - 16)[0], x + 9, 8.5, { font: w.bold, top: w.y - 7 });
+    w.text(t("{taken}/{capacity} seats taken", { taken: seats, capacity }), x + 9, 7.5, {
+      color: seats > capacity ? COLORS.coral : COLORS.muted,
+      top: w.y - 21,
+    });
+  });
+  w.y -= height + gap;
+}
 
 const formatMetres = (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
 
@@ -482,38 +497,44 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): 
     { label: t("Without a table"), value: String(unseated.length), note: t("Coming or not replied yet") },
   ]);
 
+  // The first page: the summary, the menus, every table at a glance and who still has no table.
+  const coming = [...seatedGuests, ...unseated];
+  const counts = menuCounts(coming);
+  const pending = coming.filter(isPending).length;
+  w.stats([
+    { label: t("Standard menus"), value: String(counts.standard) },
+    { label: t("Vegetarian menus"), value: String(counts.vegetarian) },
+    { label: t("Children's menus"), value: String(counts.child + counts.childVegetarian) },
+    { label: t("Awaiting reply"), value: String(pending), note: pending ? t("marked * in this plan") : undefined },
+  ]);
+  if (input.tables.length) {
+    w.section(t("AT A GLANCE"), t("Tables at a glance"), { samePage: true });
+    drawTableOverview(w, input.tables, seated);
+  }
+  if (unseated.length) {
+    w.section(t("STILL TO SEAT"), `${t("Without a table")} (${unseated.length})`, { samePage: true });
+    w.paragraph(unseated.map((guest) => `${nameWithChildren(guest)}${isPending(guest) ? " *" : ""}`).join(", "), 9, COLORS.ink);
+  }
+
   if (input.room && input.tables.length) {
-    // The plan gets the full page width; it moves to a new page unless that fits here.
-    const room = roomFor(input.room, input.tables as unknown as PlanTable[]);
-    const fullHeight = Math.min(PAGE_HEIGHT - MARGIN - CONTENT_BOTTOM - 110, (room.length * (CONTENT_WIDTH - 28)) / room.width);
-    w.heading(t("FROM ABOVE"), t("Room plan"), Math.max(PLAN_MIN_SPACE, fullHeight + 90));
+    // A page of its own, as large as the page allows.
+    w.section(t("FROM ABOVE"), t("Room plan"));
     drawRoomPlan(w, input.tables, input.guests, input.room);
   }
 
-  w.heading(t("AT THE TABLES"), t("Tables"));
-  if (!input.tables.length) {
-    w.paragraph(t("No tables yet"), 9);
-  } else if (!seated.length) {
-    w.paragraph(t("No one is seated yet."), 9);
-  } else {
+  w.section(t("AT THE TABLES"), t("Tables"));
+  if (seated.length) {
     drawTableCards(w, seated);
+  } else {
+    w.paragraph(input.tables.length ? t("No one is seated yet.") : t("No tables yet"), 9);
   }
-  if ([...seatedGuests, ...unseated].some(isPending)) {
+  if (coming.some(isPending)) {
     w.y -= 2;
     w.paragraph(`* ${t("has not replied yet")}`, 7.5);
   }
 
-  w.heading(t("STILL TO SEAT"), `${t("Without a table")} (${unseated.length})`, 60);
-  w.paragraph(
-    unseated.length
-      ? unseated.map((guest) => `${nameWithChildren(guest)}${isPending(guest) ? " *" : ""}`).join(", ")
-      : t("Everyone who is coming has a seat."),
-    9,
-    unseated.length ? COLORS.ink : COLORS.muted,
-  );
-
   if (seatedGuests.length) {
-    w.heading(t("FIND A SEAT"), t("Guests A to Z"));
+    w.section(t("FIND A SEAT"), t("Guests A to Z"));
     drawGuestIndex(w, seated);
   }
 

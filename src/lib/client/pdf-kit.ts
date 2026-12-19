@@ -94,7 +94,15 @@ export async function createPdf(title: string, fonts: PdfFonts) {
   return new PdfWriter(doc, regular, bold);
 }
 
-/** Lays out pages top to bottom, starting a new page when one is full. */
+/** Room on an empty page, between the top margin and the footer. */
+export const PAGE_SPACE = PAGE_HEIGHT - MARGIN - CONTENT_BOTTOM;
+
+/**
+ * Lays out pages top to bottom. Each section starts on a new page, and a
+ * block (a paragraph, a row, a card) that does not fit in the room left moves
+ * whole to the next page instead of being split; only a block taller than a
+ * whole page is split.
+ */
 export class PdfWriter {
   page!: PDFPage;
   y = 0;
@@ -112,9 +120,14 @@ export class PdfWriter {
     this.y = PAGE_HEIGHT - MARGIN;
   }
 
-  /** Starts a new page unless `height` more points fit on this one. */
+  /** Nothing has been drawn on this page yet. */
+  get atPageTop() {
+    return this.y >= PAGE_HEIGHT - MARGIN - 0.01;
+  }
+
+  /** Starts a new page unless `height` more points fit on this one (or it is still empty). */
   ensure(height: number) {
-    if (this.y - height < CONTENT_BOTTOM) this.newPage();
+    if (this.y - height < CONTENT_BOTTOM && !this.atPageTop) this.newPage();
   }
 
   /** Text whose top sits at `top` (default: the current line). */
@@ -138,22 +151,41 @@ export class PdfWriter {
     return wrapText(value, font, size, width);
   }
 
+  /** Wrapped text; it moves whole to the next page when it does not fit here but fits on a page. */
   paragraph(value: string, size = 9, color = COLORS.muted, font = this.regular) {
-    for (const line of this.wrap(value, font, size, CONTENT_WIDTH)) {
+    const lines = this.wrap(value, font, size, CONTENT_WIDTH);
+    const height = lines.length * (size + 3);
+    if (height <= PAGE_SPACE) this.ensure(height);
+    for (const line of lines) {
       this.ensure(size + 3);
       this.text(line, MARGIN, size, { color, font });
       this.y -= size + 3;
     }
   }
 
-  /** A small capitalised label above a section title, as on the app's pages. */
-  heading(eyebrow: string, title: string, keepWith = 80) {
-    this.ensure(keepWith);
+  /**
+   * Starts a section on a new page (it takes as many pages as it needs): a
+   * small capitalised label above a large title and a line, so the section
+   * reads as the page's own heading. `samePage` continues the current page
+   * instead, with a smaller title (the seating plan's first page).
+   */
+  section(eyebrow: string, title: string, options: { samePage?: boolean } = {}) {
+    if (options.samePage) {
+      this.ensure(90);
+      if (!this.atPageTop) this.y -= 10;
+      this.text(eyebrow, MARGIN, 7.5, { font: this.bold, color: COLORS.clay });
+      this.y -= 12;
+      this.text(title, MARGIN, 14, { font: this.bold, color: COLORS.forest });
+      this.y -= 22;
+      return;
+    }
+    if (!this.atPageTop) this.newPage();
+    this.text(eyebrow, MARGIN, 8, { font: this.bold, color: COLORS.clay });
     this.y -= 14;
-    this.text(eyebrow, MARGIN, 7.5, { font: this.bold, color: COLORS.clay });
-    this.y -= 12;
-    this.text(title, MARGIN, 14, { font: this.bold, color: COLORS.forest });
-    this.y -= 22;
+    this.text(title, MARGIN, 20, { font: this.bold, color: COLORS.forest });
+    this.y -= 28;
+    this.rule(1.5, COLORS.forest);
+    this.y -= 14;
   }
 
   /** "GATHER" and the date, the document's title, then a few lines under it. */

@@ -88,7 +88,7 @@ const PLACE_COLUMNS = [120, 110, 110, 85] as const;
 
 /** How many people come to each place, children included. */
 function drawPlaces(w: PdfWriter, guests: ApiRecord[]) {
-  w.heading(t("HEAD COUNT"), t("Who comes where"), 110);
+  w.section(t("HEAD COUNT"), t("Who comes where"));
   const labels = [t("Place"), t("Coming"), t("Awaiting reply"), t("Not coming"), t("Invited")];
   const cell = (people: PeopleCount) => (people.children ? `${people.total} (${describePeople(people)})` : String(people.total));
   const row = (cells: string[], header: boolean) => {
@@ -128,12 +128,12 @@ export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfFonts)
 
   drawPlaces(w, input.guests);
 
-  w.heading(t("MENUS"), t("Children's menus"), 60);
+  w.section(t("MENUS"), t("Children's menus"));
   w.paragraph(`${t("Coming")}: ${menuSummary(report.menus)}`, 9, COLORS.ink);
   if (report.awaiting) w.paragraph(`${t("Awaiting reply")}: ${menuSummary(report.awaitingMenus)}`, 9, COLORS.muted);
   w.paragraph(t("Children don't get drinks."), 8);
 
-  w.heading(t("FAMILIES"), t("Children per invitation"));
+  w.section(t("FAMILIES"), t("Children per invitation"));
   if (!report.families.length) {
     w.paragraph(t("No guest is bringing children."), 9);
   } else {
