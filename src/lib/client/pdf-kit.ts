@@ -3,8 +3,8 @@
  * the embedded DejaVu fonts (so Romanian diacritics print in every viewer),
  * the title block, numbered footers and the browser download.
  *
- * The budget PDF (expenses-pdf.ts) predates this module and still carries its
- * own copy of these constants; new exports should build on this one.
+ * Every PDF export (budget, seating plan, children report) builds on this
+ * module; add shared pieces here rather than to one export.
  */
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
