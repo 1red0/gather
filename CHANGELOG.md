@@ -5,6 +5,19 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.14.0](https://github.com/1red0/gather/compare/v1.13.0...v1.14.0) (2026-12-19)
+
+
+### Features
+
+* **pdf:** start each PDF section on a new page and keep items whole ([#106](https://github.com/1red0/gather/issues/106)) ([ec10764](https://github.com/1red0/gather/commit/ec10764b4c721d9a31901f98673d6e1822ce45eeed4043c21d7ea968048b4461))
+* **seating:** add walls, candy bar, salt bar and gentlemen's corner to the room plan ([#105](https://github.com/1red0/gather/issues/105)) ([456c8e7](https://github.com/1red0/gather/commit/456c8e7635cf22a6b789f238e4e6013e2b7ae35fb8829b71b99fa1769a11aa8b))
+
+
+### Bug fixes
+
+* keep export buttons the same size while the PDF is made ([#108](https://github.com/1red0/gather/issues/108)) ([e73309f](https://github.com/1red0/gather/commit/e73309f053125dfd130585bb090c3413de8a8285b1e5e435fcf37da9f3cf0db1))
+
 ## [1.13.0](https://github.com/1red0/gather/compare/v1.12.0...v1.13.0) (2026-12-19)
 
 
