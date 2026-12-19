@@ -13,6 +13,7 @@ import {
   type MouseEvent,
   type PointerEvent,
   type RefObject,
+  type ReactNode,
   type SetStateAction,
 } from "react";
 
@@ -674,18 +675,8 @@ function RoomPlanView({
             <rect className="room-floor" x={0} y={0} width={room.width} height={room.length} />
             <rect className="room-grid" x={0} y={0} width={room.width} height={room.length} fill="url(#room-grid)" pointerEvents="none" />
             <rect className="room-walls" x={0} y={0} width={room.width} height={room.length} vectorEffect="non-scaling-stroke" pointerEvents="none" />
-            <text className="room-dimension" x={room.width / 2} y={-dimensionGap} textAnchor="middle" dominantBaseline="central" fontSize={dimensionSize}>{fmt(room.width)} m</text>
-            <text
-              className="room-dimension"
-              x={-dimensionGap}
-              y={room.length / 2}
-              textAnchor="middle"
-              dominantBaseline="central"
-              fontSize={dimensionSize}
-              transform={`rotate(-90 ${-dimensionGap} ${room.length / 2})`}
-            >
-              {fmt(room.length)} m
-            </text>
+            <PlanText className="room-dimension" x={room.width / 2} y={-dimensionGap} size={dimensionSize}>{`${fmt(room.width)} m`}</PlanText>
+            <PlanText className="room-dimension" x={-dimensionGap} y={room.length / 2} size={dimensionSize} rotate={-90}>{`${fmt(room.length)} m`}</PlanText>
 
             {features.map((feature) => {
               const selected = selection?.type === "feature" && selection.id === feature.id;
@@ -695,7 +686,13 @@ function RoomPlanView({
               const deep = turned ? feature.width : feature.length;
               const sideways = deep > across * 1.6 && across < 1.6;
               const along = sideways ? deep : across;
-              const fontSize = Math.max(minLabel, Math.min(0.55, (along * 0.9) / Math.max(3, name.length * 0.6), (sideways ? across : deep) * 0.5));
+              // Item names may go a little smaller than table numbers before they are cut short.
+              const fontSize = Math.max(minLabel * 0.82, Math.min(0.55, (along * 0.9) / Math.max(3, name.length * 0.6), (sideways ? across : deep) * 0.5));
+              // Zoomed out, a name longer than its item is cut short (the full name is in the tooltip
+              // and the panel); on an item too thin for any text, no label.
+              const fitsChars = Math.floor((along * 0.94) / (fontSize * 0.56));
+              const thick = (sideways ? across : deep) >= fontSize * 1.1;
+              const label = !thick || fitsChars < 2 ? "" : name.length <= fitsChars ? name : `${name.slice(0, Math.max(1, fitsChars - 1)).trimEnd()}…`;
               const at = { x: feature.x, y: feature.y };
               return (
                 <g
@@ -722,9 +719,7 @@ function RoomPlanView({
                     transform={`rotate(${feature.rotation})`}
                     vectorEffect="non-scaling-stroke"
                   />
-                  <text className="room-feature-label" textAnchor="middle" dominantBaseline="central" fontSize={fontSize} transform={sideways ? "rotate(-90)" : undefined}>
-                    {name}
-                  </text>
+                  {label && <PlanText className="room-feature-label" size={fontSize} rotate={sideways ? -90 : 0}>{label}</PlanText>}
                 </g>
               );
             })}
@@ -764,7 +759,7 @@ function RoomPlanView({
                   ? Math.max(minLabel, Math.min(0.62, width * (roundTwoLines ? 0.34 : 0.5) / Math.max(1, digits * 0.6)))
                   : Math.max(minLabel, Math.min(0.5, depth * 0.6));
               // Text width, roughly: 0.6 em a character.
-              const longFitsCount = (digits + 0.7 + countText.length * 0.75) * 0.6 * textSize <= width * 0.92;
+              const longFitsCount = textSize <= depth * 0.85 && (digits + 0.7 + countText.length * 0.75) * 0.6 * textSize <= width * 0.92;
               // Zoomed out, a small round table is drawn just big enough to hold its number.
               const roundRadius = shape === "round" ? Math.max(width / 2, textSize * (0.42 + 0.3 * digits)) : 0;
               // A label wider than its table gets a halo so it still reads over the outline.
@@ -798,26 +793,18 @@ function RoomPlanView({
                   </g>
                   {shape === "round" ? (
                     <>
-                      <text
-                        className="room-table-number"
-                        textAnchor="middle"
-                        dominantBaseline="central"
-                        y={roundTwoLines ? -textSize * 0.32 : 0}
-                        fontSize={textSize}
-                      >
-                        {table.id}
-                      </text>
+                      <PlanText className="room-table-number" y={roundTwoLines ? -textSize * 0.32 : 0} size={textSize}>{String(table.id)}</PlanText>
                       {roundTwoLines && (
-                        <text className="room-table-count" textAnchor="middle" dominantBaseline="central" y={textSize * 0.5} fontSize={textSize * 0.62}>{countText}</text>
+                        <PlanText className="room-table-count" y={textSize * 0.5} size={textSize * 0.62}>{countText}</PlanText>
                       )}
                     </>
                   ) : (
-                    <text className={`room-table-label${overflows ? " has-halo" : ""}`} strokeWidth={overflows ? 3 / pxPerMetre : undefined} textAnchor="middle" dominantBaseline="central" fontSize={textSize}>
+                    <PlanText className={`room-table-label${overflows ? " has-halo" : ""}`} size={textSize} halo={overflows ? 3 / pxPerMetre : undefined}>
                       <tspan className="room-table-number">{table.id}</tspan>
                       {longFitsCount && (
-                        <tspan className="room-table-count" fontSize={textSize * 0.75} dx={textSize * 0.4}>{countText}</tspan>
+                        <tspan className="room-table-count" fontSize={textSize * 0.75 * TEXT_UNIT} dx={textSize * 0.4 * TEXT_UNIT}>{countText}</tspan>
                       )}
-                    </text>
+                    </PlanText>
                   )}
                 </g>
               );
@@ -874,6 +861,44 @@ function RoomPlanView({
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * Text on the plan, centred on (x, y) in metres. Safari (iPhone included) lays out SVG text with a
+ * font size under 1 unit wrongly: letters drift, overlap or sit off-centre once the plan scales it
+ * up. So the text is drawn 100 times bigger and scaled back down. Centred with dy, since Safari
+ * doesn't pass dominant-baseline on to tspans.
+ */
+const TEXT_UNIT = 100;
+function PlanText({
+  x = 0,
+  y = 0,
+  size,
+  rotate = 0,
+  className,
+  halo,
+  children,
+}: {
+  x?: number;
+  y?: number;
+  size: number;
+  rotate?: number;
+  className?: string;
+  halo?: number;
+  children: ReactNode;
+}) {
+  return (
+    <text
+      className={className}
+      transform={`translate(${x} ${y})${rotate ? ` rotate(${rotate})` : ""} scale(${1 / TEXT_UNIT})`}
+      textAnchor="middle"
+      dy="0.35em"
+      fontSize={size * TEXT_UNIT}
+      strokeWidth={halo === undefined ? undefined : halo * TEXT_UNIT}
+    >
+      {children}
+    </text>
   );
 }
 
