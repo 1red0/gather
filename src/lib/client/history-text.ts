@@ -24,7 +24,7 @@ function verb(action: string, what: string): string {
   return t("Deleted {what}", { what });
 }
 
-/** What else an RSVP answer said: children, or the plus-one they named. */
+/** What else an RSVP answer said: children, who of the invitation stays home, the plus-one they named. */
 function rsvpNote(note: string): string {
   let match = /^(\d+) (?:child|children)$/.exec(note);
   if (match) return tn(Number(match[1]), "{n} child", "{n} children");
@@ -34,6 +34,10 @@ function rsvpNote(note: string): string {
   if (match) return t("removed plus-one {name}", { name: match[1] });
   match = /^plus-one renamed to (.+)$/.exec(note);
   if (match) return t("plus-one renamed to {name}", { name: match[1] });
+  match = /^(.+) and (.+) come together$/.exec(note);
+  if (match) return t("{a} and {b} come together", { a: match[1], b: match[2] });
+  match = /^(.+) can't attend$/.exec(note);
+  if (match) return t("{name} can't attend", { name: match[1] });
   if (note === "left a message") return t("left a message");
   if (note === "removed their message") return t("removed their message");
   return note;

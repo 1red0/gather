@@ -679,6 +679,23 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("tables").dropColumn("table_number").execute();
       },
     },
+
+    // A guest who answers apart from their pair on an RSVP link (one comes,
+    // the other doesn't) is unlinked but stays on that link: rsvp_group_id
+    // holds the id of the guest who holds the link (never the token itself,
+    // which stays out of the change history).
+    "2026_12_19_0005_guest_rsvp_group_id": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("guests").addColumn("rsvp_group_id", "integer").execute();
+        await db.schema.createIndex("ix_guests_rsvp_group_id").on("guests").column("rsvp_group_id").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropIndex("ix_guests_rsvp_group_id").execute();
+        await db.schema.alterTable("guests").dropColumn("rsvp_group_id").execute();
+      },
+    },
   };
 }
 

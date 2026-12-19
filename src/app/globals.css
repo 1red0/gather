@@ -7,7 +7,7 @@
   color-scheme: light;
   --ink: #1d2b24;
   --text: #3e4d44;
-  --muted: #6b7a71;
+  --muted: #647269;
   --faint: #97a39a;
   --forest: #203a2f;
   --forest-light: #2d5041;
@@ -162,12 +162,12 @@ h1 { font-size: 38px; line-height: 1.1; }
 .page-content { width: min(1440px, 100%); margin: 0 auto; padding: 44px 40px 56px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
 .heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.eyebrow { margin: 0 0 8px; color: #8b735c; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
+.eyebrow { margin: 0 0 8px; color: #816a55; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
 .page-description { max-width: 620px; margin: 10px 0 0; color: var(--muted); font-size: 15px; }
-.page-footnote { margin: 14px 2px 0; color: var(--faint); font-size: 13px; }
+.page-footnote { margin: 14px 2px 0; color: var(--muted); font-size: 13px; }
 .panel-empty { margin: 12px 0 4px; color: var(--muted); font-size: 14px; }
 .panel-empty a { color: var(--forest-light); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-.panel-note { margin: 12px 0 0; color: var(--faint); font-size: 13px; }
+.panel-note { margin: 12px 0 0; color: var(--muted); font-size: 13px; }
 
 /* ---------------------------------------------------------------- Buttons */
 .button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; border: 1px solid transparent; border-radius: var(--radius-sm); font-size: 14px; font-weight: 650; white-space: nowrap; transition: transform 120ms ease, background-color 120ms ease, border-color 120ms ease; }
@@ -220,7 +220,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .records-table tr.is-done td { color: var(--faint); }
 .records-table tr.is-done .cell-title { text-decoration: line-through; }
 .cell-wrap { display: block; max-width: 360px; white-space: normal; }
-.cell-muted { color: var(--faint) !important; font-weight: 400 !important; }
+.cell-muted { color: var(--muted) !important; font-weight: 400 !important; }
 .row-actions { display: flex; justify-content: flex-end; gap: 6px; }
 /* Long text wraps instead of widening the table; short values stay on one line. */
 .records-table td.cell-name, .records-table td.cell-title, .records-table td.cell-contact_email { min-width: 120px; white-space: normal; overflow-wrap: anywhere; }
@@ -247,8 +247,8 @@ h1 { font-size: 38px; line-height: 1.1; }
 .venue-main-cell > div > span, .venue-contact-list span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .venue-map-link { width: fit-content; color: var(--forest); font-size: 13px; font-weight: 650; }
 .venue-detail-list > span:not(.venue-mode-badge) { display: flex; flex-direction: column; gap: 1px; color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.venue-detail-list small { color: var(--faint); font-size: 12px; font-weight: 600; }
-.venue-detail-list em { color: var(--faint); font-style: normal; }
+.venue-detail-list small { color: var(--muted); font-size: 12px; font-weight: 600; }
+.venue-detail-list em { color: var(--muted); font-style: normal; }
 .venue-mode-badge { display: inline-block; max-width: 100%; white-space: normal; justify-self: start; align-self: flex-start; padding: 3px 8px; border-radius: 10px; color: #52664e; background: #eef4e8; font-size: 12px; font-weight: 600; }
 .venue-mode-badge.is-estimate { color: #825d36; background: #faf1e1; }
 .empty-state, .loading-state { min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 32px 18px; text-align: center; }
@@ -266,7 +266,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .type-friend, .type-godparent { color: #765f31; background: #f8f1df; }
 .type-parents { color: #7c584b; background: #f9ede5; }
 .type-wedding_party { color: #45598a; background: #ebf0fa; }
-.type-none { color: #74716c; background: #f2f1ee; }
+.type-none { color: #6f6c68; background: #f2f1ee; }
 .type-restaurant { color: #4f6b51; background: #ecf4e7; }
 .type-church { color: #6b4f86; background: #f1ebf8; }
 .type-city_hall { color: #45598a; background: #ebf0fa; }
@@ -332,7 +332,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .checkbox-field:has(input:disabled), .checkbox-inline:has(input:disabled), .ceremony-guest-list label:has(input:disabled), .task-check:has(input:disabled) { cursor: not-allowed; }
 .checkbox-field:has(input:disabled), .ceremony-choice .checkbox-field.is-checked:has(input:disabled) { border-color: var(--line); color: var(--muted); background: var(--soft); }
 :is(.checkbox-field, .ceremony-guest-list, .task-check) input:disabled { cursor: not-allowed; opacity: .7; }
-.field-hint { color: var(--faint); font-size: 12px; }
+.field-hint { color: var(--muted); font-size: 12px; }
 .checkbox-field { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: #fff; cursor: pointer; }
 .checkbox-field input { width: 18px; height: 18px; margin: 0; accent-color: var(--forest); }
 .checkbox-field > span { font-size: 14px; font-weight: 500; }
@@ -358,7 +358,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .combobox-list li { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 5px; color: var(--ink); font-size: 15px; cursor: pointer; }
 .combobox-list li.is-active { background: #eef3ea; }
 .combobox-list li[aria-selected="true"] .combobox-name { font-weight: 650; }
-.combobox-meta { flex-shrink: 0; color: var(--faint); font-size: 12px; }
+.combobox-meta { flex-shrink: 0; color: var(--muted); font-size: 12px; }
 .combobox-list .combobox-empty { color: var(--muted); cursor: default; }
 .guest-combobox .combobox-warning { color: var(--danger); }
 .partner-field-grid, .couple-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -394,7 +394,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 /* Money figures are long: scale them with the screen so four fit in a row. */
 .money-grid .metric-card { min-width: 0; }
 .money-grid .metric-card strong { font-size: clamp(20px, 1.75vw, 30px); overflow-wrap: anywhere; }
-.metric-card small { color: var(--faint); font-size: 12px; }
+.metric-card small { color: var(--muted); font-size: 12px; }
 .insight-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .insight-panel { min-width: 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 16px; }
@@ -435,10 +435,10 @@ h1 { font-size: 38px; line-height: 1.1; }
 .cost-total { display: flex; flex-direction: column; gap: 6px; padding-right: 22px; border-right: 1px solid var(--line); }
 .cost-total strong { color: var(--forest); font: 34px/1.1 var(--display); font-variant-numeric: tabular-nums; }
 .cost-total span { color: var(--text); font-size: 14px; }
-.cost-total small { color: var(--faint); font-size: 13px; }
+.cost-total small { color: var(--muted); font-size: 13px; }
 .cost-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
 .quick-links { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
-.quick-links > span { margin-right: 4px; color: #8b735c; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.quick-links > span { margin-right: 4px; color: #816a55; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .quick-links a { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--forest-light); background: var(--surface); font-weight: 600; }
 .expense-total-panel { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px; border-radius: var(--radius); color: #f4f6eb; background: var(--forest); }
 .expense-total-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
@@ -552,8 +552,12 @@ h1 { font-size: 38px; line-height: 1.1; }
 }
 .guest-extras { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .children-count-field { max-width: 180px; margin-top: 10px; }
-.rsvp-plus-one, .rsvp-children { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; border: 0; }
-.rsvp-plus-one legend, .rsvp-children legend { margin-bottom: 8px; font-weight: 650; }
+.rsvp-who, .rsvp-plus-one, .rsvp-children { display: grid; gap: 10px; margin: 18px 0 0; padding: 0; border: 0; }
+.rsvp-who legend, .rsvp-plus-one legend, .rsvp-children legend { margin-bottom: 8px; font-weight: 650; }
+/* Who is coming: a tick per person on a two-person invitation; the hints must be read, so muted, not faint. */
+.rsvp-who .field-hint { margin: -6px 0 0; color: var(--muted); font-size: 13px; }
+.rsvp-who .rsvp-choice label { line-height: 1.25; padding-block: 8px; }
+.rsvp-answer li.is-declined { color: #7a4a3f; }
 .fees-editor .fee-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .fee-row { display: grid; grid-template-columns: minmax(0, 1fr) 140px 36px; align-items: center; gap: 8px; }
 .fee-remove { width: 36px; height: 36px; }
@@ -954,7 +958,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .children-stats span { color: var(--muted); font-size: 13px; }
 .children-stats small { font-size: 12px; }
 .children-stats strong { font-family: var(--display); font-size: 26px; font-weight: 400; }
-.children-panel .cell-muted.is-pending { color: #8b735c !important; }
+.children-panel .cell-muted.is-pending { color: #816a55 !important; }
 @media (max-width: 720px) {
   .children-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

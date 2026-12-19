@@ -60,8 +60,12 @@ without an account. It greets them by name, shows the date, time and map link
 of every venue they are invited to, and lets them:
 
 - answer yes or no for the party and for each ceremony they are invited to;
+- say who comes when two people are invited: both, one of them, or nobody.
+  The one who stays home is marked "no" (everywhere) and unpaired, but stays
+  on the link, and the two are paired again when both come;
 - choose their menu (and their partner's);
-- name a plus-one with their menu, if they come alone;
+- name a plus-one with their menu, if they come alone (also instead of the
+  partner the couple invited them with);
 - say how many children they bring and pick each child's menu.
 
 They can answer, and change the answer, until 30 days before the wedding. After
@@ -270,7 +274,7 @@ they answer 401. `POST /api/auth/logout` ends the session and
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | History | `GET /history` (newest first), `POST /history/{id}/undo` |
-| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}` (the guest's answer, per-venue answers, menus, plus-one and children); the answer includes the event and venue details |
+| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null) and `message`. `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests`, `GET /export/seating`, `GET /export/children` (CSV). The PDFs are built in the browser. |
 
 ### Rules the API enforces

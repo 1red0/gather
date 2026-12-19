@@ -129,7 +129,7 @@ describe("children", () => {
     // The couple entered them on the plus-one: the invitation shows them.
     await patchGuest(ioanaId, { children_count: 2 });
     const token = await linkFor(dan.id);
-    expect(await open(token)).toMatchObject({ children_count: 2, plus_one_allowed: false });
+    expect(await open(token)).toMatchObject({ children_count: 2, plus_one_allowed: true });
 
     expect((await answer(token, { status: "yes", children: 1 })).body).toMatchObject({ children_count: 1 });
     expect(await getGuest(dan.id)).toMatchObject({ children_count: 1 });
@@ -202,20 +202,22 @@ describe("plus-ones named on the RSVP link", () => {
     expect((await allGuests()).map((guest) => guest.name)).toEqual(["Mara Pop"]);
   });
 
-  it("is offered to every single guest, and not to a guest invited with a partner", async () => {
+  it("is offered to every single guest, and to a guest invited with a partner only when coming alone", async () => {
     const solo = await addGuest({ name: "Solo Guest" });
     let token = await linkFor(solo.id);
     expect(await open(token)).toMatchObject({ plus_one_allowed: true });
     expect((await answer(token, { status: "yes", plus_one: null })).status).toBe(200);
     expect((await answer(token, { status: "yes", plus_one: { name: "Some One", menu_type: "standard" } })).status).toBe(200);
 
-    // A guest already invited with a partner is not single.
+    // A guest invited with a partner brings someone else only when the partner stays home.
     const dan = await addGuest({ name: "Dan Ion", plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
     token = await linkFor(dan.id);
     const invitation = await open(token);
-    expect(invitation).toMatchObject({ plus_one_allowed: false, plus_one: null });
+    expect(invitation).toMatchObject({ plus_one_allowed: true, plus_one: null });
     expect((invitation.guests as Rec[]).length).toBe(2);
-    expect((await answer(token, { status: "yes", plus_one: { name: "Some One", menu_type: "standard" } })).status).toBe(422);
+    const refused = await answer(token, { status: "yes", plus_one: { name: "Some One", menu_type: "standard" } });
+    expect(refused.status).toBe(422);
+    expect(refused.body).toMatchObject({ detail: "Only a guest who comes alone can bring a plus-one" });
     // An empty answer never removes a partner the couple added.
     await answer(token, { status: "yes", plus_one: null });
     expect(await getGuest(dan.id)).toMatchObject({ partner_id: dan.partner_id });

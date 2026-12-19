@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
+import { CLIPBOARD_WAIT_MS, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
 import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
@@ -409,17 +410,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     // and fills it in once the link arrives.
     const link = api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" })
       .then(({ token }) => `${window.location.origin}/rsvp/${token}`);
-    let copied = false;
-    if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-      try {
-        await navigator.clipboard.write([
-          new ClipboardItem({ "text/plain": link.then((url) => new Blob([url], { type: "text/plain" })) }),
-        ]);
-        copied = true;
-      } catch {
-        // Not allowed here, or the link failed: handled below.
-      }
-    }
+    // The write is started here but never awaited on its own: some browsers
+    // leave it pending for a link made on this tap (the first one for a
+    // guest), which used to stop the list from refreshing and the link from
+    // showing at all.
+    const written = startClipboardWrite(link);
     let url: string;
     try {
       url = await link;
@@ -427,14 +422,16 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       showToast(tServer((error as Error).message) || t("Could not create the RSVP link."), true);
       return;
     }
-    if (!copied) copied = await copyText(url);
+    // The guest now has a link: show it in the list straight away.
+    reload();
+    let copied = await settleWithin(written, CLIPBOARD_WAIT_MS);
+    if (!copied) copied = await settleWithin(copyText(url), CLIPBOARD_WAIT_MS);
     if (copied) {
       showToast(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
     } else {
       // Show the link with its own Copy and Share buttons, which work from a fresh tap.
       setLinkShown({ name: String(guest.name), url });
     }
-    reload();
   }
 
   async function deleteRecord(id: number) {

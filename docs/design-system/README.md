@@ -39,14 +39,14 @@ Line drawings on a 24px grid, stroke 1.7 (1.6–1.8 in badges), round caps and j
 
 The app icon is a forest rounded square with two interlocking rings, the left one `gold`, the right one `lime`, and a small gold four-point spark above. In the interface the brand is a lime disc holding a serif "G" next to the wordmark **gather.**, lowercase, in the display serif, with the full stop in `gold`. There is no separate logo file for the wordmark; set it in type.
 
-## Accessibility notes (kept from the source, flagged)
+## Accessibility notes
 
-These pairs come from the app as they are and fall below WCAG AA for small text:
+Every text colour reaches WCAG AA (4.5:1) on the grounds it is used on:
 
-- `muted` on `paper` or `soft`: 4.2:1 (passes on `surface`, 4.5:1).
-- `faint` anywhere: 2.6:1 on white. Used for hints, footnotes, placeholders and done rows; prefer `muted` for anything a person must read.
-- `eyebrow` on `paper`: 4.1:1 at 12px.
-- `tint-neutral-ink` on `tint-neutral`: 4.3:1.
+- `muted` (#647269): 4.7:1 on `paper`, 4.6:1 on `soft`, 5.1:1 on `surface`. Use it for hints, footnotes, notes in cards and anything else a person must read.
+- `eyebrow` (#816a55): 4.7:1 on `paper`, 4.6:1 on `soft`, 5.1:1 on `surface`.
+- `tint-neutral-ink` (#6f6c68) on `tint-neutral`: 4.6:1.
+- `faint` (2.6:1 on white) is below AA on purpose and kept for placeholders, disabled text, done rows and the search shortcut key only. Never use it for text a person must read.
 - `leaf` (2.9:1) and `coral` (3.7:1) are fills, never text.
 
 ## Using this system

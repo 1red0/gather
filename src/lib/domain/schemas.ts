@@ -157,7 +157,13 @@ export const invitationResponseSchema = z.strictObject({
   /** Each child's menu; its length is the number of children (then `children` may be left out). */
   children_menus: childrenMenus.optional(),
   /**
-   * The plus-one a single guest brings:
+   * IDs of the people on the invitation (not a plus-one named here) who come
+   * to at least one place; `status` and `ceremonies` are their answer, the
+   * others answer no. Left out, everyone on the invitation comes.
+   */
+  coming: z.array(z.number().int().positive()).max(20).optional(),
+  /**
+   * The plus-one brought by the one guest who comes alone:
    * their full name and menu, or null for none. Left out, it stays as it was.
    */
   plus_one: z

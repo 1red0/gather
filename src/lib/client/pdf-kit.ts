@@ -35,13 +35,13 @@ export const hex = (value: string): RGB => {
 /** The app's palette (see the variables at the top of globals.css). */
 export const COLORS = {
   ink: hex("#1d2b24"),
-  muted: hex("#6b7a71"),
+  muted: hex("#647269"),
   forest: hex("#203a2f"),
   line: hex("#d2dacd"),
   soft: hex("#f3f5ee"),
   leaf: hex("#7fa36a"),
   lime: hex("#d5e785"),
-  clay: hex("#8b735c"),
+  clay: hex("#816a55"),
   coral: hex("#d2654f"),
   white: rgb(1, 1, 1),
 };
