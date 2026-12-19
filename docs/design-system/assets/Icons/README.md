@@ -1,0 +1,11 @@
+# Icons
+
+48 line icons from the app (`src/components/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx`): 24×24 viewBox, stroke 1.7, round caps and joins, no fill. In the app they are drawn in `currentColor`; these files are stroked in `forest` (#203a2f) so they show as images. Recolour by replacing the stroke, or use the paths inline with `stroke="currentColor"`.
+
+- Navigation: dashboard, event, guests, tables, seating, venues, expenses, tasks, history, menu.
+- Budget categories: venues, attire, decor, entertainment, photo, other.
+- Other expenses: rings, invitations, beauty, transport, favors, documents.
+- Attire and decor items: dress, suit, shirt, shoes, accessories, jewelry, alterations, flowers, lighting, candles, textiles, tableware, furniture, backdrop, signage.
+- Actions and details: edit, eye, trash, link, download, pin, clock.
+- Places: place-restaurant (green, #4f6b51 on #e3efdb), place-church (purple, #6b4f86 on #ece3f6), place-city_hall (blue, #45598a on #e2e9f7), each in a 30px tinted disc.
+- Menus: menu-standard (drumstick, #a4553a), menu-vegetarian (leaves, #4f7a2c).

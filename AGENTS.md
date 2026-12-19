@@ -26,6 +26,16 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - The UI is client components in `src/components/`, fed by the API. Resource screens are driven by the config in `src/lib/client/resources.ts` (read it through `resource(key)` / `choices(name)`, which translate it).
 - Interface text is translated (`src/lib/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/lib/i18n/ro.ts`; `tests/i18n.test.ts` fails on a missing one. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
 
+## Design system
+
+The app's look is defined by the "Gather" design system, kept in Claude as a Design System artifact (https://claude.ai/artifact/Xec5scvW7Ye6WGXc4Qj9mT) and mirrored file for file in `docs/design-system/`. The two must stay in sync; `docs/design-system-sync.md` says how.
+
+- Read `docs/design-system/README.md` before any UI work (screens, components, styles, icons, PDFs that copy the screen look), then the README of each component you touch in `docs/design-system/components/`. Follow it: colours, type, radii, shadows and spacing come from its tokens (`tokens.json`, named like the CSS custom properties in `src/app/globals.css`), statuses use the fixed `tint-*` meanings, text follows its content rules, motion stops under `prefers-reduced-motion`.
+- Don't invent a new colour, size or pattern when the system has one. When the work truly needs something new (a token, a status tint, a component, an icon) or changes an existing one, add or change it in the design system in the same PR: update `docs/design-system/` (the README, `tokens.json`, the component's README and `preview.html`, `components/bundle.css`) so it describes the app as it will be after the merge.
+- Then bring the Claude artifact level with the repo, as `docs/design-system-sync.md` describes. If you can't reach the artifact from your session, say so in the PR description and list the files Andrei has to bring over.
+- If the artifact has changed and the repo hasn't (someone edited it in Claude), sync the artifact into the repo first, in its own PR or as the first commit of yours, before building on it.
+- Changes only under `docs/` go on a `quiet/` branch with a `docs:` title; a PR that changes app files and the design system together uses the app change's branch and type.
+
 ## Authentication
 
 - `respond()` in `src/lib/http.ts` requires a valid session for every API route; only pass `{ public: true }` for routes that must work signed out (login, logout, health).

@@ -1,0 +1,50 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Gather</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--paper); color: var(--ink); font-family: var(--font-body); overflow: hidden; }
+  .cover { position: relative; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .forest { fill: var(--forest); }
+  .lime { fill: var(--lime); }
+  .gold { fill: var(--gold); }
+  .leaf { fill: var(--leaf); }
+  .blk { rx: var(--radius); }
+  .ring-gold { fill: none; stroke: var(--gold); stroke-width: 6; }
+  .ring-lime { fill: none; stroke: var(--lime); stroke-width: 6; }
+  .words { position: absolute; left: 40px; bottom: 40px; max-width: 440px; }
+  .name { margin: 0; font-family: var(--font-display); font-size: 120px; line-height: .92; font-weight: 400; letter-spacing: -0.01em; color: var(--ink); }
+  .tagline { margin: 12px 0 0 4px; font-size: 14px; line-height: 20px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks      forest 240x264 slab bled off the top (the brand, largest) · lime 160x112 bled off the right · gold disc 64 (radius-pill) · leaf 56x104 (progress and taken seats) — about 40% of 960x288
+  arrangement one tall forest slab with satellites, bottoms on one line 24px (space-24) above the edge, 16px (space-16) gutters
+  pattern     literal motif from the app icon and "Gather. One calm green palette": interlocking rings, gold left and lime right, three pairs stepping down the slab, stroke 6 as in icon.svg
+  scales      sides on space-8 multiples; gutters space-16; corners radius (10px) and radius-pill for the disc; ring radius 24, pair offset 24
+-->
+<rect class="leaf blk" x="24" y="160" width="56" height="104" rx="10"/>
+<rect class="forest blk" x="96" y="-24" width="240" height="288" rx="10"/>
+<rect class="lime blk" x="352" y="48" width="160" height="112" rx="10"/>
+<rect class="gold" x="352" y="200" width="64" height="64" rx="32"/>
+<circle class="ring-gold" cx="160" cy="64" r="24"/><circle class="ring-lime" cx="184" cy="64" r="24"/>
+<circle class="ring-gold" cx="208" cy="136" r="24"/><circle class="ring-lime" cx="232" cy="136" r="24"/>
+<circle class="ring-gold" cx="256" cy="208" r="24"/><circle class="ring-lime" cx="280" cy="208" r="24"/>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Gather</h1>
+<p class="tagline">Invitați, mese, furnizori și costuri, într-un singur loc.</p>
+</div>
+</div>
+</body>
+</html>

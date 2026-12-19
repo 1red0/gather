@@ -1,0 +1,395 @@
+{
+ "v": 3,
+ "layout": "files",
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-19T13:10:17Z"
+ },
+ "title": "Gather",
+ "namespace": "Gather",
+ "libraries": [],
+ "sections": {},
+ "groups": [
+  "Logos",
+  "Icons"
+ ],
+ "assetGroups": {
+  "Logos": {
+   "name": "Logos",
+   "tile": "l",
+   "order": [
+    "gather-app-icon.svg",
+    "gather-apple-icon.png"
+   ],
+   "files": {
+    "gather-app-icon.svg": {
+     "name": "gather-app-icon.svg",
+     "blob": "b885df3df2bc50a23fa1a434e334ce68",
+     "size": 480,
+     "type": "image/svg+xml"
+    },
+    "gather-apple-icon.png": {
+     "name": "gather-apple-icon.png",
+     "blob": "b42ceaca9d99bb767499f71d045d6e91",
+     "size": 7661,
+     "type": "image/png"
+    }
+   }
+  },
+  "Icons": {
+   "name": "Icons",
+   "tile": "xs",
+   "order": [
+    "dashboard.svg",
+    "event.svg",
+    "guests.svg",
+    "tables.svg",
+    "seating.svg",
+    "venues.svg",
+    "expenses.svg",
+    "tasks.svg",
+    "history.svg",
+    "menu.svg",
+    "accessories.svg",
+    "alterations.svg",
+    "attire.svg",
+    "backdrop.svg",
+    "beauty.svg",
+    "candles.svg",
+    "clock.svg",
+    "decor.svg",
+    "documents.svg",
+    "download.svg",
+    "dress.svg",
+    "edit.svg",
+    "entertainment.svg",
+    "eye.svg",
+    "favors.svg",
+    "flowers.svg",
+    "furniture.svg",
+    "invitations.svg",
+    "jewelry.svg",
+    "lighting.svg",
+    "link.svg",
+    "menu-standard.svg",
+    "menu-vegetarian.svg",
+    "other.svg",
+    "photo.svg",
+    "pin.svg",
+    "place-church.svg",
+    "place-city_hall.svg",
+    "place-restaurant.svg",
+    "rings.svg",
+    "shirt.svg",
+    "shoes.svg",
+    "signage.svg",
+    "suit.svg",
+    "tableware.svg",
+    "textiles.svg",
+    "transport.svg",
+    "trash.svg"
+   ],
+   "files": {
+    "accessories.svg": {
+     "name": "accessories.svg",
+     "blob": "e03123b21588e67feb32d8bfb162c82c",
+     "size": 246,
+     "type": "image/svg+xml"
+    },
+    "alterations.svg": {
+     "name": "alterations.svg",
+     "blob": "c3b3151db48193b5a2349d4dd95dd910",
+     "size": 291,
+     "type": "image/svg+xml"
+    },
+    "attire.svg": {
+     "name": "attire.svg",
+     "blob": "067af02faaceb2b0942ee93471ff2117",
+     "size": 260,
+     "type": "image/svg+xml"
+    },
+    "backdrop.svg": {
+     "name": "backdrop.svg",
+     "blob": "f92dd0778c96d76bb55724f4237e06b5",
+     "size": 316,
+     "type": "image/svg+xml"
+    },
+    "beauty.svg": {
+     "name": "beauty.svg",
+     "blob": "b58c0edf93fcb1e32a1f19a448ba62fb",
+     "size": 297,
+     "type": "image/svg+xml"
+    },
+    "candles.svg": {
+     "name": "candles.svg",
+     "blob": "a5d1630a1c7e1aa4e03be1b5a6a3dd70",
+     "size": 307,
+     "type": "image/svg+xml"
+    },
+    "clock.svg": {
+     "name": "clock.svg",
+     "blob": "8f653331ede018007d1fd0b52b9e57bb",
+     "size": 246,
+     "type": "image/svg+xml"
+    },
+    "dashboard.svg": {
+     "name": "dashboard.svg",
+     "blob": "1e5e6949f64627e8cd654e832ae4cbe4",
+     "size": 397,
+     "type": "image/svg+xml"
+    },
+    "decor.svg": {
+     "name": "decor.svg",
+     "blob": "3ff72a50d97764dc2b60e7463bec4bba",
+     "size": 333,
+     "type": "image/svg+xml"
+    },
+    "documents.svg": {
+     "name": "documents.svg",
+     "blob": "6e5e72475fbe2e4c2dc4fb3777307238",
+     "size": 285,
+     "type": "image/svg+xml"
+    },
+    "download.svg": {
+     "name": "download.svg",
+     "blob": "94320ae2eeeccf8817cb13349000e1af",
+     "size": 239,
+     "type": "image/svg+xml"
+    },
+    "dress.svg": {
+     "name": "dress.svg",
+     "blob": "baac0055e4310d4b387ae84e56b1a2ef",
+     "size": 260,
+     "type": "image/svg+xml"
+    },
+    "edit.svg": {
+     "name": "edit.svg",
+     "blob": "23f0cee76634498c2ba0f8bdb593f0b3",
+     "size": 247,
+     "type": "image/svg+xml"
+    },
+    "entertainment.svg": {
+     "name": "entertainment.svg",
+     "blob": "394947862e02bc57a7fefb482091a2d9",
+     "size": 306,
+     "type": "image/svg+xml"
+    },
+    "event.svg": {
+     "name": "event.svg",
+     "blob": "3cfb8907639648f262ab3ca89efd9997",
+     "size": 338,
+     "type": "image/svg+xml"
+    },
+    "expenses.svg": {
+     "name": "expenses.svg",
+     "blob": "6b590823c1e45f0b08c1353d29b177dd",
+     "size": 321,
+     "type": "image/svg+xml"
+    },
+    "eye.svg": {
+     "name": "eye.svg",
+     "blob": "61c674c63e90d9b67bfa988b3b68b7f6",
+     "size": 302,
+     "type": "image/svg+xml"
+    },
+    "favors.svg": {
+     "name": "favors.svg",
+     "blob": "9d40e6d5fa66ced3fe2d10e40b243aed",
+     "size": 334,
+     "type": "image/svg+xml"
+    },
+    "flowers.svg": {
+     "name": "flowers.svg",
+     "blob": "58d4516beffad22c14f26b50afc6c70b",
+     "size": 453,
+     "type": "image/svg+xml"
+    },
+    "furniture.svg": {
+     "name": "furniture.svg",
+     "blob": "d49e5d18708a924ddb8ea771fe1205ea",
+     "size": 277,
+     "type": "image/svg+xml"
+    },
+    "guests.svg": {
+     "name": "guests.svg",
+     "blob": "5f586658bebdbd84a3a83606f3ddb2a0",
+     "size": 326,
+     "type": "image/svg+xml"
+    },
+    "history.svg": {
+     "name": "history.svg",
+     "blob": "31b1f04457945e4acacd67700742dce0",
+     "size": 251,
+     "type": "image/svg+xml"
+    },
+    "invitations.svg": {
+     "name": "invitations.svg",
+     "blob": "17f2f0adedd83906737b62992ddcb045",
+     "size": 371,
+     "type": "image/svg+xml"
+    },
+    "jewelry.svg": {
+     "name": "jewelry.svg",
+     "blob": "fa43371c2a47b8c2baa110ba130c701a",
+     "size": 266,
+     "type": "image/svg+xml"
+    },
+    "lighting.svg": {
+     "name": "lighting.svg",
+     "blob": "82c64239c4ea5cf16cef28caae9fa430",
+     "size": 299,
+     "type": "image/svg+xml"
+    },
+    "link.svg": {
+     "name": "link.svg",
+     "blob": "f2937727481adb97de72af160eb1dd83",
+     "size": 310,
+     "type": "image/svg+xml"
+    },
+    "menu-standard.svg": {
+     "name": "menu-standard.svg",
+     "blob": "c1eabb02ab079e008eec2e4aacf21cc6",
+     "size": 391,
+     "type": "image/svg+xml"
+    },
+    "menu-vegetarian.svg": {
+     "name": "menu-vegetarian.svg",
+     "blob": "028e81f1cdf9ca84230d46520ceb835e",
+     "size": 283,
+     "type": "image/svg+xml"
+    },
+    "menu.svg": {
+     "name": "menu.svg",
+     "blob": "e782cbb77929a9d88cfe253891f71088",
+     "size": 221,
+     "type": "image/svg+xml"
+    },
+    "other.svg": {
+     "name": "other.svg",
+     "blob": "c878f85424dc565f26a0d1ed0b380775",
+     "size": 272,
+     "type": "image/svg+xml"
+    },
+    "photo.svg": {
+     "name": "photo.svg",
+     "blob": "d1ed24093345132d1bc9778d232e30bb",
+     "size": 288,
+     "type": "image/svg+xml"
+    },
+    "pin.svg": {
+     "name": "pin.svg",
+     "blob": "6f7fe0a361afee44f1e8199ac4d6e4cf",
+     "size": 294,
+     "type": "image/svg+xml"
+    },
+    "place-church.svg": {
+     "name": "place-church.svg",
+     "blob": "642c506d122ab9717c2d1f2adfa974b1",
+     "size": 284,
+     "type": "image/svg+xml"
+    },
+    "place-city_hall.svg": {
+     "name": "place-city_hall.svg",
+     "blob": "11c24b1204ce2da69a74c44a3a6cf1c4",
+     "size": 294,
+     "type": "image/svg+xml"
+    },
+    "place-restaurant.svg": {
+     "name": "place-restaurant.svg",
+     "blob": "4b9f6149336547a4ba73ec92777a7cec",
+     "size": 315,
+     "type": "image/svg+xml"
+    },
+    "rings.svg": {
+     "name": "rings.svg",
+     "blob": "b6e66a194065b77d320d6e27ed561a40",
+     "size": 295,
+     "type": "image/svg+xml"
+    },
+    "seating.svg": {
+     "name": "seating.svg",
+     "blob": "d69c2cc360fed4da98890ab5e395ad20",
+     "size": 359,
+     "type": "image/svg+xml"
+    },
+    "shirt.svg": {
+     "name": "shirt.svg",
+     "blob": "382b92c02baf382c3acbebfe60772c50",
+     "size": 292,
+     "type": "image/svg+xml"
+    },
+    "shoes.svg": {
+     "name": "shoes.svg",
+     "blob": "52c5796aa07adf07c99cd03571c62211",
+     "size": 269,
+     "type": "image/svg+xml"
+    },
+    "signage.svg": {
+     "name": "signage.svg",
+     "blob": "92739888dd9cd2289fba9a827d165c55",
+     "size": 252,
+     "type": "image/svg+xml"
+    },
+    "suit.svg": {
+     "name": "suit.svg",
+     "blob": "193f463a4207f98e42ae2557585f1f48",
+     "size": 293,
+     "type": "image/svg+xml"
+    },
+    "tables.svg": {
+     "name": "tables.svg",
+     "blob": "f4b5d94c7cc242df7f2e19548786dd38",
+     "size": 250,
+     "type": "image/svg+xml"
+    },
+    "tableware.svg": {
+     "name": "tableware.svg",
+     "blob": "184e6de1a3a5af76136b369f0b87f8e5",
+     "size": 368,
+     "type": "image/svg+xml"
+    },
+    "tasks.svg": {
+     "name": "tasks.svg",
+     "blob": "bd209a4d7119dfc4d3506b934215545d",
+     "size": 277,
+     "type": "image/svg+xml"
+    },
+    "textiles.svg": {
+     "name": "textiles.svg",
+     "blob": "544238add85be96bb424222d96f092c9",
+     "size": 265,
+     "type": "image/svg+xml"
+    },
+    "transport.svg": {
+     "name": "transport.svg",
+     "blob": "5b581b462a602311677bf82153dfa58e",
+     "size": 319,
+     "type": "image/svg+xml"
+    },
+    "trash.svg": {
+     "name": "trash.svg",
+     "blob": "45d1c3d2578ffe4d7399e3712cc667b2",
+     "size": 250,
+     "type": "image/svg+xml"
+    },
+    "venues.svg": {
+     "name": "venues.svg",
+     "blob": "fc6668e59bb0e7917d3382c2497c6059",
+     "size": 273,
+     "type": "image/svg+xml"
+    }
+   }
+  }
+ },
+ "blobs": {},
+ "docs": {
+  "readme": "project/README.md",
+  "sections": []
+ },
+ "lastChange": {
+  "by": "Claude",
+  "at": "2026-12-19T13:10:17Z",
+  "via": "GitHub · 1red0/gather@905c0f5",
+  "note": "Extracted from the app's code: 44 colours, 16 type styles, spacing, radii, shadows, breakpoints, 17 components, 50 assets"
+ }
+}
