@@ -17,6 +17,7 @@ import { locale, t, tn } from "@/lib/i18n";
 import {
   chairOffsets,
   featureName,
+  isUnlabelled,
   layoutTables,
   placePoint,
   roomFor,
@@ -326,8 +327,12 @@ const FEATURE_FILL: Record<string, string> = {
   bar: "#efe6dc",
   buffet: "#efe6dc",
   cake: "#f8e4e0",
+  candy_bar: "#fbe6ef",
+  salt_bar: "#eaeef0",
+  gentlemens_corner: "#ece3d6",
   photo_corner: "#eef5d2",
   entrance: "#ffffff",
+  wall: "#203a2f",
 };
 
 /**
@@ -363,9 +368,10 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
       y: top,
       scale,
       color: hex(FEATURE_FILL[feature.kind] ?? "#eef0e7"),
-      borderColor: hex("#b9c2b1"),
+      borderColor: feature.kind === "wall" ? COLORS.forest : hex("#b9c2b1"),
       borderWidth: 0.8 / scale,
     });
+    if (isUnlabelled(feature.kind)) continue;
     // The label, on as many lines as it needs, as large as the item allows.
     const name = clean(featureName(feature));
     const turned = feature.rotation % 180 === 90;

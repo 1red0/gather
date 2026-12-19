@@ -375,8 +375,12 @@ export const FEATURE_SIZES: Record<string, { width: number; length: number }> = 
   bar: { width: 4, length: 1 },
   buffet: { width: 4, length: 1 },
   cake: { width: 1.2, length: 1.2 },
+  candy_bar: { width: 3, length: 1 },
+  salt_bar: { width: 3, length: 1 },
+  gentlemens_corner: { width: 3, length: 2.5 },
   photo_corner: { width: 3, length: 2 },
   entrance: { width: 2, length: 0.4 },
+  wall: { width: 4, length: 0.2 },
   other: { width: 2, length: 2 },
 };
 
@@ -439,7 +443,10 @@ export function roomFor(data: RoomPlanData, tables: PlanTable[]): Room {
 }
 
 /** Things that can be added to the room, in the order the menu lists them. */
-export const FEATURE_KINDS = ["dance_floor", "stage", "dj", "bar", "buffet", "cake", "photo_corner", "entrance", "other"] as const;
+export const FEATURE_KINDS = ["dance_floor", "stage", "dj", "bar", "buffet", "cake", "candy_bar", "salt_bar", "gentlemens_corner", "photo_corner", "entrance", "wall", "other"] as const;
+
+/** Items drawn without a name on the plan and in the PDF (a wall is just a wall). */
+export const isUnlabelled = (kind: string) => kind === "wall";
 
 export function featureName(feature: Pick<PlanFeature, "kind" | "label">): string {
   if (feature.label) return feature.label;
@@ -450,8 +457,12 @@ export function featureName(feature: Pick<PlanFeature, "kind" | "label">): strin
     bar: t("Bar"),
     buffet: t("Buffet"),
     cake: t("Cake table"),
+    candy_bar: t("Candy bar"),
+    salt_bar: t("Salt bar"),
+    gentlemens_corner: t("Gentlemen's corner"),
     photo_corner: t("Photo corner"),
     entrance: t("Entrance"),
+    wall: t("Wall"),
     other: t("Other"),
   };
   return names[feature.kind] ?? feature.kind;
