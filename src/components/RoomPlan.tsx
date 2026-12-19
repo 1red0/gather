@@ -758,13 +758,21 @@ function RoomPlanView({
                 shape === "round"
                   ? Math.max(minLabel, Math.min(0.62, width * (roundTwoLines ? 0.34 : 0.5) / Math.max(1, digits * 0.6)))
                   : Math.max(minLabel, Math.min(0.5, depth * 0.6));
-              // Text width, roughly: 0.6 em a character.
-              const longFitsCount = textSize <= depth * 0.85 && (digits + 0.7 + countText.length * 0.75) * 0.6 * textSize <= width * 0.92;
-              // Zoomed out, a small round table is drawn just big enough to hold its number.
+              // Zoomed out, a small table is drawn just big enough to hold its number, and its chairs
+              // move out with its edge so they stay visible around it.
               const roundRadius = shape === "round" ? Math.max(width / 2, textSize * (0.42 + 0.3 * digits)) : 0;
-              // A label wider than its table gets a halo so it still reads over the outline.
-              const overflows =
-                shape === "round" ? false : digits * 0.6 * textSize > width * 0.9 || textSize > depth * 1.1;
+              const drawWidth = shape === "round" ? roundRadius * 2 : Math.max(width, (digits * 0.6 + 0.8) * textSize);
+              const drawDepth = shape === "round" ? roundRadius * 2 : Math.max(depth, textSize * 1.35);
+              const chairs = chairOffsets(plan).map((chair) =>
+                shape === "round"
+                  ? { x: chair.x * ((roundRadius - width / 2) / Math.hypot(chair.x, chair.y) + 1), y: chair.y * ((roundRadius - width / 2) / Math.hypot(chair.x, chair.y) + 1) }
+                  : { x: (chair.x * drawWidth) / width, y: chair.y + Math.sign(chair.y) * ((drawDepth - depth) / 2) },
+              );
+              // Labels stay upright: across a turned long table, only its depth is left for them.
+              const turn = ((rotation % 180) + 180) % 180;
+              const across = turn < 45 || turn > 135 ? drawWidth : drawDepth;
+              // Text width, roughly: 0.6 em a character.
+              const longFitsCount = (digits + 0.7 + countText.length * 0.75) * 0.6 * textSize <= across * 0.92;
               return (
                 <g
                   key={`table-${table.id}`}
@@ -782,13 +790,13 @@ function RoomPlanView({
                 >
                   <title>{`${tableTitle(table)} · ${taken}/${capacity}`}</title>
                   <g transform={`rotate(${rotation})`}>
-                    {chairOffsets(plan).map((chair, index) => (
+                    {chairs.map((chair, index) => (
                       <circle key={index} className={`room-chair${index < taken ? " is-taken" : ""}`} cx={chair.x} cy={chair.y} r={0.21} vectorEffect="non-scaling-stroke" />
                     ))}
                     {shape === "round" ? (
                       <circle className="room-tabletop" r={roundRadius} vectorEffect="non-scaling-stroke" />
                     ) : (
-                      <rect className="room-tabletop" x={-width / 2} y={-depth / 2} width={width} height={depth} rx={0.08} vectorEffect="non-scaling-stroke" />
+                      <rect className="room-tabletop" x={-drawWidth / 2} y={-drawDepth / 2} width={drawWidth} height={drawDepth} rx={0.08} vectorEffect="non-scaling-stroke" />
                     )}
                   </g>
                   {shape === "round" ? (
@@ -799,7 +807,7 @@ function RoomPlanView({
                       )}
                     </>
                   ) : (
-                    <PlanText className={`room-table-label${overflows ? " has-halo" : ""}`} size={textSize} halo={overflows ? 3 / pxPerMetre : undefined}>
+                    <PlanText className="room-table-label" size={textSize}>
                       <tspan className="room-table-number">{table.id}</tspan>
                       {longFitsCount && (
                         <tspan className="room-table-count" fontSize={textSize * 0.75 * TEXT_UNIT} dx={textSize * 0.4 * TEXT_UNIT}>{countText}</tspan>
@@ -877,7 +885,6 @@ function PlanText({
   size,
   rotate = 0,
   className,
-  halo,
   children,
 }: {
   x?: number;
@@ -885,7 +892,6 @@ function PlanText({
   size: number;
   rotate?: number;
   className?: string;
-  halo?: number;
   children: ReactNode;
 }) {
   return (
@@ -895,7 +901,6 @@ function PlanText({
       textAnchor="middle"
       dy="0.35em"
       fontSize={size * TEXT_UNIT}
-      strokeWidth={halo === undefined ? undefined : halo * TEXT_UNIT}
     >
       {children}
     </text>

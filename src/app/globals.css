@@ -636,8 +636,6 @@ h1 { font-size: 38px; line-height: 1.1; }
 .room-chair.is-taken { fill: var(--leaf); stroke: var(--leaf); }
 .room-tabletop { fill: #fff; stroke: var(--forest); stroke-width: 1.8; }
 .room-table-label { pointer-events: none; }
-/* A label bigger than its (zoomed-out) table: a white halo keeps it readable over the outline and chairs. */
-.room-table .has-halo { paint-order: stroke; stroke: #fff; stroke-linejoin: round; }
 .room-table-number { fill: var(--forest); font-family: var(--display); font-weight: 700; pointer-events: none; }
 .room-table-count { fill: var(--muted); font-family: var(--body); font-weight: 650; pointer-events: none; font-variant-numeric: tabular-nums; }
 .room-table.is-full .room-table-count { fill: var(--leaf); }
