@@ -22,6 +22,9 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .button-quiet { color: var(--muted); background: transparent; }
 .button-quiet:hover { background: var(--soft); }
 .button[aria-busy="true"]::before { content: ""; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
+.button[aria-busy="true"]:has(> .nav-icon)::before { box-sizing: border-box; width: 16px; height: 16px; }
+.button[aria-busy="true"] > .nav-icon { display: none; }
+.button-primary[aria-busy="true"]:has(> .nav-icon)::before { border-color: var(--lime); border-right-color: transparent; }
 .action-button { min-height: 34px; padding: 0 11px; border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); background: var(--surface); font-size: 13px; font-weight: 600; }
 .action-button:hover { border-color: var(--line-dark); background: var(--soft); }
 .action-button.delete { color: #96524a; }

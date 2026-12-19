@@ -117,6 +117,32 @@ test("seating: the plan downloads as a PDF and a CSV", async ({ page }) => {
   expect(csv.toString("utf8")).toContain(MOCK_COUPLE.bride);
 });
 
+test("seating: the page buttons keep their size while the PDF is made", async ({ page }) => {
+  // Hold the export's event lookup so the button stays busy while we measure.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/v1/event", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/seating");
+  await showTables(page);
+  const buttons = page.locator(".seating-actions > *");
+  const sizes = () => buttons.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
+  const exportButton = page.getByRole("button", { name: ro("Export PDF") });
+  await expect(exportButton).toBeEnabled();
+  const before = await sizes();
+
+  const download = page.waitForEvent("download");
+  await exportButton.click();
+  await expect(exportButton).toHaveAttribute("aria-busy", "true");
+  expect(await sizes()).toEqual(before);
+  await expectNoHorizontalScroll(page);
+
+  release();
+  expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
+});
+
 test("room plan: a table is dragged across the room, a room item is added and labelled, and the plan exports", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Plan");
   const created = await request.post("/api/v1/tables", { data: { table_type: "guests", capacity: 8, name } });
