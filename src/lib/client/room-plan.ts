@@ -408,11 +408,14 @@ export function spotForFeature(size: { width: number; length: number }, room: Ro
   return below;
 }
 
+/** The room a plan starts with before the couple sets its size. */
+const DEFAULT_ROOM: Readonly<Room> = Object.freeze({ width: 20, length: 14 });
+
 /**
  * A room big enough for these tables, for a plan whose size hasn't been set:
  * the default 20 × 14 m, grown in both directions when the tables need more.
  */
-export function suggestedRoom(tables: PlanTable[], fallback: Room = { width: 20, length: 14 }): Room {
+export function suggestedRoom(tables: PlanTable[], fallback: Room = DEFAULT_ROOM): Room {
   const needed = tables.reduce((sum, table) => {
     const half = tableHalfExtent(table, 0);
     return sum + (half.x * 2 + AISLE) * (half.y * 2 + AISLE);
