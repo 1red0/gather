@@ -109,6 +109,57 @@ test("seating: the plan downloads as a PDF and a CSV", async ({ page }) => {
   expect(csv.toString("utf8")).toContain(MOCK_COUPLE.bride);
 });
 
+test("room plan: a table is dragged across the room, a room item is added and labelled, and the plan exports", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Plan");
+  const created = await request.post("/api/v1/tables", { data: { table_type: "guests", capacity: 8, name } });
+  expect(created.ok(), await created.text()).toBeTruthy();
+  const { id } = (await created.json()) as { id: number };
+  const tableRow = async () => (await (await request.get(`/api/v1/tables/${id}`)).json()) as { plan_x: number | null; plan_y: number | null };
+
+  await page.goto("/seating");
+  await showTables(page);
+  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  const plan = page.getByRole("group", { name: ro("Room plan") });
+  await expect(plan).toBeVisible();
+  await expectNoHorizontalScroll(page);
+
+  // Drag the new table to the right.
+  const table = plan.getByRole("button", { name: new RegExp(`· ${name},`) });
+  await table.scrollIntoViewIfNeeded();
+  const box = (await table.boundingBox())!;
+  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  const before = await tableRow();
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (let step = 1; step <= 5; step++) await page.mouse.move(start.x - step * 8, start.y + step * 6);
+  await page.mouse.up();
+  await expect(page.getByRole("status").filter({ hasText: name })).toBeVisible();
+  await expect.poll(async () => (await tableRow()).plan_x).not.toBeNull();
+  const after = await tableRow();
+  expect(after.plan_x === before.plan_x && after.plan_y === before.plan_y).toBe(false);
+  // A tap opens it: who sits there.
+  await table.click();
+  await expect(page.getByRole("region", { name: new RegExp(name) })).toContainText(ro("Empty table"));
+  await page.getByRole("region", { name: new RegExp(name) }).getByRole("button", { name: ro("Close") }).click();
+
+  // A bar, with its own label.
+  const label = uniqueName(testInfo, "Bar");
+  await page.getByLabel(ro("Add to the room")).selectOption("bar");
+  const panel = page.getByRole("region", { name: ro("Bar") });
+  await panel.getByLabel(ro("Label")).fill(label);
+  await panel.getByLabel(ro("Label")).press("Enter");
+  await expect(plan.getByRole("button", { name: new RegExp(label) })).toBeVisible();
+  await expect
+    .poll(async () => ((await (await request.get("/api/v1/room")).json()) as { features: Array<{ label: string | null }> }).features.some((item) => item.label === label))
+    .toBe(true);
+
+  await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+
+  // Removed again, from its panel.
+  await page.getByRole("region", { name: label }).getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) }).click();
+  await expect(plan.getByRole("button", { name: new RegExp(label) })).toHaveCount(0);
+});
+
 test("budget: totals include the venues, switch to EUR, and download as a PDF", async ({ page }) => {
   await page.goto("/expenses");
   // The church and City Hall fees are in the cost details.

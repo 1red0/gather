@@ -36,6 +36,12 @@ export function childMenusFor(count: number, menus: readonly ChildMenu[] = []): 
 }
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
 export type TableType = (typeof TABLE_TYPES)[number];
+/** How a table looks on the room plan. */
+export const TABLE_SHAPES = ["round", "long"] as const;
+export type TableShape = (typeof TABLE_SHAPES)[number];
+/** Things in the room besides tables. */
+export const ROOM_FEATURE_KINDS = ["dance_floor", "stage", "dj", "bar", "buffet", "cake", "photo_corner", "entrance", "other"] as const;
+export type RoomFeatureKind = (typeof ROOM_FEATURE_KINDS)[number];
 export type DrinksPriceMode = (typeof DRINKS_PRICE_MODES)[number];
 export type AttireType = (typeof ATTIRE_TYPES)[number];
 export type AttireCategory = (typeof ATTIRE_CATEGORIES)[number];

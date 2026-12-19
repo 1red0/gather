@@ -7,11 +7,25 @@
  * Built in the browser with pdf-lib from the same guests and tables the
  * Seating page shows, in the chosen language.
  */
+import { degrees } from "pdf-lib";
 import type { ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
 import { buildParties, childrenOf, describeChildMenus, menuCounts, seatsFor, type Party } from "@/lib/client/seating";
 import { locale, t, tn } from "@/lib/i18n";
+
+import {
+  chairOffsets,
+  featureName,
+  layoutTables,
+  placePoint,
+  roomFor,
+  tableSize,
+  TABLE_TYPE_COLORS,
+  type PlanTable,
+  type Point,
+  type RoomPlanData,
+} from "./room-plan";
 
 import {
   CONTENT_BOTTOM,
@@ -21,6 +35,7 @@ import {
   PAGE_HEIGHT,
   clean,
   createPdf,
+  hex,
   downloadPdfFile,
   loadPdfFonts,
   type PdfFonts,
@@ -34,6 +49,8 @@ export interface SeatingPdfInput {
   eventLine?: string | null;
   /** YYYY-MM-DD. */
   generatedOn: string;
+  /** The room plan; left out, the PDF has no plan page. */
+  room?: RoomPlanData | null;
 }
 
 export interface SeatedTable {
@@ -216,7 +233,8 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       const page = w.page;
 
       page.drawRectangle({ x, y: top - height, width: flow.width, height, color: COLORS.white, borderColor: COLORS.line, borderWidth: 0.75 });
-      page.drawRectangle({ x, y: top - CARD.header, width: flow.width, height: CARD.header, color: COLORS.forest });
+      const special = TABLE_TYPE_COLORS[String(entry.table.table_type)];
+      page.drawRectangle({ x, y: top - CARD.header, width: flow.width, height: CARD.header, color: special ? hex(special.stroke) : COLORS.forest });
       const taken = seatsFor(entry.guests);
       const count = `${taken}/${capacity}`;
       const countWidth = bold.widthOfTextAtSize(count, 10);
@@ -225,7 +243,7 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       w.text(titleLine, x + CARD.padX, 10, { font: bold, color: COLORS.white, top: top - 7 });
       w.textRight(count, right - CARD.padX, 10, {
         font: bold,
-        color: taken > capacity ? COLORS.coral : COLORS.lime,
+        color: taken > capacity && !special ? COLORS.coral : special ? COLORS.white : COLORS.lime,
         top: top - 7,
       });
       let y = top - CARD.header;
@@ -291,6 +309,154 @@ function drawGuestIndex(w: PdfWriter, seated: SeatedTable[]) {
   flow.finish();
 }
 
+/** A rectangle turned about its centre, as an SVG path in plan metres. */
+function turnedRectPath(center: Point, width: number, depth: number, rotation: number): string {
+  const corners = [
+    { x: -width / 2, y: -depth / 2 },
+    { x: width / 2, y: -depth / 2 },
+    { x: width / 2, y: depth / 2 },
+    { x: -width / 2, y: depth / 2 },
+  ].map((corner) => placePoint(center, corner, rotation));
+  return `M ${corners.map((corner) => `${corner.x} ${corner.y}`).join(" L ")} Z`;
+}
+
+const FEATURE_FILL: Record<string, string> = {
+  dance_floor: "#f6efd2",
+  stage: "#dfe8de",
+  dj: "#dfe8de",
+  bar: "#efe6dc",
+  buffet: "#efe6dc",
+  cake: "#f8e4e0",
+  photo_corner: "#eef5d2",
+  entrance: "#ffffff",
+};
+
+/**
+ * The room seen from above, as on the Tables & seating page: walls, a metre
+ * grid, the dance floor and other items, and every table with its chairs
+ * (taken chairs filled) and its number, matching the table cards.
+ */
+function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], data: RoomPlanData) {
+  const planTables = tables as unknown as PlanTable[];
+  const room = roomFor(data, planTables);
+  const positions = layoutTables(planTables, room, data.features);
+  const pad = 14;
+  // As large as the width and the rest of the page allow (the heading made sure enough is left).
+  const scale = Math.min((CONTENT_WIDTH - pad * 2) / room.width, Math.max(40, w.y - CONTENT_BOTTOM - 20 - pad * 2) / room.length);
+  const width = room.width * scale;
+  const height = room.length * scale;
+  const left = MARGIN + (CONTENT_WIDTH - width) / 2;
+  const top = w.y - pad;
+  const page = w.page;
+  const px = (point: Point) => ({ x: left + point.x * scale, y: top - point.y * scale });
+
+  page.drawRectangle({ x: left, y: top - height, width, height, color: hex("#fbfcf8") });
+  const step = scale < 8 ? 5 : 1;
+  for (let x = step; x < room.width; x += step) page.drawLine({ start: px({ x, y: 0 }), end: px({ x, y: room.length }), thickness: 0.3, color: COLORS.line });
+  for (let y = step; y < room.length; y += step) page.drawLine({ start: px({ x: 0, y }), end: px({ x: room.width, y }), thickness: 0.3, color: COLORS.line });
+  page.drawRectangle({ x: left, y: top - height, width, height, borderColor: COLORS.forest, borderWidth: 1.5 });
+  const sizeLabel = `${formatMetres(room.width)} × ${formatMetres(room.length)} m`;
+  w.textRight(sizeLabel, left + width, 7, { color: COLORS.muted, top: top - height - 4 });
+
+  for (const feature of data.features) {
+    page.drawSvgPath(turnedRectPath(feature, feature.width, feature.length, feature.rotation), {
+      x: left,
+      y: top,
+      scale,
+      color: hex(FEATURE_FILL[feature.kind] ?? "#eef0e7"),
+      borderColor: hex("#b9c2b1"),
+      borderWidth: 0.8 / scale,
+    });
+    // The label, on as many lines as it needs, as large as the item allows.
+    const name = clean(featureName(feature));
+    const turned = feature.rotation % 180 === 90;
+    const across = (turned ? feature.length : feature.width) * scale - 4;
+    const deep = (turned ? feature.width : feature.length) * scale - 2;
+    // A tall, thin item (a bar along a wall) gets its name on one line up its length, like the screen.
+    if (deep > across * 1.6 && across < 24) {
+      let size = Math.min(8, across * 0.8);
+      let text = name;
+      while (size > 4.5 && w.bold.widthOfTextAtSize(text, size) > deep) size -= 0.5;
+      while (text.length > 2 && w.bold.widthOfTextAtSize(text, size) > deep) text = `${text.slice(0, -2).trimEnd()}…`;
+      if (size >= 4 && w.bold.widthOfTextAtSize(text, size) <= deep) {
+        const center = px(feature);
+        page.drawText(text, { x: center.x + size * 0.36, y: center.y - w.bold.widthOfTextAtSize(text, size) / 2, size, font: w.bold, color: COLORS.ink, rotate: degrees(90) });
+      }
+      continue;
+    }
+    let size = 8;
+    let lines = w.wrap(name, w.bold, size, Math.max(10, across));
+    while (size > 4.5 && (lines.length * size * 1.2 > deep || lines.some((line) => w.bold.widthOfTextAtSize(line, size) > across))) {
+      size -= 0.5;
+      lines = w.wrap(name, w.bold, size, Math.max(10, across));
+    }
+    const center = px(feature);
+    const labelTop = center.y + (lines.length * size * 1.2) / 2;
+    lines.forEach((line, index) =>
+      w.text(line, center.x - w.bold.widthOfTextAtSize(line, size) / 2, size, { font: w.bold, color: COLORS.ink, top: labelTop - index * size * 1.2 }),
+    );
+  }
+
+  for (const table of tables) {
+    const plan = table as unknown as PlanTable;
+    const at = positions.get(table.id);
+    if (!at) continue;
+    const rotation = Number(table.plan_rotation ?? 0);
+    // As on the table cards: guests who declined are left out.
+    const taken = seatsFor(guests.filter((guest) => guest.table_id === table.id && guest.rsvp_status !== "no"));
+    const chairRadius = Math.max(1, 0.21 * scale);
+    chairOffsets(plan).forEach((offset, index) => {
+      const chair = px(placePoint(at, offset, rotation));
+      page.drawCircle({
+        x: chair.x,
+        y: chair.y,
+        size: chairRadius,
+        color: index < taken ? COLORS.leaf : COLORS.white,
+        borderColor: index < taken ? COLORS.leaf : hex("#aab6a6"),
+        borderWidth: 0.5,
+      });
+    });
+    const { shape, width: tableWidth, depth } = tableSize(plan);
+    const center = px(at);
+    const special = TABLE_TYPE_COLORS[String(table.table_type)];
+    const fill = special ? hex(special.fill) : COLORS.white;
+    const stroke = special ? hex(special.stroke) : COLORS.forest;
+    if (shape === "round") {
+      page.drawCircle({ x: center.x, y: center.y, size: (tableWidth / 2) * scale, color: fill, borderColor: stroke, borderWidth: 1 });
+    } else {
+      page.drawSvgPath(turnedRectPath(at, tableWidth, depth, rotation), { x: left, y: top, scale, color: fill, borderColor: stroke, borderWidth: 1 / scale });
+    }
+    const number = String(table.id);
+    const count = `${taken}/${table.capacity}`;
+    // Like the screen: the seat count only where it fits inside the table, and readable.
+    if (shape === "round") {
+      const diameter = tableWidth * scale;
+      const withCount = diameter >= 24;
+      const size = Math.max(6, Math.min(11, diameter * (withCount ? 0.36 : 0.5)));
+      const small = size * 0.62;
+      // Digits are about 0.72 em tall: a lone number centres with its top 0.64 em above the middle.
+      const block = withCount ? size + small + 1 : size * 1.28;
+      w.text(number, center.x - w.bold.widthOfTextAtSize(number, size) / 2, size, { font: w.bold, color: stroke, top: center.y + block / 2 });
+      if (withCount) {
+        w.text(count, center.x - w.regular.widthOfTextAtSize(count, small) / 2, small, { color: taken > Number(table.capacity) ? COLORS.coral : COLORS.muted, top: center.y + block / 2 - size - 1 });
+      }
+    } else {
+      const size = Math.max(6, Math.min(10, depth * scale * 0.6));
+      const full = `${number}  ${count}`;
+      const label = w.bold.widthOfTextAtSize(full, size) <= tableWidth * scale * 0.92 ? full : number;
+      w.text(label, center.x - w.bold.widthOfTextAtSize(label, size) / 2, size, { font: w.bold, color: stroke, top: center.y + size * 0.64 });
+    }
+  }
+  w.y = top - height - 12;
+  w.text(t("Filled chairs are taken seats. Table numbers match the cards below."), MARGIN, 7.5, { color: COLORS.muted });
+  w.y -= 16;
+}
+
+/** Room the plan needs below its heading, or it goes on a new page. */
+const PLAN_MIN_SPACE = 360;
+
+const formatMetres = (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
+
 /** The PDF file's bytes. */
 export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
   const title = t("Seating plan");
@@ -310,6 +476,14 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): 
     },
     { label: t("Without a table"), value: String(unseated.length), note: t("Coming or not replied yet") },
   ]);
+
+  if (input.room && input.tables.length) {
+    // The plan gets the full page width; it moves to a new page unless that fits here.
+    const room = roomFor(input.room, input.tables as unknown as PlanTable[]);
+    const fullHeight = Math.min(PAGE_HEIGHT - MARGIN - CONTENT_BOTTOM - 110, (room.length * (CONTENT_WIDTH - 28)) / room.width);
+    w.heading(t("FROM ABOVE"), t("Room plan"), Math.max(PLAN_MIN_SPACE, fullHeight + 90));
+    drawRoomPlan(w, input.tables, input.guests, input.room);
+  }
 
   w.heading(t("AT THE TABLES"), t("Tables"));
   if (!input.tables.length) {

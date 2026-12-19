@@ -107,6 +107,30 @@ describe("seating plan PDF", () => {
     expect(text).not.toContain("Familia");
   });
 
+  it("draws the room plan with the room items and every table's number", async () => {
+    setCurrentLang("ro");
+    const input = plan();
+    input.tables[1] = { ...input.tables[1], plan_x: 6, plan_y: 6 };
+    input.tables[2] = { ...input.tables[2], plan_shape: "long", plan_rotation: 90 };
+    input.room = {
+      width: 18,
+      length: 12,
+      saved: true,
+      features: [
+        { id: 1, kind: "dance_floor", label: null, x: 12, y: 7, width: 5, length: 4, rotation: 0 },
+        { id: 2, kind: "other", label: "Fântână", x: 3, y: 10, width: 2, length: 1.5, rotation: 45 },
+      ],
+    };
+    const pages = await pageTexts(await buildSeatingPdf(input, fonts));
+    const text = pages.join("\n");
+    for (const expected of ["VĂZUT DE SUS", "Planul sălii", "18 × 12 m", "Ring de dans", "Fântână"]) expect(text).toContain(expected);
+    // The plan comes before the table cards.
+    expect(text.indexOf("Planul sălii")).toBeLessThan(text.indexOf("LA MESE"));
+
+    // No room plan given: no plan section.
+    expect((await pageTexts(await buildSeatingPdf(plan(), fonts))).join("\n")).not.toContain("Planul sălii");
+  });
+
   it("leaves out guests who declined and keeps plus-ones beside their guest", () => {
     const { seated, unseated } = seatingSummary(plan().tables, plan().guests);
     const table2 = seated.find((entry) => entry.table.id === 2)!;

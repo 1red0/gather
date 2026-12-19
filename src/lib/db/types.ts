@@ -13,6 +13,8 @@ import type {
   MenuType,
   PhotoVideoType,
   RsvpStatus,
+  RoomFeatureKind,
+  TableShape,
   TableType,
   VenueType,
 } from "@/lib/domain/enums";
@@ -69,6 +71,32 @@ export interface TablesTable {
   capacity: number;
   /** Private notes for the couple; never shown on RSVP links. */
   notes: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Where the table's centre stands on the room plan, in metres; null until placed. */
+  plan_x: ColumnType<number | null, number | null | undefined, number | null>;
+  plan_y: ColumnType<number | null, number | null | undefined, number | null>;
+  /** Degrees clockwise; null is 0. */
+  plan_rotation: ColumnType<number | null, number | null | undefined, number | null>;
+  /** Round or long; null takes the default for the table type. */
+  plan_shape: ColumnType<TableShape | null, TableShape | null | undefined, TableShape | null>;
+}
+
+/** The room the tables stand in (a single row), in metres. */
+export interface RoomPlanTable {
+  id: Generated<number>;
+  width: number;
+  length: number;
+}
+
+/** Something else in the room: dance floor, stage, bar… Position is its centre, in metres. */
+export interface RoomFeaturesTable {
+  id: Generated<number>;
+  kind: RoomFeatureKind;
+  label: string | null;
+  x: number;
+  y: number;
+  width: number;
+  length: number;
+  rotation: ColumnType<number, number | undefined, number>;
 }
 
 export interface VenuesTable {
@@ -264,10 +292,13 @@ export interface Database {
   event_details: EventDetailsTable;
   audit_log: AuditLogTable;
   throttle_events: ThrottleEventsTable;
+  room_plan: RoomPlanTable;
+  room_features: RoomFeaturesTable;
 }
 
 export type GuestRow = Selectable<GuestsTable>;
 export type NewGuest = Insertable<GuestsTable>;
 export type GuestPatch = Updateable<GuestsTable>;
 export type TableRow = Selectable<TablesTable>;
+export type RoomFeatureRow = Selectable<RoomFeaturesTable>;
 export type UserRow = Selectable<UsersTable>;

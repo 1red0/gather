@@ -15,10 +15,12 @@ import {
   GUEST_TYPES,
   MENU_TYPES,
   PHOTO_VIDEO_TYPES,
+  ROOM_FEATURE_KINDS,
   RSVP_STATUSES,
   DEFAULT_TABLE_CAPACITY,
   MAX_TABLE_SEATS,
   MIN_TABLE_SEATS,
+  TABLE_SHAPES,
   TABLE_TYPES,
   VENUE_TYPES,
   isCoupleType,
@@ -224,6 +226,64 @@ export const tableUpdateSchema = z.strictObject({
 
 export type TableCreate = z.infer<typeof tableCreateSchema>;
 export type TableUpdate = z.infer<typeof tableUpdateSchema>;
+
+// ---------------------------------------------------------------------------
+// Room plan (all lengths in metres)
+// ---------------------------------------------------------------------------
+
+/** The largest room the plan accepts, in metres. */
+export const MAX_ROOM_SIZE = 200;
+const roomSize = z.number().finite().min(3).max(MAX_ROOM_SIZE);
+const planCoordinate = z.number().finite().min(0).max(MAX_ROOM_SIZE);
+const featureSize = z.number().finite().min(0.3).max(MAX_ROOM_SIZE);
+/** Any whole angle; stored as 0-359. */
+const rotation = z.number().int().min(-3600).max(3600).transform((value) => ((value % 360) + 360) % 360);
+
+export const roomSizeSchema = z.strictObject({ width: roomSize, length: roomSize });
+
+/** Puts tables on the plan: each one's centre, and optionally its turn and shape. */
+export const tablePlacementSchema = z.strictObject({
+  tables: z
+    .array(
+      z.strictObject({
+        id: z.number().int().positive(),
+        x: planCoordinate,
+        y: planCoordinate,
+        rotation: rotation.optional(),
+        shape: z.enum(TABLE_SHAPES).nullish(),
+      }),
+    )
+    .min(1)
+    .max(500)
+    .refine((list) => new Set(list.map((item) => item.id)).size === list.length, "Each table may appear only once"),
+  /** The room's size, saved in the same change (the plan shows a suggested size until one is saved). */
+  room: z.strictObject({ width: roomSize, length: roomSize }).optional(),
+});
+
+export const roomFeatureCreateSchema = z.strictObject({
+  kind: z.enum(ROOM_FEATURE_KINDS),
+  label: z.string().trim().max(60).nullish().transform((value) => value || null),
+  x: planCoordinate,
+  y: planCoordinate,
+  width: featureSize,
+  length: featureSize,
+  rotation: rotation.optional(),
+});
+
+export const roomFeatureUpdateSchema = z.strictObject({
+  kind: z.enum(ROOM_FEATURE_KINDS).optional(),
+  label: z.string().trim().max(60).nullish().transform((value) => (value === undefined ? undefined : value || null)),
+  x: planCoordinate.optional(),
+  y: planCoordinate.optional(),
+  width: featureSize.optional(),
+  length: featureSize.optional(),
+  rotation: rotation.optional(),
+});
+
+export type RoomSize = z.infer<typeof roomSizeSchema>;
+export type TablePlacement = z.infer<typeof tablePlacementSchema>;
+export type RoomFeatureCreate = z.infer<typeof roomFeatureCreateSchema>;
+export type RoomFeatureUpdate = z.infer<typeof roomFeatureUpdateSchema>;
 
 // ---------------------------------------------------------------------------
 // Vendors and items

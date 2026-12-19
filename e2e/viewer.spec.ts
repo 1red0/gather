@@ -60,6 +60,21 @@ test("seating: tables show and the plan downloads, but nobody can be moved", asy
   await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
 });
 
+test("seating: the room plan shows, without tools to change it", async ({ page }) => {
+  await page.goto("/seating");
+  await viewOnly(page);
+  const tablesTab = page.getByRole("tab", { name: new RegExp(`^${ro("Tables")}`) });
+  if (await tablesTab.isVisible()) await tablesTab.click();
+  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  const plan = page.getByRole("group", { name: ro("Room plan") });
+  await expect(plan).toBeVisible();
+  await expect(page.getByLabel(ro("Add to the room"))).toHaveCount(0);
+  await expect(page.getByRole("button", { name: ro("Arrange tables") })).toHaveCount(0);
+  await plan.getByRole("button", { name: /^Masa 1,/ }).click();
+  await expect(page.getByRole("region", { name: "Masa 1", exact: true })).toBeVisible();
+  await expect(page.getByRole("radiogroup", { name: ro("Shape") })).toHaveCount(0);
+});
+
 test("event: the dates and places show, but can't be edited", async ({ page }) => {
   await page.goto("/event");
   await viewOnly(page);

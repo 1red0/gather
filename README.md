@@ -89,8 +89,18 @@ new wedding party table seats them at once). The wedding party table is
 always listed first and the parents table second, whenever they were added. On the seating plan
 you drag guests onto tables, or tap a guest and then a table on a phone.
 Plus-ones and children move with their guest, and full tables refuse them. The
-plan downloads as a **PDF** (each table, who still needs a seat, and an A to Z
-list to find a seat) or as CSV.
+plan downloads as a **PDF** (the room plan, each table, who still needs a seat,
+and an A to Z list to find a seat) or as CSV.
+
+The **room plan** shows the tables in the room, seen from above, drawn to scale
+from their seats (round by default, the wedding party at a long table facing
+the room). Drag tables to move them (or use the arrow keys), turn long tables,
+switch a table between round and long, and drop guests from the list onto a
+table. Set the room's size and add the dance floor, stage, DJ, bar, buffet, cake
+table, photo corner, entrance or anything else, each with its own size and
+label. "Arrange tables" lays them out in even rows around what is in the room.
+Tables that touch each other or the dance floor, or stick out of the room, are
+marked. Every move is in the history and can be undone.
 
 ### Budget
 
@@ -246,6 +256,7 @@ they answer 401. `POST /api/auth/logout` ends the session and
 | --- | --- |
 | Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}`, `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp`, `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
 | Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
+| Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Vendors also take `amount_paid` and `due_date` (YYYY-MM-DD). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
