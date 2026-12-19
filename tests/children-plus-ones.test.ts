@@ -274,14 +274,19 @@ describe("plus-ones named on the RSVP link", () => {
   });
 
   it("can't be added once answers are closed", async () => {
-    // 30 days before the wedding answers can no longer change; a first answer still can.
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
-    await call("event", "PUT", {
-      body: { event_date: tomorrow, event_time: null, venue_id: null, church_venue_id: null, church_date: null, church_time: null, city_hall_venue_id: null, city_hall_date: null, city_hall_time: null },
-    });
+    // 30 days before the wedding the link stops taking answers.
+    const setDate = (days: number) =>
+      call("event", "PUT", {
+        body: {
+          event_date: new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10),
+          event_time: null, venue_id: null, church_venue_id: null, church_date: null, church_time: null, city_hall_venue_id: null, city_hall_date: null, city_hall_time: null,
+        },
+      });
+    await setDate(60);
     const mara = await addGuest({ name: "Mara Pop" });
     const token = await linkFor(mara.id);
     expect((await answer(token, { status: "yes" })).status).toBe(200);
+    await setDate(1);
     expect((await answer(token, { status: "yes", plus_one: { name: "Vlad Ionescu", menu_type: "standard" } })).status).toBe(409);
     expect((await allGuests()).length).toBe(1);
   });

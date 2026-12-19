@@ -64,7 +64,10 @@ of every venue they are invited to, and lets them:
 - name a plus-one with their menu, if they come alone;
 - say how many children they bring and pick each child's menu.
 
-They can change the answer until 30 days before the wedding. The bride, groom
+They can answer, and change the answer, until 30 days before the wedding. After
+that the link only shows the answer the couple has, with a note asking the
+guest to tell the couple if something changed (or, if they never answered,
+whether they come); the couple can still set answers in the guest editor. The bride, groom
 and godparents get no link: their answer is always yes. The guest list shows
 who has a link and who replied online.
 
