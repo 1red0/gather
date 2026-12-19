@@ -29,7 +29,8 @@ import {
   MENU_TYPES,
   PHOTO_VIDEO_TYPES,
   RSVP_STATUSES,
-  TABLE_CAPACITY,
+  MAX_TABLE_SEATS,
+  MIN_TABLE_SEATS,
   TABLE_TYPES,
 } from "@/lib/domain/enums";
 
@@ -67,12 +68,10 @@ function convert(source: BetterSqlite3.Database) {
 
   const tables = read("tables").map((row) => {
     const capacity = Number(row.capacity);
-    // Very early versions used a single "guests" table type.
-    const table_type = c.enumValue("tables", row, "table_type", TABLE_TYPES, {
-      guests: capacity === 8 ? "guests_8" : "guests_10",
-    });
-    if (TABLE_CAPACITY[table_type] !== capacity) {
-      c.problems.push(`tables #${row.id}: ${table_type} must have ${TABLE_CAPACITY[table_type]} seats, found ${capacity}`);
+    // Older versions had 8 and 10 seat guest tables; now one type of 2 to 15 seats.
+    const table_type = c.enumValue("tables", row, "table_type", TABLE_TYPES, { guests_8: "guests", guests_10: "guests" });
+    if (!Number.isInteger(capacity) || capacity < MIN_TABLE_SEATS || capacity > MAX_TABLE_SEATS) {
+      c.problems.push(`tables #${row.id}: a table has ${MIN_TABLE_SEATS} to ${MAX_TABLE_SEATS} seats, found ${capacity}`);
     }
     return { id: Number(row.id), name: text(row.name), table_type, capacity };
   });

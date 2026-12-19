@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import {
-  TABLE_CAPACITY,
+  DEFAULT_TABLE_CAPACITY,
   choices,
   findPartner,
   isCouple,
@@ -150,7 +150,8 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
         // Date and time pickers can still open on a read-only field (iOS), so lock them fully.
         {...lockProps(viewOnly, disabled || (viewOnly && DATE_KINDS.has(field.kind ?? "")))}
         step={field.integer ? "1" : field.step}
-        min={field.kind === "number" ? 0 : undefined}
+        min={field.kind === "number" ? (field.min ?? 0) : undefined}
+        max={field.max}
         inputMode={field.kind === "number" ? (field.integer ? "numeric" : "decimal") : undefined}
         value={String(value)}
         onChange={(event) => onChange(event.target.value)}
@@ -257,11 +258,14 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
     if (record?.table_type === value) return true;
     return !records.some((table) => table.table_type === value && table.id !== record?.id);
   });
-  const fixedCapacity = TABLE_CAPACITY[String(values.table_type)] ?? 10;
 
   function setValue(name: string, value: string | boolean) {
     setValues((current) => {
       const next = { ...current, [name]: value };
+      // Picking a table type suggests its usual number of seats.
+      if (config.key === "tables" && name === "table_type") {
+        next.capacity = String(DEFAULT_TABLE_CAPACITY[String(value)] ?? current.capacity);
+      }
       if (isGuests && name === "guest_type") {
         const nowCouple = isCouple(value);
         if (nowCouple) next.guest_side = "none";
@@ -294,7 +298,6 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
     if (isGuests && field.name === "plus_one") return bringsPlusOne;
     if (isGuests && CEREMONY_FIELDS.has(field.name) && special) return true;
     if (isGuests && field.name === "gift_amount" && giftHolder) return "";
-    if (config.key === "tables" && field.name === "capacity") return String(fixedCapacity);
     return values[field.name] ?? "";
   }
 
@@ -312,7 +315,6 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
     if (isGuests && field.name === "gift_amount") return Boolean(giftHolder);
     if (isGuests && field.name === "plus_one") return couple;
     if (isGuests && CEREMONY_FIELDS.has(field.name)) return special;
-    if (config.key === "tables" && field.name === "capacity") return true;
     return false;
   }
 

@@ -29,8 +29,8 @@ function plan(): SeatingPdfInput {
   return {
     tables: [
       record({ id: 1, name: "Prezidiu", table_type: "wedding_party", capacity: 4 }),
-      record({ id: 2, name: null, table_type: "guests_10", capacity: 10 }),
-      record({ id: 3, name: "Familia", table_type: "guests_8", capacity: 8 }),
+      record({ id: 2, name: null, table_type: "guests", capacity: 10 }),
+      record({ id: 3, name: "Familia", table_type: "guests", capacity: 8 }),
     ],
     guests: [
       guest(1, "Ștefan Țurcanu", { table_id: 2, partner_id: 2 }),
@@ -153,7 +153,7 @@ describe("seating plan PDF", () => {
 
   it("spreads a big plan over numbered pages with every guest once per section", async () => {
     setCurrentLang("en");
-    const tables = Array.from({ length: 30 }, (_, index) => record({ id: index + 1, name: `T${index + 1}`, table_type: "guests_10", capacity: 10 }));
+    const tables = Array.from({ length: 30 }, (_, index) => record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }));
     const guests = Array.from({ length: 300 }, (_, index) =>
       guest(index + 1, `Guest${String(index + 1).padStart(3, "0")} ${"Longname ".repeat(index % 4)}`, {
         table_id: (index % 30) + 1,
@@ -172,7 +172,7 @@ describe("seating plan PDF", () => {
 
   it("splits a table too long for one column, repeating its title", async () => {
     setCurrentLang("en");
-    const tables = [record({ id: 1, name: "Huge", table_type: "guests_10", capacity: 120 })];
+    const tables = [record({ id: 1, name: "Huge", table_type: "guests", capacity: 120 })];
     const guests = Array.from({ length: 120 }, (_, index) => guest(index + 1, `Person${String(index + 1).padStart(3, "0")}`, { table_id: 1 }));
     const pages = await pageTexts(await buildSeatingPdf({ tables, guests, generatedOn: "2026-12-17" }, fonts));
     const all = pages.join("\n");

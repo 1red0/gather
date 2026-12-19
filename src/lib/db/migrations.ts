@@ -552,6 +552,23 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     // Decor gets more categories (candles, linens, arches, signs) and its name
     // becomes optional. Existing "other" items are sorted in by the words in
     // their name or description; undoing puts the new categories back to "other".
+    // Guest tables are no longer 8 or 10 seats: there is one "guests" type and
+    // each table has 2 to 15 seats. Seats already set stay as they are. The
+    // change history is rewritten too, so Undo never restores an old type.
+    "2026_12_19_0001_one_guest_table_type": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.updateTable("tables").set({ table_type: "guests" }).where("table_type", "in", ["guests_8", "guests_10"]).execute();
+        await renameInHistory(db, ['"table_type":"guests_8"', '"table_type":"guests_10"'], '"table_type":"guests"');
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.updateTable("tables").set({ table_type: "guests_8" }).where("table_type", "=", "guests").where("capacity", "<=", 8).execute();
+        await db.updateTable("tables").set({ table_type: "guests_10" }).where("table_type", "=", "guests").execute();
+        await renameInHistory(db, ['"table_type":"guests"'], '"table_type":"guests_10"');
+      },
+    },
+
     "2026_12_18_0006_decor_categories": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
@@ -660,5 +677,20 @@ async function onlyChildrenMenus(db: Kysely<any>) {
     if (!list) continue;
     const childrenOnly = list.map((menu) => (menu === "vegetarian" ? menu : "child"));
     await db.updateTable("guests").set({ children_menus: JSON.stringify(childrenOnly) }).where("id", "=", id).execute();
+  }
+}
+
+/** Replaces text in the stored rows of every change history entry (both dialects store them as JSON text). */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function renameInHistory(db: Kysely<any>, from: string[], to: string) {
+  for (const old of from) {
+    await db
+      .updateTable("audit_log")
+      .set({
+        before_rows: sql`replace(before_rows, ${old}, ${to})`,
+        after_rows: sql`replace(after_rows, ${old}, ${to})`,
+      })
+      .where((eb) => eb.or([eb("before_rows", "like", `%${old}%`), eb("after_rows", "like", `%${old}%`)]))
+      .execute();
   }
 }

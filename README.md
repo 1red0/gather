@@ -82,8 +82,9 @@ who has a link and who replied online.
 
 ### Seating
 
-Tables of 8 or 10 guests, plus one parents table and one wedding party table
-(4 seats each, where the couple and godparents always sit). On the seating plan
+Guest tables of 2 to 15 seats (10 unless you pick another number), plus one
+parents table and one wedding party table (4 seats unless changed, also 2 to
+15; the couple and godparents always sit at the wedding party table). On the seating plan
 you drag guests onto tables, or tap a guest and then a table on a phone.
 Plus-ones and children move with their guest, and full tables refuse them. The
 plan downloads as a **PDF** (each table, who still needs a seat, and an A to Z

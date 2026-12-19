@@ -8,7 +8,7 @@ export const enumChoices = {
   menu_type: [["standard", "Standard"], ["vegetarian", "Vegetarian"]],
   rsvp_status: [["yes", "Yes"], ["no", "No"], ["pending", "Awaiting reply"]],
   drinks_price_mode: [["fixed_per_person", "Fixed per person · open bar"], ["average_per_person", "Estimated average per person"]],
-  table_type: [["guests_8", "Guests · 8 seats"], ["guests_10", "Guests · 10 seats"], ["parents", "Parents · 4 seats"], ["wedding_party", "Wedding party · 4 seats"]],
+  table_type: [["guests", "Guests"], ["parents", "Parents"], ["wedding_party", "Wedding party"]],
   attire_category: [
     ["dress", "Dress"],
     ["suit", "Suit"],
@@ -54,6 +54,9 @@ export interface FieldConfig {
   wide?: boolean;
   integer?: boolean;
   step?: string;
+  /** Smallest and largest number allowed (numbers start at 0 otherwise). */
+  min?: number;
+  max?: number;
   default?: string | number | boolean;
   /** Only shown when adding a record. */
   createOnly?: boolean;
@@ -188,8 +191,8 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     columns: [["id", "Table"], ["name", "Name"], ["table_type", "Type"], ["capacity", "Seats"], ["available_seats", "Available seats"]],
     fields: [
       { name: "name", label: "Optional name" },
-      { name: "table_type", label: "Table type", kind: "select", choices: enumChoices.table_type, default: "guests_10", required: true },
-      { name: "capacity", label: "Seat capacity", kind: "number", integer: true, default: 10, required: true },
+      { name: "table_type", label: "Table type", kind: "select", choices: enumChoices.table_type, default: "guests", required: true },
+      { name: "capacity", label: "Seat capacity", kind: "number", integer: true, min: 2, max: 15, default: 10, required: true, hint: "From 2 to 15 seats" },
       notesField,
     ],
   },
@@ -498,7 +501,8 @@ export function choiceLabel(name: keyof typeof enumChoices, value: unknown): str
 /** Resources that are vendors or items with a price, i.e. something to pay. */
 export const VENDOR_KEYS = ["venues", "attires", "decorations", "entertainments", "photo-videos"] as const satisfies readonly ResourceKey[];
 
-export const TABLE_CAPACITY: Record<string, number> = { guests_8: 8, guests_10: 10, parents: 4, wedding_party: 4 };
+/** Seats a table gets when its type is picked. */
+export const DEFAULT_TABLE_CAPACITY: Record<string, number> = { guests: 10, parents: 4, wedding_party: 4 };
 
 /** The guest linked to this one, in either direction. */
 export function findPartner(guest: ApiRecordLike, guests: ApiRecordLike[]): ApiRecordLike | undefined {

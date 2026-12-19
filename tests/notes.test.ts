@@ -57,7 +57,7 @@ describe("private notes", () => {
   });
 
   it("are saved on tables, venues and vendors", async () => {
-    const table = await created("tables", { table_type: "guests_8", notes: "Near the dance floor" });
+    const table = await created("tables", { table_type: "guests", notes: "Near the dance floor" });
     expect(table.notes).toBe("Near the dance floor");
     const renamed = await call("table", "PATCH", { params: { id: String(table.id) }, body: { name: "Roses" } });
     expect(renamed.body).toMatchObject({ name: "Roses", notes: "Near the dance floor" });
@@ -88,7 +88,7 @@ describe("private notes", () => {
       },
     });
     expect(event.status, JSON.stringify(event.body)).toBe(200);
-    const table = await created("tables", { table_type: "guests_10", notes: "Secret table note" });
+    const table = await created("tables", { table_type: "guests", notes: "Secret table note" });
     const dan = await created("guests", {
       name: "Dan Ion",
       guest_side: "groom",

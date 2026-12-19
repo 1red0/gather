@@ -3,7 +3,7 @@ import { sql, type Kysely } from "kysely";
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { TableRow } from "@/lib/db/types";
-import { SINGLE_TABLE_TYPES, TABLE_CAPACITY, type TableType } from "@/lib/domain/enums";
+import { DEFAULT_TABLE_CAPACITY, SINGLE_TABLE_TYPES, type TableType } from "@/lib/domain/enums";
 import type { TableCreate, TableUpdate } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
@@ -122,15 +122,13 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
     const targetType = changes.table_type ?? table.table_type;
     await ensureSingleTableType(trx, targetType, id);
 
-    const expectedCapacity = TABLE_CAPACITY[targetType];
-    if (changes.capacity != null && changes.capacity !== expectedCapacity) {
-      throw new HttpError(422, `${targetType} tables have a fixed capacity of ${expectedCapacity}`);
-    }
-    if (expectedCapacity < (await countSeated(trx, id))) {
+    // A new type without a seat count brings that type's usual number of seats.
+    const capacity = changes.capacity ?? (targetType === table.table_type ? table.capacity : DEFAULT_TABLE_CAPACITY[targetType]);
+    if (capacity < (await countSeated(trx, id))) {
       throw new HttpError(409, "Table capacity cannot be less than its assigned guest count");
     }
 
-    const patch: Partial<TableRow> = { table_type: targetType, capacity: expectedCapacity };
+    const patch: Partial<TableRow> = { table_type: targetType, capacity };
     if (changes.name !== undefined) patch.name = changes.name || null;
     if (changes.notes !== undefined) patch.notes = changes.notes;
     return audited(trx, { action: "update", entity: "tables", refs: [{ table: "tables", id }] }, async () => {

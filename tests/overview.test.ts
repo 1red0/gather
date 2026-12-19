@@ -21,7 +21,7 @@ beforeEach(signIn);
 
 describe("overview", () => {
   it("matches what the separate list endpoints return", async () => {
-    const table = await call(tables, "POST", { body: { table_type: "guests_10" } });
+    const table = await call(tables, "POST", { body: { table_type: "guests" } });
     expect(table.status).toBe(200);
     const guest = await call(guests, "POST", { body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.body.id } });
     expect(guest.status).toBe(200);

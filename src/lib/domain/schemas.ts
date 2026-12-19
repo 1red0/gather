@@ -16,7 +16,9 @@ import {
   MENU_TYPES,
   PHOTO_VIDEO_TYPES,
   RSVP_STATUSES,
-  TABLE_CAPACITY,
+  DEFAULT_TABLE_CAPACITY,
+  MAX_TABLE_SEATS,
+  MIN_TABLE_SEATS,
   TABLE_TYPES,
   VENUE_TYPES,
   isCoupleType,
@@ -198,26 +200,25 @@ export type GuestPartnerAssignment = z.infer<typeof guestPartnerAssignmentSchema
 // Tables
 // ---------------------------------------------------------------------------
 
+const tableSeats = z
+  .number()
+  .int()
+  .min(MIN_TABLE_SEATS, `A table has ${MIN_TABLE_SEATS} to ${MAX_TABLE_SEATS} seats`)
+  .max(MAX_TABLE_SEATS, `A table has ${MIN_TABLE_SEATS} to ${MAX_TABLE_SEATS} seats`);
+
 export const tableCreateSchema = z
   .strictObject({
     name: optionalText,
-    table_type: z.enum(TABLE_TYPES).default("guests_10"),
-    capacity: z.number().int().positive().optional(),
+    table_type: z.enum(TABLE_TYPES).default("guests"),
+    capacity: tableSeats.optional(),
     notes: optionalNotes,
   })
-  .transform((table, ctx) => {
-    const expected = TABLE_CAPACITY[table.table_type];
-    if (table.capacity !== undefined && table.capacity !== expected) {
-      ctx.addIssue({ code: "custom", message: `${table.table_type} tables have a fixed capacity of ${expected}` });
-      return z.NEVER;
-    }
-    return { ...table, capacity: expected };
-  });
+  .transform((table) => ({ ...table, capacity: table.capacity ?? DEFAULT_TABLE_CAPACITY[table.table_type] }));
 
 export const tableUpdateSchema = z.strictObject({
   name: z.string().trim().nullish(),
   table_type: z.enum(TABLE_TYPES).nullish(),
-  capacity: z.number().int().positive().nullish(),
+  capacity: tableSeats.nullish(),
   notes: optionalNotes.optional(),
 });
 

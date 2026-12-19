@@ -164,7 +164,7 @@ describe("who attends which ceremony", () => {
     await setCeremony("city_hall", []);
     for (const id of [godparent.id, groom.id]) expect(await getGuest(id)).toMatchObject({ attends_church: true, attends_city_hall: true });
     // A friend who becomes a godparent is ticked for both.
-    await call("tables", "POST", { body: { table_type: "guests_10" } });
+    await call("tables", "POST", { body: { table_type: "guests" } });
     const friend2 = await addGuest({ name: "Radu" });
     expect((await patchGuest(friend2.id, { guest_type: "godparent" })).body).toMatchObject({ attends_church: true, attends_city_hall: true });
   });

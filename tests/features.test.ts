@@ -155,7 +155,7 @@ describe("change history", () => {
   });
 
   it("re-seats guests when a deleted table is restored", async () => {
-    const table = await call("tables", "POST", { body: { table_type: "guests_8" } });
+    const table = await call("tables", "POST", { body: { table_type: "guests" } });
     const guest = await addGuest({ name: "Mara", table_id: table.body.id });
     await call("table", "DELETE", { params: { id: String(table.body.id) } });
     expect((await call("guest", "GET", { params: { id: String(guest.id) } })).body.table_id).toBeNull();
@@ -384,7 +384,7 @@ describe("login throttling per network", () => {
 
 describe("exports", () => {
   it("downloads the guest list and seating plan as CSV, with formulas defused", async () => {
-    const table = await call("tables", "POST", { body: { table_type: "guests_10", name: "Roses" } });
+    const table = await call("tables", "POST", { body: { table_type: "guests", name: "Roses" } });
     await addGuest({ name: "=HYPERLINK(\"x\")", table_id: table.body.id, gift_amount: 200 });
     await addGuest({ name: "Șerban, Jr.", rsvp_status: "yes", table_id: table.body.id });
 
