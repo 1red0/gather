@@ -60,7 +60,9 @@ test("seating: a table is added, edited, deleted and brought back", async ({ pag
   }).toPass();
   const addDialog = page.getByRole("dialog", { name: ro("Add table") });
   await addDialog.getByLabel(ro("Optional name")).fill(name);
-  await addDialog.getByLabel(new RegExp(`^${ro("Table type")}`)).selectOption("guests_8");
+  await addDialog.getByLabel(new RegExp(`^${ro("Table type")}`)).selectOption("guests");
+  // Any size from 2 to 15 seats, not only 8 or 10
+  await addDialog.getByLabel(new RegExp(`^${ro("Seat capacity")}`)).fill("12");
   await expectNoHorizontalScroll(page);
   await addDialog.getByRole("button", { name: ro("Save details") }).click();
   await expect(addDialog).toBeHidden();
@@ -69,7 +71,7 @@ test("seating: a table is added, edited, deleted and brought back", async ({ pag
   await showTables(page);
   const card = page.locator("article.seat-table").filter({ hasText: name });
   await expect(card).toHaveCount(1);
-  await expect(card.locator(".seat-count")).toHaveText("0/8");
+  await expect(card.locator(".seat-count")).toHaveText("0/12");
   await openTable(page, new RegExp(name));
 
   // Edit its notes

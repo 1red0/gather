@@ -70,7 +70,7 @@ describe("guest lookups", () => {
 
 describe("one table", () => {
   it("is read, renamed, checked for free seats, listed and deleted", async () => {
-    const table = await ok("tables", "POST", { body: { table_type: "guests_10", name: "Friends" } });
+    const table = await ok("tables", "POST", { body: { table_type: "guests", name: "Friends" } });
     const id = String(table.id);
     expect(await ok("table", "GET", { params: { id } })).toMatchObject({ id: table.id, capacity: 10, name: "Friends" });
     expect(await ok("tableAvailable", "GET", { params: { id } })).toBe(true);
@@ -81,11 +81,11 @@ describe("one table", () => {
     expect(await ok("tableGuests", "GET", { params: { id }, query: "offset=8" })).toHaveLength(2);
 
     // Smaller than its guests: refused.
-    expect((await call("table", "PATCH", { params: { id }, body: { table_type: "guests_8" } })).status).toBe(409);
+    expect((await call("table", "PATCH", { params: { id }, body: { capacity: 9 } })).status).toBe(409);
     expect((await call("table", "PATCH", { params: { id }, body: { table_type: null } })).status).toBe(422);
-    expect((await call("table", "PATCH", { params: { id }, body: { capacity: 9 } })).status).toBe(422);
+    expect((await call("table", "PATCH", { params: { id }, body: { capacity: 16 } })).status).toBe(422);
     expect(await ok("table", "PATCH", { params: { id }, body: { name: "", notes: "Near the stage" } })).toMatchObject({ name: null, notes: "Near the stage" });
-    expect(await ok("table", "PATCH", { params: { id }, body: { table_type: "guests_10", capacity: 10 } })).toMatchObject({ capacity: 10 });
+    expect(await ok("table", "PATCH", { params: { id }, body: { table_type: "guests", capacity: 10 } })).toMatchObject({ capacity: 10 });
 
     expect(await ok("table", "DELETE", { params: { id } })).toEqual({ ok: true });
     for (const route of ["table", "tableAvailable", "tableGuests", "tableOccupancy"]) {

@@ -63,7 +63,7 @@ const SERVER_PATTERNS: Array<[RegExp, string]> = [
   [/^(.+) not found$/, "{1} not found"],
   [/^Only one (.+) can be added$/, "Only one {1} can be added"],
   [/^Only one (.+) table is allowed$/, "Only one {1} table is allowed"],
-  [/^(\S+) tables have a fixed capacity of (\d+)$/, "{1} tables have a fixed capacity of {2}"],
+  [/^A table has (\d+) to (\d+) seats$/, "A table has {1} to {2} seats"],
 ];
 
 /**

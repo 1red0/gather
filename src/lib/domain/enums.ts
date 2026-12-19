@@ -2,7 +2,7 @@ export const GUEST_TYPES = ["family", "friend", "godparent", "bride", "groom"] a
 export const GUEST_SIDES = ["bride", "groom", "both", "none"] as const;
 export const MENU_TYPES = ["standard", "vegetarian"] as const;
 export const RSVP_STATUSES = ["yes", "no", "pending"] as const;
-export const TABLE_TYPES = ["guests_8", "guests_10", "parents", "wedding_party"] as const;
+export const TABLE_TYPES = ["guests", "parents", "wedding_party"] as const;
 export const DRINKS_PRICE_MODES = ["fixed_per_person", "average_per_person"] as const;
 export const ATTIRE_TYPES = ["bride", "groom", "common"] as const;
 /** What an attire item is, so it reads the same in Romanian and English. */
@@ -54,10 +54,13 @@ export const CEREMONY_COLUMN = { church: "attends_church", city_hall: "attends_c
 /** The guest column holding their answer for a ceremony. */
 export const CEREMONY_ANSWER_COLUMN = { church: "church_answer", city_hall: "city_hall_answer" } as const satisfies Record<Ceremony, string>;
 
-/** Every table type has a fixed number of seats. */
-export const TABLE_CAPACITY: Record<TableType, number> = {
-  guests_8: 8,
-  guests_10: 10,
+/** How many seats a table may have. */
+export const MIN_TABLE_SEATS = 2;
+export const MAX_TABLE_SEATS = 15;
+
+/** Seats a new table of each type gets when none are given. */
+export const DEFAULT_TABLE_CAPACITY: Record<TableType, number> = {
+  guests: 10,
   parents: 4,
   wedding_party: 4,
 };

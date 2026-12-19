@@ -72,7 +72,7 @@ describe("children", () => {
   });
 
   it("take seats at their guest's table", async () => {
-    const table = (await call("tables", "POST", { body: { table_type: "guests_8" } })).body as Rec;
+    const table = (await call("tables", "POST", { body: { table_type: "guests", capacity: 8 } })).body as Rec;
     await addGuest({ name: "Ana Pop", table_id: table.id, children_count: 3 });
     await addGuest({ name: "Dan Ion", table_id: table.id, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
 
@@ -137,19 +137,19 @@ describe("children", () => {
   });
 
   it("are listed in the CSV exports", async () => {
-    const table = (await call("tables", "POST", { body: { table_type: "guests_10" } })).body as Rec;
+    const table = (await call("tables", "POST", { body: { table_type: "guests" } })).body as Rec;
     await addGuest({ name: "Ana Pop", table_id: table.id, rsvp_status: "yes", children_menus: ["child", "vegetarian"] });
     const guests = ((await call("exportGuests", "GET")).body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(guests[1]).toBe(`Ana Pop,friend,bride,Yes,standard,${table.id},,,,2,"child, vegetarian",,,,`);
     const seating = ((await call("exportSeating", "GET")).body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
     expect(seating[0]).toBe("Table,Table name,Table type,Guest,Menu,RSVP,Children,Children's menus");
-    expect(seating[1]).toBe(`${table.id},,guests 10,Ana Pop,standard,Yes,2,"child, vegetarian"`);
+    expect(seating[1]).toBe(`${table.id},,guests,Ana Pop,standard,Yes,2,"child, vegetarian"`);
   });
 });
 
 describe("plus-ones named on the RSVP link", () => {
   it("adds the plus-one to the list, linked to their guest, and removes them again", async () => {
-    const table = (await call("tables", "POST", { body: { table_type: "guests_10" } })).body as Rec;
+    const table = (await call("tables", "POST", { body: { table_type: "guests" } })).body as Rec;
     const mara = await addGuest({ name: "Mara Pop", guest_side: "groom", guest_type: "family", table_id: table.id });
     const token = await linkFor(mara.id);
     expect(await open(token)).toMatchObject({ plus_one_allowed: true, plus_one: null });

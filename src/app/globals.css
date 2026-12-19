@@ -262,7 +262,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .type-badge { color: #52664e; background: #eef4e8; }
 .type-bride { color: #964f58; background: #fbeaea; }
 .type-groom { color: #2f5e69; background: #e6f2f2; }
-.type-family, .type-guests_8, .type-guests_10 { color: #4f6b51; background: #ecf4e7; }
+.type-family, .type-guests { color: #4f6b51; background: #ecf4e7; }
 .type-friend, .type-godparent { color: #765f31; background: #f8f1df; }
 .type-parents { color: #7c584b; background: #f9ede5; }
 .type-wedding_party { color: #45598a; background: #ebf0fa; }

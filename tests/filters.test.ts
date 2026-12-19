@@ -164,7 +164,7 @@ describe("guest filters on guests from the API", () => {
   beforeEach(signIn);
 
   it("reads the fields the API returns", async () => {
-    const table = await call("tables", "POST", { body: { table_type: "guests_10" } });
+    const table = await call("tables", "POST", { body: { table_type: "guests" } });
     const add = async (body: Record<string, unknown>) => {
       const result = await call("guests", "POST", { body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body } });
       expect(result.status).toBe(200);

@@ -70,7 +70,7 @@ async function seedAndSignInViewer() {
   const routes = await r();
   await signIn();
   const venue = await ok(routes.venues, "POST", { body: { name: "Lake house", venue_type: "restaurant" } });
-  const table = await ok(routes.tables, "POST", { body: { table_type: "guests_8" } });
+  const table = await ok(routes.tables, "POST", { body: { table_type: "guests" } });
   const guest = await ok(routes.guests, "POST", {
     body: { name: "Ana Pop", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.id },
   });
@@ -129,7 +129,7 @@ describe("view-only account", () => {
       ["create RSVP link", routes.guestLink, "POST", { params: id(guest) }],
       ["pair guests", routes.guestPartner, "PATCH", { params: id(guest), body: { partner_guest_id: loner.id } }],
       ["unpair guest", routes.guestPartner, "DELETE", { params: id(guest) }],
-      ["add table", routes.tables, "POST", { body: { table_type: "guests_8" } }],
+      ["add table", routes.tables, "POST", { body: { table_type: "guests" } }],
       ["edit table", routes.table, "PATCH", { params: id(table), body: { name: "Changed" } }],
       ["delete table", routes.table, "DELETE", { params: id(table) }],
       ["add venue", routes.venues, "POST", { body: { name: "Other place" } }],

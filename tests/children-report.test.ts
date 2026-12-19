@@ -93,7 +93,7 @@ describe("children report", () => {
 
   it("is a PDF with the totals and every family, in Romanian", async () => {
     setCurrentLang("ro");
-    const tables = [{ id: 3, name: "Trandafiri", table_type: "guests_10", capacity: 10 }] as unknown as ApiRecord[];
+    const tables = [{ id: 3, name: "Trandafiri", table_type: "guests", capacity: 10 }] as unknown as ApiRecord[];
     const bytes = await buildChildrenPdf({ guests: family(), tables, eventLine: null, generatedOn: "2026-12-17" }, fonts);
     expect(Buffer.from(bytes.slice(0, 5)).toString()).toBe("%PDF-");
     const text = await pdfText(bytes);
@@ -123,7 +123,7 @@ describe("children CSV", () => {
   const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) => callRoute(routes[route], method, options);
 
   it("has one row per child, with the parents, their answer, table and menu", async () => {
-    const table = (await call("tables", "POST", { body: { table_type: "guests_10", name: "Roses" } })).body as { id: number };
+    const table = (await call("tables", "POST", { body: { table_type: "guests", name: "Roses" } })).body as { id: number };
     const base = { guest_side: "bride", guest_type: "friend", menu_type: "standard" };
     await call("guests", "POST", { body: { ...base, name: "Dan Ion", rsvp_status: "yes", table_id: table.id, children_menus: ["child", "vegetarian"], plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } } });
     await call("guests", "POST", { body: { ...base, name: "Ana Pop", children_menus: ["vegetarian"] } });

@@ -106,20 +106,30 @@ describe("simple resources", () => {
 });
 
 describe("tables", () => {
-  it("enforces fixed capacities and single special tables", async () => {
-    const created = await call("tables", "POST", { body: { table_type: "guests_8" } });
-    expect(created.body).toMatchObject({ capacity: 8, occupied: 0, available_seats: 8 });
-    expect((await call("tables", "POST", { body: { table_type: "guests_8", capacity: 10 } })).status).toBe(422);
+  it("takes 2 to 15 seats, with a usual size per type, and single special tables", async () => {
+    expect((await call("tables", "POST", { body: {} })).body).toMatchObject({ table_type: "guests", capacity: 10 });
+    const created = await call("tables", "POST", { body: { table_type: "guests", capacity: 2 } });
+    expect(created.body).toMatchObject({ capacity: 2, occupied: 0, available_seats: 2 });
+    expect((await call("tables", "POST", { body: { capacity: 15 } })).body).toMatchObject({ capacity: 15 });
+    for (const capacity of [1, 16, 10.5]) {
+      expect((await call("tables", "POST", { body: { capacity } })).status, String(capacity)).toBe(422);
+    }
+    expect((await call("tables", "POST", { body: { table_type: "guests_8" } })).status).toBe(422);
 
     await weddingPartyTable();
     expect((await call("tables", "POST", { body: { table_type: "wedding_party" } })).status).toBe(409);
 
-    const changed = await call("table", "PATCH", { params: { id: String(created.body.id) }, body: { table_type: "guests_10" } });
-    expect(changed.body).toMatchObject({ table_type: "guests_10", capacity: 10 });
+    const id = String(created.body.id);
+    expect((await call("table", "PATCH", { params: { id }, body: { capacity: 13 } })).body).toMatchObject({ capacity: 13 });
+    // Keeps its seats when only renamed; a new type alone brings that type's usual size.
+    expect((await call("table", "PATCH", { params: { id }, body: { name: "Roses" } })).body).toMatchObject({ capacity: 13 });
+    expect((await call("table", "PATCH", { params: { id }, body: { table_type: "parents" } })).body).toMatchObject({ table_type: "parents", capacity: 4 });
+    expect((await call("table", "PATCH", { params: { id }, body: { table_type: "guests", capacity: 6 } })).body).toMatchObject({ table_type: "guests", capacity: 6 });
+    expect((await call("table", "PATCH", { params: { id }, body: { capacity: 16 } })).status).toBe(422);
   });
 
   it("unassigns guests when their table is deleted", async () => {
-    const table = await call("tables", "POST", { body: { table_type: "guests_10" } });
+    const table = await call("tables", "POST", { body: { table_type: "guests" } });
     const guest = await call("guests", "POST", {
       body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.body.id },
     });
@@ -170,8 +180,8 @@ describe("guests", () => {
   });
 
   it("keeps a plus-one aligned with their guest", async () => {
-    const table = await call("tables", "POST", { body: { table_type: "guests_10" } });
-    const other = await call("tables", "POST", { body: { table_type: "guests_8" } });
+    const table = await call("tables", "POST", { body: { table_type: "guests" } });
+    const other = await call("tables", "POST", { body: { table_type: "guests" } });
     const guest = await call("guests", "POST", {
       body: {
         name: "Ioana",

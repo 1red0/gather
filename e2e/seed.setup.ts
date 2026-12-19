@@ -18,7 +18,7 @@ setup.use({ storageState: STORAGE_STATE });
 
 setup("add the mock wedding", async ({ request }) => {
   await post(request, "/api/v1/tables", { table_type: "wedding_party" });
-  await post(request, "/api/v1/tables", { table_type: "guests_10", name: MOCK_TABLE });
+  await post(request, "/api/v1/tables", { table_type: "guests", name: MOCK_TABLE });
 
   await post(request, "/api/v1/guests", {
     name: MOCK_COUPLE.bride,
