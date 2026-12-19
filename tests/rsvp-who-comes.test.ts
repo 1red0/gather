@@ -180,6 +180,7 @@ describe("an RSVP link for a pair", () => {
 
     // Both come again: back on Dan, who holds the link.
     result = await answer(token, { status: "yes", children: 1 });
+    expect(result.body).toMatchObject({ children_count: 1 });
     expect(await getGuest(dan)).toMatchObject({ children_count: 1 });
     expect(await getGuest(ioana)).toMatchObject({ children_count: 0 });
 
