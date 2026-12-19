@@ -32,6 +32,8 @@ import {
   MAX_TABLE_SEATS,
   MIN_TABLE_SEATS,
   TABLE_TYPES,
+  WEDDING_PARTY_TABLE_NUMBER,
+  compareTables,
 } from "@/lib/domain/enums";
 
 type Row = Record<string, unknown>;
@@ -73,8 +75,13 @@ function convert(source: BetterSqlite3.Database) {
     if (!Number.isInteger(capacity) || capacity < MIN_TABLE_SEATS || capacity > MAX_TABLE_SEATS) {
       c.problems.push(`tables #${row.id}: a table has ${MIN_TABLE_SEATS} to ${MAX_TABLE_SEATS} seats, found ${capacity}`);
     }
-    return { id: Number(row.id), name: text(row.name), table_type, capacity };
+    return { id: Number(row.id), table_number: 0, name: text(row.name), table_type, capacity };
   });
+  // Numbers as the app gives them: the wedding party table 1, the rest from 2 in list order.
+  let nextNumber = WEDDING_PARTY_TABLE_NUMBER + 1;
+  for (const table of [...tables].sort(compareTables)) {
+    table.table_number = table.table_type === "wedding_party" ? WEDDING_PARTY_TABLE_NUMBER : nextNumber++;
+  }
   const tableIds = new Set(tables.map((table) => table.id));
 
   const venues = read("venues").map((row) => ({

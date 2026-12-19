@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
-import { describeChildMenus } from "@/lib/client/seating";
+import { describeChildMenus, tableNumber } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { sortItems } from "@/lib/client/sort";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
@@ -156,7 +156,7 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   if (field === "team_menus") return <TeamMenusCell record={record} />;
   if (field === "due_date") return <DueCell record={record} />;
   if (value === null || value === undefined || value === "") return <Muted />;
-  if (field === "table_id") return <>{t("Table {id}", { id: value })}</>;
+  if (field === "table_id") return <>{t("Table {id}", { id: record.table_number ?? value })}</>;
   if (field === "notes" || field === "description") return <span className="cell-wrap">{String(value)}</span>;
   if (field === "price" || field.startsWith("price_")) return <>{formatMoney(Number(value))}</>;
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">{t("No side")}</span>;
@@ -275,6 +275,8 @@ export function sortValue(record: ApiRecord, field: string): unknown {
   switch (field) {
     case "venue_summary":
       return record.name;
+    case "table_id":
+      return number(record.table_number ?? record.table_id);
     case "venue_pricing":
       return Array.isArray(record.fees) && record.fees.length
         ? record.fees.reduce((sum: number, fee: { amount: unknown }) => sum + Number(fee.amount ?? 0), 0)
@@ -289,7 +291,6 @@ export function sortValue(record: ApiRecord, field: string): unknown {
       return Number(record.team_menus_standard ?? 0) + Number(record.team_menus_vegetarian ?? 0);
     case "done":
       return Boolean(record.done);
-    case "table_id":
     case "id":
     case "capacity":
     case "available_seats":
@@ -322,8 +323,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
 
   useEffect(() => {
     let cancelled = false;
-    listAll(config.endpoint)
-      .then((loaded) => {
+    // Guests show their table by its number, which the tables list holds.
+    Promise.all([listAll(config.endpoint), resourceKey === "guests" ? listAll("/api/v1/tables") : Promise.resolve([])])
+      .then(([loaded, tables]) => {
         if (cancelled) return;
         if (resourceKey === "tasks") {
           // Open tasks first, soonest deadline first; undated tasks after dated ones.
@@ -335,7 +337,12 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           );
         }
         // Show (and search by) who each guest's plus-one is.
-        setRecords(resourceKey === "guests" ? loaded.map((guest) => ({ ...guest, partner_label: partnerLabel(guest, loaded) })) : loaded);
+        const tableNumbers = new Map(tables.map((table) => [table.id, tableNumber(table)]));
+        setRecords(
+          resourceKey === "guests"
+            ? loaded.map((guest) => ({ ...guest, partner_label: partnerLabel(guest, loaded), table_number: tableNumbers.get(guest.table_id) ?? guest.table_id }))
+            : loaded,
+        );
       })
       .catch((error) => {
         if (cancelled) return;

@@ -47,8 +47,10 @@ const tableFilter = (): ListFilter => ({
   label: t("Table"),
   allLabel: t("All tables"),
   options: (records) => {
-    const ids = [...new Set(records.map((record) => record.table_id).filter((id) => id != null))].sort((a, b) => Number(a) - Number(b));
-    const options: Choice[] = ids.map((id) => [String(id), t("Table {id}", { id })]);
+    // Shown by the table's number (set on each guest by the list), kept apart by its id.
+    const numbers = new Map(records.filter((record) => record.table_id != null).map((record) => [record.table_id, Number(record.table_number ?? record.table_id)]));
+    const ids = [...numbers.keys()].sort((a, b) => Number(numbers.get(a)) - Number(numbers.get(b)));
+    const options: Choice[] = ids.map((id) => [String(id), t("Table {id}", { id: numbers.get(id) ?? id })]);
     if (records.some((record) => record.table_id == null)) options.push(["unassigned", t("Unassigned")]);
     return options;
   },

@@ -3,7 +3,7 @@ import { sql, type Kysely } from "kysely";
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { TableRow } from "@/lib/db/types";
-import { DEFAULT_TABLE_CAPACITY, SINGLE_TABLE_TYPES, TABLE_TYPE_ORDER, type TableType } from "@/lib/domain/enums";
+import { DEFAULT_TABLE_CAPACITY, SINGLE_TABLE_TYPES, TABLE_TYPE_ORDER, WEDDING_PARTY_TABLE_NUMBER, type TableType } from "@/lib/domain/enums";
 import type { TableCreate, TableUpdate } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
@@ -11,6 +11,7 @@ import { toGuest } from "./guest-model";
 
 export interface TableSummary {
   id: number;
+  table_number: number;
   name: string | null;
   table_type: TableType;
   capacity: number;
@@ -76,7 +77,7 @@ export async function summarizeTables(db: Executor, tables: TableRow[]): Promise
 }
 
 export async function listTables(db: DB, offset: number, limit: number): Promise<TableSummary[]> {
-  const tables = await db.selectFrom("tables").selectAll().orderBy(tableTypeOrder).orderBy("id").offset(offset).limit(limit).execute();
+  const tables = await db.selectFrom("tables").selectAll().orderBy(tableTypeOrder).orderBy("table_number").orderBy("id").offset(offset).limit(limit).execute();
   return summarizeTables(db, tables);
 }
 
@@ -96,6 +97,7 @@ export async function listAvailableTables(db: DB, offset: number, limit: number)
       ),
     )
     .orderBy(tableTypeOrder)
+    .orderBy("tables.table_number")
     .orderBy("tables.id")
     .offset(offset)
     .limit(limit)
@@ -103,7 +105,38 @@ export async function listAvailableTables(db: DB, offset: number, limit: number)
   return summarizeTables(db, tables);
 }
 
-const tableLabel = (table: { id: number; name: string | null }) => `table ${table.id}${table.name ? ` (${table.name})` : ""}`;
+/** "table 3 (Roses)": how history summaries name a table. */
+export const tableLabel = (table: { table_number: number; name: string | null }) =>
+  `table ${table.table_number}${table.name ? ` (${table.name})` : ""}`;
+
+/**
+ * The number a table gets: always 1 for the wedding party table; otherwise
+ * the one asked for, which must be free and not 1, or else the lowest free one.
+ */
+async function pickTableNumber(db: Executor, type: TableType, wanted: number | null | undefined, current: TableRow | null): Promise<number> {
+  if (type === "wedding_party") {
+    if (wanted != null && wanted !== WEDDING_PARTY_TABLE_NUMBER) {
+      throw new HttpError(422, `The wedding party table is always table ${WEDDING_PARTY_TABLE_NUMBER}`);
+    }
+    return WEDDING_PARTY_TABLE_NUMBER;
+  }
+  let query = db.selectFrom("tables").select("table_number");
+  if (current) query = query.where("id", "!=", current.id);
+  const taken = new Set((await query.execute()).map((row) => Number(row.table_number)));
+  taken.add(WEDDING_PARTY_TABLE_NUMBER);
+  const keep = current && current.table_type !== "wedding_party" ? current.table_number : null;
+  const number = wanted ?? keep;
+  if (number == null) {
+    let free = WEDDING_PARTY_TABLE_NUMBER + 1;
+    while (taken.has(free)) free++;
+    return free;
+  }
+  if (number === WEDDING_PARTY_TABLE_NUMBER) {
+    throw new HttpError(409, `Table ${WEDDING_PARTY_TABLE_NUMBER} is kept for the wedding party table`);
+  }
+  if (taken.has(number)) throw new HttpError(409, `Table ${number} already exists`);
+  return number;
+}
 
 /** The couple and godparents: they always sit at the wedding party table. */
 const WEDDING_PARTY_GUESTS = ["bride", "groom", "godparent"] as const;
@@ -132,7 +165,8 @@ export async function createTable(db: DB, input: TableCreate): Promise<TableSumm
     // A new wedding party table seats the couple and godparents at once.
     const party = input.table_type === "wedding_party" ? await weddingPartyGuests(trx, null) : { refs: [], seats: 0 };
     return audited(trx, { action: "create", entity: "tables", refs: party.refs }, async () => {
-      const table = await trx.insertInto("tables").values(input).returningAll().executeTakeFirstOrThrow();
+      const table_number = await pickTableNumber(trx, input.table_type, input.table_number, null);
+      const table = await trx.insertInto("tables").values({ ...input, table_number }).returningAll().executeTakeFirstOrThrow();
       await seatWeddingParty(trx, table, party.refs.map((ref) => ref.id), party.seats);
       return {
         result: (await summarizeTables(trx, [table]))[0],
@@ -162,7 +196,8 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
     // Becoming the wedding party table seats the couple and godparents there.
     const party = targetType === "wedding_party" ? await weddingPartyGuests(trx, id) : { refs: [], seats: 0 };
 
-    const patch: Partial<TableRow> = { table_type: targetType, capacity };
+    const table_number = await pickTableNumber(trx, targetType, changes.table_number, table);
+    const patch: Partial<TableRow> = { table_type: targetType, capacity, table_number };
     if (changes.name !== undefined) patch.name = changes.name || null;
     if (changes.notes !== undefined) patch.notes = changes.notes;
     return audited(trx, { action: "update", entity: "tables", refs: [{ table: "tables", id }, ...party.refs] }, async () => {

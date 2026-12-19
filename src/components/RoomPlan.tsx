@@ -45,7 +45,7 @@ import {
   type RoomPlanData,
   type TableShape,
 } from "@/lib/client/room-plan";
-import { seatsFor, type Party } from "@/lib/client/seating";
+import { seatsFor, tableNumber, tableTitle, type Party } from "@/lib/client/seating";
 import { undoChange } from "@/lib/client/undo";
 import { locale, t, tn, tServer } from "@/lib/i18n";
 
@@ -60,8 +60,6 @@ const ZOOMS = [1, 1.5, 2, 3, 4] as const;
 const MIN_LABEL_PX = 11;
 // Room kept around the walls for the size labels, in screen pixels.
 const DIMENSION_ROOM_PX = 30;
-const tableTitle = (table: ApiRecord) =>
-  table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id });
 const fmt = (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
 
 type ItemType = "table" | "feature";
@@ -752,7 +750,7 @@ function RoomPlanView({
               // Labels: as big as the table allows, never under MIN_LABEL_PX on screen. The seat count
               // shows only where it fits inside the table (it's in the panel and tooltip otherwise).
               // Long tables are shallow: number and seats side by side on one line.
-              const digits = String(table.id).length;
+              const digits = String(tableNumber(table)).length;
               const countText = `${taken}/${capacity}`;
               const roundTwoLines = shape === "round" && width * pxPerMetre >= 34;
               const textSize =
@@ -802,14 +800,14 @@ function RoomPlanView({
                   </g>
                   {shape === "round" ? (
                     <>
-                      <PlanText className="room-table-number" y={roundTwoLines ? -textSize * 0.32 : 0} size={textSize}>{String(table.id)}</PlanText>
+                      <PlanText className="room-table-number" y={roundTwoLines ? -textSize * 0.32 : 0} size={textSize}>{String(tableNumber(table))}</PlanText>
                       {roundTwoLines && (
                         <PlanText className="room-table-count" y={textSize * 0.5} size={textSize * 0.62}>{countText}</PlanText>
                       )}
                     </>
                   ) : (
                     <PlanText className="room-table-label" size={textSize}>
-                      <tspan className="room-table-number">{table.id}</tspan>
+                      <tspan className="room-table-number">{tableNumber(table)}</tspan>
                       {longFitsCount && (
                         <tspan className="room-table-count" fontSize={textSize * 0.75 * TEXT_UNIT} dx={textSize * 0.4 * TEXT_UNIT}>{countText}</tspan>
                       )}

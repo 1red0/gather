@@ -32,7 +32,7 @@ import { HttpError, notFound } from "@/lib/http";
 
 import { getEventDetails, invitationPlaces, type EventDetails, type InvitationPlace } from "./event";
 import { toGuest, type Guest } from "./guest-model";
-import { tableExists } from "./tables";
+import { getTable, tableExists } from "./tables";
 
 export type { Guest } from "./guest-model";
 
@@ -647,11 +647,12 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     }
 
     const onlySeating = Object.keys(changes).every((field) => field === "table_id");
+    const seatedAt = onlySeating && guest.table_id !== null ? await getTable(trx, guest.table_id) : null;
     const summary = !onlySeating
       ? `Edited guest ${guest.name}`
-      : guest.table_id === null
+      : seatedAt === null
         ? `Removed ${guest.name} from their table`
-        : `Seated ${guest.name}${linked ? ` and ${linked.name}` : ""} at table ${guest.table_id}`;
+        : `Seated ${guest.name}${linked ? ` and ${linked.name}` : ""} at table ${seatedAt.table_number}`;
     await recordGuestChange(trx, "update", before, [], guest.id, summary);
     return getGuest(trx, guest.id);
   });

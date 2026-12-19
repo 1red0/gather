@@ -86,7 +86,9 @@ Guest tables of 2 to 15 seats (10 unless you pick another number), plus one
 parents table and one wedding party table (4 seats unless changed, also 2 to
 15; the couple and godparents always sit at the wedding party table, and a
 new wedding party table seats them at once). The wedding party table is
-always listed first and the parents table second, whenever they were added. On the seating plan
+always listed first and the parents table second, whenever they were added.
+Each table has a number: the wedding party table is always table 1, and the
+others get the lowest free number or one you choose (no two tables share one). On the seating plan
 you drag guests onto tables, or tap a guest and then a table on a phone.
 Plus-ones and children move with their guest, and full tables refuse them. The
 plan downloads as a **PDF** (the room plan, each table, who still needs a seat,

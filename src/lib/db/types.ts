@@ -66,6 +66,8 @@ export interface GuestsTable {
 
 export interface TablesTable {
   id: Generated<number>;
+  /** The number shown on the table ("Table 3"): 1 is the wedding party table's, the rest are unique and chosen freely. */
+  table_number: number;
   name: string | null;
   table_type: TableType;
   capacity: number;

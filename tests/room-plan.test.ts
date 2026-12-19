@@ -51,7 +51,7 @@ const undo = (id: number) => call("undo", "POST", { params: { id: String(id) } }
 async function addTable(fields: Record<string, unknown> = {}) {
   const result = await call("tables", "POST", { body: { table_type: "guests", capacity: 10, ...fields } });
   expect(result.status, JSON.stringify(result.body)).toBe(200);
-  return result.body as { id: number };
+  return result.body as { id: number; table_number: number };
 }
 
 describe("room plan API", () => {
@@ -84,15 +84,15 @@ describe("room plan API", () => {
     const moved = await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3 }] } });
     expect(moved.status).toBe(200);
     expect(moved.body.tables).toEqual([expect.objectContaining({ id: table.id, plan_x: 4.5, plan_y: 3, occupied: 0, available_seats: 10 })]);
-    expect((await history())[0]).toMatchObject({ summary: `Moved table ${table.id} (Familia) on the room plan`, entity: "tables", entity_id: table.id });
+    expect((await history())[0]).toMatchObject({ summary: `Moved table ${table.table_number} (Familia) on the room plan`, entity: "tables", entity_id: table.id });
 
     // The table's own fields come back with its position.
     expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({ plan_x: 4.5, plan_y: 3, plan_rotation: null, plan_shape: null });
 
     await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3, rotation: -45 }] } });
-    expect((await history())[0].summary).toBe(`Turned table ${table.id} (Familia) on the room plan`);
+    expect((await history())[0].summary).toBe(`Turned table ${table.table_number} (Familia) on the room plan`);
     await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3, shape: "long" }] } });
-    expect((await history())[0].summary).toBe(`Changed the shape of table ${table.id} (Familia)`);
+    expect((await history())[0].summary).toBe(`Changed the shape of table ${table.table_number} (Familia)`);
     expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({ plan_rotation: 315, plan_shape: "long" });
 
     // Editing the table keeps its place on the plan.
