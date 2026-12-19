@@ -32,7 +32,6 @@ import {
   CONTENT_WIDTH,
   COLORS,
   MARGIN,
-  PAGE_HEIGHT,
   clean,
   createPdf,
   hex,
@@ -133,9 +132,6 @@ class ColumnFlow {
     return this.ys[this.column] === this.top;
   }
 
-  /** Room in an empty column of a new page. */
-  static readonly pageHeight = PAGE_HEIGHT - MARGIN - CONTENT_BOTTOM;
-
   /** Balanced: moves to the column with the most room left. */
   pick() {
     if (!this.options.balanced) return;
@@ -208,21 +204,15 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       const whole = head + sum(start, rows.length) + CARD.padBottom + CARD.footer;
       let end = rows.length;
       if (whole > flow.space) {
-        // Keep the card in one piece when it fits on a new page.
-        if (!flow.atTop && whole <= ColumnFlow.pageHeight) {
+        // A card that does not fit moves whole to a new page, never split or beside it.
+        if (!flow.atTop) {
           flow.newPage();
           continue;
         }
-        // Otherwise split it, keeping at least one guest with the footer.
+        // Only a card taller than a whole column is split, keeping at least one guest with the footer.
         end = start;
         while (end < rows.length - 1 && head + sum(start, end + 1) + CARD.padBottom <= flow.space) end++;
-        if (end === start) {
-          if (!flow.atTop) {
-            flow.next();
-            continue;
-          }
-          end = start + 1;
-        }
+        end = Math.max(end, start + 1);
       }
       const last = end === rows.length;
       const height = head + sum(start, end) + CARD.padBottom + (last ? CARD.footer : 0);
@@ -451,9 +441,6 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
   w.y -= 16;
 }
 
-/** Room the plan needs below its heading, or it goes on a new page. */
-const PLAN_MIN_SPACE = 360;
-
 const formatMetres = (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
 
 /** The PDF file's bytes. */
@@ -477,14 +464,12 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): 
   ]);
 
   if (input.room && input.tables.length) {
-    // The plan gets the full page width; it moves to a new page unless that fits here.
-    const room = roomFor(input.room, input.tables as unknown as PlanTable[]);
-    const fullHeight = Math.min(PAGE_HEIGHT - MARGIN - CONTENT_BOTTOM - 110, (room.length * (CONTENT_WIDTH - 28)) / room.width);
-    w.heading(t("FROM ABOVE"), t("Room plan"), Math.max(PLAN_MIN_SPACE, fullHeight + 90));
+    // The plan has a page of its own, as large as the page allows.
+    w.section(t("FROM ABOVE"), t("Room plan"));
     drawRoomPlan(w, input.tables, input.guests, input.room);
   }
 
-  w.heading(t("AT THE TABLES"), t("Tables"));
+  w.section(t("AT THE TABLES"), t("Tables"));
   if (!input.tables.length) {
     w.paragraph(t("No tables yet"), 9);
   } else if (!seated.length) {
@@ -497,7 +482,7 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): 
     w.paragraph(`* ${t("has not replied yet")}`, 7.5);
   }
 
-  w.heading(t("STILL TO SEAT"), `${t("Without a table")} (${unseated.length})`, 60);
+  w.section(t("STILL TO SEAT"), `${t("Without a table")} (${unseated.length})`);
   w.paragraph(
     unseated.length
       ? unseated.map((guest) => `${nameWithChildren(guest)}${isPending(guest) ? " *" : ""}`).join(", ")
@@ -507,7 +492,7 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): 
   );
 
   if (seatedGuests.length) {
-    w.heading(t("FIND A SEAT"), t("Guests A to Z"));
+    w.section(t("FIND A SEAT"), t("Guests A to Z"));
     drawGuestIndex(w, seated);
   }
 

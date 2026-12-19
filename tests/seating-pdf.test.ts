@@ -2,7 +2,9 @@
  * The seating plan PDF: it opens, shows every attending guest at their
  * table (plus-ones beside their guest), leaves out guests who declined,
  * lists who still has no table, follows the language, keeps Romanian
- * diacritics, and splits big plans and big tables over pages and columns.
+ * diacritics, starts each section on a new page, and moves a table card
+ * that does not fit whole to the next page (only a card taller than a page
+ * is split).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -99,7 +101,7 @@ describe("seating plan PDF", () => {
       "Elena Fără Masă *",
       "* nu a răspuns încă",
       "Invitații de la A la Z",
-      "Pagina 1 din 1",
+      "Pagina 1 din 4",
     ]) {
       expect(text).toContain(expected);
     }
@@ -161,7 +163,7 @@ describe("seating plan PDF", () => {
     const bytes = await buildSeatingPdf(plan(), fonts);
     const text = (await pageTexts(bytes)).join("\n");
     expect((await PDFDocument.load(bytes)).getTitle()).toBe("Seating plan");
-    for (const expected of ["Seating plan", "Guests seated", "Tables in use", "2 of 3", "Table 1 · Prezidiu", "Without a table (1)", "Guests A to Z", "Page 1 of 1"]) {
+    for (const expected of ["Seating plan", "Guests seated", "Tables in use", "2 of 3", "Table 1 · Prezidiu", "Without a table (1)", "Guests A to Z", "Page 1 of 4"]) {
       expect(text).toContain(expected);
     }
     expect(text).not.toContain("Masa");
@@ -202,6 +204,41 @@ describe("seating plan PDF", () => {
     for (const name of ["Guest001", "Guest150", "Guest300"]) expect(count(all, name)).toBe(2);
     expect(all).toContain("Table 30 · T30");
     expect(all).toContain("30 of 30");
+  });
+
+  it("starts every section on a page of its own", async () => {
+    setCurrentLang("en");
+    const input = plan();
+    input.room = { saved: true, width: 20, length: 14, features: [] };
+    const pages = await pageTexts(await buildSeatingPdf(input, fonts));
+    const eyebrows = ["FROM ABOVE", "AT THE TABLES", "STILL TO SEAT", "FIND A SEAT"];
+    expect(pages[0]).toContain("Guests seated");
+    for (const eyebrow of eyebrows) {
+      const index = pages.findIndex((page) => page.includes(eyebrow));
+      expect(index).toBeGreaterThan(0);
+      // The section heading is the first thing on its page.
+      expect(pages[index].trimStart().startsWith(eyebrow)).toBe(true);
+    }
+    expect(pages).toHaveLength(5);
+  });
+
+  it("moves a table card that does not fit whole to the next page", async () => {
+    setCurrentLang("en");
+    const tables = Array.from({ length: 30 }, (_, index) => record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }));
+    const guests = Array.from({ length: 300 }, (_, index) =>
+      guest(index + 1, `Guest${String(index + 1).padStart(3, "0")}`, { table_id: (index % 30) + 1 }),
+    );
+    const pages = await pageTexts(await buildSeatingPdf({ tables, guests, generatedOn: "2026-12-17" }, fonts));
+    const all = pages.join("\n");
+    expect(all).not.toContain("(continued)");
+    for (const table of tables) {
+      const cardPage = pages.find((page) => page.includes(`Table ${table.id} · T${table.id}\n`));
+      expect(cardPage).toBeDefined();
+      // Every guest of the table is on the same page as its title.
+      guests
+        .filter((entry) => entry.table_id === table.id)
+        .forEach((entry) => expect(cardPage).toContain(String(entry.name)));
+    }
   });
 
   it("splits a table too long for one column, repeating its title", async () => {
