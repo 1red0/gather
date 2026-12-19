@@ -1,5 +1,7 @@
 import { t, tn } from "@/lib/i18n";
 
+import { featureName } from "./room-plan";
+
 /**
  * History summaries are stored in English by the server (see the services);
  * these patterns show them in the current language. Anything unknown is
@@ -73,6 +75,30 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
         .slice(1)
         .map((note) => `; ${rsvpNote(note)}`)
         .join(""),
+  ],
+  [/^Set the room size to ([\d.]+) × ([\d.]+) m$/, (m) => t("Set the room size to {width} × {length} m", { width: m[1], length: m[2] })],
+  [/^Arranged (\d+) tables on the room plan$/, (m) => tn(Number(m[1]), "Arranged {n} table on the room plan", "Arranged {n} tables on the room plan")],
+  [/^Cleared the table positions on the room plan$/, () => t("Cleared the table positions on the room plan")],
+  [
+    /^(Moved|Turned) table (\d+)(?: \((.*?)\))? on the room plan$/,
+    (m) => {
+      const table = `${t("Table {id}", { id: m[2] })}${m[3] ? ` (${m[3]})` : ""}`;
+      return m[1] === "Moved" ? t("Moved {table} on the room plan", { table }) : t("Turned {table} on the room plan", { table });
+    },
+  ],
+  [
+    /^Changed the shape of table (\d+)(?: \((.*?)\))?$/,
+    (m) => t("Changed the shape of {table}", { table: `${t("Table {id}", { id: m[1] })}${m[2] ? ` (${m[2]})` : ""}` }),
+  ],
+  [
+    /^(Added|Edited|Moved|Deleted) room item (\w+)(?: "([\s\S]*)")?$/,
+    (m) => {
+      const item = featureName({ kind: m[2], label: m[3] ?? null });
+      if (m[1] === "Added") return t("Added {item} to the room plan", { item });
+      if (m[1] === "Edited") return t("Edited {item} on the room plan", { item });
+      if (m[1] === "Moved") return t("Moved {item} on the room plan", { item });
+      return t("Removed {item} from the room plan", { item });
+    },
   ],
   [
     /^(Added|Edited|Deleted) table (\d+)(?: \((.*?)\))?(?:; (\d+) guests? unseated)?$/,

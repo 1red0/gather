@@ -13,9 +13,20 @@ import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { NavIcon } from "./Icons";
 import { useCanEdit } from "./PlannerContext";
 import { RecordEditor } from "./RecordEditor";
+import { RoomPlan } from "./RoomPlan";
 import { SearchBox } from "./SearchBox";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
+
+const TABLES_VIEW_KEY = "gather.tablesView";
+
+function storedTablesView(): string | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage.getItem(TABLES_VIEW_KEY);
+  } catch {
+    return null;
+  }
+}
 
 const tableTitle = (table: ApiRecord) =>
   table.name ? `${t("Table {id}", { id: table.id })} · ${table.name}` : t("Table {id}", { id: table.id });
@@ -78,6 +89,17 @@ export function Seating() {
   const [search, setSearch] = useState("");
   // Phones show one list at a time.
   const [view, setView] = useState<"guests" | "tables">("guests");
+  // The tables as cards, or on a plan of the room (remembered on this device).
+  // Read once on the client; the switch only shows after the tables load, so the server's "list" never shows.
+  const [tablesView, setTablesView] = useState<"list" | "plan">(() => (storedTablesView() === "plan" ? "plan" : "list"));
+  const chooseTablesView = (next: "list" | "plan") => {
+    setTablesView(next);
+    try {
+      window.localStorage.setItem(TABLES_VIEW_KEY, next);
+    } catch {
+      // Private browsing may refuse storage; the choice then lasts for this visit.
+    }
+  };
   const [rsvpFilter, setRsvpFilter] = useState<"all" | "yes" | "pending">("all");
   const [openTables, setOpenTables] = useState<Set<number>>(new Set());
   const [pickedTable, setPickedTable] = useState("");
@@ -275,102 +297,129 @@ export function Seating() {
             )}
           </aside>
 
-          <div className="table-grid">
-            {tables.map((table) => {
-              const seatedParties = parties.filter((party) => party.tableId === table.id);
-              const seatedGuests = guests.filter((guest) => guest.table_id === table.id);
-              const taken = seatsFor(seatedGuests);
-              const capacity = Number(table.capacity);
-              const over = taken > capacity;
-              const attending = seatedGuests.filter((guest) => guest.rsvp_status !== "no");
-              const menus = menuCounts(attending);
-              const canPlace = selected && selected.tableId !== table.id;
-              const target = `table-${table.id}`;
-              const open = openTables.has(table.id);
-              return (
-                <article
-                  key={table.id}
-                  className={`seat-table${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`}
-                  {...(canEdit ? dropProps(target, table.id) : {})}
-                >
-                  <button type="button" className="seat-table-heading" aria-expanded={open} onClick={() => toggleTable(table.id)}>
-                    <span>
-                      <strong className="seat-table-name">{tableTitle(table)}</strong>
-                      <span>
-                        {choiceLabel("table_type", table.table_type)}
-                        <span className="seat-table-menus"> · {menus.standard} {t("std")} · {menus.vegetarian} {t("veg")}{menus.child + menus.childVegetarian > 0 ? ` · ${menus.child + menus.childVegetarian} ${t("kids")}` : ""}</span>
-                      </span>
-                      {typeof table.notes === "string" && table.notes && (
-                        <span className="record-note" title={table.notes}>{table.notes}</span>
-                      )}
-                    </span>
-                    <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken, capacity })}>
-                      {taken}/{capacity}
-                    </strong>
-                    <span className="chevron" aria-hidden="true" />
-                  </button>
-                  <div className="seat-dots" aria-hidden="true">
-                    {Array.from({ length: Math.max(capacity, taken) }, (_, index) => (
-                      <span key={index} className={index < taken ? (index >= capacity ? "is-over" : "is-taken") : undefined} />
-                    ))}
-                  </div>
-                  <div className="party-list">
-                    {seatedParties.map((party) => (
-                      <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} readOnly={!canEdit} />
-                    ))}
-                    {seatedParties.length === 0 && <p className="panel-empty">{t("Empty table")}</p>}
-                  </div>
-                  <footer className="seat-table-footer">
-                    <span>
-                      {menus.standard} {t("standard")} · {menus.vegetarian} {t("vegetarian")}
-                      {menus.child > 0 && <> · {tn(menus.child, "{n} children's standard menu", "{n} children's standard menus")}</>}
-                      {menus.childVegetarian > 0 && <> · {tn(menus.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus")}</>}
-                    </span>
-                    <span className="seat-table-actions no-print">
-                      {canPlace && (
-                        <button
-                          className="button button-primary seat-here"
-                          type="button"
-                          disabled={busy || freeSeats(table) < selected.seats}
-                          onClick={() => move(selected.holder.id, table.id)}
-                        >
-                          {freeSeats(table) < selected.seats ? t("No room") : t("Seat here")}
-                        </button>
-                      )}
-                      {canEdit && (
-                      <>
-                      <button
-                        className="action-button icon-action"
-                        type="button"
-                        title={tablesConfig.phrases.edit}
-                        aria-label={`${t("Edit")}: ${tableTitle(table)}`}
-                        onClick={() => setEditing({ record: table })}
-                      >
-                        <NavIcon name="edit" />
+          <div className="seating-main">
+            <div className="view-switch no-print" role="radiogroup" aria-label={t("Show tables as")}>
+              <button type="button" role="radio" aria-checked={tablesView === "list"} onClick={() => chooseTablesView("list")}>
+                {t("Table list")}
+              </button>
+              <button type="button" role="radio" aria-checked={tablesView === "plan"} onClick={() => chooseTablesView("plan")}>
+                {t("Room plan")}
+              </button>
+            </div>
+            {tablesView === "plan" ? (
+              <RoomPlan
+                tables={tables}
+                guests={guests}
+                parties={parties}
+                canEdit={canEdit}
+                selectedParty={selected}
+                busy={busy}
+                reloadKey={reloadCount}
+                onSeat={(holderId, tableId) => void move(holderId, tableId)}
+                setTables={setTables}
+                onEditTable={(table) => setEditing({ record: table })}
+                onReload={reload}
+              />
+            ) : (
+              <div className="table-grid">
+                {tables.map((table) => {
+                  const seatedParties = parties.filter((party) => party.tableId === table.id);
+                  const seatedGuests = guests.filter((guest) => guest.table_id === table.id);
+                  const taken = seatsFor(seatedGuests);
+                  const capacity = Number(table.capacity);
+                  const over = taken > capacity;
+                  const attending = seatedGuests.filter((guest) => guest.rsvp_status !== "no");
+                  const menus = menuCounts(attending);
+                  const canPlace = selected && selected.tableId !== table.id;
+                  const target = `table-${table.id}`;
+                  const open = openTables.has(table.id);
+                  return (
+                    <article
+                      key={table.id}
+                      className={`seat-table${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`}
+                      {...(canEdit ? dropProps(target, table.id) : {})}
+                    >
+                      <button type="button" className="seat-table-heading" aria-expanded={open} onClick={() => toggleTable(table.id)}>
+                        <span>
+                          <strong className="seat-table-name">{tableTitle(table)}</strong>
+                          <span>
+                            {choiceLabel("table_type", table.table_type)}
+                            <span className="seat-table-menus"> · {menus.standard} {t("std")} · {menus.vegetarian} {t("veg")}{menus.child + menus.childVegetarian > 0 ? ` · ${menus.child + menus.childVegetarian} ${t("kids")}` : ""}</span>
+                          </span>
+                          {typeof table.notes === "string" && table.notes && (
+                            <span className="record-note" title={table.notes}>{table.notes}</span>
+                          )}
+                        </span>
+                        <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken, capacity })}>
+                          {taken}/{capacity}
+                        </strong>
+                        <span className="chevron" aria-hidden="true" />
                       </button>
-                      <button
-                        className="action-button icon-action delete"
-                        type="button"
-                        title={t("Delete")}
-                        aria-label={`${t("Delete")}: ${tableTitle(table)}`}
-                        onClick={() => deleteTable(table)}
-                      >
-                        <NavIcon name="trash" />
-                      </button>
-                      </>
-                      )}
-                    </span>
-                  </footer>
-                </article>
-              );
-            })}
+                      <div className="seat-dots" aria-hidden="true">
+                        {Array.from({ length: Math.max(capacity, taken) }, (_, index) => (
+                          <span key={index} className={index < taken ? (index >= capacity ? "is-over" : "is-taken") : undefined} />
+                        ))}
+                      </div>
+                      <div className="party-list">
+                        {seatedParties.map((party) => (
+                          <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} readOnly={!canEdit} />
+                        ))}
+                        {seatedParties.length === 0 && <p className="panel-empty">{t("Empty table")}</p>}
+                      </div>
+                      <footer className="seat-table-footer">
+                        <span>
+                          {menus.standard} {t("standard")} · {menus.vegetarian} {t("vegetarian")}
+                          {menus.child > 0 && <> · {tn(menus.child, "{n} children's standard menu", "{n} children's standard menus")}</>}
+                          {menus.childVegetarian > 0 && <> · {tn(menus.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus")}</>}
+                        </span>
+                        <span className="seat-table-actions no-print">
+                          {canPlace && (
+                            <button
+                              className="button button-primary seat-here"
+                              type="button"
+                              disabled={busy || freeSeats(table) < selected.seats}
+                              onClick={() => move(selected.holder.id, table.id)}
+                            >
+                              {freeSeats(table) < selected.seats ? t("No room") : t("Seat here")}
+                            </button>
+                          )}
+                          {canEdit && (
+                          <>
+                          <button
+                            className="action-button icon-action"
+                            type="button"
+                            title={tablesConfig.phrases.edit}
+                            aria-label={`${t("Edit")}: ${tableTitle(table)}`}
+                            onClick={() => setEditing({ record: table })}
+                          >
+                            <NavIcon name="edit" />
+                          </button>
+                          <button
+                            className="action-button icon-action delete"
+                            type="button"
+                            title={t("Delete")}
+                            aria-label={`${t("Delete")}: ${tableTitle(table)}`}
+                            onClick={() => deleteTable(table)}
+                          >
+                            <NavIcon name="trash" />
+                          </button>
+                          </>
+                          )}
+                        </span>
+                      </footer>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
 
         {canEdit && selected && (
-          <div className="seat-action-bar no-print" role="region" aria-label={t("Seat the selected guest")}>
+          <div className={`seat-action-bar no-print${tablesView === "plan" ? " on-plan" : ""}`} role="region" aria-label={t("Seat the selected guest")}>
             <div className="seat-action-who">
               <strong>{selected.members.map((member) => member.name).join(" & ")}</strong>
+              <span className="seat-action-plan-hint">{t("Tap a table on the plan to seat them.")}</span>
               <span>
                 {selected.tableId == null
                   ? `${t("Not seated")} · ${tn(selected.seats, "needs {n} seat", "needs {n} seats")}`

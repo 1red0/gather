@@ -40,6 +40,8 @@ export const AUDITED_TABLES = [
   "tasks",
   "guests",
   "event_details",
+  "room_plan",
+  "room_features",
 ] as const;
 export type AuditedTable = (typeof AUDITED_TABLES)[number];
 
@@ -104,13 +106,13 @@ export interface ChangeInput {
   after: Snapshot[];
 }
 
-/** Stores a history entry, unless nothing actually changed. */
-export async function recordChange(db: Executor, change: ChangeInput): Promise<void> {
+/** Stores a history entry, unless nothing actually changed; returns its id (null when nothing changed). */
+export async function recordChange(db: Executor, change: ChangeInput): Promise<number | null> {
   const before = new Map(change.before.map((snap) => [refKey(snap), snap]));
   const after = new Map(change.after.map((snap) => [refKey(snap), snap]));
   const keys = new Set([...before.keys(), ...after.keys()]);
   const changed = [...keys].filter((key) => !sameRow(before.get(key)?.row ?? null, after.get(key)?.row ?? null));
-  if (changed.length === 0) return;
+  if (changed.length === 0) return null;
 
   const pick = (map: Map<string, Snapshot>) =>
     changed.map((key) => {
@@ -118,7 +120,7 @@ export async function recordChange(db: Executor, change: ChangeInput): Promise<v
       return map.get(key) ?? { table: table as AuditedTable, id: Number(id), row: null };
     });
   const actor = currentActor();
-  await db
+  const row = await db
     .insertInto("audit_log")
     .values({
       at: Date.now(),
@@ -131,7 +133,9 @@ export async function recordChange(db: Executor, change: ChangeInput): Promise<v
       before_rows: JSON.stringify(pick(before)),
       after_rows: JSON.stringify(pick(after)),
     })
-    .execute();
+    .returning("id")
+    .executeTakeFirstOrThrow();
+  return row.id;
 }
 
 /**
@@ -140,13 +144,19 @@ export async function recordChange(db: Executor, change: ChangeInput): Promise<v
  */
 export async function audited<T>(
   db: Executor,
-  meta: { action: ChangeInput["action"]; entity: string; refs: Array<RowRef | null | undefined> },
+  meta: {
+    action: ChangeInput["action"];
+    entity: string;
+    refs: Array<RowRef | null | undefined>;
+    /** Receives the id of the history entry (null when nothing changed), e.g. for an Undo button. */
+    onRecorded?: (entryId: number | null) => void;
+  },
   work: () => Promise<{ result: T; summary: string; entityId?: number | null; created?: RowRef[]; touched?: RowRef[] }>,
 ): Promise<T> {
   const before = await snapshot(db, meta.refs);
   const outcome = await work();
   const after = await snapshot(db, [...meta.refs, ...(outcome.created ?? []), ...(outcome.touched ?? [])]);
-  await recordChange(db, {
+  const entryId = await recordChange(db, {
     action: meta.action,
     entity: meta.entity,
     entityId: outcome.entityId ?? meta.refs.find(Boolean)?.id ?? outcome.created?.[0]?.id ?? null,
@@ -154,6 +164,7 @@ export async function audited<T>(
     before,
     after,
   });
+  meta.onRecorded?.(entryId);
   return outcome.result;
 }
 
