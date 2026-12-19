@@ -40,7 +40,7 @@ export type TableType = (typeof TABLE_TYPES)[number];
 export const TABLE_SHAPES = ["round", "long"] as const;
 export type TableShape = (typeof TABLE_SHAPES)[number];
 /** Things in the room besides tables. */
-export const ROOM_FEATURE_KINDS = ["dance_floor", "stage", "dj", "bar", "buffet", "cake", "photo_corner", "entrance", "other"] as const;
+export const ROOM_FEATURE_KINDS = ["dance_floor", "stage", "dj", "bar", "buffet", "cake", "candy_bar", "salt_bar", "gentlemens_corner", "photo_corner", "entrance", "wall", "other"] as const;
 export type RoomFeatureKind = (typeof ROOM_FEATURE_KINDS)[number];
 export type DrinksPriceMode = (typeof DRINKS_PRICE_MODES)[number];
 export type AttireType = (typeof ATTIRE_TYPES)[number];

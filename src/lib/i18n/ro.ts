@@ -1072,6 +1072,10 @@ export const ro: Record<string, string> = {
   Buffet: "Bufet",
   "Cake table": "Masa tortului",
   "Photo corner": "Colț foto",
+  "Candy bar": "Candy bar",
+  "Salt bar": "Salt bar",
+  "Gentlemen's corner": "Gentlemen's corner",
+  Wall: "Perete",
   Entrance: "Intrare",
   "Set the room size to {width} × {length} m": "Dimensiunea sălii a fost setată la {width} × {length} m",
   "Arranged {n} table on the room plan": "A fost așezată {n} masă pe planul sălii",
@@ -1093,6 +1097,6 @@ export const ro: Record<string, string> = {
     "Trage o masă cu degetul ca s-o muți. Atinge o masă ca să vezi cine stă la ea; ca să așezi pe cineva, atinge-l întâi la Fără masă, apoi atinge o masă aici.",
   "Tap a table on the plan to seat them.": "Atinge o masă pe plan ca să-i așezi.",
   "Filled chairs are taken seats. Table numbers match the cards below.": "Scaunele pline sunt locuri ocupate. Numerele meselor sunt cele de pe fișele de mai jos.",
-  "Sizes go from 0.3 m up to the room's size ({max} m).": "Dimensiunile pot fi între 0,3 m și mărimea sălii ({max} m).",
+  "Sizes go from 0.1 m up to the room's size ({max} m).": "Dimensiunile pot fi între 0,1 m și mărimea sălii ({max} m).",
   "Select a table to see who sits there.": "Alege o masă ca să vezi cine stă la ea.",
 };
