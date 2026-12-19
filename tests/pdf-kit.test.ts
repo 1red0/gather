@@ -43,7 +43,8 @@ describe("PDF writer", () => {
   it("splits only a paragraph taller than a page", async () => {
     const w = await createPdf("Test", fonts);
     w.paragraph("A first line.");
-    w.paragraph("word ".repeat(8000));
+    // Large type, so a few words fill more than a page.
+    w.paragraph("word ".repeat(150), 40);
     expect(w.doc.getPageCount()).toBeGreaterThan(2);
   });
 });
