@@ -5,6 +5,20 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.12.0](https://github.com/1red0/gather/compare/v1.11.0...v1.12.0) (2026-12-19)
+
+
+### Features
+
+* let tables have any number of seats from 2 to 15 ([#84](https://github.com/1red0/gather/issues/84)) ([d228c57](https://github.com/1red0/gather/commit/d228c57d9299b2f5b420e023f215493337d2c9c702971c3a3fbc5976a35046bc))
+* **seating:** lay out tables on an editable room plan ([#88](https://github.com/1red0/gather/issues/88)) ([d884f5b](https://github.com/1red0/gather/commit/d884f5b0e9c01b74de49b2f24ce5bc7405ae1d08dd5b224fceabdd9172d3d2e2))
+* **seating:** list the wedding party table first and the parents table second ([#87](https://github.com/1red0/gather/issues/87)) ([ff44722](https://github.com/1red0/gather/commit/ff44722d5e519005309346b7c57828a182bcbe8bba82c09d1e1ffdf5bb0b5bc4))
+
+
+### Bug fixes
+
+* **seating:** seat the couple and godparents at a new wedding party table ([#86](https://github.com/1red0/gather/issues/86)) ([4ccd5a5](https://github.com/1red0/gather/commit/4ccd5a5da7f4baf84a5ae5f8f64447fcc0e78fb0a46159e92082dc0519a3982a))
+
 ## [1.11.0](https://github.com/1red0/gather/compare/v1.10.0...v1.11.0) (2026-12-18)
 
 
