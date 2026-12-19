@@ -1,0 +1,62 @@
+# Gather
+
+Gather is a private web app for planning one wedding: guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm green palette, readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
+
+This system is extracted from the app's code (`src/app/globals.css`, the components in `src/components/`, the icons in `Icons.tsx`, `EventInfo.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); colours the app writes as literals got names here (`tint-*`, `eyebrow`, `sidebar-*`, `table-*`).
+
+## Content fundamentals
+
+- **Romanian first.** The interface is Romanian by default with an RO/EN switch; code holds the English and `src/lib/i18n/ro.ts` the Romanian. Write UI text in plain, warm Romanian with full diacritics (ă, â, î, ș, ț): "Adaugă invitat", "Încă nu sunt invitați", "Pleci fără să salvezi modificările?".
+- **Plain verbs, sentence case.** Buttons start with the verb ("Salvează", "Așază aici", "Exportă PDF"). No exclamation marks, no emoji, no jargon.
+- **Say what happens next.** Empty states and errors tell the person what to do ("Completează câmpurile marcate cu roșu."), not that something failed.
+- **Undo over confirm.** Changes are recorded in the history; a toast offers "Anulează" rather than an "Are you sure?" for most actions.
+- **Numbers are first-class.** Counts, seats and money use tabular numerals; money is shown in EUR or RON with a toggle.
+- **Eyebrows are uppercase**, short, and name the section ("BUGET", "INVITAȚI").
+
+## Visual foundations
+
+**Colour.** A neutral, warm ground (`paper`) with white cards (`surface`), hairlines in `line`, and deep green text (`ink`, `text`, `muted`). The brand is `forest`, used for the sidebar, the primary button, toasts and one dark total panel per page. `lime` is the signature accent and always carries forest text: the current nav item, count pills, the `+` in primary buttons, the toast mark. `leaf`, `gold` and `coral` are fill-only accents (progress, seats, metric ticks); none of them is a text colour. `danger` is the one red, for errors and overdue items.
+
+Labels and statuses use **soft tints with a matching ink** (`tint-green` + `tint-green-ink`, etc.). The meaning is fixed across the app: rose = bride's side, teal = groom's side, green = family / restaurant, sand = friends, blue = wedding party / city hall / tasks, purple = church / photo, success = paid / accepted, amber = waiting, clay = declined. The words always state the meaning too.
+
+The places of the day each have a colour and a drawing: restaurant green (wine glasses), church purple, city hall blue. The wedding-party table is `table-red`, the parents' table `table-blue`, in the room plan, the seating cards and the PDF alike.
+
+**Type.** Two system families, no web fonts: a **serif display** (`font-display`: Georgia) at weight 400 for titles, names and every big number, and the **system sans** (`font-body`) for everything else. Body is 15px/1.45; the house bold is 650. Display sizes step 40 / 38 / 34 / 30 / 28 / 24 / 21 / 19. Nothing is smaller than 12px except tags (11.5) and the tiny nav/tab labels (11). Fields use 16px on phones so iOS doesn't zoom.
+
+**Shape and depth.** Corners: `radius-sm` (7px) for controls, `radius` (10px) for cards, `radius-dialog` (14px), `radius-card` (16px) for the sign-in and RSVP cards, `radius-pill` for badges and chips. Cards are white with a `line` border and the very soft two-layer `shadow`; hover lifts to `shadow-lift`. No gradients except the faint radial wash behind the sign-in and RSVP pages and the loading shimmer.
+
+**Layout.** A 252px forest sidebar and a content column up to 1440px with 44px 40px padding. Breakpoints: `bp-menu` 1180 (slide-in menu), `bp-tablet` 1080, `bp-cards` 900 (table rows become labelled cards), `bp-tabbar` 860 (bottom tab bar), `bp-phone` 640 (single column, sheet dialogs), `bp-small` 380. Touch targets are at least 40–44px on phones.
+
+**Motion.** Calm and quick, explaining what happened: pages and list items rise 8px in (240–320ms, staggered 40ms), dialogs grow from the centre (slide up as sheets on phones), bars grow from the left, taken seats pop, toasts slide in with a soft spring. Durations `--fast` 140ms and `--medium` 240ms; easing `cubic-bezier(.2,.8,.2,1)` and a spring `cubic-bezier(.34,1.4,.5,1)`. Only the loading shimmer loops, and **all motion stops under `prefers-reduced-motion`**.
+
+**Focus.** A 2px `forest-light` outline offset 2px everywhere; on forest grounds (sidebar, toasts, action bar, total panel) it switches to `lime`. Inputs get a border change and the `focus-glow` ring.
+
+## Iconography
+
+Line drawings on a 24px grid, stroke 1.7 (1.6–1.8 in badges), round caps and joins, no fills, drawn in `currentColor`. 18px in navigation, 16px in buttons and actions, 14px inside badges, 20px for menu choices. The set covers navigation (dashboard, guests, seating, expenses, history …), budget categories (venues, attire, decor, photo …), other-expense items (rings, invitations, transport …), decor items, the three places (restaurant, church, city hall) and the two menus (standard drumstick, vegetarian leaves). See the **Icons** asset group; the files are stroked in `forest` so they show as images. In code they are `<symbol>`s referenced with `<use>`.
+
+## Brand mark
+
+The app icon is a forest rounded square with two interlocking rings, the left one `gold`, the right one `lime`, and a small gold four-point spark above. In the interface the brand is a lime disc holding a serif "G" next to the wordmark **gather.**, lowercase, in the display serif, with the full stop in `gold`. There is no separate logo file for the wordmark; set it in type.
+
+## Accessibility notes (kept from the source, flagged)
+
+These pairs come from the app as they are and fall below WCAG AA for small text:
+
+- `muted` on `paper` or `soft`: 4.2:1 (passes on `surface`, 4.5:1).
+- `faint` anywhere: 2.6:1 on white. Used for hints, footnotes, placeholders and done rows; prefer `muted` for anything a person must read.
+- `eyebrow` on `paper`: 4.1:1 at 12px.
+- `tint-neutral-ink` on `tint-neutral`: 4.3:1.
+- `leaf` (2.9:1) and `coral` (3.7:1) are fills, never text.
+
+## Using this system
+
+- Load the compiled tokens, then `components/bundle.css`. The components are **static renditions**: plain HTML using the app's own class names (`.button-primary`, `.metric-card`, `.records-table` …), styled by `bundle.css`. There is no JS bundle; the app's React components are tied to its API and data, so build behaviour yourself.
+- Font families are `var(--font-display)` and `var(--font-body)` (the app calls them `--display` and `--body`). Both are system fonts; nothing to load.
+- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better.
+
+## Not synced
+
+- **Fonts:** none to copy. The UI uses system fonts; the DejaVu Sans files in `public/fonts/` are only embedded in the PDF exports and are not part of the screen design.
+- **Values not tokenised:** one-off literals for hover and state shades (e.g. `#9fb0a2`, `#7f9583`, `#efd4ce`, `#f1f6e4`, `#fbfcf8`), room-plan feature fills, the backdrop `rgba(19,36,27,.45)`, and the motion values (durations, easings, keyframes), which this format has no family for; they are described above and kept literally in `bundle.css`.
+- **Components:** hand-written static previews from `src/app/globals.css` and the components named in each README; not built from the React code. Not included: the room plan (SVG editor), combobox, history list, RSVP page, filter panel, skeleton loaders, tab bar and mobile bar (described under Sidebar).
