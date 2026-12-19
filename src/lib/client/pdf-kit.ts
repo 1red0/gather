@@ -164,18 +164,28 @@ export class PdfWriter {
   }
 
   /**
-   * Starts a section on a new page (it takes as many pages as it needs):
-   * a small capitalised label above its title, as on the app's pages.
-   * `samePage` continues the current page instead (the seating plan's room
-   * plan, which sits under the summary on page 1).
+   * Starts a section on a new page (it takes as many pages as it needs): a
+   * small capitalised label above a large title and a line, so the section
+   * reads as the page's own heading. `samePage` continues the current page
+   * instead, with a smaller title (the seating plan's first page).
    */
   section(eyebrow: string, title: string, options: { samePage?: boolean } = {}) {
-    if (options.samePage) this.y -= 14;
-    else if (!this.atPageTop) this.newPage();
-    this.text(eyebrow, MARGIN, 7.5, { font: this.bold, color: COLORS.clay });
-    this.y -= 12;
-    this.text(title, MARGIN, 14, { font: this.bold, color: COLORS.forest });
-    this.y -= 22;
+    if (options.samePage) {
+      this.ensure(90);
+      if (!this.atPageTop) this.y -= 10;
+      this.text(eyebrow, MARGIN, 7.5, { font: this.bold, color: COLORS.clay });
+      this.y -= 12;
+      this.text(title, MARGIN, 14, { font: this.bold, color: COLORS.forest });
+      this.y -= 22;
+      return;
+    }
+    if (!this.atPageTop) this.newPage();
+    this.text(eyebrow, MARGIN, 8, { font: this.bold, color: COLORS.clay });
+    this.y -= 14;
+    this.text(title, MARGIN, 20, { font: this.bold, color: COLORS.forest });
+    this.y -= 28;
+    this.rule(1.5, COLORS.forest);
+    this.y -= 14;
   }
 
   /** "GATHER" and the date, the document's title, then a few lines under it. */

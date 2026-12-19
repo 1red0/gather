@@ -101,12 +101,13 @@ describe("seating plan PDF", () => {
       "Elena Fără Masă *",
       "* nu a răspuns încă",
       "Invitații de la A la Z",
-      "Pagina 1 din 4",
+      "Pagina 1 din 3",
     ]) {
       expect(text).toContain(expected);
     }
-    // An empty table gets no card.
-    expect(text).not.toContain("Familia");
+    // An empty table gets no card, only its tile on the first page.
+    expect(count(text, "Masa 3 · Familia")).toBe(1);
+    expect(text).toContain("0/8 locuri ocupate");
   });
 
   it("draws the room plan with the room items and every table's number", async () => {
@@ -163,7 +164,7 @@ describe("seating plan PDF", () => {
     const bytes = await buildSeatingPdf(plan(), fonts);
     const text = (await pageTexts(bytes)).join("\n");
     expect((await PDFDocument.load(bytes)).getTitle()).toBe("Seating plan");
-    for (const expected of ["Seating plan", "Guests seated", "Tables in use", "2 of 3", "Table 1 · Prezidiu", "Without a table (1)", "Guests A to Z", "Page 1 of 4"]) {
+    for (const expected of ["Seating plan", "Guests seated", "Tables in use", "2 of 3", "Table 1 · Prezidiu", "Without a table (1)", "Guests A to Z", "Page 1 of 3"]) {
       expect(text).toContain(expected);
     }
     expect(text).not.toContain("Masa");
@@ -173,7 +174,7 @@ describe("seating plan PDF", () => {
     setCurrentLang("en");
     const none = (await pageTexts(await buildSeatingPdf({ tables: [], guests: [], generatedOn: "2026-12-17" }, fonts))).join("\n");
     expect(none).toContain("No tables yet");
-    expect(none).toContain("Everyone who is coming has a seat.");
+    expect(none).not.toContain("Without a table (");
     expect(none).not.toContain("Guests A to Z");
 
     const unseated = plan().guests.map((g) => ({ ...g, table_id: null }));
@@ -183,8 +184,9 @@ describe("seating plan PDF", () => {
 
     const all = plan().guests.filter((g) => g.id !== 7);
     const everyone = (await pageTexts(await buildSeatingPdf({ ...plan(), guests: all }, fonts))).join("\n");
-    expect(everyone).toContain("Without a table (0)");
-    expect(everyone).toContain("Everyone who is coming has a seat.");
+    // Nobody left to seat: no "without a table" list at all.
+    expect(everyone).not.toContain("Without a table (");
+    expect(everyone).not.toContain("STILL TO SEAT");
   });
 
   it("spreads a big plan over numbered pages with every guest once per section", async () => {
@@ -211,16 +213,18 @@ describe("seating plan PDF", () => {
     const input = plan();
     input.room = { saved: true, width: 20, length: 14, features: [] };
     const pages = await pageTexts(await buildSeatingPdf(input, fonts));
-    const eyebrows = ["AT THE TABLES", "STILL TO SEAT", "FIND A SEAT"];
-    // The room plan sits on the first page, under the summary numbers.
-    expect(pages[0]).toContain("Guests seated");
-    expect(pages[0]).toContain("Room plan");
-    for (const eyebrow of eyebrows) {
+    // The first page: summary, menus, tables at a glance and who has no table yet.
+    for (const expected of ["Guests seated", "Vegetarian menus", "Tables at a glance", "Table 3 · Familia", "0/8 seats taken", "STILL TO SEAT", "Elena Fără Masă *"]) {
+      expect(pages[0]).toContain(expected);
+    }
+    // Then the room plan, the table cards and the A–Z list, each starting a page.
+    const eyebrows = ["FROM ABOVE", "AT THE TABLES", "FIND A SEAT"];
+    eyebrows.forEach((eyebrow, number) => {
       const index = pages.findIndex((page) => page.includes(eyebrow));
-      expect(index).toBeGreaterThan(0);
+      expect(index).toBe(number + 1);
       // The section heading is the first thing on its page.
       expect(pages[index].trimStart().startsWith(eyebrow)).toBe(true);
-    }
+    });
     expect(pages).toHaveLength(4);
   });
 
@@ -234,7 +238,8 @@ describe("seating plan PDF", () => {
     const all = pages.join("\n");
     expect(all).not.toContain("(continued)");
     for (const table of tables) {
-      const cardPage = pages.find((page) => page.includes(`Table ${table.id} · T${table.id}\n`));
+      // Page 1 has the tiles; the cards come after.
+      const cardPage = pages.slice(1).find((page) => page.includes(`Table ${table.id} · T${table.id}\n`));
       expect(cardPage).toBeDefined();
       // Every guest of the table is on the same page as its title.
       guests
