@@ -1,6 +1,6 @@
 # FormField
 
-A label above a 44px input, 7px corners, `line-dark` border. Labels are 13px at 650 in `text`; hints 12px in `faint`.
+A label above a 44px input, 7px corners, `line-dark` border. Labels are 13px at 650 in `text`; hints 12px in `muted`.
 
 - Focus: border #7f9583 plus the `focus-glow` ring.
 - Required and empty after submit: `.is-invalid` turns label and border danger; a `.form-error` box above the actions says "Completează câmpurile marcate cu roșu."

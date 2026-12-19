@@ -62,6 +62,8 @@ export interface GuestsTable {
   notes: ColumnType<string | null, string | null | undefined, string | null>;
   /** The message the guest left the couple with their RSVP answer (on the link holder). */
   rsvp_message: ColumnType<string | null, string | null | undefined, string | null>;
+  /** The guest holding the RSVP link this guest still answers on after leaving that holder's pair there. */
+  rsvp_group_id: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
 export interface TablesTable {

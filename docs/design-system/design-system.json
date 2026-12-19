@@ -387,9 +387,9 @@
   "sections": []
  },
  "lastChange": {
-  "by": "Claude",
-  "at": "2026-12-19T13:10:17Z",
-  "via": "GitHub · 1red0/gather@905c0f5",
-  "note": "Extracted from the app's code: 44 colours, 16 type styles, spacing, radii, shadows, breakpoints, 17 components, 50 assets"
+  "by": "Andrei",
+  "at": "2026-12-19T19:20:00Z",
+  "via": "GitHub · 1red0/gather (feature/rsvp-plus-ones)",
+  "note": "Text contrast to WCAG AA: muted #647269, eyebrow #816a55, tint-neutral-ink #6f6c68; faint only for placeholders, disabled text and done rows"
  }
 }

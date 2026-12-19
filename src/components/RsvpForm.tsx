@@ -17,7 +17,12 @@ interface InvitedGuest {
   menu_type: "standard" | "vegetarian";
   rsvp_status: "yes" | "no" | "pending";
   always_attending: boolean;
+  /** They come to the party or a ceremony (true on an invitation not answered yet). */
+  coming?: boolean;
 }
+
+/** The guest comes somewhere: to the party, or only to a ceremony (then their rsvp_status is "no"). */
+const isComing = (guest: InvitedGuest) => guest.coming ?? guest.rsvp_status !== "no";
 
 interface Invitation {
   guests: InvitedGuest[];
@@ -34,9 +39,10 @@ interface Invitation {
   children_count?: number;
   /** Each child's menu, one per child. */
   children_menus?: ChildMenu[];
-  /** A single guest, who may bring a plus-one, named here. */
+  /** Whether whoever comes alone may bring a plus-one, named here. */
   plus_one_allowed?: boolean;
-  plus_one?: { id: number; name: string; menu_type: "standard" | "vegetarian" } | null;
+  /** The plus-one named on this link, and the invited guest who brings them. */
+  plus_one?: { id: number; name: string; menu_type: "standard" | "vegetarian"; with_guest_id?: number | null } | null;
   /** The message they left the couple. */
   message?: string | null;
 }
@@ -118,6 +124,17 @@ function yesNoLabel(yes: boolean, several: boolean): string {
   return yes ? t("I'll be there") : t("I can't make it");
 }
 
+/**
+ * The invited guests who come: everyone when someone always attends, the one
+ * guest of a single invitation when they come anywhere, otherwise those ticked.
+ */
+function comingIds(invitation: Invitation, anywhere: boolean, ticked: number[]): number[] {
+  const ids = invitation.guests.map((guest) => guest.id);
+  if (invitation.guests.some((guest) => guest.always_attending)) return ids;
+  if (!anywhere) return [];
+  return ids.length === 1 ? ids : ids.filter((id) => ticked.includes(id));
+}
+
 /** The page a guest opens from their private link to answer the invitation. */
 export function RsvpForm() {
   const token = String(useParams<{ token: string }>().token ?? "");
@@ -133,6 +150,8 @@ export function RsvpForm() {
   const [plusOneName, setPlusOneName] = useState("");
   const [plusOneMenu, setPlusOneMenu] = useState<MenuType>("standard");
   const [message, setMessage] = useState("");
+  // The invited guests who come (each answers for themselves); the others said no.
+  const [coming, setComing] = useState<number[]>([]);
   // Guests who already answered see their answer first, and edit on request.
   const [editing, setEditing] = useState(false);
 
@@ -140,13 +159,17 @@ export function RsvpForm() {
     request(token)
       .then((loaded) => {
         setInvitation(loaded);
-        const current = loaded.guests[0]?.rsvp_status;
-        if (loaded.answered && (current === "yes" || current === "no")) setStatus(current);
-        if (loaded.answered) {
-          setCeremonyAnswers(
-            Object.fromEntries(Object.entries(loaded.ceremony_answers ?? {}).filter(([, answer]) => answer)) as Partial<Record<Ceremony, Answer>>,
-          );
-        }
+        // The party answer is "yes" when anyone on the invitation comes.
+        if (loaded.answered) setStatus(loaded.guests.some((guest) => guest.rsvp_status === "yes") ? "yes" : "no");
+        setCeremonyAnswers(
+          loaded.answered
+            ? (Object.fromEntries(Object.entries(loaded.ceremony_answers ?? {}).filter(([, answer]) => answer)) as Partial<Record<Ceremony, Answer>>)
+            : {},
+        );
+        // Who comes: everyone on a new invitation (they untick whoever can't), else everyone who comes somewhere.
+        const everyone = loaded.guests.map((guest) => guest.id);
+        const stillComing = loaded.guests.filter(isComing).map((guest) => guest.id);
+        setComing(loaded.answered && stillComing.length > 0 ? stillComing : everyone);
         setMenus(Object.fromEntries(loaded.guests.map((guest) => [guest.id, guest.menu_type])));
         // The count the couple entered (or the guest's last answer) is filled in; the guest can change it.
         if (loaded.children_count) {
@@ -179,15 +202,23 @@ export function RsvpForm() {
     event.preventDefault();
     // The couple and godparents always attend; they only choose menus.
     const always = invitation?.guests.some((guest) => guest.always_attending);
-    const answer = always ? "yes" : status;
+    let answer = always ? "yes" : status;
     if (!answer || !invitation) return;
-    const ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
-    const body: Record<string, unknown> = { status: answer, menus, ceremonies, message: message.trim() || null };
+    let ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
     // Coming anywhere (the party or a ceremony): a plus-one and children come along to every place they said yes to.
     const anywhere = answer === "yes" || Object.values(ceremonies).includes("yes");
-    body.children_menus = anywhere && bringsChildren === "yes" ? childMenus : [];
+    const who = comingIds(invitation, anywhere, coming);
+    if (who.length === 0) {
+      // Nobody comes: a plain no, everywhere.
+      answer = "no";
+      ceremonies = Object.fromEntries(Object.keys(ceremonies).map((kind) => [kind, "no"]));
+    }
+    const ownMenus = Object.fromEntries(Object.entries(menus).filter(([id]) => who.includes(Number(id))));
+    const body: Record<string, unknown> = { status: answer, coming: who, menus: ownMenus, ceremonies, message: message.trim() || null };
+    body.children_menus = who.length > 0 && bringsChildren === "yes" ? childMenus : [];
     if (invitation.plus_one_allowed) {
-      body.plus_one = anywhere && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;
+      // Only someone who comes alone brings a plus-one; with two coming there is none.
+      body.plus_one = who.length === 1 && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;
     }
     setSaving(true);
     setError(null);
@@ -242,10 +273,13 @@ export function RsvpForm() {
 
   if (!editing) {
     // Their answer as stored: coming (with menus) or not, per place when there are ceremonies.
-    const party = invitation.guests[0]?.rsvp_status !== "no";
+    const party = invitation.guests.some((guest) => guest.rsvp_status !== "no");
     const kinds = ceremoniesOf(invitation);
     const coming = party || kinds.some((kind) => invitation.ceremony_answers?.[kind] === "yes");
-    const people = [...invitation.guests, ...(invitation.plus_one ? [invitation.plus_one] : [])];
+    // Whoever comes (to the party, or only to a ceremony), then the plus-one; whoever comes nowhere is named apart.
+    const attending = invitation.guests.filter((guest) => (party ? guest.rsvp_status !== "no" : isComing(guest)));
+    const declined = invitation.guests.filter((guest) => !isComing(guest));
+    const people = [...attending, ...(invitation.plus_one ? [invitation.plus_one] : [])];
     return (
       <div className="rsvp-card rsvp-done">
         <LanguageSwitch className="card-lang" />
@@ -286,7 +320,7 @@ export function RsvpForm() {
           {coming && (
             <ul>
               {/* Menus only matter at the party; at the ceremonies only who comes. */}
-              {(party ? people : invitation.plus_one ? people : []).map((guest) => (
+              {(party || invitation.plus_one || declined.length ? people : []).map((guest) => (
                 <li key={guest.id}>
                   {party ? (
                     <>
@@ -296,6 +330,11 @@ export function RsvpForm() {
                   ) : (
                     guest.name
                   )}
+                </li>
+              ))}
+              {declined.map((guest) => (
+                <li key={guest.id} className="is-declined">
+                  {guest.name} · {t("Can't make it")}
                 </li>
               ))}
               <li>
@@ -336,6 +375,14 @@ export function RsvpForm() {
   // Coming to at least one place: then they may bring a plus-one and children, who come along everywhere they said yes.
   const comingAnywhere = fixed || status === "yes" || ceremoniesOf(invitation).some((kind) => ceremonyAnswers[kind] === "yes");
   const atParty = fixed || status === "yes";
+  // Two people on the invitation: each answers for themselves, and whoever comes alone may bring someone else.
+  const several = invitation.guests.length > 1;
+  const askWho = several && !fixed && comingAnywhere;
+  const who = comingIds(invitation, comingAnywhere, coming);
+  const offerPlusOne = comingAnywhere && !!invitation.plus_one_allowed && who.length === 1;
+  const alone = several && who.length === 1 ? invitation.guests.find((guest) => guest.id === who[0]) : undefined;
+  const toggleComing = (id: number) =>
+    setComing((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]));
 
   return (
     <form className="rsvp-card" onSubmit={submit}>
@@ -384,10 +431,30 @@ export function RsvpForm() {
         </fieldset>
       )}
 
-      {(status === "yes" || fixed) && (
+      {askWho && (
+        <fieldset className="rsvp-who">
+          <legend>{t("Who is coming?")}</legend>
+          <p className="field-hint">{t("Untick whoever can't make it.")}</p>
+          <div className="rsvp-choice">
+            {invitation.guests.map((guest) => (
+              <label key={guest.id} className={coming.includes(guest.id) ? "is-checked" : undefined}>
+                <input type="checkbox" name={`coming_${guest.id}`} checked={coming.includes(guest.id)} onChange={() => toggleComing(guest.id)} />
+                <span>{guest.name}</span>
+              </label>
+            ))}
+          </div>
+          {who.length === 0 && (
+            <p className="field-hint" role="status">
+              {t("Tick at least one of you, or answer above that you can't make it.")}
+            </p>
+          )}
+        </fieldset>
+      )}
+
+      {atParty && who.length > 0 && (
         <fieldset className="rsvp-menus">
           <legend>{t("Menu")}</legend>
-          {invitation.guests.map((guest) => (
+          {invitation.guests.filter((guest) => who.includes(guest.id)).map((guest) => (
             <div key={guest.id} className="form-field">
               <span>{guest.name}</span>
               <MenuChoice
@@ -402,14 +469,22 @@ export function RsvpForm() {
         </fieldset>
       )}
 
-      {comingAnywhere && invitation.plus_one_allowed && (
+      {offerPlusOne && (
         <fieldset className="rsvp-plus-one">
-          <legend>{t("Are you bringing a plus-one?")}</legend>
+          <legend>{alone ? t("Is {name} bringing someone else?", { name: alone.name }) : t("Are you bringing a plus-one?")}</legend>
           <div className="rsvp-choice is-compact">
             {(["yes", "no"] as const).map((answer) => (
               <label key={answer} className={bringsPlusOne === answer ? "is-checked" : undefined}>
                 <input type="radio" name="plus_one" value={answer} checked={bringsPlusOne === answer} onChange={() => setBringsPlusOne(answer)} required />
-                <span>{answer === "yes" ? t("Yes, I'm bringing someone") : t("No, I'm coming alone")}</span>
+                <span>
+                  {alone
+                    ? answer === "yes"
+                      ? t("Yes, with someone else")
+                      : t("No, without a plus-one")
+                    : answer === "yes"
+                      ? t("Yes, I'm bringing someone")
+                      : t("No, I'm coming alone")}
+                </span>
               </label>
             ))}
           </div>
@@ -441,7 +516,7 @@ export function RsvpForm() {
         </fieldset>
       )}
 
-      {comingAnywhere && (
+      {comingAnywhere && who.length > 0 && (
         <fieldset className="rsvp-children">
           <legend>{t("Are you bringing children?")}</legend>
           <div className="rsvp-choice is-compact">
@@ -458,7 +533,7 @@ export function RsvpForm() {
         </fieldset>
       )}
 
-      {comingAnywhere && ceremoniesOf(invitation).length > 0 && (invitation.plus_one_allowed || bringsChildren === "yes") && (
+      {who.length > 0 && ceremoniesOf(invitation).length > 0 && (offerPlusOne || bringsChildren === "yes") && (
         <p className="field-hint rsvp-follow-hint">{t("Whoever comes with you joins you everywhere you said yes.")}</p>
       )}
 
@@ -483,8 +558,9 @@ export function RsvpForm() {
         disabled={
           saving ||
           (!fixed && (!status || ceremoniesOf(invitation).some((kind) => !ceremonyAnswers[kind]))) ||
-          (comingAnywhere && invitation.plus_one_allowed && (!bringsPlusOne || (bringsPlusOne === "yes" && !FULL_NAME.test(plusOneName.trim())))) ||
-          (comingAnywhere && (!bringsChildren || (bringsChildren === "yes" && childMenus.length === 0)))
+          (askWho && who.length === 0) ||
+          (offerPlusOne && (!bringsPlusOne || (bringsPlusOne === "yes" && !FULL_NAME.test(plusOneName.trim())))) ||
+          (who.length > 0 && (!bringsChildren || (bringsChildren === "yes" && childMenus.length === 0)))
         }
       >
         {saving ? t("Sending...") : t("Send my answer")}

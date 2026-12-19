@@ -894,6 +894,15 @@ export const ro: Record<string, string> = {
   "Their full name (first and last name)": "Numele complet (prenume și nume)",
   "Please write the plus-one's full name (first and last name)": "Vă rugăm să scrieți numele complet al însoțitorului (prenume și nume)",
   "Their menu": "Meniul însoțitorului",
+  // Two people on one link: each answers for themselves.
+  "Who is coming?": "Cine vine?",
+  "Untick whoever can't make it.": "Debifați pe cine nu poate veni.",
+  "Tick at least one of you, or answer above that you can't make it.":
+    "Bifați cel puțin o persoană sau răspundeți mai sus că nu puteți veni.",
+  "Is {name} bringing someone else?": "{name} vine cu altcineva?",
+  "Yes, with someone else": "Da, cu altcineva",
+  "No, without a plus-one": "Nu, fără însoțitor",
+  "Can't make it": "Nu poate veni",
   "Are you bringing children?": "Veniți cu copii?",
   "How many children?": "Câți copii?",
   "{n} child": "{n} copil",
@@ -913,7 +922,10 @@ export const ro: Record<string, string> = {
   "brings plus-one {name}": "vine cu însoțitorul {name}",
   "removed plus-one {name}": "a renunțat la însoțitorul {name}",
   "plus-one renamed to {name}": "însoțitorul se numește acum {name}",
-  "This invitation does not include a plus-one": "Această invitație nu include un însoțitor",
+  "{name} can't attend": "{name} nu poate veni",
+  "{a} and {b} come together": "{a} și {b} vin împreună",
+  "Some of these guests are not on this invitation": "Unele dintre aceste persoane nu sunt pe această invitație",
+  "Only a guest who comes alone can bring a plus-one": "Doar cine vine singur poate veni cu un însoțitor",
   "Please enter a number from 1 to {max}.": "Vă rugăm să scrieți un număr de la 1 la {max}.",
 
   // ---- One gift per couple --------------------------------------------------

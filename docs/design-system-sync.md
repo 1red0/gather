@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1797690297-88d0` |
+| Artifact version | `1797707836-6a5d` |
 | Synced on | 2026-12-19 |
-| Direction | repo → artifact (busy buttons with an icon keep their size) |
-| App code it describes | branch `bugfix/export-button-size` (Button) |
+| Direction | repo → artifact (text contrast to WCAG AA: `muted`, `eyebrow`, `tint-neutral-ink`; `faint` rule) |
+| App code it describes | branch `feature/rsvp-plus-ones` (colours in `globals.css`, `pdf-kit.ts`) |
 
 Update this table every time you sync, in either direction.
 

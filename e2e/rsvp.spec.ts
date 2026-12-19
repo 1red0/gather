@@ -109,3 +109,64 @@ test("a guest invited to the church brings a plus-one and two children, then cha
     .toBe("no");
   await guestContext.close();
 });
+
+test("on a two-person invitation the plus-one comes without the guest and brings someone else, then both come", async ({ request, browser }, testInfo) => {
+  const name = uniqueName(testInfo, "Ana");
+  const partner = uniqueName(testInfo, "Mihai");
+  const other = uniqueName(testInfo, "Ioana");
+  const guest = (await addGuest(request, name, { plus_one: true, partner: { name: partner, menu_type: "standard" } })) as unknown as {
+    id: number;
+    partner_id: number;
+  };
+  const link = await rsvpLink(request, guest.id);
+
+  const guestContext = await browser.newContext({ ...testInfo.project.use, storageState: { cookies: [], origins: [] } });
+  const page = await guestContext.newPage();
+  await page.goto(link);
+  await page.getByLabel(ro("Yes, we'll be there")).check();
+
+  // Both are ticked at first; with two coming there is no plus-one to name.
+  const who = page.getByRole("group", { name: ro("Who is coming?") });
+  await expect(who.getByLabel(name)).toBeChecked();
+  await expect(who.getByLabel(partner)).toBeChecked();
+  await expect(page.getByLabel(ro("Their full name (first and last name)"))).toHaveCount(0);
+
+  // Nobody ticked: they must tick someone or say no.
+  await who.getByLabel(name).uncheck();
+  await who.getByLabel(partner).uncheck();
+  await expect(page.getByText(ro("Tick at least one of you, or answer above that you can't make it."))).toBeVisible();
+  await expect(page.getByRole("button", { name: ro("Send my answer") })).toBeDisabled();
+
+  // Only the plus-one comes, with someone else.
+  await who.getByLabel(partner).check();
+  await expect(page.getByRole("radiogroup", { name })).toHaveCount(0);
+  const plusOneGroup = page.getByRole("group", { name: ro("Is {name} bringing someone else?", { name: partner }) });
+  await plusOneGroup.getByLabel(ro("Yes, with someone else")).check();
+  await page.getByLabel(ro("Their full name (first and last name)")).fill(other);
+  await page.getByRole("radiogroup", { name: ro("Their menu") }).getByLabel(ro("Vegetarian")).check();
+  await page.getByRole("group", { name: ro("Are you bringing children?") }).getByLabel(ro("No")).check();
+  await expectNoHorizontalScroll(page);
+  await page.getByRole("button", { name: ro("Send my answer") }).click();
+
+  const answer = page.locator(".rsvp-answer");
+  await expect(answer.getByText(other)).toBeVisible();
+  await expect(answer.getByText(`${name} · ${ro("Can't make it")}`)).toBeVisible();
+  const status = async (id: number) => ((await (await request.get(`/api/v1/guests/${id}`)).json()) as { rsvp_status: string }).rsvp_status;
+  expect(await status(guest.id)).toBe("no");
+  expect(await status(guest.partner_id)).toBe("yes");
+
+  // Reopened later, the answer is as given; then the guest comes after all, with no one else.
+  await page.reload();
+  await expect(answer.getByText(other)).toBeVisible();
+  await page.getByRole("button", { name: ro("Change my answer") }).click();
+  await expect(who.getByLabel(name)).not.toBeChecked();
+  await expect(who.getByLabel(partner)).toBeChecked();
+  await who.getByLabel(name).check();
+  await expect(page.getByLabel(ro("Their full name (first and last name)"))).toHaveCount(0);
+  await page.getByRole("button", { name: ro("Send my answer") }).click();
+  await expect(page.getByRole("button", { name: ro("Change my answer") })).toBeVisible();
+  await expect(answer.getByText(other)).toHaveCount(0);
+  expect(await status(guest.id)).toBe("yes");
+  expect(await status(guest.partner_id)).toBe("yes");
+  await guestContext.close();
+});

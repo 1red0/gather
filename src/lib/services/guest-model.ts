@@ -38,6 +38,8 @@ export interface Guest {
   notes: string | null;
   /** The message the guest left with their RSVP answer; only they write it. */
   rsvp_message: string | null;
+  /** The guest holding the RSVP link this guest answers on after leaving that holder's pair there (one came, the other didn't). */
+  rsvp_group_id: number | null;
 }
 
 function parseChildMenus(value: string | null | undefined): ChildMenu[] {
@@ -77,5 +79,6 @@ export function toGuest(row: GuestRow): Guest {
     added_by_rsvp: Boolean(row.added_by_rsvp),
     notes: row.notes ?? null,
     rsvp_message: row.rsvp_message ?? null,
+    rsvp_group_id: row.rsvp_group_id ?? null,
   };
 }
