@@ -122,7 +122,7 @@ export class PdfWriter {
 
   /** Nothing has been drawn on this page yet. */
   get atPageTop() {
-    return this.y === PAGE_HEIGHT - MARGIN;
+    return this.y >= PAGE_HEIGHT - MARGIN - 0.01;
   }
 
   /** Starts a new page unless `height` more points fit on this one (or it is still empty). */
