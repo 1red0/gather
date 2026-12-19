@@ -485,6 +485,8 @@ h1 { font-size: 38px; line-height: 1.1; }
 .table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 .seat-table { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); transition: border-color 120ms ease, box-shadow 120ms ease; }
 .seat-table.is-full .seat-count { color: var(--leaf); }
+.seat-table.type-wedding_party { border-top: 4px solid #c2402f; }
+.seat-table.type-parents { border-top: 4px solid #2f69b0; }
 .seat-table.is-over { border-color: #efc7bd; }
 .seat-table.is-over .seat-count { color: var(--danger); }
 .is-drop-target { border-color: var(--leaf) !important; box-shadow: 0 0 0 3px rgba(127,163,106,.25) !important; }
@@ -635,6 +637,11 @@ h1 { font-size: 38px; line-height: 1.1; }
 .room-chair { fill: #fff; stroke: #aab6a6; stroke-width: 1.2; }
 .room-chair.is-taken { fill: var(--leaf); stroke: var(--leaf); }
 .room-tabletop { fill: #fff; stroke: var(--forest); stroke-width: 1.8; }
+/* Wedding party red, parents blue (TABLE_TYPE_COLORS in room-plan.ts, also in the PDF). */
+.room-table.type-wedding_party .room-tabletop { fill: #fbe4e1; stroke: #c2402f; }
+.room-table.type-parents .room-tabletop { fill: #e3edf9; stroke: #2f69b0; }
+.room-table.type-wedding_party .room-table-number { fill: #c2402f; }
+.room-table.type-parents .room-table-number { fill: #2f69b0; }
 .room-table-label { pointer-events: none; }
 .room-table-number { fill: var(--forest); font-family: var(--display); font-weight: 700; pointer-events: none; }
 .room-table-count { fill: var(--muted); font-family: var(--body); font-weight: 650; pointer-events: none; font-variant-numeric: tabular-nums; }

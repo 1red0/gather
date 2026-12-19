@@ -7,6 +7,7 @@
  * Built in the browser with pdf-lib from the same guests and tables the
  * Seating page shows, in the chosen language.
  */
+import { degrees } from "pdf-lib";
 import type { ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
@@ -20,6 +21,7 @@ import {
   placePoint,
   roomFor,
   tableSize,
+  TABLE_TYPE_COLORS,
   type PlanTable,
   type Point,
   type RoomPlanData,
@@ -231,7 +233,8 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       const page = w.page;
 
       page.drawRectangle({ x, y: top - height, width: flow.width, height, color: COLORS.white, borderColor: COLORS.line, borderWidth: 0.75 });
-      page.drawRectangle({ x, y: top - CARD.header, width: flow.width, height: CARD.header, color: COLORS.forest });
+      const special = TABLE_TYPE_COLORS[String(entry.table.table_type)];
+      page.drawRectangle({ x, y: top - CARD.header, width: flow.width, height: CARD.header, color: special ? hex(special.stroke) : COLORS.forest });
       const taken = seatsFor(entry.guests);
       const count = `${taken}/${capacity}`;
       const countWidth = bold.widthOfTextAtSize(count, 10);
@@ -240,7 +243,7 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       w.text(titleLine, x + CARD.padX, 10, { font: bold, color: COLORS.white, top: top - 7 });
       w.textRight(count, right - CARD.padX, 10, {
         font: bold,
-        color: taken > capacity ? COLORS.coral : COLORS.lime,
+        color: taken > capacity && !special ? COLORS.coral : special ? COLORS.white : COLORS.lime,
         top: top - 7,
       });
       let y = top - CARD.header;
@@ -369,6 +372,18 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
     const turned = feature.rotation % 180 === 90;
     const across = (turned ? feature.length : feature.width) * scale - 4;
     const deep = (turned ? feature.width : feature.length) * scale - 2;
+    // A tall, thin item (a bar along a wall) gets its name on one line up its length, like the screen.
+    if (deep > across * 1.6 && across < 24) {
+      let size = Math.min(8, across * 0.8);
+      let text = name;
+      while (size > 4.5 && w.bold.widthOfTextAtSize(text, size) > deep) size -= 0.5;
+      while (text.length > 2 && w.bold.widthOfTextAtSize(text, size) > deep) text = `${text.slice(0, -2).trimEnd()}…`;
+      if (size >= 4 && w.bold.widthOfTextAtSize(text, size) <= deep) {
+        const center = px(feature);
+        page.drawText(text, { x: center.x + size * 0.36, y: center.y - w.bold.widthOfTextAtSize(text, size) / 2, size, font: w.bold, color: COLORS.ink, rotate: degrees(90) });
+      }
+      continue;
+    }
     let size = 8;
     let lines = w.wrap(name, w.bold, size, Math.max(10, across));
     while (size > 4.5 && (lines.length * size * 1.2 > deep || lines.some((line) => w.bold.widthOfTextAtSize(line, size) > across))) {
@@ -403,10 +418,13 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
     });
     const { shape, width: tableWidth, depth } = tableSize(plan);
     const center = px(at);
+    const special = TABLE_TYPE_COLORS[String(table.table_type)];
+    const fill = special ? hex(special.fill) : COLORS.white;
+    const stroke = special ? hex(special.stroke) : COLORS.forest;
     if (shape === "round") {
-      page.drawCircle({ x: center.x, y: center.y, size: (tableWidth / 2) * scale, color: COLORS.white, borderColor: COLORS.forest, borderWidth: 1 });
+      page.drawCircle({ x: center.x, y: center.y, size: (tableWidth / 2) * scale, color: fill, borderColor: stroke, borderWidth: 1 });
     } else {
-      page.drawSvgPath(turnedRectPath(at, tableWidth, depth, rotation), { x: left, y: top, scale, color: COLORS.white, borderColor: COLORS.forest, borderWidth: 1 / scale });
+      page.drawSvgPath(turnedRectPath(at, tableWidth, depth, rotation), { x: left, y: top, scale, color: fill, borderColor: stroke, borderWidth: 1 / scale });
     }
     const number = String(table.id);
     const count = `${taken}/${table.capacity}`;
@@ -418,7 +436,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
       const small = size * 0.62;
       // Digits are about 0.72 em tall: a lone number centres with its top 0.64 em above the middle.
       const block = withCount ? size + small + 1 : size * 1.28;
-      w.text(number, center.x - w.bold.widthOfTextAtSize(number, size) / 2, size, { font: w.bold, color: COLORS.forest, top: center.y + block / 2 });
+      w.text(number, center.x - w.bold.widthOfTextAtSize(number, size) / 2, size, { font: w.bold, color: stroke, top: center.y + block / 2 });
       if (withCount) {
         w.text(count, center.x - w.regular.widthOfTextAtSize(count, small) / 2, small, { color: taken > Number(table.capacity) ? COLORS.coral : COLORS.muted, top: center.y + block / 2 - size - 1 });
       }
@@ -426,7 +444,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
       const size = Math.max(6, Math.min(10, depth * scale * 0.6));
       const full = `${number}  ${count}`;
       const label = w.bold.widthOfTextAtSize(full, size) <= tableWidth * scale * 0.92 ? full : number;
-      w.text(label, center.x - w.bold.widthOfTextAtSize(label, size) / 2, size, { font: w.bold, color: COLORS.forest, top: center.y + size * 0.64 });
+      w.text(label, center.x - w.bold.widthOfTextAtSize(label, size) / 2, size, { font: w.bold, color: stroke, top: center.y + size * 0.64 });
     }
   }
   w.y = top - height - 12;

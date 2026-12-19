@@ -454,3 +454,11 @@ export function featureName(feature: Pick<PlanFeature, "kind" | "label">): strin
   return names[feature.kind] ?? feature.kind;
 }
 
+/**
+ * Colours that mark the special tables everywhere (plan, list, PDF): red for the wedding party,
+ * blue for the parents. Other tables keep the app's green.
+ */
+export const TABLE_TYPE_COLORS: Record<string, { fill: string; stroke: string }> = {
+  wedding_party: { fill: "#fbe4e1", stroke: "#c2402f" },
+  parents: { fill: "#e3edf9", stroke: "#2f69b0" },
+};

@@ -336,7 +336,7 @@ export function Seating() {
                   return (
                     <article
                       key={table.id}
-                      className={`seat-table${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`}
+                      className={`seat-table type-${String(table.table_type)}${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`}
                       {...(canEdit ? dropProps(target, table.id) : {})}
                     >
                       <button type="button" className="seat-table-heading" aria-expanded={open} onClick={() => toggleTable(table.id)}>

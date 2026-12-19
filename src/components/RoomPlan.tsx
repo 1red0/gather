@@ -737,6 +737,7 @@ function RoomPlanView({
               const fits = selectedParty && selectedParty.tableId !== table.id && freeSeats(table) >= selectedParty.seats;
               const classes = [
                 "room-table",
+                `type-${String(table.table_type)}`,
                 selected && "is-selected",
                 !placed && "is-unplaced",
                 clashes.has(table.id) && "is-clash",
