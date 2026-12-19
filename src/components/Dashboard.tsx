@@ -386,7 +386,7 @@ function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tabl
   return (
     <button className="button button-primary" type="button" disabled={busy} aria-busy={busy} onClick={exportPdf}>
       <NavIcon name="download" />
-      {busy ? t("Creating PDF...") : t("Export PDF")}
+      {t("Export PDF")}
     </button>
   );
 }

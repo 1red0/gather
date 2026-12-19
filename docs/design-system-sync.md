@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1797685842-4bf9` |
+| Artifact version | `1797690297-88d0` |
 | Synced on | 2026-12-19 |
-| Direction | artifact → repo (first copy) |
-| App code it describes | `main@905c0f5` |
+| Direction | repo → artifact (busy buttons with an icon keep their size) |
+| App code it describes | branch `bugfix/export-button-size` (Button) |
 
 Update this table every time you sync, in either direction.
 

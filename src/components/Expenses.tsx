@@ -72,7 +72,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
     <div className="heading-actions no-print">
       <button className="button button-primary" type="button" disabled={!data || busy} aria-busy={busy} onClick={exportPdf}>
         <NavIcon name="download" />
-        {busy ? t("Creating PDF...") : t("Export PDF")}
+        {t("Export PDF")}
       </button>
     </div>
   );

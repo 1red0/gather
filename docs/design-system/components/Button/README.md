@@ -4,9 +4,9 @@ The main action control: primary (forest), secondary (outlined) and quiet (text 
 
 - **Primary** at most once per view, for the thing the page is for ("Adaugă invitat", "Salvează"). An add action puts a lime `+` in a `<span>` before the label.
 - **Secondary** for the other page actions (export, filters); **quiet** for Cancel in dialogs.
-- Busy: set `aria-busy="true"` and change the label to "Se salvează…"; a spinner appears before it.
+- Busy: set `aria-busy="true"` and change the label to "Se salvează…"; a spinner appears before it. A button with an icon (the "Exportă PDF" exports) keeps its label instead: the spinner takes the icon's place, so the button never changes size while it works.
 - Icons inside buttons are 16px line drawings in the text colour; on primary they turn lime.
 - Labels: verb first, sentence case, Romanian by default (English via the RO/EN switch).
-- Phones: page buttons stretch to share the row; under 380px they stack.
+- Phones: page buttons stretch to share the row in equal columns (`minmax(0, 1fr)`, so one label can't widen the row); under 380px they stack.
 
 Classes: `.button` + `.button-primary | .button-secondary | .button-quiet`. Source: `src/app/globals.css` (Buttons).

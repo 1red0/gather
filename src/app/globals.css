@@ -885,9 +885,10 @@ h1 { font-size: 38px; line-height: 1.1; }
   .page-content { padding: 22px 14px 40px; }
   .page-heading { flex-direction: column; align-items: stretch; gap: 14px; margin-bottom: 18px; }
   .page-description { font-size: 14px; }
-  .heading-actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  /* minmax(0, 1fr): one button's label can never widen the whole row. */
+  .heading-actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .heading-actions .button { width: 100%; }
-  .seating-actions { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .seating-actions { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seating-actions > :first-child { grid-column: 1 / -1; }
   .toolbar { gap: 8px; }
   .search-box { width: 100%; }
@@ -1035,6 +1036,11 @@ h1 { font-size: 38px; line-height: 1.1; }
 /* A busy button shows a small spinner beside its "Saving..." text. */
 .button[aria-busy="true"]::before { content: ""; width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
 .button[aria-busy="true"] { opacity: .85; cursor: progress; }
+/* A button with an icon (the exports) keeps its label: the spinner takes the
+   icon's 16px place, so the button keeps its size while it works. */
+.button[aria-busy="true"]:has(> .nav-icon)::before { box-sizing: border-box; width: 16px; height: 16px; }
+.button[aria-busy="true"] > .nav-icon { display: none; }
+.button-primary[aria-busy="true"]:has(> .nav-icon)::before { border-color: var(--lime); border-right-color: transparent; }
 /* Softer, rounder focus ring. */
 :focus-visible { outline: 2px solid var(--forest-light); outline-offset: 2px; }
 .sidebar :focus-visible, .seat-action-bar :focus-visible, .toast :focus-visible, .expense-total-panel :focus-visible { outline-color: var(--lime); }
