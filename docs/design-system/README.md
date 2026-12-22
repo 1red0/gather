@@ -2,7 +2,7 @@
 
 Gather is a private web app for planning one wedding: guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm green palette, readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
 
-This system is extracted from the app's code (`src/app/globals.css`, the components in `src/components/`, the icons in `Icons.tsx`, `EventInfo.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); colours the app writes as literals got names here (`tint-*`, `eyebrow`, `sidebar-*`, `table-*`).
+This system is extracted from the app's code (`src/app/globals.css`, the components in `src/components/`, the icons in `Icons.tsx`, `EventInfo.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
 
 ## Content fundamentals
 
@@ -21,6 +21,14 @@ Labels and statuses use **soft tints with a matching ink** (`tint-green` + `tint
 
 The places of the day each have a colour and a drawing: restaurant green (wine glasses), church purple, city hall blue. The wedding-party table is `table-red`, the parents' table `table-blue`, in the room plan, the seating cards and the PDF alike.
 
+**Light and dark.** `tokens.json` holds two themes. Light is what the app shows today; the dark values are ready for the dark theme and are not used by the app yet. The PDFs always use the light values (`src/lib/palette.ts`). A few tokens share a value in light and part ways in dark, so pick by role:
+
+- **Grounds:** `forest` (buttons, toasts, the total panel), `sidebar` (sidebar, phone top bar) and `danger-fill` (error toast) always carry `on-forest*` text.
+- **Text, lines and icons** on `paper`, `surface` or `soft`: `forest-ink`, `link` (links), `focus-ring` (focus outline) and `danger`. Never use `forest` for these: in dark it disappears into the surface.
+- **White:** `surface` for a white ground, `on-forest` for white text.
+- `lime` stays the same in both themes and always carries `forest` text; a table a guest is dragged onto uses `room-drop`.
+- For a lighter shade or a shadow, mix a token in the stylesheet: `color-mix(in srgb, var(--shade) 5%, transparent)`.
+
 **Type.** Two system families, no web fonts: a **serif display** (`font-display`: Georgia) at weight 400 for titles, names and every big number, and the **system sans** (`font-body`) for everything else. Body is 15px/1.45; the house bold is 650. Display sizes step 40 / 38 / 34 / 30 / 28 / 24 / 21 / 19. Nothing is smaller than 12px except tags (11.5) and the tiny nav/tab labels (11). Fields use 16px on phones so iOS doesn't zoom.
 
 **Shape and depth.** Corners: `radius-sm` (7px) for controls, `radius` (10px) for cards, `radius-dialog` (14px), `radius-card` (16px) for the sign-in and RSVP cards, `radius-pill` for badges and chips. Cards are white with a `line` border and the very soft two-layer `shadow`; hover lifts to `shadow-lift`. No gradients except the faint radial wash behind the sign-in and RSVP pages and the loading shimmer.
@@ -29,7 +37,7 @@ The places of the day each have a colour and a drawing: restaurant green (wine g
 
 **Motion.** Calm and quick, explaining what happened: pages and list items rise 8px in (240–320ms, staggered 40ms), dialogs grow from the centre (slide up as sheets on phones), bars grow from the left, taken seats pop, toasts slide in with a soft spring. Durations `--fast` 140ms and `--medium` 240ms; easing `cubic-bezier(.2,.8,.2,1)` and a spring `cubic-bezier(.34,1.4,.5,1)`. Only the loading shimmer loops, and **all motion stops under `prefers-reduced-motion`**.
 
-**Focus.** A 2px `forest-light` outline offset 2px everywhere; on forest grounds (sidebar, toasts, action bar, total panel) it switches to `lime`. Inputs get a border change and the `focus-glow` ring.
+**Focus.** A 2px `focus-ring` outline offset 2px everywhere; on forest grounds (sidebar, toasts, action bar, total panel) it switches to `lime`. Inputs get a border change and the `focus-glow` ring.
 
 ## Iconography
 
@@ -41,22 +49,25 @@ The app icon is a forest rounded square with two interlocking rings, the left on
 
 ## Accessibility notes
 
-Every text colour reaches WCAG AA (4.5:1) on the grounds it is used on:
+In dark, every text and status pair reaches WCAG AA (4.5:1); `tests/colour-tokens.test.ts` checks them. The lowest are `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1); `faint` is 3.7:1 on `surface`, for the same uses as in light.
+
+In light, text colours reach AA on the main grounds they are used on:
 
 - `muted` (#647269): 4.7:1 on `paper`, 4.6:1 on `soft`, 5.1:1 on `surface`. Use it for hints, footnotes, notes in cards and anything else a person must read.
 - `eyebrow` (#816a55): 4.7:1 on `paper`, 4.6:1 on `soft`, 5.1:1 on `surface`.
 - `tint-neutral-ink` (#6f6c68) on `tint-neutral`: 4.6:1.
 - `faint` (2.6:1 on white) is below AA on purpose and kept for placeholders, disabled text, done rows and the search shortcut key only. Never use it for text a person must read.
+- Just under AA in light, kept as they were: `muted` on `soft-strong` tags (4.4:1), `tint-olive-ink` on `tint-olive` (4.48:1) and the table number in `table-red` on `table-red-soft` (4.3:1).
 - `leaf` (2.9:1) and `coral` (3.7:1) are fills, never text.
 
 ## Using this system
 
 - Load the compiled tokens, then `components/bundle.css`. The components are **static renditions**: plain HTML using the app's own class names (`.button-primary`, `.metric-card`, `.records-table` …), styled by `bundle.css`. There is no JS bundle; the app's React components are tied to its API and data, so build behaviour yourself.
 - Font families are `var(--font-display)` and `var(--font-body)` (the app calls them `--display` and `--body`). Both are system fonts; nothing to load.
-- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better.
+- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better, with a light and a dark value, here and in `globals.css`.
 
 ## Not synced
 
 - **Fonts:** none to copy. The UI uses system fonts; the DejaVu Sans files in `public/fonts/` are only embedded in the PDF exports and are not part of the screen design.
-- **Values not tokenised:** one-off literals for hover and state shades (e.g. `#9fb0a2`, `#7f9583`, `#efd4ce`, `#f1f6e4`, `#fbfcf8`), room-plan feature fills, the backdrop `rgba(19,36,27,.45)`, and the motion values (durations, easings, keyframes), which this format has no family for; they are described above and kept literally in `bundle.css`.
+- **Values not tokenised:** the motion values (durations, easings, keyframes), which this format has no family for; they are described above and kept literally in `bundle.css`.
 - **Components:** hand-written static previews from `src/app/globals.css` and the components named in each README; not built from the React code. Not included: the room plan (SVG editor), combobox, history list, RSVP page, filter panel, skeleton loaders, tab bar and mobile bar (described under Sidebar).

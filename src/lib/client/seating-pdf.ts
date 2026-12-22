@@ -13,6 +13,7 @@ import { choiceLabel } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
 import { buildParties, childrenOf, describeChildMenus, menuCounts, seatsFor, tableNumber, tableTitle as seatingTableTitle, type Party } from "@/lib/client/seating";
 import { locale, t, tn } from "@/lib/i18n";
+import { PALETTE } from "@/lib/palette";
 
 import {
   chairOffsets,
@@ -311,18 +312,18 @@ function turnedRectPath(center: Point, width: number, depth: number, rotation: n
 }
 
 const FEATURE_FILL: Record<string, string> = {
-  dance_floor: "#f6efd2",
-  stage: "#dfe8de",
-  dj: "#dfe8de",
-  bar: "#efe6dc",
-  buffet: "#efe6dc",
-  cake: "#f8e4e0",
-  candy_bar: "#fbe6ef",
-  salt_bar: "#eaeef0",
-  gentlemens_corner: "#ece3d6",
-  photo_corner: "#eef5d2",
-  entrance: "#ffffff",
-  wall: "#203a2f",
+  dance_floor: PALETTE["room-dance"],
+  stage: PALETTE["room-stage"],
+  dj: PALETTE["room-stage"],
+  bar: PALETTE["room-bar"],
+  buffet: PALETTE["room-bar"],
+  cake: PALETTE["room-cake"],
+  candy_bar: PALETTE["room-candy"],
+  salt_bar: PALETTE["room-salt"],
+  gentlemens_corner: PALETTE["room-gents"],
+  photo_corner: PALETTE["room-photo"],
+  entrance: PALETTE.surface,
+  wall: PALETTE.forest,
 };
 
 /**
@@ -344,7 +345,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
   const page = w.page;
   const px = (point: Point) => ({ x: left + point.x * scale, y: top - point.y * scale });
 
-  page.drawRectangle({ x: left, y: top - height, width, height, color: hex("#fbfcf8") });
+  page.drawRectangle({ x: left, y: top - height, width, height, color: hex(PALETTE["room-floor"]) });
   const step = scale < 8 ? 5 : 1;
   for (let x = step; x < room.width; x += step) page.drawLine({ start: px({ x, y: 0 }), end: px({ x, y: room.length }), thickness: 0.3, color: COLORS.line });
   for (let y = step; y < room.length; y += step) page.drawLine({ start: px({ x: 0, y }), end: px({ x: room.width, y }), thickness: 0.3, color: COLORS.line });
@@ -357,8 +358,8 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
       x: left,
       y: top,
       scale,
-      color: hex(FEATURE_FILL[feature.kind] ?? "#eef0e7"),
-      borderColor: feature.kind === "wall" ? COLORS.forest : hex("#b9c2b1"),
+      color: hex(FEATURE_FILL[feature.kind] ?? PALETTE["room-item"]),
+      borderColor: feature.kind === "wall" ? COLORS.forest : hex(PALETTE["room-item-line"]),
       borderWidth: 0.8 / scale,
     });
     if (isUnlabelled(feature.kind)) continue;
@@ -407,7 +408,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
         y: chair.y,
         size: chairRadius,
         color: index < taken ? COLORS.leaf : COLORS.white,
-        borderColor: index < taken ? COLORS.leaf : hex("#aab6a6"),
+        borderColor: index < taken ? COLORS.leaf : hex(PALETTE["room-chair-line"]),
         borderWidth: 0.5,
       });
     });

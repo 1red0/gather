@@ -1,6 +1,6 @@
 # Button
 
-The main action control: primary (forest), secondary (outlined) and quiet (text only), 42px tall, 7px corners, 14px at weight 650.
+The main action control: primary (`forest` ground, `on-forest` text), secondary (outlined, `forest-ink` text) and quiet (text only), 42px tall, 7px corners, 14px at weight 650.
 
 - **Primary** at most once per view, for the thing the page is for ("Adaugă invitat", "Salvează"). An add action puts a lime `+` in a `<span>` before the label.
 - **Secondary** for the other page actions (export, filters); **quiet** for Cancel in dialogs.

@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1797934921-3933` |
+| Artifact version | `1797935358-e215` |
 | Synced on | 2026-12-22 |
-| Direction | repo → artifact (Settings page: `settings` icon, Sidebar, InsightPanel) |
-| App code it describes | branch `feature/settings-page` (`Settings.tsx`, `PlannerShell.tsx`, `Icons.tsx`) |
+| Direction | repo → artifact (a token for every colour, dark values) |
+| App code it describes | branch `feature/colour-tokens` (`globals.css`, `palette.ts`) |
 
 Update this table every time you sync, in either direction.
 
