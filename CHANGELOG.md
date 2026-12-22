@@ -5,6 +5,14 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.16.0](https://github.com/1red0/gather/compare/v1.15.0...v1.16.0) (2026-12-22)
+
+
+### Features
+
+* add a dark theme, with a System, Light or Dark choice ([#143](https://github.com/1red0/gather/issues/143)) ([6d7310e](https://github.com/1red0/gather/commit/6d7310ede8e011c200e86efc69034efe1a8da7590152a51d71135227b64bbbea))
+* add a Settings page where you can change your password ([#139](https://github.com/1red0/gather/issues/139)) ([f9b7956](https://github.com/1red0/gather/commit/f9b79567615043240c82c73095ad1cae38ca31aa70607512fa6a1d735c30d75c))
+
 ## [1.15.0](https://github.com/1red0/gather/compare/v1.14.0...v1.15.0) (2026-12-19)
 
 
