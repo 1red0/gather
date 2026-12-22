@@ -1,6 +1,6 @@
 # SeatTable
 
-A table card on the seating page: serif name and seat count, a row of 12px seat dots (`leaf` taken, `coral` over capacity, outlined free), then the guests as chips. The wedding-party table gets a 4px `table-red` top border, the parents' table `table-blue` (the same colours mark them in the room plan and the PDF).
+A table card on the seating page: serif name and seat count (`tint-green-ink` when the table is full), a row of 12px seat dots (`leaf` taken, `coral` over capacity, outlined free), then the guests as chips. The wedding-party table gets a 4px `table-red` top border, the parents' table `table-blue` (the same colours mark them in the room plan and the PDF).
 
 - `.party-chip` is a draggable guest (or couple) with its tags; selected, it turns lime-tinted with a forest ✓ badge.
 - A drop target gets a `leaf` border and glow.

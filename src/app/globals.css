@@ -14,8 +14,8 @@
   /* Text */
   --ink: #1d2b24;
   --text: #3e4d44;
-  --muted: #647269;
-  --faint: #97a39a;
+  --muted: #5d6a61;
+  --faint: #667369;
   --eyebrow: #816a55;
   /* Grounds and lines */
   --paper: #f6f6f0;
@@ -43,7 +43,7 @@
   --focus-soft: #6b8c71;
   --lime: #d5e785;
   --lime-light: #e2f09c;
-  --leaf: #7fa36a;
+  --leaf: #70935b;
   --coral: #d2654f;
   --gold: #e2c35a;
   --wash: #eef3e1;
@@ -101,7 +101,7 @@
   --tint-clay-ink: #7a4a3f;
   --tint-red: #f8e9e4;
   --tint-olive: #f4f2e6;
-  --tint-olive-ink: #74704f;
+  --tint-olive-ink: #6c694a;
   --tint-neutral: #f2f1ee;
   --tint-neutral-ink: #6f6c68;
   /* RSVP link button: sent (amber) and answered (green) */
@@ -119,7 +119,7 @@
   --menu-standard: #a4553a;
   --menu-vegetarian: #4f7a2c;
   /* Room plan */
-  --table-red: #c2402f;
+  --table-red: #b83d2d;
   --table-red-soft: #fbe4e1;
   --table-blue: #2f69b0;
   --table-blue-soft: #e3edf9;
@@ -181,7 +181,7 @@
     --ink: #eef2ea;
     --text: #c9d3cb;
     --muted: #a3b2a7;
-    --faint: #6f7d74;
+    --faint: #88958c;
     --eyebrow: #c9ad92;
     /* Grounds and lines */
     --paper: #121814;
@@ -319,6 +319,7 @@
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-width: 320px; color: var(--ink); background: var(--paper); font-family: var(--body); font-size: 15px; line-height: 1.45; }
 button, input, select, textarea { font: inherit; color: inherit; }
+::placeholder { color: var(--faint); opacity: 1; }
 button, a, select, input { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
@@ -489,7 +490,6 @@ h1 { font-size: 38px; line-height: 1.1; }
 .search-icon { width: 14px; height: 14px; position: relative; flex: 0 0 auto; border: 1.7px solid var(--icon-muted); border-radius: 50%; }
 .search-icon::after { content: ""; position: absolute; width: 5px; height: 1.7px; right: -4px; bottom: -2px; transform: rotate(45deg); background: var(--icon-muted); }
 .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; }
-.search-box input::placeholder { color: var(--faint); }
 .filter-control select { height: 42px; min-width: 150px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); color: var(--text); background: var(--surface); font-size: 14px; }
 .record-count { margin-left: auto; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .filter-toggle { gap: 8px; }
@@ -695,7 +695,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .panel-heading .eyebrow { margin-bottom: 4px; }
 .panel-heading h2 { font-size: 24px; }
 .panel-heading > a { flex: 0 0 auto; color: var(--link); font-size: 14px; font-weight: 650; }
-.panel-heading > a:hover, .quick-links a:hover { color: var(--coral); }
+.panel-heading > a:hover, .quick-links a:hover { color: var(--forest-ink); }
 .panel-heading > span { color: var(--muted); font-size: 13px; }
 .upcoming-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .upcoming-list li + li { border-top: 1px solid var(--line); }
@@ -778,7 +778,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .unseat-button { width: 100%; white-space: normal; }
 .table-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
 .seat-table { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); transition: border-color 120ms ease, box-shadow 120ms ease; }
-.seat-table.is-full .seat-count { color: var(--leaf); }
+.seat-table.is-full .seat-count { color: var(--tint-green-ink); }
 .seat-table.type-wedding_party { border-top: 4px solid var(--table-red); }
 .seat-table.type-parents { border-top: 4px solid var(--table-blue); }
 .seat-table.is-over { border-color: var(--over-line); }
@@ -947,7 +947,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .room-table-label { pointer-events: none; }
 .room-table-number { fill: var(--forest-ink); font-family: var(--display); font-weight: 700; pointer-events: none; }
 .room-table-count { fill: var(--muted); font-family: var(--body); font-weight: 650; pointer-events: none; font-variant-numeric: tabular-nums; }
-.room-table.is-full .room-table-count { fill: var(--leaf); }
+.room-table.is-full .room-table-count { fill: var(--tint-green-ink); }
 .room-table.is-over .room-table-count { fill: var(--danger); }
 .room-table.is-unplaced .room-tabletop { stroke-dasharray: 5 3; }
 .room-table.is-clash .room-tabletop { fill: var(--room-clash); stroke: var(--coral); }
