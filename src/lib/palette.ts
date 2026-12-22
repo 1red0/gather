@@ -6,7 +6,7 @@
  */
 export const PALETTE = {
   ink: "#1d2b24",
-  muted: "#647269",
+  muted: "#5d6a61",
   eyebrow: "#816a55",
   surface: "#ffffff",
   soft: "#f3f5ee",
@@ -14,9 +14,9 @@ export const PALETTE = {
   forest: "#203a2f",
   sidebar: "#203a2f",
   lime: "#d5e785",
-  leaf: "#7fa36a",
+  leaf: "#70935b",
   coral: "#d2654f",
-  "table-red": "#c2402f",
+  "table-red": "#b83d2d",
   "table-red-soft": "#fbe4e1",
   "table-blue": "#2f69b0",
   "table-blue-soft": "#e3edf9",

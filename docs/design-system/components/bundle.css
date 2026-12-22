@@ -4,6 +4,7 @@
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--ink); background: var(--paper); font-family: var(--font-body); font-size: 15px; line-height: 1.45; }
 button, input, select, textarea { font: inherit; color: inherit; }
+::placeholder { color: var(--faint); opacity: 1; }
 button { cursor: pointer; }
 h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-weight: 400; letter-spacing: -0.01em; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -69,7 +70,6 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .search-icon { width: 14px; height: 14px; position: relative; flex: 0 0 auto; border: 1.7px solid var(--icon-muted); border-radius: 50%; }
 .search-icon::after { content: ""; position: absolute; width: 5px; height: 1.7px; right: -4px; bottom: -2px; transform: rotate(45deg); background: var(--icon-muted); }
 .search-box input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font-size: 15px; }
-.search-box input::placeholder { color: var(--faint); }
 .search-shortcut { min-width: 22px; height: 22px; display: grid; place-items: center; border: 1px solid var(--line-dark); border-radius: var(--radius-xs); color: var(--faint); background: var(--soft); font: 600 12px var(--font-body); }
 .menu-choice { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .menu-choice label { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: var(--surface); font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; }
@@ -112,7 +112,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .panel-heading .eyebrow { margin-bottom: 4px; }
 .panel-heading h2 { font-size: 24px; }
 .panel-heading > a { color: var(--link); font-size: 14px; font-weight: 650; text-decoration: none; }
-.panel-heading > a:hover { color: var(--coral); }
+.panel-heading > a:hover { color: var(--forest-ink); }
 .cost-row { display: grid; gap: 7px; }
 .cost-label { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
 .cost-label strong { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
@@ -169,6 +169,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .nav-group a:hover { color: var(--on-forest); background: color-mix(in srgb, var(--on-forest) 8%, transparent); }
 .nav-group a.active { color: var(--forest); background: var(--lime); font-weight: 650; box-shadow: 0 4px 14px color-mix(in srgb, var(--shade-deep) 12%, transparent); }
 .nav-icon { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--sidebar-icon); }
+.button .nav-icon { width: 16px; height: 16px; flex-basis: 16px; color: currentColor; }
+.button-primary .nav-icon { color: var(--lime); }
 .nav-group a.active .nav-icon { color: var(--forest-light); }
 
 /* Feedback */

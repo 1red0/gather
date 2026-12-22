@@ -86,19 +86,27 @@ describe("colour tokens", () => {
     for (const [name, value] of Object.entries(PALETTE)) expect(value, name).toBe(cssTokens.get(name));
   });
 
-  it("have a dark value that keeps text readable (WCAG AA)", () => {
-    const dark = new Map(tokens.map((token) => [token.name, token.value.dark ?? ""]));
-    expect([...dark].filter(([, value]) => !value).map(([name]) => name)).toEqual([]);
+  it.each(["light", "dark"] as const)("keep text readable in the %s theme (WCAG AA)", (theme) => {
+    const values = new Map(tokens.map((token) => [token.name, token.value[theme] ?? ""]));
+    expect([...values].filter(([, value]) => !value).map(([name]) => name)).toEqual([]);
 
+    // The mark in the empty-state disc is a drawing, not text.
+    const inks = tokens.filter((token) => token.name !== "wash" && values.has(`${token.name}-ink`));
     const pairs: Array<[text: string, ground: string]> = [
-      ...["ink", "text", "muted", "eyebrow"].flatMap((text) => ["paper", "surface", "surface-hover", "soft"].map((ground): [string, string] => [text, ground])),
+      ...["ink", "text", "muted", "faint", "eyebrow"].flatMap((text) => ["paper", "surface", "surface-hover", "soft"].map((ground): [string, string] => [text, ground])),
       ...["link", "forest-ink", "danger", "danger-muted", "warning-ink"].map((text): [string, string] => [text, "surface"]),
-      ...tokens.filter((token) => dark.has(`${token.name}-ink`)).map((token): [string, string] => [`${token.name}-ink`, token.name]),
+      // forest-ink is forest itself in light, which is a ground only.
+      ...inks.filter((token) => token.name !== "forest").map((token): [string, string] => [`${token.name}-ink`, token.name]),
       ["danger", "danger-soft"],
       ["danger-muted", "tint-red"],
       ["muted", "soft-strong"],
+      ["muted", "segment-tabs"],
       ["muted", "selected"],
       ["muted", "selected-strong"],
+      ["table-red", "table-red-soft"],
+      ["table-blue", "table-blue-soft"],
+      // The count on a full table, in the cards and in the room plan.
+      ...["surface", "table-red-soft", "table-blue-soft"].map((ground): [string, string] => ["tint-green-ink", ground]),
       ["on-forest", "forest"],
       ["on-forest-muted", "forest"],
       ["on-forest", "danger-fill"],
@@ -106,7 +114,18 @@ describe("colour tokens", () => {
       ["sidebar-heading", "sidebar"],
       ["forest", "lime"],
     ];
-    const low = pairs.map(([text, ground]) => ({ text, ground, ratio: contrast(dark.get(text)!, dark.get(ground)!) })).filter(({ ratio }) => ratio < 4.5);
+    const ratio = (one: string, other: string) => contrast(values.get(one)!, values.get(other)!);
+    const low = pairs.map(([text, ground]) => ({ text, ground, ratio: ratio(text, ground) })).filter((pair) => pair.ratio < 4.5);
     expect(low).toEqual([]);
+
+    // Bars and taken seats are shapes: 3:1 against the card, the page and the track they fill.
+    expect(["surface", "paper", "soft-strong"].filter((ground) => ratio("leaf", ground) < 3)).toEqual([]);
+  });
+
+  it("never use a fill colour for text", () => {
+    const fills = [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+      .filter(([, selector, body]) => /(?:^|[;\s])color:\s*var\(--(?:leaf|coral)\)/.test(body) || (/-(?:count|number)\b/.test(selector) && /fill:\s*var\(--(?:leaf|coral)\)/.test(body)))
+      .map(([, selector]) => selector.trim());
+    expect(fills).toEqual([]);
   });
 });

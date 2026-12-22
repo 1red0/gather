@@ -50,16 +50,16 @@ The app icon is a forest rounded square with two interlocking rings, the left on
 
 ## Accessibility notes
 
-In dark, every text and status pair reaches WCAG AA (4.5:1); `tests/colour-tokens.test.ts` checks them. The lowest are `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1); `faint` is 3.7:1 on `surface`, for the same uses as in light.
+Every text and status pair reaches WCAG AA (4.5:1) in both themes; `tests/colour-tokens.test.ts` checks them. In dark the lowest are `faint` on `soft` (4.6:1), `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1).
 
-In light, text colours reach AA on the main grounds they are used on:
+In light:
 
-- `muted` (#647269): 4.7:1 on `paper`, 4.6:1 on `soft`, 5.1:1 on `surface`. Use it for hints, footnotes, notes in cards and anything else a person must read.
+- `muted` (#5d6a61): 5.2:1 on `paper` and `soft`, 5.7:1 on `surface`, 5:1 on `soft-strong` tags. Use it for hints, footnotes, notes in cards and anything else a person must read.
 - `eyebrow` (#816a55): 4.7:1 on `paper`, 4.6:1 on `soft`, 5.1:1 on `surface`.
 - `tint-neutral-ink` (#6f6c68) on `tint-neutral`: 4.6:1.
-- `faint` (2.6:1 on white) is below AA on purpose and kept for placeholders, disabled text, done rows and the search shortcut key only. Never use it for text a person must read.
-- Just under AA in light, kept as they were: `muted` on `soft-strong` tags (4.4:1), `tint-olive-ink` on `tint-olive` (4.48:1) and the table number in `table-red` on `table-red-soft` (4.3:1).
-- `leaf` (2.9:1) and `coral` (3.7:1) are fills, never text.
+- `faint` (#667369): 5:1 on `surface`, 4.5:1 on `soft`. The quietest text, for placeholders, disabled text, done rows and the search shortcut key only; hints and footnotes use `muted`.
+- `tint-olive-ink` (#6c694a) on `tint-olive`: 5:1. The wedding-party table number, `table-red` (#b83d2d) on `table-red-soft`: 4.6:1.
+- `leaf` (3.5:1 on `surface`, 3.1:1 on a `soft-strong` track) and `coral` (3.7:1) are fills, never text. The count on a full table is `tint-green-ink`.
 
 ## Using this system
 
