@@ -2,7 +2,8 @@ import type { Metadata, Viewport } from "next";
 
 import { LanguageProvider } from "@/components/Language";
 import { VercelInsights } from "@/components/VercelInsights";
-import { PALETTE } from "@/lib/palette";
+import { THEME_SCRIPT } from "@/lib/client/theme";
+import { DARK_THEME_COLOR, PALETTE } from "@/lib/palette";
 
 import "./globals.css";
 
@@ -12,12 +13,21 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: PALETTE.sidebar,
+  // What a dark device shows before the theme script runs (src/lib/client/theme.ts).
+  colorScheme: "light dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: PALETTE.sidebar },
+    { media: "(prefers-color-scheme: dark)", color: DARK_THEME_COLOR },
+  ],
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ro">
+    // The theme script sets data-theme before React runs.
+    <html lang="ro" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <LanguageProvider>{children}</LanguageProvider>
         <VercelInsights />

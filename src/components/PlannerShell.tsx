@@ -9,7 +9,7 @@ import { resource, type ResourceKey } from "@/lib/client/resources";
 import { t } from "@/lib/i18n";
 
 import { IconLibrary, NavIcon } from "./Icons";
-import { LanguageSwitch } from "./Language";
+import { QuickSwitches } from "./QuickSwitches";
 import { PlannerProvider } from "./PlannerContext";
 import { ToastProvider } from "./Toast";
 
@@ -141,7 +141,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
                 </div>
               ))}
             </nav>
-            <LanguageSwitch className="sidebar-lang" />
+            <QuickSwitches className="sidebar-switches" />
             <div className="sidebar-user">
               <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
               <span className="user-name">

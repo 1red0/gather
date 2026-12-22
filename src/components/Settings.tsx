@@ -6,10 +6,11 @@ import { api } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
 
 import { usePlanner } from "./PlannerContext";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
 import { useHydrated } from "./useHydrated";
 
-/** What each person sets for their own account, view-only accounts included. */
+/** What each person sets for themselves, view-only accounts included. */
 export function Settings() {
   return (
     <section className="page-content" aria-labelledby="settings-title">
@@ -17,10 +18,23 @@ export function Settings() {
         <div>
           <p className="eyebrow">{t("YOUR ACCOUNT")}</p>
           <h1 id="settings-title">{t("Settings")}</h1>
-          <p className="page-description">{t("What you set here is only for the account you are signed in with.")}</p>
+          <p className="page-description">{t("How the app looks for you, and your password.")}</p>
         </div>
       </div>
+      <Appearance />
       <ChangePassword />
+    </section>
+  );
+}
+
+function Appearance() {
+  return (
+    <section className="insight-panel settings-panel" aria-labelledby="appearance-title">
+      <div className="panel-heading">
+        <h2 id="appearance-title">{t("Appearance")}</h2>
+      </div>
+      <ThemeSwitch labelledBy="appearance-title" />
+      <small className="field-hint">{t("System follows your phone's or computer's setting. The choice is kept only on this device.")}</small>
     </section>
   );
 }

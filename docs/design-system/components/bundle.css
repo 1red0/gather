@@ -90,6 +90,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .lang-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-dark); border-radius: var(--radius-pill); background: var(--surface); }
 .lang-switch button { min-width: 38px; min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-pill); color: var(--muted); background: transparent; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
 .lang-switch button.is-active { color: var(--on-forest); background: var(--forest); }
+.lang-switch button:has(.theme-icon) { display: grid; place-items: center; padding: 0; }
+.theme-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .filter-chips button { min-height: 32px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-pill); color: var(--text); background: var(--surface); font-size: 13px; font-weight: 600; }
 .filter-chips button[aria-checked="true"] { color: var(--on-forest); border-color: var(--forest); background: var(--forest); }

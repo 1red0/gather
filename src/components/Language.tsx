@@ -53,10 +53,10 @@ export function useLanguage() {
 const NAMES: Record<Lang, string> = { ro: "Română", en: "English" };
 
 /** RO / EN toggle. */
-export function LanguageSwitch({ className = "" }: { className?: string }) {
+export function LanguageSwitch() {
   const { lang, setLang } = useLanguage();
   return (
-    <div className={`lang-switch ${className}`} role="group" aria-label={t("Language")}>
+    <div className="lang-switch" role="group" aria-label={t("Language")}>
       {LANGS.map((option) => (
         <button
           key={option}

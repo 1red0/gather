@@ -1,15 +1,15 @@
 /**
  * Every colour comes from a token, so the dark theme and other palettes only
  * have to change token values. The tokens live in three places that must
- * agree: globals.css, src/lib/palette.ts (PDFs, theme colour) and the design
- * system's tokens.json, which also holds the dark values.
+ * agree: globals.css (light, then dark), src/lib/palette.ts (PDFs, theme
+ * colour) and the design system's tokens.json.
  */
 import fs from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { PALETTE } from "@/lib/palette";
+import { DARK_THEME_COLOR, PALETTE } from "@/lib/palette";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
@@ -19,14 +19,20 @@ const css = withoutComments(read("src/app/globals.css"));
 const rootStart = css.indexOf(":root {");
 const rootEnd = css.indexOf("\n}", rootStart);
 const rootBlock = css.slice(rootStart, rootEnd);
-/** Everything a screen uses: not the token block, nor paper printing (always black on white). */
-const rules = (css.slice(0, rootStart) + css.slice(rootEnd)).replace(/@media print \{[\s\S]*?\n\}/, "");
+const darkStart = css.indexOf("@media screen {");
+const darkEnd = css.indexOf("\n}", darkStart);
+const darkBlock = css.slice(darkStart, darkEnd);
+/** Everything a screen uses: not the token blocks, nor paper printing (always black on white). */
+const rules = (css.slice(0, rootStart) + css.slice(rootEnd, darkStart) + css.slice(darkEnd)).replace(/@media print \{[\s\S]*?\n\}/, "");
 
 const HEX = /#[0-9a-f]{3,8}\b/gi;
 const FUNCTION = /\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(/gi;
 const NAMED = /(?<=[:\s,(])(?:white|black|red|green|blue|gr[ae]y|orange|yellow|purple|pink|brown)(?=[\s;,)])/gi;
 
-const cssTokens = new Map([...rootBlock.matchAll(/--([\w-]+):\s*(#[0-9a-f]+);/gi)].map((match) => [match[1], match[2].toLowerCase()]));
+const colours = (block: string) => new Map([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]+);/gi)].map((match) => [match[1], match[2].toLowerCase()]));
+const cssTokens = colours(rootBlock);
+/** What a dark device shows: the light tokens with the dark block's on top. */
+const cssDarkTokens = new Map([...cssTokens, ...colours(darkBlock)]);
 
 type Token = { name: string; value: { light: string; dark?: string } };
 const tokens = JSON.parse(read("docs/design-system/tokens.json")).color.tokens as Token[];
@@ -75,6 +81,8 @@ describe("colour tokens", () => {
 
   it("have the same values in the stylesheet, the design system and the PDFs", () => {
     expect(Object.fromEntries(tokens.map((token) => [token.name, token.value.light]))).toEqual(Object.fromEntries(cssTokens));
+    expect(Object.fromEntries(tokens.map((token) => [token.name, token.value.dark]))).toEqual(Object.fromEntries(cssDarkTokens));
+    expect(DARK_THEME_COLOR).toBe(cssDarkTokens.get("sidebar"));
     for (const [name, value] of Object.entries(PALETTE)) expect(value, name).toBe(cssTokens.get(name));
   });
 
