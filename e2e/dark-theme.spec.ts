@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addGuest, ro, rsvpLink, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
 
 /** 0 is black, 255 is white. */
 async function backgroundBrightness(page: Page, selector: string): Promise<number> {
@@ -31,7 +31,7 @@ test("the app follows the device's light or dark setting", async ({ page }) => {
   expect(await barColour(page)).not.toBe(dark);
 });
 
-test("a guest's invitation is dark on a dark phone", async ({ request, browser }, testInfo) => {
+test("a guest's invitation is dark on a dark phone, until they pick light", async ({ request, browser }, testInfo) => {
   const guest = await addGuest(request, uniqueName(testInfo, "Dana"));
   const link = await rsvpLink(request, guest.id);
 
@@ -41,13 +41,26 @@ test("a guest's invitation is dark on a dark phone", async ({ request, browser }
   await page.goto(link);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Dana");
   expect(await backgroundBrightness(page, ".rsvp-card")).toBeLessThan(60);
+  await expectNoHorizontalScroll(page);
+
+  const light = page.getByRole("radio", { name: ro("Light"), exact: true });
+  await expect(async () => {
+    await light.click();
+    await expect(light).toBeChecked({ timeout: 500 });
+  }).toPass();
+  expect(await backgroundBrightness(page, ".rsvp-card")).toBeGreaterThan(200);
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Dana");
+  await expect(light).toBeChecked();
+  expect(await backgroundBrightness(page, ".rsvp-card")).toBeGreaterThan(200);
   await context.close();
 });
 
 test("Settings: Light and Dark win over the device, System follows it again", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/settings");
-  const option = (name: string) => page.getByRole("radio", { name: ro(name), exact: true });
+  // Not the same choice in the menu, beside RO / EN.
+  const option = (name: string) => page.getByRole("main").getByRole("radio", { name: ro(name), exact: true });
   await expect(option("System")).toBeChecked();
 
   // Retried: a tap before the page's script runs does nothing.

@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
 
-import { LanguageSwitch } from "./Language";
+import { QuickSwitches } from "./QuickSwitches";
 import { useHydrated } from "./useHydrated";
 
 /** Only same-site paths are allowed as a post-login destination. */
@@ -50,7 +50,7 @@ export function LoginForm() {
           itself, putting the password in the address: the button waits, and
           method="post" keeps it out of the address even then. */}
       <form className="login-card" method="post" onSubmit={handleSubmit}>
-        <LanguageSwitch className="card-lang" />
+        <QuickSwitches className="card-switches" />
         <div className="brand login-brand">
           <span className="brand-mark" aria-hidden="true">G</span>
           <span className="brand-name">gather<span>.</span></span>

@@ -352,17 +352,21 @@ h1 { font-size: 38px; line-height: 1.1; }
 .view-only-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
 .sign-out { min-height: 32px; padding: 0 10px; border: 1px solid color-mix(in srgb, var(--on-forest) 22%, transparent); border-radius: var(--radius-sm); color: var(--on-forest-soft); background: transparent; font-size: 13px; }
 .sign-out:hover { background: color-mix(in srgb, var(--on-forest) 10%, transparent); }
-/* Language switch: RO / EN */
+/* Language switch: RO / EN, and the theme choice as icons beside it */
 .lang-switch { display: inline-flex; padding: 3px; gap: 2px; border: 1px solid var(--line-dark); border-radius: 999px; background: var(--surface); }
 .lang-switch button { min-width: 38px; min-height: 28px; padding: 0 10px; border: 0; border-radius: 999px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; }
 .lang-switch button:hover { color: var(--ink); }
 .lang-switch button.is-active { color: var(--on-forest); background: var(--forest); }
-.sidebar-lang { align-self: flex-start; margin: auto 10px 12px; border-color: color-mix(in srgb, var(--on-forest) 20%, transparent); background: transparent; }
-.sidebar-lang button { color: var(--on-forest-muted); }
-.sidebar-lang button:hover { color: var(--on-forest); }
-.sidebar-lang button.is-active { color: var(--forest); background: var(--on-forest-soft); }
-.sidebar-lang + .sidebar-user { margin-top: 0; }
-.card-lang { justify-self: end; margin: -14px -12px -10px 0; }
+.quick-switches { display: flex; gap: 8px; }
+.sidebar-switches { margin: auto 10px 12px; }
+.sidebar-switches .lang-switch { border-color: color-mix(in srgb, var(--on-forest) 20%, transparent); background: transparent; }
+.sidebar-switches button { min-width: 32px; padding: 0 8px; color: var(--on-forest-muted); }
+.sidebar-switches button:hover { color: var(--on-forest); }
+.sidebar-switches button.is-active { color: var(--forest); background: var(--on-forest-soft); }
+.sidebar-switches + .sidebar-user { margin-top: 0; }
+.card-switches { justify-self: end; margin: -14px -12px -10px 0; }
+.lang-switch button:has(.theme-icon) { display: grid; place-items: center; padding: 0; }
+.theme-icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Settings: one panel per topic */
 .settings-panel { max-width: 560px; }

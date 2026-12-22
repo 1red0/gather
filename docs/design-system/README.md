@@ -21,7 +21,7 @@ Labels and statuses use **soft tints with a matching ink** (`tint-green` + `tint
 
 The places of the day each have a colour and a drawing: restaurant green (wine glasses), church purple, city hall blue. The wedding-party table is `table-red`, the parents' table `table-blue`, in the room plan, the seating cards and the PDF alike.
 
-**Light and dark.** `tokens.json` holds two themes. The app, the sign-in page and the RSVP page follow the device's setting unless the person picks Light or Dark in Settings (System is the default); `data-theme` on `<html>` holds the result. PDFs and printed pages are always light (`src/lib/palette.ts`). A few tokens share a value in light and part ways in dark, so pick by role:
+**Light and dark.** `tokens.json` holds two themes. The app, the sign-in page and the RSVP page follow the device's setting unless the person picks Light or Dark in Settings or beside the RO / EN switch (System is the default); `data-theme` on `<html>` holds the result. PDFs and printed pages are always light (`src/lib/palette.ts`). A few tokens share a value in light and part ways in dark, so pick by role:
 
 - **Grounds:** `forest` (buttons, toasts, the total panel), `sidebar` (sidebar, phone top bar) and `danger-fill` (error toast) always carry `on-forest*` text.
 - **Text, lines and icons** on `paper`, `surface` or `soft`: `forest-ink`, `link` (links), `focus-ring` (focus outline) and `danger`. Never use `forest` for these: in dark it disappears into the surface.

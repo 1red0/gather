@@ -87,6 +87,9 @@
     "suit.svg",
     "tableware.svg",
     "textiles.svg",
+    "theme-dark.svg",
+    "theme-light.svg",
+    "theme-system.svg",
     "transport.svg",
     "trash.svg"
    ],
@@ -384,6 +387,24 @@
      "blob": "fc6668e59bb0e7917d3382c2497c6059",
      "size": 273,
      "type": "image/svg+xml"
+    },
+    "theme-dark.svg": {
+     "name": "theme-dark.svg",
+     "blob": "d6688f9ccdb194dce6155c1657784c3d",
+     "size": 224,
+     "type": "image/svg+xml"
+    },
+    "theme-light.svg": {
+     "name": "theme-light.svg",
+     "blob": "4572cb53bac41ab019d1636784fc0d78",
+     "size": 301,
+     "type": "image/svg+xml"
+    },
+    "theme-system.svg": {
+     "name": "theme-system.svg",
+     "blob": "2977440bd70df0df6d53ec6839aa3e0a",
+     "size": 257,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -395,8 +416,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-22T11:15:00Z",
+  "at": "2026-12-22T11:25:00Z",
   "via": "GitHub · 1red0/gather (feature/dark-theme)",
-  "note": "The dark theme is live in the app, following the device's setting or the System / Light / Dark choice in Settings; on-forest-accent is a little lighter in dark so venue labels on the total panel stay readable"
+  "note": "The dark theme is live in the app: the device's setting, or System / Light / Dark in Settings and as icons beside RO / EN (three new icons); on-forest-accent is a little lighter in dark so venue labels on the total panel stay readable"
  }
 }

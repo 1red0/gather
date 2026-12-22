@@ -140,8 +140,9 @@ again since.
 What each person sets for themselves, view-only accounts included:
 
 - **Appearance:** System (the default, follows the phone's or computer's light or
-  dark mode), Light or Dark. It is remembered on that device and also applies to
-  its sign-in page and RSVP links. Guests get their own device's setting.
+  dark mode), Light or Dark. It is remembered on that device, on every
+  page. The same choice sits beside the RO/EN switch in the menu, on the
+  sign-in page and at the top of each guest's RSVP page.
 - **Change password:** keeps you signed in and signs every other device using
   the account out.
 

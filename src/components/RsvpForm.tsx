@@ -9,7 +9,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { MenuChoice, MenuIcon } from "./MenuIcon";
-import { LanguageSwitch } from "./Language";
+import { QuickSwitches } from "./QuickSwitches";
 
 interface InvitedGuest {
   id: number;
@@ -238,7 +238,7 @@ export function RsvpForm() {
   if (!invitation) {
     return (
       <div className="rsvp-card">
-        <LanguageSwitch className="card-lang" />
+        <QuickSwitches className="card-switches" />
         <p className="eyebrow">{t("YOU'RE INVITED")}</p>
         {error ? <p className="form-error">{error}</p> : <p className="page-description">{t("Opening your invitation…")}</p>}
       </div>
@@ -256,7 +256,7 @@ export function RsvpForm() {
     // The respond-by date has passed without an answer: the couple takes it from here.
     return (
       <div className="rsvp-card">
-        <LanguageSwitch className="card-lang" />
+        <QuickSwitches className="card-switches" />
         <p className="eyebrow">{t("YOU'RE INVITED")}</p>
         <h1>{invitation.guests.length > 1 ? t("Dear {names}", { names }) : t("Dear {name}", { name: names })}</h1>
         <p className="inline-notice rsvp-locked">
@@ -282,7 +282,7 @@ export function RsvpForm() {
     const people = [...attending, ...(invitation.plus_one ? [invitation.plus_one] : [])];
     return (
       <div className="rsvp-card rsvp-done">
-        <LanguageSwitch className="card-lang" />
+        <QuickSwitches className="card-switches" />
         <span className={`rsvp-check${coming ? "" : " is-declined"}`} aria-hidden="true">{coming ? "✓" : "✕"}</span>
         <h1>{t("Thank you, {names}!", { names })}</h1>
         <p className="page-description">
@@ -386,7 +386,7 @@ export function RsvpForm() {
 
   return (
     <form className="rsvp-card" onSubmit={submit}>
-      <LanguageSwitch className="card-lang" />
+      <QuickSwitches className="card-switches" />
       <p className="eyebrow">{t("YOU'RE INVITED")}</p>
       {/* No comma after the names; one guest gets the singular greeting ("Dragă"). */}
       <h1>{invitation.guests.length > 1 ? t("Dear {names}", { names }) : t("Dear {name}", { name: names })}</h1>
