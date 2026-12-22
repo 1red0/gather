@@ -416,8 +416,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-22T11:25:00Z",
-  "via": "GitHub · 1red0/gather (feature/dark-theme)",
-  "note": "The dark theme is live in the app: the device's setting, or System / Light / Dark in Settings and as icons beside RO / EN (three new icons); on-forest-accent is a little lighter in dark so venue labels on the total panel stay readable"
+  "at": "2026-12-22T14:56:00Z",
+  "via": "GitHub · 1red0/gather (bugfix/readable-colours)",
+  "note": "Hard-to-read colours fixed: tint-olive-ink, faint, leaf, muted, table-red; full table count, link hover and button icons"
  }
 }
