@@ -48,6 +48,21 @@ export function ro(english: string, vars: Record<string, string | number> = {}):
 }
 
 /**
+ * Shows the tables on the seating page: on a phone they have their own tab.
+ * Waits for the page to load first (a tap before it is ready is lost, so retry).
+ */
+export async function showTables(page: Page) {
+  const tab = page.getByRole("tab", { name: new RegExp(`^${ro("Tables")}`) });
+  // Loaded: the list of guests without a table shows (the tabs only on a phone).
+  await expect(page.getByRole("complementary", { name: ro("Guests without a table") })).toBeAttached();
+  if (!(await tab.isVisible())) return;
+  await expect(async () => {
+    await tab.click();
+    await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
+  }).toPass();
+}
+
+/**
  * Clicks something that downloads a file and checks the file: its name, and
  * that it is a real PDF or a CSV with a header row.
  */

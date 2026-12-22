@@ -1,21 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, expectDownload, expectNoHorizontalScroll, ro, showTables, uniqueName } from "./helpers";
 import { MOCK_COUPLE, MOCK_TABLE, MOCK_VENUES } from "./mock-data";
 
 /** The planner screens beyond plain lists: seating, budget, dashboard, event, exports. */
-
-/** On a phone the tables have their own tab (a tap before the page is ready is lost, so retry). */
-async function showTables(page: Page) {
-  const tab = page.getByRole("tab", { name: new RegExp(`^${ro("Tables")}`) });
-  // Loaded: the list of guests without a table shows (the tabs only on a phone).
-  await expect(page.getByRole("complementary", { name: ro("Guests without a table") })).toBeAttached();
-  if (!(await tab.isVisible())) return;
-  await expect(async () => {
-    await tab.click();
-    await expect(tab).toHaveAttribute("aria-selected", "true", { timeout: 1000 });
-  }).toPass();
-}
 
 /** Opens a table's card when it is folded (on a phone). */
 async function openTable(page: Page, title: RegExp) {
@@ -143,7 +131,7 @@ test("seating: the page buttons keep their size while the PDF is made", async ({
   expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
 });
 
-test("room plan: a table is dragged across the room, a room item is added and labelled, and the plan exports", async ({ page, request }, testInfo) => {
+test("room plan: a table is dragged to a new spot, a room item is added and labelled, and the plan exports", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Plan");
   const created = await request.post("/api/v1/tables", { data: { table_type: "guests", capacity: 8, name } });
   expect(created.ok(), await created.text()).toBeTruthy();
@@ -157,7 +145,9 @@ test("room plan: a table is dragged across the room, a room item is added and la
   await expect(plan).toBeVisible();
   await expectNoHorizontalScroll(page);
 
-  // Drag the new table to the right.
+  // Drag the new table a little: it starts with a free aisle around it (0.9 m),
+  // and on a phone 10 px is already over half a metre. Any further and it can
+  // land under another test's table, where the tap below can't reach it.
   const table = plan.getByRole("button", { name: new RegExp(`· ${name},`) });
   await table.scrollIntoViewIfNeeded();
   const box = (await table.boundingBox())!;
@@ -165,7 +155,7 @@ test("room plan: a table is dragged across the room, a room item is added and la
   const before = await tableRow();
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  for (let step = 1; step <= 5; step++) await page.mouse.move(start.x - step * 8, start.y + step * 6);
+  for (let step = 1; step <= 5; step++) await page.mouse.move(start.x - step * 1.6, start.y + step * 1.2);
   await page.mouse.up();
   await expect(page.getByRole("status").filter({ hasText: name })).toBeVisible();
   await expect.poll(async () => (await tableRow()).plan_x).not.toBeNull();
