@@ -395,8 +395,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-22T11:10:00Z",
+  "at": "2026-12-22T11:15:00Z",
   "via": "GitHub · 1red0/gather (feature/dark-theme)",
-  "note": "The dark theme is live in the app, following the device's setting; on-forest-accent is a little lighter in dark so venue labels on the total panel stay readable"
+  "note": "The dark theme is live in the app, following the device's setting or the System / Light / Dark choice in Settings; on-forest-accent is a little lighter in dark so venue labels on the total panel stay readable"
  }
 }

@@ -19,7 +19,7 @@ const css = withoutComments(read("src/app/globals.css"));
 const rootStart = css.indexOf(":root {");
 const rootEnd = css.indexOf("\n}", rootStart);
 const rootBlock = css.slice(rootStart, rootEnd);
-const darkStart = css.indexOf("@media screen and (prefers-color-scheme: dark) {");
+const darkStart = css.indexOf("@media screen {");
 const darkEnd = css.indexOf("\n}", darkStart);
 const darkBlock = css.slice(darkStart, darkEnd);
 /** Everything a screen uses: not the token blocks, nor paper printing (always black on white). */

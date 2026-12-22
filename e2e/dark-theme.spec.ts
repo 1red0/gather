@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addGuest, rsvpLink, uniqueName } from "./helpers";
+import { addGuest, ro, rsvpLink, uniqueName } from "./helpers";
 
 /** 0 is black, 255 is white. */
 async function backgroundBrightness(page: Page, selector: string): Promise<number> {
@@ -42,4 +42,36 @@ test("a guest's invitation is dark on a dark phone", async ({ request, browser }
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Dana");
   expect(await backgroundBrightness(page, ".rsvp-card")).toBeLessThan(60);
   await context.close();
+});
+
+test("Settings: Light and Dark win over the device, System follows it again", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/settings");
+  const option = (name: string) => page.getByRole("radio", { name: ro(name), exact: true });
+  await expect(option("System")).toBeChecked();
+
+  // Retried: a tap before the page's script runs does nothing.
+  await expect(async () => {
+    await option("Dark").click();
+    await expect(option("Dark")).toBeChecked({ timeout: 500 });
+  }).toPass();
+  expect(await backgroundBrightness(page, "body")).toBeLessThan(60);
+  const darkBars = await barColour(page);
+
+  // Remembered on this device, on every page.
+  await page.goto("/dashboard");
+  await expect(page.locator(".insight-panel").first()).toBeVisible();
+  expect(await backgroundBrightness(page, "body")).toBeLessThan(60);
+  expect(await barColour(page)).toBe(darkBars);
+
+  await page.goto("/settings");
+  await expect(option("Dark")).toBeChecked();
+  await option("Light").click();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(option("Light")).toBeChecked();
+  expect(await backgroundBrightness(page, "body")).toBeGreaterThan(200);
+  expect(await barColour(page)).not.toBe(darkBars);
+
+  await option("System").click();
+  await expect.poll(() => backgroundBrightness(page, "body")).toBeLessThan(60);
 });

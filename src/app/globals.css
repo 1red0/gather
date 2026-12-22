@@ -170,12 +170,12 @@
 }
 
 /*
- * Dark theme: follows the device's setting, with no switch in the app. Only
- * the tokens that change are listed; the values are the design system's.
- * Paper stays light.
+ * Dark theme: the device's setting, or the choice in Settings
+ * (src/lib/client/theme.ts sets data-theme). Only the tokens that change are
+ * listed; the values are the design system's. Paper stays light.
  */
-@media screen and (prefers-color-scheme: dark) {
-  :root {
+@media screen {
+  :root[data-theme="dark"] {
     color-scheme: dark;
     /* Text */
     --ink: #eef2ea;
@@ -366,6 +366,9 @@ h1 { font-size: 38px; line-height: 1.1; }
 
 /* Settings: one panel per topic */
 .settings-panel { max-width: 560px; }
+.settings-panel + .settings-panel { margin-top: 18px; }
+.segmented.theme-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.theme-switch + .field-hint { display: block; margin-top: 10px; }
 .settings-form { display: grid; gap: 16px; }
 .settings-form .form-error { margin: 0; }
 .settings-form .button { justify-self: end; }

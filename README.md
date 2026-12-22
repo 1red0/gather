@@ -23,7 +23,7 @@ the ceremonies and the reception, seating, vendors, budget and PDF exports.
 It is built with Next.js 16 and React 19, has a JSON API under `/api/v1`, and
 runs on **SQLite** locally or **PostgreSQL** in production.
 
-Every page works on a phone and turns dark when the device is in dark mode.
+Every page works on a phone and has a light and a dark theme.
 The interface is in Romanian by default, with an RO/EN switch in the sidebar, on
 the sign-in page and on RSVP links (remembered in a cookie).
 
@@ -137,9 +137,13 @@ again since.
 
 ### Settings
 
-What each person sets for their own account. For now: changing your password,
-which keeps you signed in and signs every other device using the account out.
-View-only accounts can do it too.
+What each person sets for themselves, view-only accounts included:
+
+- **Appearance:** System (the default, follows the phone's or computer's light or
+  dark mode), Light or Dark. It is remembered on that device and also applies to
+  its sign-in page and RSVP links. Guests get their own device's setting.
+- **Change password:** keeps you signed in and signs every other device using
+  the account out.
 
 ## Run it locally
 
