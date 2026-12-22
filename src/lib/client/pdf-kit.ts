@@ -11,6 +11,7 @@ import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib"
 
 import { formatDate } from "@/lib/client/format";
 import { currentLang, t } from "@/lib/i18n";
+import { PALETTE } from "@/lib/palette";
 
 export interface PdfFonts {
   regular: ArrayBuffer | Uint8Array;
@@ -32,18 +33,18 @@ export const hex = (value: string): RGB => {
   return rgb(((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255);
 };
 
-/** The app's palette (see the variables at the top of globals.css). */
+/** The app's palette as PDF colours (src/lib/palette.ts). */
 export const COLORS = {
-  ink: hex("#1d2b24"),
-  muted: hex("#647269"),
-  forest: hex("#203a2f"),
-  line: hex("#d2dacd"),
-  soft: hex("#f3f5ee"),
-  leaf: hex("#7fa36a"),
-  lime: hex("#d5e785"),
-  clay: hex("#816a55"),
-  coral: hex("#d2654f"),
-  white: rgb(1, 1, 1),
+  ink: hex(PALETTE.ink),
+  muted: hex(PALETTE.muted),
+  forest: hex(PALETTE.forest),
+  line: hex(PALETTE["line-dark"]),
+  soft: hex(PALETTE.soft),
+  leaf: hex(PALETTE.leaf),
+  lime: hex(PALETTE.lime),
+  clay: hex(PALETTE.eyebrow),
+  coral: hex(PALETTE.coral),
+  white: hex(PALETTE.surface),
 };
 
 /** User text on one line: PDF text has no line breaks or tabs. */

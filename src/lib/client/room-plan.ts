@@ -4,6 +4,7 @@
  * room's top-left corner, and a rotation is in degrees clockwise.
  */
 import { t } from "@/lib/i18n";
+import { PALETTE } from "@/lib/palette";
 
 export type TableShape = "round" | "long";
 
@@ -473,6 +474,6 @@ export function featureName(feature: Pick<PlanFeature, "kind" | "label">): strin
  * blue for the parents. Other tables keep the app's green.
  */
 export const TABLE_TYPE_COLORS: Record<string, { fill: string; stroke: string }> = {
-  wedding_party: { fill: "#fbe4e1", stroke: "#c2402f" },
-  parents: { fill: "#e3edf9", stroke: "#2f69b0" },
+  wedding_party: { fill: PALETTE["table-red-soft"], stroke: PALETTE["table-red"] },
+  parents: { fill: PALETTE["table-blue-soft"], stroke: PALETTE["table-blue"] },
 };
