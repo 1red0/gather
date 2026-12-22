@@ -16,7 +16,7 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1797951254-123d` |
+| Artifact version | `1797951302-c3f7` |
 | Synced on | 2026-12-22 |
 | Direction | repo → artifact (readable colours) |
 | App code it describes | branch `bugfix/readable-colours` (`globals.css`, `palette.ts`) |
