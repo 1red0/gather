@@ -4,8 +4,8 @@
  * slide-in menu on phones.
  *
  * Every colour is a token in the block below, named and explained in
- * docs/design-system/tokens.json (which also holds the dark values). Nothing
- * else in this file or in the components writes a colour of its own:
+ * docs/design-system/tokens.json; the dark theme's values follow in a block of
+ * their own. Nothing else in this file or in the components writes a colour of its own:
  * tests/colour-tokens.test.ts checks it. For a lighter or see-through shade,
  * mix a token: color-mix(in srgb, var(--shade) 5%, transparent).
  */
@@ -167,6 +167,152 @@
   --tab-bar: 0px;
   --display: Georgia, "Times New Roman", serif;
   --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+/*
+ * Dark theme: follows the device's setting, with no switch in the app. Only
+ * the tokens that change are listed; the values are the design system's.
+ * Paper stays light.
+ */
+@media screen and (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    /* Text */
+    --ink: #eef2ea;
+    --text: #c9d3cb;
+    --muted: #a3b2a7;
+    --faint: #6f7d74;
+    --eyebrow: #c9ad92;
+    /* Grounds and lines */
+    --paper: #121814;
+    --surface: #1b231e;
+    --surface-hover: #212a24;
+    --table-head: #202923;
+    --soft: #232d27;
+    --soft-strong: #2b362f;
+    --segment: #101612;
+    --segment-tabs: #101612;
+    --line: #2e3a33;
+    --line-dark: #46544b;
+    --line-hover: #5d6e63;
+    --line-strong: #74887a;
+    --line-focus: #8fa893;
+    --icon-muted: #8b9a90;
+    --icon-leaf: #93b189;
+    --metric-neutral: #6f8274;
+    /* Brand */
+    --forest: #2c5242;
+    --forest-light: #386653;
+    --forest-ink: #c5dcb9;
+    --link: #a9cf9d;
+    --focus-ring: #a9cf9d;
+    --focus-soft: #8fb096;
+    --leaf: #86ad70;
+    --coral: #de7a64;
+    --wash: #1f2b1f;
+    --wash-ink: #a7bf90;
+    --selected: #29372a;
+    --selected-strong: #33442c;
+    /* On the brand ground (sidebar, primary buttons, toasts, total panel, action bar) */
+    --sidebar: #17211c;
+    --on-forest-accent: #cbdbaf;
+    /* Errors and warnings */
+    --danger: #f0988a;
+    --danger-soft: #3a231e;
+    --danger-muted: #e3a298;
+    --danger-line: #6b3f36;
+    --danger-line-strong: #c9735f;
+    --over-line: #7d4a3f;
+    --warning-ink: #e0a87f;
+    --warning-soft: #2f2819;
+    /* Status tints: a soft fill and its ink */
+    --tint-green: #25362a;
+    --tint-green-ink: #a9c9a6;
+    --tint-green-strong: #2d4131;
+    --tint-green-line: #4d6b4c;
+    --tint-success: #253b27;
+    --tint-success-ink: #a6d3a0;
+    --tint-amber: #3b3119;
+    --tint-amber-ink: #e6c57c;
+    --tint-blue: #242e45;
+    --tint-blue-ink: #adc0ec;
+    --tint-blue-soft: #1e2636;
+    --tint-blue-strong: #2c3853;
+    --tint-blue-line: #4a5f8f;
+    --tint-purple: #332840;
+    --tint-purple-ink: #cbb2e4;
+    --tint-purple-soft: #28222f;
+    --tint-purple-strong: #3e314e;
+    --tint-purple-line: #6e568a;
+    --tint-rose: #40272a;
+    --tint-rose-ink: #ecaab2;
+    --tint-teal: #1f3638;
+    --tint-teal-ink: #9accd6;
+    --tint-sand: #38301e;
+    --tint-sand-ink: #dcc48e;
+    --tint-peach: #3d2c24;
+    --tint-peach-ink: #e2b9a7;
+    --tint-clay: #432c25;
+    --tint-clay-ink: #e5b0a1;
+    --tint-red: #3f2823;
+    --tint-olive: #302f21;
+    --tint-olive-ink: #c9c496;
+    --tint-neutral: #2d2e2b;
+    --tint-neutral-ink: #b6b3ad;
+    /* RSVP link button: sent (amber) and answered (green) */
+    --sent: #352c17;
+    --sent-ink: #e8c474;
+    --sent-line: #7d6531;
+    --sent-hover: #43381d;
+    --sent-line-hover: #a08443;
+    --replied: #22361f;
+    --replied-ink: #a3d59f;
+    --replied-line: #4e7449;
+    --replied-hover: #2c4628;
+    --replied-line-hover: #6b9765;
+    /* Menus */
+    --menu-standard: #e39a7f;
+    --menu-vegetarian: #a2cb7c;
+    /* Room plan */
+    --table-red: #ec8273;
+    --table-red-soft: #452823;
+    --table-blue: #85b3ea;
+    --table-blue-soft: #21334a;
+    --room-floor: #171f1a;
+    --room-chair-line: #5f7065;
+    --room-clash: #482a24;
+    --room-can-seat: #333f22;
+    --room-drop: #47572a;
+    --room-item: #28332c;
+    --room-item-line: #5b6a60;
+    --room-dance: #3a331b;
+    --room-stage: #283b31;
+    --room-stage-line: #7fa58f;
+    --room-bar: #3a2f26;
+    --room-bar-line: #8f765f;
+    --room-cake: #432b27;
+    --room-cake-line: #a56e62;
+    --room-photo: #2f3b1f;
+    --room-candy: #432834;
+    --room-candy-line: #b06a88;
+    --room-salt: #273035;
+    --room-salt-line: #71828b;
+    --room-gents: #382e23;
+    --room-gents-line: #a58b72;
+    /* Shade: shadows and the veil behind dialogs mix these */
+    --shade: #000000;
+    --shade-deep: #000000;
+    --overlay: #000000a6;
+    /* Depth: stronger, or it would not show on dark */
+    --shadow: 0 1px 2px color-mix(in srgb, var(--shade) 20%, transparent), 0 6px 20px color-mix(in srgb, var(--shade) 18%, transparent);
+    --shadow-lift: 0 2px 4px color-mix(in srgb, var(--shade) 25%, transparent), 0 14px 32px color-mix(in srgb, var(--shade) 35%, transparent);
+    --shadow-popover: 0 10px 28px color-mix(in srgb, var(--shade-deep) 45%, transparent);
+    --shadow-toast: 0 10px 30px color-mix(in srgb, var(--shade-deep) 50%, transparent);
+    --shadow-bar: 0 12px 34px color-mix(in srgb, var(--shade-deep) 55%, transparent);
+    --shadow-dialog: 0 24px 80px color-mix(in srgb, var(--shade-deep) 55%, transparent);
+    --shadow-card: 0 24px 70px color-mix(in srgb, var(--shade-deep) 35%, transparent);
+    --focus-glow: 0 0 0 3px color-mix(in srgb, var(--forest-ink) 16%, transparent);
+  }
 }
 
 * { box-sizing: border-box; }
@@ -514,7 +660,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .link-dialog { width: min(480px, calc(100% - 28px)); padding: 20px 22px 22px; border: 0; border-radius: 14px; color: var(--ink); background: var(--surface); box-shadow: var(--shadow-dialog); }
 .link-dialog::backdrop { background: var(--overlay); }
 .link-dialog .dialog-heading h2 { font-size: 20px; }
-.link-dialog-url { width: 100%; min-width: 0; margin: 16px 0 14px; font-size: 16px; }
+.link-dialog-url { width: 100%; min-width: 0; min-height: 44px; margin: 16px 0 14px; padding: 10px 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); color: var(--ink); background: var(--surface); font-size: 16px; }
 .link-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .link-dialog-actions .button { flex: 1; }
 .dialog-actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 0 -26px; padding: 14px 26px 18px; border-top: 1px solid var(--line); background: var(--surface); }

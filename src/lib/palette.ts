@@ -33,3 +33,6 @@ export const PALETTE = {
   "room-salt": "#eaeef0",
   "room-gents": "#ece3d6",
 } as const;
+
+/** The browser bars' colour on a dark device: `sidebar` in the dark theme. */
+export const DARK_THEME_COLOR = "#17211c";

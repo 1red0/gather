@@ -21,12 +21,13 @@ Labels and statuses use **soft tints with a matching ink** (`tint-green` + `tint
 
 The places of the day each have a colour and a drawing: restaurant green (wine glasses), church purple, city hall blue. The wedding-party table is `table-red`, the parents' table `table-blue`, in the room plan, the seating cards and the PDF alike.
 
-**Light and dark.** `tokens.json` holds two themes. Light is what the app shows today; the dark values are ready for the dark theme and are not used by the app yet. The PDFs always use the light values (`src/lib/palette.ts`). A few tokens share a value in light and part ways in dark, so pick by role:
+**Light and dark.** `tokens.json` holds two themes. The app, the sign-in page and the RSVP page follow the device's setting (`prefers-color-scheme`); there is no switch. PDFs and printed pages are always light (`src/lib/palette.ts`). A few tokens share a value in light and part ways in dark, so pick by role:
 
 - **Grounds:** `forest` (buttons, toasts, the total panel), `sidebar` (sidebar, phone top bar) and `danger-fill` (error toast) always carry `on-forest*` text.
 - **Text, lines and icons** on `paper`, `surface` or `soft`: `forest-ink`, `link` (links), `focus-ring` (focus outline) and `danger`. Never use `forest` for these: in dark it disappears into the surface.
 - **White:** `surface` for a white ground, `on-forest` for white text.
 - `lime` stays the same in both themes and always carries `forest` text; a table a guest is dragged onto uses `room-drop`.
+- Browser controls (checkboxes, date pickers, scrollbars) and the browser's own bars go dark too, through `color-scheme` and the theme colour in `src/app/layout.tsx` (`sidebar` in each theme).
 - For a lighter shade or a shadow, mix a token in the stylesheet: `color-mix(in srgb, var(--shade) 5%, transparent)`.
 
 **Type.** Two system families, no web fonts: a **serif display** (`font-display`: Georgia) at weight 400 for titles, names and every big number, and the **system sans** (`font-body`) for everything else. Body is 15px/1.45; the house bold is 650. Display sizes step 40 / 38 / 34 / 30 / 28 / 24 / 21 / 19. Nothing is smaller than 12px except tags (11.5) and the tiny nav/tab labels (11). Fields use 16px on phones so iOS doesn't zoom.
@@ -64,7 +65,7 @@ In light, text colours reach AA on the main grounds they are used on:
 
 - Load the compiled tokens, then `components/bundle.css`. The components are **static renditions**: plain HTML using the app's own class names (`.button-primary`, `.metric-card`, `.records-table` …), styled by `bundle.css`. There is no JS bundle; the app's React components are tied to its API and data, so build behaviour yourself.
 - Font families are `var(--font-display)` and `var(--font-body)` (the app calls them `--display` and `--body`). Both are system fonts; nothing to load.
-- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better, with a light and a dark value, here and in `globals.css`.
+- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better, with a light and a dark value, here and in both token blocks of `globals.css`.
 
 ## Not synced
 

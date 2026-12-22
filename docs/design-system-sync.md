@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1797935358-e215` |
+| Artifact version | `1797937662-66d3` |
 | Synced on | 2026-12-22 |
-| Direction | repo → artifact (a token for every colour, dark values) |
-| App code it describes | branch `feature/colour-tokens` (`globals.css`, `palette.ts`) |
+| Direction | repo → artifact (dark theme live in the app) |
+| App code it describes | branch `feature/dark-theme` (`globals.css`, `layout.tsx`, `palette.ts`) |
 
 Update this table every time you sync, in either direction.
 

@@ -23,9 +23,9 @@ the ceremonies and the reception, seating, vendors, budget and PDF exports.
 It is built with Next.js 16 and React 19, has a JSON API under `/api/v1`, and
 runs on **SQLite** locally or **PostgreSQL** in production.
 
-Every page works on a phone. The interface is in Romanian by default, with an
-RO/EN switch in the sidebar, on the sign-in page and on RSVP links (remembered
-in a cookie).
+Every page works on a phone and turns dark when the device is in dark mode.
+The interface is in Romanian by default, with an RO/EN switch in the sidebar, on
+the sign-in page and on RSVP links (remembered in a cookie).
 
 ## What it does
 
