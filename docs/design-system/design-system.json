@@ -49,6 +49,7 @@
     "expenses.svg",
     "tasks.svg",
     "history.svg",
+    "settings.svg",
     "menu.svg",
     "accessories.svg",
     "alterations.svg",
@@ -310,6 +311,12 @@
      "name": "seating.svg",
      "blob": "d69c2cc360fed4da98890ab5e395ad20",
      "size": 359,
+     "type": "image/svg+xml"
+    },
+    "settings.svg": {
+     "name": "settings.svg",
+     "blob": "5e4e5ee4c7e5af9a7ec1bdf480d916c6",
+     "size": 307,
      "type": "image/svg+xml"
     },
     "shirt.svg": {

@@ -44,6 +44,10 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
     title: t("Records"),
     items: [{ href: "/history", label: t("History"), icon: "history" }],
   },
+  {
+    title: t("Account"),
+    items: [{ href: "/settings", label: t("Settings"), icon: "settings" }],
+  },
 ];
 
 /** The bottom bar on phones: short labels for the pages used most. */
@@ -100,7 +104,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <PlannerProvider canEdit={user?.role === "editor"}>
+    <PlannerProvider canEdit={user?.role === "editor"} username={username}>
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>

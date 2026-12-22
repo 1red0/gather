@@ -13,6 +13,7 @@ const routes = async () => ({
   login: (await import("@/app/api/auth/login/route")) as Routes,
   logout: (await import("@/app/api/auth/logout/route")) as Routes,
   me: (await import("@/app/api/auth/me/route")) as Routes,
+  password: (await import("@/app/api/auth/password/route")) as Routes,
   guests: (await import("@/app/api/v1/guests/route")) as Routes,
   health: (await import("@/app/api/health/route")) as Routes,
 });
@@ -110,6 +111,68 @@ describe("login", () => {
     const r = await routes();
     await createUser(await getDb(), TEST_USER.username, TEST_USER.password);
     expect((await call(r.login, "POST", { body: { ...TEST_USER, username: "  TESTER " } })).status).toBe(200);
+  });
+});
+
+describe("changing your own password", () => {
+  const NEW_PASSWORD = "a brand new password";
+  const change = async (current_password: string, new_password: string) =>
+    call((await routes()).password, "PUT", { body: { current_password, new_password } });
+
+  it("keeps this browser signed in and signs the others out", async () => {
+    const r = await routes();
+    await signIn();
+    const otherDevice = cookieJar.get(SESSION_COOKIE)!;
+    await call(r.login, "POST", { body: TEST_USER });
+    const before = cookieJar.get(SESSION_COOKIE)!;
+
+    expect(await change(TEST_USER.password, NEW_PASSWORD)).toEqual({ status: 200, body: { ok: true } });
+    expect((await call(r.me, "GET")).body.username).toBe(TEST_USER.username);
+    const now = cookieJar.get(SESSION_COOKIE)!;
+    expect(now).not.toBe(before);
+    for (const old of [otherDevice, before]) {
+      cookieJar.set(SESSION_COOKIE, old);
+      expect((await call(r.me, "GET")).status).toBe(401);
+    }
+
+    expect((await call(r.login, "POST", { body: TEST_USER })).status).toBe(401);
+    expect((await call(r.login, "POST", { body: { ...TEST_USER, password: NEW_PASSWORD } })).status).toBe(200);
+  });
+
+  it("needs a session", async () => {
+    await createUser(await getDb(), TEST_USER.username, TEST_USER.password);
+    expect((await change(TEST_USER.password, NEW_PASSWORD)).status).toBe(401);
+  });
+
+  it("refuses a short or unchanged password, and leaves the old one working", async () => {
+    const r = await routes();
+    await signIn();
+    expect((await change(TEST_USER.password, "short")).status).toBe(422);
+    expect(await change(TEST_USER.password, TEST_USER.password)).toEqual({
+      status: 422,
+      body: { detail: "The new password must be different from the current one" },
+    });
+    expect((await call(r.login, "POST", { body: TEST_USER })).status).toBe(200);
+  });
+
+  it("refuses a wrong current password without signing out, then locks like the sign-in page", async () => {
+    const r = await routes();
+    await signIn();
+    for (let attempt = 0; attempt < MAX_FAILED_LOGINS; attempt++) {
+      expect(await change("wrong password", NEW_PASSWORD)).toEqual({ status: 422, body: { detail: "Current password is incorrect" } });
+    }
+    expect((await change(TEST_USER.password, NEW_PASSWORD)).status).toBe(429);
+    expect((await call(r.me, "GET")).status).toBe(200);
+  });
+
+  it("works for a view-only account, and only for its own password", async () => {
+    const r = await routes();
+    await createUser(await getDb(), "anna", "the password of anna");
+    await createUser(await getDb(), "nasii", "godparents password", "viewer");
+    await call(r.login, "POST", { body: { username: "nasii", password: "godparents password" } });
+    expect((await change("godparents password", NEW_PASSWORD)).status).toBe(200);
+    expect((await call(r.me, "GET")).body).toMatchObject({ username: "nasii", role: "viewer" });
+    expect((await call(r.login, "POST", { body: { username: "anna", password: "the password of anna" } })).status).toBe(200);
   });
 });
 

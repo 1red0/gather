@@ -135,6 +135,12 @@ Every change is recorded with who made it, including answers that came through
 RSVP links. Any change can be undone as long as the records have not changed
 again since.
 
+### Settings
+
+What each person sets for their own account. For now: changing your password,
+which keeps you signed in and signs every other device using the account out.
+View-only accounts can do it too.
+
 ## Run it locally
 
 Requirements: Node.js 26 and pnpm.
@@ -187,7 +193,7 @@ accounts are managed from the command line, against whatever database
 | `pnpm user:add <name>` | Create an account. Prompts for the password twice. |
 | `pnpm user:add <name> --viewer` | Create a view-only account (for the godparents): it sees every page and can download every export, but can't change anything. |
 | `pnpm user:role <name> viewer\|editor` | Make an existing account view-only, or give it full access again. |
-| `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout. |
+| `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout. To change your own password while signed in, use the Settings page. |
 | `pnpm user:remove <name>` | Delete an account and its sessions. |
 | `pnpm user:list` | List accounts, whether they are view-only, their last sign-in, and whether they are locked. |
 
@@ -258,7 +264,9 @@ Vercel deploys to production only when a release PR is merged (`.github/scripts/
 All endpoints are under `/api/v1` and exchange JSON. They require the session
 cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
 they answer 401. `POST /api/auth/logout` ends the session and
-`GET /api/auth/me` returns the signed-in user. Errors look like
+`GET /api/auth/me` returns the signed-in user. `PUT /api/auth/password`
+(`{ "current_password", "new_password" }`) changes your own password and signs
+your other devices out. Errors look like
 `{ "detail": "…" }`. List endpoints take `offset` (default 0) and `limit`
 (1-1000, default 25).
 

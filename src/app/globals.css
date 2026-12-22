@@ -218,6 +218,12 @@ h1 { font-size: 38px; line-height: 1.1; }
 .sidebar-lang + .sidebar-user { margin-top: 0; }
 .card-lang { justify-self: end; margin: -14px -12px -10px 0; }
 
+/* Settings: one panel per topic */
+.settings-panel { max-width: 560px; }
+.settings-form { display: grid; gap: 16px; }
+.settings-form .form-error { margin: 0; }
+.settings-form .button { justify-self: end; }
+
 /* Event details: settings page and the block on RSVP links */
 .event-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
 .event-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 18px; }
@@ -1066,6 +1072,7 @@ h1 { font-size: 38px; line-height: 1.1; }
   .editor-dialog form { min-height: 100%; display: flex; flex-direction: column; padding: 16px 16px 0; }
   .dialog-heading h2 { font-size: 24px; }
   .form-grid { grid-template-columns: 1fr; padding: 16px 0; }
+  .settings-form .button { justify-self: stretch; }
   .form-field.is-wide, .partner-details { grid-column: auto; }
   .partner-field-grid, .couple-edit-grid { grid-template-columns: 1fr; }
   .dialog-actions { margin: auto -16px 0; padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
@@ -1309,8 +1316,8 @@ h1 { font-size: 38px; line-height: 1.1; }
 /* Shorter laptop screens: the whole menu, language and sign-out fit. */
 @media (min-width: 1181px) and (max-height: 860px) {
   .sidebar { gap: 14px; padding-top: 18px; }
-  .primary-nav { gap: 10px; }
-  .primary-nav a { min-height: 34px; }
+  .primary-nav { gap: 9px; }
+  .primary-nav a { min-height: 30px; }
   .nav-group-title { margin-bottom: 2px; }
 }
 /* The closed phone menu is out of reach of Tab and screen readers too. */
