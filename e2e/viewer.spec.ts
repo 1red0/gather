@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectDownload, expectNoHorizontalScroll, ro } from "./helpers";
+import { expectDownload, expectNoHorizontalScroll, ro, showTables } from "./helpers";
 import { MOCK_GUESTS } from "./mock-data";
 import { E2E_VIEWER } from "./user";
 
@@ -63,8 +63,7 @@ test("seating: tables show and the plan downloads, but nobody can be moved", asy
 test("seating: the room plan shows, without tools to change it", async ({ page }) => {
   await page.goto("/seating");
   await viewOnly(page);
-  const tablesTab = page.getByRole("tab", { name: new RegExp(`^${ro("Tables")}`) });
-  if (await tablesTab.isVisible()) await tablesTab.click();
+  await showTables(page);
   await page.getByRole("radio", { name: ro("Room plan") }).click();
   const plan = page.getByRole("group", { name: ro("Room plan") });
   await expect(plan).toBeVisible();
