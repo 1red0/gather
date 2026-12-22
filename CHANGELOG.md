@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.16.1](https://github.com/1red0/gather/compare/v1.16.0...v1.16.1) (2026-12-22)
+
+
+### Bug fixes
+
+* make hard-to-read colours easier to read ([#145](https://github.com/1red0/gather/issues/145)) ([bdb8344](https://github.com/1red0/gather/commit/bdb8344881f30fc4b140aebba84c43da38feac02ab187f44b28c3212ae0c4a26))
+
 ## [1.16.0](https://github.com/1red0/gather/compare/v1.15.0...v1.16.0) (2026-12-22)
 
 
