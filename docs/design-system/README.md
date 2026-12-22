@@ -33,7 +33,7 @@ The places of the day each have a colour and a drawing: restaurant green (wine g
 
 ## Iconography
 
-Line drawings on a 24px grid, stroke 1.7 (1.6–1.8 in badges), round caps and joins, no fills, drawn in `currentColor`. 18px in navigation, 16px in buttons and actions, 14px inside badges, 20px for menu choices. The set covers navigation (dashboard, guests, seating, expenses, history …), budget categories (venues, attire, decor, photo …), other-expense items (rings, invitations, transport …), decor items, the three places (restaurant, church, city hall) and the two menus (standard drumstick, vegetarian leaves). See the **Icons** asset group; the files are stroked in `forest` so they show as images. In code they are `<symbol>`s referenced with `<use>`.
+Line drawings on a 24px grid, stroke 1.7 (1.6–1.8 in badges), round caps and joins, no fills, drawn in `currentColor`. 18px in navigation, 16px in buttons and actions, 14px inside badges, 20px for menu choices. The set covers navigation (dashboard, guests, seating, expenses, history, settings …), budget categories (venues, attire, decor, photo …), other-expense items (rings, invitations, transport …), decor items, the three places (restaurant, church, city hall) and the two menus (standard drumstick, vegetarian leaves). See the **Icons** asset group; the files are stroked in `forest` so they show as images. In code they are `<symbol>`s referenced with `<use>`.
 
 ## Brand mark
 

@@ -1,10 +1,12 @@
+import type { Selectable } from "kysely";
 import { z } from "zod";
 
 import type { DB } from "@/lib/db";
-import type { UserRole } from "@/lib/db/types";
+import type { UserRole, UsersTable } from "@/lib/db/types";
 import { HttpError } from "@/lib/errors";
 
 import { getDummyHash, hashPassword, needsRehash, verifyPassword } from "./password";
+import { createSession } from "./session";
 
 export const MAX_FAILED_LOGINS = 5;
 export const LOCKOUT_MS = 15 * 60 * 1000;
@@ -91,9 +93,32 @@ export async function listUsers(db: DB) {
 const INVALID = "Incorrect username or password";
 
 /**
- * Checks a username and password. After MAX_FAILED_LOGINS wrong passwords
- * the account is locked for LOCKOUT_MS. Unknown usernames take as long as
- * known ones, and get the same message, so they can't be told apart.
+ * Checks a known user's password. After MAX_FAILED_LOGINS wrong ones in a
+ * row the account is locked for LOCKOUT_MS, and even the right one is
+ * refused (429). Throws `wrong` when the password doesn't match.
+ */
+async function checkPassword(db: DB, user: Selectable<UsersTable>, password: string, wrong: HttpError): Promise<void> {
+  const now = Date.now();
+  if (user.locked_until != null && Number(user.locked_until) > now) {
+    const minutes = Math.ceil((Number(user.locked_until) - now) / 60_000);
+    throw new HttpError(429, `Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`);
+  }
+  if (await verifyPassword(password, user.password_hash)) return;
+
+  const failures = user.failed_logins + 1;
+  const locked = failures >= MAX_FAILED_LOGINS;
+  await db
+    .updateTable("users")
+    .set({ failed_logins: locked ? 0 : failures, locked_until: locked ? now + LOCKOUT_MS : null })
+    .where("id", "=", user.id)
+    .execute();
+  throw wrong;
+}
+
+/**
+ * Checks a username and password (see checkPassword() for the lockout).
+ * Unknown usernames take as long as known ones, and get the same message,
+ * so they can't be told apart.
  */
 export async function authenticate(db: DB, username: string, password: string): Promise<PublicUser> {
   const parsedName = usernameSchema.safeParse(username);
@@ -106,33 +131,43 @@ export async function authenticate(db: DB, username: string, password: string): 
     throw new HttpError(401, INVALID);
   }
 
-  const now = Date.now();
-  if (user.locked_until != null && Number(user.locked_until) > now) {
-    const minutes = Math.ceil((Number(user.locked_until) - now) / 60_000);
-    throw new HttpError(429, `Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`);
-  }
-
-  if (!(await verifyPassword(password, user.password_hash))) {
-    const failures = user.failed_logins + 1;
-    const locked = failures >= MAX_FAILED_LOGINS;
-    await db
-      .updateTable("users")
-      .set({ failed_logins: locked ? 0 : failures, locked_until: locked ? now + LOCKOUT_MS : null })
-      .where("id", "=", user.id)
-      .execute();
-    throw new HttpError(401, INVALID);
-  }
+  await checkPassword(db, user, password, new HttpError(401, INVALID));
 
   await db
     .updateTable("users")
     .set({
       failed_logins: 0,
       locked_until: null,
-      last_login_at: now,
+      last_login_at: Date.now(),
       // Upgrade old hashes transparently when parameters are raised.
       ...(needsRehash(user.password_hash) ? { password_hash: await hashPassword(password) } : {}),
     })
     .where("id", "=", user.id)
     .execute();
   return { id: user.id, username: user.username, role: user.role };
+}
+
+export const WRONG_CURRENT_PASSWORD = "Current password is incorrect";
+
+/**
+ * Changes a signed-in user's own password, once they prove they know the
+ * current one. Every session of the account ends; the new one returned here
+ * keeps the browser that made the change signed in.
+ */
+export async function changeOwnPassword(
+  db: DB,
+  userId: number,
+  currentPassword: string,
+  newPassword: string,
+): Promise<{ token: string; expiresAt: number }> {
+  passwordSchema.parse(newPassword);
+  const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
+  if (!user) throw new HttpError(401, "Authentication required");
+  // Not a 401: the session is fine, and a 401 would send the browser to the login page.
+  await checkPassword(db, user, currentPassword, new HttpError(422, WRONG_CURRENT_PASSWORD));
+  if (newPassword.normalize("NFKC") === currentPassword.normalize("NFKC")) {
+    throw new HttpError(422, "The new password must be different from the current one");
+  }
+  await setPassword(db, user.username, newPassword);
+  return createSession(db, user.id);
 }

@@ -38,6 +38,21 @@ export const ro: Record<string, string> = {
   Password: "Parolă",
   "Signing in...": "Se conectează...",
 
+  // ---- Settings --------------------------------------------------------------
+  Account: "Cont",
+  Settings: "Setări",
+  "YOUR ACCOUNT": "CONTUL TĂU",
+  "What you set here is only for the account you are signed in with.": "Ce setezi aici este doar pentru contul cu care ești conectat.",
+  "Change password": "Schimbă parola",
+  "Current password": "Parola actuală",
+  "New password": "Parola nouă",
+  "Repeat the new password": "Repetă parola nouă",
+  "At least 10 characters.": "Cel puțin 10 caractere.",
+  "You stay signed in here. Every other device using this account is signed out and needs the new password.":
+    "Aici rămâi conectat. Orice alt dispozitiv care folosește acest cont este deconectat și are nevoie de parola nouă.",
+  "The two new passwords are not the same.": "Cele două parole noi nu sunt la fel.",
+  "Password changed. Other devices were signed out.": "Parola a fost schimbată. Celelalte dispozitive au fost deconectate.",
+
   // ---- Common ----------------------------------------------------------------
   "Gathering the details...": "Se încarcă detaliile...",
   "Download CSV": "Descarcă CSV",
@@ -604,6 +619,10 @@ export const ro: Record<string, string> = {
   // ---- Messages from the API -------------------------------------------------
   "Authentication required": "Trebuie să te autentifici",
   "Incorrect username or password": "Utilizator sau parolă greșite",
+  "Current password is incorrect": "Parola actuală este greșită",
+  "The new password must be different from the current one": "Parola nouă trebuie să fie diferită de cea actuală",
+  "Password must be at least 10 characters": "Parola trebuie să aibă cel puțin 10 caractere",
+  "Password must be at most 256 characters": "Parola poate avea cel mult 256 de caractere",
   "History entry not found": "Modificarea nu a fost găsită",
   "A Wedding Party table must exist before seating the couple or godparents": "Adaugă întâi masa mirilor, apoi așază mirii și nașii",
   "Guest already has a plus-one": "Invitatul are deja un însoțitor",

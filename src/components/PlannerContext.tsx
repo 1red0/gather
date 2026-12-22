@@ -22,6 +22,8 @@ interface PlannerPreferences {
    * known: edit controls stay hidden. The server refuses their changes anyway.
    */
   canEdit: boolean;
+  /** The signed-in account's name; null until it is known. */
+  username: string | null;
 }
 
 const PlannerContext = createContext<PlannerPreferences | null>(null);
@@ -29,7 +31,7 @@ const PlannerContext = createContext<PlannerPreferences | null>(null);
 const ronFormat = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
 const eurFormat = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
-export function PlannerProvider({ children, canEdit }: { children: ReactNode; canEdit: boolean }) {
+export function PlannerProvider({ children, canEdit, username }: { children: ReactNode; canEdit: boolean; username: string | null }) {
   const [currency, setCurrency] = useState<Currency>("RON");
   const [exchangeRate, setExchangeRate] = useState<ExchangeRate>({ rate: FALLBACK_RON_PER_EUR, date: null, source: "Fallback" });
 
@@ -56,8 +58,9 @@ export function PlannerProvider({ children, canEdit }: { children: ReactNode; ca
       exchangeRate,
       formatMoney: (amount) => (currency === "EUR" ? eurFormat.format(amount / exchangeRate.rate) : ronFormat.format(amount)),
       canEdit,
+      username,
     }),
-    [currency, exchangeRate, canEdit],
+    [currency, exchangeRate, canEdit, username],
   );
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>;

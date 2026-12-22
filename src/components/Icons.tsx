@@ -15,6 +15,7 @@ export function IconLibrary() {
       <symbol id="icon-seating" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><circle cx="12" cy="3.8" r="1.6" /><circle cx="12" cy="20.2" r="1.6" /><circle cx="3.8" cy="12" r="1.6" /><circle cx="20.2" cy="12" r="1.6" /></symbol>
       <symbol id="icon-tasks" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M3.8 6.5l1.2 1.2 2-2.4M3.8 12l1.2 1.2 2-2.4M4 17.5h2" /></symbol>
       <symbol id="icon-history" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 3.5V8H8M12 7.5V12l3 2" /></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M3.5 7.5h9M17.5 7.5h3M3.5 16.5h3M11.5 16.5h9" /><circle cx="15" cy="7.5" r="2.5" /><circle cx="9" cy="16.5" r="2.5" /></symbol>
       <symbol id="icon-event" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M12 13.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" /></symbol>
       <symbol id="icon-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></symbol>
       <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></symbol>
