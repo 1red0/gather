@@ -27,7 +27,7 @@ async function main() {
     if (error) throw error;
     await createUser(db, E2E_USER.username, E2E_USER.password);
     await createUser(db, E2E_VIEWER.username, E2E_VIEWER.password, "viewer");
-    for (const user of Object.values(E2E_PASSWORD_USERS)) await createUser(db, user.username, user.password, "viewer");
+    for (const user of E2E_PASSWORD_USERS) await createUser(db, user.username, user.password, "viewer");
     for (const guest of MOCK_GUESTS) await createGuest(db, guestCreateSchema.parse(guest));
     console.log(`E2E database ready: ${describeDatabase(config)}`);
   } finally {

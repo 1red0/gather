@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { ro } from "./helpers";
-import { E2E_PASSWORD_USERS } from "./user";
+import { passwordUser } from "./user";
 
 // Signs in with its own account: a password change ends the account's other sessions.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -13,8 +13,8 @@ async function signIn(page: Page, username: string, password: string) {
   await page.locator('button[type="submit"]').click();
 }
 
-test("a person changes their own password and stays signed in", async ({ page }, testInfo) => {
-  const { username, password } = E2E_PASSWORD_USERS[testInfo.project.name];
+test("a person changes their own password and stays signed in", async ({ page, browser }, testInfo) => {
+  const { username, password } = passwordUser(testInfo.project.name, testInfo.retry);
   const newPassword = `changed ${password}`;
   await signIn(page, username, password);
   await expect(page).toHaveURL(/\/settings$/);
@@ -40,12 +40,14 @@ test("a person changes their own password and stays signed in", async ({ page },
   await expect(page.getByText(ro("Password changed. Other devices were signed out."))).toBeVisible();
   await expect(current).toHaveValue("");
 
-  // Still signed in here; elsewhere only the new password works.
+  // Still signed in here; on another device only the new password works.
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Settings"));
-  await page.context().clearCookies();
-  await signIn(page, username, password);
-  await expect(page.getByText(ro("Incorrect username or password"))).toBeVisible();
-  await signIn(page, username, newPassword);
-  await expect(page).toHaveURL(/\/settings$/);
+  const otherDevice = await browser.newContext();
+  const otherPage = await otherDevice.newPage();
+  await signIn(otherPage, username, password);
+  await expect(otherPage.getByText(ro("Incorrect username or password"))).toBeVisible();
+  await signIn(otherPage, username, newPassword);
+  await expect(otherPage).toHaveURL(/\/settings$/);
+  await otherDevice.close();
 });
