@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1797707836-6a5d` |
-| Synced on | 2026-12-19 |
-| Direction | repo → artifact (text contrast to WCAG AA: `muted`, `eyebrow`, `tint-neutral-ink`; `faint` rule) |
-| App code it describes | branch `feature/rsvp-plus-ones` (colours in `globals.css`, `pdf-kit.ts`) |
+| Artifact version | `1797934921-3933` |
+| Synced on | 2026-12-22 |
+| Direction | repo → artifact (Settings page: `settings` icon, Sidebar, InsightPanel) |
+| App code it describes | branch `feature/settings-page` (`Settings.tsx`, `PlannerShell.tsx`, `Icons.tsx`) |
 
 Update this table every time you sync, in either direction.
 
@@ -36,7 +36,7 @@ Assets (pictures) are stored in the artifact's asset store and named by
 - **Logos** are copied into `docs/design-system/assets/Logos/`. They are the
   app's own `src/app/icon.svg` and `src/app/apple-icon.png`; when those
   change, copy them here and upload them to the artifact.
-- **Icons** (48 SVGs) are not copied. They are drawn from the app's
+- **Icons** (49 SVGs) are not copied. They are drawn from the app's
   `src/components/Icons.tsx`, `EventInfo.tsx` and `MenuIcon.tsx`, which stay
   the source. When an icon is added or changed in the app, upload the new SVG
   to the artifact's Icons group (24×24 viewBox, stroke `#203a2f`, width 1.7,

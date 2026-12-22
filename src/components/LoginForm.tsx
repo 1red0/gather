@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
 
 import { LanguageSwitch } from "./Language";
+import { useHydrated } from "./useHydrated";
 
 /** Only same-site paths are allowed as a post-login destination. */
 function safeNext(): string {
@@ -15,12 +16,6 @@ function safeNext(): string {
   // browser makes of it, the destination can't be another site.
   const url = new URL(next, window.location.origin);
   return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : "/dashboard";
-}
-
-/** False in the server's HTML, true once React runs in the browser. */
-const noSubscription = () => () => {};
-function useHydrated(): boolean {
-  return useSyncExternalStore(noSubscription, () => true, () => false);
 }
 
 export function LoginForm() {

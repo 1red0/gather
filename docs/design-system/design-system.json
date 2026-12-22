@@ -49,6 +49,7 @@
     "expenses.svg",
     "tasks.svg",
     "history.svg",
+    "settings.svg",
     "menu.svg",
     "accessories.svg",
     "alterations.svg",
@@ -312,6 +313,12 @@
      "size": 359,
      "type": "image/svg+xml"
     },
+    "settings.svg": {
+     "name": "settings.svg",
+     "blob": "5e4e5ee4c7e5af9a7ec1bdf480d916c6",
+     "size": 307,
+     "type": "image/svg+xml"
+    },
     "shirt.svg": {
      "name": "shirt.svg",
      "blob": "382b92c02baf382c3acbebfe60772c50",
@@ -388,8 +395,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-19T19:20:00Z",
-  "via": "GitHub · 1red0/gather (feature/rsvp-plus-ones)",
-  "note": "Text contrast to WCAG AA: muted #647269, eyebrow #816a55, tint-neutral-ink #6f6c68; faint only for placeholders, disabled text and done rows"
+  "at": "2026-12-22T10:21:56Z",
+  "via": "GitHub · 1red0/gather (feature/settings-page)",
+  "note": "Settings page: settings icon, Sidebar's last group, InsightPanel on Settings"
  }
 }
