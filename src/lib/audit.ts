@@ -269,7 +269,7 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
   const row = await loadEntry(db, id);
   if (!row) throw new HttpError(404, "History entry not found");
   const entry = toEntry(row);
-  if (entry.undone_at !== null) throw new HttpError(409, "This change has already been undone");
+  if (entry.undone_at !== null) throw new HttpError(409, "This change has already been reverted");
 
   let current = await snapshot(db, entry.after);
   // Files removed long ago are deleted for good: the rest still comes back.
@@ -283,7 +283,7 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
   }
   const expected = new Map(entry.after.map((snap) => [refKey(snap), snap.row]));
   if (current.some((snap) => !sameRow(snap.row, expected.get(refKey(snap)) ?? null))) {
-    throw new HttpError(409, "These records were changed again afterwards. Undo the later changes first.");
+    throw new HttpError(409, "These records were changed again afterwards. Revert the later changes first.");
   }
 
   const target = new Map(entry.before.map((snap) => [refKey(snap), snap]));

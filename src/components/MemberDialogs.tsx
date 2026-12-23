@@ -1,29 +1,13 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { receiptsOf, type Member, type MemberPassword } from "@/lib/domain/members";
 import { t, tServer } from "@/lib/i18n";
 
 import { copyText } from "./RsvpLinkDialog";
-import { useModalDialog } from "./useModalDialog";
-
-function Frame({ title, isDirty, onClose, children }: { title: string; isDirty?: () => boolean; onClose: () => void; children: (close: () => void) => ReactNode }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const { close, dialogProps } = useModalDialog(dialogRef, isDirty);
-  return (
-    <dialog ref={dialogRef} className="link-dialog" aria-labelledby="member-dialog-title" onClose={onClose} {...dialogProps}>
-      <div className="dialog-heading">
-        <h2 id="member-dialog-title">{title}</h2>
-        <button className="icon-button" type="button" aria-label={t("Close dialog")} title={t("Close")} onClick={close}>
-          ×
-        </button>
-      </div>
-      {children(close)}
-    </dialog>
-  );
-}
+import { SmallDialog } from "./SmallDialog";
 
 const ROLE_HINT: Record<Member["role"], string> = {
   admin: "Edits everything and manages members.",
@@ -87,7 +71,7 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: MemberP
   }
 
   return (
-    <Frame title={t("Add member")} isDirty={() => saving || username.trim() !== ""} onClose={onClose}>
+    <SmallDialog title={t("Add member")} isDirty={() => saving || username.trim() !== ""} onClose={onClose}>
       {(close) => (
         <form className="member-form" noValidate onSubmit={save}>
           <label className={`form-field${error ? " is-invalid" : ""}`}>
@@ -107,7 +91,7 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: MemberP
           </div>
         </form>
       )}
-    </Frame>
+    </SmallDialog>
   );
 }
 
@@ -133,7 +117,7 @@ export function PasswordDialog({ member, password, onClose }: MemberPassword & {
 
   return (
     // Not closed by a tap outside until it was copied: the password is gone after that.
-    <Frame title={t("Password for {name}", { name: member.username })} isDirty={() => !copied} onClose={onClose}>
+    <SmallDialog title={t("Password for {name}", { name: member.username })} isDirty={() => !copied} onClose={onClose}>
       {() => (
         <>
           <p>{t("Send this message to them now: the password can't be shown again.")}</p>
@@ -146,45 +130,6 @@ export function PasswordDialog({ member, password, onClose }: MemberPassword & {
           </div>
         </>
       )}
-    </Frame>
-  );
-}
-
-/** Asks before something that Undo can't take back. */
-export function ConfirmDialog({ title, text, action, danger, onConfirm, onClose }: {
-  title: string;
-  text: string;
-  action: string;
-  danger?: boolean;
-  onConfirm: () => Promise<void>;
-  onClose: () => void;
-}) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function confirm() {
-    setBusy(true);
-    setError(null);
-    try {
-      await onConfirm();
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-      setBusy(false);
-    }
-  }
-
-  return (
-    <Frame title={title} onClose={onClose}>
-      {(close) => (
-        <div className="member-form">
-          <p className="page-description">{text}</p>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
-            <button className={danger ? "button button-secondary discard-button" : "button button-primary"} type="button" disabled={busy} aria-busy={busy} onClick={confirm}>{action}</button>
-          </div>
-        </div>
-      )}
-    </Frame>
+    </SmallDialog>
   );
 }

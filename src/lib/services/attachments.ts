@@ -20,7 +20,8 @@ import { PAID_RESOURCES } from "./simple-resource";
  * function accepts: startUpload() checks it and says where to send it, the
  * browser sends it straight to the store, and finishUpload() checks what
  * arrived and attaches it. Removing one only marks it (`removed_at`), so Undo
- * works; the file itself is deleted KEEP_REMOVED_MS later.
+ * works; the file itself is deleted KEEP_REMOVED_MS later. The other choice,
+ * deletePermanently(), deletes it from the store at once.
  */
 
 type Executor = Kysely<Database>;
@@ -104,14 +105,20 @@ async function describeOwner(db: Executor, owner: { item_table: PaidTable; item_
   return resource.describe(item);
 }
 
-/** Deletes for good what was removed before `cutoff`, first the rows, then their files. */
+/**
+ * Deletes for good what was removed before `cutoff`. The files go first: if the
+ * store refuses, their rows stay, so the next clean-up tries again.
+ */
 export async function purgeRemoved(db: Executor, store: FileStore, cutoff: number): Promise<void> {
-  const gone = await db.deleteFrom("attachments").where("removed_at", "<", cutoff).returning("storage_key").execute();
+  const old = await db.selectFrom("attachments").select(["id", "storage_key"]).where("removed_at", "<", cutoff).execute();
+  if (!old.length) return;
   try {
-    await store.remove(gone.map((row) => row.storage_key));
+    await store.remove(old.map((row) => row.storage_key));
   } catch (error) {
     console.error("Could not delete old receipt files:", error);
+    return;
   }
+  await db.deleteFrom("attachments").where("id", "in", old.map((row) => row.id)).execute();
 }
 
 /** Bytes in the store: removed files count until they are deleted for good. */
@@ -219,6 +226,32 @@ export async function removeAttachment(db: Executor, id: number): Promise<{ ok: 
     );
     return { ok: true, change_id };
   });
+}
+
+/**
+ * Deletes a file, attached or removed earlier, from the store too. Nothing
+ * brings it back; the history only keeps that it happened.
+ */
+export async function deletePermanently(db: Executor, id: number): Promise<{ ok: true; change_id: null }> {
+  await requireReceipts(db, "manage");
+  const row = await findRow(db, id);
+  if (isWaiting(row)) throw notFound();
+  const owner = await describeOwner(db, row);
+  // The file first: nobody is told it is gone while the store still has it.
+  // Trying again is safe, the store doesn't mind a file that is already gone.
+  try {
+    await getFileStore().remove([row.storage_key]);
+  } catch (error) {
+    console.error("Could not delete a receipt file:", error);
+    throw new HttpError(502, "The file could not be deleted from the storage. Try again.");
+  }
+  await db.transaction().execute((trx) =>
+    audited(trx, { action: "delete", entity: "attachments", refs: [{ table: "attachments", id }] }, async () => {
+      await trx.deleteFrom("attachments").where("id", "=", id).execute();
+      return { result: null, summary: `Permanently deleted file "${row.file_name}" from ${owner}` };
+    }),
+  );
+  return { ok: true, change_id: null };
 }
 
 /** The file itself, to show in the browser (photos, PDFs) or save (Word documents). */

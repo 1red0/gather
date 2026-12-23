@@ -65,6 +65,7 @@ test("receipts: added with a new expense and its payment, opened, removed and br
   expect(width).toBe(2500);
 
   await files(edit).getByRole("button", { name: ro("Remove file {name}", { name: "contract.pdf" }) }).click();
+  await page.getByRole("dialog", { name: ro("Delete {name}?", { name: "contract.pdf" }) }).getByRole("button", { name: ro("Delete"), exact: true }).click();
   await expect(files(edit).getByRole("link", { name: "contract.pdf" })).toHaveCount(0);
   await files(edit).getByRole("button", { name: ro("Undo") }).click();
   await expect(files(edit).getByRole("link", { name: "contract.pdf" })).toBeVisible();
@@ -75,6 +76,45 @@ test("receipts: added with a new expense and its payment, opened, removed and br
 
   await page.goto("/expenses");
   await expect(rowWith(page, marker).locator(".files-badge")).toContainText("3");
+});
+
+test("receipts: a file can be deleted permanently, after a warning", async ({ page, request }, testInfo) => {
+  const marker = uniqueName(testInfo, "Definitiv");
+  expect((await request.post("/api/v1/other-expenses", { data: { category: "other", name: marker } })).ok()).toBeTruthy();
+  await page.goto("/other-expenses");
+  const edit = await openEditor(page, marker);
+  const permanently = page.getByRole("button", { name: ro("Delete permanently"), exact: true });
+  for (const name of ["unu.pdf", "doi.pdf"]) {
+    await picker(files(edit)).setInputFiles(pdf(name));
+    await expect(files(edit).getByRole("link", { name })).toBeVisible();
+  }
+
+  // Straight away; Escape only closes the question, not the expense.
+  const remove = (name: string) => files(edit).getByRole("button", { name: ro("Remove file {name}", { name }) }).click();
+  await remove("unu.pdf");
+  await expect(page.getByText(ro("It is deleted from the storage too. This is irreversible: nobody can bring it back."))).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(permanently).toBeHidden();
+  await expect(files(edit).getByRole("link", { name: "unu.pdf" })).toBeVisible();
+  await remove("unu.pdf");
+  await expectNoHorizontalScroll(page);
+  await permanently.click();
+  await expect(files(edit).getByText(ro("Deleted permanently"))).toBeVisible();
+  await expect(files(edit).getByRole("button", { name: ro("Undo") })).toHaveCount(0);
+
+  // Or after it was removed the usual way.
+  await remove("doi.pdf");
+  await page.getByRole("dialog", { name: ro("Delete {name}?", { name: "doi.pdf" }) }).getByRole("button", { name: ro("Delete"), exact: true }).click();
+  await permanently.click();
+  await page.getByRole("dialog", { name: ro("Delete {name} permanently?", { name: "doi.pdf" }) }).getByRole("button", { name: ro("Delete permanently") }).click();
+  await expect(files(edit).getByText(ro("Deleted permanently"))).toHaveCount(2);
+
+  // Nothing about them can be undone from the history.
+  await page.goto("/history");
+  const entries = page.getByRole("listitem").filter({ hasText: marker }).filter({ hasText: /unu\.pdf|doi\.pdf/ });
+  await expect(entries).toHaveCount(5);
+  await expect(entries.getByRole("button")).toHaveCount(0);
+  await expect(entries.getByText(ro("Irreversible"), { exact: true })).toHaveCount(2);
 });
 
 test("receipts: a file of another kind is refused with the reason", async ({ page, request }, testInfo) => {

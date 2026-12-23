@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798017271-622d` |
+| Artifact version | `1798023586-2236` |
 | Synced on | 2026-12-23 |
-| Direction | repo → artifact (Attachments and Members components, their icons) |
-| App code it describes | branch `feature/expense-receipts` (`globals.css`, `Attachments.tsx`, `Members.tsx`) |
+| Direction | repo → artifact (Attachments: delete permanently; "Revocă" in the history) |
+| App code it describes | branch `feature/delete-files-permanently` (`globals.css`, `Attachments.tsx`, `SmallDialog.tsx`, `History.tsx`) |
 
 Update this table every time you sync, in either direction.
 

@@ -10,4 +10,4 @@ Who has an account and what each may do. Only admins see the page (menu, "Cont")
 - The temporary password is shown once, inside a message ready to send, with "Copiază mesajul" as the primary button; phones that can share also get "Trimite mesajul".
 - On the first sign-in the page to choose a password looks like the sign-in page.
 
-Source: `src/components/Members.tsx`, `MemberDialogs.tsx`, `NewPassword.tsx`, `src/app/globals.css` (Members).
+Source: `src/components/Members.tsx`, `MemberDialogs.tsx`, `SmallDialog.tsx`, `NewPassword.tsx`, `src/app/globals.css` (Members).

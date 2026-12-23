@@ -124,13 +124,17 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     (m) => (m[1] === "Added" ? t('Added file "{name}" to {what}', { name: m[2], what: named(m[3]) }) : t('Removed file "{name}" from {what}', { name: m[2], what: named(m[3]) })),
   ],
   [
+    /^Permanently deleted file "([\s\S]*?)" from ((?:venue|attire|decor|entertainment|photo\/video|other expense) "[\s\S]*")$/,
+    (m) => t('Permanently deleted file "{name}" from {what}', { name: m[1], what: named(m[2]) }),
+  ],
+  [
     /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task) "([\s\S]*)"$/,
     (m) => verb(m[1], `${t(KINDS[m[2]])} ${t('"{text}"', { text: m[3] })}`),
   ],
 ];
 
 export function translateSummary(summary: string): string {
-  if (summary.startsWith("Undid: ")) return `${t("Undid:")} ${translateSummary(summary.slice(7))}`;
+  if (summary.startsWith("Undid: ")) return `${t("Reverted:")} ${translateSummary(summary.slice(7))}`;
   if (summary.startsWith("Redid: ")) return `${t("Redid:")} ${translateSummary(summary.slice(7))}`;
   for (const [pattern, render] of PATTERNS) {
     const match = pattern.exec(summary);

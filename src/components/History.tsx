@@ -67,7 +67,12 @@ function changes(entry: Entry): string[] {
   return lines;
 }
 
-const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited", delete: "Deleted", undo: "Undone" };
+/** Files deleted permanently, by id. */
+const goneFiles = (entries: Entry[]) => new Set(entries.flatMap((entry) => entry.after).filter((snap) => snap.table === "attachments" && !snap.row).map((snap) => snap.id));
+/** Only about files that are gone for good: there is nothing left to undo. */
+const isFinal = (entry: Entry, gone: Set<number>) => entry.after.length > 0 && entry.after.every((snap) => snap.table === "attachments" && gone.has(snap.id));
+
+const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited", delete: "Deleted", undo: "Reverted" };
 
 
 export function History() {
@@ -97,16 +102,18 @@ export function History() {
     setBusy(entry.id);
     try {
       await api(`/api/v1/history/${entry.id}/undo`, { method: "POST" });
-      showToast(isUndo(entry) ? t("Change redone.") : t("Change undone."));
+      showToast(isUndo(entry) ? t("Change redone.") : t("Change reverted."));
       reload();
       // Undoing a change of the wedding's colours shows at once.
       if (entry.entity === "event_details") await loadPalette().catch(() => {});
     } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
+      showToast(tServer((error as Error).message) || t("Could not revert this change."), true);
     } finally {
       setBusy(null);
     }
   }
+
+  const gone = goneFiles(entries ?? []);
 
   return (
     <section className="page-content" aria-labelledby="history-title">
@@ -114,7 +121,7 @@ export function History() {
         <div>
           <p className="eyebrow">{t("NOTHING IS LOST")}</p>
           <h1 id="history-title">{t("History")}</h1>
-          <p className="page-description">{t("Every change, who made it, and a way back. Undo works while the records are unchanged since.")}</p>
+          <p className="page-description">{t("Every change, who made it, and a way back. Revert works while the records are unchanged since.")}</p>
         </div>
       </div>
 
@@ -138,7 +145,7 @@ export function History() {
                   <p className="history-summary">{translateSummary(entry.summary)}</p>
                   <p className="history-meta">
                     {formatDateTime(entry.at)} · {entry.actor === "RSVP link" ? t("RSVP link") : entry.actor}
-                    {entry.undone_at ? ` · ${t("undone")}` : ""}
+                    {entry.undone_at ? ` · ${t("reverted")}` : ""}
                   </p>
                   {details.length > 0 && entry.action !== "create" && entry.action !== "delete" && (
                     <details className="history-details">
@@ -151,9 +158,10 @@ export function History() {
                     </details>
                   )}
                 </div>
-                {canEdit && !entry.undone_at && (
+                {entry.after.some((snap) => snap.table === "attachments" && !snap.row) && <span className="history-final">{t("Irreversible")}</span>}
+                {canEdit && !entry.undone_at && !isFinal(entry, gone) && (
                   <button className="button button-secondary history-undo" type="button" disabled={busy !== null} onClick={() => undo(entry)}>
-                    {busy === entry.id ? t("Undoing...") : isUndo(entry) ? t("Redo") : t("Undo")}
+                    {busy === entry.id ? t("Reverting...") : isUndo(entry) ? t("Redo") : t("Revert")}
                   </button>
                 )}
               </li>

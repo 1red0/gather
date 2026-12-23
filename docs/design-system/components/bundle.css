@@ -75,6 +75,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .attachment a { padding: 9px 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .attachment small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .attachment .link-button { padding: 9px 8px; }
+.attachment .link-button.is-danger { color: var(--danger); }
 .attachment.is-removed .attachment-name { color: var(--muted); font-weight: 400; text-decoration: line-through; }
 .attachment.is-failed { border-color: var(--danger); }
 .attachment.is-failed small { flex: 1 1 100%; order: 1; padding-bottom: 6px; color: var(--danger); }
