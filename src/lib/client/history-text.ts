@@ -45,6 +45,7 @@ function rsvpNote(note: string): string {
 
 const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Edited the event details$/, () => t("Edited the event details")],
+  [/^Changed the wedding colours to (\w+)$/, (m) => t("Changed the wedding colours to {colour}", { colour: t(`${m[1][0].toUpperCase()}${m[1].slice(1)}`).toLowerCase() })],
   [
     /^Invited (\d+) guests? to the (church|City Hall) ceremony$/,
     (m) =>

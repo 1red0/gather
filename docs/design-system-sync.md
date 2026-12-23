@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798009864-d687` |
+| Artifact version | `1798010052-f467` |
 | Synced on | 2026-12-23 |
-| Direction | repo → artifact (RON / EUR switch) |
-| App code it describes | branch `feature/currency-switch` (`QuickSwitches.tsx`, `CurrencySwitch.tsx`) |
+| Direction | repo → artifact (palettes; the artifact also has the RON / EUR switch from `feature/currency-switch`) |
+| App code it describes | branch `feature/colour-palettes` (`globals.css`, `palette.ts`) |
 
 Update this table every time you sync, in either direction.
 

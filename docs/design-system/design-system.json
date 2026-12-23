@@ -416,8 +416,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-23T07:10:51Z",
-  "via": "GitHub · 1red0/gather (feature/currency-switch)",
-  "note": "RON / EUR switch in the menu under theme and RO / EN; the budget panel's own currency toggle is gone"
+  "at": "2026-12-23T07:20:00Z",
+  "via": "GitHub · 1red0/gather (feature/colour-palettes)",
+  "note": "Blue, red and orange palettes, each light and dark, and the palette picker"
  }
 }

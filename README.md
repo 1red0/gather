@@ -141,12 +141,17 @@ again since.
 
 ### Settings
 
-What each person sets for themselves, view-only accounts included:
+What each person sets for themselves, view-only accounts included, and the
+wedding's colours for those who can edit:
 
 - **Appearance:** System (the default, follows the phone's or computer's light or
   dark mode), Light or Dark. It is remembered on that device, on every
   page. The same choice sits beside the RO/EN switch in the menu, on the
   sign-in page and at the top of each guest's RSVP page.
+- **Wedding colours:** green (the default), blue, red or orange, each with a
+  light and a dark version. Whoever can edit the plan picks them; the choice is
+  saved on the wedding, so it changes the app for everyone, the RSVP pages and
+  the PDFs. It applies at once and can be undone.
 - **Change password:** keeps you signed in and signs every other device using
   the account out.
 
@@ -288,6 +293,7 @@ your other devices out. Errors look like
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Vendors also take `amount_paid` and `due_date` (YYYY-MM-DD). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
+| Wedding colours | `GET /palette`, `PUT /palette` (`palette`: `green` \| `blue` \| `red` \| `orange`). `PUT` also returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). |
