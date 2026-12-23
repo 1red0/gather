@@ -34,9 +34,6 @@ export interface ExpensesPdfInput {
   generatedOn: string;
 }
 
-/** Amounts in the other currency are printed smaller, in this colour, beside or under the main one. */
-const OTHER_COLOR = COLORS.clay;
-
 const otherCurrency = (currency: Currency): Currency => (currency === "RON" ? "EUR" : "RON");
 
 interface Column {
@@ -123,7 +120,7 @@ class BudgetLayout {
             y: w.y - pad - size + 1 - lineHeight - 1,
             size: subSize,
             font: w.regular,
-            color: OTHER_COLOR,
+            color: COLORS.clay,
           });
         }
       });
@@ -159,7 +156,7 @@ class BudgetLayout {
         const main = this.main(item.ron);
         w.text(main, x + 10, 14, { font: w.bold, top: w.y - 18 });
         const mainWidth = w.bold.widthOfTextAtSize(main, 14);
-        w.text(`≈ ${this.other(item.ron)}`, x + 10 + mainWidth + 8, 9.5, { color: OTHER_COLOR, top: w.y - 22.5 });
+        w.text(`≈ ${this.other(item.ron)}`, x + 10 + mainWidth + 8, 9.5, { color: COLORS.clay, top: w.y - 22.5 });
         if (item.note) {
           const note = w.wrap(item.note, w.regular, 7, width - 20)[0];
           w.text(note, x + 10, 7, { color: COLORS.muted, top: w.y - 37 });
