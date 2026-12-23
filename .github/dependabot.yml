@@ -20,11 +20,11 @@ updates:
       # this by hand together with engines and CI when the runtime moves up.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
-      # TypeScript runs side by side until typescript-eslint supports TS 7
-      # (expected with TS 7.1): "typescript" is the TS 6 compatibility package
-      # (@typescript/typescript6) for ESLint, "@typescript/native" is TS 7 and
+      # TypeScript runs side by side until typescript-eslint accepts TS 7 as
+      # the main package (issue #100): "typescript" is the TS 6 compatibility
+      # package (@typescript/typescript6) for ESLint, "@typescript/native" is TS 7 and
       # provides tsc. Dependabot doesn't handle these npm: aliases well, so
-      # both are bumped by hand. When moving to plain TS 7.1, drop these.
+      # both are bumped by hand. When moving to plain TS 7, drop these.
       - dependency-name: "typescript"
       - dependency-name: "@typescript/native"
     groups:
