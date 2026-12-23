@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { api } from "@/lib/client/api";
 import { resource, type ResourceKey } from "@/lib/client/resources";
+import { loadPalette } from "@/lib/client/wedding-palette";
 import { t } from "@/lib/i18n";
 
 import { IconLibrary, NavIcon } from "./Icons";
@@ -81,6 +82,11 @@ export function PlannerShell({ children }: { children: ReactNode }) {
       .catch(() => {
         // A 401 already redirected to the login page.
       });
+  }, []);
+
+  // This browser shows the colours it saw last; get the wedding's current ones.
+  useEffect(() => {
+    loadPalette().catch(() => {});
   }, []);
 
   // Tab title in the current language.

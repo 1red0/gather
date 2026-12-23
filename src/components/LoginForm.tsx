@@ -3,6 +3,8 @@
 import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
+import { showPalette } from "@/lib/client/theme";
+import type { Palette } from "@/lib/domain/enums";
 import { t, tServer } from "@/lib/i18n";
 
 import { QuickSwitches } from "./QuickSwitches";
@@ -34,7 +36,8 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      await api("/api/auth/login", { method: "POST", body: { username, password }, redirectOn401: false });
+      const { palette } = await api<{ palette: Palette }>("/api/auth/login", { method: "POST", body: { username, password }, redirectOn401: false });
+      showPalette(palette);
       // Full navigation so every page starts with the new session.
       window.location.assign(safeNext());
     } catch (loginError) {

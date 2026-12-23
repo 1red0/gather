@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { onThemeChoice, saveThemeChoice, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
-import { DARK_THEME_COLOR, PALETTE } from "@/lib/palette";
+import { onThemeChoice, saveThemeChoice, showPalette, shownPalette, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
+import { THEME_COLORS } from "@/lib/palette";
 
 describe("the saved theme choice", () => {
   it("is the device's setting until someone picks one", () => {
@@ -20,7 +20,7 @@ describe("the saved theme choice", () => {
 function browser(cookie: string, deviceIsDark: boolean) {
   const page = new EventTarget();
   const device = Object.assign(new EventTarget(), { matches: deviceIsDark });
-  const html = { dataset: {} as { theme?: string } };
+  const html = { dataset: {} as { theme?: string; palette?: string } };
   const bars = { name: "", content: "" };
   vi.stubGlobal("window", page);
   vi.stubGlobal("addEventListener", page.addEventListener.bind(page));
@@ -29,6 +29,7 @@ function browser(cookie: string, deviceIsDark: boolean) {
   new Function(THEME_SCRIPT)();
   return {
     shows: () => [html.dataset.theme, bars.content],
+    palette: () => html.dataset.palette,
     setDevice(dark: boolean) {
       device.matches = dark;
       device.dispatchEvent(new Event("change"));
@@ -37,8 +38,8 @@ function browser(cookie: string, deviceIsDark: boolean) {
 }
 
 describe("the theme on the page", () => {
-  const LIGHT = ["light", PALETTE.sidebar];
-  const DARK = ["dark", DARK_THEME_COLOR];
+  const LIGHT = ["light", THEME_COLORS.green.light];
+  const DARK = ["dark", THEME_COLORS.green.dark];
   afterEach(() => vi.unstubAllGlobals());
 
   it("follows the device, also when it changes", () => {
@@ -66,5 +67,22 @@ describe("the theme on the page", () => {
     saveThemeChoice("system");
     expect(page.shows()).toEqual(LIGHT);
     expect(listener).toHaveBeenCalledTimes(1);
+  });
+
+  it("has the wedding's colours seen last, in light and dark", () => {
+    const page = browser("gather.lang=en; gather.palette=blue", false);
+    expect(page.palette()).toBe("blue");
+    expect(shownPalette()).toBe("blue");
+    expect(page.shows()).toEqual(["light", THEME_COLORS.blue.light]);
+    page.setDevice(true);
+    expect(page.shows()).toEqual(["dark", THEME_COLORS.blue.dark]);
+  });
+
+  it("is green until the colours are known, then changes at once", () => {
+    const page = browser("gather.palette=pink", false);
+    expect([page.palette(), shownPalette()]).toEqual(["green", "green"]);
+    showPalette("red");
+    expect([page.palette(), shownPalette()]).toEqual(["red", "red"]);
+    expect(page.shows()).toEqual(["light", THEME_COLORS.red.light]);
   });
 });

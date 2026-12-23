@@ -1,5 +1,5 @@
 /*
- * Gather: one calm green palette, readable type (nothing under 12px),
+ * Gather: one calm palette (green unless the couple picks another), readable type (nothing under 12px),
  * soft cards, and layouts that turn into single columns, cards and a
  * slide-in menu on phones.
  *
@@ -170,6 +170,168 @@
 }
 
 /*
+ * Palettes: the wedding's colours, picked in Settings (data-palette, set by
+ * src/lib/client/theme.ts). Green is the block above; each other palette lists
+ * the brand, accent and brand-tinted neutral tokens it changes, at the same
+ * lightness as green's. Danger, status tints, menus and special tables keep
+ * their colours, because those carry a meaning.
+ */
+:root[data-palette="blue"] {
+  --ink: #212933;
+  --text: #414a56;
+  --muted: #5f6873;
+  --faint: #68717c;
+  --paper: #f2f6fb;
+  --surface-hover: #fafcfe;
+  --table-head: #f8fbfe;
+  --soft: #f0f5fa;
+  --soft-strong: #ecf0f6;
+  --segment: #dfe6ef;
+  --segment-tabs: #e6ebf3;
+  --line: #e1e7f0;
+  --line-dark: #d0d8e4;
+  --line-hover: #b9c3d1;
+  --line-strong: #9eafc5;
+  --line-focus: #8291a5;
+  --icon-muted: #7c8591;
+  --icon-leaf: #7895b5;
+  --metric-neutral: #9ca8b7;
+  --forest: #203652;
+  --forest-light: #2d4a70;
+  --forest-ink: #203652;
+  --link: #2d4a70;
+  --focus-ring: #2d4a70;
+  --focus-soft: #6c87a3;
+  --lime: #bee3fc;
+  --lime-light: #d2ecfe;
+  --leaf: #608dbb;
+  --wash: #ebf2f7;
+  --wash-ink: #5c7c9d;
+  --selected: #eef5fa;
+  --selected-strong: #e7f3fc;
+  --sidebar: #203652;
+  --sidebar-text: #d5dbe4;
+  --sidebar-heading: #97a5b7;
+  --sidebar-icon: #a0aec0;
+  --on-forest-soft: #e9f0f9;
+  --on-forest-muted: #c6d0dc;
+  --on-forest-accent: #bdd0de;
+  --avatar: #e5eef4;
+  --room-floor: #fafcfe;
+  --room-chair-line: #a8b4c2;
+  --room-item: #eaf0f7;
+  --room-item-line: #b5c0cf;
+  --room-stage: #dfe6f0;
+  --room-stage-line: #2d4a70;
+  --shade: #212933;
+  --shade-deep: #15202e;
+  --overlay: #18212d73;
+}
+:root[data-palette="red"] {
+  --ink: #312526;
+  --text: #544647;
+  --muted: #706464;
+  --faint: #7a6d6d;
+  --paper: #faf4f4;
+  --surface-hover: #fefbfb;
+  --table-head: #fdfafa;
+  --soft: #f9f3f3;
+  --soft-strong: #f5eeef;
+  --segment: #eee3e3;
+  --segment-tabs: #f1e9e9;
+  --line: #eee4e5;
+  --line-dark: #e2d4d5;
+  --line-hover: #cfbfbf;
+  --line-strong: #c1a8a8;
+  --line-focus: #a18a8b;
+  --icon-muted: #8f8182;
+  --icon-leaf: #b5878e;
+  --metric-neutral: #b4a3a3;
+  --forest: #5e2027;
+  --forest-light: #802c37;
+  --forest-ink: #5e2027;
+  --link: #802c37;
+  --focus-ring: #802c37;
+  --focus-soft: #a37980;
+  --lime: #ffd5cd;
+  --lime-light: #fee2dd;
+  --leaf: #b97783;
+  --wash: #faeeec;
+  --wash-ink: #9d6c75;
+  --selected: #fdf1ef;
+  --selected-strong: #ffeeeb;
+  --sidebar: #5e2027;
+  --sidebar-text: #e2d8d9;
+  --sidebar-heading: #b39fa0;
+  --sidebar-icon: #bca8a9;
+  --on-forest-soft: #f8edee;
+  --on-forest-muted: #dacccc;
+  --on-forest-accent: #e6c7c1;
+  --avatar: #f8e9e7;
+  --room-floor: #fefbfb;
+  --room-chair-line: #c0afaf;
+  --room-item: #f6eded;
+  --room-item-line: #ccbbbc;
+  --room-stage: #eee3e3;
+  --room-stage-line: #802c37;
+  --shade: #312526;
+  --shade-deep: #2b1b1c;
+  --overlay: #2b1d1e73;
+}
+:root[data-palette="orange"] {
+  --ink: #312520;
+  --text: #554740;
+  --muted: #71645e;
+  --faint: #7b6d67;
+  --paper: #faf5f2;
+  --surface-hover: #fffbf9;
+  --table-head: #fefaf8;
+  --soft: #faf3f0;
+  --soft-strong: #f6efeb;
+  --segment: #eee3de;
+  --segment-tabs: #f2e9e5;
+  --line: #efe5e0;
+  --line-dark: #e3d5ce;
+  --line-hover: #d0bfb7;
+  --line-strong: #c2a89c;
+  --line-focus: #a28b80;
+  --icon-muted: #90827b;
+  --icon-leaf: #b68967;
+  --metric-neutral: #b5a39a;
+  --forest: #6f3719;
+  --forest-light: #894014;
+  --forest-ink: #6f3719;
+  --link: #894014;
+  --focus-ring: #894014;
+  --focus-soft: #a47c5e;
+  --lime: #ffd7b0;
+  --lime-light: #ffe4ca;
+  --leaf: #bc7a45;
+  --wash: #fbefe3;
+  --wash-ink: #9f6f4a;
+  --selected: #fef2e6;
+  --selected-strong: #feefe1;
+  --sidebar: #6f3719;
+  --sidebar-text: #e3d9d4;
+  --sidebar-heading: #cdb7ad;
+  --sidebar-icon: #d7c1b7;
+  --on-forest-soft: #f8eee9;
+  --on-forest-muted: #daccc5;
+  --on-forest-accent: #e8c8a9;
+  --avatar: #f9eadb;
+  --room-floor: #fffbf9;
+  --room-chair-line: #c1afa7;
+  --room-item: #f6ede9;
+  --room-item-line: #cdbcb3;
+  --room-stage: #efe3de;
+  --room-stage-line: #894014;
+  --shade: #312520;
+  --shade-deep: #2b1c14;
+  --overlay: #2c1d1673;
+}
+/* end palettes */
+
+/*
  * Dark theme: the device's setting, or the choice in Settings
  * (src/lib/client/theme.ts sets data-theme). Only the tokens that change are
  * listed; the values are the design system's. Paper stays light.
@@ -313,6 +475,155 @@
     --shadow-card: 0 24px 70px color-mix(in srgb, var(--shade-deep) 35%, transparent);
     --focus-glow: 0 0 0 3px color-mix(in srgb, var(--forest-ink) 16%, transparent);
   }
+  /* Palettes in the dark: everything they change, since the light blocks above would show through */
+  :root[data-palette="blue"][data-theme="dark"] {
+    --ink: #ecf1f8;
+    --text: #cad1da;
+    --muted: #a5afbc;
+    --faint: #8a939e;
+    --paper: #13171c;
+    --surface: #1d2228;
+    --surface-hover: #232830;
+    --table-head: #22272f;
+    --soft: #252b33;
+    --soft-strong: #2d343d;
+    --segment: #11151a;
+    --segment-tabs: #11151a;
+    --line: #313841;
+    --line-dark: #49515d;
+    --line-hover: #606b79;
+    --line-strong: #778495;
+    --line-focus: #92a3ba;
+    --icon-muted: #8e97a4;
+    --icon-leaf: #8baccf;
+    --metric-neutral: #727f8f;
+    --forest: #2c4c74;
+    --forest-light: #385f8f;
+    --forest-ink: #c4d8e6;
+    --link: #abc9dd;
+    --focus-ring: #abc9dd;
+    --focus-soft: #91abc6;
+    --lime: #bee3fc;
+    --lime-light: #d2ecfe;
+    --leaf: #76a6d8;
+    --wash: #23292d;
+    --wash-ink: #97bbe0;
+    --selected: #2e3439;
+    --selected-strong: #364148;
+    --sidebar: #161f2c;
+    --sidebar-text: #d5dbe4;
+    --sidebar-heading: #97a5b7;
+    --sidebar-icon: #a0aec0;
+    --on-forest-soft: #e9f0f9;
+    --on-forest-muted: #c6d0dc;
+    --on-forest-accent: #c6d8e4;
+    --avatar: #e5eef4;
+    --room-floor: #191e24;
+    --room-chair-line: #626d7b;
+    --room-item: #2a313a;
+    --room-item-line: #5e6774;
+    --room-stage: #2d3846;
+    --room-stage-line: #7b9fcd;
+  }
+  :root[data-palette="red"][data-theme="dark"] {
+    --ink: #f7efef;
+    --text: #d8cece;
+    --muted: #baabab;
+    --faint: #9b8f8f;
+    --paper: #1b1515;
+    --surface: #271f20;
+    --surface-hover: #2e2626;
+    --table-head: #2d2525;
+    --soft: #312929;
+    --soft-strong: #3b3131;
+    --segment: #191313;
+    --segment-tabs: #191313;
+    --line: #3f3535;
+    --line-dark: #5b4e4e;
+    --line-hover: #766667;
+    --line-strong: #927f7f;
+    --line-focus: #b69c9c;
+    --icon-muted: #a19393;
+    --icon-leaf: #cf9ba4;
+    --metric-neutral: #8c797a;
+    --forest: #7e323a;
+    --forest-light: #9b3f49;
+    --forest-ink: #efcec8;
+    --link: #e9bab1;
+    --focus-ring: #e9bab1;
+    --focus-soft: #c79ea4;
+    --lime: #ffd5cd;
+    --lime-light: #fee2dd;
+    --leaf: #d78e9b;
+    --wash: #302624;
+    --wash-ink: #e1a9b2;
+    --selected: #3c312f;
+    --selected-strong: #4d3b38;
+    --sidebar: #331619;
+    --sidebar-text: #e2d8d9;
+    --sidebar-heading: #b39fa0;
+    --sidebar-icon: #bca8a9;
+    --on-forest-soft: #f8edee;
+    --on-forest-muted: #dacccc;
+    --on-forest-accent: #eccfc9;
+    --avatar: #f8e9e7;
+    --room-floor: #231b1c;
+    --room-chair-line: #786869;
+    --room-item: #382e2e;
+    --room-item-line: #716363;
+    --room-stage: #433334;
+    --room-stage-line: #db848a;
+  }
+  :root[data-palette="orange"][data-theme="dark"] {
+    --ink: #f7efeb;
+    --text: #d9cec9;
+    --muted: #bbaba4;
+    --faint: #9c8f89;
+    --paper: #1b1513;
+    --surface: #27201c;
+    --surface-hover: #2f2622;
+    --table-head: #2e2521;
+    --soft: #322924;
+    --soft-strong: #3c312c;
+    --segment: #191311;
+    --segment-tabs: #191311;
+    --line: #403530;
+    --line-dark: #5b4e48;
+    --line-hover: #77675f;
+    --line-strong: #937f76;
+    --line-focus: #b79c8f;
+    --icon-muted: #a2938d;
+    --icon-leaf: #d09e79;
+    --metric-neutral: #8d7970;
+    --forest: #763a19;
+    --forest-light: #914922;
+    --forest-ink: #f2cfae;
+    --link: #eebb89;
+    --focus-ring: #eebb89;
+    --focus-soft: #c8a083;
+    --lime: #ffd7b0;
+    --lime-light: #ffe4ca;
+    --leaf: #da9259;
+    --wash: #30261c;
+    --wash-ink: #e2ac84;
+    --selected: #3d3226;
+    --selected-strong: #4e3c2a;
+    --sidebar: #31190c;
+    --sidebar-text: #e3d9d4;
+    --sidebar-heading: #b5a096;
+    --sidebar-icon: #bea99f;
+    --on-forest-soft: #f8eee9;
+    --on-forest-muted: #daccc5;
+    --on-forest-accent: #eed0b2;
+    --avatar: #f9eadb;
+    --room-floor: #231c18;
+    --room-chair-line: #796961;
+    --room-item: #392e29;
+    --room-item-line: #72635d;
+    --room-stage: #44332c;
+    --room-stage-line: #d18c6a;
+  }
+  /* end dark palettes */
 }
 
 * { box-sizing: border-box; }
@@ -373,7 +684,15 @@ h1 { font-size: 38px; line-height: 1.1; }
 .settings-panel { max-width: 560px; }
 .settings-panel + .settings-panel { margin-top: 18px; }
 .segmented.theme-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.theme-switch + .field-hint { display: block; margin-top: 10px; }
+.theme-switch + .field-hint, .palette-picker + .field-hint { display: block; margin-top: 10px; }
+.palette-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.palette-picker button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 650; transition: border-color var(--fast) ease; }
+.palette-picker button:hover { border-color: var(--line-strong); }
+.palette-picker button[aria-checked="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
+.palette-swatch { height: 44px; display: grid; grid-template-columns: 2fr 1fr 1fr; overflow: hidden; border-radius: var(--radius-sm); }
+@media (max-width: 640px) {
+  .palette-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .settings-form { display: grid; gap: 16px; }
 .settings-form .form-error { margin: 0; }
 .settings-form .button { justify-self: end; }

@@ -2,7 +2,7 @@ import type { Kysely } from "kysely";
 
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
-import type { Ceremony, VenueType } from "@/lib/domain/enums";
+import type { Ceremony, Palette, VenueType } from "@/lib/domain/enums";
 import type { EventDetailsInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/http";
 
@@ -113,6 +113,38 @@ export async function saveEventDetails(db: DB, input: EventDetailsInput): Promis
         created: [{ table: "event_details", id: row.id }],
       };
     });
+  });
+}
+
+/** The wedding's colours: green until the couple picks others. */
+export async function getPalette(db: Executor): Promise<Palette> {
+  return (await findRow(db))?.palette ?? "green";
+}
+
+/** Changes the wedding's colours; answers with the history entry too, so the screen can offer Undo (null when nothing changed). */
+export async function savePalette(db: DB, palette: Palette): Promise<{ palette: Palette; change_id: number | null }> {
+  return db.transaction().execute(async (trx) => {
+    const existing = await findRow(trx);
+    let changeId: number | null = null;
+    await audited(
+      trx,
+      {
+        action: existing ? "update" : "create",
+        entity: "event_details",
+        refs: existing ? [{ table: "event_details", id: existing.id }] : [],
+        onRecorded: (id) => (changeId = id),
+      },
+      async () => {
+        const summary = `Changed the wedding colours to ${palette}`;
+        if (existing) {
+          await trx.updateTable("event_details").set({ palette }).where("id", "=", existing.id).execute();
+          return { result: null, summary };
+        }
+        const row = await trx.insertInto("event_details").values({ event_date: null, event_time: null, venue_id: null, palette }).returning("id").executeTakeFirstOrThrow();
+        return { result: null, summary, created: [{ table: "event_details", id: row.id }] };
+      },
+    );
+    return { palette, change_id: changeId };
   });
 }
 
