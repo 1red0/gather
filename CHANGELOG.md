@@ -5,6 +5,16 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.17.0](https://github.com/1red0/gather/compare/v1.16.1...v1.17.0) (2026-12-23)
+
+
+### Features
+
+* pick blue, red or orange as the wedding's colours ([#148](https://github.com/1red0/gather/issues/148)) ([e0b6288](https://github.com/1red0/gather/commit/e0b6288705577b6ce643fbf9b321822e67bc4b8ee485933c7c4011d82227020e))
+* record payments in RON or EUR at the BNR rate of their day ([#149](https://github.com/1red0/gather/issues/149)) ([73ecf93](https://github.com/1red0/gather/commit/73ecf93b4e82a401ca8d827b299f23f9ffde541fa9dcab46843da18373ed2833))
+* show gifts, exports and the budget PDF in the chosen currency ([#150](https://github.com/1red0/gather/issues/150)) ([338523c](https://github.com/1red0/gather/commit/338523c694acec16d640e62c86b68f7795e32c5315d6344b42859406b9a3082b))
+* switch between RON and EUR from the menu, at the daily BNR rate ([#147](https://github.com/1red0/gather/issues/147)) ([b26eb05](https://github.com/1red0/gather/commit/b26eb059d0bd0682f4b6a103532634fea97b51b60d971a6e84a247abe8e139ea))
+
 ## [1.16.1](https://github.com/1red0/gather/compare/v1.16.0...v1.16.1) (2026-12-22)
 
 
