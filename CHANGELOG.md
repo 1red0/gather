@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.18.0](https://github.com/1red0/gather/compare/v1.17.0...v1.18.0) (2026-12-23)
+
+
+### Features
+
+* attach receipts to expenses and manage members from the app ([#154](https://github.com/1red0/gather/issues/154)) ([5fbdea3](https://github.com/1red0/gather/commit/5fbdea32550af6deeecfe1271f2e3b9e24ab63b51b29696905946873f11ef58d))
+
 ## [1.17.0](https://github.com/1red0/gather/compare/v1.16.1...v1.17.0) (2026-12-23)
 
 
