@@ -118,7 +118,14 @@ Estimated costs from everything that is priced: the restaurant (menus for
 everyone who said yes, children included, plus drinks), the church and City
 Hall fees, attire, decor (unit price × quantity), entertainment and
 photo/video. For each vendor it shows what is paid, what is still owed and the
-next due date, then the gifts received and gifts minus costs. Amounts can be
+next due date, then the gifts received and gifts minus costs.
+
+Each venue, vendor and expense has its own currency, RON or EUR: the one it
+must be paid in. Payments are entered one by one with their date, amount and
+currency, and each counts at the BNR rate of its day. What is left to pay is
+therefore fixed in the item's currency: 500 EUR with half paid in RON leaves
+250 EUR, whatever the rate does afterwards. Totals over both currencies use
+today's rate. Amounts can be
 shown in RON or EUR (live rate from Frankfurter), and the **PDF** export lists
 both currencies.
 
@@ -181,7 +188,7 @@ pnpm dev
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | SQLite at `data/wedding-planner.db` | `postgres://…` for PostgreSQL, or `file:./path.db` for SQLite. `POSTGRES_URL` is used if `DATABASE_URL` is not set. |
-| `DATABASE_AUTO_MIGRATE` | `true` | Apply pending migrations on the first request. Set to `false` to migrate only with `pnpm db:migrate`. |
+| `DATABASE_AUTO_MIGRATE` | `true` | Apply pending migrations on the first request. Set to `false` to migrate only with `pnpm db:migrate`. Vercel previews never migrate on their own, because they use the production database; set it to `true` for the Preview environment only if previews have a database of their own. |
 | `DATABASE_POOL_MAX` | `3` | Maximum PostgreSQL connections per server instance. |
 
 `pnpm dev` and the `pnpm db:*` scripts both read `.env.local`.
@@ -230,7 +237,9 @@ without one.
    ```
 
 Preview deployments use the same `DATABASE_URL` as production unless you give
-them their own (Neon can create a database branch for each preview).
+them their own (Neon can create a database branch for each preview). They don't
+apply migrations, so a PR can't change the live database before its release;
+until then, the pages of such a preview that need the new tables show an error.
 
 ## Scripts
 
@@ -281,7 +290,7 @@ your other devices out. Errors look like
 | Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
-| Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Vendors also take `amount_paid` and `due_date` (YYYY-MM-DD). |
+| Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate`, RON for 1 EUR on its day, or null until BNR's rate is known. |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |

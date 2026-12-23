@@ -7,7 +7,9 @@ import {
   ATTIRE_TYPES,
   DECORATION_TYPES,
   ENTERTAINMENT_TYPES,
+  PAID_TABLES,
   PHOTO_VIDEO_TYPES,
+  type PaidTable,
 } from "@/lib/domain/enums";
 import {
   attireCreateSchema,
@@ -20,6 +22,7 @@ import {
   otherExpenseUpdateSchema,
   photoVideoCreateSchema,
   photoVideoUpdateSchema,
+  type PaymentInput,
   taskCreateSchema,
   taskUpdateSchema,
   venueCreateSchema,
@@ -36,6 +39,8 @@ import {
   respond,
   type RouteParams,
 } from "@/lib/http";
+
+import { loadPayments, paymentRefs, ratesForPayments, replacePayments, type PaymentLookup } from "./payments";
 
 type SimpleTable = "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "other_expenses" | "tasks";
 
@@ -155,7 +160,31 @@ const tableOf = (resource: { table: SimpleTable }) => resource.table as string;
 /** The audit helpers are typed against the real schema. */
 const typed = (db: AnyDb) => db as unknown as import("kysely").Kysely<Database>;
 
-const shape = (resource: Pick<SimpleResource, "toApi">, row: Record<string, unknown>) => (resource.toApi ? resource.toApi(row) : row);
+/** The resource's table when its rows cost money and list payments; null for the rest (tasks). */
+const paidTable = (resource: { table: SimpleTable }): PaidTable | null => PAID_TABLES.find((table) => table === resource.table) ?? null;
+
+/** A row as the API returns it, with its payments when it can have any. */
+function shapeRow(resource: Pick<SimpleResource, "table" | "toApi">, row: Record<string, unknown>, payments: PaymentLookup | null) {
+  const shaped: Record<string, unknown> = resource.toApi ? resource.toApi(row) : { ...row };
+  const table = paidTable(resource);
+  if (table && payments) {
+    delete shaped.amount_paid; // What was paid before payments had rows of their own.
+    shaped.payments = payments(table, Number(row.id));
+  }
+  return shaped;
+}
+
+/** One row as the API returns it. */
+async function shape(db: Kysely<Database>, resource: Pick<SimpleResource, "table" | "toApi">, row: Record<string, unknown>) {
+  const table = paidTable(resource);
+  return shapeRow(resource, row, table && (await loadPayments(db, { table, id: Number(row.id) })));
+}
+
+/** Splits a request body into the row's own columns and its payments (undefined: left as they are). */
+function splitPayments(body: Record<string, unknown>): { values: Record<string, unknown>; payments?: PaymentInput[] } {
+  const { payments, ...values } = body;
+  return { values, payments: payments as PaymentInput[] | undefined };
+}
 
 async function findById<T extends SimpleTable>(db: AnyDb, resource: SimpleResource<T>, id: number) {
   const row = await db.selectFrom(tableOf(resource)).selectAll().where("id", "=", id).executeTakeFirst();
@@ -163,10 +192,22 @@ async function findById<T extends SimpleTable>(db: AnyDb, resource: SimpleResour
   return row as Record<string, unknown>;
 }
 
-/** One page of a resource's records, shaped for the API, oldest first. */
-export async function listResource<T extends SimpleTable>(db: Kysely<Database>, resource: SimpleResource<T>, offset: number, limit: number) {
-  const rows = await (db as unknown as AnyDb).selectFrom(tableOf(resource)).selectAll().orderBy("id").offset(offset).limit(limit).execute();
-  return rows.map((row) => shape(resource, row));
+/**
+ * One page of a resource's records, shaped for the API, oldest first. A
+ * caller listing several resources loads the payments once and passes them.
+ */
+export async function listResource<T extends SimpleTable>(
+  db: Kysely<Database>,
+  resource: SimpleResource<T>,
+  offset: number,
+  limit: number,
+  payments: Promise<PaymentLookup> | null = paidTable(resource) && loadPayments(db),
+) {
+  const [rows, lookup] = await Promise.all([
+    (db as unknown as AnyDb).selectFrom(tableOf(resource)).selectAll().orderBy("id").offset(offset).limit(limit).execute(),
+    payments,
+  ]);
+  return rows.map((row) => shapeRow(resource, row, lookup));
 }
 
 /** Handlers for `/api/v1/<resource>`: list (GET) and create (POST). */
@@ -179,15 +220,20 @@ export function collectionRoutes<T extends SimpleTable>(resource: SimpleResource
       }),
     POST: (request: Request) =>
       respond(async () => {
-        const values = await readJson(request, resource.createSchema);
+        const { values, payments = [] } = splitPayments(definedFields(await readJson(request, resource.createSchema)));
         const db = await anyDb();
+        const rates = await ratesForPayments(typed(db), payments);
         return db.transaction().execute((trx) =>
           audited(typed(trx), { action: "create", entity: resource.table, refs: [] }, async () => {
             const row = await trx.insertInto(tableOf(resource)).values(values).returningAll().executeTakeFirstOrThrow();
+            const id = Number(row.id);
+            const table = paidTable(resource);
+            const added = table ? await replacePayments(typed(trx), table, id, payments, rates) : [];
             return {
-              result: shape(resource, row),
+              result: await shape(typed(trx), resource, row),
               summary: `Added ${resource.describe(row)}`,
-              created: [{ table: resource.table, id: Number(row.id) }],
+              entityId: id,
+              created: [{ table: resource.table, id }, ...added],
             };
           }),
         );
@@ -199,19 +245,29 @@ export function collectionRoutes<T extends SimpleTable>(resource: SimpleResource
 export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
   return {
     GET: (_request: Request, { params }: RouteParams<"id">) =>
-      respond(async () => shape(resource, await findById(await anyDb(), resource, parseId((await params).id)))),
+      respond(async () => {
+        const db = await anyDb();
+        return shape(typed(db), resource, await findById(db, resource, parseId((await params).id)));
+      }),
     PATCH: (request: Request, { params }: RouteParams<"id">) =>
       respond(async () => {
         const id = parseId((await params).id);
-        const changes = definedFields(await readJson(request, resource.updateSchema));
+        const { values: changes, payments } = splitPayments(definedFields(await readJson(request, resource.updateSchema)));
         const db = await anyDb();
+        const rates = await ratesForPayments(typed(db), payments ?? []);
+        const table = paidTable(resource);
         return db.transaction().execute(async (trx) => {
           const existing = await findById(trx, resource, id);
-          if (Object.keys(changes).length === 0) return shape(resource, existing);
+          const changed = Object.keys(changes).length > 0;
+          if (!changed && !payments) return shape(typed(trx), resource, existing);
           await resource.checkUpdate?.(typed(trx), existing, changes);
-          return audited(typed(trx), { action: "update", entity: resource.table, refs: [{ table: resource.table, id }] }, async () => {
-            const row = await trx.updateTable(tableOf(resource)).set(changes).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
-            return { result: shape(resource, row), summary: `Edited ${resource.describe(row)}` };
+          const refs = [{ table: resource.table, id }, ...(table && payments ? await paymentRefs(typed(trx), table, id) : [])];
+          return audited(typed(trx), { action: "update", entity: resource.table, refs }, async () => {
+            const row = changed
+              ? await trx.updateTable(tableOf(resource)).set(changes).where("id", "=", id).returningAll().executeTakeFirstOrThrow()
+              : existing;
+            const created = table && payments ? await replacePayments(typed(trx), table, id, payments, rates) : [];
+            return { result: await shape(typed(trx), resource, row), summary: `Edited ${resource.describe(row)}`, created };
           });
         });
       }),
@@ -221,7 +277,10 @@ export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
         const db = await anyDb();
         return db.transaction().execute(async (trx) => {
           const existing = await findById(trx, resource, id);
-          return audited(typed(trx), { action: "delete", entity: resource.table, refs: [{ table: resource.table, id }] }, async () => {
+          const table = paidTable(resource);
+          const refs = [{ table: resource.table, id }, ...(table ? await paymentRefs(typed(trx), table, id) : [])];
+          return audited(typed(trx), { action: "delete", entity: resource.table, refs }, async () => {
+            if (table) await replacePayments(typed(trx), table, id, [], new Map());
             await trx.deleteFrom(tableOf(resource)).where("id", "=", id).execute();
             return { result: { ok: true }, summary: `Deleted ${resource.describe(existing)}` };
           });
@@ -248,7 +307,8 @@ export function byTypeRoute<T extends SimpleTable>(resource: SimpleResource<T>) 
           .offset(offset)
           .limit(limit)
           .execute();
-        return rows.map((row) => shape(resource, row));
+        const payments = paidTable(resource) && (await loadPayments(typed(db)));
+        return rows.map((row) => shapeRow(resource, row, payments));
       }),
   };
 }

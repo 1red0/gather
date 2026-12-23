@@ -34,15 +34,16 @@ const history = async () => (await call("history", "GET")).body as Array<{ id: n
 
 describe("other expenses", () => {
   it("are created, listed, edited and deleted like any vendor, with payments", async () => {
+    const payment = (amount: number) => ({ paid_on: "2026-12-01", amount, currency: "RON" });
     const created = await call("expenses", "POST", {
-      body: { name: "Verighete", description: "Aur alb", price: 2400, amount_paid: 1000, due_date: "2027-03-01", notes: "Comandate" },
+      body: { name: "Verighete", description: "Aur alb", price: 2400, payments: [payment(1000)], due_date: "2027-03-01", notes: "Comandate" },
     });
     expect(created.status).toBe(200);
-    expect(created.body).toMatchObject({ name: "Verighete", price: 2400, amount_paid: 1000, due_date: "2027-03-01" });
+    expect(created.body).toMatchObject({ name: "Verighete", price: 2400, payments: [payment(1000)], due_date: "2027-03-01" });
     const id = String(created.body.id);
 
     expect((await call("expenses", "GET")).body).toEqual([expect.objectContaining({ name: "Verighete" })]);
-    expect((await call("expense", "PATCH", { params: { id }, body: { amount_paid: 2400 } })).body).toMatchObject({ price: 2400, amount_paid: 2400 });
+    expect((await call("expense", "PATCH", { params: { id }, body: { payments: [payment(2400)] } })).body).toMatchObject({ price: 2400, payments: [payment(2400)] });
 
     // The name is optional: the category names the expense.
     expect((await call("expenses", "POST", { body: { category: "rings", price: 5 } })).body).toMatchObject({ name: "", category: "rings" });

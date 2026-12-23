@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
+import { dataInRon } from "@/lib/client/currency";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { api, type ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
@@ -31,7 +32,7 @@ function Metric({ label, value, detail, accent = "" }: { label: string; value: n
 }
 
 function DashboardContent({ data }: { data: PlannerData }) {
-  const { formatMoney } = usePlanner();
+  const { formatMoney, exchangeRate } = usePlanner();
   const { guests, tables } = data;
   const confirmed = guests.filter((guest) => guest.rsvp_status === "yes");
   const declined = guests.filter((guest) => guest.rsvp_status === "no");
@@ -47,12 +48,13 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const coming = countPeople(confirmed);
   const notComing = countPeople(declined);
   const notReplied = countPeople(awaiting);
-  const report = buildExpenseReport(data, formatMoney);
+  const priced = dataInRon(data, exchangeRate.rate);
+  const report = buildExpenseReport(priced, formatMoney);
   const maxCost = Math.max(1, ...report.categories.map((category) => category.amount));
   const yesShare = everyone.total ? (coming.total / everyone.total) * 100 : 0;
 
   // Open tasks and unpaid bills, soonest first.
-  const payments = buildPaymentReport(data, report);
+  const payments = buildPaymentReport(priced, report);
   const upcoming = [
     ...data.tasks
       .filter((task) => !task.done)

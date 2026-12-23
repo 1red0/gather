@@ -1,4 +1,4 @@
-<!-- @dsCard group="Forms" height=250 -->
+<!-- @dsCard group="Forms" height=420 -->
 <!doctype html>
 <html lang="ro">
 <head><meta charset="utf-8"><title>FormField</title></head>
@@ -9,6 +9,16 @@
     <label class="form-field"><span>Telefon</span><input placeholder="07xx xxx xxx"><small class="field-hint">Opțional, doar pentru tine.</small></label>
     <label class="form-field is-invalid"><span>Masa</span><input value=""></label>
     <label class="form-field"><span>Partea</span><input value="Partea miresei" disabled></label>
+  </div>
+  <div class="form-field is-wide">
+    <span>Plăți</span>
+    <ol class="payment-rows">
+      <li class="payment-row">
+        <input value="01.12.2026"><input value="1252.5"><select><option>RON</option></select><input value="Avans"><button class="icon-button" type="button" aria-label="Șterge plata 1">×</button>
+        <small class="payment-worth">Se socotește 250,00 EUR · 1 EUR = 5.0100 RON</small>
+      </li>
+    </ol>
+    <div class="payment-actions"><button class="button button-secondary" type="button">+ Adaugă plată</button><small>Plătit până acum: 250,00 EUR</small></div>
   </div>
   <p class="form-error">Completează câmpurile marcate cu roșu.</p>
 </div>

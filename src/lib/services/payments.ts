@@ -1,0 +1,128 @@
+import type { Kysely, Selectable } from "kysely";
+
+import { currentActor, type RowRef } from "@/lib/audit";
+import type { Database, PaymentsTable } from "@/lib/db/types";
+import { todayInRomania } from "@/lib/domain/dates";
+import type { Currency, PaidTable } from "@/lib/domain/enums";
+import type { PaymentInput } from "@/lib/domain/schemas";
+import { HttpError } from "@/lib/errors";
+
+import { rateOn } from "./exchange-rates";
+
+/*
+ * What was paid for each venue, vendor and item. A payment keeps its own
+ * currency and the EUR rate of its day, so its value in the item's currency
+ * never moves afterwards: 1,250 RON paid on a day at 5.00 stays 250 EUR.
+ */
+
+type Executor = Kysely<Database>;
+type PaymentRow = Selectable<PaymentsTable>;
+
+/** A payment as the API returns it, under its item. */
+export interface Payment {
+  id: number;
+  paid_on: string;
+  amount: number;
+  currency: Currency;
+  /** RON for 1 EUR on that day; null while it isn't known yet. */
+  rate: number | null;
+  note: string | null;
+}
+
+const toApi = ({ id, paid_on, amount, currency, rate, note }: PaymentRow): Payment => ({ id, paid_on, amount, currency, rate, note });
+
+const paymentsOf = (db: Executor, table: PaidTable, itemId: number) =>
+  db.selectFrom("payments").where("item_table", "=", table).where("item_id", "=", itemId);
+
+/** The rate of each day, looked up once per day; days without one are left out. */
+async function ratesFor(db: Executor, days: Iterable<string>): Promise<Map<string, number>> {
+  const rates = new Map<string, number>();
+  for (const day of new Set(days)) {
+    const found = await rateOn(db, day);
+    if (found) rates.set(day, found.rate);
+  }
+  return rates;
+}
+
+/**
+ * Gives payments saved without a rate (moved over by the migration, or
+ * entered while BNR could not be reached) the rate of their day. A view-only
+ * account can't store it, so there it only shows in the answer.
+ */
+async function fillMissingRates(db: Executor, rows: PaymentRow[]): Promise<PaymentRow[]> {
+  const missing = rows.filter((row) => row.rate == null);
+  // Never inside a transaction: finding a rate may have to ask BNR.
+  if (!missing.length || db.isTransaction) return rows;
+  const rates = await ratesFor(db, missing.map((row) => row.paid_on));
+  if (!currentActor().readOnly) {
+    for (const [day, rate] of rates) {
+      await db.updateTable("payments").set({ rate }).where("paid_on", "=", day).where("rate", "is", null).execute();
+    }
+  }
+  return rows.map((row) => (row.rate == null ? { ...row, rate: rates.get(row.paid_on) ?? null } : row));
+}
+
+/** Payments by the item they were made for, oldest first. */
+export type PaymentLookup = (table: PaidTable, itemId: number) => Payment[];
+
+/** Loads payments in one query: every one, or only those of one item. */
+export async function loadPayments(db: Executor, item?: { table: PaidTable; id: number }): Promise<PaymentLookup> {
+  let query = db.selectFrom("payments").selectAll();
+  if (item) query = query.where("item_table", "=", item.table).where("item_id", "=", item.id);
+  const rows = await fillMissingRates(db, await query.orderBy("paid_on").orderBy("id").execute());
+  const byItem = Map.groupBy(rows, (row) => `${row.item_table}:${row.item_id}`);
+  return (table, itemId) => (byItem.get(`${table}:${itemId}`) ?? []).map(toApi);
+}
+
+/** The history references of an item's stored payments. */
+export async function paymentRefs(db: Executor, table: PaidTable, itemId: number): Promise<RowRef[]> {
+  const rows = await paymentsOf(db, table, itemId).select("id").execute();
+  return rows.map(({ id }) => ({ table: "payments", id }));
+}
+
+/**
+ * The rates a list of payments needs. Called before the transaction opens,
+ * because it may have to ask BNR.
+ */
+export async function ratesForPayments(db: Executor, payments: PaymentInput[]): Promise<Map<string, number>> {
+  const today = todayInRomania();
+  if (payments.some((payment) => payment.paid_on > today)) throw new HttpError(422, "A payment can't be dated in the future");
+  return ratesFor(db, payments.map((payment) => payment.paid_on));
+}
+
+/**
+ * Makes `payments` the item's whole list: new ones are added, changed ones
+ * updated and the rest removed. A payment whose day didn't change keeps the
+ * rate it was saved with. Returns the history references of the added ones.
+ */
+export async function replacePayments(
+  db: Executor,
+  table: PaidTable,
+  itemId: number,
+  payments: PaymentInput[],
+  rates: Map<string, number>,
+): Promise<RowRef[]> {
+  const stored = new Map((await paymentsOf(db, table, itemId).selectAll().execute()).map((row) => [row.id, row]));
+  const kept = new Set<number>();
+  const created: RowRef[] = [];
+  for (const { id, ...values } of payments) {
+    const rate = rates.get(values.paid_on) ?? null;
+    if (id === undefined) {
+      const row = await db
+        .insertInto("payments")
+        .values({ item_table: table, item_id: itemId, ...values, rate })
+        .returning("id")
+        .executeTakeFirstOrThrow();
+      created.push({ table: "payments", id: row.id });
+      continue;
+    }
+    const existing = stored.get(id);
+    if (!existing || kept.has(id)) throw new HttpError(409, "These payments were changed elsewhere. Reload the page and try again.");
+    kept.add(id);
+    const sameDay = existing.paid_on === values.paid_on && existing.rate != null;
+    await db.updateTable("payments").set({ ...values, rate: sameDay ? existing.rate : rate }).where("id", "=", id).execute();
+  }
+  const removed = [...stored.keys()].filter((id) => !kept.has(id));
+  if (removed.length) await db.deleteFrom("payments").where("id", "in", removed).execute();
+  return created;
+}

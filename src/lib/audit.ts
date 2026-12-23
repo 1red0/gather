@@ -3,6 +3,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { sql, type Kysely } from "kysely";
 
 import type { Database } from "@/lib/db/types";
+import { todayInRomania } from "@/lib/domain/dates";
+import { PAID_TABLES } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
 
 /*
@@ -37,6 +39,7 @@ export const AUDITED_TABLES = [
   "entertainments",
   "photo_videos",
   "other_expenses",
+  "payments",
   "tasks",
   "guests",
   "event_details",
@@ -263,6 +266,19 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
       inserted.add(snap.table);
     }
   }
+  // An item deleted before payments had rows of their own comes back with its
+  // old "paid so far" as one payment, like the ones the migration moved over.
+  const restored: RowRef[] = [];
+  for (const snap of ordered) {
+    const item_table = PAID_TABLES.find((table) => table === snap.table);
+    if (!item_table || !snap.row || !inserted.has(snap.table) || "currency" in snap.row || !(Number(snap.row.amount_paid) > 0)) continue;
+    const payment = await db
+      .insertInto("payments")
+      .values({ item_table, item_id: snap.id, paid_on: todayInRomania(), amount: Number(snap.row.amount_paid), currency: "RON", rate: null, note: null })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    restored.push({ table: "payments", id: payment.id });
+  }
   // 4. Re-link guest pairs.
   for (const snap of ordered) {
     if (snap.table === "guests" && snap.row?.partner_id != null) {
@@ -275,7 +291,7 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
     }
   }
 
-  const after = await snapshot(db, entry.after);
+  const after = await snapshot(db, [...entry.after, ...restored]);
   await recordChange(db, {
     action: "undo",
     entity: entry.entity,

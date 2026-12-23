@@ -9,6 +9,7 @@ import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { sortItems } from "@/lib/client/sort";
+import { recordInRon, ROUNDING_RON } from "@/lib/client/currency";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
@@ -128,7 +129,7 @@ function PaymentCell({ record }: { record: ApiRecord }) {
     : record.price == null
       ? null
       : Number(record.price) * (record.quantity ?? 1);
-  if (price !== null && price > 0 && paid >= price) return <span className="pay-badge is-paid">{t("Paid")}</span>;
+  if (price !== null && price > 0 && price - paid < ROUNDING_RON) return <span className="pay-badge is-paid">{t("Paid")}</span>;
   const due = record.due_date ? <small className={daysUntil(record.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(record.due_date)}</small> : null;
   return (
     <span className="pay-cell">
@@ -307,6 +308,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const canEdit = useCanEdit();
   const config = resource(resourceKey);
   const showToast = useToast();
+  const { exchangeRate } = usePlanner();
+  const hasPayments = config.fields.some((field) => field.name === "payments");
   const [records, setRecords] = useState<ApiRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -356,20 +359,27 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     };
   }, [config.endpoint, reloadCount, showToast, resourceKey]);
 
+  // Prices and payments in RON at today's rate, so items in EUR list, sort and
+  // read like the rest; the editor gets the record as stored.
+  const listed = useMemo(
+    () => (hasPayments ? records.map((record) => recordInRon(record, exchangeRate.rate)) : records),
+    [records, hasPayments, exchangeRate.rate],
+  );
+
   // Built on each render so the labels follow the chosen language.
   const listFilters: ListFilter[] = LIST_FILTERS[resourceKey]?.() ?? [];
   const activeFilters = activeFilterCount(listFilters, filterState);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const matching = records.filter((record) => {
+    const matching = listed.filter((record) => {
       const matchesQuery = !query || JSON.stringify(record).toLowerCase().includes(query);
       const matchesCategory = !category || !config.filter || record[config.filter] === category;
       return matchesQuery && matchesCategory;
     });
     const filters = LIST_FILTERS[resourceKey]?.() ?? [];
     return sortItems(applyFilters(matching, filters, filterState), sort, sortValue);
-  }, [records, search, category, config.filter, resourceKey, filterState, sort]);
+  }, [listed, search, category, config.filter, resourceKey, filterState, sort]);
 
   const setFilter = (key: string, value: string) => setFilterState((current) => ({ ...current, [key]: value }));
 
@@ -649,12 +659,12 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                           );
                         })()}
                         {canEdit ? (
-                          <button className="action-button icon-action" type="button" title={t("Edit")} aria-label={t("Edit")} onClick={() => setEditing({ record })}>
+                          <button className="action-button icon-action" type="button" title={t("Edit")} aria-label={t("Edit")} onClick={() => setEditing({ record: records.find(({ id }) => id === record.id) ?? record })}>
                             <NavIcon name="edit" />
                             <span className="action-text">{t("Edit")}</span>
                           </button>
                         ) : (
-                          <button className="action-button icon-action" type="button" title={t("Details")} aria-label={t("Details")} onClick={() => setEditing({ record })}>
+                          <button className="action-button icon-action" type="button" title={t("Details")} aria-label={t("Details")} onClick={() => setEditing({ record: records.find(({ id }) => id === record.id) ?? record })}>
                             <NavIcon name="eye" />
                             <span className="action-text">{t("Details")}</span>
                           </button>

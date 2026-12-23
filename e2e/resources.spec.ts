@@ -156,3 +156,39 @@ test("a list sorts by one column at a time", async ({ page, request }, testInfo)
     await expect(page.getByRole("columnheader", { name: ro("Price") })).toHaveAttribute("aria-sort", "none");
   }
 });
+
+test("an item in EUR takes payments one by one, and keeps them when edited", async ({ page }, testInfo) => {
+  const marker = uniqueName(testInfo, "Plati");
+  await page.goto("/other-expenses");
+  const add = page.getByRole("dialog", { name: resource("other-expenses").phrases.add });
+  // Tapped before hydration, the button does nothing yet: tap until the form opens.
+  await expect(async () => {
+    await page.getByRole("button", { name: resource("other-expenses").phrases.add }).click({ timeout: 1000 });
+    await expect(add).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await add.getByLabel(new RegExp(`^${ro("Details")}`)).fill(marker);
+  await add.getByLabel(new RegExp(`^${ro("Currency")} \\*`)).selectOption("EUR");
+  // The price is asked in the item's own currency.
+  await add.getByLabel(`${ro("Price")} (EUR)`).fill("500");
+
+  await add.getByRole("button", { name: ro("Add payment") }).click();
+  await add.getByLabel(ro("Payment {n}: amount", { n: 1 })).fill("200");
+  await add.getByRole("button", { name: ro("Add payment") }).click();
+  await add.getByLabel(ro("Payment {n}: amount", { n: 2 })).fill("50");
+  await expect(add.getByText(/250,00\sEUR/)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await add.getByRole("button", { name: ro("Save details") }).click();
+  await expect(add).toBeHidden();
+
+  await page.getByRole("searchbox").fill(marker);
+  await rowWith(page, marker).getByRole("button", { name: ro("Edit") }).click();
+  const edit = page.getByRole("dialog", { name: resource("other-expenses").phrases.edit });
+  await expect(edit.getByLabel(ro("Payment {n}: amount", { n: 1 }))).toHaveValue("200");
+  await edit.getByRole("button", { name: ro("Remove payment {n}", { n: 1 }) }).click();
+  await expect(edit.getByLabel(ro("Payment {n}: amount", { n: 1 }))).toHaveValue("50");
+  await edit.getByLabel(ro("Payment {n}: amount", { n: 1 })).fill("500");
+  await edit.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(edit).toBeHidden();
+  // The whole price is covered.
+  await expect(rowWith(page, marker).getByText(ro("Paid"), { exact: true })).toBeVisible();
+});

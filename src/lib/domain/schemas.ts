@@ -5,6 +5,7 @@ import {
   ATTIRE_TYPES,
   CEREMONIES,
   CHILD_MENU_TYPES,
+  CURRENCIES,
   MAX_CHILDREN,
   CEREMONY_ANSWERS,
   DECORATION_TYPES,
@@ -56,9 +57,24 @@ const optionalId = z.number().int().positive().nullish().transform((value) => va
 /** A calendar date as YYYY-MM-DD. */
 const optionalDate = z.iso.date().nullish().transform((value) => value ?? null);
 
-/** What has been paid to a vendor so far, and when the rest is due. */
+/** Most payments one item can list. */
+export const MAX_PAYMENTS = 60;
+/** One payment as the couple enters it; the server adds that day's rate. */
+export const paymentSchema = z.strictObject({
+  /** An existing payment of this item; left out for a new one. */
+  id: z.number().int().positive().optional(),
+  paid_on: z.iso.date(),
+  amount: z.number().finite().positive("A payment must be more than 0"),
+  currency: z.enum(CURRENCIES),
+  note: z.string().trim().max(200).nullish().transform((value) => value || null),
+});
+export type PaymentInput = z.infer<typeof paymentSchema>;
+
+/** The currency it is paid in, what has been paid so far, and when the rest is due. */
 const paymentShape = {
-  amount_paid: optionalMoney,
+  currency: z.enum(CURRENCIES).optional(),
+  /** Every payment: the list replaces the stored one. Left out, the payments stay as they are. */
+  payments: z.array(paymentSchema).max(MAX_PAYMENTS).optional(),
   due_date: optionalDate,
 };
 

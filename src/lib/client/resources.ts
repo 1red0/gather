@@ -32,6 +32,7 @@ export const enumChoices = {
     ["other", "Other"],
   ],
   entertainment_type: [["music", "Music"], ["objects", "Objects"], ["other", "Other"]],
+  currency: [["RON", "RON · lei"], ["EUR", "EUR · euro"]],
   venue_type: [["restaurant", "Restaurant"], ["church", "Church"], ["city_hall", "City Hall"]],
   other_expense_category: [
     ["rings", "Rings"],
@@ -62,13 +63,26 @@ export interface FieldConfig {
   createOnly?: boolean;
   /** Shown under the field. */
   hint?: string;
+  /** A price in the record's currency, which the label then names: "Price (EUR)". */
+  money?: boolean;
   /** A menu's icon next to the label. */
   menuIcon?: "standard" | "vegetarian";
 }
 
+/** The currency a venue, vendor or item is priced and paid in; asked before its prices. */
+const currencyField: FieldConfig = {
+  name: "currency",
+  label: "Currency",
+  kind: "select",
+  choices: enumChoices.currency,
+  default: "RON",
+  required: true,
+  hint: "The currency you owe them in. Prices are typed in it.",
+};
+
 /** What has been paid to a vendor, and when the rest is due. */
 const paymentFields: FieldConfig[] = [
-  { name: "amount_paid", label: "Paid so far (RON)", kind: "number", step: "0.01", hint: "Deposits and payments made" },
+  { name: "payments", label: "Payments", wide: true, hint: "Each payment counts at the BNR rate of its day, so what is left to pay doesn't move with the rate." },
   { name: "due_date", label: "Next payment due", kind: "date" },
 ];
 
@@ -251,24 +265,27 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "contact_phone", label: "Contact phone", kind: "tel" },
       { name: "contact_website", label: "Website", kind: "url", wide: true },
       { name: "capacity", label: "Guest capacity", kind: "number", integer: true },
-      { name: "price_menu_standard", label: "Standard menu price (RON)", kind: "number", step: "0.01" },
-      { name: "price_menu_vegetarian", label: "Vegetarian menu price (RON)", kind: "number", step: "0.01", hint: "Empty: counted at the standard menu price" },
-      { name: "price_menu_child", label: "Children's menu price (RON)", kind: "number", step: "0.01", hint: "Empty: children are counted at the standard menu price" },
+      currencyField,
+      { name: "price_menu_standard", label: "Standard menu price", kind: "number", step: "0.01", money: true },
+      { name: "price_menu_vegetarian", label: "Vegetarian menu price", kind: "number", step: "0.01", money: true, hint: "Empty: counted at the standard menu price" },
+      { name: "price_menu_child", label: "Children's menu price", kind: "number", step: "0.01", money: true, hint: "Empty: children are counted at the standard menu price" },
       {
         name: "price_menu_child_vegetarian",
-        label: "Children's vegetarian menu price (RON)",
+        label: "Children's vegetarian menu price",
         kind: "number",
         step: "0.01",
+        money: true,
         hint: "Empty: children who eat vegetarian are counted at the vegetarian menu price",
       },
       {
         name: "price_menu_vendor",
-        label: "Vendor team menu price (RON)",
+        label: "Vendor team menu price",
         kind: "number",
         step: "0.01",
+        money: true,
         hint: "Many restaurants charge less for the band's or photographers' meals. Empty: counted at the standard or vegetarian menu price",
       },
-      { name: "price_drinks", label: "Drinks price per person (RON)", kind: "number", step: "0.01" },
+      { name: "price_drinks", label: "Drinks price per person", kind: "number", step: "0.01", money: true },
       { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
       { name: "fees", label: "Fees", wide: true, hint: "Add each fee the church or City Hall charges, if any. They are added to the budget." },
       ...paymentFields,
@@ -302,7 +319,8 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "attire_category", label: "Category", kind: "select", choices: enumChoices.attire_category, default: "other", required: true },
       { name: "attire_type", label: "For", kind: "select", choices: enumChoices.attire_type, required: true },
       { name: "description", label: "Details", wide: true, hint: "Optional, such as the shop, model or colour. Leave empty if the category says it all." },
-      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      currencyField,
+      { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       ...paymentFields,
       notesField,
     ],
@@ -335,7 +353,8 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "name", label: "Details", hint: "Optional, such as the model, colour or supplier. Leave empty if the category says it all." },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "quantity", label: "Quantity", kind: "number", integer: true },
-      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      currencyField,
+      { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       ...paymentFields,
       notesField,
     ],
@@ -367,7 +386,8 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "type", label: "Category", kind: "select", choices: enumChoices.entertainment_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       ...teamMenuFields,
-      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      currencyField,
+      { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       ...paymentFields,
       notesField,
     ],
@@ -402,7 +422,8 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "contact_phone", label: "Contact phone", kind: "tel" },
       { name: "contact_website", label: "Website", kind: "url", wide: true },
       ...teamMenuFields,
-      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      currencyField,
+      { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       ...paymentFields,
       notesField,
     ],
@@ -433,7 +454,8 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     fields: [
       { name: "category", label: "Category", kind: "select", choices: enumChoices.other_expense_category, default: "other", required: true },
       { name: "name", label: "Details", hint: "Optional, such as the shop or what exactly. Leave empty if the category says it all." },
-      { name: "price", label: "Price (RON)", kind: "number", step: "0.01" },
+      currencyField,
+      { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       ...paymentFields,
       notesField,
