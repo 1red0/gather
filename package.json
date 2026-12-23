@@ -18,14 +18,17 @@
     "user:add": "tsx scripts/users.ts add",
     "user:passwd": "tsx scripts/users.ts passwd",
     "user:role": "tsx scripts/users.ts role",
+    "user:receipts": "tsx scripts/users.ts receipts",
     "user:remove": "tsx scripts/users.ts remove",
     "user:list": "tsx scripts/users.ts list"
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
     "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^3.0.1",
     "@vercel/functions": "^4.0.1",
     "@vercel/speed-insights": "^2.1.1",
+    "heic-to": "^1.6.7",
     "kysely": "^0.29.9",
     "next": "16.5.2",
     "pdf-lib": "^1.17.1",

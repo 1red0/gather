@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { api } from "@/lib/client/api";
 import { resource, type ResourceKey } from "@/lib/client/resources";
 import { loadPalette } from "@/lib/client/wedding-palette";
+import type { ReceiptAccess } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
 
 import { CurrencySwitch } from "./CurrencySwitch";
@@ -60,13 +61,19 @@ const buildTabs = (): NavItem[] => [
   { href: "/expenses", label: t("Budget"), icon: "expenses" },
 ];
 
+interface Account {
+  username: string;
+  role: string;
+  receipts: ReceiptAccess;
+}
+
 export function PlannerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [navigation] = useState(buildNavigation);
   const [tabs] = useState(buildTabs);
   const current = navigation.flatMap((group) => group.items).find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
-  const [user, setUser] = useState<{ username: string; role: string } | null>(null);
+  const [user, setUser] = useState<Account | null>(null);
   const username = user?.username ?? null;
   const readOnly = user?.role === "viewer";
   const [menuOpen, setMenuOpen] = useState(false);
@@ -78,7 +85,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   }
 
   useEffect(() => {
-    api<{ username: string; role: string }>("/api/auth/me")
+    api<Account>("/api/auth/me")
       .then(setUser)
       .catch(() => {
         // A 401 already redirected to the login page.
@@ -111,7 +118,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <PlannerProvider canEdit={user?.role === "editor"} username={username}>
+    <PlannerProvider canEdit={user?.role === "editor"} receipts={user?.receipts ?? "none"} username={username}>
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>

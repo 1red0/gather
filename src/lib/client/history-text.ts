@@ -18,6 +18,12 @@ const KINDS: Record<string, string> = {
   task: "task",
 };
 
+/** 'venue "Lake house"', as the server writes it, in the current language. */
+function named(what: string): string {
+  const match = /^(.+?) "([\s\S]*)"$/.exec(what);
+  return match && KINDS[match[1]] ? `${t(KINDS[match[1]])} ${t('"{text}"', { text: match[2] })}` : what;
+}
+
 function verb(action: string, what: string): string {
   if (action === "Added") return t("Added {what}", { what });
   if (action === "Edited") return t("Edited {what}", { what });
@@ -112,6 +118,10 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
       const text = verb(m[1], table);
       return m[4] ? `${text}; ${tn(Number(m[4]), "{n} guest unseated", "{n} guests unseated")}` : text;
     },
+  ],
+  [
+    /^(Added|Removed) file "([\s\S]*?)" (?:to|from) ((?:venue|attire|decor|entertainment|photo\/video|other expense) "[\s\S]*")$/,
+    (m) => (m[1] === "Added" ? t('Added file "{name}" to {what}', { name: m[2], what: named(m[3]) }) : t('Removed file "{name}" from {what}', { name: m[2], what: named(m[3]) })),
   ],
   [
     /^(Added|Edited|Deleted) (venue|attire|decor|entertainment|photo\/video|other expense|task) "([\s\S]*)"$/,

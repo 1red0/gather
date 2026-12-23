@@ -86,3 +86,8 @@ describe("translations", () => {
     expect(translateSummary("Seated Ana at table 4")).toBe("Seated Ana at table 4");
   });
 });
+
+it("shows a receipt's history entry in Romanian, quotes in names included", () => {
+  expect(translateSummary('Added file "bon.pdf" to venue "Casa "Lac""')).toBe('Fișier adăugat: „bon.pdf” la locația „Casa "Lac"”');
+  expect(translateSummary('Undid: Removed file "bon.pdf" from other expense "Verighete"')).toContain("Fișier șters: „bon.pdf” de la");
+});

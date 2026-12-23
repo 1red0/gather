@@ -75,6 +75,7 @@
     "menu-standard.svg",
     "menu-vegetarian.svg",
     "other.svg",
+    "paperclip.svg",
     "photo.svg",
     "pin.svg",
     "place-church.svg",
@@ -405,6 +406,12 @@
      "blob": "2977440bd70df0df6d53ec6839aa3e0a",
      "size": 257,
      "type": "image/svg+xml"
+    },
+    "paperclip.svg": {
+     "name": "paperclip.svg",
+     "blob": "ef76b785bacb4f991e32d3e68357a206",
+     "size": 295,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -416,8 +423,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-23T07:31:00Z",
-  "via": "GitHub · 1red0/gather (feature/payments-ron-eur)",
-  "note": "Rows of fields in FormField: payments with a date, amount, currency and note"
+  "at": "2026-12-23T09:30:00Z",
+  "via": "GitHub · 1red0/gather (feature/expense-receipts)",
+  "note": "Attachments component, paperclip icon"
  }
 }

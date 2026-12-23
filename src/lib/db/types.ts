@@ -9,6 +9,7 @@ import type {
   EntertainmentType,
   OtherExpenseCategory,
   PaidTable,
+  ReceiptAccess,
   Palette,
   GuestSide,
   GuestType,
@@ -223,6 +224,8 @@ export interface UsersTable {
   last_login_at: Millis | null;
   /** "editor" (full access) or "viewer" (sees everything, changes nothing). */
   role: ColumnType<UserRole, UserRole | undefined, UserRole>;
+  /** What this account may do with receipts; nothing unless it is given. */
+  receipts: ColumnType<ReceiptAccess, ReceiptAccess | undefined, ReceiptAccess>;
 }
 
 export type UserRole = "editor" | "viewer";
@@ -321,6 +324,29 @@ export interface PaymentsTable {
   note: string | null;
 }
 
+/** A receipt, contract or photo kept with an expense or one of its payments; the file itself is in the file store. */
+export interface AttachmentsTable {
+  id: Generated<number>;
+  item_table: PaidTable;
+  item_id: number;
+  /** The payment it proves; null when it belongs to the item itself. */
+  payment_id: number | null;
+  /** Where the file is in the store (src/lib/file-store.ts). */
+  storage_key: string;
+  file_name: string;
+  content_type: string;
+  /** Bytes. */
+  size: number;
+  uploaded_by: number | null;
+  created_at: Millis;
+  /**
+   * Null while it is attached. Otherwise since when it isn't: removed, or
+   * not uploaded yet (then equal to created_at). The file is kept for a
+   * while, so Undo can bring it back (see services/attachments.ts).
+   */
+  removed_at: Millis | null;
+}
+
 /** RON per euro as published by BNR, one row per banking day. */
 export interface ExchangeRatesTable {
   id: Generated<number>;
@@ -339,6 +365,7 @@ export interface Database {
   photo_videos: PhotoVideosTable;
   other_expenses: OtherExpensesTable;
   payments: PaymentsTable;
+  attachments: AttachmentsTable;
   users: UsersTable;
   sessions: SessionsTable;
   tasks: TasksTable;

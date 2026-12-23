@@ -5,6 +5,7 @@ import { todayIso } from "@/lib/client/format";
 import { CURRENCIES, type Currency } from "@/lib/domain/currency";
 import { t } from "@/lib/i18n";
 
+import { AttachmentList, type FileEditing } from "./Attachments";
 import { usePlanner } from "./PlannerContext";
 import { lockProps, useViewOnly } from "./ViewOnly";
 
@@ -47,6 +48,7 @@ export function PaymentsEditor({
   currency,
   label,
   hint,
+  files,
 }: {
   payments: PaymentDraft[];
   onChange: (payments: PaymentDraft[]) => void;
@@ -54,6 +56,8 @@ export function PaymentsEditor({
   currency: Currency;
   label: string;
   hint?: string;
+  /** Each payment's receipts. */
+  files: FileEditing;
 }) {
   const viewOnly = useViewOnly();
   const { exchangeRate } = usePlanner();
@@ -144,6 +148,7 @@ export function PaymentsEditor({
                       : t("Counts as {amount} · 1 EUR = {rate} RON", { amount: formatIn(value, currency), rate: rate.toFixed(4) })}
                   </small>
                 )}
+                <AttachmentList editing={files} payment={payment} label={t("Payment {n}: receipt", { n })} />
               </li>
             );
           })}

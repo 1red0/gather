@@ -1193,6 +1193,31 @@ h1 { font-size: 38px; line-height: 1.1; }
   .payment-currency { grid-column: 2 / 4; grid-row: 2; }
   .payment-note { grid-column: 1 / -1; }
 }
+/* Receipts: one line per file (icon, name, details, ×), under an expense or one of its payments. */
+.attachment-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.attachment { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; min-width: 0; min-height: 44px; padding: 3px 4px 3px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--soft); }
+.attachment .nav-icon, .attachment-actions .link-button .nav-icon, .files-badge .nav-icon { width: 16px; height: 16px; flex-basis: 16px; color: currentColor; }
+.attachment a, .attachment-name { flex: 1 1 0; min-width: 90px; overflow: hidden; font-size: 14px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.attachment a { padding: 9px 0; color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.attachment small { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.attachment > small:last-child { padding-right: 8px; }
+.attachment .link-button { padding: 9px 8px; }
+.attachment.is-removed .attachment-name { color: var(--muted); font-weight: 400; text-decoration: line-through; }
+.attachment.is-failed { border-color: var(--danger); }
+.attachment.is-failed small { flex: 1 1 100%; order: 1; padding-bottom: 6px; }
+.attachment.is-failed small, .attachment-error { color: var(--danger); }
+.attachment-error { font-size: 12px; }
+.attachment progress { flex: 1 0 100%; width: 100%; height: 4px; margin: 0 8px 4px 0; accent-color: var(--leaf); }
+.attachment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.attachment-actions .link-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+/* A camera button only helps where there is a camera to point: phones and tablets. */
+.take-photo.take-photo { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .take-photo.take-photo { display: inline-flex; }
+  .attachment-actions .link-button { min-height: 40px; }
+}
+.payment-files { grid-column: 1 / -1; display: grid; gap: 6px; }
+.files-badge { gap: 4px; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .children-picker { display: grid; gap: 8px; }
 .children-picker > .form-field { margin: 0; }
 .stepper { display: inline-flex; align-items: stretch; width: max-content; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }

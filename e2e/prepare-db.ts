@@ -20,6 +20,7 @@ async function main() {
   const config = resolveDatabaseConfig();
   if (config.dialect !== "sqlite") throw new Error("The end-to-end tests use their own SQLite file.");
   for (const suffix of ["", "-wal", "-shm"]) fs.rmSync(config.location + suffix, { force: true });
+  fs.rmSync(process.env.ATTACHMENTS_DIR || "data/e2e/attachments", { recursive: true, force: true });
   fs.mkdirSync(path.dirname(config.location), { recursive: true });
   const db = createDb(config);
   try {

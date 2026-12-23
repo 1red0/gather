@@ -97,6 +97,7 @@ export default defineConfig({
     timeout: 600_000,
     env: {
       DATABASE_URL: "file:./data/e2e/e2e.db",
+      ATTACHMENTS_DIR: "data/e2e/attachments",
       GATHER_PLAIN_HTTP: "1",
     },
   },

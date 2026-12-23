@@ -1,19 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { CLIPBOARD_WAIT_MS, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
 import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
-import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
+import { choiceLabel, choices, isSpecialGuest, paidTableOf, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { sortItems } from "@/lib/client/sort";
 import { recordInRon, ROUNDING_RON, usesEur } from "@/lib/client/item-money";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn, tServer } from "@/lib/i18n";
 
+import { FilesBadge } from "./Attachments";
 import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
@@ -23,6 +24,7 @@ import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
 import { SearchBox } from "./SearchBox";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
 import { useToast } from "./Toast";
+import { useAttachments } from "./useAttachments";
 import { Loading } from "./Loading";
 
 const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type", "category", "attire_category"]);
@@ -176,7 +178,7 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   return <>{String(value)}</>;
 }
 
-function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
+function VenueCell({ venue, field, badge }: { venue: ApiRecord; field: string; badge?: ReactNode }) {
   const { formatMoney } = usePlanner();
   const money = (value: unknown) => (value == null ? <em>{t("Not set")}</em> : formatMoney(Number(value)));
   // Church and City Hall: their fees, never menus or drinks.
@@ -206,6 +208,7 @@ function VenueCell({ venue, field }: { venue: ApiRecord; field: string }) {
                 {t("Open in maps")} ↗
               </a>
             )}
+            {badge}
           </div>
         </div>
       );
@@ -311,6 +314,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const showToast = useToast();
   const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
   const hasPayments = config.fields.some((field) => field.name === "payments");
+  const table = paidTableOf(resourceKey);
+  const { files, reload: reloadFiles } = useAttachments(table !== null);
   const [records, setRecords] = useState<ApiRecord[]>([]);
   const [fetching, setLoading] = useState(true);
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
@@ -453,6 +458,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     try {
       await api(`${config.endpoint}/${id}`, { method: "DELETE" });
       reload();
+      reloadFiles();
       const entryId = await findDeleteEntry(id).catch(() => null);
       showToast(config.phrases.deleted, false, entryId === null ? undefined : { label: t("Undo"), onClick: () => undoDelete(entryId) });
     } catch (error) {
@@ -465,6 +471,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       await undoChange(entryId);
       showToast(t("Change undone."));
       reload();
+      reloadFiles();
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
     }
@@ -623,10 +630,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             <GuestMessage message={record.rsvp_message} />
                           </>
                         ) : isVenues ? (
-                          <VenueCell venue={record} field={field} />
+                          <VenueCell venue={record} field={field} badge={column === 0 && table && <FilesBadge files={files} table={table} id={record.id} />} />
                         ) : (
                           <Cell record={record} field={field} />
                         )}
+                        {column === 0 && table && !isVenues && <FilesBadge files={files} table={table} id={record.id} />}
                         {column === 0 && resourceKey !== "tasks" && <NoteLine notes={record.notes} />}
                       </td>
                     ))}
@@ -725,9 +733,12 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           records={records}
           readOnly={!canEdit}
           onClose={() => setEditing(null)}
-          onSaved={(message) => {
+          files={files}
+          onFilesChanged={reloadFiles}
+          onSaved={(message, isError) => {
             setEditing(null);
-            showToast(message);
+            showToast(message, isError);
+            reloadFiles();
             reload();
           }}
         />

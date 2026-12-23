@@ -40,6 +40,7 @@ import {
   type RouteParams,
 } from "@/lib/http";
 
+import { attachmentRefs, detachFiles } from "./attachment-rows";
 import { loadPayments, paymentRefs, ratesForPayments, replacePayments, type PaymentLookup } from "./payments";
 
 type SimpleTable = "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "other_expenses" | "tasks";
@@ -142,6 +143,16 @@ export const otherExpensesResource: SimpleResource<"other_expenses"> = {
   describe: (row) => `other expense "${text(row.name, humanType(row.category ?? "other"))}"`,
 };
 
+/** The resource of each table whose rows cost money. */
+export const PAID_RESOURCES: Record<PaidTable, Pick<SimpleResource, "label" | "describe">> = {
+  venues: venuesResource,
+  attires: attiresResource,
+  decorations: decorationsResource,
+  entertainments: entertainmentsResource,
+  photo_videos: photoVideosResource,
+  other_expenses: otherExpensesResource,
+};
+
 export const tasksResource: SimpleResource<"tasks"> = {
   table: "tasks",
   label: "Task",
@@ -178,6 +189,11 @@ function shapeRow(resource: Pick<SimpleResource, "table" | "toApi">, row: Record
 async function shape(db: Kysely<Database>, resource: Pick<SimpleResource, "table" | "toApi">, row: Record<string, unknown>) {
   const table = paidTable(resource);
   return shapeRow(resource, row, table && (await loadPayments(db, { table, id: Number(row.id) })));
+}
+
+/** The history references of what an item holds: its payments and receipts. */
+async function paidRefs(db: Kysely<Database>, table: PaidTable, id: number) {
+  return [...(await paymentRefs(db, table, id)), ...(await attachmentRefs(db, table, id))];
 }
 
 /** Splits a request body into the row's own columns and its payments (undefined: left as they are). */
@@ -261,7 +277,7 @@ export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
           const changed = Object.keys(changes).length > 0;
           if (!changed && !payments) return shape(typed(trx), resource, existing);
           await resource.checkUpdate?.(typed(trx), existing, changes);
-          const refs = [{ table: resource.table, id }, ...(table && payments ? await paymentRefs(typed(trx), table, id) : [])];
+          const refs = [{ table: resource.table, id }, ...(table && payments ? await paidRefs(typed(trx), table, id) : [])];
           return audited(typed(trx), { action: "update", entity: resource.table, refs }, async () => {
             const row = changed
               ? await trx.updateTable(tableOf(resource)).set(changes).where("id", "=", id).returningAll().executeTakeFirstOrThrow()
@@ -278,9 +294,12 @@ export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
         return db.transaction().execute(async (trx) => {
           const existing = await findById(trx, resource, id);
           const table = paidTable(resource);
-          const refs = [{ table: resource.table, id }, ...(table ? await paymentRefs(typed(trx), table, id) : [])];
+          const refs = [{ table: resource.table, id }, ...(table ? await paidRefs(typed(trx), table, id) : [])];
           return audited(typed(trx), { action: "delete", entity: resource.table, refs }, async () => {
-            if (table) await replacePayments(typed(trx), table, id, [], new Map());
+            if (table) {
+              await detachFiles(typed(trx), table, id);
+              await replacePayments(typed(trx), table, id, [], new Map());
+            }
             await trx.deleteFrom(tableOf(resource)).where("id", "=", id).execute();
             return { result: { ok: true }, summary: `Deleted ${resource.describe(existing)}` };
           });

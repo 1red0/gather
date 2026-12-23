@@ -91,7 +91,7 @@ describe("view-only account", () => {
 
   it("signs in and is reported as a viewer", async () => {
     const { routes } = await seedAndSignInViewer();
-    expect((await call(routes.me, "GET")).body).toEqual({ id: expect.any(Number), username: VIEWER.username, role: "viewer" });
+    expect((await call(routes.me, "GET")).body).toEqual({ id: expect.any(Number), username: VIEWER.username, role: "viewer", receipts: "none" });
   });
 
   it("sees every page's data and can download every export", async () => {

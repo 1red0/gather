@@ -7,6 +7,9 @@
  *                                   sees every page and export, changes nothing
  *   pnpm user:role <username> viewer|editor
  *                                   make an existing user view-only, or give full access
+ *   pnpm user:receipts <username> none|see|manage
+ *                                   let an account see the receipts of expenses, or also
+ *                                   add and remove them (view-only accounts only see)
  *   pnpm user:passwd <username>     set a new password; signs the user out everywhere
  *   pnpm user:remove <username>     delete a user and their sessions
  *   pnpm user:list                  list users
@@ -20,12 +23,13 @@ import readline from "node:readline";
 
 import { createDb, migrateToLatest } from "@/lib/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
+import type { ReceiptAccess } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
-import { createUser, deleteUser, listUsers, parseRole, passwordSchema, setPassword, setRole } from "@/lib/auth/users";
+import { createUser, deleteUser, listUsers, parseRole, passwordSchema, setPassword, setReceiptAccess, setRole } from "@/lib/auth/users";
 
 function usage(): never {
   console.error(
-    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:remove <username>, pnpm user:role <username> viewer|editor, or pnpm user:list",
+    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:remove <username>, pnpm user:role <username> viewer|editor, pnpm user:receipts <username> none|see|manage, or pnpm user:list",
   );
   process.exit(1);
 }
@@ -74,7 +78,7 @@ async function main() {
   const [command, username, roleArg] = args.filter((arg) => arg !== "--viewer");
   if (!command || (command !== "list" && !username)) usage();
   if (viewer && command !== "add") usage();
-  if (command === "role" && !roleArg) usage();
+  if ((command === "role" || command === "receipts") && !roleArg) usage();
 
   const config = resolveDatabaseConfig();
   console.log(`Database: ${describeDatabase(config)}`);
@@ -99,6 +103,10 @@ async function main() {
         console.log(`"${username.toLowerCase()}" is now ${role === "viewer" ? "view-only" : "an editor"}.`);
         break;
       }
+      case "receipts":
+        await setReceiptAccess(db, username, roleArg as ReceiptAccess);
+        console.log(`Receipts for "${username.toLowerCase()}": ${roleArg}.`);
+        break;
       case "remove":
         await deleteUser(db, username);
         console.log(`Removed user "${username.toLowerCase()}".`);
@@ -108,7 +116,7 @@ async function main() {
         if (!users.length) console.log("No users yet. Add one with: pnpm user:add <username>");
         for (const user of users) {
           const lastLogin = user.lastLoginAt ? user.lastLoginAt.toISOString().slice(0, 16).replace("T", " ") : "never";
-          console.log(`  ${user.username.padEnd(24)} ${(user.role === "viewer" ? "view-only" : "editor").padEnd(10)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`);
+          console.log(`  ${user.username.padEnd(24)} ${(user.role === "viewer" ? "view-only" : "editor").padEnd(10)} receipts: ${user.receipts.padEnd(7)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`);
         }
         break;
       }

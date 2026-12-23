@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import type { DB } from "@/lib/db";
 import type { UserRole, UsersTable } from "@/lib/db/types";
+import { RECEIPT_ACCESS, type ReceiptAccess } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
 
 import { getDummyHash, hashPassword, needsRehash, verifyPassword } from "./password";
@@ -37,14 +38,17 @@ export function parseRole(value: string): UserRole {
   return value as UserRole;
 }
 
+/** Creates an account. The first one is the couple's own, so it may see and add receipts. */
 export async function createUser(db: DB, username: string, password: string, role: UserRole = "editor"): Promise<PublicUser> {
   const name = usernameSchema.parse(username);
   const passwordHash = await hashPassword(passwordSchema.parse(password));
   const existing = await db.selectFrom("users").select("id").where("username", "=", name).executeTakeFirst();
   if (existing) throw new HttpError(409, `User "${name}" already exists`);
+  const first = !(await db.selectFrom("users").select("id").limit(1).executeTakeFirst());
+  const receipts = first && role === "editor" ? "manage" : "none";
   return db
     .insertInto("users")
-    .values({ username: name, password_hash: passwordHash, created_at: Date.now(), role: parseRole(role) })
+    .values({ username: name, password_hash: passwordHash, created_at: Date.now(), role: parseRole(role), receipts })
     .returning(["id", "username", "role"])
     .executeTakeFirstOrThrow();
 }
@@ -72,6 +76,14 @@ export async function setRole(db: DB, username: string, role: UserRole): Promise
   if (!Number(result.numUpdatedRows)) throw new HttpError(404, `User "${name}" not found`);
 }
 
+/** Lets an account see receipts, add and remove them too, or neither. */
+export async function setReceiptAccess(db: DB, username: string, access: ReceiptAccess): Promise<void> {
+  const name = usernameSchema.parse(username);
+  if (!RECEIPT_ACCESS.includes(access)) throw new HttpError(422, `Receipts must be one of: ${RECEIPT_ACCESS.join(", ")}`);
+  const result = await db.updateTable("users").set({ receipts: access }).where("username", "=", name).executeTakeFirst();
+  if (!Number(result.numUpdatedRows)) throw new HttpError(404, `User "${name}" not found`);
+}
+
 export async function deleteUser(db: DB, username: string): Promise<void> {
   const name = usernameSchema.parse(username);
   const result = await db.deleteFrom("users").where("username", "=", name).executeTakeFirst();
@@ -79,11 +91,12 @@ export async function deleteUser(db: DB, username: string): Promise<void> {
 }
 
 export async function listUsers(db: DB) {
-  const rows = await db.selectFrom("users").select(["id", "username", "role", "created_at", "last_login_at", "locked_until"]).orderBy("username").execute();
+  const rows = await db.selectFrom("users").select(["id", "username", "role", "receipts", "created_at", "last_login_at", "locked_until"]).orderBy("username").execute();
   return rows.map((row) => ({
     id: row.id,
     username: row.username,
     role: row.role,
+    receipts: row.receipts,
     createdAt: new Date(Number(row.created_at)),
     lastLoginAt: row.last_login_at == null ? null : new Date(Number(row.last_login_at)),
     locked: row.locked_until != null && Number(row.locked_until) > Date.now(),

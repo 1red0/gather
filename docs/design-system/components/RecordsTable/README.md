@@ -4,6 +4,7 @@ Every resource list: a `list-frame` card holding a table with 44px uppercase 12p
 
 - Sorting: one column at a time, a small arrow beside the header.
 - Done rows fade to `faint` with a line-through title.
+- An expense with receipts or photos shows a paperclip tag with their number under its name (see Attachments).
 - RSVP is an inline select tinted by its answer.
 
 Source: `src/components/ResourcePage.tsx`, `src/app/globals.css` (Lists).
