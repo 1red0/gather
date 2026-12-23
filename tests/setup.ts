@@ -6,6 +6,7 @@
  *   use a database whose data you want to keep.
  * - Replaces `next/headers` cookies() with an in-memory cookie jar, since the
  *   route handlers run outside a real Next.js request.
+ * - Makes fetch() fail unless a test stubs it, so no test needs the network.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -35,6 +36,10 @@ vi.mock("next/headers", async () => {
 
 beforeEach(async () => {
   cookieJar.clear();
+  // Saving a payment asks BNR for its rate: tests never go out to the network.
+  vi.stubGlobal("fetch", async () => {
+    throw new Error("No network in tests");
+  });
   const { getDb } = await import("@/lib/db");
   const db = await getDb();
   await db.updateTable("guests").set({ partner_id: null }).execute();
@@ -49,6 +54,7 @@ beforeEach(async () => {
     "entertainments",
     "photo_videos",
     "other_expenses",
+    "payments",
     "tasks",
     "event_details",
     "room_features",

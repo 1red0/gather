@@ -1175,6 +1175,24 @@ h1 { font-size: 38px; line-height: 1.1; }
 .fee-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .fee-actions small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 @media (max-width: 520px) { .fee-row { grid-template-columns: minmax(0, 1fr) 110px 36px; } .fee-row.is-locked { grid-template-columns: minmax(0, 1fr) 110px; } }
+/* Payments: date, amount, currency and note in one row; on phones the note goes under them. */
+.payment-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.payment-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 88px minmax(0, 1.4fr) 36px; align-items: center; gap: 8px; }
+.payment-row.is-locked { grid-template-columns: 150px minmax(0, 1fr) 88px minmax(0, 1.4fr); }
+.payment-row > * { min-width: 0; }
+.payment-remove { width: 36px; height: 36px; }
+.payment-worth { grid-column: 1 / -1; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.payment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.payment-actions small { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .payment-rows { gap: 12px; }
+  .payment-row, .payment-row.is-locked { grid-template-columns: minmax(0, 1fr) 88px 36px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .payment-date { grid-column: 1 / 3; grid-row: 1; }
+  .payment-remove { grid-column: 3; grid-row: 1; }
+  .payment-amount { grid-column: 1; grid-row: 2; }
+  .payment-currency { grid-column: 2 / 4; grid-row: 2; }
+  .payment-note { grid-column: 1 / -1; }
+}
 .children-picker { display: grid; gap: 8px; }
 .children-picker > .form-field { margin: 0; }
 .stepper { display: inline-flex; align-items: stretch; width: max-content; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); overflow: hidden; }

@@ -1,6 +1,7 @@
 import type { ApiRecord } from "./api";
 import { t, tn } from "@/lib/i18n";
 
+import { ROUNDING_RON } from "./item-money";
 import { choiceLabel } from "./resources";
 import { menuCounts } from "./seating";
 import type { ResourceKey } from "./resources";
@@ -309,7 +310,8 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   const awaitingReplies = data.guests.some((guest) => guest.rsvp_status === "pending");
   const add = (resource: string, record: ApiRecord, category: string, item: string, cost: number | null, perGuest = false) => {
     const paid = Number(record.amount_paid ?? 0);
-    const covered = cost != null && cost > 0 && paid >= cost && !(perGuest && awaitingReplies);
+    const left = cost == null ? null : cost - paid < ROUNDING_RON ? 0 : cost - paid;
+    const covered = cost != null && cost > 0 && left === 0 && !(perGuest && awaitingReplies);
     lines.push({
       resource,
       id: record.id,
@@ -317,7 +319,7 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
       item,
       cost,
       paid,
-      remaining: cost == null ? null : Math.max(0, cost - paid),
+      remaining: left,
       due_date: record.due_date ?? null,
       status: covered ? "paid" : paid > 0 ? "partial" : "unpaid",
     });

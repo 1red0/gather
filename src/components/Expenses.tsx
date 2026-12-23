@@ -4,12 +4,14 @@ import { useState, type CSSProperties } from "react";
 
 import Link from "next/link";
 
+import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees, type PlannerData } from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { describePeople } from "@/lib/client/seating";
 import { sortItems } from "@/lib/client/sort";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
+import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { longDate, PlaceIcon, type EventDetails } from "./EventInfo";
@@ -38,8 +40,9 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
         // Only for the header; the export works without it.
         api<EventDetails>("/api/v1/event").catch(() => null),
       ]);
-      const report = buildExpenseReport(data, formatMoney);
-      const payments = buildPaymentReport(data, report);
+      const priced = dataInRon(data, exchangeRate.rate);
+      const report = buildExpenseReport(priced, formatMoney);
+      const payments = buildPaymentReport(priced, report);
       const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
       const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
         .filter(Boolean)
@@ -74,8 +77,9 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
 
 function ExpensesContent({ data }: { data: PlannerData }) {
   const { formatMoney, exchangeRate } = usePlanner();
-  const report = buildExpenseReport(data, formatMoney);
-  const payments = buildPaymentReport(data, report);
+  const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate);
+  const report = buildExpenseReport(priced, formatMoney);
+  const payments = buildPaymentReport(priced, report);
   const gifts = buildGiftSummary(data, report);
   const maxAmount = Math.max(1, ...report.categories.map((category) => category.amount));
   const pricedLines = report.rows.filter((row) => row.amount != null).length;
@@ -166,7 +170,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
             <p className="eyebrow">{t("WHAT IS OWED")}</p>
             <h2>{t("Payments")}</h2>
           </div>
-          <span>{t("Enter what you paid and the next due date when editing a vendor.")}</span>
+          <span>{t("Add payments and the next due date when editing a vendor.")}</span>
         </div>
         <PhoneSort columns={paymentColumns} sort={paymentSort.sort} onChange={paymentSort.setSort} />
         <div className="table-scroll">
@@ -248,11 +252,11 @@ function ExpensesContent({ data }: { data: PlannerData }) {
               <h2>{t("Estimate basis")}</h2>
             </div>
           </div>
-          <p>{t("All entered prices are treated as RON. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
+          <p>{t("Prices are in each item's own currency, and those in EUR are added at today's rate. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
           <p>{t("The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fees.")}</p>
           <p>{t("Team menus entered on entertainment and photo + video vendors are added to the restaurant's bill, at its vendor team menu price or, when that is empty, its standard and vegetarian rates.")}</p>
           <p>{t("Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.")}</p>
-          <p>{t("EUR equivalents divide the RON total by the latest EUR/RON rate; the exchange rate is shown above.")}</p>
+          <p>{t("A payment counts at the BNR rate of the day it was made. Totals and what is left to pay are shown at today's rate, which is above.")}</p>
         </section>
       </div>
 
@@ -303,6 +307,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
 
 export function Expenses() {
   const { data, error } = usePlannerData();
+  const { exchangeRate } = usePlanner();
   return (
     <section className="page-content insight-page" aria-labelledby="expenses-title">
       <div className="page-heading">
@@ -314,7 +319,7 @@ export function Expenses() {
         <ExportPdfButton data={data} />
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : data ? <ExpensesContent data={data} /> : <Loading variant="cards" rows={4} />}
+        {error ? <div className="report-error">{error}</div> : data && readyToPrice(data, exchangeRate) ? <ExpensesContent data={data} /> : <Loading variant="cards" rows={4} />}
       </div>
     </section>
   );

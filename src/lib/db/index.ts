@@ -129,16 +129,27 @@ interface DbState {
 const globalForDb = globalThis as typeof globalThis & { __weddingPlannerDb?: DbState };
 
 /**
+ * Whether this server migrates the database by itself. A Vercel preview shares
+ * the production database, so a PR that is still in review must not change it:
+ * there, migrations wait for the release. Set `DATABASE_AUTO_MIGRATE=true` for
+ * previews that have a database of their own.
+ */
+export function shouldAutoMigrate(env: NodeJS.ProcessEnv = process.env): boolean {
+  if (env.DATABASE_AUTO_MIGRATE === "true") return true;
+  if (env.DATABASE_AUTO_MIGRATE === "false") return false;
+  return env.VERCEL_ENV !== "preview";
+}
+
+/**
  * The application's single database handle. The schema is migrated on first
- * use when migrations are pending (see ensureMigrated);
- * set `DATABASE_AUTO_MIGRATE=false` to only migrate with `pnpm db:migrate`.
+ * use when migrations are pending (see ensureMigrated), except where
+ * shouldAutoMigrate says no; there, run `pnpm db:migrate`.
  */
 export function getDb(): Promise<DB> {
   if (!globalForDb.__weddingPlannerDb) {
     const config = resolveDatabaseConfig();
     const db = createDb(config);
-    const autoMigrate = process.env.DATABASE_AUTO_MIGRATE !== "false";
-    const ready = autoMigrate
+    const ready = shouldAutoMigrate()
       ? ensureMigrated(db, config).then(() => db)
       : Promise.resolve(db);
     ready.catch(() => {

@@ -416,8 +416,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-23T07:20:00Z",
-  "via": "GitHub · 1red0/gather (feature/colour-palettes)",
-  "note": "Blue, red and orange palettes, each light and dark, and the palette picker"
+  "at": "2026-12-23T07:31:00Z",
+  "via": "GitHub · 1red0/gather (feature/payments-ron-eur)",
+  "note": "Rows of fields in FormField: payments with a date, amount, currency and note"
  }
 }

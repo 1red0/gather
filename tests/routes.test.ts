@@ -112,7 +112,7 @@ describe("vendor resources", () => {
       expect(await ok(byType, "GET", { params: { type: otherType } })).toHaveLength(0);
       expect((await call(byType, "GET", { params: { type: "nonsense" } })).status).toBe(422);
 
-      expect(await ok(one, "PATCH", { params: { id }, body: { price: 100, amount_paid: 50 } })).toMatchObject({ price: 100, amount_paid: 50 });
+      expect(await ok(one, "PATCH", { params: { id }, body: { price: 100, payments: [{ paid_on: "2026-12-01", amount: 50, currency: "RON" }] } })).toMatchObject({ price: 100, payments: [{ amount: 50 }] });
       expect((await call(one, "PATCH", { params: { id }, body: { unknown: 1 } })).status).toBe(422);
       expect(await ok(one, "DELETE", { params: { id } })).toEqual({ ok: true });
       expect((await call(one, "GET", { params: { id } })).status).toBe(404);

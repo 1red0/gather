@@ -29,6 +29,10 @@ export const CHILD_MENU_TYPES = ["child", "vegetarian"] as const;
 /** Children one invitation may bring. */
 export const MAX_CHILDREN = 10;
 
+/** Tables whose rows cost money and list their payments. */
+export const PAID_TABLES = ["venues", "attires", "decorations", "entertainments", "photo_videos", "other_expenses"] as const;
+export type PaidTable = (typeof PAID_TABLES)[number];
+
 export type GuestType = (typeof GUEST_TYPES)[number];
 export type GuestSide = (typeof GUEST_SIDES)[number];
 export type MenuType = (typeof MENU_TYPES)[number];

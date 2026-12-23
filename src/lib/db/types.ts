@@ -8,6 +8,7 @@ import type {
   DrinksPriceMode,
   EntertainmentType,
   OtherExpenseCategory,
+  PaidTable,
   Palette,
   GuestSide,
   GuestType,
@@ -19,6 +20,7 @@ import type {
   TableType,
   VenueType,
 } from "@/lib/domain/enums";
+import type { Currency } from "@/lib/domain/currency";
 
 /**
  * Booleans are stored as INTEGER 0/1 on SQLite and BOOLEAN on Postgres.
@@ -128,6 +130,9 @@ export interface VenuesTable {
   drinks_price_mode: DrinksPriceMode;
   /** Fees of a church or City Hall: a JSON list of { name, amount }; null when none. */
   fees: ColumnType<string | null, string | null | undefined, string | null>;
+  /** The currency this must be paid in; its prices are in it. */
+  currency: ColumnType<Currency, Currency | undefined, Currency>;
+  /** Not used any more: what was paid is in the payments table. Kept as it was before that table. */
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
@@ -141,6 +146,9 @@ export interface AttiresTable {
   attire_category: ColumnType<AttireCategory, AttireCategory | undefined, AttireCategory>;
   description: string | null;
   price: number | null;
+  /** The currency this must be paid in; its prices are in it. */
+  currency: ColumnType<Currency, Currency | undefined, Currency>;
+  /** Not used any more: what was paid is in the payments table. Kept as it was before that table. */
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
@@ -154,6 +162,9 @@ export interface DecorationsTable {
   price: number | null;
   quantity: number | null;
   decoration_type: DecorationType;
+  /** The currency this must be paid in; its prices are in it. */
+  currency: ColumnType<Currency, Currency | undefined, Currency>;
+  /** Not used any more: what was paid is in the payments table. Kept as it was before that table. */
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
@@ -168,6 +179,9 @@ export interface EntertainmentsTable {
   /** Menus the restaurant serves this vendor's team. */
   team_menus_standard: ColumnType<number | null, number | null | undefined, number | null>;
   team_menus_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
+  /** The currency this must be paid in; its prices are in it. */
+  currency: ColumnType<Currency, Currency | undefined, Currency>;
+  /** Not used any more: what was paid is in the payments table. Kept as it was before that table. */
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
@@ -185,6 +199,9 @@ export interface PhotoVideosTable {
   /** Menus the restaurant serves this vendor's team. */
   team_menus_standard: ColumnType<number | null, number | null | undefined, number | null>;
   team_menus_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
+  /** The currency this must be paid in; its prices are in it. */
+  currency: ColumnType<Currency, Currency | undefined, Currency>;
+  /** Not used any more: what was paid is in the payments table. Kept as it was before that table. */
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
@@ -278,10 +295,30 @@ export interface OtherExpensesTable {
   category: ColumnType<OtherExpenseCategory, OtherExpenseCategory | undefined, OtherExpenseCategory>;
   description: string | null;
   price: number | null;
+  /** The currency this must be paid in; its prices are in it. */
+  currency: ColumnType<Currency, Currency | undefined, Currency>;
+  /** Not used any more: what was paid is in the payments table. Kept as it was before that table. */
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple. */
   notes: ColumnType<string | null, string | null | undefined, string | null>;
+}
+
+/** Money paid for one venue, vendor or item. */
+export interface PaymentsTable {
+  id: Generated<number>;
+  /** What was paid for: a row of this table… */
+  item_table: PaidTable;
+  /** …with this id. */
+  item_id: number;
+  /** ISO date (YYYY-MM-DD). */
+  paid_on: string;
+  /** In `currency`, exactly as paid. */
+  amount: number;
+  currency: Currency;
+  /** RON for 1 EUR on that day (BNR), so its value never moves; null until that rate is known. */
+  rate: number | null;
+  note: string | null;
 }
 
 /** RON per euro as published by BNR, one row per banking day. */
@@ -301,6 +338,7 @@ export interface Database {
   entertainments: EntertainmentsTable;
   photo_videos: PhotoVideosTable;
   other_expenses: OtherExpensesTable;
+  payments: PaymentsTable;
   users: UsersTable;
   sessions: SessionsTable;
   tasks: TasksTable;

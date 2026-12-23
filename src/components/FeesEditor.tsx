@@ -1,8 +1,9 @@
 "use client";
 
+import { formatIn } from "@/lib/client/item-money";
+import type { Currency } from "@/lib/domain/currency";
 import { t } from "@/lib/i18n";
 
-import { usePlanner } from "./PlannerContext";
 import { lockProps, useViewOnly } from "./ViewOnly";
 
 /** One fee as edited: the amount stays text until the form is saved. */
@@ -24,10 +25,9 @@ export const feePayload = (fees: FeeDraft[]) =>
     .map((fee) => ({ name: fee.name.trim(), amount: Number(fee.amount || 0) }));
 
 /** The fees of a church or City Hall, added one by one: what it is and how much. */
-export function FeesEditor({ fees, onChange, label, hint }: { fees: FeeDraft[]; onChange: (fees: FeeDraft[]) => void; label: string; hint?: string }) {
+export function FeesEditor({ fees, onChange, currency, label, hint }: { fees: FeeDraft[]; onChange: (fees: FeeDraft[]) => void; currency: Currency; label: string; hint?: string }) {
   const update = (index: number, change: Partial<FeeDraft>) => onChange(fees.map((fee, at) => (at === index ? { ...fee, ...change } : fee)));
   const viewOnly = useViewOnly();
-  const { formatMoney } = usePlanner();
   const total = feePayload(fees).reduce((sum, fee) => sum + (Number.isFinite(fee.amount) ? fee.amount : 0), 0);
 
   return (
@@ -49,8 +49,8 @@ export function FeesEditor({ fees, onChange, label, hint }: { fees: FeeDraft[]; 
               />
               <input
                 type="number"
-                aria-label={t("Fee {n}: amount (RON)", { n: index + 1 })}
-                placeholder="RON"
+                aria-label={t("Fee {n}: amount ({currency})", { n: index + 1, currency })}
+                placeholder={currency}
                 required
                 min={0}
                 step="0.01"
@@ -80,7 +80,7 @@ export function FeesEditor({ fees, onChange, label, hint }: { fees: FeeDraft[]; 
         >
           + {t("Add fee")}
         </button>}
-        {fees.length > 0 && <small>{t("Total fees: {amount}", { amount: formatMoney(total) })}</small>}
+        {fees.length > 0 && <small>{t("Total fees: {amount}", { amount: formatIn(total, currency) })}</small>}
       </div>
       {hint && <small className="field-hint">{hint}</small>}
     </div>

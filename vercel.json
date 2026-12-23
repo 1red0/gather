@@ -5,7 +5,8 @@
     "deploymentEnabled": {
       "quiet/*": false,
       "dependabot/*": false,
-      "release-please--*": false
+      "release-please--*": false,
+      "feature/payments-ron-eur": false
     }
   }
 }

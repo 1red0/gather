@@ -31,7 +31,7 @@ export const MOCK_VENUES = {
 };
 
 export const MOCK_VENDORS: Array<[endpoint: string, body: Record<string, unknown>]> = [
-  ["/api/v1/attires", { attire_type: "bride", description: "Rochie exemplu", price: 4000, amount_paid: 1000 }],
+  ["/api/v1/attires", { attire_type: "bride", description: "Rochie exemplu", price: 4000, payments: [{ paid_on: "2026-12-01", amount: 1000, currency: "RON" }] }],
   ["/api/v1/photo-videos", { type: "photo_video", description: "Studio exemplu", price: 6000 }],
   ["/api/v1/other-expenses", { name: "Verighete exemplu", price: 2500 }],
   ["/api/v1/tasks", { title: "Confirmă formația exemplu", due_date: "2027-01-10" }],

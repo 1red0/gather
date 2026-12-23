@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
+import { currencyOf } from "@/lib/client/item-money";
 import {
   DEFAULT_TABLE_CAPACITY,
   choices,
@@ -22,6 +23,7 @@ import { MenuChoice, MenuIcon } from "./MenuIcon";
 type MenuType = "standard" | "vegetarian";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
+import { PaymentsEditor, paymentDrafts, paymentPayload, type PaymentDraft } from "./PaymentsEditor";
 import { usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { useModalDialog } from "./useModalDialog";
@@ -187,7 +189,7 @@ const personPayload = (values: Values) => ({
 export function RecordEditor({ config, record, records, readOnly = false, onClose, onSaved }: RecordEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const showToast = useToast();
-  const { currency, formatMoney } = usePlanner();
+  const { currency: shownCurrency, formatMoney } = usePlanner();
   const editing = record !== null;
   const isGuests = config.key === "guests";
   const fields = editorFields(config, editing);
@@ -197,6 +199,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
     resizeMenus((record?.children_menus as ChildMenu[] | undefined) ?? [], Number(record?.children_count ?? 0)),
   );
   const [fees, setFees] = useState<FeeDraft[]>(() => feeDrafts(record?.fees));
+  const [payments, setPayments] = useState<PaymentDraft[]>(() => paymentDrafts(record?.payments));
   const [tables, setTables] = useState<ApiRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -310,7 +313,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   /** Gifts are kept in RON: when the app shows euros, say so and what the amount comes to. */
   function giftInEuros(): string | undefined {
     const amount = Number(effectiveValue({ name: "gift_amount", label: "" }));
-    return currency === "EUR" && amount > 0 ? t("Typed in RON, which is {amount} at today's rate.", { amount: formatMoney(amount) }) : undefined;
+    return shownCurrency === "EUR" && amount > 0 ? t("Typed in RON, which is {amount} at today's rate.", { amount: formatMoney(amount) }) : undefined;
   }
 
   function giftHint(): string | undefined {
@@ -331,6 +334,9 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
     return false;
   }
 
+  /** What this record is priced in, as picked in the form. */
+  const currency = currencyOf(values);
+
   // Church and City Hall venues list fees instead of menus and drinks.
   const isHidden = (field: FieldConfig) => {
     if (config.key !== "venues") return false;
@@ -341,9 +347,10 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   function buildPayload(): Record<string, unknown> {
     const payload: Record<string, unknown> = {};
     for (const field of fields) {
-      if (!isHidden(field) && field.name !== "fees") payload[field.name] = toPayloadValue(field, effectiveValue(field));
+      if (!isHidden(field) && field.name !== "fees" && field.name !== "payments") payload[field.name] = toPayloadValue(field, effectiveValue(field));
     }
     if (config.key === "venues" && !isHidden({ name: "fees", label: "" })) payload.fees = feePayload(fees);
+    if (fields.some((field) => field.name === "payments")) payload.payments = paymentPayload(payments);
     if (bringsPlusOne) {
       payload.partner = personPayload(plusOne);
     }
@@ -490,7 +497,9 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
                 </div>
               )
             ) : config.key === "venues" && field.name === "fees" ? (
-              <FeesEditor key="fees" fees={fees} onChange={setFees} label={field.label} hint={field.hint} />
+              <FeesEditor key="fees" fees={fees} onChange={setFees} currency={currency} label={field.label} hint={field.hint} />
+            ) : field.name === "payments" ? (
+              <PaymentsEditor key="payments" payments={payments} onChange={setPayments} currency={currency} label={field.label} hint={field.hint} />
             ) : isGuests && field.name === "children_count" ? (
               <div key="children" className="form-field is-wide">
                 <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={0} label={t("Children coming")} idPrefix="editor-children" />
@@ -501,7 +510,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
             ) : (
             <Control
               key={field.name}
-              field={isGuests && field.name === "gift_amount" ? { ...field, hint: [giftInEuros(), giftHint()].filter(Boolean).join(" ") || undefined } : field}
+              field={isGuests && field.name === "gift_amount" ? { ...field, hint: [giftInEuros(), giftHint()].filter(Boolean).join(" ") || undefined } : field.money ? { ...field, label: `${field.label} (${currency})` } : field}
               value={effectiveValue(field)}
               onChange={(value) => setValue(field.name, value)}
               choices={choicesFor(field)}

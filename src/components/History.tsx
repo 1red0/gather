@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/client/api";
+import { currencyOf, formatIn } from "@/lib/client/item-money";
 import { formatDateTime, humanize } from "@/lib/client/format";
 import { translateSummary } from "@/lib/client/history-text";
 import { loadPalette } from "@/lib/client/wedding-palette";
@@ -31,7 +32,7 @@ interface Entry {
 }
 
 const PAGE = 50;
-const HIDDEN_FIELDS = new Set(["id", "partner_id", "rsvp_responded_at"]);
+const HIDDEN_FIELDS = new Set(["id", "partner_id", "rsvp_responded_at", "item_table", "item_id"]);
 
 function show(value: unknown): string {
   if (value === null || value === undefined || value === "") return "—";
@@ -44,7 +45,8 @@ function changes(entry: Entry): string[] {
   const lines: string[] = [];
   for (const after of entry.after) {
     const before = entry.before.find((snap) => snap.table === after.table && snap.id === after.id)?.row ?? null;
-    const name = String(after.row?.name ?? before?.name ?? after.row?.title ?? before?.title ?? `#${after.id}`);
+    const payment = after.table === "payments" ? (after.row ?? before) : null;
+    const name = payment ? t("Payment of {amount}", { amount: formatIn(Number(payment.amount), currencyOf(payment)) }) : String(after.row?.name ?? before?.name ?? after.row?.title ?? before?.title ?? `#${after.id}`);
     if (!before && after.row) lines.push(`${name}: ${t("added")}`);
     else if (before && !after.row) lines.push(`${name}: ${t("removed")}`);
     else if (before && after.row) {
