@@ -416,8 +416,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-22T14:56:00Z",
-  "via": "GitHub · 1red0/gather (bugfix/readable-colours)",
-  "note": "Hard-to-read colours fixed: tint-olive-ink, faint, leaf, muted, table-red; full table count, link hover and button icons"
+  "at": "2026-12-23T07:10:51Z",
+  "via": "GitHub · 1red0/gather (feature/currency-switch)",
+  "note": "RON / EUR switch in the menu under theme and RO / EN; the budget panel's own currency toggle is gone"
  }
 }
