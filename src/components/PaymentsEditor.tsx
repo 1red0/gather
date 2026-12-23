@@ -1,8 +1,8 @@
 "use client";
 
-import { convert, formatIn, type PaymentRecord } from "@/lib/client/currency";
+import { convert, formatIn, type PaymentRecord } from "@/lib/client/item-money";
 import { todayIso } from "@/lib/client/format";
-import { CURRENCIES, type Currency } from "@/lib/domain/enums";
+import { CURRENCIES, type Currency } from "@/lib/domain/currency";
 import { t } from "@/lib/i18n";
 
 import { usePlanner } from "./PlannerContext";
@@ -62,7 +62,7 @@ export function PaymentsEditor({
 
   /** The rate a payment counts at: its own day's, or today's for one made today; null when only the server knows it. */
   const rateOf = (payment: PaymentDraft) =>
-    payment.saved?.paid_on === payment.paid_on ? payment.saved.rate : payment.paid_on === today ? exchangeRate.rate : null;
+    payment.saved?.paid_on === payment.paid_on ? payment.saved.rate : payment.paid_on === today && exchangeRate?.source === "BNR" ? exchangeRate.rate : null;
   /** What it is worth in the item's currency; null when that isn't known yet. */
   const worth = (payment: PaymentDraft) => {
     const rate = payment.currency === currency ? 1 : rateOf(payment);

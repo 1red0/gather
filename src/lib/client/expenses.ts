@@ -1,7 +1,7 @@
 import type { ApiRecord } from "./api";
 import { t, tn } from "@/lib/i18n";
 
-import { ROUNDING_RON } from "./currency";
+import { ROUNDING_RON } from "./item-money";
 import { choiceLabel } from "./resources";
 import { menuCounts } from "./seating";
 import type { ResourceKey } from "./resources";

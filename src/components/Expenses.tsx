@@ -4,30 +4,25 @@ import { useState, type CSSProperties } from "react";
 
 import Link from "next/link";
 
-import { dataInRon } from "@/lib/client/currency";
+import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees, type PlannerData } from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { describePeople } from "@/lib/client/seating";
 import { sortItems } from "@/lib/client/sort";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
+import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { longDate, PlaceIcon, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
-import { usePlanner, type Currency, type ExchangeRate } from "./PlannerContext";
+import { rateNote, usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
 
 const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProperties;
-
-function rateNoteText(exchangeRate: ExchangeRate): string {
-  return exchangeRate.source === "Frankfurter"
-    ? t("EUR/RON rate: 1 EUR = {rate} RON · Frankfurter · {date}", { rate: exchangeRate.rate.toFixed(4), date: String(exchangeRate.date) })
-    : t("Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.", { rate: exchangeRate.rate.toFixed(2) });
-}
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
 function ExportPdfButton({ data }: { data: PlannerData | null }) {
@@ -36,7 +31,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
   const [busy, setBusy] = useState(false);
 
   const exportPdf = async () => {
-    if (!data) return;
+    if (!data || !exchangeRate) return;
     setBusy(true);
     try {
       // Loaded on demand: the PDF library is only needed for this button.
@@ -58,7 +53,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
         payments,
         gifts: buildGiftSummary(data, report),
         ronPerEur: exchangeRate.rate,
-        rateNote: rateNoteText(exchangeRate),
+        rateNote: rateNote(exchangeRate),
         eventLine: [when, place].filter(Boolean).join(" · ") || null,
         generatedOn: todayIso(),
       });
@@ -72,7 +67,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
 
   return (
     <div className="heading-actions no-print">
-      <button className="button button-primary" type="button" disabled={!data || busy} aria-busy={busy} onClick={exportPdf}>
+      <button className="button button-primary" type="button" disabled={!data || !exchangeRate || busy} aria-busy={busy} onClick={exportPdf}>
         <NavIcon name="download" />
         {t("Export PDF")}
       </button>
@@ -81,14 +76,13 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
 }
 
 function ExpensesContent({ data }: { data: PlannerData }) {
-  const { formatMoney, currency, setCurrency, exchangeRate } = usePlanner();
-  const priced = dataInRon(data, exchangeRate.rate);
+  const { formatMoney, exchangeRate } = usePlanner();
+  const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate);
   const report = buildExpenseReport(priced, formatMoney);
   const payments = buildPaymentReport(priced, report);
   const gifts = buildGiftSummary(data, report);
   const maxAmount = Math.max(1, ...report.categories.map((category) => category.amount));
   const pricedLines = report.rows.filter((row) => row.amount != null).length;
-  const rateNote = rateNoteText(exchangeRate);
   const paymentSort = useSort();
   const detailSort = useSort();
   const paymentColumns = [["item", t("Item")], ["due_date", t("Next due")], ["cost", t("Cost")], ["paid", t("Paid")], ["remaining", t("Remaining")]] as const;
@@ -107,13 +101,6 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           <p className="eyebrow">{t("ESTIMATED TOTAL")}</p>
           <strong>{formatMoney(report.total)}</strong>
           <span>{t("Known costs only; unpriced items are excluded.")}</span>
-          <div className="currency-toggle" role="radiogroup" aria-label={t("Expense display currency")}>
-            {(["RON", "EUR"] as Currency[]).map((option) => (
-              <button key={option} type="button" role="radio" aria-checked={currency === option} onClick={() => setCurrency(option)}>
-                {option}
-              </button>
-            ))}
-          </div>
         </div>
         <div className="venue-included">
           <span>{t("Venues in the total")}</span>
@@ -148,8 +135,8 @@ function ExpensesContent({ data }: { data: PlannerData }) {
         {report.teamMenus.total > 0 &&
           ` ${tn(report.teamMenus.total, "The restaurant also serves {n} menu to the vendors' teams (entertainment, photo + video).", "The restaurant also serves {n} menus to the vendors' teams (entertainment, photo + video).")}`}
       </p>
-      <p className={`exchange-rate-status${exchangeRate.source === "Fallback" ? " is-fallback" : ""}`} aria-live="polite">
-        {rateNote}
+      <p className={`exchange-rate-status${exchangeRate?.source === "Fallback" ? " is-fallback" : ""}`} aria-live="polite">
+        {exchangeRate && rateNote(exchangeRate)}
       </p>
 
       <div className="metric-grid money-grid">
@@ -320,6 +307,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
 
 export function Expenses() {
   const { data, error } = usePlannerData();
+  const { exchangeRate } = usePlanner();
   return (
     <section className="page-content insight-page" aria-labelledby="expenses-title">
       <div className="page-heading">
@@ -331,7 +319,7 @@ export function Expenses() {
         <ExportPdfButton data={data} />
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : data ? <ExpensesContent data={data} /> : <Loading variant="cards" rows={4} />}
+        {error ? <div className="report-error">{error}</div> : data && readyToPrice(data, exchangeRate) ? <ExpensesContent data={data} /> : <Loading variant="cards" rows={4} />}
       </div>
     </section>
   );

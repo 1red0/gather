@@ -9,8 +9,9 @@ import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { sortItems } from "@/lib/client/sort";
-import { recordInRon, ROUNDING_RON } from "@/lib/client/currency";
+import { recordInRon, ROUNDING_RON, usesEur } from "@/lib/client/item-money";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
+import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit, usePlanner } from "./PlannerContext";
@@ -309,9 +310,12 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const config = resource(resourceKey);
   const showToast = useToast();
   const { exchangeRate } = usePlanner();
+  const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
   const hasPayments = config.fields.some((field) => field.name === "payments");
   const [records, setRecords] = useState<ApiRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [fetching, setLoading] = useState(true);
+  // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
+  const loading = fetching || (hasPayments && !exchangeRate && usesEur(records));
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [filterState, setFilterState] = useState<FilterState>({});
@@ -362,8 +366,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   // Prices and payments in RON at today's rate, so items in EUR list, sort and
   // read like the rest; the editor gets the record as stored.
   const listed = useMemo(
-    () => (hasPayments ? records.map((record) => recordInRon(record, exchangeRate.rate)) : records),
-    [records, hasPayments, exchangeRate.rate],
+    () => (hasPayments ? records.map((record) => recordInRon(record, rate)) : records),
+    [records, hasPayments, rate],
   );
 
   // Built on each render so the labels follow the chosen language.

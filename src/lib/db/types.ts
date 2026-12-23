@@ -4,7 +4,6 @@ import type {
   AttireCategory,
   AttireType,
   CeremonyAnswer,
-  Currency,
   DecorationType,
   DrinksPriceMode,
   EntertainmentType,
@@ -20,6 +19,7 @@ import type {
   TableType,
   VenueType,
 } from "@/lib/domain/enums";
+import type { Currency } from "@/lib/domain/currency";
 
 /**
  * Booleans are stored as INTEGER 0/1 on SQLite and BOOLEAN on Postgres.
@@ -318,6 +318,14 @@ export interface PaymentsTable {
   note: string | null;
 }
 
+/** RON per euro as published by BNR, one row per banking day. */
+export interface ExchangeRatesTable {
+  id: Generated<number>;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  rate: number;
+}
+
 export interface Database {
   guests: GuestsTable;
   tables: TablesTable;
@@ -336,6 +344,7 @@ export interface Database {
   throttle_events: ThrottleEventsTable;
   room_plan: RoomPlanTable;
   room_features: RoomFeaturesTable;
+  exchange_rates: ExchangeRatesTable;
 }
 
 export type GuestRow = Selectable<GuestsTable>;

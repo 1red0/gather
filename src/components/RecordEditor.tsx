@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { currencyOf } from "@/lib/client/currency";
+import { currencyOf } from "@/lib/client/item-money";
 import {
   DEFAULT_TABLE_CAPACITY,
   choices,

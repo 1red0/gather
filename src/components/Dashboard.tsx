@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
-import { dataInRon } from "@/lib/client/currency";
+import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { api, type ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
 import { countPeople, describeChildMenus, describePeople, menuCounts, placeHeadcounts, seatsFor, tableTitle, tableTitleById, type PeopleCount, type Place } from "@/lib/client/seating";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
+import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { longDate, type EventDetails } from "./EventInfo";
@@ -48,7 +49,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const coming = countPeople(confirmed);
   const notComing = countPeople(declined);
   const notReplied = countPeople(awaiting);
-  const priced = dataInRon(data, exchangeRate.rate);
+  const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate);
   const report = buildExpenseReport(priced, formatMoney);
   const maxCost = Math.max(1, ...report.categories.map((category) => category.amount));
   const yesShare = everyone.total ? (coming.total / everyone.total) * 100 : 0;
@@ -395,6 +396,7 @@ function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tabl
 
 export function Dashboard() {
   const { data, error } = usePlannerData();
+  const { exchangeRate } = usePlanner();
   return (
     <section className="page-content insight-page" aria-labelledby="dashboard-title">
       <div className="page-heading">
@@ -406,7 +408,7 @@ export function Dashboard() {
         <Link className="button button-primary" href="/seating">{t("Tables & seating")}</Link>
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : data ? <DashboardContent data={data} /> : <Loading variant="cards" rows={4} />}
+        {error ? <div className="report-error">{error}</div> : data && readyToPrice(data, exchangeRate) ? <DashboardContent data={data} /> : <Loading variant="cards" rows={4} />}
       </div>
     </section>
   );

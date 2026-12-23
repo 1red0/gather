@@ -3,7 +3,8 @@ import type { Kysely, Selectable } from "kysely";
 import { currentActor, type RowRef } from "@/lib/audit";
 import type { Database, PaymentsTable } from "@/lib/db/types";
 import { todayInRomania } from "@/lib/domain/dates";
-import type { Currency, PaidTable } from "@/lib/domain/enums";
+import type { Currency } from "@/lib/domain/currency";
+import type { PaidTable } from "@/lib/domain/enums";
 import type { PaymentInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/errors";
 

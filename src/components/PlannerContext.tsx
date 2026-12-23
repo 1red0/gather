@@ -1,21 +1,17 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 
-const FALLBACK_RON_PER_EUR = 5.34;
-
-export type Currency = "RON" | "EUR";
-
-export interface ExchangeRate {
-  rate: number;
-  date: string | null;
-  source: "Frankfurter" | "Fallback";
-}
+import { api } from "@/lib/client/api";
+import { currencyChoice, DEFAULT_CURRENCY, onCurrencyChoice } from "@/lib/client/currency";
+import { FALLBACK_RATE, type Currency, type ExchangeRate } from "@/lib/domain/currency";
+import { t } from "@/lib/i18n";
 
 interface PlannerPreferences {
   currency: Currency;
-  setCurrency: (currency: Currency) => void;
-  exchangeRate: ExchangeRate;
+  /** Null until the server answers. */
+  exchangeRate: ExchangeRate | null;
+  /** Writes a RON amount in the chosen currency ("… €" while the rate is on its way). */
   formatMoney: (ronAmount: number) => string;
   /**
    * False for a view-only account (the godparents'), and until the account is
@@ -31,21 +27,24 @@ const PlannerContext = createContext<PlannerPreferences | null>(null);
 const ronFormat = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
 const eurFormat = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
+/** The rate as a sentence, with its source and day. */
+export function rateNote({ rate, date, source }: ExchangeRate): string {
+  return source === "Fallback"
+    ? t("Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.", { rate: rate.toFixed(2) })
+    : t("EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}", { rate: rate.toFixed(4), source: t(source), date: String(date) });
+}
+
 export function PlannerProvider({ children, canEdit, username }: { children: ReactNode; canEdit: boolean; username: string | null }) {
-  const [currency, setCurrency] = useState<Currency>("RON");
-  const [exchangeRate, setExchangeRate] = useState<ExchangeRate>({ rate: FALLBACK_RON_PER_EUR, date: null, source: "Fallback" });
+  const currency = useSyncExternalStore(onCurrencyChoice, () => currencyChoice(document.cookie), () => DEFAULT_CURRENCY);
+  const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=RON")
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`Exchange rate request failed (${response.status})`);
-        const data = await response.json();
-        const rate = Number(data?.rates?.RON);
-        if (!Number.isFinite(rate) || rate <= 0 || !data.date) throw new Error("Exchange rate response was invalid");
-        if (!cancelled) setExchangeRate({ rate, date: data.date, source: "Frankfurter" });
-      })
-      .catch((error) => console.warn("Using the fallback EUR/RON rate:", error));
+    api<ExchangeRate>("/api/v1/exchange-rate")
+      .catch(() => FALLBACK_RATE)
+      .then((rate) => {
+        if (!cancelled) setExchangeRate(rate);
+      });
     return () => {
       cancelled = true;
     };
@@ -54,9 +53,11 @@ export function PlannerProvider({ children, canEdit, username }: { children: Rea
   const value = useMemo<PlannerPreferences>(
     () => ({
       currency,
-      setCurrency,
       exchangeRate,
-      formatMoney: (amount) => (currency === "EUR" ? eurFormat.format(amount / exchangeRate.rate) : ronFormat.format(amount)),
+      formatMoney: (amount) => {
+        if (currency === "RON") return ronFormat.format(amount);
+        return exchangeRate ? eurFormat.format(amount / exchangeRate.rate) : "… €";
+      },
       canEdit,
       username,
     }),

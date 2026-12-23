@@ -1,11 +1,11 @@
 import { z } from "zod";
 
+import { CURRENCIES } from "./currency";
 import {
   ATTIRE_CATEGORIES,
   ATTIRE_TYPES,
   CEREMONIES,
   CHILD_MENU_TYPES,
-  CURRENCIES,
   MAX_CHILDREN,
   CEREMONY_ANSWERS,
   DECORATION_TYPES,

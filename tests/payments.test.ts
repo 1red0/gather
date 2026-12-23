@@ -11,7 +11,7 @@ import { Migrator } from "kysely/migration";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
-import { dataInRon, paidInItemCurrency } from "@/lib/client/currency";
+import { dataInRon, paidInItemCurrency } from "@/lib/client/item-money";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { shouldAutoMigrate } from "@/lib/db";
 import { todayInRomania } from "@/lib/domain/dates";

@@ -280,7 +280,6 @@ export const ro: Record<string, string> = {
   "Only you see these; never shown on their RSVP link.": "Doar tu le vezi; nu apar niciodată pe linkul de răspuns al invitatului.",
   "Due date": "Termen",
 
-  "Currency": "Moneda",
   "RON · lei": "RON · lei",
   "EUR · euro": "EUR · euro",
   "The currency you owe them in. Prices are typed in it.": "Moneda în care trebuie plătit. Prețurile se trec în ea.",
@@ -473,7 +472,12 @@ export const ro: Record<string, string> = {
   Plan: "Planifică",
 
   // ---- Budget ----------------------------------------------------------------
-  "EUR/RON rate: 1 EUR = {rate} RON · Frankfurter · {date}": "Curs EUR/RON: 1 EUR = {rate} RON · Frankfurter · {date}",
+  "EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}": "Curs EUR/RON: 1 EUR = {rate} RON · {source} · {date}",
+  BNR: "BNR",
+  ECB: "BCE",
+  Currency: "Moneda",
+  "Romanian lei": "Lei românești",
+  Euro: "Euro",
   "Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.":
     "Cursul valutar nu este disponibil; se folosește 1 EUR = {rate} RON.",
   "ESTIMATED TOTAL": "TOTAL ESTIMAT",

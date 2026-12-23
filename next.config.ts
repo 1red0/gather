@@ -8,8 +8,8 @@ const isDev = process.env.NODE_ENV === "development";
  * Browser security headers for every response. The CSP has no nonces (see
  * node_modules/next/dist/docs/app/guides/content-security-policy.md), so
  * inline scripts stay allowed; it still blocks framing, plugins, foreign
- * scripts and connections other than the exchange-rate API. vercel.live is
- * the Vercel toolbar on preview deployments.
+ * scripts and connections to other sites. vercel.live is the Vercel toolbar on
+ * preview deployments.
  */
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -19,7 +19,7 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://vercel.live https://vercel.com",
   "font-src 'self' data: https://vercel.live",
-  "connect-src 'self' https://api.frankfurter.dev https://vercel.live wss://ws-us3.pusher.com",
+  "connect-src 'self' https://vercel.live wss://ws-us3.pusher.com",
   "frame-src https://vercel.live",
   "object-src 'none'",
   "base-uri 'self'",

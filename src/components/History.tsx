@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/client/api";
-import { currencyOf, formatIn } from "@/lib/client/currency";
+import { currencyOf, formatIn } from "@/lib/client/item-money";
 import { formatDateTime, humanize } from "@/lib/client/format";
 import { translateSummary } from "@/lib/client/history-text";
 import { t, tn, tServer } from "@/lib/i18n";

@@ -1,7 +1,7 @@
 "use client";
 
-import { formatIn } from "@/lib/client/currency";
-import type { Currency } from "@/lib/domain/enums";
+import { formatIn } from "@/lib/client/item-money";
+import type { Currency } from "@/lib/domain/currency";
 import { t } from "@/lib/i18n";
 
 import { lockProps, useViewOnly } from "./ViewOnly";

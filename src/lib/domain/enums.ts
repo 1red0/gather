@@ -25,9 +25,6 @@ export const CHILD_MENU_TYPES = ["child", "vegetarian"] as const;
 /** Children one invitation may bring. */
 export const MAX_CHILDREN = 10;
 
-/** Currencies a price or a payment can be in. */
-export const CURRENCIES = ["RON", "EUR"] as const;
-export type Currency = (typeof CURRENCIES)[number];
 /** Tables whose rows cost money and list their payments. */
 export const PAID_TABLES = ["venues", "attires", "decorations", "entertainments", "photo_videos", "other_expenses"] as const;
 export type PaidTable = (typeof PAID_TABLES)[number];

@@ -700,6 +700,23 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
     },
 
+    // The BNR rate of each banking day (src/lib/services/exchange-rates.ts).
+    "2026_12_23_0003_exchange_rates": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema
+          .createTable("exchange_rates")
+          .addColumn("id", "integer", id)
+          .addColumn("date", "text", (col) => col.notNull().unique())
+          .addColumn("rate", "double precision", (col) => col.notNull())
+          .execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropTable("exchange_rates").ifExists().execute();
+      },
+    },
+
     // Every payment gets a row of its own, with its day, currency and that
     // day's EUR rate, and every item says which currency it is paid in. What
     // was "paid so far" becomes one RON payment made today; its rate is
