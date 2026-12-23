@@ -18,6 +18,7 @@ import {
   type ChildMenu,
   type GuestType,
   type MenuType,
+  type Palette,
   type RsvpStatus,
 } from "@/lib/domain/enums";
 import type {
@@ -30,7 +31,7 @@ import type {
 } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
-import { getEventDetails, invitationPlaces, type EventDetails, type InvitationPlace } from "./event";
+import { getEventDetails, getPalette, invitationPlaces, type EventDetails, type InvitationPlace } from "./event";
 import { toGuest, type Guest } from "./guest-model";
 import { getTable, tableExists } from "./tables";
 
@@ -779,6 +780,8 @@ export interface Invitation {
   change_deadline: string | null;
   /** False once the deadline has passed: the link then only shows the answer the couple has. */
   can_change: boolean;
+  /** The wedding's colours, for the page. */
+  palette: Palette;
   /** When and where the party is: the same for every invitation. */
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
@@ -927,6 +930,7 @@ async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invit
     change_deadline: deadline,
     // After the deadline only the couple changes answers, in the guest editor.
     can_change: deadline === null || eventToday() <= deadline,
+    palette: await getPalette(db),
     event: guestEventView(event),
     places,
     ceremony_answers: Object.fromEntries(

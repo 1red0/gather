@@ -696,6 +696,19 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("guests").dropColumn("rsvp_group_id").execute();
       },
     },
+
+    // The wedding's colours: which palette the app, the RSVP pages and the
+    // PDFs use. Green is how the app has looked so far.
+    "2026_12_23_0001_event_palette": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").addColumn("palette", "text", (col) => col.notNull().defaultTo("green")).execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").dropColumn("palette").execute();
+      },
+    },
   };
 }
 

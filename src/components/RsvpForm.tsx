@@ -4,6 +4,8 @@ import { useParams } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { formatDate } from "@/lib/client/format";
+import { showPalette } from "@/lib/client/theme";
+import type { Palette } from "@/lib/domain/enums";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
@@ -30,6 +32,8 @@ interface Invitation {
   answered: boolean;
   change_deadline: string | null;
   can_change: boolean;
+  /** The wedding's colours. */
+  palette: Palette;
   event?: EventDetails;
   /** The ceremonies this invitation's guests attend, then the party. */
   places?: InvitationPlace[];
@@ -158,6 +162,7 @@ export function RsvpForm() {
   useEffect(() => {
     request(token)
       .then((loaded) => {
+        showPalette(loaded.palette);
         setInvitation(loaded);
         // The party answer is "yes" when anyone on the invitation comes.
         if (loaded.answered) setStatus(loaded.guests.some((guest) => guest.rsvp_status === "yes") ? "yes" : "no");

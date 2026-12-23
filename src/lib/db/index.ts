@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { Kysely, PostgresDialect, SqliteDialect, sql } from "kysely";
-import { Migrator, type MigrationResultSet } from "kysely/migration";
+import { Migrator, type Migration, type MigrationResultSet } from "kysely/migration";
 
 import { resolveDatabaseConfig, type DatabaseConfig, type DialectName } from "./config";
 import { buildMigrations } from "./migrations";
@@ -60,10 +60,32 @@ export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
   });
 }
 
+/** The names of the migrations this database already has. */
+async function appliedMigrations(db: DB): Promise<string[]> {
+  try {
+    const { rows } = await sql<{ name: string }>`select name from kysely_migration`.execute(db);
+    return rows.map((row) => row.name);
+  } catch {
+    return []; // No migration table yet.
+  }
+}
+
+/**
+ * This build's migrations, plus an empty stand-in for each one the database
+ * has and this build doesn't know: another branch's preview ran it (previews
+ * share the database with production), and Kysely would refuse to run anything.
+ */
+async function knownMigrations(db: DB, dialect: DialectName): Promise<Record<string, Migration>> {
+  const others = (await appliedMigrations(db)).map((name) => [name, { up: async () => {} }] as const);
+  return { ...Object.fromEntries(others), ...buildMigrations(dialect) };
+}
+
 export async function migrateToLatest(db: DB, dialect: DialectName): Promise<MigrationResultSet> {
+  // Read before the migrator starts: it holds SQLite's only connection.
+  const migrations = await knownMigrations(db, dialect);
   const migrator = new Migrator({
     db,
-    provider: { getMigrations: async () => buildMigrations(dialect) },
+    provider: { getMigrations: async () => migrations },
     // Preview builds share the database with production, so a branch's
     // migration can run before one that sorts earlier: run whatever is missing.
     allowUnorderedMigrations: true,
@@ -76,13 +98,8 @@ export async function migrateToLatest(db: DB, dialect: DialectName): Promise<Mig
  * lock, so the usual case (nothing to do) never touches the migration lock.
  */
 async function isUpToDate(db: DB, dialect: DialectName): Promise<boolean> {
-  try {
-    const { rows } = await sql<{ name: string }>`select name from kysely_migration`.execute(db);
-    const applied = new Set(rows.map((row) => row.name));
-    return Object.keys(buildMigrations(dialect)).every((name) => applied.has(name));
-  } catch {
-    return false; // No migration table yet.
-  }
+  const applied = new Set(await appliedMigrations(db));
+  return Object.keys(buildMigrations(dialect)).every((name) => applied.has(name));
 }
 
 /**
