@@ -130,9 +130,6 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .expense-total-panel .eyebrow { color: var(--on-forest-accent); }
 .expense-total-panel strong { display: block; color: var(--on-forest); font: 40px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
 .expense-total-panel span { color: var(--on-forest-muted); font-size: 14px; }
-.currency-toggle { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-sm); background: color-mix(in srgb, var(--on-forest) 10%, transparent); }
-.currency-toggle button { min-width: 54px; min-height: 32px; border: 0; border-radius: var(--radius-xs); color: var(--sidebar-text); background: transparent; font-size: 13px; font-weight: 700; }
-.currency-toggle button[aria-checked="true"] { color: var(--forest); background: var(--lime); }
 
 /* Records table */
 .list-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }

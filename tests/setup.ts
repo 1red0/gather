@@ -53,6 +53,7 @@ beforeEach(async () => {
     "event_details",
     "room_features",
     "room_plan",
+    "exchange_rates",
     "audit_log",
     "throttle_events",
   ] as const) {

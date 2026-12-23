@@ -284,6 +284,14 @@ export interface OtherExpensesTable {
   notes: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
+/** RON per euro as published by BNR, one row per banking day. */
+export interface ExchangeRatesTable {
+  id: Generated<number>;
+  /** ISO date (YYYY-MM-DD). */
+  date: string;
+  rate: number;
+}
+
 export interface Database {
   guests: GuestsTable;
   tables: TablesTable;
@@ -301,6 +309,7 @@ export interface Database {
   throttle_events: ThrottleEventsTable;
   room_plan: RoomPlanTable;
   room_features: RoomFeaturesTable;
+  exchange_rates: ExchangeRatesTable;
 }
 
 export type GuestRow = Selectable<GuestsTable>;

@@ -9,6 +9,7 @@ import { resource, type ResourceKey } from "@/lib/client/resources";
 import { loadPalette } from "@/lib/client/wedding-palette";
 import { t } from "@/lib/i18n";
 
+import { CurrencySwitch } from "./CurrencySwitch";
 import { IconLibrary, NavIcon } from "./Icons";
 import { QuickSwitches } from "./QuickSwitches";
 import { PlannerProvider } from "./PlannerContext";
@@ -147,7 +148,9 @@ export function PlannerShell({ children }: { children: ReactNode }) {
                 </div>
               ))}
             </nav>
-            <QuickSwitches className="sidebar-switches" />
+            <QuickSwitches className="sidebar-switches">
+              <CurrencySwitch />
+            </QuickSwitches>
             <div className="sidebar-user">
               <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
               <span className="user-name">

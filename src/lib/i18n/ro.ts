@@ -463,7 +463,12 @@ export const ro: Record<string, string> = {
   Plan: "Planifică",
 
   // ---- Budget ----------------------------------------------------------------
-  "EUR/RON rate: 1 EUR = {rate} RON · Frankfurter · {date}": "Curs EUR/RON: 1 EUR = {rate} RON · Frankfurter · {date}",
+  "EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}": "Curs EUR/RON: 1 EUR = {rate} RON · {source} · {date}",
+  BNR: "BNR",
+  ECB: "BCE",
+  Currency: "Moneda",
+  "Romanian lei": "Lei românești",
+  Euro: "Euro",
   "Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.":
     "Cursul valutar nu este disponibil; se folosește 1 EUR = {rate} RON.",
   "ESTIMATED TOTAL": "TOTAL ESTIMAT",

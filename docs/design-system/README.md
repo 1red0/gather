@@ -10,7 +10,7 @@ This system is extracted from the app's code (`src/app/globals.css`, the compone
 - **Plain verbs, sentence case.** Buttons start with the verb ("Salvează", "Așază aici", "Exportă PDF"). No exclamation marks, no emoji, no jargon.
 - **Say what happens next.** Empty states and errors tell the person what to do ("Completează câmpurile marcate cu roșu."), not that something failed.
 - **Undo over confirm.** Changes are recorded in the history; a toast offers "Anulează" rather than an "Are you sure?" for most actions.
-- **Numbers are first-class.** Counts, seats and money use tabular numerals; money is shown in EUR or RON with a toggle.
+- **Numbers are first-class.** Counts, seats and money use tabular numerals; money is shown in RON or EUR, chosen with the switch in the menu.
 - **Eyebrows are uppercase**, short, and name the section ("BUGET", "INVITAȚI").
 
 ## Visual foundations
