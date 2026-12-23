@@ -29,9 +29,10 @@ function useRateOf(day: string | null): ExchangeRate | null | undefined {
   useEffect(() => {
     if (!day) return;
     let cancelled = false;
-    api<ExchangeRate | null>(`/api/v1/exchange-rate?date=${day}`)
-      .catch(() => null)
-      .then((rate) => !cancelled && setFound({ day, rate }));
+    const show = (rate: ExchangeRate | null) => {
+      if (!cancelled) setFound({ day, rate });
+    };
+    api<ExchangeRate | null>(`/api/v1/exchange-rate?date=${day}`).then(show, () => show(null));
     return () => {
       cancelled = true;
     };
