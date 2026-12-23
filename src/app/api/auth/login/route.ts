@@ -5,6 +5,7 @@ import { authenticate } from "@/lib/auth/users";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { HttpError, readJson, respond } from "@/lib/http";
+import { getPalette } from "@/lib/services/event";
 
 const loginSchema = z.strictObject({
   username: z.string().max(256),
@@ -29,7 +30,8 @@ export function POST(request: Request) {
       }
       const { token, expiresAt } = await createSession(db, user.id);
       await setSessionCookie(token, expiresAt);
-      return user;
+      // The wedding's colours come along, so the first page after signing in already has them.
+      return { ...user, palette: await getPalette(db) };
     },
     { public: true },
   );
