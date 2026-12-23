@@ -18,10 +18,16 @@ import { t, tn } from "@/lib/i18n";
 import { venueFees, type ExpenseReport, type GiftSummary, type PaymentReport } from "./expenses";
 import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
 
-export interface ExpensesPdfInput {
+/** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
+interface Figures {
   report: ExpenseReport;
   payments: PaymentReport;
   gifts: GiftSummary;
+}
+
+export interface ExpensesPdfInput extends Figures {
+  /** The same figures for the other currency: items with a rate of their own convert at that rate. */
+  inOther: Figures;
   /** The chosen currency: every amount is shown in it, with its equivalent in the other one. */
   currency: Currency;
   /** RON for one euro. */
@@ -46,6 +52,8 @@ interface Column {
 /** An amount held in RON, printed in the chosen currency with the other one below it. */
 interface MoneyCell {
   ron: number;
+  /** The amount to convert for the other currency. */
+  otherRon: number;
 }
 type Cell = string | MoneyCell;
 
@@ -114,7 +122,7 @@ class BudgetLayout {
         const cell = cells[index];
         if (typeof cell !== "string") {
           // The other currency, smaller and lighter, under the main amount.
-          const other = this.other(cell.ron);
+          const other = this.other(cell.otherRon);
           w.page.drawText(other, {
             x: place(index, other, w.regular, subSize),
             y: w.y - pad - size + 1 - lineHeight - 1,
@@ -141,7 +149,7 @@ class BudgetLayout {
   }
 
   /** Label/value boxes, two per row: the chosen currency large, the other beside it. */
-  metrics(items: Array<{ label: string; ron: number; note?: string }>) {
+  metrics(items: Array<{ label: string; note?: string } & MoneyCell>) {
     const w = this.w;
     const gap = 10;
     const width = (CONTENT_WIDTH - gap) / 2;
@@ -156,7 +164,7 @@ class BudgetLayout {
         const main = this.main(item.ron);
         w.text(main, x + 10, 14, { font: w.bold, top: w.y - 18 });
         const mainWidth = w.bold.widthOfTextAtSize(main, 14);
-        w.text(`≈ ${this.other(item.ron)}`, x + 10 + mainWidth + 8, 9.5, { color: COLORS.clay, top: w.y - 22.5 });
+        w.text(`≈ ${this.other(item.otherRon)}`, x + 10 + mainWidth + 8, 9.5, { color: COLORS.clay, top: w.y - 22.5 });
         if (item.note) {
           const note = w.wrap(item.note, w.regular, 7, width - 20)[0];
           w.text(note, x + 10, 7, { color: COLORS.muted, top: w.y - 37 });
@@ -169,8 +177,10 @@ class BudgetLayout {
 
 /** The PDF file's bytes. */
 export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
-  const { report, payments, gifts } = input;
-  const money = (ron: number): MoneyCell => ({ ron });
+  const { report, payments, gifts, inOther } = input;
+  const money = (ron: number, otherRon: number): MoneyCell => ({ ron, otherRon });
+  /** A figure read from both sets. */
+  const both = (read: (figures: Figures) => number) => money(read(input), read(inOther));
   const title = t("Wedding budget");
   const w = await createPdf(title, fonts);
   const budget = new BudgetLayout(w, input.currency, input.ronPerEur);
@@ -193,21 +203,21 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
 
   // Totals
   budget.metrics([
-    { label: t("Estimated total"), ron: report.total, note: t("Known costs only; unpriced items are excluded.") },
-    { label: t("Paid so far"), ron: payments.totalPaid, note: t("Deposits and payments entered on vendors") },
-    { label: t("Still to pay"), ron: payments.totalRemaining, note: t("Priced items only") },
+    { label: t("Estimated total"), ...both((figures) => figures.report.total), note: t("Known costs only; unpriced items are excluded.") },
+    { label: t("Paid so far"), ...both((figures) => figures.payments.totalPaid), note: t("Deposits and payments entered on vendors") },
+    { label: t("Still to pay"), ...both((figures) => figures.payments.totalRemaining), note: t("Priced items only") },
     {
       label: t("Gifts received"),
-      ron: gifts.total,
+      ...both((figures) => figures.gifts.total),
       note: tn(gifts.givers, "{n} guest with a gift recorded", "{n} guests with a gift recorded"),
     },
     {
       label: t("Gifts minus costs"),
-      ron: gifts.balance,
+      ...both((figures) => figures.gifts.balance),
       note:
         gifts.costPerGuest == null
           ? t("No confirmed guests yet")
-          : t("{amount} per confirmed guest", { amount: `${budget.main(gifts.costPerGuest)} (${budget.other(gifts.costPerGuest)})` }),
+          : t("{amount} per confirmed guest", { amount: `${budget.main(gifts.costPerGuest)} (${budget.other(inOther.gifts.costPerGuest ?? 0)})` }),
     },
   ]);
 
@@ -222,7 +232,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
     ],
     report.venues.length
       ? [
-          ...report.venues.map(({ venue, type, cost }) => ({
+          ...report.venues.map(({ venue, type, cost }, index) => ({
             cells: [
               clean(venue.name),
               choiceLabel("venue_type", type),
@@ -231,12 +241,12 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
                 : venueFees(venue).length
                   ? tn(venueFees(venue).length, "{n} fee", "{n} fees")
                   : t("No fees"),
-              cost == null ? t("Not priced") : money(cost),
+              cost == null ? t("Not priced") : money(cost, inOther.report.venues[index].cost ?? 0),
             ],
             muted: cost == null,
           })),
           {
-            cells: [t("Total"), "", "", money(report.venues.reduce((sum, { cost }) => sum + (cost ?? 0), 0))],
+            cells: [t("Total"), "", "", both((figures) => figures.report.venues.reduce((sum, { cost }) => sum + (cost ?? 0), 0))],
             bold: true,
           },
         ]
@@ -254,8 +264,8 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
       { header: t("Estimate"), width: 0.25, align: "right" },
     ],
     [
-      ...report.categories.map((category) => ({ cells: [t(category.name), share(category.amount), money(category.amount)] })),
-      { cells: [t("Total"), report.total > 0 ? "100%" : "—", money(report.total)], bold: true },
+      ...report.categories.map((category, index) => ({ cells: [t(category.name), share(category.amount), money(category.amount, inOther.report.categories[index].amount)] })),
+      { cells: [t("Total"), report.total > 0 ? "100%" : "—", both((figures) => figures.report.total)], bold: true },
     ],
     "",
   );
@@ -273,23 +283,27 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
     ],
     payments.lines.length
       ? [
-          ...payments.lines.map((line) => ({
-            cells: [
-              clean(line.item),
-              line.subcategory ? `${t(line.category)} · ${clean(line.subcategory)}` : t(line.category),
-              line.status === "paid"
-                ? t("Paid")
-                : [line.status === "partial" ? t("Partly paid") : null, line.due_date ? formatDate(line.due_date) : t("No date")]
-                    .filter(Boolean)
-                    .join(" · "),
-              line.cost == null ? t("Not priced") : money(line.cost),
-              money(line.paid),
-              line.remaining == null ? "—" : money(line.remaining),
-            ],
-            muted: line.status === "paid",
-          })),
+          ...payments.lines.map((line) => {
+            // Matched by item: a rounded cent can settle an item in one currency only, and settled items sort last.
+            const other = inOther.payments.lines.find(({ resource, id }) => resource === line.resource && id === line.id) ?? line;
+            return {
+              cells: [
+                [clean(line.item), ...line.rates].join(" · "),
+                line.subcategory ? `${t(line.category)} · ${clean(line.subcategory)}` : t(line.category),
+                line.status === "paid"
+                  ? t("Paid")
+                  : [line.status === "partial" ? t("Partly paid") : null, line.due_date ? formatDate(line.due_date) : t("No date")]
+                      .filter(Boolean)
+                      .join(" · "),
+                line.cost == null ? t("Not priced") : money(line.cost, other.cost ?? 0),
+                money(line.paid, other.paid),
+                line.remaining == null ? "—" : money(line.remaining, other.remaining ?? 0),
+              ],
+              muted: line.status === "paid",
+            };
+          }),
           {
-            cells: [t("Total"), "", "", money(report.total), money(payments.totalPaid), money(payments.totalRemaining)],
+            cells: [t("Total"), "", "", both((figures) => figures.report.total), both((figures) => figures.payments.totalPaid), both((figures) => figures.payments.totalRemaining)],
             bold: true,
           },
         ]
@@ -308,11 +322,11 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
     ],
     report.rows.length
       ? [
-          ...report.rows.map((row) => ({
-            cells: [row.subcategory ? `${t(row.category)} · ${clean(row.subcategory)}` : t(row.category), clean(row.item), clean(row.basis), row.amount == null ? t("Not priced") : money(row.amount)],
+          ...report.rows.map((row, index) => ({
+            cells: [row.subcategory ? `${t(row.category)} · ${clean(row.subcategory)}` : t(row.category), clean(row.item), clean(row.basis), row.amount == null ? t("Not priced") : money(row.amount, inOther.report.rows[index].amount ?? 0)],
             muted: row.amount == null,
           })),
-          { cells: [t("Total"), "", "", money(report.total)], bold: true },
+          { cells: [t("Total"), "", "", both((figures) => figures.report.total)], bold: true },
         ]
       : [],
     t("No priced items yet. Add prices to attire, decor, entertainment, or photo + video records."),

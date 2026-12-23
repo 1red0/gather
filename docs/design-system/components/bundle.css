@@ -61,6 +61,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .form-field input, .form-field select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); outline: 0; color: var(--ink); background: var(--surface); font-size: 15px; }
 .form-field input:focus, .form-field select:focus { border-color: var(--line-focus); box-shadow: var(--focus-glow); }
 .form-field input:disabled { border-color: var(--line); color: var(--muted); background: var(--soft); cursor: not-allowed; }
+.rate-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; }
+.rate-value { display: block; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .payment-rows { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
 .payment-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) 88px minmax(0, 1.4fr) 36px; align-items: center; gap: 8px; }
 .payment-worth { grid-column: 1 / -1; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }

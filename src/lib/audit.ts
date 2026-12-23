@@ -103,6 +103,21 @@ export async function snapshot(db: Executor, refs: Array<RowRef | null | undefin
 
 const sameRow = (left: Row | null, right: Row | null) => JSON.stringify(left) === JSON.stringify(right);
 
+/**
+ * Whether a row is still as a history entry left it. Columns added to its
+ * table since then don't count while they are empty, nor does a BNR rate that
+ * was only found after the change was saved.
+ */
+function unchangedSince(now: Row | null, then: Row | null): boolean {
+  if (!now || !then) return now === then;
+  const compared = { ...now };
+  for (const [field, value] of Object.entries(now)) {
+    if (!(field in then) && value === null) delete compared[field];
+    if ((field === "rate" || field === "rest_rate") && field in then && then[field] === null) compared[field] = null;
+  }
+  return sameRow(compared, then);
+}
+
 export interface ChangeInput {
   action: "create" | "update" | "delete" | "undo";
   entity: string;
@@ -282,7 +297,7 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
     entry.after = entry.after.filter(kept);
   }
   const expected = new Map(entry.after.map((snap) => [refKey(snap), snap.row]));
-  if (current.some((snap) => !sameRow(snap.row, expected.get(refKey(snap)) ?? null))) {
+  if (current.some((snap) => !unchangedSince(snap.row, expected.get(refKey(snap)) ?? null))) {
     throw new HttpError(409, "These records were changed again afterwards. Revert the later changes first.");
   }
 

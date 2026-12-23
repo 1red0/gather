@@ -81,9 +81,17 @@ const currencyField: FieldConfig = {
   hint: "The currency you owe them in. Prices are typed in it.",
 };
 
+/** Which day's rate converts it between RON and EUR (RateEditor); follows the currency. */
+const rateField: FieldConfig = {
+  name: "rate_on",
+  label: "Exchange rate",
+  hint: "Used to show the price in the other currency. Payments keep the rate of their own day.",
+};
+
 /** What has been paid to a vendor, and when the rest is due. */
 const paymentFields: FieldConfig[] = [
   { name: "payments", label: "Payments", wide: true, hint: "Each payment counts at the BNR rate of its day, so what is left to pay doesn't move with the rate." },
+  { name: "rest_rate_on", label: "Exchange rate for what is left to pay" },
   { name: "due_date", label: "Next payment due", kind: "date" },
 ];
 
@@ -267,6 +275,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "contact_website", label: "Website", kind: "url", wide: true },
       { name: "capacity", label: "Guest capacity", kind: "number", integer: true },
       currencyField,
+      rateField,
       { name: "price_menu_standard", label: "Standard menu price", kind: "number", step: "0.01", money: true },
       { name: "price_menu_vegetarian", label: "Vegetarian menu price", kind: "number", step: "0.01", money: true, hint: "Empty: counted at the standard menu price" },
       { name: "price_menu_child", label: "Children's menu price", kind: "number", step: "0.01", money: true, hint: "Empty: children are counted at the standard menu price" },
@@ -321,6 +330,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "attire_type", label: "For", kind: "select", choices: enumChoices.attire_type, required: true },
       { name: "description", label: "Details", wide: true, hint: "Optional, such as the shop, model or colour. Leave empty if the category says it all." },
       currencyField,
+      rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       ...paymentFields,
       notesField,
@@ -355,6 +365,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "quantity", label: "Quantity", kind: "number", integer: true },
       currencyField,
+      rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       ...paymentFields,
       notesField,
@@ -388,6 +399,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "description", label: "Description", kind: "textarea", wide: true },
       ...teamMenuFields,
       currencyField,
+      rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       ...paymentFields,
       notesField,
@@ -424,6 +436,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "contact_website", label: "Website", kind: "url", wide: true },
       ...teamMenuFields,
       currencyField,
+      rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       ...paymentFields,
       notesField,
@@ -456,6 +469,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       { name: "category", label: "Category", kind: "select", choices: enumChoices.other_expense_category, default: "other", required: true },
       { name: "name", label: "Details", hint: "Optional, such as the shop or what exactly. Leave empty if the category says it all." },
       currencyField,
+      rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       ...paymentFields,

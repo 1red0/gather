@@ -11,7 +11,7 @@ import { choiceLabel, paidTableOf, type ResourceKey } from "@/lib/client/resourc
 import { describePeople } from "@/lib/client/seating";
 import { sortItems } from "@/lib/client/sort";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
-import { FALLBACK_RATE } from "@/lib/domain/currency";
+import { FALLBACK_RATE, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { longDate, PlaceIcon, type EventDetails } from "./EventInfo";
@@ -42,17 +42,18 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
         // Only for the header; the export works without it.
         api<EventDetails>("/api/v1/event").catch(() => null),
       ]);
-      const priced = dataInRon(data, exchangeRate.rate);
-      const report = buildExpenseReport(priced, formatMoney);
-      const payments = buildPaymentReport(priced, report);
+      const figuresIn = (shown: Currency) => {
+        const priced = dataInRon(data, exchangeRate.rate, shown);
+        const report = buildExpenseReport(priced, formatMoney);
+        return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report) };
+      };
       const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
       const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
         .filter(Boolean)
         .join(" ");
       await downloadExpensesPdf({
-        report,
-        payments,
-        gifts: buildGiftSummary(data, report),
+        ...figuresIn(currency),
+        inOther: figuresIn(currency === "RON" ? "EUR" : "RON"),
         currency,
         ronPerEur: exchangeRate.rate,
         rateNote: rateNote(exchangeRate),
@@ -78,9 +79,9 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
 }
 
 function ExpensesContent({ data }: { data: PlannerData }) {
-  const { formatMoney, exchangeRate } = usePlanner();
+  const { currency, formatMoney, exchangeRate } = usePlanner();
   const { files } = useAttachments();
-  const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate);
+  const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate, currency);
   const report = buildExpenseReport(priced, formatMoney);
   const payments = buildPaymentReport(priced, report);
   const gifts = buildGiftSummary(data, report);
@@ -196,6 +197,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
                         <Link className="item-link" href={`/${line.resource}`}>
                           <small>{t(line.category)}{line.subcategory && ` · ${line.subcategory}`}</small>
                           {line.item}
+                          {line.rates.map((rate) => <small key={rate} className="rate-value">{rate}</small>)}
                         </Link>
                         <FilesBadge files={files} table={paidTableOf(line.resource as ResourceKey)!} id={line.id} />
                       </td>
@@ -256,11 +258,11 @@ function ExpensesContent({ data }: { data: PlannerData }) {
               <h2>{t("Estimate basis")}</h2>
             </div>
           </div>
-          <p>{t("Prices are in each item's own currency, and those in EUR are added at today's rate. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
+          <p>{t("Prices are in each item's own currency, and those in EUR are added at today's rate, or at the rate of the day chosen for the item. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
           <p>{t("The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fees.")}</p>
           <p>{t("Team menus entered on entertainment and photo + video vendors are added to the restaurant's bill, at its vendor team menu price or, when that is empty, its standard and vegetarian rates.")}</p>
           <p>{t("Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.")}</p>
-          <p>{t("A payment counts at the BNR rate of the day it was made. Totals and what is left to pay are shown at today's rate, which is above.")}</p>
+          <p>{t("A payment counts at the BNR rate of the day it was made. Costs and what is left to pay are shown at today's rate, which is above, or at the rates chosen for the item.")}</p>
         </section>
       </div>
 

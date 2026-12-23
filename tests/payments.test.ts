@@ -11,10 +11,11 @@ import { Migrator } from "kysely/migration";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
-import { dataInRon, paidInItemCurrency } from "@/lib/client/item-money";
+import { dataInRon, paidIn } from "@/lib/client/item-money";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { shouldAutoMigrate } from "@/lib/db";
 import { todayInRomania } from "@/lib/domain/dates";
+import type { Currency } from "@/lib/domain/currency";
 import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
@@ -121,6 +122,55 @@ describe("payments on an item", () => {
   });
 });
 
+describe("the exchange rate chosen for an item", () => {
+  it("is BNR's of that day and stays put; without a day the item follows today's", async () => {
+    const photo = await add({ price: 1000, currency: "EUR", rate_on: "2026-12-01" });
+    expect(photo).toMatchObject({ rate_on: "2026-12-01", rate: 5, rest_rate_on: null, rest_rate: null });
+
+    bnr.rates["2026-12-01"] = 9;
+    expect((await edit(photo.id, { price: 1100, rate_on: "2026-12-01" })).body).toMatchObject({ price: 1100, rate: 5 });
+    expect((await edit(photo.id, { price: 1200 })).body).toMatchObject({ rate_on: "2026-12-01", rate: 5 });
+    // What is left to pay can have another day's rate, or today's.
+    expect((await edit(photo.id, { rest_rate_on: "2026-12-02" })).body).toMatchObject({ rate: 5, rest_rate_on: "2026-12-02", rest_rate: 5.1 });
+    expect((await edit(photo.id, { rest_rate_on: "today" })).body).toMatchObject({ rate: 5, rest_rate_on: "today", rest_rate: null });
+    expect((await edit(photo.id, { rate_on: null, rest_rate_on: null })).body).toMatchObject({ rate_on: null, rate: null, rest_rate_on: null });
+
+    expect((await undoLatest()).status).toBe(200);
+    expect(await read(photo.id)).toMatchObject({ rate_on: "2026-12-01", rate: 5, rest_rate_on: "today" });
+  });
+
+  it("refuses a future day, something that isn't a day, and a rate of one's own making", async () => {
+    const photo = await add({ price: 1000 });
+    for (const body of [{ rate_on: "2999-01-01" }, { rest_rate_on: "2999-01-01" }, { rate_on: "today" }, { rest_rate_on: "tomorrow" }, { rate: 4 }]) {
+      expect((await edit(photo.id, body)).status, JSON.stringify(body)).toBe(422);
+    }
+  });
+
+  it("is found later when BNR couldn't be reached, and the change can still be undone", async () => {
+    const photo = await add({ price: 1000, rate_on: "2026-12-03", rest_rate_on: "2026-12-04" });
+    expect(photo).toMatchObject({ rate: null, rest_rate: null });
+    bnr.rates = { "2026-12-03": 5.2, "2026-12-04": 5.3 };
+    expect((await call("overview", "GET")).body.attires[0]).toMatchObject({ rate: 5.2, rest_rate: 5.3 });
+    bnr.rates = {};
+    expect(await read(photo.id)).toMatchObject({ rate: 5.2, rest_rate: 5.3 });
+    expect((await undoLatest()).status).toBe(200);
+    expect((await call("overview", "GET")).body.attires).toEqual([]);
+  });
+
+  it("doesn't get in the way of undoing a change made before items had one", async () => {
+    const photo = await add({ price: 1000 });
+    await edit(photo.id, { price: 1500 });
+    const { getDb } = await import("@/lib/db");
+    const db = await getDb();
+    const entry = await db.selectFrom("audit_log").selectAll().orderBy("id", "desc").executeTakeFirstOrThrow();
+    const asBefore = (rows: string) =>
+      JSON.stringify(JSON.parse(rows, (key, value) => (["rate_on", "rate", "rest_rate_on", "rest_rate"].includes(key) ? undefined : value)));
+    await db.updateTable("audit_log").set({ before_rows: asBefore(entry.before_rows), after_rows: asBefore(entry.after_rows) }).where("id", "=", entry.id).execute();
+    expect((await undoLatest()).status).toBe(200);
+    expect((await read(photo.id)).price).toBe(1000);
+  });
+});
+
 describe("paid and left to pay", () => {
   beforeAll(() => setCurrentLang("en"));
   afterAll(() => setCurrentLang(DEFAULT_LANG));
@@ -128,8 +178,8 @@ describe("paid and left to pay", () => {
   const paid = (amount: number, currency: "RON" | "EUR", rate: number | null) => ({ paid_on: "2026-12-01", amount, currency, rate, note: null });
   const planner = (records: Partial<PlannerData>) =>
     ({ guests: [], tables: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [], "other-expenses": [], tasks: [], ...records }) as PlannerData;
-  const reports = (records: Partial<PlannerData>, today: number) => {
-    const data = dataInRon(planner(records), today);
+  const reports = (records: Partial<PlannerData>, today: number, shown: Currency = "RON") => {
+    const data = dataInRon(planner(records), today, shown);
     const report = buildExpenseReport(data, (value) => value.toFixed(2));
     return { report, payments: buildPaymentReport(data, report) };
   };
@@ -159,7 +209,7 @@ describe("paid and left to pay", () => {
       5.2,
     );
     expect(report.total).toBeCloseTo(1000 + 520, 6);
-    expect(payments.totalPaid).toBeCloseTo(400 + 104, 6);
+    expect(payments.totalPaid).toBeCloseTo(400 + 98, 6); // the 20 EUR at their own day's 4.9
     expect(payments.totalRemaining).toBeCloseTo(600 + 416, 6);
   });
 
@@ -183,8 +233,42 @@ describe("paid and left to pay", () => {
     expect(line).toMatchObject({ status: "paid", remaining: 0 });
   });
 
+  // What formatMoney writes: RON as they are, euros at today's rate.
+  const written = (ron: number | null, today: number, shown: Currency) => (shown === "EUR" ? ron! / today : ron!);
+
+  it.each([
+    // Contract signed at 5.00, 500 EUR paid at 5.10, today 5.30.
+    { name: "the item's own by default", rest: {}, ron: 2500, eur: 500 },
+    { name: "today's", rest: { rest_rate_on: "today" }, ron: 2650, eur: 500 },
+    { name: "another day's", rest: { rest_rate_on: "2026-12-02", rest_rate: 5.2 }, ron: 2600, eur: 500 },
+  ])("an item in EUR with a rate of its own; the rest at $name", ({ rest, ron, eur }) => {
+    const item = dress({ price: 1000, currency: "EUR", rate_on: "2026-12-01", rate: 5, ...rest, payments: [paid(2550, "RON", 5.1)] });
+    for (const [shown, cost, paidSoFar, left] of [["RON", 5000, 2550, ron], ["EUR", 1000, 500, eur]] as const) {
+      const { report, payments } = reports({ attires: [item] }, 5.3, shown);
+      expect(written(report.total, 5.3, shown)).toBeCloseTo(cost, 6);
+      expect(written(payments.totalPaid, 5.3, shown)).toBeCloseTo(paidSoFar, 6);
+      expect(written(payments.totalRemaining, 5.3, shown)).toBeCloseTo(left, 6);
+    }
+  });
+
+  it("an item in RON with a rate of its own changes only its euros", () => {
+    const item = dress({ price: 5000, currency: "RON", rate_on: "2026-12-01", rate: 5, payments: [paid(1000, "RON", 5.1)] });
+    for (const [shown, cost, left] of [["RON", 5000, 4000], ["EUR", 1000, 800]] as const) {
+      const { report, payments } = reports({ attires: [item] }, 5.3, shown);
+      expect(written(report.total, 5.3, shown)).toBeCloseTo(cost, 6);
+      expect(written(payments.totalRemaining, 5.3, shown)).toBeCloseTo(left, 6);
+    }
+  });
+
+  it("an item that follows today's rate can still fix the rate of what is left", () => {
+    const item = dress({ price: 1000, currency: "EUR", rest_rate_on: "2026-12-01", rest_rate: 5, payments: [] });
+    const { report, payments } = reports({ attires: [item] }, 5.3);
+    expect(report.total).toBeCloseTo(5300, 6);
+    expect(payments.totalRemaining).toBeCloseTo(5000, 6);
+  });
+
   it("uses today's rate for a payment whose own isn't known yet", () => {
-    expect(paidInItemCurrency(dress({ currency: "EUR", payments: [paid(520, "RON", null)] }), 5.2)).toBeCloseTo(100, 9);
+    expect(paidIn(dress({ currency: "EUR", payments: [paid(520, "RON", null)] }), "EUR", 5.2)).toBeCloseTo(100, 9);
   });
 });
 

@@ -33,7 +33,7 @@ function Metric({ label, value, detail, accent = "" }: { label: string; value: n
 }
 
 function DashboardContent({ data }: { data: PlannerData }) {
-  const { formatMoney, exchangeRate } = usePlanner();
+  const { currency, formatMoney, exchangeRate } = usePlanner();
   const { guests, tables } = data;
   const confirmed = guests.filter((guest) => guest.rsvp_status === "yes");
   const declined = guests.filter((guest) => guest.rsvp_status === "no");
@@ -49,7 +49,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const coming = countPeople(confirmed);
   const notComing = countPeople(declined);
   const notReplied = countPeople(awaiting);
-  const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate);
+  const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate, currency);
   const report = buildExpenseReport(priced, formatMoney);
   const maxCost = Math.max(1, ...report.categories.map((category) => category.amount));
   const yesShare = everyone.total ? (coming.total / everyone.total) * 100 : 0;

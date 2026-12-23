@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { ApiRecord } from "@/lib/client/api";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { buildExpensesPdf, type ExpensesPdfInput } from "@/lib/client/expenses-pdf";
+import { dataInRon } from "@/lib/client/item-money";
 import type { Currency } from "@/lib/domain/currency";
 import { setCurrentLang } from "@/lib/i18n";
 
@@ -63,10 +64,10 @@ const eurText = (ron: number) => plain(eur.format(ron / RATE));
 
 function input(data: PlannerData, currency: Currency = "RON"): ExpensesPdfInput {
   const report = buildExpenseReport(data, formatRon);
+  const figures = { report, payments: buildPaymentReport(data, report), gifts: buildGiftSummary(data, report) };
   return {
-    report,
-    payments: buildPaymentReport(data, report),
-    gifts: buildGiftSummary(data, report),
+    ...figures,
+    inOther: figures,
     currency,
     ronPerEur: RATE,
     rateNote: "Curs EUR/RON: 1 EUR = 5 RON",
@@ -183,6 +184,24 @@ describe("budget PDF", () => {
     const photo = text.indexOf(eurText(3000));
     expect(photo).toBeGreaterThan(-1);
     expect(text.slice(photo, photo + 60)).toContain(ronText(3000));
+  });
+
+  it("converts an item with a rate of its own at that rate, and says which", async () => {
+    setCurrentLang("en");
+    const photo = record({ id: 1, type: "photo", description: "Fotograf", currency: "EUR", price: 1000, rate_on: "2026-06-10", rate: 4.8, rest_rate_on: "today", payments: [] });
+    const data = plannerData({ guests: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [photo] });
+    const figures = (shown: Currency) => {
+      const priced = dataInRon(data, RATE, shown);
+      const report = buildExpenseReport(priced, formatRon);
+      return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report) };
+    };
+    const text = (await pageTexts(await buildExpensesPdf({ ...input(data), ...figures("RON"), inOther: figures("EUR") }, fonts))).join("\n");
+    // 1,000 EUR in both: 4,800 RON as a cost, 5,000 RON left to pay today.
+    expect(text).toContain(ronText(4800));
+    expect(text).toContain(`≈ ${plain(eur.format(1000))}`);
+    expect(text).not.toContain(plain(eur.format(960)));
+    expect(text).toContain(ronText(5000));
+    expect(text.replace(/\s+/g, " ")).toContain("4.8000 RON");
   });
 
   it("works with no venue and no data at all", async () => {
