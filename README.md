@@ -1,14 +1,17 @@
 # Gather: wedding planner
 
-<!-- Badges read their values live (GitHub Actions, SonarQube Cloud, the latest
-release, package.json on main), so they never need editing when versions
-change. TypeScript is installed under an alias (@typescript/native), so its
-badge pulls the version out of that line with a regex. -->
+<!-- Don't edit the badges when versions change. The release PR writes the new
+version into the release badge (release-please-config.json); the others read
+their values live (GitHub Actions, SonarQube Cloud, package.json on main).
+Keep the release badge in the static/v1 form: in the badge/release-v1.2.3-blue
+form, release-please takes "-blue" for part of the version. TypeScript is
+installed under an alias (@typescript/native), so its badge pulls the version
+out of that line with a regex. -->
 [![CI](https://github.com/1red0/gather/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/1red0/gather/actions/workflows/ci.yml?query=branch%3Amain)
 [![Release](https://github.com/1red0/gather/actions/workflows/release.yml/badge.svg)](https://github.com/1red0/gather/actions/workflows/release.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=1red0_gather)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=coverage)](https://sonarcloud.io/component_measures?id=1red0_gather&metric=coverage)
-[![Latest release](https://img.shields.io/github/v/release/1red0/gather?label=release)](https://github.com/1red0/gather/releases/latest)
+[![Latest release](https://img.shields.io/static/v1?label=release&message=v1.18.0&color=blue)](https://github.com/1red0/gather/releases/latest) <!-- x-release-please-version -->
 [![Deployed on Vercel](https://img.shields.io/badge/Deployed-Vercel-black?logo=vercel)](https://gather-wp.vercel.app)
 
 [![Next.js](https://img.shields.io/github/package-json/dependency-version/1red0/gather/next?label=Next.js&logo=nextdotjs&color=black)](https://nextjs.org/)
