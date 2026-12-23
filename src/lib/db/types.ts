@@ -10,6 +10,7 @@ import type {
   OtherExpenseCategory,
   PaidTable,
   ReceiptAccess,
+  UserRole,
   Palette,
   GuestSide,
   GuestType,
@@ -222,13 +223,13 @@ export interface UsersTable {
   locked_until: Millis | null;
   created_at: Millis;
   last_login_at: Millis | null;
-  /** "editor" (full access) or "viewer" (sees everything, changes nothing). */
+  /** See USER_ROLES. */
   role: ColumnType<UserRole, UserRole | undefined, UserRole>;
   /** What this account may do with receipts; nothing unless it is given. */
   receipts: ColumnType<ReceiptAccess, ReceiptAccess | undefined, ReceiptAccess>;
+  /** Set while the password is a temporary one someone else made: when it stops working. Null once the person chose their own. */
+  temp_password_expires_at: ColumnType<number | string | null, number | null | undefined, number | null>;
 }
-
-export type UserRole = "editor" | "viewer";
 
 export interface SessionsTable {
   /** SHA-256 (hex) of the session token held in the cookie. */

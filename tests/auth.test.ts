@@ -49,7 +49,7 @@ describe("sessions", () => {
     await signIn();
     const token = cookieJar.get(SESSION_COOKIE);
     expect(token).toBeTruthy();
-    expect((await call(r.me, "GET")).body).toEqual({ id: expect.any(Number), username: TEST_USER.username, role: "editor", receipts: "manage" });
+    expect((await call(r.me, "GET")).body).toEqual({ id: expect.any(Number), username: TEST_USER.username, role: "admin", receipts: "manage" });
     expect((await call(r.guests, "GET")).status).toBe(200);
 
     // Only a hash of the token is stored.

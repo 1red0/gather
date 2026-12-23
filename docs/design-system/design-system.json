@@ -76,6 +76,7 @@
     "menu-vegetarian.svg",
     "other.svg",
     "paperclip.svg",
+    "members.svg",
     "photo.svg",
     "pin.svg",
     "place-church.svg",
@@ -412,6 +413,12 @@
      "blob": "ef76b785bacb4f991e32d3e68357a206",
      "size": 295,
      "type": "image/svg+xml"
+    },
+    "members.svg": {
+     "name": "members.svg",
+     "blob": "2b751c6c2fcaaed97d8e25c10f9d39fe",
+     "size": 282,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -423,8 +430,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-23T09:30:00Z",
+  "at": "2026-12-23T10:00:00Z",
   "via": "GitHub · 1red0/gather (feature/expense-receipts)",
-  "note": "Attachments component, paperclip icon"
+  "note": "Members component and icon, checkbox field, menu links from 28px"
  }
 }

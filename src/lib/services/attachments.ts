@@ -6,6 +6,7 @@ import { audited, currentActor } from "@/lib/audit";
 import type { AttachmentsTable, Database } from "@/lib/db/types";
 import { ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES, type Attachment, type AttachmentType } from "@/lib/domain/attachments";
 import type { PaidTable, ReceiptAccess } from "@/lib/domain/enums";
+import { receiptsOf } from "@/lib/domain/members";
 import type { AttachmentInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/errors";
 import { firstBytes, getFileStore, type FileStore } from "@/lib/file-store";
@@ -42,7 +43,7 @@ export async function receiptAccess(db: Executor, userId: number | null): Promis
   if (userId === null) return "none";
   const user = await db.selectFrom("users").select(["receipts", "role"]).where("id", "=", userId).executeTakeFirst();
   if (!user) return "none";
-  return user.receipts === "manage" && user.role === "viewer" ? "see" : user.receipts;
+  return receiptsOf(user);
 }
 
 /** Throws 403 unless the signed-in account has this permission. The one place receipts are guarded. */

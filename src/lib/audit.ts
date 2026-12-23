@@ -18,6 +18,8 @@ export interface Actor {
   name: string;
   /** A view-only account (the godparents'): the database refuses its writes. */
   readOnly?: boolean;
+  /** May manage the accounts (services/members.ts). */
+  admin?: boolean;
 }
 
 const actorStorage = new AsyncLocalStorage<Actor>();

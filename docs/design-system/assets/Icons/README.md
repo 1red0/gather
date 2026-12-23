@@ -1,8 +1,8 @@
 # Icons
 
-53 line icons from the app (`src/components/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx`, `ThemeSwitch.tsx`): 24×24 viewBox, stroke 1.7, round caps and joins, no fill. In the app they are drawn in `currentColor`; these files are stroked in `forest` (#203a2f) so they show as images. Recolour by replacing the stroke, or use the paths inline with `stroke="currentColor"`.
+54 line icons from the app (`src/components/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx`, `ThemeSwitch.tsx`): 24×24 viewBox, stroke 1.7, round caps and joins, no fill. In the app they are drawn in `currentColor`; these files are stroked in `forest` (#203a2f) so they show as images. Recolour by replacing the stroke, or use the paths inline with `stroke="currentColor"`.
 
-- Navigation: dashboard, event, guests, tables, seating, venues, expenses, tasks, history, settings, menu.
+- Navigation: dashboard, event, guests, tables, seating, venues, expenses, tasks, history, members, settings, menu.
 - Budget categories: venues, attire, decor, entertainment, photo, other.
 - Other expenses: rings, invitations, beauty, transport, favors, documents.
 - Attire and decor items: dress, suit, shirt, shoes, accessories, jewelry, alterations, flowers, lighting, candles, textiles, tableware, furniture, backdrop, signage.

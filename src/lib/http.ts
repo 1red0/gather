@@ -4,6 +4,7 @@ import { z } from "zod";
 import { runAs, type Actor } from "./audit";
 import { HttpError } from "./errors";
 import { requireUser } from "./auth/session";
+import { CHOOSE_PASSWORD_MESSAGE } from "./domain/members";
 
 export { HttpError };
 
@@ -71,7 +72,8 @@ export async function respondWith(
     let actor: Actor = options.actor ?? { userId: null, name: "system" };
     if (!options.public) {
       const user = await requireUser();
-      actor = { userId: user.id, name: user.username, readOnly: user.role === "viewer" };
+      if (user.must_change_password) throw new HttpError(403, CHOOSE_PASSWORD_MESSAGE);
+      actor = { userId: user.id, name: user.username, readOnly: user.role === "viewer", admin: user.role === "admin" };
     }
     response = await runAs(actor, work);
   } catch (error) {

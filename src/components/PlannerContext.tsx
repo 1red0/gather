@@ -19,10 +19,14 @@ interface PlannerPreferences {
    * known: edit controls stay hidden. The server refuses their changes anyway.
    */
   canEdit: boolean;
+  /** May manage the accounts (Members page). */
+  isAdmin: boolean;
   /** What this account may do with receipts; "none" until it is known. */
   receipts: ReceiptAccess;
   /** The signed-in account's name; null until it is known. */
   username: string | null;
+  /** Asks the server again what this account may do. */
+  reloadAccount: () => void;
 }
 
 const PlannerContext = createContext<PlannerPreferences | null>(null);
@@ -34,7 +38,7 @@ export function rateNote({ rate, date, source }: ExchangeRate): string {
     : t("EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}", { rate: rate.toFixed(4), source: t(source), date: String(date) });
 }
 
-export function PlannerProvider({ children, canEdit, receipts, username }: { children: ReactNode; canEdit: boolean; receipts: ReceiptAccess; username: string | null }) {
+export function PlannerProvider({ children, canEdit, isAdmin, receipts, username, reloadAccount }: { children: ReactNode; canEdit: boolean; isAdmin: boolean; receipts: ReceiptAccess; username: string | null; reloadAccount: () => void }) {
   const currency = useSyncExternalStore(onCurrencyChoice, () => currencyChoice(document.cookie), () => DEFAULT_CURRENCY);
   const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null);
 
@@ -57,10 +61,12 @@ export function PlannerProvider({ children, canEdit, receipts, username }: { chi
         return formatRonIn(amount, currency, exchangeRate?.rate ?? FALLBACK_RATE.rate);
       },
       canEdit,
+      isAdmin,
       receipts,
       username,
+      reloadAccount,
     }),
-    [currency, exchangeRate, canEdit, receipts, username],
+    [currency, exchangeRate, canEdit, isAdmin, receipts, username, reloadAccount],
   );
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>;

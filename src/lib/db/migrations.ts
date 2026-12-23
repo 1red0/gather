@@ -801,6 +801,23 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.dropTable("attachments").ifExists().execute();
       },
     },
+
+    // Members managed from the app: temporary passwords, and the oldest account
+    // becomes the admin (one with full access, if there is any).
+    "2026_12_23_0005_members": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("users").addColumn("temp_password_expires_at", "bigint").execute();
+        const accounts = await db.selectFrom("users").select(["id", "role"]).orderBy("id").execute();
+        const oldest = accounts.find((account) => account.role === "editor") ?? accounts[0];
+        if (oldest) await db.updateTable("users").set({ role: "admin" }).where("id", "=", oldest.id).execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.updateTable("users").set({ role: "editor" }).where("role", "=", "admin").execute();
+        await db.schema.alterTable("users").dropColumn("temp_password_expires_at").execute();
+      },
+    },
   };
 }
 

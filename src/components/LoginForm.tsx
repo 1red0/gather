@@ -36,10 +36,10 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      const { palette } = await api<{ palette: Palette }>("/api/auth/login", { method: "POST", body: { username, password }, redirectOn401: false });
+      const { palette, must_change_password: temporary } = await api<{ palette: Palette; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password }, redirectOn401: false });
       showPalette(palette);
       // Full navigation so every page starts with the new session.
-      window.location.assign(safeNext());
+      window.location.assign(temporary ? "/new-password" : safeNext());
     } catch (loginError) {
       setError(tServer((loginError as Error).message));
       (form.elements.namedItem("password") as HTMLInputElement).value = "";

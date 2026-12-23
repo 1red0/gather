@@ -82,6 +82,25 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .attachment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .attachment-actions .link-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
 .files-badge { align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
+.checkbox-field { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
+.form-field.checkbox-field input { width: 18px; min-height: 0; height: 18px; margin: 0; padding: 0; accent-color: var(--forest-ink); }
+.checkbox-field > span { font-size: 14px; font-weight: 500; }
+.checkbox-field:has(input:disabled) { border-color: var(--line); color: var(--muted); background: var(--soft); cursor: not-allowed; }
+.form-field select:disabled { border-color: var(--line); color: var(--muted); background: var(--soft); opacity: 1; cursor: not-allowed; }
+/* Members: one row per account */
+.member-list { max-width: 960px; margin: 0; padding: 0; list-style: none; }
+.member { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 270px); align-items: start; gap: 14px 24px; padding: 18px 22px; }
+.member + .member { border-top: 1px solid var(--line); }
+.member-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.member-name strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.member-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.member-name .is-expired { color: var(--danger); }
+.member-receipts { display: grid; gap: 8px; }
+.member-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+@media (max-width: 900px) {
+  .member { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .member-actions { justify-content: flex-start; }
+}
 .form-field.is-invalid > span { color: var(--danger); }
 .form-field.is-invalid input { border-color: var(--danger-line-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent); }
 .field-hint { color: var(--muted); font-size: 12px; }

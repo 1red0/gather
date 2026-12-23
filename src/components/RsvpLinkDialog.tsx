@@ -10,7 +10,7 @@ import { useModalDialog } from "./useModalDialog";
  * Copies text right away, inside the tap that called it. Falls back to the old
  * select-and-copy command for browsers without the Clipboard API.
  */
-export async function copyText(text: string, input?: HTMLInputElement | null): Promise<boolean> {
+export async function copyText(text: string, input?: HTMLInputElement | HTMLTextAreaElement | null): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
     return true;

@@ -33,6 +33,13 @@ export const MAX_CHILDREN = 10;
 export const PAID_TABLES = ["venues", "attires", "decorations", "entertainments", "photo_videos", "other_expenses"] as const;
 export type PaidTable = (typeof PAID_TABLES)[number];
 
+/**
+ * "admin" does everything, and manages who has an account and what they may do;
+ * "editor" changes the whole plan; "viewer" sees it and changes nothing.
+ */
+export const USER_ROLES = ["admin", "editor", "viewer"] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
 /** What an account may do with receipts: nothing, open them, or also add and remove them. */
 export const RECEIPT_ACCESS = ["none", "see", "manage"] as const;
 export type ReceiptAccess = (typeof RECEIPT_ACCESS)[number];

@@ -1,9 +1,12 @@
+import { randomInt } from "node:crypto";
+
 import type { Selectable } from "kysely";
 import { z } from "zod";
 
 import type { DB } from "@/lib/db";
-import type { UserRole, UsersTable } from "@/lib/db/types";
-import { RECEIPT_ACCESS, type ReceiptAccess } from "@/lib/domain/enums";
+import type { UsersTable } from "@/lib/db/types";
+import { RECEIPT_ACCESS, USER_ROLES, type ReceiptAccess, type UserRole } from "@/lib/domain/enums";
+import { receiptsOf } from "@/lib/domain/members";
 import { HttpError } from "@/lib/errors";
 
 import { getDummyHash, hashPassword, needsRehash, verifyPassword } from "./password";
@@ -23,38 +26,53 @@ export const passwordSchema = z
   .min(10, "Password must be at least 10 characters")
   .max(256, "Password must be at most 256 characters");
 
-export const USER_ROLES: readonly UserRole[] = ["editor", "viewer"];
-export type { UserRole };
-
 export interface PublicUser {
   id: number;
   username: string;
-  /** "viewer" accounts (the godparents') can see everything but change nothing. */
   role: UserRole;
+  /** Present while they still use a temporary password: they must choose their own first. */
+  must_change_password?: true;
 }
+
+/** How long a temporary password works, if it isn't changed sooner. */
+export const TEMP_PASSWORD_MS = 30 * 24 * 60 * 60 * 1000;
+
+/** Letters and digits that can't be mistaken for one another when read or typed. */
+const CLEAR_CHARACTERS = "abcdefghjkmnpqrstuvwxyz23456789";
+
+/** A password to pass on to someone, e.g. "k7mp-x2qd-9thw-fr4e" (79 random bits). */
+export function temporaryPassword(): string {
+  const group = () => Array.from({ length: 4 }, () => CLEAR_CHARACTERS[randomInt(CLEAR_CHARACTERS.length)]).join("");
+  return [group(), group(), group(), group()].join("-");
+}
+
+export const mustChange = (user: { temp_password_expires_at?: number | string | null }): Pick<PublicUser, "must_change_password"> =>
+  user.temp_password_expires_at == null ? {} : { must_change_password: true };
 
 export function parseRole(value: string): UserRole {
   if (!USER_ROLES.includes(value as UserRole)) throw new HttpError(422, `Role must be one of: ${USER_ROLES.join(", ")}`);
   return value as UserRole;
 }
 
-/** Creates an account. The first one is the couple's own, so it may see and add receipts. */
+/** Creates an account. The first one is always the admin, whatever role is asked for: someone has to manage the others. */
 export async function createUser(db: DB, username: string, password: string, role: UserRole = "editor"): Promise<PublicUser> {
   const name = usernameSchema.parse(username);
   const passwordHash = await hashPassword(passwordSchema.parse(password));
   const existing = await db.selectFrom("users").select("id").where("username", "=", name).executeTakeFirst();
   if (existing) throw new HttpError(409, `User "${name}" already exists`);
   const first = !(await db.selectFrom("users").select("id").limit(1).executeTakeFirst());
-  const receipts = first && role === "editor" ? "manage" : "none";
   return db
     .insertInto("users")
-    .values({ username: name, password_hash: passwordHash, created_at: Date.now(), role: parseRole(role), receipts })
+    .values({ username: name, password_hash: passwordHash, created_at: Date.now(), role: first ? "admin" : parseRole(role) })
     .returning(["id", "username", "role"])
     .executeTakeFirstOrThrow();
 }
 
-/** Sets a new password, clears any lockout and signs the user out everywhere. */
-export async function setPassword(db: DB, username: string, password: string): Promise<void> {
+/**
+ * Sets a new password, clears any lockout and signs the user out everywhere.
+ * With `expiresAt` it is a temporary one, to be changed at the next sign-in.
+ */
+export async function setPassword(db: DB, username: string, password: string, expiresAt: number | null = null): Promise<void> {
   const name = usernameSchema.parse(username);
   const passwordHash = await hashPassword(passwordSchema.parse(password));
   await db.transaction().execute(async (trx) => {
@@ -62,14 +80,14 @@ export async function setPassword(db: DB, username: string, password: string): P
     if (!user) throw new HttpError(404, `User "${name}" not found`);
     await trx
       .updateTable("users")
-      .set({ password_hash: passwordHash, failed_logins: 0, locked_until: null })
+      .set({ password_hash: passwordHash, failed_logins: 0, locked_until: null, temp_password_expires_at: expiresAt })
       .where("id", "=", user.id)
       .execute();
     await trx.deleteFrom("sessions").where("user_id", "=", user.id).execute();
   });
 }
 
-/** Makes an account view-only ("viewer") or gives it full access ("editor"). */
+/** Changes what an account may do (see USER_ROLES). */
 export async function setRole(db: DB, username: string, role: UserRole): Promise<void> {
   const name = usernameSchema.parse(username);
   const result = await db.updateTable("users").set({ role: parseRole(role) }).where("username", "=", name).executeTakeFirst();
@@ -96,7 +114,7 @@ export async function listUsers(db: DB) {
     id: row.id,
     username: row.username,
     role: row.role,
-    receipts: row.receipts,
+    receipts: receiptsOf(row),
     createdAt: new Date(Number(row.created_at)),
     lastLoginAt: row.last_login_at == null ? null : new Date(Number(row.last_login_at)),
     locked: row.locked_until != null && Number(row.locked_until) > Date.now(),
@@ -145,6 +163,10 @@ export async function authenticate(db: DB, username: string, password: string): 
   }
 
   await checkPassword(db, user, password, new HttpError(401, INVALID));
+  // Only said to someone who knows the password.
+  if (user.temp_password_expires_at != null && Number(user.temp_password_expires_at) <= Date.now()) {
+    throw new HttpError(403, "This temporary password has expired. Ask for a new one.");
+  }
 
   await db
     .updateTable("users")
@@ -157,28 +179,31 @@ export async function authenticate(db: DB, username: string, password: string): 
     })
     .where("id", "=", user.id)
     .execute();
-  return { id: user.id, username: user.username, role: user.role };
+  return { id: user.id, username: user.username, role: user.role, ...mustChange(user) };
 }
 
 export const WRONG_CURRENT_PASSWORD = "Current password is incorrect";
 
 /**
  * Changes a signed-in user's own password, once they prove they know the
- * current one. Every session of the account ends; the new one returned here
- * keeps the browser that made the change signed in.
+ * current one. Someone with a temporary password has just typed it to sign
+ * in, so they only choose the new one. Every session of the account ends; the
+ * new one returned here keeps the browser that made the change signed in.
  */
 export async function changeOwnPassword(
   db: DB,
   userId: number,
-  currentPassword: string,
+  currentPassword: string | undefined,
   newPassword: string,
 ): Promise<{ token: string; expiresAt: number }> {
   passwordSchema.parse(newPassword);
   const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
   if (!user) throw new HttpError(401, "Authentication required");
   // Not a 401: the session is fine, and a 401 would send the browser to the login page.
-  await checkPassword(db, user, currentPassword, new HttpError(422, WRONG_CURRENT_PASSWORD));
-  if (newPassword.normalize("NFKC") === currentPassword.normalize("NFKC")) {
+  if (user.temp_password_expires_at == null || currentPassword !== undefined) {
+    await checkPassword(db, user, currentPassword ?? "", new HttpError(422, WRONG_CURRENT_PASSWORD));
+  }
+  if (await verifyPassword(newPassword, user.password_hash)) {
     throw new HttpError(422, "The new password must be different from the current one");
   }
   await setPassword(db, user.username, newPassword);

@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { api } from "@/lib/client/api";
 import { resource, type ResourceKey } from "@/lib/client/resources";
 import { loadPalette } from "@/lib/client/wedding-palette";
-import type { ReceiptAccess } from "@/lib/domain/enums";
+import type { ReceiptAccess, UserRole } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
 
 import { CurrencySwitch } from "./CurrencySwitch";
@@ -20,6 +20,8 @@ interface NavItem {
   href: string;
   label: string;
   icon: string;
+  /** Only shown to admins. */
+  adminsOnly?: boolean;
 }
 
 const resourceItem = (key: ResourceKey): NavItem => ({ href: `/${key}`, label: resource(key).navLabel, icon: resource(key).icon });
@@ -49,7 +51,10 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
   },
   {
     title: t("Account"),
-    items: [{ href: "/settings", label: t("Settings"), icon: "settings" }],
+    items: [
+      { href: "/members", label: t("Members"), icon: "members", adminsOnly: true },
+      { href: "/settings", label: t("Settings"), icon: "settings" },
+    ],
   },
 ];
 
@@ -63,7 +68,7 @@ const buildTabs = (): NavItem[] => [
 
 interface Account {
   username: string;
-  role: string;
+  role: UserRole;
   receipts: ReceiptAccess;
 }
 
@@ -76,6 +81,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Account | null>(null);
   const username = user?.username ?? null;
   const readOnly = user?.role === "viewer";
+  const isAdmin = user?.role === "admin";
   const [menuOpen, setMenuOpen] = useState(false);
   // Close the phone menu whenever the page changes.
   const [lastPath, setLastPath] = useState(pathname);
@@ -84,13 +90,14 @@ export function PlannerShell({ children }: { children: ReactNode }) {
     setMenuOpen(false);
   }
 
-  useEffect(() => {
+  const loadAccount = useCallback(() => {
     api<Account>("/api/auth/me")
       .then(setUser)
       .catch(() => {
         // A 401 already redirected to the login page.
       });
   }, []);
+  useEffect(loadAccount, [loadAccount]);
 
   // This browser shows the colours it saw last; get the wedding's current ones.
   useEffect(() => {
@@ -118,7 +125,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <PlannerProvider canEdit={user?.role === "editor"} receipts={user?.receipts ?? "none"} username={username}>
+    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} receipts={user?.receipts ?? "none"} username={username} reloadAccount={loadAccount}>
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
@@ -144,7 +151,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
               {navigation.map((group) => (
                 <div className="nav-group" key={group.title}>
                   <p className="nav-group-title">{group.title}</p>
-                  {group.items.map((item) => {
+                  {group.items.filter((item) => !item.adminsOnly || isAdmin).map((item) => {
                     const active = item === current;
                     return (
                       <Link key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
