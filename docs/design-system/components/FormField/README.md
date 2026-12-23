@@ -7,6 +7,10 @@ A label above a 44px input, 7px corners, `line-dark` border. Labels are 13px at 
 - Locked (a rule fixes it, or a view-only account): grey `soft` fill, `muted` text, no focus ring, still selectable.
 - Two columns in dialogs (`.form-grid`), one on phones; field text is 16px on phones so iOS Safari doesn't zoom.
 
+## Exchange rate
+
+An item's rate is a wide group (`.rate-row`): a select ("Cursul de azi, actualizat zilnic" / "Cursul dintr-o zi aleasă") and, for a chosen day, a date beside it (under it on phones). Below, 12px `muted` (`.rate-value`), the rate it gives: "Curs EUR/RON: 1 EUR = 5.0100 RON · BNR · 2026-12-01". What is left to pay has the same control, with "Același curs ca la preț" first.
+
 ## Rows of fields
 
 A list the couple adds to one by one (a church's fees, an item's payments) is one `.form-field.is-wide` group: its label, the rows, a secondary "+ Adaugă…" button with the running total beside it in `muted`, then the hint.

@@ -157,6 +157,39 @@ test("a list sorts by one column at a time", async ({ page, request }, testInfo)
   }
 });
 
+test("an item keeps the exchange rate of a chosen day, and the rest can follow today's", async ({ page }, testInfo) => {
+  const marker = uniqueName(testInfo, "Curs");
+  // BNR can't be asked from a test: the form shows this rate, the server stores none.
+  await page.route("**/api/v1/exchange-rate?date=*", (route) => route.fulfill({ json: { rate: 4.9, date: "2026-06-10", source: "BNR" } }));
+  await page.goto("/photo-videos");
+  const phrases = resource("photo-videos").phrases;
+  const add = page.getByRole("dialog", { name: phrases.add });
+  await expect(async () => {
+    await page.getByRole("button", { name: phrases.add }).click({ timeout: 1000 });
+    await expect(add).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await fillForm(add, "photo-videos", marker);
+  // No price: other tests convert the shared budget's total at one rate.
+  await add.getByLabel(`${ro("Price")} (RON)`).fill("");
+  const rate = ro("Exchange rate");
+  const rest = ro("Exchange rate for what is left to pay");
+  await expect(add.getByRole("combobox", { name: rate, exact: true })).toHaveValue("today");
+  await add.getByRole("combobox", { name: rate, exact: true }).selectOption("day");
+  await add.getByLabel(ro("{label}: day", { label: rate }), { exact: true }).fill("2026-06-10");
+  await expect(add.getByText("1 EUR = 4.9000 RON · BNR · 2026-06-10")).toBeVisible();
+  await expect(add.getByRole("combobox", { name: rest, exact: true })).toHaveValue("same");
+  await add.getByRole("combobox", { name: rest, exact: true }).selectOption("today");
+  await expectNoHorizontalScroll(page);
+  await add.getByRole("button", { name: ro("Save details") }).click();
+  await expect(add).toBeHidden();
+
+  await page.getByRole("searchbox").fill(marker);
+  await rowWith(page, marker).getByRole("button", { name: ro("Edit") }).click();
+  const edit = page.getByRole("dialog", { name: phrases.edit });
+  await expect(edit.getByLabel(ro("{label}: day", { label: rate }), { exact: true })).toHaveValue("2026-06-10");
+  await expect(edit.getByRole("combobox", { name: rest, exact: true })).toHaveValue("today");
+});
+
 test("an item in EUR takes payments one by one, and keeps them when edited", async ({ page }, testInfo) => {
   const marker = uniqueName(testInfo, "Plati");
   await page.goto("/other-expenses");

@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798023586-2236` |
+| Artifact version | `1798027216-e5e2` |
 | Synced on | 2026-12-23 |
-| Direction | repo → artifact (Attachments: delete permanently; "Revocă" in the history) |
-| App code it describes | branch `feature/delete-files-permanently` (`globals.css`, `Attachments.tsx`, `SmallDialog.tsx`, `History.tsx`) |
+| Direction | repo → artifact (exchange rate of an item in FormField) |
+| App code it describes | branch `feature/expense-rate-day` (`globals.css`, `RateEditor.tsx`) |
 
 Update this table every time you sync, in either direction.
 

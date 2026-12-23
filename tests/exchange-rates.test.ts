@@ -111,6 +111,17 @@ describe("GET /exchange-rate", () => {
     expect((await call(await route(), "GET")).body).toEqual({ rate: 5.34, date: null, source: "Fallback" });
   });
 
+  it("gives the rate of a past day, or null when it can't be had", async () => {
+    await signIn();
+    const on = async (date: string) => call(await route(), "GET", { query: `date=${date}` });
+    answers[RECENT] = file(cube("2026-12-18", 5.05) + cube("2026-12-21", 5.1));
+    // A Saturday: Friday's rate is in force.
+    expect((await on("2026-12-19")).body).toEqual({ rate: 5.05, date: "2026-12-18", source: "BNR" });
+    expect((await on("2024-06-12")).body).toBeNull();
+    expect((await on("2999-01-01")).status).toBe(422);
+    expect((await on("yesterday")).status).toBe(422);
+  });
+
   it("stores the day's rate for a view-only account too, and is closed to visitors", async () => {
     expect((await call(await route(), "GET")).status).toBe(401);
     await createUser(await getDb(), "nasii", "godparents password", "viewer");

@@ -136,7 +136,7 @@ function PaymentCell({ record }: { record: ApiRecord }) {
   const due = record.due_date ? <small className={daysUntil(record.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(record.due_date)}</small> : null;
   return (
     <span className="pay-cell">
-      <span className={`pay-badge${paid > 0 ? " is-partial" : ""}`}>{paid > 0 ? t("{amount} paid", { amount: formatMoney(paid) }) : t("Not paid")}</span>
+      <span className={`pay-badge${paid > 0 ? " is-partial" : ""}`}>{paid > 0 ? t("{amount} paid", { amount: formatMoney(Number(record.paid_shown ?? paid)) }) : t("Not paid")}</span>
       {due}
     </span>
   );
@@ -367,11 +367,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     };
   }, [config.endpoint, reloadCount, showToast, resourceKey]);
 
-  // Prices and payments in RON at today's rate, so items in EUR list, sort and
+  // Prices and payments in RON, at today's rate or the item's own, so items in EUR list, sort and
   // read like the rest; the editor gets the record as stored.
   const listed = useMemo(
-    () => (hasPayments ? records.map((record) => recordInRon(record, rate)) : records),
-    [records, hasPayments, rate],
+    () => (hasPayments ? records.map((record) => recordInRon(record, rate, currency)) : records),
+    [records, hasPayments, rate, currency],
   );
 
   // Built on each render so the labels follow the chosen language.

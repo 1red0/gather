@@ -6,7 +6,7 @@
       "quiet/*": false,
       "dependabot/*": false,
       "release-please--*": false,
-      "feature/payments-ron-eur": false
+      "feature/expense-rate-day": false
     }
   }
 }

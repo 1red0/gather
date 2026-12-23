@@ -101,6 +101,10 @@ export const memberCreateSchema = z.strictObject({
 /** The currency it is paid in, what has been paid so far, and when the rest is due. */
 const paymentShape = {
   currency: z.enum(CURRENCIES).optional(),
+  /** The day whose BNR rate converts it between RON and EUR; null for today's rate. The server adds the rate. */
+  rate_on: z.iso.date().nullable().optional(),
+  /** The same for what is left to pay: a day, "today", or null for the rate above. */
+  rest_rate_on: z.union([z.literal("today"), z.iso.date()]).nullable().optional(),
   /** Every payment: the list replaces the stored one. Left out, the payments stay as they are. */
   payments: z.array(paymentSchema).max(MAX_PAYMENTS).optional(),
   due_date: optionalDate,

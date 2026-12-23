@@ -1,7 +1,8 @@
 import type { ApiRecord } from "./api";
 import { t, tn } from "@/lib/i18n";
 
-import { ROUNDING_RON } from "./item-money";
+import { formatDate } from "./format";
+import { ownRate, restRate, ROUNDING_RON } from "./item-money";
 import { choiceLabel } from "./resources";
 import { menuCounts } from "./seating";
 import type { ResourceKey } from "./resources";
@@ -280,10 +281,13 @@ export interface PaymentLine {
   item: string;
   /** Estimated cost, or null when not priced. */
   cost: number | null;
+  /** What was handed over, each payment at the rate of its day. */
   paid: number;
-  /** cost - paid, never negative; null when not priced. */
+  /** The part of the cost not covered yet, at the rate chosen for the rest, never negative; null when not priced. */
   remaining: number | null;
   due_date: string | null;
+  /** Its exchange rates in words, when any was chosen: one line each. */
+  rates: string[];
   /**
    * "paid" only when the whole known cost is paid; "partial" when some money
    * was paid but the cost is not (or not yet known to be) covered.
@@ -299,6 +303,19 @@ export interface PaymentReport {
   totalRemaining: number;
 }
 
+/** The exchange rates chosen for an item, in words; none while it follows today's. */
+function chosenRates(record: ApiRecord): string[] {
+  const own = ownRate(record);
+  const rest = restRate(record);
+  const lines: string[] = [];
+  if (own !== null) lines.push(t("1 EUR = {rate} RON, from {date}", { rate: own.toFixed(4), date: formatDate(record.rate_on) }));
+  if (record.rest_rate_on === "today" && own !== null) lines.push(t("Left to pay: today's rate"));
+  else if (record.rest_rate_on && record.rest_rate_on !== "today" && rest !== null) {
+    lines.push(t("Left to pay: 1 EUR = {rate} RON, from {date}", { rate: rest.toFixed(4), date: formatDate(record.rest_rate_on) }));
+  }
+  return lines;
+}
+
 /**
  * What each vendor costs, what has been paid and what is still owed. A
  * venue's cost is its estimate (menus and drinks, or its fee).
@@ -309,19 +326,20 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   // others have not answered it can sit below what was already paid.
   const awaitingReplies = data.guests.some((guest) => guest.rsvp_status === "pending");
   const add = (resource: string, record: ApiRecord, category: string, item: string, cost: number | null, perGuest = false) => {
-    const paid = Number(record.amount_paid ?? 0);
-    const left = cost == null ? null : cost - paid < ROUNDING_RON ? 0 : cost - paid;
-    const covered = cost != null && cost > 0 && left === 0 && !(perGuest && awaitingReplies);
+    const covered = Number(record.amount_paid ?? 0);
+    const left = cost == null ? null : cost - covered < ROUNDING_RON ? 0 : (cost - covered) * Number(record.rest_scale ?? 1);
+    const settled = cost != null && cost > 0 && left === 0 && !(perGuest && awaitingReplies);
     lines.push({
       resource,
       id: record.id,
       category,
       item,
       cost,
-      paid,
+      paid: Number(record.paid_shown ?? covered),
       remaining: left,
       due_date: record.due_date ?? null,
-      status: covered ? "paid" : paid > 0 ? "partial" : "unpaid",
+      rates: chosenRates(record),
+      status: settled ? "paid" : covered > 0 ? "partial" : "unpaid",
     });
   };
   const price = (value: unknown) => (value == null ? null : Number(value));

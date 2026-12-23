@@ -28,6 +28,7 @@ import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
 import { PaymentsEditor, paymentDrafts, paymentPayload, type PaymentDraft } from "./PaymentsEditor";
 import { usePlanner } from "./PlannerContext";
+import { RateEditor, rateDraft, ratePayload, type RateDraft } from "./RateEditor";
 import { useToast } from "./Toast";
 import { useModalDialog } from "./useModalDialog";
 import { lockProps, useViewOnly, ViewOnlyFields } from "./ViewOnly";
@@ -53,6 +54,8 @@ interface RecordEditorProps {
 const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_menu_child_vegetarian", "price_menu_vendor", "price_drinks", "drinks_price_mode"]);
 /** Venue fields that only matter for the church and City Hall (their fees). */
 const CEREMONY_ONLY_FIELDS = new Set(["fees"]);
+/** Fields with an editor and state of their own, added to the payload apart. */
+const OWN_EDITOR_FIELDS = new Set(["fees", "payments", "rate_on", "rest_rate_on"]);
 const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
 const DATE_KINDS = new Set(["date", "time", "datetime-local"]);
 
@@ -206,6 +209,8 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   );
   const [fees, setFees] = useState<FeeDraft[]>(() => feeDrafts(record?.fees));
   const [payments, setPayments] = useState<PaymentDraft[]>(() => paymentDrafts(record?.payments));
+  const [rate, setRate] = useState<RateDraft>(() => rateDraft(record?.rate_on, "today"));
+  const [restRate, setRestRate] = useState<RateDraft>(() => rateDraft(record?.rest_rate_on, "same"));
   const [tables, setTables] = useState<ApiRecord[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -363,10 +368,14 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   function buildPayload(): Record<string, unknown> {
     const payload: Record<string, unknown> = {};
     for (const field of fields) {
-      if (!isHidden(field) && field.name !== "fees" && field.name !== "payments") payload[field.name] = toPayloadValue(field, effectiveValue(field));
+      if (!isHidden(field) && !OWN_EDITOR_FIELDS.has(field.name)) payload[field.name] = toPayloadValue(field, effectiveValue(field));
     }
     if (config.key === "venues" && !isHidden({ name: "fees", label: "" })) payload.fees = feePayload(fees);
-    if (fields.some((field) => field.name === "payments")) payload.payments = paymentPayload(payments);
+    if (fields.some((field) => field.name === "payments")) {
+      payload.payments = paymentPayload(payments);
+      payload.rate_on = ratePayload(rate, "today");
+      payload.rest_rate_on = ratePayload(restRate, "same");
+    }
     if (bringsPlusOne) {
       payload.partner = personPayload(plusOne);
     }
@@ -517,6 +526,10 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
               )
             ) : config.key === "venues" && field.name === "fees" ? (
               <FeesEditor key="fees" fees={fees} onChange={setFees} currency={currency} label={field.label} hint={field.hint} />
+            ) : field.name === "rate_on" ? (
+              <RateEditor key="rate" name="rate_on" rate={rate} onChange={setRate} label={field.label} hint={field.hint} />
+            ) : field.name === "rest_rate_on" ? (
+              <RateEditor key="rest-rate" name="rest_rate_on" rate={restRate} onChange={setRestRate} label={field.label} hint={field.hint} canFollowItem />
             ) : field.name === "payments" ? (
               <PaymentsEditor key="payments" files={fileEditing} payments={payments} onChange={setPayments} currency={currency} label={field.label} hint={field.hint} />
             ) : isGuests && field.name === "children_count" ? (

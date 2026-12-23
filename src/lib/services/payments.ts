@@ -64,6 +64,59 @@ async function fillMissingRates(db: Executor, rows: PaymentRow[]): Promise<Payme
   return rows.map((row) => (row.rate == null ? { ...row, rate: rates.get(row.paid_on) ?? null } : row));
 }
 
+/**
+ * The rates an item is converted at, as its columns hold them: one for the
+ * item and one for what is left to pay. Each is a chosen day with the rate of
+ * that day; without a day (or with "today") there is no rate to keep.
+ */
+const RATE_COLUMNS = { rate_on: "rate", rest_rate_on: "rest_rate" } as const;
+type RateDay = keyof typeof RATE_COLUMNS;
+export type ChosenDays = Partial<Record<RateDay, string | null>>;
+export type ItemRates = Partial<Record<RateDay, { day: string | null; rate: number | null }>>;
+
+const rateDays = Object.keys(RATE_COLUMNS) as RateDay[];
+const isDay = (value: unknown): value is string => typeof value === "string" && value !== "today";
+
+/** The rates of the days chosen for an item. Called before the transaction opens, like ratesForPayments. */
+export async function ratesForItem(db: Executor, chosen: ChosenDays): Promise<ItemRates> {
+  const days = rateDays.filter((column) => chosen[column] !== undefined);
+  const today = todayInRomania();
+  if (days.some((column) => isDay(chosen[column]) && chosen[column] > today)) throw new HttpError(422, "The exchange rate can't be from a future day");
+  const rates = await ratesFor(db, days.map((column) => chosen[column]).filter(isDay));
+  return Object.fromEntries(days.map((column) => [column, { day: chosen[column] ?? null, rate: rates.get(chosen[column] ?? "") ?? null }]));
+}
+
+/** The rate columns to store: a day that didn't change keeps the rate it was saved with. */
+export function rateChanges(chosen: ItemRates, existing: Record<string, unknown> = {}): Record<string, unknown> {
+  const changes: Record<string, unknown> = {};
+  for (const column of rateDays) {
+    const next = chosen[column];
+    if (!next || (existing[column] === next.day && (existing[RATE_COLUMNS[column]] != null || next.rate == null))) continue;
+    changes[column] = next.day;
+    changes[RATE_COLUMNS[column]] = next.rate;
+  }
+  return changes;
+}
+
+/** Like fillMissingRates, for items whose chosen day had no known rate when they were saved. */
+export async function fillItemRates<T extends Record<string, unknown>>(db: Executor, table: PaidTable, rows: T[]): Promise<T[]> {
+  let filled = rows;
+  for (const column of rateDays) {
+    const rateColumn = RATE_COLUMNS[column];
+    const isMissing = (row: T) => isDay(row[column]) && row[rateColumn] == null;
+    const missing = filled.filter(isMissing);
+    if (!missing.length || db.isTransaction) continue;
+    const rates = await ratesFor(db, missing.map((row) => String(row[column])));
+    if (!currentActor().readOnly) {
+      for (const [day, rate] of rates) {
+        await db.updateTable(table).set({ [rateColumn]: rate }).where(column, "=", day).where(rateColumn, "is", null).execute();
+      }
+    }
+    filled = filled.map((row) => (isMissing(row) ? { ...row, [rateColumn]: rates.get(String(row[column])) ?? null } : row));
+  }
+  return filled;
+}
+
 /** Payments by the item they were made for, oldest first. */
 export type PaymentLookup = (table: PaidTable, itemId: number) => Payment[];
 

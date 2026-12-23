@@ -353,6 +353,19 @@ export const ro: Record<string, string> = {
   "The currency you owe them in. Prices are typed in it.": "Moneda în care trebuie plătit. Prețurile se trec în ea.",
   "Each payment counts at the BNR rate of its day, so what is left to pay doesn't move with the rate.":
     "Fiecare plată se socotește la cursul BNR din ziua ei, așa că restul de plată nu se schimbă odată cu cursul.",
+  "Exchange rate": "Curs valutar",
+  "Used to show the price in the other currency. Payments keep the rate of their own day.":
+    "La el se arată prețul în cealaltă monedă. Plățile rămân la cursul din ziua lor.",
+  "Exchange rate for what is left to pay": "Cursul pentru restul de plată",
+  "The same rate as the price": "Același curs ca la preț",
+  "Today's rate, updated daily": "Cursul de azi, actualizat zilnic",
+  "The rate of a chosen day": "Cursul dintr-o zi aleasă",
+  "{label}: day": "{label}: ziua",
+  "BNR's rate for that day isn't available yet. Today's rate is used until it is.": "Cursul BNR din ziua aceea nu e disponibil încă. Până atunci se folosește cursul de azi.",
+  "1 EUR = {rate} RON, from {date}": "1 EUR = {rate} RON, din {date}",
+  "Left to pay: today's rate": "Restul de plată: cursul de azi",
+  "Left to pay: 1 EUR = {rate} RON, from {date}": "Restul de plată: 1 EUR = {rate} RON, din {date}",
+  "The exchange rate can't be from a future day": "Cursul valutar nu poate fi dintr-o zi viitoare",
   "Payment {n}: date": "Plata {n}: data",
   "Payment {n}: amount": "Plata {n}: suma",
   "Payment {n}: currency": "Plata {n}: moneda",
@@ -574,12 +587,12 @@ export const ro: Record<string, string> = {
   "Cost breakdown": "Costuri pe categorii",
   "HOW IT IS CALCULATED": "CUM SE CALCULEAZĂ",
   "Estimate basis": "Baza estimării",
-  "Prices are in each item's own currency, and those in EUR are added at today's rate. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.":
-    "Prețurile sunt în moneda fiecărui element, iar cele în EUR se adună la cursul de azi. Ținutele, divertismentul, foto/video și celelalte cheltuieli folosesc prețul trecut. La decor, prețul unitar se înmulțește cu cantitatea; fără cantitate se ia 1.",
+  "Prices are in each item's own currency, and those in EUR are added at today's rate, or at the rate of the day chosen for the item. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.":
+    "Prețurile sunt în moneda fiecărui element, iar cele în EUR se adună la cursul de azi sau la cel din ziua aleasă pentru element. Ținutele, divertismentul, foto/video și celelalte cheltuieli folosesc prețul trecut. La decor, prețul unitar se înmulțește cu cantitatea; fără cantitate se ia 1.",
   "Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.":
     "Invitații și mesele nu au costuri proprii. Numărul lor contează doar pentru estimarea restaurantului.",
-  "A payment counts at the BNR rate of the day it was made. Totals and what is left to pay are shown at today's rate, which is above.":
-    "O plată se socotește la cursul BNR din ziua în care a fost făcută. Totalurile și restul de plată se arată la cursul de azi, afișat mai sus.",
+  "A payment counts at the BNR rate of the day it was made. Costs and what is left to pay are shown at today's rate, which is above, or at the rates chosen for the item.":
+    "O plată se socotește la cursul BNR din ziua în care a fost făcută. Costurile și restul de plată se arată la cursul de azi, afișat mai sus, sau la cursurile alese pentru element.",
   ITEMIZED: "DETALIAT",
   "Cost details": "Detalii costuri",
   "{n} priced line item": "{n} element cu preț",
