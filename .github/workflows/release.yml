@@ -2,7 +2,8 @@ name: Release
 
 # release-please keeps one open "chore(main): release X.Y.Z" PR up to date
 # with everything merged into main since the last release: the next version in
-# package.json and sonar-project.properties, and the new CHANGELOG.md entries.
+# package.json, sonar-project.properties and the README's release badge, and the
+# new CHANGELOG.md entries.
 # Merging that PR tags the merge vX.Y.Z and publishes the GitHub Release.
 #
 # The version comes from the titles of the merged PRs (squash merges, so each
