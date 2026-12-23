@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { call as callRoute, cookieJar, signIn, TEST_USER, type Routes } from "./helpers";
 import { undoSummary } from "@/lib/audit";
@@ -399,6 +399,16 @@ describe("exports", () => {
     expect(lines[0]).toBe("Name,Type,Side,RSVP,Menu,Table,Church,City Hall,Plus-one / partner,Children,Children's menus,Phone,Gift (RON),Notes,Guest's message");
     expect(lines).toContain(`"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,,,,,200,,`.replace("1 · Roses", `${table.body.table_number} · Roses`));
     expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.table_number} · Roses,,,,,,,,,`);
+
+    // The gift follows the currency chosen in the app (at the last known rate: nothing is fetched).
+    const { getDb } = await import("@/lib/db");
+    await (await getDb()).insertInto("exchange_rates").values({ date: new Date(Date.now() - 4 * 86_400_000).toISOString().slice(0, 10), rate: 5 }).execute();
+    vi.stubGlobal("fetch", async () => Promise.reject(new Error("offline")));
+    const inEuros = ((await call("exportGuests", "GET", { query: "currency=EUR" })).body as string).split("\r\n");
+    vi.unstubAllGlobals();
+    expect(inEuros[0]).toContain("Gift (EUR)");
+    expect(inEuros.find((line) => line.includes("HYPERLINK"))).toContain(",40,,");
+    expect((await call("exportGuests", "GET", { query: "currency=USD" })).status).toBe(422);
 
     const seating = await call("exportSeating", "GET");
     expect((seating.body as string).split("\r\n")).toHaveLength(4); // header, 2 guests, final newline

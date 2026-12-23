@@ -822,7 +822,8 @@ export const ro: Record<string, string> = {
   // ---- Budget PDF export ------------------------------------------------------
   "Export PDF": "Exportă PDF",
   "Could not create the PDF. Please try again.": "PDF-ul nu a putut fi creat. Încercați din nou.",
-  "Amounts in RON, with the EUR equivalent next to or under each one.": "Sume în RON, cu echivalentul în EUR alături sau dedesubt.",
+  "Amounts in {currency}, with the {other} equivalent next to or under each one.": "Sume în {currency}, cu echivalentul în {other} alături sau dedesubt.",
+  "Typed in RON, which is {amount} at today's rate.": "Se trece în RON, adică {amount} la cursul de azi.",
   "Wedding budget": "Bugetul nunții",
   "Generated on {date}": "Generat pe {date}",
   "Estimated total": "Total estimat",

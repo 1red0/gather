@@ -1,5 +1,7 @@
 import type { DB } from "@/lib/db";
+import { convertRon, FALLBACK_RATE, type Currency } from "@/lib/domain/currency";
 
+import { currentRate } from "./exchange-rates";
 import { toGuest, type Guest } from "./guest-model";
 import { tableTypeOrder } from "./tables";
 
@@ -47,7 +49,9 @@ async function loadAll(db: DB) {
   return { guests: guestRows.map(toGuest), tables };
 }
 
-export async function guestListCsv(db: DB): Promise<string> {
+/** The guest list, with gifts in the given currency at today's rate. */
+export async function guestListCsv(db: DB, currency: Currency): Promise<string> {
+  const { rate } = currency === "EUR" ? await currentRate(db) : FALLBACK_RATE;
   const { guests, tables } = await loadAll(db);
   const tableName = new Map(tables.map((table) => [table.id, table.name ? `${table.table_number} · ${table.name}` : String(table.table_number)]));
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
@@ -57,7 +61,7 @@ export async function guestListCsv(db: DB): Promise<string> {
     return guests.find((other) => other.partner_id === guestId)?.name;
   };
   return toCsv(
-    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Children", "Children's menus", "Phone", "Gift (RON)", "Notes", "Guest's message"],
+    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Children", "Children's menus", "Phone", `Gift (${currency})`, "Notes", "Guest's message"],
     guests.map((guest) => [
       guest.name,
       label(guest.guest_type),
@@ -71,7 +75,7 @@ export async function guestListCsv(db: DB): Promise<string> {
       guest.children_count || "",
       childMenusCell(guest),
       guest.phone,
-      guest.gift_amount,
+      guest.gift_amount == null ? null : Math.round(convertRon(guest.gift_amount, currency, rate) * 100) / 100,
       guest.notes,
       guest.rsvp_message,
     ]),

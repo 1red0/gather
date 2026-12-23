@@ -22,6 +22,7 @@ import { MenuChoice, MenuIcon } from "./MenuIcon";
 type MenuType = "standard" | "vegetarian";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
+import { usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { useModalDialog } from "./useModalDialog";
 import { lockProps, useViewOnly, ViewOnlyFields } from "./ViewOnly";
@@ -186,6 +187,7 @@ const personPayload = (values: Values) => ({
 export function RecordEditor({ config, record, records, readOnly = false, onClose, onSaved }: RecordEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const showToast = useToast();
+  const { currency, formatMoney } = usePlanner();
   const editing = record !== null;
   const isGuests = config.key === "guests";
   const fields = editorFields(config, editing);
@@ -303,6 +305,12 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
     if (isGuests && CEREMONY_FIELDS.has(field.name) && special) return true;
     if (isGuests && field.name === "gift_amount" && giftHolder) return "";
     return values[field.name] ?? "";
+  }
+
+  /** Gifts are kept in RON: when the app shows euros, say so and what the amount comes to. */
+  function giftInEuros(): string | undefined {
+    const amount = Number(effectiveValue({ name: "gift_amount", label: "" }));
+    return currency === "EUR" && amount > 0 ? t("Typed in RON, which is {amount} at today's rate.", { amount: formatMoney(amount) }) : undefined;
   }
 
   function giftHint(): string | undefined {
@@ -493,7 +501,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
             ) : (
             <Control
               key={field.name}
-              field={isGuests && field.name === "gift_amount" ? { ...field, hint: giftHint() } : field}
+              field={isGuests && field.name === "gift_amount" ? { ...field, hint: [giftInEuros(), giftHint()].filter(Boolean).join(" ") || undefined } : field}
               value={effectiveValue(field)}
               onChange={(value) => setValue(field.name, value)}
               choices={choicesFor(field)}
