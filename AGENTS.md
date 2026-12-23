@@ -96,5 +96,5 @@ Work is tracked on the GitHub project board linked to this repository (the repo'
 ## Verification
 
 - `pnpm test` (SQLite) and `TEST_DATABASE_URL=postgres://… pnpm test` (Postgres; `pnpm db:postgres` provides one, use a separate `_test` database because it is wiped).
-- `pnpm test:e2e` (Playwright; it builds the app itself, `E2E_SKIP_BUILD=1` reuses the last build): browser tests in `e2e/` on desktop Chrome and iPhone Safari (WebKit), against a fresh SQLite database with made-up guests (`e2e/mock-data.ts`). Write them against what users see (roles, labels, the Romanian text through `ro()` in `e2e/helpers.ts`), and give new test data a `uniqueName()` so tests can run in parallel.
+- `pnpm test:e2e` (Playwright; it builds the app itself, `E2E_SKIP_BUILD=1` reuses the last build): browser tests in `e2e/` on desktop Chrome and iPhone Safari (WebKit), against a fresh SQLite database with made-up guests (`e2e/mock-data.ts`). Write them against what users see (roles, labels, the Romanian text through `ro()` in `e2e/helpers.ts`), and give new test data a `uniqueName()` so tests can run in parallel. CI splits them into two shards on two machines, each with its own fresh database, and merges the reports (`playwright.merge.config.ts`), so a test must never count on data another test made.
 - `pnpm lint`, `pnpm typecheck`, `pnpm build` before finishing.
