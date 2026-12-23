@@ -1,4 +1,4 @@
-import { defineConfig, devices } from "@playwright/test";
+import { defineConfig, devices, type ReporterDescription } from "@playwright/test";
 
 /**
  * End-to-end tests: a real browser against a production build made for
@@ -20,6 +20,17 @@ const chromium = {
   launchOptions: process.env.E2E_CHROMIUM_PATH ? { executablePath: process.env.E2E_CHROMIUM_PATH } : {},
 };
 
+/**
+ * The reports a CI run keeps (uploaded by the workflow from e2e-results/): an
+ * HTML report with traces and screenshots of failures, a JUnit file, and a
+ * summary on the GitHub Actions run page.
+ */
+export const REPORTS: ReporterDescription[] = [
+  ["html", { outputFolder: "e2e-results/report", open: "never" }],
+  ["junit", { outputFile: "e2e-results/junit.xml" }],
+  ["./e2e/summary-reporter.ts"],
+];
+
 /** The session the "setup" project signs in with, reused by every test. */
 export const STORAGE_STATE = "e2e/.auth/user.json";
 
@@ -33,18 +44,13 @@ export default defineConfig({
   forbidOnly: CI,
   retries: CI ? 1 : 0,
   workers: CI ? 2 : undefined,
-  // On CI: annotate failures on the PR, add a summary to the run page, and
-  // write an HTML report (with traces and screenshots of failures) and a
-  // JUnit file to e2e-results/, which the workflow uploads as an artifact.
+  // On CI: annotate failures on the PR and list tests in the log. A whole
+  // run also writes the reports below; a shard (E2E_SHARD, one of the CI
+  // machines that each run part of the tests) writes a blob report instead,
+  // which playwright.merge.config.ts turns into the same reports.
   reporter: CI
-    ? [
-        ["github"],
-        ["list"],
-        ["html", { outputFolder: "e2e-results/report", open: "never" }],
-        ["junit", { outputFile: "e2e-results/junit.xml" }],
-        ["./e2e/summary-reporter.ts"],
-      ]
-    : [["list"], ["html", { outputFolder: "e2e-results/report", open: "never" }]],
+    ? [["github"], ["list"], ...(process.env.E2E_SHARD ? [["blob", { outputDir: "e2e-results/blob" }] as const] : REPORTS)]
+    : [["list"], REPORTS[0]],
   use: {
     baseURL,
     trace: "retain-on-failure",
