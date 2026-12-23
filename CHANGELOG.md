@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.20.0](https://github.com/1red0/gather/compare/v1.19.0...v1.20.0) (2026-12-23)
+
+
+### Features
+
+* choose the exchange rate day for each expense ([#161](https://github.com/1red0/gather/issues/161)) ([437024c](https://github.com/1red0/gather/commit/437024c77900196ec1842610f7fe2a0ca52df1f0f4414d183e8ce9245af280f2))
+
 ## [1.19.0](https://github.com/1red0/gather/compare/v1.18.0...v1.19.0) (2026-12-23)
 
 
