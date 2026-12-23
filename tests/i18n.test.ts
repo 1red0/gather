@@ -80,7 +80,7 @@ describe("translations", () => {
     expect(tServer("Too many failed attempts. Try again in 12 minutes.")).toBe("Prea multe încercări greșite. Încearcă din nou peste 12 minute.");
     expect(tServer("Something unexpected")).toBe("Something unexpected");
     expect(translateSummary("Seated Ana and Mihai at table 4")).toBe("Ana și Mihai așezați la masa 4");
-    expect(translateSummary("Undid: Edited venue \"Hall\"")).toBe("Anulat: Modificat: locația „Hall”");
+    expect(translateSummary("Undid: Edited venue \"Hall\"")).toBe("Revocat: Modificat: locația „Hall”");
     expect(translateSummary("Deleted table 2 (Family); 3 guests unseated")).toBe("Șters: Masa 2 (Family); 3 invitați scoși de la masă");
     setCurrentLang("en");
     expect(translateSummary("Seated Ana at table 4")).toBe("Seated Ana at table 4");
@@ -89,5 +89,6 @@ describe("translations", () => {
 
 it("shows a receipt's history entry in Romanian, quotes in names included", () => {
   expect(translateSummary('Added file "bon.pdf" to venue "Casa "Lac""')).toBe('Fișier adăugat: „bon.pdf” la locația „Casa "Lac"”');
+  expect(translateSummary('Permanently deleted file "bon.pdf" from venue "Lac"')).toBe("Fișier șters definitiv: „bon.pdf” de la locația „Lac”");
   expect(translateSummary('Undid: Removed file "bon.pdf" from other expense "Verighete"')).toContain("Fișier șters: „bon.pdf” de la");
 });

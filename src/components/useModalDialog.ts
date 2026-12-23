@@ -73,6 +73,8 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
       dismiss();
     },
     onCancel: (event: SyntheticEvent<HTMLDialogElement>) => {
+      // React also hands over the cancel of a dialog opened inside this one.
+      if (event.target !== ref.current) return;
       event.preventDefault();
       dismiss();
     },

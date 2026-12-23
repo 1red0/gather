@@ -144,7 +144,9 @@ sent, and HEIC ones become JPEG so they open everywhere.
 Files are private. Only accounts allowed to see receipts get them, or even see
 that they exist: admins always, the others when an admin allows it on the
 Members page. A removed file can be brought back from the history for
-30 days, or for less if the space for files runs out.
+30 days, or for less if the space for files runs out. "Delete permanently"
+deletes it from the storage at once instead, and nothing brings it back; only
+its name stays in the history (and the file in any backup made before).
 
 ### Vendors and to-do
 
@@ -156,7 +158,7 @@ deadlines; the dashboard shows what is overdue or coming up.
 ### History
 
 Every change is recorded with who made it, including answers that came through
-RSVP links. Any change can be undone as long as the records have not changed
+RSVP links. Any change can be reverted there as long as the records have not changed
 again since.
 
 ### Members
@@ -347,7 +349,7 @@ then). Errors look like
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate`, RON for 1 EUR on its day, or null until BNR's rate is known. |
 | Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. |
-| Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it. All need the receipts permission (403 without it). |
+| Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
 | Wedding colours | `GET /palette`, `PUT /palette` (`palette`: `green` \| `blue` \| `red` \| `orange`). `PUT` also returns `change_id`, the history entry to undo it by (null when nothing changed). |

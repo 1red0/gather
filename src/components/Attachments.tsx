@@ -11,6 +11,7 @@ import { locale, t, tn, tServer } from "@/lib/i18n";
 
 import { NavIcon } from "./Icons";
 import { usePlanner } from "./PlannerContext";
+import { ConfirmDialog, SmallDialog } from "./SmallDialog";
 
 /** A paperclip and how many files an expense has; nothing when it has none. */
 export function FilesBadge({ files, table, id }: { files: Attachment[]; table: PaidTable; id: number }) {
@@ -61,7 +62,7 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
 }) {
   const { receipts } = usePlanner();
   const [uploads, setUploads] = useState<Upload[]>([]);
-  const [removed, setRemoved] = useState<Array<{ file: Attachment; changeId: number | null }>>([]);
+  const [removed, setRemoved] = useState<Array<{ file: Attachment; changeId: number | null; permanently?: boolean }>>([]);
   // Uploads go on when the dialog closes; their result then only refreshes the list.
   const open = useRef(true);
   useEffect(() => {
@@ -128,6 +129,13 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
     onChanged();
   }
 
+  /** Deletes the file from the storage as well, whether it was removed before or not. */
+  async function deletePermanently(file: Attachment): Promise<void> {
+    await api(`/api/v1/attachments/${file.id}?permanently=true`, { method: "DELETE" });
+    if (open.current) setRemoved((current) => [...current.filter((other) => other.file.id !== file.id), { file, changeId: null, permanently: true }]);
+    onChanged();
+  }
+
   async function restore(id: number, changeId: number): Promise<void> {
     await undoChange(changeId);
     setRemoved((current) => current.filter(({ file }) => file.id !== id));
@@ -146,6 +154,7 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
     add,
     drop,
     remove,
+    deletePermanently,
     restore,
     sendWaiting,
   };
@@ -153,12 +162,52 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
 
 export type FileEditing = ReturnType<typeof useFileEditing>;
 
+const irreversible = () => t("It is deleted from the storage too. This is irreversible: nobody can bring it back.");
+
+/** Asks how to delete a file: so that it can come back, or for good. */
+function DeleteFileDialog({ file, editing, onClose }: { file: Attachment; editing: FileEditing; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run(work: (file: Attachment) => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try {
+      await work(file);
+      onClose();
+    } catch (failure) {
+      setError(tServer((failure as Error).message) || t("The file could not be changed."));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SmallDialog title={t("Delete {name}?", { name: file.file_name })} onClose={onClose}>
+      {(close) => (
+        <div className="member-form delete-file">
+          <div>
+            <button className="button button-secondary" type="button" disabled={busy} aria-describedby="delete-file-hint" onClick={() => run(editing.remove)}>{t("Delete")}</button>
+            <small className="field-hint" id="delete-file-hint">{t("You can bring it back from the history for 30 days, or less if the storage fills up.")}</small>
+          </div>
+          <div>
+            <button className="button button-secondary discard-button" type="button" disabled={busy} aria-describedby="delete-permanently-hint" onClick={() => run(editing.deletePermanently)}>{t("Delete permanently")}</button>
+            <small className="field-hint" id="delete-permanently-hint">{irreversible()}</small>
+          </div>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="button button-quiet" type="button" onClick={close}>{t("Cancel")}</button>
+        </div>
+      )}
+    </SmallDialog>
+  );
+}
+
 /** The files of an expense, or of one payment (`payment`): open, add, remove. */
 export function AttachmentList({ editing, payment, label }: { editing: FileEditing; payment?: PaymentSlot; label: string }) {
   const picker = useRef<HTMLInputElement>(null);
   const camera = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState<{ file: Attachment; removed: boolean } | null>(null);
   if (!editing.shown) return null;
 
   const slot = payment?.key ?? "item";
@@ -215,20 +264,25 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
               <a href={fileUrl(file)} target="_blank" rel="noopener">{file.file_name}</a>
               <small>{fileSize(file.size, locale())} · {new Date(file.created_at).toLocaleDateString(locale())}</small>
               {editing.canManage && (
-                <button className="icon-button" type="button" disabled={busy === file.id} aria-label={t("Remove file {name}", { name: file.file_name })} onClick={() => run(file.id, () => editing.remove(file))}>
+                <button className="icon-button" type="button" disabled={busy === file.id} aria-label={t("Remove file {name}", { name: file.file_name })} onClick={() => setDeleting({ file, removed: false })}>
                   ×
                 </button>
               )}
             </li>
           ))}
-          {removed.map(({ file, changeId }) => (
+          {removed.map(({ file, changeId, permanently }) => (
             <li key={file.id} className="attachment is-removed">
               <NavIcon name="trash" />
               <span className="attachment-name">{file.file_name}</span>
-              <small role="status">{t("Removed")}</small>
+              <small role="status">{permanently ? t("Deleted permanently") : t("Removed")}</small>
               {changeId !== null && (
                 <button className="link-button" type="button" disabled={busy === file.id} onClick={() => run(file.id, () => editing.restore(file.id, changeId))}>
                   {t("Undo")}
+                </button>
+              )}
+              {!permanently && (
+                <button className="link-button is-danger" type="button" disabled={busy === file.id} onClick={() => setDeleting({ file, removed: true })}>
+                  {t("Delete permanently")}
                 </button>
               )}
             </li>
@@ -257,6 +311,20 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
         </ul>
       )}
       {error && <small className="attachment-error" role="alert">{error}</small>}
+      {deleting && !deleting.removed && <DeleteFileDialog file={deleting.file} editing={editing} onClose={() => setDeleting(null)} />}
+      {deleting?.removed && (
+        <ConfirmDialog
+          title={t("Delete {name} permanently?", { name: deleting.file.file_name })}
+          text={irreversible()}
+          action={t("Delete permanently")}
+          danger
+          onConfirm={async () => {
+            await editing.deletePermanently(deleting.file);
+            setDeleting(null);
+          }}
+          onClose={() => setDeleting(null)}
+        />
+      )}
       {editing.canManage ? (
         <div className="attachment-actions">
           {input(picker, false)}

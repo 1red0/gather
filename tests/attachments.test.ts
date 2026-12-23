@@ -1,5 +1,6 @@
 /** Receipts of expenses: who may touch them, what is accepted, undo, clean-up and backups. */
 import fs from "node:fs";
+import fsPromises from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -78,6 +79,7 @@ async function signInWith(access: ReceiptAccess, role: "editor" | "viewer" = "ed
 beforeEach(signIn);
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -167,6 +169,7 @@ describe("permissions", () => {
     expect((await call(routes.content, "GET", at(kept.id))).status).toBe(seeing);
     expect((await call(routes.files, "POST", { body: details(venue.id) })).status).toBe(changing);
     expect((await call(routes.undo, "POST", at(removal.change_id))).status).toBe(changing);
+    expect((await call(routes.file, "DELETE", { ...at(second.id), query: "permanently=true" })).status).toBe(changing);
     expect((await call(routes.file, "DELETE", at(kept.id))).status).toBe(changing);
   });
 
@@ -256,6 +259,43 @@ describe("undo and clean-up", () => {
     expect((await call(routes.undo, "POST", at(change_id))).body.detail).toMatch(/deleted for good/);
     await ok(routes.undo, "POST", at(deletion));
     expect((await ok(routes.venue, "GET", at(venue.id))).name).toBe("Lake house");
+  });
+
+  it("deletes a file permanently at once, attached or removed before, and nothing brings it back", async () => {
+    const routes = await r();
+    const venue = await addVenue();
+    const [attached, removed] = [await upload(venue.id), await upload(venue.id)];
+    const { change_id } = await ok(routes.file, "DELETE", at(removed.id));
+    const db = await getDb();
+    const keys = (await db.selectFrom("attachments").select("storage_key").execute()).map((row) => row.storage_key);
+    for (const file of [attached, removed]) await ok(routes.file, "DELETE", { ...at(file.id), query: "permanently=true" });
+
+    for (const key of keys) expect(await getFileStore().read(key)).toBeNull();
+    expect(await db.selectFrom("attachments").select("id").execute()).toEqual([]);
+    const [latest] = await ok(routes.history, "GET");
+    expect(latest.summary).toBe('Permanently deleted file "Contract sală.pdf" from venue "Lake house"');
+    for (const id of [latest.id, change_id]) expect((await call(routes.undo, "POST", at(id))).body.detail).toMatch(/deleted for good/);
+    expect((await call(routes.file, "DELETE", { ...at(attached.id), query: "permanently=true" })).status).toBe(404);
+  });
+
+  it("says so when the store can't delete a file, and keeps it so it can be tried again", async () => {
+    const routes = await r();
+    const venue = await addVenue();
+    const [file, old] = [await upload(venue.id), await upload(venue.id)];
+    await ok(routes.file, "DELETE", at(old.id));
+    const db = await getDb();
+    await db.updateTable("attachments").set({ removed_at: Date.now() - KEEP_REMOVED_MS - 1000 }).where("id", "=", old.id).execute();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const rm = vi.spyOn(fsPromises, "rm").mockRejectedValue(new Error("offline"));
+    expect((await call(routes.file, "DELETE", { ...at(file.id), query: "permanently=true" })).status).toBe(502);
+    expect(await ok(routes.files, "GET")).toEqual([file]);
+    // The clean-up of old files, before an upload, doesn't lose track of them either.
+    await upload(venue.id);
+    expect(await db.selectFrom("attachments").select("id").where("id", "=", old.id).execute()).toHaveLength(1);
+    rm.mockRestore();
+    await ok(routes.file, "DELETE", { ...at(file.id), query: "permanently=true" });
+    await upload(venue.id);
+    expect(await db.selectFrom("attachments").select("id").where("id", "=", old.id).execute()).toHaveLength(0);
   });
 
   it("refuses files over the storage cap, and makes room from removed ones first", async () => {

@@ -8,8 +8,9 @@ import type { Member, MemberChange, MemberPassword } from "@/lib/domain/members"
 import { locale, t, tServer } from "@/lib/i18n";
 
 import { Loading } from "./Loading";
-import { AccessFields, AddMemberDialog, ConfirmDialog, PasswordDialog } from "./MemberDialogs";
+import { AccessFields, AddMemberDialog, PasswordDialog } from "./MemberDialogs";
 import { usePlanner } from "./PlannerContext";
+import { ConfirmDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
 
 const byName = (a: Member, b: Member) => a.username.localeCompare(b.username);

@@ -220,7 +220,7 @@ describe("history summaries", () => {
     expect(translateSummary("Ana replied through their RSVP link: can't attend; 2 children")).toMatch(/^Ana .*; 2 copii$/);
     expect(translateSummary("Added table 3")).not.toBe("Added table 3");
     expect(translateSummary('Added photo/video "Studio"')).toMatch(/„Studio”$/);
-    expect(translateSummary("Undid: Undid: Added guest Ana")).toMatch(/^Anulat: Anulat: .*Ana/);
+    expect(translateSummary("Undid: Undid: Added guest Ana")).toMatch(/^Revocat: Revocat: .*Ana/);
     expect(translateSummary("Redid: Added guest Ana")).toMatch(/^Refăcut: .*Ana/);
   });
 });

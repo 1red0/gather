@@ -724,7 +724,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           </div>
         )}
       </div>
-      {canEdit && <p className="page-footnote">{t("Changes are saved right away. Anything can be undone from History.")}</p>}
+      {canEdit && <p className="page-footnote">{t("Changes are saved right away. Anything can be reverted from History.")}</p>}
 
       {editing && (
         <RecordEditor
