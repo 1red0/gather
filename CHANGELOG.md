@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.19.0](https://github.com/1red0/gather/compare/v1.18.0...v1.19.0) (2026-12-23)
+
+
+### Features
+
+* delete files permanently and revert changes from the history ([#156](https://github.com/1red0/gather/issues/156)) ([56ebf7c](https://github.com/1red0/gather/commit/56ebf7c717685f13e6164d7ce28964d456d6032836012fdbbf4495f020177671))
+
 ## [1.18.0](https://github.com/1red0/gather/compare/v1.17.0...v1.18.0) (2026-12-23)
 
 
