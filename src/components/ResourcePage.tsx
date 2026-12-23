@@ -12,7 +12,7 @@ import { sortItems } from "@/lib/client/sort";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
-import { useCanEdit, usePlanner } from "./PlannerContext";
+import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
@@ -304,7 +304,7 @@ export function sortValue(record: ApiRecord, field: string): unknown {
 }
 
 export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
-  const canEdit = useCanEdit();
+  const { canEdit, currency } = usePlanner();
   const config = resource(resourceKey);
   const showToast = useToast();
   const [records, setRecords] = useState<ApiRecord[]>([]);
@@ -471,7 +471,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         </div>
         <div className="heading-actions">
           {isGuests && (
-            <a className="button button-secondary" href="/api/v1/export/guests" download>
+            <a className="button button-secondary" href={`/api/v1/export/guests?currency=${currency}`} download>
               <NavIcon name="download" /> {t("Download CSV")}
             </a>
           )}

@@ -13,6 +13,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { ApiRecord } from "@/lib/client/api";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { buildExpensesPdf, type ExpensesPdfInput } from "@/lib/client/expenses-pdf";
+import type { Currency } from "@/lib/domain/currency";
 import { setCurrentLang } from "@/lib/i18n";
 
 const fontDir = path.resolve(import.meta.dirname, "../public/fonts");
@@ -60,12 +61,13 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
 const RATE = 5;
 const eurText = (ron: number) => plain(eur.format(ron / RATE));
 
-function input(data: PlannerData): ExpensesPdfInput {
+function input(data: PlannerData, currency: Currency = "RON"): ExpensesPdfInput {
   const report = buildExpenseReport(data, formatRon);
   return {
     report,
     payments: buildPaymentReport(data, report),
     gifts: buildGiftSummary(data, report),
+    currency,
     ronPerEur: RATE,
     rateNote: "Curs EUR/RON: 1 EUR = 5 RON",
     eventLine: "sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
@@ -169,6 +171,18 @@ describe("budget PDF", () => {
     }
     // Cost per confirmed guest in both currencies.
     expect(text).toContain(`${ronText(3975)} (${eurText(3975)})`);
+  });
+
+  it("puts euros first when they are the chosen currency", async () => {
+    setCurrentLang("en");
+    const text = (await pageTexts(await buildExpensesPdf(input(plannerData(), "EUR"), fonts))).join("\n");
+
+    expect(text).toContain("Amounts in EUR, with the RON equivalent");
+    expect(text).toContain(`≈ ${ronText(7950)}`);
+    expect(text).toContain(`${eurText(3975)} (${ronText(3975)})`);
+    const photo = text.indexOf(eurText(3000));
+    expect(photo).toBeGreaterThan(-1);
+    expect(text.slice(photo, photo + 60)).toContain(ronText(3000));
   });
 
   it("works with no venue and no data at all", async () => {

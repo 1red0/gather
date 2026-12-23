@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useState, useSyncExterna
 
 import { api } from "@/lib/client/api";
 import { currencyChoice, DEFAULT_CURRENCY, onCurrencyChoice } from "@/lib/client/currency";
-import { FALLBACK_RATE, type Currency, type ExchangeRate } from "@/lib/domain/currency";
+import { FALLBACK_RATE, formatRonIn, type Currency, type ExchangeRate } from "@/lib/domain/currency";
 import { t } from "@/lib/i18n";
 
 interface PlannerPreferences {
@@ -23,9 +23,6 @@ interface PlannerPreferences {
 }
 
 const PlannerContext = createContext<PlannerPreferences | null>(null);
-
-const ronFormat = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
-const eurFormat = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
 
 /** The rate as a sentence, with its source and day. */
 export function rateNote({ rate, date, source }: ExchangeRate): string {
@@ -53,8 +50,8 @@ export function PlannerProvider({ children, canEdit, username }: { children: Rea
       currency,
       exchangeRate,
       formatMoney: (amount) => {
-        if (currency === "RON") return ronFormat.format(amount);
-        return exchangeRate ? eurFormat.format(amount / exchangeRate.rate) : "… €";
+        if (currency === "EUR" && !exchangeRate) return "… €";
+        return formatRonIn(amount, currency, exchangeRate?.rate ?? FALLBACK_RATE.rate);
       },
       canEdit,
       username,

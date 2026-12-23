@@ -1,7 +1,8 @@
 "use client";
 
-import { locale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
+import { usePlanner } from "./PlannerContext";
 import { lockProps, useViewOnly } from "./ViewOnly";
 
 /** One fee as edited: the amount stays text until the form is saved. */
@@ -26,6 +27,7 @@ export const feePayload = (fees: FeeDraft[]) =>
 export function FeesEditor({ fees, onChange, label, hint }: { fees: FeeDraft[]; onChange: (fees: FeeDraft[]) => void; label: string; hint?: string }) {
   const update = (index: number, change: Partial<FeeDraft>) => onChange(fees.map((fee, at) => (at === index ? { ...fee, ...change } : fee)));
   const viewOnly = useViewOnly();
+  const { formatMoney } = usePlanner();
   const total = feePayload(fees).reduce((sum, fee) => sum + (Number.isFinite(fee.amount) ? fee.amount : 0), 0);
 
   return (
@@ -78,7 +80,7 @@ export function FeesEditor({ fees, onChange, label, hint }: { fees: FeeDraft[]; 
         >
           + {t("Add fee")}
         </button>}
-        {fees.length > 0 && <small>{t("Total fees: {amount}", { amount: new Intl.NumberFormat(locale(), { style: "currency", currency: "RON" }).format(total) })}</small>}
+        {fees.length > 0 && <small>{t("Total fees: {amount}", { amount: formatMoney(total) })}</small>}
       </div>
       {hint && <small className="field-hint">{hint}</small>}
     </div>
