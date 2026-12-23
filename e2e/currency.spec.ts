@@ -34,6 +34,11 @@ test("the currency picked in the menu holds on every page and after a reload", a
   await page.reload();
   await expect(page.locator(".cost-label strong").first()).toContainText("€");
 
+  await page.goto("/venues");
+  await expect(page.getByText("€").first()).toBeVisible();
+  await expect(page.getByText(/\d RON/)).toHaveCount(0);
+
+  await page.goto("/dashboard");
   await pick(page, "RON");
   await expect(page.locator(".cost-label strong").first()).toContainText("RON");
 });

@@ -3,7 +3,8 @@
  * each vendor and the itemised estimate, laid out for A4 paper.
  *
  * Built in the browser with pdf-lib so the file uses exactly what the
- * Budget page shows (every venue, both currencies and the language). Page
+ * Budget page shows (every venue, the chosen currency and the language), with
+ * the other currency beside each amount. Page
  * layout, fonts, title block and footers come from the shared pdf-kit.ts.
  */
 import type { PDFFont } from "pdf-lib";
@@ -11,6 +12,7 @@ import type { PDFFont } from "pdf-lib";
 import { formatDate } from "@/lib/client/format";
 import { choiceLabel } from "@/lib/client/resources";
 import { describePeople } from "@/lib/client/seating";
+import { formatRonIn, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { venueFees, type ExpenseReport, type GiftSummary, type PaymentReport } from "./expenses";
@@ -20,7 +22,9 @@ export interface ExpensesPdfInput {
   report: ExpenseReport;
   payments: PaymentReport;
   gifts: GiftSummary;
-  /** RON for one euro: every amount is shown in RON with its EUR equivalent. */
+  /** The chosen currency: every amount is shown in it, with its equivalent in the other one. */
+  currency: Currency;
+  /** RON for one euro. */
   ronPerEur: number;
   /** Exchange-rate sentence, as shown on the page. */
   rateNote: string;
@@ -30,8 +34,7 @@ export interface ExpensesPdfInput {
   generatedOn: string;
 }
 
-/** EUR equivalents are printed smaller, in this colour, beside or under the RON amount. */
-const EUR_COLOR = COLORS.clay;
+const otherCurrency = (currency: Currency): Currency => (currency === "RON" ? "EUR" : "RON");
 
 interface Column {
   header: string;
@@ -40,7 +43,7 @@ interface Column {
   align?: "left" | "right";
 }
 
-/** An amount in RON, printed with its EUR equivalent below it. */
+/** An amount held in RON, printed in the chosen currency with the other one below it. */
 interface MoneyCell {
   ron: number;
 }
@@ -52,21 +55,22 @@ interface TableRow {
   muted?: boolean;
 }
 
-const ronFormat = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
-const eurFormat = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
-
-/** RON amounts as the PDF writes them; use it for the report's calculation text too. */
-export const formatRon = (amount: number) => ronFormat.format(amount);
-
-/** The budget's own blocks (money tables and totals in RON + EUR), drawn through the shared writer. */
+/** The budget's own blocks (money tables and totals in both currencies), drawn through the shared writer. */
 class BudgetLayout {
   constructor(
     readonly w: PdfWriter,
+    readonly currency: Currency,
     readonly ronPerEur: number,
   ) {}
 
-  eur(ronAmount: number) {
-    return eurFormat.format(ronAmount / this.ronPerEur);
+  /** A RON amount in the chosen currency. */
+  main(ron: number) {
+    return formatRonIn(ron, this.currency, this.ronPerEur);
+  }
+
+  /** The same amount in the other currency. */
+  other(ron: number) {
+    return formatRonIn(ron, otherCurrency(this.currency), this.ronPerEur);
   }
 
   table(columns: Column[], rows: TableRow[], empty: string) {
@@ -81,7 +85,7 @@ class BudgetLayout {
     const drawRow = (cells: Cell[], options: { header?: boolean; bold?: boolean; muted?: boolean; shade?: boolean }) => {
       const font = options.header || options.bold ? w.bold : w.regular;
       const lines = cells.map((cell, index) =>
-        typeof cell === "string" ? w.wrap(cell, font, size, widths[index] - pad * 2) : [formatRon(cell.ron)],
+        typeof cell === "string" ? w.wrap(cell, font, size, widths[index] - pad * 2) : [this.main(cell.ron)],
       );
       const hasMoney = cells.some((cell) => typeof cell !== "string");
       const textHeight = Math.max(...lines.map((cellLines) => cellLines.length)) * lineHeight;
@@ -109,14 +113,14 @@ class BudgetLayout {
         });
         const cell = cells[index];
         if (typeof cell !== "string") {
-          // The EUR equivalent, smaller and lighter, under the RON amount.
-          const eur = this.eur(cell.ron);
-          w.page.drawText(eur, {
-            x: place(index, eur, w.regular, subSize),
+          // The other currency, smaller and lighter, under the main amount.
+          const other = this.other(cell.ron);
+          w.page.drawText(other, {
+            x: place(index, other, w.regular, subSize),
             y: w.y - pad - size + 1 - lineHeight - 1,
             size: subSize,
             font: w.regular,
-            color: EUR_COLOR,
+            color: COLORS.clay,
           });
         }
       });
@@ -136,7 +140,7 @@ class BudgetLayout {
     for (const row of rows) drawRow(row.cells, { bold: row.bold, muted: row.muted, shade: row.bold });
   }
 
-  /** Label/value boxes, two per row: RON large, the EUR equivalent beside it. */
+  /** Label/value boxes, two per row: the chosen currency large, the other beside it. */
   metrics(items: Array<{ label: string; ron: number; note?: string }>) {
     const w = this.w;
     const gap = 10;
@@ -148,11 +152,11 @@ class BudgetLayout {
         const x = MARGIN + column * (width + gap);
         w.page.drawRectangle({ x, y: w.y - height, width, height, color: COLORS.soft, borderColor: COLORS.line, borderWidth: 0.5 });
         w.text(clean(item.label), x + 10, 8, { color: COLORS.muted, top: w.y - 7 });
-        // RON large, the EUR equivalent beside it on the same baseline.
-        const ron = formatRon(item.ron);
-        w.text(ron, x + 10, 14, { font: w.bold, top: w.y - 18 });
-        const ronWidth = w.bold.widthOfTextAtSize(ron, 14);
-        w.text(`≈ ${this.eur(item.ron)}`, x + 10 + ronWidth + 8, 9.5, { color: EUR_COLOR, top: w.y - 22.5 });
+        // The other currency sits on the same baseline.
+        const main = this.main(item.ron);
+        w.text(main, x + 10, 14, { font: w.bold, top: w.y - 18 });
+        const mainWidth = w.bold.widthOfTextAtSize(main, 14);
+        w.text(`≈ ${this.other(item.ron)}`, x + 10 + mainWidth + 8, 9.5, { color: COLORS.clay, top: w.y - 22.5 });
         if (item.note) {
           const note = w.wrap(item.note, w.regular, 7, width - 20)[0];
           w.text(note, x + 10, 7, { color: COLORS.muted, top: w.y - 37 });
@@ -169,12 +173,12 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   const money = (ron: number): MoneyCell => ({ ron });
   const title = t("Wedding budget");
   const w = await createPdf(title, fonts);
-  const budget = new BudgetLayout(w, input.ronPerEur);
+  const budget = new BudgetLayout(w, input.currency, input.ronPerEur);
 
   // Header
   w.titleBlock(title, input.generatedOn, [
     ...(input.eventLine ? [{ text: input.eventLine, size: 10, strong: true }] : []),
-    { text: `${t("Amounts in RON, with the EUR equivalent next to or under each one.")} ${input.rateNote}` },
+    { text: `${t("Amounts in {currency}, with the {other} equivalent next to or under each one.", { currency: input.currency, other: otherCurrency(input.currency) })} ${input.rateNote}` },
     {
       text:
         t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.", {
@@ -203,7 +207,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
       note:
         gifts.costPerGuest == null
           ? t("No confirmed guests yet")
-          : t("{amount} per confirmed guest", { amount: `${formatRon(gifts.costPerGuest)} (${budget.eur(gifts.costPerGuest)})` }),
+          : t("{amount} per confirmed guest", { amount: `${budget.main(gifts.costPerGuest)} (${budget.other(gifts.costPerGuest)})` }),
     },
   ]);
 

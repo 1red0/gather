@@ -125,7 +125,8 @@ must be paid in. Payments are entered one by one with their date, amount and
 currency, and each counts at the BNR rate of its day. What is left to pay is
 therefore fixed in the item's currency: 500 EUR with half paid in RON leaves
 250 EUR, whatever the rate does afterwards. Totals over both currencies use
-today's rate. The **PDF** export lists both currencies.
+today's rate. The **PDF** export shows the chosen currency, with the other one
+beside each amount.
 
 The RON / EUR switch in the menu changes the amounts on every page, and is
 remembered in that browser. Euro amounts use the National Bank of Romania's
@@ -307,7 +308,7 @@ your other devices out. Errors look like
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). |
 | History | `GET /history` (newest first), `POST /history/{id}/undo` |
 | RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null) and `message`. `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
-| Exports | `GET /export/guests`, `GET /export/seating`, `GET /export/children` (CSV). The PDFs are built in the browser. |
+| Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV). The PDFs are built in the browser. |
 
 ### Rules the API enforces
 
