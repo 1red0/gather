@@ -61,7 +61,7 @@ export default defineConfig({
   },
   projects: [
     { name: "setup", testMatch: /auth\.setup\.ts/, use: chromium },
-    { name: "seed", testMatch: /seed\.setup\.ts/, dependencies: ["setup"], use: chromium },
+    { name: "seed", testMatch: /seed\.setup\.ts/, dependencies: ["setup"], teardown: "wedding-party", use: chromium },
     {
       name: "desktop-chrome",
       dependencies: ["seed"],
@@ -75,11 +75,13 @@ export default defineConfig({
       use: { ...devices["iPhone 15"], storageState: STORAGE_STATE },
     },
     // Tests that change the shared mock wedding (the wedding party table, its colours)
-    // run once the others are done, so they don't pull it from under them.
+    // run once the others are done, so they don't pull it from under them: as
+    // the seed's teardown, which runs after every project that needs the seed.
+    // (A project that depended on both browsers instead tied every test to one
+    // CI shard, leaving the other shard empty.)
     {
       name: "wedding-party",
       testMatch: RUN_LAST,
-      dependencies: ["desktop-chrome", "iphone-safari"],
       use: { ...chromium, storageState: STORAGE_STATE },
     },
   ],
