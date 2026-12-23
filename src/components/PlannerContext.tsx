@@ -41,10 +41,8 @@ export function PlannerProvider({ children, canEdit, username }: { children: Rea
   useEffect(() => {
     let cancelled = false;
     api<ExchangeRate>("/api/v1/exchange-rate")
-      .catch(() => FALLBACK_RATE)
-      .then((rate) => {
-        if (!cancelled) setExchangeRate(rate);
-      });
+      .then((rate) => !cancelled && setExchangeRate(rate))
+      .catch(() => !cancelled && setExchangeRate(FALLBACK_RATE));
     return () => {
       cancelled = true;
     };
