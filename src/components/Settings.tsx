@@ -3,25 +3,32 @@
 import { useRef, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
+import { shownPalette } from "@/lib/client/theme";
+import { undoChange } from "@/lib/client/undo";
+import { loadPalette, pickPalette } from "@/lib/client/wedding-palette";
+import type { Palette } from "@/lib/domain/enums";
 import { t, tServer } from "@/lib/i18n";
 
-import { usePlanner } from "./PlannerContext";
+import { PalettePicker } from "./PalettePicker";
+import { useCanEdit, usePlanner } from "./PlannerContext";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
 import { useHydrated } from "./useHydrated";
 
-/** What each person sets for themselves, view-only accounts included. */
+/** What each person sets for themselves, view-only accounts included, and the wedding's colours for those who can edit. */
 export function Settings() {
+  const canEdit = useCanEdit();
   return (
     <section className="page-content" aria-labelledby="settings-title">
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("YOUR ACCOUNT")}</p>
           <h1 id="settings-title">{t("Settings")}</h1>
-          <p className="page-description">{t("How the app looks for you, and your password.")}</p>
+          <p className="page-description">{t("How the app looks, and your password.")}</p>
         </div>
       </div>
       <Appearance />
+      {canEdit && <WeddingColours />}
       <ChangePassword />
     </section>
   );
@@ -35,6 +42,42 @@ function Appearance() {
       </div>
       <ThemeSwitch labelledBy="appearance-title" />
       <small className="field-hint">{t("System follows your phone's or computer's setting. The choice is kept only on this device.")}</small>
+    </section>
+  );
+}
+
+/** The wedding's palette, the same for everyone: applied at once, with Undo. */
+function WeddingColours() {
+  const showToast = useToast();
+
+  async function pick(palette: Palette) {
+    if (palette === shownPalette()) return;
+    try {
+      const changeId = await pickPalette(palette);
+      if (changeId === null) return;
+      showToast(t("Wedding colours changed."), false, { label: t("Undo"), onClick: () => undo(changeId) });
+    } catch (error) {
+      showToast(tServer((error as Error).message), true);
+    }
+  }
+
+  async function undo(changeId: number) {
+    try {
+      await undoChange(changeId);
+      await loadPalette();
+      showToast(t("Change undone."));
+    } catch (error) {
+      showToast(tServer((error as Error).message), true);
+    }
+  }
+
+  return (
+    <section className="insight-panel settings-panel" aria-labelledby="wedding-colours-title">
+      <div className="panel-heading">
+        <h2 id="wedding-colours-title">{t("Wedding colours")}</h2>
+      </div>
+      <PalettePicker labelledBy="wedding-colours-title" onPick={pick} />
+      <small className="field-hint">{t("Everyone sees them: in the app, on your guests' invitations and in the PDFs.")}</small>
     </section>
   );
 }

@@ -10,8 +10,9 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 
 import { formatDate } from "@/lib/client/format";
+import { shownPalette } from "@/lib/client/theme";
 import { currentLang, t } from "@/lib/i18n";
-import { PALETTE } from "@/lib/palette";
+import { paletteColors, type PaletteColor } from "@/lib/palette";
 
 export interface PdfFonts {
   regular: ArrayBuffer | Uint8Array;
@@ -33,18 +34,21 @@ export const hex = (value: string): RGB => {
   return rgb(((number >> 16) & 255) / 255, ((number >> 8) & 255) / 255, (number & 255) / 255);
 };
 
-/** The app's palette as PDF colours (src/lib/palette.ts). */
+/** A colour of the wedding's palette (src/lib/palette.ts), as this browser shows it now. */
+export const paletteColor = (name: PaletteColor): RGB => hex(paletteColors(shownPalette())[name]);
+
+/** The app's colours for PDFs; read when drawing, since the couple can change the palette. */
 export const COLORS = {
-  ink: hex(PALETTE.ink),
-  muted: hex(PALETTE.muted),
-  forest: hex(PALETTE.forest),
-  line: hex(PALETTE["line-dark"]),
-  soft: hex(PALETTE.soft),
-  leaf: hex(PALETTE.leaf),
-  lime: hex(PALETTE.lime),
-  clay: hex(PALETTE.eyebrow),
-  coral: hex(PALETTE.coral),
-  white: hex(PALETTE.surface),
+  get ink() { return paletteColor("ink"); },
+  get muted() { return paletteColor("muted"); },
+  get forest() { return paletteColor("forest"); },
+  get line() { return paletteColor("line-dark"); },
+  get soft() { return paletteColor("soft"); },
+  get leaf() { return paletteColor("leaf"); },
+  get lime() { return paletteColor("lime"); },
+  get clay() { return paletteColor("eyebrow"); },
+  get coral() { return paletteColor("coral"); },
+  get white() { return paletteColor("surface"); },
 };
 
 /** User text on one line: PDF text has no line breaks or tabs. */

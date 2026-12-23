@@ -700,6 +700,19 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
     },
 
+    // The wedding's colours: which palette the app, the RSVP pages and the
+    // PDFs use. Green is how the app has looked so far.
+    "2026_12_23_0001_event_palette": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").addColumn("palette", "text", (col) => col.notNull().defaultTo("green")).execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").dropColumn("palette").execute();
+      },
+    },
+
     // The BNR rate of each banking day (src/lib/services/exchange-rates.ts).
     "2026_12_23_0003_exchange_rates": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

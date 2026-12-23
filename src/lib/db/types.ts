@@ -9,6 +9,7 @@ import type {
   EntertainmentType,
   OtherExpenseCategory,
   PaidTable,
+  Palette,
   GuestSide,
   GuestType,
   MenuType,
@@ -251,6 +252,8 @@ export interface EventDetailsTable {
   city_hall_venue_id: ColumnType<number | null, number | null | undefined, number | null>;
   city_hall_date: ColumnType<string | null, string | null | undefined, string | null>;
   city_hall_time: ColumnType<string | null, string | null | undefined, string | null>;
+  /** The wedding's colours, in the app, on RSVP pages and in PDFs. */
+  palette: Generated<Palette>;
 }
 
 export interface TasksTable {

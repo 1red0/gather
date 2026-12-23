@@ -6,6 +6,7 @@ import { api } from "@/lib/client/api";
 import { currencyOf, formatIn } from "@/lib/client/item-money";
 import { formatDateTime, humanize } from "@/lib/client/format";
 import { translateSummary } from "@/lib/client/history-text";
+import { loadPalette } from "@/lib/client/wedding-palette";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit } from "./PlannerContext";
@@ -90,6 +91,8 @@ export function History() {
       await api(`/api/v1/history/${entry.id}/undo`, { method: "POST" });
       showToast(isUndo(entry) ? t("Change redone.") : t("Change undone."));
       reload();
+      // Undoing a change of the wedding's colours shows at once.
+      if (entry.entity === "event_details") await loadPalette().catch(() => {});
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
     } finally {

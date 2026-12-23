@@ -24,7 +24,7 @@ const chromium = {
 export const STORAGE_STATE = "e2e/.auth/user.json";
 
 /** Tests that change data every other test relies on: see the "wedding-party" project. */
-const RUN_LAST = /wedding-party\.spec\.ts/;
+const RUN_LAST = /(?:wedding-party|wedding-colours)\.spec\.ts/;
 
 export default defineConfig({
   testDir: "e2e",
@@ -68,7 +68,7 @@ export default defineConfig({
       testIgnore: RUN_LAST,
       use: { ...devices["iPhone 15"], storageState: STORAGE_STATE },
     },
-    // Tests that change the shared mock wedding (the wedding party table)
+    // Tests that change the shared mock wedding (the wedding party table, its colours)
     // run once the others are done, so they don't pull it from under them.
     {
       name: "wedding-party",

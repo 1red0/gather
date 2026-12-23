@@ -17,6 +17,10 @@ export const VENUE_TYPES = ["restaurant", "church", "city_hall"] as const;
 /** The ceremonies only some guests attend; everyone comes to the restaurant. */
 export const CEREMONIES = ["church", "city_hall"] as const;
 
+/** The wedding's colours; green is how the app looks until the couple picks another. */
+export const PALETTES = ["green", "blue", "red", "orange"] as const;
+export type Palette = (typeof PALETTES)[number];
+
 /**
  * What a child eats: the children's standard menu ("child") or the children's
  * vegetarian menu. (Older answers with "standard" are read as "child".)

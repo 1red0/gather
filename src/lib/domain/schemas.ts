@@ -12,6 +12,7 @@ import {
   DRINKS_PRICE_MODES,
   ENTERTAINMENT_TYPES,
   OTHER_EXPENSE_CATEGORIES,
+  PALETTES,
   GUEST_SIDES,
   GUEST_TYPES,
   MENU_TYPES,
@@ -487,4 +488,6 @@ export const eventDetailsSchema = z.strictObject({
   city_hall_time: optionalTime,
 });
 export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
+
+export const paletteSchema = z.strictObject({ palette: z.enum(PALETTES) });
 

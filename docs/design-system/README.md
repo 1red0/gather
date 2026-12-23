@@ -1,6 +1,6 @@
 # Gather
 
-Gather is a private web app for planning one wedding: guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm green palette, readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
+Gather is a private web app for planning one wedding: guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm palette (green, unless the couple picks another), readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
 
 This system is extracted from the app's code (`src/app/globals.css`, the components in `src/components/`, the icons in `Icons.tsx`, `EventInfo.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
 
@@ -21,12 +21,18 @@ Labels and statuses use **soft tints with a matching ink** (`tint-green` + `tint
 
 The places of the day each have a colour and a drawing: restaurant green (wine glasses), church purple, city hall blue. The wedding-party table is `table-red`, the parents' table `table-blue`, in the room plan, the seating cards and the PDF alike.
 
-**Light and dark.** `tokens.json` holds two themes. The app, the sign-in page and the RSVP page follow the device's setting unless the person picks Light or Dark in Settings or beside the RO / EN switch (System is the default); `data-theme` on `<html>` holds the result. PDFs and printed pages are always light (`src/lib/palette.ts`). A few tokens share a value in light and part ways in dark, so pick by role:
+**Palettes.** The couple picks the wedding's colours in Settings: green (the default), blue, red or orange. The choice is saved on the wedding, so everyone sees it, in the app, on RSVP pages and in the PDFs; `data-palette` on `<html>` holds it. In `tokens.json` each palette is two themes: `light` and `dark` are green's, then `blue` / `blue-dark`, `red` / `red-dark` and `orange` / `orange-dark`. Colour names in token names and notes describe green: in the blue palette `forest` is a dusty navy and `lime` a pale sky blue.
+
+- **What a palette changes:** the brand (`forest*`, `link`, `focus-*`, `sidebar*`, `on-forest-*`), the accent (`lime*`, `wash*`, `selected*`, `avatar`), the fills `leaf` and `icon-leaf`, and the neutrals, which carry a hint of the brand (`ink`, `text`, `muted`, `paper`, `soft*`, `line*`, `room-floor`, `room-item*` …).
+- **What stays the same in all of them:** everything whose colour is its meaning. `danger*`, `warning*`, every `tint-*`, `sent*` and `replied*`, `menu-*`, `coral`, `gold`, the `table-red` and `table-blue` tables, and `room-clash`, `room-can-seat` and `room-drop`. The app icon stays green too.
+- **How they are made:** each token keeps green's luminance and takes the palette's hue in OKLCH, with a little more chroma for the brand, so contrast is the same as in green. Only orange's light brand is lighter than green's, or it would read as brown. A new brand-tinted token needs a value in every palette, made the same way.
+
+**Light and dark.** Each palette has a light and a dark theme. The app, the sign-in page and the RSVP page follow the device's setting unless the person picks Light or Dark in Settings or beside the RO / EN switch (System is the default); `data-theme` on `<html>` holds the result. PDFs and printed pages are always light (`src/lib/palette.ts`). A few tokens share a value in light and part ways in dark, so pick by role:
 
 - **Grounds:** `forest` (buttons, toasts, the total panel), `sidebar` (sidebar, phone top bar) and `danger-fill` (error toast) always carry `on-forest*` text.
 - **Text, lines and icons** on `paper`, `surface` or `soft`: `forest-ink`, `link` (links), `focus-ring` (focus outline) and `danger`. Never use `forest` for these: in dark it disappears into the surface.
 - **White:** `surface` for a white ground, `on-forest` for white text.
-- `lime` stays the same in both themes and always carries `forest` text; a table a guest is dragged onto uses `room-drop`.
+- `lime` stays the same in light and dark and always carries `forest` text; a table a guest is dragged onto uses `room-drop`.
 - Browser controls (checkboxes, date pickers, scrollbars) and the browser's own bars go dark too, through `color-scheme` and the theme colour set in `src/lib/client/theme.ts` (`sidebar` in each theme).
 - For a lighter shade or a shadow, mix a token in the stylesheet: `color-mix(in srgb, var(--shade) 5%, transparent)`.
 
@@ -50,9 +56,9 @@ The app icon is a forest rounded square with two interlocking rings, the left on
 
 ## Accessibility notes
 
-Every text and status pair reaches WCAG AA (4.5:1) in both themes; `tests/colour-tokens.test.ts` checks them. In dark the lowest are `faint` on `soft` (4.6:1), `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1).
+Every text and status pair reaches WCAG AA (4.5:1) in every palette, light and dark; `tests/colour-tokens.test.ts` checks them. In dark the lowest are `faint` on `soft` (4.6:1), `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1).
 
-In light:
+In light (green's values; the other palettes match them to within a tenth or so, except orange's brand, which is lighter):
 
 - `muted` (#5d6a61): 5.2:1 on `paper` and `soft`, 5.7:1 on `surface`, 5:1 on `soft-strong` tags. Use it for hints, footnotes, notes in cards and anything else a person must read.
 - `eyebrow` (#816a55): 4.7:1 on `paper`, 4.6:1 on `soft`, 5.1:1 on `surface`.
@@ -65,7 +71,7 @@ In light:
 
 - Load the compiled tokens, then `components/bundle.css`. The components are **static renditions**: plain HTML using the app's own class names (`.button-primary`, `.metric-card`, `.records-table` …), styled by `bundle.css`. There is no JS bundle; the app's React components are tied to its API and data, so build behaviour yourself.
 - Font families are `var(--font-display)` and `var(--font-body)` (the app calls them `--display` and `--body`). Both are system fonts; nothing to load.
-- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better, with a light and a dark value, here and in both token blocks of `globals.css`.
+- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better, with a light and a dark value, here and in both green token blocks of `globals.css`; statuses are the same in every palette.
 
 ## Not synced
 
