@@ -133,6 +133,19 @@ remembered in that browser. Euro amounts use the National Bank of Romania's
 (BNR) rate of the day, kept in the database; if BNR can't be reached, the
 European Central Bank's.
 
+### Receipts and photos
+
+Every venue, vendor and other expense can hold files (contracts, offers,
+invoices), and so can each of its payments (the receipt). Add photos (JPEG,
+PNG, WebP or an iPhone's HEIC), PDFs and Word documents, up to 8 MB each, or
+take a photo on the spot from a phone. Photos are made smaller before they are
+sent, and HEIC ones become JPEG so they open everywhere.
+
+Files are private. Only accounts allowed to see receipts get them, or even see
+that they exist: admins always, the others when an admin allows it on the
+Members page. A removed file can be brought back from the history for
+30 days, or for less if the space for files runs out.
+
 ### Vendors and to-do
 
 Separate lists for attire (bride, groom, shared), decor (flowers, lighting,
@@ -145,6 +158,26 @@ deadlines; the dashboard shows what is overdue or coming up.
 Every change is recorded with who made it, including answers that came through
 RSVP links. Any change can be undone as long as the records have not changed
 again since.
+
+### Members
+
+Admins add people, choose what each may do, make them a new password and remove
+their account, all from the Members page. Nobody else sees that page. There are
+three roles, and an admin can give any of them:
+
+| Role | What they can do |
+| --- | --- |
+| Admin | Everything, including the members and all receipts |
+| Editor | See and change the whole plan |
+| Viewer | See every page and download every export, change nothing (for the godparents) |
+
+Editors and viewers can also be allowed to see receipts, and editors to add and
+remove them; both are off until an admin turns them on.
+
+The first account is always an admin. Admins can't change their own role or
+remove themselves, so there always is one. A new member gets a temporary
+password, shown once to the admin, who sends it to them. It works for 30 days,
+and the member chooses their own password when they first sign in.
 
 ### Settings
 
@@ -172,8 +205,8 @@ pnpm dev
 ```
 
 With no configuration the app uses a SQLite file at `data/wedding-planner.db`,
-and the schema is created on the first request. Create an account, then open
-<http://localhost:3000> and sign in:
+and the schema is created on the first request. Create an account, which becomes
+the admin, then open <http://localhost:3000> and sign in:
 
 ```bash
 pnpm user:add anna          # asks for the password (at least 10 characters)
@@ -199,6 +232,9 @@ pnpm dev
 | `DATABASE_URL` | SQLite at `data/wedding-planner.db` | `postgres://…` for PostgreSQL, or `file:./path.db` for SQLite. `POSTGRES_URL` is used if `DATABASE_URL` is not set. |
 | `DATABASE_AUTO_MIGRATE` | `true` | Apply pending migrations on the first request. Set to `false` to migrate only with `pnpm db:migrate`. Vercel previews never migrate on their own, because they use the production database; set it to `true` for the Preview environment only if previews have a database of their own. |
 | `DATABASE_POOL_MAX` | `3` | Maximum PostgreSQL connections per server instance. |
+| `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` | not set | The private Vercel Blob store for receipts and photos. Vercel sets it when the store is connected to the project. Without either, files go to `ATTACHMENTS_DIR`. |
+| `ATTACHMENTS_DIR` | `data/attachments` | The folder for receipts and photos when there is no Blob store. |
+| `ATTACHMENTS_MAX_TOTAL_MB` | `900` | New files are refused above this total, to stay inside Vercel Blob's free 1 GB. |
 
 `pnpm dev` and the `pnpm db:*` scripts both read `.env.local`.
 
@@ -206,17 +242,20 @@ pnpm dev
 
 Every page and API route requires a signed-in user. Only `/login`,
 `/api/auth/*` and `/api/health` are public. There is no public sign-up page:
-accounts are managed from the command line, against whatever database
-`DATABASE_URL` points to (your local file, or production on Vercel).
+the first account is created from the command line and becomes the admin, who
+adds everyone else on the Members page. The commands below do the same against
+whatever database `DATABASE_URL` points to (your local file, or production on
+Vercel), for instance when the only admin has forgotten their password.
 
 | Command | What it does |
 | --- | --- |
-| `pnpm user:add <name>` | Create an account. Prompts for the password twice. |
+| `pnpm user:add <name>` | Create an account: the admin if it is the first one, an editor otherwise. Prompts for the password twice. |
 | `pnpm user:add <name> --viewer` | Create a view-only account (for the godparents): it sees every page and can download every export, but can't change anything. |
-| `pnpm user:role <name> viewer\|editor` | Make an existing account view-only, or give it full access again. |
+| `pnpm user:role <name> admin\|editor\|viewer` | Change what an existing account may do. |
+| `pnpm user:receipts <name> none\|see\|manage` | Choose whether an account sees the receipts and photos of expenses, or can also add and remove them. View-only accounts can only see them; admins always do both. |
 | `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout. To change your own password while signed in, use the Settings page. |
 | `pnpm user:remove <name>` | Delete an account and its sessions. |
-| `pnpm user:list` | List accounts, whether they are view-only, their last sign-in, and whether they are locked. |
+| `pnpm user:list` | List accounts, their role, their last sign-in, and whether they are locked. |
 
 Passwords are never stored. When a password is set, the app stores only a
 salted scrypt hash (N=2^15, r=8, p=1). When the user signs in, they get a
@@ -238,8 +277,11 @@ without one.
 2. Add a database: **Storage → Marketplace → Neon** (or another Postgres
    provider) and connect it to the project. This sets `DATABASE_URL`. Use the
    pooled connection string.
-3. Deploy. The tables are created on the first request.
-4. Create your account in the production database, from your machine:
+3. Add a file store for receipts: **Storage → Blob**, with **private** access,
+   and connect it to the Production environment.
+4. Deploy. The tables are created on the first request.
+5. Create your account in the production database, from your machine. It is the
+   admin and adds everyone else from the app:
 
    ```bash
    DATABASE_URL="<the Neon connection string>" pnpm user:add <your-name>
@@ -260,8 +302,8 @@ until then, the pages of such a preview that need the new tables show an error.
 | `pnpm test:e2e` | End-to-end tests in real browsers (desktop Chrome and Safari on iPhone) against a production build it makes itself (`pnpm exec playwright install chromium webkit` once first). Each run starts the app on a fresh SQLite database (`data/e2e/`) with made-up guests, never your data. The HTML report is written to `e2e-results/report`. |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks (`tsc` is TypeScript 7; ESLint uses the TypeScript 6 API package until typescript-eslint supports 7) |
 | `pnpm db:migrate` | Apply pending schema migrations |
-| `pnpm db:backup [file]` | Copy the database in `DATABASE_URL` into a new SQLite file (default `backups/wedding-planner-<date-time>.db`). Read-only on the source. |
-| `pnpm db:restore <file> [--yes]` | Replace **all** data (accounts included) with a backup. Without `--yes` it only shows what the backup holds. |
+| `pnpm db:backup [file]` | Copy the database in `DATABASE_URL` into a new SQLite file (default `backups/wedding-planner-<date-time>.db`). Read-only on the source. Receipts and photos go into a folder beside it (`<file>-files`): keep the two together. To include production's, `.env.local` also needs the Blob store's variables (`vercel env pull`). |
+| `pnpm db:restore <file> [--yes]` | Replace **all** data (accounts, receipts and photos included) with a backup. Without `--yes` it only shows what the backup holds. |
 | `pnpm db:postgres` | Start the local PostgreSQL container |
 
 ## Versions and releases
@@ -287,9 +329,13 @@ Vercel deploys to production only when a release PR is merged (`.github/scripts/
 All endpoints are under `/api/v1` and exchange JSON. They require the session
 cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
 they answer 401. `POST /api/auth/logout` ends the session and
-`GET /api/auth/me` returns the signed-in user. `PUT /api/auth/password`
+`GET /api/auth/me` returns the signed-in user, with `receipts` (`none`, `see` or
+`manage`: what they may do with the files of expenses). `PUT /api/auth/password`
 (`{ "current_password", "new_password" }`) changes your own password and signs
-your other devices out. Errors look like
+your other devices out. After signing in with a temporary password, login and
+`me` answer with `must_change_password: true` and everything else answers 403
+until `PUT /api/auth/password` sets a new one (no `current_password` needed
+then). Errors look like
 `{ "detail": "…" }`. List endpoints take `offset` (default 0) and `limit`
 (1-1000, default 25).
 
@@ -300,6 +346,8 @@ your other devices out. Errors look like
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate`, RON for 1 EUR on its day, or null until BNR's rate is known. |
+| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. |
+| Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
 | Wedding colours | `GET /palette`, `PUT /palette` (`palette`: `green` \| `blue` \| `red` \| `orange`). `PUT` also returns `change_id`, the history entry to undo it by (null when nothing changed). |

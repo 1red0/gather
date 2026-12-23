@@ -8,6 +8,7 @@ import type { PaidTable } from "@/lib/domain/enums";
 import type { PaymentInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/errors";
 
+import { detachFiles } from "./attachment-rows";
 import { rateOn } from "./exchange-rates";
 
 /*
@@ -124,6 +125,9 @@ export async function replacePayments(
     await db.updateTable("payments").set({ ...values, rate: sameDay ? existing.rate : rate }).where("id", "=", id).execute();
   }
   const removed = [...stored.keys()].filter((id) => !kept.has(id));
-  if (removed.length) await db.deleteFrom("payments").where("id", "in", removed).execute();
+  if (removed.length) {
+    await detachFiles(db, table, itemId, removed);
+    await db.deleteFrom("payments").where("id", "in", removed).execute();
+  }
   return created;
 }

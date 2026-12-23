@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { ATTACHMENT_TYPE_LIST, MAX_ATTACHMENT_BYTES } from "./attachments";
 import { CURRENCIES } from "./currency";
 import {
   ATTIRE_CATEGORIES,
@@ -7,11 +8,14 @@ import {
   CEREMONIES,
   CHILD_MENU_TYPES,
   MAX_CHILDREN,
+  RECEIPT_ACCESS,
+  USER_ROLES,
   CEREMONY_ANSWERS,
   DECORATION_TYPES,
   DRINKS_PRICE_MODES,
   ENTERTAINMENT_TYPES,
   OTHER_EXPENSE_CATEGORIES,
+  PAID_TABLES,
   PALETTES,
   GUEST_SIDES,
   GUEST_TYPES,
@@ -70,6 +74,29 @@ export const paymentSchema = z.strictObject({
   note: z.string().trim().max(200).nullish().transform((value) => value || null),
 });
 export type PaymentInput = z.infer<typeof paymentSchema>;
+
+/** A receipt about to be uploaded for an expense, or for one of its payments. */
+export const attachmentSchema = z.strictObject({
+  item_table: z.enum(PAID_TABLES),
+  item_id: z.number().int().positive(),
+  payment_id: z.number().int().positive().nullable().optional(),
+  file_name: z.string().trim().min(1).max(200),
+  content_type: z.enum(ATTACHMENT_TYPE_LIST, "This isn't a photo, PDF or Word document the app can keep"),
+  size: z.number().int().positive("The file is empty").max(MAX_ATTACHMENT_BYTES, "The file is larger than 8 MB"),
+});
+export type AttachmentInput = z.infer<typeof attachmentSchema>;
+
+/** What an account may do (Members page). */
+export const memberUpdateSchema = z
+  .strictObject({ role: z.enum(USER_ROLES).optional(), receipts: z.enum(RECEIPT_ACCESS).optional() })
+  .refine((change) => change.role !== undefined || change.receipts !== undefined, "Nothing to change");
+
+/** Someone new; the server makes their first password. */
+export const memberCreateSchema = z.strictObject({
+  username: z.string().max(256),
+  role: z.enum(USER_ROLES),
+  receipts: z.enum(RECEIPT_ACCESS).default("none"),
+});
 
 /** The currency it is paid in, what has been paid so far, and when the rest is due. */
 const paymentShape = {

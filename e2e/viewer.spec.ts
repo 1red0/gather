@@ -89,6 +89,16 @@ test("history: changes are listed without Undo", async ({ page }) => {
   await expect(page.locator(".history-undo")).toHaveCount(0);
 });
 
+test("expenses: nothing tells that there are receipts", async ({ page }) => {
+  await page.goto("/attires");
+  await viewOnly(page);
+  await page.getByRole("row").filter({ hasText: "Rochie exemplu" }).getByRole("button", { name: ro("Details") }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel(ro("Payment {n}: amount", { n: 1 }))).toBeVisible();
+  await expect(dialog.getByRole("group", { name: ro("Files"), exact: true })).toHaveCount(0);
+  expect((await page.request.get("/api/v1/attachments")).status()).toBe(403);
+});
+
 test("the server refuses a change even when sent directly", async ({ page }) => {
   const response = await page.request.post("/api/v1/tasks", { data: { title: "Should not be saved" } });
   expect(response.status()).toBe(403);

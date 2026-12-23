@@ -17,6 +17,7 @@ import { afterAll, beforeEach, vi } from "vitest";
 import { cookieJar } from "./helpers";
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-planner-test-"));
+process.env.ATTACHMENTS_DIR = path.join(tempDir, "attachments");
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || `file:${path.join(tempDir, "test.db")}`;
 
 vi.mock("next/headers", async () => {
@@ -55,6 +56,7 @@ beforeEach(async () => {
     "photo_videos",
     "other_expenses",
     "payments",
+    "attachments",
     "tasks",
     "event_details",
     "room_features",

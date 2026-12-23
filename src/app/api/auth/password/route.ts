@@ -6,7 +6,8 @@ import { getDb } from "@/lib/db";
 import { readJson, respond } from "@/lib/http";
 
 const passwordChangeSchema = z.strictObject({
-  current_password: z.string().max(1024),
+  /** Not needed to replace a temporary password. */
+  current_password: z.string().max(1024).optional(),
   new_password: passwordSchema,
 });
 

@@ -1,3 +1,4 @@
+import { PAID_TABLES, type PaidTable } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
 
 export type Choice = readonly [value: string, label: string];
@@ -501,6 +502,9 @@ const translateField = (field: FieldConfig): FieldConfig => ({
 });
 
 /** A resource's screen configuration, in the current language. */
+/** The database table of a screen whose records cost money (and can have receipts); null for the others. */
+export const paidTableOf = (key: ResourceKey): PaidTable | null => PAID_TABLES.find((table) => table === key.replaceAll("-", "_")) ?? null;
+
 export function resource(key: ResourceKey): ResourceConfig {
   const config = definitions[key];
   return {

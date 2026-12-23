@@ -7,7 +7,7 @@ import Link from "next/link";
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees, type PlannerData } from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
-import { choiceLabel } from "@/lib/client/resources";
+import { choiceLabel, paidTableOf, type ResourceKey } from "@/lib/client/resources";
 import { describePeople } from "@/lib/client/seating";
 import { sortItems } from "@/lib/client/sort";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
@@ -18,6 +18,8 @@ import { longDate, PlaceIcon, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { rateNote, usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
+import { FilesBadge } from "./Attachments";
+import { useAttachments } from "./useAttachments";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
@@ -77,6 +79,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
 
 function ExpensesContent({ data }: { data: PlannerData }) {
   const { formatMoney, exchangeRate } = usePlanner();
+  const { files } = useAttachments();
   const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate);
   const report = buildExpenseReport(priced, formatMoney);
   const payments = buildPaymentReport(priced, report);
@@ -194,6 +197,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
                           <small>{t(line.category)}{line.subcategory && ` · ${line.subcategory}`}</small>
                           {line.item}
                         </Link>
+                        <FilesBadge files={files} table={paidTableOf(line.resource as ResourceKey)!} id={line.id} />
                       </td>
                       <td data-label={t("Next due")}>
                         {settled ? (

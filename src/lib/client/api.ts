@@ -1,3 +1,5 @@
+import { CHOOSE_PASSWORD_MESSAGE } from "@/lib/domain/members";
+
 // Records come back from the API as plain JSON objects.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type ApiRecord = Record<string, any> & { id: number };
@@ -39,6 +41,9 @@ export async function api<T = unknown>(
     // Non-JSON responses (e.g. a proxy error page) fall through to the status check.
   }
   if (response.status === 401 && init?.redirectOn401 !== false) redirectToLogin();
+  // A full page load, like the login page: nothing works until they choose a password.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  if (response.status === 403 && readError(data) === CHOOSE_PASSWORD_MESSAGE) window.location.assign("/new-password");
   if (!response.ok) throw new Error(readError(data));
   return data as T;
 }

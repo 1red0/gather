@@ -24,6 +24,8 @@ export function IconLibrary() {
       <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></symbol>
       <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.2" /></symbol>
       <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></symbol>
+      <symbol id="icon-members" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.2" /><path d="M12.5 13.2A5.5 5.5 0 0 0 4 17.7V19h7.5M14 16.8l2.3 2.3 4.2-4.8" /></symbol>
+      <symbol id="icon-paperclip" viewBox="0 0 24 24"><path d="m20 11.5-8.2 8.2a5 5 0 0 1-7-7l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.4a1.7 1.7 0 0 1-2.3-2.4l7.6-7.6" /></symbol>
       <symbol id="icon-rings" viewBox="0 0 24 24"><circle cx="9" cy="14" r="5.5" /><circle cx="15" cy="14" r="5.5" /><path d="M10.5 4.5 12 3l1.5 1.5L12 6.5z" /></symbol>
       <symbol id="icon-invitations" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="1.5" /><path d="m3.8 6.8 8.2 6.4 8.2-6.4M12 15.6c-1.3-1-2.2-1.7-2.2-2.6a1.1 1.1 0 0 1 2.2-.3 1.1 1.1 0 0 1 2.2.3c0 .9-.9 1.6-2.2 2.6z" /></symbol>
       <symbol id="icon-beauty" viewBox="0 0 24 24"><circle cx="6.5" cy="17.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /><path d="M8.5 16 19 4M15.5 16 5 4" /></symbol>

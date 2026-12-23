@@ -18,6 +18,8 @@ export interface Actor {
   name: string;
   /** A view-only account (the godparents'): the database refuses its writes. */
   readOnly?: boolean;
+  /** May manage the accounts (services/members.ts). */
+  admin?: boolean;
 }
 
 const actorStorage = new AsyncLocalStorage<Actor>();
@@ -40,6 +42,7 @@ export const AUDITED_TABLES = [
   "photo_videos",
   "other_expenses",
   "payments",
+  "attachments",
   "tasks",
   "guests",
   "event_details",
@@ -204,9 +207,14 @@ function toEntry(row: NonNullable<AuditRow>): HistoryEntry {
   };
 }
 
-export async function listHistory(db: Executor, offset: number, limit: number): Promise<HistoryEntry[]> {
-  const rows = await db.selectFrom("audit_log").selectAll().orderBy("id", "desc").offset(offset).limit(limit).execute();
-  return rows.map(toEntry);
+/** The latest changes. Without `receipts`, nothing in them tells that an expense has files. */
+export async function listHistory(db: Executor, offset: number, limit: number, receipts: boolean): Promise<HistoryEntry[]> {
+  let query = db.selectFrom("audit_log").selectAll();
+  if (!receipts) query = query.where("entity", "!=", "attachments");
+  const rows = await query.orderBy("id", "desc").offset(offset).limit(limit).execute();
+  if (receipts) return rows.map(toEntry);
+  const visible = (snaps: Snapshot[]) => snaps.filter((snap) => snap.table !== "attachments");
+  return rows.map(toEntry).map((entry) => ({ ...entry, before: visible(entry.before), after: visible(entry.after) }));
 }
 
 /** Guests last, because they reference tables and each other. */
@@ -223,6 +231,36 @@ export function undoSummary(summary: string): string {
   return `Undid: ${summary}`;
 }
 
+/** The item, and the payment if it has one, that each of these files belongs to. */
+const ownersOf = (file: { item_table: string; item_id: number; payment_id: number | null }): RowRef[] => [
+  { table: file.item_table as AuditedTable, id: file.item_id },
+  ...(file.payment_id == null ? [] : [{ table: "payments" as const, id: file.payment_id }]),
+];
+
+/**
+ * Keeps receipts in step with an undo: files of an expense or payment it took
+ * away are marked as removed, and it can't bring back a file whose expense or
+ * payment is gone. Returns the marked files as they were before.
+ */
+async function settleFiles(db: Executor, removed: RowRef[], restored: RowRef[]): Promise<Snapshot[]> {
+  const gone = new Set(removed.map(refKey));
+  const orphans: RowRef[] = [];
+  if (gone.size) {
+    const files = await db.selectFrom("attachments").select(["id", "item_table", "item_id", "payment_id"]).where("removed_at", "is", null).execute();
+    for (const file of files) if (ownersOf(file).some((owner) => gone.has(refKey(owner)))) orphans.push({ table: "attachments", id: file.id });
+  }
+  const before = await snapshot(db, orphans);
+  if (orphans.length) await db.updateTable("attachments").set({ removed_at: Date.now() }).where("id", "in", orphans.map(({ id }) => id)).execute();
+
+  for (const { id } of restored) {
+    const file = await db.selectFrom("attachments").selectAll().where("id", "=", id).where("removed_at", "is", null).executeTakeFirst();
+    if (file && (await snapshot(db, ownersOf(file))).some((owner) => !owner.row)) {
+      throw new HttpError(409, "What this file belonged to was deleted. Bring that back first.");
+    }
+  }
+  return before;
+}
+
 /**
  * Puts the rows of a history entry back the way they were before it, inside
  * the caller's transaction, and records the undo as its own entry.
@@ -233,7 +271,16 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
   const entry = toEntry(row);
   if (entry.undone_at !== null) throw new HttpError(409, "This change has already been undone");
 
-  const current = await snapshot(db, entry.after);
+  let current = await snapshot(db, entry.after);
+  // Files removed long ago are deleted for good: the rest still comes back.
+  const lost = new Set(current.filter((snap) => snap.table === "attachments" && !snap.row).map(refKey));
+  if (lost.size) {
+    const kept = (snap: Snapshot) => !lost.has(refKey(snap));
+    current = current.filter(kept);
+    if (!current.length) throw new HttpError(409, "This file was deleted for good and can't be brought back");
+    entry.before = entry.before.filter(kept);
+    entry.after = entry.after.filter(kept);
+  }
   const expected = new Map(entry.after.map((snap) => [refKey(snap), snap.row]));
   if (current.some((snap) => !sameRow(snap.row, expected.get(refKey(snap)) ?? null))) {
     throw new HttpError(409, "These records were changed again afterwards. Undo the later changes first.");
@@ -291,7 +338,14 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
     }
   }
 
-  const after = await snapshot(db, [...entry.after, ...restored]);
+  const files = await settleFiles(
+    db,
+    current.filter((snap) => snap.row && !target.get(refKey(snap))?.row),
+    ordered.filter((snap) => snap.table === "attachments"),
+  );
+  current.push(...files.filter((file) => !current.some((snap) => refKey(snap) === refKey(file))));
+
+  const after = await snapshot(db, [...entry.after, ...restored, ...files]);
   await recordChange(db, {
     action: "undo",
     entity: entry.entity,

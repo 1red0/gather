@@ -17,6 +17,7 @@ const PAGES: Array<[path: string, title: string]> = [
   ["/photo-videos", "Photo + video"],
   ["/other-expenses", "Other expenses"],
   ["/history", "History"],
+  ["/members", "Members"],
   ["/settings", "Settings"],
 ];
 

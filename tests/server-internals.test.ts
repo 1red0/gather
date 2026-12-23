@@ -141,7 +141,7 @@ describe("sessions over time", () => {
     vi.setSystemTime(later);
     cookieJar.set("gather_session", token);
     cookieJar.set("__Host-gather_session", token);
-    expect(await requireUser()).toEqual({ id: user.id, username: "anna", role: "editor" });
+    expect(await requireUser()).toEqual({ id: user.id, username: "anna", role: "admin" });
     expect(await getSessionUser(db, token)).toMatchObject({ expiresAt: later + SESSION_TTL_MS, renewed: false });
 
     vi.setSystemTime(later + SESSION_TTL_MS + 1);

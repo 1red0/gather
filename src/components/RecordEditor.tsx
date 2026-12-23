@@ -11,12 +11,15 @@ import {
   isCouple,
   isSpecialGuest,
   type Choice,
+  paidTableOf,
   type FieldConfig,
   type ResourceConfig,
 } from "@/lib/client/resources";
 import { tableTitle } from "@/lib/client/seating";
+import type { Attachment } from "@/lib/domain/attachments";
 import { t, tServer } from "@/lib/i18n";
 
+import { AttachmentList, useFileEditing } from "./Attachments";
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { MenuChoice, MenuIcon } from "./MenuIcon";
 
@@ -39,7 +42,10 @@ interface RecordEditorProps {
   /** Show the record's details without letting them be changed (view-only accounts). */
   readOnly?: boolean;
   onClose: () => void;
-  onSaved: (message: string) => void | Promise<void>;
+  onSaved: (message: string, isError?: boolean) => void | Promise<void>;
+  /** Receipts of every expense, and what to call when this form changed them. */
+  files?: Attachment[];
+  onFilesChanged?: () => void;
 }
 
 
@@ -186,7 +192,7 @@ const personPayload = (values: Values) => ({
   phone: String(values.phone ?? "").trim() || null,
 });
 
-export function RecordEditor({ config, record, records, readOnly = false, onClose, onSaved }: RecordEditorProps) {
+export function RecordEditor({ config, record, records, readOnly = false, onClose, onSaved, files = [], onFilesChanged = () => {} }: RecordEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const showToast = useToast();
   const { currency: shownCurrency, formatMoney } = usePlanner();
@@ -223,6 +229,16 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   // instead of closing it and losing the typing.
   const dirty = useRef(false);
   const { close, dismiss, dialogProps, askedToDiscard, keepEditing } = useModalDialog(dialogRef, () => dirty.current);
+
+  const fileEditing = useFileEditing({
+    table: paidTableOf(config.key),
+    itemId: record?.id ?? null,
+    files,
+    onChanged: onFilesChanged,
+    onWaiting: () => {
+      dirty.current = true;
+    },
+  });
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -385,14 +401,17 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
           await api(`/api/v1/guests/${record.id}/partner`, { method: "PATCH", body: { new_partner: personPayload(newPartner) } });
         }
       }
-      await api(editing ? `${config.endpoint}/${record.id}` : config.endpoint, {
+      const saved = await api<ApiRecord>(editing ? `${config.endpoint}/${record.id}` : config.endpoint, {
         method: editing ? "PATCH" : "POST",
         body: payload,
       });
       if (editing && partner && isCouple(record.guest_type)) {
         await api(`/api/v1/guests/${partner.id}`, { method: "PATCH", body: personPayload(coupleValues) });
       }
-      await onSaved(editing ? config.phrases.updated : config.phrases.added);
+      const failed = await fileEditing.sendWaiting(saved as { id: number; payments?: Array<{ id: number }> }, payments);
+      // The record itself is saved: saving again would add it twice, so close and say what is missing.
+      if (failed.length) await onSaved(t("Saved, but these files could not be added: {names}. Open it again to add them.", { names: failed.join(", ") }), true);
+      else await onSaved(editing ? config.phrases.updated : config.phrases.added);
     } catch (saveError) {
       setError(tServer((saveError as Error).message) || t("Could not save these details."));
     } finally {
@@ -499,7 +518,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
             ) : config.key === "venues" && field.name === "fees" ? (
               <FeesEditor key="fees" fees={fees} onChange={setFees} currency={currency} label={field.label} hint={field.hint} />
             ) : field.name === "payments" ? (
-              <PaymentsEditor key="payments" payments={payments} onChange={setPayments} currency={currency} label={field.label} hint={field.hint} />
+              <PaymentsEditor key="payments" files={fileEditing} payments={payments} onChange={setPayments} currency={currency} label={field.label} hint={field.hint} />
             ) : isGuests && field.name === "children_count" ? (
               <div key="children" className="form-field is-wide">
                 <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={0} label={t("Children coming")} idPrefix="editor-children" />
@@ -520,6 +539,8 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
             />
             ),
           )}
+
+          <AttachmentList editing={fileEditing} label={t("Files")} />
 
           {bringsPlusOne && (
             <section className="partner-details">
@@ -643,7 +664,7 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
           ) : (
             <>
               <button className="button button-quiet" type="button" onClick={close}>{t("Cancel")}</button>
-              <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
+              <button className="button button-primary" type="submit" disabled={saving || fileEditing.preparing} aria-busy={saving}>
                 {saving ? t("Saving...") : editing ? t("Save changes") : t("Save details")}
               </button>
             </>

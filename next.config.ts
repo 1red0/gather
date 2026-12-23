@@ -19,7 +19,10 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data: https://vercel.live https://vercel.com",
   "font-src 'self' data: https://vercel.live",
-  "connect-src 'self' https://vercel.live wss://ws-us3.pusher.com",
+  // Receipts go from the browser straight to the Vercel Blob store.
+  "connect-src 'self' https://vercel.com/api/blob/ https://vercel.live wss://ws-us3.pusher.com",
+  // Converting an iPhone's HEIC photo runs in a worker made from a blob.
+  "worker-src 'self' blob:",
   "frame-src https://vercel.live",
   "object-src 'none'",
   "base-uri 'self'",

@@ -91,7 +91,7 @@ describe("view-only account", () => {
 
   it("signs in and is reported as a viewer", async () => {
     const { routes } = await seedAndSignInViewer();
-    expect((await call(routes.me, "GET")).body).toEqual({ id: expect.any(Number), username: VIEWER.username, role: "viewer" });
+    expect((await call(routes.me, "GET")).body).toEqual({ id: expect.any(Number), username: VIEWER.username, role: "viewer", receipts: "none" });
   });
 
   it("sees every page's data and can download every export", async () => {
@@ -167,9 +167,9 @@ describe("view-only account", () => {
     expect((await call(routes.tasks, "POST", { body: { title: "Refused again" } })).status).toBe(403);
     expect((await listUsers(db)).map((user) => [user.username, user.role])).toEqual([
       ["nasii", "viewer"],
-      ["tester", "editor"],
+      ["tester", "admin"],
     ]);
     await expect(setRole(db, "nobody", "viewer")).rejects.toThrow(/not found/);
-    await expect(setRole(db, VIEWER.username, "admin" as "viewer")).rejects.toThrow(/Role must be/);
+    await expect(setRole(db, VIEWER.username, "owner" as "viewer")).rejects.toThrow(/Role must be/);
   });
 });
