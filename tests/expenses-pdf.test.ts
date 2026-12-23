@@ -233,16 +233,29 @@ describe("budget PDF", () => {
     expect(pages.filter((page) => page.includes("Decor item")).every((page) => page.includes("Item"))).toBe(true);
   });
 
-  it("starts every section on a page of its own, after the totals", async () => {
+  it("puts the short sections on the first page, under the totals", async () => {
     setCurrentLang("en");
     const pages = await pageTexts(await buildExpensesPdf(input(plannerData()), fonts));
-    expect(pages[0]).toContain("Estimated total");
-    const starts = ["ALL VENUES INCLUDED", "BY CATEGORY", "WHAT IS OWED", "ITEMIZED"].map((eyebrow) => {
-      const index = pages.findIndex((page) => page.includes(eyebrow));
-      expect(pages[index].trimStart().startsWith(eyebrow)).toBe(true);
-      return index;
-    });
-    expect(starts).toEqual([1, 2, 3, 4]);
+    for (const expected of ["Estimated total", "ALL VENUES INCLUDED", "BY CATEGORY"]) expect(pages[0]).toContain(expected);
+    expect(pages.length).toBeLessThanOrEqual(2);
+  });
+
+  // 22 items end the first page of a table exactly before its total.
+  it.each([10, 22])("never leaves a heading without rows or a total alone (%i items)", async (count) => {
+    setCurrentLang("en");
+    const decorations = Array.from({ length: count }, (_, index) => record({ id: index + 1, name: `Decor item ${index + 1}`, price: 10, quantity: 2 }));
+    const only = plannerData({ guests: [], venues: [], attires: [], entertainments: [], "photo-videos": [], decorations });
+    for (const page of await pageTexts(await buildExpensesPdf(input(only), fonts))) {
+      const lines = page.split("\n").map((line) => line.trim());
+      const items = (from: number, to: number) => lines.slice(from, to).filter((line) => line.startsWith("Decor item")).length;
+      for (const heading of ["WHAT IS OWED", "ITEMIZED"]) {
+        const at = lines.indexOf(heading);
+        if (at >= 0) expect(items(at, lines.length)).toBeGreaterThanOrEqual(3);
+      }
+      // A total that opens a page has only the repeated table header above it.
+      const total = lines.indexOf("Total");
+      if (total >= 0) expect(lines.slice(0, total).some((line) => line.includes(" RON"))).toBe(true);
+    }
   });
 
   it("does not fail on characters the font lacks or on very long words", async () => {

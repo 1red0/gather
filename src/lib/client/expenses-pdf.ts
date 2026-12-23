@@ -6,6 +6,9 @@
  * Budget page shows (every venue, the chosen currency and the language), with
  * the other currency beside each amount. Page
  * layout, fonts, title block and footers come from the shared pdf-kit.ts.
+ *
+ * Sections follow one another on the same page, so the short tables don't
+ * leave pages mostly empty (the other PDFs start each section on a new page).
  */
 import type { PDFFont } from "pdf-lib";
 
@@ -16,7 +19,7 @@ import { formatRonIn, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { venueFees, type ExpenseReport, type GiftSummary, type PaymentReport } from "./expenses";
-import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
+import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
 
 /** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
 interface Figures {
@@ -47,9 +50,11 @@ interface Column {
   /** Share of the content width. */
   width: number;
   align?: "left" | "right";
+  /** Puts the other currency beside the amount instead of under it, for lower rows; needs a wide column. */
+  oneLine?: boolean;
 }
 
-/** An amount held in RON, printed in the chosen currency with the other one below it. */
+/** An amount held in RON, printed in the chosen currency with the other one below or beside it. */
 interface MoneyCell {
   ron: number;
   /** The amount to convert for the other currency. */
@@ -62,6 +67,30 @@ interface TableRow {
   bold?: boolean;
   muted?: boolean;
 }
+
+interface RowStyle {
+  header?: boolean;
+  bold?: boolean;
+  muted?: boolean;
+  shade?: boolean;
+}
+
+// Table type and spacing, in points.
+const SIZE = 8.5;
+const SUB_SIZE = 7;
+const PAD = 5;
+const LINE_HEIGHT = SIZE + 3;
+
+/** Extra room above a section that continues a page. */
+const SECTION_GAP = 14;
+/** What the writer's `samePage` section heading takes. */
+const HEADING_HEIGHT = 44;
+/** A section up to this tall is kept on one page; a longer one may run over to the next. */
+const KEEP_WHOLE = PAGE_SPACE / 3;
+/** Rows a longer table shows under its heading before it may run over. */
+const FIRST_ROWS = 3;
+
+const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
 /** The budget's own blocks (money tables and totals in both currencies), drawn through the shared writer. */
 class BudgetLayout {
@@ -81,71 +110,99 @@ class BudgetLayout {
     return formatRonIn(ron, otherCurrency(this.currency), this.ronPerEur);
   }
 
-  table(columns: Column[], rows: TableRow[], empty: string) {
-    const w = this.w;
-    const size = 8.5;
-    const pad = 5;
-    const lineHeight = size + 3;
-    const widths = columns.map((column) => column.width * CONTENT_WIDTH);
-    const xs = widths.map((_, index) => MARGIN + widths.slice(0, index).reduce((sum, width) => sum + width, 0));
+  /** A row's text, wrapped to its columns, and the height it takes. */
+  private measure(columns: Column[], cells: Cell[], style: RowStyle) {
+    const font = style.header || style.bold ? this.w.bold : this.w.regular;
+    const lines = cells.map((cell, index) =>
+      typeof cell === "string" ? this.w.wrap(cell, font, SIZE, columns[index].width * CONTENT_WIDTH - PAD * 2) : [this.main(cell.ron)],
+    );
+    const hasMoney = cells.some((cell, index) => typeof cell !== "string" && !columns[index].oneLine);
+    const textHeight = Math.max(...lines.map((cellLines) => cellLines.length)) * LINE_HEIGHT;
+    const height = Math.max(textHeight, hasMoney ? LINE_HEIGHT + SUB_SIZE + 2 : 0) + PAD * 2 - 3;
+    return { font, lines, height };
+  }
 
-    const subSize = 7;
-    const drawRow = (cells: Cell[], options: { header?: boolean; bold?: boolean; muted?: boolean; shade?: boolean }) => {
-      const font = options.header || options.bold ? w.bold : w.regular;
-      const lines = cells.map((cell, index) =>
-        typeof cell === "string" ? w.wrap(cell, font, size, widths[index] - pad * 2) : [this.main(cell.ron)],
-      );
-      const hasMoney = cells.some((cell) => typeof cell !== "string");
-      const textHeight = Math.max(...lines.map((cellLines) => cellLines.length)) * lineHeight;
-      const height = Math.max(textHeight, hasMoney ? lineHeight + subSize + 2 : 0) + pad * 2 - 3;
-      if (w.y - height < CONTENT_BOTTOM) {
+  /**
+   * A heading and its table, on the current page when enough of the table fits
+   * there: all of a short one, the first rows of a longer one.
+   */
+  section(eyebrow: string, title: string, columns: Column[], rows: TableRow[], empty: string) {
+    const w = this.w;
+    const header = this.measure(columns, columns.map((column) => column.header), { header: true }).height;
+    const heights = rows.map((row) => this.measure(columns, row.cells, row).height);
+    const top = SECTION_GAP + HEADING_HEIGHT + header;
+    const whole = top + (rows.length ? sum(heights) : 30);
+    w.ensure(whole <= KEEP_WHOLE ? whole : top + sum(heights.slice(0, FIRST_ROWS)));
+    if (!w.atPageTop) w.y -= SECTION_GAP;
+    w.section(eyebrow, title, { samePage: true });
+    this.table(columns, rows, heights, empty);
+  }
+
+  private table(columns: Column[], rows: TableRow[], heights: number[], empty: string) {
+    const w = this.w;
+    const widths = columns.map((column) => column.width * CONTENT_WIDTH);
+    const xs = widths.map((_, index) => MARGIN + sum(widths.slice(0, index)));
+
+    // One-line amounts: the widest amount sets where the other currency ends, so both line up down the table.
+    const amounts = rows.flatMap((row) => row.cells.filter((cell, index) => typeof cell !== "string" && columns[index].oneLine) as MoneyCell[]);
+    const beside = Math.max(0, ...amounts.map((cell) => w.bold.widthOfTextAtSize(this.main(cell.ron), SIZE))) + 10;
+
+    /** `room` is what must fit on the page: the row, and any row that has to stay with it. */
+    const drawRow = (cells: Cell[], style: RowStyle, room = 0) => {
+      const { font, lines, height } = this.measure(columns, cells, style);
+      if (w.y - Math.max(height, room) < CONTENT_BOTTOM) {
         w.newPage();
-        if (!options.header) drawRow(columns.map((column) => column.header), { header: true });
+        if (!style.header) drawRow(columns.map((column) => column.header), { header: true });
       }
-      if (options.header || options.shade) {
-        w.page.drawRectangle({ x: MARGIN, y: w.y - height, width: CONTENT_WIDTH, height, color: options.header ? COLORS.forest : COLORS.soft });
+      if (style.header || style.shade) {
+        w.page.drawRectangle({ x: MARGIN, y: w.y - height, width: CONTENT_WIDTH, height, color: style.header ? COLORS.forest : COLORS.soft });
       }
       const place = (index: number, text: string, textFont: PDFFont, textSize: number) => {
         const width = textFont.widthOfTextAtSize(text, textSize);
-        return columns[index].align === "right" ? xs[index] + widths[index] - pad - width : xs[index] + pad;
+        return columns[index].align === "right" ? xs[index] + widths[index] - PAD - width : xs[index] + PAD;
       };
       lines.forEach((cellLines, index) => {
         cellLines.forEach((line, lineIndex) => {
           w.page.drawText(line, {
-            x: place(index, line, font, size),
-            y: w.y - pad - size + 1 - lineIndex * lineHeight,
-            size,
+            x: place(index, line, font, SIZE),
+            y: w.y - PAD - SIZE + 1 - lineIndex * LINE_HEIGHT,
+            size: SIZE,
             font,
-            color: options.header ? COLORS.white : options.muted ? COLORS.muted : COLORS.ink,
+            color: style.header ? COLORS.white : style.muted ? COLORS.muted : COLORS.ink,
           });
         });
         const cell = cells[index];
         if (typeof cell !== "string") {
-          // The other currency, smaller and lighter, under the main amount.
+          // The other currency, smaller and lighter, under the main amount or to its left.
           const other = this.other(cell.otherRon);
+          const { oneLine } = columns[index];
           w.page.drawText(other, {
-            x: place(index, other, w.regular, subSize),
-            y: w.y - pad - size + 1 - lineHeight - 1,
-            size: subSize,
+            x: place(index, other, w.regular, SUB_SIZE) - (oneLine ? beside : 0),
+            y: w.y - PAD - SIZE + 1 - (oneLine ? 0 : LINE_HEIGHT + 1),
+            size: SUB_SIZE,
             font: w.regular,
             color: COLORS.clay,
           });
         }
       });
       w.y -= height;
-      if (!options.header) w.rule();
+      if (!style.header) w.rule();
     };
 
     drawRow(columns.map((column) => column.header), { header: true });
     if (!rows.length) {
       // The empty message spans the whole table.
       w.y -= 6;
-      w.paragraph(empty, size);
+      w.paragraph(empty, SIZE);
       w.y -= 3;
       w.rule();
       return;
     }
-    for (const row of rows) drawRow(row.cells, { bold: row.bold, muted: row.muted, shade: row.bold });
+    rows.forEach((row, index) => {
+      // The total never stands alone at the top of a page: the row before it moves along.
+      const room = index === rows.length - 2 ? heights[index] + heights[index + 1] : 0;
+      drawRow(row.cells, { bold: row.bold, muted: row.muted, shade: row.bold }, room);
+    });
   }
 
   /** Label/value boxes, two per row: the chosen currency large, the other beside it. */
@@ -222,8 +279,9 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   ]);
 
   // Venues
-  w.section(t("ALL VENUES INCLUDED"), t("Venues"));
-  budget.table(
+  budget.section(
+    t("ALL VENUES INCLUDED"),
+    t("Venues"),
     [
       { header: t("Venue"), width: 0.36 },
       { header: t("Venue type"), width: 0.2 },
@@ -255,13 +313,14 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   );
 
   // By category
-  w.section(t("BY CATEGORY"), t("Cost breakdown"));
   const share = (amount: number) => (report.total > 0 ? `${Math.round((amount / report.total) * 100)}%` : "—");
-  budget.table(
+  budget.section(
+    t("BY CATEGORY"),
+    t("Cost breakdown"),
     [
-      { header: t("Category"), width: 0.6 },
+      { header: t("Category"), width: 0.5 },
       { header: t("Share"), width: 0.15, align: "right" },
-      { header: t("Estimate"), width: 0.25, align: "right" },
+      { header: t("Estimate"), width: 0.35, align: "right", oneLine: true },
     ],
     [
       ...report.categories.map((category, index) => ({ cells: [t(category.name), share(category.amount), money(category.amount, inOther.report.categories[index].amount)] })),
@@ -271,8 +330,9 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   );
 
   // Payments
-  w.section(t("WHAT IS OWED"), t("Payments"));
-  budget.table(
+  budget.section(
+    t("WHAT IS OWED"),
+    t("Payments"),
     [
       { header: t("Item"), width: 0.25 },
       { header: t("Category"), width: 0.13 },
@@ -312,8 +372,9 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
   );
 
   // Itemised
-  w.section(t("ITEMIZED"), t("Cost details"));
-  budget.table(
+  budget.section(
+    t("ITEMIZED"),
+    t("Cost details"),
     [
       { header: t("Category"), width: 0.15 },
       { header: t("Item"), width: 0.31 },
