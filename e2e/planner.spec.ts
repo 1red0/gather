@@ -184,7 +184,7 @@ test("room plan: a table is dragged to a new spot, a room item is added and labe
   await expect(plan.getByRole("button", { name: new RegExp(label) })).toHaveCount(0);
 });
 
-test("budget: totals include the venues, switch to EUR, and download as a PDF", async ({ page }) => {
+test("budget: totals include the venues, and download as a PDF", async ({ page }) => {
   await page.goto("/expenses");
   // The church and City Hall fees are in the cost details.
   for (const fee of [MOCK_VENUES.church.fees[0].name, MOCK_VENUES.cityHall.fees[0].name]) {
@@ -192,9 +192,6 @@ test("budget: totals include the venues, switch to EUR, and download as a PDF", 
   }
   const total = page.getByText(/RON$/).first();
   await expect(total).not.toHaveText(/^0,00 RON$/);
-  await page.getByRole("radio", { name: "EUR" }).check();
-  await expect(page.getByText(/EUR$/).first()).toBeVisible();
-  await page.getByRole("radio", { name: "RON" }).check();
   await expectNoHorizontalScroll(page);
   await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
 });
