@@ -5,6 +5,19 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.21.0](https://github.com/1red0/gather/compare/v1.20.0...v1.21.0) (2026-12-24)
+
+
+### Features
+
+* fill the pages of the budget PDF ([#164](https://github.com/1red0/gather/issues/164)) ([5d61b93](https://github.com/1red0/gather/commit/5d61b93234993e0f512578389e5f9312a0a6fa7a9720613197b5900518238f34))
+* show what is left to pay and the real drinks price per person ([#167](https://github.com/1red0/gather/issues/167)) ([2a37ea9](https://github.com/1red0/gather/commit/2a37ea93d0797433978c3927df54132370782ac18e37585396e4b4c0b07afc7e))
+
+
+### Bug fixes
+
+* **deps:** bump @vercel/functions from 4.0.1 to 4.0.3 in the minor-and-patch group ([#165](https://github.com/1red0/gather/issues/165)) ([f83a67a](https://github.com/1red0/gather/commit/f83a67af2e5073450068e6470e70aa3191f2928d4bfa3c036f7d450380c03943))
+
 ## [1.20.0](https://github.com/1red0/gather/compare/v1.19.0...v1.20.0) (2026-12-23)
 
 
