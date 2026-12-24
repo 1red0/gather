@@ -839,6 +839,19 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         }
       },
     },
+
+    // What the drinks cost in the end, all together, for a restaurant whose
+    // drinks price per person was only an estimate; empty until it is known.
+    "2026_12_24_0001_drinks_final_price": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("venues").addColumn("price_drinks_total", "double precision").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("venues").dropColumn("price_drinks_total").execute();
+      },
+    },
   };
 }
 

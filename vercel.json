@@ -6,7 +6,7 @@
       "quiet/*": false,
       "dependabot/*": false,
       "release-please--*": false,
-      "feature/expense-rate-day": false
+      "feature/drinks-final-price": false
     }
   }
 }

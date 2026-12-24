@@ -430,8 +430,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-23T12:00:00Z",
-  "via": "GitHub · 1red0/gather (feature/expense-rate-day)",
-  "note": "Exchange rate of an item in FormField: today's or a chosen day's"
+  "at": "2026-12-24T10:00:00Z",
+  "via": "GitHub · 1red0/gather (feature/drinks-final-price)",
+  "note": "Estimated and real drinks price per person in FormField"
  }
 }

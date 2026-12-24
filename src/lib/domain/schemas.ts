@@ -394,6 +394,8 @@ const venueShape = {
   price_menu_vendor: optionalMoney,
   price_drinks: optionalMoney,
   drinks_price_mode: z.enum(DRINKS_PRICE_MODES),
+  /** The final drinks bill, all guests together; used only with an estimated price per person. */
+  price_drinks_total: optionalMoney,
   /** Fees of a church or City Hall, one by one (restaurants are priced per guest). */
   fees: venueFeesSchema,
   notes: optionalNotes,

@@ -55,6 +55,11 @@ describe("simple resources", () => {
     const patched = await call("venue", "PATCH", { params: { id }, body: { price_menu_standard: 350.5, price_menu_child_vegetarian: 120 } });
     expect(patched.body).toMatchObject({ price_menu_standard: 350.5, price_menu_child_vegetarian: 120, price_drinks: 120, drinks_price_mode: "fixed_per_person" });
 
+    // The final drinks price can be entered later and cleared again.
+    expect(patched.body).toMatchObject({ price_drinks_total: null });
+    expect((await call("venue", "PATCH", { params: { id }, body: { drinks_price_mode: "average_per_person", price_drinks_total: 9500.5 } })).body).toMatchObject({ price_drinks: 120, price_drinks_total: 9500.5 });
+    expect((await call("venue", "PATCH", { params: { id }, body: { price_drinks_total: null } })).body).toMatchObject({ price_drinks_total: null });
+
     expect((await call("venue", "PATCH", { params: { id }, body: { name: null } })).status).toBe(422);
     expect((await call("venue", "PATCH", { params: { id }, body: { unknown: 1 } })).status).toBe(422);
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
+import { drinksDifference, drinksPrice } from "@/lib/client/expenses";
 import { CLIPBOARD_WAIT_MS, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
 import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
@@ -178,7 +179,7 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   return <>{String(value)}</>;
 }
 
-function VenueCell({ venue, field, badge }: { venue: ApiRecord; field: string; badge?: ReactNode }) {
+function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord; field: string; confirmedGuests: number; badge?: ReactNode }) {
   const { formatMoney } = usePlanner();
   const money = (value: unknown) => (value == null ? <em>{t("Not set")}</em> : formatMoney(Number(value)));
   // Church and City Hall: their fees, never menus or drinks.
@@ -215,7 +216,8 @@ function VenueCell({ venue, field, badge }: { venue: ApiRecord; field: string; b
     case "capacity":
       return venue.capacity == null ? <Muted /> : <>{tn(Number(venue.capacity), "{n} guest", "{n} guests")}</>;
     case "venue_pricing": {
-      const estimate = venue.drinks_price_mode === "average_per_person";
+      const drinks = drinksPrice(venue, confirmedGuests);
+      const estimate = drinks.estimated;
       return (
         <div className="venue-detail-list">
           <span><small>{t("Standard")}</small>{money(venue.price_menu_standard)}</span>
@@ -230,6 +232,14 @@ function VenueCell({ venue, field, badge }: { venue: ApiRecord; field: string; b
           <span className={`venue-mode-badge${estimate ? " is-estimate" : ""}`}>
             {estimate ? t("Estimated average") : t("Fixed open bar")} · {t("per person")}
           </span>
+          {drinks.final != null && <span><small>{t("Drinks, final price")}</small>{formatMoney(drinks.final)}</span>}
+          {drinks.realPerPerson != null && (
+            <span>
+              <small>{t("Drinks, real price per person")}</small>
+              {formatMoney(drinks.realPerPerson)}
+              <em className="venue-drinks-difference">{drinksDifference(drinks, formatMoney)}</em>
+            </span>
+          )}
         </div>
       );
     }
@@ -317,6 +327,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const table = paidTableOf(resourceKey);
   const { files, reload: reloadFiles } = useAttachments(table !== null);
   const [records, setRecords] = useState<ApiRecord[]>([]);
+  /** Guests who replied yes, for a venue's real drinks price per person. */
+  const [confirmedGuests, setConfirmedGuests] = useState(0);
   const [fetching, setLoading] = useState(true);
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
   const loading = fetching || (hasPayments && !exchangeRate && usesEur(records));
@@ -335,10 +347,16 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
 
   useEffect(() => {
     let cancelled = false;
-    // Guests show their table by its number, which the tables list holds.
-    Promise.all([listAll(config.endpoint), resourceKey === "guests" ? listAll("/api/v1/tables") : Promise.resolve([])])
-      .then(([loaded, tables]) => {
+    // Guests show their table by its number, which the tables list holds;
+    // venues split the final drinks price between the guests who come.
+    Promise.all([
+      listAll(config.endpoint),
+      resourceKey === "guests" ? listAll("/api/v1/tables") : Promise.resolve([]),
+      resourceKey === "venues" ? listAll("/api/v1/guests") : Promise.resolve([]),
+    ])
+      .then(([loaded, tables, guests]) => {
         if (cancelled) return;
+        setConfirmedGuests(guests.filter((guest) => guest.rsvp_status === "yes").length);
         if (resourceKey === "tasks") {
           // Open tasks first, soonest deadline first; undated tasks after dated ones.
           loaded.sort(
@@ -630,7 +648,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             <GuestMessage message={record.rsvp_message} />
                           </>
                         ) : isVenues ? (
-                          <VenueCell venue={record} field={field} badge={column === 0 && table && <FilesBadge files={files} table={table} id={record.id} />} />
+                          <VenueCell venue={record} field={field} confirmedGuests={confirmedGuests} badge={column === 0 && table && <FilesBadge files={files} table={table} id={record.id} />} />
                         ) : (
                           <Cell record={record} field={field} />
                         )}
@@ -731,6 +749,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           config={config}
           record={editing.record}
           records={records}
+          confirmedGuests={confirmedGuests}
           readOnly={!canEdit}
           onClose={() => setEditing(null)}
           files={files}

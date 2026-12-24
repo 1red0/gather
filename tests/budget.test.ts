@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildPaymentReport, drinksDifference, drinksPrice, type PlannerData } from "@/lib/client/expenses";
 
 const money = (value: number) => `${value} RON`;
 const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
@@ -70,6 +70,22 @@ describe("budget with every venue", () => {
     ]);
     expect(report.rows.some((row) => row.venueId === 2)).toBe(false);
     expect(report.total).toBe(300);
+  });
+
+  it("uses the final drinks price instead of the estimate, and compares them per person", () => {
+    const restaurant = (fields: Partial<ApiRecord>) => record({ id: 1, name: "Lac", venue_type: "restaurant", price_drinks: 100, drinks_price_mode: "average_per_person", ...fields });
+    const drinks = (venue: ApiRecord, guests?: ApiRecord[]) => buildExpenseReport(plannerData({ venues: [venue], ...(guests && { guests }) }), money).rows.find((row) => row.item === "Lac: Băuturi");
+
+    // 3 guests replied yes.
+    expect(drinks(restaurant({}))?.amount).toBe(300);
+    expect(drinks(restaurant({ price_drinks_total: 270 }))).toMatchObject({ amount: 270, basis: "Preț final: 3 invitați × 90 RON fiecare · estimat 100 RON fiecare" });
+    expect(drinksPrice(restaurant({ price_drinks_total: 270 }), 3)).toMatchObject({ realPerPerson: 90, difference: -10 });
+    expect(drinksDifference(drinksPrice(restaurant({ price_drinks_total: 360 }), 3), money)).toBe("Cu 20 RON mai mult de persoană decât estimarea");
+    // Counted without an estimate, and before anyone confirmed.
+    expect(drinks(restaurant({ price_drinks: null, price_drinks_total: 270 }))?.amount).toBe(270);
+    expect(drinks(restaurant({ price_drinks_total: 270 }), [])).toMatchObject({ amount: 270, basis: "Preț final · estimat 100 RON fiecare" });
+    // A fixed price per person ignores a final price left from before.
+    expect(drinks(restaurant({ drinks_price_mode: "fixed_per_person", price_drinks_total: 270 }))?.amount).toBe(300);
   });
 
   it("lists every venue in the payments, each with its own cost", () => {

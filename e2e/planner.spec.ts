@@ -255,3 +255,33 @@ test("signing out ends the session", async ({ browser }, testInfo) => {
   await expect(page).toHaveURL(/\/login\?next=%2Fguests$/);
   await context.close();
 });
+
+test("venues: the final drinks price shows the real price per person next to the estimate", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Restaurant");
+  const created = await request.post("/api/v1/venues", { data: { name, price_drinks: 100 } });
+  expect(created.ok(), await created.text()).toBeTruthy();
+  const { id } = (await created.json()) as { id: number };
+
+  await page.goto("/venues");
+  const row = page.getByRole("row", { name: new RegExp(name) });
+  await expect(async () => {
+    await row.getByRole("button", { name: ro("Edit") }).click();
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  const dialog = page.getByRole("dialog");
+  const final = dialog.getByLabel(new RegExp(ro("Final drinks price, in total")));
+  // Only an estimated price has a final one.
+  await expect(final).toHaveCount(0);
+  await dialog.getByLabel(new RegExp(ro("Drinks pricing"))).selectOption("average_per_person");
+  await final.fill("100000");
+  const comparison = dialog.getByRole("group", { name: ro("Drinks per person") });
+  await expect(comparison).toContainText(ro("Real per person"));
+  await expect(comparison).toContainText(/mai mult de persoană/);
+  await expectNoHorizontalScroll(page);
+  await dialog.getByRole("button", { name: ro("Save changes") }).click();
+
+  await expect(row).toContainText(ro("Drinks, real price per person"));
+  await expect(row).toContainText(/100\.000,00/);
+  await expectNoHorizontalScroll(page);
+  await request.delete(`/api/v1/venues/${id}`);
+});

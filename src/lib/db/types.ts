@@ -148,6 +148,8 @@ export interface VenuesTable extends PaidItemColumns {
   price_menu_vendor: ColumnType<number | null, number | null | undefined, number | null>;
   price_drinks: number | null;
   drinks_price_mode: DrinksPriceMode;
+  /** The final drinks bill, all guests together, when `price_drinks` was an estimate; empty until it is known. */
+  price_drinks_total: ColumnType<number | null, number | null | undefined, number | null>;
   /** Fees of a church or City Hall: a JSON list of { name, amount }; null when none. */
   fees: ColumnType<string | null, string | null | undefined, string | null>;
 }
