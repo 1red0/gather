@@ -194,6 +194,10 @@ test("budget: totals include the venues, and download as a PDF", async ({ page }
   await expect(total).not.toHaveText(/^0,00 RON$/);
   await expectNoHorizontalScroll(page);
   await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+
+  // The dress costs 4000, 1000 of it paid: its own page says what is left.
+  await page.goto("/attires");
+  await expect(page.getByRole("row").filter({ hasText: "Rochie exemplu" })).toContainText(/Rămas de plată: 3\.000,00/);
 });
 
 test("dashboard: counts everyone and exports the children report", async ({ page }) => {

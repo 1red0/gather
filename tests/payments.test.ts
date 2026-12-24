@@ -11,8 +11,8 @@ import { Migrator } from "kysely/migration";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
-import { dataInRon, paidIn } from "@/lib/client/item-money";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { dataInRon, paidIn, recordInRon } from "@/lib/client/item-money";
+import { buildExpenseReport, buildPaymentReport, paymentLinesFor, type PlannerData } from "@/lib/client/expenses";
 import { shouldAutoMigrate } from "@/lib/db";
 import { todayInRomania } from "@/lib/domain/dates";
 import type { Currency } from "@/lib/domain/currency";
@@ -265,6 +265,22 @@ describe("paid and left to pay", () => {
     const { report, payments } = reports({ attires: [item] }, 5.3);
     expect(report.total).toBeCloseTo(5300, 6);
     expect(payments.totalRemaining).toBeCloseTo(5000, 6);
+  });
+
+  it("gives each page's records the same left to pay as the budget", () => {
+    const decor = { id: 4, name: "Vases", price: 100, quantity: 5, payments: [paid(200, "RON", 5)] } as unknown as ApiRecord;
+    expect(paymentLinesFor("decorations", [recordInRon(decor, 5, "RON")]).get(4)).toMatchObject({ paid: 200, remaining: 300, status: "partial" });
+
+    // A restaurant's bill: its guests' menus, the final drinks price and the band's menus.
+    const venue = { id: 1, name: "Lac", venue_type: "restaurant", price_menu_standard: 300, price_drinks: 100, drinks_price_mode: "average_per_person", price_drinks_total: 150, payments: [paid(400, "RON", 5)] };
+    const party = {
+      guests: [1, 2].map((id) => ({ id, rsvp_status: "yes", menu_type: "standard" }) as unknown as ApiRecord),
+      entertainments: [{ id: 1, type: "music", team_menus_standard: 1 } as unknown as ApiRecord],
+      "photo-videos": [],
+    };
+    const lines = paymentLinesFor("venues", [recordInRon(venue as unknown as ApiRecord, 5, "RON")], party);
+    expect(lines.get(1)).toMatchObject({ cost: 3 * 300 + 150, remaining: 650 });
+    expect(lines.size).toBe(1);
   });
 
   it("uses today's rate for a payment whose own isn't known yet", () => {

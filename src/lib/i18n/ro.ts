@@ -145,6 +145,7 @@ export const ro: Record<string, string> = {
   Paid: "Plătit",
   "Not paid": "Neplătit",
   "{amount} paid": "{amount} plătit",
+  "Left to pay: {amount}": "Rămas de plată: {amount}",
   "Table {id}": "Masa {id}",
   Table: "Masă",
   Tables: "Mese",

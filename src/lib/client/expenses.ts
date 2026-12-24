@@ -408,6 +408,20 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   };
 }
 
+/** What a restaurant's cost depends on besides its own prices: who comes, and the vendor teams it feeds. */
+export type VenueParty = Pick<PlannerData, "guests" | "entertainments" | "photo-videos">;
+
+/** The payments of one page's records (in RON, see recordInRon), by record id, worked out as on the budget page. */
+export function paymentLinesFor(resource: ResourceKey, records: ApiRecord[], party?: VenueParty): Map<number, PaymentLine> {
+  const data: PlannerData = {
+    guests: [], tables: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [], "other-expenses": [], tasks: [],
+    ...party,
+    [resource]: records,
+  };
+  const { lines } = buildPaymentReport(data, buildExpenseReport(data, String));
+  return new Map(lines.filter((line) => line.resource === resource).map((line) => [line.id, line]));
+}
+
 export interface GiftSummary {
   total: number;
   /** Guests with a gift recorded. */

@@ -124,7 +124,8 @@ Estimated costs from everything that is priced: the restaurant (menus for
 everyone who said yes, children included, plus drinks), the church and City
 Hall fees, attire, decor (unit price × quantity), entertainment and
 photo/video. For each vendor it shows what is paid, what is still owed and the
-next due date, then the gifts received and gifts minus costs.
+next due date, then the gifts received and gifts minus costs. The pages of the
+venues, vendors and expenses show what is left to pay on each one too.
 
 Each venue, vendor and expense has its own currency, RON or EUR: the one it
 must be paid in. Payments are entered one by one with their date, amount and

@@ -920,6 +920,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .pay-badge.is-paid { color: var(--tint-success-ink); background: var(--tint-success); }
 .pay-cell, .due-cell { display: inline-flex; flex-direction: column; gap: 3px; }
 .pay-cell small, .due-cell small { color: var(--muted); font-size: 12px; }
+.pay-cell .pay-left { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .is-overdue { color: var(--danger) !important; font-weight: 650; }
 .rsvp-cell { display: flex; min-width: 128px; }
 .rsvp-select { width: 100%; min-height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--tint-success-ink); background: var(--tint-success); font-size: 13px; font-weight: 650; }

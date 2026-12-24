@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { drinksDifference, drinksPrice } from "@/lib/client/expenses";
+import { drinksDifference, drinksPrice, paymentLinesFor, type PaymentLine, type VenueParty } from "@/lib/client/expenses";
 import { CLIPBOARD_WAIT_MS, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
 import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
 import { choiceLabel, choices, isSpecialGuest, paidTableOf, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { sortItems } from "@/lib/client/sort";
-import { recordInRon, ROUNDING_RON, usesEur } from "@/lib/client/item-money";
+import { recordInRon, usesEur } from "@/lib/client/item-money";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn, tServer } from "@/lib/i18n";
@@ -123,21 +123,17 @@ function Muted({ children }: { children?: string }) {
   return <span className="cell-muted">{children ?? t("Not set")}</span>;
 }
 
-/** Paid in full, partly paid (with the due date), or nothing yet. */
-function PaymentCell({ record }: { record: ApiRecord }) {
+/** Paid in full, or what was paid and what is left to pay, with the due date. */
+function PaymentCell({ line }: { line?: PaymentLine }) {
   const { formatMoney } = usePlanner();
-  const paid = Number(record.amount_paid ?? 0);
-  const fees = Array.isArray(record.fees) && record.fees.length ? (record.fees as Array<{ amount: number }>) : null;
-  const price = fees
-    ? fees.reduce((sum, fee) => sum + Number(fee.amount), 0)
-    : record.price == null
-      ? null
-      : Number(record.price) * (record.quantity ?? 1);
-  if (price !== null && price > 0 && price - paid < ROUNDING_RON) return <span className="pay-badge is-paid">{t("Paid")}</span>;
-  const due = record.due_date ? <small className={daysUntil(record.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(record.due_date)}</small> : null;
+  if (!line) return <Muted />;
+  if (line.status === "paid") return <span className="pay-badge is-paid">{t("Paid")}</span>;
+  const partial = line.status === "partial";
+  const due = line.due_date ? <small className={daysUntil(line.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small> : null;
   return (
     <span className="pay-cell">
-      <span className={`pay-badge${paid > 0 ? " is-partial" : ""}`}>{paid > 0 ? t("{amount} paid", { amount: formatMoney(Number(record.paid_shown ?? paid)) }) : t("Not paid")}</span>
+      <span className={`pay-badge${partial ? " is-partial" : ""}`}>{partial ? t("{amount} paid", { amount: formatMoney(line.paid) }) : t("Not paid")}</span>
+      {line.remaining != null && line.remaining > 0 && <small className="pay-left">{t("Left to pay: {amount}", { amount: formatMoney(line.remaining) })}</small>}
       {due}
     </span>
   );
@@ -157,7 +153,6 @@ function DueCell({ record }: { record: ApiRecord }) {
 function Cell({ record, field }: { record: ApiRecord; field: string }) {
   const { formatMoney } = usePlanner();
   const value = record[field];
-  if (field === "payment_status") return <PaymentCell record={record} />;
   if (field === "ceremonies") return <CeremoniesCell guest={record} />;
   if (field === "team_menus") return <TeamMenusCell record={record} />;
   if (field === "due_date") return <DueCell record={record} />;
@@ -327,8 +322,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const table = paidTableOf(resourceKey);
   const { files, reload: reloadFiles } = useAttachments(table !== null);
   const [records, setRecords] = useState<ApiRecord[]>([]);
-  /** Guests who replied yes, for a venue's real drinks price per person. */
-  const [confirmedGuests, setConfirmedGuests] = useState(0);
+  /** What a restaurant's bill depends on, loaded for the venues page only. */
+  const [party, setParty] = useState<VenueParty>();
+  const confirmedGuests = useMemo(() => (party?.guests ?? []).filter((guest) => guest.rsvp_status === "yes").length, [party]);
   const [fetching, setLoading] = useState(true);
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
   const loading = fetching || (hasPayments && !exchangeRate && usesEur(records));
@@ -348,15 +344,17 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   useEffect(() => {
     let cancelled = false;
     // Guests show their table by its number, which the tables list holds;
-    // venues split the final drinks price between the guests who come.
+    // a restaurant's bill depends on who comes and on the vendor teams it feeds.
     Promise.all([
       listAll(config.endpoint),
       resourceKey === "guests" ? listAll("/api/v1/tables") : Promise.resolve([]),
-      resourceKey === "venues" ? listAll("/api/v1/guests") : Promise.resolve([]),
+      resourceKey === "venues"
+        ? Promise.all([listAll("/api/v1/guests"), listAll("/api/v1/entertainments"), listAll("/api/v1/photo-videos")])
+        : Promise.resolve(null),
     ])
-      .then(([loaded, tables, guests]) => {
+      .then(([loaded, tables, bill]) => {
         if (cancelled) return;
-        setConfirmedGuests(guests.filter((guest) => guest.rsvp_status === "yes").length);
+        if (bill) setParty({ guests: bill[0], entertainments: bill[1], "photo-videos": bill[2] });
         if (resourceKey === "tasks") {
           // Open tasks first, soonest deadline first; undated tasks after dated ones.
           loaded.sort(
@@ -391,6 +389,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     () => (hasPayments ? records.map((record) => recordInRon(record, rate, currency)) : records),
     [records, hasPayments, rate, currency],
   );
+
+  const payments = hasPayments ? paymentLinesFor(resourceKey, listed, party) : null;
 
   // Built on each render so the labels follow the chosen language.
   const listFilters: ListFilter[] = LIST_FILTERS[resourceKey]?.() ?? [];
@@ -647,6 +647,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             <GuestExtras guest={record} />
                             <GuestMessage message={record.rsvp_message} />
                           </>
+                        ) : field === "payment_status" ? (
+                          <PaymentCell line={payments?.get(record.id)} />
                         ) : isVenues ? (
                           <VenueCell venue={record} field={field} confirmedGuests={confirmedGuests} badge={column === 0 && table && <FilesBadge files={files} table={table} id={record.id} />} />
                         ) : (
