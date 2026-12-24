@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798027216-e5e2` |
-| Synced on | 2026-12-23 |
-| Direction | repo → artifact (exchange rate of an item in FormField) |
-| App code it describes | branch `feature/expense-rate-day` (`globals.css`, `RateEditor.tsx`) |
+| Artifact version | `1798106596-a768` |
+| Synced on | 2026-12-24 |
+| Direction | repo → artifact (drinks price per person in FormField, left to pay in RecordsTable) |
+| App code it describes | branch `feature/drinks-final-price` (`globals.css`, `DrinksComparison.tsx`, `ResourcePage.tsx`) |
 
 Update this table every time you sync, in either direction.
 

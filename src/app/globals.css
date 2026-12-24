@@ -879,6 +879,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .venue-main-cell > div > span, .venue-contact-list span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .venue-map-link { width: fit-content; color: var(--forest-ink); font-size: 13px; font-weight: 650; }
 .venue-detail-list > span:not(.venue-mode-badge) { display: flex; flex-direction: column; gap: 1px; color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.venue-detail-list .venue-drinks-difference { font-size: 12px; white-space: normal; }
 .venue-detail-list small { color: var(--muted); font-size: 12px; font-weight: 600; }
 .venue-detail-list em { color: var(--muted); font-style: normal; }
 .venue-mode-badge { display: inline-block; max-width: 100%; white-space: normal; justify-self: start; align-self: flex-start; padding: 3px 8px; border-radius: 10px; color: var(--tint-green-ink); background: var(--tint-green); font-size: 12px; font-weight: 600; }
@@ -919,6 +920,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .pay-badge.is-paid { color: var(--tint-success-ink); background: var(--tint-success); }
 .pay-cell, .due-cell { display: inline-flex; flex-direction: column; gap: 3px; }
 .pay-cell small, .due-cell small { color: var(--muted); font-size: 12px; }
+.pay-cell .pay-left { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .is-overdue { color: var(--danger) !important; font-weight: 650; }
 .rsvp-cell { display: flex; min-width: 128px; }
 .rsvp-select { width: 100%; min-height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--tint-success-ink); background: var(--tint-success); font-size: 13px; font-weight: 650; }
@@ -965,6 +967,11 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .checkbox-field:has(input:disabled), .ceremony-choice .checkbox-field.is-checked:has(input:disabled) { border-color: var(--line); color: var(--muted); background: var(--soft); }
 :is(.checkbox-field, .ceremony-guest-list, .task-check) input:disabled { cursor: not-allowed; opacity: .7; }
 .field-hint { color: var(--muted); font-size: 12px; }
+.drinks-comparison { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); }
+.drinks-comparison dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.drinks-comparison dt { color: var(--muted); font-size: 12px; font-weight: 600; }
+.drinks-comparison dd { margin: 2px 0 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+.drinks-comparison strong { font-size: 13px; font-weight: 650; }
 .checkbox-field { min-height: 44px; flex-direction: row; align-items: center; gap: 10px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; }
 .checkbox-field input { width: 18px; height: 18px; margin: 0; accent-color: var(--forest-ink); }
 .checkbox-field > span { font-size: 14px; font-weight: 500; }

@@ -145,6 +145,7 @@ export const ro: Record<string, string> = {
   Paid: "Plătit",
   "Not paid": "Neplătit",
   "{amount} paid": "{amount} plătit",
+  "Left to pay: {amount}": "Rămas de plată: {amount}",
   "Table {id}": "Masa {id}",
   Table: "Masă",
   Tables: "Mese",
@@ -258,6 +259,21 @@ export const ro: Record<string, string> = {
   "Vegetarian menu price": "Preț meniu vegetarian",
   "Drinks price per person": "Preț băuturi de persoană",
   "Drinks pricing": "Calcul băuturi",
+  "Final drinks price, in total": "Preț final băuturi, în total",
+  "What the drinks cost in the end, for all guests together. It replaces the estimate in the budget.":
+    "Cât au costat băuturile până la urmă, pentru toți invitații la un loc. Înlocuiește estimarea în buget.",
+  "Drinks per person": "Băuturi de persoană",
+  "Estimated per person": "Estimat de persoană",
+  "Real per person": "Real de persoană",
+  "Drinks, final price": "Băuturi, preț final",
+  "Drinks, real price per person": "Băuturi, preț real de persoană",
+  "As estimated": "Cât estimarea",
+  "{amount} more per person than estimated": "Cu {amount} mai mult de persoană decât estimarea",
+  "{amount} less per person than estimated": "Cu {amount} mai puțin de persoană decât estimarea",
+  "The final price split between the {n} guest who replied yes, without children.": "Prețul final împărțit la {n} invitat care a confirmat, fără copii.",
+  "The final price split between the {n} guests who replied yes, without children.": "Prețul final împărțit la {n} {de}invitați care au confirmat, fără copii.",
+  "Final price": "Preț final",
+  "estimated {price} each": "estimat {price} fiecare",
   "Address not set": "Adresă necompletată",
   "Estimated average": "Medie estimată",
   "Fixed open bar": "Open bar fix",
@@ -694,6 +710,7 @@ export const ro: Record<string, string> = {
   "price menu standard": "preț meniu standard",
   "price menu vegetarian": "preț meniu vegetarian",
   "price drinks": "preț băuturi",
+  "price drinks total": "preț final băuturi",
   "drinks price mode": "calcul băuturi",
   type: "tip",
   "attire type": "tip ținută",
@@ -981,8 +998,8 @@ export const ro: Record<string, string> = {
   "Priced by": "Calculat după",
   "Menus and drinks, {n} guest": "Meniuri și băuturi, {n} invitat",
   "Menus and drinks, {n} guests": "Meniuri și băuturi, {n} {de}invitați",
-  "The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. The church and City Hall add their fees.":
-    "La restaurant, prețurile meniurilor se înmulțesc cu numărul de confirmări pentru meniul standard și cel vegetarian, iar prețul băuturilor cu invitații confirmați. Consumul mediu estimat este o aproximare; open bar-ul fix folosește prețul din contract. Biserica și primăria adaugă taxele lor.",
+  "The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. Once the final drinks price is entered, it replaces the estimate. The church and City Hall add their fees.":
+    "La restaurant, prețurile meniurilor se înmulțesc cu numărul de confirmări pentru meniul standard și cel vegetarian, iar prețul băuturilor cu invitații confirmați. Consumul mediu estimat este o aproximare; open bar-ul fix folosește prețul din contract. După ce treci prețul final al băuturilor, el înlocuiește estimarea. Biserica și primăria adaugă taxele lor.",
 
   // ---- Children and plus-ones from the RSVP link ----------------------------
   Children: "Copii",

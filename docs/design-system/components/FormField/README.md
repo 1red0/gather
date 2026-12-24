@@ -11,6 +11,10 @@ A label above a 44px input, 7px corners, `line-dark` border. Labels are 13px at 
 
 An item's rate is a wide group (`.rate-row`): a select ("Cursul de azi, actualizat zilnic" / "Cursul dintr-o zi aleasă") and, for a chosen day, a date beside it (under it on phones). Below, 12px `muted` (`.rate-value`), the rate it gives: "Curs EUR/RON: 1 EUR = 5.0100 RON · BNR · 2026-12-01". What is left to pay has the same control, with "Același curs ca la preț" first.
 
+## Estimated and real price
+
+When a restaurant's drinks price per person is an estimate, the form also asks for the final price of all the drinks. Once it is entered, a wide `soft` box with a `line` border (`.drinks-comparison`) sits under it: "Estimat de persoană" and "Real de persoană" side by side (12px `muted` labels, 16px tabular figures), then the difference in words at 13px/650 ("Cu 8,00 RON mai puțin de persoană decât estimarea"), then a hint saying how many guests it is split between. The difference is never told by colour.
+
 ## Rows of fields
 
 A list the couple adds to one by one (a church's fees, an item's payments) is one `.form-field.is-wide` group: its label, the rows, a secondary "+ Adaugă…" button with the running total beside it in `muted`, then the hint.

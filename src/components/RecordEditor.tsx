@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
+import { drinksPrice } from "@/lib/client/expenses";
 import { currencyOf } from "@/lib/client/item-money";
 import {
   DEFAULT_TABLE_CAPACITY,
@@ -24,6 +25,7 @@ import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { MenuChoice, MenuIcon } from "./MenuIcon";
 
 type MenuType = "standard" | "vegetarian";
+import { DrinksComparison } from "./DrinksComparison";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
 import { PaymentsEditor, paymentDrafts, paymentPayload, type PaymentDraft } from "./PaymentsEditor";
@@ -40,6 +42,8 @@ interface RecordEditorProps {
   record: ApiRecord | null;
   /** The records currently listed, used for pairing and unique table types. */
   records: ApiRecord[];
+  /** Guests who replied yes, for a venue's real drinks price per person. */
+  confirmedGuests?: number;
   /** Show the record's details without letting them be changed (view-only accounts). */
   readOnly?: boolean;
   onClose: () => void;
@@ -51,7 +55,7 @@ interface RecordEditorProps {
 
 
 /** Venue fields that only matter for the restaurant (menus and drinks). */
-const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_menu_child_vegetarian", "price_menu_vendor", "price_drinks", "drinks_price_mode"]);
+const PARTY_ONLY_FIELDS = new Set(["price_menu_standard", "price_menu_vegetarian", "price_menu_child", "price_menu_child_vegetarian", "price_menu_vendor", "price_drinks", "drinks_price_mode", "price_drinks_total"]);
 /** Venue fields that only matter for the church and City Hall (their fees). */
 const CEREMONY_ONLY_FIELDS = new Set(["fees"]);
 /** Fields with an editor and state of their own, added to the payload apart. */
@@ -195,7 +199,7 @@ const personPayload = (values: Values) => ({
   phone: String(values.phone ?? "").trim() || null,
 });
 
-export function RecordEditor({ config, record, records, readOnly = false, onClose, onSaved, files = [], onFilesChanged = () => {} }: RecordEditorProps) {
+export function RecordEditor({ config, record, records, confirmedGuests = 0, readOnly = false, onClose, onSaved, files = [], onFilesChanged = () => {} }: RecordEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const showToast = useToast();
   const { currency: shownCurrency, formatMoney } = usePlanner();
@@ -362,6 +366,8 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
   const isHidden = (field: FieldConfig) => {
     if (config.key !== "venues") return false;
     const restaurant = (values.venue_type || "restaurant") === "restaurant";
+    // A fixed price per person has no other final price.
+    if (field.name === "price_drinks_total" && values.drinks_price_mode !== "average_per_person") return true;
     return restaurant ? CEREMONY_ONLY_FIELDS.has(field.name) : PARTY_ONLY_FIELDS.has(field.name);
   };
 
@@ -539,6 +545,11 @@ export function RecordEditor({ config, record, records, readOnly = false, onClos
                   {t("Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.")}
                 </small>
               </div>
+            ) : field.name === "price_drinks_total" ? (
+              <Fragment key={field.name}>
+                <Control field={{ ...field, label: `${field.label} (${currency})` }} value={effectiveValue(field)} onChange={(value) => setValue(field.name, value)} />
+                <DrinksComparison drinks={drinksPrice(values, confirmedGuests)} guests={confirmedGuests} currency={currency} />
+              </Fragment>
             ) : (
             <Control
               key={field.name}

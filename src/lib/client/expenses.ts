@@ -141,11 +141,42 @@ export function menuRates(venue: ApiRecord): {
   };
 }
 
+export interface DrinksPrice {
+  /** The price per person entered on the restaurant (null: not entered). */
+  perPerson: number | null;
+  /** True when that price is an estimate, not the contract's. */
+  estimated: boolean;
+  /** The final bill for all the drinks; null until it is known, or when the price per person is fixed. */
+  final: number | null;
+  /** The final bill split between the guests who replied yes; null without a bill or guests. */
+  realPerPerson: number | null;
+  /** Real minus estimated, per person; null when either is missing. */
+  difference: number | null;
+}
+
+/** A restaurant's drinks: the price per person and, when it was an estimate, how the final bill compares. */
+export function drinksPrice(venue: Record<string, unknown>, confirmed: number): DrinksPrice {
+  const price = (value: unknown) => (value == null || value === "" ? null : Number(value));
+  const perPerson = price(venue.price_drinks);
+  const estimated = venue.drinks_price_mode === "average_per_person";
+  const final = estimated ? price(venue.price_drinks_total) : null;
+  const realPerPerson = final == null || confirmed <= 0 ? null : final / confirmed;
+  return { perPerson, estimated, final, realPerPerson, difference: realPerPerson == null || perPerson == null ? null : realPerPerson - perPerson };
+}
+
+/** "8.00 RON less per person than estimated", in the money format given; null when there is nothing to compare. */
+export function drinksDifference({ difference }: DrinksPrice, formatMoney: (value: number) => string): string | null {
+  if (difference == null) return null;
+  if (Math.abs(difference) < 0.005) return t("As estimated");
+  const amount = formatMoney(Math.abs(difference));
+  return difference > 0 ? t("{amount} more per person than estimated", { amount }) : t("{amount} less per person than estimated", { amount });
+}
+
 /**
  * Estimates the wedding's known costs. Item prices are taken as listed
  * (decor multiplies by quantity). Every venue is added by its type: the
- * restaurant charges menus and drinks for every guest who replied yes, the
- * church and City Hall the fees listed on them. Other expenses are added as listed.
+ * restaurant charges menus and drinks for every guest who replied yes (or the
+ * final drinks bill, once entered), the church and City Hall the fees listed on them. Other expenses are added as listed.
  */
 export function buildExpenseReport(data: PlannerData, formatMoney: (value: number) => string): ExpenseReport {
   const rows: ExpenseRow[] = [];
@@ -212,15 +243,22 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
         venue.id,
       );
     }
-    const drinksRate = venue.price_drinks;
-    const estimated = venue.drinks_price_mode === "average_per_person";
+    const drinks = drinksPrice(venue, confirmed.length);
+    const drinksRate = drinks.perPerson;
+    const finalBasis = () =>
+      [
+        drinks.realPerPerson == null ? t("Final price") : `${t("Final price")}: ${t("{n} × {price} each", { n: guestsLabel(confirmed.length), price: formatMoney(drinks.realPerPerson) })}`,
+        ...(drinksRate == null ? [] : [t("estimated {price} each", { price: formatMoney(drinksRate) })]),
+      ].join(" · ");
     add(
       "Venue",
       `${venue.name}: ${t("Drinks")}`,
-      drinksRate == null
-        ? t("Rate not entered")
-        : `${estimated ? t("Estimated average") : t("Fixed open bar")}: ${t("{n} × {price} each", { n: guestsLabel(confirmed.length), price: formatMoney(Number(drinksRate)) })}`,
-      drinksRate == null ? null : confirmed.length * Number(drinksRate),
+      drinks.final != null
+        ? finalBasis()
+        : drinksRate == null
+          ? t("Rate not entered")
+          : `${drinks.estimated ? t("Estimated average") : t("Fixed open bar")}: ${t("{n} × {price} each", { n: guestsLabel(confirmed.length), price: formatMoney(drinksRate) })}`,
+      drinks.final ?? (drinksRate == null ? null : confirmed.length * drinksRate),
       venue.id,
     );
     if (venue !== teamRestaurant) continue;
@@ -368,6 +406,20 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
     totalPaid: lines.reduce((sum, line) => sum + line.paid, 0),
     totalRemaining: lines.reduce((sum, line) => sum + (line.remaining ?? 0), 0),
   };
+}
+
+/** What a restaurant's cost depends on besides its own prices: who comes, and the vendor teams it feeds. */
+export type VenueParty = Pick<PlannerData, "guests" | "entertainments" | "photo-videos">;
+
+/** The payments of one page's records (in RON, see recordInRon), by record id, worked out as on the budget page. */
+export function paymentLinesFor(resource: ResourceKey, records: ApiRecord[], party?: VenueParty): Map<number, PaymentLine> {
+  const data: PlannerData = {
+    guests: [], tables: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [], "other-expenses": [], tasks: [],
+    ...party,
+    [resource]: records,
+  };
+  const { lines } = buildPaymentReport(data, buildExpenseReport(data, String));
+  return new Map(lines.filter((line) => line.resource === resource).map((line) => [line.id, line]));
 }
 
 export interface GiftSummary {

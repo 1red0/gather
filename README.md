@@ -81,9 +81,12 @@ who has a link and who replied online.
 ### Event and venues
 
 - **Venues** come in three types: the restaurant (menu prices per person,
-  children's menu price, drinks priced as an open bar or an average per
-  person, capacity, contacts), the church and City Hall (an optional fee).
+  children's menu price, drinks priced as an open bar or an estimated average
+  per person, capacity, contacts), the church and City Hall (an optional fee).
   Each has an address and a Google Maps or Waze link.
+  With an estimated drinks price you can also enter the final price of all the
+  drinks: the venue then shows the real price per person (for the guests who
+  replied yes) next to the estimate, and the budget uses the final price.
 - The **Event** page sets the date and time of the party at the restaurant and,
   optionally, of the religious ceremony at the church and the civil ceremony at
   City Hall. Everyone goes to the restaurant; for each ceremony you tick which
@@ -121,7 +124,8 @@ Estimated costs from everything that is priced: the restaurant (menus for
 everyone who said yes, children included, plus drinks), the church and City
 Hall fees, attire, decor (unit price × quantity), entertainment and
 photo/video. For each vendor it shows what is paid, what is still owed and the
-next due date, then the gifts received and gifts minus costs.
+next due date, then the gifts received and gifts minus costs. The pages of the
+venues, vendors and expenses show what is left to pay on each one too.
 
 Each venue, vendor and expense has its own currency, RON or EUR: the one it
 must be paid in. Payments are entered one by one with their date, amount and
