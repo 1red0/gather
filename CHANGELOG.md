@@ -5,6 +5,20 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.23.0](https://github.com/1red0/gather/compare/v1.22.0...v1.23.0) (2026-12-26)
+
+
+### Features
+
+* add people who already have an account to a wedding ([#175](https://github.com/1red0/gather/issues/175)) ([f76ad2d](https://github.com/1red0/gather/commit/f76ad2daa4996b4501a1b9c631b11b7389dd54d3376e3e9972f54ee59fbcee8e))
+* hand a wedding over to another member ([#176](https://github.com/1red0/gather/issues/176)) ([dea3c6e](https://github.com/1red0/gather/commit/dea3c6ec2908f625c262b681ea5d935288bd2aefd4b5934fd36bb2709424389b))
+* make several weddings and switch between them ([#172](https://github.com/1red0/gather/issues/172)) ([9c33c21](https://github.com/1red0/gather/commit/9c33c21b1a347b6178be34ab331e1e5564b695b6394d281e95bf0fbb34b523c8))
+
+
+### Bug fixes
+
+* **seating:** moving a table on the room plan failed after another was deleted ([#173](https://github.com/1red0/gather/issues/173)) ([9330070](https://github.com/1red0/gather/commit/9330070ed82cadd0b1553df3dc44527042771dfbab4c86441bc343ee60cacf63))
+
 ## [1.22.0](https://github.com/1red0/gather/compare/v1.21.0...v1.22.0) (2026-12-26)
 
 
