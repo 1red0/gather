@@ -47,6 +47,7 @@ export function IconLibrary() {
       <symbol id="icon-furniture" viewBox="0 0 24 24"><path d="M7 3.5h10l-1 8H8zM6 11.5h12v3H6zM7 14.5l-1 6M17 14.5l1 6M8.5 14.5l-.5 3h8l-.5-3" /></symbol>
       <symbol id="icon-backdrop" viewBox="0 0 24 24"><path d="M4.5 20.5V11a7.5 7.5 0 0 1 15 0v9.5M8 20.5V11a4 4 0 0 1 8 0v9.5M3 20.5h18M6.5 6.5l1.2 1.2M17.5 6.5l-1.2 1.2M12 3.5v1.7" /></symbol>
       <symbol id="icon-signage" viewBox="0 0 24 24"><path d="M4 4.5h16v10H4zM9 14.5 7 20.5M15 14.5l2 6M8 8h8M8 11h5" /></symbol>
+      <symbol id="icon-switch" viewBox="0 0 24 24"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4" /></symbol>
       <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
     </svg>
   );

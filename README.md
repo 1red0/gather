@@ -21,7 +21,7 @@ out of that line with a regex. -->
 [![Database](https://img.shields.io/badge/database-SQLite%20%7C%20PostgreSQL-4169e1?logo=postgresql&logoColor=white)](#)
 [![License](https://img.shields.io/github/license/1red0/gather)](LICENSE)
 
-A private web app for planning one wedding: guests and their RSVP links,
+A private web app for planning weddings, each kept apart from the others: guests and their RSVP links,
 the ceremonies and the reception, seating, vendors, budget and PDF exports.
 It is built with Next.js 16 and React 19, has a JSON API under `/api/v1`, and
 runs on **SQLite** locally or **PostgreSQL** in production.
@@ -172,13 +172,29 @@ Every change is recorded with who made it, including answers that came through
 RSVP links. Any change can be reverted there as long as the records have not changed
 again since.
 
-### Members
+### Weddings
 
 An account can be a member of more than one wedding, with a role of its own in
-each. Every wedding has its own guests, vendors, history and members, and nobody
-sees anything of a wedding they aren't a member of. (There is no page yet to
-start a second wedding or to switch between them.) What follows is about one
-wedding.
+each. Every wedding has its own guests, vendors, history, colours and members,
+and nobody sees anything of a wedding they aren't a member of.
+
+The open wedding's name is at the top of the menu and leads to the Weddings page,
+which lists the ones you made ("My events") and the ones you were added to
+("Shared with me"). Anyone can make a new wedding there, view-only members
+included; they become its admin. Opening another wedding does so in every tab of
+the browser: a tab that still shows the one before is refused until it is
+reloaded, so nothing lands in the wrong plan. After signing in, someone in several
+weddings chooses which to open.
+
+Any admin can rename a wedding. Whoever made it always stays one of its admins,
+and only they can delete it, by typing its name: its whole plan, receipts and
+history go for everyone, for good, and its RSVP links stop working. The others can
+leave it. (If the account that made it is deleted, any of its admins can delete
+the wedding.) An account that isn't in any wedding can still sign in and make one.
+
+### Members
+
+What follows is about one wedding.
 
 Admins add people, choose what each may do, make them a new password and remove
 them, all from the Members page. Nobody else sees that page. There are
@@ -193,11 +209,12 @@ three roles, and an admin can give any of them:
 Editors and viewers can also be allowed to see receipts, and editors to add and
 remove them; both are off until an admin turns them on.
 
-A person's account is deleted when they are removed from their only wedding. An
+A person's account is deleted when an admin removes them from their only wedding
+(not when they leave it themselves). An
 admin can't make a new password for someone who is in another wedding too.
 
 The first account is always an admin. Admins can't change their own role or
-remove themselves, so there always is one. A new member gets a temporary
+remove themselves, nor whoever made the wedding, so there always is one. A new member gets a temporary
 password, shown once to the admin, who sends it to them. It works for 30 days,
 and the member chooses their own password when they first sign in.
 
@@ -268,7 +285,7 @@ the first account is created from the command line and becomes the admin, who
 adds everyone else on the Members page. The commands below do the same against
 whatever database `DATABASE_URL` points to (your local file, or production on
 Vercel), for instance when the only admin has forgotten their password. Roles and the
-receipts permission set or listed this way are those of the first wedding, and
+receipts permission set or listed this way are those of the oldest wedding, and
 new accounts join it.
 
 | Command | What it does |
@@ -353,8 +370,12 @@ Vercel deploys to production only when a release PR is merged (`.github/scripts/
 All endpoints are under `/api/v1` and exchange JSON. They require the session
 cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
 they answer 401. `POST /api/auth/logout` ends the session and
-`GET /api/auth/me` returns the signed-in user, with `receipts` (`none`, `see` or
-`manage`: what they may do with the files of expenses). `PUT /api/auth/password`
+`GET /api/auth/me` returns the signed-in user, with the `wedding` they have open
+(`{ id, name }`, null when they are in none), how many `weddings` they are in, and
+their `role` and `receipts` (`none`, `see` or `manage`: what they may do with the
+files of expenses) in the open one.
+Every other endpoint is about the open wedding. A request may name the one it is
+meant for in an `X-Wedding: <id>` header: it gets 409 when another is open. `PUT /api/auth/password`
 (`{ "current_password", "new_password" }`) changes your own password and signs
 your other devices out. After signing in with a temporary password, login and
 `me` answer with `must_change_password: true` and everything else answers 403
@@ -370,6 +391,7 @@ then). Errors look like
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. |
+| Weddings | `GET /weddings` (yours, with `mine`, `role`, `owner`, `date`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; whoever made it). |
 | Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |

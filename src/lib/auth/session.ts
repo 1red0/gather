@@ -46,14 +46,20 @@ export async function createSession(db: DB, userId: number, eventId: number | nu
   return { token, expiresAt };
 }
 
-/** A signed-in user, with the wedding they have open and what they may do in it. */
-export interface SessionUser extends PublicUser {
-  event_id: number;
+/** The wedding a session has open, and what its user may do in it. */
+export interface OpenEvent {
+  id: number;
+  name: string;
   role: UserRole;
   receipts: ReceiptAccess;
 }
 
-/** The user for a session token, or null if the session is unknown or expired. Throws 403 when they are in no wedding. */
+/** A signed-in user; `event` is null while they are in no wedding. */
+export interface SessionUser extends PublicUser {
+  event: OpenEvent | null;
+}
+
+/** The user for a session token, or null if the session is unknown or expired. */
 export async function getSessionUser(
   db: DB,
   token: string,
@@ -62,10 +68,11 @@ export async function getSessionUser(
     .selectFrom("sessions")
     .innerJoin("users", "users.id", "sessions.user_id")
     .leftJoin("event_members", "event_members.user_id", "sessions.user_id")
+    .leftJoin("events", "events.id", "event_members.event_id")
     // All of them: a preview whose database lacks the newest column of an account must still let people in.
     .selectAll("users")
     .select(["sessions.id as sessionId", "sessions.expires_at"])
-    .select(["event_members.event_id", "event_members.role as eventRole", "event_members.receipts as eventReceipts"])
+    .select(["event_members.event_id", "events.name as eventName", "event_members.role as eventRole", "event_members.receipts as eventReceipts"])
     .where("sessions.id", "=", hashToken(token))
     // The wedding this session has open or, when there is none (any more), the first one they joined.
     .orderBy((eb) => eb.case().when("event_members.event_id", "=", eb.ref("sessions.event_id")).then(0).else(1).end())
@@ -86,9 +93,15 @@ export async function getSessionUser(
     renewed = true;
     await db.updateTable("sessions").set({ expires_at: expiresAt }).where("id", "=", row.sessionId).execute();
   }
-  if (row.event_id === null || row.eventRole === null) throw new HttpError(403, NO_EVENT_MESSAGE);
-  const receipts = receiptsOf({ role: row.eventRole, receipts: row.eventReceipts ?? "none" });
-  return { id: row.id, username: row.username, event_id: row.event_id, role: row.eventRole, receipts, ...mustChange(row), expiresAt, renewed };
+  const { event_id: id, eventName: name, eventRole: role } = row;
+  const event = id === null || name === null || role === null ? null : { id, name, role, receipts: receiptsOf({ role, receipts: row.eventReceipts ?? "none" }) };
+  return { id: row.id, username: row.username, event, ...mustChange(row), expiresAt, renewed };
+}
+
+/** Opens a wedding in the current session. The caller checks that the user is part of it. */
+export async function openInSession(db: DB, eventId: number): Promise<void> {
+  const token = await readSessionToken();
+  if (token) await db.updateTable("sessions").set({ event_id: eventId }).where("id", "=", hashToken(token)).execute();
 }
 
 export async function deleteSession(db: DB, token: string): Promise<void> {
@@ -117,16 +130,12 @@ export async function requireUser(): Promise<SessionUser> {
   const user = token ? await getSessionUser(await getDb(), token) : null;
   if (!user) throw new HttpError(401, "Authentication required");
   if (token && user.renewed) await setSessionCookie(token, user.expiresAt);
-  const { id, username, event_id, role, receipts } = user;
-  return { id, username, event_id, role, receipts, ...(user.must_change_password && { must_change_password: true }) };
+  const { id, username, event } = user;
+  return { id, username, event, ...(user.must_change_password && { must_change_password: true }) };
 }
 
-/** Who the database and the history see for a signed-in user (see runAs()). */
-export const actorFor = (user: SessionUser): Actor => ({
-  userId: user.id,
-  name: user.username,
-  readOnly: user.role === "viewer",
-  admin: user.role === "admin",
-  receipts: user.receipts,
-  eventId: user.event_id,
-});
+/** Who the database and the history see for a signed-in user (see runAs()), in the wedding they have open. Throws 403 when there is none. */
+export function actorFor({ id, username, event }: SessionUser): Actor {
+  if (!event) throw new HttpError(403, NO_EVENT_MESSAGE);
+  return { userId: id, name: username, readOnly: event.role === "viewer", admin: event.role === "admin", receipts: event.receipts, eventId: event.id };
+}

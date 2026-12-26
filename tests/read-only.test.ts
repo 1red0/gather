@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createUser, listUsers, setRole } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 
-import { call, cookieJar, signIn, type Routes } from "./helpers";
+import { TEST_EVENT_ID, call, cookieJar, signIn, type Routes } from "./helpers";
 
 const EVENT = {
   event_date: "2027-06-12",
@@ -91,7 +91,7 @@ describe("view-only account", () => {
 
   it("signs in and is reported as a viewer", async () => {
     const { routes } = await seedAndSignInViewer();
-    expect((await call(routes.me, "GET")).body).toEqual({ id: expect.any(Number), username: VIEWER.username, role: "viewer", receipts: "none" });
+    expect((await call(routes.me, "GET")).body).toEqual({ id: expect.any(Number), username: VIEWER.username, role: "viewer", receipts: "none", wedding: { id: TEST_EVENT_ID, name: "Nunta" }, weddings: 1 });
   });
 
   it("sees every page's data and can download every export", async () => {

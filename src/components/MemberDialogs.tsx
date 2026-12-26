@@ -16,11 +16,13 @@ const ROLE_HINT: Record<Member["role"], string> = {
 };
 
 /** What an account may do, as fields of the add form and of each row. */
-export function AccessFields({ role, receipts, roleLocked, disabled, onChange }: {
+export function AccessFields({ role, receipts, roleLocked, roleHint, disabled, onChange }: {
   role: Member["role"];
   receipts: Member["receipts"];
-  /** Your own access: someone else has to change it. */
+  /** Your own access, or that of whoever made the wedding. */
   roleLocked?: boolean;
+  /** Why it is locked. */
+  roleHint?: string;
   disabled?: boolean;
   onChange: (change: Partial<Pick<Member, "role" | "receipts">>) => void;
 }) {
@@ -35,7 +37,7 @@ export function AccessFields({ role, receipts, roleLocked, disabled, onChange }:
           <option value="editor">{t("Editor")}</option>
           <option value="viewer">{t("Viewer")}</option>
         </select>
-        <small className="field-hint">{roleLocked ? t("Only another admin can change your role.") : t(ROLE_HINT[role])}</small>
+        <small className="field-hint">{roleLocked ? roleHint : t(ROLE_HINT[role])}</small>
       </label>
       <div className="member-receipts">
         <label className="form-field checkbox-field">

@@ -1,4 +1,5 @@
 import { CHOOSE_PASSWORD_MESSAGE } from "@/lib/domain/members";
+import { WEDDING_HEADER } from "@/lib/domain/weddings";
 
 // Records come back from the API as plain JSON objects.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -19,6 +20,13 @@ export function redirectToLogin(): void {
   window.location.assign(`/login?next=${encodeURIComponent(here)}`);
 }
 
+let shownWedding: number | null = null;
+
+/** Says which wedding this page shows: the server then refuses it any other (see WEDDING_HEADER). Kept until the page loads again. */
+export function showsWedding(id: number): void {
+  shownWedding ??= id;
+}
+
 /**
  * Fetches JSON from the API; throws an Error with the server's message on
  * failure. A 401 (session expired or signed out elsewhere) goes to the login
@@ -28,9 +36,13 @@ export async function api<T = unknown>(
   path: string,
   init?: { method?: string; body?: unknown; redirectOn401?: boolean },
 ): Promise<T> {
+  const headers = {
+    ...(init?.body !== undefined && { "Content-Type": "application/json" }),
+    ...(shownWedding !== null && { [WEDDING_HEADER]: String(shownWedding) }),
+  };
   const response = await fetch(path, {
     method: init?.method ?? "GET",
-    headers: init?.body === undefined ? undefined : { "Content-Type": "application/json" },
+    headers: Object.keys(headers).length ? headers : undefined,
     body: init?.body === undefined ? undefined : JSON.stringify(init.body),
     cache: "no-store",
   });

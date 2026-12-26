@@ -1,7 +1,8 @@
-import type { Kysely } from "kysely";
+import type { Insertable, Kysely } from "kysely";
 
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
+import type { EventDetailsTable } from "@/lib/db/types";
 import type { Ceremony, Palette, VenueType } from "@/lib/domain/enums";
 import type { EventDetailsInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/http";
@@ -93,26 +94,31 @@ async function checkVenues(db: Executor, input: EventDetailsInput): Promise<void
   }
 }
 
-/** Replaces the event details; recorded in the history like any other change. */
+/** Writes the event details, inside the caller's transaction; recorded in the history like any other change. */
+export async function writeEventDetails(trx: Executor, input: Insertable<EventDetailsTable>): Promise<EventDetails> {
+  const existing = await findRow(trx);
+  if (existing) {
+    const ref = { table: "event_details" as const, id: existing.id };
+    return audited(trx, { action: "update", entity: "event_details", refs: [ref] }, async () => {
+      await trx.updateTable("event_details").set(input).where("id", "=", existing.id).execute();
+      return { result: await getEventDetails(trx), summary: "Edited the event details" };
+    });
+  }
+  return audited(trx, { action: "create", entity: "event_details", refs: [] }, async () => {
+    const row = await trx.insertInto("event_details").values(input).returning("id").executeTakeFirstOrThrow();
+    return {
+      result: await getEventDetails(trx),
+      summary: "Edited the event details",
+      created: [{ table: "event_details", id: row.id }],
+    };
+  });
+}
+
+/** Replaces the event details. */
 export async function saveEventDetails(db: DB, input: EventDetailsInput): Promise<EventDetails> {
   return db.transaction().execute(async (trx) => {
     await checkVenues(trx, input);
-    const existing = await findRow(trx);
-    if (existing) {
-      const ref = { table: "event_details" as const, id: existing.id };
-      return audited(trx, { action: "update", entity: "event_details", refs: [ref] }, async () => {
-        await trx.updateTable("event_details").set(input).where("id", "=", existing.id).execute();
-        return { result: await getEventDetails(trx), summary: "Edited the event details" };
-      });
-    }
-    return audited(trx, { action: "create", entity: "event_details", refs: [] }, async () => {
-      const row = await trx.insertInto("event_details").values(input).returning("id").executeTakeFirstOrThrow();
-      return {
-        result: await getEventDetails(trx),
-        summary: "Edited the event details",
-        created: [{ table: "event_details", id: row.id }],
-      };
-    });
+    return writeEventDetails(trx, input);
   });
 }
 

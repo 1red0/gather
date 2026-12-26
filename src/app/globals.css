@@ -648,6 +648,12 @@ h1 { font-size: 38px; line-height: 1.1; }
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--forest); background: var(--lime); font: 20px var(--display); }
 .brand-name { font: 26px var(--display); }
 .brand-name span { color: var(--gold); }
+/* The open wedding's name, which leads to the others. */
+.wedding-link { min-height: 40px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--on-forest) 20%, transparent); border-radius: var(--radius-sm); color: var(--on-forest); font-size: 14px; font-weight: 600; transition: background-color var(--fast) ease, color var(--fast) ease; }
+.wedding-link span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wedding-link:hover { background: color-mix(in srgb, var(--on-forest) 8%, transparent); }
+.wedding-link.active { border-color: transparent; color: var(--forest); background: var(--lime); }
+.wedding-link.active .nav-icon { color: var(--forest-light); }
 .primary-nav { display: grid; gap: 18px; }
 .nav-group { display: grid; gap: 2px; }
 .nav-group-title { margin: 0 0 4px; padding: 0 12px; color: var(--sidebar-heading); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -707,6 +713,16 @@ h1 { font-size: 38px; line-height: 1.1; }
 .member-name .is-expired { color: var(--danger); }
 .member-receipts { display: grid; gap: 8px; }
 .member-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+/* Weddings: like Members, one row each, its buttons at the end. */
+.wedding-lists { display: grid; gap: 28px; max-width: 960px; }
+.wedding-list-title { margin: 0 0 12px; font-size: 21px; }
+.wedding-list { margin: 0; padding: 0; list-style: none; }
+.wedding { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px 22px; }
+.wedding + .wedding { border-top: 1px solid var(--line); }
+.wedding-name { flex: 1 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.wedding-name strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.wedding-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.wedding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .member-form { display: grid; gap: 14px; margin-top: 16px; }
 .member-form .form-error, .link-dialog > p { margin: 0; }
 .link-dialog > p { margin-top: 12px; color: var(--muted); font-size: 14px; }
@@ -714,6 +730,8 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 @media (max-width: 900px) {
   .member { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .member-actions { justify-content: flex-start; }
+  .wedding { padding: 16px; }
+  .wedding-list.list-frame { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
 }
 
 /* Event details: settings page and the block on RSVP links */
@@ -1450,6 +1468,9 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
   .mobile-bar .brand-mark { width: 30px; height: 30px; font-size: 17px; }
   .mobile-bar .brand-name { font-size: 22px; }
   .mobile-title { margin-left: auto; overflow: hidden; color: var(--sidebar-text); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+  .mobile-title { text-align: right; }
+  .mobile-title small { display: block; overflow: hidden; color: var(--on-forest-muted); font-size: 12px; text-overflow: ellipsis; }
+  .wedding-link { min-height: 46px; font-size: 15px; }
   .menu-button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); color: var(--on-forest); background: color-mix(in srgb, var(--on-forest) 8%, transparent); }
   .menu-button .nav-icon { width: 22px; height: 22px; color: var(--on-forest); }
   .sidebar { position: fixed; z-index: 40; top: 0; left: 0; width: min(300px, 84vw); height: 100dvh; transform: translateX(-105%); transition: transform 200ms ease; box-shadow: 10px 0 40px color-mix(in srgb, var(--shade-deep) 20%, transparent); }
@@ -1858,10 +1879,12 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .event-actions-note { color: var(--tint-amber-ink); font-size: 14px; font-weight: 650; }
 .empty-mark .search-icon { width: 16px; height: 16px; border-color: currentColor; }
 .empty-mark .search-icon::after { background: currentColor; }
-/* Shorter screens: the whole menu, its switches and sign-out fit from 800px up; the 14 links share the height left (a fifteenth each, for a little to spare). */
-@media (min-width: 1181px) and (max-height: 1050px) {
-  .sidebar { gap: 11px; padding-top: 14px; padding-bottom: 12px; }
-  .primary-nav { gap: 9px; }
+/* Shorter screens: the whole menu, the open wedding, its switches and sign-out fit from 800px up; the 14 links share the height left (a fifteenth each, for a little to spare). */
+@media (min-width: 1181px) and (max-height: 1150px) {
+  .sidebar { gap: 8px; padding-top: 10px; padding-bottom: 8px; }
+  .sidebar .brand-mark { width: 30px; height: 30px; font-size: 18px; }
+  .wedding-link { min-height: 28px; }
+  .primary-nav { gap: 6px; }
   .primary-nav a { min-height: clamp(28px, calc(28px + (100vh - 800px) / 15), 40px); }
   .nav-group-title { margin-bottom: 2px; }
   .sidebar-switches { gap: 6px 8px; margin-bottom: 6px; }

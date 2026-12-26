@@ -4,8 +4,9 @@
  * - Points DATABASE_URL at a throwaway SQLite file, or at TEST_DATABASE_URL
  *   (PostgreSQL) when set. Every table is emptied before each test, so never
  *   use a database whose data you want to keep.
- * - Replaces `next/headers` cookies() with an in-memory cookie jar, since the
- *   route handlers run outside a real Next.js request.
+ * - Replaces `next/headers`: cookies() with an in-memory cookie jar and
+ *   headers() with those of the last call(), since the route handlers run
+ *   outside a real Next.js request.
  * - Gives every test one empty wedding to work in.
  * - Makes fetch() fail unless a test stubs it, so no test needs the network.
  */
@@ -15,15 +16,16 @@ import path from "node:path";
 
 import { afterAll, beforeEach, vi } from "vitest";
 
-import { TEST_EVENT_ID, cookieJar } from "./helpers";
+import { TEST_EVENT_ID, cookieJar, sentHeaders } from "./helpers";
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-planner-test-"));
 process.env.ATTACHMENTS_DIR = path.join(tempDir, "attachments");
 process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || `file:${path.join(tempDir, "test.db")}`;
 
 vi.mock("next/headers", async () => {
-  const { cookieJar: jar } = await import("./helpers");
+  const { cookieJar: jar, sentHeaders } = await import("./helpers");
   return {
+    headers: async () => sentHeaders.current,
     cookies: async () => ({
       get: (name: string) => (jar.has(name) ? { name, value: jar.get(name) } : undefined),
       has: (name: string) => jar.has(name),
@@ -38,6 +40,7 @@ vi.mock("next/headers", async () => {
 
 beforeEach(async () => {
   cookieJar.clear();
+  sentHeaders.current = new Headers();
   // Saving a payment asks BNR for its rate: tests never go out to the network.
   vi.stubGlobal("fetch", async () => {
     throw new Error("No network in tests");

@@ -100,14 +100,15 @@ export function Members() {
                 <div className="member-name">
                   <strong>{member.username}</strong>
                   {own && <span className="tag">{t("You")}</span>}
+                  {member.owner && <span className="tag">{t("Made this wedding")}</span>}
                   <small>{member.last_login_at === null ? t("Never signed in") : t("Last signed in: {when}", { when: formatDateTime(member.last_login_at) })}</small>
                   <PasswordNote expiresAt={member.temp_password_expires_at} />
                 </div>
-                <AccessFields role={member.role} receipts={member.receipts} roleLocked={own} disabled={busy} onChange={(change) => save(member, change)} />
+                <AccessFields role={member.role} receipts={member.receipts} roleLocked={member.owner || own} roleHint={member.owner ? t("Whoever made this wedding stays its admin") : t("Only another admin can change your role.")} disabled={busy} onChange={(change) => save(member, change)} />
                 {!own && (
                   <div className="member-actions">
                     <button className="action-button" type="button" onClick={() => setAsking({ about: "password", member })}>{t("Make a new password")}</button>
-                    <button className="action-button delete" type="button" onClick={() => setAsking({ about: "remove", member })}>{t("Remove account")}</button>
+                    {!member.owner && <button className="action-button delete" type="button" onClick={() => setAsking({ about: "remove", member })}>{t("Remove account")}</button>}
                   </div>
                 )}
               </li>
@@ -128,7 +129,7 @@ export function Members() {
       {asking?.about === "remove" && (
         <ConfirmDialog
           title={t("Remove {name}?", { name: asking.member.username })}
-          text={t("They are signed out and can't sign in again. What they changed in the plan stays. This can't be undone.")}
+          text={t("They no longer see this wedding. If it is their only one, their account is deleted too. What they changed in the plan stays. This can't be undone.")}
           action={t("Remove account")}
           danger
           onConfirm={() => remove(asking.member)}

@@ -1,0 +1,230 @@
+/**
+ * Making, opening, renaming, leaving and deleting weddings: who may, and what
+ * happens to the plan, the members and the other weddings.
+ */
+import fs from "node:fs";
+import path from "node:path";
+
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { createUser } from "@/lib/auth/users";
+import { getDb } from "@/lib/db";
+import { EVENT_TABLES, acrossEvents } from "@/lib/db/event-scope";
+import { WEDDING_HEADER } from "@/lib/domain/weddings";
+
+import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
+
+const r = async () => ({
+  weddings: (await import("@/app/api/v1/weddings/route")) as Routes,
+  wedding: (await import("@/app/api/v1/weddings/[id]/route")) as Routes,
+  open: (await import("@/app/api/v1/weddings/[id]/open/route")) as Routes,
+  leave: (await import("@/app/api/v1/weddings/[id]/leave/route")) as Routes,
+  me: (await import("@/app/api/auth/me/route")) as Routes,
+  members: (await import("@/app/api/v1/members/route")) as Routes,
+  member: (await import("@/app/api/v1/members/[id]/route")) as Routes,
+  event: (await import("@/app/api/v1/event/route")) as Routes,
+  history: (await import("@/app/api/v1/history/route")) as Routes,
+  tasks: (await import("@/app/api/v1/tasks/route")) as Routes,
+  tables: (await import("@/app/api/v1/tables/route")) as Routes,
+  guests: (await import("@/app/api/v1/guests/route")) as Routes,
+  venues: (await import("@/app/api/v1/venues/route")) as Routes,
+  files: (await import("@/app/api/v1/attachments/route")) as Routes,
+  complete: (await import("@/app/api/v1/attachments/[id]/complete/route")) as Routes,
+});
+const at = (id: number, body?: object) => ({ params: { id: String(id) }, body });
+
+async function ok(routes: Routes, method: keyof Routes, options?: Parameters<typeof call>[2]) {
+  const result = await call(routes, method, options);
+  expect(result.status, JSON.stringify(result.body)).toBe(200);
+  return result.body;
+}
+
+const idOf = async (username: string) => (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow()).id;
+const join = async (username: string, eventId: number, role: "admin" | "editor" | "viewer") =>
+  (await getDb()).insertInto("event_members").values({ event_id: eventId, user_id: await idOf(username), role, created_at: Date.now() }).execute();
+const names = (weddings: Array<{ name: string }>) => weddings.map(({ name }) => name);
+
+beforeEach(signIn);
+
+describe("a new wedding", () => {
+  it("opens empty, with its maker as admin and its date set, and leaves the first as it was", async () => {
+    const routes = await r();
+    await ok(routes.tasks, "POST", { body: { title: "Book the band" } });
+    const { id, palette } = await ok(routes.weddings, "POST", { body: { name: "  Ana și Mihai ", date: "2099-06-12" } });
+    expect(palette).toBe("green");
+
+    expect(await ok(routes.me, "GET")).toMatchObject({ role: "admin", wedding: { id, name: "Ana și Mihai" }, weddings: 2 });
+    expect(await ok(routes.tasks, "GET")).toEqual([]);
+    expect(await ok(routes.event, "GET")).toMatchObject({ event_date: "2099-06-12" });
+    expect(await ok(routes.history, "GET")).toHaveLength(1);
+    await ok(routes.tasks, "POST", { body: { title: "In the second" } });
+
+    await ok(routes.open, "POST", at(TEST_EVENT_ID));
+    expect((await ok(routes.tasks, "GET")).map(({ title }: { title: string }) => title)).toEqual(["Book the band"]);
+    expect(await ok(routes.weddings, "GET")).toMatchObject([
+      { id: TEST_EVENT_ID, mine: true, date: null, can_delete: true },
+      { id, mine: true, date: "2099-06-12", owner: TEST_USER.username },
+    ]);
+  });
+
+  it("can be made by someone who only views another one", async () => {
+    const routes = await r();
+    await createUser(await getDb(), "nasa", TEST_USER.password, "viewer");
+    await signInAs("nasa");
+    await ok(routes.weddings, "POST", { body: { name: "Nunta mea" } });
+    await ok(routes.tasks, "POST", { body: { title: "Mine to change" } });
+    expect(await ok(routes.weddings, "GET")).toMatchObject([
+      { name: "Nunta", mine: false, role: "viewer", owner: TEST_USER.username, can_delete: false },
+      { name: "Nunta mea", mine: true, role: "admin" },
+    ]);
+    await ok(routes.open, "POST", at(TEST_EVENT_ID));
+    expect((await call(routes.tasks, "POST", { body: { title: "Not here" } })).status).toBe(403);
+  });
+
+  it("needs a name", async () => {
+    const routes = await r();
+    expect((await call(routes.weddings, "POST", { body: { name: "  " } })).status).toBe(422);
+    expect(await ok(routes.weddings, "GET")).toHaveLength(1);
+  });
+});
+
+describe("someone else's wedding", () => {
+  it("is not found, whatever is tried on it", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    for (const [route, method, body] of [
+      [routes.open, "POST"],
+      [routes.leave, "POST"],
+      [routes.wedding, "PATCH", { name: "Mine" }],
+      [routes.wedding, "DELETE", { name: "Nunta Irinei" }],
+    ] as const) expect((await call(route, method, at(other, body))).status).toBe(404);
+    expect(names(await ok(routes.weddings, "GET"))).toEqual(["Nunta"]);
+    await signInAs("irina");
+    expect(names(await ok(routes.weddings, "GET"))).toEqual(["Nunta Irinei"]);
+  });
+
+  it("can't be renamed or deleted by its editors, nor deleted by its other admins", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    await join(TEST_USER.username, other, "editor");
+    expect((await call(routes.wedding, "PATCH", at(other, { name: "Mine" }))).status).toBe(403);
+    await (await getDb()).updateTable("event_members").set({ role: "admin" }).where("event_id", "=", other).execute();
+    expect(await ok(routes.wedding, "PATCH", at(other, { name: "Irina și Dan" }))).toMatchObject({ name: "Irina și Dan" });
+    expect((await call(routes.wedding, "DELETE", at(other, { name: "Irina și Dan" }))).status).toBe(403);
+  });
+
+  it("can be left, and the account stays, with or without another wedding", async () => {
+    const routes = await r();
+    await createUser(await getDb(), "ana", TEST_USER.password);
+    await signInAs("ana");
+    await ok(routes.leave, "POST", at(TEST_EVENT_ID));
+    expect(await ok(routes.weddings, "GET")).toEqual([]);
+    expect(await ok(routes.me, "GET")).toMatchObject({ role: "viewer", receipts: "none", wedding: null, weddings: 0 });
+    expect((await call(routes.tasks, "GET")).status).toBe(403);
+    // Signing in still works, to make one of their own.
+    expect(await signInAs("ana")).toMatchObject({ palette: "green", weddings: 0 });
+    await ok(routes.weddings, "POST", { body: { name: "Nunta Anei" } });
+    expect(await ok(routes.tasks, "GET")).toEqual([]);
+  });
+});
+
+describe("whoever made a wedding", () => {
+  it("can't leave it, nor be removed or demoted by another admin", async () => {
+    const routes = await r();
+    const tester = await idOf(TEST_USER.username);
+    expect((await call(routes.leave, "POST", at(TEST_EVENT_ID))).status).toBe(409);
+    await createUser(await getDb(), "ana", TEST_USER.password, "admin");
+    await signInAs("ana");
+    expect(await ok(routes.members, "GET")).toMatchObject([{ username: "ana", owner: false }, { username: TEST_USER.username, owner: true }]);
+    expect((await call(routes.member, "PATCH", at(tester, { role: "viewer" }))).status).toBe(409);
+    expect((await call(routes.member, "DELETE", at(tester))).status).toBe(409);
+  });
+
+  it("leaves it to its admins when their account is gone: the last of them can delete it, not leave it", async () => {
+    const routes = await r();
+    await createUser(await getDb(), "ana", TEST_USER.password, "admin");
+    await (await getDb()).deleteFrom("users").where("username", "=", TEST_USER.username).execute();
+    await signInAs("ana");
+    expect(await ok(routes.weddings, "GET")).toMatchObject([{ mine: false, owner: null, can_delete: true }]);
+    expect((await call(routes.leave, "POST", at(TEST_EVENT_ID))).status).toBe(409);
+    await ok(routes.wedding, "DELETE", at(TEST_EVENT_ID, { name: "Nunta" }));
+  });
+});
+
+describe("deleting a wedding", () => {
+  const PDF = Buffer.from("%PDF-1.7 a contract");
+  const storedFiles = () =>
+    fs.existsSync(process.env.ATTACHMENTS_DIR!) ? fs.readdirSync(process.env.ATTACHMENTS_DIR!, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name)) : [];
+
+  async function plan() {
+    const routes = await r();
+    const table = await ok(routes.tables, "POST", { body: { table_type: "guests" } });
+    await ok(routes.guests, "POST", {
+      body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.id, plus_one: true, partner: { name: "Dan", menu_type: "standard" } },
+    });
+    const venue = await ok(routes.venues, "POST", { body: { name: "Lac", venue_type: "restaurant", payments: [{ paid_on: "2026-12-01", amount: 100, currency: "RON", note: null }] } });
+    await ok(routes.event, "PUT", {
+      body: { event_date: "2099-09-11", event_time: null, venue_id: venue.id, church_venue_id: null, church_date: null, church_time: null, city_hall_venue_id: null, city_hall_date: null, city_hall_time: null },
+    });
+    const { id } = await ok(routes.files, "POST", { body: { item_table: "venues", item_id: venue.id, file_name: "a.pdf", content_type: "application/pdf", size: PDF.length } });
+    const { PUT } = await import("@/app/api/v1/attachments/[id]/content/route");
+    await PUT(new Request("http://test.local/", { method: "PUT", body: PDF }), { params: Promise.resolve({ id: String(id) }) });
+    await ok(routes.complete, "POST", at(id));
+  }
+  const count = async (eventId: number) => {
+    const db = acrossEvents(await getDb());
+    let total = 0;
+    for (const table of EVENT_TABLES) total += (await db.selectFrom(table).select("id").where("event_id", "=", eventId).execute()).length;
+    return total;
+  };
+
+  it("takes its plan and files, needs its name, and touches no other wedding", async () => {
+    const routes = await r();
+    const before = storedFiles().length;
+    await plan();
+    const first = await count(TEST_EVENT_ID);
+    const { id } = await ok(routes.weddings, "POST", { body: { name: "A doua" } });
+    await plan();
+    expect(storedFiles()).toHaveLength(before + 2);
+
+    expect((await call(routes.wedding, "DELETE", at(id, { name: "a doua" }))).status).toBe(422);
+    expect(await count(id)).toBeGreaterThan(0);
+    await ok(routes.wedding, "DELETE", at(id, { name: "A doua" }));
+    expect(await count(id)).toBe(0);
+    expect(await count(TEST_EVENT_ID)).toBe(first);
+    expect(storedFiles()).toHaveLength(before + 1);
+    // The session falls back to the wedding that is left.
+    expect(await ok(routes.me, "GET")).toMatchObject({ wedding: { id: TEST_EVENT_ID }, weddings: 1 });
+  });
+
+  it("leaves the server usable without any: the first account made from the command line gets a new one", async () => {
+    const routes = await r();
+    await ok(routes.wedding, "DELETE", at(TEST_EVENT_ID, { name: "Nunta" }));
+    await createUser(await getDb(), "ana", TEST_USER.password, "viewer");
+    await signInAs("ana");
+    expect(await ok(routes.weddings, "GET")).toMatchObject([{ mine: true, role: "admin" }]);
+  });
+});
+
+describe("a tab that still shows the wedding that was open before", () => {
+  it("is refused, so nothing lands in the wrong wedding", async () => {
+    const routes = await r();
+    const headers = (id: number) => ({ [WEDDING_HEADER]: String(id) });
+    await ok(routes.tasks, "POST", { body: { title: "First" }, headers: headers(TEST_EVENT_ID) });
+    const { id } = await ok(routes.weddings, "POST", { body: { name: "A doua" } });
+    const stale = await call(routes.tasks, "POST", { body: { title: "Lost" }, headers: headers(TEST_EVENT_ID) });
+    expect(stale).toMatchObject({ status: 409, body: { detail: expect.stringContaining("Another wedding") } });
+    expect(await ok(routes.tasks, "GET", { headers: headers(id) })).toEqual([]);
+    // Choosing a wedding works from such a tab too.
+    await ok(routes.open, "POST", { ...at(TEST_EVENT_ID), headers: headers(id) });
+  });
+});
+
+it("needs a signed-in person who chose their own password", async () => {
+  const routes = await r();
+  const { password } = await ok(routes.members, "POST", { body: { username: "ana", role: "editor" } });
+  await signInAs("ana", password);
+  expect((await call(routes.weddings, "GET")).status).toBe(403);
+  cookieJar.clear();
+  expect((await call(routes.weddings, "GET")).status).toBe(401);
+});

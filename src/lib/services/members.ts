@@ -16,16 +16,21 @@ import { HttpError } from "@/lib/errors";
  */
 
 type Millis = number | string | null;
-type Row = Omit<Member, "last_login_at" | "temp_password_expires_at"> & { last_login_at: Millis; temp_password_expires_at: Millis };
+type Row = Omit<Member, "owner" | "last_login_at" | "temp_password_expires_at"> & { created_by: number | null; last_login_at: Millis; temp_password_expires_at: Millis };
 
 const millis = (value: Millis) => (value === null ? null : Number(value));
 
-const toApi = (row: Row): Member => ({
+const isOwner = (row: Row) => row.id === row.created_by;
+
+const toApi = ({ created_by, ...row }: Row): Member => ({
   ...row,
+  owner: row.id === created_by,
   receipts: receiptsOf(row),
   last_login_at: millis(row.last_login_at),
   temp_password_expires_at: millis(row.temp_password_expires_at),
 });
+
+const OWNER_STAYS = "Whoever made this wedding stays its admin";
 
 function requireAdmin(): void {
   if (!currentActor().admin) throw new HttpError(403, "Only an admin can manage members");
@@ -41,6 +46,7 @@ const members = (db: DB) =>
     .selectFrom("event_members")
     .innerJoin("users", "users.id", "event_members.user_id")
     .select(["users.id", "users.username", "event_members.role", "event_members.receipts", "users.last_login_at", "users.temp_password_expires_at"])
+    .select((eb) => eb.selectFrom("events").select("created_by").whereRef("events.id", "=", "event_members.event_id").as("created_by"))
     .where("event_members.event_id", "=", currentEventId());
 
 async function findMember(db: DB, id: number): Promise<Row> {
@@ -84,6 +90,7 @@ export async function updateMember(db: DB, id: number, change: MemberChange): Pr
   const role = change.role ?? current.role;
   // Whoever makes the change stays an admin, so there always is one.
   if (id === currentActor().userId && role !== current.role) throw new HttpError(409, "You can't change your own access");
+  if (isOwner(current) && role !== current.role) throw new HttpError(409, OWNER_STAYS);
   checkReceipts({ role, receipts: change.receipts });
   const receipts = change.receipts ?? current.receipts;
   await db.updateTable("event_members").set({ role, receipts }).where("user_id", "=", id).where("event_id", "=", currentEventId()).execute();
@@ -105,7 +112,7 @@ export async function resetMemberPassword(db: DB, id: number): Promise<MemberPas
 export async function removeMember(db: DB, id: number): Promise<{ ok: true }> {
   requireAdmin();
   if (id === currentActor().userId) throw new HttpError(409, "You can't remove your own account");
-  await findMember(db, id);
+  if (isOwner(await findMember(db, id))) throw new HttpError(409, OWNER_STAYS);
   await db.transaction().execute(async (trx) => {
     if (await isElsewhere(trx, id)) {
       await trx.deleteFrom("event_members").where("user_id", "=", id).where("event_id", "=", currentEventId()).execute();

@@ -53,12 +53,27 @@ export function parseRole(value: string): UserRole {
   return value as UserRole;
 }
 
-/** The wedding the command-line scripts are about: the first there was. */
+/** The wedding the command-line scripts are about: the oldest there is. */
 export async function firstEventId(db: DB): Promise<number> {
-  return (await db.selectFrom("events").select("id").orderBy("id").limit(1).executeTakeFirstOrThrow()).id;
+  const id = await oldestEvent(db);
+  if (id === undefined) throw new HttpError(404, "There is no wedding yet: sign in to the app and create one");
+  return id;
 }
 
-/** Stores a new account as a member of a wedding. */
+const oldestEvent = async (db: DB) => (await db.selectFrom("events").select("id").orderBy("id").limit(1).executeTakeFirst())?.id;
+
+/** A wedding for the first account to own, on a server where every wedding was deleted. */
+async function newEvent(db: DB): Promise<number> {
+  return (await db.insertInto("events").values({ name: "Nunta", created_by: null, created_at: Date.now() }).returning("id").executeTakeFirstOrThrow()).id;
+}
+
+/** How many weddings an account is part of. */
+export async function countEvents(db: DB, userId: number): Promise<number> {
+  const row = await db.selectFrom("event_members").select((eb) => eb.fn.countAll().as("total")).where("user_id", "=", userId).executeTakeFirstOrThrow();
+  return Number(row.total);
+}
+
+/** Stores a new account as a member of a wedding; its first member owns it, unless someone does already. */
 export async function insertAccount(
   db: DB,
   { username, password_hash, temp_password_expires_at = null }: { username: string; password_hash: string; temp_password_expires_at?: number | null },
@@ -72,7 +87,9 @@ export async function insertAccount(
       .values({ username, password_hash, temp_password_expires_at, created_at, role: "viewer" })
       .returning("id")
       .executeTakeFirstOrThrow();
+    const others = await trx.selectFrom("event_members").select("id").where("event_id", "=", membership.event_id).limit(1).executeTakeFirst();
     await trx.insertInto("event_members").values({ ...membership, user_id: id, created_at }).execute();
+    if (!others) await trx.updateTable("events").set({ created_by: id }).where("id", "=", membership.event_id).where("created_by", "is", null).execute();
     return id;
   });
 }
@@ -93,7 +110,7 @@ export async function createUser(
   const passwordHash = await hashPassword(passwordSchema.parse(password));
   const existing = await db.selectFrom("users").select("id").where("username", "=", name).executeTakeFirst();
   if (existing) throw new HttpError(409, `User "${name}" already exists`);
-  const event_id = eventId ?? (await firstEventId(db));
+  const event_id = eventId ?? (await oldestEvent(db)) ?? (await newEvent(db));
   const first = !(await db.selectFrom("event_members").select("id").where("event_id", "=", event_id).limit(1).executeTakeFirst());
   const given = first ? "admin" : parseRole(role);
   const id = await insertAccount(db, { username: name, password_hash: passwordHash }, { event_id, role: given });
@@ -243,7 +260,7 @@ export async function changeOwnPassword(
   userId: number,
   currentPassword: string | undefined,
   newPassword: string,
-  eventId: number,
+  eventId: number | null,
 ): Promise<{ token: string; expiresAt: number }> {
   passwordSchema.parse(newPassword);
   const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();

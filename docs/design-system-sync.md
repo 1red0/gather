@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798106596-a768` |
-| Synced on | 2026-12-24 |
-| Direction | repo → artifact (drinks price per person in FormField, left to pay in RecordsTable) |
-| App code it describes | branch `feature/drinks-final-price` (`globals.css`, `DrinksComparison.tsx`, `ResourcePage.tsx`) |
+| Artifact version | `1798302530-d38f` |
+| Synced on | 2026-12-26 |
+| Direction | repo → artifact (Weddings page, the open wedding in Sidebar, the owner in Members, a switch icon) |
+| App code it describes | branch `feature/wedding-switcher` (`globals.css`, `Weddings.tsx`, `PlannerShell.tsx`, `Members.tsx`, `Icons.tsx`) |
 
 Update this table every time you sync, in either direction.
 
@@ -36,7 +36,7 @@ Assets (pictures) are stored in the artifact's asset store and named by
 - **Logos** are copied into `docs/design-system/assets/Logos/`. They are the
   app's own `src/app/icon.svg` and `src/app/apple-icon.png`; when those
   change, copy them here and upload them to the artifact.
-- **Icons** (54 SVGs) are not copied. They are drawn from the app's
+- **Icons** (55 SVGs) are not copied. They are drawn from the app's
   `src/components/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx` and `ThemeSwitch.tsx`, which stay
   the source. When an icon is added or changed in the app, upload the new SVG
   to the artifact's Icons group (24×24 viewBox, stroke `#203a2f`, width 1.7,

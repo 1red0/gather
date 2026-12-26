@@ -1,0 +1,12 @@
+# Weddings
+
+The weddings a person is part of, reached from the open wedding's name at the top of the menu. After signing in, someone in several weddings (or none) starts here.
+
+- Two groups, each a 21px serif title over a white list (`.wedding-list` on `.list-frame`): "Nunțile mele" (the ones they made) and "Partajate cu mine". A group with nothing in it isn't shown.
+- One row per wedding (`.wedding`), split by `line`: the name, then its date and, for a shared one, who made it in a 12px `muted` line. The open one carries a green "Deschisă acum" `.status-pill`; a shared one its role as a `.tag`.
+- The actions sit at the end, "Deschide" last as a secondary button. "Redenumește" is for admins, "Ieși din nuntă" for shared weddings, "Șterge" for whoever made it.
+- Renaming offers "Anulează" in the toast. Leaving asks first. Deleting can't be undone, so its small dialog asks for the wedding's name, and "Șterge definitiv" stays off until it matches.
+- Opening or creating a wedding loads the app again in its colours, on the dashboard.
+- On phones the actions go under the name. With no wedding, an EmptyState says how to get one; the page's "Nuntă nouă" button is the only add button.
+
+Source: `src/components/Weddings.tsx`, `SmallDialog.tsx`, `PlannerShell.tsx`, `src/app/globals.css` (Weddings).

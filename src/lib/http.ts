@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
@@ -5,6 +6,7 @@ import { runAs, type Actor } from "./audit";
 import { HttpError } from "./errors";
 import { actorFor, requireUser } from "./auth/session";
 import { CHOOSE_PASSWORD_MESSAGE } from "./domain/members";
+import { OTHER_WEDDING_MESSAGE, WEDDING_HEADER } from "./domain/weddings";
 
 export { HttpError };
 
@@ -46,13 +48,36 @@ export function errorResponse(error: unknown): Response {
   return Response.json({ detail: "Internal server error" }, { status: 500 });
 }
 
+interface RespondOptions {
+  /** Works signed out. */
+  public?: boolean;
+  /** Who a public route acts for. */
+  actor?: Actor;
+  /**
+   * Is about the signed-in person, not the wedding they have open: it works
+   * with none, and for a view-only member too. Planning data is out of reach.
+   */
+  anyWedding?: boolean;
+}
+
+/** The signed-in user, as the actor of what the route does. */
+async function signedInActor(anyWedding = false): Promise<Actor> {
+  const user = await requireUser();
+  if (user.must_change_password) throw new HttpError(403, CHOOSE_PASSWORD_MESSAGE);
+  if (anyWedding) return { userId: user.id, name: user.username };
+  const actor = actorFor(user);
+  const shown = (await headers()).get(WEDDING_HEADER);
+  if (shown !== null && shown !== String(actor.eventId)) throw new HttpError(409, OTHER_WEDDING_MESSAGE);
+  return actor;
+}
+
 /**
  * Runs a handler and serializes its result (or error) as JSON. Every API
  * route requires a signed-in user unless it passes `{ public: true }`.
  */
 export async function respond(
   work: () => Promise<unknown>,
-  options: { public?: boolean; actor?: Actor } = {},
+  options: RespondOptions = {},
 ): Promise<Response> {
   return respondWith(async () => Response.json(await work()), options);
 }
@@ -64,17 +89,13 @@ export async function respond(
  */
 export async function respondWith(
   work: () => Promise<Response>,
-  options: { public?: boolean; actor?: Actor } = {},
+  options: RespondOptions = {},
 ): Promise<Response> {
   const started = performance.now();
   let response: Response;
   try {
     let actor: Actor = options.actor ?? { userId: null, name: "system" };
-    if (!options.public) {
-      const user = await requireUser();
-      if (user.must_change_password) throw new HttpError(403, CHOOSE_PASSWORD_MESSAGE);
-      actor = actorFor(user);
-    }
+    if (!options.public) actor = await signedInActor(options.anyWedding);
     response = await runAs(actor, work);
   } catch (error) {
     // Let Next.js's own control-flow errors (e.g. "this route is dynamic")
