@@ -5,6 +5,7 @@ import { HttpError } from "@/lib/errors";
  * Slows down guessing from one network address: failed logins (on top of the
  * per-account lockout) and unknown RSVP links. Failures are counted in a
  * sliding window in the database, so every server instance shares them.
+ * Sign-ups are slowed down the same way, but there every try counts.
  */
 
 export interface ThrottleRule {
@@ -15,6 +16,8 @@ export interface ThrottleRule {
 }
 
 export const LOGIN_RULE: ThrottleRule = { kind: "login", max: 20, windowMs: 15 * 60 * 1000 };
+/** Every try, as each either makes an account or tells whether a username is taken. */
+export const SIGN_UP_RULE: ThrottleRule = { kind: "sign-up", max: 10, windowMs: 15 * 60 * 1000 };
 export const RSVP_RULE: ThrottleRule = { kind: "rsvp", max: 30, windowMs: 15 * 60 * 1000 };
 
 const KEEP_MS = 24 * 60 * 60 * 1000;

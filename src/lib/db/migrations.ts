@@ -924,6 +924,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.dropTable("events").execute();
       },
     },
+
+    // Accounts people make themselves; those there were came from an admin.
+    "2026_12_26_0002_sign_up": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("users").addColumn("signed_up", "integer", (col) => col.notNull().defaultTo(0)).execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("users").dropColumn("signed_up").execute();
+      },
+    },
   };
 }
 

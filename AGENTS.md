@@ -39,9 +39,10 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 
 ## Authentication
 
-- `respond()` in `src/lib/http.ts` requires a valid session for every API route; only pass `{ public: true }` for routes that must work signed out (login, logout, health).
+- `respond()` in `src/lib/http.ts` requires a valid session for every API route; only pass `{ public: true }` for routes that must work signed out (login, sign-up, logout, health).
 - `src/proxy.ts` only checks that the session cookie exists (redirect/401). It must not import database code; shared constants live in `src/lib/auth/cookie.ts`.
 - Passwords: `src/lib/auth/password.ts` (scrypt). Never log, return or store plain passwords or session tokens; the `sessions.id` column holds the token's SHA-256.
+- Anyone can sign up (`/sign-up`). Such an account has `users.signed_up = 1` and is its person's alone: a wedding's admin may never replace its password or delete it, since anyone can make a wedding and add others to it.
 - Tests sign in through `tests/helpers.ts`; `tests/setup.ts` mocks `next/headers` cookies with an in-memory jar.
 
 ## Database

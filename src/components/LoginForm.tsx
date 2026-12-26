@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
@@ -7,8 +8,7 @@ import { showPalette } from "@/lib/client/theme";
 import type { Palette } from "@/lib/domain/enums";
 import { t, tServer } from "@/lib/i18n";
 
-import { QuickSwitches } from "./QuickSwitches";
-import { useHydrated } from "./useHydrated";
+import { SignInCard } from "./SignInCard";
 
 /** Only same-site paths are allowed as a post-login destination. */
 function safeNext(): string {
@@ -21,7 +21,6 @@ function safeNext(): string {
 }
 
 export function LoginForm() {
-  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -50,45 +49,36 @@ export function LoginForm() {
   }
 
   return (
-    <main className="login-page">
-      {/* Until the page's script runs, the browser would send the form by
-          itself, putting the password in the address: the button waits, and
-          method="post" keeps it out of the address even then. */}
-      <form className="login-card" method="post" onSubmit={handleSubmit}>
-        <QuickSwitches className="card-switches" />
-        <div className="brand login-brand">
-          <span className="brand-mark" aria-hidden="true">G</span>
-          <span className="brand-name">gather<span>.</span></span>
-        </div>
-        <p className="eyebrow">{t("YOUR CELEBRATION")}</p>
-        <h1>{t("Sign in")}</h1>
-        <p className="page-description">{t("Use the account you were given to open the wedding plan.")}</p>
-
-        <label className="form-field">
-          <span>{t("Username")}</span>
-          <input
-            name="username"
-            autoComplete="username"
-            autoCapitalize="none"
-            spellCheck={false}
-            required
-          />
-        </label>
-        <label className="form-field">
-          <span>{t("Password")}</span>
-          <input
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
-        </label>
-
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
-          {busy ? t("Signing in...") : t("Sign in")}
-        </button>
-      </form>
-    </main>
+    <SignInCard
+      eyebrow={t("YOUR CELEBRATION")}
+      title={t("Sign in")}
+      description={t("Sign in to open your wedding plan.")}
+      onSubmit={handleSubmit}
+      error={error}
+      busy={busy}
+      action={t("Sign in")}
+      busyAction={t("Signing in...")}
+      footer={<p className="login-other">{t("No account yet?")} <Link href="/sign-up">{t("Create an account")}</Link></p>}
+    >
+      <label className="form-field">
+        <span>{t("Username")}</span>
+        <input
+          name="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          required
+        />
+      </label>
+      <label className="form-field">
+        <span>{t("Password")}</span>
+        <input
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+      </label>
+    </SignInCard>
   );
 }
