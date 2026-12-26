@@ -5,6 +5,15 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.24.0](https://github.com/1red0/gather/compare/v1.23.0...v1.24.0) (2026-12-26)
+
+
+### Features
+
+* add a master account that manages every wedding and account ([#181](https://github.com/1red0/gather/issues/181)) ([0b5f10d](https://github.com/1red0/gather/commit/0b5f10d0b3cf7e335a31818e6903e6ea02b276bfdcbf84c21e797790304e68d1))
+* keep each wedding's files in a folder of its own and delete them all with it ([#178](https://github.com/1red0/gather/issues/178)) ([c852d58](https://github.com/1red0/gather/commit/c852d5882eb5c2be85c62b4447790201b6ee47443ee191745e11d886fd67faa2))
+* let anyone create an account ([#177](https://github.com/1red0/gather/issues/177)) ([14f42ec](https://github.com/1red0/gather/commit/14f42ec705f2696e5e02de7044b726545c9c953f832d344bf73f9b6833785d62))
+
 ## [1.23.0](https://github.com/1red0/gather/compare/v1.22.0...v1.23.0) (2026-12-26)
 
 
