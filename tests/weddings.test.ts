@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createUser } from "@/lib/auth/users";
+import { createUser, setOwner } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { EVENT_TABLES, acrossEvents } from "@/lib/db/event-scope";
 import { WEDDING_HEADER } from "@/lib/domain/weddings";
@@ -22,6 +22,7 @@ const r = async () => ({
   me: (await import("@/app/api/auth/me/route")) as Routes,
   members: (await import("@/app/api/v1/members/route")) as Routes,
   member: (await import("@/app/api/v1/members/[id]/route")) as Routes,
+  owner: (await import("@/app/api/v1/members/[id]/owner/route")) as Routes,
   event: (await import("@/app/api/v1/event/route")) as Routes,
   history: (await import("@/app/api/v1/history/route")) as Routes,
   tasks: (await import("@/app/api/v1/tasks/route")) as Routes,
@@ -128,7 +129,7 @@ describe("someone else's wedding", () => {
   });
 });
 
-describe("whoever made a wedding", () => {
+describe("the owner of a wedding", () => {
   it("can't leave it, nor be removed or demoted by another admin", async () => {
     const routes = await r();
     const tester = await idOf(TEST_USER.username);
@@ -148,6 +149,56 @@ describe("whoever made a wedding", () => {
     expect(await ok(routes.weddings, "GET")).toMatchObject([{ mine: false, owner: null, can_delete: true }]);
     expect((await call(routes.leave, "POST", at(TEST_EVENT_ID))).status).toBe(409);
     await ok(routes.wedding, "DELETE", at(TEST_EVENT_ID, { name: "Nunta" }));
+  });
+});
+
+describe("handing a wedding over", () => {
+  it("makes a member its owner and admin, keeps the plan, and lets the one before leave", async () => {
+    const routes = await r();
+    await ok(routes.tasks, "POST", { body: { title: "Book the band" } });
+    await createUser(await getDb(), "ana", TEST_USER.password, "viewer");
+    const ana = await idOf("ana");
+    expect(await ok(routes.owner, "POST", at(ana))).toMatchObject([
+      { username: "ana", owner: true, role: "admin", receipts: "manage" },
+      { username: TEST_USER.username, owner: false, role: "admin" },
+    ]);
+    // It isn't theirs to take back or delete any more.
+    expect((await call(routes.owner, "POST", at(await idOf(TEST_USER.username)))).status).toBe(403);
+    expect((await call(routes.wedding, "DELETE", at(TEST_EVENT_ID, { name: "Nunta" }))).status).toBe(403);
+    await ok(routes.leave, "POST", at(TEST_EVENT_ID));
+
+    await signInAs("ana");
+    expect(await ok(routes.weddings, "GET")).toMatchObject([{ mine: true, owner: "ana", can_delete: true }]);
+    expect(await ok(routes.tasks, "GET")).toMatchObject([{ title: "Book the band" }]);
+    expect(await ok(routes.members, "GET")).toHaveLength(1);
+  });
+
+  it("is for its owner alone, and goes to another member who uses their account", async () => {
+    const routes = await r();
+    const db = await getDb();
+    await createUser(db, "ana", TEST_USER.password, "admin");
+    await createUser(db, "dan", TEST_USER.password, "admin");
+    await addWedding("Irina și Dan", "irina");
+    const { member: pending } = await ok(routes.members, "POST", { body: { username: "nasii", role: "viewer" } });
+    expect((await call(routes.owner, "POST", at(await idOf(TEST_USER.username)))).status).toBe(409);
+    expect((await call(routes.owner, "POST", at(await idOf("irina")))).status).toBe(404);
+    // Whoever has the temporary password would own the wedding.
+    expect((await call(routes.owner, "POST", at(pending.id))).status).toBe(409);
+    await signInAs("ana");
+    expect((await call(routes.owner, "POST", at(await idOf("dan")))).status).toBe(403);
+
+    // Once the owner's account is gone, any admin may say who comes next.
+    await db.deleteFrom("users").where("username", "=", TEST_USER.username).execute();
+    await ok(routes.owner, "POST", at(await idOf("dan")));
+  });
+
+  it("works from the command line, for an owner who can't sign in", async () => {
+    const db = await getDb();
+    await createUser(db, "ana", TEST_USER.password, "viewer");
+    await setOwner(db, "Ana");
+    await expect(setOwner(db, "nobody")).rejects.toThrow('User "nobody" not found');
+    await signInAs("ana");
+    expect(await ok((await r()).weddings, "GET")).toMatchObject([{ mine: true, role: "admin" }]);
   });
 });
 

@@ -17,8 +17,9 @@ import { getPalette, writeEventDetails } from "./event";
  * added to. These work whichever wedding is open, and with none, so everything
  * here checks the membership itself instead of relying on db/event-scope.ts.
  *
- * Whoever makes a wedding owns it (`events.created_by`): they are always one of
- * its admins (services/members.ts keeps it so), and only they can delete it.
+ * Whoever makes a wedding owns it (`events.created_by`) until they hand it over:
+ * the owner is always one of its admins (services/members.ts keeps it so), and
+ * only they can delete it.
  */
 
 type Executor = Kysely<Database>;
@@ -101,7 +102,7 @@ export async function leaveWedding(db: DB, id: number): Promise<{ ok: true }> {
   const userId = me();
   await db.transaction().execute(async (trx) => {
     const wedding = await findWedding(trx, id);
-    if (wedding.mine) throw new HttpError(409, "You made this wedding, so you can't leave it");
+    if (wedding.mine) throw new HttpError(409, "This wedding is yours: hand it over to another member before you leave it");
     if (wedding.role === "admin") {
       const other = await trx.selectFrom("event_members").select("id").where("event_id", "=", id).where("role", "=", "admin").where("user_id", "!=", userId).executeTakeFirst();
       if (!other) throw new HttpError(409, "You are the only admin of this wedding, so you can't leave it");
@@ -118,7 +119,7 @@ export async function leaveWedding(db: DB, id: number): Promise<{ ok: true }> {
 export async function deleteWedding(db: DB, id: number, typedName: string): Promise<{ ok: true }> {
   await db.transaction().execute(async (trx) => {
     const wedding = await findWedding(trx, id);
-    if (!wedding.can_delete) throw new HttpError(403, "Only the person who made this wedding can delete it");
+    if (!wedding.can_delete) throw new HttpError(403, "Only the wedding's owner can delete it");
     if (typedName !== wedding.name) throw new HttpError(422, "This isn't the wedding's name");
     const all = acrossEvents(trx);
     const files = await all.selectFrom("attachments").select("storage_key").where("event_id", "=", id).execute();

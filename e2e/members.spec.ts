@@ -65,3 +65,43 @@ test("members: a new person joins with a temporary password", async ({ page, bro
   await theirs.close();
   await remove();
 });
+
+/** With two accounts and a wedding of their own: the one the other tests share keeps its owner. */
+test("members: the owner hands the wedding over and leaves it", async ({ page, browser }, testInfo) => {
+  const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
+  const own = "a password of my own";
+  const join = async (username: string) => {
+    const added = await page.request.post("/api/v1/members", { data: { username, role: "viewer", receipts: "none" } });
+    const { member, password } = (await added.json()) as { member: { id: number }; password: string };
+    const context = await browser.newContext({ viewport, userAgent, hasTouch, isMobile, baseURL, storageState: { cookies: [], origins: [] } });
+    expect((await context.request.post("/api/auth/login", { data: { username, password } })).ok()).toBeTruthy();
+    expect((await context.request.put("/api/auth/password", { data: { new_password: own } })).ok()).toBeTruthy();
+    return { id: member.id, username, context };
+  };
+  const suffix = `${testInfo.project.name}-${testInfo.retry}`;
+  const [before, next] = [await join(`e2e-veche-${suffix}`), await join(`e2e-noua-${suffix}`)];
+  const name = `Nunta ${suffix}`;
+  const { id } = (await (await before.context.request.post("/api/v1/weddings", { data: { name, date: null } })).json()) as { id: number };
+  expect((await before.context.request.post("/api/v1/members", { data: { username: next.username, role: "viewer", existing_account: true } })).ok()).toBeTruthy();
+
+  const theirs = await before.context.newPage();
+  await theirs.goto("/members");
+  const row = theirs.getByRole("listitem", { name: next.username });
+  await row.getByRole("button", { name: ro("Hand over the wedding") }).click();
+  await expectNoHorizontalScroll(theirs);
+  await theirs.getByRole("dialog").getByRole("button", { name: ro("Hand over"), exact: true }).click();
+  await expect(row.getByText(ro("Owner"), { exact: true })).toBeVisible();
+  await expect(theirs.getByRole("button", { name: ro("Hand over the wedding") })).toHaveCount(0);
+
+  await theirs.goto("/weddings");
+  const wedding = theirs.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem", { name });
+  await wedding.getByRole("button", { name: ro("Leave") }).click();
+  await theirs.getByRole("dialog").getByRole("button", { name: ro("Leave") }).click();
+  await expect(wedding).toHaveCount(0);
+
+  expect((await next.context.request.delete(`/api/v1/weddings/${id}`, { data: { name } })).ok()).toBeTruthy();
+  for (const { id: account, context } of [before, next]) {
+    await context.close();
+    await page.request.delete(`/api/v1/members/${account}`);
+  }
+});

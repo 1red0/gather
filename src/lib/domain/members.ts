@@ -4,7 +4,7 @@ import type { ReceiptAccess, UserRole } from "./enums";
 export interface Member {
   id: number;
   username: string;
-  /** They made the wedding: always one of its admins. */
+  /** The wedding is theirs, as they made it or were handed it: always one of its admins. */
   owner: boolean;
   role: UserRole;
   receipts: ReceiptAccess;

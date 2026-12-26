@@ -186,11 +186,12 @@ the browser: a tab that still shows the one before is refused until it is
 reloaded, so nothing lands in the wrong plan. After signing in, someone in several
 weddings chooses which to open.
 
-Any admin can rename a wedding. Whoever made it always stays one of its admins,
-and only they can delete it, by typing its name: its whole plan, receipts and
+Any admin can rename a wedding. It belongs to whoever made it, until they hand it
+over to another member. The owner always stays one of its admins, and only they
+can delete it, by typing its name: its whole plan, receipts and
 history go for everyone, for good, and its RSVP links stop working. The others can
-leave it. (If the account that made it is deleted, any of its admins can delete
-the wedding.) An account that isn't in any wedding can still sign in and make one.
+leave it. (If the owner's account is deleted, any of its admins can delete the
+wedding or say who it belongs to.) An account that isn't in any wedding can still sign in and make one.
 
 ### Members
 
@@ -221,9 +222,14 @@ who leaves by themselves. An admin can make a new password only for someone whos
 weddings they all manage.
 
 The first account is always an admin. Admins can't change their own role or
-remove themselves, nor whoever made the wedding, so there always is one. A new member gets a temporary
+remove themselves, nor the wedding's owner, so there always is one. A new member gets a temporary
 password, shown once to the admin, who sends it to them. It works for 30 days,
 and the member chooses their own password when they first sign in.
+
+To hand the wedding over, its owner uses "Hand over the wedding" next to a
+member who has already chosen their own password. The whole plan, the members and
+the RSVP links stay as they are. The new owner becomes an admin, and only they can
+hand it back; the one before stays an admin and can leave from the Weddings page.
 
 ### Settings
 
@@ -301,6 +307,7 @@ new accounts join it.
 | `pnpm user:add <name> --viewer` | Create a view-only account (for the godparents): it sees every page and can download every export, but can't change anything. |
 | `pnpm user:role <name> admin\|editor\|viewer` | Change what an existing account may do. |
 | `pnpm user:receipts <name> none\|see\|manage` | Choose whether an account sees the receipts and photos of expenses, or can also add and remove them. View-only accounts can only see them; admins always do both. |
+| `pnpm user:owner <name>` | Hand the wedding over to one of its members, when its owner can't do it from the Members page. |
 | `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout. To change your own password while signed in, use the Settings page. |
 | `pnpm user:remove <name>` | Delete an account and its sessions. |
 | `pnpm user:list` | List accounts, their role, their last sign-in, and whether they are locked. |
@@ -398,8 +405,8 @@ then). Errors look like
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. |
-| Weddings | `GET /weddings` (yours, with `mine`, `role`, `owner`, `date`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; whoever made it). |
-| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. |
+| Weddings | `GET /weddings` (yours, with `mine`, `role`, `owner`, `date`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner). |
+| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. `POST /members/{id}/owner` hands the wedding over (its owner only) and answers with the members. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |

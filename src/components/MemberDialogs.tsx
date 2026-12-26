@@ -19,7 +19,7 @@ const ROLE_HINT: Record<Member["role"], string> = {
 export function AccessFields({ role, receipts, roleLocked, roleHint, disabled, onChange }: {
   role: Member["role"];
   receipts: Member["receipts"];
-  /** Your own access, or that of whoever made the wedding. */
+  /** Your own access, or that of the wedding's owner. */
   roleLocked?: boolean;
   /** Why it is locked. */
   roleHint?: string;

@@ -13,6 +13,8 @@
  *                                   let an account see the receipts of expenses, or also
  *                                   add and remove them (view-only accounts only see,
  *                                   admins always do both)
+ *   pnpm user:owner <username>      hand the wedding over to one of its members, who
+ *                                   becomes its owner and an admin
  *   pnpm user:passwd <username>     set a new password; signs the user out everywhere
  *   pnpm user:remove <username>     delete a user and their sessions
  *   pnpm user:list                  list users
@@ -28,11 +30,11 @@ import { createDb, migrateToLatest } from "@/lib/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
 import type { ReceiptAccess } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
-import { createUser, deleteUser, listUsers, parseRole, passwordSchema, setPassword, setReceiptAccess, setRole } from "@/lib/auth/users";
+import { createUser, deleteUser, listUsers, parseRole, passwordSchema, setOwner, setPassword, setReceiptAccess, setRole } from "@/lib/auth/users";
 
 function usage(): never {
   console.error(
-    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:remove <username>, pnpm user:role <username> admin|editor|viewer, pnpm user:receipts <username> none|see|manage, or pnpm user:list",
+    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:owner|user:remove <username>, pnpm user:role <username> admin|editor|viewer, pnpm user:receipts <username> none|see|manage, or pnpm user:list",
   );
   process.exit(1);
 }
@@ -106,6 +108,10 @@ async function main() {
         console.log(`"${username.toLowerCase()}" is now ${role === "viewer" ? "view-only" : `an ${role}`}.`);
         break;
       }
+      case "owner":
+        await setOwner(db, username);
+        console.log(`The wedding now belongs to "${username.toLowerCase()}".`);
+        break;
       case "receipts":
         await setReceiptAccess(db, username, roleArg as ReceiptAccess);
         console.log(`Receipts for "${username.toLowerCase()}": ${roleArg}.`);
