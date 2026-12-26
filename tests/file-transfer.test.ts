@@ -5,7 +5,7 @@ import { prepareFile, uploadFile } from "@/lib/client/attachments";
 import { getFileStore } from "@/lib/file-store";
 import { setCurrentLang } from "@/lib/i18n";
 
-const blob = vi.hoisted(() => ({ issueSignedToken: vi.fn(), presignUrl: vi.fn(), put: vi.fn(), get: vi.fn(), del: vi.fn() }));
+const blob = vi.hoisted(() => ({ issueSignedToken: vi.fn(), presignUrl: vi.fn(), put: vi.fn(), get: vi.fn(), del: vi.fn(), copy: vi.fn(), list: vi.fn(), BlobNotFoundError: class extends Error {} }));
 vi.mock("@vercel/blob", () => blob);
 
 beforeEach(() => setCurrentLang("en"));
@@ -45,6 +45,25 @@ describe("the Blob store", () => {
     expect(blob.del).not.toHaveBeenCalled();
     await store.remove(["a", "b"]);
     expect(blob.del).toHaveBeenCalledWith(["a", "b"]);
+  });
+
+  it("copies privately, and tells a missing file from a store that fails", async () => {
+    expect(await store.copy("receipts/a.pdf", "weddings/1-5/a.pdf", "application/pdf")).toBe(true);
+    expect(blob.copy).toHaveBeenCalledWith("receipts/a.pdf", "weddings/1-5/a.pdf", expect.objectContaining({ access: "private", contentType: "application/pdf", addRandomSuffix: false }));
+    blob.copy.mockRejectedValueOnce(new blob.BlobNotFoundError());
+    expect(await store.copy("gone.pdf", "b.pdf", "application/pdf")).toBe(false);
+    blob.copy.mockRejectedValueOnce(new Error("offline"));
+    await expect(store.copy("a.pdf", "b.pdf", "application/pdf")).rejects.toThrow("offline");
+  });
+
+  it("empties a folder page by page, and nothing but a folder", async () => {
+    blob.list.mockResolvedValueOnce({ blobs: [{ pathname: "weddings/1-5/a.pdf" }], hasMore: true, cursor: "next" });
+    blob.list.mockResolvedValueOnce({ blobs: [{ pathname: "weddings/1-5/b.pdf" }], hasMore: false });
+    await store.removeFolder("weddings/1-5/");
+    expect(blob.list.mock.calls).toEqual([[{ prefix: "weddings/1-5/", cursor: undefined }], [{ prefix: "weddings/1-5/", cursor: "next" }]]);
+    expect(blob.del.mock.calls).toEqual([[["weddings/1-5/a.pdf"]], [["weddings/1-5/b.pdf"]]]);
+    for (const name of ["", "/", "weddings/1"]) await expect(store.removeFolder(name)).rejects.toThrow("Not a folder");
+    expect(blob.del).toHaveBeenCalledTimes(2);
   });
 });
 

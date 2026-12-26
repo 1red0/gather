@@ -8,9 +8,10 @@ import type { Database } from "@/lib/db/types";
 import type { WeddingInput } from "@/lib/domain/schemas";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
 import { HttpError } from "@/lib/errors";
-import { getFileStore } from "@/lib/file-store";
+import { getFileStore, hasFileStore } from "@/lib/file-store";
 
 import { getPalette, writeEventDetails } from "./event";
+import { everyCopy, weddingFolder } from "./wedding-files";
 
 /*
  * The weddings a person is part of: the ones they made and the ones they were
@@ -123,16 +124,21 @@ export async function deleteWedding(db: DB, id: number, typedName: string): Prom
     if (typedName !== wedding.name) throw new HttpError(422, "This isn't the wedding's name");
     const all = acrossEvents(trx);
     const files = await all.selectFrom("attachments").select("storage_key").where("event_id", "=", id).execute();
+    const event = await trx.selectFrom("events").select(["id", "created_at"]).where("id", "=", id).executeTakeFirstOrThrow();
     await all.updateTable("guests").set({ partner_id: null }).where("event_id", "=", id).execute();
     // Guests first: they point at tables. The rest stand on their own.
     for (const table of ["guests", ...EVENT_TABLES.filter((name) => name !== "guests")] as const) {
       await all.deleteFrom(table).where("event_id", "=", id).execute();
     }
     await trx.deleteFrom("events").where("id", "=", id).execute();
-    if (!files.length) return;
+    // A deployment with no store connected can still delete a wedding that has no files.
+    if (!files.length && !hasFileStore()) return;
     // Last, as they don't come back: if the store refuses, the wedding stays too.
     try {
-      await getFileStore().remove(files.map((file) => file.storage_key));
+      const store = getFileStore();
+      await store.remove(everyCopy(files.map((file) => file.storage_key)));
+      // And whatever else is in its folder, such as an upload that was never finished.
+      await store.removeFolder(weddingFolder(event));
     } catch (error) {
       console.error("Could not delete the files of a wedding:", error);
       throw new HttpError(502, "The wedding's files could not be deleted from the storage. Try again.");
