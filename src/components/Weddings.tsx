@@ -86,7 +86,7 @@ export function Weddings() {
                 {wedding.id === open?.id && <span className="status-pill is-open">{t("Open now")}</span>}
                 {!wedding.mine && <span className="tag">{t(ROLE_NAME[wedding.role])}</span>}
                 <small>
-                  {[wedding.date ? formatDate(wedding.date) : t("No date yet"), !wedding.mine && wedding.owner && t("Made by {name}", { name: wedding.owner })].filter(Boolean).join(" · ")}
+                  {[wedding.date ? formatDate(wedding.date) : t("No date yet"), !wedding.mine && wedding.owner && t("Owner: {name}", { name: wedding.owner })].filter(Boolean).join(" · ")}
                 </small>
               </div>
               <div className="wedding-actions">

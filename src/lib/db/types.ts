@@ -236,7 +236,7 @@ export interface SessionsTable {
 export interface EventsTable {
   id: Generated<number>;
   name: string;
-  /** Null once that account is deleted. */
+  /** Its owner: whoever made it or was handed it. Null once that account is deleted. */
   created_by: number | null;
   created_at: Millis;
 }

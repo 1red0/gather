@@ -1,6 +1,6 @@
 import { currentActor, currentEventId } from "@/lib/audit";
 import { hashPassword } from "@/lib/auth/password";
-import { insertAccount, setPassword, TEMP_PASSWORD_MS, temporaryPassword, usernameSchema } from "@/lib/auth/users";
+import { giveWedding, insertAccount, setPassword, TEMP_PASSWORD_MS, temporaryPassword, usernameSchema } from "@/lib/auth/users";
 import type { DB } from "@/lib/db";
 import { EXISTING_ACCOUNT_MESSAGE, receiptsOf, type AddedMember, type Member, type MemberChange, type MemberPassword, type NewMember } from "@/lib/domain/members";
 import { HttpError } from "@/lib/errors";
@@ -31,7 +31,7 @@ const toApi = ({ created_by, ...row }: Row): Member => ({
   temp_password_expires_at: millis(row.temp_password_expires_at),
 });
 
-const OWNER_STAYS = "Whoever made this wedding stays its admin";
+const OWNER_STAYS = "The wedding's owner stays its admin";
 
 function requireAdmin(): void {
   if (!currentActor().admin) throw new HttpError(403, "Only an admin can manage members");
@@ -137,6 +137,24 @@ export async function updateMember(db: DB, id: number, change: MemberChange): Pr
   const receipts = change.receipts ?? current.receipts;
   await db.updateTable("event_members").set({ role, receipts }).where("user_id", "=", id).where("event_id", "=", currentEventId()).execute();
   return toApi({ ...current, role, receipts });
+}
+
+/**
+ * Hands the wedding over to another member. The owner before stays an admin
+ * and can leave; only the new owner can hand it back. When the owner's account
+ * is gone, any admin says who comes next.
+ */
+export async function handOver(db: DB, id: number): Promise<Member[]> {
+  requireAdmin();
+  const { userId } = currentActor();
+  await db.transaction().execute(async (trx) => {
+    const next = await findMember(trx, id);
+    if (next.created_by !== null && next.created_by !== userId) throw new HttpError(403, "Only the wedding's owner can hand it over");
+    if (id === userId) throw new HttpError(409, "Choose someone else to hand the wedding over to");
+    if (next.temp_password_expires_at !== null) throw new HttpError(409, "They have to sign in and choose their own password first");
+    await giveWedding(trx, currentEventId(), id);
+  });
+  return listMembers(db);
 }
 
 /** Replaces a lost password with a temporary one and signs them out everywhere. */

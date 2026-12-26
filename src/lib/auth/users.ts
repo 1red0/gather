@@ -159,6 +159,29 @@ export async function setReceiptAccess(db: DB, username: string, access: Receipt
   await updateMembership(db, username, { receipts: access });
 }
 
+/** Makes a member of a wedding its owner, and so one of its admins; the owner before stays an admin. */
+export async function giveWedding(db: DB, eventId: number, userId: number): Promise<void> {
+  await db.updateTable("events").set({ created_by: userId }).where("id", "=", eventId).execute();
+  await db.updateTable("event_members").set({ role: "admin" }).where("event_id", "=", eventId).where("user_id", "=", userId).execute();
+}
+
+/** Hands the first wedding over to one of its members, for an owner who can't do it from the app. */
+export async function setOwner(db: DB, username: string): Promise<void> {
+  const name = usernameSchema.parse(username);
+  const eventId = await firstEventId(db);
+  await db.transaction().execute(async (trx) => {
+    const member = await trx
+      .selectFrom("event_members")
+      .innerJoin("users", "users.id", "event_members.user_id")
+      .select("users.id")
+      .where("event_id", "=", eventId)
+      .where("username", "=", name)
+      .executeTakeFirst();
+    if (!member) throw new HttpError(404, `User "${name}" not found`);
+    await giveWedding(trx, eventId, member.id);
+  });
+}
+
 export async function deleteUser(db: DB, username: string): Promise<void> {
   const name = usernameSchema.parse(username);
   const result = await db.deleteFrom("users").where("username", "=", name).executeTakeFirst();

@@ -8,11 +8,11 @@ export interface Wedding {
   date: string | null;
   /** What they may do in it. */
   role: UserRole;
-  /** They made it: "My events". The others are "Shared with me". */
+  /** They own it: "My events". The others are "Shared with me". */
   mine: boolean;
-  /** Who made it; null when that account is gone. */
+  /** Who owns it: whoever made it, or was handed it; null when that account is gone. */
   owner: string | null;
-  /** May delete it: whoever made it or, once that account is gone, any admin. */
+  /** May delete it: its owner or, once that account is gone, any admin. */
   can_delete: boolean;
 }
 
