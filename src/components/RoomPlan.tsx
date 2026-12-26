@@ -61,6 +61,8 @@ const ZOOMS = [1, 1.5, 2, 3, 4] as const;
 const MIN_LABEL_PX = 11;
 // Room kept around the walls for the size labels, in screen pixels.
 const DIMENSION_ROOM_PX = 30;
+/** The server's answer when the table was deleted meanwhile. */
+const TABLE_GONE = "Table not found";
 const fmt = (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
 
 type ItemType = "table" | "feature";
@@ -269,6 +271,7 @@ function RoomPlanView({
    * Saves table spots, shown at once. Tables not placed yet are saved where
    * they stand, and the room's suggested size with them, so nothing jumps
    * around afterwards. Only the tables this save touches are put back if it fails.
+   * When some were deleted meanwhile, the rest are saved and the plan reloads.
    */
   async function saveTables(changes: TableChange[], message: string) {
     const byId = new Map(changes.map((change) => [change.id, change]));
@@ -293,10 +296,14 @@ function RoomPlanView({
       const saved = new Map(result.tables.map((row) => [row.id, row]));
       setTables((current) => current && current.map((table) => (saved.has(table.id) ? { ...table, ...saved.get(table.id) } : table)));
       if (saveRoom) setData((current) => current && { ...current, ...saveRoom, saved: true });
-      offerUndo(message, result.change_id);
+      if (changes.some((change) => saved.has(change.id))) offerUndo(message, result.change_id);
+      else showToast(tServer(TABLE_GONE), true);
+      if (body.some((change) => !saved.has(change.id))) onReload();
     } catch (error) {
+      const reason = (error as Error).message;
       setTables((current) => current && current.map((table) => previous.get(table.id) ?? table));
-      showToast(tServer((error as Error).message) || t("Could not save the room plan."), true);
+      showToast(tServer(reason) || t("Could not save the room plan."), true);
+      if (reason === TABLE_GONE) onReload();
     }
   }
 
