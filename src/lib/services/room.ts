@@ -96,19 +96,24 @@ export async function saveRoomSize(db: DB, size: RoomSize): Promise<WithChange<R
 }
 
 
-/** Moves, turns or reshapes tables on the plan, as one change. */
+/**
+ * Moves, turns or reshapes tables on the plan, as one change. Tables deleted
+ * meanwhile (by someone else, while the plan was open) are left out; the
+ * answer lists the ones saved. Refused only when none of them is left.
+ */
 export async function placeTables(db: DB, input: TablePlacement): Promise<WithChange<{ tables: TableSummary[] }>> {
   return tracked(db, async (trx, change) => {
-    const ids = input.tables.map((item) => item.id);
-    const existing = await trx.selectFrom("tables").selectAll().where("id", "in", ids).execute();
+    const asked = input.tables.map((item) => item.id);
+    const existing = await trx.selectFrom("tables").selectAll().where("id", "in", asked).execute();
     const byId = new Map(existing.map((table) => [table.id, table]));
-    const missing = ids.find((id) => !byId.has(id));
-    if (missing !== undefined) throw notFound("Table");
+    const items = input.tables.filter((item) => byId.has(item.id));
+    if (items.length === 0) throw notFound("Table");
 
+    const ids = items.map((item) => item.id);
     const first = byId.get(ids[0]) as TableRow;
-    const only = input.tables.length === 1 ? input.tables[0] : null;
+    const only = items.length === 1 ? items[0] : null;
     const summary = !only
-      ? `Arranged ${input.tables.length} tables on the room plan`
+      ? `Arranged ${items.length} tables on the room plan`
       : only.shape !== undefined && only.shape !== first.plan_shape
         ? `Changed the shape of ${tableLabel(first)}`
         : only.rotation !== undefined && only.rotation !== (first.plan_rotation ?? 0) && only.x === first.plan_x && only.y === first.plan_y
@@ -120,7 +125,7 @@ export async function placeTables(db: DB, input: TablePlacement): Promise<WithCh
     await audited(trx, { action: "update", entity: "tables", refs, onRecorded: change.record }, async () => {
       // The room's size the tables were laid out in, saved with them.
       const written = input.room ? await writeRoomSize(trx, input.room) : null;
-      for (const item of input.tables) {
+      for (const item of items) {
         const patch: Partial<TableRow> = { plan_x: item.x, plan_y: item.y };
         if (item.rotation !== undefined) patch.plan_rotation = item.rotation;
         if (item.shape !== undefined) patch.plan_shape = item.shape;

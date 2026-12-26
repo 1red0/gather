@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { addGuest, expectDownload, expectNoHorizontalScroll, ro, showTables, uniqueName } from "./helpers";
 import { MOCK_COUPLE, MOCK_TABLE, MOCK_VENUES } from "./mock-data";
@@ -9,6 +9,21 @@ import { MOCK_COUPLE, MOCK_TABLE, MOCK_VENUES } from "./mock-data";
 async function openTable(page: Page, title: RegExp) {
   const heading = page.getByRole("button", { name: title }).and(page.locator("[aria-expanded]"));
   if ((await heading.getAttribute("aria-expanded")) === "false") await heading.click();
+}
+
+/**
+ * Drags a table on the room plan a little: a new one starts with a free aisle
+ * around it (0.9 m), and on a phone 10 px is already over half a metre. Any
+ * further and it can land under another test's table, where a tap can't reach it.
+ */
+async function dragALittle(page: Page, table: Locator) {
+  await table.scrollIntoViewIfNeeded();
+  const box = (await table.boundingBox())!;
+  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(start.x, start.y);
+  await page.mouse.down();
+  for (let step = 1; step <= 5; step++) await page.mouse.move(start.x - step * 1.6, start.y + step * 1.2);
+  await page.mouse.up();
 }
 
 test("seating: a confirmed guest is seated at a table and taken off again", async ({ page, request }, testInfo) => {
@@ -145,18 +160,9 @@ test("room plan: a table is dragged to a new spot, a room item is added and labe
   await expect(plan).toBeVisible();
   await expectNoHorizontalScroll(page);
 
-  // Drag the new table a little: it starts with a free aisle around it (0.9 m),
-  // and on a phone 10 px is already over half a metre. Any further and it can
-  // land under another test's table, where the tap below can't reach it.
   const table = plan.getByRole("button", { name: new RegExp(`· ${name},`) });
-  await table.scrollIntoViewIfNeeded();
-  const box = (await table.boundingBox())!;
-  const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   const before = await tableRow();
-  await page.mouse.move(start.x, start.y);
-  await page.mouse.down();
-  for (let step = 1; step <= 5; step++) await page.mouse.move(start.x - step * 1.6, start.y + step * 1.2);
-  await page.mouse.up();
+  await dragALittle(page, table);
   await expect(page.getByRole("status").filter({ hasText: name })).toBeVisible();
   await expect.poll(async () => (await tableRow()).plan_x).not.toBeNull();
   const after = await tableRow();
@@ -182,6 +188,37 @@ test("room plan: a table is dragged to a new spot, a room item is added and labe
   // Removed again, from its panel.
   await page.getByRole("region", { name: label }).getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) }).click();
   await expect(plan.getByRole("button", { name: new RegExp(label) })).toHaveCount(0);
+});
+
+test("room plan: a table can be dragged after someone else deleted another one", async ({ page, request }, testInfo) => {
+  const add = async (label: string) => {
+    const name = uniqueName(testInfo, label);
+    const created = await request.post("/api/v1/tables", { data: { table_type: "guests", capacity: 8, name } });
+    expect(created.ok(), await created.text()).toBeTruthy();
+    return { name, id: ((await created.json()) as { id: number }).id };
+  };
+  const kept = await add("Kept");
+  const gone = await add("Gone");
+
+  await page.goto("/seating");
+  await showTables(page);
+  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  const plan = page.getByRole("group", { name: ro("Room plan") });
+  const onPlan = (name: string) => plan.getByRole("button", { name: new RegExp(`· ${name},`) });
+  await expect(onPlan(gone.name)).toBeVisible();
+
+  // Deleted elsewhere while this page still shows it: the drag is saved, and the deleted table leaves the plan.
+  expect((await request.delete(`/api/v1/tables/${gone.id}`)).ok()).toBe(true);
+  await dragALittle(page, onPlan(kept.name));
+  await expect(page.getByRole("status").filter({ hasText: kept.name })).toBeVisible();
+  await expect(onPlan(gone.name)).toHaveCount(0);
+  expect(((await (await request.get(`/api/v1/tables/${kept.id}`)).json()) as { plan_x: number | null }).plan_x).not.toBeNull();
+
+  // The dragged table itself is gone: the page says so and takes it off the plan.
+  expect((await request.delete(`/api/v1/tables/${kept.id}`)).ok()).toBe(true);
+  await dragALittle(page, onPlan(kept.name));
+  await expect(page.getByText(ro("{1} not found").replace("{1}", ro("Table")))).toBeVisible();
+  await expect(onPlan(kept.name)).toHaveCount(0);
 });
 
 test("budget: totals include the venues, and download as a PDF", async ({ page }) => {

@@ -127,6 +127,24 @@ describe("room plan API", () => {
     expect(tables.every((table) => table.plan_x === null)).toBe(true);
   });
 
+  it("places the tables that are left when others were deleted meanwhile", async () => {
+    const kept = await addTable({ name: "Kept" });
+    const gone = await addTable();
+    expect((await call("table", "DELETE", { params: { id: String(gone.id) } })).status).toBe(200);
+
+    // The deleted one comes first, as when it was the table being moved.
+    const result = await call("roomTables", "PUT", { body: { tables: [{ id: gone.id, x: 3, y: 3 }, { id: kept.id, x: 7, y: 3 }] } });
+    expect(result.status, JSON.stringify(result.body)).toBe(200);
+    expect(result.body.tables).toEqual([expect.objectContaining({ id: kept.id, plan_x: 7, plan_y: 3 })]);
+    expect((await history())[0].summary).toBe(`Moved table ${kept.table_number} (Kept) on the room plan`);
+    expect((await undo(result.body.change_id)).status).toBe(200);
+
+    // None left: nothing to save, the room's size included.
+    const none = await call("roomTables", "PUT", { body: { tables: [{ id: gone.id, x: 3, y: 3 }], room: { width: 25, length: 15 } } });
+    expect(none.status).toBe(404);
+    expect((await call("room", "GET")).body).toMatchObject({ saved: false });
+  });
+
   it("saves the suggested room size with the first move, in the same change", async () => {
     const table = await addTable();
     const moved = await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4, y: 4 }], room: { width: 22, length: 15 } } });
@@ -176,8 +194,7 @@ describe("room plan API", () => {
     ];
     for (const body of bad) expect((await call("roomTables", "PUT", { body })).status, JSON.stringify(body)).toBe(422);
     expect((await call("roomTables", "PUT", { body: { tables: [{ id: table.id + 99, x: 2, y: 2 }] } })).status).toBe(404);
-    // A failed batch changes nothing.
-    expect((await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 2, y: 2 }, { id: table.id + 99, x: 2, y: 2 }] } })).status).toBe(404);
+    // None of the refused ones changed anything.
     expect((await call("table", "GET", { params: { id: String(table.id) } })).body.plan_x).toBeNull();
   });
 
