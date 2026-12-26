@@ -2,7 +2,8 @@ import { z } from "zod";
 
 import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { authenticate } from "@/lib/auth/users";
-import { createSession, setSessionCookie } from "@/lib/auth/session";
+import { actorFor, createSession, getSessionUser, setSessionCookie } from "@/lib/auth/session";
+import { runAs } from "@/lib/audit";
 import { getDb } from "@/lib/db";
 import { HttpError, readJson, respond } from "@/lib/http";
 import { getPalette } from "@/lib/services/event";
@@ -29,9 +30,10 @@ export function POST(request: Request) {
         throw error;
       }
       const { token, expiresAt } = await createSession(db, user.id);
+      const member = (await getSessionUser(db, token))!;
       await setSessionCookie(token, expiresAt);
       // The wedding's colours come along, so the first page after signing in already has them.
-      return { ...user, palette: await getPalette(db) };
+      return { ...user, role: member.role, palette: await runAs(actorFor(member), () => getPalette(db)) };
     },
     { public: true },
   );

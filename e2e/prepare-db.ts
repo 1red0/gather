@@ -7,11 +7,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { runAs } from "@/lib/audit";
 import { createUser } from "@/lib/auth/users";
 import { createDb, migrateToLatest } from "@/lib/db";
 import { guestCreateSchema } from "@/lib/domain/schemas";
 import { createGuest } from "@/lib/services/guests";
 import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
+import { FIRST_EVENT_ID } from "@/lib/db/first-event";
 
 import { MOCK_GUESTS } from "./mock-data";
 import { E2E_PASSWORD_USERS, E2E_USER, E2E_VIEWER } from "./user";
@@ -29,7 +31,9 @@ async function main() {
     await createUser(db, E2E_USER.username, E2E_USER.password);
     await createUser(db, E2E_VIEWER.username, E2E_VIEWER.password, "viewer");
     for (const user of E2E_PASSWORD_USERS) await createUser(db, user.username, user.password, "viewer");
-    for (const guest of MOCK_GUESTS) await createGuest(db, guestCreateSchema.parse(guest));
+    await runAs({ userId: null, name: "system", eventId: FIRST_EVENT_ID }, async () => {
+      for (const guest of MOCK_GUESTS) await createGuest(db, guestCreateSchema.parse(guest));
+    });
     console.log(`E2E database ready: ${describeDatabase(config)}`);
   } finally {
     await db.destroy();

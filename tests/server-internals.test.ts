@@ -21,7 +21,7 @@ import {
   respondWith,
 } from "@/lib/http";
 
-import { cookieJar, signIn } from "./helpers";
+import { TEST_EVENT_ID, cookieJar, signIn } from "./helpers";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -141,7 +141,7 @@ describe("sessions over time", () => {
     vi.setSystemTime(later);
     cookieJar.set("gather_session", token);
     cookieJar.set("__Host-gather_session", token);
-    expect(await requireUser()).toEqual({ id: user.id, username: "anna", role: "admin" });
+    expect(await requireUser()).toEqual({ id: user.id, username: "anna", event_id: TEST_EVENT_ID, role: "admin", receipts: "manage" });
     expect(await getSessionUser(db, token)).toMatchObject({ expiresAt: later + SESSION_TTL_MS, renewed: false });
 
     vi.setSystemTime(later + SESSION_TTL_MS + 1);

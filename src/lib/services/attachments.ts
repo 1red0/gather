@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import type { Kysely, Selectable } from "kysely";
 
 import { audited, currentActor } from "@/lib/audit";
+import { acrossEvents } from "@/lib/db/event-scope";
 import type { AttachmentsTable, Database } from "@/lib/db/types";
 import { ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES, type Attachment, type AttachmentType } from "@/lib/domain/attachments";
-import type { PaidTable, ReceiptAccess } from "@/lib/domain/enums";
-import { receiptsOf } from "@/lib/domain/members";
+import type { PaidTable } from "@/lib/domain/enums";
 import type { AttachmentInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/errors";
 import { firstBytes, getFileStore, type FileStore } from "@/lib/file-store";
@@ -39,25 +39,17 @@ const capBytes = () => (Number(process.env.ATTACHMENTS_MAX_TOTAL_MB) || DEFAULT_
 export const NO_RECEIPT_ACCESS = "This account can't see receipts";
 export const NO_RECEIPT_CHANGES = "This account can't add or remove receipts";
 
-/** What an account may do with receipts. A view-only account can at most see them. */
-export async function receiptAccess(db: Executor, userId: number | null): Promise<ReceiptAccess> {
-  if (userId === null) return "none";
-  const user = await db.selectFrom("users").select(["receipts", "role"]).where("id", "=", userId).executeTakeFirst();
-  if (!user) return "none";
-  return receiptsOf(user);
-}
-
-/** Throws 403 unless the signed-in account has this permission. The one place receipts are guarded. */
-export async function requireReceipts(db: Executor, need: "see" | "manage"): Promise<void> {
-  const access = await receiptAccess(db, currentActor().userId);
-  if (access === "none") throw new HttpError(403, NO_RECEIPT_ACCESS);
-  if (need === "manage" && access !== "manage") throw new HttpError(403, NO_RECEIPT_CHANGES);
+/** Throws 403 unless the signed-in member has this permission in the open wedding. The one place receipts are guarded. */
+export function requireReceipts(need: "see" | "manage"): void {
+  const { receipts = "none" } = currentActor();
+  if (receipts === "none") throw new HttpError(403, NO_RECEIPT_ACCESS);
+  if (need === "manage" && receipts !== "manage") throw new HttpError(403, NO_RECEIPT_CHANGES);
 }
 
 /** Undoing that a receipt was added or removed takes the same permission as doing it. */
 export async function requireReceiptsForUndo(db: Executor, entryId: number): Promise<void> {
   const entry = await db.selectFrom("audit_log").select("entity").where("id", "=", entryId).executeTakeFirst();
-  if (entry?.entity === "attachments") await requireReceipts(db, "manage");
+  if (entry?.entity === "attachments") requireReceipts("manage");
 }
 
 const toApi = (row: Row): Attachment => ({
@@ -73,7 +65,7 @@ const toApi = (row: Row): Attachment => ({
 
 /** Every attached file, or those of one item, oldest first. */
 export async function listAttachments(db: Executor, item?: { table: PaidTable; id: number }): Promise<Attachment[]> {
-  await requireReceipts(db, "see");
+  requireReceipts("see");
   let query = db.selectFrom("attachments").selectAll().where("removed_at", "is", null);
   if (item) query = query.where("item_table", "=", item.table).where("item_id", "=", item.id);
   return (await query.orderBy("id").execute()).map(toApi);
@@ -121,21 +113,22 @@ export async function purgeRemoved(db: Executor, store: FileStore, cutoff: numbe
   await db.deleteFrom("attachments").where("id", "in", old.map((row) => row.id)).execute();
 }
 
-/** Bytes in the store: removed files count until they are deleted for good. */
+/** Bytes in the store, all weddings together: removed files count until they are deleted for good. */
 async function usedBytes(db: Executor): Promise<number> {
-  const row = await db.selectFrom("attachments").select((eb) => eb.fn.sum("size").as("total")).executeTakeFirst();
+  const row = await acrossEvents(db).selectFrom("attachments").select((eb) => eb.fn.sum("size").as("total")).executeTakeFirst();
   return Number(row?.total ?? 0);
 }
 
 /** Notes a file about to be uploaded and says where to send it. It isn't attached until finishUpload(). */
 export async function startUpload(db: Executor, input: AttachmentInput): Promise<{ id: number; upload_url: string }> {
-  await requireReceipts(db, "manage");
+  requireReceipts("manage");
   await describeOwner(db, input);
   const store = getFileStore();
   const now = Date.now();
-  await purgeRemoved(db, store, now - KEEP_REMOVED_MS);
+  await purgeRemoved(acrossEvents(db) as unknown as Executor, store, now - KEEP_REMOVED_MS);
   const isFull = async () => (await usedBytes(db)) + input.size > capBytes();
   if (await isFull()) {
+    // Only this wedding's: another one's keep their 30 days.
     await purgeRemoved(db, store, now - KEEP_REMOVED_WHEN_FULL_MS);
     if (await isFull()) throw new HttpError(409, "The storage for receipts is full. Remove files you no longer need, then try again.");
   }
@@ -154,7 +147,7 @@ const isWaiting = (row: Row) => row.removed_at != null && Number(row.removed_at)
 
 /** Takes the file itself when there is no Blob store to send it to (development, tests). */
 export async function receiveFile(db: Executor, id: number, request: Request): Promise<void> {
-  await requireReceipts(db, "manage");
+  requireReceipts("manage");
   const row = await findRow(db, id);
   const store = getFileStore();
   if (!isWaiting(row) || (await store.uploadUrl(row.storage_key, row.content_type, MAX_ATTACHMENT_BYTES)) !== null) throw notFound();
@@ -181,7 +174,7 @@ const LOOKS_LIKE: Record<AttachmentType, (bytes: Uint8Array) => boolean> = {
 
 /** Attaches an uploaded file, once what arrived is what was announced. */
 export async function finishUpload(db: Executor, id: number): Promise<Attachment> {
-  await requireReceipts(db, "manage");
+  requireReceipts("manage");
   const row = await findRow(db, id);
   if (row.removed_at == null) return toApi(row); // Asked twice.
   if (!isWaiting(row)) throw notFound();
@@ -210,7 +203,7 @@ export async function finishUpload(db: Executor, id: number): Promise<Attachment
 
 /** Removes a file. `change_id` is the history entry to undo it by. */
 export async function removeAttachment(db: Executor, id: number): Promise<{ ok: true; change_id: number | null }> {
-  await requireReceipts(db, "manage");
+  requireReceipts("manage");
   return db.transaction().execute(async (trx) => {
     const row = await findRow(trx, id);
     if (row.removed_at != null) throw notFound();
@@ -233,7 +226,7 @@ export async function removeAttachment(db: Executor, id: number): Promise<{ ok: 
  * brings it back; the history only keeps that it happened.
  */
 export async function deletePermanently(db: Executor, id: number): Promise<{ ok: true; change_id: null }> {
-  await requireReceipts(db, "manage");
+  requireReceipts("manage");
   const row = await findRow(db, id);
   if (isWaiting(row)) throw notFound();
   const owner = await describeOwner(db, row);
@@ -256,7 +249,7 @@ export async function deletePermanently(db: Executor, id: number): Promise<{ ok:
 
 /** The file itself, to show in the browser (photos, PDFs) or save (Word documents). */
 export async function openAttachment(db: Executor, id: number): Promise<Response> {
-  await requireReceipts(db, "see");
+  requireReceipts("see");
   const row = await findRow(db, id);
   if (row.removed_at != null) throw notFound();
   const file = await getFileStore().read(row.storage_key);

@@ -414,7 +414,7 @@ describe("migration", () => {
     const { createDb } = await import("@/lib/db");
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-migration-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {
       const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
       expect((await migrator.migrateTo("2026_12_17_0005_event_venue")).error).toBeUndefined();
@@ -449,7 +449,7 @@ describe("migration", () => {
     const { createDb } = await import("@/lib/db");
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-migration-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {
       const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
       expect((await migrator.migrateTo("2026_12_17_0006_ceremonies")).error).toBeUndefined();
@@ -481,7 +481,7 @@ describe("migration", () => {
     const { createDb } = await import("@/lib/db");
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-migration-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {
       const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
       expect((await migrator.migrateTo("2026_12_17_0007_ceremony_pairs_and_answers")).error).toBeUndefined();

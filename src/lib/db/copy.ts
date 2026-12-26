@@ -2,6 +2,8 @@ import { sql } from "kysely";
 
 import type { DB } from "./index";
 import type { DialectName } from "./config";
+import { acrossEvents } from "./event-scope";
+import { createFirstEvent } from "./first-event";
 import type { Database } from "./types";
 
 /**
@@ -11,6 +13,8 @@ import type { Database } from "./types";
  */
 export const BACKUP_TABLES = [
   "users",
+  "events",
+  "event_members",
   "tables",
   "venues",
   "attires",
@@ -45,23 +49,24 @@ function normalize(row: Row): Row {
 export async function countRows(db: DB, tables: readonly BackupTable[] = BACKUP_TABLES): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
   for (const table of tables) {
-    const row = await db.selectFrom(table).select((eb) => eb.fn.countAll().as("count")).executeTakeFirstOrThrow();
+    const row = await acrossEvents(db).selectFrom(table).select((eb) => eb.fn.countAll().as("count")).executeTakeFirstOrThrow();
     counts[table] = Number(row.count);
   }
   return counts;
 }
 
 /**
- * Copies every row of BACKUP_TABLES from one database to another, keeping IDs.
+ * Copies every row of BACKUP_TABLES, of every wedding, from one database to another, keeping IDs.
  * Both databases must be on the same schema version. The target tables are
  * emptied first; everything happens in one transaction on the target.
  */
 export async function copyAllData(
-  source: DB,
-  target: DB,
+  sourceDb: DB,
+  targetDb: DB,
   targetDialect: DialectName,
   log: (line: string) => void = () => {},
 ): Promise<Record<string, number>> {
+  const [source, target] = [acrossEvents(sourceDb), acrossEvents(targetDb)];
   // Read everything first so a failing read never leaves the target half-written.
   // A source on an older schema may lack newer tables; those are copied empty.
   const present = new Set((await source.introspection.getTables()).map((table) => table.name));
@@ -85,6 +90,8 @@ export async function copyAllData(
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         await trx.insertInto(table).values(insertRows.slice(index, index + 200) as any).execute();
       }
+      // A source from before there were several weddings: all of it is the first one's.
+      if (table === "event_members" && !present.has("events")) await createFirstEvent(trx);
       counts[table] = rows.length;
       log(`  ${table.padEnd(15)} ${rows.length}`);
     }

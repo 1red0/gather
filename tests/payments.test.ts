@@ -293,7 +293,7 @@ describe("payments migration", () => {
     const { createDb } = await import("@/lib/db");
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-payments-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     // Only what came before it, so this keeps testing the same step when later migrations land.
     const names = Object.keys(buildMigrations("sqlite")).filter((name) => name <= "2026_12_23_0002_payments");
     const provider = { getMigrations: async () => Object.fromEntries(Object.entries(buildMigrations("sqlite")).filter(([name]) => names.includes(name))) };

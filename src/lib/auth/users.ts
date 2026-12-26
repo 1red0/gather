@@ -29,7 +29,6 @@ export const passwordSchema = z
 export interface PublicUser {
   id: number;
   username: string;
-  role: UserRole;
   /** Present while they still use a temporary password: they must choose their own first. */
   must_change_password?: true;
 }
@@ -54,18 +53,51 @@ export function parseRole(value: string): UserRole {
   return value as UserRole;
 }
 
-/** Creates an account. The first one is always the admin, whatever role is asked for: someone has to manage the others. */
-export async function createUser(db: DB, username: string, password: string, role: UserRole = "editor"): Promise<PublicUser> {
+/** The wedding the command-line scripts are about: the first there was. */
+export async function firstEventId(db: DB): Promise<number> {
+  return (await db.selectFrom("events").select("id").orderBy("id").limit(1).executeTakeFirstOrThrow()).id;
+}
+
+/** Stores a new account as a member of a wedding. */
+export async function insertAccount(
+  db: DB,
+  { username, password_hash, temp_password_expires_at = null }: { username: string; password_hash: string; temp_password_expires_at?: number | null },
+  membership: { event_id: number; role: UserRole; receipts?: ReceiptAccess },
+): Promise<number> {
+  const created_at = Date.now();
+  return db.transaction().execute(async (trx) => {
+    const { id } = await trx
+      .insertInto("users")
+      // `role` here is only what the release before weddings would go by, should it come back: the least.
+      .values({ username, password_hash, temp_password_expires_at, created_at, role: "viewer" })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await trx.insertInto("event_members").values({ ...membership, user_id: id, created_at }).execute();
+    return id;
+  });
+}
+
+/**
+ * Creates an account in a wedding (the first one, unless told otherwise). Its
+ * first member is always the admin, whatever role is asked for: someone has to
+ * manage the others.
+ */
+export async function createUser(
+  db: DB,
+  username: string,
+  password: string,
+  role: UserRole = "editor",
+  eventId?: number,
+): Promise<PublicUser & { role: UserRole }> {
   const name = usernameSchema.parse(username);
   const passwordHash = await hashPassword(passwordSchema.parse(password));
   const existing = await db.selectFrom("users").select("id").where("username", "=", name).executeTakeFirst();
   if (existing) throw new HttpError(409, `User "${name}" already exists`);
-  const first = !(await db.selectFrom("users").select("id").limit(1).executeTakeFirst());
-  return db
-    .insertInto("users")
-    .values({ username: name, password_hash: passwordHash, created_at: Date.now(), role: first ? "admin" : parseRole(role) })
-    .returning(["id", "username", "role"])
-    .executeTakeFirstOrThrow();
+  const event_id = eventId ?? (await firstEventId(db));
+  const first = !(await db.selectFrom("event_members").select("id").where("event_id", "=", event_id).limit(1).executeTakeFirst());
+  const given = first ? "admin" : parseRole(role);
+  const id = await insertAccount(db, { username: name, password_hash: passwordHash }, { event_id, role: given });
+  return { id, username: name, role: given };
 }
 
 /**
@@ -87,19 +119,27 @@ export async function setPassword(db: DB, username: string, password: string, ex
   });
 }
 
+/** Changes an account's membership of the first wedding. */
+async function updateMembership(db: DB, username: string, change: { role: UserRole } | { receipts: ReceiptAccess }): Promise<void> {
+  const name = usernameSchema.parse(username);
+  const result = await db
+    .updateTable("event_members")
+    .set(change)
+    .where("event_id", "=", await firstEventId(db))
+    .where("user_id", "in", (eb) => eb.selectFrom("users").select("users.id").where("username", "=", name))
+    .executeTakeFirst();
+  if (!Number(result.numUpdatedRows)) throw new HttpError(404, `User "${name}" not found`);
+}
+
 /** Changes what an account may do (see USER_ROLES). */
 export async function setRole(db: DB, username: string, role: UserRole): Promise<void> {
-  const name = usernameSchema.parse(username);
-  const result = await db.updateTable("users").set({ role: parseRole(role) }).where("username", "=", name).executeTakeFirst();
-  if (!Number(result.numUpdatedRows)) throw new HttpError(404, `User "${name}" not found`);
+  await updateMembership(db, username, { role: parseRole(role) });
 }
 
 /** Lets an account see receipts, add and remove them too, or neither. */
 export async function setReceiptAccess(db: DB, username: string, access: ReceiptAccess): Promise<void> {
-  const name = usernameSchema.parse(username);
   if (!RECEIPT_ACCESS.includes(access)) throw new HttpError(422, `Receipts must be one of: ${RECEIPT_ACCESS.join(", ")}`);
-  const result = await db.updateTable("users").set({ receipts: access }).where("username", "=", name).executeTakeFirst();
-  if (!Number(result.numUpdatedRows)) throw new HttpError(404, `User "${name}" not found`);
+  await updateMembership(db, username, { receipts: access });
 }
 
 export async function deleteUser(db: DB, username: string): Promise<void> {
@@ -108,8 +148,15 @@ export async function deleteUser(db: DB, username: string): Promise<void> {
   if (!Number(result.numDeletedRows)) throw new HttpError(404, `User "${name}" not found`);
 }
 
+/** The members of the first wedding. */
 export async function listUsers(db: DB) {
-  const rows = await db.selectFrom("users").select(["id", "username", "role", "receipts", "created_at", "last_login_at", "locked_until"]).orderBy("username").execute();
+  const rows = await db
+    .selectFrom("event_members")
+    .innerJoin("users", "users.id", "event_members.user_id")
+    .select(["users.id", "username", "event_members.role", "event_members.receipts", "users.created_at", "last_login_at", "locked_until"])
+    .where("event_id", "=", await firstEventId(db))
+    .orderBy("username")
+    .execute();
   return rows.map((row) => ({
     id: row.id,
     username: row.username,
@@ -179,7 +226,7 @@ export async function authenticate(db: DB, username: string, password: string): 
     })
     .where("id", "=", user.id)
     .execute();
-  return { id: user.id, username: user.username, role: user.role, ...mustChange(user) };
+  return { id: user.id, username: user.username, ...mustChange(user) };
 }
 
 export const WRONG_CURRENT_PASSWORD = "Current password is incorrect";
@@ -188,13 +235,15 @@ export const WRONG_CURRENT_PASSWORD = "Current password is incorrect";
  * Changes a signed-in user's own password, once they prove they know the
  * current one. Someone with a temporary password has just typed it to sign
  * in, so they only choose the new one. Every session of the account ends; the
- * new one returned here keeps the browser that made the change signed in.
+ * new one returned here keeps the browser that made the change signed in, with
+ * the same wedding open.
  */
 export async function changeOwnPassword(
   db: DB,
   userId: number,
   currentPassword: string | undefined,
   newPassword: string,
+  eventId: number,
 ): Promise<{ token: string; expiresAt: number }> {
   passwordSchema.parse(newPassword);
   const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
@@ -207,5 +256,5 @@ export async function changeOwnPassword(
     throw new HttpError(422, "The new password must be different from the current one");
   }
   await setPassword(db, user.username, newPassword);
-  return createSession(db, user.id);
+  return createSession(db, user.id, eventId);
 }

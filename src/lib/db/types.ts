@@ -31,6 +31,12 @@ import type { Currency } from "@/lib/domain/currency";
  */
 type DbBoolean = ColumnType<boolean | number, 0 | 1, 0 | 1>;
 
+/*
+ * The tables listed in EVENT_TABLES (event-scope.ts) also have an `event_id`,
+ * the wedding each row belongs to. It isn't in these types because queries
+ * never deal with it: it is filled in and filtered on for them.
+ */
+
 export interface GuestsTable {
   id: Generated<number>;
   name: string;
@@ -89,7 +95,7 @@ export interface TablesTable {
   plan_shape: ColumnType<TableShape | null, TableShape | null | undefined, TableShape | null>;
 }
 
-/** The room the tables stand in (a single row), in metres. */
+/** The room the tables stand in (a single row per wedding), in metres. */
 export interface RoomPlanTable {
   id: Generated<number>;
   width: number;
@@ -208,9 +214,9 @@ export interface UsersTable {
   locked_until: Millis | null;
   created_at: Millis;
   last_login_at: Millis | null;
-  /** See USER_ROLES. */
+  /** Not used any more: roles are given per wedding (event_members). Kept as it was before those. */
   role: ColumnType<UserRole, UserRole | undefined, UserRole>;
-  /** What this account may do with receipts; nothing unless it is given. */
+  /** Not used any more, like `role`. */
   receipts: ColumnType<ReceiptAccess, ReceiptAccess | undefined, ReceiptAccess>;
   /** Set while the password is a temporary one someone else made: when it stops working. Null once the person chose their own. */
   temp_password_expires_at: ColumnType<number | string | null, number | null | undefined, number | null>;
@@ -222,9 +228,32 @@ export interface SessionsTable {
   user_id: number;
   created_at: Millis;
   expires_at: Millis;
+  /** The wedding that is open; null (or one they left) means the one they joined first. */
+  event_id: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
-/** The wedding's date, time and venue (a single row). */
+/** A wedding, with planning data and members of its own. Its date and places are in event_details. */
+export interface EventsTable {
+  id: Generated<number>;
+  name: string;
+  /** Null once that account is deleted. */
+  created_by: number | null;
+  created_at: Millis;
+}
+
+/** Who may open a wedding, and what they may do in it. */
+export interface EventMembersTable {
+  id: Generated<number>;
+  event_id: number;
+  user_id: number;
+  /** See USER_ROLES. */
+  role: UserRole;
+  /** What they may do with receipts; nothing unless it is given. */
+  receipts: ColumnType<ReceiptAccess, ReceiptAccess | undefined, ReceiptAccess>;
+  created_at: Millis;
+}
+
+/** The wedding's date, time and venue (a single row per wedding). */
 export interface EventDetailsTable {
   id: Generated<number>;
   /** ISO date (YYYY-MM-DD). */
@@ -347,6 +376,8 @@ export interface Database {
   attachments: AttachmentsTable;
   users: UsersTable;
   sessions: SessionsTable;
+  events: EventsTable;
+  event_members: EventMembersTable;
   tasks: TasksTable;
   event_details: EventDetailsTable;
   audit_log: AuditLogTable;

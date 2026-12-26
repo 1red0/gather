@@ -118,6 +118,8 @@ export const ro: Record<string, string> = {
   "Replace the temporary password with one only you know.": "Înlocuiește parola temporară cu una pe care o știi doar tu.",
   "Save password": "Salvează parola",
   "This username is already taken": "Acest utilizator există deja",
+  "This account isn't part of any wedding": "Acest cont nu face parte din nicio nuntă",
+  "This account is also used for another wedding, so its password can't be replaced here": "Contul este folosit și pentru altă nuntă, așa că parola lui nu poate fi înlocuită de aici",
   "Username must be 3-64 characters: letters, digits, dot, dash or underscore": "Utilizatorul trebuie să aibă 3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos",
   "Change your own password in Settings": "Parola ta o schimbi din Setări",
   "You can't remove your own account": "Nu îți poți șterge propriul cont",

@@ -52,7 +52,10 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 - Multi-row changes (guest pairing, deletes) run inside `db.transaction()`; throwing an `HttpError` rolls the change back.
 - Update schemas must not use `.default()`. A default would overwrite stored values on PATCH.
 - Every write must be recorded in the change history (`src/lib/audit.ts`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. A new table that holds planning data goes into `AUDITED_TABLES` (audit.ts) and `BACKUP_TABLES` (`src/lib/db/copy.ts`).
-- Public routes (RSVP links) pass `{ public: true, actor }` to `respond()` and count bad tokens with `src/lib/auth/throttle.ts`; they must never return phone numbers, gifts or other guests' data.
+- Several weddings ("events") share the database. Every table in `AUDITED_TABLES`, and `audit_log`, has an `event_id`, and the Kysely plugin in `src/lib/db/event-scope.ts` adds it to every query and new row from the signed-in user's open wedding (`Actor.eventId`). So services never mention it, and a query without a wedding throws. A new planning table gets the column in its migration (not null, references `events`, indexed; unique rules per `event_id`); `tests/events.test.ts` checks that. Add the new resource to that file's `planWedding()` too.
+- The plugin can't see into raw SQL: never name a planning table inside `` sql`…` ``. `acrossEvents(db)` skips the plugin; use it only for what is about no wedding in particular (finding an RSVP link's wedding, the storage cap, backups), never to answer a request about one.
+- Roles and the receipts permission belong to a membership (`event_members`), not to the account: read them from `currentActor()`. `users.role` and `users.receipts` are no longer used.
+- Public routes (RSVP links) pass `{ public: true, actor }` to `respond()` and count bad tokens with `src/lib/auth/throttle.ts`; they must never return phone numbers, gifts or other guests' data. They find the wedding from the link and run the rest inside `runAs({ …, eventId })`.
 
 ## Branches, PRs and versions
 

@@ -174,8 +174,14 @@ again since.
 
 ### Members
 
+An account can be a member of more than one wedding, with a role of its own in
+each. Every wedding has its own guests, vendors, history and members, and nobody
+sees anything of a wedding they aren't a member of. (There is no page yet to
+start a second wedding or to switch between them.) What follows is about one
+wedding.
+
 Admins add people, choose what each may do, make them a new password and remove
-their account, all from the Members page. Nobody else sees that page. There are
+them, all from the Members page. Nobody else sees that page. There are
 three roles, and an admin can give any of them:
 
 | Role | What they can do |
@@ -186,6 +192,9 @@ three roles, and an admin can give any of them:
 
 Editors and viewers can also be allowed to see receipts, and editors to add and
 remove them; both are off until an admin turns them on.
+
+A person's account is deleted when they are removed from their only wedding. An
+admin can't make a new password for someone who is in another wedding too.
 
 The first account is always an admin. Admins can't change their own role or
 remove themselves, so there always is one. A new member gets a temporary
@@ -258,7 +267,9 @@ Every page and API route requires a signed-in user. Only `/login`,
 the first account is created from the command line and becomes the admin, who
 adds everyone else on the Members page. The commands below do the same against
 whatever database `DATABASE_URL` points to (your local file, or production on
-Vercel), for instance when the only admin has forgotten their password.
+Vercel), for instance when the only admin has forgotten their password. Roles and the
+receipts permission set or listed this way are those of the first wedding, and
+new accounts join it.
 
 | Command | What it does |
 | --- | --- |
@@ -390,7 +401,8 @@ then). Errors look like
 src/app/(planner)/…      pages: dashboard, expenses, one per resource
 src/app/api/v1/…         route handlers (thin: parse input, call a service)
 src/components/          React UI (client components)
-src/lib/db/              Kysely setup, SQLite/Postgres selection, migrations, table types
+src/lib/db/              Kysely setup, SQLite/Postgres selection, migrations, table types,
+                         keeping each wedding's data apart (event-scope.ts)
 src/lib/domain/          enums and zod validation schemas
 src/lib/services/        business rules (guests, tables, generic CRUD)
 src/lib/auth/            password hashing, users, sessions

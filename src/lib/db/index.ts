@@ -5,6 +5,7 @@ import { Kysely, PostgresDialect, SqliteDialect, sql } from "kysely";
 import { Migrator, type Migration, type MigrationResultSet } from "kysely/migration";
 
 import { resolveDatabaseConfig, type DatabaseConfig, type DialectName } from "./config";
+import { EventScope } from "./event-scope";
 import { buildMigrations } from "./migrations";
 import { ReadOnlyGuard } from "./read-only";
 import type { Database } from "./types";
@@ -19,7 +20,7 @@ export type DB = Kysely<Database>;
 export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
   if (config.dialect === "postgres") {
     return new Kysely<Database>({
-      plugins: [new ReadOnlyGuard()],
+      plugins: [new ReadOnlyGuard(), new EventScope()],
       dialect: new PostgresDialect({
         pool: async () => {
           const { Pool } = await import("pg");
@@ -46,7 +47,7 @@ export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
   }
 
   return new Kysely<Database>({
-    plugins: [new ReadOnlyGuard()],
+    plugins: [new ReadOnlyGuard(), new EventScope()],
     dialect: new SqliteDialect({
       database: async () => {
         const { default: BetterSqlite3 } = await import("better-sqlite3");
@@ -84,7 +85,8 @@ export async function migrateToLatest(db: DB, dialect: DialectName): Promise<Mig
   // Read before the migrator starts: it holds SQLite's only connection.
   const migrations = await knownMigrations(db, dialect);
   const migrator = new Migrator({
-    db,
+    // Migrations change every wedding, and tables that don't have them yet.
+    db: db.withoutPlugins(),
     provider: { getMigrations: async () => migrations },
     // Preview builds share the database with production, so a branch's
     // migration can run before one that sorts earlier: run whatever is missing.

@@ -4,7 +4,7 @@ import { sql, type Kysely } from "kysely";
 
 import type { Database } from "@/lib/db/types";
 import { todayInRomania } from "@/lib/domain/dates";
-import { PAID_TABLES } from "@/lib/domain/enums";
+import { PAID_TABLES, type ReceiptAccess } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
 
 /*
@@ -18,8 +18,12 @@ export interface Actor {
   name: string;
   /** A view-only account (the godparents'): the database refuses its writes. */
   readOnly?: boolean;
-  /** May manage the accounts (services/members.ts). */
+  /** May manage the wedding's members (services/members.ts). */
   admin?: boolean;
+  /** What they may do with the wedding's receipts; nothing when left out. */
+  receipts?: ReceiptAccess;
+  /** The wedding this is about: the only one whose data the database gives or changes (db/event-scope.ts). */
+  eventId?: number;
 }
 
 const actorStorage = new AsyncLocalStorage<Actor>();
@@ -29,8 +33,18 @@ export function runAs<T>(actor: Actor, work: () => Promise<T>): Promise<T> {
   return actorStorage.run(actor, work);
 }
 
+/** Who acts outside runAs(): scripts, and tests that call a service directly. */
+export const OUTSIDE_REQUEST: Actor = { userId: null, name: "system" };
+
 export function currentActor(): Actor {
-  return actorStorage.getStore() ?? { userId: null, name: "system" };
+  return actorStorage.getStore() ?? OUTSIDE_REQUEST;
+}
+
+/** The wedding the current request is about; throws when there is none. */
+export function currentEventId(): number {
+  const { eventId } = currentActor();
+  if (eventId === undefined) throw new Error("Planning data was asked for with no wedding chosen");
+  return eventId;
 }
 
 export const AUDITED_TABLES = [
@@ -68,9 +82,9 @@ const untyped = (db: Executor) => db as unknown as Kysely<any>;
 
 /**
  * Columns left out of history: RSVP link tokens are access keys, not planning
- * data, and are never restored by an undo.
+ * data, and are never restored by an undo. Nor does a row ever change wedding.
  */
-const UNTRACKED_COLUMNS = new Set(["rsvp_token"]);
+const UNTRACKED_COLUMNS = new Set(["rsvp_token", "event_id"]);
 
 /** Values as they compare across drivers: booleans as 0/1, bigints as numbers. */
 function normalizeRow(row: Row): Row {
@@ -207,6 +221,10 @@ async function loadEntry(db: Executor, id: number) {
   return db.selectFrom("audit_log").selectAll().where("id", "=", id).executeTakeFirst();
 }
 
+/** Stored snapshots, without the columns that had no business in them. */
+const readSnapshots = (json: string): Snapshot[] =>
+  (JSON.parse(json) as Snapshot[]).map((snap) => ({ ...snap, row: snap.row && normalizeRow(snap.row) }));
+
 function toEntry(row: NonNullable<AuditRow>): HistoryEntry {
   return {
     id: row.id,
@@ -216,8 +234,8 @@ function toEntry(row: NonNullable<AuditRow>): HistoryEntry {
     entity: row.entity,
     entity_id: row.entity_id,
     summary: row.summary,
-    before: JSON.parse(row.before_rows) as Snapshot[],
-    after: JSON.parse(row.after_rows) as Snapshot[],
+    before: readSnapshots(row.before_rows),
+    after: readSnapshots(row.after_rows),
     undone_at: row.undone_at == null ? null : Number(row.undone_at),
   };
 }
