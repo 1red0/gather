@@ -15,12 +15,22 @@ export interface FileStore {
   put(key: string, bytes: Uint8Array, contentType: string): Promise<void>;
   /** The file, or null when there is none. */
   read(key: string): Promise<{ stream: ReadableStream<Uint8Array>; size: number } | null>;
+  /** Copies a file within the store, over one already there; false when there is none to copy. */
+  copy(from: string, to: string, contentType: string): Promise<boolean>;
   /** Deletes files; one that is already gone is fine. */
   remove(keys: string[]): Promise<void>;
+  /** Deletes everything in a folder ("weddings/…/"), whether or not the database knows about it. */
+  removeFolder(folder: string): Promise<void>;
 }
 
 /** How long the browser has to start sending a file it asked to upload. */
 const UPLOAD_WINDOW_MS = 15 * 60 * 1000;
+
+/** Without its slash, "weddings/1" would also match "weddings/12"; empty, it would match everything. */
+function asFolder(folder: string): string {
+  if (!/[^/]\/$/.test(folder)) throw new Error("Not a folder");
+  return folder;
+}
 
 const blobStore: FileStore = {
   async uploadUrl(pathname, contentType, maximumSizeInBytes) {
@@ -39,10 +49,29 @@ const blobStore: FileStore = {
     const found = await get(key, { access: "private" });
     return found?.statusCode === 200 ? { stream: found.stream, size: found.blob.size } : null;
   },
+  async copy(from, to, contentType) {
+    const { BlobNotFoundError, copy } = await import("@vercel/blob");
+    try {
+      await copy(from, to, { access: "private", contentType, allowOverwrite: true, addRandomSuffix: false });
+      return true;
+    } catch (error) {
+      if (error instanceof BlobNotFoundError) return false;
+      throw error;
+    }
+  },
   async remove(keys) {
     if (!keys.length) return;
     const { del } = await import("@vercel/blob");
     await del(keys);
+  },
+  async removeFolder(folder) {
+    const { del, list } = await import("@vercel/blob");
+    let cursor: string | undefined;
+    do {
+      const page = await list({ prefix: asFolder(folder), cursor });
+      if (page.blobs.length) await del(page.blobs.map((blob) => blob.pathname));
+      cursor = page.hasMore ? page.cursor : undefined;
+    } while (cursor);
   },
 };
 
@@ -71,8 +100,22 @@ function folderStore(folder: string): FileStore {
         throw error;
       }
     },
+    async copy(from, to) {
+      const target = locate(to);
+      await fs.mkdir(path.dirname(target), { recursive: true });
+      try {
+        await fs.copyFile(locate(from), target);
+        return true;
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+        throw error;
+      }
+    },
     async remove(keys) {
       await Promise.all(keys.map((key) => fs.rm(locate(key), { force: true })));
+    },
+    async removeFolder(name) {
+      await fs.rm(locate(asFolder(name)), { recursive: true, force: true });
     },
   };
 }
@@ -80,13 +123,18 @@ function folderStore(folder: string): FileStore {
 /** A folder used as a store, e.g. the files next to a backup. */
 export const openFolder = folderStore;
 
+const hasBlobStore = (env: NodeJS.ProcessEnv) => Boolean(env.BLOB_STORE_ID?.trim() || env.BLOB_READ_WRITE_TOKEN?.trim());
+
+/** False on a Vercel deployment without a Blob store, e.g. a preview. */
+export const hasFileStore = (env: NodeJS.ProcessEnv = process.env): boolean => hasBlobStore(env) || !env.VERCEL;
+
 /**
  * The store of this server. Connecting a Blob store to the Vercel project
  * sets BLOB_STORE_ID or BLOB_READ_WRITE_TOKEN.
  */
 export function getFileStore(env: NodeJS.ProcessEnv = process.env): FileStore {
-  if (env.BLOB_STORE_ID?.trim() || env.BLOB_READ_WRITE_TOKEN?.trim()) return blobStore;
-  if (env.VERCEL) throw new HttpError(503, "File storage is not connected");
+  if (hasBlobStore(env)) return blobStore;
+  if (!hasFileStore(env)) throw new HttpError(503, "File storage is not connected");
   return folderStore(env.ATTACHMENTS_DIR?.trim() || DEFAULT_FOLDER);
 }
 

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 
 import type { Kysely, Selectable } from "kysely";
 
-import { audited, currentActor } from "@/lib/audit";
+import { audited, currentActor, currentEventId } from "@/lib/audit";
 import { acrossEvents } from "@/lib/db/event-scope";
 import type { AttachmentsTable, Database } from "@/lib/db/types";
 import { ATTACHMENT_TYPES, MAX_ATTACHMENT_BYTES, type Attachment, type AttachmentType } from "@/lib/domain/attachments";
@@ -12,6 +12,7 @@ import { HttpError } from "@/lib/errors";
 import { firstBytes, getFileStore, type FileStore } from "@/lib/file-store";
 
 import { PAID_RESOURCES } from "./simple-resource";
+import { everyCopy, weddingFolder } from "./wedding-files";
 
 /*
  * Receipts, contracts and photos kept with an expense or one of its payments.
@@ -105,7 +106,7 @@ export async function purgeRemoved(db: Executor, store: FileStore, cutoff: numbe
   const old = await db.selectFrom("attachments").select(["id", "storage_key"]).where("removed_at", "<", cutoff).execute();
   if (!old.length) return;
   try {
-    await store.remove(old.map((row) => row.storage_key));
+    await store.remove(everyCopy(old.map((row) => row.storage_key)));
   } catch (error) {
     console.error("Could not delete old receipt files:", error);
     return;
@@ -132,7 +133,8 @@ export async function startUpload(db: Executor, input: AttachmentInput): Promise
     await purgeRemoved(db, store, now - KEEP_REMOVED_WHEN_FULL_MS);
     if (await isFull()) throw new HttpError(409, "The storage for receipts is full. Remove files you no longer need, then try again.");
   }
-  const storage_key = `receipts/${randomUUID()}.${ATTACHMENT_TYPES[input.content_type]}`;
+  const wedding = await db.selectFrom("events").select(["id", "created_at"]).where("id", "=", currentEventId()).executeTakeFirstOrThrow();
+  const storage_key = `${weddingFolder(wedding)}${randomUUID()}.${ATTACHMENT_TYPES[input.content_type]}`;
   const url = await store.uploadUrl(storage_key, input.content_type, MAX_ATTACHMENT_BYTES);
   const { id } = await db
     .insertInto("attachments")
@@ -233,7 +235,7 @@ export async function deletePermanently(db: Executor, id: number): Promise<{ ok:
   // The file first: nobody is told it is gone while the store still has it.
   // Trying again is safe, the store doesn't mind a file that is already gone.
   try {
-    await getFileStore().remove([row.storage_key]);
+    await getFileStore().remove(everyCopy([row.storage_key]));
   } catch (error) {
     console.error("Could not delete a receipt file:", error);
     throw new HttpError(502, "The file could not be deleted from the storage. Try again.");
