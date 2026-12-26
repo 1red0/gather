@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+
+import { expectNoHorizontalScroll, ro } from "./helpers";
+import { E2E_MASTER } from "./user";
+
+/** With a session of its own: the other tests share theirs, and one session opens one wedding. */
+test("master account: opens a wedding it isn't part of, makes an account and deletes it", async ({ browser }, testInfo) => {
+  const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
+  const context = await browser.newContext({ viewport, userAgent, hasTouch, isMobile, baseURL, storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  await page.goto("/login");
+  await page.locator('input[name="username"]').fill(E2E_MASTER.username);
+  await page.locator('input[name="password"]').fill(E2E_MASTER.password);
+  await page.locator('button[type="submit"]').click();
+  await expect(page).toHaveURL(/\/(weddings|dashboard)$/);
+
+  await page.goto("/weddings");
+  const couples = page.getByRole("region", { name: ro("All the others") }).getByRole("listitem").filter({ has: page.getByText(/: e2e$/) }).first();
+  await expect(couples).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await couples.getByRole("button", { name: ro("Open"), exact: true }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await page.goto("/guests");
+  await expect(page.getByRole("button", { name: ro("Add guest") })).toBeVisible();
+
+  await page.goto("/weddings");
+  await page.getByRole("link", { name: ro("All accounts") }).click();
+  await expect(page).toHaveURL(/\/accounts$/);
+  const username = `e2e-cont-${testInfo.project.name}-${testInfo.retry}`;
+  await page.getByRole("button", { name: ro("New account") }).click();
+  await page.getByRole("dialog").getByLabel(ro("Username")).fill(username);
+  await page.getByRole("dialog").getByRole("button", { name: ro("Create") }).click();
+  await expect(page.getByRole("textbox", { name: ro("Message to send") })).toHaveValue(new RegExp(username));
+  await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
+
+  const row = page.getByRole("listitem", { name: username });
+  await expect(row).toContainText(ro("In no wedding"));
+  await expectNoHorizontalScroll(page);
+  await row.getByRole("button", { name: ro("Delete the account") }).click();
+  await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
+  await expect(row).toHaveCount(0);
+  await context.close();
+});

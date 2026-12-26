@@ -1,6 +1,12 @@
 /** The login account the end-to-end tests create and sign in with. */
 export const E2E_USER = { username: "e2e", password: "end to end test password" };
 
+/**
+ * The master account, in no wedding (master.spec.ts). It is there before the
+ * others sign in, or the first of them would become it.
+ */
+export const E2E_MASTER = { username: "e2e-principal", password: "master account test password" };
+
 /** A view-only account, like the godparents': sees everything, changes nothing. */
 export const E2E_VIEWER = { username: "e2e-nasi", password: "view only test password" };
 

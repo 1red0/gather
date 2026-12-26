@@ -129,6 +129,7 @@ export const ro: Record<string, string> = {
   // ---- Accounts (the master account) -----------------------------------------
   "MASTER ACCOUNT": "CONT PRINCIPAL",
   "Master account": "Cont principal",
+  Master: "Principal",
   "All accounts": "Toate conturile",
   "Everyone who can sign in, in any wedding. To change what someone may do in a wedding, open it and go to Members.":
     "Toți cei care se pot conecta, din orice nuntă. Ca să schimbi ce poate face cineva într-o nuntă, deschide nunta și mergi la Membri.",
