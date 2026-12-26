@@ -6,6 +6,7 @@
  *   use a database whose data you want to keep.
  * - Replaces `next/headers` cookies() with an in-memory cookie jar, since the
  *   route handlers run outside a real Next.js request.
+ * - Gives every test one empty wedding to work in.
  * - Makes fetch() fail unless a test stubs it, so no test needs the network.
  */
 import fs from "node:fs";
@@ -14,7 +15,7 @@ import path from "node:path";
 
 import { afterAll, beforeEach, vi } from "vitest";
 
-import { cookieJar } from "./helpers";
+import { TEST_EVENT_ID, cookieJar } from "./helpers";
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-planner-test-"));
 process.env.ATTACHMENTS_DIR = path.join(tempDir, "attachments");
@@ -42,11 +43,12 @@ beforeEach(async () => {
     throw new Error("No network in tests");
   });
   const { getDb } = await import("@/lib/db");
-  const db = await getDb();
+  const { acrossEvents } = await import("@/lib/db/event-scope");
+  const { OUTSIDE_REQUEST } = await import("@/lib/audit");
+  const db = acrossEvents(await getDb());
   await db.updateTable("guests").set({ partner_id: null }).execute();
   for (const table of [
     "sessions",
-    "users",
     "guests",
     "tables",
     "venues",
@@ -64,9 +66,16 @@ beforeEach(async () => {
     "exchange_rates",
     "audit_log",
     "throttle_events",
+    "event_members",
+    "events",
+    "users",
   ] as const) {
     await db.deleteFrom(table).execute();
   }
+  // Every test starts with one empty wedding. What a test asks the database or
+  // a service directly, not through a route, is about that wedding.
+  await db.insertInto("events").values({ id: TEST_EVENT_ID, name: "Nunta", created_by: null, created_at: Date.now() }).execute();
+  OUTSIDE_REQUEST.eventId = TEST_EVENT_ID;
 });
 
 afterAll(async () => {

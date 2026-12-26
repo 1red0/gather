@@ -108,7 +108,7 @@ describe("migration", () => {
     const { createDb } = await import("@/lib/db");
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-gifts-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {
       const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
       expect((await migrator.migrateTo("2026_12_17_0010_children_and_rsvp_plus_ones")).error).toBeUndefined();

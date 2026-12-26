@@ -2,7 +2,10 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { cookies } from "next/headers";
 
+import type { Actor } from "@/lib/audit";
 import { getDb, type DB } from "@/lib/db";
+import type { ReceiptAccess, UserRole } from "@/lib/domain/enums";
+import { receiptsOf } from "@/lib/domain/members";
 import { HttpError } from "@/lib/errors";
 
 import { SECURE_COOKIES, SESSION_COOKIE } from "./cookie";
@@ -19,6 +22,8 @@ export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const SECURE = SECURE_COOKIES;
 export { SESSION_COOKIE };
 
+export const NO_EVENT_MESSAGE = "This account isn't part of any wedding";
+
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 function cookieOptions(expiresAt: number) {
@@ -31,27 +36,41 @@ function cookieOptions(expiresAt: number) {
   };
 }
 
-export async function createSession(db: DB, userId: number): Promise<{ token: string; expiresAt: number }> {
+/** Starts a session, with this wedding open (without one, the wedding they joined first). */
+export async function createSession(db: DB, userId: number, eventId: number | null = null): Promise<{ token: string; expiresAt: number }> {
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   const expiresAt = now + SESSION_TTL_MS;
   await db.deleteFrom("sessions").where("expires_at", "<", now).execute();
-  await db.insertInto("sessions").values({ id: hashToken(token), user_id: userId, created_at: now, expires_at: expiresAt }).execute();
+  await db.insertInto("sessions").values({ id: hashToken(token), user_id: userId, created_at: now, expires_at: expiresAt, event_id: eventId }).execute();
   return { token, expiresAt };
 }
 
-/** The user for a session token, or null if the session is unknown or expired. */
+/** A signed-in user, with the wedding they have open and what they may do in it. */
+export interface SessionUser extends PublicUser {
+  event_id: number;
+  role: UserRole;
+  receipts: ReceiptAccess;
+}
+
+/** The user for a session token, or null if the session is unknown or expired. Throws 403 when they are in no wedding. */
 export async function getSessionUser(
   db: DB,
   token: string,
-): Promise<(PublicUser & { expiresAt: number; renewed: boolean }) | null> {
+): Promise<(SessionUser & { expiresAt: number; renewed: boolean }) | null> {
   const row = await db
     .selectFrom("sessions")
     .innerJoin("users", "users.id", "sessions.user_id")
-    // All of them: a preview whose database lacks the newest column must still let people in.
+    .leftJoin("event_members", "event_members.user_id", "sessions.user_id")
+    // All of them: a preview whose database lacks the newest column of an account must still let people in.
     .selectAll("users")
     .select(["sessions.id as sessionId", "sessions.expires_at"])
+    .select(["event_members.event_id", "event_members.role as eventRole", "event_members.receipts as eventReceipts"])
     .where("sessions.id", "=", hashToken(token))
+    // The wedding this session has open or, when there is none (any more), the first one they joined.
+    .orderBy((eb) => eb.case().when("event_members.event_id", "=", eb.ref("sessions.event_id")).then(0).else(1).end())
+    .orderBy("event_members.id")
+    .limit(1)
     .executeTakeFirst();
   if (!row) return null;
 
@@ -67,7 +86,9 @@ export async function getSessionUser(
     renewed = true;
     await db.updateTable("sessions").set({ expires_at: expiresAt }).where("id", "=", row.sessionId).execute();
   }
-  return { id: row.id, username: row.username, role: row.role, ...mustChange(row), expiresAt, renewed };
+  if (row.event_id === null || row.eventRole === null) throw new HttpError(403, NO_EVENT_MESSAGE);
+  const receipts = receiptsOf({ role: row.eventRole, receipts: row.eventReceipts ?? "none" });
+  return { id: row.id, username: row.username, event_id: row.event_id, role: row.eventRole, receipts, ...mustChange(row), expiresAt, renewed };
 }
 
 export async function deleteSession(db: DB, token: string): Promise<void> {
@@ -91,10 +112,21 @@ export async function readSessionToken(): Promise<string | undefined> {
 }
 
 /** The signed-in user; throws 401 when there is no valid session. */
-export async function requireUser(): Promise<PublicUser> {
+export async function requireUser(): Promise<SessionUser> {
   const token = await readSessionToken();
   const user = token ? await getSessionUser(await getDb(), token) : null;
   if (!user) throw new HttpError(401, "Authentication required");
   if (token && user.renewed) await setSessionCookie(token, user.expiresAt);
-  return { id: user.id, username: user.username, role: user.role, ...(user.must_change_password && { must_change_password: true }) };
+  const { id, username, event_id, role, receipts } = user;
+  return { id, username, event_id, role, receipts, ...(user.must_change_password && { must_change_password: true }) };
 }
+
+/** Who the database and the history see for a signed-in user (see runAs()). */
+export const actorFor = (user: SessionUser): Actor => ({
+  userId: user.id,
+  name: user.username,
+  readOnly: user.role === "viewer",
+  admin: user.role === "admin",
+  receipts: user.receipts,
+  eventId: user.event_id,
+});

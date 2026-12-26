@@ -143,7 +143,7 @@ describe("migration", () => {
     const { createDb } = await import("@/lib/db");
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
     try {
       expect((await migrator.migrateTo("2026_12_18_0003_children_menus_only")).error).toBeUndefined();
@@ -167,7 +167,7 @@ describe("migration renamed after a preview build ran it", () => {
     const { createDb, migrateToLatest } = await import("@/lib/db");
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {
       const all = buildMigrations("sqlite");
       const subset = Object.fromEntries(Object.entries(all).filter(([name]) => applied(name)));

@@ -1,16 +1,19 @@
-import { currentActor } from "@/lib/audit";
+import { currentActor, currentEventId } from "@/lib/audit";
 import { hashPassword } from "@/lib/auth/password";
-import { deleteUser, setPassword, TEMP_PASSWORD_MS, temporaryPassword, usernameSchema } from "@/lib/auth/users";
+import { insertAccount, setPassword, TEMP_PASSWORD_MS, temporaryPassword, usernameSchema } from "@/lib/auth/users";
 import type { DB } from "@/lib/db";
 import { receiptsOf, type Member, type MemberChange, type MemberPassword, type NewMember } from "@/lib/domain/members";
 import { HttpError } from "@/lib/errors";
 
 /*
- * Who has an account and what they may do, managed by the admins. Accounts aren't planning data: their changes don't go into the
+ * Who has access to the wedding and what they may do in it, managed by its
+ * admins. Accounts aren't planning data: their changes don't go into the
  * history that everyone reads, and undoing one could bring a password back.
+ *
+ * An account can be in several weddings. An admin decides about their own
+ * wedding only: they can't replace a password that opens another one too, and
+ * removing someone deletes the account only when this was their last wedding.
  */
-
-const COLUMNS = ["id", "username", "role", "receipts", "last_login_at", "temp_password_expires_at"] as const;
 
 type Millis = number | string | null;
 type Row = Omit<Member, "last_login_at" | "temp_password_expires_at"> & { last_login_at: Millis; temp_password_expires_at: Millis };
@@ -32,15 +35,29 @@ function checkReceipts({ role, receipts }: MemberChange): void {
   if (role === "viewer" && receipts === "manage") throw new HttpError(422, "A view-only account can only see receipts");
 }
 
+/** The members of the wedding that is open; `id` is the account's. */
+const members = (db: DB) =>
+  db
+    .selectFrom("event_members")
+    .innerJoin("users", "users.id", "event_members.user_id")
+    .select(["users.id", "users.username", "event_members.role", "event_members.receipts", "users.last_login_at", "users.temp_password_expires_at"])
+    .where("event_members.event_id", "=", currentEventId());
+
 async function findMember(db: DB, id: number): Promise<Row> {
-  const row = await db.selectFrom("users").select(COLUMNS).where("id", "=", id).executeTakeFirst();
+  const row = await members(db).where("users.id", "=", id).executeTakeFirst();
   if (!row) throw new HttpError(404, "Member not found");
   return row;
 }
 
+/** Whether an account also opens a wedding other than this one. */
+async function isElsewhere(db: DB, id: number): Promise<boolean> {
+  const other = await db.selectFrom("event_members").select("id").where("user_id", "=", id).where("event_id", "!=", currentEventId()).executeTakeFirst();
+  return Boolean(other);
+}
+
 export async function listMembers(db: DB): Promise<Member[]> {
   requireAdmin();
-  return (await db.selectFrom("users").select(COLUMNS).orderBy("username").execute()).map(toApi);
+  return (await members(db).orderBy("users.username").execute()).map(toApi);
 }
 
 /** Adds an account with a temporary password, which only this answer tells. */
@@ -49,17 +66,16 @@ export async function addMember(db: DB, input: NewMember): Promise<MemberPasswor
   checkReceipts(input);
   const username = usernameSchema.parse(input.username);
   const password = temporaryPassword();
-  const passwordHash = await hashPassword(password);
+  const password_hash = await hashPassword(password);
   if (await db.selectFrom("users").select("id").where("username", "=", username).executeTakeFirst()) {
     throw new HttpError(409, "This username is already taken");
   }
-  const now = Date.now();
-  const row = await db
-    .insertInto("users")
-    .values({ username, password_hash: passwordHash, created_at: now, role: input.role, receipts: input.receipts, temp_password_expires_at: now + TEMP_PASSWORD_MS })
-    .returning(COLUMNS)
-    .executeTakeFirstOrThrow();
-  return { member: toApi(row), password };
+  const id = await insertAccount(
+    db,
+    { username, password_hash, temp_password_expires_at: Date.now() + TEMP_PASSWORD_MS },
+    { event_id: currentEventId(), role: input.role, receipts: input.receipts },
+  );
+  return { member: toApi(await findMember(db, id)), password };
 }
 
 export async function updateMember(db: DB, id: number, change: MemberChange): Promise<Member> {
@@ -70,7 +86,7 @@ export async function updateMember(db: DB, id: number, change: MemberChange): Pr
   if (id === currentActor().userId && role !== current.role) throw new HttpError(409, "You can't change your own access");
   checkReceipts({ role, receipts: change.receipts });
   const receipts = change.receipts ?? current.receipts;
-  await db.updateTable("users").set({ role, receipts }).where("id", "=", id).execute();
+  await db.updateTable("event_members").set({ role, receipts }).where("user_id", "=", id).where("event_id", "=", currentEventId()).execute();
   return toApi({ ...current, role, receipts });
 }
 
@@ -79,15 +95,23 @@ export async function resetMemberPassword(db: DB, id: number): Promise<MemberPas
   requireAdmin();
   if (id === currentActor().userId) throw new HttpError(409, "Change your own password in Settings");
   const { username } = await findMember(db, id);
+  if (await isElsewhere(db, id)) throw new HttpError(409, "This account is also used for another wedding, so its password can't be replaced here");
   const password = temporaryPassword();
   await setPassword(db, username, password, Date.now() + TEMP_PASSWORD_MS);
   return { member: toApi(await findMember(db, id)), password };
 }
 
-/** Deletes the account and signs it out. What they changed in the plan stays. */
+/** Takes someone out of the wedding, and deletes an account left without any. What they changed in the plan stays. */
 export async function removeMember(db: DB, id: number): Promise<{ ok: true }> {
   requireAdmin();
   if (id === currentActor().userId) throw new HttpError(409, "You can't remove your own account");
-  await deleteUser(db, (await findMember(db, id)).username);
+  await findMember(db, id);
+  await db.transaction().execute(async (trx) => {
+    if (await isElsewhere(trx, id)) {
+      await trx.deleteFrom("event_members").where("user_id", "=", id).where("event_id", "=", currentEventId()).execute();
+    } else {
+      await trx.deleteFrom("users").where("id", "=", id).execute();
+    }
+  });
   return { ok: true };
 }

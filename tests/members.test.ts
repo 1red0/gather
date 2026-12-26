@@ -188,7 +188,10 @@ it("the oldest account that can edit becomes the admin", async () => {
   await createUser(db, "second", OWN);
   await createUser(db, "nasii", OWN, "viewer");
   const migration = buildMigrations(dialect)["2026_12_23_0005_members"];
+  // The roles as they were then, one per account.
+  for (const [username, role] of [["tester", "admin"], ["second", "editor"]] as const) await db.updateTable("users").set({ role }).where("username", "=", username).execute();
   await migration.down!(db);
+  await db.deleteFrom("event_members").execute(); // Accounts weren't members of a wedding yet.
   // A view-only account older than both isn't picked.
   await db.updateTable("users").set({ id: sql`-1` }).where("username", "=", "nasii").execute();
   await migration.up(db);

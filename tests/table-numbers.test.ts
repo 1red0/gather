@@ -80,7 +80,7 @@ describe("table number migration", () => {
     const { createDb } = await import("@/lib/db");
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
-    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+    const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") }, allowUnorderedMigrations: true });
     try {
       expect((await migrator.migrateTo("2026_12_19_0003_room_plan")).error).toBeUndefined();

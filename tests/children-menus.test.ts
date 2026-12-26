@@ -139,7 +139,7 @@ async function migratedMenus(from: string, seed: (db: Kysely<never>) => Promise<
   const { createDb } = await import("@/lib/db");
   const { buildMigrations } = await import("@/lib/db/migrations");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-children-"));
-  const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") });
+  const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
   try {
     const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
     expect((await migrator.migrateTo(from)).error).toBeUndefined();

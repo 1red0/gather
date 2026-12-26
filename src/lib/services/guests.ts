@@ -4,6 +4,7 @@ import { sql, type Kysely } from "kysely";
 
 import { recordChange, snapshot, type ChangeInput, type Snapshot } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
+import { acrossEvents } from "@/lib/db/event-scope";
 import {
   CEREMONY_ANSWER_COLUMN,
   CEREMONY_COLUMN,
@@ -945,6 +946,12 @@ async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invit
     plus_one: plusOne && { id: plusOne.guest.id, name: plusOne.guest.name, menu_type: plusOne.guest.menu_type, with_guest_id: plusOne.with.id },
     message: found.holder.rsvp_message,
   };
+}
+
+/** The wedding an RSVP link belongs to, or null when the token is unknown. The rest of the request is about that one. */
+export async function invitationEventId(db: DB, token: string): Promise<number | null> {
+  const row = await acrossEvents(db).selectFrom("guests").select("event_id").where("rsvp_token", "=", token).executeTakeFirst();
+  return row?.event_id ?? null;
 }
 
 /** The invitation behind a link, or null when the token is unknown. */

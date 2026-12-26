@@ -22,7 +22,7 @@ export function PUT(request: Request) {
     async () => {
       const user = await requireUser();
       const { current_password, new_password } = await readJson(request, passwordChangeSchema);
-      const { token, expiresAt } = await changeOwnPassword(await getDb(), user.id, current_password, new_password);
+      const { token, expiresAt } = await changeOwnPassword(await getDb(), user.id, current_password, new_password, user.event_id);
       await setSessionCookie(token, expiresAt);
       return { ok: true };
     },

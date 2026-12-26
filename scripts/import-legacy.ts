@@ -17,6 +17,8 @@ import path from "node:path";
 import BetterSqlite3 from "better-sqlite3";
 import { sql } from "kysely";
 
+import { runAs } from "@/lib/audit";
+import { firstEventId } from "@/lib/auth/users";
 import { createDb, migrateToLatest, type DB } from "@/lib/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
 import {
@@ -199,41 +201,44 @@ async function main() {
     const { error } = await migrateToLatest(db, config.dialect);
     if (error) throw error;
 
-    const existing = await countRows(db);
-    if (existing > 0 && !replace) {
-      throw new Error(`The target database already has ${existing} rows. Re-run with --replace to empty it first.`);
-    }
-
-    await db.transaction().execute(async (trx) => {
-      if (replace) {
-        await trx.updateTable("guests").set({ partner_id: null }).execute();
-        for (const table of [...TABLES_IN_INSERT_ORDER].reverse()) {
-          await trx.deleteFrom(table).execute();
-        }
-      }
-      for (const table of TABLES_IN_INSERT_ORDER) {
-        // Partners reference other guests, so link them after every guest exists.
-        const rows: Row[] =
-          table === "guests" ? data.guests.map((guest) => ({ ...guest, partner_id: null })) : data[table];
-        // Insert in chunks to stay under parameter limits.
-        for (let index = 0; index < rows.length; index += 200) {
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          await trx.insertInto(table).values(rows.slice(index, index + 200) as any).execute();
-        }
-        console.log(`  ${table.padEnd(15)} ${rows.length}`);
-      }
-      for (const guest of data.guests) {
-        if (guest.partner_id !== null) {
-          await trx.updateTable("guests").set({ partner_id: guest.partner_id }).where("id", "=", guest.id).execute();
-        }
+    // The old version had one wedding: it goes into the first one here.
+    await runAs({ userId: null, name: "import", eventId: await firstEventId(db) }, async () => {
+      const existing = await countRows(db);
+      if (existing > 0 && !replace) {
+        throw new Error(`The target database already has ${existing} rows. Re-run with --replace to empty it first.`);
       }
 
-      if (config.dialect === "postgres") {
-        // IDs were inserted explicitly; move each identity sequence past them.
+      await db.transaction().execute(async (trx) => {
+        if (replace) {
+          await trx.updateTable("guests").set({ partner_id: null }).execute();
+          for (const table of [...TABLES_IN_INSERT_ORDER].reverse()) {
+            await trx.deleteFrom(table).execute();
+          }
+        }
         for (const table of TABLES_IN_INSERT_ORDER) {
-          await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(trx);
+          // Partners reference other guests, so link them after every guest exists.
+          const rows: Row[] =
+            table === "guests" ? data.guests.map((guest) => ({ ...guest, partner_id: null })) : data[table];
+          // Insert in chunks to stay under parameter limits.
+          for (let index = 0; index < rows.length; index += 200) {
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            await trx.insertInto(table).values(rows.slice(index, index + 200) as any).execute();
+          }
+          console.log(`  ${table.padEnd(15)} ${rows.length}`);
         }
-      }
+        for (const guest of data.guests) {
+          if (guest.partner_id !== null) {
+            await trx.updateTable("guests").set({ partner_id: guest.partner_id }).where("id", "=", guest.id).execute();
+          }
+        }
+
+        if (config.dialect === "postgres") {
+          // IDs were inserted explicitly; move each identity sequence past them.
+          for (const table of TABLES_IN_INSERT_ORDER) {
+            await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(trx);
+          }
+        }
+      });
     });
     console.log("Done.");
   } finally {

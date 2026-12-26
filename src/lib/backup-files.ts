@@ -1,4 +1,5 @@
 import type { DB } from "@/lib/db";
+import { acrossEvents } from "@/lib/db/event-scope";
 import type { FileStore } from "@/lib/file-store";
 
 /** Where a backup keeps the receipts: a folder next to its database file. */
@@ -6,7 +7,7 @@ export const filesFolder = (backupFile: string) => `${backupFile}-files`;
 
 /** Every file the receipts in a database point to; `attached` is false for removed ones that Undo could bring back. */
 export async function storedFiles(db: DB): Promise<Array<{ key: string; type: string; name: string; attached: boolean }>> {
-  const rows = await db.selectFrom("attachments").select(["storage_key", "content_type", "file_name", "removed_at"]).orderBy("id").execute();
+  const rows = await acrossEvents(db).selectFrom("attachments").select(["storage_key", "content_type", "file_name", "removed_at"]).orderBy("id").execute();
   return rows.map((row) => ({ key: row.storage_key, type: row.content_type, name: row.file_name, attached: row.removed_at == null }));
 }
 

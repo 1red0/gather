@@ -34,3 +34,25 @@ export async function signIn() {
   const result = await call(login as Routes, "POST", { body: TEST_USER });
   if (result.status !== 200) throw new Error(`Sign-in failed: ${JSON.stringify(result.body)}`);
 }
+
+/** The wedding every test starts with, like the one a migrated database has (see setup.ts). */
+export const TEST_EVENT_ID = 1;
+
+/** A second wedding, with an account of its own that is its admin; returns the wedding's id. */
+export async function addWedding(name: string, username: string): Promise<number> {
+  const { getDb } = await import("@/lib/db");
+  const { createUser } = await import("@/lib/auth/users");
+  const db = await getDb();
+  const { id } = await db.insertInto("events").values({ name, created_by: null, created_at: Date.now() }).returning("id").executeTakeFirstOrThrow();
+  await createUser(db, username, TEST_USER.password, "admin", id);
+  return id;
+}
+
+/** Signs in as someone else; the cookie jar holds their session from here on. */
+export async function signInAs(username: string, password = TEST_USER.password) {
+  cookieJar.clear();
+  const login = await import("@/app/api/auth/login/route");
+  const result = await call(login as Routes, "POST", { body: { username, password } });
+  if (result.status !== 200) throw new Error(`Sign-in failed: ${JSON.stringify(result.body)}`);
+  return result.body;
+}
