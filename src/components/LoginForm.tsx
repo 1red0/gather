@@ -9,7 +9,6 @@ import type { Palette } from "@/lib/domain/enums";
 import { t, tServer } from "@/lib/i18n";
 
 import { SignInCard } from "./SignInCard";
-import { useHydrated } from "./useHydrated";
 
 /** Only same-site paths are allowed as a post-login destination. */
 function safeNext(): string {
@@ -22,7 +21,6 @@ function safeNext(): string {
 }
 
 export function LoginForm() {
-  const hydrated = useHydrated();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -51,7 +49,17 @@ export function LoginForm() {
   }
 
   return (
-    <SignInCard eyebrow={t("YOUR CELEBRATION")} title={t("Sign in")} description={t("Sign in to open your wedding plan.")} onSubmit={handleSubmit}>
+    <SignInCard
+      eyebrow={t("YOUR CELEBRATION")}
+      title={t("Sign in")}
+      description={t("Sign in to open your wedding plan.")}
+      onSubmit={handleSubmit}
+      error={error}
+      busy={busy}
+      action={t("Sign in")}
+      busyAction={t("Signing in...")}
+      footer={<p className="login-other">{t("No account yet?")} <Link href="/sign-up">{t("Create an account")}</Link></p>}
+    >
       <label className="form-field">
         <span>{t("Username")}</span>
         <input
@@ -71,12 +79,6 @@ export function LoginForm() {
           required
         />
       </label>
-
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
-        {busy ? t("Signing in...") : t("Sign in")}
-      </button>
-      <p className="login-other">{t("No account yet?")} <Link href="/sign-up">{t("Create an account")}</Link></p>
     </SignInCard>
   );
 }

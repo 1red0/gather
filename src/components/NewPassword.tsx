@@ -6,11 +6,9 @@ import { api } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
 
 import { SignInCard } from "./SignInCard";
-import { useHydrated } from "./useHydrated";
 
 /** Where someone who signed in with a temporary password chooses their own; until then the rest of the app is closed to them. */
 export function NewPassword() {
-  const hydrated = useHydrated();
   const [username, setUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -45,7 +43,16 @@ export function NewPassword() {
   }
 
   return (
-    <SignInCard eyebrow={t("ONE LAST STEP")} title={t("Choose your password")} description={t("Replace the temporary password with one only you know.")} onSubmit={save}>
+    <SignInCard
+      eyebrow={t("ONE LAST STEP")}
+      title={t("Choose your password")}
+      description={t("Replace the temporary password with one only you know.")}
+      onSubmit={save}
+      error={error}
+      busy={busy}
+      action={t("Save password")}
+      busyAction={t("Saving...")}
+    >
       {/* Tells password managers which account to save. */}
       <input name="username" type="text" autoComplete="username" value={username} readOnly hidden />
       <label className="form-field">
@@ -57,10 +64,6 @@ export function NewPassword() {
         <span>{t("Repeat the new password")}</span>
         <input name="repeat_password" type="password" autoComplete="new-password" required />
       </label>
-      {error && <p className="form-error" role="alert">{error}</p>}
-      <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
-        {busy ? t("Saving...") : t("Save password")}
-      </button>
     </SignInCard>
   );
 }

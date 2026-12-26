@@ -1,20 +1,30 @@
 import type { FormEvent, ReactNode } from "react";
 
 import { QuickSwitches } from "./QuickSwitches";
+import { useHydrated } from "./useHydrated";
 
 /** The card of the pages outside the planner: sign in, sign up and choose a password. */
-export function SignInCard({ eyebrow, title, description, onSubmit, children }: {
+export function SignInCard({ eyebrow, title, description, onSubmit, error, busy, action, busyAction, footer, children }: {
   eyebrow: string;
   title: string;
   description: string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  error: string | null;
+  busy: boolean;
+  /** The button's text, and what it says while `busy`. */
+  action: string;
+  busyAction: string;
+  /** Below the button. */
+  footer?: ReactNode;
+  /** The fields. */
   children: ReactNode;
 }) {
+  const hydrated = useHydrated();
   return (
     <main className="login-page">
       {/* Until the page's script runs, the browser would send the form by
-          itself, putting the password in the address: the button inside waits
-          (useHydrated), and method="post" keeps it out of the address even then. */}
+          itself, putting the password in the address: the button waits, and
+          method="post" keeps it out of the address even then. */}
       <form className="login-card" method="post" onSubmit={onSubmit}>
         <QuickSwitches className="card-switches" />
         <div className="brand login-brand">
@@ -25,6 +35,11 @@ export function SignInCard({ eyebrow, title, description, onSubmit, children }: 
         <h1>{title}</h1>
         <p className="page-description">{description}</p>
         {children}
+        {error && <p className="form-error" role="alert">{error}</p>}
+        <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
+          {busy ? busyAction : action}
+        </button>
+        {footer}
       </form>
     </main>
   );
