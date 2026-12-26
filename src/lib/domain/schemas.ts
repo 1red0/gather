@@ -99,6 +99,9 @@ export const memberCreateSchema = z.strictObject({
   existing_account: z.boolean().default(false),
 });
 
+/** A new account in no wedding, made by the master account; the server makes its first password. */
+export const accountCreateSchema = z.strictObject({ username: z.string().max(256) });
+
 const weddingName = requiredText.max(80);
 export const weddingCreateSchema = z.strictObject({ name: weddingName, date: optionalDate });
 export type WeddingInput = z.infer<typeof weddingCreateSchema>;

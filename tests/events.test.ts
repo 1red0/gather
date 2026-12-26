@@ -520,6 +520,7 @@ describe("backups", () => {
       // Copied as `pnpm db:backup` does: the source is only read, not migrated.
       await copyAllData(old, await getDb(), getDialect());
     });
+    expect(await (await getDb()).selectFrom("users").select("username").where("master", "=", 1).execute()).toEqual([{ username: "andrei" }]);
     await signInAs("andrei");
     const routes = await r();
     expect((await ok(routes.tasks, "GET")).map((task: { title: string }) => task.title)).toEqual(["Call the band"]);

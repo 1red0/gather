@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798308568-48d0` |
+| Artifact version | `1798309985-e252` |
 | Synced on | 2026-12-26 |
-| Direction | repo → artifact (FormField and Members: the sign-in card, now with sign-up) |
-| App code it describes | branch `feature/sign-up` (`SignInCard.tsx`, `SignUpForm.tsx`) |
+| Direction | repo → artifact (Weddings, Members and Sidebar: the master account) |
+| App code it describes | branch `feature/master-account` (`Accounts.tsx`, `Weddings.tsx`) |
 
 Update this table every time you sync, in either direction.
 

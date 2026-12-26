@@ -48,7 +48,7 @@ export function SignUpForm() {
       footer={
         <>
           <p className="login-other">{t("Already have an account?")} <Link href="/login">{t("Sign in")}</Link></p>
-          <p className="login-note">{t("Gather keeps your username, your password in a form nobody can read, and what you add to your weddings.")}</p>
+          <p className="login-note">{t("Gather keeps your username, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.")}</p>
         </>
       }
     >

@@ -710,7 +710,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .member-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .member-name strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .member-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
-.member-name .is-expired { color: var(--danger); }
+.member-name .is-expired, .wedding-name .is-expired { color: var(--danger); }
 .member-receipts { display: grid; gap: 8px; }
 .member-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 /* Weddings: like Members, one row each, its buttons at the end. */

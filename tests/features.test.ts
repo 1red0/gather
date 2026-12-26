@@ -433,7 +433,7 @@ describe("backups", () => {
       const db = await getDb();
       await copyAllData(db, backup, "sqlite");
       const counts = await countRows(backup);
-      expect(counts).toMatchObject({ users: 1, guests: 2, tasks: 1 });
+      expect(counts).toMatchObject({ users: 2, guests: 2, tasks: 1 });
       expect(counts.audit_log).toBeGreaterThan(0);
       const copied = await backup.selectFrom("guests").selectAll().orderBy("id").execute();
       expect(copied[0].partner_id).toBe(copied[1].id);

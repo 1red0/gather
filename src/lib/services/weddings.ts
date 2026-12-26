@@ -20,7 +20,8 @@ import { everyCopy, weddingFolder } from "./wedding-files";
  *
  * Whoever makes a wedding owns it (`events.created_by`) until they hand it over:
  * the owner is always one of its admins (services/members.ts keeps it so), and
- * only they can delete it.
+ * only they can delete it. The master account can do all of this in every
+ * wedding, without being part of it.
  */
 
 type Executor = Kysely<Database>;
@@ -31,12 +32,13 @@ function me(): number {
   return userId;
 }
 
-/** The signed-in person's weddings, in the order they joined them. */
+/** The signed-in person's weddings, in the order they joined them; for the master account, all the others after those. */
 export async function listWeddings(db: Executor): Promise<Wedding[]> {
   const userId = me();
+  const { master = false } = currentActor();
   const rows = await acrossEvents(db)
-    .selectFrom("event_members")
-    .innerJoin("events", "events.id", "event_members.event_id")
+    .selectFrom("events")
+    .leftJoin("event_members", (join) => join.onRef("event_members.event_id", "=", "events.id").on("event_members.user_id", "=", userId))
     .leftJoin("users", "users.id", "events.created_by")
     .select((eb) => [
       "events.id",
@@ -46,21 +48,19 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
       "users.username as owner",
       eb.selectFrom("event_details").select("event_date").whereRef("event_details.event_id", "=", "events.id").orderBy("event_details.id").limit(1).as("date"),
     ])
-    .where("event_members.user_id", "=", userId)
+    .$if(!master, (query) => query.where("event_members.id", "is not", null))
+    .orderBy((eb) => eb.case().when("event_members.id", "is", null).then(1).else(0).end())
     .orderBy("event_members.id")
+    .orderBy("events.id")
     .execute();
-  return rows.map(({ id, name, date, role, owner, created_by }) => ({
-    id,
-    name,
-    date,
-    role,
-    mine: created_by === userId,
-    owner,
-    can_delete: created_by === userId || (created_by === null && role === "admin"),
-  }));
+  return rows.map(({ id, name, date, role: given, owner, created_by }) => {
+    const role = master || given === null ? "admin" : given;
+    const mine = created_by === userId;
+    return { id, name, date, role, mine, member: given !== null, owner, can_delete: master || mine || (created_by === null && role === "admin") };
+  });
 }
 
-/** One of the person's weddings; "not found" for anybody else's. */
+/** One of listWeddings(); "not found" for anybody else's. */
 async function findWedding(db: Executor, id: number): Promise<Wedding> {
   const wedding = (await listWeddings(db)).find((other) => other.id === id);
   if (!wedding) throw new HttpError(404, "Wedding not found");
@@ -72,7 +72,7 @@ const opened = async (db: DB, id: number): Promise<OpenedWedding> => {
   return { id, palette: await runAs({ ...currentActor(), eventId: id }, () => getPalette(db)) };
 };
 
-/** Opens one of the person's weddings in this browser. */
+/** Opens one of listWeddings() in this browser. */
 export async function openWedding(db: DB, id: number): Promise<OpenedWedding> {
   await findWedding(db, id);
   return opened(db, id);
@@ -103,6 +103,7 @@ export async function leaveWedding(db: DB, id: number): Promise<{ ok: true }> {
   const userId = me();
   await db.transaction().execute(async (trx) => {
     const wedding = await findWedding(trx, id);
+    if (!wedding.member) throw new HttpError(409, "You aren't a member of this wedding");
     if (wedding.mine) throw new HttpError(409, "This wedding is yours: hand it over to another member before you leave it");
     if (wedding.role === "admin") {
       const other = await trx.selectFrom("event_members").select("id").where("event_id", "=", id).where("role", "=", "admin").where("user_id", "!=", userId).executeTakeFirst();

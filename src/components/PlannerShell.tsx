@@ -63,6 +63,9 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
 /** Its link is the wedding's name above the menu. */
 const buildWeddings = (): NavItem => ({ href: "/weddings", label: t("Weddings"), icon: "rings", anyWedding: true });
 
+/** Reached from the Weddings page, by the master account; not in the menu. */
+const buildAccounts = (): NavItem => ({ href: "/accounts", label: t("All accounts"), icon: "members", anyWedding: true });
+
 /** The bottom bar on phones: short labels for the pages used most. */
 const buildTabs = (): NavItem[] => [
   { href: "/dashboard", label: t("Dashboard"), icon: "dashboard" },
@@ -75,9 +78,11 @@ interface Account {
   username: string;
   role: UserRole;
   receipts: ReceiptAccess;
+  /** The master account. */
+  master?: true;
   /** The open one; null when they are in none. */
   wedding: { id: number; name: string } | null;
-  /** How many they are in. */
+  /** How many they can open. */
   weddings: number;
 }
 
@@ -87,11 +92,13 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   const [navigation] = useState(buildNavigation);
   const [tabs] = useState(buildTabs);
   const [weddings] = useState(buildWeddings);
-  const current = [weddings, ...navigation.flatMap((group) => group.items)].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const [accounts] = useState(buildAccounts);
+  const current = [weddings, accounts, ...navigation.flatMap((group) => group.items)].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   const [user, setUser] = useState<Account | null>(null);
   const username = user?.username ?? null;
   const readOnly = user?.role === "viewer";
   const isAdmin = user?.role === "admin";
+  const isMaster = Boolean(user?.master);
   const wedding = user?.wedding ?? null;
   // Someone who left (or deleted) their only wedding: just their account, and making a new one.
   const noWedding = user !== null && !wedding;
@@ -150,7 +157,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
     .filter((group) => group.items.length);
 
   return (
-    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} receipts={user?.receipts ?? "none"} username={username} wedding={wedding} reloadAccount={loadAccount}>
+    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} isMaster={isMaster} receipts={user?.receipts ?? "none"} username={username} wedding={wedding} reloadAccount={loadAccount}>
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
@@ -207,7 +214,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
               <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
               <span className="user-name">
                 {username ?? "…"}
-                {readOnly && !noWedding && <small className="user-role">{t("View only")}</small>}
+                {isMaster ? <small className="user-role">{t("Master")}</small> : readOnly && !noWedding && <small className="user-role">{t("View only")}</small>}
               </span>
               <button className="sign-out" type="button" onClick={signOut}>
                 {t("Sign out")}

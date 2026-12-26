@@ -9,7 +9,7 @@ import { receiptsOf } from "@/lib/domain/members";
 import { HttpError } from "@/lib/errors";
 
 import { SECURE_COOKIES, SESSION_COOKIE } from "./cookie";
-import { mustChange, type PublicUser } from "./users";
+import { claimMaster, mustChange, type PublicUser } from "./users";
 
 /*
  * Sessions: the browser holds a random 256-bit token in an HttpOnly cookie;
@@ -36,13 +36,14 @@ function cookieOptions(expiresAt: number) {
   };
 }
 
-/** Starts a session, with this wedding open (without one, the wedding they joined first). */
+/** Starts a session, with this wedding open (without one, the wedding they joined first). On a server with no master account, it becomes theirs. */
 export async function createSession(db: DB, userId: number, eventId: number | null = null): Promise<{ token: string; expiresAt: number }> {
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   const expiresAt = now + SESSION_TTL_MS;
   await db.deleteFrom("sessions").where("expires_at", "<", now).execute();
   await db.insertInto("sessions").values({ id: hashToken(token), user_id: userId, created_at: now, expires_at: expiresAt, event_id: eventId }).execute();
+  await claimMaster(db, userId);
   return { token, expiresAt };
 }
 
@@ -57,6 +58,8 @@ export interface OpenEvent {
 /** A signed-in user; `event` is null while they are in no wedding. */
 export interface SessionUser extends PublicUser {
   event: OpenEvent | null;
+  /** The master account: admin of every wedding, part of it or not. */
+  master?: true;
 }
 
 /** The user for a session token, or null if the session is unknown or expired. */
@@ -71,7 +74,7 @@ export async function getSessionUser(
     .leftJoin("events", "events.id", "event_members.event_id")
     // All of them: a preview whose database lacks the newest column of an account must still let people in.
     .selectAll("users")
-    .select(["sessions.id as sessionId", "sessions.expires_at"])
+    .select(["sessions.id as sessionId", "sessions.expires_at", "sessions.event_id as openId"])
     .select(["event_members.event_id", "events.name as eventName", "event_members.role as eventRole", "event_members.receipts as eventReceipts"])
     .where("sessions.id", "=", hashToken(token))
     // The wedding this session has open or, when there is none (any more), the first one they joined.
@@ -94,11 +97,19 @@ export async function getSessionUser(
     await db.updateTable("sessions").set({ expires_at: expiresAt }).where("id", "=", row.sessionId).execute();
   }
   const { event_id: id, eventName: name, eventRole: role } = row;
+  if (row.master) return { id: row.id, username: row.username, event: await masterEvent(db, row.openId ?? id), master: true, ...mustChange(row), expiresAt, renewed };
   const event = id === null || name === null || role === null ? null : { id, name, role, receipts: receiptsOf({ role, receipts: row.eventReceipts ?? "none" }) };
   return { id: row.id, username: row.username, event, ...mustChange(row), expiresAt, renewed };
 }
 
-/** Opens a wedding in the current session. The caller checks that the user is part of it. */
+/** The wedding the master account has open: any there is, as its admin. */
+async function masterEvent(db: DB, eventId: number | null): Promise<OpenEvent | null> {
+  if (eventId === null) return null;
+  const event = await db.selectFrom("events").select(["id", "name"]).where("id", "=", eventId).executeTakeFirst();
+  return event ? { ...event, role: "admin", receipts: "manage" } : null;
+}
+
+/** Opens a wedding in the current session. The caller checks that the user may open it. */
 export async function openInSession(db: DB, eventId: number): Promise<void> {
   const token = await readSessionToken();
   if (token) await db.updateTable("sessions").set({ event_id: eventId }).where("id", "=", hashToken(token)).execute();
@@ -130,12 +141,12 @@ export async function requireUser(): Promise<SessionUser> {
   const user = token ? await getSessionUser(await getDb(), token) : null;
   if (!user) throw new HttpError(401, "Authentication required");
   if (token && user.renewed) await setSessionCookie(token, user.expiresAt);
-  const { id, username, event } = user;
-  return { id, username, event, ...(user.must_change_password && { must_change_password: true }) };
+  const { id, username, event, master } = user;
+  return { id, username, event, ...(master && { master }), ...(user.must_change_password && { must_change_password: true }) };
 }
 
 /** Who the database and the history see for a signed-in user (see runAs()), in the wedding they have open. Throws 403 when there is none. */
-export function actorFor({ id, username, event }: SessionUser): Actor {
+export function actorFor({ id, username, event, master }: SessionUser): Actor {
   if (!event) throw new HttpError(403, NO_EVENT_MESSAGE);
-  return { userId: id, name: username, readOnly: event.role === "viewer", admin: event.role === "admin", receipts: event.receipts, eventId: event.id };
+  return { userId: id, name: username, readOnly: event.role === "viewer", admin: event.role === "admin", receipts: event.receipts, eventId: event.id, ...(master && { master }) };
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
@@ -22,10 +23,10 @@ function enter({ palette }: OpenedWedding) {
   window.location.assign("/dashboard");
 }
 
-/** The person's weddings: the ones they made and the ones shared with them; one of them is open. */
+/** The person's weddings: the ones they made and the ones shared with them, and for the master account all the others; one of them is open. */
 export function Weddings() {
   const showToast = useToast();
-  const { username, wedding: open, reloadAccount } = usePlanner();
+  const { username, isMaster, wedding: open, reloadAccount } = usePlanner();
   const [weddings, setWeddings] = useState<Wedding[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<{ about: "new" } | { about: "rename" | "leave" | "delete"; wedding: Wedding } | null>(null);
@@ -71,6 +72,12 @@ export function Weddings() {
 
   async function leave(wedding: Wedding) {
     await api(`/api/v1/weddings/${wedding.id}/leave`, { method: "POST" });
+    if (isMaster) {
+      // Still theirs to open, with the others.
+      setWeddings((current) => current && current.map((other) => (other.id === wedding.id ? { ...other, member: false } : other)));
+      setAsking(null);
+      return showToast(t("You left {name}.", { name: wedding.name }));
+    }
     gone(wedding, t("You left {name}.", { name: wedding.name }));
   }
 
@@ -84,16 +91,16 @@ export function Weddings() {
               <div className="wedding-name">
                 <strong>{wedding.name}</strong>
                 {wedding.id === open?.id && <span className="status-pill is-open">{t("Open now")}</span>}
-                {!wedding.mine && <span className="tag">{t(ROLE_NAME[wedding.role])}</span>}
+                {wedding.member && !wedding.mine && <span className="tag">{t(ROLE_NAME[wedding.role])}</span>}
                 <small>
                   {[wedding.date ? formatDate(wedding.date) : t("No date yet"), !wedding.mine && wedding.owner && t("Owner: {name}", { name: wedding.owner })].filter(Boolean).join(" · ")}
                 </small>
               </div>
               <div className="wedding-actions">
                 {wedding.role === "admin" && <button className="action-button" type="button" onClick={() => setAsking({ about: "rename", wedding })}>{t("Rename")}</button>}
-                {!wedding.mine && <button className="action-button" type="button" onClick={() => setAsking({ about: "leave", wedding })}>{t("Leave")}</button>}
+                {wedding.member && !wedding.mine && <button className="action-button" type="button" onClick={() => setAsking({ about: "leave", wedding })}>{t("Leave")}</button>}
                 {wedding.can_delete && <button className="action-button delete" type="button" onClick={() => setAsking({ about: "delete", wedding })}>{t("Delete")}</button>}
-                {open && wedding.id !== open.id && <button className="button button-secondary" type="button" disabled={busy} onClick={() => openIt(wedding)}>{t("Open")}</button>}
+                {wedding.id !== open?.id && <button className="button button-secondary" type="button" disabled={busy} onClick={() => openIt(wedding)}>{t("Open")}</button>}
               </div>
             </li>
           ))}
@@ -109,9 +116,12 @@ export function Weddings() {
           <h1 id="weddings-title">{t("Weddings")}</h1>
           <p className="page-description">{t("Each wedding has its own guests, budget, colours and members.")}</p>
         </div>
-        <button className="button button-primary" type="button" onClick={() => setAsking({ about: "new" })}>
-          <span aria-hidden="true">+</span> {t("New wedding")}
-        </button>
+        <div className="heading-actions">
+          {isMaster && <Link className="button button-secondary" href="/accounts">{t("All accounts")}</Link>}
+          <button className="button button-primary" type="button" onClick={() => setAsking({ about: "new" })}>
+            <span aria-hidden="true">+</span> {t("New wedding")}
+          </button>
+        </div>
       </div>
       {weddings === null || username === null ? (
         <Loading />
@@ -123,7 +133,8 @@ export function Weddings() {
       ) : (
         <div className="wedding-lists">
           {list(t("My events"), weddings.filter((wedding) => wedding.mine), "my-weddings")}
-          {list(t("Shared with me"), weddings.filter((wedding) => !wedding.mine), "shared-weddings")}
+          {list(t("Shared with me"), weddings.filter((wedding) => wedding.member && !wedding.mine), "shared-weddings")}
+          {list(t("All the others"), weddings.filter((wedding) => !wedding.member), "other-weddings")}
         </div>
       )}
       {asking?.about === "new" && <NewWeddingDialog onClose={() => setAsking(null)} />}
@@ -131,7 +142,11 @@ export function Weddings() {
       {asking?.about === "leave" && (
         <ConfirmDialog
           title={t("Leave {name}?", { name: asking.wedding.name })}
-          text={t("You no longer see this wedding. To come back, one of its admins has to add you again. What you changed in the plan stays.")}
+          text={
+            isMaster
+              ? t("You are no longer one of its members. As the master account you can still open it.")
+              : t("You no longer see this wedding. To come back, one of its admins has to add you again. What you changed in the plan stays.")
+          }
           action={t("Leave")}
           danger
           onConfirm={() => leave(asking.wedding)}

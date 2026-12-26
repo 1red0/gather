@@ -176,7 +176,8 @@ again since.
 
 An account can be a member of more than one wedding, with a role of its own in
 each. Every wedding has its own guests, vendors, history, colours and members,
-and nobody sees anything of a wedding they aren't a member of.
+and nobody but the [master account](#master-account) sees anything of a wedding
+they aren't a member of.
 
 The open wedding's name is at the top of the menu and leads to the Weddings page,
 which lists the ones you made ("My events") and the ones you were added to
@@ -232,6 +233,25 @@ To hand the wedding over, its owner uses "Hand over the wedding" next to a
 member who has already chosen their own password. The whole plan, the members and
 the RSVP links stay as they are. The new owner becomes an admin, and only they can
 hand it back; the one before stays an admin and can leave from the Weddings page.
+
+### Master account
+
+One account manages everything, whichever wedding it belongs to and without being
+a member of any. For it:
+
+- the Weddings page also lists all the other weddings; it can open, change, rename,
+  hand over and delete each of them, as an admin with access to all receipts;
+- the "All accounts" button there leads to a page with everyone who can sign in and
+  the weddings they are in. It can make accounts, replace anyone's password with a
+  temporary one, and delete accounts. The weddings of a deleted account stay.
+
+What it changes in a wedding is in that wedding's history under its name. It isn't
+among a wedding's members unless it was added. No admin can replace its password or
+delete it.
+
+The admin of a server that had accounts before this existed is its master account.
+On a new server it is the first person to sign in. `pnpm user:master <name>` gives
+the role to another account; it can't be left with nobody.
 
 ### Settings
 
@@ -318,8 +338,9 @@ new accounts join it.
 | `pnpm user:role <name> admin\|editor\|viewer` | Change what an existing account may do. |
 | `pnpm user:receipts <name> none\|see\|manage` | Choose whether an account sees the receipts and photos of expenses, or can also add and remove them. View-only accounts can only see them; admins always do both. |
 | `pnpm user:owner <name>` | Hand the wedding over to one of its members, when its owner can't do it from the Members page. |
+| `pnpm user:master <name>` | Make this the [master account](#master-account), in place of the one there is. |
 | `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout. To change your own password while signed in, use the Settings page. |
-| `pnpm user:remove <name>` | Delete an account and its sessions. |
+| `pnpm user:remove <name>` | Delete an account and its sessions. The master account can't be deleted. |
 | `pnpm user:list` | List accounts, their role, their last sign-in, and whether they are locked. |
 
 Passwords are never stored. When a password is set, the app stores only a
@@ -346,8 +367,9 @@ without one.
    and connect it to the Production environment. Each wedding's files are in a
    folder of their own (`weddings/<id>-<time it was made>/`), deleted with it.
 4. Deploy. The tables are created on the first request.
-5. Create your account in the production database, from your machine. It is the
-   admin and adds everyone else from the app:
+5. Create your account in the production database, from your machine, then sign in
+   before anyone else does: that makes it the master account. It is also the admin
+   of the first wedding and adds everyone else from the app:
 
    ```bash
    DATABASE_URL="<the Neon connection string>" pnpm user:add <your-name>
@@ -397,7 +419,7 @@ cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
 they answer 401. `POST /api/auth/sign-up` (the same fields) makes an account,
 in no wedding yet, and signs it in. `POST /api/auth/logout` ends the session and
 `GET /api/auth/me` returns the signed-in user, with the `wedding` they have open
-(`{ id, name }`, null when they are in none), how many `weddings` they are in, and
+(`{ id, name }`, null when they are in none), how many `weddings` they can open, `master` (true, only for the master account), and
 their `role` and `receipts` (`none`, `see` or `manage`: what they may do with the
 files of expenses) in the open one.
 Every other endpoint is about the open wedding. A request may name the one it is
@@ -417,7 +439,8 @@ then). Errors look like
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. |
-| Weddings | `GET /weddings` (yours, with `mine`, `role`, `owner`, `date`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
+| Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
+| Accounts | The master account only (403 otherwise). `GET /accounts` (with their `weddings`), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. |
 | Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. `POST /members/{id}/owner` hands the wedding over (its owner only) and answers with the members. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |

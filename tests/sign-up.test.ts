@@ -6,7 +6,7 @@ import { SIGN_UP_RULE } from "@/lib/auth/throttle";
 import { getDb } from "@/lib/db";
 import { proxy } from "@/proxy";
 
-import { TEST_USER, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
+import { MASTER_USERNAME, TEST_USER, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
 
 const r = async () => ({
   signUp: (await import("@/app/api/auth/sign-up/route")) as Routes,
@@ -54,7 +54,7 @@ describe("signing up", () => {
     expect(await signUp({ username: "ana maria", password: "short" })).toEqual({ status: 422, body: { detail: "Username must be 3-64 characters: letters, digits, dot, dash or underscore" } });
     expect((await signUp({ ...ANA, password: "short" })).status).toBe(422);
     expect((await signUp({ ...ANA, role: "admin" })).status).toBe(422);
-    expect(await (await getDb()).selectFrom("users").select("id").execute()).toEqual([]);
+    expect(await (await getDb()).selectFrom("users").select("id").where("username", "!=", MASTER_USERNAME).execute()).toEqual([]);
   });
 
   it("slows down many tries from one network", async () => {

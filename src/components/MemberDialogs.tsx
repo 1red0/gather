@@ -3,8 +3,8 @@
 import { useRef, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
-import { EXISTING_ACCOUNT_MESSAGE, receiptsOf, type AddedMember, type Member, type MemberPassword } from "@/lib/domain/members";
-import { t, tServer } from "@/lib/i18n";
+import { EXISTING_ACCOUNT_MESSAGE, receiptsOf, type AddedMember, type Member } from "@/lib/domain/members";
+import { locale, t, tServer } from "@/lib/i18n";
 
 import { copyText } from "./RsvpLinkDialog";
 import { SmallDialog } from "./SmallDialog";
@@ -112,13 +112,13 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
 }
 
 /** The one time a temporary password shows, in a message ready to send. */
-export function PasswordDialog({ member, password, onClose }: MemberPassword & { onClose: () => void }) {
+export function PasswordDialog({ username, password, onClose }: { username: string; password: string; onClose: () => void }) {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
   const canShare = typeof navigator.share === "function";
   const message = [
     t("Your account for our wedding plan: {url}", { url: window.location.origin }),
-    t("Username: {username}", { username: member.username }),
+    t("Username: {username}", { username }),
     t("Temporary password: {password}", { password }),
     t("You choose your own password when you sign in. This one works for 30 days."),
   ].join("\n");
@@ -133,7 +133,7 @@ export function PasswordDialog({ member, password, onClose }: MemberPassword & {
 
   return (
     // Not closed by a tap outside until it was copied: the password is gone after that.
-    <SmallDialog title={t("Password for {name}", { name: member.username })} isDirty={() => !copied} onClose={onClose}>
+    <SmallDialog title={t("Password for {name}", { name: username })} isDirty={() => !copied} onClose={onClose}>
       {() => (
         <>
           <p>{t("Send this message to them now: the password can't be shown again.")}</p>
@@ -148,4 +148,13 @@ export function PasswordDialog({ member, password, onClose }: MemberPassword & {
       )}
     </SmallDialog>
   );
+}
+
+/** Under the name of someone who still uses a temporary password. */
+export function PasswordNote({ expiresAt }: { expiresAt: number | null }) {
+  // The page is open for minutes; the moment it loaded is close enough.
+  const [now] = useState(() => Date.now());
+  if (expiresAt === null) return null;
+  if (expiresAt <= now) return <small className="is-expired">{t("Temporary password expired")}</small>;
+  return <small>{t("Temporary password, works until {date}", { date: new Date(expiresAt).toLocaleDateString(locale()) })}</small>;
 }
