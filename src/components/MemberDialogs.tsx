@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
-import { receiptsOf, type Member, type MemberPassword } from "@/lib/domain/members";
+import { EXISTING_ACCOUNT_MESSAGE, receiptsOf, type AddedMember, type Member, type MemberPassword } from "@/lib/domain/members";
 import { t, tServer } from "@/lib/i18n";
 
 import { copyText } from "./RsvpLinkDialog";
@@ -53,11 +53,14 @@ export function AccessFields({ role, receipts, roleLocked, roleHint, disabled, o
   );
 }
 
-export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: MemberPassword) => void; onClose: () => void }) {
+/** A new account or, once the admin says it is the person they mean, someone who has one. */
+export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMember) => void; onClose: () => void }) {
   const [username, setUsername] = useState("");
   const [access, setAccess] = useState<Pick<Member, "role" | "receipts">>({ role: "viewer", receipts: "none" });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  /** The username typed belongs to someone. */
+  const [existing, setExisting] = useState(false);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -65,9 +68,11 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: MemberP
     setSaving(true);
     setError(null);
     try {
-      onAdded(await api<MemberPassword>("/api/v1/members", { method: "POST", body: { username, role: access.role, receipts: receiptsOf(access) } }));
+      onAdded(await api<AddedMember>("/api/v1/members", { method: "POST", body: { username, role: access.role, receipts: receiptsOf(access), existing_account: existing } }));
     } catch (saveError) {
-      setError(tServer((saveError as Error).message));
+      const { message } = saveError as Error;
+      if (message === EXISTING_ACCOUNT_MESSAGE) setExisting(true);
+      else setError(tServer(message));
       setSaving(false);
     }
   }
@@ -78,18 +83,27 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: MemberP
         <form className="member-form" noValidate onSubmit={save}>
           <label className={`form-field${error ? " is-invalid" : ""}`}>
             <span>{t("Username")}</span>
-            <input name="username" value={username} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={error !== null || undefined} onChange={(event) => setUsername(event.target.value)} />
+            <input name="username" value={username} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={error !== null || undefined} onChange={(event) => {
+              setUsername(event.target.value);
+              setExisting(false);
+            }} />
             <small className="field-hint">{t("Lowercase letters, digits, dot, dash or underscore. They sign in with it.")}</small>
           </label>
           <AccessFields
             {...access}
             onChange={(change) => setAccess((current) => ({ ...current, ...change }))}
           />
-          <small className="field-hint">{t("They get a temporary password that you send them. They choose their own when they sign in.")}</small>
+          <div role="status">
+            {existing ? (
+              <p className="inline-notice">{t("{name} already has an account. If this is the person you mean, add them: they keep their password and find this wedding on their Weddings page.", { name: username.trim().toLowerCase() })}</p>
+            ) : (
+              <small className="field-hint">{t("They get a temporary password that you send them. They choose their own when they sign in.")}</small>
+            )}
+          </div>
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
-            <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{t("Add member")}</button>
+            <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{existing ? t("Yes, add them") : t("Add member")}</button>
           </div>
         </form>
       )}

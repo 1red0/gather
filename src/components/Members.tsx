@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
-import type { Member, MemberChange, MemberPassword } from "@/lib/domain/members";
+import type { AddedMember, Member, MemberChange, MemberPassword } from "@/lib/domain/members";
 import { locale, t, tServer } from "@/lib/i18n";
 
 import { Loading } from "./Loading";
@@ -63,6 +63,13 @@ export function Members() {
     setMade(result);
   }
 
+  function added({ member, password }: AddedMember) {
+    if (password !== null) return showPassword({ member, password });
+    put(member);
+    setAdding(false);
+    showToast(t("{name} was added.", { name: member.username }));
+  }
+
   async function remove(member: Member) {
     await api(`/api/v1/members/${member.id}`, { method: "DELETE" });
     setMembers((current) => current && current.filter((other) => other.id !== member.id));
@@ -108,7 +115,7 @@ export function Members() {
                 {!own && (
                   <div className="member-actions">
                     <button className="action-button" type="button" onClick={() => setAsking({ about: "password", member })}>{t("Make a new password")}</button>
-                    {!member.owner && <button className="action-button delete" type="button" onClick={() => setAsking({ about: "remove", member })}>{t("Remove account")}</button>}
+                    {!member.owner && <button className="action-button delete" type="button" onClick={() => setAsking({ about: "remove", member })}>{t("Remove from the wedding")}</button>}
                   </div>
                 )}
               </li>
@@ -116,7 +123,7 @@ export function Members() {
           })}
         </ul>
       )}
-      {adding && <AddMemberDialog onAdded={showPassword} onClose={() => setAdding(false)} />}
+      {adding && <AddMemberDialog onAdded={added} onClose={() => setAdding(false)} />}
       {asking?.about === "password" && (
         <ConfirmDialog
           title={t("New password for {name}", { name: asking.member.username })}
@@ -129,8 +136,8 @@ export function Members() {
       {asking?.about === "remove" && (
         <ConfirmDialog
           title={t("Remove {name}?", { name: asking.member.username })}
-          text={t("They no longer see this wedding. If it is their only one, their account is deleted too. What they changed in the plan stays. This can't be undone.")}
-          action={t("Remove account")}
+          text={t("They no longer see this wedding. An account made for it is deleted too, unless they are in another one. What they changed in the plan stays. This can't be undone.")}
+          action={t("Remove from the wedding")}
           danger
           onConfirm={() => remove(asking.member)}
           onClose={() => setAsking(null)}
