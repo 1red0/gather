@@ -3,6 +3,7 @@ import { PAID_TABLES } from "@/lib/domain/enums";
 import { attachmentSchema } from "@/lib/domain/schemas";
 import { parseEnum, parseId, readJson, respond } from "@/lib/http";
 import { listAttachments, startUpload } from "@/lib/services/attachments";
+import { moveOldFilesOnce } from "@/lib/services/wedding-files";
 
 /** Every receipt, or with `item_table` and `item_id` those of one expense. */
 export function GET(request: Request) {
@@ -11,7 +12,10 @@ export function GET(request: Request) {
     const table = params.get("item_table");
     const id = params.get("item_id");
     const item = table === null && id === null ? undefined : { table: parseEnum(table ?? "", PAID_TABLES, "item_table"), id: parseId(id ?? "", "item_id") };
-    return listAttachments(await getDb(), item);
+    const db = await getDb();
+    const files = await listAttachments(db, item);
+    moveOldFilesOnce(db);
+    return files;
   });
 }
 
