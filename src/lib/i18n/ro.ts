@@ -126,7 +126,35 @@ export const ro: Record<string, string> = {
   "The wedding is now {name}'s.": "Nunta îi aparține acum lui {name}.",
   "The wedding's owner stays its admin": "Proprietarul nunții rămâne administratorul ei",
 
+  // ---- Accounts (the master account) -----------------------------------------
+  "MASTER ACCOUNT": "CONT PRINCIPAL",
+  "Master account": "Cont principal",
+  "All accounts": "Toate conturile",
+  "Everyone who can sign in, in any wedding. To change what someone may do in a wedding, open it and go to Members.":
+    "Toți cei care se pot conecta, din orice nuntă. Ca să schimbi ce poate face cineva într-o nuntă, deschide nunta și mergi la Membri.",
+  "New account": "Cont nou",
+  "In no wedding": "În nicio nuntă",
+  "Only for the master account": "Doar pentru contul principal",
+  "The people in your own wedding are on the Members page.": "Persoanele din nunta ta sunt pe pagina Membri.",
+  "Delete the account": "Șterge contul",
+  "Delete the account {name}?": "Ștergi contul {name}?",
+  "They can no longer sign in and leave every wedding they are in. The weddings stay, also those they own, with what they changed. This can't be undone.":
+    "Nu se mai poate conecta și iese din toate nunțile în care este. Nunțile rămân, și cele ale căror proprietar este, cu tot ce a modificat. Acțiunea nu poate fi anulată.",
+  "The account {name} was deleted.": "Contul {name} a fost șters.",
+  "It starts in no wedding: they make their own, or you add them on a wedding's Members page. They get a temporary password that you send them.":
+    "La început nu este în nicio nuntă: își creează una sau îl adaugi tu din pagina Membri a unei nunți. Primește o parolă temporară pe care i-o trimiți tu.",
+  "Only the master account can manage all accounts": "Doar contul principal poate gestiona toate conturile",
+  "Account not found": "Contul nu a fost găsit",
+  "This username already has an account": "Există deja un cont cu acest utilizator",
+  "This is the master account: only its owner can change its password": "Acesta este contul principal: doar proprietarul lui îi poate schimba parola",
+  "It becomes theirs with everything in it, and they become an admin. The owner before stays an admin.":
+    "Devine a lui, cu tot ce conține, și primește rolul de administrator. Proprietarul de dinainte rămâne administrator.",
+
   // ---- Weddings --------------------------------------------------------------
+  "All the others": "Toate celelalte",
+  "You aren't a member of this wedding": "Nu ești membru al acestei nunți",
+  "You are no longer one of its members. As the master account you can still open it.":
+    "Nu mai ești unul dintre membrii ei. Cu contul principal o poți deschide în continuare.",
   Weddings: "Nunți",
   "Weddings, now open: {name}": "Nunți, acum deschisă: {name}",
   "EVERY PLAN ON ITS OWN": "FIECARE PLAN SEPARAT",

@@ -1,6 +1,6 @@
 import type { Palette, UserRole } from "./enums";
 
-/** A wedding the signed-in person is part of, as the Weddings page lists it. */
+/** A wedding the signed-in person can open, as the Weddings page lists it. */
 export interface Wedding {
   id: number;
   name: string;
@@ -10,9 +10,11 @@ export interface Wedding {
   role: UserRole;
   /** They own it: "My events". The others are "Shared with me". */
   mine: boolean;
+  /** They were added to it or own it; false only for the master account, which sees the others too. */
+  member: boolean;
   /** Who owns it: whoever made it, or was handed it; null when that account is gone. */
   owner: string | null;
-  /** May delete it: its owner or, once that account is gone, any admin. */
+  /** May delete it: its owner, the master account or, once the owner's account is gone, any admin. */
   can_delete: boolean;
 }
 

@@ -20,6 +20,8 @@ export interface Actor {
   readOnly?: boolean;
   /** May manage the wedding's members (services/members.ts). */
   admin?: boolean;
+  /** The master account: manages every wedding, part of it or not, and every account. */
+  master?: boolean;
   /** What they may do with the wedding's receipts; nothing when left out. */
   receipts?: ReceiptAccess;
   /** The wedding this is about: the only one whose data the database gives or changes (db/event-scope.ts). */

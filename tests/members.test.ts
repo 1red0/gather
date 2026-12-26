@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
 import { createUser, TEMP_PASSWORD_MS, temporaryPassword } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 
-import { TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
+import { MASTER_USERNAME, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
 
 const r = async () => ({
   login: (await import("@/app/api/auth/login/route")) as Routes,
@@ -258,6 +258,7 @@ it("the oldest account that can edit becomes the admin", async () => {
   const { buildMigrations } = await import("@/lib/db/migrations");
   const dialect = process.env.TEST_DATABASE_URL ? "postgres" : "sqlite";
   const db = await getDb();
+  await db.deleteFrom("users").where("username", "=", MASTER_USERNAME).execute();
   await createUser(db, "second", OWN);
   await createUser(db, "nasii", OWN, "viewer");
   const migration = buildMigrations(dialect)["2026_12_23_0005_members"];

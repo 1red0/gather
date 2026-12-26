@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
 import type { AddedMember, Member, MemberChange, MemberPassword } from "@/lib/domain/members";
-import { locale, t, tServer } from "@/lib/i18n";
+import { t, tServer } from "@/lib/i18n";
 
 import { Loading } from "./Loading";
-import { AccessFields, AddMemberDialog, PasswordDialog } from "./MemberDialogs";
+import { AccessFields, AddMemberDialog, PasswordDialog, PasswordNote } from "./MemberDialogs";
 import { usePlanner } from "./PlannerContext";
 import { ConfirmDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
@@ -18,7 +18,7 @@ const byName = (a: Member, b: Member) => a.username.localeCompare(b.username);
 /** Everyone with an account and what they may do; each choice is saved at once. Only for admins. */
 export function Members() {
   const showToast = useToast();
-  const { isAdmin, username, reloadAccount } = usePlanner();
+  const { isAdmin, isMaster, username, reloadAccount } = usePlanner();
   const [members, setMembers] = useState<Member[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -83,8 +83,8 @@ export function Members() {
     showToast(t("{name} was removed.", { name: member.username }));
   }
 
-  /** The owner or, once their account is gone, any admin. */
-  const canHandOver = members !== null && !members.some((member) => member.owner && member.username !== username);
+  /** The owner, the master account or, once the owner's account is gone, any admin. */
+  const canHandOver = isMaster || !members?.some((member) => member.owner && member.username !== username);
 
   return (
     <section className="page-content" aria-labelledby="members-title">
@@ -124,7 +124,7 @@ export function Members() {
                 {!own && (
                   <div className="member-actions">
                     <button className="action-button" type="button" onClick={() => setAsking({ about: "password", member })}>{t("Make a new password")}</button>
-                    {canHandOver && <button className="action-button" type="button" onClick={() => setAsking({ about: "owner", member })}>{t("Hand over the wedding")}</button>}
+                    {canHandOver && !member.owner && <button className="action-button" type="button" onClick={() => setAsking({ about: "owner", member })}>{t("Hand over the wedding")}</button>}
                     {!member.owner && <button className="action-button delete" type="button" onClick={() => setAsking({ about: "remove", member })}>{t("Remove from the wedding")}</button>}
                   </div>
                 )}
@@ -146,7 +146,11 @@ export function Members() {
       {asking?.about === "owner" && (
         <ConfirmDialog
           title={t("Hand the wedding over to {name}?", { name: asking.member.username })}
-          text={t("It becomes theirs with everything in it: only they can delete it or hand it over again. You stay an admin, and you can leave it from the Weddings page.")}
+          text={
+            isMaster && !members?.some((member) => member.owner && member.username === username)
+              ? t("It becomes theirs with everything in it, and they become an admin. The owner before stays an admin.")
+              : t("It becomes theirs with everything in it: only they can delete it or hand it over again. You stay an admin, and you can leave it from the Weddings page.")
+          }
           action={t("Hand over")}
           onConfirm={() => handOver(asking.member)}
           onClose={() => setAsking(null)}
@@ -162,15 +166,7 @@ export function Members() {
           onClose={() => setAsking(null)}
         />
       )}
-      {made && <PasswordDialog {...made} onClose={() => setMade(null)} />}
+      {made && <PasswordDialog username={made.member.username} password={made.password} onClose={() => setMade(null)} />}
     </section>
   );
-}
-
-function PasswordNote({ expiresAt }: { expiresAt: number | null }) {
-  // The page is open for minutes; the moment it loaded is close enough.
-  const [now] = useState(() => Date.now());
-  if (expiresAt === null) return null;
-  if (expiresAt <= now) return <small className="is-expired">{t("Temporary password expired")}</small>;
-  return <small>{t("Temporary password, works until {date}", { date: new Date(expiresAt).toLocaleDateString(locale()) })}</small>;
 }

@@ -7,14 +7,15 @@ import { respond } from "@/lib/http";
 export function GET() {
   return respond(
     async () => {
-      const { id, username, event, must_change_password } = await requireUser();
+      const { id, username, event, master, must_change_password } = await requireUser();
       return {
         id,
         username,
         role: event?.role ?? "viewer",
         receipts: event?.receipts ?? "none",
         wedding: event && { id: event.id, name: event.name },
-        weddings: await countEvents(await getDb(), id),
+        weddings: await countEvents(await getDb(), id, master),
+        ...(master && { master }),
         ...(must_change_password && { must_change_password }),
       };
     },

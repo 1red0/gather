@@ -6,6 +6,7 @@ import { PAID_TABLES } from "@/lib/domain/enums";
 
 import type { DialectName } from "./config";
 import { FIRST_EVENT_ID, createFirstEvent } from "./first-event";
+import { chooseMaster } from "./master";
 
 /** Tables that got a private notes column (tasks had one from the start). */
 const NOTE_TABLES = ["guests", "tables", "venues", "attires", "decorations", "entertainments", "photo_videos"] as const;
@@ -922,6 +923,22 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("sessions").dropColumn("event_id").execute();
         await db.schema.dropTable("event_members").execute();
         await db.schema.dropTable("events").execute();
+      },
+    },
+
+    // One account manages every wedding and every account: the admin there was
+    // from the start. Without one, the first person to sign in becomes it.
+    "2026_12_26_0003_master_account": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("users").addColumn("master", "integer", (col) => col.notNull().defaultTo(0)).execute();
+        await sql`CREATE UNIQUE INDEX uq_users_single_master ON users (master) WHERE master = 1`.execute(db);
+        await chooseMaster(db);
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropIndex("uq_users_single_master").execute();
+        await db.schema.alterTable("users").dropColumn("master").execute();
       },
     },
   };

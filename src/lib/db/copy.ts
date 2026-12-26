@@ -4,6 +4,7 @@ import type { DB } from "./index";
 import type { DialectName } from "./config";
 import { acrossEvents } from "./event-scope";
 import { createFirstEvent } from "./first-event";
+import { chooseMaster } from "./master";
 import type { Database } from "./types";
 
 /**
@@ -92,6 +93,8 @@ export async function copyAllData(
       }
       // A source from before there were several weddings: all of it is the first one's.
       if (table === "event_members" && !present.has("events")) await createFirstEvent(trx);
+      // Or from before one account managed them all.
+      if (table === "event_members" && !data.get("users")!.some((user) => "master" in user)) await chooseMaster(trx);
       counts[table] = rows.length;
       log(`  ${table.padEnd(15)} ${rows.length}`);
     }

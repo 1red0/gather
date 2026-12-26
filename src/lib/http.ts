@@ -64,7 +64,7 @@ interface RespondOptions {
 async function signedInActor(anyWedding = false): Promise<Actor> {
   const user = await requireUser();
   if (user.must_change_password) throw new HttpError(403, CHOOSE_PASSWORD_MESSAGE);
-  if (anyWedding) return { userId: user.id, name: user.username };
+  if (anyWedding) return { userId: user.id, name: user.username, ...(user.master && { master: true }) };
   const actor = actorFor(user);
   const shown = (await headers()).get(WEDDING_HEADER);
   if (shown !== null && shown !== String(actor.eventId)) throw new HttpError(409, OTHER_WEDDING_MESSAGE);

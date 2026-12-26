@@ -1,0 +1,214 @@
+/**
+ * The master account: who becomes it, that it reaches every wedding and every
+ * account, and that nobody else does or can get at it.
+ */
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { createUser, deleteUser, setMaster } from "@/lib/auth/users";
+import { getDb } from "@/lib/db";
+import { chooseMaster } from "@/lib/db/master";
+
+import { MASTER_USERNAME, TEST_EVENT_ID, TEST_USER, addWedding, call, signIn, signInAs, type Routes } from "./helpers";
+
+const r = async () => ({
+  accounts: (await import("@/app/api/v1/accounts/route")) as Routes,
+  account: (await import("@/app/api/v1/accounts/[id]/route")) as Routes,
+  password: (await import("@/app/api/v1/accounts/[id]/password/route")) as Routes,
+  weddings: (await import("@/app/api/v1/weddings/route")) as Routes,
+  wedding: (await import("@/app/api/v1/weddings/[id]/route")) as Routes,
+  open: (await import("@/app/api/v1/weddings/[id]/open/route")) as Routes,
+  leave: (await import("@/app/api/v1/weddings/[id]/leave/route")) as Routes,
+  me: (await import("@/app/api/auth/me/route")) as Routes,
+  members: (await import("@/app/api/v1/members/route")) as Routes,
+  member: (await import("@/app/api/v1/members/[id]/route")) as Routes,
+  reset: (await import("@/app/api/v1/members/[id]/password/route")) as Routes,
+  owner: (await import("@/app/api/v1/members/[id]/owner/route")) as Routes,
+  tasks: (await import("@/app/api/v1/tasks/route")) as Routes,
+  files: (await import("@/app/api/v1/attachments/route")) as Routes,
+});
+const at = (id: number, body?: object) => ({ params: { id: String(id) }, body });
+
+async function ok(routes: Routes, method: keyof Routes, options?: Parameters<typeof call>[2]) {
+  const result = await call(routes, method, options);
+  expect(result.status, JSON.stringify(result.body)).toBe(200);
+  return result.body;
+}
+
+const idOf = async (username: string) => (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow()).id;
+const masters = async () => (await (await getDb()).selectFrom("users").select("username").where("master", "=", 1).execute()).map(({ username }) => username);
+const noMaster = async () => (await getDb()).updateTable("users").set({ master: 0 }).execute();
+const join = async (username: string, eventId: number, role: "admin" | "editor" | "viewer") =>
+  (await getDb()).insertInto("event_members").values({ event_id: eventId, user_id: await idOf(username), role, created_at: Date.now() }).execute();
+
+/** The tester, signed in as the master account. */
+async function enterAsMaster() {
+  await setMaster(await getDb(), TEST_USER.username);
+  await signInAs(TEST_USER.username);
+}
+
+beforeEach(signIn);
+
+describe("who it is", () => {
+  it("the first person to sign in while there is none, and nobody after", async () => {
+    const db = await getDb();
+    await createUser(db, "ana", TEST_USER.password, "viewer");
+    expect(await masters()).toEqual([MASTER_USERNAME]);
+    await noMaster();
+    await signInAs("ana");
+    await signInAs(TEST_USER.username);
+    expect(await masters()).toEqual(["ana"]);
+  });
+
+  it("on a server that had accounts, the admin from before there were several weddings, even after handing theirs over", async () => {
+    const db = await getDb();
+    await createUser(db, "ana", TEST_USER.password, "viewer");
+    await createUser(db, "mihai", TEST_USER.password, "admin");
+    await noMaster();
+    await db.updateTable("users").set({ role: "admin" }).where("username", "=", "ana").execute();
+    await chooseMaster(db);
+    expect(await masters()).toEqual(["ana"]);
+
+    // Accounts that never had such a role: the first wedding's first admin.
+    await noMaster();
+    await db.updateTable("users").set({ role: "viewer" }).execute();
+    await chooseMaster(db);
+    expect(await masters()).toEqual([TEST_USER.username]);
+  });
+
+  it("changes only from the command line, and is never left empty by deleting it", async () => {
+    const db = await getDb();
+    await setMaster(db, TEST_USER.username);
+    expect(await masters()).toEqual([TEST_USER.username]);
+    await expect(setMaster(db, "nobody")).rejects.toMatchObject({ status: 404 });
+    await expect(deleteUser(db, TEST_USER.username)).rejects.toMatchObject({ status: 409 });
+    expect(await masters()).toEqual([TEST_USER.username]);
+  });
+});
+
+describe("every wedding", () => {
+  it("is listed, opened, changed and deleted without being part of it", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    await enterAsMaster();
+    expect(await ok(routes.weddings, "GET")).toMatchObject([
+      { id: TEST_EVENT_ID, mine: true, member: true },
+      { id: other, mine: false, member: false, role: "admin", owner: "irina", can_delete: true },
+    ]);
+    await ok(routes.open, "POST", at(other));
+    expect(await ok(routes.me, "GET")).toMatchObject({ master: true, role: "admin", receipts: "manage", weddings: 2, wedding: { id: other } });
+    await ok(routes.tasks, "POST", { body: { title: "From the master account" } });
+    await ok(routes.files, "GET");
+    expect((await call(routes.leave, "POST", at(other))).status).toBe(409);
+    expect(await ok(routes.wedding, "PATCH", at(other, { name: "Irina și Dan" }))).toMatchObject({ name: "Irina și Dan" });
+    // Being there doesn't make it a member.
+    expect((await ok(routes.members, "GET")).map(({ username }: { username: string }) => username)).toEqual(["irina"]);
+    await ok(routes.wedding, "DELETE", at(other, { name: "Irina și Dan" }));
+    expect(await ok(routes.me, "GET")).toMatchObject({ weddings: 1, wedding: { id: TEST_EVENT_ID } });
+  });
+
+  it("is its to manage even where it is a view-only member, and after leaving", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    await join(TEST_USER.username, other, "viewer");
+    await enterAsMaster();
+    await ok(routes.open, "POST", at(other));
+    await ok(routes.tasks, "POST", { body: { title: "Allowed" } });
+    await ok(routes.leave, "POST", at(other));
+    await ok(routes.open, "POST", at(other));
+  });
+
+  it("can be handed to another of its members, whoever owns it", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    await createUser(await getDb(), "dan", TEST_USER.password, "viewer", other);
+    await enterAsMaster();
+    await ok(routes.open, "POST", at(other));
+    // addWedding() gave it to its first member.
+    const members = await ok(routes.owner, "POST", at(await idOf("dan")));
+    expect(members).toMatchObject([{ username: "dan", owner: true, role: "admin" }, { username: "irina", owner: false, role: "admin" }]);
+  });
+
+  it("opens none when there is none open and it is in none, and still lists them", async () => {
+    const routes = await r();
+    await (await getDb()).deleteFrom("event_members").execute();
+    await enterAsMaster();
+    expect(await ok(routes.me, "GET")).toMatchObject({ master: true, wedding: null, weddings: 1 });
+    expect(await ok(routes.weddings, "GET")).toMatchObject([{ id: TEST_EVENT_ID, member: false }]);
+  });
+});
+
+describe("every account", () => {
+  it("is listed with its weddings, made, given a new password and deleted", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    await enterAsMaster();
+    expect(await ok(routes.accounts, "GET")).toMatchObject([
+      { username: "irina", master: false, weddings: [{ id: other, name: "Nunta Irinei", role: "admin", owner: true }] },
+      { username: MASTER_USERNAME, master: false, weddings: [] },
+      { username: TEST_USER.username, master: true, weddings: [{ id: TEST_EVENT_ID }] },
+    ]);
+
+    const made = await ok(routes.accounts, "POST", { body: { username: "Radu" } });
+    expect(made.account).toMatchObject({ username: "radu", weddings: [], temp_password_expires_at: expect.any(Number) });
+    expect((await call(routes.accounts, "POST", { body: { username: "radu" } })).status).toBe(409);
+
+    const irina = await idOf("irina");
+    const { password } = await ok(routes.password, "POST", at(irina));
+    expect(await signInAs("irina", password)).toMatchObject({ must_change_password: true });
+
+    await enterAsMaster();
+    await ok(routes.account, "DELETE", at(irina));
+    expect((await call(routes.account, "DELETE", at(irina))).status).toBe(404);
+    // The wedding outlives its owner.
+    expect(await ok(routes.weddings, "GET")).toMatchObject([{ id: TEST_EVENT_ID }, { id: other, owner: null }]);
+  });
+
+  it("gets a new password on a Members page too, whatever other weddings it opens", async () => {
+    const routes = await r();
+    await addWedding("Nunta Irinei", "irina");
+    await join("irina", TEST_EVENT_ID, "viewer");
+    const irina = await idOf("irina");
+    expect((await call(routes.reset, "POST", at(irina))).status).toBe(409);
+    await enterAsMaster();
+    await ok(routes.reset, "POST", at(irina));
+  });
+
+  it("but its own stays: it can't delete it or replace its password there", async () => {
+    const routes = await r();
+    await enterAsMaster();
+    const own = await idOf(TEST_USER.username);
+    expect((await call(routes.account, "DELETE", at(own))).status).toBe(409);
+    expect((await call(routes.password, "POST", at(own))).status).toBe(409);
+  });
+});
+
+describe("everybody else", () => {
+  it("gets none of it, admins included", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    const irina = await idOf("irina");
+    const refused = [
+      await call(routes.accounts, "GET"),
+      await call(routes.accounts, "POST", { body: { username: "friend" } }),
+      await call(routes.password, "POST", at(irina)),
+      await call(routes.account, "DELETE", at(irina)),
+    ];
+    expect(refused.map(({ status }) => status)).toEqual([403, 403, 403, 403]);
+    expect((await call(routes.open, "POST", at(other))).status).toBe(404);
+    expect(await ok(routes.me, "GET")).not.toHaveProperty("master");
+  });
+
+  it("can't take the master account over by being an admin of its only wedding", async () => {
+    const routes = await r();
+    await createUser(await getDb(), "ana", TEST_USER.password, "admin");
+    const master = await idOf(MASTER_USERNAME);
+    // Made for this wedding, as far as its times tell.
+    await (await getDb()).updateTable("users").set({ created_at: Date.now() + 60_000 }).where("id", "=", master).execute();
+    await join(MASTER_USERNAME, TEST_EVENT_ID, "admin");
+    await signInAs("ana");
+    expect((await call(routes.reset, "POST", at(master))).status).toBe(403);
+    // Out of the wedding, but the account stays.
+    await ok(routes.member, "DELETE", at(master));
+    expect(await masters()).toEqual([MASTER_USERNAME]);
+  });
+});

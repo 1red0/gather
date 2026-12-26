@@ -7,7 +7,7 @@
  * - Replaces `next/headers`: cookies() with an in-memory cookie jar and
  *   headers() with those of the last call(), since the route handlers run
  *   outside a real Next.js request.
- * - Gives every test one empty wedding to work in.
+ * - Gives every test one empty wedding to work in, and a master account.
  * - Makes fetch() fail unless a test stubs it, so no test needs the network.
  */
 import fs from "node:fs";
@@ -16,7 +16,7 @@ import path from "node:path";
 
 import { afterAll, beforeEach, vi } from "vitest";
 
-import { TEST_EVENT_ID, cookieJar, sentHeaders } from "./helpers";
+import { MASTER_USERNAME, TEST_EVENT_ID, cookieJar, sentHeaders } from "./helpers";
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-planner-test-"));
 process.env.ATTACHMENTS_DIR = path.join(tempDir, "attachments");
@@ -79,6 +79,9 @@ beforeEach(async () => {
   // a service directly, not through a route, is about that wedding.
   await db.insertInto("events").values({ id: TEST_EVENT_ID, name: "Nunta", created_by: null, created_at: Date.now() }).execute();
   OUTSIDE_REQUEST.eventId = TEST_EVENT_ID;
+  // And with a master account nobody uses: without one, the first to sign in
+  // would become it and be allowed everything. Tests about it: master.test.ts.
+  await db.insertInto("users").values({ username: MASTER_USERNAME, password_hash: "none", created_at: Date.now(), master: 1 }).execute();
 });
 
 afterAll(async () => {

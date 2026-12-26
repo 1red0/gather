@@ -1,0 +1,21 @@
+import type { UserRole } from "./enums";
+
+/** An account, as the master account's Accounts page shows it. */
+export interface Account {
+  id: number;
+  username: string;
+  /** The master account itself. */
+  master: boolean;
+  created_at: number;
+  last_login_at: number | null;
+  /** While they haven't chosen a password of their own: when the temporary one stops working. */
+  temp_password_expires_at: number | null;
+  /** The weddings they are part of. */
+  weddings: Array<{ id: number; name: string; role: UserRole; owner: boolean }>;
+}
+
+/** An account with its new temporary password: the only time it can be read. */
+export interface AccountPassword {
+  account: Account;
+  password: string;
+}

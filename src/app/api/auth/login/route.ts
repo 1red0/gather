@@ -34,7 +34,7 @@ export function POST(request: Request) {
       await setSessionCookie(token, expiresAt);
       // The wedding's colours come along, so the first page after signing in already has them.
       const palette = member.event ? await runAs(actorFor(member), () => getPalette(db)) : "green";
-      return { ...user, role: member.event?.role ?? "viewer", palette, weddings: await countEvents(db, user.id) };
+      return { ...user, role: member.event?.role ?? "viewer", palette, weddings: await countEvents(db, user.id, member.master) };
     },
     { public: true },
   );

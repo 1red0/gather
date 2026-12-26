@@ -39,6 +39,9 @@ export async function signIn() {
   if (result.status !== 200) throw new Error(`Sign-in failed: ${JSON.stringify(result.body)}`);
 }
 
+/** The master account every test starts with; it can't sign in (see setup.ts). */
+export const MASTER_USERNAME = "master";
+
 /** The wedding every test starts with, like the one a migrated database has (see setup.ts). */
 export const TEST_EVENT_ID = 1;
 

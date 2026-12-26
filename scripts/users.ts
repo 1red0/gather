@@ -15,6 +15,8 @@
  *                                   admins always do both)
  *   pnpm user:owner <username>      hand the wedding over to one of its members, who
  *                                   becomes its owner and an admin
+ *   pnpm user:master <username>     make this the master account, which manages every
+ *                                   wedding and every account, in place of the one there is
  *   pnpm user:passwd <username>     set a new password; signs the user out everywhere
  *   pnpm user:remove <username>     delete a user and their sessions
  *   pnpm user:list                  list users
@@ -30,11 +32,11 @@ import { createDb, migrateToLatest } from "@/lib/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
 import type { ReceiptAccess } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
-import { createUser, deleteUser, listUsers, parseRole, passwordSchema, setOwner, setPassword, setReceiptAccess, setRole } from "@/lib/auth/users";
+import { createUser, deleteUser, listUsers, parseRole, passwordSchema, setMaster, setOwner, setPassword, setReceiptAccess, setRole } from "@/lib/auth/users";
 
 function usage(): never {
   console.error(
-    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:owner|user:remove <username>, pnpm user:role <username> admin|editor|viewer, pnpm user:receipts <username> none|see|manage, or pnpm user:list",
+    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:owner|user:master|user:remove <username>, pnpm user:role <username> admin|editor|viewer, pnpm user:receipts <username> none|see|manage, or pnpm user:list",
   );
   process.exit(1);
 }
@@ -111,6 +113,10 @@ async function main() {
       case "owner":
         await setOwner(db, username);
         console.log(`The wedding now belongs to "${username.toLowerCase()}".`);
+        break;
+      case "master":
+        await setMaster(db, username);
+        console.log(`"${username.toLowerCase()}" is now the master account.`);
         break;
       case "receipts":
         await setReceiptAccess(db, username, roleArg as ReceiptAccess);

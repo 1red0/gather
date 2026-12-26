@@ -13,7 +13,8 @@ import { HttpError } from "@/lib/errors";
  * An account can be in several weddings. An admin decides about their own
  * weddings only: they can't replace a password that opens someone else's too,
  * and removing someone deletes the account only when it was made for this
- * wedding and opens no other.
+ * wedding and opens no other. The master account has none of these limits,
+ * and nobody else's say over it goes further than one wedding.
  */
 
 type Millis = number | string | null;
@@ -31,6 +32,7 @@ const toApi = ({ created_by, ...row }: Row): Member => ({
   temp_password_expires_at: millis(row.temp_password_expires_at),
 });
 
+const MASTER_PASSWORD = "This is the master account: only its owner can change its password";
 const OWNER_STAYS = "The wedding's owner stays its admin";
 
 function requireAdmin(): void {
@@ -62,8 +64,9 @@ async function isElsewhere(db: DB, id: number): Promise<boolean> {
   return Boolean(other);
 }
 
-/** Whether the signed-in admin is one in every wedding an account opens, so its password gives them nothing new. */
+/** Whether the signed-in admin is one in every wedding an account opens (the master account always is), so its password gives them nothing new. */
 async function runsAllTheirs(db: DB, id: number): Promise<boolean> {
+  if (currentActor().master) return true;
   const other = await db
     .selectFrom("event_members")
     .select("id")
@@ -71,6 +74,11 @@ async function runsAllTheirs(db: DB, id: number): Promise<boolean> {
     .where("event_id", "not in", (eb) => eb.selectFrom("event_members as mine").select("mine.event_id").where("mine.user_id", "=", currentActor().userId).where("mine.role", "=", "admin"))
     .executeTakeFirst();
   return !other;
+}
+
+/** Whether this is the master account, whose password would open everything. */
+async function isMaster(db: DB, id: number): Promise<boolean> {
+  return Boolean(await db.selectFrom("users").select("id").where("id", "=", id).where("master", "=", 1).executeTakeFirst());
 }
 
 /** Whether they had the account before they were added here. Those who were members when weddings came, with the first one, didn't. */
@@ -142,14 +150,14 @@ export async function updateMember(db: DB, id: number, change: MemberChange): Pr
 /**
  * Hands the wedding over to another member. The owner before stays an admin
  * and can leave; only the new owner can hand it back. When the owner's account
- * is gone, any admin says who comes next.
+ * is gone, any admin says who comes next; the master account always may.
  */
 export async function handOver(db: DB, id: number): Promise<Member[]> {
   requireAdmin();
-  const { userId } = currentActor();
+  const { userId, master } = currentActor();
   await db.transaction().execute(async (trx) => {
     const next = await findMember(trx, id);
-    if (next.created_by !== null && next.created_by !== userId) throw new HttpError(403, "Only the wedding's owner can hand it over");
+    if (!master && next.created_by !== null && next.created_by !== userId) throw new HttpError(403, "Only the wedding's owner can hand it over");
     if (id === userId) throw new HttpError(409, "Choose someone else to hand the wedding over to");
     if (next.temp_password_expires_at !== null) throw new HttpError(409, "They have to sign in and choose their own password first");
     await giveWedding(trx, currentEventId(), id);
@@ -162,6 +170,7 @@ export async function resetMemberPassword(db: DB, id: number): Promise<MemberPas
   requireAdmin();
   if (id === currentActor().userId) throw new HttpError(409, "Change your own password in Settings");
   const { username } = await findMember(db, id);
+  if (await isMaster(db, id)) throw new HttpError(403, MASTER_PASSWORD);
   if (!(await runsAllTheirs(db, id))) throw new HttpError(409, "This account also opens a wedding you don't manage, so you can't replace its password");
   const password = temporaryPassword();
   await setPassword(db, username, password, Date.now() + TEMP_PASSWORD_MS);
@@ -174,7 +183,7 @@ export async function removeMember(db: DB, id: number): Promise<{ ok: true }> {
   if (id === currentActor().userId) throw new HttpError(409, "You can't remove your own account");
   if (isOwner(await findMember(db, id))) throw new HttpError(409, OWNER_STAYS);
   await db.transaction().execute(async (trx) => {
-    if ((await isElsewhere(trx, id)) || (await hadAccount(trx, id))) {
+    if ((await isMaster(trx, id)) || (await isElsewhere(trx, id)) || (await hadAccount(trx, id))) {
       await trx.deleteFrom("event_members").where("user_id", "=", id).where("event_id", "=", currentEventId()).execute();
     } else {
       await trx.deleteFrom("users").where("id", "=", id).execute();
