@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { ro } from "./helpers";
+import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
 import { E2E_USER } from "./user";
 
 // These tests start signed out.
@@ -59,4 +59,34 @@ test("what was typed before the page's script ran is what gets sent", async ({ p
 
   await page.getByRole("button", { name: ro("Sign in") }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("someone new makes an account and their first wedding", async ({ page }, testInfo) => {
+  const username = `e2e-nou-${testInfo.project.name}-${testInfo.retry}`;
+  await page.goto("/login");
+  await page.getByRole("link", { name: ro("Create an account") }).click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  await expectNoHorizontalScroll(page);
+
+  // The sign-in form the link was on stays in the page, hidden.
+  const form = page.locator("form").filter({ visible: true });
+  await form.getByLabel(ro("Username")).fill(E2E_USER.username);
+  await form.locator('input[name="password"]').fill("a password of my own");
+  await form.getByLabel(ro("Repeat the password")).fill("something else");
+  const create = page.getByRole("button", { name: ro("Create account") });
+  await create.click();
+  await expect(page.getByText(ro("The two passwords are not the same."))).toBeVisible();
+  await form.getByLabel(ro("Repeat the password")).fill("a password of my own");
+  await create.click();
+  await expect(page.getByText(ro("This username is taken. Choose another one."))).toBeVisible();
+  await form.getByLabel(ro("Username")).fill(username);
+  await create.click();
+
+  await expect(page).toHaveURL(/\/weddings$/);
+  await page.getByRole("button", { name: ro("New wedding") }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(ro("Name")).fill(uniqueName(testInfo, "Nunta"));
+  await dialog.getByRole("button", { name: ro("Create") }).click();
+  await expect(page).toHaveURL(/\/dashboard$/);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });

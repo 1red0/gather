@@ -191,7 +191,8 @@ over to another member. The owner always stays one of its admins, and only they
 can delete it, by typing its name: its whole plan, receipts and
 history go for everyone, for good, and its RSVP links stop working. The others can
 leave it. (If the owner's account is deleted, any of its admins can delete the
-wedding or say who it belongs to.) An account that isn't in any wedding can still sign in and make one.
+wedding or say who it belongs to.) An account that isn't in any wedding, like one just made on the
+sign-up page, can still sign in and make one.
 
 ### Members
 
@@ -210,7 +211,7 @@ three roles, and an admin can give any of them:
 Editors and viewers can also be allowed to see receipts, and editors to add and
 remove them; both are off until an admin turns them on.
 
-Someone who already has an account, because they are in another wedding, is added
+Someone who already has an account, because they signed up or are in another wedding, is added
 by their username too: the app says the account exists and asks if it is the
 person you mean. They keep their password, and the wedding shows up on their
 Weddings page. If their password is still a temporary one, they have to sign in and
@@ -219,7 +220,8 @@ choose their own before someone else's wedding can add them.
 Removing someone deletes the account that was made for this wedding, unless they
 are in another one; an account they had before stays, and so does that of someone
 who leaves by themselves. An admin can make a new password only for someone whose
-weddings they all manage.
+weddings they all manage. An account made on the sign-up page belongs to its
+person alone: no admin can replace its password or delete it.
 
 The first account is always an admin. Admins can't change their own role or
 remove themselves, nor the wedding's owner, so there always is one. A new member gets a temporary
@@ -292,10 +294,18 @@ pnpm dev
 
 ## Accounts and sign-in
 
-Every page and API route requires a signed-in user. Only `/login`,
-`/api/auth/*` and `/api/health` are public. There is no public sign-up page:
-the first account is created from the command line and becomes the admin, who
-adds everyone else on the Members page. The commands below do the same against
+Every page and API route requires a signed-in user. Only `/login`, `/sign-up`,
+`/api/auth/*`, `/api/health` and guests' RSVP links are public.
+
+Anyone can make an account at `/sign-up`, linked from the sign-in page, with a
+username and a password. It starts in no wedding and sees nobody's plan: they
+make a wedding of their own, or give their username to an admin who adds them.
+One network address gets 10 tries in 15 minutes. Accounts have no email address,
+so a forgotten password is replaced with `pnpm user:passwd`.
+
+The first wedding's first account is created from the command line and becomes its
+admin, who can also make accounts for others on the Members page. The commands
+below do the same against
 whatever database `DATABASE_URL` points to (your local file, or production on
 Vercel), for instance when the only admin has forgotten their password. Roles and the
 receipts permission set or listed this way are those of the oldest wedding, and
@@ -318,8 +328,8 @@ random 256-bit session token. It is kept in an `HttpOnly`, `SameSite=Lax`
 cookie (also `Secure` and `__Host-` prefixed in production), and the database
 keeps only its SHA-256. Sessions last 30 days and are extended while the app is
 in use. After 5 wrong passwords an account is locked for 15 minutes. Unknown
-usernames get the same answer as wrong passwords, so the error reveals
-nothing about which accounts exist.
+usernames get the same answer as wrong passwords, so signing in reveals
+nothing about which accounts exist; signing up has to say when a username is taken.
 
 ## Deploy to Vercel
 
@@ -383,7 +393,8 @@ Vercel deploys to production only when a release PR is merged (`.github/scripts/
 
 All endpoints are under `/api/v1` and exchange JSON. They require the session
 cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
-they answer 401. `POST /api/auth/logout` ends the session and
+they answer 401. `POST /api/auth/sign-up` (the same fields) makes an account,
+in no wedding yet, and signs it in. `POST /api/auth/logout` ends the session and
 `GET /api/auth/me` returns the signed-in user, with the `wedding` they have open
 (`{ id, name }`, null when they are in none), how many `weddings` they are in, and
 their `role` and `receipts` (`none`, `see` or `manage`: what they may do with the

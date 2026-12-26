@@ -207,7 +207,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
               <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
               <span className="user-name">
                 {username ?? "…"}
-                {readOnly && <small className="user-role">{t("View only")}</small>}
+                {readOnly && !noWedding && <small className="user-role">{t("View only")}</small>}
               </span>
               <button className="sign-out" type="button" onClick={signOut}>
                 {t("Sign out")}

@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
 
-import { QuickSwitches } from "./QuickSwitches";
+import { SignInCard } from "./SignInCard";
 import { useHydrated } from "./useHydrated";
 
 /** Where someone who signed in with a temporary password chooses their own; until then the rest of the app is closed to them. */
@@ -45,34 +45,22 @@ export function NewPassword() {
   }
 
   return (
-    <main className="login-page">
-      {/* As on the sign-in form: the button waits for the page's script, and
-          method="post" keeps the passwords out of the address even then. */}
-      <form className="login-card" method="post" onSubmit={save}>
-        <QuickSwitches className="card-switches" />
-        <div className="brand login-brand">
-          <span className="brand-mark" aria-hidden="true">G</span>
-          <span className="brand-name">gather<span>.</span></span>
-        </div>
-        <p className="eyebrow">{t("ONE LAST STEP")}</p>
-        <h1>{t("Choose your password")}</h1>
-        <p className="page-description">{t("Replace the temporary password with one only you know.")}</p>
-        {/* Tells password managers which account to save. */}
-        <input name="username" type="text" autoComplete="username" value={username} readOnly hidden />
-        <label className="form-field">
-          <span>{t("New password")}</span>
-          <input name="new_password" type="password" autoComplete="new-password" required />
-          <small className="field-hint">{t("At least 10 characters.")}</small>
-        </label>
-        <label className="form-field">
-          <span>{t("Repeat the new password")}</span>
-          <input name="repeat_password" type="password" autoComplete="new-password" required />
-        </label>
-        {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
-          {busy ? t("Saving...") : t("Save password")}
-        </button>
-      </form>
-    </main>
+    <SignInCard eyebrow={t("ONE LAST STEP")} title={t("Choose your password")} description={t("Replace the temporary password with one only you know.")} onSubmit={save}>
+      {/* Tells password managers which account to save. */}
+      <input name="username" type="text" autoComplete="username" value={username} readOnly hidden />
+      <label className="form-field">
+        <span>{t("New password")}</span>
+        <input name="new_password" type="password" autoComplete="new-password" required />
+        <small className="field-hint">{t("At least 10 characters.")}</small>
+      </label>
+      <label className="form-field">
+        <span>{t("Repeat the new password")}</span>
+        <input name="repeat_password" type="password" autoComplete="new-password" required />
+      </label>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
+        {busy ? t("Saving...") : t("Save password")}
+      </button>
+    </SignInCard>
   );
 }

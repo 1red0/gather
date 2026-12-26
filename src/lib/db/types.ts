@@ -220,6 +220,8 @@ export interface UsersTable {
   receipts: ColumnType<ReceiptAccess, ReceiptAccess | undefined, ReceiptAccess>;
   /** Set while the password is a temporary one someone else made: when it stops working. Null once the person chose their own. */
   temp_password_expires_at: ColumnType<number | string | null, number | null | undefined, number | null>;
+  /** 1 when the person made the account themselves on the sign-up page: then no wedding's admin may replace its password or delete it. */
+  signed_up: ColumnType<number, 0 | 1 | undefined, 0 | 1>;
 }
 
 export interface SessionsTable {
