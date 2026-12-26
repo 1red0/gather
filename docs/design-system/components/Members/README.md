@@ -6,7 +6,8 @@ Who has an account and what each may do. Only admins see the page (menu, "Cont")
 - Every choice is saved at once, with "Anulează" in the toast. Under the role one 12px `muted` line says what it means.
 - What can't be changed looks locked (`soft` fill, `muted` text): your own role, the role of whoever made the wedding (tagged "A creat nunta", with no remove button), and the receipts of an admin, who always has them all.
 - The name carries a "Tu" `.tag` on your own row. A temporary password still in use is a `muted` line with its last day; an expired one is in `danger`.
-- "Generează o parolă nouă" and "Șterge contul" ask first, in a small dialog (`.link-dialog`, 480px, 20px serif title, two equal buttons), because they can't be undone.
+- "Generează o parolă nouă" and "Scoate din nuntă" ask first, in a small dialog (`.link-dialog`, 480px, 20px serif title, two equal buttons), because they can't be undone.
+- A username that already has an account isn't added at once: the dialog stays open with an `.inline-notice` asking if this is the person you mean, and the primary button becomes "Da, adaugă". No password follows, only a toast. Typing another username takes the notice away.
 - The temporary password is shown once, inside a message ready to send, with "Copiază mesajul" as the primary button; phones that can share also get "Trimite mesajul".
 - On the first sign-in the page to choose a password looks like the sign-in page.
 

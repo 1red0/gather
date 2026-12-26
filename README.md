@@ -209,9 +209,16 @@ three roles, and an admin can give any of them:
 Editors and viewers can also be allowed to see receipts, and editors to add and
 remove them; both are off until an admin turns them on.
 
-A person's account is deleted when an admin removes them from their only wedding
-(not when they leave it themselves). An
-admin can't make a new password for someone who is in another wedding too.
+Someone who already has an account, because they are in another wedding, is added
+by their username too: the app says the account exists and asks if it is the
+person you mean. They keep their password, and the wedding shows up on their
+Weddings page. If their password is still a temporary one, they have to sign in and
+choose their own before someone else's wedding can add them.
+
+Removing someone deletes the account that was made for this wedding, unless they
+are in another one; an account they had before stays, and so does that of someone
+who leaves by themselves. An admin can make a new password only for someone whose
+weddings they all manage.
 
 The first account is always an admin. Admins can't change their own role or
 remove themselves, nor whoever made the wedding, so there always is one. A new member gets a temporary
@@ -392,7 +399,7 @@ then). Errors look like
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. |
 | Weddings | `GET /weddings` (yours, with `mine`, `role`, `owner`, `date`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; whoever made it). |
-| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. |
+| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |

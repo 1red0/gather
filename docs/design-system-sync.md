@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798302530-d38f` |
+| Artifact version | `1798304192-790e` |
 | Synced on | 2026-12-26 |
-| Direction | repo → artifact (Weddings page, the open wedding in Sidebar, the owner in Members, a switch icon) |
-| App code it describes | branch `feature/wedding-switcher` (`globals.css`, `Weddings.tsx`, `PlannerShell.tsx`, `Members.tsx`, `Icons.tsx`) |
+| Direction | repo → artifact (Members: adding someone who already has an account) |
+| App code it describes | branch `feature/add-existing-account` (`globals.css`, `Members.tsx`, `MemberDialogs.tsx`) |
 
 Update this table every time you sync, in either direction.
 

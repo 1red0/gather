@@ -91,11 +91,12 @@ export const memberUpdateSchema = z
   .strictObject({ role: z.enum(USER_ROLES).optional(), receipts: z.enum(RECEIPT_ACCESS).optional() })
   .refine((change) => change.role !== undefined || change.receipts !== undefined, "Nothing to change");
 
-/** Someone new; the server makes their first password. */
+/** Someone new, whose first password the server makes, or someone who has an account. */
 export const memberCreateSchema = z.strictObject({
   username: z.string().max(256),
   role: z.enum(USER_ROLES),
   receipts: z.enum(RECEIPT_ACCESS).default("none"),
+  existing_account: z.boolean().default(false),
 });
 
 const weddingName = requiredText.max(80);

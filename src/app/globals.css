@@ -725,6 +725,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .wedding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .member-form { display: grid; gap: 14px; margin-top: 16px; }
 .member-form .form-error, .link-dialog > p { margin: 0; }
+.member-form .inline-notice { margin: 0; }
 .link-dialog > p { margin-top: 12px; color: var(--muted); font-size: 14px; }
 textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 @media (max-width: 900px) {
