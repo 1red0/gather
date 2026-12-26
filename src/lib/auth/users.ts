@@ -118,6 +118,27 @@ export async function createUser(
   return { id, username: name, role: given };
 }
 
+export const USERNAME_TAKEN = "This username is taken. Choose another one.";
+
+/**
+ * Creates an account for someone who signs up by themselves. It is in no
+ * wedding: they make their own, or are added to someone's.
+ */
+export async function signUp(db: DB, username: string, password: string): Promise<PublicUser> {
+  const name = usernameSchema.parse(username);
+  const password_hash = await hashPassword(passwordSchema.parse(password));
+  const now = Date.now();
+  const created = await db
+    .insertInto("users")
+    .values({ username: name, password_hash, created_at: now, last_login_at: now, role: "viewer", signed_up: 1 })
+    // Also when two people ask for the same username at once.
+    .onConflict((conflict) => conflict.doNothing())
+    .returning("id")
+    .executeTakeFirst();
+  if (!created) throw new HttpError(409, USERNAME_TAKEN);
+  return { id: created.id, username: name };
+}
+
 /**
  * Sets a new password, clears any lockout and signs the user out everywhere.
  * With `expiresAt` it is a temporary one, to be changed at the next sign-in.

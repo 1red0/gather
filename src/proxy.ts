@@ -8,7 +8,7 @@ import { SESSION_COOKIE } from "@/lib/auth/cookie";
  * the session against the database (see `respond()` in src/lib/http.ts), and
  * pages hold no data of their own.
  */
-const PUBLIC_PATHS = new Set(["/login", "/api/auth/login", "/api/auth/logout", "/api/health"]);
+const PUBLIC_PATHS = new Set(["/login", "/sign-up", "/api/auth/login", "/api/auth/sign-up", "/api/auth/logout", "/api/health"]);
 /** Guests' own RSVP pages; the route checks the link's token itself. */
 const PUBLIC_PREFIXES = ["/rsvp/", "/api/rsvp/"];
 

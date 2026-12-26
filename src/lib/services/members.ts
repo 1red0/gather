@@ -13,8 +13,12 @@ import { HttpError } from "@/lib/errors";
  * An account can be in several weddings. An admin decides about their own
  * weddings only: they can't replace a password that opens someone else's too,
  * and removing someone deletes the account only when it was made for this
- * wedding and opens no other. The master account has none of these limits,
- * and nobody else's say over it goes further than one wedding.
+ * wedding and opens no other. An account someone made by signing up is theirs
+ * alone: anyone can make a wedding and add them to it, so being its admin
+ * gives no say over the account.
+ *
+ * The master account may replace any password; its own is out of every other
+ * admin's reach, and it is never deleted from here.
  */
 
 type Millis = number | string | null;
@@ -79,6 +83,11 @@ async function runsAllTheirs(db: DB, id: number): Promise<boolean> {
 /** Whether this is the master account, whose password would open everything. */
 async function isMaster(db: DB, id: number): Promise<boolean> {
   return Boolean(await db.selectFrom("users").select("id").where("id", "=", id).where("master", "=", 1).executeTakeFirst());
+}
+
+/** Whether the person made the account themselves, on the sign-up page. */
+async function isTheirOwn(db: DB, id: number): Promise<boolean> {
+  return Boolean(await db.selectFrom("users").select("id").where("id", "=", id).where("signed_up", "=", 1).executeTakeFirst());
 }
 
 /** Whether they had the account before they were added here. Those who were members when weddings came, with the first one, didn't. */
@@ -171,6 +180,7 @@ export async function resetMemberPassword(db: DB, id: number): Promise<MemberPas
   if (id === currentActor().userId) throw new HttpError(409, "Change your own password in Settings");
   const { username } = await findMember(db, id);
   if (await isMaster(db, id)) throw new HttpError(403, MASTER_PASSWORD);
+  if (!currentActor().master && (await isTheirOwn(db, id))) throw new HttpError(409, "They made this account themselves, so you can't replace its password");
   if (!(await runsAllTheirs(db, id))) throw new HttpError(409, "This account also opens a wedding you don't manage, so you can't replace its password");
   const password = temporaryPassword();
   await setPassword(db, username, password, Date.now() + TEMP_PASSWORD_MS);
@@ -183,7 +193,7 @@ export async function removeMember(db: DB, id: number): Promise<{ ok: true }> {
   if (id === currentActor().userId) throw new HttpError(409, "You can't remove your own account");
   if (isOwner(await findMember(db, id))) throw new HttpError(409, OWNER_STAYS);
   await db.transaction().execute(async (trx) => {
-    if ((await isMaster(trx, id)) || (await isElsewhere(trx, id)) || (await hadAccount(trx, id))) {
+    if ((await isMaster(trx, id)) || (await isTheirOwn(trx, id)) || (await isElsewhere(trx, id)) || (await hadAccount(trx, id))) {
       await trx.deleteFrom("event_members").where("user_id", "=", id).where("event_id", "=", currentEventId()).execute();
     } else {
       await trx.deleteFrom("users").where("id", "=", id).execute();

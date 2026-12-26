@@ -54,7 +54,7 @@ describe("who it is", () => {
     await createUser(db, "ana", TEST_USER.password, "viewer");
     expect(await masters()).toEqual([MASTER_USERNAME]);
     await noMaster();
-    await signInAs("ana");
+    await signInAs("ana"); // Signing up counts too: it signs them in.
     await signInAs(TEST_USER.username);
     expect(await masters()).toEqual(["ana"]);
   });
@@ -170,6 +170,10 @@ describe("every account", () => {
     const irina = await idOf("irina");
     expect((await call(routes.reset, "POST", at(irina))).status).toBe(409);
     await enterAsMaster();
+    await ok(routes.reset, "POST", at(irina));
+
+    // Also when they made the account themselves.
+    await (await getDb()).updateTable("users").set({ signed_up: 1 }).where("id", "=", irina).execute();
     await ok(routes.reset, "POST", at(irina));
   });
 

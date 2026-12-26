@@ -7,6 +7,10 @@ A label above a 44px input, 7px corners, `line-dark` border. Labels are 13px at 
 - Locked (a rule fixes it, or a view-only account): grey `soft` fill, `muted` text, no focus ring, still selectable.
 - Two columns in dialogs (`.form-grid`), one on phones; field text is 16px on phones so iOS Safari doesn't zoom.
 
+## Sign-in card
+
+Signing in, signing up and choosing a password share one card (`.login-card`, 420px, `radius-card`): the RO / EN and theme switches, the logo, eyebrow, title, one line of text, the fields, then a full-width 48px primary button (`.login-submit`). Under it one centred 14px `muted` line with a `link` to the other page (`.login-other`: "Nu ai cont? Creează un cont"), and on the sign-up page a 12px `muted` note on what the app stores (`.login-note`). A mistake shows in one `.form-error` box above the button.
+
 ## Exchange rate
 
 An item's rate is a wide group (`.rate-row`): a select ("Cursul de azi, actualizat zilnic" / "Cursul dintr-o zi aleasă") and, for a chosen day, a date beside it (under it on phones). Below, 12px `muted` (`.rate-value`), the rate it gives: "Curs EUR/RON: 1 EUR = 5.0100 RON · BNR · 2026-12-01". What is left to pay has the same control, with "Același curs ca la preț" first.

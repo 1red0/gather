@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798304938-40fb` |
+| Artifact version | `1798309985-e252` |
 | Synced on | 2026-12-26 |
-| Direction | repo → artifact (Members and Weddings: the owner, and handing a wedding over) |
-| App code it describes | branch `feature/hand-over-wedding` (`Members.tsx`, `Weddings.tsx`) |
+| Direction | repo → artifact (Weddings, Members and Sidebar: the master account) |
+| App code it describes | branch `feature/master-account` (`Accounts.tsx`, `Weddings.tsx`) |
 
 Update this table every time you sync, in either direction.
 
