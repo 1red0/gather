@@ -77,6 +77,7 @@
     "other.svg",
     "paperclip.svg",
     "members.svg",
+    "switch.svg",
     "photo.svg",
     "pin.svg",
     "place-church.svg",
@@ -419,6 +420,12 @@
      "blob": "2b751c6c2fcaaed97d8e25c10f9d39fe",
      "size": 282,
      "type": "image/svg+xml"
+    },
+    "switch.svg": {
+     "name": "switch.svg",
+     "blob": "45cf62c8ac007a6d8e7fb204c37d2918",
+     "size": 208,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -430,8 +437,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-24T10:05:00Z",
-  "via": "GitHub · 1red0/gather (feature/drinks-final-price)",
-  "note": "Drinks price per person in FormField, left to pay in RecordsTable"
+  "at": "2026-12-26T17:00:00Z",
+  "via": "GitHub · 1red0/gather (feature/wedding-switcher)",
+  "note": "Weddings page, the open wedding in the Sidebar, a switch icon"
  }
 }

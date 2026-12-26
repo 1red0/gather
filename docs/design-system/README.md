@@ -1,6 +1,6 @@
 # Gather
 
-Gather is a private web app for planning one wedding: guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm palette (green, unless the couple picks another), readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
+Gather is a private web app for planning a wedding (or several, each kept apart): guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm palette (green, unless the couple picks another), readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
 
 This system is extracted from the app's code (`src/app/globals.css`, the components in `src/components/`, the icons in `Icons.tsx`, `EventInfo.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
 

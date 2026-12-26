@@ -1,6 +1,9 @@
 /** Cookies "held by the browser" during a test; see the next/headers mock in setup.ts. */
 export const cookieJar = new Map<string, string>();
 
+/** The headers of the request being answered; see the next/headers mock in setup.ts. */
+export const sentHeaders = { current: new Headers() };
+
 type Handler = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response>;
 export type Routes = Partial<Record<"GET" | "POST" | "PUT" | "PATCH" | "DELETE", Handler>>;
 
@@ -17,6 +20,7 @@ export async function call(
     headers: { "content-type": "application/json", ...options.headers },
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
+  sentHeaders.current = request.headers;
   const response = await handler(request, { params: Promise.resolve(options.params ?? {}) });
   const isJson = response.headers.get("content-type")?.includes("json") ?? true;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

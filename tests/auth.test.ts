@@ -7,7 +7,7 @@ import { MAX_FAILED_LOGINS, createUser, setPassword } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { config as proxyConfig, proxy } from "@/proxy";
 
-import { TEST_USER, call, cookieJar, signIn, type Routes } from "./helpers";
+import { TEST_EVENT_ID, TEST_USER, call, cookieJar, signIn, type Routes } from "./helpers";
 
 const routes = async () => ({
   login: (await import("@/app/api/auth/login/route")) as Routes,
@@ -49,7 +49,7 @@ describe("sessions", () => {
     await signIn();
     const token = cookieJar.get(SESSION_COOKIE);
     expect(token).toBeTruthy();
-    expect((await call(r.me, "GET")).body).toEqual({ id: expect.any(Number), username: TEST_USER.username, role: "admin", receipts: "manage" });
+    expect((await call(r.me, "GET")).body).toEqual({ id: expect.any(Number), username: TEST_USER.username, role: "admin", receipts: "manage", wedding: { id: TEST_EVENT_ID, name: "Nunta" }, weddings: 1 });
     expect((await call(r.guests, "GET")).status).toBe(200);
 
     // Only a hash of the token is stored.

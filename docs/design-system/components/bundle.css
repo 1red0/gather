@@ -100,9 +100,19 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .member-name .is-expired { color: var(--danger); }
 .member-receipts { display: grid; gap: 8px; }
 .member-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.wedding-lists { display: grid; gap: 28px; max-width: 960px; }
+.wedding-list-title { margin: 0 0 12px; font: 21px var(--font-display); color: var(--ink); }
+.wedding-list { margin: 0; padding: 0; list-style: none; }
+.wedding { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px 22px; }
+.wedding + .wedding { border-top: 1px solid var(--line); }
+.wedding-name { flex: 1 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.wedding-name strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.wedding-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.wedding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 @media (max-width: 900px) {
   .member { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .member-actions { justify-content: flex-start; }
+  .wedding { padding: 16px; }
 }
 .form-field.is-invalid > span { color: var(--danger); }
 .form-field.is-invalid input { border-color: var(--danger-line-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent); }
@@ -216,6 +226,11 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--forest); background: var(--lime); font: 20px var(--font-display); }
 .brand-name { font: 26px var(--font-display); }
 .brand-name span { color: var(--gold); }
+.wedding-link { min-height: 40px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 12px; border: 1px solid color-mix(in srgb, var(--on-forest) 20%, transparent); border-radius: var(--radius-sm); color: var(--on-forest); font-size: 14px; font-weight: 600; text-decoration: none; }
+.wedding-link span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wedding-link:hover { background: color-mix(in srgb, var(--on-forest) 8%, transparent); }
+.wedding-link.active { border-color: transparent; color: var(--forest); background: var(--lime); }
+.wedding-link.active .nav-icon { color: var(--forest-light); }
 .nav-group { display: grid; gap: 2px; }
 .nav-group-title { margin: 0 0 4px; padding: 0 12px; color: var(--sidebar-heading); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .nav-group a { min-height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: var(--radius-sm); color: var(--sidebar-text); font-size: 14px; text-decoration: none; }

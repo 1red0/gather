@@ -98,6 +98,12 @@ export const memberCreateSchema = z.strictObject({
   receipts: z.enum(RECEIPT_ACCESS).default("none"),
 });
 
+const weddingName = requiredText.max(80);
+export const weddingCreateSchema = z.strictObject({ name: weddingName, date: optionalDate });
+export type WeddingInput = z.infer<typeof weddingCreateSchema>;
+/** A wedding's new name, or its name typed again to delete it. */
+export const weddingNameSchema = z.strictObject({ name: weddingName });
+
 /** The currency it is paid in, what has been paid so far, and when the rest is due. */
 const paymentShape = {
   currency: z.enum(CURRENCIES).optional(),

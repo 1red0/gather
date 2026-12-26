@@ -5,8 +5,7 @@
     "deploymentEnabled": {
       "quiet/*": false,
       "dependabot/*": false,
-      "release-please--*": false,
-      "feature/several-weddings": false
+      "release-please--*": false
     }
   }
 }

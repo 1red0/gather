@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
-import { api } from "@/lib/client/api";
+import { api, showsWedding } from "@/lib/client/api";
 import { resource, type ResourceKey } from "@/lib/client/resources";
 import { loadPalette } from "@/lib/client/wedding-palette";
 import type { ReceiptAccess, UserRole } from "@/lib/domain/enums";
@@ -22,6 +22,8 @@ interface NavItem {
   icon: string;
   /** Only shown to admins. */
   adminsOnly?: boolean;
+  /** Works without a wedding too. */
+  anyWedding?: boolean;
 }
 
 const resourceItem = (key: ResourceKey): NavItem => ({ href: `/${key}`, label: resource(key).navLabel, icon: resource(key).icon });
@@ -53,10 +55,13 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
     title: t("Account"),
     items: [
       { href: "/members", label: t("Members"), icon: "members", adminsOnly: true },
-      { href: "/settings", label: t("Settings"), icon: "settings" },
+      { href: "/settings", label: t("Settings"), icon: "settings", anyWedding: true },
     ],
   },
 ];
+
+/** Its link is the wedding's name above the menu. */
+const buildWeddings = (): NavItem => ({ href: "/weddings", label: t("Weddings"), icon: "rings", anyWedding: true });
 
 /** The bottom bar on phones: short labels for the pages used most. */
 const buildTabs = (): NavItem[] => [
@@ -70,6 +75,10 @@ interface Account {
   username: string;
   role: UserRole;
   receipts: ReceiptAccess;
+  /** The open one; null when they are in none. */
+  wedding: { id: number; name: string } | null;
+  /** How many they are in. */
+  weddings: number;
 }
 
 export function PlannerShell({ children }: { children: ReactNode }) {
@@ -77,11 +86,15 @@ export function PlannerShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const [navigation] = useState(buildNavigation);
   const [tabs] = useState(buildTabs);
-  const current = navigation.flatMap((group) => group.items).find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const [weddings] = useState(buildWeddings);
+  const current = [weddings, ...navigation.flatMap((group) => group.items)].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   const [user, setUser] = useState<Account | null>(null);
   const username = user?.username ?? null;
   const readOnly = user?.role === "viewer";
   const isAdmin = user?.role === "admin";
+  const wedding = user?.wedding ?? null;
+  // Someone who left (or deleted) their only wedding: just their account, and making a new one.
+  const noWedding = user !== null && !wedding;
   const [menuOpen, setMenuOpen] = useState(false);
   // Close the phone menu whenever the page changes.
   const [lastPath, setLastPath] = useState(pathname);
@@ -92,12 +105,20 @@ export function PlannerShell({ children }: { children: ReactNode }) {
 
   const loadAccount = useCallback(() => {
     api<Account>("/api/auth/me")
-      .then(setUser)
+      .then((account) => {
+        if (account.wedding) showsWedding(account.wedding.id);
+        setUser(account);
+      })
       .catch(() => {
         // A 401 already redirected to the login page.
       });
   }, []);
   useEffect(loadAccount, [loadAccount]);
+
+  const lost = noWedding && !current?.anyWedding;
+  useEffect(() => {
+    if (lost) router.replace("/weddings");
+  }, [lost, router]);
 
   // This browser shows the colours it saw last; get the wedding's current ones.
   useEffect(() => {
@@ -124,8 +145,12 @@ export function PlannerShell({ children }: { children: ReactNode }) {
     }
   }
 
+  const shownNavigation = navigation
+    .map((group) => ({ ...group, items: group.items.filter((item) => (!item.adminsOnly || isAdmin) && (!noWedding || item.anyWedding)) }))
+    .filter((group) => group.items.length);
+
   return (
-    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} receipts={user?.receipts ?? "none"} username={username} reloadAccount={loadAccount}>
+    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} receipts={user?.receipts ?? "none"} username={username} wedding={wedding} reloadAccount={loadAccount}>
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
@@ -138,7 +163,10 @@ export function PlannerShell({ children }: { children: ReactNode }) {
               <span className="brand-mark" aria-hidden="true">G</span>
               <span className="brand-name">gather<span>.</span></span>
             </Link>
-            <span className="mobile-title">{current?.label}</span>
+            <span className="mobile-title">
+              {current?.label}
+              {wedding && user!.weddings > 1 && <small>{wedding.name}</small>}
+            </span>
           </header>
           <div className="nav-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
 
@@ -147,11 +175,21 @@ export function PlannerShell({ children }: { children: ReactNode }) {
               <span className="brand-mark" aria-hidden="true">G</span>
               <span className="brand-name">gather<span>.</span></span>
             </Link>
+            <Link
+              className={`wedding-link${current === weddings ? " active" : ""}`}
+              href={weddings.href}
+              aria-current={current === weddings ? "page" : undefined}
+              aria-label={wedding ? t("Weddings, now open: {name}", { name: wedding.name }) : t("Weddings")}
+            >
+              <NavIcon name="rings" />
+              <span>{wedding?.name ?? (noWedding ? t("Weddings") : "…")}</span>
+              <NavIcon name="switch" />
+            </Link>
             <nav className="primary-nav">
-              {navigation.map((group) => (
+              {shownNavigation.map((group) => (
                 <div className="nav-group" key={group.title}>
                   <p className="nav-group-title">{group.title}</p>
-                  {group.items.filter((item) => !item.adminsOnly || isAdmin).map((item) => {
+                  {group.items.map((item) => {
                     const active = item === current;
                     return (
                       <Link key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
@@ -181,21 +219,23 @@ export function PlannerShell({ children }: { children: ReactNode }) {
           <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>{children}</main>
 
           {/* Phones: the pages used most, a thumb away; "More" opens the full menu. */}
-          <nav className="tab-bar" aria-label={t("Quick links")}>
-            {tabs.map((item) => {
-              const active = item.href === current?.href;
-              return (
-                <Link key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
-                  <NavIcon name={item.icon} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-            <button type="button" className={menuOpen ? "active" : undefined} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
-              <NavIcon name="menu" />
-              <span>{t("More")}</span>
-            </button>
-          </nav>
+          {!noWedding && (
+            <nav className="tab-bar" aria-label={t("Quick links")}>
+              {tabs.map((item) => {
+                const active = item.href === current?.href;
+                return (
+                  <Link key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
+                    <NavIcon name={item.icon} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+              <button type="button" className={menuOpen ? "active" : undefined} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+                <NavIcon name="menu" />
+                <span>{t("More")}</span>
+              </button>
+            </nav>
+          )}
         </div>
       </ToastProvider>
     </PlannerProvider>

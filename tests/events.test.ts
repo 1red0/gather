@@ -346,14 +346,12 @@ describe("the members of a wedding", () => {
     expect(await (await getDb()).selectFrom("users").select("id").where("username", "=", "ana").execute()).toEqual([]);
   });
 
-  it("without any wedding, an account opens nothing", async () => {
+  it("without any wedding, an account signs in but opens no plan", async () => {
     const routes = await r();
     await (await getDb()).deleteFrom("event_members").where("event_id", "=", TEST_EVENT_ID).execute();
-    for (const route of [routes.me, routes.guests, routes.members]) expect((await call(route, "GET")).status).toBe(403);
-    const login = (await import("@/app/api/auth/login/route")) as Routes;
-    cookieJar.clear();
-    expect((await call(login, "POST", { body: TEST_USER })).status).toBe(403);
-    expect(cookieJar.size).toBe(0);
+    await signInAs(TEST_USER.username);
+    expect(await ok(routes.me, "GET")).toMatchObject({ role: "viewer", receipts: "none", wedding: null });
+    for (const route of [routes.guests, routes.members]) expect((await call(route, "GET")).status).toBe(403);
   });
 
   it("are given access from the command line in the first wedding", async () => {

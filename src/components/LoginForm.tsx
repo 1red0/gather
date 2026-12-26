@@ -36,10 +36,12 @@ export function LoginForm() {
     setBusy(true);
     setError(null);
     try {
-      const { palette, must_change_password: temporary } = await api<{ palette: Palette; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password }, redirectOn401: false });
+      const { palette, weddings, must_change_password: temporary } = await api<{ palette: Palette; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password }, redirectOn401: false });
       showPalette(palette);
       // Full navigation so every page starts with the new session.
-      window.location.assign(temporary ? "/new-password" : safeNext());
+      // With several weddings (or none) they choose first: the page they
+      // came from may have been about another one than the one that opens.
+      window.location.assign(temporary ? "/new-password" : weddings === 1 ? safeNext() : "/weddings");
     } catch (loginError) {
       setError(tServer((loginError as Error).message));
       (form.elements.namedItem("password") as HTMLInputElement).value = "";
