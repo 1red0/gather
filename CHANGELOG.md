@@ -5,6 +5,18 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [1.22.0](https://github.com/1red0/gather/compare/v1.21.0...v1.22.0) (2026-12-26)
+
+
+### Features
+
+* keep each wedding's data and members separate ([#169](https://github.com/1red0/gather/issues/169)) ([9b9819a](https://github.com/1red0/gather/commit/9b9819abe547cc67fef523361b91162cc9f9da5edde9030563b7ec58299ad95e))
+
+
+### Bug fixes
+
+* **deps:** bump the minor-and-patch group with 5 updates ([#168](https://github.com/1red0/gather/issues/168)) ([91ce859](https://github.com/1red0/gather/commit/91ce859405126442e24c37a7c6e7a3c917a11ca6467c90581b095d750e140611))
+
 ## [1.21.0](https://github.com/1red0/gather/compare/v1.20.0...v1.21.0) (2026-12-24)
 
 
