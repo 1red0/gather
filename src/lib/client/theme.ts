@@ -65,8 +65,8 @@ export function showLook(look: Look): void {
   if (look !== shownLook()) saveCookie(LOOK_COOKIE, look);
 }
 
-/** Both at once: the wedding somebody just signed in to or opened, or none yet. */
-export function showAppearance({ palette, look }: { palette: Palette; look: Look } = { palette: "green", look: DEFAULT_LOOK }): void {
+/** Both at once, for the wedding somebody just signed in to or opened. Somebody new has none yet and sees the defaults. */
+export function showAppearance(palette: Palette = "green", look: Look = DEFAULT_LOOK): void {
   showPalette(palette);
   showLook(look);
 }

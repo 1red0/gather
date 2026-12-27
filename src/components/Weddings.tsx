@@ -30,8 +30,8 @@ const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Ed
 const SEARCH_FROM = 8;
 
 /** Full page loads, so nothing of the wedding that was open stays on the screen. */
-function enter(opened: OpenedWedding) {
-  showAppearance(opened);
+function enter({ palette, look }: OpenedWedding) {
+  showAppearance(palette, look);
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/dashboard");
 }

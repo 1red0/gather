@@ -36,7 +36,7 @@ export function LoginForm({ google }: { google: boolean }) {
     if (!linking) setGoogleResult(null);
     try {
       const { palette, look, weddings, must_change_password: temporary } = await api<{ palette: Palette; look: Look; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password, ...(linking && { link_google: true }) }, redirectOn401: false });
-      showAppearance({ palette, look });
+      showAppearance(palette, look);
       // Full navigation so every page starts with the new session.
       window.location.assign(temporary ? withNext("/new-password", readNext()) : destinationAfterSignIn(readNext(), weddings));
     } catch (loginError) {

@@ -35,7 +35,8 @@ export function InviteCard() {
     setBusy(true);
     setError(null);
     try {
-      showAppearance(await api<OpenedWedding>(url, { method: "POST" }));
+      const { palette, look } = await api<OpenedWedding>(url, { method: "POST" });
+      showAppearance(palette, look);
       // A full page load, so nothing of a wedding that was open stays on the screen.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/dashboard");
