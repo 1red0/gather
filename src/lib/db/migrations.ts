@@ -6,6 +6,7 @@ import { PAID_TABLES } from "@/lib/domain/enums";
 
 import type { DialectName } from "./config";
 import { FIRST_EVENT_ID, createFirstEvent } from "./first-event";
+import { forgetGoneGuests } from "./forget-guests";
 import { chooseMaster } from "./master";
 
 /** Tables that got a private notes column (tasks had one from the start). */
@@ -1033,6 +1034,32 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       async down(db: Kysely<any>) {
         await db.schema.alterTable("users").dropColumn("wedding_limit").execute();
       },
+    },
+
+    // The contact in the privacy notice, once the master account changes it.
+    "2026_12_28_app_texts": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema
+          .createTable("app_texts")
+          .addColumn("id", "integer", id)
+          .addColumn("name", "text", (col) => col.notNull().unique())
+          .addColumn("value", "text", (col) => col.notNull())
+          .execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropTable("app_texts").execute();
+      },
+    },
+
+    // Guests deleted before the history learned to forget them. There is no way back from this one.
+    "2026_12_28_forget_deleted_guests": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        for (const event of await db.selectFrom("events").select("id").execute()) await forgetGoneGuests(db, event.id);
+      },
+      async down() {},
     },
   };
 }

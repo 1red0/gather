@@ -408,6 +408,13 @@ export interface AppSettingsTable {
   value: number;
 }
 
+/** Words the master account chose for the whole app (services/contact.ts). */
+export interface AppTextsTable {
+  id: Generated<number>;
+  name: "contact_name" | "contact_email";
+  value: string;
+}
+
 export interface Database {
   guests: GuestsTable;
   tables: TablesTable;
@@ -433,6 +440,7 @@ export interface Database {
   room_features: RoomFeaturesTable;
   exchange_rates: ExchangeRatesTable;
   app_settings: AppSettingsTable;
+  app_texts: AppTextsTable;
 }
 
 export type GuestRow = Selectable<GuestsTable>;

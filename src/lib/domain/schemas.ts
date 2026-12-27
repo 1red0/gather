@@ -127,6 +127,10 @@ export const storageLimitSchema = z.strictObject({ limit_mb: z.int().min(1).max(
 /** How much all the weddings' receipts may take together. */
 export const storageTotalSchema = z.strictObject({ total_mb: z.int().min(1).max(MAX_STORAGE_MB) });
 
+/** Who runs the app and where to write to them, as the privacy notice shows it. */
+export const contactSchema = z.strictObject({ name: optionalText.pipe(z.string().max(120).nullable()), email: z.string().trim().pipe(z.email().max(254)) });
+export type ContactInput = z.infer<typeof contactSchema>;
+
 /** The currency it is paid in, what has been paid so far, and when the rest is due. */
 const paymentShape = {
   currency: z.enum(CURRENCIES).optional(),

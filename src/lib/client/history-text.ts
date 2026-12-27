@@ -1,3 +1,4 @@
+import { ERASED_NAME } from "@/lib/db/forget-guests";
 import { t, tn } from "@/lib/i18n";
 
 import { featureName } from "./room-plan";
@@ -62,6 +63,8 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Added guest (.+) with plus-one (.+)$/, (m) => t("Added guest {a} with plus-one {b}", { a: m[1], b: m[2] })],
   [/^Added guest (.+)$/, (m) => t("Added guest {a}", { a: m[1] })],
   [/^Edited guest (.+)$/, (m) => t("Edited guest {a}", { a: m[1] })],
+  // What is left of a deletion: the guests are erased from the history.
+  [/^Deleted (\d+) guests?$/, (m) => tn(Number(m[1]), "Deleted {n} guest", "Deleted {n} guests")],
   [/^Deleted guest (.+) and plus-one (.+)$/, (m) => t("Deleted guest {a} and plus-one {b}", { a: m[1], b: m[2] })],
   [/^Deleted guest (.+)$/, (m) => t("Deleted guest {a}", { a: m[1] })],
   [/^Paired (.+) with (.+)$/, (m) => t("Paired {a} with {b}", { a: m[1], b: m[2] })],
@@ -134,8 +137,12 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
 ];
 
 export function translateSummary(summary: string): string {
-  if (summary.startsWith("Undid: ")) return `${t("Reverted:")} ${translateSummary(summary.slice(7))}`;
-  if (summary.startsWith("Redid: ")) return `${t("Redid:")} ${translateSummary(summary.slice(7))}`;
+  return inLanguage(summary).replaceAll(ERASED_NAME, t(ERASED_NAME));
+}
+
+function inLanguage(summary: string): string {
+  if (summary.startsWith("Undid: ")) return `${t("Reverted:")} ${inLanguage(summary.slice(7))}`;
+  if (summary.startsWith("Redid: ")) return `${t("Redid:")} ${inLanguage(summary.slice(7))}`;
   for (const [pattern, render] of PATTERNS) {
     const match = pattern.exec(summary);
     if (match) return render(match);

@@ -54,13 +54,28 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 - Schema changes: add a new entry to `buildMigrations()` in `src/lib/db/migrations.ts` and branch on `dialect` only where the DDL differs. Never edit a migration that has already run.
 - Multi-row changes (guest pairing, deletes) run inside `db.transaction()`; throwing an `HttpError` rolls the change back.
 - Update schemas must not use `.default()`. A default would overwrite stored values on PATCH.
-- Every write must be recorded in the change history (`src/lib/audit.ts`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. A new table that holds planning data goes into `AUDITED_TABLES` (audit.ts) and `BACKUP_TABLES` (`src/lib/db/copy.ts`).
+- Every write must be recorded in the change history (`src/lib/audit.ts`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. Guests are the exception: whoever leaves the guest list is erased from the history in the same transaction (`forgetGoneGuests()` in `src/lib/db/forget-guests.ts`), so call it wherever a guest is deleted. A new table that holds planning data goes into `AUDITED_TABLES` (audit.ts) and `BACKUP_TABLES` (`src/lib/db/copy.ts`).
 - Several weddings ("events") share the database. Every table in `AUDITED_TABLES`, and `audit_log`, has an `event_id`, and the Kysely plugin in `src/lib/db/event-scope.ts` adds it to every query and new row from the signed-in user's open wedding (`Actor.eventId`). So services never mention it, and a query without a wedding throws. A new planning table gets the column in its migration (not null, references `events`, indexed; unique rules per `event_id`); `tests/events.test.ts` checks that. Add the new resource to that file's `planWedding()` too.
 - The plugin can't see into raw SQL: never name a planning table inside `` sql`…` ``. `acrossEvents(db)` skips the plugin; use it only for what is about no wedding in particular (finding an RSVP link's wedding, the storage cap, backups), never to answer a request about one.
 - Roles and the receipts permission belong to a membership (`event_members`), not to the account: read them from `currentActor()`. `users.role` and `users.receipts` are no longer used.
 - One account is the master (`users.master`): admin of every wedding, member or not, and the only one that manages all accounts (`src/lib/services/accounts.ts`). Read it from `currentActor().master`, set for every signed-in route. Rules that limit what an admin may do to others' weddings or accounts let it through; nobody else may replace its password or delete it. When there is none, the next person to sign in becomes it (`claimMaster()`), so nothing in the app may leave the server without one.
 - What is about the signed-in person and not the open wedding (listing, making, opening or leaving weddings) passes `{ anyWedding: true }` to `respond()`: it works with no wedding open, and planning tables are out of its reach. Such a service checks the membership itself (`src/lib/services/weddings.ts`). The owner of a wedding (`events.created_by`: whoever made it or was handed it) stays one of its admins.
 - Public routes (RSVP links) pass `{ public: true, actor }` to `respond()` and count bad tokens with `src/lib/auth/throttle.ts`; they must never return phone numbers, gifts or other guests' data. They find the wedding from the link and run the rest inside `runAs({ …, eventId })`.
+
+## Privacy notice
+
+The page at `/privacy` (`src/components/PrivacyNotice.tsx`, Romanian text in `src/lib/i18n/ro.ts`) tells people, as GDPR requires, what the app does with their data. It must always match what the app really does.
+
+- In every task, check whether your change makes it wrong or incomplete. Review the whole notice when a change:
+  - stores, shows, exports or shares something new about a person (guests, members, suppliers), or stops doing so;
+  - changes who can see data, how long it is kept, or how it is deleted, corrected or exported;
+  - adds, drops or moves a service that receives data (hosting, database, file storage, analytics, monitoring, sign-in, email), or changes what is sent to it;
+  - adds or changes a cookie or anything else kept in the browser (`tests/privacy.test.ts` fails on one the notice doesn't name), or needs the visitor's consent;
+  - uses data for a new purpose.
+- Update the notice in the same PR, in both languages, and the `UPDATED` date in the component. Say only what the code does; don't promise what isn't built.
+- Andrei must read and approve every change to its text before it goes live. Start the PR description with "Privacy notice changed: Andrei has to approve the text", quote the old and new sentences in Romanian and English, and tell him when you hand the PR over. Never merge such a PR, or turn on auto-merge, without his approval of that text.
+- When you reviewed it and nothing had to change, say so in one line of the PR description.
+- It isn't legal advice: put any legal question the change raises to Andrei instead of deciding it.
 
 ## Branches, PRs and versions
 

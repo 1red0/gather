@@ -6,7 +6,7 @@ import { DEFAULT_WEDDINGS_PER_ACCOUNT, type OwnWeddingLimit, type UsualWeddingLi
 import { HttpError } from "@/lib/errors";
 
 import { readSetting, saveSetting } from "./app-settings";
-import { contactEmail } from "./storage";
+import { readContact } from "./contact";
 
 /*
  * How many weddings an account may own, since each brings storage of its own.
@@ -51,7 +51,7 @@ export async function checkMayReceive(trx: Executor, userId: number): Promise<vo
 export async function getOwnLimit(db: Executor): Promise<OwnWeddingLimit> {
   const { userId, master } = currentActor();
   if (userId === null) throw new HttpError(401, "Authentication required");
-  const contact_email = contactEmail();
+  const { email: contact_email } = await readContact(db);
   if (master) return { limit: null, contact_email };
   const { wedding_limit } = await db.selectFrom("users").select("wedding_limit").where("id", "=", userId).executeTakeFirstOrThrow();
   return { limit: wedding_limit ?? (await usualLimit(db)), contact_email };

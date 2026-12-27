@@ -10,6 +10,7 @@ import { loadPalette } from "@/lib/client/wedding-palette";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { useCanEdit } from "./PlannerContext";
+import { ConfirmDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
 
@@ -67,6 +68,11 @@ function changes(entry: Entry): string[] {
   return lines;
 }
 
+/** Who deleted guests, and when: the guests themselves are erased. */
+const isErased = (entry: Entry) => entry.after.length === 0;
+/** Taking this back deletes a guest it added, and with them everything the history says about them. */
+const erasesGuest = (entry: Entry) => entry.after.some((after) => after.table === "guests" && after.row && !entry.before.find((before) => before.table === "guests" && before.id === after.id)?.row);
+
 /** Files deleted permanently, by id. */
 const goneFiles = (entries: Entry[]) => new Set(entries.flatMap((entry) => entry.after).filter((snap) => snap.table === "attachments" && !snap.row).map((snap) => snap.id));
 /** Only about files that are gone for good: there is nothing left to undo. */
@@ -84,6 +90,7 @@ export function History() {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [limit, setLimit] = useState(PAGE);
   const [busy, setBusy] = useState<number | null>(null);
+  const [asking, setAsking] = useState<Entry | null>(null);
   const [reloadCount, setReloadCount] = useState(0);
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
@@ -101,7 +108,7 @@ export function History() {
   const isUndo = (entry: Entry) => entry.action === "undo" && !entry.summary.startsWith("Redid: ");
 
   async function undo(entry: Entry) {
-    // No confirmation box: an undo is itself a change that can be undone here.
+    // No confirmation box: an undo is itself a change that can be undone here. Only erasing a guest asks first.
     setBusy(entry.id);
     try {
       await api(`/api/v1/history/${entry.id}/undo`, { method: "POST" });
@@ -122,9 +129,9 @@ export function History() {
     <section className="page-content" aria-labelledby="history-title">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">{t("NOTHING IS LOST")}</p>
+          <p className="eyebrow">{t("EVERY CHANGE")}</p>
           <h1 id="history-title">{t("History")}</h1>
-          <p className="page-description">{t("Every change, who made it, and a way back. Revert works while the records are unchanged since.")}</p>
+          <p className="page-description">{t("Every change, who made it, and a way back. Revert works while the records are unchanged since. Deleted guests are erased from here too.")}</p>
         </div>
       </div>
 
@@ -161,9 +168,9 @@ export function History() {
                     </details>
                   )}
                 </div>
-                {entry.after.some((snap) => snap.table === "attachments" && !snap.row) && <span className="history-final">{t("Irreversible")}</span>}
-                {canEdit && !entry.undone_at && !isFinal(entry, gone) && (
-                  <button className="button button-secondary history-undo" type="button" disabled={busy !== null} onClick={() => undo(entry)}>
+                {(isErased(entry) || entry.after.some((snap) => snap.table === "attachments" && !snap.row)) && <span className="history-final">{t("Irreversible")}</span>}
+                {canEdit && !entry.undone_at && !isErased(entry) && !isFinal(entry, gone) && (
+                  <button className="button button-secondary history-undo" type="button" disabled={busy !== null} onClick={() => (erasesGuest(entry) ? setAsking(entry) : undo(entry))}>
                     {busy === entry.id ? t("Reverting...") : isUndo(entry) ? t("Redo") : t("Revert")}
                   </button>
                 )}
@@ -176,6 +183,19 @@ export function History() {
         <button className="button button-quiet load-more" type="button" onClick={() => setLimit((current) => current + PAGE)}>
           {t("Show older changes")}
         </button>
+      )}
+      {asking && (
+        <ConfirmDialog
+          title={t("Delete the guest this added?")}
+          text={t("Everything about them is erased, from the history too. This can't be undone.")}
+          action={t("Delete permanently")}
+          danger
+          onConfirm={async () => {
+            await undo(asking);
+            setAsking(null);
+          }}
+          onClose={() => setAsking(null)}
+        />
       )}
     </section>
   );

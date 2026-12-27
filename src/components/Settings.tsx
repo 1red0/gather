@@ -12,6 +12,7 @@ import { t, tServer } from "@/lib/i18n";
 import { GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
+import { PrivacyLink } from "./PrivacyLink";
 import { WeddingStoragePanel } from "./Storage";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
@@ -32,7 +33,7 @@ interface SignInMethods {
 /** What each person sets for themselves, view-only accounts included, and the wedding's colours for those who can edit. */
 export function Settings() {
   const canEdit = useCanEdit();
-  const { isAdmin, wedding } = usePlanner();
+  const { isAdmin, isMaster, wedding } = usePlanner();
   const [methods, setMethods] = useState<SignInMethods | null>(null);
 
   useEffect(() => {
@@ -59,6 +60,8 @@ export function Settings() {
         <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
       )}
       {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
+      {isMaster && <AppContact />}
+      <PrivacyLink />
     </section>
   );
 }
@@ -165,6 +168,80 @@ function Email({ email, linked, onSaved }: { email: string | null; linked: boole
         {error && <p className="form-error" role="alert">{error}</p>}
         {!linked && <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : t("Save email")}</button>}
       </form>
+    </section>
+  );
+}
+
+interface Contact {
+  name: string | null;
+  email: string | null;
+}
+
+/** Who runs the app, as everyone reads it in the privacy notice. Only for the master account. */
+function AppContact() {
+  const showToast = useToast();
+  const [contact, setContact] = useState<Contact | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const emailField = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api<Contact>("/api/v1/contact")
+      .then((loaded) => !cancelled && setContact(loaded))
+      .catch((failure) => !cancelled && setError(tServer((failure as Error).message)));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  function refuse(message: string) {
+    setInvalid(true);
+    setError(message);
+    emailField.current?.focus();
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const typed = new FormData(event.currentTarget);
+    const email = String(typed.get("contact_email") ?? "").trim();
+    if (!email) return refuse(t("Fill in the fields marked in red."));
+    setSaving(true);
+    setInvalid(false);
+    setError(null);
+    try {
+      setContact(await api<Contact>("/api/v1/contact", { method: "PUT", body: { name: String(typed.get("contact_name") ?? ""), email } }));
+      showToast(t("Contact saved."));
+    } catch (saveError) {
+      refuse(tServer((saveError as Error).message));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="insight-panel settings-panel" aria-labelledby="contact-title">
+      <div className="panel-heading">
+        <h2 id="contact-title">{t("Contact in the privacy notice")}</h2>
+      </div>
+      {!contact && error && <p className="form-error" role="alert">{error}</p>}
+      {contact && (
+        <form className="settings-form" method="post" noValidate onSubmit={save}>
+          <label className="form-field">
+            <span>{t("Who is responsible for the app")}</span>
+            <input name="contact_name" autoComplete="off" maxLength={120} defaultValue={contact.name ?? ""} />
+            <small className="field-hint">{t("The full name of a person, or a company. The notice has to name someone.")}</small>
+          </label>
+          <label className={`form-field${invalid ? " is-invalid" : ""}`}>
+            <span>{t("Contact email")}</span>
+            <input name="contact_email" type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={254} defaultValue={contact.email ?? ""} ref={emailField} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} />
+            <small className="field-hint">{t("Anyone can read both in the privacy notice. A wedding's admins also see the email when they need more storage.")}</small>
+          </label>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : t("Save contact")}</button>
+        </form>
+      )}
     </section>
   );
 }
