@@ -5,6 +5,7 @@ import type { Database } from "@/lib/db/types";
 import { DEFAULT_WEDDINGS_PER_ACCOUNT, type OwnWeddingLimit, type UsualWeddingLimit } from "@/lib/domain/wedding-limit";
 import { HttpError } from "@/lib/errors";
 
+import { readSetting, saveSetting } from "./app-settings";
 import { contactEmail } from "./storage";
 
 /*
@@ -17,8 +18,7 @@ import { contactEmail } from "./storage";
 type Executor = Kysely<Database>;
 
 async function usualLimit(db: Executor): Promise<number> {
-  const chosen = await db.selectFrom("app_settings").select("value").where("name", "=", "weddings_per_account").executeTakeFirst();
-  return chosen?.value ?? DEFAULT_WEDDINGS_PER_ACCOUNT;
+  return (await readSetting(db, "weddings_per_account")) ?? DEFAULT_WEDDINGS_PER_ACCOUNT;
 }
 
 /** The limit an account is at; null while it may own another wedding. Run it in the transaction that gives it one. */
@@ -68,10 +68,6 @@ export async function getUsualLimit(db: Executor): Promise<UsualWeddingLimit> {
 
 export async function setUsualLimit(db: Executor, value: number): Promise<UsualWeddingLimit> {
   requireMaster();
-  await db
-    .insertInto("app_settings")
-    .values({ name: "weddings_per_account", value })
-    .onConflict((conflict) => conflict.column("name").doUpdateSet({ value }))
-    .execute();
+  await saveSetting(db, "weddings_per_account", value);
   return { limit: value };
 }

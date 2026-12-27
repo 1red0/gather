@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState } from "react";
 
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
 import { foldText } from "@/lib/client/guest-search";
+import { useLoaded, useUndoToast } from "@/lib/client/use-loaded";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
 import { MAX_WEDDINGS_PER_ACCOUNT, type UsualWeddingLimit } from "@/lib/domain/wedding-limit";
-import { t, tn, tServer } from "@/lib/i18n";
+import { t, tn } from "@/lib/i18n";
 
 import { AccountAccessDialog } from "./AccountAccess";
 import { ActionsMenu } from "./ActionsMenu";
@@ -18,6 +19,7 @@ import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
+import { useSaving } from "./useSaving";
 
 const ROLE_NAME: Record<Account["weddings"][number]["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };
 
@@ -27,28 +29,15 @@ const byName = (a: Account, b: Account) => a.username.localeCompare(b.username);
 export function Accounts() {
   const showToast = useToast();
   const { isMaster, username, reloadAccount } = usePlanner();
-  const [accounts, setAccounts] = useState<Account[] | null>(null);
+  const sayUndo = useUndoToast();
+  const [accounts, setAccounts] = useLoaded<Account[]>(isMaster ? "/api/v1/accounts" : null);
+  const [usual, setUsual] = useLoaded<UsualWeddingLimit>(isMaster ? "/api/v1/accounts/limit" : null);
+  const usualLimit = usual?.limit ?? null;
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [asking, setAsking] = useState<{ about: "access" | "password" | "email" | "limit" | "delete"; account: Account } | null>(null);
-  const [usualLimit, setUsualLimit] = useState<number | null>(null);
   const [changingUsual, setChangingUsual] = useState(false);
   const [made, setMade] = useState<AccountPassword | null>(null);
-
-  useEffect(() => {
-    if (!isMaster) return;
-    let cancelled = false;
-    Promise.all([api<Account[]>("/api/v1/accounts"), api<UsualWeddingLimit>("/api/v1/accounts/limit")])
-      .then(([loaded, { limit }]) => {
-        if (cancelled) return;
-        setAccounts(loaded);
-        setUsualLimit(limit);
-      })
-      .catch((error) => !cancelled && showToast(tServer((error as Error).message), true));
-    return () => {
-      cancelled = true;
-    };
-  }, [isMaster, showToast]);
 
   const put = (account: Account) => setAccounts((current) => [...(current ?? []).filter((other) => other.id !== account.id), account].sort(byName));
 
@@ -75,18 +64,7 @@ export function Accounts() {
     if (saved.master) reloadAccount();
   }
 
-  /** Offers to put a saved limit back. */
-  function limitSaved(undo: () => Promise<void>) {
-    const onClick = async () => {
-      try {
-        await undo();
-        showToast(t("Change undone."));
-      } catch (error) {
-        showToast(tServer((error as Error).message), true);
-      }
-    };
-    showToast(t("Limit of weddings changed."), false, { label: t("Undo"), onClick });
-  }
+  const limitSaved = (undo: () => Promise<void>) => sayUndo(t("Limit of weddings changed."), undo);
 
   const putLimit = async (id: number, wedding_limit: number | null) => put(await api<Account>(`/api/v1/accounts/${id}`, { method: "PATCH", body: { wedding_limit } }));
 
@@ -97,7 +75,7 @@ export function Accounts() {
     limitSaved(() => putLimit(id, before));
   }
 
-  const putUsualLimit = async (limit: number) => setUsualLimit((await api<UsualWeddingLimit>("/api/v1/accounts/limit", { method: "PUT", body: { limit } })).limit);
+  const putUsualLimit = async (limit: number) => setUsual(await api<UsualWeddingLimit>("/api/v1/accounts/limit", { method: "PUT", body: { limit } }));
 
   async function saveUsualLimit(limit: number, before: number) {
     await putUsualLimit(limit);
@@ -242,26 +220,15 @@ export function Accounts() {
 
 function NewAccountDialog({ onMade, onClose }: { onMade: (made: AccountPassword) => void; onClose: () => void }) {
   const [username, setUsername] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!username.trim()) return setError(t("Fill in a username."));
-    setSaving(true);
-    setError(null);
-    try {
-      onMade(await api<AccountPassword>("/api/v1/accounts", { method: "POST", body: { username } }));
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-      setSaving(false);
-    }
-  }
+  const { error, saving, submit } = useSaving(async () => {
+    if (!username.trim()) throw new Error(t("Fill in a username."));
+    onMade(await api<AccountPassword>("/api/v1/accounts", { method: "POST", body: { username } }));
+  });
 
   return (
     <SmallDialog title={t("New account")} isDirty={() => saving || username.trim() !== ""} onClose={onClose}>
       {(close) => (
-        <form className="member-form" noValidate onSubmit={save}>
+        <form className="member-form" noValidate onSubmit={submit}>
           <label className={`form-field${error ? " is-invalid" : ""}`}>
             <span>{t("Username")}</span>
             <input name="username" value={username} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={error !== null || undefined} onChange={(event) => setUsername(event.target.value)} />
@@ -282,27 +249,16 @@ function NewAccountDialog({ onMade, onClose }: { onMade: (made: AccountPassword)
 /** Fills in or corrects an account's email; empty removes it. */
 function EmailDialog({ account, onSaved, onClose }: { account: Account; onSaved: (account: Account) => void; onClose: () => void }) {
   const [email, setEmail] = useState(account.email ?? "");
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const typed = email.trim();
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!typed && account.email === null) return setError(t("Fill in an email."));
-    setSaving(true);
-    setError(null);
-    try {
-      onSaved(await api<Account>(`/api/v1/accounts/${account.id}`, { method: "PATCH", body: { email: typed || null } }));
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-      setSaving(false);
-    }
-  }
+  const { error, saving, submit } = useSaving(async () => {
+    if (!typed && account.email === null) throw new Error(t("Fill in an email."));
+    onSaved(await api<Account>(`/api/v1/accounts/${account.id}`, { method: "PATCH", body: { email: typed || null } }));
+  });
 
   return (
     <SmallDialog title={t("Email of {name}", { name: account.username })} isDirty={() => saving || typed !== (account.email ?? "")} onClose={onClose}>
       {(close) => (
-        <form className="member-form" noValidate onSubmit={save}>
+        <form className="member-form" noValidate onSubmit={submit}>
           <label className={`form-field${error ? " is-invalid" : ""}`}>
             <span>{t("Email")}</span>
             <input name="email" type="email" value={email} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={error !== null || undefined} onChange={(event) => setEmail(event.target.value)} />
