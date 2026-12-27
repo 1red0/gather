@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.5.0](https://github.com/1red0/gather/compare/v2.4.0...v2.5.0) (2026-12-27)
+
+
+### Features
+
+* decorate the PDFs with the look picked in Settings ([#208](https://github.com/1red0/gather/issues/208)) ([d688462](https://github.com/1red0/gather/commit/d68846223118d9ba9ea15a6a1d3dbe6160299f535fa7aa3d514351508b24d5a4))
+
 ## [2.4.0](https://github.com/1red0/gather/compare/v2.3.0...v2.4.0) (2026-12-27)
 
 
