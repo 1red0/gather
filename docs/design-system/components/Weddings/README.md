@@ -9,6 +9,7 @@ The weddings a person is part of, reached from the open wedding's name at the to
 - One button per card: "Deschide" (secondary). The open wedding comes first in its group, with a `forest-ink` outline, a green "Deschisă acum" `.status-pill` and "Mergi la plan" as the only primary button in the list.
 - Everything else is in the card's ⋯ menu (see below): "Redenumește" for admins, "Ieși din nuntă" for shared weddings, "Șterge" for its owner.
 - From 8 weddings up a SearchBox finds them by name or owner.
+- The master account sees two things more. Above the groups, an InsightPanel "Spațiu pentru chitanțe" with a `.cost-track` bar and its figures (`.storage-figures`, see InsightPanel): used, remaining, total, given to weddings and left to give, with a secondary "Schimbă totalul". On each card, a 13px `muted` line "Spațiu: 12 MB din 128 MB", and "Schimbă limita de spațiu" in its ⋯ menu. Both open a small dialog with one number field in MB; the hint says the most that can be given, and an `.inline-notice` says what a risky number would mean. Saving offers "Anulează" in the toast.
 - Renaming offers "Anulează" in the toast. Leaving asks first. Deleting can't be undone, so its small dialog asks for the wedding's name, and "Șterge definitiv" stays off until it matches.
 - Opening or creating a wedding loads the app again in its colours, on the dashboard.
 - On phones the cards stack and their button fills the width. With no wedding, an EmptyState says how to get one; the page's "Nuntă nouă" button is the only add button.
@@ -24,4 +25,4 @@ The weddings a person is part of, reached from the open wedding's name at the to
 - "Acces la nunți", first in the menu, opens a small dialog with every wedding and a select each ("Fără acces" or a role), saved at once; the owner's is locked. "Generează o parolă nouă" and "Șterge contul" ask first; the master's own row has none of the three. "Adaugă un email" or "Schimbă emailul" opens a small dialog with one field, on every row without a linked Google account.
 - On phones the weddings go under the name.
 
-Source: `src/components/Weddings.tsx`, `Accounts.tsx`, `AccountAccess.tsx`, `ActionsMenu.tsx`, `MemberDialogs.tsx`, `SmallDialog.tsx`, `PlannerShell.tsx`, `src/app/globals.css` (Weddings, All accounts).
+Source: `src/components/Weddings.tsx`, `Storage.tsx`, `Accounts.tsx`, `AccountAccess.tsx`, `ActionsMenu.tsx`, `MemberDialogs.tsx`, `SmallDialog.tsx`, `PlannerShell.tsx`, `src/app/globals.css` (Weddings, Storage, All accounts).

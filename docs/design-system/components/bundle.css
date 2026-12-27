@@ -226,6 +226,16 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .cost-label strong { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .cost-track { height: 7px; overflow: hidden; border-radius: 10px; background: var(--soft-strong); }
 .cost-track > span { width: var(--bar-width); height: 100%; display: block; border-radius: inherit; background: var(--leaf); }
+/* Storage: how full it is, on the Weddings page (all of it) and in Settings (a wedding's). */
+.cost-track.is-full > span { background: var(--coral); }
+.storage-figures { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 14px 0 0; }
+.storage-figures dt { color: var(--muted); font-size: 13px; }
+.storage-figures dd { margin: 2px 0 0; color: var(--ink); font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.storage-overview > .field-hint, .settings-panel > .storage-figures + .field-hint { display: block; margin: 12px 0 0; }
+.storage-more { margin: 14px 0 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+.storage-more a { color: var(--link); font-weight: 650; }
+.storage-notes { display: grid; gap: 10px; }
+.storage-notes:empty { display: none; }
 .expense-total-panel { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px; border-radius: var(--radius); color: var(--on-forest-soft); background: var(--forest); }
 .expense-total-panel .eyebrow { color: var(--on-forest-accent); }
 .expense-total-panel strong { display: block; color: var(--on-forest); font: 40px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }

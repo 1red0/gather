@@ -7,6 +7,7 @@ import { api } from "@/lib/client/api";
 import { daysUntil, formatDate } from "@/lib/client/format";
 import { foldText } from "@/lib/client/guest-search";
 import { showPalette } from "@/lib/client/theme";
+import { MB, type StorageOverview } from "@/lib/domain/storage";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
 import { t, tn, tServer } from "@/lib/i18n";
 import { paletteColors } from "@/lib/palette";
@@ -16,6 +17,7 @@ import { Loading } from "./Loading";
 import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
+import { StorageLimitDialog, StorageOverviewPanel, StorageTotalDialog, saveStorageLimit, saveStorageTotal, storageSize } from "./Storage";
 import { useToast } from "./Toast";
 
 const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };
@@ -35,9 +37,10 @@ export function Weddings() {
   const showToast = useToast();
   const { username, isMaster, wedding: open, reloadAccount } = usePlanner();
   const [weddings, setWeddings] = useState<Wedding[] | null>(null);
+  const [storage, setStorage] = useState<StorageOverview | null>(null);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
-  const [asking, setAsking] = useState<{ about: "new" } | { about: "rename" | "leave" | "delete"; wedding: Wedding } | null>(null);
+  const [asking, setAsking] = useState<{ about: "new" | "total" } | { about: "rename" | "storage" | "leave" | "delete"; wedding: Wedding } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -48,6 +51,35 @@ export function Weddings() {
       cancelled = true;
     };
   }, [showToast]);
+
+  // Again whenever the list changes: a deleted wedding gives its space back.
+  useEffect(() => {
+    if (!isMaster) return;
+    let cancelled = false;
+    api<StorageOverview>("/api/v1/storage/overview")
+      .then((loaded) => !cancelled && setStorage(loaded))
+      .catch((error) => !cancelled && showToast(tServer((error as Error).message), true));
+    return () => {
+      cancelled = true;
+    };
+  }, [isMaster, weddings?.length, showToast]);
+
+  const limitOf = (id: number) => Math.round((storage?.weddings.find((other) => other.id === id)?.limit ?? 0) / MB);
+
+  /** Saves a limit or the total, in MB, with Undo. */
+  async function saveStorage(save: (mb: number) => Promise<StorageOverview>, mb: number, before: number, message: string) {
+    setStorage(await save(mb));
+    setAsking(null);
+    const undo = async () => {
+      try {
+        setStorage(await save(before));
+        showToast(t("Change undone."));
+      } catch (error) {
+        showToast(tServer((error as Error).message), true);
+      }
+    };
+    showToast(message, false, { label: t("Undo"), onClick: undo });
+  }
 
   async function openIt(wedding: Wedding) {
     setBusy(true);
@@ -91,6 +123,7 @@ export function Weddings() {
 
   const actionsOf = (wedding: Wedding): MenuAction[] => [
     ...(wedding.role === "admin" ? [{ label: t("Rename"), onClick: () => setAsking({ about: "rename", wedding }) }] : []),
+    ...(storage ? [{ label: t("Change the storage limit"), onClick: () => setAsking({ about: "storage", wedding }) }] : []),
     ...(wedding.member && !wedding.mine ? [{ label: t("Leave"), onClick: () => setAsking({ about: "leave", wedding }) }] : []),
     ...(wedding.can_delete ? [{ label: t("Delete"), danger: true, onClick: () => setAsking({ about: "delete", wedding }) }] : []),
   ];
@@ -101,7 +134,7 @@ export function Weddings() {
         <h2 className="wedding-list-title" id={id}>{title}</h2>
         <ul className="wedding-cards">
           {items.map((wedding) => (
-            <WeddingCard key={wedding.id} wedding={wedding} isOpen={wedding.id === open?.id} busy={busy} actions={actionsOf(wedding)} onOpen={() => openIt(wedding)} />
+            <WeddingCard key={wedding.id} wedding={wedding} isOpen={wedding.id === open?.id} busy={busy} storage={storage?.weddings.find(({ id }) => id === wedding.id)} actions={actionsOf(wedding)} onOpen={() => openIt(wedding)} />
           ))}
         </ul>
       </section>
@@ -136,6 +169,7 @@ export function Weddings() {
         </div>
       ) : (
         <div className="wedding-lists">
+          {storage && <StorageOverviewPanel overview={storage} onChange={() => setAsking({ about: "total" })} />}
           {weddings.length >= SEARCH_FROM && <SearchBox label={t("Search weddings")} placeholder={t("Name or owner")} value={search} onChange={setSearch} />}
           {shown.length === 0 && <p className="page-description" role="status">{t("No wedding matches the search.")}</p>}
           {list(t("My events"), shown.filter((wedding) => wedding.mine), "my-weddings")}
@@ -145,6 +179,17 @@ export function Weddings() {
       )}
       {asking?.about === "new" && <NewWeddingDialog onClose={() => setAsking(null)} />}
       {asking?.about === "rename" && <NameDialog wedding={asking.wedding} title={t("Rename the wedding")} action={t("Save")} onSave={(name) => rename(asking.wedding, name)} onClose={() => setAsking(null)} />}
+      {asking?.about === "storage" && storage && (
+        <StorageLimitDialog
+          wedding={asking.wedding}
+          overview={storage}
+          onSave={(mb) => saveStorage((limit) => saveStorageLimit(asking.wedding.id, limit), mb, limitOf(asking.wedding.id), t("Storage limit changed."))}
+          onClose={() => setAsking(null)}
+        />
+      )}
+      {asking?.about === "total" && storage && (
+        <StorageTotalDialog overview={storage} onSave={(mb) => saveStorage(saveStorageTotal, mb, Math.round(storage.total / MB), t("Total storage changed."))} onClose={() => setAsking(null)} />
+      )}
       {asking?.about === "leave" && (
         <ConfirmDialog
           title={t("Leave {name}?", { name: asking.wedding.name })}
@@ -185,7 +230,7 @@ function countdown(date: string): string | null {
 }
 
 /** One wedding: a ribbon in its own colours, its name and day, one button to open it and the rest in a menu. */
-function WeddingCard({ wedding, isOpen, busy, actions, onOpen }: { wedding: Wedding; isOpen: boolean; busy: boolean; actions: MenuAction[]; onOpen: () => void }) {
+function WeddingCard({ wedding, isOpen, busy, storage, actions, onOpen }: { wedding: Wedding; isOpen: boolean; busy: boolean; storage?: StorageOverview["weddings"][number]; actions: MenuAction[]; onOpen: () => void }) {
   const colours = paletteColors(wedding.palette);
   const left = wedding.date && countdown(wedding.date);
   return (
@@ -209,6 +254,7 @@ function WeddingCard({ wedding, isOpen, busy, actions, onOpen }: { wedding: Wedd
           {wedding.member && <span className="tag">{t(ROLE_NAME[wedding.role])}</span>}
         </p>
       )}
+      {storage && <p className="wedding-owner">{t("Storage: {used} of {limit}", { used: storageSize(storage.used), limit: storageSize(storage.limit) })}</p>}
       <div className="wedding-card-foot">
         {isOpen ? (
           <>

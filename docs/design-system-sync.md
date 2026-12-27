@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798370124-316d` |
+| Artifact version | `1798371061-dc96` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Members and Weddings: invite links and access to weddings), on top of Google sign-in and emails (PR 184, merged) |
-| App code it describes | branch `feature/invite-links` (`InviteCard.tsx`, `InviteDialogs.tsx`, `AccountAccess.tsx`) |
+| Direction | repo → artifact (Weddings and InsightPanel: storage for receipts), on top of the invite links (PR 183, merged) |
+| App code it describes | branch `feature/storage-per-wedding` (`Storage.tsx`, `Weddings.tsx`, `Settings.tsx`) |
 
 Update this table every time you sync, in either direction.
 

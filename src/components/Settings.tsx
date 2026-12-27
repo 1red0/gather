@@ -12,6 +12,7 @@ import { t, tServer } from "@/lib/i18n";
 import { GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
+import { WeddingStoragePanel } from "./Storage";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
 import { useHydrated } from "./useHydrated";
@@ -31,6 +32,7 @@ interface SignInMethods {
 /** What each person sets for themselves, view-only accounts included, and the wedding's colours for those who can edit. */
 export function Settings() {
   const canEdit = useCanEdit();
+  const { isAdmin, wedding } = usePlanner();
   const [methods, setMethods] = useState<SignInMethods | null>(null);
 
   useEffect(() => {
@@ -51,6 +53,7 @@ export function Settings() {
       </div>
       <Appearance />
       {canEdit && <WeddingColours />}
+      {isAdmin && wedding && <WeddingStoragePanel />}
       {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
       {methods && (methods.available || methods.linked) && (
         <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
