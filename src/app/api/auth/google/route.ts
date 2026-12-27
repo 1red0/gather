@@ -6,9 +6,10 @@ import { redirectTo, respondWith } from "@/lib/http";
 export function GET(request: Request) {
   return respondWith(
     async () => {
-      if (!googleEnabled()) return redirectTo("/login?google=failed");
+      // Read first: a route that answers without looking at the request is kept from the build.
       const next = pathAfterSignIn(new URL(request.url).searchParams.get("next"));
-      return redirectTo(await startTrip(request, { next, linkTo: null }));
+      if (!googleEnabled()) return redirectTo("/login?google=failed");
+      return redirectTo(await startTrip(request, { next, purpose: "sign-in", userId: null }));
     },
     { public: true },
   );

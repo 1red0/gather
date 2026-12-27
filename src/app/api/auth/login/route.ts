@@ -34,9 +34,12 @@ export function POST(request: Request) {
         throw error;
       }
       if (link_google) {
+        // Whoever made the temporary password knows it too: only a password of their own shows who they are.
+        if (user.must_change_password) throw new HttpError(409, "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings.");
         await linkGoogle(db, user.id, await newGoogleAccount());
-        await clearNewGoogleAccount();
       }
+      // Not left behind for the next person at this browser.
+      await clearNewGoogleAccount();
       const { token, expiresAt } = await createSession(db, user.id);
       const member = (await getSessionUser(db, token))!;
       await setSessionCookie(token, expiresAt);

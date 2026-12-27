@@ -48,6 +48,32 @@ export const ro: Record<string, string> = {
   "Already have an account?": "Ai deja cont?",
   "Gather keeps your username, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.":
     "Gather păstrează numele de utilizator, parola într-o formă pe care nu o poate citi nimeni și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
+  // Sign in with Google
+  or: "sau",
+  "Continue with Google": "Continuă cu Google",
+  "You left Google before finishing. Nothing changed.": "Ai ieșit din Google înainte de final. Nu s-a schimbat nimic.",
+  "Google hasn't verified this account's email address yet. Verify it with Google, then try again.":
+    "Google nu a verificat încă adresa de email a acestui cont. Verific-o la Google, apoi încearcă din nou.",
+  "This Google account can't be linked: it already opens another Gather account, or yours has another one linked.":
+    "Acest cont Google nu poate fi legat: deschide deja alt cont Gather sau al tău are legat altul.",
+  "Signing in with Google didn't work. Try again.": "Conectarea cu Google nu a reușit. Încearcă din nou.",
+  "Link your Google account": "Leagă-ți contul Google",
+  "Sign in with your password once. From then on, your Google account opens your account too.":
+    "Conectează-te o dată cu parola. De atunci înainte, îți deschizi contul și cu Google.",
+  "Sign in and link": "Conectează-te și leagă",
+  "Sign in and link it": "Conectează-te și leagă-l",
+  "Create your account": "Creează-ți contul",
+  "No Gather account is linked to this Google account yet. Choose a username to make one.":
+    "Acest cont Google nu este legat încă de niciun cont Gather. Alege un nume de utilizator ca să creezi unul.",
+  "Google account": "Contul Google",
+  "Gather keeps your username, your Google account's email and number, and what you add to your weddings. Whoever runs the app can open them.":
+    "Gather păstrează numele de utilizator, adresa de email și numărul contului tău Google și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
+  "Go back to the sign-in page to start again.": "Întoarce-te la pagina de autentificare ca să o iei de la capăt.",
+  "Back to sign in": "Înapoi la autentificare",
+  "Your Google sign-in has expired. Continue with Google once more.": "Conectarea cu Google a expirat. Continuă cu Google încă o dată.",
+  "Signing in with Google isn't set up on this server": "Conectarea cu Google nu este activată pe acest server",
+  "This Google account is already linked to another Gather account": "Acest cont Google este legat deja de alt cont Gather",
+  "Your account already has another Google account linked. Unlink that one in Settings first.": "Contul tău are deja legat alt cont Google. Dezleagă-l mai întâi pe acela din Setări.",
   Username: "Utilizator",
   Password: "Parolă",
   "Signing in...": "Se conectează...",
@@ -56,7 +82,21 @@ export const ro: Record<string, string> = {
   Account: "Cont",
   Settings: "Setări",
   "YOUR ACCOUNT": "CONTUL TĂU",
-  "How the app looks, and your password.": "Cum arată aplicația și parola ta.",
+  "How the app looks, and how you sign in.": "Cum arată aplicația și cum te conectezi.",
+  "Sign in with Google": "Conectare cu Google",
+  "Link your Google account to sign in without a password. Your password keeps working too.":
+    "Leagă-ți contul Google ca să te conectezi fără parolă. Parola funcționează în continuare.",
+  "Link Google": "Leagă contul Google",
+  "Unlink Google": "Dezleagă contul Google",
+  "You can sign in with this Google account or with your password.": "Te poți conecta cu acest cont Google sau cu parola.",
+  "This is the only way you sign in. To unlink it, choose a password first.": "Te conectezi doar așa. Ca să îl dezlegi, alege mai întâi o parolă.",
+  "Google account linked. You can sign in with it from now on.": "Contul Google a fost legat. De acum te poți conecta cu el.",
+  "Google account unlinked.": "Contul Google a fost dezlegat.",
+  "Choose a password": "Alege o parolă",
+  "Password saved. Other devices were signed out.": "Parola a fost salvată. Celelalte dispozitive au fost deconectate.",
+  "You can then also sign in with your username, {username}, and this password. Your other devices are signed out.":
+    "Apoi te poți conecta și cu utilizatorul tău, {username}, și această parolă. Celelalte dispozitive sunt deconectate.",
+  "Choose a password first, so you can still sign in": "Alege mai întâi o parolă, ca să te poți conecta în continuare",
   Appearance: "Aspect",
   System: "Sistem",
   Light: "Luminos",

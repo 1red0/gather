@@ -4,16 +4,17 @@ import { clearNewGoogleAccount, newGoogleAccount } from "@/lib/auth/google";
 import { signUpWithGoogle, suggestUsername } from "@/lib/auth/identities";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { usernameSchema } from "@/lib/auth/users";
+import { emailTaken, usernameSchema } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { readJson, respond } from "@/lib/http";
 
-/** The Google account that has just signed in and has no Gather account, with a username to start from. */
+/** The Google account that has just signed in and has no Gather account, with a username to start from. `has_account` when one of ours has its email: then they sign in to that one, and can't make another. */
 export function GET() {
   return respond(
     async () => {
       const { email } = await newGoogleAccount();
-      return { email, username: await suggestUsername(await getDb(), email) };
+      const db = await getDb();
+      return { email, username: await suggestUsername(db, email), has_account: await emailTaken(db, email) };
     },
     { public: true },
   );

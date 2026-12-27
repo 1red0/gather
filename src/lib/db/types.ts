@@ -224,6 +224,12 @@ export interface UsersTable {
   signed_up: ColumnType<number, 0 | 1 | undefined, 0 | 1>;
   /** 1 for the master account, which manages every wedding and every account. There is at most one. */
   master: ColumnType<number, 0 | 1 | undefined, 0 | 1>;
+  /**
+   * Lowercase, and at most one account per email. With a Google account linked it is that one's, which
+   * Google has verified; otherwise what someone typed, so it never lets anyone in. Null for accounts
+   * from before there were emails, until they add one.
+   */
+  email: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 /** Accounts elsewhere that sign someone in here: at most one of each provider per user. */
@@ -233,8 +239,6 @@ export interface UserIdentitiesTable {
   provider: "google";
   /** The provider's own id for the account; unlike the email, it never changes. */
   subject: string;
-  /** The account's email when it was linked, to show which one it is. */
-  email: string;
   linked_at: Millis;
 }
 

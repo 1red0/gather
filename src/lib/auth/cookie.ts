@@ -14,3 +14,6 @@ export const GOOGLE_TRIP_COOKIE = named("gather_google_trip");
 
 /** Holds a Google account that has just signed in and has no Gather account yet. */
 export const GOOGLE_NEW_COOKIE = named("gather_google_new");
+
+/** Says that someone who has no password has just shown Google it's them. */
+export const GOOGLE_CONFIRMED_COOKIE = named("gather_google_confirmed");

@@ -1,5 +1,5 @@
-import { endTrip, isAnswerTo, readGoogleAccount, rememberNewGoogleAccount, type GoogleAccount } from "@/lib/auth/google";
-import { authenticateWithGoogle, linkGoogle } from "@/lib/auth/identities";
+import { clearNewGoogleAccount, endTrip, isAnswerTo, readGoogleAccount, rememberConfirmed, rememberNewGoogleAccount, type GoogleAccount } from "@/lib/auth/google";
+import { authenticateWithGoogle, isLinkedTo, linkGoogle } from "@/lib/auth/identities";
 import { createSession, getSessionUser, requireUser, setSessionCookie } from "@/lib/auth/session";
 import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { countEvents } from "@/lib/auth/users";
@@ -18,7 +18,7 @@ export function GET(request: Request) {
 async function destination(request: Request): Promise<string> {
   const answer = new URL(request.url).searchParams;
   const trip = await endTrip();
-  const back = trip?.linkTo == null ? "/login" : "/settings";
+  const back = trip && trip.purpose !== "sign-in" ? "/settings" : "/login";
   if (!trip || !isAnswerTo(trip, answer.get("state"))) return `${back}?google=failed`;
   if (answer.get("error") === "access_denied") return `${back}?google=cancelled`;
 
@@ -34,7 +34,11 @@ async function destination(request: Request): Promise<string> {
       throw error;
     }
     if (!google) return `${back}?google=unverified`;
-    return trip.linkTo === null ? await signIn(db, google, trip.next) : await link(db, google, trip.linkTo);
+    if (trip.purpose === "sign-in") return await signIn(db, google, trip.next);
+    // Whoever started this in Settings must still be the one signed in here.
+    const { id } = await requireUser();
+    if (id !== trip.userId) return `${back}?google=failed`;
+    return trip.purpose === "link" ? await link(db, google, id) : await confirm(db, google, id);
   } catch (error) {
     if (error instanceof HttpError && error.status === 429) return `${back}?google=busy`;
     console.error("Sign in with Google failed:", error);
@@ -48,6 +52,7 @@ async function signIn(db: DB, google: GoogleAccount, next: string): Promise<stri
     await rememberNewGoogleAccount(google);
     return "/sign-up/google";
   }
+  await clearNewGoogleAccount();
   const { token, expiresAt } = await createSession(db, user.id);
   await setSessionCookie(token, expiresAt);
   if (user.must_change_password) return "/new-password";
@@ -57,8 +62,6 @@ async function signIn(db: DB, google: GoogleAccount, next: string): Promise<stri
 }
 
 async function link(db: DB, google: GoogleAccount, userId: number): Promise<string> {
-  // Whoever started linking must still be the one signed in here.
-  if ((await requireUser()).id !== userId) return "/settings?google=failed";
   try {
     await linkGoogle(db, userId, google);
   } catch (error) {
@@ -66,4 +69,11 @@ async function link(db: DB, google: GoogleAccount, userId: number): Promise<stri
     throw error;
   }
   return "/settings?google=linked";
+}
+
+/** Someone without a password shows it's them, to choose one. */
+async function confirm(db: DB, google: GoogleAccount, userId: number): Promise<string> {
+  if (!(await isLinkedTo(db, userId, google))) return "/settings?google=other";
+  await rememberConfirmed(userId);
+  return "/settings?google=confirmed";
 }

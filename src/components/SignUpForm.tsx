@@ -10,7 +10,7 @@ import { t, tServer } from "@/lib/i18n";
 import { SignInCard } from "./SignInCard";
 
 /** Where anyone makes an account; it opens on the Weddings page, to make the first wedding. */
-export function SignUpForm() {
+export function SignUpForm({ google }: { google: boolean }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -45,6 +45,7 @@ export function SignUpForm() {
       busy={busy}
       action={t("Create account")}
       busyAction={t("Creating the account...")}
+      google={google}
       footer={
         <>
           <p className="login-other">{t("Already have an account?")} <Link href="/login">{t("Sign in")}</Link></p>

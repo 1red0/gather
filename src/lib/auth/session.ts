@@ -58,6 +58,8 @@ export interface OpenEvent {
 /** A signed-in user; `event` is null while they are in no wedding. */
 export interface SessionUser extends PublicUser {
   event: OpenEvent | null;
+  /** Null until they add one. */
+  email: string | null;
   /** The master account: admin of every wedding, part of it or not. */
   master?: true;
 }
@@ -97,9 +99,9 @@ export async function getSessionUser(
     await db.updateTable("sessions").set({ expires_at: expiresAt }).where("id", "=", row.sessionId).execute();
   }
   const { event_id: id, eventName: name, eventRole: role } = row;
-  if (row.master) return { id: row.id, username: row.username, event: await masterEvent(db, row.openId ?? id), master: true, ...mustChange(row), expiresAt, renewed };
+  if (row.master) return { id: row.id, username: row.username, email: row.email ?? null, event: await masterEvent(db, row.openId ?? id), master: true, ...mustChange(row), expiresAt, renewed };
   const event = id === null || name === null || role === null ? null : { id, name, role, receipts: receiptsOf({ role, receipts: row.eventReceipts ?? "none" }) };
-  return { id: row.id, username: row.username, event, ...mustChange(row), expiresAt, renewed };
+  return { id: row.id, username: row.username, email: row.email ?? null, event, ...mustChange(row), expiresAt, renewed };
 }
 
 /** The wedding the master account has open: any there is, as its admin. */
@@ -141,8 +143,8 @@ export async function requireUser(): Promise<SessionUser> {
   const user = token ? await getSessionUser(await getDb(), token) : null;
   if (!user) throw new HttpError(401, "Authentication required");
   if (token && user.renewed) await setSessionCookie(token, user.expiresAt);
-  const { id, username, event, master } = user;
-  return { id, username, event, ...(master && { master }), ...(user.must_change_password && { must_change_password: true }) };
+  const { id, username, email, event, master } = user;
+  return { id, username, email, event, ...(master && { master }), ...(user.must_change_password && { must_change_password: true }) };
 }
 
 /** Who the database and the history see for a signed-in user (see runAs()), in the wedding they have open. Throws 403 when there is none. */

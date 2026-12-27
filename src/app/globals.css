@@ -702,6 +702,8 @@ h1 { font-size: 38px; line-height: 1.1; }
 .settings-form { display: grid; gap: 16px; }
 .settings-form .form-error { margin: 0; }
 .settings-form .button { justify-self: end; }
+.google-account { display: flex; align-items: center; gap: 10px; margin: 0; overflow-wrap: anywhere; font-weight: 650; }
+.google-account span { min-width: 0; }
 
 /* Members: one row per account, its choices saved at once */
 .member-list { max-width: 960px; margin: 0; padding: 0; list-style: none; }
@@ -1421,6 +1423,10 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .login-other { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
 .login-other a { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .login-note { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
+.login-or { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); font-size: 12px; }
+.login-or::before, .login-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.login-google { width: 100%; min-height: 48px; font-size: 15px; }
+.google-mark { width: 18px; height: 18px; flex: none; }
 .login-submit, .rsvp-submit { width: 100%; min-height: 48px; margin-top: 4px; font-size: 15px; }
 .rsvp-choice, .rsvp-menus { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
 .rsvp-menus legend { margin-bottom: 8px; color: var(--text); font-weight: 650; }
@@ -1755,7 +1761,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 /* A button with an icon (the exports) keeps its label: the spinner takes the
    icon's 16px place, so the button keeps its size while it works. */
 .button[aria-busy="true"]:has(> .nav-icon)::before { box-sizing: border-box; width: 16px; height: 16px; }
-.button[aria-busy="true"] > .nav-icon { display: none; }
+.button[aria-busy="true"] > :is(.nav-icon, .google-mark) { display: none; }
 .button-primary[aria-busy="true"]:has(> .nav-icon)::before { border-color: var(--lime); border-right-color: transparent; }
 /* Softer, rounder focus ring. */
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

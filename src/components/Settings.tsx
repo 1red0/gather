@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { shownPalette } from "@/lib/client/theme";
@@ -9,27 +9,49 @@ import { loadPalette, pickPalette } from "@/lib/client/wedding-palette";
 import type { Palette } from "@/lib/domain/enums";
 import { t, tServer } from "@/lib/i18n";
 
+import { GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
 import { useHydrated } from "./useHydrated";
 
+/** How this person can sign in (GET /api/auth/google/link). */
+interface SignInMethods {
+  /** Whether this server knows Google at all. */
+  available: boolean;
+  /** The linked Google account; null when there is none. */
+  email: string | null;
+  has_password: boolean;
+}
+
 /** What each person sets for themselves, view-only accounts included, and the wedding's colours for those who can edit. */
 export function Settings() {
   const canEdit = useCanEdit();
+  const [methods, setMethods] = useState<SignInMethods | null>(null);
+
+  useEffect(() => {
+    api<SignInMethods>("/api/auth/google/link")
+      .then(setMethods)
+      // Without an answer the page still offers what everyone has: a password to change.
+      .catch(() => {});
+  }, []);
+
   return (
     <section className="page-content" aria-labelledby="settings-title">
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("YOUR ACCOUNT")}</p>
           <h1 id="settings-title">{t("Settings")}</h1>
-          <p className="page-description">{t("How the app looks, and your password.")}</p>
+          <p className="page-description">{t("How the app looks, and how you sign in.")}</p>
         </div>
       </div>
       <Appearance />
       {canEdit && <WeddingColours />}
-      <ChangePassword />
+      {methods && (methods.available || methods.email !== null) && (
+        <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, email: null })} />
+      )}
+      <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />
     </section>
   );
 }
@@ -82,11 +104,100 @@ function WeddingColours() {
   );
 }
 
+/** Linking a Google account, to sign in without the password, and unlinking it. */
+function GoogleAccount({ methods: { available, email, has_password }, onUnlinked }: { methods: SignInMethods; onUnlinked: () => void }) {
+  const showToast = useToast();
+  const [invalid, setInvalid] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const passwordField = useRef<HTMLInputElement>(null);
+
+  /** Back from Google: says how it went, once. */
+  function tellResult(result: string | null) {
+    if (result === null) return;
+    const problem = googleProblem(result);
+    if (problem) showToast(problem, true);
+    else if (result === "linked") showToast(t("Google account linked. You can sign in with it from now on."));
+    window.history.replaceState(null, "", window.location.pathname);
+  }
+
+  function refuse(message: string) {
+    setInvalid(true);
+    setError(message);
+    passwordField.current?.focus();
+  }
+
+  async function link(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const password = String(new FormData(event.currentTarget).get("google_password") ?? "");
+    if (!password) return refuse(t("Fill in the fields marked in red."));
+    setBusy(true);
+    setInvalid(false);
+    setError(null);
+    try {
+      const { url } = await api<{ url: string }>("/api/auth/google/link", { method: "POST", body: { current_password: password } });
+      window.location.assign(url);
+    } catch (linkError) {
+      const message = (linkError as Error).message;
+      if (message === "Current password is incorrect") refuse(tServer(message));
+      else setError(tServer(message));
+      setBusy(false);
+    }
+  }
+
+  async function unlink() {
+    setBusy(true);
+    try {
+      await api("/api/auth/google/link", { method: "DELETE" });
+      onUnlinked();
+      showToast(t("Google account unlinked."));
+    } catch (unlinkError) {
+      showToast(tServer((unlinkError as Error).message), true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="insight-panel settings-panel" aria-labelledby="google-title">
+      <GoogleResult onRead={tellResult} />
+      <div className="panel-heading">
+        <h2 id="google-title">{t("Sign in with Google")}</h2>
+      </div>
+      {email === null ? (
+        <form className="settings-form" method="post" noValidate onSubmit={link}>
+          <small className="field-hint">{t("Link your Google account to sign in without a password. Your password keeps working too.")}</small>
+          <label className={`form-field${invalid ? " is-invalid" : ""}`}>
+            <span>{t("Current password")}</span>
+            <input name="google_password" type="password" autoComplete="current-password" ref={passwordField} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} />
+          </label>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="button button-secondary" type="submit" disabled={busy || !available} aria-busy={busy}>
+            <GoogleMark />
+            {t("Link Google")}
+          </button>
+        </form>
+      ) : (
+        <div className="settings-form">
+          <p className="google-account"><GoogleMark /><span>{email}</span></p>
+          <small className="field-hint">
+            {has_password ? t("You can sign in with this Google account or with your password.") : t("This is the only way you sign in. To unlink it, choose a password first.")}
+          </small>
+          <button className="button button-secondary" type="button" onClick={unlink} disabled={busy || !has_password} aria-busy={busy}>
+            {t("Unlink Google")}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
+
 const MIN_PASSWORD = 10;
 
 type Field = "current_password" | "new_password" | "repeat_password";
 
-function ChangePassword() {
+/** Changes the password, or sets the first one of someone who signs in with Google. */
+function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSaved: () => void }) {
   const showToast = useToast();
   const hydrated = useHydrated();
   const { username } = usePlanner();
@@ -108,7 +219,7 @@ function ChangePassword() {
     const values = new FormData(target);
     const value = (field: Field) => String(values.get(field) ?? "");
 
-    const empty = (["current_password", "new_password", "repeat_password"] as const).filter((field) => !value(field));
+    const empty = (["current_password", "new_password", "repeat_password"] as const).filter((field) => !value(field) && (hasPassword || field !== "current_password"));
     if (empty.length) return refuse(empty, t("Fill in the fields marked in red."));
     if (value("new_password").length < MIN_PASSWORD) return refuse(["new_password"], tServer("Password must be at least 10 characters"));
     if (value("new_password") !== value("repeat_password")) return refuse(["repeat_password"], t("The two new passwords are not the same."));
@@ -119,10 +230,11 @@ function ChangePassword() {
     try {
       await api("/api/auth/password", {
         method: "PUT",
-        body: { current_password: value("current_password"), new_password: value("new_password") },
+        body: { ...(hasPassword && { current_password: value("current_password") }), new_password: value("new_password") },
       });
       target.reset();
-      showToast(t("Password changed. Other devices were signed out."));
+      showToast(hasPassword ? t("Password changed. Other devices were signed out.") : t("Password saved. Other devices were signed out."));
+      onSaved();
     } catch (saveError) {
       const message = (saveError as Error).message;
       if (message === "Current password is incorrect") refuse(["current_password"], tServer(message));
@@ -149,22 +261,24 @@ function ChangePassword() {
   return (
     <section className="insight-panel settings-panel" aria-labelledby="change-password-title">
       <div className="panel-heading">
-        <h2 id="change-password-title">{t("Change password")}</h2>
+        <h2 id="change-password-title">{hasPassword ? t("Change password") : t("Choose a password")}</h2>
       </div>
       {/* As on the sign-in form: the button waits for the page's script, and
           method="post" keeps the passwords out of the address even then. */}
       <form className="settings-form" method="post" noValidate ref={form} onSubmit={save}>
         {/* Tells password managers which account to update. */}
         <input name="username" type="text" autoComplete="username" value={username ?? ""} readOnly hidden />
-        {field("current_password", t("Current password"), "current-password")}
+        {hasPassword && field("current_password", t("Current password"), "current-password")}
         {field("new_password", t("New password"), "new-password", t("At least 10 characters."))}
         {field("repeat_password", t("Repeat the new password"), "new-password")}
         <small className="field-hint">
-          {t("You stay signed in here. Every other device using this account is signed out and needs the new password.")}
+          {hasPassword
+            ? t("You stay signed in here. Every other device using this account is signed out and needs the new password.")
+            : t("You can then also sign in with your username, {username}, and this password. Your other devices are signed out.", { username: username ?? "" })}
         </small>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button button-primary" type="submit" disabled={saving || !hydrated} aria-busy={saving}>
-          {saving ? t("Saving...") : t("Change password")}
+          {saving ? t("Saving...") : hasPassword ? t("Change password") : t("Save password")}
         </button>
       </form>
     </section>

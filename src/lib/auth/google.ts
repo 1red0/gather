@@ -5,7 +5,8 @@ import { z } from "zod";
 
 import { HttpError } from "@/lib/errors";
 
-import { GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SECURE_COOKIES } from "./cookie";
+import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SECURE_COOKIES } from "./cookie";
+import { emailSchema } from "./users";
 
 /*
  * Sign in with Google: OpenID Connect's authorization code flow with PKCE
@@ -14,10 +15,11 @@ import { GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SECURE_COOKIES } from "./cookie"
  * as with a password. Which Google account opens which of ours is in
  * identities.ts.
  *
- * What has to be remembered between requests is kept in two short-lived
+ * What has to be remembered between requests is kept in short-lived
  * cookies, signed so that not even the browser's owner can change them: the
  * trip to Google, and a Google account nobody has linked yet, while its person
- * chooses a username or signs in to link it.
+ * chooses a username or signs in to link it. A third says that someone has
+ * just confirmed with Google that it's them.
  */
 
 const AUTHORIZE_URL = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -27,6 +29,7 @@ const CALLBACK_PATH = "/api/auth/google/callback";
 
 export const TRIP_MS = 10 * 60 * 1000;
 export const NEW_ACCOUNT_MS = 30 * 60 * 1000;
+export const CONFIRMED_MS = 10 * 60 * 1000;
 
 export const GOOGLE_EXPIRED = "Your Google sign-in has expired. Continue with Google once more.";
 
@@ -48,7 +51,7 @@ function requireClient() {
 export const googleAccountSchema = z.object({
   /** Google's id for the account. */
   subject: z.string().min(1).max(255),
-  email: z.string().min(1).max(320),
+  email: emailSchema,
 });
 export type GoogleAccount = z.output<typeof googleAccountSchema>;
 
@@ -58,8 +61,9 @@ const tripSchema = z.object({
   verifier: z.string(),
   /** Where to go once signed in. */
   next: z.string(),
-  /** Set when a signed-in user is linking their Google account: who they are. */
-  linkTo: z.number().nullable(),
+  /** To sign in, or something a signed-in user (`userId`) started in Settings: linking, or confirming it's them. */
+  purpose: z.enum(["sign-in", "link", "confirm"]),
+  userId: z.number().nullable(),
 });
 export type GoogleTrip = z.output<typeof tripSchema>;
 
@@ -110,6 +114,16 @@ export async function newGoogleAccount(): Promise<GoogleAccount> {
   return account;
 }
 
+export const rememberConfirmed = (userId: number) => setSealed(GOOGLE_CONFIRMED_COOKIE, { userId }, CONFIRMED_MS);
+export const clearConfirmed = () => clear(GOOGLE_CONFIRMED_COOKIE);
+
+/** Whether this user has just confirmed with Google that it's them. */
+export async function hasConfirmed(userId: number): Promise<boolean> {
+  if (!googleEnabled()) return false;
+  const confirmed = unseal(GOOGLE_CONFIRMED_COOKIE, (await cookies()).get(GOOGLE_CONFIRMED_COOKIE)?.value, z.object({ userId: z.number() }));
+  return confirmed?.userId === userId;
+}
+
 // ---------------------------------------------------------------------------
 // The trip to Google and back
 // ---------------------------------------------------------------------------
@@ -123,10 +137,10 @@ function callbackUrl(request: Request): string {
 }
 
 /** Starts a trip: remembers it in this browser and returns Google's address to go to. */
-export async function startTrip(request: Request, { next, linkTo }: Pick<GoogleTrip, "next" | "linkTo">): Promise<string> {
+export async function startTrip(request: Request, about: Pick<GoogleTrip, "next" | "purpose" | "userId">): Promise<string> {
   const { id } = requireClient();
   const random = () => randomBytes(32).toString("base64url");
-  const trip: GoogleTrip = { state: random(), nonce: random(), verifier: random(), next, linkTo };
+  const trip: GoogleTrip = { state: random(), nonce: random(), verifier: random(), ...about };
   await setSealed(GOOGLE_TRIP_COOKIE, trip, TRIP_MS);
   const url = new URL(AUTHORIZE_URL);
   url.search = new URLSearchParams({
