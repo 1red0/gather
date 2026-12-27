@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { RsvpForm } from "@/components/RsvpForm";
 
 export const metadata: Metadata = {
@@ -17,6 +18,7 @@ export default function RsvpPage() {
       <Suspense fallback={<div className="rsvp-card"><p className="page-description">Se deschide invitația…</p></div>}>
         <RsvpForm />
       </Suspense>
+      <PrivacyLink />
     </main>
   );
 }

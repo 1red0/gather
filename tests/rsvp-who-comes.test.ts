@@ -109,7 +109,7 @@ describe("an RSVP link for a pair", () => {
     expect(await getGuest(ioana)).toMatchObject({ partner_id: mihai.id, plus_one: true, rsvp_status: "yes", rsvp_group_id: dan });
     expect(await getGuest(mihai.id)).toMatchObject({ added_by_rsvp: true, rsvp_status: "yes", table_id: table });
     expect((await lastEntry()).summary).toBe(
-      "Ioana Ion replied through their RSVP link: will attend; Dan Ion can't attend; removed plus-one Vlad Pop; brings plus-one Mihai Radu",
+      "Ioana Ion replied through their RSVP link: will attend; Dan Ion can't attend; removed plus-one (deleted guest); brings plus-one Mihai Radu",
     );
     // Her plus-one is renamed in place, and the link opens with both of them.
     result = await answer(token, { status: "yes", coming: [ioana], plus_one: plusOne("Mihai Radu-Pop") });
@@ -130,7 +130,7 @@ describe("an RSVP link for a pair", () => {
     expect(await getGuest(dan)).toMatchObject({ partner_id: ioana, plus_one: true, rsvp_status: "yes" });
     expect(await getGuest(ioana)).toMatchObject({ partner_id: null, rsvp_status: "yes", church_answer: "yes", rsvp_group_id: null });
     expect((await lastEntry()).summary).toBe(
-      "Dan Ion replied through their RSVP link: will attend; removed plus-one Mihai Radu; Dan Ion and Ioana Ion come together",
+      "Dan Ion replied through their RSVP link: will attend; removed plus-one (deleted guest); Dan Ion and Ioana Ion come together",
     );
   });
 
@@ -143,7 +143,7 @@ describe("an RSVP link for a pair", () => {
     expect((await allGuests()).length).toBe(2);
     expect(await getGuest(dan)).toMatchObject({ rsvp_status: "no", church_answer: "no", partner_id: null });
     expect(await getGuest(ioana)).toMatchObject({ rsvp_status: "no", church_answer: "no", rsvp_group_id: dan });
-    expect((await lastEntry()).summary).toBe("Dan Ion replied through their RSVP link: can't attend; removed plus-one Vlad Pop");
+    expect((await lastEntry()).summary).toBe("Dan Ion replied through their RSVP link: can't attend; removed plus-one (deleted guest)");
 
     // A pair still linked stays linked when neither comes.
     const other = (await call("guests", "POST", {
@@ -257,15 +257,12 @@ describe("guests who answered apart from their pair", () => {
     expect(((await open(token)).guests as Rec[]).map((guest) => guest.id)).toEqual([dan]);
   });
 
-  it("are not left pointing at a deleted link holder, and Undo puts them back", async () => {
+  it("are not left pointing at a deleted link holder", async () => {
     const { dan, ioana, token } = await setUp();
     await answer(token, { status: "yes", coming: [dan] });
     expect((await call("guest", "DELETE", { params: { id: String(dan) } })).status).toBe(200);
     expect(await getGuest(ioana)).toMatchObject({ rsvp_group_id: null });
     expect((await open(token)).guests).toBeUndefined();
-
-    expect((await call("undo", "POST", { params: { id: String((await lastEntry()).id) } })).status).toBe(200);
-    expect(await getGuest(ioana)).toMatchObject({ rsvp_group_id: dan });
   });
 
   it("count as having an RSVP link in the guest list filter", async () => {

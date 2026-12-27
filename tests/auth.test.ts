@@ -188,7 +188,7 @@ describe("proxy", () => {
   });
 
   it("lets through public paths and visitors with a session cookie", () => {
-    for (const path of ["/login", "/api/auth/login", "/api/health"]) {
+    for (const path of ["/login", "/privacy", "/api/auth/login", "/api/health"]) {
       expect(proxy(request(path)).headers.get("x-middleware-next")).toBe("1");
     }
     expect(proxy(request("/guests", true)).headers.get("x-middleware-next")).toBe("1");

@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
 
 import { GoogleButton } from "./GoogleSignIn";
+import { PrivacyLink } from "./PrivacyLink";
 import { QuickSwitches } from "./QuickSwitches";
 import { useHydrated } from "./useHydrated";
 
@@ -47,6 +48,7 @@ export function SignInCard({ eyebrow, title, description, onSubmit, error, busy,
         {google && <GoogleButton />}
         {footer}
       </form>
+      <PrivacyLink />
     </main>
   );
 }

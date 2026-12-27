@@ -176,6 +176,13 @@ Every change is recorded with who made it, including answers that came through
 RSVP links. Any change can be reverted there as long as the records have not changed
 again since.
 
+Guests are the exception: deleting one (their linked plus-one goes too) asks first,
+because everything about them is erased at once, from the history as well. What is
+left is who deleted how many guests, and when. Changes that also involved other
+guests stay, with "(deleted guest)" instead of the name, and can still be reverted.
+The same happens to a plus-one named on an RSVP link who no longer comes, and to a
+guest whose adding is reverted. Backups made before still hold them.
+
 ### Weddings
 
 An account can be a member of more than one wedding, with a role of its own in
@@ -284,6 +291,22 @@ wedding's colours for those who can edit:
 - **Change password:** keeps you signed in and signs every other device using
   the account out. Someone who made their account with Google chooses their first
   password here, after confirming with Google that it's them.
+- **Contact in the privacy notice** (the master account only): the name of who is
+  responsible for the app and the email to write to. Everyone can read them in the
+  [privacy notice](#privacy-notice); a change shows at once.
+
+### Privacy notice
+
+`/privacy`, open to everyone, says what the app does with personal data, for
+GDPR: what is kept about accounts, guests and suppliers, why, who sees it, for how
+long, what stays in the browser, and what people can ask for. Sign-in, sign-up,
+invitation and RSVP pages and the Settings page link to it. It describes the app
+at gather-wp.vercel.app (Vercel, Neon in Frankfurt, Grafana Cloud): change it if you host
+the app elsewhere.
+
+There is no button for some of what it offers: whoever runs the app answers those
+requests by hand. Deleting a guest erases everything about them, the
+[history](#history) included.
 
 ## Run it locally
 
@@ -325,7 +348,7 @@ pnpm dev
 | `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` | not set | The private Vercel Blob store for receipts and photos. Vercel sets it when the store is connected to the project. Without either, files go to `ATTACHMENTS_DIR`. |
 | `ATTACHMENTS_DIR` | `data/attachments` | The folder for receipts and photos when there is no Blob store. |
 | `ATTACHMENTS_MAX_TOTAL_MB` | `900` | New files are refused above this total, to stay inside Vercel Blob's free 1 GB. Used until the master account sets a total in the app. |
-| `SUPPORT_EMAIL` | not set | The address that a wedding's admins, and anyone whose upload doesn't fit, are told to write to for more space. Without it they are told to ask whoever runs the app. |
+| `SUPPORT_EMAIL` | not set | The address that a wedding's admins, and anyone whose upload doesn't fit, are told to write to for more space. Without it they are told to ask whoever runs the app. The public [privacy notice](#privacy-notice) shows it too. Used until the master account sets an email in Settings. |
 | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | not set | The app's client at Google, for [signing in with Google](#sign-in-with-google). Without both, nothing about Google shows. Set them before the build: the sign-in pages are prerendered. |
 | `GRAFANA_OTLP_ENDPOINT`, `GRAFANA_OTLP_USER` and `GRAFANA_OTLP_TOKEN` | not set | Where to send [monitoring data](#monitoring): the OTLP address of a Grafana Cloud stack, its id, and a token that may write logs and traces. Without all three, the server sends nothing. |
 | `GRAFANA_FARO_URL` | not set | Where to send what happens in people's browsers (see [Monitoring](#monitoring)): the address of the app in Grafana's Frontend Observability. Without it, pages report nothing. Set it before the build: pages are prerendered. |
@@ -550,6 +573,7 @@ otherwise. Errors look like
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. |
 | Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
 | Storage | In bytes. `GET /storage` (the open wedding's admins): `used`, `removed` (the part of it that can still be brought back), `limit`, `contact_email`. The master account only: `GET /storage/overview` (`total`, `used`, and each wedding's `used` and `limit`), `PUT /storage/overview` (`total_mb`), `PUT /weddings/{id}/storage` (`limit_mb`); both answer with the new overview. |
+| Contact | The master account only: `GET /contact`, `PUT /contact` (`name` or null, `email`): who the privacy notice names. Until it is set, the email is `SUPPORT_EMAIL`. |
 | Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, and their `weddings`), `PATCH /accounts/{id}` (`email`, null to remove it; 409 while Google is linked), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
 | Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). `POST /members/{id}/owner` hands the wedding over (its owner only) and answers with the members. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
@@ -559,7 +583,7 @@ otherwise. Errors look like
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
-| History | `GET /history` (newest first), `POST /history/{id}/undo` |
+| History | `GET /history` (newest first), `POST /history/{id}/undo`. Deleted guests are erased from it. |
 | Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `receipts?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
 | RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null) and `message`. `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV). The PDFs are built in the browser. |

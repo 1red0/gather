@@ -91,3 +91,14 @@ test("someone new makes an account and their first wedding", async ({ page }, te
   await expect(page).toHaveURL(/\/dashboard$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 });
+
+test("the privacy notice opens beside the sign-up form, signed out", async ({ page }) => {
+  await page.goto("/sign-up");
+  await page.getByLabel(ro("Username")).fill("someone");
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("link", { name: ro("Your data and privacy (GDPR)") }).click();
+  const notice = await opened;
+  await expect(notice.getByRole("heading", { level: 1 })).toHaveText(ro("Data and privacy"));
+  await expectNoHorizontalScroll(notice);
+  await expect(page.getByLabel(ro("Username"))).toHaveValue("someone");
+});

@@ -79,12 +79,15 @@ test("the couple renames a guest and then deletes them", async ({ page, request 
   await expect.poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { name: string }).name).toBe(renamed);
 
   await page.getByRole("row").filter({ hasText: renamed }).getByRole("button", { name: ro("Delete") }).click();
-  await expect.poll(async () => (await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(404);
-
-  // The message that confirms the delete brings the guest back.
-  await page.getByRole("status").getByRole("button", { name: ro("Undo") }).click();
-  await expect(page.getByRole("status")).toContainText(ro("Change undone."));
-  await expect.poll(async () => (await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(200);
+  // It can't be undone, so it asks first.
+  const question = page.getByRole("dialog", { name: ro("Delete {name}?", { name: renamed }) });
+  await expect(question).toContainText(ro("Everything about them is erased, from the history too. This can't be undone."));
+  await expectNoHorizontalScroll(page);
+  await question.getByRole("button", { name: ro("Delete permanently") }).click();
+  await expect(page.getByRole("status")).toContainText(ro("Guest deleted."));
+  await expect(page.getByRole("status").getByRole("button", { name: ro("Undo") })).toHaveCount(0);
+  expect((await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(404);
+  expect(await (await request.get("/api/v1/history?limit=100")).text()).not.toContain(name);
 });
 
 test("the couple gets a guest's private RSVP link", async ({ page, request }, testInfo) => {

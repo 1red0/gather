@@ -2,7 +2,8 @@ import { randomBytes } from "node:crypto";
 
 import { sql, type Kysely } from "kysely";
 
-import { recordChange, snapshot, type ChangeInput, type Snapshot } from "@/lib/audit";
+import { currentEventId, recordChange, snapshot, type ChangeInput, type Snapshot } from "@/lib/audit";
+import { forgetGoneGuests } from "@/lib/db/forget-guests";
 import type { Database, DB } from "@/lib/db";
 import { acrossEvents } from "@/lib/db/event-scope";
 import {
@@ -720,7 +721,7 @@ export async function setCeremonyGuests(db: DB, input: CeremonyGuests): Promise<
   });
 }
 
-/** Deletes a guest together with their linked partner. */
+/** Deletes a guest together with their linked partner, for good: the history forgets them too. */
 export async function deleteGuest(db: DB, guestId: number): Promise<{ ok: true }> {
   await db.transaction().execute(async (trx) => {
     const guest = await getGuest(trx, guestId);
@@ -735,6 +736,7 @@ export async function deleteGuest(db: DB, guestId: number): Promise<{ ok: true }
     await trx.deleteFrom("guests").where("id", "in", ids).execute();
     const summary = linked ? `Deleted guest ${guest.name} and plus-one ${linked.name}` : `Deleted guest ${guest.name}`;
     await recordGuestChange(trx, "delete", before, [], guest.id, summary);
+    await forgetGoneGuests(trx, currentEventId());
   });
   return { ok: true };
 }
@@ -969,7 +971,7 @@ async function unlinkGuests(trx: Executor, ids: number[]): Promise<void> {
  * Sorts out who comes with whom: drops the plus-one named on the link when
  * they no longer come, separates a pair when only one of them comes, links
  * two separated guests who both come again, and adds or renames the plus-one
- * of the one who comes alone. Returns the summary notes and the added guest.
+ * of the one who comes alone. Returns the summary notes, the added guest and whether one was deleted.
  */
 async function arrangeCompanions(
   trx: Executor,
@@ -977,7 +979,7 @@ async function arrangeCompanions(
   coming: Guest[],
   away: Guest[],
   wanted: InvitationResponse["plus_one"],
-): Promise<{ notes: string[]; addedId: number | null }> {
+): Promise<{ notes: string[]; addedId: number | null; removed: boolean }> {
   const notes: string[] = [];
   const alone = coming.length === 1 ? coming[0] : null;
   const current = rsvpPlusOne(found);
@@ -1044,7 +1046,7 @@ async function arrangeCompanions(
     const group = holderLinked?.id === member.id ? null : found.holder.id;
     if (member.rsvp_group_id !== group) await trx.updateTable("guests").set({ rsvp_group_id: group }).where("id", "=", member.id).execute();
   }
-  return { notes, addedId };
+  return { notes, addedId, removed: current !== null && !keepCurrent };
 }
 
 /** Records a guest's answer from their RSVP link; null when the token is unknown. */
@@ -1142,6 +1144,7 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     ].filter(Boolean);
     const summary = `${subject.name} replied through their RSVP link: ${answer}${notes.map((note) => `; ${note}`).join("")}`;
     await recordGuestChange(trx, "update", before, [companions.addedId], found.holder.id, summary);
+    if (companions.removed) await forgetGoneGuests(trx, currentEventId());
     return toInvitation(trx, (await findInvitation(trx, token))!);
   });
 }
