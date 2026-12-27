@@ -95,24 +95,27 @@ function warn(problem: string): void {
   console.warn(`Monitoring data could not be sent to Grafana: ${problem}`);
 }
 
-async function post(path: string, body: unknown): Promise<void> {
-  const to = settings();
-  if (!to) return;
+/** Never throws: the app works the same when Grafana doesn't. */
+export async function postJson(url: string, body: unknown, headers: Record<string, string>): Promise<void> {
   try {
-    const response = await fetch(`${to.endpoint}${path}`, {
+    const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: to.authorization },
+      headers: { "Content-Type": "application/json", ...headers },
       body: JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    if (!response.ok) warn(`HTTP ${response.status} for ${path}`);
+    if (!response.ok) warn(`HTTP ${response.status} from ${new URL(url).host}`);
   } catch (error) {
     warn(String(error));
   }
 }
 
-/** Never throws: the app works the same when Grafana doesn't. */
+async function post(path: string, body: unknown): Promise<void> {
+  const to = settings();
+  if (to) await postJson(`${to.endpoint}${path}`, body, { Authorization: to.authorization });
+}
+
 export async function send(lines: Line[], spans: Span[] = []): Promise<void> {
   await Promise.all([
     lines.length > 0 && post("/v1/logs", { resourceLogs: [{ resource: resource(), scopeLogs: [{ scope, logRecords: lines.map(logRecord) }] }] }),
