@@ -50,3 +50,6 @@ next-env.d.ts
 
 # database backups (guest details and password hashes)
 /backups/
+
+# turborepo
+.turbo

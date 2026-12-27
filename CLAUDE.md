@@ -95,6 +95,10 @@ Workflows in `.github/workflows/`:
 - `release.yml` (release-please) and `release-report.yml` (adds test reports
   to a release).
 
+Vercel CI runs the `turbo.json` tasks tagged `ci` (lint, typecheck, SQLite
+tests) alongside these; it is not a required check. Tag a new script there
+only if it runs on SQLite without secrets.
+
 When editing workflows:
 
 - Pin every third-party action to a full commit SHA with the version in a
