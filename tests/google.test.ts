@@ -433,13 +433,13 @@ describe("a password reset", () => {
     await signIn();
     const nasi = await createUser(db, "nasi", TEST_USER.password, "viewer");
     const at = { params: { id: String(nasi.id) } };
+    await setMaster(db, TEST_USER.username);
     const reset = {
-      admin: async () => {
+      "the master account, on Members": async () => {
         await signInAs(TEST_USER.username);
         expect((await call(memberReset, "POST", at)).status).toBe(200);
       },
-      master: async () => {
-        await setMaster(db, TEST_USER.username);
+      "the master account, on All accounts": async () => {
         await signInAs(TEST_USER.username);
         expect((await call(accountReset, "POST", at)).status).toBe(200);
       },

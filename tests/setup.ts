@@ -69,6 +69,7 @@ beforeEach(async () => {
     "exchange_rates",
     "audit_log",
     "throttle_events",
+    "event_invites",
     "event_members",
     "events",
     "user_identities",

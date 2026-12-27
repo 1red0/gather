@@ -1,12 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoHorizontalScroll, openMenu, pickAction, ro } from "./helpers";
+import { expectNoHorizontalScroll, openMenu, otherBrowser, OWN_PASSWORD, pickAction, ro } from "./helpers";
 import { E2E_MASTER } from "./user";
 
 /** With a session of its own: the other tests share theirs, and one session opens one wedding. */
-test("master account: opens a wedding it isn't part of, makes an account and deletes it", async ({ browser }, testInfo) => {
-  const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
-  const context = await browser.newContext({ viewport, userAgent, hasTouch, isMobile, baseURL, storageState: { cookies: [], origins: [] } });
+test("master account: opens a wedding it isn't part of, makes an account, lets it into a wedding and deletes it", async ({ browser }, testInfo) => {
+  const context = await otherBrowser(browser, testInfo);
   const page = await context.newPage();
   await page.goto("/login");
   await page.locator('input[name="username"]').fill(E2E_MASTER.username);
@@ -30,7 +29,9 @@ test("master account: opens a wedding it isn't part of, makes an account and del
   await page.getByRole("button", { name: ro("New account") }).click();
   await page.getByRole("dialog").getByLabel(ro("Username")).fill(username);
   await page.getByRole("dialog").getByRole("button", { name: ro("Create") }).click();
-  await expect(page.getByRole("textbox", { name: ro("Message to send") })).toHaveValue(new RegExp(username));
+  const message = page.getByRole("textbox", { name: ro("Message to send") });
+  await expect(message).toHaveValue(new RegExp(username));
+  const password = /(\w{4}-){3}\w{4}/.exec(await message.inputValue())![0];
   await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
@@ -41,6 +42,30 @@ test("master account: opens a wedding it isn't part of, makes an account and del
   await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
   await expect(row).toContainText(`${username}@example.com`);
   await expectNoHorizontalScroll(page);
+
+  await pickAction(row, username, ro("Access to weddings"));
+  const access = page.getByRole("dialog");
+  await access.getByRole("combobox").first().selectOption("editor");
+  await expect(row).toContainText(ro("Editor"));
+  await expectNoHorizontalScroll(page);
+  await access.getByRole("button", { name: ro("Done") }).click();
+
+  const theirs = await otherBrowser(browser, testInfo);
+  const other = await theirs.newPage();
+  await other.goto("/login");
+  await other.locator('input[name="username"]').fill(username);
+  await other.locator('input[name="password"]').fill(password);
+  await other.locator('button[type="submit"]').click();
+  await expect(other).toHaveURL(/\/new-password$/);
+  // The rest of the app sends them back here.
+  await other.goto("/guests");
+  await expect(other).toHaveURL(/\/new-password$/);
+  await other.locator('input[name="new_password"]').fill(OWN_PASSWORD);
+  await other.locator('input[name="repeat_password"]').fill(OWN_PASSWORD);
+  await other.locator('button[type="submit"]').click();
+  await expect(other).toHaveURL(/\/dashboard$/);
+  await theirs.close();
+
   await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);
   await expect(page.getByRole("listitem", { name: E2E_MASTER.username })).toHaveCount(0);
   await pickAction(row, username, ro("Delete the account"));

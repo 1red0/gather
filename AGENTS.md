@@ -43,6 +43,7 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 - `src/proxy.ts` only checks that the session cookie exists (redirect/401). It must not import database code; shared constants live in `src/lib/auth/cookie.ts`.
 - Passwords: `src/lib/auth/password.ts` (scrypt). Never log, return or store plain passwords or session tokens; the `sessions.id` column holds the token's SHA-256.
 - Anyone can sign up (`/sign-up`). Such an account has `users.signed_up = 1` and is its person's alone: a wedding's admin may never replace its password or delete it, since anyone can make a wedding and add others to it.
+- People get into a wedding through one-time invite links (`src/lib/services/invites.ts`). Only the master account adds anyone by username, replaces a password or lists accounts. Nobody else may learn of an account they share no wedding with, from a list, a name in the history or an error message.
 - Tests sign in through `tests/helpers.ts`; `tests/setup.ts` mocks `next/headers` cookies with an in-memory jar.
 
 ## Database

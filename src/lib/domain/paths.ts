@@ -9,8 +9,8 @@ export function pathAfterSignIn(next: string | null | undefined): string {
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
-/** Pages someone comes for whichever wedding is open, or none: an invitation to join one. */
-const ANY_WEDDING = /^\/invite\//;
+/** Whether that is an invitation to join a wedding: someone comes for it whichever wedding is open, or none. */
+export const isInvitation = (next: string | null | undefined): boolean => pathAfterSignIn(next).startsWith("/invite/");
 
 /**
  * Where someone who has just signed in goes, with this many weddings. With
@@ -18,8 +18,7 @@ const ANY_WEDDING = /^\/invite\//;
  * about another one than the one that opens.
  */
 export function destinationAfterSignIn(next: string | null | undefined, weddings: number): string {
-  const path = pathAfterSignIn(next);
-  return weddings === 1 || ANY_WEDDING.test(path) ? path : "/weddings";
+  return weddings === 1 || isInvitation(next) ? pathAfterSignIn(next) : "/weddings";
 }
 
 /** A page's address that keeps where to go after signing in; `path` may have a query already. */

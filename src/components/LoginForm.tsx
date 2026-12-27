@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
+import { readNext, useNext } from "@/lib/client/next-param";
 import { showPalette } from "@/lib/client/theme";
 import type { Palette } from "@/lib/domain/enums";
-import { destinationAfterSignIn } from "@/lib/domain/paths";
+import { destinationAfterSignIn, withNext } from "@/lib/domain/paths";
 import { t, tServer } from "@/lib/i18n";
 
 import { GoogleResult, googleProblem } from "./GoogleSignIn";
@@ -15,6 +16,7 @@ import { SignInCard } from "./SignInCard";
 const EXPIRED = "Your Google sign-in has expired. Continue with Google once more.";
 
 export function LoginForm({ google }: { google: boolean }) {
+  const next = useNext();
   /** What came of signing in with Google, or "link": they just did, and this password says whose account it opens. */
   const [googleResult, setGoogleResult] = useState<string | null>(null);
   const linking = googleResult === "link";
@@ -36,7 +38,7 @@ export function LoginForm({ google }: { google: boolean }) {
       const { palette, weddings, must_change_password: temporary } = await api<{ palette: Palette; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password, ...(linking && { link_google: true }) }, redirectOn401: false });
       showPalette(palette);
       // Full navigation so every page starts with the new session.
-      window.location.assign(temporary ? "/new-password" : destinationAfterSignIn(new URLSearchParams(window.location.search).get("next"), weddings));
+      window.location.assign(temporary ? withNext("/new-password", readNext()) : destinationAfterSignIn(readNext(), weddings));
     } catch (loginError) {
       const { message } = loginError as Error;
       setError(tServer(message));
@@ -58,7 +60,7 @@ export function LoginForm({ google }: { google: boolean }) {
       action={linking ? t("Sign in and link") : t("Sign in")}
       busyAction={t("Signing in...")}
       google={google && !linking}
-      footer={<p className="login-other">{t("No account yet?")} <Link href={linking ? "/sign-up/google" : "/sign-up"}>{t("Create an account")}</Link></p>}
+      footer={<p className="login-other">{t("No account yet?")} <Link href={linking ? "/sign-up/google" : withNext("/sign-up", next)}>{t("Create an account")}</Link></p>}
     >
       <GoogleResult onRead={setGoogleResult} />
       <label className="form-field">

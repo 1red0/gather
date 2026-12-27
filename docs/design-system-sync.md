@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798369296-4119` |
+| Artifact version | `1798370124-316d` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Button, FormField, InsightPanel, Members and Weddings: Google sign-in and emails), on top of the redesigned Weddings and accounts pages (PR 182, merged) |
-| App code it describes | branch `feature/google-sign-in` (`GoogleSignIn.tsx`, `Settings.tsx`, `Accounts.tsx`) |
+| Direction | repo → artifact (Members and Weddings: invite links and access to weddings), on top of Google sign-in and emails (PR 184, merged) |
+| App code it describes | branch `feature/invite-links` (`InviteCard.tsx`, `InviteDialogs.tsx`, `AccountAccess.tsx`) |
 
 Update this table every time you sync, in either direction.
 

@@ -719,6 +719,10 @@ h1 { font-size: 38px; line-height: 1.1; }
 /* Weddings: a card each, with a ribbon in the wedding's own colours. */
 .wedding-lists { display: grid; gap: 32px; }
 .wedding-list-title { margin: 0 0 12px; font-size: 21px; }
+.open-invites { max-width: 960px; margin-top: 32px; }
+.invite-list { margin: 0; padding: 0; list-style: none; }
+.invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px 22px; }
+.invite + .invite { border-top: 1px solid var(--line); }
 .wedding-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .wedding-card { position: relative; display: flex; flex-direction: column; padding: 26px 20px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .wedding-card.is-open { border-color: var(--forest-ink); box-shadow: inset 0 0 0 1px var(--forest-ink), var(--shadow); }
@@ -763,7 +767,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 @media (max-width: 900px) {
   .member { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .member-actions { justify-content: flex-start; }
-  .account-list.list-frame { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+  .account-list.list-frame, .invite-list.list-frame { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
 }
 
 /* Event details: settings page and the block on RSVP links */

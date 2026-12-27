@@ -4,12 +4,15 @@ import { setEmail } from "@/lib/auth/identities";
 import { setPassword, TEMP_PASSWORD_MS, temporaryPassword, usernameSchema } from "@/lib/auth/users";
 import type { DB } from "@/lib/db";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
+import type { UserRole } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
+
+import { OWNER_STAYS } from "./members";
 
 /*
  * Every account there is, whichever weddings it is in, for the master account
- * alone. What someone may do in a wedding stays with that wedding's members
- * (services/members.ts), which the master account can open too.
+ * alone, which also lets them into any wedding from here. Receipts and handing a
+ * wedding over stay with its Members page (services/members.ts).
  */
 
 function requireMaster(): void {
@@ -89,4 +92,31 @@ export async function deleteAccount(db: DB, id: number): Promise<{ ok: true }> {
   const result = await db.deleteFrom("users").where("id", "=", id).executeTakeFirst();
   if (!Number(result.numDeletedRows)) throw new HttpError(404, "Account not found");
   return { ok: true };
+}
+
+/** The account, for a change of its access to a wedding: the owner's never changes. */
+async function forAccess(db: DB, id: number, eventId: number): Promise<Account> {
+  requireMaster();
+  const account = await findAccount(db, id);
+  if (!(await db.selectFrom("events").select("id").where("id", "=", eventId).executeTakeFirst())) throw new HttpError(404, "Wedding not found");
+  if (account.weddings.some((wedding) => wedding.id === eventId && wedding.owner)) throw new HttpError(409, OWNER_STAYS);
+  return account;
+}
+
+/** Lets someone into a wedding, or changes what they may do there. */
+export async function giveAccess(db: DB, id: number, eventId: number, role: UserRole): Promise<Account> {
+  await forAccess(db, id, eventId);
+  await db
+    .insertInto("event_members")
+    .values({ event_id: eventId, user_id: id, role, created_at: Date.now() })
+    .onConflict((conflict) => conflict.columns(["user_id", "event_id"]).doUpdateSet({ role }))
+    .execute();
+  return findAccount(db, id);
+}
+
+/** Takes someone out of a wedding. */
+export async function takeAccess(db: DB, id: number, eventId: number): Promise<Account> {
+  await forAccess(db, id, eventId);
+  await db.deleteFrom("event_members").where("user_id", "=", id).where("event_id", "=", eventId).execute();
+  return findAccount(db, id);
 }
