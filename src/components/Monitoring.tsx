@@ -1,31 +1,69 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import { useEffect } from "react";
 
 import type { BrowserReport } from "@/lib/monitoring/browser-reports";
 
-const TIMINGS = ["TTFB", "FCP", "LCP", "INP", "CLS"] as const;
+type Vital = NonNullable<BrowserReport["vitals"]>[number];
+const VITALS = ["TTFB", "FCP", "LCP", "INP", "CLS"] as const;
 const MAX_ERRORS = 5;
 
-const timings: NonNullable<BrowserReport["timings"]> = {};
+/**
+ * Ties together what happens between opening the app and closing or reloading
+ * it. Kept in memory only: nothing is stored in the visitor's browser, so the
+ * same person coming back can't be recognised.
+ */
+let visit = "";
+let shown: string | undefined;
 
-function noteTiming({ name, value }: { name: string; value: number }): void {
-  const timing = TIMINGS.find((each) => each === name);
-  if (timing) timings[timing] = value;
+const vitals = new Map<string, Vital>();
+
+function noteVital({ name, value, rating }: { name: string; value: number; rating?: Vital["rating"] }): void {
+  const vital = VITALS.find((each) => each === name);
+  if (vital && rating) vitals.set(vital, { name: vital, value, rating });
 }
 
-/** The server takes the names, tokens and the like out (lib/monitoring/scrub.ts). */
-function report(content: Omit<BrowserReport, "page">, page = window.location.pathname): void {
-  navigator.sendBeacon("/api/monitoring", new Blob([JSON.stringify({ page, ...content })], { type: "application/json" }));
+/** The server takes the names, tokens and the like out before anything goes to Grafana (lib/monitoring/scrub.ts). */
+function report(content: Omit<BrowserReport, "visit" | "page">, page = window.location.pathname): void {
+  // randomUUID() is missing on plain http.
+  visit ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  navigator.sendBeacon("/api/monitoring", new Blob([JSON.stringify({ visit, page, ...content })], { type: "application/json" }));
 }
 
-/** Tells the server how fast the page loaded, once it is left, and about errors in it. Shown only when monitoring is set up. */
+/** Where the time went while the page loaded, under Faro's names. */
+function loadTimes(): BrowserReport["load"] {
+  const [entry] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  // Left before it had loaded.
+  if (!entry?.loadEventEnd) return undefined;
+  const between = (from: number, to: number) => Math.max(0, Math.round(to - from));
+  return {
+    type: entry.type,
+    dnsLookupTime: between(entry.domainLookupStart, entry.domainLookupEnd),
+    tcpHandshakeTime: between(entry.connectStart, entry.connectEnd),
+    requestTime: between(entry.requestStart, entry.responseStart),
+    responseTime: between(entry.responseStart, entry.responseEnd),
+    domProcessingTime: between(entry.domInteractive, entry.domComplete),
+    ttfb: between(0, entry.responseStart),
+    pageLoadTime: between(entry.fetchStart, entry.domComplete),
+    duration: between(0, entry.duration),
+  };
+}
+
+/** Tells the server which pages a visit opens, how fast the first one loaded, once it is left, and about errors. Shown only when Faro is set up. */
 export function Monitoring() {
-  useReportWebVitals(noteTiming);
+  useReportWebVitals(noteVital);
+  const pathname = usePathname();
 
   useEffect(() => {
-    // The address may change without a page load; the timings are the first one's.
+    if (shown === pathname) return;
+    report({ view: { from: shown } }, pathname);
+    shown = pathname;
+  }, [pathname]);
+
+  useEffect(() => {
+    // The address may change without a page load; the times are the first one's.
     const page = window.location.pathname;
     let reported = 0;
 
@@ -41,7 +79,7 @@ export function Monitoring() {
     const onHide = () => {
       if (document.visibilityState !== "hidden") return;
       document.removeEventListener("visibilitychange", onHide);
-      report({ timings }, page);
+      report({ vitals: [...vitals.values()], load: loadTimes() }, page);
     };
 
     window.addEventListener("error", onErrorEvent);

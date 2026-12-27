@@ -25,7 +25,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Validation lives in `src/lib/domain/schemas.ts` (zod, `strictObject` so unknown fields are rejected). Enums and fixed rules live in `src/lib/domain/enums.ts`.
 - The UI is client components in `src/components/`, fed by the API. Resource screens are driven by the config in `src/lib/client/resources.ts` (read it through `resource(key)` / `choices(name)`, which translate it).
 - Interface text is translated (`src/lib/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/lib/i18n/ro.ts`; `tests/i18n.test.ts` fails on a missing one. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
-- Monitoring (`src/lib/monitoring`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/lib/domain/route-pattern.ts` (`tests/monitoring.test.ts` checks it).
+- Monitoring (`src/lib/monitoring`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/lib/domain/route-pattern.ts` (`tests/monitoring.test.ts` checks it). What happens in browsers goes through `/api/monitoring` (`src/lib/monitoring/browser-reports.ts`); store nothing in the visitor's browser for it.
 
 ## Design system
 
