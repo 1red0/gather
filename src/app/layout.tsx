@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 
 import { LanguageProvider } from "@/components/Language";
+import { Monitoring } from "@/components/Monitoring";
 import { VercelInsights } from "@/components/VercelInsights";
 import { THEME_SCRIPT } from "@/lib/client/theme";
+import { monitoringOn } from "@/lib/monitoring/otlp";
 import { THEME_COLORS } from "@/lib/palette";
 
 import "./globals.css";
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <LanguageProvider>{children}</LanguageProvider>
         <VercelInsights />
+        {monitoringOn() && <Monitoring />}
       </body>
     </html>
   );

@@ -5,6 +5,7 @@ import type { DB } from "@/lib/db";
 import { acrossEvents } from "@/lib/db/event-scope";
 import type { Database, EventsTable } from "@/lib/db/types";
 import { getFileStore, hasFileStore, type FileStore } from "@/lib/file-store";
+import { reportError } from "@/lib/monitoring";
 
 /*
  * Every wedding has a folder of its own in the file store, so its files stay
@@ -51,7 +52,7 @@ export async function moveOldFiles(db: Kysely<Database>, store: FileStore): Prom
       // Gone: deleted for good in the meantime, so the copy goes too.
       await store.remove(now?.storage_key === to ? [from] : [from, to]);
     } catch (error) {
-      console.error("Could not move a receipt file to its wedding's folder:", error);
+      reportError("Could not move a receipt file to its wedding's folder", error);
     }
   }
 }
@@ -62,5 +63,5 @@ let moved = false;
 export function moveOldFilesOnce(db: DB): void {
   if (moved || !hasFileStore()) return;
   moved = true;
-  waitUntil(moveOldFiles(db, getFileStore()).catch((error) => console.error("Could not look for receipt files to move:", error)));
+  waitUntil(moveOldFiles(db, getFileStore()).catch((error) => reportError("Could not look for receipt files to move", error)));
 }

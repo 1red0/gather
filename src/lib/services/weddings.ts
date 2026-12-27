@@ -9,6 +9,7 @@ import type { WeddingInput } from "@/lib/domain/schemas";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
 import { HttpError } from "@/lib/errors";
 import { getFileStore, hasFileStore } from "@/lib/file-store";
+import { reportError } from "@/lib/monitoring";
 
 import { getPalette, writeEventDetails } from "./event";
 import { everyCopy, weddingFolder } from "./wedding-files";
@@ -143,7 +144,7 @@ export async function deleteWedding(db: DB, id: number, typedName: string): Prom
       // And whatever else is in its folder, such as an upload that was never finished.
       await store.removeFolder(weddingFolder(event));
     } catch (error) {
-      console.error("Could not delete the files of a wedding:", error);
+      reportError("Could not delete the files of a wedding", error);
       throw new HttpError(502, "The wedding's files could not be deleted from the storage. Try again.");
     }
   });
