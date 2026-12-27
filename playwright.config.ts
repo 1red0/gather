@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { defineConfig, devices, type ReporterDescription } from "@playwright/test";
 
 /**
@@ -13,6 +15,12 @@ import { defineConfig, devices, type ReporterDescription } from "@playwright/tes
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = `http://localhost:${PORT}`;
 const CI = !!process.env.CI;
+
+// Turns Sign in with Google on, with a made-up client: the server signs its
+// cookies with the secret, and google.spec.ts signs one like it. New for every
+// run; the tests' processes and the server get the same one from this process.
+process.env.GOOGLE_CLIENT_ID ??= "e2e-client";
+process.env.GOOGLE_CLIENT_SECRET ??= randomUUID();
 
 /** Lets a machine with another Chromium build run the tests locally. */
 const chromium = {

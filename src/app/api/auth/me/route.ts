@@ -7,10 +7,11 @@ import { respond } from "@/lib/http";
 export function GET() {
   return respond(
     async () => {
-      const { id, username, event, master, must_change_password } = await requireUser();
+      const { id, username, event, master, email, must_change_password } = await requireUser();
       return {
         id,
         username,
+        email,
         role: event?.role ?? "viewer",
         receipts: event?.receipts ?? "none",
         wedding: event && { id: event.id, name: event.name },

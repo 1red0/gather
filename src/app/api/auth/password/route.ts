@@ -1,12 +1,13 @@
 import { z } from "zod";
 
+import { clearConfirmed, hasConfirmed } from "@/lib/auth/google";
 import { requireUser, setSessionCookie } from "@/lib/auth/session";
 import { changeOwnPassword, passwordSchema } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { readJson, respond } from "@/lib/http";
 
 const passwordChangeSchema = z.strictObject({
-  /** Not needed to replace a temporary password. */
+  /** Not needed to replace a temporary password; someone who has none (they sign in with Google) confirms with Google instead. */
   current_password: z.string().max(1024).optional(),
   new_password: passwordSchema,
 });
@@ -22,7 +23,8 @@ export function PUT(request: Request) {
     async () => {
       const user = await requireUser();
       const { current_password, new_password } = await readJson(request, passwordChangeSchema);
-      const { token, expiresAt } = await changeOwnPassword(await getDb(), user.id, current_password, new_password, user.event?.id ?? null);
+      const { token, expiresAt } = await changeOwnPassword(await getDb(), user.id, current_password, new_password, user.event?.id ?? null, await hasConfirmed(user.id));
+      await clearConfirmed();
       await setSessionCookie(token, expiresAt);
       return { ok: true };
     },

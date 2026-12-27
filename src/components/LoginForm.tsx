@@ -6,21 +6,18 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/client/api";
 import { showPalette } from "@/lib/client/theme";
 import type { Palette } from "@/lib/domain/enums";
+import { destinationAfterSignIn } from "@/lib/domain/paths";
 import { t, tServer } from "@/lib/i18n";
 
+import { GoogleResult, googleProblem } from "./GoogleSignIn";
 import { SignInCard } from "./SignInCard";
 
-/** Only same-site paths are allowed as a post-login destination. */
-function safeNext(): string {
-  const next = new URLSearchParams(window.location.search).get("next");
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return "/dashboard";
-  // Resolve it against this site and keep only the path, so whatever the
-  // browser makes of it, the destination can't be another site.
-  const url = new URL(next, window.location.origin);
-  return url.origin === window.location.origin ? `${url.pathname}${url.search}${url.hash}` : "/dashboard";
-}
+const EXPIRED = "Your Google sign-in has expired. Continue with Google once more.";
 
-export function LoginForm() {
+export function LoginForm({ google }: { google: boolean }) {
+  /** What came of signing in with Google, or "link": they just did, and this password says whose account it opens. */
+  const [googleResult, setGoogleResult] = useState<string | null>(null);
+  const linking = googleResult === "link";
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -34,15 +31,17 @@ export function LoginForm() {
     const password = String(fields.get("password") ?? "");
     setBusy(true);
     setError(null);
+    if (!linking) setGoogleResult(null);
     try {
-      const { palette, weddings, must_change_password: temporary } = await api<{ palette: Palette; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password }, redirectOn401: false });
+      const { palette, weddings, must_change_password: temporary } = await api<{ palette: Palette; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password, ...(linking && { link_google: true }) }, redirectOn401: false });
       showPalette(palette);
       // Full navigation so every page starts with the new session.
-      // With several weddings (or none) they choose first: the page they
-      // came from may have been about another one than the one that opens.
-      window.location.assign(temporary ? "/new-password" : weddings === 1 ? safeNext() : "/weddings");
+      window.location.assign(temporary ? "/new-password" : destinationAfterSignIn(new URLSearchParams(window.location.search).get("next"), weddings));
     } catch (loginError) {
-      setError(tServer((loginError as Error).message));
+      const { message } = loginError as Error;
+      setError(tServer(message));
+      // Nothing left to link: back to the usual form, which has the Google button.
+      if (message === EXPIRED) setGoogleResult(null);
       (form.elements.namedItem("password") as HTMLInputElement).value = "";
       setBusy(false);
     }
@@ -50,16 +49,18 @@ export function LoginForm() {
 
   return (
     <SignInCard
-      eyebrow={t("YOUR CELEBRATION")}
-      title={t("Sign in")}
-      description={t("Sign in to open your wedding plan.")}
+      eyebrow={linking ? t("ONE LAST STEP") : t("YOUR CELEBRATION")}
+      title={linking ? t("Link your Google account") : t("Sign in")}
+      description={linking ? t("Sign in with your password once. From then on, your Google account opens your account too.") : t("Sign in to open your wedding plan.")}
       onSubmit={handleSubmit}
-      error={error}
+      error={error ?? googleProblem(googleResult)}
       busy={busy}
-      action={t("Sign in")}
+      action={linking ? t("Sign in and link") : t("Sign in")}
       busyAction={t("Signing in...")}
-      footer={<p className="login-other">{t("No account yet?")} <Link href="/sign-up">{t("Create an account")}</Link></p>}
+      google={google && !linking}
+      footer={<p className="login-other">{t("No account yet?")} <Link href={linking ? "/sign-up/google" : "/sign-up"}>{t("Create an account")}</Link></p>}
     >
+      <GoogleResult onRead={setGoogleResult} />
       <label className="form-field">
         <span>{t("Username")}</span>
         <input

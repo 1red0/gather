@@ -1,23 +1,26 @@
 import type { FormEvent, ReactNode } from "react";
 
+import { GoogleButton } from "./GoogleSignIn";
 import { QuickSwitches } from "./QuickSwitches";
 import { useHydrated } from "./useHydrated";
 
 /** The card of the pages outside the planner: sign in, sign up and choose a password. */
-export function SignInCard({ eyebrow, title, description, onSubmit, error, busy, action, busyAction, footer, children }: {
+export function SignInCard({ eyebrow, title, description, onSubmit, error, busy, action, busyAction, google = false, footer, children }: {
   eyebrow: string;
   title: string;
   description: string;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
   error: string | null;
   busy: boolean;
-  /** The button's text, and what it says while `busy`. */
-  action: string;
-  busyAction: string;
-  /** Below the button. */
+  /** The button's text, and what it says while `busy`; without them there is no button. */
+  action?: string;
+  busyAction?: string;
+  /** Offers Google as well. */
+  google?: boolean;
+  /** Below the buttons. */
   footer?: ReactNode;
   /** The fields. */
-  children: ReactNode;
+  children?: ReactNode;
 }) {
   const hydrated = useHydrated();
   return (
@@ -36,9 +39,12 @@ export function SignInCard({ eyebrow, title, description, onSubmit, error, busy,
         <p className="page-description">{description}</p>
         {children}
         {error && <p className="form-error" role="alert">{error}</p>}
-        <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
-          {busy ? busyAction : action}
-        </button>
+        {action && (
+          <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
+            {busy ? busyAction : action}
+          </button>
+        )}
+        {google && <GoogleButton />}
         {footer}
       </form>
     </main>

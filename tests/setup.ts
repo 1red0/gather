@@ -71,6 +71,7 @@ beforeEach(async () => {
     "throttle_events",
     "event_members",
     "events",
+    "user_identities",
     "users",
   ] as const) {
     await db.deleteFrom(table).execute();

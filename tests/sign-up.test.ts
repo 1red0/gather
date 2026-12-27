@@ -18,7 +18,7 @@ const r = async () => ({
   reset: (await import("@/app/api/v1/members/[id]/password/route")) as Routes,
 });
 
-const ANA = { username: "ana", password: "a password of my own" };
+const ANA = { username: "ana", email: "ana@example.com", password: "a password of my own" };
 
 async function signUp(body: object = ANA, headers?: Record<string, string>) {
   return call((await r()).signUp, "POST", { body, headers });
@@ -45,13 +45,15 @@ describe("signing up", () => {
   it("refuses a taken username, whatever its case, and keeps that account's password", async () => {
     await signUp();
     cookieJar.clear();
-    expect(await signUp({ username: "ANA", password: "somebody else's password" })).toEqual({ status: 409, body: { detail: "This username is taken. Choose another one." } });
+    expect(await signUp({ username: "ANA", email: "another@example.com", password: "somebody else's password" })).toEqual({ status: 409, body: { detail: "This username is taken. Choose another one." } });
     expect(cookieJar.size).toBe(0);
     await signInAs(ANA.username, ANA.password);
   });
 
   it("refuses odd usernames, short passwords and unknown fields", async () => {
-    expect(await signUp({ username: "ana maria", password: "short" })).toEqual({ status: 422, body: { detail: "Username must be 3-64 characters: letters, digits, dot, dash or underscore" } });
+    expect(await signUp({ username: "ana maria", email: "ana", password: "short" })).toEqual({ status: 422, body: { detail: "Username must be 3-64 characters: letters, digits, dot, dash or underscore" } });
+    expect(await signUp({ ...ANA, email: "ana@", password: "short" })).toEqual({ status: 422, body: { detail: "Enter a valid email address" } });
+    expect((await signUp({ username: ANA.username, password: ANA.password })).status).toBe(422);
     expect((await signUp({ ...ANA, password: "short" })).status).toBe(422);
     expect((await signUp({ ...ANA, role: "admin" })).status).toBe(422);
     expect(await (await getDb()).selectFrom("users").select("id").where("username", "!=", MASTER_USERNAME).execute()).toEqual([]);
@@ -61,8 +63,8 @@ describe("signing up", () => {
     const from = (address: string) => ({ "x-forwarded-for": address });
     await signUp(ANA);
     for (let attempt = 0; attempt < SIGN_UP_RULE.max; attempt++) expect((await signUp(ANA, from("203.0.113.7"))).status).toBe(409);
-    expect((await signUp({ ...ANA, username: "irina" }, from("203.0.113.7"))).status).toBe(429);
-    expect((await signUp({ ...ANA, username: "irina" }, from("203.0.113.8"))).status).toBe(200);
+    expect((await signUp({ ...ANA, username: "irina", email: "irina@example.com" }, from("203.0.113.7"))).status).toBe(429);
+    expect((await signUp({ ...ANA, username: "irina", email: "irina@example.com" }, from("203.0.113.8"))).status).toBe(200);
   });
 
   it("opens the page without a session", () => {
