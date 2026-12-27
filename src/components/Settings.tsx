@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 
 import { api } from "@/lib/client/api";
 import { shownPalette } from "@/lib/client/theme";
@@ -33,7 +33,7 @@ interface SignInMethods {
 /** What each person sets for themselves, view-only accounts included, and the wedding's colours for those who can edit. */
 export function Settings() {
   const canEdit = useCanEdit();
-  const { isAdmin, isMaster, wedding } = usePlanner();
+  const { isAdmin, isMaster, username, wedding } = usePlanner();
   const [methods, setMethods] = useState<SignInMethods | null>(null);
 
   useEffect(() => {
@@ -55,6 +55,7 @@ export function Settings() {
       <Appearance />
       {canEdit && <WeddingColours />}
       {isAdmin && wedding && <WeddingStoragePanel />}
+      {username !== null && <Username username={username} />}
       {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
       {methods && (methods.available || methods.linked) && (
         <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
@@ -114,34 +115,38 @@ function WeddingColours() {
   );
 }
 
-/** The email that keeps this person from ending up with a second account. */
-function Email({ email, linked, onSaved }: { email: string | null; linked: boolean; onSaved: (email: string) => void }) {
-  const showToast = useToast();
-  const { reloadAccount } = usePlanner();
+/** One thing about the account that its person changes by itself. `onSave` answers with what was stored. */
+function AccountField({ id, title, label, hint, value, saveLabel, onSave, ...input }: {
+  id: string;
+  title: string;
+  label: string;
+  hint: string;
+  value: string;
+  saveLabel: string;
+  onSave: (typed: string) => Promise<string>;
+} & Pick<InputHTMLAttributes<HTMLInputElement>, "type" | "autoComplete" | "maxLength" | "readOnly">) {
   const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const emailField = useRef<HTMLInputElement>(null);
+  const field = useRef<HTMLInputElement>(null);
 
   function refuse(message: string) {
     setInvalid(true);
     setError(message);
-    emailField.current?.focus();
+    field.current?.focus();
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const typed = String(new FormData(event.currentTarget).get("email") ?? "").trim();
+    const typed = field.current?.value.trim();
     if (!typed) return refuse(t("Fill in the fields marked in red."));
     setSaving(true);
     setInvalid(false);
     setError(null);
     try {
-      const saved = await api<{ email: string }>("/api/auth/email", { method: "PUT", body: { email: typed } });
-      onSaved(saved.email);
-      // The notice on the dashboard goes by it.
-      reloadAccount();
-      showToast(t("Email saved."));
+      const saved = await onSave(typed);
+      // As it was stored: in lower case.
+      if (field.current) field.current.value = saved;
     } catch (saveError) {
       refuse(tServer((saveError as Error).message));
     } finally {
@@ -150,25 +155,84 @@ function Email({ email, linked, onSaved }: { email: string | null; linked: boole
   }
 
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="email-title">
+    <section className="insight-panel settings-panel" aria-labelledby={`${id}-title`}>
       <div className="panel-heading">
-        <h2 id="email-title">{t("Email")}</h2>
+        <h2 id={`${id}-title`}>{title}</h2>
       </div>
       <form className="settings-form" method="post" noValidate onSubmit={save}>
         <label className={`form-field${invalid ? " is-invalid" : ""}`}>
-          <span>{t("Your email")}</span>
-          {/* Starts over when linking Google changes it. */}
-          <input key={email} name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} defaultValue={email ?? ""} readOnly={linked} ref={emailField} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} />
-          <small className="field-hint">
-            {linked
-              ? t("This is the email of your linked Google account. To change it, unlink Google first.")
-              : t("Nothing is sent to it. It makes sure nobody, you included, makes a second account with it.")}
-          </small>
+          <span>{label}</span>
+          {/* Starts over when something else changes the value, such as linking Google. */}
+          <input key={value} name={id} autoCapitalize="none" spellCheck={false} defaultValue={value} ref={field} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} {...input} />
+          <small className="field-hint">{hint}</small>
         </label>
         {error && <p className="form-error" role="alert">{error}</p>}
-        {!linked && <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : t("Save email")}</button>}
+        {!input.readOnly && <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : saveLabel}</button>}
       </form>
     </section>
+  );
+}
+
+/** The name this person signs in with, and which the others in their weddings see. */
+function Username({ username }: { username: string }) {
+  const showToast = useToast();
+  const { reloadAccount } = usePlanner();
+
+  async function save(typed: string) {
+    const saved = await api<{ username: string }>("/api/auth/username", { method: "PUT", body: { username: typed } });
+    // The menu shows it.
+    reloadAccount();
+    showToast(t("Username saved."));
+    return saved.username;
+  }
+
+  return (
+    <AccountField
+      id="username"
+      title={t("Username")}
+      label={t("Your username")}
+      hint={t("3-64 characters: letters, digits, dot, dash or underscore. The people in your weddings see it. If you sign in with a password, use the new one from then on.")}
+      value={username}
+      saveLabel={t("Save username")}
+      onSave={save}
+      autoComplete="username"
+      maxLength={64}
+    />
+  );
+}
+
+/** The email that keeps this person from ending up with a second account. */
+function Email({ email, linked, onSaved }: { email: string | null; linked: boolean; onSaved: (email: string) => void }) {
+  const showToast = useToast();
+  const { reloadAccount } = usePlanner();
+
+  async function save(typed: string) {
+    const saved = await api<{ email: string }>("/api/auth/email", { method: "PUT", body: { email: typed } });
+    onSaved(saved.email);
+    // The notice on the dashboard goes by it.
+    reloadAccount();
+    showToast(t("Email saved."));
+    return saved.email;
+  }
+
+  return (
+    <AccountField
+      id="email"
+      title={t("Email")}
+      label={t("Your email")}
+      hint={
+        linked
+          ? t("This is the email of your linked Google account. To change it, unlink Google first.")
+          : t("Nothing is sent to it. It makes sure nobody, you included, makes a second account with it.")
+      }
+      value={email ?? ""}
+      saveLabel={t("Save email")}
+      onSave={save}
+      type="email"
+      autoComplete="email"
+      maxLength={254}
+      readOnly={linked}
+    />
   );
 }
 

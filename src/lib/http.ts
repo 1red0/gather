@@ -3,7 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
 import { runAs, type Actor } from "./audit";
-import { HttpError } from "./errors";
+import { HttpError, isUniqueViolation } from "./errors";
 import { actorFor, requireUser } from "./auth/session";
 import { CHOOSE_PASSWORD_MESSAGE } from "./domain/members";
 import { OTHER_WEDDING_MESSAGE, WEDDING_HEADER } from "./domain/weddings";
@@ -19,12 +19,6 @@ function formatZodError(error: z.ZodError): string {
   return error.issues
     .map((issue) => (issue.path.length ? `${issue.path.join(".")}: ${issue.message}` : issue.message))
     .join("; ");
-}
-
-/** Unique-index violations become 409 Conflict on both SQLite and Postgres. */
-function isUniqueViolation(error: unknown): boolean {
-  const code = (error as { code?: unknown })?.code;
-  return code === "23505" || code === "SQLITE_CONSTRAINT_UNIQUE";
 }
 
 function isForeignKeyViolation(error: unknown): boolean {

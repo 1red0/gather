@@ -80,7 +80,7 @@ export function PrivacyNotice({ controller, email, google }: {
 
         <Section title={t("To keep the app safe and working")}>
           <ul>
-            <li>{t("Your network (IP) address, when a sign-in or a link fails or when you make an account or change its email, so that nobody can keep guessing passwords and links. It is deleted once it is more than a day old, the next time such an attempt is recorded.")}</li>
+            <li>{t("Your network (IP) address, when a sign-in or a link fails or when you make an account or change its email or username, so that nobody can keep guessing passwords and links. It is deleted once it is more than a day old, the next time such an attempt is recorded.")}</li>
             <li>{t("Visits and page speed: the page, the country or city, the browser and the type of device, without cookies. The code in invitation links is taken out.")}</li>
             <li>{t("Errors, page speed and how long requests take: the kind of page, the browser, the operating system, the type of device, the time, the number of the wedding and a random number for the visit, forgotten when the page is closed or reloaded. Names, emails, phone numbers and the codes in links are taken out.")}</li>
           </ul>

@@ -371,6 +371,7 @@ Every page and API route requires a signed-in user. Only `/login`, `/sign-up`,
 Anyone can make an account at `/sign-up`, linked from the sign-in page, with a
 username, an email and a password. It starts in no wedding and sees nobody's plan: they
 make a wedding of their own, or join someone else's with an invite link.
+Each person can change their own username in Settings; the history then shows the new one.
 One network address gets 10 tries in 15 minutes. The app sends no email,
 so a forgotten password is replaced by the master account (All accounts), or with
 `pnpm user:passwd`.
@@ -402,8 +403,8 @@ cookie (also `Secure` and `__Host-` prefixed in production), and the database
 keeps only its SHA-256. Sessions last 30 days and are extended while the app is
 in use. After 5 wrong passwords an account is locked for 15 minutes. Unknown
 usernames get the same answer as wrong passwords, so signing in reveals
-nothing about which accounts exist; signing up has to say when a username or an
-email is taken.
+nothing about which accounts exist; signing up, and changing your username or email,
+have to say when one is taken.
 
 ### Emails
 
@@ -560,7 +561,7 @@ in no wedding yet, and signs it in. For Google, see [below](#google). `POST /api
 their `role` and `receipts` (`none`, `see` or `manage`: what they may do with the
 files of expenses) in the open one.
 `PUT /api/auth/email` (`email`) changes your own; 409 when another account has it or
-Google is linked. Every other endpoint is about the open wedding. A request may name the one it is
+Google is linked. `PUT /api/auth/username` (`username`) changes your own; 409 when it is taken. Every other endpoint is about the open wedding. A request may name the one it is
 meant for in an `X-Wedding: <id>` header: it gets 409 when another is open. `PUT /api/auth/password`
 (`{ "current_password", "new_password" }`) changes your own password and signs
 your other devices out. After signing in with a temporary password, login and

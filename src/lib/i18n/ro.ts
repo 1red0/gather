@@ -78,6 +78,11 @@ export const ro: Record<string, string> = {
   "Nothing is sent to it. It makes sure nobody, you included, makes a second account with it.":
     "Nu se trimite nimic la el. Are grijă ca nimeni, nici tu, să nu creeze al doilea cont cu el.",
   "Save email": "Salvează emailul",
+  "Your username": "Numele tău de utilizator",
+  "3-64 characters: letters, digits, dot, dash or underscore. The people in your weddings see it. If you sign in with a password, use the new one from then on.":
+    "3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos. Îl văd și ceilalți din nunțile tale. Dacă te conectezi cu parolă, îl folosești pe cel nou de acum înainte.",
+  "Save username": "Salvează utilizatorul",
+  "Username saved.": "Utilizatorul a fost salvat.",
   "Google confirmed it's you. Now choose a password.": "Google a confirmat că ești tu. Acum alege o parolă.",
   "You have no password: you sign in with Google. To add one, first confirm with Google that it's you.":
     "Nu ai parolă: te conectezi cu Google. Ca să adaugi una, confirmă întâi cu Google că ești tu.",
@@ -1687,8 +1692,8 @@ export const ro: Record<string, string> = {
     "Mirii pot păstra datele de contact, prețurile, plățile, bonurile și pozele legate de locațiile și furnizorii cu care lucrează, pentru același interes legitim.",
   "To keep the app safe and working":
     "Pentru ca aplicația să fie sigură și să funcționeze",
-  "Your network (IP) address, when a sign-in or a link fails or when you make an account or change its email, so that nobody can keep guessing passwords and links. It is deleted once it is more than a day old, the next time such an attempt is recorded.":
-    "Adresa ta de rețea (IP), când o conectare sau un link nu merge ori când creezi un cont sau îi schimbi emailul, ca nimeni să nu poată ghici la nesfârșit parole și linkuri. Se șterge după ce trece o zi, la următoarea încercare de acest fel înregistrată.",
+  "Your network (IP) address, when a sign-in or a link fails or when you make an account or change its email or username, so that nobody can keep guessing passwords and links. It is deleted once it is more than a day old, the next time such an attempt is recorded.":
+    "Adresa ta de rețea (IP), când o conectare sau un link nu merge ori când creezi un cont sau îi schimbi emailul sau numele de utilizator, ca nimeni să nu poată ghici la nesfârșit parole și linkuri. Se șterge după ce trece o zi, la următoarea încercare de acest fel înregistrată.",
   "Visits and page speed: the page, the country or city, the browser and the type of device, without cookies. The code in invitation links is taken out.":
     "Vizitele și viteza paginilor: pagina, țara sau orașul, browserul și tipul de dispozitiv, fără cookie-uri. Codul din linkurile de invitație este scos.",
   "Errors, page speed and how long requests take: the kind of page, the browser, the operating system, the type of device, the time, the number of the wedding and a random number for the visit, forgotten when the page is closed or reloaded. Names, emails, phone numbers and the codes in links are taken out.":

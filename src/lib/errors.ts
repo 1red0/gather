@@ -10,3 +10,9 @@ export class HttpError extends Error {
     super(detail);
   }
 }
+
+/** Whether the database refused a duplicate of something unique, on both SQLite and Postgres. */
+export function isUniqueViolation(error: unknown): boolean {
+  const code = (error as { code?: unknown })?.code;
+  return code === "23505" || code === "SQLITE_CONSTRAINT_UNIQUE";
+}
