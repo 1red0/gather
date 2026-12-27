@@ -61,6 +61,21 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 - What is about the signed-in person and not the open wedding (listing, making, opening or leaving weddings) passes `{ anyWedding: true }` to `respond()`: it works with no wedding open, and planning tables are out of its reach. Such a service checks the membership itself (`src/lib/services/weddings.ts`). The owner of a wedding (`events.created_by`: whoever made it or was handed it) stays one of its admins.
 - Public routes (RSVP links) pass `{ public: true, actor }` to `respond()` and count bad tokens with `src/lib/auth/throttle.ts`; they must never return phone numbers, gifts or other guests' data. They find the wedding from the link and run the rest inside `runAs({ …, eventId })`.
 
+## Privacy notice
+
+The page at `/privacy` (`src/components/PrivacyNotice.tsx`, Romanian text in `src/lib/i18n/ro.ts`) tells people, as GDPR requires, what the app does with their data. It must always match what the app really does.
+
+- In every task, check whether your change makes it wrong or incomplete. Review the whole notice when a change:
+  - stores, shows, exports or shares something new about a person (guests, members, suppliers), or stops doing so;
+  - changes who can see data, how long it is kept, or how it is deleted, corrected or exported;
+  - adds, drops or moves a service that receives data (hosting, database, file storage, analytics, monitoring, sign-in, email), or changes what is sent to it;
+  - adds or changes a cookie or anything else kept in the browser (`tests/privacy.test.ts` fails on one the notice doesn't name), or needs the visitor's consent;
+  - uses data for a new purpose.
+- Update the notice in the same PR, in both languages, and the `UPDATED` date in the component. Say only what the code does; don't promise what isn't built.
+- Andrei must read and approve every change to its text before it goes live. Start the PR description with "Privacy notice changed: Andrei has to approve the text", quote the old and new sentences in Romanian and English, and tell him when you hand the PR over. Never merge such a PR, or turn on auto-merge, without his approval of that text.
+- When you reviewed it and nothing had to change, say so in one line of the PR description.
+- It isn't legal advice: put any legal question the change raises to Andrei instead of deciding it.
+
 ## Branches, PRs and versions
 
 PRs are squash-merged, and the PR title becomes the commit on `main`. release-please (`.github/workflows/release.yml`) reads those titles and keeps one open "chore(main): release X.Y.Z" PR with the next version; merging that PR tags and publishes the release. Title every PR as a Conventional Commit, and name the branch to match (the PR title check enforces it).

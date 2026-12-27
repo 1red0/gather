@@ -12,6 +12,7 @@ const PUBLIC_PATHS = new Set([
   "/login",
   "/sign-up",
   "/sign-up/google",
+  "/privacy",
   "/api/auth/login",
   "/api/auth/sign-up",
   "/api/auth/logout",

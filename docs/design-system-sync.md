@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798371061-dc96` |
+| Artifact version | `1798374195-21c3` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Weddings and InsightPanel: storage for receipts), on top of the invite links (PR 183, merged) |
-| App code it describes | branch `feature/storage-per-wedding` (`Storage.tsx`, `Weddings.tsx`, `Settings.tsx`) |
+| Direction | repo → artifact (FormField: the privacy link and the long text page) |
+| App code it describes | branch `feature/privacy-notice` (`PrivacyNotice.tsx`, `PrivacyLink.tsx`) |
 
 Update this table every time you sync, in either direction.
 

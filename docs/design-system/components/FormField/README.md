@@ -13,6 +13,12 @@ Signing in, signing up and choosing a password share one card (`.login-card`, 42
 
 Where Google is set up, signing in and signing up offer it too, under the primary button: a 12px `muted` "sau" between two `line` rules (`.login-or`), then the Google button (see Button). Someone whose Google account is new here gets the same card. First comes a `soft` box (`.link-existing`) for people who already have an account, with a secondary "Conectează-te și leagă-l"; then "sau creează un cont nou" between the two rules, the Google email in a locked field and the username. When an account already has that email, the card only offers signing in to link it, as the primary button. Someone linking signs in on the usual card, without the Google button.
 
+Under the card, centred on `paper`, a 13px `link` line opens the privacy notice in a new tab (`.privacy-link`: "Datele tale și confidențialitatea (GDPR)"), also under the RSVP and invitation cards and at the end of Settings.
+
+## Long text page
+
+The privacy notice is a page to read, so its card is wider (`.privacy-card`, 720px, on top of `.login-card`): the switches, the logo, eyebrow, title and one line of text as on the sign-in card, then sections with a 22px display title and 15px `text` at 1.6 line height, lists with 6px between items, `link` links underlined, and a `.login-note` with the date of the last change.
+
 ## Exchange rate
 
 An item's rate is a wide group (`.rate-row`): a select ("Cursul de azi, actualizat zilnic" / "Cursul dintr-o zi aleasă") and, for a chosen day, a date beside it (under it on phones). Below, 12px `muted` (`.rate-value`), the rate it gives: "Curs EUR/RON: 1 EUR = 5.0100 RON · BNR · 2026-12-01". What is left to pay has the same control, with "Același curs ca la preț" first.

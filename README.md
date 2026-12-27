@@ -285,6 +285,19 @@ wedding's colours for those who can edit:
   the account out. Someone who made their account with Google chooses their first
   password here, after confirming with Google that it's them.
 
+### Privacy notice
+
+`/privacy`, open to everyone, says what the app does with personal data, for
+GDPR: what is kept about accounts, guests and suppliers, why, who sees it, for how
+long, what stays in the browser, and what people can ask for. Sign-in, sign-up,
+invitation and RSVP pages and the Settings page link to it. It describes the app
+at gather-wp.vercel.app (Vercel, Neon in Frankfurt, Grafana Cloud): change it if you host
+the app elsewhere.
+
+There is no button for some of what it offers: whoever runs the app answers those
+requests by hand. The history of a wedding keeps the data of deleted guests until
+the wedding is deleted.
+
 ## Run it locally
 
 Requirements: Node.js 26 and pnpm.
@@ -325,7 +338,8 @@ pnpm dev
 | `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` | not set | The private Vercel Blob store for receipts and photos. Vercel sets it when the store is connected to the project. Without either, files go to `ATTACHMENTS_DIR`. |
 | `ATTACHMENTS_DIR` | `data/attachments` | The folder for receipts and photos when there is no Blob store. |
 | `ATTACHMENTS_MAX_TOTAL_MB` | `900` | New files are refused above this total, to stay inside Vercel Blob's free 1 GB. Used until the master account sets a total in the app. |
-| `SUPPORT_EMAIL` | not set | The address that a wedding's admins, and anyone whose upload doesn't fit, are told to write to for more space. Without it they are told to ask whoever runs the app. |
+| `SUPPORT_EMAIL` | not set | The address that a wedding's admins, and anyone whose upload doesn't fit, are told to write to for more space. Without it they are told to ask whoever runs the app. The public [privacy notice](#privacy-notice) shows it too, so set it before the build. |
+| `PRIVACY_CONTROLLER` | not set | The name of the person or company responsible for people's data, shown in the [privacy notice](#privacy-notice). Without it the notice says "whoever runs this app". Set it before the build: the page is prerendered. |
 | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | not set | The app's client at Google, for [signing in with Google](#sign-in-with-google). Without both, nothing about Google shows. Set them before the build: the sign-in pages are prerendered. |
 
 `pnpm dev` and the `pnpm db:*` scripts both read `.env.local`.

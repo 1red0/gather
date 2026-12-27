@@ -1458,7 +1458,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .history-final { color: var(--danger); font-size: 13px; font-weight: 650; }
 
 /* ---------------------------------------------------------------- Sign-in and RSVP pages */
-.login-page, .rsvp-page { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(circle at 20% 0%, var(--wash) 0, transparent 45%), var(--paper); }
+.login-page, .rsvp-page { min-height: 100vh; display: grid; place-items: center; align-content: center; gap: 16px; padding: 24px 16px; background: radial-gradient(circle at 20% 0%, var(--wash) 0, transparent 45%), var(--paper); }
 .login-card, .rsvp-card { width: min(420px, 100%); display: grid; gap: 16px; padding: 32px 30px 30px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-card); }
 .login-card h1, .rsvp-card h1 { font-size: 34px; }
 .login-card .eyebrow, .rsvp-card .eyebrow { margin: 8px 0 -8px; }
@@ -1468,6 +1468,14 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .login-other { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
 .login-other a { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 .login-note { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
+.privacy-link { margin: 0; font-size: 13px; }
+.settings-panel + .privacy-link { margin-top: 18px; }
+.privacy-link a, .privacy-card a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.privacy-card { width: min(720px, 100%); }
+.privacy-card section { display: grid; gap: 10px; margin-top: 8px; }
+.privacy-card h2 { font-size: 22px; }
+.privacy-card section p, .privacy-card ul { margin: 0; color: var(--text); font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
+.privacy-card ul { display: grid; gap: 6px; padding-left: 20px; }
 .login-or { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); font-size: 12px; }
 .login-or::before, .login-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .login-google { width: 100%; min-height: 48px; font-size: 15px; }

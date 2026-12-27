@@ -12,6 +12,7 @@ import { t, tServer } from "@/lib/i18n";
 import { GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
+import { PrivacyLink } from "./PrivacyLink";
 import { WeddingStoragePanel } from "./Storage";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
@@ -59,6 +60,7 @@ export function Settings() {
         <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
       )}
       {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
+      <PrivacyLink />
     </section>
   );
 }

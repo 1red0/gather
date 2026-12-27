@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { InviteCard } from "@/components/InviteCard";
+import { PrivacyLink } from "@/components/PrivacyLink";
 
 export const metadata: Metadata = {
   title: "Invitație | Gather",
@@ -17,6 +18,7 @@ export default function InvitePage() {
       <Suspense fallback={<div className="login-card"><p className="page-description">Se deschide invitația…</p></div>}>
         <InviteCard />
       </Suspense>
+      <PrivacyLink />
     </main>
   );
 }
