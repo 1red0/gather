@@ -16,9 +16,9 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798374195-21c3` |
+| Artifact version | `1798375683-4be5` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (FormField: the privacy link and the long text page) |
+| Direction | repo → artifact (FormField: the privacy link and the long text page; deleting a guest asks first) |
 | App code it describes | branch `feature/privacy-notice` (`PrivacyNotice.tsx`, `PrivacyLink.tsx`) |
 
 Update this table every time you sync, in either direction.

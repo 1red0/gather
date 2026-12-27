@@ -37,6 +37,19 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await expectNoHorizontalScroll(page);
   await page.goto("/settings");
   await expect(page.getByRole("region", { name: ro("Storage for receipts") })).toContainText("64 MB");
+
+  // Who the privacy notice names; the other browser's test may save its own at the same time.
+  const contact = page.getByRole("region", { name: ro("Contact in the privacy notice") });
+  await contact.getByLabel(ro("Who is responsible for the app")).fill("Ana Exemplu");
+  await contact.getByLabel(ro("Contact email")).fill(`contact-${testInfo.project.name.toLowerCase().replace(/\W/g, "")}@example.com`);
+  await contact.getByRole("button", { name: ro("Save contact") }).click();
+  await expect(page.getByRole("status")).toContainText(ro("Contact saved."));
+  await expectNoHorizontalScroll(page);
+  const notice = await context.newPage();
+  await notice.goto("/privacy");
+  await expect(notice.getByRole("article")).toContainText(/Ana Exemplu[^]*contact-\w+@example\.com/);
+  await notice.close();
+
   await page.request.delete(`/api/v1/weddings/${id}`, { data: { name } });
   await page.goto("/dashboard");
 

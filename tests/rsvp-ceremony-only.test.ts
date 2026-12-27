@@ -78,7 +78,7 @@ describe("coming to the ceremony only", () => {
     await answer(mara.id, { status: "no", ceremonies: { church: "no" }, plus_one: { name: "Vlad Ionescu", menu_type: "standard" }, children: 2 });
     expect((await allGuests()).some((guest) => guest.name === "Vlad Ionescu")).toBe(false);
     expect(await getGuest(mara.id)).toMatchObject({ children_count: 0, church_answer: "no" });
-    expect(await lastSummary()).toContain("can't attend; removed plus-one Vlad Ionescu");
+    expect(await lastSummary()).toContain("can't attend; removed plus-one (deleted guest)");
   });
 
   it("still drops them for a guest invited to the party only who says no", async () => {

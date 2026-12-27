@@ -6,6 +6,8 @@ import type { Database } from "@/lib/db/types";
 import { DEFAULT_WEDDING_LIMIT_MB, MB, type StorageOverview, type WeddingStorage } from "@/lib/domain/storage";
 import { HttpError } from "@/lib/errors";
 
+import { readContact } from "./contact";
+
 /*
  * How much space receipts may take: every wedding has a limit of its own, which
  * the master account can change, and all of them together have a total, which
@@ -23,8 +25,6 @@ async function totalBytes(db: Executor): Promise<number> {
   const chosen = await db.selectFrom("app_settings").select("value").where("name", "=", "storage_total_mb").executeTakeFirst();
   return (chosen?.value ?? (Number(process.env.ATTACHMENTS_MAX_TOTAL_MB) || DEFAULT_TOTAL_MB)) * MB;
 }
-
-const contactEmail = () => process.env.SUPPORT_EMAIL?.trim() || null;
 
 const limitBytes = (limitMb: number | null) => (limitMb ?? DEFAULT_WEDDING_LIMIT_MB) * MB;
 
@@ -45,14 +45,14 @@ async function openWedding(db: Executor): Promise<Omit<WeddingStorage, "contact_
 /** The open wedding's space, for its admins. */
 export async function getWeddingStorage(db: Executor): Promise<WeddingStorage> {
   if (!currentActor().admin) throw new HttpError(403, "Only an admin can see the storage");
-  return { ...(await openWedding(db)), contact_email: contactEmail() };
+  return { ...(await openWedding(db)), contact_email: (await readContact(db)).email };
 }
 
 /** Why a file of this size can't be added to the open wedding; null when it fits. */
 export async function whyFull(db: Executor, size: number): Promise<string | null> {
   const { used, limit } = await openWedding(db);
   if (used + size > limit) {
-    const email = contactEmail();
+    const { email } = await readContact(db);
     return email
       ? `This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at ${email}.`
       : "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask whoever runs the app for more space.";

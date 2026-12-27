@@ -2,6 +2,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 
 import { sql, type Kysely } from "kysely";
 
+import { SUMMARY_LENGTH, forgetGoneGuests } from "@/lib/db/forget-guests";
 import type { Database } from "@/lib/db/types";
 import { todayInRomania } from "@/lib/domain/dates";
 import { PAID_TABLES, type ReceiptAccess } from "@/lib/domain/enums";
@@ -11,6 +12,8 @@ import { HttpError } from "@/lib/errors";
  * Change history. Every write through the API records which rows it touched,
  * as they were before and after, and who made the change. An entry can be
  * undone as long as those rows still look exactly as the change left them.
+ * Guests who leave the list are the exception: they are erased from here too
+ * (db/forget-guests.ts).
  */
 
 export interface Actor {
@@ -166,7 +169,7 @@ export async function recordChange(db: Executor, change: ChangeInput): Promise<n
       action: change.action,
       entity: change.entity,
       entity_id: change.entityId,
-      summary: change.summary.slice(0, 500),
+      summary: change.summary.slice(0, SUMMARY_LENGTH),
       before_rows: JSON.stringify(pick(before)),
       after_rows: JSON.stringify(pick(after)),
     })
@@ -305,6 +308,7 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
   if (!row) throw new HttpError(404, "History entry not found");
   const entry = toEntry(row);
   if (entry.undone_at !== null) throw new HttpError(409, "This change has already been reverted");
+  if (!entry.after.length) throw new HttpError(409, "Deleted guests are erased for good and can't be brought back");
 
   let current = await snapshot(db, entry.after);
   // Files removed long ago are deleted for good: the rest still comes back.
@@ -390,5 +394,8 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
     after,
   });
   await db.updateTable("audit_log").set({ undone_at: Date.now() }).where("id", "=", id).execute();
-  return toEntry((await loadEntry(db, id))!);
+  const undone = toEntry((await loadEntry(db, id))!);
+  // Undoing that a guest was added deletes them, so they are erased like any deleted guest.
+  if (current.some((snap) => snap.table === "guests" && snap.row && !target.get(refKey(snap))?.row)) await forgetGoneGuests(db, currentEventId());
+  return undone;
 }

@@ -82,7 +82,7 @@ export function PrivacyNotice({ controller, email, google }: {
           <ul>
             <li>{t("Your network (IP) address, when a sign-in or a link fails or when you make an account or change its email, so that nobody can keep guessing passwords and links. It is deleted once it is more than a day old, the next time such an attempt is recorded.")}</li>
             <li>{t("Visits and page speed: the page, the country or city, the browser and the type of device, without cookies. The code in invitation links is taken out.")}</li>
-            <li>{t("Errors, page speed and how long requests take: the kind of page, the browser, the type of device, the time and the number of the wedding. Names, emails, phone numbers and the codes in links are taken out.")}</li>
+            <li>{t("Errors, page speed and how long requests take: the kind of page, the browser, the operating system, the type of device, the time, the number of the wedding and a random number for the visit, forgotten when the page is closed or reloaded. Names, emails, phone numbers and the codes in links are taken out.")}</li>
           </ul>
           <p>{t("The legal basis is the legitimate interest in a safe app that works well (GDPR, article 6(1)(f)).")}</p>
         </Section>
@@ -107,7 +107,8 @@ export function PrivacyNotice({ controller, email, google }: {
           <ul>
             <li>{t("An account: until you ask for it to be deleted. Your username stays in the history of the weddings you worked on.")}</li>
             <li>{t("A wedding, with its guests, suppliers and receipts: until its owner deletes it.")}</li>
-            <li>{t("The history of a wedding also keeps what was changed or deleted, so that it can be undone, until the wedding is deleted. You can ask for your data to be taken out of it sooner.")}</li>
+            <li>{t("A guest: until the couple deletes them, or until whoever brought them says on the invitation link that they no longer come. Everything about them is then deleted at once and for good, from the wedding's history too. If the couple mentioned them in a note or a task, that stays until they delete it.")}</li>
+            <li>{t("The history of a wedding also keeps what else was changed or deleted, so that it can be undone, until the wedding is deleted. You can ask for your data to be taken out of it sooner.")}</li>
             <li>{t("A removed receipt or photo: at least 30 days, or less when space runs out, unless it is deleted permanently. It goes the next time a file is added after that.")}</li>
             <li>{t("Errors and speed measurements at Grafana Labs: 14 days.")}</li>
             <li>{t("Backup copies can hold deleted data for a while longer.")}</li>

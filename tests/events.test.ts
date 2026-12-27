@@ -222,7 +222,7 @@ describe("two weddings", () => {
     expect([second.party.table_number, second.table.table_number]).toEqual([1, 2]);
     expect((await call(routes.tables, "POST", { body: { table_type: "wedding_party" } })).status).toBe(409);
 
-    await ok(routes.guest, "DELETE", at(second.guest.id));
+    await ok(routes.guest, "PATCH", { ...at(second.guest.id), body: { name: "Ana Munte" } });
     const [entry] = await ok(routes.history, "GET");
     await ok(routes.undo, "POST", at(entry.id));
     expect(await ok(routes.guest, "GET", at(second.guest.id))).toMatchObject({ name: "Ana Lac", table_id: second.table.id });

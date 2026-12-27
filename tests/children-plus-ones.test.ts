@@ -191,7 +191,7 @@ describe("plus-ones named on the RSVP link", () => {
     expect(result.body).toMatchObject({ plus_one: null });
     expect((await call("guest", "GET", { params: { id: String(plusOne.id) } })).status).toBe(404);
     expect(await getGuest(mara.id)).toMatchObject({ partner_id: null, plus_one: false });
-    expect((await lastSummary()).summary).toBe("Mara Pop replied through their RSVP link: will attend; removed plus-one Vlad Ionescu-Pop");
+    expect((await lastSummary()).summary).toBe("Mara Pop replied through their RSVP link: will attend; removed plus-one (deleted guest)");
 
     // Added again, then not coming at all: removed too.
     await answer(token, { status: "yes", plus_one: { name: "Ion Ionescu", menu_type: "standard" } });

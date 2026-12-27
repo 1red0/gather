@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { PrivacyNotice } from "@/components/PrivacyNotice";
 import { googleEnabled } from "@/lib/auth/google";
+import { getDb } from "@/lib/db";
+import { reportError } from "@/lib/monitoring";
+import { readContact, serverContact } from "@/lib/services/contact";
 
 export const metadata: Metadata = {
   title: "Confidențialitatea datelor | Gather",
@@ -9,9 +14,22 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-const setting = (name: "PRIVACY_CONTROLLER" | "SUPPORT_EMAIL") => process.env[name]?.trim() || null;
-
 /** Public: what the app does with personal data (GDPR, articles 13 and 14). */
 export default function PrivacyPage() {
-  return <PrivacyNotice controller={setting("PRIVACY_CONTROLLER")} email={setting("SUPPORT_EMAIL")} google={googleEnabled()} />;
+  return (
+    // The contact comes from the database, so that a change shows at once.
+    <Suspense fallback={<main className="login-page"><p className="page-description">Se deschide…</p></main>}>
+      <Notice />
+    </Suspense>
+  );
+}
+
+async function Notice() {
+  await connection();
+  const contact = await getDb().then(readContact).catch((error: unknown) => {
+    // The notice has to be readable whatever happens to the database.
+    reportError("The contact in the privacy notice could not be read", error);
+    return serverContact();
+  });
+  return <PrivacyNotice controller={contact.name} email={contact.email} google={googleEnabled()} />;
 }

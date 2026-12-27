@@ -724,6 +724,7 @@ export const ro: Record<string, string> = {
   "With or without a gift": "Cu sau fără dar",
   "Gift recorded": "Dar înregistrat",
   "No gift recorded": "Fără dar înregistrat",
+  "Changes are saved right away. All but deleting a guest can be reverted from History.": "Modificările se salvează imediat. Din Istoric se poate revoca orice, în afară de ștergerea unui invitat.",
   "Changes are saved right away. Anything can be reverted from History.": "Modificările se salvează imediat. Orice poate fi revocat din Istoric.",
   "Partner of {name}": "Partener cu {name}",
   "Brings {name}": "Vine cu {name}",
@@ -904,9 +905,26 @@ export const ro: Record<string, string> = {
   "Rate not entered": "Preț necompletat",
 
   // ---- History ---------------------------------------------------------------
-  "NOTHING IS LOST": "NIMIC NU SE PIERDE",
-  "Every change, who made it, and a way back. Revert works while the records are unchanged since.":
-    "Fiecare modificare, cine a făcut-o și cum o revoci. Revocarea merge cât timp înregistrările nu s-au schimbat între timp.",
+  "EVERY CHANGE": "TOATE MODIFICĂRILE",
+  "Every change, who made it, and a way back. Revert works while the records are unchanged since. Deleted guests are erased from here too.":
+    "Fiecare modificare, cine a făcut-o și cum o revoci. Revocarea merge cât timp înregistrările nu s-au schimbat între timp. Invitații șterși dispar și de aici.",
+  "Everything about them is erased, from the history too. This can't be undone.":
+    "Tot ce ține de invitat se șterge, și din istoric. Nu se poate reveni.",
+  "{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.":
+    "Odată cu invitatul se șterge și {name}. Tot ce ține de amândoi se șterge, și din istoric. Nu se poate reveni.",
+  "Delete the guest this added?": "Ștergi invitatul adăugat aici?",
+  "Deleted guests are erased for good and can't be brought back": "Invitații șterși sunt șterși definitiv și nu mai pot fi recuperați",
+  "Deleted {n} guest": "{n} invitat șters",
+  "Deleted {n} guests": "{n} {de}invitați șterși",
+  "(deleted guest)": "(invitat șters)",
+  "Contact in the privacy notice": "Contactul din nota de confidențialitate",
+  "Who is responsible for the app": "Cine răspunde de aplicație",
+  "The full name of a person, or a company. The notice has to name someone.": "Numele complet al unei persoane sau o firmă. Nota trebuie să numească pe cineva.",
+  "Anyone can read both in the privacy notice. A wedding's admins also see the email when they need more storage.":
+    "Oricine le poate citi pe amândouă în nota de confidențialitate. Administratorii unei nunți văd emailul și când au nevoie de mai mult spațiu.",
+  "Save contact": "Salvează contactul",
+  "Contact saved.": "Contactul a fost salvat.",
+  "Only the master account can change the contact": "Doar contul principal poate schimba contactul",
   "No changes yet": "Încă nu sunt modificări",
   "Edits you make from now on will show up here.": "Modificările de acum încolo vor apărea aici.",
   "Could not load the history.": "Istoricul nu a putut fi încărcat.",
@@ -1651,8 +1669,8 @@ export const ro: Record<string, string> = {
     "Adresa ta de rețea (IP), când o conectare sau un link nu merge ori când creezi un cont sau îi schimbi emailul, ca nimeni să nu poată ghici la nesfârșit parole și linkuri. Se șterge după ce trece o zi, la următoarea încercare de acest fel înregistrată.",
   "Visits and page speed: the page, the country or city, the browser and the type of device, without cookies. The code in invitation links is taken out.":
     "Vizitele și viteza paginilor: pagina, țara sau orașul, browserul și tipul de dispozitiv, fără cookie-uri. Codul din linkurile de invitație este scos.",
-  "Errors, page speed and how long requests take: the kind of page, the browser, the type of device, the time and the number of the wedding. Names, emails, phone numbers and the codes in links are taken out.":
-    "Erorile, viteza paginilor și durata cererilor: tipul paginii, browserul, tipul de dispozitiv, ora și numărul nunții. Numele, emailurile, numerele de telefon și codurile din linkuri sunt scoase.",
+  "Errors, page speed and how long requests take: the kind of page, the browser, the operating system, the type of device, the time, the number of the wedding and a random number for the visit, forgotten when the page is closed or reloaded. Names, emails, phone numbers and the codes in links are taken out.":
+    "Erorile, viteza paginilor și durata cererilor: tipul paginii, browserul, sistemul de operare, tipul de dispozitiv, ora, numărul nunții și un număr aleatoriu al vizitei, uitat când pagina se închide sau se reîncarcă. Numele, emailurile, numerele de telefon și codurile din linkuri sunt scoase.",
   "The legal basis is the legitimate interest in a safe app that works well (GDPR, article 6(1)(f)).":
     "Temeiul legal este interesul legitim de a avea o aplicație sigură, care funcționează bine (GDPR, articolul 6 alineatul (1) litera (f)).",
   "Who can see the data":
@@ -1681,8 +1699,10 @@ export const ro: Record<string, string> = {
     "Un cont: până ceri ștergerea lui. Numele de utilizator rămâne în istoricul nunților la care ai lucrat.",
   "A wedding, with its guests, suppliers and receipts: until its owner deletes it.":
     "O nuntă, cu invitații, furnizorii și bonurile ei: până când o șterge proprietarul ei.",
-  "The history of a wedding also keeps what was changed or deleted, so that it can be undone, until the wedding is deleted. You can ask for your data to be taken out of it sooner.":
-    "Istoricul unei nunți păstrează și ce s-a modificat sau s-a șters, ca să se poată reveni, până la ștergerea nunții. Poți cere ca datele tale să fie scoase de acolo mai devreme.",
+  "A guest: until the couple deletes them, or until whoever brought them says on the invitation link that they no longer come. Everything about them is then deleted at once and for good, from the wedding's history too. If the couple mentioned them in a note or a task, that stays until they delete it.":
+    "Un invitat: până îl șterg mirii sau până când cel care îl aduce spune, prin linkul invitației, că nu mai vine. Atunci tot ce ține de el se șterge imediat și definitiv, și din istoricul nunții. Dacă mirii l-au pomenit într-o notiță sau într-o sarcină, aceasta rămâne până o șterg ei.",
+  "The history of a wedding also keeps what else was changed or deleted, so that it can be undone, until the wedding is deleted. You can ask for your data to be taken out of it sooner.":
+    "Istoricul unei nunți păstrează și ce altceva s-a modificat sau s-a șters, ca să se poată reveni, până la ștergerea nunții. Poți cere ca datele tale să fie scoase de acolo mai devreme.",
   "A removed receipt or photo: at least 30 days, or less when space runs out, unless it is deleted permanently. It goes the next time a file is added after that.":
     "Un bon sau o poză ștearsă: cel puțin 30 de zile, sau mai puțin dacă se umple spațiul, dacă nu este ștearsă definitiv. Dispare la următorul fișier adăugat după acest termen.",
   "Errors and speed measurements at Grafana Labs: 14 days.":

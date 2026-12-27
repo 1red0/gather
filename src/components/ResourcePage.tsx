@@ -23,6 +23,7 @@ import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
 import { SearchBox } from "./SearchBox";
+import { ConfirmDialog } from "./SmallDialog";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
 import { useToast } from "./Toast";
 import { useAttachments } from "./useAttachments";
@@ -333,6 +334,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [filterState, setFilterState] = useState<FilterState>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
+  const [erasing, setErasing] = useState<ApiRecord | null>(null);
   const [linkShown, setLinkShown] = useState<{ name: string; url: string } | null>(null);
   const [savingRsvp, setSavingRsvp] = useState<number | null>(null);
   const [savingTask, setSavingTask] = useState<number | null>(null);
@@ -468,6 +470,17 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       // Show the link with its own Copy and Share buttons, which work from a fresh tap.
       setLinkShown({ name: String(guest.name), url });
     }
+  }
+
+  /** Everyone a guest's deletion takes along: whoever is linked to them, in either direction. */
+  const linkedTo = (guest: ApiRecord) => records.find((other) => other.id === guest.partner_id || other.partner_id === guest.id);
+
+  /** Unlike the rest, a deleted guest is erased from the history too, so this asks first and offers no Undo. */
+  async function eraseGuest(guest: ApiRecord) {
+    await api(`${config.endpoint}/${guest.id}`, { method: "DELETE" });
+    setErasing(null);
+    reload();
+    showToast(config.phrases.deleted);
   }
 
   async function deleteRecord(id: number) {
@@ -706,7 +719,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                           type="button"
                           title={t("Delete")}
                           aria-label={t("Delete")}
-                          onClick={() => deleteRecord(record.id)}
+                          onClick={() => (isGuests ? setErasing(record) : deleteRecord(record.id))}
                         >
                           <NavIcon name="trash" />
                           <span className="action-text">{t("Delete")}</span>
@@ -744,7 +757,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           </div>
         )}
       </div>
-      {canEdit && <p className="page-footnote">{t("Changes are saved right away. Anything can be reverted from History.")}</p>}
+      {canEdit && <p className="page-footnote">{isGuests ? t("Changes are saved right away. All but deleting a guest can be reverted from History.") : t("Changes are saved right away. Anything can be reverted from History.")}</p>}
 
       {editing && (
         <RecordEditor
@@ -765,6 +778,20 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         />
       )}
       {linkShown && <RsvpLinkDialog name={linkShown.name} url={linkShown.url} onClose={() => setLinkShown(null)} />}
+      {erasing && (
+        <ConfirmDialog
+          title={t("Delete {name}?", { name: String(erasing.name) })}
+          text={
+            linkedTo(erasing)
+              ? t("{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.", { name: String(linkedTo(erasing)?.name) })
+              : t("Everything about them is erased, from the history too. This can't be undone.")
+          }
+          action={t("Delete permanently")}
+          danger
+          onConfirm={() => eraseGuest(erasing)}
+          onClose={() => setErasing(null)}
+        />
+      )}
     </section>
   );
 }
