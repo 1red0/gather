@@ -26,6 +26,9 @@ const darkEnd = css.indexOf("\n}", darkStart);
 /** Everything a screen uses: not the token blocks (the palettes' stand between :root and dark), nor paper printing (always black on white). */
 const rules = (css.slice(0, rootStart) + css.slice(darkEnd)).replace(/@media print \{[\s\S]*?\n\}/, "");
 
+/** The RSVP invitations' own stylesheet; its #000 and #fff are masks (what shows and what doesn't), not colours. */
+const invitation = withoutComments(read("src/components/invitation.css")).replace(/(?:\bmask: |stroke: #fff)[^;]*;/g, "");
+
 const HEX = /#[0-9a-f]{3,8}\b/gi;
 const FUNCTION = /\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(/gi;
 const NAMED = /(?<=[:\s,(])(?:white|black|red|green|blue|gr[ae]y|orange|yellow|purple|pink|brown)(?=[\s;,)])/gi;
@@ -77,7 +80,7 @@ function contrast(one: string, other: string): number {
 
 describe("colour tokens", () => {
   it("are the only colours in the stylesheet", () => {
-    const found = [HEX, FUNCTION, NAMED].flatMap((pattern) => rules.match(pattern) ?? []);
+    const found = [HEX, FUNCTION, NAMED].flatMap((pattern) => `${rules}${invitation}`.match(pattern) ?? []);
     expect(found, "use a token from the top of globals.css, or add one there and to tokens.json").toEqual([]);
   });
 
@@ -92,7 +95,10 @@ describe("colour tokens", () => {
     const defined = new Set([...css.matchAll(/--([\w-]+)\s*:/g)].map((match) => match[1]));
     // Set by the components on the bars themselves.
     defined.add("bar-width");
-    const missing = [...css.matchAll(/var\(--([\w-]+)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
+    // Set by the invitation's drawings on each piece, or by its own stylesheet.
+    for (const name of ["d", "t", "r", "in", "hat", "sway", "size", "wash-art", "font-script", "font-pen"]) defined.add(name);
+    for (const match of invitation.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
+    const missing = [...`${css}${invitation}`.matchAll(/var\(--([\w-]+)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
     expect(missing).toEqual([]);
   });
 
@@ -105,7 +111,7 @@ describe("colour tokens", () => {
   });
 
   it("that carry a meaning stay the same in every palette", () => {
-    const fixed = /^(?:danger|over-line|warning|tint|sent|replied|menu|table-(?:red|blue)|coral|gold|room-(?:clash|can-seat|drop))/;
+    const fixed = /^(?:danger|over-line|warning|tint|sent|replied|menu|table-(?:red|blue)|coral|gold|invite|room-(?:clash|can-seat|drop))/;
     for (const { palette, mode } of THEMES) {
       const page = shown(palette, mode);
       const green = shown("green", mode);
@@ -139,6 +145,10 @@ describe("colour tokens", () => {
       ["sidebar-text", "sidebar"],
       ["sidebar-heading", "sidebar"],
       ["forest", "lime"],
+      ["invite-plum", "invite-paper"],
+      ["invite-text", "invite-paper"],
+      ["invite-text", "invite-desk"],
+      ["invite-pen", "invite-card"],
     ];
     const ratio = (one: string, other: string) => contrast(values.get(one)!, values.get(other)!);
     const low = pairs.map(([text, ground]) => ({ text, ground, ratio: ratio(text, ground) })).filter((pair) => pair.ratio < 4.5);

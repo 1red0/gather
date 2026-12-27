@@ -71,6 +71,14 @@ of every venue they are invited to, and lets them:
   partner the couple invited them with);
 - say how many children they bring and pick each child's menu.
 
+Before the form, the link can open with an animated invitation the couple picks
+in Settings: their names, the date, a greeting and a short message, in one of
+eleven drawings. The guest taps on to the form, and can watch it again from there.
+The form
+and the thank-you carry on the same drawing: the cats sit on their edge, or
+leaves, flowers or hearts grow along it. Someone who has already answered goes
+straight to their answer.
+
 They can answer, and change the answer, until 30 days before the wedding. After
 that the link only shows the answer the couple has, with a note asking the
 guest to tell the couple if something changed (or, if they never answered,
@@ -283,7 +291,7 @@ the role to another account; it can't be left with nobody.
 ### Settings
 
 What each person sets for themselves, view-only accounts included, and the
-wedding's colours for those who can edit:
+wedding's colours and its guests' invitation for those who can edit:
 
 - **Appearance:** System (the default, follows the phone's or computer's light or
   dark mode), Light or Dark. It is remembered on that device, on every
@@ -293,6 +301,11 @@ wedding's colours for those who can edit:
   light and a dark version. Whoever can edit the plan picks them; the choice is
   saved on the wedding, so it changes the app for everyone, the RSVP pages and
   the PDFs. It applies at once and can be undone.
+- **Your guests' invitation:** what RSVP links open with. Write your names and,
+  if you want, a few words; then tap one of the eleven drawings to watch it as
+  one guest or as two get it, see the form that follows (nothing is sent from
+  there), and choose it. "No invitation" (the default)
+  opens the form directly. It can be undone.
 - **Email:** add or change yours. Nothing is sent to it; it only keeps a second
   account from being made with it (see [Emails](#emails)). With a Google account
   linked it is that one's and can't be changed here.
@@ -601,12 +614,13 @@ otherwise. Errors look like
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
 | Wedding colours | `GET /palette`, `PUT /palette` (`palette`: `green` \| `blue` \| `red` \| `orange`). `PUT` also returns `change_id`, the history entry to undo it by (null when nothing changed). |
+| Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
 | History | `GET /history` (newest first), `POST /history/{id}/undo`. Deleted guests are erased from it. |
 | Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `receipts?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
-| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null) and `message`. `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
+| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV). The PDFs are built in the browser. |
 
 ### Rules the API enforces

@@ -176,6 +176,7 @@ describe("history summaries", () => {
     const summaries = [
       "Edited the event details",
       "Changed the wedding colours to blue",
+      "Changed the guests' invitation",
       "Invited 1 guest to the church ceremony",
       "Invited 3 guests to the City Hall ceremony",
       "Added guest Ana with plus-one Mihai",

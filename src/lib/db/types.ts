@@ -11,6 +11,7 @@ import type {
   PaidTable,
   ReceiptAccess,
   UserRole,
+  InvitationDesign,
   Palette,
   GuestSide,
   GuestType,
@@ -312,6 +313,12 @@ export interface EventDetailsTable {
   city_hall_time: ColumnType<string | null, string | null | undefined, string | null>;
   /** The wedding's colours, in the app, on RSVP pages and in PDFs. */
   palette: Generated<Palette>;
+  /** What guests' RSVP links open with; null opens the form. */
+  invitation_design: ColumnType<InvitationDesign | null, InvitationDesign | null | undefined, InvitationDesign | null>;
+  /** The couple's names as they stand on it. */
+  invitation_names: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Their own words on it; null shows the usual ones. */
+  invitation_message: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 export interface TasksTable {

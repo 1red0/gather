@@ -91,7 +91,7 @@ export function PrivacyNotice({ controller, email, google }: {
           <ul>
             <li>{t("The members of a wedding see its plan, its guests included. Receipts are seen only by those the couple allows. Members can download lists and give a supplier what it needs, such as the number of menus.")}</li>
             <li>{t("Whoever runs the app can open any wedding and account, for example to help or to fix a problem. Nobody can read passwords.")}</li>
-            <li>{t("Whoever has an invitation link sees the names and answers on that invitation, so don't pass yours on.")}</li>
+            <li>{t("Whoever has an invitation link sees the names and answers on that invitation, the couple's names, and what the couple wrote for their guests, so don't pass yours on.")}</li>
           </ul>
           <p>{t("These companies process data for the app:")}</p>
           <ul>

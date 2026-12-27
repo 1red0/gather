@@ -451,8 +451,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-27T18:11:53Z",
-  "via": "GitHub · 1red0/gather (feature/block-accounts)",
-  "note": "All accounts: blocked accounts; Settings: delete your account"
+  "at": "2026-12-27T19:37:20Z",
+  "via": "GitHub · 1red0/gather (feature/animated-invitations)",
+  "note": "Invitations: what RSVP links open with, its colours, and its picker in Settings"
  }
 }

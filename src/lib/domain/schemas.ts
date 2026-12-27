@@ -7,7 +7,10 @@ import {
   ATTIRE_TYPES,
   CEREMONIES,
   CHILD_MENU_TYPES,
+  INVITATION_DESIGNS,
   MAX_CHILDREN,
+  MAX_COUPLE_NAMES,
+  MAX_INVITATION_MESSAGE,
   RECEIPT_ACCESS,
   USER_ROLES,
   CEREMONY_ANSWERS,
@@ -556,4 +559,14 @@ export const eventDetailsSchema = z.strictObject({
 export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
 
 export const paletteSchema = z.strictObject({ palette: z.enum(PALETTES) });
+
+/** What RSVP links open with, replaced as a whole. Without a design they open the form. */
+export const invitationSchema = z
+  .strictObject({
+    design: z.enum(INVITATION_DESIGNS).nullable(),
+    names: optionalText.pipe(z.string().max(MAX_COUPLE_NAMES).nullable()),
+    message: optionalText.pipe(z.string().max(MAX_INVITATION_MESSAGE).nullable()),
+  })
+  .refine((value) => value.design === null || value.names !== null, { path: ["names"], message: "An invitation needs the couple's names" });
+export type InvitationInput = z.infer<typeof invitationSchema>;
 

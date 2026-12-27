@@ -1073,8 +1073,23 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("users").dropColumn("blocked_at").execute();
       },
     },
+
+    // The animated invitation RSVP links open with. Empty columns: a wedding
+    // without one keeps opening the form.
+    "2026_12_30_guest_invitation": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        for (const column of INVITATION_COLUMNS) await db.schema.alterTable("event_details").addColumn(column, "text").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        for (const column of INVITATION_COLUMNS) await db.schema.alterTable("event_details").dropColumn(column).execute();
+      },
+    },
   };
 }
+
+const INVITATION_COLUMNS = ["invitation_design", "invitation_names", "invitation_message"];
 
 /** The planning tables there were when weddings came. */
 const TABLES_OF_AN_EVENT = [
