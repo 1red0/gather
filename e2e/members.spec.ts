@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoHorizontalScroll, ro } from "./helpers";
+import { expectNoHorizontalScroll, pickAction, ro } from "./helpers";
 
 /** The admin adds someone, who signs in with the temporary password and chooses their own; then they are removed, and added again with the account they have. */
 test("members: a new person joins with a temporary password", async ({ page, browser }, testInfo) => {
@@ -95,7 +95,7 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
 
   await theirs.goto("/weddings");
   const wedding = theirs.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem", { name });
-  await wedding.getByRole("button", { name: ro("Leave") }).click();
+  await pickAction(wedding, name, ro("Leave"));
   await theirs.getByRole("dialog").getByRole("button", { name: ro("Leave") }).click();
   await expect(wedding).toHaveCount(0);
 

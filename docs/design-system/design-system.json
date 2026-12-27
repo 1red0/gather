@@ -51,6 +51,7 @@
     "history.svg",
     "settings.svg",
     "menu.svg",
+    "more.svg",
     "accessories.svg",
     "alterations.svg",
     "attire.svg",
@@ -78,6 +79,7 @@
     "paperclip.svg",
     "members.svg",
     "switch.svg",
+    "accounts.svg",
     "photo.svg",
     "pin.svg",
     "place-church.svg",
@@ -426,6 +428,18 @@
      "blob": "45cf62c8ac007a6d8e7fb204c37d2918",
      "size": 208,
      "type": "image/svg+xml"
+    },
+    "accounts.svg": {
+     "name": "accounts.svg",
+     "blob": "64f9c5b69cc1be1b78ed46071cc9a542",
+     "size": 314,
+     "type": "image/svg+xml"
+    },
+    "more.svg": {
+     "name": "more.svg",
+     "blob": "03c8ebbcb18f39d24ae6500d94149337",
+     "size": 304,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -437,8 +451,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-26T18:34:00Z",
-  "via": "GitHub · 1red0/gather (feature/master-account)",
-  "note": "Weddings, Members and Sidebar: the master account and its Accounts page"
+  "at": "2026-12-27T10:52:00Z",
+  "via": "GitHub · 1red0/gather (feature/weddings-accounts-pages)",
+  "note": "Weddings: cards, the actions menu and the All accounts page; Sidebar: its link; two icons"
  }
 }

@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798368809-dd1e` |
+| Artifact version | `1798369296-4119` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Button, FormField, InsightPanel, Members and Weddings: Google sign-in and emails), on top of the redesigned Weddings and accounts pages (PR 182) |
-| App code it describes | branches `feature/google-sign-in` (`GoogleSignIn.tsx`, `Settings.tsx`) and `feature/weddings-accounts-pages` |
+| Direction | repo → artifact (Button, FormField, InsightPanel, Members and Weddings: Google sign-in and emails), on top of the redesigned Weddings and accounts pages (PR 182, merged) |
+| App code it describes | branch `feature/google-sign-in` (`GoogleSignIn.tsx`, `Settings.tsx`, `Accounts.tsx`) |
 
 Update this table every time you sync, in either direction.
 
@@ -36,7 +36,7 @@ Assets (pictures) are stored in the artifact's asset store and named by
 - **Logos** are copied into `docs/design-system/assets/Logos/`. They are the
   app's own `src/app/icon.svg` and `src/app/apple-icon.png`; when those
   change, copy them here and upload them to the artifact.
-- **Icons** (55 SVGs) are not copied. They are drawn from the app's
+- **Icons** (57 SVGs) are not copied. They are drawn from the app's
   `src/components/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx` and `ThemeSwitch.tsx`, which stay
   the source. When an icon is added or changed in the app, upload the new SVG
   to the artifact's Icons group (24×24 viewBox, stroke `#203a2f`, width 1.7,

@@ -37,6 +37,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 
 /* Badges */
 .type-badge, .pay-badge, .status-pill { display: inline-flex; align-items: center; width: fit-content; padding: 3px 9px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.status-pill { gap: 6px; color: var(--tint-green-ink); background: var(--tint-green); }
 .type-bride { color: var(--tint-rose-ink); background: var(--tint-rose); }
 .type-groom { color: var(--tint-teal-ink); background: var(--tint-teal); }
 .type-family { color: var(--tint-green-ink); background: var(--tint-green); }
@@ -98,22 +99,58 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .member-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
 .member-name strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .member-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
-.member-name .is-expired, .wedding-name .is-expired { color: var(--danger); }
+.member-name .is-expired, .account-name .is-expired { color: var(--danger); }
 .member-receipts { display: grid; gap: 8px; }
 .member-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.wedding-lists { display: grid; gap: 28px; max-width: 960px; }
+/* Weddings: a card each, with a ribbon in the wedding's own colours. */
+.wedding-lists { display: grid; gap: 32px; }
 .wedding-list-title { margin: 0 0 12px; font: 21px var(--font-display); color: var(--ink); }
-.wedding-list { margin: 0; padding: 0; list-style: none; }
-.wedding { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px 22px; }
-.wedding + .wedding { border-top: 1px solid var(--line); }
-.wedding-name { flex: 1 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.wedding-name strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-.wedding-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
-.wedding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.wedding-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.wedding-card { position: relative; display: flex; flex-direction: column; padding: 26px 20px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.wedding-card.is-open { border-color: var(--forest-ink); box-shadow: inset 0 0 0 1px var(--forest-ink), var(--shadow); }
+.wedding-ribbon { position: absolute; top: 0; right: 0; left: 0; height: 8px; display: grid; grid-template-columns: 2fr 1fr 1fr; overflow: hidden; border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0; }
+.wedding-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.wedding-card-heading h3 { min-width: 0; margin: 0; padding-top: 3px; color: var(--ink); font: 24px/1.2 var(--font-display); overflow-wrap: anywhere; }
+.wedding-day, .wedding-owner { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 8px 0 0; color: var(--text); font-variant-numeric: tabular-nums; }
+.wedding-day span { color: var(--muted); font-size: 13px; }
+.wedding-owner { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.wedding-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: auto; padding-top: 20px; }
+.wedding-card-foot .status-pill { margin-right: auto; }
+/* All accounts: who, their weddings, and what the master account can do. */
+.accounts-count { color: var(--muted); font-size: 13px; }
+.account-list { margin: 0; padding: 0; overflow: visible; list-style: none; }
+.account { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr) 36px; align-items: center; gap: 10px 16px; padding: 16px 20px; }
+.account + .account { border-top: 1px solid var(--line); }
+.account .user-avatar { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--forest); background: var(--avatar); font-weight: 700; font-size: 16px; }
+.account-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-width: 0; }
+.account-name strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.account-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.account-weddings { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0; padding: 0; color: var(--muted); font-size: 13px; list-style: none; }
+.account-weddings li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; min-width: 0; padding: 4px 10px; border-radius: var(--radius-sm); color: var(--text); background: var(--soft); overflow-wrap: anywhere; }
+.account-weddings small { color: var(--muted); font-size: 12px; }
+/* The ⋯ button of a card or row, and the list it opens. */
+.actions-menu { position: relative; flex: none; }
+.actions-menu .icon-button { display: grid; place-items: center; }
+.actions-menu .nav-icon { color: inherit; stroke-width: 2; }
+.actions-menu .icon-button[aria-expanded="true"] { color: var(--ink); background: var(--soft); }
+.actions-menu-list { position: absolute; z-index: 8; right: 0; min-width: 190px; margin: 0; padding: 4px; list-style: none; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); background: var(--surface); box-shadow: var(--shadow-popover); }
+.actions-menu-list.is-below { top: calc(100% + 4px); }
+.actions-menu-list.is-above { bottom: calc(100% + 4px); }
+.actions-menu-list button { width: 100%; min-height: 40px; padding: 0 12px; border: 0; border-radius: 5px; color: var(--text); background: transparent; font-size: 14px; text-align: left; white-space: nowrap; }
+.actions-menu-list button:hover { background: var(--soft); }
+.actions-menu-list button.is-danger { color: var(--danger); }
+.actions-menu-list button.is-danger:hover { background: var(--danger-soft); }
 @media (max-width: 900px) {
   .member { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .member-actions { justify-content: flex-start; }
-  .wedding { padding: 16px; }
+}
+@media (max-width: 640px) {
+  .account { grid-template-columns: 40px minmax(0, 1fr) 44px; gap: 12px; padding: 16px; }
+  .account .actions-menu { grid-area: 1 / 3; }
+  .account-weddings { grid-column: 2 / -1; }
+  .actions-menu .icon-button { width: 44px; height: 44px; }
+  .actions-menu-list button { min-height: 44px; }
+  .wedding-card-foot .button { flex: 1; }
 }
 .form-field.is-invalid > span { color: var(--danger); }
 .form-field.is-invalid input { border-color: var(--danger-line-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent); }
@@ -232,6 +269,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .wedding-link:hover { background: color-mix(in srgb, var(--on-forest) 8%, transparent); }
 .wedding-link.active { border-color: transparent; color: var(--forest); background: var(--lime); }
 .wedding-link.active .nav-icon { color: var(--forest-light); }
+.accounts-link { margin-top: -14px; }
 .nav-group { display: grid; gap: 2px; }
 .nav-group-title { margin: 0 0 4px; padding: 0 12px; color: var(--sidebar-heading); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .nav-group a { min-height: 40px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: var(--radius-sm); color: var(--sidebar-text); font-size: 14px; text-decoration: none; }

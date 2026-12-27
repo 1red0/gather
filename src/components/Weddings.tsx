@@ -4,17 +4,24 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
-import { formatDate } from "@/lib/client/format";
+import { daysUntil, formatDate } from "@/lib/client/format";
+import { foldText } from "@/lib/client/guest-search";
 import { showPalette } from "@/lib/client/theme";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
-import { t, tServer } from "@/lib/i18n";
+import { t, tn, tServer } from "@/lib/i18n";
+import { paletteColors } from "@/lib/palette";
 
+import { ActionsMenu, type MenuAction } from "./ActionsMenu";
 import { Loading } from "./Loading";
 import { usePlanner } from "./PlannerContext";
+import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
 
 const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };
+
+/** With fewer weddings than this, looking is quicker than searching. */
+const SEARCH_FROM = 8;
 
 /** Full page loads, so nothing of the wedding that was open stays on the screen. */
 function enter({ palette }: OpenedWedding) {
@@ -28,6 +35,7 @@ export function Weddings() {
   const showToast = useToast();
   const { username, isMaster, wedding: open, reloadAccount } = usePlanner();
   const [weddings, setWeddings] = useState<Wedding[] | null>(null);
+  const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<{ about: "new" } | { about: "rename" | "leave" | "delete"; wedding: Wedding } | null>(null);
 
@@ -81,32 +89,29 @@ export function Weddings() {
     gone(wedding, t("You left {name}.", { name: wedding.name }));
   }
 
+  const actionsOf = (wedding: Wedding): MenuAction[] => [
+    ...(wedding.role === "admin" ? [{ label: t("Rename"), onClick: () => setAsking({ about: "rename", wedding }) }] : []),
+    ...(wedding.member && !wedding.mine ? [{ label: t("Leave"), onClick: () => setAsking({ about: "leave", wedding }) }] : []),
+    ...(wedding.can_delete ? [{ label: t("Delete"), danger: true, onClick: () => setAsking({ about: "delete", wedding }) }] : []),
+  ];
+
   const list = (title: string, items: Wedding[], id: string) =>
     items.length > 0 && (
       <section aria-labelledby={id}>
         <h2 className="wedding-list-title" id={id}>{title}</h2>
-        <ul className="wedding-list list-frame">
+        <ul className="wedding-cards">
           {items.map((wedding) => (
-            <li className="wedding" key={wedding.id} aria-label={wedding.name}>
-              <div className="wedding-name">
-                <strong>{wedding.name}</strong>
-                {wedding.id === open?.id && <span className="status-pill is-open">{t("Open now")}</span>}
-                {wedding.member && !wedding.mine && <span className="tag">{t(ROLE_NAME[wedding.role])}</span>}
-                <small>
-                  {[wedding.date ? formatDate(wedding.date) : t("No date yet"), !wedding.mine && wedding.owner && t("Owner: {name}", { name: wedding.owner })].filter(Boolean).join(" · ")}
-                </small>
-              </div>
-              <div className="wedding-actions">
-                {wedding.role === "admin" && <button className="action-button" type="button" onClick={() => setAsking({ about: "rename", wedding })}>{t("Rename")}</button>}
-                {wedding.member && !wedding.mine && <button className="action-button" type="button" onClick={() => setAsking({ about: "leave", wedding })}>{t("Leave")}</button>}
-                {wedding.can_delete && <button className="action-button delete" type="button" onClick={() => setAsking({ about: "delete", wedding })}>{t("Delete")}</button>}
-                {wedding.id !== open?.id && <button className="button button-secondary" type="button" disabled={busy} onClick={() => openIt(wedding)}>{t("Open")}</button>}
-              </div>
-            </li>
+            <WeddingCard key={wedding.id} wedding={wedding} isOpen={wedding.id === open?.id} busy={busy} actions={actionsOf(wedding)} onOpen={() => openIt(wedding)} />
           ))}
         </ul>
       </section>
     );
+
+  const wanted = foldText(search);
+  // The open one leads its group.
+  const shown = (weddings ?? [])
+    .filter(({ name, owner }) => foldText(`${name} ${owner ?? ""}`).includes(wanted))
+    .sort((a, b) => Number(b.id === open?.id) - Number(a.id === open?.id));
 
   return (
     <section className="page-content" aria-labelledby="weddings-title">
@@ -117,7 +122,6 @@ export function Weddings() {
           <p className="page-description">{t("Each wedding has its own guests, budget, colours and members.")}</p>
         </div>
         <div className="heading-actions">
-          {isMaster && <Link className="button button-secondary" href="/accounts">{t("All accounts")}</Link>}
           <button className="button button-primary" type="button" onClick={() => setAsking({ about: "new" })}>
             <span aria-hidden="true">+</span> {t("New wedding")}
           </button>
@@ -132,9 +136,11 @@ export function Weddings() {
         </div>
       ) : (
         <div className="wedding-lists">
-          {list(t("My events"), weddings.filter((wedding) => wedding.mine), "my-weddings")}
-          {list(t("Shared with me"), weddings.filter((wedding) => wedding.member && !wedding.mine), "shared-weddings")}
-          {list(t("All the others"), weddings.filter((wedding) => !wedding.member), "other-weddings")}
+          {weddings.length >= SEARCH_FROM && <SearchBox label={t("Search weddings")} placeholder={t("Name or owner")} value={search} onChange={setSearch} />}
+          {shown.length === 0 && <p className="page-description" role="status">{t("No wedding matches the search.")}</p>}
+          {list(t("My events"), shown.filter((wedding) => wedding.mine), "my-weddings")}
+          {list(t("Shared with me"), shown.filter((wedding) => wedding.member && !wedding.mine), "shared-weddings")}
+          {list(t("All the others"), shown.filter((wedding) => !wedding.member), "other-weddings")}
         </div>
       )}
       {asking?.about === "new" && <NewWeddingDialog onClose={() => setAsking(null)} />}
@@ -168,6 +174,52 @@ export function Weddings() {
         />
       )}
     </section>
+  );
+}
+
+/** How far away the day is; nothing once it has passed. */
+function countdown(date: string): string | null {
+  const days = daysUntil(date);
+  if (days < 0) return null;
+  return days === 0 ? t("Today") : tn(days, "In {n} day", "In {n} days");
+}
+
+/** One wedding: a ribbon in its own colours, its name and day, one button to open it and the rest in a menu. */
+function WeddingCard({ wedding, isOpen, busy, actions, onOpen }: { wedding: Wedding; isOpen: boolean; busy: boolean; actions: MenuAction[]; onOpen: () => void }) {
+  const colours = paletteColors(wedding.palette);
+  const left = wedding.date && countdown(wedding.date);
+  return (
+    <li className={`wedding-card${isOpen ? " is-open" : ""}`} aria-label={wedding.name}>
+      <span className="wedding-ribbon" aria-hidden="true">
+        <span style={{ background: colours.forest }} />
+        <span style={{ background: colours.leaf }} />
+        <span style={{ background: colours.lime }} />
+      </span>
+      <div className="wedding-card-heading">
+        <h3>{wedding.name}</h3>
+        <ActionsMenu label={t("More for {name}", { name: wedding.name })} actions={actions} />
+      </div>
+      <p className="wedding-day">
+        {wedding.date ? formatDate(wedding.date) : t("No date yet")}
+        {left && <span>{left}</span>}
+      </p>
+      {!wedding.mine && (
+        <p className="wedding-owner">
+          {wedding.owner ? t("Owner: {name}", { name: wedding.owner }) : t("No owner")}
+          {wedding.member && <span className="tag">{t(ROLE_NAME[wedding.role])}</span>}
+        </p>
+      )}
+      <div className="wedding-card-foot">
+        {isOpen ? (
+          <>
+            <span className="status-pill">{t("Open now")}</span>
+            <Link className="button button-primary" href="/dashboard">{t("Go to the plan")}</Link>
+          </>
+        ) : (
+          <button className="button button-secondary" type="button" disabled={busy} onClick={onOpen}>{t("Open")}</button>
+        )}
+      </div>
+    </li>
   );
 }
 

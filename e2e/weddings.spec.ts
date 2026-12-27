@@ -1,19 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { expectNoHorizontalScroll, openMenu, pickAction, ro, uniqueName } from "./helpers";
 
-/** The menu: always there on desktop, behind a button on a phone. */
-async function openMenu(page: Page) {
-  const button = page.getByRole("button", { name: ro("Open menu") });
-  const link = page.getByRole("complementary", { name: ro("Main navigation") }).getByRole("link", { name: ro("Weddings") });
-  if (await button.isVisible()) {
-    await expect(async () => {
-      if (!(await link.isVisible())) await button.click();
-      await expect(link).toBeVisible({ timeout: 1000 });
-    }).toPass();
-  }
-  return link;
-}
+/** The open wedding's name in the menu, which leads to the Weddings page. */
+const weddingLink = async (page: Page) => (await openMenu(page)).getByRole("link", { name: ro("Weddings") });
 
 /**
  * Someone who was added to the couple's wedding makes one of their own and
@@ -43,7 +33,7 @@ test("weddings: a member makes their own, switches between the two and deletes i
   await expect(other).toHaveURL(/\/dashboard$/);
 
   // The wedding they were added to is the only one, shared with them.
-  await (await openMenu(other)).click();
+  await (await weddingLink(other)).click();
   const shared = other.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem");
   await expect(shared).toHaveCount(1);
   await expect(shared).toContainText(ro("Viewer"));
@@ -60,7 +50,7 @@ test("weddings: a member makes their own, switches between the two and deletes i
 
   // Theirs opens: empty, and they may change it.
   await expect(other).toHaveURL(/\/dashboard$/);
-  await expect(await openMenu(other)).toContainText(name);
+  await expect(await weddingLink(other)).toContainText(name);
   await other.goto("/guests");
   await expect(other.getByRole("button", { name: ro("Add guest") })).toBeVisible();
   await expect(other.getByText("Maria", { exact: false })).toHaveCount(0);
@@ -72,7 +62,7 @@ test("weddings: a member makes their own, switches between the two and deletes i
   const own = other.getByRole("region", { name: ro("My events") }).getByRole("listitem", { name });
   await own.getByRole("button", { name: ro("Open"), exact: true }).click();
   await expect(other).toHaveURL(/\/dashboard$/);
-  await expect(await openMenu(other)).toContainText(name);
+  await expect(await weddingLink(other)).toContainText(name);
 
   // And back to the couple's, which they only view.
   await other.goto("/weddings");
@@ -82,7 +72,7 @@ test("weddings: a member makes their own, switches between the two and deletes i
   await expect(other.getByRole("button", { name: ro("Add guest") })).toHaveCount(0);
 
   await other.goto("/weddings");
-  await own.getByRole("button", { name: ro("Delete") }).click();
+  await pickAction(own, name, ro("Delete"));
   dialog = other.getByRole("dialog");
   const confirm = dialog.getByRole("button", { name: ro("Delete for good") });
   await expect(confirm).toBeDisabled();

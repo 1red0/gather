@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoHorizontalScroll, ro } from "./helpers";
+import { expectNoHorizontalScroll, openMenu, pickAction, ro } from "./helpers";
 import { E2E_MASTER } from "./user";
 
 /** With a session of its own: the other tests share theirs, and one session opens one wedding. */
@@ -23,8 +23,8 @@ test("master account: opens a wedding it isn't part of, makes an account and del
   await page.goto("/guests");
   await expect(page.getByRole("button", { name: ro("Add guest") })).toBeVisible();
 
-  await page.goto("/weddings");
-  await page.getByRole("link", { name: ro("All accounts") }).click();
+  // A page of its own, in the menu.
+  await (await openMenu(page)).getByRole("link", { name: ro("All accounts") }).click();
   await expect(page).toHaveURL(/\/accounts$/);
   const username = `e2e-cont-${testInfo.project.name}-${testInfo.retry}`;
   await page.getByRole("button", { name: ro("New account") }).click();
@@ -32,16 +32,18 @@ test("master account: opens a wedding it isn't part of, makes an account and del
   await page.getByRole("dialog").getByRole("button", { name: ro("Create") }).click();
   await expect(page.getByRole("textbox", { name: ro("Message to send") })).toHaveValue(new RegExp(username));
   await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   const row = page.getByRole("listitem", { name: username });
   await expect(row).toContainText(ro("In no wedding"));
-  await row.getByRole("button", { name: ro("Add an email") }).click();
+  await pickAction(row, username, ro("Add an email"));
   await page.getByRole("dialog").getByLabel(ro("Email")).fill(`${username}@example.com`);
   await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
   await expect(row).toContainText(`${username}@example.com`);
-  await expect(row.getByRole("button", { name: ro("Change the email") })).toBeVisible();
   await expectNoHorizontalScroll(page);
-  await row.getByRole("button", { name: ro("Delete the account") }).click();
+  await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);
+  await expect(page.getByRole("listitem", { name: E2E_MASTER.username })).toHaveCount(0);
+  await pickAction(row, username, ro("Delete the account"));
   await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
   await expect(row).toHaveCount(0);
   await context.close();

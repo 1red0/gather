@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-import { expect, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 import { ro as romanian } from "../src/lib/i18n/ro";
 
@@ -76,3 +76,23 @@ export async function expectDownload(page: Page, click: () => Promise<unknown>, 
   return bytes;
 }
 
+
+/** Picks an action from the ⋯ menu of a wedding's card or an account's row. */
+export async function pickAction(item: Locator, name: string, action: string) {
+  await item.getByRole("button", { name: ro("More for {name}", { name }) }).click();
+  await item.getByRole("button", { name: action, exact: true }).click();
+}
+
+/** The main menu: always there on desktop, behind a button on a phone. */
+export async function openMenu(page: Page) {
+  const menu = page.getByRole("complementary", { name: ro("Main navigation") });
+  const button = page.getByRole("button", { name: ro("Open menu") });
+  if (await button.isVisible()) {
+    const weddings = menu.getByRole("link", { name: ro("Weddings") });
+    await expect(async () => {
+      if (!(await weddings.isVisible())) await button.click();
+      await expect(weddings).toBeVisible({ timeout: 1000 });
+    }).toPass();
+  }
+  return menu;
+}
