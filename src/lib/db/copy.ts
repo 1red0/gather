@@ -32,6 +32,7 @@ export const BACKUP_TABLES = [
   "room_plan",
   "room_features",
   "exchange_rates",
+  "app_settings",
   "audit_log",
 ] as const satisfies readonly (keyof Database)[];
 

@@ -13,6 +13,7 @@ import { firstBytes, getFileStore, type FileStore } from "@/lib/file-store";
 import { reportError } from "@/lib/monitoring";
 
 import { PAID_RESOURCES } from "./simple-resource";
+import { whyFull } from "./storage";
 import { everyCopy, weddingFolder } from "./wedding-files";
 
 /*
@@ -33,10 +34,6 @@ type Row = Selectable<AttachmentsTable>;
 export const KEEP_REMOVED_MS = 30 * 24 * 60 * 60 * 1000;
 /** When space runs out, removed files go sooner; not ones removed (or being uploaded) within this time. */
 const KEEP_REMOVED_WHEN_FULL_MS = 60 * 60 * 1000;
-
-/** A little under Vercel Blob's free 1 GB. */
-const DEFAULT_CAP_MB = 900;
-const capBytes = () => (Number(process.env.ATTACHMENTS_MAX_TOTAL_MB) || DEFAULT_CAP_MB) * 1024 * 1024;
 
 export const NO_RECEIPT_ACCESS = "This account can't see receipts";
 export const NO_RECEIPT_CHANGES = "This account can't add or remove receipts";
@@ -115,12 +112,6 @@ export async function purgeRemoved(db: Executor, store: FileStore, cutoff: numbe
   await db.deleteFrom("attachments").where("id", "in", old.map((row) => row.id)).execute();
 }
 
-/** Bytes in the store, all weddings together: removed files count until they are deleted for good. */
-async function usedBytes(db: Executor): Promise<number> {
-  const row = await acrossEvents(db).selectFrom("attachments").select((eb) => eb.fn.sum("size").as("total")).executeTakeFirst();
-  return Number(row?.total ?? 0);
-}
-
 /** Notes a file about to be uploaded and says where to send it. It isn't attached until finishUpload(). */
 export async function startUpload(db: Executor, input: AttachmentInput): Promise<{ id: number; upload_url: string }> {
   requireReceipts("manage");
@@ -128,11 +119,11 @@ export async function startUpload(db: Executor, input: AttachmentInput): Promise
   const store = getFileStore();
   const now = Date.now();
   await purgeRemoved(acrossEvents(db) as unknown as Executor, store, now - KEEP_REMOVED_MS);
-  const isFull = async () => (await usedBytes(db)) + input.size > capBytes();
-  if (await isFull()) {
+  if (await whyFull(db, input.size)) {
     // Only this wedding's: another one's keep their 30 days.
     await purgeRemoved(db, store, now - KEEP_REMOVED_WHEN_FULL_MS);
-    if (await isFull()) throw new HttpError(409, "The storage for receipts is full. Remove files you no longer need, then try again.");
+    const problem = await whyFull(db, input.size);
+    if (problem) throw new HttpError(409, problem);
   }
   const wedding = await db.selectFrom("events").select(["id", "created_at"]).where("id", "=", currentEventId()).executeTakeFirstOrThrow();
   const storage_key = `${weddingFolder(wedding)}${randomUUID()}.${ATTACHMENT_TYPES[input.content_type]}`;
