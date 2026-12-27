@@ -50,12 +50,17 @@ const blobStore: FileStore = {
     return found?.statusCode === 200 ? { stream: found.stream, size: found.blob.size } : null;
   },
   async copy(from, to, contentType) {
-    const { BlobNotFoundError, copy } = await import("@vercel/blob");
+    const { BlobNotFoundError, copy, head } = await import("@vercel/blob");
     try {
       await copy(from, to, { access: "private", contentType, allowOverwrite: true, addRandomSuffix: false });
       return true;
     } catch (error) {
-      if (error instanceof BlobNotFoundError) return false;
+      // Copying a missing file fails with a general error ("The specified key does not exist"), so ask for the file itself.
+      const missing = await head(from).then(
+        () => false,
+        (reason) => reason instanceof BlobNotFoundError,
+      );
+      if (missing) return false;
       throw error;
     }
   },
