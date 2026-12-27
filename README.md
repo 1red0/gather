@@ -341,6 +341,7 @@ pnpm dev
 | `SUPPORT_EMAIL` | not set | The address that a wedding's admins, and anyone whose upload doesn't fit, are told to write to for more space. Without it they are told to ask whoever runs the app. The public [privacy notice](#privacy-notice) shows it too, so set it before the build. |
 | `PRIVACY_CONTROLLER` | not set | The name of the person or company responsible for people's data, shown in the [privacy notice](#privacy-notice). Without it the notice says "whoever runs this app". Set it before the build: the page is prerendered. |
 | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | not set | The app's client at Google, for [signing in with Google](#sign-in-with-google). Without both, nothing about Google shows. Set them before the build: the sign-in pages are prerendered. |
+| `GRAFANA_OTLP_ENDPOINT`, `GRAFANA_OTLP_USER` and `GRAFANA_OTLP_TOKEN` | not set | Where to send [monitoring data](#monitoring): the OTLP address of a Grafana Cloud stack, its id, and a token that may write logs and traces. Without all three, nothing is sent. Set them before the build: pages are prerendered. |
 
 `pnpm dev` and the `pnpm db:*` scripts both read `.env.local`.
 
@@ -465,6 +466,28 @@ Preview deployments use the same `DATABASE_URL` as production unless you give
 them their own (Neon can create a database branch for each preview). They don't
 apply migrations, so a PR can't change the live database before its release;
 until then, the pages of such a preview that need the new tables show an error.
+
+## Monitoring
+
+With the three `GRAFANA_OTLP_*` variables set, the server sends to Grafana Cloud
+(its free plan is enough):
+
+- a log line and a trace for each API request: route, status, time taken, and
+  each database query with its time;
+- unexpected errors on the server, and errors in people's browsers;
+- how fast pages load in the browser.
+
+In Grafana, look for the service `gather`: `{service_name="gather"}` in the logs,
+where `kind` is `request`, `error`, `browser_error` or `page`.
+
+What identifies people stays out: addresses are sent as patterns
+(`/rsvp/:id`), queries without their values, a wedding as its id, and quoted text, emails,
+phone numbers and tokens are cut from error messages (`src/lib/monitoring/scrub.ts`).
+Request bodies, usernames and network addresses are never sent. If Grafana
+can't be reached, the app works as usual.
+
+Don't use the standard `OTEL_EXPORTER_OTLP_*` names for these settings: Vercel's own
+tracing reads them, and would send full addresses, RSVP links included.
 
 ## Scripts
 

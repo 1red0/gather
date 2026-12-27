@@ -7,6 +7,7 @@ import { HttpError } from "./errors";
 import { actorFor, requireUser } from "./auth/session";
 import { CHOOSE_PASSWORD_MESSAGE } from "./domain/members";
 import { OTHER_WEDDING_MESSAGE, WEDDING_HEADER } from "./domain/weddings";
+import { reportError, watched } from "./monitoring";
 
 export { HttpError };
 
@@ -44,7 +45,7 @@ export function errorResponse(error: unknown): Response {
   if (isForeignKeyViolation(error)) {
     return Response.json({ detail: "A referenced record does not exist" }, { status: 422 });
   }
-  console.error(error);
+  reportError("Request failed", error);
   return Response.json({ detail: "Internal server error" }, { status: 500 });
 }
 
@@ -61,6 +62,8 @@ interface RespondOptions {
    * with none, and for a view-only member too. Planning data is out of reach.
    */
   anyWedding?: boolean;
+  /** Not in the monitoring: the monitoring's own reports. */
+  unwatched?: boolean;
 }
 
 /** The signed-in user, as the actor of what the route does. */
@@ -90,10 +93,12 @@ export async function respond(
  * download). Changes made by `work` are recorded under the signed-in user,
  * or under `options.actor` for public routes.
  */
-export async function respondWith(
-  work: () => Promise<Response>,
-  options: RespondOptions = {},
-): Promise<Response> {
+export function respondWith(work: () => Promise<Response>, options: RespondOptions = {}): Promise<Response> {
+  const answer = () => answerWith(work, options);
+  return options.unwatched ? answer() : watched(answer);
+}
+
+async function answerWith(work: () => Promise<Response>, options: RespondOptions): Promise<Response> {
   const started = performance.now();
   let response: Response;
   try {

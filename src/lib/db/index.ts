@@ -4,6 +4,8 @@ import path from "node:path";
 import { Kysely, PostgresDialect, SqliteDialect, sql } from "kysely";
 import { Migrator, type Migration, type MigrationResultSet } from "kysely/migration";
 
+import { noteQuery } from "@/lib/monitoring";
+
 import { resolveDatabaseConfig, type DatabaseConfig, type DialectName } from "./config";
 import { EventScope } from "./event-scope";
 import { buildMigrations } from "./migrations";
@@ -21,6 +23,7 @@ export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
   if (config.dialect === "postgres") {
     return new Kysely<Database>({
       plugins: [new ReadOnlyGuard(), new EventScope()],
+      log: noteQuery,
       dialect: new PostgresDialect({
         pool: async () => {
           const { Pool } = await import("pg");
@@ -48,6 +51,7 @@ export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
 
   return new Kysely<Database>({
     plugins: [new ReadOnlyGuard(), new EventScope()],
+    log: noteQuery,
     dialect: new SqliteDialect({
       database: async () => {
         const { default: BetterSqlite3 } = await import("better-sqlite3");

@@ -6,6 +6,7 @@ import { countEvents } from "@/lib/auth/users";
 import { getDb, type DB } from "@/lib/db";
 import { destinationAfterSignIn, withNext } from "@/lib/domain/paths";
 import { HttpError, redirectTo, respondWith } from "@/lib/http";
+import { reportError } from "@/lib/monitoring";
 
 /**
  * Where Google sends the browser back. It is a page load, not a call from our
@@ -43,7 +44,7 @@ async function destination(request: Request): Promise<string> {
     return trip.purpose === "link" ? await link(db, google, id) : await confirm(db, google, id);
   } catch (error) {
     if (error instanceof HttpError && error.status === 429) return back("busy");
-    console.error("Sign in with Google failed:", error);
+    reportError("Sign in with Google failed", error);
     return back("failed");
   }
 }

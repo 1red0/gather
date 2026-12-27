@@ -8,6 +8,7 @@ import type { UsersTable } from "@/lib/db/types";
 import { RECEIPT_ACCESS, USER_ROLES, type ReceiptAccess, type UserRole } from "@/lib/domain/enums";
 import { receiptsOf } from "@/lib/domain/members";
 import { HttpError } from "@/lib/errors";
+import { reportError } from "@/lib/monitoring";
 
 import { getDummyHash, hashPassword, needsRehash, verifyPassword } from "./password";
 import { createSession } from "./session";
@@ -245,7 +246,7 @@ export async function claimMaster(db: DB, userId: number): Promise<void> {
       .where((eb) => eb.not(eb.exists(eb.selectFrom("users as other").select("other.id").where("other.master", "=", 1))))
       .execute();
   } catch (error) {
-    console.error("Could not check for a master account:", error);
+    reportError("Could not check for a master account", error);
   }
 }
 
