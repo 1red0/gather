@@ -57,7 +57,7 @@ async function signIn(db: DB, google: GoogleAccount, next: string): Promise<stri
   await clearNewGoogleAccount();
   const { token, expiresAt } = await createSession(db, user.id);
   await setSessionCookie(token, expiresAt);
-  if (user.must_change_password) return "/new-password";
+  if (user.must_change_password) return withNext("/new-password", next);
   const member = await getSessionUser(db, token);
   return destinationAfterSignIn(next, await countEvents(db, user.id, member?.master));
 }

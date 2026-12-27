@@ -981,6 +981,29 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
     },
 
+    // Links that let someone into a wedding, once.
+    "2026_12_27_invites": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema
+          .createTable("event_invites")
+          .addColumn("id", "integer", id)
+          .addColumn("event_id", "integer", (col) => col.notNull().references("events.id").onDelete("cascade"))
+          .addColumn("token_hash", "text", (col) => col.notNull().unique())
+          .addColumn("role", "text", (col) => col.notNull())
+          .addColumn("receipts", "text", (col) => col.notNull())
+          .addColumn("created_by", "integer", (col) => col.notNull().references("users.id").onDelete("cascade"))
+          .addColumn("created_at", "bigint", (col) => col.notNull())
+          .addColumn("expires_at", "bigint", (col) => col.notNull())
+          .execute();
+        await db.schema.createIndex("ix_event_invites_event_id").on("event_invites").column("event_id").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropTable("event_invites").execute();
+      },
+    },
+
     // How much receipts may take, once the master account changes it: a wedding's, and all of them together.
     "2026_12_27_storage_limits": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

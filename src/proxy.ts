@@ -20,8 +20,8 @@ const PUBLIC_PATHS = new Set([
   "/api/auth/google/sign-up",
   "/api/health",
 ]);
-/** Guests' own RSVP pages; the route checks the link's token itself. */
-const PUBLIC_PREFIXES = ["/rsvp/", "/api/rsvp/"];
+/** Guests' own RSVP pages and links that invite someone to a wedding; the routes check the link's token themselves. */
+const PUBLIC_PREFIXES = ["/rsvp/", "/api/rsvp/", "/invite/", "/api/invite/"];
 
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;

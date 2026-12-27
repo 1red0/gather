@@ -204,9 +204,9 @@ sign-up page, can still sign in and make one.
 
 What follows is about one wedding.
 
-Admins add people, choose what each may do, make them a new password and remove
-them, all from the Members page. Nobody else sees that page. There are
-three roles, and an admin can give any of them:
+Admins invite people, choose what each may do and remove them, all from the
+Members page. Nobody else sees that page, and it shows only the people of this
+wedding. There are three roles, and an admin can give any of them:
 
 | Role | What they can do |
 | --- | --- |
@@ -217,22 +217,20 @@ three roles, and an admin can give any of them:
 Editors and viewers can also be allowed to see receipts, and editors to add and
 remove them; both are off until an admin turns them on.
 
-Someone who already has an account, because they signed up or are in another wedding, is added
-by their username too: the app says the account exists and asks if it is the
-person you mean. They keep their password, and the wedding shows up on their
-Weddings page. If their password is still a temporary one, they have to sign in and
-choose their own before someone else's wedding can add them.
+"Invite by link" makes a link for the role the admin picks. Whoever opens it
+first signs in or makes an account and is then a member. A link lets in one
+person and works for 7 days; it is shown once, to be sent to the person. Links nobody used yet are
+listed under the members and can be cancelled. A link also stops working when
+the admin who made it no longer manages the wedding.
 
-Removing someone deletes the account that was made for this wedding, unless they
-are in another one; an account they had before stays, and so does that of someone
-who leaves by themselves. An admin can make a new password only for someone whose
-weddings they all manage. An account made on the sign-up page belongs to its
-person alone: no admin can replace its password or delete it.
+The [master account](#master-account) can also add someone by username: a new account
+gets a temporary password, shown once, which works for 30 days, and its person
+chooses their own when they first sign in. For a username that exists, the app
+asks if it is the person you mean. Only it can give a member a new password.
 
-The first account is always an admin. Admins can't change their own role or
-remove themselves, nor the wedding's owner, so there always is one. A new member gets a temporary
-password, shown once to the admin, who sends it to them. It works for 30 days,
-and the member chooses their own password when they first sign in.
+Removing someone takes them out of the wedding; their account stays. The first
+account is always an admin. Admins can't change their own role or remove
+themselves, nor the wedding's owner, so there always is one.
 
 To hand the wedding over, its owner uses "Hand over the wedding" next to a
 member who has already chosen their own password. The whole plan, the members and
@@ -250,10 +248,12 @@ a member of any. For it:
   how much of it isn't given to a wedding yet. It changes each wedding's limit (saying how much that one
   can be given) and the total, which has to stay below what the plan at Vercel allows;
 - "All accounts", under the open wedding's name in the menu, is a page of its own with
-  everyone who can sign in and the weddings they are in. It can make accounts, replace anyone's password with a
+  everyone who can sign in and the weddings they are in. It can make accounts, let them into any
+  wedding and choose their role there, take them out again, replace anyone's password with a
   temporary one, and delete accounts. The weddings of a deleted account stay.
 
-What it changes in a wedding is in that wedding's history under its name. It isn't
+What it changes in a wedding is in that wedding's history, under its name where it is a
+member and as "Master account" elsewhere. It isn't
 among a wedding's members unless it was added. No admin can replace its password or
 delete it.
 
@@ -333,17 +333,17 @@ pnpm dev
 ## Accounts and sign-in
 
 Every page and API route requires a signed-in user. Only `/login`, `/sign-up`,
-`/api/auth/*`, `/api/health` and guests' RSVP links are public.
+`/api/auth/*`, `/api/health`, invite links and guests' RSVP links are public.
 
 Anyone can make an account at `/sign-up`, linked from the sign-in page, with a
 username, an email and a password. It starts in no wedding and sees nobody's plan: they
-make a wedding of their own, or give their username to an admin who adds them.
+make a wedding of their own, or join someone else's with an invite link.
 One network address gets 10 tries in 15 minutes. The app sends no email,
 so a forgotten password is replaced by the master account (All accounts), or with
 `pnpm user:passwd`.
 
 The first wedding's first account is created from the command line and becomes its
-admin, who can also make accounts for others on the Members page. The commands
+admin. The master account can also make accounts in the app. The commands
 below do the same against
 whatever database `DATABASE_URL` points to (your local file, or production on
 Vercel), for instance when the only admin has forgotten their password. Roles and the
@@ -381,7 +381,7 @@ can't make another.
 - The email of an account linked to Google is the Google account's, which Google
   has verified. Any other is what someone typed: the app sends no email, so it isn't
   verified, and it never lets anyone in.
-- Accounts from before there were emails, and those an admin makes, have none and
+- Accounts from before there were emails, and those the master account makes, have none and
   work as before. Their person adds one in Settings, or gets it by linking Google
   there; the master account can fill it in, correct it or remove it under "All
   accounts".
@@ -406,7 +406,7 @@ possible: the email never signs anyone in by itself.
 A Google account opens one account here, and an account has at most one Google
 account. The app asks Google only for the account's id and email address, and
 keeps those two. Linking needs a password of your own, not a temporary one. When
-someone else replaces your password (an admin, the master account or
+someone else replaces your password (the master account or
 `pnpm user:passwd`), Google is unlinked too, so that a reset shuts out whoever got
 in; changing it yourself keeps the link.
 
@@ -517,8 +517,8 @@ otherwise. Errors look like
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. |
 | Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
 | Storage | In bytes. `GET /storage` (the open wedding's admins): `used`, `removed` (the part of it that can still be brought back), `limit`, `contact_email`. The master account only: `GET /storage/overview` (`total`, `used`, and each wedding's `used` and `limit`), `PUT /storage/overview` (`total_mb`), `PUT /weddings/{id}/storage` (`limit_mb`); both answer with the new overview. |
-| Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, and their `weddings`), `PATCH /accounts/{id}` (`email`, null to remove it; 409 while Google is linked), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. |
-| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (`username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password. `POST /members/{id}/owner` hands the wedding over (its owner only) and answers with the members. |
+| Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, and their `weddings`), `PATCH /accounts/{id}` (`email`, null to remove it; 409 while Google is linked), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
+| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). `POST /members/{id}/owner` hands the wedding over (its owner only) and answers with the members. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
@@ -527,6 +527,7 @@ otherwise. Errors look like
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
 | History | `GET /history` (newest first), `POST /history/{id}/undo` |
+| Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `receipts?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
 | RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null) and `message`. `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV). The PDFs are built in the browser. |
 

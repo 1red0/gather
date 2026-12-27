@@ -6,14 +6,13 @@ import { SIGN_UP_RULE } from "@/lib/auth/throttle";
 import { getDb } from "@/lib/db";
 import { proxy } from "@/proxy";
 
-import { MASTER_USERNAME, TEST_USER, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
+import { MASTER_USERNAME, TEST_EVENT_ID, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
 
 const r = async () => ({
   signUp: (await import("@/app/api/auth/sign-up/route")) as Routes,
   me: (await import("@/app/api/auth/me/route")) as Routes,
   guests: (await import("@/app/api/v1/guests/route")) as Routes,
   weddings: (await import("@/app/api/v1/weddings/route")) as Routes,
-  members: (await import("@/app/api/v1/members/route")) as Routes,
   member: (await import("@/app/api/v1/members/[id]/route")) as Routes,
   reset: (await import("@/app/api/v1/members/[id]/password/route")) as Routes,
 });
@@ -75,36 +74,16 @@ describe("signing up", () => {
 });
 
 describe("an account someone made themselves", () => {
-  it("stays theirs when a wedding they were added to resets or removes them", async () => {
+  it("stays theirs when a wedding they are in resets or removes them", async () => {
     const routes = await r();
     const { id } = (await signUp()).body;
     cookieJar.clear();
     await signIn();
-    const added = await call(routes.members, "POST", { body: { username: "ana", role: "viewer", receipts: "none", existing_account: true } });
-    expect(added.status).toBe(200);
+    await (await getDb()).insertInto("event_members").values({ event_id: TEST_EVENT_ID, user_id: id, role: "viewer", created_at: Date.now() }).execute();
 
-    // This wedding is the only one they are in, and its admin still has no say over the account.
     const target = { params: { id: String(id) } };
-    expect(await call(routes.reset, "POST", target)).toEqual({ status: 409, body: { detail: "They made this account themselves, so you can't replace its password" } });
+    expect((await call(routes.reset, "POST", target)).status).toBe(403);
     expect((await call(routes.member, "DELETE", target)).status).toBe(200);
-    expect(await signInAs(ANA.username, ANA.password)).toMatchObject({ weddings: 0 });
-  });
-
-  it("isn't deleted by the person they handed their wedding to", async () => {
-    const routes = await r();
-    const owner = (await import("@/app/api/v1/members/[id]/owner/route")) as Routes;
-    await signIn();
-    cookieJar.clear();
-    const { id } = (await signUp()).body;
-    await call(routes.weddings, "POST", { body: { name: "Ana și Radu" } });
-    const added = await call(routes.members, "POST", { body: { username: TEST_USER.username, role: "editor", receipts: "none", existing_account: true } });
-    expect((await call(owner, "POST", { params: { id: String(added.body.member.id) } })).status).toBe(200);
-
-    await signInAs(TEST_USER.username);
-    const open = (await import("@/app/api/v1/weddings/[id]/open/route")) as Routes;
-    const theirs = (await call(routes.weddings, "GET")).body.find((wedding: { name: string }) => wedding.name === "Ana și Radu");
-    await call(open, "POST", { params: { id: String(theirs.id) } });
-    expect((await call(routes.member, "DELETE", { params: { id: String(id) } })).status).toBe(200);
     expect(await signInAs(ANA.username, ANA.password)).toMatchObject({ weddings: 0 });
   });
 });

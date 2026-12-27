@@ -18,7 +18,7 @@ The rules agents follow are in AGENTS.md, under "Design system".
 | --- | --- |
 | Artifact version | `1798371061-dc96` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Weddings and InsightPanel: storage for receipts), on top of the invite links (PR 183, not merged yet: the artifact already has its changes) |
+| Direction | repo → artifact (Weddings and InsightPanel: storage for receipts), on top of the invite links (PR 183, merged) |
 | App code it describes | branch `feature/storage-per-wedding` (`Storage.tsx`, `Weddings.tsx`, `Settings.tsx`) |
 
 Update this table every time you sync, in either direction.

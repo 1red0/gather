@@ -1,8 +1,8 @@
-/** Members: who may manage the accounts, temporary passwords, and what each role can do. */
+/** Members: who may manage them, temporary passwords, and what each role can do. Invite links: invites.test.ts. */
 import { sql } from "kysely";
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
 
-import { createUser, TEMP_PASSWORD_MS, temporaryPassword } from "@/lib/auth/users";
+import { createUser, setMaster, TEMP_PASSWORD_MS, temporaryPassword } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 
 import { MASTER_USERNAME, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
@@ -17,7 +17,6 @@ const r = async () => ({
   tasks: (await import("@/app/api/v1/tasks/route")) as Routes,
   history: (await import("@/app/api/v1/history/route")) as Routes,
   weddings: (await import("@/app/api/v1/weddings/route")) as Routes,
-  leave: (await import("@/app/api/v1/weddings/[id]/leave/route")) as Routes,
 });
 const at = (id: number, body?: object) => ({ params: { id: String(id) }, body });
 
@@ -44,7 +43,11 @@ async function enter(username: string, password: string) {
 }
 const enterAsAdmin = () => enter(TEST_USER.username, TEST_USER.password);
 
-beforeEach(signIn);
+/** Adding people by username is the master account's: here that is the tester, who also owns the wedding. */
+beforeEach(async () => {
+  await signIn();
+  await setMaster(await getDb(), TEST_USER.username);
+});
 afterEach(() => vi.useRealTimers());
 
 describe("managing members", () => {
@@ -103,7 +106,23 @@ describe("managing members", () => {
     expect((await call(routes.reset, "POST", at(id))).status).toBe(409);
   });
 
-  it("removing someone signs them out for good", async () => {
+  it("an admin manages the members, but not their accounts: those are the master account's", async () => {
+    const routes = await r();
+    const { id } = await join("ana", "viewer");
+    await createUser(await getDb(), "dan", OWN, "admin");
+    await addWedding("Irina și Dan", "irina");
+    await enter("dan", OWN);
+    await ok(routes.member, "PATCH", at(id, { role: "editor" }));
+    expect((await call(routes.reset, "POST", at(id))).status).toBe(403);
+    // The same answer for a free username and a taken one: it doesn't tell who has an account.
+    const answers = [];
+    for (const username of ["irina", "nobody"]) answers.push(await call(routes.members, "POST", { body: { username, role: "viewer" } }));
+    expect(answers[0]).toMatchObject({ status: 403 });
+    expect(answers[1]).toEqual(answers[0]);
+    await ok(routes.member, "DELETE", at(id));
+  });
+
+  it("removing someone closes the wedding to them and keeps their account", async () => {
     const routes = await r();
     const { id } = await join("ana", "editor");
     const session = new Map(cookieJar);
@@ -112,8 +131,8 @@ describe("managing members", () => {
     expect((await call(routes.member, "DELETE", at(id))).status).toBe(404);
     cookieJar.clear();
     session.forEach((value, name) => cookieJar.set(name, value));
-    expect((await call(routes.me, "GET")).status).toBe(401);
-    expect((await call(routes.login, "POST", { body: { username: "ana", password: OWN } })).status).toBe(401);
+    expect(await ok(routes.me, "GET")).toMatchObject({ wedding: null, weddings: 0 });
+    expect((await call(routes.tasks, "GET")).status).toBe(403);
   });
 
   it("refuses a taken or odd username", async () => {
@@ -127,7 +146,7 @@ describe("someone who already has an account", () => {
   const add = async (username: string, more: object = {}) => call((await r()).members, "POST", { body: { username, role: "editor", receipts: "see", ...more } });
   const EXISTING = { existing_account: true };
 
-  it("is added once the admin says so, and keeps their password and their other wedding", async () => {
+  it("is added once the master account says so, and keeps their password and their other wedding", async () => {
     const routes = await r();
     await addWedding("Irina și Dan", "irina");
 
@@ -140,57 +159,8 @@ describe("someone who already has an account", () => {
     expect(await ok(routes.weddings, "GET")).toMatchObject([{ name: "Irina și Dan", mine: true, role: "admin" }, { mine: false, role: "editor" }]);
   });
 
-  it("must exist, when the admin says they do", async () => {
+  it("must exist, when the master account says they do", async () => {
     expect((await add("nobody", EXISTING)).status).toBe(404);
-  });
-
-  it("keeps the account when removed, even from their only wedding", async () => {
-    const routes = await r();
-    const other = await addWedding("Irina și Dan", "irina");
-    await createUser(await getDb(), "ana", OWN, "editor", other);
-    await signInAs("ana", OWN);
-    await ok(routes.leave, "POST", at(other));
-
-    await enterAsAdmin();
-    const { member } = (await add("ana", EXISTING)).body;
-    await ok(routes.member, "DELETE", at(member.id));
-    await signInAs("ana", OWN);
-    expect(await ok(routes.weddings, "GET")).toEqual([]);
-  });
-
-  it("loses an account that was here before there were several weddings, as it was made for this one", async () => {
-    const routes = await r();
-    const db = await getDb();
-    const { id } = await createUser(db, "nasii", OWN, "viewer");
-    // What the migration leaves: the wedding and its memberships are younger than the accounts.
-    const { created_at } = await db.selectFrom("events").select("created_at").executeTakeFirstOrThrow();
-    await db.updateTable("users").set({ created_at: Number(created_at) - 1000 }).where("id", "=", id).execute();
-    await db.updateTable("event_members").set({ created_at: Number(created_at) }).where("user_id", "=", id).execute();
-    await ok(routes.member, "DELETE", at(id));
-    expect(await db.selectFrom("users").select("id").where("id", "=", id).execute()).toEqual([]);
-  });
-
-  it("can't be added before choosing a password: then nobody could replace a lost one", async () => {
-    const routes = await r();
-    await addWedding("Irina și Dan", "irina");
-    await signInAs("irina");
-    await ok(routes.members, "POST", { body: { username: "ana", role: "viewer" } });
-    await enterAsAdmin();
-    for (const more of [{}, EXISTING]) expect(await add("ana", more)).toMatchObject({ status: 409, body: { detail: expect.stringContaining("hasn't chosen their own password") } });
-  });
-
-  it("gets a new password only from an admin of all their weddings", async () => {
-    const routes = await r();
-    const { member } = await ok(routes.members, "POST", { body: { username: "nasii", role: "viewer" } });
-    const { id: second } = await ok(routes.weddings, "POST", { body: { name: "A doua" } });
-    // The same admin runs both weddings, so the unused password is no obstacle.
-    expect((await add("nasii", EXISTING)).status).toBe(200);
-    await ok(routes.reset, "POST", at(member.id));
-
-    // Someone who runs only one of them can't: the password opens the other too.
-    await createUser(await getDb(), "ana", OWN, "admin", second);
-    await signInAs("ana", OWN);
-    expect((await call(routes.reset, "POST", at(member.id))).status).toBe(409);
   });
 });
 

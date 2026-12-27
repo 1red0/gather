@@ -22,7 +22,7 @@ The weddings a person is part of, reached from the open wedding's name at the to
 
 - Only for the master account, in the menu under the open wedding's name (see Sidebar).
 - A SearchBox (username, email or wedding) with the number of accounts beside it, over one white list (`.account-list`), one row per account (`.account`): the initial in a 40px `avatar` disc; the name (the master's with a "Cont principal" `.tag`) with its email ("Fără email" when there is none, followed by "Se conectează cu Google" when that is linked), the last sign-in and a temporary password's last day in 12px `muted` lines; its weddings as small `soft` boxes, each with the role; the ⋯ menu.
-- "Generează o parolă nouă" and "Șterge contul" ask first; the master's own row has neither. "Adaugă un email" or "Schimbă emailul" opens a small dialog with one field, on every row without a linked Google account.
+- "Acces la nunți", first in the menu, opens a small dialog with every wedding and a select each ("Fără acces" or a role), saved at once; the owner's is locked. "Generează o parolă nouă" and "Șterge contul" ask first; the master's own row has none of the three. "Adaugă un email" or "Schimbă emailul" opens a small dialog with one field, on every row without a linked Google account.
 - On phones the weddings go under the name.
 
-Source: `src/components/Weddings.tsx`, `Storage.tsx`, `Accounts.tsx`, `ActionsMenu.tsx`, `MemberDialogs.tsx`, `SmallDialog.tsx`, `PlannerShell.tsx`, `src/app/globals.css` (Weddings, Storage, All accounts).
+Source: `src/components/Weddings.tsx`, `Storage.tsx`, `Accounts.tsx`, `AccountAccess.tsx`, `ActionsMenu.tsx`, `MemberDialogs.tsx`, `SmallDialog.tsx`, `PlannerShell.tsx`, `src/app/globals.css` (Weddings, Storage, All accounts).

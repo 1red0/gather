@@ -100,6 +100,12 @@ export const memberCreateSchema = z.strictObject({
   existing_account: z.boolean().default(false),
 });
 
+/** What the person who uses an invite link may do. */
+export const inviteCreateSchema = z.strictObject({ role: z.enum(USER_ROLES), receipts: z.enum(RECEIPT_ACCESS).default("none") });
+
+/** What the master account lets someone do in a wedding. */
+export const accountAccessSchema = z.strictObject({ role: z.enum(USER_ROLES) });
+
 /** A new account in no wedding, made by the master account; the server makes its first password. */
 export const accountCreateSchema = z.strictObject({ username: z.string().max(256) });
 

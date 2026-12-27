@@ -71,7 +71,6 @@ const r = async () => ({
   exportChildren: (await import("@/app/api/v1/export/children/route")) as Routes,
   members: (await import("@/app/api/v1/members/route")) as Routes,
   member: (await import("@/app/api/v1/members/[id]/route")) as Routes,
-  reset: (await import("@/app/api/v1/members/[id]/password/route")) as Routes,
   rsvp: (await import("@/app/api/rsvp/[token]/route")) as Routes,
 });
 const at = (id: number, body?: object) => ({ params: { id: String(id) }, body });
@@ -291,12 +290,12 @@ describe("the members of a wedding", () => {
     const tester = await idOf(TEST_USER.username);
     await signInAs(OTHER);
     expect((await ok(routes.members, "GET")).map((member: { username: string }) => member.username)).toEqual([OTHER]);
-    for (const attempt of [call(routes.member, "PATCH", at(tester, { role: "viewer" })), call(routes.member, "DELETE", at(tester)), call(routes.reset, "POST", at(tester))]) {
+    for (const attempt of [call(routes.member, "PATCH", at(tester, { role: "viewer" })), call(routes.member, "DELETE", at(tester))]) {
       expect((await attempt).status).toBe(404);
     }
-    const { member } = await ok(routes.members, "POST", { body: { username: "nasa", role: "viewer" } });
+    await createUser(await getDb(), "nasa", TEST_USER.password, "viewer", otherEvent);
     await signInAs(TEST_USER.username);
-    expect((await ok(routes.members, "GET")).map(({ id }: { id: number }) => id)).not.toContain(member.id);
+    expect((await ok(routes.members, "GET")).map(({ username }: { username: string }) => username)).toEqual([TEST_USER.username]);
   });
 
   it("can have another role and other receipts in each wedding", async () => {
@@ -322,28 +321,22 @@ describe("the members of a wedding", () => {
     expect(await ok(routes.me, "GET")).toMatchObject({ role: "viewer" });
   });
 
-  it("keep their account when they leave one of two weddings, and lose it with the last", async () => {
+  it("keep their account and their other wedding when they are taken out of one", async () => {
     const routes = await r();
-    const { member: ana, password } = await ok(routes.members, "POST", { body: { username: "ana", role: "editor" } });
+    await createUser(await getDb(), "ana", TEST_USER.password, "editor");
     await join("ana", otherEvent, "editor");
-    await signInAs("ana", password);
+    await signInAs("ana");
     await use(otherEvent);
-    await ok(routes.password, "PUT", { body: { new_password: TEST_USER.password } });
     const session = new Map(cookieJar);
 
     await signInAs(OTHER);
-    // Their password opens another wedding too, so this admin can't replace it.
-    expect((await call(routes.reset, "POST", at(ana.id))).status).toBe(409);
-    await ok(routes.member, "DELETE", at(ana.id));
+    await ok(routes.member, "DELETE", at(await idOf("ana")));
     cookieJar.clear();
     session.forEach((value, name) => cookieJar.set(name, value));
     await ok(routes.tasks, "POST", { body: { title: "Back in the first" } });
 
     await signInAs(TEST_USER.username);
     expect((await ok(routes.tasks, "GET")).map((task: { title: string }) => task.title)).toEqual(["Back in the first"]);
-    await ok(routes.reset, "POST", at(ana.id));
-    await ok(routes.member, "DELETE", at(ana.id));
-    expect(await (await getDb()).selectFrom("users").select("id").where("username", "=", "ana").execute()).toEqual([]);
   });
 
   it("without any wedding, an account signs in but opens no plan", async () => {
@@ -415,7 +408,7 @@ describe("the guard on the database", () => {
   it("knows every table that belongs to a wedding", async () => {
     const tables = await (await getDb()).introspection.getTables();
     const withEvent = tables.filter((table) => table.columns.some((column) => column.name === "event_id")).map((table) => table.name);
-    expect(withEvent.filter((name) => name !== "sessions" && name !== "event_members").sort()).toEqual([...EVENT_TABLES].sort());
+    expect(withEvent.filter((name) => !["sessions", "event_members", "event_invites"].includes(name)).sort()).toEqual([...EVENT_TABLES].sort());
     expect(EVENT_TABLES).toEqual(expect.arrayContaining([...AUDITED_TABLES]));
   });
 });
@@ -425,11 +418,12 @@ describe("the events migration", () => {
 
   it("moves an existing wedding and its accounts into one event, and can be taken back", async () => {
     const db = await plain();
-    const { [MIGRATION]: migration, "2026_12_27_storage_limits": limits } = buildMigrations(getDialect());
+    const { [MIGRATION]: migration, "2026_12_27_invites": invites, "2026_12_27_storage_limits": limits } = buildMigrations(getDialect());
     await signIn();
     await planWedding();
     const before = await rowsOf(TEST_EVENT_ID);
-    // The later one adds to what this one makes, so it goes first and comes back last.
+    // They build on what this one makes, so they go first and come back last.
+    await invites.down!(db);
     await limits.down!(db);
     await migration.down!(db);
     try {
@@ -440,6 +434,7 @@ describe("the events migration", () => {
     } finally {
       await migration.up(db);
       await limits.up(db);
+      await invites.up(db);
     }
 
     expect(await rowsOf(TEST_EVENT_ID)).toEqual(before);
