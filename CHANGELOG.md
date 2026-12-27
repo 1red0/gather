@@ -5,6 +5,18 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.1.0](https://github.com/1red0/gather/compare/v2.0.0...v2.1.0) (2026-12-27)
+
+
+### Features
+
+* let people change their username ([#196](https://github.com/1red0/gather/issues/196)) ([1454341](https://github.com/1red0/gather/commit/1454341da90381bac5018e04e583d27ca02d5477dc00c5828ad2257ba1ce03bb))
+
+
+### Bug fixes
+
+* stop reporting an error for old receipt files that no longer exist ([#195](https://github.com/1red0/gather/issues/195)) ([7dc6563](https://github.com/1red0/gather/commit/7dc6563d002052d2b6185da0e60380ff43be76f16abc1d03417189a4d48796ec))
+
 ## [2.0.0](https://github.com/1red0/gather/compare/v1.24.0...v2.0.0) (2026-12-27)
 
 
