@@ -69,7 +69,7 @@ const SERVER_PATTERNS: Array<[RegExp, string]> = [
   [/^The wedding party table is always table (\d+)$/, "The wedding party table is always table {1}"],
   [/^A table number is from 1 to (\d+)$/, "A table number is from 1 to {1}"],
   [/^The wedding party table needs at least (\d+) seats for the couple and godparents$/, "The wedding party table needs at least {1} seats for the couple and godparents"],
-  [/^This wedding's storage for receipts is full\. .+ at (\S+@\S+)\.$/, "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at {1}."],
+  [/^This wedding's storage for receipts is full\. Permanently delete files you no longer need, or ask for more space at ([^\s@]+@[^\s@]+)\.$/, "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at {1}."],
 ];
 
 /**
