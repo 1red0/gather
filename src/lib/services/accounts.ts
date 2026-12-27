@@ -23,7 +23,7 @@ const millis = (value: number | string | null) => (value === null ? null : Numbe
 
 export async function listAccounts(db: DB): Promise<Account[]> {
   requireMaster();
-  const users = await db.selectFrom("users").select(["id", "username", "email", "master", "created_at", "last_login_at", "temp_password_expires_at", "wedding_limit"]).orderBy("username").execute();
+  const users = await db.selectFrom("users").select(["id", "username", "email", "master", "created_at", "last_login_at", "temp_password_expires_at", "wedding_limit", "blocked_at"]).orderBy("username").execute();
   const memberships = await db
     .selectFrom("event_members")
     .innerJoin("events", "events.id", "event_members.event_id")
@@ -42,6 +42,7 @@ export async function listAccounts(db: DB): Promise<Account[]> {
     last_login_at: millis(user.last_login_at),
     temp_password_expires_at: millis(user.temp_password_expires_at),
     wedding_limit: user.wedding_limit,
+    blocked_at: millis(user.blocked_at),
     weddings: (weddings.get(user.id) ?? []).map(({ id, name, role, created_by }) => ({ id, name, role, owner: created_by === user.id })),
   }));
 }
@@ -92,6 +93,23 @@ export async function resetAccountPassword(db: DB, id: number): Promise<AccountP
   const password = temporaryPassword();
   await setPassword(db, username, password, Date.now() + TEMP_PASSWORD_MS);
   return { account: await findAccount(db, id), password };
+}
+
+/**
+ * Keeps an account's person out, or lets them back in. Blocking signs them out
+ * everywhere and cancels the invitations they made, which could let them in
+ * again under another name. Their weddings and their place in them stay.
+ */
+export async function setBlocked(db: DB, id: number, blocked: boolean): Promise<Account> {
+  requireMaster();
+  if ((await findAccount(db, id)).master) throw new HttpError(409, "The master account can't be blocked");
+  await db.transaction().execute(async (trx) => {
+    await trx.updateTable("users").set({ blocked_at: blocked ? Date.now() : null }).where("id", "=", id).execute();
+    if (!blocked) return;
+    await trx.deleteFrom("sessions").where("user_id", "=", id).execute();
+    await trx.deleteFrom("event_invites").where("created_by", "=", id).execute();
+  });
+  return findAccount(db, id);
 }
 
 /** Deletes an account. Its weddings stay, with their other members; one it owned has no owner until it is handed to someone. */

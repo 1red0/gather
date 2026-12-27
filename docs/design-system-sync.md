@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798376483-98d0` |
+| Artifact version | `1798395117-cada` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Weddings: limit of weddings per account), on top of the privacy notice (PR 190) |
-| App code it describes | branch `feature/wedding-limit` (`Accounts.tsx`, `Weddings.tsx`, `NumberDialog.tsx`) |
+| Direction | repo → artifact (All accounts: blocked accounts; Settings: delete your account) |
+| App code it describes | branch `feature/block-accounts` (`Accounts.tsx`, `DeleteAccount.tsx`, `Settings.tsx`) |
 
 Update this table every time you sync, in either direction.
 

@@ -2,11 +2,13 @@
 
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useEffectEvent } from "react";
+import { Suspense, useEffect, useEffectEvent, useState } from "react";
 
-import { t } from "@/lib/i18n";
+import { api } from "@/lib/client/api";
+import { t, tServer } from "@/lib/i18n";
 
 import googleG from "./google-g.svg";
+import { useToast } from "./Toast";
 
 const GOOGLE_URL = "/api/auth/google";
 
@@ -36,6 +38,30 @@ export function GoogleButton() {
   );
 }
 
+/** For someone without a password: shows Google once more that it's them, and comes back to Settings. */
+export function ConfirmWithGoogleButton({ disabled = false }: { disabled?: boolean }) {
+  const showToast = useToast();
+  const [busy, setBusy] = useState(false);
+
+  async function confirm() {
+    setBusy(true);
+    try {
+      const { url } = await api<{ url: string }>("/api/auth/google/confirm", { method: "POST" });
+      window.location.assign(url);
+    } catch (error) {
+      showToast(tServer((error as Error).message), true);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <button className="button button-secondary" type="button" onClick={confirm} disabled={busy || disabled} aria-busy={busy}>
+      <GoogleMark />
+      {t("Confirm with Google")}
+    </button>
+  );
+}
+
 /** What went wrong at Google, from the `?google=` the server sends the browser back with; null when nothing did. */
 export function googleProblem(result: string | null): string | null {
   switch (result) {
@@ -47,6 +73,8 @@ export function googleProblem(result: string | null): string | null {
       return t("This Google account can't be linked: it or its email already belongs to another Gather account, or yours has another one linked.");
     case "other":
       return t("That isn't the Google account linked to your account. Choose the linked one.");
+    case "blocked":
+      return t("This account is blocked. Ask whoever runs the app.");
     case "busy":
       return t("Too many attempts from your network. Please wait a few minutes and try again.");
     case "failed":

@@ -43,6 +43,13 @@ export interface PublicUser {
   must_change_password?: true;
 }
 
+export const BLOCKED_MESSAGE = "This account is blocked. Ask whoever runs the app.";
+
+/** Throws 403 for an account the master account blocked. Only for someone who has shown that it is theirs. */
+export function refuseBlocked(user: { blocked_at?: number | string | null }): void {
+  if (user.blocked_at != null) throw new HttpError(403, BLOCKED_MESSAGE);
+}
+
 /** How long a temporary password works, if it isn't changed sooner. */
 export const TEMP_PASSWORD_MS = 30 * 24 * 60 * 60 * 1000;
 
@@ -272,12 +279,12 @@ export async function claimMaster(db: DB, userId: number): Promise<void> {
   }
 }
 
-/** Makes another account the master one, in place of the one there is. */
+/** Makes another account the master one, in place of the one there is. It is unblocked, or nobody could be the master. */
 export async function setMaster(db: DB, username: string): Promise<void> {
   const name = usernameSchema.parse(username);
   await db.transaction().execute(async (trx) => {
     await trx.updateTable("users").set({ master: 0 }).where("master", "=", 1).execute();
-    const result = await trx.updateTable("users").set({ master: 1 }).where("username", "=", name).executeTakeFirst();
+    const result = await trx.updateTable("users").set({ master: 1, blocked_at: null }).where("username", "=", name).executeTakeFirst();
     if (!Number(result.numUpdatedRows)) throw new HttpError(404, `User "${name}" not found`);
   });
 }
@@ -354,7 +361,8 @@ export async function authenticate(db: DB, username: string, password: string): 
   }
 
   await checkPassword(db, user, password, new HttpError(401, INVALID));
-  // Only said to someone who knows the password.
+  // Both only said to someone who knows the password.
+  refuseBlocked(user);
   if (user.temp_password_expires_at != null && Number(user.temp_password_expires_at) <= Date.now()) {
     throw new HttpError(403, "This temporary password has expired. Ask for a new one.");
   }

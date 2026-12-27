@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { ro } from "./helpers";
-import { E2E_USER, emailUser, passwordUser, renamedUser } from "./user";
+import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { E2E_USER, emailUser, leavingUser, passwordUser, renamedUser } from "./user";
 
 // Signs in with its own account: a password change ends the account's other sessions.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -95,4 +95,30 @@ test("a person changes their own password and stays signed in", async ({ page, b
   await signIn(otherPage, username, newPassword);
   await expect(otherPage).toHaveURL(/\/settings$/);
   await otherDevice.close();
+});
+
+test("a person deletes their own account, with the wedding only they manage", async ({ page }, testInfo) => {
+  const { username, password } = leavingUser(testInfo.project.name, testInfo.retry);
+  await signIn(page, username, password);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Settings"));
+  const name = uniqueName(testInfo, "Nunta de șters");
+  await page.request.post("/api/v1/weddings", { data: { name } });
+  await page.getByRole("button", { name: ro("Delete my account") }).click();
+  const dialog = page.getByRole("dialog");
+  // Nobody else could look after it.
+  await expect(dialog.getByRole("checkbox", { name })).toBeChecked();
+  await expect(dialog.getByRole("checkbox", { name })).toBeDisabled();
+  await expectNoHorizontalScroll(page);
+  const submit = dialog.getByRole("button", { name: ro("Delete my account") });
+  await dialog.getByLabel(ro("Current password")).fill("not the password");
+  await submit.click();
+  await expect(dialog.getByRole("alert")).toHaveText(ro("Current password is incorrect"));
+  await dialog.getByLabel(ro("Current password")).fill(password);
+  await submit.click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  await page.locator('input[name="username"]').fill(username);
+  await page.locator('input[name="password"]').fill(password);
+  await page.locator('button[type="submit"]').click();
+  await expect(page.getByText(ro("Incorrect username or password"))).toBeVisible();
 });

@@ -7,7 +7,7 @@ export const ROUTE_HEADER = "x-gather-route";
  * sent to the monitoring; tests/monitoring.test.ts compares it with src/app.
  */
 const FIXED = new Set([
-  "accounts", "api", "attachments", "attires", "auth", "available", "by-exact-name", "by-menu-type", "by-name", "by-side",
+  "account", "accounts", "api", "attachments", "attires", "auth", "available", "by-exact-name", "by-menu-type", "by-name", "by-side",
   "by-type", "callback", "ceremony-guests", "children", "complete", "confirm", "contact", "content", "dashboard", "decorations", "email",
   "entertainments", "event", "exchange-rate", "expenses", "export", "features", "google", "guests", "health", "history",
   "invite", "invites", "leave", "limit", "link", "login", "logout", "me", "members", "monitoring", "new-password", "occupancy", "open",
