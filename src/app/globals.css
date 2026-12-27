@@ -724,6 +724,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .wedding-name { flex: 1 1 240px; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
 .wedding-name strong { min-width: 0; color: var(--ink); font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .wedding-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
+.account-email { overflow-wrap: anywhere; }
 .wedding-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .member-form { display: grid; gap: 14px; margin-top: 16px; }
 .member-form .form-error, .link-dialog > p { margin: 0; }
@@ -1083,7 +1084,9 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .seat-track, .cost-track, .mix-track { height: 7px; overflow: hidden; border-radius: 10px; background: var(--soft-strong); }
 .seat-track > span, .cost-track > span, .mix-track > span { width: var(--bar-width); height: 100%; display: block; border-radius: inherit; background: var(--leaf); transition: width 180ms ease; }
 .mix-track > span { background: var(--leaf); }
+.add-email a { color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .inline-notice { margin: 16px 0 0; padding: 11px 13px; border-radius: var(--radius-sm); color: var(--tint-peach-ink); background: var(--danger-soft); font-size: 14px; }
+.inline-notice.add-email { margin: 0 0 18px; }
 .mix-summary { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 8px; color: var(--muted); font-size: 14px; }
 .mix-summary strong { color: var(--forest-ink); font: 26px var(--display); }
 .mix-track { margin-bottom: 18px; }
@@ -1426,6 +1429,8 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .login-or { display: flex; align-items: center; gap: 12px; margin: 0; color: var(--muted); font-size: 12px; }
 .login-or::before, .login-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
 .login-google { width: 100%; min-height: 48px; font-size: 15px; }
+.link-existing { display: grid; gap: 12px; padding: 14px; border-radius: var(--radius-sm); color: var(--text); background: var(--soft); font-size: 14px; }
+.link-existing p { margin: 0; }
 .google-mark { width: 18px; height: 18px; flex: none; }
 .login-submit, .rsvp-submit { width: 100%; min-height: 48px; margin-top: 4px; font-size: 15px; }
 .rsvp-choice, .rsvp-menus { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }

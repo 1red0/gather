@@ -20,9 +20,12 @@ import { useHydrated } from "./useHydrated";
 interface SignInMethods {
   /** Whether this server knows Google at all. */
   available: boolean;
-  /** The linked Google account; null when there is none. */
+  /** The account's email; the Google account's while one is linked. */
   email: string | null;
+  linked: boolean;
   has_password: boolean;
+  /** Whether they have just shown Google it's them, to choose a first password. */
+  confirmed: boolean;
 }
 
 /** What each person sets for themselves, view-only accounts included, and the wedding's colours for those who can edit. */
@@ -48,10 +51,11 @@ export function Settings() {
       </div>
       <Appearance />
       {canEdit && <WeddingColours />}
-      {methods && (methods.available || methods.email !== null) && (
-        <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, email: null })} />
+      {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
+      {methods && (methods.available || methods.linked) && (
+        <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
       )}
-      <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />
+      {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
     </section>
   );
 }
@@ -104,8 +108,66 @@ function WeddingColours() {
   );
 }
 
+/** The email that keeps this person from ending up with a second account. */
+function Email({ email, linked, onSaved }: { email: string | null; linked: boolean; onSaved: (email: string) => void }) {
+  const showToast = useToast();
+  const { reloadAccount } = usePlanner();
+  const [invalid, setInvalid] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const emailField = useRef<HTMLInputElement>(null);
+
+  function refuse(message: string) {
+    setInvalid(true);
+    setError(message);
+    emailField.current?.focus();
+  }
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const typed = String(new FormData(event.currentTarget).get("email") ?? "").trim();
+    if (!typed) return refuse(t("Fill in the fields marked in red."));
+    setSaving(true);
+    setInvalid(false);
+    setError(null);
+    try {
+      const saved = await api<{ email: string }>("/api/auth/email", { method: "PUT", body: { email: typed } });
+      onSaved(saved.email);
+      // The notice on the dashboard goes by it.
+      reloadAccount();
+      showToast(t("Email saved."));
+    } catch (saveError) {
+      refuse(tServer((saveError as Error).message));
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <section className="insight-panel settings-panel" aria-labelledby="email-title">
+      <div className="panel-heading">
+        <h2 id="email-title">{t("Email")}</h2>
+      </div>
+      <form className="settings-form" method="post" noValidate onSubmit={save}>
+        <label className={`form-field${invalid ? " is-invalid" : ""}`}>
+          <span>{t("Your email")}</span>
+          {/* Starts over when linking Google changes it. */}
+          <input key={email} name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} defaultValue={email ?? ""} readOnly={linked} ref={emailField} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} />
+          <small className="field-hint">
+            {linked
+              ? t("This is the email of your linked Google account. To change it, unlink Google first.")
+              : t("Nothing is sent to it. It makes sure nobody, you included, makes a second account with it.")}
+          </small>
+        </label>
+        {error && <p className="form-error" role="alert">{error}</p>}
+        {!linked && <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : t("Save email")}</button>}
+      </form>
+    </section>
+  );
+}
+
 /** Linking a Google account, to sign in without the password, and unlinking it. */
-function GoogleAccount({ methods: { available, email, has_password }, onUnlinked }: { methods: SignInMethods; onUnlinked: () => void }) {
+function GoogleAccount({ methods: { available, email, linked, has_password }, onUnlinked }: { methods: SignInMethods; onUnlinked: () => void }) {
   const showToast = useToast();
   const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -118,6 +180,7 @@ function GoogleAccount({ methods: { available, email, has_password }, onUnlinked
     const problem = googleProblem(result);
     if (problem) showToast(problem, true);
     else if (result === "linked") showToast(t("Google account linked. You can sign in with it from now on."));
+    else if (result === "confirmed") showToast(t("Google confirmed it's you. Now choose a password."));
     window.history.replaceState(null, "", window.location.pathname);
   }
 
@@ -164,7 +227,7 @@ function GoogleAccount({ methods: { available, email, has_password }, onUnlinked
       <div className="panel-heading">
         <h2 id="google-title">{t("Sign in with Google")}</h2>
       </div>
-      {email === null ? (
+      {!linked ? (
         <form className="settings-form" method="post" noValidate onSubmit={link}>
           <small className="field-hint">{t("Link your Google account to sign in without a password. Your password keeps working too.")}</small>
           <label className={`form-field${invalid ? " is-invalid" : ""}`}>
@@ -195,6 +258,38 @@ function GoogleAccount({ methods: { available, email, has_password }, onUnlinked
 const MIN_PASSWORD = 10;
 
 type Field = "current_password" | "new_password" | "repeat_password";
+
+/** Someone who only signs in with Google does so once more before choosing a password: a browser left signed in is not enough. */
+function ConfirmWithGoogle({ available }: { available: boolean }) {
+  const showToast = useToast();
+  const [busy, setBusy] = useState(false);
+
+  async function confirm() {
+    setBusy(true);
+    try {
+      const { url } = await api<{ url: string }>("/api/auth/google/confirm", { method: "POST" });
+      window.location.assign(url);
+    } catch (confirmError) {
+      showToast(tServer((confirmError as Error).message), true);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="insight-panel settings-panel" aria-labelledby="choose-password-title">
+      <div className="panel-heading">
+        <h2 id="choose-password-title">{t("Choose a password")}</h2>
+      </div>
+      <div className="settings-form">
+        <small className="field-hint">{t("You have no password: you sign in with Google. To add one, first confirm with Google that it's you.")}</small>
+        <button className="button button-secondary" type="button" onClick={confirm} disabled={busy || !available} aria-busy={busy}>
+          <GoogleMark />
+          {t("Confirm with Google")}
+        </button>
+      </div>
+    </section>
+  );
+}
 
 /** Changes the password, or sets the first one of someone who signs in with Google. */
 function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSaved: () => void }) {

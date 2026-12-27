@@ -21,10 +21,10 @@ const byName = (a: Account, b: Account) => a.username.localeCompare(b.username);
 /** Every account on the server and the weddings it is in. Only for the master account. */
 export function Accounts() {
   const showToast = useToast();
-  const { isMaster, username } = usePlanner();
+  const { isMaster, username, reloadAccount } = usePlanner();
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [adding, setAdding] = useState(false);
-  const [asking, setAsking] = useState<{ about: "password" | "delete"; account: Account } | null>(null);
+  const [asking, setAsking] = useState<{ about: "password" | "email" | "delete"; account: Account } | null>(null);
   const [made, setMade] = useState<AccountPassword | null>(null);
 
   useEffect(() => {
@@ -51,6 +51,14 @@ export function Accounts() {
     setAccounts((current) => current && current.filter((other) => other.id !== account.id));
     setAsking(null);
     showToast(t("The account {name} was deleted.", { name: account.username }));
+  }
+
+  function emailSaved(saved: Account) {
+    setAccounts((current) => current && current.map((other) => (other.id === saved.id ? saved : other)));
+    setAsking(null);
+    showToast(t("Email saved."));
+    // The notice on the dashboard goes by it.
+    if (saved.master) reloadAccount();
   }
 
   const weddingsOf = ({ weddings }: Account) =>
@@ -88,14 +96,23 @@ export function Accounts() {
                 <div className="wedding-name">
                   <strong>{account.username}</strong>
                   {account.master && <span className="tag">{t("Master account")}</span>}
+                  <small className="account-email">{account.email ?? t("No email")}{account.google && ` · ${t("Signs in with Google")}`}</small>
                   <small>{weddingsOf(account)}</small>
                   <small>{account.last_login_at === null ? t("Never signed in") : t("Last signed in: {when}", { when: formatDateTime(account.last_login_at) })}</small>
                   <PasswordNote expiresAt={account.temp_password_expires_at} />
                 </div>
-                {!account.master && (
+                {!(account.master && account.google) && (
                   <div className="wedding-actions">
-                    <button className="action-button" type="button" onClick={() => setAsking({ about: "password", account })}>{t("Make a new password")}</button>
-                    <button className="action-button delete" type="button" onClick={() => setAsking({ about: "delete", account })}>{t("Delete the account")}</button>
+                    {/* With Google linked it is the Google account's. */}
+                    {!account.google && (
+                      <button className="action-button" type="button" onClick={() => setAsking({ about: "email", account })}>{account.email === null ? t("Add an email") : t("Change the email")}</button>
+                    )}
+                    {!account.master && (
+                      <>
+                        <button className="action-button" type="button" onClick={() => setAsking({ about: "password", account })}>{t("Make a new password")}</button>
+                        <button className="action-button delete" type="button" onClick={() => setAsking({ about: "delete", account })}>{t("Delete the account")}</button>
+                      </>
+                    )}
                   </div>
                 )}
               </li>
@@ -107,12 +124,13 @@ export function Accounts() {
       {asking?.about === "password" && (
         <ConfirmDialog
           title={t("New password for {name}", { name: asking.account.username })}
-          text={t("The old password stops working and {name} is signed out everywhere.", { name: asking.account.username })}
+          text={t("The old password stops working, {name} is signed out everywhere and a linked Google account is unlinked.", { name: asking.account.username })}
           action={t("Make a new password")}
           onConfirm={async () => showPassword(await api<AccountPassword>(`/api/v1/accounts/${asking.account.id}/password`, { method: "POST" }))}
           onClose={() => setAsking(null)}
         />
       )}
+      {asking?.about === "email" && <EmailDialog account={asking.account} onSaved={emailSaved} onClose={() => setAsking(null)} />}
       {asking?.about === "delete" && (
         <ConfirmDialog
           title={t("Delete the account {name}?", { name: asking.account.username })}
@@ -160,6 +178,46 @@ function NewAccountDialog({ onMade, onClose }: { onMade: (made: AccountPassword)
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
             <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{t("Create")}</button>
+          </div>
+        </form>
+      )}
+    </SmallDialog>
+  );
+}
+
+/** Fills in or corrects an account's email; empty removes it. */
+function EmailDialog({ account, onSaved, onClose }: { account: Account; onSaved: (account: Account) => void; onClose: () => void }) {
+  const [email, setEmail] = useState(account.email ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const typed = email.trim();
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (!typed && account.email === null) return setError(t("Fill in an email."));
+    setSaving(true);
+    setError(null);
+    try {
+      onSaved(await api<Account>(`/api/v1/accounts/${account.id}`, { method: "PATCH", body: { email: typed || null } }));
+    } catch (failure) {
+      setError(tServer((failure as Error).message));
+      setSaving(false);
+    }
+  }
+
+  return (
+    <SmallDialog title={t("Email of {name}", { name: account.username })} isDirty={() => saving || typed !== (account.email ?? "")} onClose={onClose}>
+      {(close) => (
+        <form className="member-form" noValidate onSubmit={save}>
+          <label className={`form-field${error ? " is-invalid" : ""}`}>
+            <span>{t("Email")}</span>
+            <input name="email" type="email" value={email} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={error !== null || undefined} onChange={(event) => setEmail(event.target.value)} />
+            <small className="field-hint">{t("Nobody else can make an account with it. Nothing is sent to it, and it doesn't sign anyone in.")}{account.email !== null && ` ${t("Leave it empty to remove it.")}`}</small>
+          </label>
+          {error && <p className="form-error" role="alert">{error}</p>}
+          <div className="link-dialog-actions">
+            <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
+            <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{t("Save")}</button>
           </div>
         </form>
       )}

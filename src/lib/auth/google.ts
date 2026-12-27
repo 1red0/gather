@@ -6,7 +6,6 @@ import { z } from "zod";
 import { HttpError } from "@/lib/errors";
 
 import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SECURE_COOKIES } from "./cookie";
-import { emailSchema } from "./users";
 
 /*
  * Sign in with Google: OpenID Connect's authorization code flow with PKCE
@@ -51,7 +50,8 @@ function requireClient() {
 export const googleAccountSchema = z.object({
   /** Google's id for the account. */
   subject: z.string().min(1).max(255),
-  email: emailSchema,
+  /** Google has verified it, so it only takes the form ours are kept in. */
+  email: z.string().trim().toLowerCase().min(1).max(320),
 });
 export type GoogleAccount = z.output<typeof googleAccountSchema>;
 
@@ -102,14 +102,19 @@ async function clear(name: string): Promise<void> {
   (await cookies()).set(name, "", { httpOnly: true, secure: SECURE_COOKIES, sameSite: "lax", path: "/", maxAge: 0 });
 }
 
+const newAccountSchema = googleAccountSchema.extend({
+  /** Where they were going, once they have an account. */
+  next: z.string(),
+});
+
 /** Remembers a Google account with no Gather account, until its person has made or linked one. */
-export const rememberNewGoogleAccount = (account: GoogleAccount) => setSealed(GOOGLE_NEW_COOKIE, account, NEW_ACCOUNT_MS);
+export const rememberNewGoogleAccount = (account: z.output<typeof newAccountSchema>) => setSealed(GOOGLE_NEW_COOKIE, account, NEW_ACCOUNT_MS);
 export const clearNewGoogleAccount = () => clear(GOOGLE_NEW_COOKIE);
 
 /** The Google account that has just signed in and is nobody's here yet. */
-export async function newGoogleAccount(): Promise<GoogleAccount> {
+export async function newGoogleAccount(): Promise<z.output<typeof newAccountSchema>> {
   requireClient();
-  const account = unseal(GOOGLE_NEW_COOKIE, (await cookies()).get(GOOGLE_NEW_COOKIE)?.value, googleAccountSchema);
+  const account = unseal(GOOGLE_NEW_COOKIE, (await cookies()).get(GOOGLE_NEW_COOKIE)?.value, newAccountSchema);
   if (!account) throw new HttpError(410, GOOGLE_EXPIRED);
   return account;
 }

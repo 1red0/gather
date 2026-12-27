@@ -27,6 +27,8 @@ interface PlannerPreferences {
   receipts: ReceiptAccess;
   /** The signed-in account's name; null until it is known. */
   username: string | null;
+  /** The account's email, null while it has none; undefined until it is known. */
+  email: string | null | undefined;
   /** The wedding that is open; null until it is known, or when they are in none. */
   wedding: { id: number; name: string } | null;
   /** Asks the server again what this account may do. */
@@ -42,9 +44,9 @@ export function rateNote({ rate, date, source }: ExchangeRate): string {
     : t("EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}", { rate: rate.toFixed(4), source: t(source), date: String(date) });
 }
 
-type Account = Pick<PlannerPreferences, "canEdit" | "isAdmin" | "isMaster" | "receipts" | "username" | "wedding" | "reloadAccount">;
+type Account = Pick<PlannerPreferences, "canEdit" | "isAdmin" | "isMaster" | "receipts" | "username" | "email" | "wedding" | "reloadAccount">;
 
-export function PlannerProvider({ children, canEdit, isAdmin, isMaster, receipts, username, wedding, reloadAccount }: Account & { children: ReactNode }) {
+export function PlannerProvider({ children, canEdit, isAdmin, isMaster, receipts, username, email, wedding, reloadAccount }: Account & { children: ReactNode }) {
   const currency = useSyncExternalStore(onCurrencyChoice, () => currencyChoice(document.cookie), () => DEFAULT_CURRENCY);
   const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null);
 
@@ -71,10 +73,11 @@ export function PlannerProvider({ children, canEdit, isAdmin, isMaster, receipts
       isMaster,
       receipts,
       username,
+      email,
       wedding,
       reloadAccount,
     }),
-    [currency, exchangeRate, canEdit, isAdmin, isMaster, receipts, username, wedding, reloadAccount],
+    [currency, exchangeRate, canEdit, isAdmin, isMaster, receipts, username, email, wedding, reloadAccount],
   );
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>;

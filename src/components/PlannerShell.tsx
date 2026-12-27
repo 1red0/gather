@@ -76,6 +76,8 @@ const buildTabs = (): NavItem[] => [
 
 interface Account {
   username: string;
+  /** Null until they add one. */
+  email: string | null;
   role: UserRole;
   receipts: ReceiptAccess;
   /** The master account. */
@@ -157,7 +159,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
     .filter((group) => group.items.length);
 
   return (
-    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} isMaster={isMaster} receipts={user?.receipts ?? "none"} username={username} wedding={wedding} reloadAccount={loadAccount}>
+    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} isMaster={isMaster} receipts={user?.receipts ?? "none"} username={username} email={user?.email} wedding={wedding} reloadAccount={loadAccount}>
       <ToastProvider>
         <IconLibrary />
         <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>

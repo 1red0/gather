@@ -6,7 +6,7 @@ import { useState, type FormEvent } from "react";
 import { api } from "@/lib/client/api";
 import { showPalette } from "@/lib/client/theme";
 import type { Palette } from "@/lib/domain/enums";
-import { pathAfterSignIn } from "@/lib/domain/paths";
+import { destinationAfterSignIn } from "@/lib/domain/paths";
 import { t, tServer } from "@/lib/i18n";
 
 import { GoogleResult, googleProblem } from "./GoogleSignIn";
@@ -36,9 +36,7 @@ export function LoginForm({ google }: { google: boolean }) {
       const { palette, weddings, must_change_password: temporary } = await api<{ palette: Palette; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password, ...(linking && { link_google: true }) }, redirectOn401: false });
       showPalette(palette);
       // Full navigation so every page starts with the new session.
-      // With several weddings (or none) they choose first: the page they
-      // came from may have been about another one than the one that opens.
-      window.location.assign(temporary ? "/new-password" : weddings === 1 ? pathAfterSignIn(new URLSearchParams(window.location.search).get("next")) : "/weddings");
+      window.location.assign(temporary ? "/new-password" : destinationAfterSignIn(new URLSearchParams(window.location.search).get("next"), weddings));
     } catch (loginError) {
       const { message } = loginError as Error;
       setError(tServer(message));

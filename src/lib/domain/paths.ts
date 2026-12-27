@@ -8,3 +8,22 @@ export function pathAfterSignIn(next: string | null | undefined): string {
   if (url?.origin !== site || url.pathname.startsWith("//")) return "/dashboard";
   return `${url.pathname}${url.search}${url.hash}`;
 }
+
+/** Pages someone comes for whichever wedding is open, or none: an invitation to join one. */
+const ANY_WEDDING = /^\/invite\//;
+
+/**
+ * Where someone who has just signed in goes, with this many weddings. With
+ * several, or none, they choose first: the page they came from may have been
+ * about another one than the one that opens.
+ */
+export function destinationAfterSignIn(next: string | null | undefined, weddings: number): string {
+  const path = pathAfterSignIn(next);
+  return weddings === 1 || ANY_WEDDING.test(path) ? path : "/weddings";
+}
+
+/** A page's address that keeps where to go after signing in; `path` may have a query already. */
+export function withNext(path: string, next: string | null | undefined): string {
+  const destination = pathAfterSignIn(next);
+  return destination === "/dashboard" ? path : `${path}${path.includes("?") ? "&" : "?"}next=${encodeURIComponent(destination)}`;
+}

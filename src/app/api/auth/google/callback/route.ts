@@ -4,6 +4,7 @@ import { createSession, getSessionUser, requireUser, setSessionCookie } from "@/
 import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { countEvents } from "@/lib/auth/users";
 import { getDb, type DB } from "@/lib/db";
+import { destinationAfterSignIn, withNext } from "@/lib/domain/paths";
 import { HttpError, redirectTo, respondWith } from "@/lib/http";
 
 /**
@@ -18,9 +19,10 @@ export function GET(request: Request) {
 async function destination(request: Request): Promise<string> {
   const answer = new URL(request.url).searchParams;
   const trip = await endTrip();
-  const back = trip && trip.purpose !== "sign-in" ? "/settings" : "/login";
-  if (!trip || !isAnswerTo(trip, answer.get("state"))) return `${back}?google=failed`;
-  if (answer.get("error") === "access_denied") return `${back}?google=cancelled`;
+  /** Back where they started, which says what went wrong; signing in another way still leads where they were going. */
+  const back = (result: string) => (trip && trip.purpose !== "sign-in" ? `/settings?google=${result}` : withNext(`/login?google=${result}`, trip?.next));
+  if (!trip || !isAnswerTo(trip, answer.get("state"))) return back("failed");
+  if (answer.get("error") === "access_denied") return back("cancelled");
 
   try {
     const db = await getDb();
@@ -33,32 +35,31 @@ async function destination(request: Request): Promise<string> {
       await noteFailure(db, LOGIN_RULE, address);
       throw error;
     }
-    if (!google) return `${back}?google=unverified`;
+    if (!google) return back("unverified");
     if (trip.purpose === "sign-in") return await signIn(db, google, trip.next);
     // Whoever started this in Settings must still be the one signed in here.
     const { id } = await requireUser();
-    if (id !== trip.userId) return `${back}?google=failed`;
+    if (id !== trip.userId) return back("failed");
     return trip.purpose === "link" ? await link(db, google, id) : await confirm(db, google, id);
   } catch (error) {
-    if (error instanceof HttpError && error.status === 429) return `${back}?google=busy`;
+    if (error instanceof HttpError && error.status === 429) return back("busy");
     console.error("Sign in with Google failed:", error);
-    return `${back}?google=failed`;
+    return back("failed");
   }
 }
 
 async function signIn(db: DB, google: GoogleAccount, next: string): Promise<string> {
   const user = await authenticateWithGoogle(db, google);
   if (!user) {
-    await rememberNewGoogleAccount(google);
+    await rememberNewGoogleAccount({ ...google, next });
     return "/sign-up/google";
   }
   await clearNewGoogleAccount();
   const { token, expiresAt } = await createSession(db, user.id);
   await setSessionCookie(token, expiresAt);
   if (user.must_change_password) return "/new-password";
-  // As after signing in with a password (LoginForm.tsx): with several weddings, or none, they choose first.
   const member = await getSessionUser(db, token);
-  return (await countEvents(db, user.id, member?.master)) === 1 ? next : "/weddings";
+  return destinationAfterSignIn(next, await countEvents(db, user.id, member?.master));
 }
 
 async function link(db: DB, google: GoogleAccount, userId: number): Promise<string> {

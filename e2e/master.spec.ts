@@ -35,6 +35,11 @@ test("master account: opens a wedding it isn't part of, makes an account and del
 
   const row = page.getByRole("listitem", { name: username });
   await expect(row).toContainText(ro("In no wedding"));
+  await row.getByRole("button", { name: ro("Add an email") }).click();
+  await page.getByRole("dialog").getByLabel(ro("Email")).fill(`${username}@example.com`);
+  await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
+  await expect(row).toContainText(`${username}@example.com`);
+  await expect(row.getByRole("button", { name: ro("Change the email") })).toBeVisible();
   await expectNoHorizontalScroll(page);
   await row.getByRole("button", { name: ro("Delete the account") }).click();
   await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();

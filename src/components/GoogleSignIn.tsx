@@ -44,7 +44,9 @@ export function googleProblem(result: string | null): string | null {
     case "unverified":
       return t("Google hasn't verified this account's email address yet. Verify it with Google, then try again.");
     case "taken":
-      return t("This Google account can't be linked: it already opens another Gather account, or yours has another one linked.");
+      return t("This Google account can't be linked: it or its email already belongs to another Gather account, or yours has another one linked.");
+    case "other":
+      return t("That isn't the Google account linked to your account. Choose the linked one.");
     case "busy":
       return t("Too many attempts from your network. Please wait a few minutes and try again.");
     case "failed":
