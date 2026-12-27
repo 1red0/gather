@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=400 -->
+<!-- @dsCard group="Data" height=760 -->
 <!doctype html>
 <html lang="ro">
 <head><meta charset="utf-8"><title>Weddings</title></head>
@@ -6,24 +6,38 @@
 <div class="wedding-lists">
   <section>
     <h2 class="wedding-list-title">Nunțile mele</h2>
-    <ul class="wedding-list list-frame">
-      <li class="wedding">
-        <div class="wedding-name"><strong>Ana și Mihai</strong><span class="status-pill">Deschisă acum</span><small>12 iun. 2027</small></div>
-        <div class="wedding-actions"><button class="action-button" type="button">Redenumește</button><button class="action-button delete" type="button">Șterge</button></div>
+    <ul class="wedding-cards">
+      <li class="wedding-card is-open">
+        <span class="wedding-ribbon" aria-hidden="true"><span style="background: var(--forest)"></span><span style="background: var(--leaf)"></span><span style="background: var(--lime)"></span></span>
+        <div class="wedding-card-heading"><h3>Ana și Mihai</h3><div class="actions-menu"><button class="icon-button" type="button" aria-label="Mai multe" aria-expanded="false"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18.5" cy="12" r="1" /></svg></button></div></div>
+        <p class="wedding-day">12 iun. 2027 <span>Peste 167 de zile</span></p>
+        <div class="wedding-card-foot"><span class="status-pill">Deschisă acum</span><a class="button button-primary" href="#">Mergi la plan</a></div>
       </li>
-      <li class="wedding">
-        <div class="wedding-name"><strong>Nunta Irinei</strong><small>Încă fără dată</small></div>
-        <div class="wedding-actions"><button class="action-button" type="button">Redenumește</button><button class="action-button delete" type="button">Șterge</button><button class="button button-secondary" type="button">Deschide</button></div>
+      <li class="wedding-card">
+        <span class="wedding-ribbon" aria-hidden="true"><span style="background: #203652"></span><span style="background: #608dbb"></span><span style="background: #bee3fc"></span></span>
+        <div class="wedding-card-heading"><h3>Nunta Irinei</h3><div class="actions-menu"><button class="icon-button" type="button" aria-label="Mai multe" aria-expanded="true"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18.5" cy="12" r="1" /></svg></button><ul class="actions-menu-list is-below"><li><button type="button">Redenumește</button></li><li><button class="is-danger" type="button">Șterge</button></li></ul></div></div>
+        <p class="wedding-day">Încă fără dată</p>
+        <div class="wedding-card-foot"><button class="button button-secondary" type="button">Deschide</button></div>
       </li>
     </ul>
   </section>
   <section>
     <h2 class="wedding-list-title">Partajate cu mine</h2>
-    <ul class="wedding-list list-frame">
-      <li class="wedding">
-        <div class="wedding-name"><strong>Radu și Elena</strong><span class="tag">Vizitator</span><small>4 sept. 2027 · Proprietar: radu</small></div>
-        <div class="wedding-actions"><button class="action-button" type="button">Ieși din nuntă</button><button class="button button-secondary" type="button">Deschide</button></div>
+    <ul class="wedding-cards">
+      <li class="wedding-card">
+        <span class="wedding-ribbon" aria-hidden="true"><span style="background: #5e2027"></span><span style="background: #b97783"></span><span style="background: #ffd5cd"></span></span>
+        <div class="wedding-card-heading"><h3>Radu și Elena</h3><div class="actions-menu"><button class="icon-button" type="button" aria-label="Mai multe" aria-expanded="false"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18.5" cy="12" r="1" /></svg></button></div></div>
+        <p class="wedding-day">4 sept. 2027 <span>Peste 251 de zile</span></p>
+        <p class="wedding-owner">Proprietar: radu <span class="tag">Vizitator</span></p>
+        <div class="wedding-card-foot"><button class="button button-secondary" type="button">Deschide</button></div>
       </li>
+    </ul>
+  </section>
+  <section>
+    <h2 class="wedding-list-title">Toate conturile</h2>
+    <ul class="account-list list-frame">
+      <li class="account"><span class="user-avatar" aria-hidden="true">A</span><div class="account-name"><strong>ana</strong><span class="tag">Cont principal</span><small>Ultima conectare: 27 dec., 10:43</small></div><ul class="account-weddings"><li><span>Ana și Mihai</span> <small>Proprietar</small></li></ul></li>
+      <li class="account"><span class="user-avatar" aria-hidden="true">R</span><div class="account-name"><strong>radu</strong><small>Nu s-a conectat niciodată</small></div><p class="account-weddings">În nicio nuntă</p><div class="actions-menu"><button class="icon-button" type="button" aria-label="Mai multe" aria-expanded="false"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18.5" cy="12" r="1" /></svg></button></div></li>
     </ul>
   </section>
 </div>

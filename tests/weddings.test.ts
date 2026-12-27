@@ -27,6 +27,7 @@ const r = async () => ({
   member: (await import("@/app/api/v1/members/[id]/route")) as Routes,
   owner: (await import("@/app/api/v1/members/[id]/owner/route")) as Routes,
   event: (await import("@/app/api/v1/event/route")) as Routes,
+  palette: (await import("@/app/api/v1/palette/route")) as Routes,
   history: (await import("@/app/api/v1/history/route")) as Routes,
   tasks: (await import("@/app/api/v1/tasks/route")) as Routes,
   tables: (await import("@/app/api/v1/tables/route")) as Routes,
@@ -66,12 +67,13 @@ describe("a new wedding", () => {
     expect(await ok(routes.event, "GET")).toMatchObject({ event_date: "2099-06-12" });
     expect(await ok(routes.history, "GET")).toHaveLength(1);
     await ok(routes.tasks, "POST", { body: { title: "In the second" } });
+    await ok(routes.palette, "PUT", { body: { palette: "blue" } });
 
     await ok(routes.open, "POST", at(TEST_EVENT_ID));
     expect((await ok(routes.tasks, "GET")).map(({ title }: { title: string }) => title)).toEqual(["Book the band"]);
     expect(await ok(routes.weddings, "GET")).toMatchObject([
-      { id: TEST_EVENT_ID, mine: true, date: null, can_delete: true },
-      { id, mine: true, date: "2099-06-12", owner: TEST_USER.username },
+      { id: TEST_EVENT_ID, mine: true, date: null, palette: "green", can_delete: true },
+      { id, mine: true, date: "2099-06-12", palette: "blue", owner: TEST_USER.username },
     ]);
   });
 
