@@ -53,6 +53,7 @@
     "eslint-config-next": "16.5.3",
     "pdfjs-dist": "^6.5.438",
     "tsx": "^4.23.16",
+    "turbo": "^2.11.17",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vitest": "^5.1.2"
   },
