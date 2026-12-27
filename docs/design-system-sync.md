@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798309985-e252` |
-| Synced on | 2026-12-26 |
-| Direction | repo → artifact (Weddings, Members and Sidebar: the master account) |
-| App code it describes | branch `feature/master-account` (`Accounts.tsx`, `Weddings.tsx`) |
+| Artifact version | `1798368809-dd1e` |
+| Synced on | 2026-12-27 |
+| Direction | repo → artifact (Button, FormField, InsightPanel, Members and Weddings: Google sign-in and emails), on top of the redesigned Weddings and accounts pages (PR 182) |
+| App code it describes | branches `feature/google-sign-in` (`GoogleSignIn.tsx`, `Settings.tsx`) and `feature/weddings-accounts-pages` |
 
 Update this table every time you sync, in either direction.
 
