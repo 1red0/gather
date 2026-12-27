@@ -65,8 +65,12 @@ function assertNotFlooded(): void {
 
 /** "at save (/_next/a.js:1:2)" or Safari's "save@/_next/a.js:1:2", as Faro's stack frame. */
 function frame(line: string) {
-  const [, before, filename, lineno, colno] = /^(.*?)([^\s(@]+):(\d+):(\d+)\)?$/.exec(line) ?? [];
-  return { function: before?.replace(/^at /, "").replace(/[\s(@]+$/, "") || "?", filename: filename ?? line, lineno: Number(lineno ?? 0), colno: Number(colno ?? 0) };
+  const start = Math.max(line.lastIndexOf(" "), line.lastIndexOf("("), line.lastIndexOf("@")) + 1;
+  const place = line.slice(start).replace(")", "").split(":");
+  const [lineno, colno] = place.slice(-2).map(Number);
+  if (place.length < 3 || !Number.isInteger(lineno) || !Number.isInteger(colno)) return { function: "?", filename: line, lineno: 0, colno: 0 };
+  const name = line.slice(0, Math.max(start - 1, 0)).trim();
+  return { function: (name.startsWith("at ") ? name.slice(3) : name === "at" ? "" : name) || "?", filename: place.slice(0, -2).join(":"), lineno, colno };
 }
 
 const texts = (values: Record<string, string | number>) => Object.fromEntries(Object.entries(values).map(([key, value]) => [key, String(value)]));
