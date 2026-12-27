@@ -5,7 +5,7 @@ import { prepareFile, uploadFile } from "@/lib/client/attachments";
 import { getFileStore } from "@/lib/file-store";
 import { setCurrentLang } from "@/lib/i18n";
 
-const blob = vi.hoisted(() => ({ issueSignedToken: vi.fn(), presignUrl: vi.fn(), put: vi.fn(), get: vi.fn(), del: vi.fn(), copy: vi.fn(), list: vi.fn(), BlobNotFoundError: class extends Error {} }));
+const blob = vi.hoisted(() => ({ issueSignedToken: vi.fn(), presignUrl: vi.fn(), put: vi.fn(), get: vi.fn(), del: vi.fn(), copy: vi.fn(), head: vi.fn(), list: vi.fn(), BlobNotFoundError: class extends Error {} }));
 vi.mock("@vercel/blob", () => blob);
 
 beforeEach(() => setCurrentLang("en"));
@@ -50,10 +50,17 @@ describe("the Blob store", () => {
   it("copies privately, and tells a missing file from a store that fails", async () => {
     expect(await store.copy("receipts/a.pdf", "weddings/1-5/a.pdf", "application/pdf")).toBe(true);
     expect(blob.copy).toHaveBeenCalledWith("receipts/a.pdf", "weddings/1-5/a.pdf", expect.objectContaining({ access: "private", contentType: "application/pdf", addRandomSuffix: false }));
-    blob.copy.mockRejectedValueOnce(new blob.BlobNotFoundError());
+    // What Vercel answers for a missing file: a general error, not its BlobNotFoundError.
+    blob.copy.mockRejectedValueOnce(new Error("Vercel Blob: The specified key does not exist."));
+    blob.head.mockRejectedValueOnce(new blob.BlobNotFoundError());
     expect(await store.copy("gone.pdf", "b.pdf", "application/pdf")).toBe(false);
-    blob.copy.mockRejectedValueOnce(new Error("offline"));
-    await expect(store.copy("a.pdf", "b.pdf", "application/pdf")).rejects.toThrow("offline");
+    expect(blob.head).toHaveBeenCalledWith("gone.pdf");
+    // The file is there, or nobody can tell: the copy's own error counts.
+    for (const head of [() => Promise.resolve({ size: 1 }), () => Promise.reject(new Error("also offline"))]) {
+      blob.copy.mockRejectedValueOnce(new Error("offline"));
+      blob.head.mockImplementationOnce(head);
+      await expect(store.copy("a.pdf", "b.pdf", "application/pdf")).rejects.toThrow(/^offline$/);
+    }
   });
 
   it("empties a folder page by page, and nothing but a folder", async () => {
