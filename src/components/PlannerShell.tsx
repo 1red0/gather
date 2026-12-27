@@ -60,11 +60,11 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
   },
 ];
 
-/** Its link is the wedding's name above the menu. */
+/** Its link is the open wedding's name, above the menu. */
 const buildWeddings = (): NavItem => ({ href: "/weddings", label: t("Weddings"), icon: "rings", anyWedding: true });
 
-/** Reached from the Weddings page, by the master account; not in the menu. */
-const buildAccounts = (): NavItem => ({ href: "/accounts", label: t("All accounts"), icon: "members", anyWedding: true });
+/** The master account's; above the menu too, as it is about no wedding in particular. */
+const buildAccounts = (): NavItem => ({ href: "/accounts", label: t("All accounts"), icon: "accounts", anyWedding: true });
 
 /** The bottom bar on phones: short labels for the pages used most. */
 const buildTabs = (): NavItem[] => [
@@ -192,6 +192,12 @@ export function PlannerShell({ children }: { children: ReactNode }) {
               <span>{wedding?.name ?? (noWedding ? t("Weddings") : "…")}</span>
               <NavIcon name="switch" />
             </Link>
+            {isMaster && (
+              <Link className={`wedding-link accounts-link${current === accounts ? " active" : ""}`} href={accounts.href} aria-current={current === accounts ? "page" : undefined}>
+                <NavIcon name={accounts.icon} />
+                <span>{accounts.label}</span>
+              </Link>
+            )}
             <nav className="primary-nav">
               {shownNavigation.map((group) => (
                 <div className="nav-group" key={group.title}>

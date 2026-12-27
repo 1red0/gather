@@ -1,14 +1,27 @@
 # Weddings
 
-The weddings a person is part of, reached from the open wedding's name at the top of the menu. After signing in, someone in several weddings (or none) starts here.
+The weddings a person is part of, reached from the open wedding's name at the top of the menu. After signing in, someone in several weddings (or none) starts here. "Toate conturile", the master account's own page, is described at the end.
 
-- Two groups, each a 21px serif title over a white list (`.wedding-list` on `.list-frame`): "Nunțile mele" (the ones they made) and "Partajate cu mine". The master account also gets "Toate celelalte": every other wedding, with its owner and no role tag. A group with nothing in it isn't shown.
-- One row per wedding (`.wedding`), split by `line`: the name, then its date and, for a shared one, its owner in a 12px `muted` line. The open one carries a green "Deschisă acum" `.status-pill`; a shared one its role as a `.tag`.
-- The actions sit at the end, "Deschide" last as a secondary button. "Redenumește" is for admins, "Ieși din nuntă" for shared weddings, "Șterge" for its owner.
-- For the master account "Toate conturile" is a secondary button beside "Nuntă nouă". It leads to the Accounts page, which isn't in the menu.
-- The Accounts page uses the same list, one row per account: the name (the master's with a "Cont principal" `.tag`), then its weddings with the role in each, the last sign-in and a temporary password's last day in 12px `muted` lines. "Generează o parolă nouă" and "Șterge contul" ask first; the master's own row has neither.
+## Weddings page
+
+- Groups, each a 21px serif title over a grid of cards (`.wedding-cards`, 280px or wider): "Nunțile mele" (the ones they made) and "Partajate cu mine". The master account also gets "Toate celelalte": every other wedding. A group with nothing in it isn't shown.
+- One `.wedding-card` per wedding. An 8px ribbon on its top edge shows the wedding's own palette (`forest`, `leaf`, `lime` in their light values, like the swatches in Settings), so weddings are told apart at a glance. Then the name in 24px serif, the date with "Peste 167 de zile" in `muted`, and for a wedding someone else owns its owner and your role as a `.tag`.
+- One button per card: "Deschide" (secondary). The open wedding comes first in its group, with a `forest-ink` outline, a green "Deschisă acum" `.status-pill` and "Mergi la plan" as the only primary button in the list.
+- Everything else is in the card's ⋯ menu (see below): "Redenumește" for admins, "Ieși din nuntă" for shared weddings, "Șterge" for its owner.
+- From 8 weddings up a SearchBox finds them by name or owner.
 - Renaming offers "Anulează" in the toast. Leaving asks first. Deleting can't be undone, so its small dialog asks for the wedding's name, and "Șterge definitiv" stays off until it matches.
 - Opening or creating a wedding loads the app again in its colours, on the dashboard.
-- On phones the actions go under the name. With no wedding, an EmptyState says how to get one; the page's "Nuntă nouă" button is the only add button.
+- On phones the cards stack and their button fills the width. With no wedding, an EmptyState says how to get one; the page's "Nuntă nouă" button is the only add button.
 
-Source: `src/components/Weddings.tsx`, `Accounts.tsx`, `MemberDialogs.tsx`, `SmallDialog.tsx`, `PlannerShell.tsx`, `src/app/globals.css` (Weddings).
+## Actions menu
+
+`.actions-menu`: a round `.icon-button` with three dots (icon `more`) that opens a short list (`.actions-menu-list`, `shadow-popover`) under it, or above it near the bottom of the screen. Use it when a card or row has actions people rarely need; the main one stays a visible button. What can't be undone comes last, in `danger`. Escape, a tap outside or Tab past the end closes it. The button's label names the item ("Mai multe pentru Ana și Mihai"). Items are 40px tall, 44px on phones.
+
+## All accounts page
+
+- Only for the master account, in the menu under the open wedding's name (see Sidebar).
+- A SearchBox (username or wedding) with the number of accounts beside it, over one white list (`.account-list`), one row per account (`.account`): the initial in a 40px `avatar` disc; the name (the master's with a "Cont principal" `.tag`) with the last sign-in and a temporary password's last day in 12px `muted` lines; its weddings as small `soft` boxes, each with the role; the ⋯ menu.
+- "Generează o parolă nouă" and "Șterge contul" ask first; the master's own row has no menu.
+- On phones the weddings go under the name.
+
+Source: `src/components/Weddings.tsx`, `Accounts.tsx`, `ActionsMenu.tsx`, `MemberDialogs.tsx`, `SmallDialog.tsx`, `PlannerShell.tsx`, `src/app/globals.css` (Weddings, All accounts).
