@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.2.0](https://github.com/1red0/gather/compare/v2.1.1...v2.2.0) (2026-12-27)
+
+
+### Features
+
+* block accounts as the master account and delete your own ([#201](https://github.com/1red0/gather/issues/201)) ([d652995](https://github.com/1red0/gather/commit/d65299589da8d30ab9c7e5a1876873cbddedf55ca79c08a62d8b88e4231e35d6))
+
 ## [2.1.1](https://github.com/1red0/gather/compare/v2.1.0...v2.1.1) (2026-12-27)
 
 
