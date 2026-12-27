@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { ro } from "./helpers";
-import { emailUser, passwordUser } from "./user";
+import { E2E_USER, emailUser, passwordUser, renamedUser } from "./user";
 
 // Signs in with its own account: a password change ends the account's other sessions.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -31,6 +31,31 @@ test("an account without an email is asked for one until it has it", async ({ pa
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Dashboard"));
   await page.waitForLoadState("networkidle");
   await expect(page.getByRole("link", { name: ro("Open Settings") })).toHaveCount(0);
+});
+
+test("a person changes their own username, to one nobody has", async ({ page, browser }, testInfo) => {
+  const { username, password } = renamedUser(testInfo.project.name, testInfo.retry);
+  await signIn(page, username, password);
+  const field = page.getByLabel(ro("Your username"));
+  const submit = page.getByRole("button", { name: ro("Save username") });
+  await expect(field).toHaveValue(username);
+  await field.fill(E2E_USER.username);
+  await submit.click();
+  await expect(page.getByText(ro("This username is taken. Choose another one."))).toBeVisible();
+  await expect(field).toBeFocused();
+
+  const renamed = `${username}-nou`;
+  await field.fill(renamed.toUpperCase());
+  await submit.click();
+  await expect(page.getByText(ro("Username saved."))).toBeVisible();
+  await expect(field).toHaveValue(renamed);
+
+  // On another device the new one signs in.
+  const otherDevice = await browser.newContext();
+  const otherPage = await otherDevice.newPage();
+  await signIn(otherPage, renamed, password);
+  await expect(otherPage.getByLabel(ro("Your username"))).toHaveValue(renamed);
+  await otherDevice.close();
 });
 
 test("a person changes their own password and stays signed in", async ({ page, browser }, testInfo) => {

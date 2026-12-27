@@ -1,0 +1,29 @@
+import { z } from "zod";
+
+import { currentActor } from "@/lib/audit";
+import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
+import { changeUsername, usernameSchema } from "@/lib/auth/users";
+import { getDb } from "@/lib/db";
+import { HttpError, readJson, respond } from "@/lib/http";
+
+/** Changes the signed-in person's own username, view-only members' included. They stay signed in everywhere. */
+export function PUT(request: Request) {
+  return respond(
+    async () => {
+      const body = await readJson(request, z.strictObject({ username: z.string().max(256) }));
+      const username = usernameSchema.parse(body.username);
+      const db = await getDb();
+      const address = clientAddress(request);
+      await assertNotThrottled(db, SIGN_UP_RULE, address);
+      try {
+        await changeUsername(db, currentActor().userId!, username);
+      } catch (error) {
+        // It tells which usernames exist, as signing up does: not for trying many.
+        if (error instanceof HttpError && error.status === 409) await noteFailure(db, SIGN_UP_RULE, address);
+        throw error;
+      }
+      return { username };
+    },
+    { anyWedding: true },
+  );
+}

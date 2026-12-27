@@ -26,5 +26,11 @@ export const emailUser = (project: string, attempt: number) => ({
   password: `first ${project} password`,
 });
 
+/** The accounts settings.spec.ts changes the username of, one per browser and attempt too. */
+export const renamedUser = (project: string, attempt: number) => ({
+  username: `e2e-nume-${project}-${attempt}`,
+  password: `first ${project} password`,
+});
+
 /** All of them, made before the tests start. */
-export const E2E_SETTINGS_USERS = ["desktop-chrome", "iphone-safari"].flatMap((project) => [0, 1].flatMap((attempt) => [passwordUser(project, attempt), emailUser(project, attempt)]));
+export const E2E_SETTINGS_USERS = ["desktop-chrome", "iphone-safari"].flatMap((project) => [0, 1].flatMap((attempt) => [passwordUser(project, attempt), emailUser(project, attempt), renamedUser(project, attempt)]));

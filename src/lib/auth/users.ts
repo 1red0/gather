@@ -4,10 +4,11 @@ import type { Selectable } from "kysely";
 import { z } from "zod";
 
 import type { DB } from "@/lib/db";
+import { acrossEvents } from "@/lib/db/event-scope";
 import type { UsersTable } from "@/lib/db/types";
 import { RECEIPT_ACCESS, USER_ROLES, type ReceiptAccess, type UserRole } from "@/lib/domain/enums";
 import { receiptsOf } from "@/lib/domain/members";
-import { HttpError } from "@/lib/errors";
+import { HttpError, isUniqueViolation } from "@/lib/errors";
 import { reportError } from "@/lib/monitoring";
 
 import { getDummyHash, hashPassword, needsRehash, verifyPassword } from "./password";
@@ -162,6 +163,27 @@ export async function insertSignedUp(db: DB, account: { username: string; email:
     .executeTakeFirst();
   if (!created) throw new HttpError(409, (await emailTaken(db, account.email)) ? EMAIL_TAKEN : USERNAME_TAKEN);
   return { id: created.id, username: account.username };
+}
+
+/**
+ * Changes an account's username, in the history of its weddings too: someone
+ * else may take the old one later, and must not seem to have made its changes.
+ */
+export async function changeUsername(db: DB, userId: number, username: string): Promise<void> {
+  const name = usernameSchema.parse(username);
+  try {
+    await db.transaction().execute(async (trx) => {
+      const user = await trx.selectFrom("users").select("username").where("id", "=", userId).executeTakeFirstOrThrow();
+      if (user.username === name) return;
+      await trx.updateTable("users").set({ username: name }).where("id", "=", userId).execute();
+      // Only its name: a visiting master account is in there under a label instead.
+      await acrossEvents(trx).updateTable("audit_log").set({ actor: name }).where("user_id", "=", userId).where("actor", "=", user.username).execute();
+    });
+  } catch (error) {
+    // The database decides, so two people can't get the same one at once.
+    if (isUniqueViolation(error)) throw new HttpError(409, USERNAME_TAKEN);
+    throw error;
+  }
 }
 
 /**
