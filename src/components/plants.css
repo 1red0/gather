@@ -155,7 +155,8 @@
 @media (max-width: 860px) {
   .is-wide { display: none; }
   .is-narrow { display: block; }
-  .page-flowers.plant { right: 0; width: 126px; }
+  /* Cut off by the edge of the screen, which must not get wider for it. */
+  .page-flowers.plant { right: 0; width: 126px; overflow: hidden; }
   .number-sprig.plant { top: 10px; right: 6px; scale: .85; transform-origin: 100% 0; }
   .number-flower.plant { top: 8px; right: 8px; scale: .85; }
   .number-leaf { top: 10px; right: 10px; }
