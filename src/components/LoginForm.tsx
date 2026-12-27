@@ -5,8 +5,8 @@ import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { readNext, useNext } from "@/lib/client/next-param";
-import { showPalette } from "@/lib/client/theme";
-import type { Palette } from "@/lib/domain/enums";
+import { showAppearance } from "@/lib/client/theme";
+import type { Look, Palette } from "@/lib/domain/enums";
 import { destinationAfterSignIn, withNext } from "@/lib/domain/paths";
 import { t, tServer } from "@/lib/i18n";
 
@@ -35,8 +35,8 @@ export function LoginForm({ google }: { google: boolean }) {
     setError(null);
     if (!linking) setGoogleResult(null);
     try {
-      const { palette, weddings, must_change_password: temporary } = await api<{ palette: Palette; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password, ...(linking && { link_google: true }) }, redirectOn401: false });
-      showPalette(palette);
+      const { palette, look, weddings, must_change_password: temporary } = await api<{ palette: Palette; look: Look; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password, ...(linking && { link_google: true }) }, redirectOn401: false });
+      showAppearance(palette, look);
       // Full navigation so every page starts with the new session.
       window.location.assign(temporary ? withNext("/new-password", readNext()) : destinationAfterSignIn(readNext(), weddings));
     } catch (loginError) {

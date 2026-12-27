@@ -6,7 +6,7 @@ import { useState } from "react";
 import { api } from "@/lib/client/api";
 import { daysUntil, formatDate } from "@/lib/client/format";
 import { foldText } from "@/lib/client/guest-search";
-import { showPalette } from "@/lib/client/theme";
+import { showAppearance } from "@/lib/client/theme";
 import { MB, type StorageOverview } from "@/lib/domain/storage";
 import type { OwnWeddingLimit } from "@/lib/domain/wedding-limit";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
@@ -15,6 +15,7 @@ import { paletteColors } from "@/lib/palette";
 
 import { ActionsMenu, type MenuAction } from "./ActionsMenu";
 import { Loading } from "./Loading";
+import { EmptyArt } from "./Look";
 import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
@@ -29,8 +30,8 @@ const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Ed
 const SEARCH_FROM = 8;
 
 /** Full page loads, so nothing of the wedding that was open stays on the screen. */
-function enter({ palette }: OpenedWedding) {
-  showPalette(palette);
+function enter({ palette, look }: OpenedWedding) {
+  showAppearance(palette, look);
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/dashboard");
 }
@@ -143,6 +144,7 @@ export function Weddings() {
         <Loading />
       ) : weddings.length === 0 ? (
         <div className="empty-state list-frame">
+          <EmptyArt />
           <h2>{t("You aren't part of any wedding")}</h2>
           <p>{t("Make a new one, or ask someone to add you to theirs.")}</p>
         </div>

@@ -1,5 +1,5 @@
 /**
- * What the page looks like: light or dark, and the wedding's colours.
+ * What the page looks like: light or dark, and the wedding's colours and look.
  *
  * Light, dark, or whatever the device is set to (the default). The choice is
  * kept in a cookie, as the language is, so it belongs to this browser.
@@ -8,10 +8,11 @@
  * in <head> puts data-theme on <html> before the first paint, and again when
  * the device's setting or the choice changes. globals.css does the rest.
  *
- * The colours (data-palette) are the wedding's, saved on the server. A cookie
- * keeps the last ones seen, so the script can show them before the first paint.
+ * The colours (data-palette) and the look, i.e. the plants the app is
+ * decorated with (data-look), are the wedding's, saved on the server. Cookies
+ * keep the last ones seen, so the script can show them before the first paint.
  */
-import { PALETTES, type Palette } from "@/lib/domain/enums";
+import { DEFAULT_LOOK, LOOKS, PALETTES, type Look, type Palette } from "@/lib/domain/enums";
 import { THEME_COLORS } from "@/lib/palette";
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -19,6 +20,7 @@ export type ThemeChoice = "system" | "light" | "dark";
 export const THEME_CHOICES: readonly ThemeChoice[] = ["system", "light", "dark"];
 const THEME_COOKIE = "gather.theme";
 const PALETTE_COOKIE = "gather.palette";
+const LOOK_COOKIE = "gather.look";
 const THEME_EVENT = "gather:theme";
 
 function savedCookie(cookies: string, name: string): string | undefined {
@@ -51,7 +53,25 @@ export function showPalette(palette: Palette): void {
   if (palette !== shownPalette()) saveCookie(PALETTE_COOKIE, palette);
 }
 
-/** For useSyncExternalStore: tells React when the choice or the palette changes. */
+/** The look this browser shows; the default until another is known. */
+export function shownLook(): Look {
+  if (typeof document === "undefined") return DEFAULT_LOOK;
+  const value = savedCookie(document.cookie, LOOK_COOKIE);
+  return LOOKS.find((look) => look === value) ?? DEFAULT_LOOK;
+}
+
+/** Shows the wedding's look at once and remembers it for the next page load. */
+export function showLook(look: Look): void {
+  if (look !== shownLook()) saveCookie(LOOK_COOKIE, look);
+}
+
+/** Both at once, for the wedding somebody just signed in to or opened. Somebody new has none yet and sees the defaults. */
+export function showAppearance(palette: Palette = "green", look: Look = DEFAULT_LOOK): void {
+  showPalette(palette);
+  showLook(look);
+}
+
+/** For useSyncExternalStore: tells React when the choice, the palette or the look changes. */
 export function onThemeChoice(listener: () => void): () => void {
   window.addEventListener(THEME_EVENT, listener);
   return () => window.removeEventListener(THEME_EVENT, listener);
@@ -71,10 +91,12 @@ export const THEME_SCRIPT = `(function () {
   function apply() {
     var saved = document.cookie.match(${cookiePattern(THEME_COOKIE, ["light", "dark"])});
     var picked = document.cookie.match(${cookiePattern(PALETTE_COOKIE, PALETTES)});
+    var look = document.cookie.match(${cookiePattern(LOOK_COOKIE, LOOKS)});
     var theme = (saved ? saved[1] === "dark" : device.matches) ? "dark" : "light";
     var palette = picked ? picked[1] : "green";
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.palette = palette;
+    document.documentElement.dataset.look = look ? look[1] : "${DEFAULT_LOOK}";
     bars.content = colors[palette][theme];
   }
   apply();

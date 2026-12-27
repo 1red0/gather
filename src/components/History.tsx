@@ -6,9 +6,10 @@ import { api } from "@/lib/client/api";
 import { currencyOf, formatIn } from "@/lib/client/item-money";
 import { formatDateTime, humanize } from "@/lib/client/format";
 import { translateSummary } from "@/lib/client/history-text";
-import { loadPalette } from "@/lib/client/wedding-palette";
+import { loadAppearance } from "@/lib/client/wedding-appearance";
 import { t, tn, tServer } from "@/lib/i18n";
 
+import { EmptyArt } from "./Look";
 import { useCanEdit } from "./PlannerContext";
 import { ConfirmDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
@@ -115,7 +116,7 @@ export function History() {
       showToast(isUndo(entry) ? t("Change redone.") : t("Change reverted."));
       reload();
       // Undoing a change of the wedding's colours shows at once.
-      if (entry.entity === "event_details") await loadPalette().catch(() => {});
+      if (entry.entity === "event_details") await loadAppearance().catch(() => {});
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not revert this change."), true);
     } finally {
@@ -139,6 +140,7 @@ export function History() {
         <Loading />
       ) : entries.length === 0 ? (
         <div className="empty-state list-frame">
+          <EmptyArt />
           <h2>{t("No changes yet")}</h2>
           <p>{t("Edits you make from now on will show up here.")}</p>
         </div>

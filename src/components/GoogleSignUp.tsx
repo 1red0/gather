@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
-import { showPalette } from "@/lib/client/theme";
+import { showAppearance } from "@/lib/client/theme";
 import { withNext } from "@/lib/domain/paths";
 import { t, tServer } from "@/lib/i18n";
 
@@ -43,7 +43,7 @@ export function GoogleSignUp() {
     setError(null);
     try {
       const { next } = await api<{ next: string }>(URL, { method: "POST", body: { username }, redirectOn401: false });
-      showPalette("green");
+      showAppearance();
       // A full page load, so every page starts with the new session.
       window.location.assign(next);
     } catch (signUpError) {

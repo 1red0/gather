@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { onThemeChoice, saveThemeChoice, showPalette, shownPalette, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
+import { onThemeChoice, saveThemeChoice, showAppearance, showLook, showPalette, shownLook, shownPalette, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
 import { THEME_COLORS } from "@/lib/palette";
 
 describe("the saved theme choice", () => {
@@ -20,7 +20,7 @@ describe("the saved theme choice", () => {
 function browser(cookie: string, deviceIsDark: boolean) {
   const page = new EventTarget();
   const device = Object.assign(new EventTarget(), { matches: deviceIsDark });
-  const html = { dataset: {} as { theme?: string; palette?: string } };
+  const html = { dataset: {} as { theme?: string; palette?: string; look?: string } };
   const bars = { name: "", content: "" };
   vi.stubGlobal("window", page);
   vi.stubGlobal("addEventListener", page.addEventListener.bind(page));
@@ -30,6 +30,7 @@ function browser(cookie: string, deviceIsDark: boolean) {
   return {
     shows: () => [html.dataset.theme, bars.content],
     palette: () => html.dataset.palette,
+    look: () => html.dataset.look,
     setDevice(dark: boolean) {
       device.matches = dark;
       device.dispatchEvent(new Event("change"));
@@ -84,5 +85,18 @@ describe("the theme on the page", () => {
     showPalette("red");
     expect([page.palette(), shownPalette()]).toEqual(["red", "red"]);
     expect(page.shows()).toEqual(["light", THEME_COLORS.red.light]);
+  });
+
+  it("has the wedding's look seen last, the default for an unknown one, and changes both at once", () => {
+    const page = browser("gather.look=save-the-date; gather.palette=red", false);
+    expect([page.look(), shownLook()]).toEqual(["save-the-date", "save-the-date"]);
+    expect(browser("gather.look=cactus", false).look()).toBe("vine-numbers");
+
+    const other = browser("gather.look=vine", false);
+    showLook("plain");
+    expect([other.look(), shownLook()]).toEqual(["plain", "plain"]);
+    // Somebody signs up, with no wedding yet.
+    showAppearance();
+    expect([other.look(), other.palette()]).toEqual(["vine-numbers", "green"]);
   });
 });

@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798400242-e260` |
+| Artifact version | `1798403374-753b` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Invitations: what RSVP links open with) |
-| App code it describes | branch `feature/animated-invitations` (`Invitation.tsx`, `InvitationArt.tsx`, `InvitationSettings.tsx`, `RsvpForm.tsx`) |
+| Direction | repo → artifact (Looks: the plants the app is decorated with) |
+| App code it describes | branch `feature/vine-look` (`Look.tsx`, `Plants.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `plants.css`) |
 
 Update this table every time you sync, in either direction.
 

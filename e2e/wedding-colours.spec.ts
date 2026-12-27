@@ -1,11 +1,16 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { LOOK_NAMES } from "../src/lib/client/look-names";
 import { PALETTES, type Palette } from "../src/lib/domain/enums";
 import { THEME_COLORS } from "../src/lib/palette";
 import { addGuest, ro, rsvpLink, uniqueName } from "./helpers";
 
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
 const palette = (page: Page) => page.locator("html").getAttribute("data-palette");
+const look = (page: Page) => page.locator("html").getAttribute("data-look");
+
+// One after the other: both are kept in the same row, and Undo refuses once somebody changed it again.
+test.describe.configure({ mode: "default" });
 
 test("the couple picks the wedding's colours, and guests see them", async ({ page, request, browser }, testInfo) => {
   const guest = await addGuest(request, uniqueName(testInfo, "Dana"));
@@ -42,4 +47,35 @@ test("the couple picks the wedding's colours, and guests see them", async ({ pag
   await expect.poll(() => palette(phone)).toBe("red");
   expect(await phone.locator('meta[name="theme-color"]').first().getAttribute("content")).toBe(THEME_COLORS.red.dark);
   await context.close();
+});
+
+test("the couple picks how the app is decorated, and can take it back", async ({ page }) => {
+  await page.goto("/settings");
+  const choice = (name: keyof typeof LOOK_NAMES) => page.getByRole("radio", { name: ro(LOOK_NAMES[name]), exact: true });
+  await expect(choice("vine-numbers")).toBeChecked();
+  const desktop = page.viewportSize()!;
+
+  // Every pick shows its own plants and none of the others'.
+  for (const [name, plant] of [["leaves", ".menu-leaves"], ["save-the-date", ".page-flowers.art-wide"], ["plain", null], ["vine", ".menu-vine"]] as const) {
+    await expect(async () => {
+      await choice(name).click();
+      await expect(choice(name)).toBeChecked({ timeout: 500 });
+    }).toPass();
+    for (const other of [".menu-leaves", ".page-flowers.art-wide", ".menu-vine"]) await expect(page.locator(other)).toBeVisible({ visible: other === plant });
+    // On a phone it is cut off by the edge of the screen, never making the page wider.
+    await page.setViewportSize({ width: 360, height: 740 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(360);
+    await page.setViewportSize(desktop);
+  }
+
+  // Undo from the message goes back one pick, to the look without plants.
+  await page.getByRole("button", { name: ro("Undo"), exact: true }).click();
+  await expect(choice("plain")).toBeChecked();
+
+  // Kept after a reload, before the server answers; numbers are bars again.
+  await page.route("**/api/v1/look", (route) => route.abort());
+  await page.goto("/dashboard");
+  expect(await look(page)).toBe("plain");
+  await expect(page.locator(".seat-track").first()).toBeVisible();
+  await expect(page.locator(".seat-stem")).toHaveCount(0);
 });

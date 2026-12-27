@@ -1,8 +1,16 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { expectNoHorizontalScroll, inviteLink, joinWedding, otherBrowser, OWN_PASSWORD, pickAction, ro } from "./helpers";
 
-/** The admin makes a link; someone opens it, makes an account and is in the wedding. Then they are removed, and come back with another link by signing in. */
+/** Removes someone from the wedding on the Members page. */
+async function removeMember(page: Page, username: string) {
+  const row = page.getByRole("listitem", { name: username });
+  await row.getByRole("button", { name: ro("Remove from the wedding") }).click();
+  await page.getByRole("dialog").getByRole("button", { name: ro("Remove from the wedding") }).click();
+  await expect(row).toHaveCount(0);
+}
+
+/** The admin makes a link; someone opens it, makes an account and is in the wedding. */
 test("members: someone joins with an invite link", async ({ page, browser }, testInfo) => {
   const username = `e2e-membru-${testInfo.project.name}-${testInfo.retry}`;
   await page.goto("/members");
@@ -42,18 +50,20 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   const row = page.getByRole("listitem", { name: username });
   await expect(row.getByLabel(ro("Role"))).toHaveValue("editor");
   await expect(row.getByLabel(ro("Can see receipts"))).toBeChecked();
-  const remove = async () => {
-    await row.getByRole("button", { name: ro("Remove from the wedding") }).click();
-    await page.getByRole("dialog").getByRole("button", { name: ro("Remove from the wedding") }).click();
-    await expect(row).toHaveCount(0);
-  };
-  await remove();
+  await removeMember(page, username);
 
   // The link worked once.
   await other.goto(link);
   await expect(other.getByRole("heading", { name: ro("This link doesn't work") })).toBeVisible();
+  await theirs.close();
+});
 
+test("members: someone who has an account joins by signing in", async ({ page, browser }, testInfo) => {
+  const username = `e2e-revine-${testInfo.project.name}-${testInfo.retry}`;
+  const theirs = await otherBrowser(browser, testInfo);
+  expect((await theirs.request.post("/api/auth/sign-up", { data: { username, email: `${username}@example.com`, password: OWN_PASSWORD } })).ok()).toBeTruthy();
   await theirs.clearCookies();
+  const other = await theirs.newPage();
   await other.goto(await inviteLink(page.request));
   await other.getByRole("link", { name: ro("I already have an account") }).click();
   await other.locator('input[name="username"]').filter({ visible: true }).fill(username);
@@ -61,9 +71,9 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   await other.locator('button[type="submit"]').filter({ visible: true }).click();
   await expect(other).toHaveURL(/\/dashboard$/);
   await theirs.close();
-  await page.reload();
-  await expect(row.getByLabel(ro("Role"))).toHaveValue("viewer");
-  await remove();
+  await page.goto("/members");
+  await expect(page.getByRole("listitem", { name: username }).getByLabel(ro("Role"))).toHaveValue("viewer");
+  await removeMember(page, username);
 });
 
 test("members: an invitation nobody used is cancelled", async ({ page, browser }, testInfo) => {

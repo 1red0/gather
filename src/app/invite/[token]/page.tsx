@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { InviteCard } from "@/components/InviteCard";
+import { SignInDecor } from "@/components/Look";
 import { PrivacyLink } from "@/components/PrivacyLink";
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function InvitePage() {
   return (
     <main className="login-page">
+      <SignInDecor />
       {/* The token comes from the URL, which is only known at request time. */}
       <Suspense fallback={<div className="login-card"><p className="page-description">Se deschide invitația…</p></div>}>
         <InviteCard />

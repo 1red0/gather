@@ -5,11 +5,12 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/client/api";
-import { showPalette } from "@/lib/client/theme";
+import { showAppearance } from "@/lib/client/theme";
 import type { Invitation } from "@/lib/domain/invites";
 import type { OpenedWedding } from "@/lib/domain/weddings";
 import { locale, t, tServer } from "@/lib/i18n";
 
+import { CardDecor } from "./Look";
 import { QuickSwitches } from "./QuickSwitches";
 
 const WHAT_THEY_MAY: Record<Invitation["role"], string> = {
@@ -34,8 +35,8 @@ export function InviteCard() {
     setBusy(true);
     setError(null);
     try {
-      const { palette } = await api<OpenedWedding>(url, { method: "POST" });
-      showPalette(palette);
+      const { palette, look } = await api<OpenedWedding>(url, { method: "POST" });
+      showAppearance(palette, look);
       // A full page load, so nothing of a wedding that was open stays on the screen.
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/dashboard");
@@ -79,6 +80,7 @@ export function InviteCard() {
 
   return (
     <section className="login-card" aria-labelledby="invite-title" aria-busy={busy}>
+      <CardDecor />
       <QuickSwitches className="card-switches" />
       <div className="brand login-brand">
         <span className="brand-mark" aria-hidden="true">G</span>

@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { readNext, useNext } from "@/lib/client/next-param";
-import { showPalette } from "@/lib/client/theme";
+import { showAppearance } from "@/lib/client/theme";
 import { destinationAfterSignIn, isInvitation, withNext } from "@/lib/domain/paths";
 import { t, tServer } from "@/lib/i18n";
 
@@ -29,7 +29,7 @@ export function SignUpForm({ google }: { google: boolean }) {
     setError(null);
     try {
       await api("/api/auth/sign-up", { method: "POST", body: { username, email, password }, redirectOn401: false });
-      showPalette("green");
+      showAppearance();
       // A full page load, so every page starts with the new session.
       window.location.assign(destinationAfterSignIn(readNext(), 0));
     } catch (signUpError) {

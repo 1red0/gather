@@ -1,4 +1,4 @@
-import type { Palette, UserRole } from "./enums";
+import type { Look, Palette, UserRole } from "./enums";
 
 /** A wedding the signed-in person can open, as the Weddings page lists it. */
 export interface Wedding {
@@ -20,10 +20,11 @@ export interface Wedding {
   can_delete: boolean;
 }
 
-/** The wedding a session has just opened, with its colours, so the next page starts in them. */
+/** The wedding a session has just opened, with its colours and look, so the next page starts in them. */
 export interface OpenedWedding {
   id: number;
   palette: Palette;
+  look: Look;
 }
 
 /** The answer when a page still shows the wedding that was open before (see WEDDING_HEADER). */

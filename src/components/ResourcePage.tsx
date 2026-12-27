@@ -16,6 +16,7 @@ import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { FilesBadge } from "./Attachments";
+import { EmptyArt } from "./Look";
 import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
@@ -735,7 +736,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         )}
         {isEmpty && (
           <div className="empty-state">
-            <span className="empty-mark" aria-hidden="true">{records.length === 0 ? "+" : <span className="search-icon" />}</span>
+            {records.length === 0 ? <EmptyArt plain={<span className="empty-mark" aria-hidden="true">+</span>} /> : <span className="empty-mark" aria-hidden="true"><span className="search-icon" /></span>}
             <h2>{records.length === 0 ? config.phrases.empty : t("No matches found")}</h2>
             <p>
               {records.length === 0

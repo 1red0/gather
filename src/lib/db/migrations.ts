@@ -1086,6 +1086,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         for (const column of INVITATION_COLUMNS) await db.schema.alterTable("event_details").dropColumn(column).execute();
       },
     },
+
+    // How the app is decorated: vines, leaves, growing numbers.
+    "2026_12_31_app_look": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").addColumn("look", "text", (col) => col.notNull().defaultTo("vine-numbers")).execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").dropColumn("look").execute();
+      },
+    },
   };
 }
 

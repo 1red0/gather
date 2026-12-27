@@ -21,6 +21,12 @@ export const CEREMONIES = ["church", "city_hall"] as const;
 export const PALETTES = ["green", "blue", "red", "orange"] as const;
 export type Palette = (typeof PALETTES)[number];
 
+/** How the app is decorated, in the order the picker shows them. */
+export const LOOKS = ["vine-numbers", "vine", "leaves", "numbers", "save-the-date", "plain"] as const;
+export type Look = (typeof LOOKS)[number];
+/** The look of a wedding that hasn't picked one. */
+export const DEFAULT_LOOK: Look = "vine-numbers";
+
 /** The invitations a guest's link can open with, in the order the picker shows them. Without one it opens the form. */
 export const INVITATION_DESIGNS = [
   "cats-heart", "cats-vine", "cats-paws", "cats-postcard",

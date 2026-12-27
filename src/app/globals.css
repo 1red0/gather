@@ -161,6 +161,8 @@
   --invite-envelope-flap: #ecd3d2;
   --invite-envelope-inside: #e2c4c4;
   --invite-envelope-line: #d3aeb0;
+  /* Titles in the Save the Date look (src/components/plants.css) */
+  --plum: #5c1238;
   /* Shade: shadows and the veil behind dialogs mix these */
   --shade: #1d2b24;
   --shade-deep: #112318;
@@ -405,6 +407,7 @@
     --warning-ink: #e0a87f;
     --warning-soft: #2f2819;
     /* Status tints: a soft fill and its ink */
+    --plum: #ecc3d6;
     --tint-green: #25362a;
     --tint-green-ink: #a9c9a6;
     --tint-green-strong: #2d4131;
@@ -726,14 +729,15 @@ h1 { font-size: 38px; line-height: 1.1; }
 }
 .settings-panel + .settings-panel { margin-top: 18px; }
 .segmented.theme-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.theme-switch + .field-hint, .palette-picker + .field-hint { display: block; margin-top: 10px; }
+.theme-switch + .field-hint, .palette-picker + .field-hint, .look-picker + .field-hint { display: block; margin-top: 10px; }
+.look-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .palette-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.palette-picker button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 650; transition: border-color var(--fast) ease; }
-.palette-picker button:hover { border-color: var(--line-strong); }
-.palette-picker button[aria-checked="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
+:is(.palette-picker, .look-picker) button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 650; transition: border-color var(--fast) ease; }
+:is(.palette-picker, .look-picker) button:hover { border-color: var(--line-strong); }
+:is(.palette-picker, .look-picker) button[aria-checked="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
 .palette-swatch { height: 44px; display: grid; grid-template-columns: 2fr 1fr 1fr; overflow: hidden; border-radius: var(--radius-sm); }
 @media (max-width: 640px) {
-  .palette-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .palette-picker, .look-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .settings-form { display: grid; gap: 16px; }
 .settings-form .form-error { margin: 0; }
@@ -1623,7 +1627,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
   .seat-table-menus { display: inline; }
   .chevron { display: block; width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform 150ms ease; }
   .seat-table.is-open .chevron { transform: rotate(-135deg); }
-  .seat-table .seat-dots, .seat-table .party-list, .seat-table-footer { display: none; }
+  .seat-table .seat-dots, .seat-table .seat-leaves, .seat-table .party-list, .seat-table-footer { display: none; }
   .seat-table.is-open .party-list { display: grid; padding: 0 14px 14px; }
   .seat-here { display: none; }
   /* Open on a phone: only the edit and delete buttons; the menus are in the heading. */

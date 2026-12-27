@@ -1,6 +1,6 @@
 import path from "node:path";
 
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 import { resource } from "../src/lib/client/resources";
 import { setCurrentLang } from "../src/lib/i18n";
@@ -24,7 +24,15 @@ async function openEditor(page: Page, marker: string) {
   return page.getByRole("dialog", { name: phrases.edit });
 }
 
-test("receipts: added with a new expense and its payment, opened, removed and brought back", async ({ page }, testInfo) => {
+/** An expense of this test's own, saved through the API and open in its form. */
+async function savedExpense(page: Page, request: APIRequestContext, testInfo: TestInfo, first: string) {
+  const marker = uniqueName(testInfo, first);
+  expect((await request.post("/api/v1/other-expenses", { data: { category: "other", name: marker } })).ok()).toBeTruthy();
+  await page.goto("/other-expenses");
+  return { marker, edit: await openEditor(page, marker) };
+}
+
+test("receipts: added with a new expense and its payment", async ({ page }, testInfo) => {
   const marker = uniqueName(testInfo, "Chitante");
   await page.goto("/other-expenses");
   const add = page.getByRole("dialog", { name: phrases.add });
@@ -53,6 +61,12 @@ test("receipts: added with a new expense and its payment, opened, removed and br
   await expect(rowWith(page, marker).locator(".files-badge")).toContainText("2");
   await expect(edit.getByLabel(ro("Payment {n}: amount", { n: 1 }))).toHaveValue("200");
   await expect(edit.getByRole("group", { name: ro("Payment {n}: receipt", { n: 1 }) }).getByRole("link", { name: "bon-200.pdf" })).toBeVisible();
+});
+
+test("receipts: added to a saved expense, opened, removed and brought back", async ({ page, request }, testInfo) => {
+  const { marker, edit } = await savedExpense(page, request, testInfo, "Salvate");
+  await picker(files(edit)).setInputFiles(pdf("contract.pdf"));
+  await expect(files(edit).getByRole("link", { name: "contract.pdf" })).toBeVisible();
 
   // Of a saved expense, files are added and removed at once.
   await picker(files(edit)).setInputFiles(HEIC);
@@ -72,17 +86,14 @@ test("receipts: added with a new expense and its payment, opened, removed and br
   await expectNoHorizontalScroll(page);
   await edit.getByRole("button", { name: ro("Cancel") }).click();
   await expect(edit).toBeHidden();
-  await expect(rowWith(page, marker).locator(".files-badge")).toContainText("3");
+  await expect(rowWith(page, marker).locator(".files-badge")).toContainText("2");
 
   await page.goto("/expenses");
-  await expect(rowWith(page, marker).locator(".files-badge")).toContainText("3");
+  await expect(rowWith(page, marker).locator(".files-badge")).toContainText("2");
 });
 
 test("receipts: a file can be deleted permanently, after a warning", async ({ page, request }, testInfo) => {
-  const marker = uniqueName(testInfo, "Definitiv");
-  expect((await request.post("/api/v1/other-expenses", { data: { category: "other", name: marker } })).ok()).toBeTruthy();
-  await page.goto("/other-expenses");
-  const edit = await openEditor(page, marker);
+  const { marker, edit } = await savedExpense(page, request, testInfo, "Definitiv");
   const permanently = page.getByRole("button", { name: ro("Delete permanently"), exact: true });
   for (const name of ["unu.pdf", "doi.pdf"]) {
     await picker(files(edit)).setInputFiles(pdf(name));
@@ -118,10 +129,7 @@ test("receipts: a file can be deleted permanently, after a warning", async ({ pa
 });
 
 test("receipts: a file of another kind is refused with the reason", async ({ page, request }, testInfo) => {
-  const marker = uniqueName(testInfo, "Refuz");
-  expect((await request.post("/api/v1/other-expenses", { data: { category: "other", name: marker } })).ok()).toBeTruthy();
-  await page.goto("/other-expenses");
-  const edit = await openEditor(page, marker);
+  const { edit } = await savedExpense(page, request, testInfo, "Refuz");
   await picker(files(edit)).setInputFiles({ name: "lista.txt", mimeType: "text/plain", buffer: Buffer.from("text") });
   await expect(files(edit).getByRole("alert")).toHaveText(ro("Only photos, PDF and Word documents can be added."));
 });

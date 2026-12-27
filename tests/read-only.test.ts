@@ -41,6 +41,7 @@ const r = async () => ({
   otherExpenses: (await import("@/app/api/v1/other-expenses/route")) as Routes,
   event: (await import("@/app/api/v1/event/route")) as Routes,
   palette: (await import("@/app/api/v1/palette/route")) as Routes,
+  look: (await import("@/app/api/v1/look/route")) as Routes,
   ceremonyGuests: (await import("@/app/api/v1/event/ceremony-guests/route")) as Routes,
   history: (await import("@/app/api/v1/history/route")) as Routes,
   undo: (await import("@/app/api/v1/history/[id]/undo/route")) as Routes,
@@ -108,6 +109,7 @@ describe("view-only account", () => {
     await ok(routes.otherExpenses, "GET");
     await ok(routes.event, "GET");
     await ok(routes.palette, "GET");
+    await ok(routes.look, "GET");
     await ok(routes.overview, "GET");
     expect((await ok(routes.history, "GET")).length).toBeGreaterThan(0);
     expect(await ok(routes.exportGuests, "GET")).toContain("Ana Pop");
@@ -140,6 +142,7 @@ describe("view-only account", () => {
       ["tick task", routes.task, "PATCH", { params: id(task), body: { done: true } }],
       ["delete task", routes.task, "DELETE", { params: id(task) }],
       ["edit event", routes.event, "PUT", { body: { ...EVENT, venue_id: venue.id, event_date: "2027-07-01" } }],
+      ["change the app's look", routes.look, "PUT", { body: { look: "plain" } }],
       ["change the wedding colours", routes.palette, "PUT", { body: { palette: "blue" } }],
       ["ceremony guests", routes.ceremonyGuests, "PUT", { body: { ceremony: "church", guest_ids: [guest.id] } }],
       ["undo", routes.undo, "POST", { params: id(entry) }],

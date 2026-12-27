@@ -59,6 +59,7 @@ const r = async () => ({
   event: (await import("@/app/api/v1/event/route")) as Routes,
   ceremonyGuests: (await import("@/app/api/v1/event/ceremony-guests/route")) as Routes,
   palette: (await import("@/app/api/v1/palette/route")) as Routes,
+  look: (await import("@/app/api/v1/look/route")) as Routes,
   invitation: (await import("@/app/api/v1/invitation/route")) as Routes,
   room: (await import("@/app/api/v1/room/route")) as Routes,
   roomTables: (await import("@/app/api/v1/room/tables/route")) as Routes,
@@ -118,6 +119,7 @@ async function planWedding() {
     },
   });
   await ok(routes.palette, "PUT", { body: { palette: "blue" } });
+  await ok(routes.look, "PUT", { body: { look: "leaves" } });
   await ok(routes.invitation, "PUT", { body: { design: "wreath", names: "Maria & Ion Lac", message: null } });
   await ok(routes.room, "PUT", { body: { width: 31, length: 17 } });
   const { feature } = await ok(routes.features, "POST", { body: { kind: "bar", label: "Lac bar", x: 1, y: 1, width: 1, length: 1 } });
@@ -159,6 +161,7 @@ describe("two weddings", () => {
     for (const file of [routes.exportGuests, routes.exportSeating, routes.exportChildren]) expect(await ok(file, "GET")).not.toContain("Lac");
     expect(await ok(routes.event, "GET")).toMatchObject({ event_date: null, venue_id: null, location_name: null });
     expect(await ok(routes.palette, "GET")).toEqual({ palette: "green" });
+    expect(await ok(routes.look, "GET")).toEqual({ look: "vine-numbers" });
     expect(await ok(routes.invitation, "GET")).toEqual({ design: null, names: null, message: null, suggested_names: null, event_date: null });
     expect(await ok(routes.room, "GET")).toMatchObject({ saved: false, features: [] });
   });

@@ -196,9 +196,9 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .segmented button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-xs); color: var(--text); background: transparent; font-size: 14px; font-weight: 650; }
 .segmented button[aria-checked="true"] { color: var(--ink); background: var(--surface); box-shadow: var(--shadow); }
 .palette-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-.palette-picker button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 650; transition: border-color 140ms ease; }
-.palette-picker button:hover { border-color: var(--line-strong); }
-.palette-picker button[aria-checked="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
+:is(.palette-picker, .look-picker) button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 650; transition: border-color 140ms ease; }
+:is(.palette-picker, .look-picker) button:hover { border-color: var(--line-strong); }
+:is(.palette-picker, .look-picker) button[aria-checked="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
 .invitation-panel { max-width: 860px; }
 .invitation-panel > .member-form { max-width: 480px; margin: 14px 0 18px; }
 .invitation-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 12px; margin: 14px 0 0; padding: 0; list-style: none; }
@@ -336,4 +336,15 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Looks: the picker in Settings (the plants themselves are in src/components/plants.css) */
+.look-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.look-preview { position: relative; height: 104px; display: grid; place-items: center; place-content: center; overflow: hidden; border-radius: var(--radius-sm); background: var(--paper); }
+.look-bar { width: 100px; height: 7px; overflow: hidden; border-radius: 10px; background: var(--soft-strong); }
+.look-bar > span { width: 64%; height: 100%; display: block; border-radius: inherit; background: var(--leaf); }
+.look-preview .heart-leaf-edge { fill: color-mix(in srgb, var(--leaf) 14%, var(--surface)); stroke: var(--leaf); stroke-linejoin: round; }
+.look-preview .heart-leaf-veins { fill: none; stroke: var(--leaf); stroke-linecap: round; }
+@media (max-width: 640px) {
+  .look-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
