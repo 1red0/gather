@@ -6,6 +6,7 @@ import type { Database } from "@/lib/db/types";
 import { DEFAULT_WEDDING_LIMIT_MB, MB, type StorageOverview, type WeddingStorage } from "@/lib/domain/storage";
 import { HttpError } from "@/lib/errors";
 
+import { readSetting, saveSetting } from "./app-settings";
 import { readContact } from "./contact";
 
 /*
@@ -22,8 +23,7 @@ const DEFAULT_TOTAL_MB = 900;
 
 /** What the master account chose; until then, what the server is set to. */
 async function totalBytes(db: Executor): Promise<number> {
-  const chosen = await db.selectFrom("app_settings").select("value").where("name", "=", "storage_total_mb").executeTakeFirst();
-  return (chosen?.value ?? (Number(process.env.ATTACHMENTS_MAX_TOTAL_MB) || DEFAULT_TOTAL_MB)) * MB;
+  return ((await readSetting(db, "storage_total_mb")) ?? (Number(process.env.ATTACHMENTS_MAX_TOTAL_MB) || DEFAULT_TOTAL_MB)) * MB;
 }
 
 const limitBytes = (limitMb: number | null) => (limitMb ?? DEFAULT_WEDDING_LIMIT_MB) * MB;
@@ -91,10 +91,6 @@ export async function setStorageLimit(db: Executor, id: number, limitMb: number)
 /** Changes what all the weddings may keep together. Like a wedding's limit, a lower one deletes nothing. */
 export async function setStorageTotal(db: Executor, value: number): Promise<StorageOverview> {
   requireMaster();
-  await db
-    .insertInto("app_settings")
-    .values({ name: "storage_total_mb", value })
-    .onConflict((conflict) => conflict.column("name").doUpdateSet({ value }))
-    .execute();
+  await saveSetting(db, "storage_total_mb", value);
   return getStorageOverview(db);
 }

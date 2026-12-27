@@ -121,8 +121,12 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .wedding-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: auto; padding-top: 20px; }
 .wedding-card-foot .status-pill { margin-right: auto; }
 /* All accounts: who, their weddings, and what the master account can do. */
+.accounts-limit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 18px; }
+.accounts-limit p { flex: 1 1 260px; margin: 0; color: var(--text); font-size: 14px; }
 .accounts-count { color: var(--muted); font-size: 13px; }
-.account-list { margin: 0; padding: 0; overflow: visible; list-style: none; }
+.account-list { margin: 0; padding: 0; list-style: none; }
+/* So the frame doesn't cut off a menu that opens past it. */
+.account-list.list-frame { overflow: visible; }
 .account { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr) 36px; align-items: center; gap: 10px 16px; padding: 16px 20px; }
 .account + .account { border-top: 1px solid var(--line); }
 .account .user-avatar { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: var(--forest); background: var(--avatar); font-weight: 700; font-size: 16px; }

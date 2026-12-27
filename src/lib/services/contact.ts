@@ -7,7 +7,7 @@ import { HttpError } from "@/lib/errors";
 
 /*
  * Who runs the app and where to write to them: shown in the privacy notice,
- * and to a wedding's admins who need more storage. The master account sets
+ * and to whoever needs more storage or weddings. The master account sets
  * both; until then the email is the server's SUPPORT_EMAIL.
  */
 

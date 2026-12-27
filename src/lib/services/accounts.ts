@@ -23,7 +23,7 @@ const millis = (value: number | string | null) => (value === null ? null : Numbe
 
 export async function listAccounts(db: DB): Promise<Account[]> {
   requireMaster();
-  const users = await db.selectFrom("users").select(["id", "username", "email", "master", "created_at", "last_login_at", "temp_password_expires_at"]).orderBy("username").execute();
+  const users = await db.selectFrom("users").select(["id", "username", "email", "master", "created_at", "last_login_at", "temp_password_expires_at", "wedding_limit"]).orderBy("username").execute();
   const memberships = await db
     .selectFrom("event_members")
     .innerJoin("events", "events.id", "event_members.event_id")
@@ -41,6 +41,7 @@ export async function listAccounts(db: DB): Promise<Account[]> {
     created_at: Number(user.created_at),
     last_login_at: millis(user.last_login_at),
     temp_password_expires_at: millis(user.temp_password_expires_at),
+    wedding_limit: user.wedding_limit,
     weddings: (weddings.get(user.id) ?? []).map(({ id, name, role, created_by }) => ({ id, name, role, owner: created_by === user.id })),
   }));
 }
@@ -72,6 +73,14 @@ export async function changeAccountEmail(db: DB, id: number, email: string | nul
   requireMaster();
   await findAccount(db, id);
   await setEmail(db, id, email);
+  return findAccount(db, id);
+}
+
+/** Lets an account own more or fewer weddings than usual; null for the usual limit. Those it has stay. */
+export async function changeWeddingLimit(db: DB, id: number, wedding_limit: number | null): Promise<Account> {
+  requireMaster();
+  if ((await findAccount(db, id)).master) throw new HttpError(409, "The master account has no limit of weddings");
+  await db.updateTable("users").set({ wedding_limit }).where("id", "=", id).execute();
   return findAccount(db, id);
 }
 

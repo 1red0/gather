@@ -13,6 +13,7 @@ import { reportError } from "@/lib/monitoring";
 
 import { getPalette, writeEventDetails } from "./event";
 import { everyCopy, weddingFolder } from "./wedding-files";
+import { checkMayMake } from "./wedding-limit";
 
 /*
  * The weddings a person is part of: the ones they made and the ones they were
@@ -81,11 +82,12 @@ export async function openWedding(db: DB, id: number): Promise<OpenedWedding> {
   return opened(db, id);
 }
 
-/** Makes an empty wedding, with the signed-in person as its admin, and opens it. */
+/** Makes an empty wedding, with the signed-in person as its admin, and opens it. Refused at their limit (wedding-limit.ts). */
 export async function createWedding(db: DB, { name, date }: WeddingInput): Promise<OpenedWedding> {
   const userId = me();
   const created_at = Date.now();
   const id = await db.transaction().execute(async (trx) => {
+    await checkMayMake(trx, userId);
     const event = await trx.insertInto("events").values({ name, created_by: userId, created_at }).returning("id").executeTakeFirstOrThrow();
     await trx.insertInto("event_members").values({ event_id: event.id, user_id: userId, role: "admin", created_at }).execute();
     if (date) await runAs({ ...currentActor(), eventId: event.id }, () => writeEventDetails(trx, { event_date: date, event_time: null, venue_id: null }));

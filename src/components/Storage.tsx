@@ -1,15 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 
 import { api } from "@/lib/client/api";
 import { fileSize } from "@/lib/client/attachments";
 import { MAX_STORAGE_MB, MB, givenAway, mostToGive, type StorageOverview, type WeddingStorage } from "@/lib/domain/storage";
 import { locale, t, tServer } from "@/lib/i18n";
 
+import { NumberDialog } from "./NumberDialog";
 import { usePlanner } from "./PlannerContext";
-import { SmallDialog } from "./SmallDialog";
 
 export const storageSize = (bytes: number) => (bytes > 0 ? fileSize(bytes, locale()) : "0 MB");
 
@@ -111,59 +111,6 @@ export function StorageOverviewPanel({ overview, onChange }: { overview: Storage
   );
 }
 
-/** Asks for a number of MB. `notes` says what the typed one would mean. */
-function MegabytesDialog({ title, label, hint, before, max, notes, onSave, onClose }: {
-  title: string;
-  label: string;
-  hint: ReactNode;
-  before: number;
-  max: number;
-  notes: (typed: number) => Array<string | false>;
-  onSave: (typed: number) => Promise<void>;
-  onClose: () => void;
-}) {
-  const [typed, setTyped] = useState(String(before));
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-  const value = Number(typed);
-  const valid = Number.isInteger(value) && value >= 1 && value <= max;
-
-  async function save(event: FormEvent) {
-    event.preventDefault();
-    if (!valid) return setError(t("Fill in a whole number from 1 to {n}.", { n: max }));
-    setSaving(true);
-    setError(null);
-    try {
-      await onSave(value);
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-      setSaving(false);
-    }
-  }
-
-  return (
-    <SmallDialog title={title} isDirty={() => saving || typed !== String(before)} onClose={onClose}>
-      {(close) => (
-        <form className="member-form" noValidate onSubmit={save}>
-          <label className={`form-field${error ? " is-invalid" : ""}`}>
-            <span>{label}</span>
-            <input name="megabytes" type="number" inputMode="numeric" min={1} max={max} step={1} value={typed} aria-invalid={error !== null || undefined} onChange={(event) => setTyped(event.target.value)} />
-            <small className="field-hint">{hint}</small>
-          </label>
-          <div className="storage-notes" role="status">
-            {valid && notes(value).map((note) => note && <p className="inline-notice" key={note}>{note}</p>)}
-          </div>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
-            <button className="button button-primary" type="submit" disabled={saving || typed === String(before)} aria-busy={saving}>{t("Save")}</button>
-          </div>
-        </form>
-      )}
-    </SmallDialog>
-  );
-}
-
 const nothingDeleted = (used: number) => t("{size} is already used. Nothing is deleted, but no more files can be added.", { size: storageSize(used) });
 
 /** Changes a wedding's limit, and says how much it can be given. */
@@ -177,7 +124,7 @@ export function StorageLimitDialog({ wedding, overview, onSave, onClose }: {
   const most = mostToGive(overview, wedding.id);
   const total = Math.floor(overview.total / MB);
   return (
-    <MegabytesDialog
+    <NumberDialog
       title={t("Storage of {name}", { name: wedding.name })}
       label={t("Limit, in MB")}
       hint={
@@ -200,7 +147,7 @@ export function StorageLimitDialog({ wedding, overview, onSave, onClose }: {
 /** Changes the total, for after the plan at Vercel changes. */
 export function StorageTotalDialog({ overview, onSave, onClose }: { overview: StorageOverview; onSave: (totalMb: number) => Promise<void>; onClose: () => void }) {
   return (
-    <MegabytesDialog
+    <NumberDialog
       title={t("Total storage")}
       label={t("Total, in MB")}
       hint={t("Keep it below what your Vercel plan allows (1 GB on the free one). On the free plan, going over blocks every receipt for 30 days.")}
