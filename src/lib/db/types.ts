@@ -259,6 +259,8 @@ export interface EventsTable {
   /** Its owner: whoever made it or was handed it. Null once that account is deleted. */
   created_by: number | null;
   created_at: Millis;
+  /** How much its receipts may take; null for the usual limit (domain/storage.ts). */
+  storage_limit_mb: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
 /** Who may open a wedding, and what they may do in it. */
@@ -383,6 +385,13 @@ export interface ExchangeRatesTable {
   rate: number;
 }
 
+/** What the master account sets for the whole app; a setting without a row has its usual value. */
+export interface AppSettingsTable {
+  id: Generated<number>;
+  name: "storage_total_mb";
+  value: number;
+}
+
 export interface Database {
   guests: GuestsTable;
   tables: TablesTable;
@@ -406,6 +415,7 @@ export interface Database {
   room_plan: RoomPlanTable;
   room_features: RoomFeaturesTable;
   exchange_rates: ExchangeRatesTable;
+  app_settings: AppSettingsTable;
 }
 
 export type GuestRow = Selectable<GuestsTable>;

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoHorizontalScroll, openMenu, pickAction, ro } from "./helpers";
+import { expectNoHorizontalScroll, openMenu, pickAction, ro, uniqueName } from "./helpers";
 import { E2E_MASTER } from "./user";
 
 /** With a session of its own: the other tests share theirs, and one session opens one wedding. */
@@ -22,6 +22,24 @@ test("master account: opens a wedding it isn't part of, makes an account and del
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/guests");
   await expect(page.getByRole("button", { name: ro("Add guest") })).toBeVisible();
+
+  // The storage of a wedding of this test's own.
+  const name = uniqueName(testInfo, "Spațiu");
+  const made = await page.request.post("/api/v1/weddings", { data: { name } });
+  const { id } = (await made.json()) as { id: number };
+  await page.goto("/weddings");
+  await expect(page.getByRole("region", { name: ro("Storage for receipts") })).toContainText(ro("Left to give"));
+  const card = page.getByRole("listitem", { name });
+  await expect(card).toContainText("128 MB");
+  await pickAction(card, name, ro("Change the storage limit"));
+  await page.getByRole("dialog").getByLabel(ro("Limit, in MB")).fill("64");
+  await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
+  await expect(card).toContainText("64 MB");
+  await expectNoHorizontalScroll(page);
+  await page.goto("/settings");
+  await expect(page.getByRole("region", { name: ro("Storage for receipts") })).toContainText("64 MB");
+  await page.request.delete(`/api/v1/weddings/${id}`, { data: { name } });
+  await page.goto("/dashboard");
 
   // A page of its own, in the menu.
   await (await openMenu(page)).getByRole("link", { name: ro("All accounts") }).click();

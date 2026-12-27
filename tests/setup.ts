@@ -67,6 +67,7 @@ beforeEach(async () => {
     "room_features",
     "room_plan",
     "exchange_rates",
+    "app_settings",
     "audit_log",
     "throttle_events",
     "event_members",

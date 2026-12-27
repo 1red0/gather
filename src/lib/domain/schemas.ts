@@ -32,6 +32,7 @@ import {
   VENUE_TYPES,
   isCoupleType,
 } from "./enums";
+import { MAX_STORAGE_MB } from "./storage";
 
 // ---------------------------------------------------------------------------
 // Shared field rules
@@ -107,6 +108,10 @@ export const weddingCreateSchema = z.strictObject({ name: weddingName, date: opt
 export type WeddingInput = z.infer<typeof weddingCreateSchema>;
 /** A wedding's new name, or its name typed again to delete it. */
 export const weddingNameSchema = z.strictObject({ name: weddingName });
+/** How much a wedding's receipts may take, in MB. The most depends on the total (services/storage.ts). */
+export const storageLimitSchema = z.strictObject({ limit_mb: z.int().min(1).max(MAX_STORAGE_MB) });
+/** How much all the weddings' receipts may take together. */
+export const storageTotalSchema = z.strictObject({ total_mb: z.int().min(1).max(MAX_STORAGE_MB) });
 
 /** The currency it is paid in, what has been paid so far, and when the rest is due. */
 const paymentShape = {

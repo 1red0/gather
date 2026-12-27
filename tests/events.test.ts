@@ -425,10 +425,12 @@ describe("the events migration", () => {
 
   it("moves an existing wedding and its accounts into one event, and can be taken back", async () => {
     const db = await plain();
-    const migration = buildMigrations(getDialect())[MIGRATION];
+    const { [MIGRATION]: migration, "2026_12_27_storage_limits": limits } = buildMigrations(getDialect());
     await signIn();
     await planWedding();
     const before = await rowsOf(TEST_EVENT_ID);
+    // The later one adds to what this one makes, so it goes first and comes back last.
+    await limits.down!(db);
     await migration.down!(db);
     try {
       await db.deleteFrom("users").execute();
@@ -437,6 +439,7 @@ describe("the events migration", () => {
       }
     } finally {
       await migration.up(db);
+      await limits.up(db);
     }
 
     expect(await rowsOf(TEST_EVENT_ID)).toEqual(before);

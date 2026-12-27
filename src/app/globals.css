@@ -730,6 +730,16 @@ h1 { font-size: 38px; line-height: 1.1; }
 .wedding-owner { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .wedding-card-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: auto; padding-top: 20px; }
 .wedding-card-foot .status-pill { margin-right: auto; }
+/* Storage: how full it is, on the Weddings page (all of it) and in Settings (a wedding's). */
+.cost-track.is-full > span { background: var(--coral); }
+.storage-figures { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 14px 0 0; }
+.storage-figures dt { color: var(--muted); font-size: 13px; }
+.storage-figures dd { margin: 2px 0 0; color: var(--ink); font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.storage-overview > .field-hint, .settings-panel > .storage-figures + .field-hint { display: block; margin: 12px 0 0; }
+.storage-more { margin: 14px 0 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
+.storage-more a { color: var(--link); font-weight: 650; }
+.storage-notes { display: grid; gap: 10px; }
+.storage-notes:empty { display: none; }
 /* All accounts: who, their weddings, and what the master account can do. */
 .accounts-count { color: var(--muted); font-size: 13px; }
 .account-list { margin: 0; padding: 0; overflow: visible; list-style: none; }

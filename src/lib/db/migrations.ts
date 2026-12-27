@@ -980,6 +980,25 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.dropTable("user_identities").execute();
       },
     },
+
+    // How much receipts may take, once the master account changes it: a wedding's, and all of them together.
+    "2026_12_27_storage_limits": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("events").addColumn("storage_limit_mb", "integer").execute();
+        await db.schema
+          .createTable("app_settings")
+          .addColumn("id", "integer", id)
+          .addColumn("name", "text", (col) => col.notNull().unique())
+          .addColumn("value", "integer", (col) => col.notNull())
+          .execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropTable("app_settings").execute();
+        await db.schema.alterTable("events").dropColumn("storage_limit_mb").execute();
+      },
+    },
   };
 }
 
