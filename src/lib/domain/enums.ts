@@ -21,6 +21,15 @@ export const CEREMONIES = ["church", "city_hall"] as const;
 export const PALETTES = ["green", "blue", "red", "orange"] as const;
 export type Palette = (typeof PALETTES)[number];
 
+/** The invitations a guest's link can open with, in the order the picker shows them. Without one it opens the form. */
+export const INVITATION_DESIGNS = [
+  "cats-heart", "cats-vine", "cats-paws", "cats-postcard",
+  "wreath", "vines", "meadow", "flower-heart", "hearts", "envelope", "flower-postcard",
+] as const;
+export type InvitationDesign = (typeof INVITATION_DESIGNS)[number];
+export const MAX_COUPLE_NAMES = 60;
+export const MAX_INVITATION_MESSAGE = 160;
+
 /**
  * What a child eats: the children's standard menu ("child") or the children's
  * vegetarian menu. (Older answers with "standard" are read as "child".)

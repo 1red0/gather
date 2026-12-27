@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798395117-cada` |
+| Artifact version | `1798400242-e260` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (All accounts: blocked accounts; Settings: delete your account) |
-| App code it describes | branch `feature/block-accounts` (`Accounts.tsx`, `DeleteAccount.tsx`, `Settings.tsx`) |
+| Direction | repo → artifact (Invitations: what RSVP links open with) |
+| App code it describes | branch `feature/animated-invitations` (`Invitation.tsx`, `InvitationArt.tsx`, `InvitationSettings.tsx`, `RsvpForm.tsx`) |
 
 Update this table every time you sync, in either direction.
 

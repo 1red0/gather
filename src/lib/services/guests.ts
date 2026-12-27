@@ -33,7 +33,7 @@ import type {
 } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
-import { getEventDetails, getPalette, invitationPlaces, type EventDetails, type InvitationPlace } from "./event";
+import { getEventDetails, getInvitationCard, getPalette, invitationPlaces, type EventDetails, type InvitationCard, type InvitationPlace } from "./event";
 import { toGuest, type Guest } from "./guest-model";
 import { getTable, tableExists } from "./tables";
 
@@ -785,6 +785,8 @@ export interface Invitation {
   can_change: boolean;
   /** The wedding's colours, for the page. */
   palette: Palette;
+  /** What the link opens with before the form; null opens the form. */
+  card: InvitationCard | null;
   /** When and where the party is: the same for every invitation. */
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
@@ -934,6 +936,7 @@ async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invit
     // After the deadline only the couple changes answers, in the guest editor.
     can_change: deadline === null || eventToday() <= deadline,
     palette: await getPalette(db),
+    card: await getInvitationCard(db),
     event: guestEventView(event),
     places,
     ceremony_answers: Object.fromEntries(

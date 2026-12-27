@@ -36,13 +36,13 @@ The places of the day each have a colour and a drawing: restaurant green (wine g
 - Browser controls (checkboxes, date pickers, scrollbars) and the browser's own bars go dark too, through `color-scheme` and the theme colour set in `src/lib/client/theme.ts` (`sidebar` in each theme).
 - For a lighter shade or a shadow, mix a token in the stylesheet: `color-mix(in srgb, var(--shade) 5%, transparent)`.
 
-**Type.** Two system families, no web fonts: a **serif display** (`font-display`: Georgia) at weight 400 for titles, names and every big number, and the **system sans** (`font-body`) for everything else. Body is 15px/1.45; the house bold is 650. Display sizes step 40 / 38 / 34 / 30 / 28 / 24 / 21 / 19. Nothing is smaller than 12px except tags (11.5) and the tiny nav/tab labels (11). Fields use 16px on phones so iOS doesn't zoom.
+**Type.** Two system families, no web fonts in the app (the guests' invitations have two of their own, see Invitations): a **serif display** (`font-display`: Georgia) at weight 400 for titles, names and every big number, and the **system sans** (`font-body`) for everything else. Body is 15px/1.45; the house bold is 650. Display sizes step 40 / 38 / 34 / 30 / 28 / 24 / 21 / 19. Nothing is smaller than 12px except tags (11.5) and the tiny nav/tab labels (11). Fields use 16px on phones so iOS doesn't zoom.
 
 **Shape and depth.** Corners: `radius-sm` (7px) for controls, `radius` (10px) for cards, `radius-dialog` (14px), `radius-card` (16px) for the sign-in and RSVP cards, `radius-pill` for badges and chips. Cards are white with a `line` border and the very soft two-layer `shadow`; hover lifts to `shadow-lift`. No gradients except the faint radial wash behind the sign-in and RSVP pages and the loading shimmer.
 
 **Layout.** A 252px forest sidebar and a content column up to 1440px with 44px 40px padding. Breakpoints: `bp-menu` 1180 (slide-in menu), `bp-tablet` 1080, `bp-cards` 900 (table rows become labelled cards), `bp-tabbar` 860 (bottom tab bar), `bp-phone` 640 (single column, sheet dialogs), `bp-small` 380. Touch targets are at least 40–44px on phones.
 
-**Motion.** Calm and quick, explaining what happened: pages and list items rise 8px in (240–320ms, staggered 40ms), dialogs grow from the centre (slide up as sheets on phones), bars grow from the left, taken seats pop, toasts slide in with a soft spring. Durations `--fast` 140ms and `--medium` 240ms; easing `cubic-bezier(.2,.8,.2,1)` and a spring `cubic-bezier(.34,1.4,.5,1)`. Only the loading shimmer loops, and **all motion stops under `prefers-reduced-motion`**.
+**Motion.** Calm and quick, explaining what happened: pages and list items rise 8px in (240–320ms, staggered 40ms), dialogs grow from the centre (slide up as sheets on phones), bars grow from the left, taken seats pop, toasts slide in with a soft spring. Durations `--fast` 140ms and `--medium` 240ms; easing `cubic-bezier(.2,.8,.2,1)` and a spring `cubic-bezier(.34,1.4,.5,1)`. The guests' invitations are the one place with a longer performance, up to about six seconds, played once. Only the loading shimmer loops, and **all motion stops under `prefers-reduced-motion`**.
 
 **Focus.** A 2px `focus-ring` outline offset 2px everywhere; on forest grounds (sidebar, toasts, action bar, total panel) it switches to `lime`. Inputs get a border change and the `focus-glow` ring.
 
@@ -75,6 +75,6 @@ In light (green's values; the other palettes match them to within a tenth or so,
 
 ## Not synced
 
-- **Fonts:** none to copy. The UI uses system fonts; the DejaVu Sans files in `public/fonts/` are only embedded in the PDF exports and are not part of the screen design.
+- **Fonts:** none to copy. The UI uses system fonts; Pinyon Script and Square Peg (`src/components/invitation-art/`, SIL Open Font License) are only for the guests' invitations; the DejaVu Sans files in `public/fonts/` are only embedded in the PDF exports and are not part of the screen design.
 - **Values not tokenised:** the motion values (durations, easings, keyframes), which this format has no family for; they are described above and kept literally in `bundle.css`.
 - **Components:** hand-written static previews from `src/app/globals.css` and the components named in each README; not built from the React code. Not included: the room plan (SVG editor), combobox, history list, RSVP page, filter panel, skeleton loaders, tab bar and mobile bar (described under Sidebar).

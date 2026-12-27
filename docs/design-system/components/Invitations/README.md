@@ -1,0 +1,22 @@
+# Invitations
+
+What a guest's RSVP link opens with, before the answer form: the couple's names, the date, a greeting and a few words, in a drawing the couple picked. It looks hand-made on purpose, like their own save the date: pen lines that draw themselves, watercolour pieces, script lettering.
+
+## The invitation
+
+- Eleven drawings. With the cats: "Pisici în inimă", "Pisici și lujeri", "Lăbuțe de pisică", "Carte poștală cu pisici". Without: "Coroniță cu inimi", "Lujeri", "Câmp cu flori", "Inimă de flori", "Ploaie de inimi", "Plic sigilat", "Carte poștală cu coroniță".
+- **Colours:** the `invite-*` tokens only, the same in every palette and in dark, because the pieces are painted for white paper. Lettering is `invite-plum`, the sentence `invite-text`, pen lines `invite-ink`, handwriting `invite-pen`. Only the button and the cover the cats hold shut take the wedding's palette (`forest`).
+- **Lettering:** Pinyon Script for names, greeting and date; Square Peg for the back of a postcard; the serif display for the sentence. The first two are never used elsewhere in the app. Names shrink to fit; two guests get a line each.
+- **Motion:** one performance of at most six seconds: a line draws, leaves unfold along it, flowers open, words are written. A tap shows it finished. Two open on a tap ("Atinge ca să deschizi"). Under `prefers-reduced-motion` it is simply there.
+- One button, "Răspunde la invitație". On the form a quiet "Vezi din nou invitația" plays it again.
+
+## On the form
+
+The card after an invitation (the form and the thank-you) carries something of its drawing along its top edge (`.inv-motif`), outside the card so nothing sits on the text: a vine, flowers, hearts, or a meadow growing behind it; one red heart after the envelope. The cats sit on the edge only after an invitation that has them. Without an invitation the card stays plain.
+
+## Choosing one, in Settings
+
+- An InsightPanel up to 860px wide: the names and the few words (FormField), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of 132px or wider with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
+- A tap opens it full screen (`.invitation-preview`), playing, over a bar with the same switch, "Încă o dată", "Vezi formularul", "Închide" and "Folosește invitația aceasta". Choosing offers "Anulează" in the toast.
+
+Source: `src/components/Invitation.tsx`, `InvitationArt.tsx`, `InvitationSettings.tsx`, `RsvpForm.tsx`, `src/components/invitation.css`, `src/lib/client/invitation.ts`.

@@ -27,6 +27,19 @@ export function formatDate(iso: string | null | undefined): string {
   return new Date(year, month - 1, day).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** "9 Octombrie 2027": in full and with a capital, as on a printed invitation. */
+export function formatInvitationDate(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${day} ${capitalize(new Date(year, month - 1, day).toLocaleDateString(locale(), { month: "long" }))} ${year}`;
+}
+
+/** The two lines of a postmark: "9 OCT" and "2027". */
+export function formatPostmark(iso: string): [day: string, year: string] {
+  const [year, month, day] = iso.split("-").map(Number);
+  const name = new Date(year, month - 1, day).toLocaleDateString(locale(), { month: "short" });
+  return [`${day} ${name.replace(".", "").toUpperCase()}`, String(year)];
+}
+
 /** Whole days from today until a YYYY-MM-DD date (negative when past). */
 export function daysUntil(iso: string): number {
   const [year, month, day] = iso.split("-").map(Number);

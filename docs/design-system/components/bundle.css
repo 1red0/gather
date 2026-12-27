@@ -199,6 +199,14 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .palette-picker button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 650; transition: border-color 140ms ease; }
 .palette-picker button:hover { border-color: var(--line-strong); }
 .palette-picker button[aria-checked="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
+.invitation-panel { max-width: 860px; }
+.invitation-panel > .member-form { max-width: 480px; margin: 14px 0 18px; }
+.invitation-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.invitation-picker button { width: 100%; display: grid; gap: 8px; padding: 6px 6px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 600; }
+.invitation-picker button:hover { border-color: var(--line-strong); }
+.invitation-picker button[aria-pressed="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
+.invitation-picture { display: block; aspect-ratio: 9 / 15; border-radius: var(--radius-sm); overflow: hidden; background: var(--invite-paper); pointer-events: none; }
+.invitation-picture.is-none { display: grid; place-items: center; padding: 14px; color: var(--muted); background: var(--soft); font-weight: 400; }
 .palette-swatch { height: 44px; display: grid; grid-template-columns: 2fr 1fr 1fr; overflow: hidden; border-radius: var(--radius-sm); }
 @media (max-width: 640px) {
   .palette-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }

@@ -144,6 +144,23 @@
   --room-salt-line: #8f9ea6;
   --room-gents: #ece3d6;
   --room-gents-line: #8b735c;
+  /* The guests' invitations: white paper in every palette and theme (src/components/invitation.css) */
+  --invite-paper: #fefefe;
+  --invite-plum: #5c1238;
+  --invite-text: #3e4d44;
+  --invite-ink: #232823;
+  --invite-cat: #fdf0a0;
+  --invite-desk: #f6f6f0;
+  --invite-card: #fdfcf8;
+  --invite-pen: #27356b;
+  --invite-stamp: #e6def3;
+  --invite-mark: #3a3f63;
+  --invite-rule: #b9c0b4;
+  --invite-fold: #f3efe9;
+  --invite-envelope: #f1dedd;
+  --invite-envelope-flap: #ecd3d2;
+  --invite-envelope-inside: #e2c4c4;
+  --invite-envelope-line: #d3aeb0;
   /* Shade: shadows and the veil behind dialogs mix these */
   --shade: #1d2b24;
   --shade-deep: #112318;
@@ -689,6 +706,24 @@ h1 { font-size: 38px; line-height: 1.1; }
 
 /* Settings: one panel per topic */
 .settings-panel { max-width: 560px; }
+.invitation-panel { max-width: 860px; }
+.invitation-panel > .member-form { max-width: 480px; margin: 14px 0 18px; }
+.invitation-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 12px; margin: 14px 0 0; padding: 0; list-style: none; }
+.invitation-picker button { width: 100%; display: grid; gap: 8px; padding: 6px 6px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 600; }
+.invitation-picker button:hover { border-color: var(--line-strong); }
+.invitation-picker button[aria-pressed="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
+.invitation-picture { display: block; aspect-ratio: 9 / 15; border-radius: var(--radius-sm); overflow: hidden; background: var(--invite-paper); pointer-events: none; }
+.invitation-picture.is-none { display: grid; place-items: center; padding: 14px; color: var(--muted); background: var(--soft); font-weight: 400; }
+.invitation-preview { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: var(--ink); background: var(--surface); }
+.invitation-preview[open] { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+.invitation-preview-page { position: relative; overflow-y: auto; overscroll-behavior: contain; }
+.invitation-preview-page .rsvp-page { min-height: 100%; }
+.invitation-preview-page .inv-screen { position: absolute; }
+.invitation-preview-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-dark); background: var(--surface); }
+@media (max-width: 720px) {
+  .invitation-preview-bar .segmented, .invitation-preview-bar .button-primary { flex: 1 0 100%; }
+  .invitation-preview-bar .button, .invitation-preview-bar .segmented button { flex: 1; }
+}
 .settings-panel + .settings-panel { margin-top: 18px; }
 .segmented.theme-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .theme-switch + .field-hint, .palette-picker + .field-hint { display: block; margin-top: 10px; }
@@ -1472,6 +1507,13 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .login-card .eyebrow, .rsvp-card .eyebrow { margin: 8px 0 -8px; }
 .login-card .page-description, .rsvp-card .page-description { margin: -6px 0 4px; }
 .login-card .form-error, .rsvp-card .form-error { margin: 0; }
+/* The couple's invitation fills the screen until the guest goes on to the form (components/invitation.css). */
+.inv-screen { position: fixed; inset: 0; z-index: 40; background: var(--invite-paper); }
+.rsvp-page:has(> .inv-screen) > .privacy-link { visibility: hidden; }
+.rsvp-after-invitation { width: min(420px, 100%); display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px; }
+/* Room for the cats, who are taller than the rest. */
+.rsvp-after-invitation:has(.inv-sitting) { padding-top: calc(min(420px, 100%) * .14); }
+.rsvp-after-invitation:focus { outline: 0; }
 .login-brand { padding: 0; color: var(--forest-ink); }
 .login-other { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
 .login-other a { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -1878,9 +1920,9 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 @media (hover: none), (pointer: coarse) { .search-shortcut { display: none; } }
 
 /* Dialogs grow in from the centre; the backdrop fades. */
-.editor-dialog[open], .link-dialog[open] { animation: dialog-in var(--medium) var(--ease) both; }
+.editor-dialog[open], .link-dialog[open], .invitation-preview[open] { animation: dialog-in var(--medium) var(--ease) both; }
 .editor-dialog[open]::backdrop, .link-dialog[open]::backdrop { animation: fade var(--medium) ease both; }
-.editor-dialog.is-closing, .link-dialog.is-closing { animation: dialog-out 180ms ease-in both; }
+.editor-dialog.is-closing, .link-dialog.is-closing, .invitation-preview.is-closing { animation: dialog-out 180ms ease-in both; }
 .editor-dialog.is-closing::backdrop, .link-dialog.is-closing::backdrop { animation: fade-out 180ms ease-in both; }
 /* A tap outside a form with unsaved typing: a small shake instead of closing. */
 .editor-dialog.is-nudged { animation: nudge 360ms ease both; }

@@ -3,8 +3,8 @@ import type { Insertable, Kysely } from "kysely";
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { EventDetailsTable } from "@/lib/db/types";
-import type { Ceremony, Palette, VenueType } from "@/lib/domain/enums";
-import type { EventDetailsInput } from "@/lib/domain/schemas";
+import { MAX_COUPLE_NAMES, type Ceremony, type InvitationDesign, type Palette, type VenueType } from "@/lib/domain/enums";
+import type { EventDetailsInput, InvitationInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/http";
 
 type Executor = Kysely<Database>;
@@ -127,31 +127,69 @@ export async function getPalette(db: Executor): Promise<Palette> {
   return (await findRow(db))?.palette ?? "green";
 }
 
-/** Changes the wedding's colours; answers with the history entry too, so the screen can offer Undo (null when nothing changed). */
+/** Changes some of the event row, in the history; answers with the entry, so the screen can offer Undo (null when nothing changed). */
+async function changeRow(trx: Executor, values: Partial<Insertable<EventDetailsTable>>, summary: string): Promise<number | null> {
+  const existing = await findRow(trx);
+  let changeId: number | null = null;
+  await audited(
+    trx,
+    {
+      action: existing ? "update" : "create",
+      entity: "event_details",
+      refs: existing ? [{ table: "event_details", id: existing.id }] : [],
+      onRecorded: (id) => (changeId = id),
+    },
+    async () => {
+      if (existing) {
+        await trx.updateTable("event_details").set(values).where("id", "=", existing.id).execute();
+        return { result: null, summary };
+      }
+      const row = await trx.insertInto("event_details").values({ event_date: null, event_time: null, venue_id: null, ...values }).returning("id").executeTakeFirstOrThrow();
+      return { result: null, summary, created: [{ table: "event_details", id: row.id }] };
+    },
+  );
+  return changeId;
+}
+
+/** Changes the wedding's colours. */
 export async function savePalette(db: DB, palette: Palette): Promise<{ palette: Palette; change_id: number | null }> {
-  return db.transaction().execute(async (trx) => {
-    const existing = await findRow(trx);
-    let changeId: number | null = null;
-    await audited(
-      trx,
-      {
-        action: existing ? "update" : "create",
-        entity: "event_details",
-        refs: existing ? [{ table: "event_details", id: existing.id }] : [],
-        onRecorded: (id) => (changeId = id),
-      },
-      async () => {
-        const summary = `Changed the wedding colours to ${palette}`;
-        if (existing) {
-          await trx.updateTable("event_details").set({ palette }).where("id", "=", existing.id).execute();
-          return { result: null, summary };
-        }
-        const row = await trx.insertInto("event_details").values({ event_date: null, event_time: null, venue_id: null, palette }).returning("id").executeTakeFirstOrThrow();
-        return { result: null, summary, created: [{ table: "event_details", id: row.id }] };
-      },
-    );
-    return { palette, change_id: changeId };
-  });
+  const change_id = await db.transaction().execute((trx) => changeRow(trx, { palette }, `Changed the wedding colours to ${palette}`));
+  return { palette, change_id };
+}
+
+/** What a guest's link opens with: the drawing, and the words the couple put on it. */
+export interface InvitationCard {
+  design: InvitationDesign;
+  names: string;
+  message: string | null;
+}
+
+/** The invitation as set up; `design` is null while links open the form directly. */
+export async function getInvitationSettings(db: Executor): Promise<InvitationInput & { suggested_names: string | null; event_date: string | null }> {
+  const row = await findRow(db);
+  const couple = await db.selectFrom("guests").select(["name", "guest_type"]).where("guest_type", "in", ["bride", "groom"]).orderBy("guest_type").orderBy("id").execute();
+  const names = couple.map((guest) => guest.name).join(" & ");
+  return {
+    design: row?.invitation_design ?? null,
+    names: row?.invitation_names ?? null,
+    message: row?.invitation_message ?? null,
+    // To start from, when it fits.
+    suggested_names: couple.length === 2 && names.length <= MAX_COUPLE_NAMES ? names : null,
+    event_date: row?.event_date ?? null,
+  };
+}
+
+/** The invitation guests see, or null when there is none. */
+export async function getInvitationCard(db: Executor): Promise<InvitationCard | null> {
+  const row = await findRow(db);
+  if (!row?.invitation_design || !row.invitation_names) return null;
+  return { design: row.invitation_design, names: row.invitation_names, message: row.invitation_message };
+}
+
+export async function saveInvitationSettings(db: DB, input: InvitationInput): Promise<InvitationInput & { change_id: number | null }> {
+  const values = { invitation_design: input.design, invitation_names: input.names, invitation_message: input.message };
+  const change_id = await db.transaction().execute((trx) => changeRow(trx, values, "Changed the guests' invitation"));
+  return { ...input, change_id };
 }
 
 /** What a guest sees of one place on their invitation. */

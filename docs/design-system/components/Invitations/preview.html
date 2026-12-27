@@ -1,0 +1,26 @@
+<!-- @dsCard group="Data" height=520 -->
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<title>Invitations</title>
+<style>
+  /* Stands for the drawings, which need the app's images and script fonts. */
+  .sample { height: 100%; display: grid; place-content: center; gap: 4px; color: var(--invite-plum); font: italic 28px var(--font-display); text-align: center; }
+  .sample small { font-size: 15px; }
+  .sample.is-envelope { background: var(--invite-envelope); }
+</style>
+</head>
+<body>
+<section class="insight-panel settings-panel invitation-panel">
+  <div class="panel-heading"><h2>Invitația pentru oaspeți</h2></div>
+  <div class="segmented" role="radiogroup" aria-label="Vezi cum arată pentru"><button type="button" role="radio" aria-checked="true">Un invitat</button><button type="button" role="radio" aria-checked="false">Doi invitați</button></div>
+  <ul class="invitation-picker">
+    <li><button type="button" aria-pressed="false"><span class="invitation-picture is-none">Direct la formularul de răspuns</span>Fără invitație</button></li>
+    <li><button type="button" aria-pressed="true"><span class="invitation-picture"><span class="sample">Ana<small>&amp;</small>Mihai</span></span>Coroniță cu inimi</button></li>
+    <li><button type="button" aria-pressed="false"><span class="invitation-picture"><span class="sample">Ana<small>&amp;</small>Mihai</span></span>Lujeri</button></li>
+    <li><button type="button" aria-pressed="false"><span class="invitation-picture"><span class="sample is-envelope">Ana<small>&amp;</small>Mihai</span></span>Plic sigilat</button></li>
+  </ul>
+</section>
+</body>
+</html>

@@ -1,7 +1,8 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { formatDate } from "@/lib/client/format";
 import { showPalette } from "@/lib/client/theme";
@@ -9,9 +10,14 @@ import type { Palette } from "@/lib/domain/enums";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
+import type { InvitationCard } from "./Invitation";
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { MenuChoice, MenuIcon } from "./MenuIcon";
 import { QuickSwitches } from "./QuickSwitches";
+
+/** Loaded only for a wedding that has an invitation; white like its paper meanwhile. */
+const Invitation = dynamic(() => import("./Invitation").then((module) => module.Invitation), { ssr: false });
+const FormMotif = dynamic(() => import("./InvitationArt").then((module) => module.FormMotif), { ssr: false });
 
 interface InvitedGuest {
   id: number;
@@ -26,7 +32,8 @@ interface InvitedGuest {
 /** The guest comes somewhere: to the party, or only to a ceremony (then their rsvp_status is "no"). */
 const isComing = (guest: InvitedGuest) => guest.coming ?? guest.rsvp_status !== "no";
 
-interface Invitation {
+/** What a link answers with. */
+export interface Invitation {
   guests: InvitedGuest[];
   responded_at: number | null;
   answered: boolean;
@@ -34,6 +41,8 @@ interface Invitation {
   can_change: boolean;
   /** The wedding's colours. */
   palette: Palette;
+  /** What the link opens with before the form, when the couple picked something. */
+  card?: InvitationCard | null;
   event?: EventDetails;
   /** The ceremonies this invitation's guests attend, then the party. */
   places?: InvitationPlace[];
@@ -139,8 +148,27 @@ function comingIds(invitation: Invitation, anywhere: boolean, ticked: number[]):
   return ids.length === 1 ? ids : ids.filter((id) => ticked.includes(id));
 }
 
-/** The page a guest opens from their private link to answer the invitation. */
-export function RsvpForm() {
+/** Sending an answer in a preview: only shown, never sent. */
+const answered = (invitation: Invitation, answer: Answer, who: number[], menus: Record<number, string>, body: Record<string, unknown>): Invitation => ({
+  ...invitation,
+  answered: true,
+  guests: invitation.guests.map((guest) => ({
+    ...guest,
+    rsvp_status: who.includes(guest.id) ? answer : "no",
+    menu_type: menus[guest.id] === "vegetarian" ? "vegetarian" : "standard",
+  })),
+  children_menus: body.children_menus as ChildMenu[],
+  children_count: (body.children_menus as ChildMenu[]).length,
+  plus_one: body.plus_one ? { id: 0, ...(body.plus_one as { name: string; menu_type: MenuType }) } : null,
+  message: body.message as string | null,
+});
+
+/**
+ * The page a guest opens from their private link to answer the invitation.
+ * With `sample` (the preview in Settings) it shows that instead of a link's
+ * invitation and sends nothing; `atForm` starts it at the form.
+ */
+export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atForm?: boolean }) {
   const token = String(useParams<{ token: string }>().token ?? "");
   const [invitation, setInvitation] = useState<Invitation | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -158,11 +186,14 @@ export function RsvpForm() {
   const [coming, setComing] = useState<number[]>([]);
   // Guests who already answered see their answer first, and edit on request.
   const [editing, setEditing] = useState(false);
+  // The couple's invitation comes before the form, until the guest goes on to answer.
+  const [atInvitation, setAtInvitation] = useState(false);
+  const page = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    request(token)
+    (sample ? Promise.resolve(sample) : request(token))
       .then((loaded) => {
-        showPalette(loaded.palette);
+        if (!sample) showPalette(loaded.palette);
         setInvitation(loaded);
         // The party answer is "yes" when anyone on the invitation comes.
         if (loaded.answered) setStatus(loaded.guests.some((guest) => guest.rsvp_status === "yes") ? "yes" : "no");
@@ -193,14 +224,24 @@ export function RsvpForm() {
         setMessage(loaded.message ?? "");
         // Past the deadline the link only shows the answer; nothing to fill in.
         setEditing(!loaded.answered && loaded.can_change);
+        setAtInvitation(!!loaded.card && !loaded.answered && loaded.can_change && !atForm);
       })
       .catch((loadError) => setError((loadError as Error).message));
-  }, [token]);
+  }, [token, sample, atForm]);
 
   /** "Yes" starts at one child (or what was there); "No" brings none. */
   function chooseChildren(answer: Answer) {
     setBringsChildren(answer);
     if (answer === "yes" && childMenus.length === 0) setChildMenus(["child"]);
+  }
+
+  /** From the invitation to the form: from its top, with the keyboard there too. */
+  function goToForm() {
+    setAtInvitation(false);
+    requestAnimationFrame(() => {
+      if (!sample) window.scrollTo({ top: 0 });
+      page.current?.focus({ preventScroll: true });
+    });
   }
 
   async function submit(event: FormEvent) {
@@ -228,11 +269,12 @@ export function RsvpForm() {
     setSaving(true);
     setError(null);
     try {
-      setInvitation(await request(token, body));
+      setInvitation(sample ? answered(invitation, answer, who, menus, body) : await request(token, body));
       setStatus(answer);
       setEditing(false);
       // The thank-you card is short: show it from the top, not half scrolled.
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (sample) page.current?.scrollIntoView({ behavior: "smooth" });
+      else window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (saveError) {
       setError((saveError as Error).message);
     } finally {
@@ -257,11 +299,32 @@ export function RsvpForm() {
   const respondBy =
     invitation.change_deadline && localToday() <= invitation.change_deadline ? invitation.change_deadline : null;
 
+  if (atInvitation && invitation.card) {
+    return (
+      <div className="inv-screen">
+        <Invitation card={{ ...invitation.card, guests: invitation.guests.map((guest) => guest.name), date: invitation.event?.event_date ?? null }} onAnswer={goToForm} />
+      </div>
+    );
+  }
+
+  const switches = !sample && <QuickSwitches className="card-switches" />;
+  /** After an invitation the card carries something of its drawing on its top edge. */
+  const framed = (content: ReactNode, again = false) =>
+    invitation.card ? (
+      <div ref={page} className="rsvp-after-invitation" tabIndex={-1}>
+        <FormMotif design={invitation.card.design} />
+        {content}
+        {again && <button className="button button-quiet" type="button" onClick={() => setAtInvitation(true)}>{t("See the invitation again")}</button>}
+      </div>
+    ) : (
+      content
+    );
+
   if (!invitation.answered && !invitation.can_change) {
     // The respond-by date has passed without an answer: the couple takes it from here.
-    return (
+    return framed(
       <div className="rsvp-card">
-        <QuickSwitches className="card-switches" />
+        {switches}
         <p className="eyebrow">{t("YOU'RE INVITED")}</p>
         <h1>{invitation.guests.length > 1 ? t("Dear {names}", { names }) : t("Dear {name}", { name: names })}</h1>
         <p className="inline-notice rsvp-locked">
@@ -272,7 +335,7 @@ export function RsvpForm() {
             : t("The date to answer here has passed. Please let the couple know whether you can come.")}
         </p>
         <Places invitation={invitation} />
-      </div>
+      </div>,
     );
   }
 
@@ -285,9 +348,9 @@ export function RsvpForm() {
     const attending = invitation.guests.filter((guest) => (party ? guest.rsvp_status !== "no" : isComing(guest)));
     const declined = invitation.guests.filter((guest) => !isComing(guest));
     const people = [...attending, ...(invitation.plus_one ? [invitation.plus_one] : [])];
-    return (
+    return framed(
       <div className="rsvp-card rsvp-done">
-        <QuickSwitches className="card-switches" />
+        {switches}
         <span className={`rsvp-check${coming ? "" : " is-declined"}`} aria-hidden="true">{coming ? "✓" : "✕"}</span>
         <h1>{t("Thank you, {names}!", { names })}</h1>
         <p className="page-description">
@@ -373,7 +436,7 @@ export function RsvpForm() {
             {t("You have already answered. Answers can no longer be changed here in the last 30 days before the wedding; if something has changed, please let the couple know.")}
           </p>
         )}
-      </div>
+      </div>,
     );
   }
 
@@ -389,9 +452,9 @@ export function RsvpForm() {
   const toggleComing = (id: number) =>
     setComing((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]));
 
-  return (
+  const form = (
     <form className="rsvp-card" onSubmit={submit}>
-      <QuickSwitches className="card-switches" />
+      {switches}
       <p className="eyebrow">{t("YOU'RE INVITED")}</p>
       {/* No comma after the names; one guest gets the singular greeting ("Dragă"). */}
       <h1>{invitation.guests.length > 1 ? t("Dear {names}", { names }) : t("Dear {name}", { name: names })}</h1>
@@ -577,4 +640,5 @@ export function RsvpForm() {
       )}
     </form>
   );
+  return framed(form, true);
 }

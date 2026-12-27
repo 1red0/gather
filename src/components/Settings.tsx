@@ -11,6 +11,7 @@ import { t, tServer } from "@/lib/i18n";
 
 import { DeleteAccount } from "./DeleteAccount";
 import { ConfirmWithGoogleButton, GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
+import { InvitationSettings } from "./InvitationSettings";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PrivacyLink } from "./PrivacyLink";
@@ -55,6 +56,7 @@ export function Settings() {
       </div>
       <Appearance />
       {canEdit && <WeddingColours />}
+      {canEdit && wedding && <InvitationSettings key={wedding.id} />}
       {isAdmin && wedding && <WeddingStoragePanel />}
       {username !== null && <Username username={username} />}
       {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
