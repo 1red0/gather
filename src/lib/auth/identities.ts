@@ -1,0 +1,81 @@
+import type { DB } from "@/lib/db";
+import { HttpError } from "@/lib/errors";
+
+import type { GoogleAccount } from "./google";
+import { NO_PASSWORD, hasPassword, insertSignedUp, mustChange, usernameSchema, type PublicUser } from "./users";
+
+/*
+ * Which Google account opens which of ours. An account is found by Google's id
+ * for it, never by email: a Google account nobody has linked opens nothing
+ * until its person makes a new account or proves, with the password, which one
+ * is theirs.
+ */
+
+const provider = "google" as const;
+
+/** Signs in whoever linked this Google account; null when nobody has. */
+export async function authenticateWithGoogle(db: DB, { subject }: GoogleAccount): Promise<PublicUser | null> {
+  const user = await db
+    .selectFrom("user_identities")
+    .innerJoin("users", "users.id", "user_identities.user_id")
+    .select(["users.id", "users.username", "users.temp_password_expires_at"])
+    .where("provider", "=", provider)
+    .where("subject", "=", subject)
+    .executeTakeFirst();
+  if (!user) return null;
+  await db.updateTable("users").set({ last_login_at: Date.now() }).where("id", "=", user.id).execute();
+  return { id: user.id, username: user.username, ...mustChange(user) };
+}
+
+/** Lets a Google account open an account of ours. Throws 409 when either is already linked to another. */
+export async function linkGoogle(db: DB, userId: number, { subject, email }: GoogleAccount): Promise<void> {
+  const created = await db
+    .insertInto("user_identities")
+    .values({ user_id: userId, provider, subject, email, linked_at: Date.now() })
+    // Also when two requests link at once.
+    .onConflict((conflict) => conflict.doNothing())
+    .returning("id")
+    .executeTakeFirst();
+  if (created) return;
+  const owner = await db.selectFrom("user_identities").select("user_id").where("provider", "=", provider).where("subject", "=", subject).executeTakeFirst();
+  if (owner?.user_id === userId) return;
+  throw new HttpError(409, owner ? "This Google account is already linked to another Gather account" : "Your account already has another Google account linked. Unlink that one in Settings first.");
+}
+
+/** What Settings shows: the linked Google account, and whether there is a password too. */
+export async function signInMethods(db: DB, userId: number): Promise<{ email: string | null; has_password: boolean }> {
+  const user = await db.selectFrom("users").select("password_hash").where("id", "=", userId).executeTakeFirstOrThrow();
+  const google = await db.selectFrom("user_identities").select("email").where("provider", "=", provider).where("user_id", "=", userId).executeTakeFirst();
+  return { email: google?.email ?? null, has_password: hasPassword(user) };
+}
+
+/** Stops the linked Google account from signing in; only for someone who can still sign in with a password. */
+export async function unlinkGoogle(db: DB, userId: number): Promise<void> {
+  if (!(await signInMethods(db, userId)).has_password) throw new HttpError(409, "Choose a password first, so you can still sign in");
+  await db.deleteFrom("user_identities").where("provider", "=", provider).where("user_id", "=", userId).execute();
+}
+
+/** Makes an account, in no wedding, that this Google account signs in to. */
+export async function signUpWithGoogle(db: DB, username: string, google: GoogleAccount): Promise<PublicUser> {
+  const name = usernameSchema.parse(username);
+  return db.transaction().execute(async (trx) => {
+    const user = await insertSignedUp(trx, name, NO_PASSWORD);
+    await linkGoogle(trx, user.id, google);
+    return user;
+  });
+}
+
+/** A free username made from the email's first part, to start from; empty when there is none. */
+export async function suggestUsername(db: DB, email: string): Promise<string> {
+  const base = email
+    .split("@")[0]
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9._-]+/g, ".")
+    .slice(0, 60);
+  const choices = [base, ...[2, 3, 4, 5].map((number) => `${base}${number}`)].filter((name) => usernameSchema.safeParse(name).success);
+  if (!choices.length) return "";
+  const taken = new Set((await db.selectFrom("users").select("username").where("username", "in", choices).execute()).map((user) => user.username));
+  return choices.find((name) => !taken.has(name)) ?? "";
+}

@@ -48,6 +48,9 @@ export function errorResponse(error: unknown): Response {
   return Response.json({ detail: "Internal server error" }, { status: 500 });
 }
 
+/** Sends the browser on to another page; a path stays on whatever address the browser used. */
+export const redirectTo = (location: string): Response => new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
+
 interface RespondOptions {
   /** Works signed out. */
   public?: boolean;

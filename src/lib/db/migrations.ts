@@ -953,6 +953,28 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("users").dropColumn("master").execute();
       },
     },
+
+    // Google accounts that sign someone in, next to their password or instead of it.
+    "2026_12_27_0001_user_identities": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema
+          .createTable("user_identities")
+          .addColumn("id", "integer", id)
+          .addColumn("user_id", "integer", (col) => col.notNull().references("users.id").onDelete("cascade"))
+          .addColumn("provider", "text", (col) => col.notNull())
+          .addColumn("subject", "text", (col) => col.notNull())
+          .addColumn("email", "text", (col) => col.notNull())
+          .addColumn("linked_at", "bigint", (col) => col.notNull())
+          .execute();
+        await db.schema.createIndex("uq_user_identities_subject").unique().on("user_identities").columns(["provider", "subject"]).execute();
+        await db.schema.createIndex("uq_user_identities_user").unique().on("user_identities").columns(["user_id", "provider"]).execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropTable("user_identities").execute();
+      },
+    },
   };
 }
 

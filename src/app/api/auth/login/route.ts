@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { clearNewGoogleAccount, newGoogleAccount } from "@/lib/auth/google";
+import { linkGoogle } from "@/lib/auth/identities";
 import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { authenticate, countEvents } from "@/lib/auth/users";
 import { actorFor, createSession, getSessionUser, setSessionCookie } from "@/lib/auth/session";
@@ -11,13 +13,15 @@ import { getPalette } from "@/lib/services/event";
 const loginSchema = z.strictObject({
   username: z.string().max(256),
   password: z.string().max(1024),
+  /** Also links the Google account that has just signed in and isn't linked to anyone. */
+  link_google: z.literal(true).optional(),
 });
 
 /** Signs in with a username and password and sets the session cookie. */
 export function POST(request: Request) {
   return respond(
     async () => {
-      const { username, password } = await readJson(request, loginSchema);
+      const { username, password, link_google } = await readJson(request, loginSchema);
       const db = await getDb();
       // Per-network limit, on top of the per-account lockout in authenticate().
       const address = clientAddress(request);
@@ -28,6 +32,10 @@ export function POST(request: Request) {
       } catch (error) {
         if (error instanceof HttpError && error.status === 401) await noteFailure(db, LOGIN_RULE, address);
         throw error;
+      }
+      if (link_google) {
+        await linkGoogle(db, user.id, await newGoogleAccount());
+        await clearNewGoogleAccount();
       }
       const { token, expiresAt } = await createSession(db, user.id);
       const member = (await getSessionUser(db, token))!;

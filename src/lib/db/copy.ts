@@ -14,6 +14,7 @@ import type { Database } from "./types";
  */
 export const BACKUP_TABLES = [
   "users",
+  "user_identities",
   "events",
   "event_members",
   "tables",

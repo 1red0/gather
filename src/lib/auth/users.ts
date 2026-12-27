@@ -120,13 +120,21 @@ export async function createUser(
 
 export const USERNAME_TAKEN = "This username is taken. Choose another one.";
 
+/** Kept in place of a hash for an account that only signs in with Google: no password matches it. */
+export const NO_PASSWORD = "none";
+export const hasPassword = (user: { password_hash: string }): boolean => user.password_hash !== NO_PASSWORD;
+
 /**
  * Creates an account for someone who signs up by themselves. It is in no
  * wedding: they make their own, or are added to someone's.
  */
 export async function signUp(db: DB, username: string, password: string): Promise<PublicUser> {
   const name = usernameSchema.parse(username);
-  const password_hash = await hashPassword(passwordSchema.parse(password));
+  return insertSignedUp(db, name, await hashPassword(passwordSchema.parse(password)));
+}
+
+/** Stores an account its person made themselves, in no wedding. */
+export async function insertSignedUp(db: DB, name: string, password_hash: string): Promise<PublicUser> {
   const now = Date.now();
   const created = await db
     .insertInto("users")
@@ -274,7 +282,8 @@ async function checkPassword(db: DB, user: Selectable<UsersTable>, password: str
     const minutes = Math.ceil((Number(user.locked_until) - now) / 60_000);
     throw new HttpError(429, `Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`);
   }
-  if (await verifyPassword(password, user.password_hash)) return;
+  // Without a password it takes as long as a wrong one, so it can't be told apart.
+  if (await verifyPassword(password, hasPassword(user) ? user.password_hash : await getDummyHash())) return;
 
   const failures = user.failed_logins + 1;
   const locked = failures >= MAX_FAILED_LOGINS;
@@ -324,10 +333,18 @@ export async function authenticate(db: DB, username: string, password: string): 
 
 export const WRONG_CURRENT_PASSWORD = "Current password is incorrect";
 
+/** Asks a signed-in user for their password again, before something that would let another person in. */
+export async function confirmPassword(db: DB, userId: number, password: string): Promise<void> {
+  const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirstOrThrow();
+  // Not a 401: the session is fine, and a 401 would send the browser to the login page.
+  await checkPassword(db, user, password, new HttpError(422, WRONG_CURRENT_PASSWORD));
+}
+
 /**
  * Changes a signed-in user's own password, once they prove they know the
  * current one. Someone with a temporary password has just typed it to sign
- * in, so they only choose the new one. Every session of the account ends; the
+ * in, so they only choose the new one, and so does someone who has none yet
+ * because they sign in with Google. Every session of the account ends; the
  * new one returned here keeps the browser that made the change signed in, with
  * the same wedding open.
  */
@@ -342,7 +359,7 @@ export async function changeOwnPassword(
   const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
   if (!user) throw new HttpError(401, "Authentication required");
   // Not a 401: the session is fine, and a 401 would send the browser to the login page.
-  if (user.temp_password_expires_at == null || currentPassword !== undefined) {
+  if (hasPassword(user) && (user.temp_password_expires_at == null || currentPassword !== undefined)) {
     await checkPassword(db, user, currentPassword ?? "", new HttpError(422, WRONG_CURRENT_PASSWORD));
   }
   if (await verifyPassword(newPassword, user.password_hash)) {

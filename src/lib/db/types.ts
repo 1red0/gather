@@ -226,6 +226,18 @@ export interface UsersTable {
   master: ColumnType<number, 0 | 1 | undefined, 0 | 1>;
 }
 
+/** Accounts elsewhere that sign someone in here: at most one of each provider per user. */
+export interface UserIdentitiesTable {
+  id: Generated<number>;
+  user_id: number;
+  provider: "google";
+  /** The provider's own id for the account; unlike the email, it never changes. */
+  subject: string;
+  /** The account's email when it was linked, to show which one it is. */
+  email: string;
+  linked_at: Millis;
+}
+
 export interface SessionsTable {
   /** SHA-256 (hex) of the session token held in the cookie. */
   id: string;
@@ -379,6 +391,7 @@ export interface Database {
   payments: PaymentsTable;
   attachments: AttachmentsTable;
   users: UsersTable;
+  user_identities: UserIdentitiesTable;
   sessions: SessionsTable;
   events: EventsTable;
   event_members: EventMembersTable;
