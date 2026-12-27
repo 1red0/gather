@@ -135,12 +135,13 @@ function drawingOf(card: Shown, start: number): { drawing: ReactNode; done: numb
       return {
         drawing: <><CornerSprigs start={start + 1.3} /><HeartDrawing start={start} cats leafy live={start + 5.1}>{inHeart}</HeartDrawing><Names names={names} date={date} start={start + 3.7} /></>,
         done: start + 4.9,
+        className: "is-sprigged",
       };
     case "flower-heart":
       return {
         drawing: (
           <>
-            <HeartDrawing start={start}><div className="inv-in-heart is-roomy"><Greeting guests={guests} start={start + 2.6} size={0.115} width={0.58} /></div></HeartDrawing>
+            <HeartDrawing start={start}><div className="inv-in-heart is-roomy"><Greeting guests={guests} start={start + 2.6} size={0.115} width={0.5} /></div></HeartDrawing>
             <Names names={names} date={date} start={start + 3.6} />
           </>
         ),
@@ -151,7 +152,7 @@ function drawingOf(card: Shown, start: number): { drawing: ReactNode; done: numb
         drawing: (
           <>
             <Greeting guests={guests} start={start + 1.6} size={0.088} width={0.88} />
-            <Wreath start={start}><div className="inv-in-wreath"><StackedNames names={names} start={start + 2.8} size={0.13} width={0.42} /><WeddingDate date={date} start={start + 4.2} size={0.056} /></div></Wreath>
+            <Wreath start={start}><div className="inv-in-wreath"><StackedNames names={names} start={start + 2.8} size={0.115} width={0.38} /><WeddingDate date={date} start={start + 4.2} size={0.052} /></div></Wreath>
           </>
         ),
         done: start + 4.8,

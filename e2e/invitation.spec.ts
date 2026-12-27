@@ -46,3 +46,26 @@ test("a guest opens the envelope, reads the invitation and goes on to answer", a
   await page.getByRole("button", { name: ro("See the invitation again") }).click();
   await expect(page.getByRole("button", { name: ro("Send my answer") })).toBeHidden();
 });
+
+test("the plants of an invitation stay clear of its words on a small phone", async ({ page, request }, testInfo) => {
+  const guest = await addGuest(request, uniqueName(testInfo, "Dana"));
+  const link = await rsvpLink(request, guest.id);
+  const message = "Ne-am bucura din toată inima să ne fiți alături în ziua nunții noastre, la biserică și la petrecerea de după.";
+  await page.route("**/api/rsvp/*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), card: { ...CARD, design: "cats-vine", message } } });
+  });
+  await page.setViewportSize({ width: 320, height: 480 });
+  await page.goto(link);
+  await expect(page.getByText(message)).toBeVisible();
+  // A tap shows it finished, every leaf in its place.
+  await page.getByText(message).click();
+  const touching = await page.getByText(message).evaluate((words) => {
+    const text = words.getBoundingClientRect();
+    return [...document.querySelectorAll(".inv-vines img")].filter((plant) => {
+      const box = plant.getBoundingClientRect();
+      return box.left < text.right && box.right > text.left && box.top < text.bottom && box.bottom > text.top;
+    }).length;
+  });
+  expect(touching).toBe(0);
+});
