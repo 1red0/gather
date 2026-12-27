@@ -36,6 +36,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 
 /* Badges */
 .type-badge, .pay-badge, .status-pill { display: inline-flex; align-items: center; width: fit-content; padding: 3px 9px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 650; white-space: nowrap; }
+.status-pill { gap: 6px; color: var(--tint-green-ink); background: var(--tint-green); }
 .type-bride { color: var(--tint-rose-ink); background: var(--tint-rose); }
 .type-groom { color: var(--tint-teal-ink); background: var(--tint-teal); }
 .type-family { color: var(--tint-green-ink); background: var(--tint-green); }
