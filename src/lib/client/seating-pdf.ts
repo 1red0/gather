@@ -38,8 +38,8 @@ import {
   createPdf,
   hex,
   downloadPdfFile,
-  loadPdfFonts,
-  type PdfFonts,
+  loadPdfAssets,
+  type PdfAssets,
   type PdfWriter,
   paletteColor,
 } from "./pdf-kit";
@@ -177,6 +177,7 @@ const CARD = {
   padTop: 5,
   padBottom: 6,
   footer: 18,
+  footerLine: 9.5,
   line: 12.5,
   size: 9,
   numberWidth: 18,
@@ -197,6 +198,8 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       const lines = w.wrap(nameWithChildren(guest), regular, CARD.size, nameWidth);
       return { guest, number: index + 1, lines, height: lines.length * CARD.line };
     });
+    const menuLines = w.wrap(menus(entry.guests), regular, 7.5, flow.width - CARD.padX * 2);
+    const footer = CARD.footer + (menuLines.length - 1) * CARD.footerLine;
     const sum = (from: number, to: number) => rows.slice(from, to).reduce((total, row) => total + row.height, 0);
 
     let start = 0;
@@ -204,7 +207,7 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
     while (start < rows.length) {
       flow.pick();
       const head = CARD.header + (first ? CARD.sub : 0) + CARD.padTop;
-      const whole = head + sum(start, rows.length) + CARD.padBottom + CARD.footer;
+      const whole = head + sum(start, rows.length) + CARD.padBottom + footer;
       let end = rows.length;
       if (whole > flow.space) {
         // A card that does not fit moves whole to a new page, never split or beside it.
@@ -218,7 +221,7 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
         end = Math.max(end, start + 1);
       }
       const last = end === rows.length;
-      const height = head + sum(start, end) + CARD.padBottom + (last ? CARD.footer : 0);
+      const height = head + sum(start, end) + CARD.padBottom + (last ? footer : 0);
       const top = flow.take(height);
       const x = flow.x;
       const right = x + flow.width;
@@ -266,9 +269,9 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       y -= CARD.padBottom;
 
       if (last) {
-        page.drawRectangle({ x: x + 0.5, y: y - CARD.footer + 0.5, width: flow.width - 1, height: CARD.footer - 0.5, color: COLORS.soft });
+        page.drawRectangle({ x: x + 0.5, y: y - footer + 0.5, width: flow.width - 1, height: footer - 0.5, color: COLORS.soft });
         page.drawLine({ start: { x, y }, end: { x: right, y }, thickness: 0.5, color: COLORS.line });
-        w.text(menus(entry.guests), x + CARD.padX, 7.5, { color: COLORS.muted, top: y - 5.5 });
+        menuLines.forEach((line, index) => w.text(line, x + CARD.padX, 7.5, { color: COLORS.muted, top: y - 5.5 - index * CARD.footerLine }));
       }
       flow.take(CARD.gap);
       start = end;
@@ -480,7 +483,7 @@ function drawTableOverview(w: PdfWriter, tables: ApiRecord[], seated: SeatedTabl
 const formatMetres = (value: number) => new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value);
 
 /** The PDF file's bytes. */
-export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
+export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfAssets): Promise<Uint8Array> {
   const title = t("Seating plan");
   const w = await createPdf(title, fonts);
   const { seated, unseated } = seatingSummary(input.tables, input.guests);
@@ -546,6 +549,6 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfFonts): 
 
 /** Builds the PDF and saves it through the browser's download. */
 export async function downloadSeatingPdf(input: SeatingPdfInput): Promise<void> {
-  const bytes = await buildSeatingPdf(input, await loadPdfFonts());
+  const bytes = await buildSeatingPdf(input, await loadPdfAssets());
   downloadPdfFile(bytes, t("seating-plan-{date}.pdf", { date: input.generatedOn }));
 }

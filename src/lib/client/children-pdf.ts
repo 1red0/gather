@@ -10,7 +10,7 @@ import { buildChildrenReport, parentNames, type ChildrenFamily } from "@/lib/cli
 import { countPeople, describePeople, placeHeadcounts, tableTitleById, type ChildMenu, type PeopleCount, type Place } from "@/lib/client/seating";
 import { t, tn } from "@/lib/i18n";
 
-import { CONTENT_BOTTOM, CONTENT_WIDTH, COLORS, MARGIN, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
+import { CONTENT_BOTTOM, CONTENT_WIDTH, COLORS, MARGIN, clean, createPdf, downloadPdfFile, loadPdfAssets, type PdfAssets, type PdfWriter } from "./pdf-kit";
 
 export interface ChildrenPdfInput {
   guests: ApiRecord[];
@@ -126,7 +126,7 @@ function drawPlaces(w: PdfWriter, guests: ApiRecord[]) {
 }
 
 /** The PDF file's bytes. */
-export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
+export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfAssets): Promise<Uint8Array> {
   const title = t("Children and parents");
   const w = await createPdf(title, fonts);
   const report = buildChildrenReport(input.guests);
@@ -162,6 +162,6 @@ export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfFonts)
 
 /** Builds the PDF and saves it through the browser's download. */
 export async function downloadChildrenPdf(input: ChildrenPdfInput): Promise<void> {
-  const bytes = await buildChildrenPdf(input, await loadPdfFonts());
+  const bytes = await buildChildrenPdf(input, await loadPdfAssets());
   downloadPdfFile(bytes, t("children-{date}.pdf", { date: input.generatedOn }));
 }

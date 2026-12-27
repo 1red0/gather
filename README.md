@@ -303,8 +303,8 @@ wedding's colours, the app's look and its guests' invitation for those who can e
   the PDFs. It applies at once and can be undone.
 - **The app's look:** vines and growing numbers (the default), vines, heart
   leaves, growing numbers, Save the Date or plain. It decorates every page of
-  the app and the sign-in page; growing numbers draws seats, yes answers and
-  costs as plants in place of bars. Saved on the wedding for everyone, applied
+  the app, the sign-in page and the PDFs (plain keeps those plain too); growing
+  numbers draws seats, yes answers and costs as plants in place of bars. Saved on the wedding for everyone, applied
   at once, and can be undone. Guests' pages keep their own invitation.
 - **Your guests' invitation:** what RSVP links open with. Write your names and,
   if you want, a few words; then tap one of the eleven drawings to watch it as

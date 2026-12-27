@@ -19,6 +19,8 @@ export const PALETTE = {
   lime: "#d5e785",
   leaf: "#70935b",
   coral: "#d2654f",
+  plum: "#5c1238",
+  "tint-peach": "#f9ede5",
   "table-red": "#b83d2d",
   "table-red-soft": "#fbe4e1",
   "table-blue": "#2f69b0",
