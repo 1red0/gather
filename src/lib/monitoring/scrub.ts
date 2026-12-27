@@ -24,7 +24,7 @@ export function scrubMessage(message: string): string {
     .replace(/(?<!\w)(["'])([\s\S]*?)\1(?!\w)/g, (quoted, quote: string, _inside, at: number, all: string) =>
       NAMES_CODE.test(all.slice(0, at)) ? quoted : `${quote}…${quote}`,
     )
-    .replace(/[^\s@]+@[^\s@]+/g, "<email>")
+    .replace(/\S+/g, (word) => (word.includes("@") ? "<email>" : word))
     .replace(/\+?\d[\d .-]{6,}\d/g, "<number>")
     .replace(/[\w-]{24,}/g, "<token>")
     .slice(0, MAX_MESSAGE);

@@ -34,7 +34,7 @@ const TIMEOUT_MS = 5_000;
 
 /** Not the standard OTEL_* names: Vercel's own tracing reads those, and would send whole addresses along. */
 function settings(env: NodeJS.ProcessEnv = process.env) {
-  const endpoint = env.GRAFANA_OTLP_ENDPOINT?.trim().replace(/\/+$/, "");
+  const endpoint = env.GRAFANA_OTLP_ENDPOINT?.trim().replace(/\/$/, "");
   const user = env.GRAFANA_OTLP_USER?.trim();
   const token = env.GRAFANA_OTLP_TOKEN?.trim();
   return endpoint && user && token ? { endpoint, authorization: `Basic ${Buffer.from(`${user}:${token}`).toString("base64")}` } : null;
