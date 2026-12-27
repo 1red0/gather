@@ -5,6 +5,24 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.0.0](https://github.com/1red0/gather/compare/v1.24.0...v2.0.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* add a privacy notice (GDPR) and erase deleted guests for good ([#190](https://github.com/1red0/gather/issues/190))
+
+### Features
+
+* add a privacy notice (GDPR) and erase deleted guests for good ([#190](https://github.com/1red0/gather/issues/190)) ([aa14d11](https://github.com/1red0/gather/commit/aa14d11c3d1a4be909d9f1283b66aada90ed7b09b4d1006bc606b8674d1c5ea8))
+* give every wedding its own storage limit for receipts ([#186](https://github.com/1red0/gather/issues/186)) ([9802eb0](https://github.com/1red0/gather/commit/9802eb0384ceacc0fcbe8c07030d75b66c0f595d7a051a2b992c3013f5dd71f3))
+* invite people to a wedding with a one-time link ([#183](https://github.com/1red0/gather/issues/183)) ([af41624](https://github.com/1red0/gather/commit/af416248fbe56d41626a6995c4b4ce8bbd19ae011662837875824facb3b8bdb3))
+* limit how many weddings an account can own ([#191](https://github.com/1red0/gather/issues/191)) ([4827989](https://github.com/1red0/gather/commit/48279899f6e69dae5d0f5ac49e8e429cfc6754d877fcbcf98e82a9acfa7bae50))
+* monitor errors and speed in Grafana ([#188](https://github.com/1red0/gather/issues/188)) ([b546c77](https://github.com/1red0/gather/commit/b546c770a99f669ffc072191317371e7e0657961af86de11b0907305a78470ea))
+* show visits, browsers and page speed in Grafana ([#189](https://github.com/1red0/gather/issues/189)) ([b70044e](https://github.com/1red0/gather/commit/b70044ebe788e0de55304e3b46a9ecdf32709e338ae65f5ee2644a06da640ac7))
+* show weddings as cards and give all accounts a page of their own ([#182](https://github.com/1red0/gather/issues/182)) ([4c293bd](https://github.com/1red0/gather/commit/4c293bd8ee8a4003f6dd14833a94477de7f76374c40ac30d7d83255e8316c218))
+* sign in with Google and keep one account per email ([#184](https://github.com/1red0/gather/issues/184)) ([78d3be9](https://github.com/1red0/gather/commit/78d3be96de3b718d5807128af99b590ab9f42deedde9cbf83725bc8acecabc44))
+
 ## [1.24.0](https://github.com/1red0/gather/compare/v1.23.0...v1.24.0) (2026-12-26)
 
 
