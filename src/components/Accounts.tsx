@@ -6,11 +6,13 @@ import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
 import { foldText } from "@/lib/client/guest-search";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
+import { MAX_WEDDINGS_PER_ACCOUNT, type UsualWeddingLimit } from "@/lib/domain/wedding-limit";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { AccountAccessDialog } from "./AccountAccess";
 import { ActionsMenu } from "./ActionsMenu";
 import { Loading } from "./Loading";
+import { NumberDialog } from "./NumberDialog";
 import { PasswordDialog, PasswordNote } from "./MemberDialogs";
 import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
@@ -28,14 +30,20 @@ export function Accounts() {
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
-  const [asking, setAsking] = useState<{ about: "access" | "password" | "email" | "delete"; account: Account } | null>(null);
+  const [asking, setAsking] = useState<{ about: "access" | "password" | "email" | "limit" | "delete"; account: Account } | null>(null);
+  const [usualLimit, setUsualLimit] = useState<number | null>(null);
+  const [changingUsual, setChangingUsual] = useState(false);
   const [made, setMade] = useState<AccountPassword | null>(null);
 
   useEffect(() => {
     if (!isMaster) return;
     let cancelled = false;
-    api<Account[]>("/api/v1/accounts")
-      .then((loaded) => !cancelled && setAccounts(loaded))
+    Promise.all([api<Account[]>("/api/v1/accounts"), api<UsualWeddingLimit>("/api/v1/accounts/limit")])
+      .then(([loaded, { limit }]) => {
+        if (cancelled) return;
+        setAccounts(loaded);
+        setUsualLimit(limit);
+      })
       .catch((error) => !cancelled && showToast(tServer((error as Error).message), true));
     return () => {
       cancelled = true;
@@ -67,6 +75,36 @@ export function Accounts() {
     if (saved.master) reloadAccount();
   }
 
+  /** Offers to put a saved limit back. */
+  function limitSaved(undo: () => Promise<void>) {
+    const onClick = async () => {
+      try {
+        await undo();
+        showToast(t("Change undone."));
+      } catch (error) {
+        showToast(tServer((error as Error).message), true);
+      }
+    };
+    showToast(t("Limit of weddings changed."), false, { label: t("Undo"), onClick });
+  }
+
+  const putLimit = async (id: number, wedding_limit: number | null) => put(await api<Account>(`/api/v1/accounts/${id}`, { method: "PATCH", body: { wedding_limit } }));
+
+  /** Null goes back to the usual limit. */
+  async function saveLimit({ id, wedding_limit: before }: Account, limit: number | null) {
+    await putLimit(id, limit);
+    setAsking(null);
+    limitSaved(() => putLimit(id, before));
+  }
+
+  const putUsualLimit = async (limit: number) => setUsualLimit((await api<UsualWeddingLimit>("/api/v1/accounts/limit", { method: "PUT", body: { limit } })).limit);
+
+  async function saveUsualLimit(limit: number, before: number) {
+    await putUsualLimit(limit);
+    setChangingUsual(false);
+    limitSaved(() => putUsualLimit(before));
+  }
+
   const wanted = foldText(search);
   const shown = (accounts ?? []).filter(({ username: name, email, weddings }) => foldText([name, email ?? "", ...weddings.map((wedding) => wedding.name)].join(" ")).includes(wanted));
 
@@ -91,10 +129,14 @@ export function Accounts() {
           <h2>{t("Only for the master account")}</h2>
           <p>{t("The people in your own wedding are on the Members page.")}</p>
         </div>
-      ) : accounts === null ? (
+      ) : accounts === null || usualLimit === null ? (
         <Loading />
       ) : (
         <>
+          <div className="accounts-limit">
+            <p>{tn(usualLimit, "An account can have at most {n} wedding of its own, unless you give it another limit.", "An account can have at most {n} weddings of its own, unless you give it another limit.")}</p>
+            <button className="button button-secondary" type="button" onClick={() => setChangingUsual(true)}>{t("Change the usual limit")}</button>
+          </div>
           <div className="toolbar accounts-toolbar">
             <SearchBox label={t("Search accounts")} placeholder={t("Username, email or wedding")} value={search} onChange={setSearch} />
             <span className="accounts-count" role="status">{shown.length ? tn(shown.length, "{n} account", "{n} accounts") : t("No account matches the search.")}</span>
@@ -109,6 +151,9 @@ export function Accounts() {
                     {account.master && <span className="tag">{t("Master account")}</span>}
                     <small className="account-email">{account.email ?? t("No email")}{account.google && ` · ${t("Signs in with Google")}`}</small>
                     <small>{account.last_login_at === null ? t("Never signed in") : t("Last signed in: {when}", { when: formatDateTime(account.last_login_at) })}</small>
+                    {!account.master && (
+                      <small>{t("Weddings of their own: {n} of {limit}", { n: account.weddings.filter(({ owner }) => owner).length, limit: account.wedding_limit ?? usualLimit })}</small>
+                    )}
                     <PasswordNote expiresAt={account.temp_password_expires_at} />
                   </div>
                   {account.weddings.length ? (
@@ -130,6 +175,7 @@ export function Accounts() {
                         // With Google linked it is the Google account's.
                         ...(account.google ? [] : [{ label: account.email === null ? t("Add an email") : t("Change the email"), onClick: () => setAsking({ about: "email", account }) }]),
                         ...(account.master ? [] : [
+                          { label: t("Change the limit of weddings"), onClick: () => setAsking({ about: "limit", account }) },
                           { label: t("Make a new password"), onClick: () => setAsking({ about: "password", account }) },
                           { label: t("Delete the account"), danger: true, onClick: () => setAsking({ about: "delete", account }) },
                         ]),
@@ -153,6 +199,29 @@ export function Accounts() {
           action={t("Make a new password")}
           onConfirm={async () => showPassword(await api<AccountPassword>(`/api/v1/accounts/${asking.account.id}/password`, { method: "POST" }))}
           onClose={() => setAsking(null)}
+        />
+      )}
+      {asking?.about === "limit" && usualLimit !== null && (
+        <NumberDialog
+          title={t("Weddings of {name}", { name: asking.account.username })}
+          label={t("Weddings of their own, at most")}
+          hint={t("Leave it empty for the usual limit, now {n}. Weddings shared with them don't count. With a lower limit they keep the ones they have.", { n: usualLimit })}
+          before={asking.account.wedding_limit}
+          max={MAX_WEDDINGS_PER_ACCOUNT}
+          onSave={(limit) => saveLimit(asking.account, limit)}
+          onEmpty={() => saveLimit(asking.account, null)}
+          onClose={() => setAsking(null)}
+        />
+      )}
+      {changingUsual && usualLimit !== null && (
+        <NumberDialog
+          title={t("Usual limit of weddings")}
+          label={t("Weddings per account, at most")}
+          hint={t("For every account without a limit of its own. Nobody loses a wedding they have; you have no limit.")}
+          before={usualLimit}
+          max={MAX_WEDDINGS_PER_ACCOUNT}
+          onSave={(limit) => saveUsualLimit(limit, usualLimit)}
+          onClose={() => setChangingUsual(false)}
         />
       )}
       {asking?.about === "email" && <EmailDialog account={asking.account} onSaved={emailSaved} onClose={() => setAsking(null)} />}

@@ -8,6 +8,7 @@ import { daysUntil, formatDate } from "@/lib/client/format";
 import { foldText } from "@/lib/client/guest-search";
 import { showPalette } from "@/lib/client/theme";
 import { MB, type StorageOverview } from "@/lib/domain/storage";
+import type { OwnWeddingLimit } from "@/lib/domain/wedding-limit";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
 import { t, tn, tServer } from "@/lib/i18n";
 import { paletteColors } from "@/lib/palette";
@@ -38,6 +39,7 @@ export function Weddings() {
   const { username, isMaster, wedding: open, reloadAccount } = usePlanner();
   const [weddings, setWeddings] = useState<Wedding[] | null>(null);
   const [storage, setStorage] = useState<StorageOverview | null>(null);
+  const [ownLimit, setOwnLimit] = useState<OwnWeddingLimit | null>(null);
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
   const [asking, setAsking] = useState<{ about: "new" | "total" } | { about: "rename" | "storage" | "leave" | "delete"; wedding: Wedding } | null>(null);
@@ -46,6 +48,16 @@ export function Weddings() {
     let cancelled = false;
     api<Wedding[]>("/api/v1/weddings")
       .then((loaded) => !cancelled && setWeddings(loaded))
+      .catch((error) => !cancelled && showToast(tServer((error as Error).message), true));
+    return () => {
+      cancelled = true;
+    };
+  }, [showToast]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api<OwnWeddingLimit>("/api/v1/weddings/limit")
+      .then((loaded) => !cancelled && setOwnLimit(loaded))
       .catch((error) => !cancelled && showToast(tServer((error as Error).message), true));
     return () => {
       cancelled = true;
@@ -63,6 +75,9 @@ export function Weddings() {
       cancelled = true;
     };
   }, [isMaster, weddings?.length, showToast]);
+
+  /** Set once they own as many weddings as they may. */
+  const reached = ownLimit !== null && ownLimit.limit !== null && (weddings ?? []).filter(({ mine }) => mine).length >= ownLimit.limit ? ownLimit : null;
 
   const limitOf = (id: number) => Math.round((storage?.weddings.find((other) => other.id === id)?.limit ?? 0) / MB);
 
@@ -177,7 +192,8 @@ export function Weddings() {
           {list(t("All the others"), shown.filter((wedding) => !wedding.member), "other-weddings")}
         </div>
       )}
-      {asking?.about === "new" && <NewWeddingDialog onClose={() => setAsking(null)} />}
+      {asking?.about === "new" && reached && <LimitReachedDialog limit={reached} onClose={() => setAsking(null)} />}
+      {asking?.about === "new" && !reached && <NewWeddingDialog onClose={() => setAsking(null)} />}
       {asking?.about === "rename" && <NameDialog wedding={asking.wedding} title={t("Rename the wedding")} action={t("Save")} onSave={(name) => rename(asking.wedding, name)} onClose={() => setAsking(null)} />}
       {asking?.about === "storage" && storage && (
         <StorageLimitDialog
@@ -287,6 +303,31 @@ function useSaving(save: () => Promise<void>) {
     }
   }
   return { error, saving, submit };
+}
+
+/** In place of the form, so nobody fills it in to be refused. */
+function LimitReachedDialog({ limit: { limit, contact_email }, onClose }: { limit: OwnWeddingLimit; onClose: () => void }) {
+  return (
+    <SmallDialog title={t("New wedding")} onClose={onClose}>
+      {(close) => (
+        <div className="member-form">
+          <p className="page-description">{t("Your account has reached its limit of weddings ({n}). To make another, delete one or hand it over to one of its members.", { n: limit ?? 0 })}</p>
+          <p className="storage-more">
+            {contact_email ? (
+              <>
+                {t("Need more weddings? Write to")} <a href={`mailto:${contact_email}?subject=${encodeURIComponent(t("More weddings"))}`}>{contact_email}</a>
+              </>
+            ) : (
+              t("Need more weddings? Ask whoever runs the app.")
+            )}
+          </p>
+          <div className="link-dialog-actions">
+            <button className="button button-secondary" type="button" onClick={close}>{t("Close")}</button>
+          </div>
+        </div>
+      )}
+    </SmallDialog>
+  );
 }
 
 function NewWeddingDialog({ onClose }: { onClose: () => void }) {

@@ -14,6 +14,8 @@ export interface Account {
   last_login_at: number | null;
   /** While they haven't chosen a password of their own: when the temporary one stops working. */
   temp_password_expires_at: number | null;
+  /** How many weddings they may own; null for the usual limit (domain/wedding-limit.ts). */
+  wedding_limit: number | null;
   /** The weddings they are part of. */
   weddings: Array<{ id: number; name: string; role: UserRole; owner: boolean }>;
 }

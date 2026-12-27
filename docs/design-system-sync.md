@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798371061-dc96` |
+| Artifact version | `1798376483-98d0` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Weddings and InsightPanel: storage for receipts), on top of the invite links (PR 183, merged) |
-| App code it describes | branch `feature/storage-per-wedding` (`Storage.tsx`, `Weddings.tsx`, `Settings.tsx`) |
+| Direction | repo → artifact (Weddings: limit of weddings per account), on top of the privacy notice (PR 190) |
+| App code it describes | branch `feature/wedding-limit` (`Accounts.tsx`, `Weddings.tsx`, `NumberDialog.tsx`) |
 
 Update this table every time you sync, in either direction.
 

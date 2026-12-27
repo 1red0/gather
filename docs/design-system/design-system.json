@@ -451,8 +451,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-27T11:30:57Z",
-  "via": "GitHub · 1red0/gather (feature/storage-per-wedding)",
-  "note": "Weddings and InsightPanel: storage for receipts"
+  "at": "2026-12-27T13:01:18Z",
+  "via": "GitHub · 1red0/gather (feature/wedding-limit)",
+  "note": "Weddings: limit of weddings per account"
  }
 }

@@ -61,6 +61,12 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await expect(row).toContainText(`${username}@example.com`);
   await expectNoHorizontalScroll(page);
 
+  await expect(row).toContainText("0 din 3");
+  await pickAction(row, username, ro("Change the limit of weddings"));
+  await page.getByRole("dialog").getByLabel(ro("Weddings of their own, at most")).fill("1");
+  await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
+  await expect(row).toContainText("0 din 1");
+
   await pickAction(row, username, ro("Access to weddings"));
   const access = page.getByRole("dialog");
   await access.getByRole("combobox").first().selectOption("editor");
@@ -82,6 +88,18 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await other.locator('input[name="repeat_password"]').fill(OWN_PASSWORD);
   await other.locator('button[type="submit"]').click();
   await expect(other).toHaveURL(/\/dashboard$/);
+
+  // At their limit, "New wedding" says so instead of asking for a name.
+  const own = uniqueName(testInfo, "Limita");
+  const owned = (await (await other.request.post("/api/v1/weddings", { data: { name: own } })).json()) as { id: number };
+  await other.goto("/weddings");
+  await expect(other.getByRole("listitem", { name: own })).toBeVisible();
+  await expect(async () => {
+    await other.getByRole("button", { name: ro("New wedding") }).click({ timeout: 1000 });
+    await expect(other.getByRole("dialog")).toContainText("limita de nunți (1)", { timeout: 1000 });
+  }).toPass();
+  await expectNoHorizontalScroll(other);
+  await other.request.delete(`/api/v1/weddings/${owned.id}`, { data: { name: own } });
   await theirs.close();
 
   await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);

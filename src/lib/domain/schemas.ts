@@ -33,6 +33,7 @@ import {
   isCoupleType,
 } from "./enums";
 import { MAX_STORAGE_MB } from "./storage";
+import { MAX_WEDDINGS_PER_ACCOUNT } from "./wedding-limit";
 
 // ---------------------------------------------------------------------------
 // Shared field rules
@@ -108,6 +109,13 @@ export const accountAccessSchema = z.strictObject({ role: z.enum(USER_ROLES) });
 
 /** A new account in no wedding, made by the master account; the server makes its first password. */
 export const accountCreateSchema = z.strictObject({ username: z.string().max(256) });
+
+const weddingLimit = z.int().min(1).max(MAX_WEDDINGS_PER_ACCOUNT);
+/** How many weddings an account may own, unless it has a limit of its own. */
+export const weddingLimitSchema = z.strictObject({ limit: weddingLimit });
+
+/** What the master account changes about an account, one thing at a time; null removes the email, or brings the usual limit back. */
+export const accountUpdateSchema = z.union([z.strictObject({ email: z.string().max(1024).nullable() }), z.strictObject({ wedding_limit: weddingLimit.nullable() })]);
 
 const weddingName = requiredText.max(80);
 export const weddingCreateSchema = z.strictObject({ name: weddingName, date: optionalDate });

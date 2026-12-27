@@ -230,6 +230,8 @@ export interface UsersTable {
    * from before there were emails, until they add one.
    */
   email: ColumnType<string | null, string | null | undefined, string | null>;
+  /** How many weddings it may own; null for the usual limit (services/wedding-limit.ts). */
+  wedding_limit: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
 /** Accounts elsewhere that sign someone in here: at most one of each provider per user. */
@@ -402,7 +404,7 @@ export interface ExchangeRatesTable {
 /** What the master account sets for the whole app; a setting without a row has its usual value. */
 export interface AppSettingsTable {
   id: Generated<number>;
-  name: "storage_total_mb";
+  name: "storage_total_mb" | "weddings_per_account";
   value: number;
 }
 

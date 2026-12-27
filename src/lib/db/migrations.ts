@@ -1022,6 +1022,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("events").dropColumn("storage_limit_mb").execute();
       },
     },
+
+    // How many weddings an account may own, where the master account chose another number than the usual one.
+    "2026_12_27_wedding_limit": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("users").addColumn("wedding_limit", "integer").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("users").dropColumn("wedding_limit").execute();
+      },
+    },
   };
 }
 

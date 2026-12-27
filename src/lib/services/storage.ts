@@ -24,7 +24,7 @@ async function totalBytes(db: Executor): Promise<number> {
   return (chosen?.value ?? (Number(process.env.ATTACHMENTS_MAX_TOTAL_MB) || DEFAULT_TOTAL_MB)) * MB;
 }
 
-const contactEmail = () => process.env.SUPPORT_EMAIL?.trim() || null;
+export const contactEmail = () => process.env.SUPPORT_EMAIL?.trim() || null;
 
 const limitBytes = (limitMb: number | null) => (limitMb ?? DEFAULT_WEDDING_LIMIT_MB) * MB;
 

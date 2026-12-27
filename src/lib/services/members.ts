@@ -5,6 +5,8 @@ import type { DB } from "@/lib/db";
 import { EXISTING_ACCOUNT_MESSAGE, receiptsOf, type AddedMember, type Member, type MemberChange, type MemberPassword, type NewMember } from "@/lib/domain/members";
 import { HttpError } from "@/lib/errors";
 
+import { checkMayReceive } from "./wedding-limit";
+
 /*
  * Who has access to the wedding and what they may do in it, managed by its
  * admins. Accounts aren't planning data: their changes don't go into the
@@ -107,7 +109,8 @@ export async function updateMember(db: DB, id: number, change: MemberChange): Pr
 /**
  * Hands the wedding over to another member. The owner before stays an admin
  * and can leave; only the new owner can hand it back. When the owner's account
- * is gone, any admin says who comes next; the master account always may.
+ * is gone, any admin says who comes next; the master account always may, also
+ * past the limit of the member it goes to (wedding-limit.ts).
  */
 export async function handOver(db: DB, id: number): Promise<Member[]> {
   requireAdmin();
@@ -117,6 +120,7 @@ export async function handOver(db: DB, id: number): Promise<Member[]> {
     if (!master && next.created_by !== null && next.created_by !== userId) throw new HttpError(403, "Only the wedding's owner can hand it over");
     if (id === userId) throw new HttpError(409, "Choose someone else to hand the wedding over to");
     if (next.temp_password_expires_at !== null) throw new HttpError(409, "They have to sign in and choose their own password first");
+    await checkMayReceive(trx, id);
     await giveWedding(trx, currentEventId(), id);
   });
   return listMembers(db);
