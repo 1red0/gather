@@ -151,7 +151,7 @@ button.inv-postcard { cursor: pointer; }
 .inv-note > span { display: block; margin-bottom: .34em; }
 .inv-note > span > span { display: block; }
 .inv-address { position: absolute; left: 8%; right: 8%; bottom: 6%; white-space: nowrap; }
-.inv-address > span { display: block; height: calc(var(--W) * .1); display: flex; align-items: flex-end; border-bottom: 1px solid var(--invite-rule); }
+.inv-address > span { height: calc(var(--W) * .1); display: flex; align-items: flex-end; border-bottom: 1px solid var(--invite-rule); }
 
 /* On the form: something of the drawing along the card's top edge, which runs at 100/120 of the motif's height */
 .inv-motif { position: relative; z-index: 1; width: 100%; aspect-ratio: 420 / 120; margin-bottom: calc(100% * -20 / 420 - 8px); pointer-events: none; }

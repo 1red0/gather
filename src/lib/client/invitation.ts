@@ -65,8 +65,11 @@ export const handwrittenSize = (line: string, max: number, width: number): numbe
 
 /** "Roxana & Andrei" as three lines; anything else stays in one piece. */
 export function coupleLines(names: string): [first: string, and: string, second: string] | null {
-  const match = /^([^&+]+?)\s+(&|\+|și|si|and)\s+([^&+]+)$/i.exec(names.trim());
-  return match && [match[1], match[2], match[3]];
+  const words = names.trim().split(/\s+/);
+  const at = words.findIndex((word) => /^(&|\+|și|si|and)$/i.test(word));
+  const [first, second] = [words.slice(0, at).join(" "), words.slice(at + 1).join(" ")];
+  if (at < 1 || !second || /[&+]/.test(first + second)) return null;
+  return [first, words[at], second];
 }
 
 /** The guests one under the other: "Maria Pop", "& Ion Pop". */

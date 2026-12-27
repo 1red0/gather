@@ -379,7 +379,8 @@ export function Invitation({ card, still, onAnswer }: { card: Shown; still?: boo
 
   const View = opensOnTap(card.design) ? Closed : card.design.endsWith("postcard") ? Postcard : null;
   return (
-    <div ref={stage} className={`inv-stage ${script.variable} ${pen.variable}${still ? " inv-still" : ""}`} data-design={card.design} onClick={finish}>
+    // Only a shortcut for impatient taps: with a keyboard the button is there to press from the start.
+    <div ref={stage} role="presentation" className={`inv-stage ${script.variable} ${pen.variable}${still ? " inv-still" : ""}`} data-design={card.design} onClick={finish}>
       {ready && (View ? <View card={card} still={still} onAnswer={onAnswer} /> : <Opened card={card} start={0.3} still={still} onAnswer={onAnswer} />)}
     </div>
   );
