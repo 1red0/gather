@@ -19,7 +19,7 @@ import { formatRonIn, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { venueFees, type ExpenseReport, type GiftSummary, type PaymentReport } from "./expenses";
-import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE, SECTION_HEADING_SPACE, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
+import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE, SECTION_HEADING_SPACE, clean, createPdf, downloadPdfFile, loadPdfAssets, type PdfAssets, type PdfWriter } from "./pdf-kit";
 
 /** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
 interface Figures {
@@ -214,7 +214,9 @@ class BudgetLayout {
         const main = this.main(item.ron);
         w.text(main, x + 10, 14, { font: w.bold, top: w.y - 18 });
         const mainWidth = w.bold.widthOfTextAtSize(main, 14);
-        w.text(`≈ ${this.other(item.otherRon)}`, x + 10 + mainWidth + 8, 9.5, { color: COLORS.clay, top: w.y - 22.5 });
+        const other = `≈ ${this.other(item.otherRon)}`;
+        w.numberArt(index + column, x + width, width, mainWidth + 8 + w.regular.widthOfTextAtSize(other, 9.5));
+        w.text(other, x + 10 + mainWidth + 8, 9.5, { color: COLORS.clay, top: w.y - 22.5 });
         if (item.note) {
           const note = w.wrap(item.note, w.regular, 7, width - 20)[0];
           w.text(note, x + 10, 7, { color: COLORS.muted, top: w.y - 37 });
@@ -226,7 +228,7 @@ class BudgetLayout {
 }
 
 /** The PDF file's bytes. */
-export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts): Promise<Uint8Array> {
+export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfAssets): Promise<Uint8Array> {
   const { report, payments, gifts, inOther } = input;
   const money = (ron: number, otherRon: number): MoneyCell => ({ ron, otherRon });
   /** A figure read from both sets. */
@@ -392,6 +394,6 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfFonts)
 
 /** Builds the PDF and saves it through the browser's download. */
 export async function downloadExpensesPdf(input: ExpensesPdfInput): Promise<void> {
-  const bytes = await buildExpensesPdf(input, await loadPdfFonts());
+  const bytes = await buildExpensesPdf(input, await loadPdfAssets());
   downloadPdfFile(bytes, t("wedding-budget-{date}.pdf", { date: input.generatedOn }));
 }

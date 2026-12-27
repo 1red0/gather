@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798403374-753b` |
+| Artifact version | `1798406231-64fb` |
 | Synced on | 2026-12-27 |
-| Direction | repo → artifact (Looks: the plants the app is decorated with) |
-| App code it describes | branch `feature/vine-look` (`Look.tsx`, `Plants.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `plants.css`) |
+| Direction | repo → artifact (Looks: how each one decorates the PDFs) |
+| App code it describes | branch `feature/pdf-looks` (`pdf-look.ts`, `pdf-art.ts`, `pdf-kit.ts`) |
 
 Update this table every time you sync, in either direction.
 

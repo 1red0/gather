@@ -1,7 +1,50 @@
-/** Where the leaves of the app's plants grow (src/components/Plants.tsx): a leaf per seat, a wreath of yes answers, a stem per cost. */
+/**
+ * Where the leaves of the app's plants grow, on the screen (src/components/Plants.tsx,
+ * HeartLeaves.tsx) and in the PDFs (pdf-look.ts): a vine, a leaf per seat, a
+ * wreath of yes answers, a stem per cost.
+ */
+import { smoothLine, type Point } from "./invitation";
 
 /** A drawn leaf, 0 to 4; neighbours differ. */
 export const leafArt = (index: number): number => [0, 3, 1, 4, 2][index % 5];
+
+/** A bloom of the invitations by its number (bloom-13.webp is 13), or a heart. */
+export type Bloom = "heart" | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 13 | 14;
+
+export interface VineShape {
+  points: readonly Point[];
+  /** How many leaves. */
+  count: number;
+  /** The smallest and largest leaf. */
+  from?: number;
+  to?: number;
+  /** The part of the line that has leaves. */
+  share?: readonly [from: number, to: number];
+  blooms: ReadonlyArray<readonly [share: number, size: number, kind?: Bloom]>;
+}
+
+/** A piece of vine: leaves in turn on each side of a line, each by its foot, and blooms by their middle. */
+export function growVine({ points, count, from = 24, to = 40, share = [0, 1], blooms }: VineShape) {
+  const line = smoothLine(points);
+  return {
+    stem: line.d,
+    leaves: Array.from({ length: count }, (_, index) => {
+      const { x, y, angle } = line.at(share[0] + ((index + 0.5) / count) * (share[1] - share[0]));
+      const side = index % 2 ? 1 : -1;
+      return { art: leafArt(index * 2), x, y, height: from + ((index * 7) % 10) * ((to - from) / 9), turn: angle + side * (48 + ((index * 5) % 16)) };
+    }),
+    blooms: blooms.map(([at, size, kind = "heart"]) => ({ at, x: line.at(at).x, y: line.at(at).y, size, kind })),
+  };
+}
+
+/** Something just planted: a pot and its stem, in a box of 120 by 110. */
+export const POT = { pot: "M36,74H84L78,106H42ZM32,66H88V76H32Z", stem: "M60,66C58,52 62,44 60,34" };
+
+/** The heart-shaped leaf, 100 high: its foot at 0,0 and its tip above it. Drawn by hand as two lines. */
+export const HEART_LEAF = {
+  edge: "M0,-15C-3,8 -46,14 -51,-24C-55,-58 -19,-72 1,-101C16,-73 55,-57 51,-25C47,12 6,9 0,-15Z",
+  veins: "M0,-15C2,-42 -1,-70 1,-97M0,-17C-9,-3 -24,1 -38,-5M-14,-5C-19,-9 -28,-11 -37,-10M1,-17C10,-4 23,0 37,-6M14,-6C20,-10 28,-12 38,-11M0,-28C-15,-25 -32,-28 -46,-37M-17,-26C-24,-20 -34,-18 -45,-20M1,-30C16,-26 32,-30 46,-38M17,-27C25,-21 35,-19 46,-22M1,-45C-10,-46 -24,-52 -35,-61M-13,-47C-20,-44 -30,-44 -40,-48M1,-47C12,-48 24,-53 34,-62M14,-49C22,-46 30,-46 40,-50M1,-63C-6,-65 -13,-70 -19,-77M1,-65C7,-67 14,-72 19,-78M1,-78C-3,-80 -7,-83 -9,-87M1,-79C5,-81 8,-84 10,-88M0,-15L0,2",
+};
 
 /** Height of a stem that waves gently, in pixels from its middle, at a share of its length. */
 export const wave = (share: number, waves: number): number => Math.round(Math.sin(share * waves * 2 * Math.PI) * 30) / 10;

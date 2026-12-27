@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 
 import { smoothLine, type Point } from "@/lib/client/invitation";
-import { COST_WAVES, costLeaves, leafArt, onWreath, seatAt, seatLeaves, SEAT_WAVES, wave, wreath, WREATH, type Seat, type StemLeaf } from "@/lib/client/plants";
+import { COST_WAVES, costLeaves, growVine, leafArt, onWreath, POT, seatAt, seatLeaves, SEAT_WAVES, wave, wreath, WREATH, type Bloom, type Seat, type StemLeaf, type VineShape } from "@/lib/client/plants";
 import "./plants.css";
 
 /*
@@ -19,43 +19,20 @@ const Leaf = ({ art, left, top, height, turn, delay = 0 }: { art: number; left: 
   <span className={`plant-leaf leaf-${art}`} style={place({ left, top, "--h": `${height}px`, "--r": `${Math.round(turn)}deg`, "--d": `${Math.round(delay)}ms` })} />
 );
 
-/** A bloom of the invitations by its number (bloom-13.webp is 13), or a heart. */
-type Bloom = "heart" | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 13 | 14;
-
 const Flower = ({ kind = "heart", left, top, size, turn = -8, delay = 0 }: { kind?: Bloom; left: string; top: string; size: number; turn?: number; delay?: number }) => (
   <span className={`plant-bloom bloom-${kind}`} style={place({ left, top, "--h": `${size}px`, "--r": `${turn}deg`, "--d": `${Math.round(delay)}ms` })} />
 );
 
 const px = (value: number) => `${Math.round(value * 10) / 10}px`;
 
-/** A piece of vine of a fixed size: leaves in turn on each side of a line. */
-function Vine({ className, width, height, points, count, from = 24, to = 40, share = [0, 1], blooms }: {
-  className: string;
-  width: number;
-  height: number;
-  points: readonly Point[];
-  count: number;
-  /** The smallest and largest leaf. */
-  from?: number;
-  to?: number;
-  /** The part of the line that has leaves. */
-  share?: readonly [from: number, to: number];
-  blooms: ReadonlyArray<readonly [share: number, size: number, kind?: Bloom]>;
-}) {
-  const line = smoothLine(points);
+/** A piece of vine of a fixed size. */
+function Vine({ className, width, height, ...shape }: { className: string; width: number; height: number } & VineShape) {
+  const { stem, leaves, blooms } = growVine(shape);
   return (
     <div className={`plant ${className}`} style={{ width, height }} aria-hidden="true">
-      <svg viewBox={`0 0 ${width} ${height}`}><path className="plant-stem" d={line.d} /></svg>
-      {Array.from({ length: count }, (_, index) => {
-        const at = share[0] + ((index + 0.5) / count) * (share[1] - share[0]);
-        const { x, y, angle } = line.at(at);
-        const side = index % 2 ? 1 : -1;
-        return <Leaf key={index} art={leafArt(index * 2)} left={px(x)} top={px(y)} height={from + ((index * 7) % 10) * ((to - from) / 9)} turn={angle + side * (48 + ((index * 5) % 16))} />;
-      })}
-      {blooms.map(([at, size, kind]) => {
-        const { x, y } = line.at(at);
-        return <Flower key={at} kind={kind} left={px(x)} top={px(y)} size={size} />;
-      })}
+      <svg viewBox={`0 0 ${width} ${height}`}><path className="plant-stem" d={stem} /></svg>
+      {leaves.map(({ art, x, y, height: size, turn }, index) => <Leaf key={index} art={art} left={px(x)} top={px(y)} height={size} turn={turn} />)}
+      {blooms.map(({ at, x, y, size, kind }) => <Flower key={at} kind={kind} left={px(x)} top={px(y)} size={size} />)}
     </div>
   );
 }
@@ -191,8 +168,8 @@ export const NumberSprig = ({ kind }: { kind: number }) => (
 export const Seedling = () => (
   <div className="plant empty-art" style={{ width: 120, height: 110 }} aria-hidden="true">
     <svg viewBox="0 0 120 110">
-      <path className="plant-pot" d="M36,74H84L78,106H42ZM32,66H88V76H32Z" />
-      <path className="plant-stem" d="M60,66C58,52 62,44 60,34" />
+      <path className="plant-pot" d={POT.pot} />
+      <path className="plant-stem" d={POT.stem} />
     </svg>
     <Leaf art={0} left="60px" top="44px" height={34} turn={-38} />
     <Leaf art={1} left="60px" top="48px" height={30} turn={48} />

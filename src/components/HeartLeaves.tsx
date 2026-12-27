@@ -1,14 +1,11 @@
 import { smoothLine, type Point } from "@/lib/client/invitation";
+import { HEART_LEAF } from "@/lib/client/plants";
 
 /*
  * Heart-shaped leaves with their veins, in one ink that follows the wedding's
  * colours: very large and pale behind a page's title, small on the numbers.
- * Drawn by hand as two lines; decoration only, hidden from screen readers.
+ * Decoration only, hidden from screen readers.
  */
-
-/** One leaf, 100 high: its foot at 0,0 and its tip above it. */
-const EDGE = "M0,-15C-3,8 -46,14 -51,-24C-55,-58 -19,-72 1,-101C16,-73 55,-57 51,-25C47,12 6,9 0,-15Z";
-const VEINS = "M0,-15C2,-42 -1,-70 1,-97M0,-17C-9,-3 -24,1 -38,-5M-14,-5C-19,-9 -28,-11 -37,-10M1,-17C10,-4 23,0 37,-6M14,-6C20,-10 28,-12 38,-11M0,-28C-15,-25 -32,-28 -46,-37M-17,-26C-24,-20 -34,-18 -45,-20M1,-30C16,-26 32,-30 46,-38M17,-27C25,-21 35,-19 46,-22M1,-45C-10,-46 -24,-52 -35,-61M-13,-47C-20,-44 -30,-44 -40,-48M1,-47C12,-48 24,-53 34,-62M14,-49C22,-46 30,-46 40,-50M1,-63C-6,-65 -13,-70 -19,-77M1,-65C7,-67 14,-72 19,-78M1,-78C-3,-80 -7,-83 -9,-87M1,-79C5,-81 8,-84 10,-88M0,-15L0,2";
 
 interface HeartLeaf {
   x: number;
@@ -21,8 +18,8 @@ interface HeartLeaf {
 
 const Leaf = ({ x, y, height, turn, line = 1.4 }: HeartLeaf) => (
   <g transform={`translate(${x},${y}) rotate(${turn}) scale(${height / 100})`} strokeWidth={Math.round((line * 10000) / height) / 100}>
-    <path className="heart-leaf-edge" d={EDGE} />
-    <path className="heart-leaf-veins" d={VEINS} strokeWidth={Math.round((line * 7000) / height) / 100} />
+    <path className="heart-leaf-edge" d={HEART_LEAF.edge} />
+    <path className="heart-leaf-veins" d={HEART_LEAF.veins} strokeWidth={Math.round((line * 7000) / height) / 100} />
   </g>
 );
 

@@ -77,6 +77,6 @@ In light (green's values; the other palettes match them to within a tenth or so,
 
 ## Not synced
 
-- **Fonts:** none to copy. The UI uses system fonts; Pinyon Script and Square Peg (`src/components/invitation-art/`, SIL Open Font License) are only for the guests' invitations and, the first, for titles in the Save the Date look; the DejaVu Sans files in `public/fonts/` are only embedded in the PDF exports and are not part of the screen design.
+- **Fonts:** none to copy. The UI uses system fonts; Pinyon Script and Square Peg (`src/components/invitation-art/`, SIL Open Font License) are only for the guests' invitations and, the first, for titles in the Save the Date look, in the app and in the PDFs (`public/fonts/PinyonScript.ttf`); the DejaVu Sans files in `public/fonts/` are only embedded in the PDF exports and are not part of the screen design.
 - **Values not tokenised:** the motion values (durations, easings, keyframes), which this format has no family for; they are described above and kept literally in `bundle.css`.
 - **Components:** hand-written static previews from `src/app/globals.css` and the components named in each README; not built from the React code. Not included: the room plan (SVG editor), combobox, history list, RSVP page, filter panel, skeleton loaders, tab bar and mobile bar (described under Sidebar).

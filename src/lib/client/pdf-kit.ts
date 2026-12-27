@@ -10,13 +10,18 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 
 import { formatDate } from "@/lib/client/format";
-import { shownPalette } from "@/lib/client/theme";
+import { shownLook, shownPalette } from "@/lib/client/theme";
 import { currentLang, t } from "@/lib/i18n";
 import { paletteColors, type PaletteColor } from "@/lib/palette";
 
-export interface PdfFonts {
+import { PdfLook, type PdfArt } from "./pdf-look";
+
+/** The files a PDF is made with. */
+export interface PdfAssets {
   regular: ArrayBuffer | Uint8Array;
   bold: ArrayBuffer | Uint8Array;
+  /** The drawings of the wedding's look; without them the PDF is plain. */
+  art?: PdfArt;
 }
 
 // A4 in points.
@@ -48,6 +53,7 @@ export const COLORS = {
   get lime() { return paletteColor("lime"); },
   get clay() { return paletteColor("eyebrow"); },
   get coral() { return paletteColor("coral"); },
+  get plum() { return paletteColor("plum"); },
   get white() { return paletteColor("surface"); },
 };
 
@@ -86,8 +92,8 @@ export function wrapText(value: string, font: PDFFont, size: number, width: numb
   return lines;
 }
 
-/** A new A4 document with the app's fonts embedded (subset) and its metadata set. */
-export async function createPdf(title: string, fonts: PdfFonts) {
+/** A new A4 document with the app's fonts and the look's drawings embedded, and its metadata set. */
+export async function createPdf(title: string, fonts: PdfAssets) {
   const doc = await PDFDocument.create();
   doc.registerFontkit(fontkit);
   const regular = await doc.embedFont(fonts.regular, { subset: true });
@@ -96,7 +102,7 @@ export async function createPdf(title: string, fonts: PdfFonts) {
   doc.setCreator("Gather");
   doc.setProducer("Gather");
   doc.setLanguage(currentLang());
-  return new PdfWriter(doc, regular, bold);
+  return new PdfWriter(doc, regular, bold, fonts.art && (await PdfLook.embed(doc, fonts.art)));
 }
 
 /** Room on an empty page, between the top margin and the footer. */
@@ -124,6 +130,8 @@ export class PdfWriter {
     readonly doc: PDFDocument,
     readonly regular: PDFFont,
     readonly bold: PDFFont,
+    /** What the pages are decorated with, in the room the content leaves free. */
+    readonly look?: PdfLook,
   ) {
     this.newPage();
   }
@@ -131,6 +139,26 @@ export class PdfWriter {
   newPage() {
     this.page = this.doc.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
     this.y = PAGE_HEIGHT - MARGIN;
+    // Before the content, which is written over it.
+    this.look?.page(this.page, this.doc.getPageCount() === 1);
+  }
+
+  /** A title, where one of `size` in bold goes; larger and in script when the look has its own lettering. */
+  private title(value: string, size: number) {
+    const { script } = this.look ?? {};
+    if (!script) return this.text(value, MARGIN, size, { font: this.bold, color: COLORS.forest });
+    // A little higher, so its tails stay clear of the line below.
+    this.page.drawText(value, { x: MARGIN, y: this.y - size * 0.8, size: size * 1.4, font: script, color: COLORS.plum });
+  }
+
+  /** The small capitalised label above a title; a title in script stands alone, and needs its room. */
+  private eyebrow(value: string, size: number) {
+    if (!this.look?.script) this.text(value, MARGIN, size, { font: this.bold, color: COLORS.clay });
+  }
+
+  /** A small drawing at the right end of a number's box, unless the number (as wide as `used`) needs the room. */
+  numberArt(kind: number, right: number, width: number, used: number) {
+    if (used + 46 <= width) this.look?.number(this.page, kind, right, this.y);
   }
 
   /** Nothing has been drawn on this page yet. */
@@ -187,16 +215,16 @@ export class PdfWriter {
     if (options.samePage) {
       this.ensure(90);
       if (!this.atPageTop) this.y -= 10;
-      this.text(eyebrow, MARGIN, 7.5, { font: this.bold, color: COLORS.clay });
+      this.eyebrow(eyebrow, 7.5);
       this.y -= 12;
-      this.text(title, MARGIN, 14, { font: this.bold, color: COLORS.forest });
+      this.title(title, 14);
       this.y -= 22;
       return;
     }
     if (!this.atPageTop) this.newPage();
-    this.text(eyebrow, MARGIN, 8, { font: this.bold, color: COLORS.clay });
+    this.eyebrow(eyebrow, 8);
     this.y -= 14;
-    this.text(title, MARGIN, 20, { font: this.bold, color: COLORS.forest });
+    this.title(title, 20);
     this.y -= 28;
     this.rule(1.5, COLORS.forest);
     this.y -= 14;
@@ -215,9 +243,12 @@ export class PdfWriter {
   /** "GATHER" and the date, the document's title, then a few lines under it. */
   titleBlock(title: string, generatedOn: string, lines: Array<{ text: string; size?: number; strong?: boolean }> = []) {
     this.text("GATHER", MARGIN, 8, { font: this.bold, color: COLORS.leaf });
-    this.textRight(t("Generated on {date}", { date: formatDate(generatedOn) }), PAGE_WIDTH - MARGIN, 8, { color: COLORS.muted });
+    const made = t("Generated on {date}", { date: formatDate(generatedOn) });
+    // The corner is the drawing's when there is one.
+    if (this.look) this.text(made, MARGIN + this.bold.widthOfTextAtSize("GATHER", 8) + 10, 8, { color: COLORS.muted });
+    else this.textRight(made, PAGE_WIDTH - MARGIN, 8, { color: COLORS.muted });
     this.y -= 16;
-    this.text(title, MARGIN, 24, { font: this.bold, color: COLORS.forest });
+    this.title(title, 24);
     this.y -= 32;
     for (const line of lines) {
       this.paragraph(line.text, line.size ?? 8, line.strong ? COLORS.ink : COLORS.muted);
@@ -242,8 +273,10 @@ export class PdfWriter {
       const x = MARGIN + index * (width + gap);
       this.page.drawRectangle({ x, y: this.y - height, width, height, color: COLORS.soft, borderColor: COLORS.line, borderWidth: 0.5 });
       const label = this.wrap(item.label, this.regular, 8, width - 20)[0];
+      const value = this.wrap(item.value, this.bold, 15, width - 20)[0];
+      this.numberArt(index, x + width, width, this.bold.widthOfTextAtSize(value, 15));
       this.text(label, x + 10, 8, { color: COLORS.muted, top: this.y - 8 });
-      this.text(this.wrap(item.value, this.bold, 15, width - 20)[0], x + 10, 15, { font: this.bold, top: this.y - 21 });
+      this.text(value, x + 10, 15, { font: this.bold, top: this.y - 21 });
       if (item.note) this.text(this.wrap(item.note, this.regular, 7, width - 20)[0], x + 10, 7, { color: COLORS.muted, top: this.y - 39 });
     });
     this.y -= height + gap;
@@ -262,10 +295,10 @@ export class PdfWriter {
   }
 }
 
-let fontCache: Promise<PdfFonts> | null = null;
+let fontCache: Promise<PdfAssets> | null = null;
 
 /** The DejaVu fonts from public/fonts, fetched once. */
-export function loadPdfFonts(): Promise<PdfFonts> {
+function loadFonts(): Promise<PdfAssets> {
   const load = async (name: string) => {
     const response = await fetch(`/fonts/${name}`);
     if (!response.ok) throw new Error(`Font ${name} could not be loaded (${response.status})`);
@@ -278,6 +311,14 @@ export function loadPdfFonts(): Promise<PdfFonts> {
       throw error;
     });
   return fontCache;
+}
+
+/** The fonts, and the drawings of the look this browser shows. */
+export async function loadPdfAssets(): Promise<PdfAssets> {
+  const { loadPdfArt } = await import("./pdf-art");
+  // Without the drawings (a lost connection, say) a plain PDF is still better than none.
+  const [fonts, art] = await Promise.all([loadFonts(), loadPdfArt(shownLook()).catch(() => undefined)]);
+  return { ...fonts, art };
 }
 
 /** Saves PDF bytes through the browser's download. */
