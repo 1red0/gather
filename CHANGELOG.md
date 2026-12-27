@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.1.1](https://github.com/1red0/gather/compare/v2.1.0...v2.1.1) (2026-12-27)
+
+
+### Bug fixes
+
+* stop leaving pages mostly empty in the children PDF ([#199](https://github.com/1red0/gather/issues/199)) ([89786da](https://github.com/1red0/gather/commit/89786da51faaa9eb228fe17f66b38b0b5c8734bf61c2f602e327ea36227bd3d6))
+
 ## [2.1.0](https://github.com/1red0/gather/compare/v2.0.0...v2.1.0) (2026-12-27)
 
 
