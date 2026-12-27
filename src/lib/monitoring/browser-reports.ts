@@ -86,6 +86,8 @@ function faroPayload(request: Request, { visit, page, view, vitals = [], load, e
 
   return {
     meta: {
+      // Grafana refuses data without it: the SDK version whose format this is.
+      sdk: { name: "gather", version: "2.18.0" },
       app: { name: "gather-web", version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV },
       session: { id: visit },
       page: { id: routePattern(page), url: address(page) },

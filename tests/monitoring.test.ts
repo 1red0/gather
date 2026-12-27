@@ -176,7 +176,7 @@ describe("browser reports", () => {
     expect(sent[0].init.headers).toEqual({ "Content-Type": "application/json", "x-faro-session-id": VISIT });
     const page = "http://test.local/rsvp/:id";
     expect(JSON.parse(String(sent[0].init.body))).toMatchObject({
-      meta: { app: { name: "gather-web" }, session: { id: VISIT }, page: { id: "/rsvp/:id", url: page }, browser: { name: "Mobile Safari", version: "18", os: "iOS", mobile: true } },
+      meta: { sdk: { version: "2.18.0" }, app: { name: "gather-web" }, session: { id: VISIT }, page: { id: "/rsvp/:id", url: page }, browser: { name: "Mobile Safari", version: "18", os: "iOS", mobile: true } },
       events: [
         { name: "faro.navigation", attributes: { fromUrl: "http://test.local/invite/:id", toUrl: page } },
         { name: "faro.performance.navigation", attributes: { name: page, type: "navigate", pageLoadTime: "400" } },
