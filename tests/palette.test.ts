@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { COLORS, hex } from "@/lib/client/pdf-kit";
 import { shownPalette } from "@/lib/client/theme";
-import { loadPalette, pickPalette } from "@/lib/client/wedding-palette";
+import { loadPalette, pickPalette } from "@/lib/client/wedding-appearance";
 import { createDb, migrateToLatest } from "@/lib/db";
 import { paletteColors } from "@/lib/palette";
 import { getPalette, savePalette } from "@/lib/services/event";

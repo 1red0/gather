@@ -11,7 +11,7 @@ import { HttpError } from "@/lib/errors";
 import { getFileStore, hasFileStore } from "@/lib/file-store";
 import { reportError } from "@/lib/monitoring";
 
-import { getPalette, writeEventDetails } from "./event";
+import { getAppearance, writeEventDetails } from "./event";
 import { everyCopy, weddingFolder } from "./wedding-files";
 import { checkMayMake } from "./wedding-limit";
 
@@ -73,7 +73,7 @@ async function findWedding(db: Executor, id: number): Promise<Wedding> {
 /** Opens a wedding in this browser. The caller checks that the person may. */
 export const opened = async (db: DB, id: number): Promise<OpenedWedding> => {
   await openInSession(db, id);
-  return { id, palette: await runAs({ ...currentActor(), eventId: id }, () => getPalette(db)) };
+  return { id, ...(await runAs({ ...currentActor(), eventId: id }, () => getAppearance(db))) };
 };
 
 /** Opens one of listWeddings() in this browser. */

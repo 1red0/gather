@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
 import Link from "next/link";
 
@@ -16,6 +16,7 @@ import { t, tn } from "@/lib/i18n";
 
 import { longDate, PlaceIcon, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
+import { CostShare, NumberArt } from "./Look";
 import { rateNote, usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { FilesBadge } from "./Attachments";
@@ -23,8 +24,6 @@ import { useAttachments } from "./useAttachments";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
-
-const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProperties;
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
 function ExportPdfButton({ data }: { data: PlannerData | null }) {
@@ -148,16 +147,19 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           <span>{t("Paid so far")}</span>
           <strong>{formatMoney(payments.totalPaid)}</strong>
           <small>{t("Deposits and payments entered on vendors")}</small>
+          <NumberArt kind={0} />
         </article>
         <article className="metric-card metric-coral">
           <span>{t("Still to pay")}</span>
           <strong>{formatMoney(payments.totalRemaining)}</strong>
           <small>{t("Priced items only")}</small>
+          <NumberArt kind={1} />
         </article>
         <article className="metric-card metric-gold">
           <span>{t("Gifts received")}</span>
           <strong>{formatMoney(gifts.total)}</strong>
           <small>{tn(gifts.givers, "{n} guest with a gift recorded", "{n} guests with a gift recorded")}</small>
+          <NumberArt kind={2} />
         </article>
         <article className={`metric-card ${gifts.balance >= 0 ? "metric-green" : ""}`}>
           <span>{t("Gifts minus costs")}</span>
@@ -165,6 +167,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           <small>
             {gifts.costPerGuest == null ? t("No confirmed guests yet") : t("{amount} per confirmed guest", { amount: formatMoney(gifts.costPerGuest) })}
           </small>
+          <NumberArt kind={3} />
         </article>
       </div>
 
@@ -243,10 +246,10 @@ function ExpensesContent({ data }: { data: PlannerData }) {
             </div>
           </div>
           <div className="expense-breakdown">
-            {report.categories.map((category) => (
+            {report.categories.map((category, index) => (
               <div className="expense-category" key={category.name}>
                 <div className="cost-label"><span><NavIcon name={CATEGORY_ICON[category.name]} />{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
-                <div className="cost-track"><span style={bar((category.amount / maxAmount) * 100)} /></div>
+                <CostShare percent={(category.amount / maxAmount) * 100} kind={index} />
               </div>
             ))}
           </div>

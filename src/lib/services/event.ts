@@ -3,7 +3,7 @@ import type { Insertable, Kysely } from "kysely";
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { EventDetailsTable } from "@/lib/db/types";
-import { MAX_COUPLE_NAMES, type Ceremony, type InvitationDesign, type Palette, type VenueType } from "@/lib/domain/enums";
+import { DEFAULT_LOOK, MAX_COUPLE_NAMES, type Ceremony, type InvitationDesign, type Look, type Palette, type VenueType } from "@/lib/domain/enums";
 import type { EventDetailsInput, InvitationInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/http";
 
@@ -155,6 +155,22 @@ async function changeRow(trx: Executor, values: Partial<Insertable<EventDetailsT
 export async function savePalette(db: DB, palette: Palette): Promise<{ palette: Palette; change_id: number | null }> {
   const change_id = await db.transaction().execute((trx) => changeRow(trx, { palette }, `Changed the wedding colours to ${palette}`));
   return { palette, change_id };
+}
+
+/** How the app is decorated for this wedding. */
+export async function getLook(db: Executor): Promise<Look> {
+  return (await findRow(db))?.look ?? DEFAULT_LOOK;
+}
+
+/** What a page needs to look like this wedding's from its first paint. */
+export async function getAppearance(db: Executor): Promise<{ palette: Palette; look: Look }> {
+  const row = await findRow(db);
+  return { palette: row?.palette ?? "green", look: row?.look ?? DEFAULT_LOOK };
+}
+
+export async function saveLook(db: DB, look: Look): Promise<{ look: Look; change_id: number | null }> {
+  const change_id = await db.transaction().execute((trx) => changeRow(trx, { look }, `Changed the app's look to ${look}`));
+  return { look, change_id };
 }
 
 /** What a guest's link opens with: the drawing, and the words the couple put on it. */

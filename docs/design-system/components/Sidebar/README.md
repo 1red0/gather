@@ -8,4 +8,6 @@ The 252px `sidebar` column (forest in light) on desktop: the brand (a lime disc 
 - For someone in several weddings, the phone bar shows the open one's name in 12px under the page title.
 - At 1180px and below it becomes a slide-in menu behind a 58px `sidebar` bar; at 860px and below a frosted bottom tab bar carries the five most used pages, the active icon in a lime pill.
 
+- The look (see Looks) may add a vine along its right edge and a heart on the current link, or faint leaves on its ground.
+
 Source: `src/components/PlannerShell.tsx`.

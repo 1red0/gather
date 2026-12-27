@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
@@ -14,20 +14,20 @@ import { t, tn } from "@/lib/i18n";
 
 import { longDate, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
+import { CostShare, NumberArt, TableFill, YesShare } from "./Look";
 import { MenuIcon } from "./MenuIcon";
 import { usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
 
-const bar = (percent: number) => ({ "--bar-width": `${percent}%` }) as CSSProperties;
-
-function Metric({ label, value, detail, accent = "" }: { label: string; value: number; detail: string; accent?: string }) {
+function Metric({ label, value, detail, art, accent = "" }: { label: string; value: number; detail: string; art: number; accent?: string }) {
   return (
     <article className={`metric-card ${accent}`}>
       <span>{label}</span>
       <strong>{value}</strong>
       <small>{detail}</small>
+      <NumberArt kind={art} />
     </article>
   );
 }
@@ -76,20 +76,20 @@ function DashboardContent({ data }: { data: PlannerData }) {
   return (
     <>
       <div className="metric-grid">
-        <Metric label={t("Guests")} value={everyone.total} detail={describePeople(everyone)} />
-        <Metric
+        <Metric art={0} label={t("Guests")} value={everyone.total} detail={describePeople(everyone)} />
+        <Metric art={1}
           label={t("RSVP yes")}
           value={coming.total}
           detail={`${describePeople(coming)} · ${t("{n} awaiting a reply", { n: notReplied.total })}`}
           accent="metric-green"
         />
-        <Metric
+        <Metric art={2}
           label={t("Seat capacity")}
           value={totalCapacity}
           detail={tn(seatsFor(assigned), "{n} seat assigned at tables", "{n} seats assigned at tables")}
           accent="metric-gold"
         />
-        <Metric
+        <Metric art={3}
           label={t("Needs a table")}
           value={needsTable.length}
           detail={t("Confirmed guests without a valid table")}
@@ -150,7 +150,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
                       <strong>{tableTitle(table)}</strong>
                       <span>{t("{available} available · {seated} / {capacity} assigned", { available, seated, capacity })}</span>
                     </div>
-                    <div className="seat-track"><span style={bar(capacity ? Math.min(100, (seated / capacity) * 100) : 0)} /></div>
+                    <TableFill capacity={capacity} taken={seated} />
                   </div>
                 );
               })}
@@ -173,8 +173,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
             </div>
             <Link href="/guests">{t("View guests")}</Link>
           </div>
-          <div className="mix-summary"><span>{t("Yes responses")}</span><strong>{Math.round(yesShare)}%</strong></div>
-          <div className="mix-track"><span style={bar(yesShare)} /></div>
+          <YesShare percent={yesShare} />
           <div className="mix-list">
             {([["Yes", coming], ["No", notComing], ["Awaiting reply", notReplied]] as const).map(([label, people]) => (
               <div className="mix-row" key={label}>
@@ -228,10 +227,10 @@ function DashboardContent({ data }: { data: PlannerData }) {
             </small>
           </div>
           <div className="cost-list">
-            {report.categories.map((category) => (
+            {report.categories.map((category, index) => (
               <div className="cost-row" key={category.name}>
                 <div className="cost-label"><span><NavIcon name={CATEGORY_ICON[category.name]} />{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
-                <div className="cost-track"><span style={bar((category.amount / maxCost) * 100)} /></div>
+                <CostShare percent={(category.amount / maxCost) * 100} kind={index} />
               </div>
             ))}
           </div>

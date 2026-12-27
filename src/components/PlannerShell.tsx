@@ -6,13 +6,14 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { api, showsWedding } from "@/lib/client/api";
 import { resource, type ResourceKey } from "@/lib/client/resources";
-import { loadPalette } from "@/lib/client/wedding-palette";
+import { loadAppearance } from "@/lib/client/wedding-appearance";
 import type { ReceiptAccess, UserRole } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
 
 import { CurrencySwitch } from "./CurrencySwitch";
 import { IconLibrary, NavIcon } from "./Icons";
 import { QuickSwitches } from "./QuickSwitches";
+import { MenuDecor, PageDecor } from "./Look";
 import { PlannerProvider } from "./PlannerContext";
 import { ToastProvider } from "./Toast";
 
@@ -129,9 +130,9 @@ export function PlannerShell({ children }: { children: ReactNode }) {
     if (lost) router.replace("/weddings");
   }, [lost, router]);
 
-  // This browser shows the colours it saw last; get the wedding's current ones.
+  // This browser shows the colours and the look it saw last; get the wedding's current ones.
   useEffect(() => {
-    loadPalette().catch(() => {});
+    loadAppearance().catch(() => {});
   }, []);
 
   // Tab title in the current language.
@@ -230,8 +231,13 @@ export function PlannerShell({ children }: { children: ReactNode }) {
             </div>
           </aside>
 
+          <MenuDecor />
+
           {/* The key replays the short fade-in on every page change. */}
-          <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>{children}</main>
+          <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>
+            <PageDecor />
+            {children}
+          </main>
 
           {/* Phones: the pages used most, a thumb away; "More" opens the full menu. */}
           {!noWedding && (

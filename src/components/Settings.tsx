@@ -3,15 +3,15 @@
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 
 import { api } from "@/lib/client/api";
-import { shownPalette } from "@/lib/client/theme";
+import { shownLook, shownPalette } from "@/lib/client/theme";
 import { undoChange } from "@/lib/client/undo";
-import { loadPalette, pickPalette } from "@/lib/client/wedding-palette";
-import type { Palette } from "@/lib/domain/enums";
+import { loadLook, loadPalette, pickLook, pickPalette } from "@/lib/client/wedding-appearance";
 import { t, tServer } from "@/lib/i18n";
 
 import { DeleteAccount } from "./DeleteAccount";
 import { ConfirmWithGoogleButton, GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { InvitationSettings } from "./InvitationSettings";
+import { LookPicker } from "./LookPicker";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PrivacyLink } from "./PrivacyLink";
@@ -56,6 +56,7 @@ export function Settings() {
       </div>
       <Appearance />
       {canEdit && <WeddingColours />}
+      {canEdit && <AppLook />}
       {canEdit && wedding && <InvitationSettings key={wedding.id} />}
       {isAdmin && wedding && <WeddingStoragePanel />}
       {username !== null && <Username username={username} />}
@@ -83,16 +84,16 @@ function Appearance() {
   );
 }
 
-/** The wedding's palette, the same for everyone: applied at once, with Undo. */
-function WeddingColours() {
+/** Saves a choice that shows at once for the whole wedding, and offers Undo. */
+function useSharedPick<T>(shown: () => T, save: (choice: T) => Promise<number | null>, reload: () => Promise<void>, changed: string) {
   const showToast = useToast();
 
-  async function pick(palette: Palette) {
-    if (palette === shownPalette()) return;
+  async function pick(choice: T) {
+    if (choice === shown()) return;
     try {
-      const changeId = await pickPalette(palette);
+      const changeId = await save(choice);
       if (changeId === null) return;
-      showToast(t("Wedding colours changed."), false, { label: t("Undo"), onClick: () => undo(changeId) });
+      showToast(changed, false, { label: t("Undo"), onClick: () => undo(changeId) });
     } catch (error) {
       showToast(tServer((error as Error).message), true);
     }
@@ -101,13 +102,19 @@ function WeddingColours() {
   async function undo(changeId: number) {
     try {
       await undoChange(changeId);
-      await loadPalette();
+      await reload();
       showToast(t("Change undone."));
     } catch (error) {
       showToast(tServer((error as Error).message), true);
     }
   }
 
+  return pick;
+}
+
+/** The wedding's palette, the same for everyone. */
+function WeddingColours() {
+  const pick = useSharedPick(shownPalette, pickPalette, loadPalette, t("Wedding colours changed."));
   return (
     <section className="insight-panel settings-panel" aria-labelledby="wedding-colours-title">
       <div className="panel-heading">
@@ -115,6 +122,20 @@ function WeddingColours() {
       </div>
       <PalettePicker labelledBy="wedding-colours-title" onPick={pick} />
       <small className="field-hint">{t("Everyone sees them: in the app, on your guests' invitations and in the PDFs.")}</small>
+    </section>
+  );
+}
+
+/** The plants the app is decorated with, the same for everyone in the wedding. */
+function AppLook() {
+  const pick = useSharedPick(shownLook, pickLook, loadLook, t("The app's look was changed."));
+  return (
+    <section className="insight-panel settings-panel" aria-labelledby="app-look-title">
+      <div className="panel-heading">
+        <h2 id="app-look-title">{t("The app's look")}</h2>
+      </div>
+      <LookPicker labelledBy="app-look-title" onPick={pick} />
+      <small className="field-hint">{t("Everyone in this wedding sees it. Your guests' invitation has its own drawing.")}</small>
     </section>
   );
 }

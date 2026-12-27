@@ -26,6 +26,9 @@ const darkEnd = css.indexOf("\n}", darkStart);
 /** Everything a screen uses: not the token blocks (the palettes' stand between :root and dark), nor paper printing (always black on white). */
 const rules = (css.slice(0, rootStart) + css.slice(darkEnd)).replace(/@media print \{[\s\S]*?\n\}/, "");
 
+/** The app's plants: vines, and numbers that grow. */
+const plants = withoutComments(read("src/components/plants.css"));
+
 /** The RSVP invitations' own stylesheet; its #000 and #fff are masks (what shows and what doesn't), not colours. */
 const invitation = withoutComments(read("src/components/invitation.css")).replace(/(?:\bmask: |stroke: #fff)[^;]*;/g, "");
 
@@ -80,7 +83,7 @@ function contrast(one: string, other: string): number {
 
 describe("colour tokens", () => {
   it("are the only colours in the stylesheet", () => {
-    const found = [HEX, FUNCTION, NAMED].flatMap((pattern) => `${rules}${invitation}`.match(pattern) ?? []);
+    const found = [HEX, FUNCTION, NAMED].flatMap((pattern) => `${rules}${invitation}${plants}`.match(pattern) ?? []);
     expect(found, "use a token from the top of globals.css, or add one there and to tokens.json").toEqual([]);
   });
 
@@ -98,7 +101,10 @@ describe("colour tokens", () => {
     // Set by the invitation's drawings on each piece, or by its own stylesheet.
     for (const name of ["d", "t", "r", "in", "hat", "sway", "size", "wash-art", "font-script", "font-pen"]) defined.add(name);
     for (const match of invitation.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
-    const missing = [...`${css}${invitation}`.matchAll(/var\(--([\w-]+)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
+    // Set by the plants on each leaf, or by their own stylesheet.
+    defined.add("h");
+    for (const match of plants.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
+    const missing = [...`${css}${invitation}${plants}`.matchAll(/var\(--([\w-]+)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
     expect(missing).toEqual([]);
   });
 
@@ -111,7 +117,7 @@ describe("colour tokens", () => {
   });
 
   it("that carry a meaning stay the same in every palette", () => {
-    const fixed = /^(?:danger|over-line|warning|tint|sent|replied|menu|table-(?:red|blue)|coral|gold|invite|room-(?:clash|can-seat|drop))/;
+    const fixed = /^(?:danger|over-line|warning|tint|sent|replied|menu|table-(?:red|blue)|coral|gold|invite|plum|room-(?:clash|can-seat|drop))/;
     for (const { palette, mode } of THEMES) {
       const page = shown(palette, mode);
       const green = shown("green", mode);
@@ -146,6 +152,8 @@ describe("colour tokens", () => {
       ["sidebar-heading", "sidebar"],
       ["forest", "lime"],
       ["invite-plum", "invite-paper"],
+      ["plum", "surface"],
+      ["plum", "paper"],
       ["invite-text", "invite-paper"],
       ["invite-text", "invite-desk"],
       ["invite-pen", "invite-card"],

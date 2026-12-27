@@ -82,7 +82,7 @@ export default defineConfig({
       testIgnore: RUN_LAST,
       use: { ...devices["iPhone 15"], storageState: STORAGE_STATE },
     },
-    // Tests that change the shared mock wedding (the wedding party table, its colours)
+    // Tests that change the shared mock wedding (the wedding party table, its colours and look)
     // run once the others are done, so they don't pull it from under them: as
     // the seed's teardown, which runs after every project that needs the seed.
     // (A project that depended on both browsers instead tied every test to one

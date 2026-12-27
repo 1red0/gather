@@ -11,6 +11,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { NavIcon } from "./Icons";
+import { EmptyArt, TableSeats } from "./Look";
 import { useCanEdit } from "./PlannerContext";
 import { RecordEditor } from "./RecordEditor";
 import { RoomPlan } from "./RoomPlan";
@@ -252,6 +253,7 @@ export function Seating() {
         <Loading variant="cards" rows={3} />
       ) : tables.length === 0 ? (
         <div className="empty-state list-frame">
+          <EmptyArt />
           <h2>{t("No tables yet")}</h2>
           <p>{t("Add tables first, then seat your guests here.")}</p>
         </div>
@@ -353,11 +355,7 @@ export function Seating() {
                         </strong>
                         <span className="chevron" aria-hidden="true" />
                       </button>
-                      <div className="seat-dots" aria-hidden="true">
-                        {Array.from({ length: Math.max(capacity, taken) }, (_, index) => (
-                          <span key={index} className={index < taken ? (index >= capacity ? "is-over" : "is-taken") : undefined} />
-                        ))}
-                      </div>
+                      <TableSeats capacity={capacity} taken={taken} />
                       <div className="party-list">
                         {seatedParties.map((party) => (
                           <PartyChip key={party.key} party={party} selected={selected?.key === party.key} onSelect={select} readOnly={!canEdit} />

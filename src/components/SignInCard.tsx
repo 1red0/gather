@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
 
 import { GoogleButton } from "./GoogleSignIn";
+import { CardDecor, SignInDecor } from "./Look";
 import { PrivacyLink } from "./PrivacyLink";
 import { QuickSwitches } from "./QuickSwitches";
 import { useHydrated } from "./useHydrated";
@@ -26,10 +27,12 @@ export function SignInCard({ eyebrow, title, description, onSubmit, error, busy,
   const hydrated = useHydrated();
   return (
     <main className="login-page">
+      <SignInDecor />
       {/* Until the page's script runs, the browser would send the form by
           itself, putting the password in the address: the button waits, and
           method="post" keeps it out of the address even then. */}
       <form className="login-card" method="post" onSubmit={onSubmit}>
+        <CardDecor />
         <QuickSwitches className="card-switches" />
         <div className="brand login-brand">
           <span className="brand-mark" aria-hidden="true">G</span>

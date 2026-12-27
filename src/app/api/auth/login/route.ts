@@ -7,8 +7,9 @@ import { authenticate, countEvents } from "@/lib/auth/users";
 import { actorFor, createSession, getSessionUser, setSessionCookie } from "@/lib/auth/session";
 import { runAs } from "@/lib/audit";
 import { getDb } from "@/lib/db";
+import { DEFAULT_LOOK } from "@/lib/domain/enums";
 import { HttpError, readJson, respond } from "@/lib/http";
-import { getPalette } from "@/lib/services/event";
+import { getAppearance } from "@/lib/services/event";
 
 const loginSchema = z.strictObject({
   username: z.string().max(256),
@@ -43,9 +44,9 @@ export function POST(request: Request) {
       const { token, expiresAt } = await createSession(db, user.id);
       const member = (await getSessionUser(db, token))!;
       await setSessionCookie(token, expiresAt);
-      // The wedding's colours come along, so the first page after signing in already has them.
-      const palette = member.event ? await runAs(actorFor(member), () => getPalette(db)) : "green";
-      return { ...user, role: member.event?.role ?? "viewer", palette, weddings: await countEvents(db, user.id, member.master) };
+      // The wedding's colours and look come along, so the first page after signing in already has them.
+      const appearance = member.event ? await runAs(actorFor(member), () => getAppearance(db)) : { palette: "green", look: DEFAULT_LOOK };
+      return { ...user, role: member.event?.role ?? "viewer", ...appearance, weddings: await countEvents(db, user.id, member.master) };
     },
     { public: true },
   );

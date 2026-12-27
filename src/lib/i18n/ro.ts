@@ -183,6 +183,16 @@ export const ro: Record<string, string> = {
   Red: "Roșu",
   Orange: "Portocaliu",
   "Wedding colours changed.": "Culorile nunții au fost schimbate.",
+  "The app's look": "Decorul aplicației",
+  "Everyone in this wedding sees it. Your guests' invitation has its own drawing.":
+    "Îl vede toată lumea din această nuntă. Invitația pentru oaspeți are desenul ei.",
+  "Vines and growing numbers": "Lujeri și numere care cresc",
+  Vines: "Lujeri",
+  "Heart leaves": "Frunze în formă de inimă",
+  "Growing numbers": "Numere care cresc",
+  "Save the Date": "Save the Date",
+  Plain: "Simplu",
+  "The app's look was changed.": "Decorul aplicației a fost schimbat.",
   "Your guests' invitation": "Invitația pentru oaspeți",
   "What a guest sees when they open their link, before they answer. Tap one to watch it.":
     "Ce vede un invitat când își deschide linkul, înainte să răspundă. Atinge una ca să o vezi.",
@@ -215,6 +225,7 @@ export const ro: Record<string, string> = {
   "Invitation changed.": "Invitația a fost schimbată.",
   "Changed the guests' invitation": "Invitația pentru oaspeți a fost schimbată",
   "Changed the wedding colours to {colour}": "Culorile nunții au fost schimbate în {colour}",
+  "Changed the app's look to {look}": "Decorul aplicației a fost schimbat în „{look}”",
   "Change password": "Schimbă parola",
   "Current password": "Parola actuală",
   "New password": "Parola nouă",
@@ -927,6 +938,7 @@ export const ro: Record<string, string> = {
   "RSVP summary": "Răspunsuri",
   "View guests": "Vezi invitații",
   "Yes responses": "Răspunsuri da",
+  "said yes": "au zis da",
   "Confirmed menu counts": "Meniuri confirmate",
   "Standard menu": "Meniu standard",
   "Vegetarian menu": "Meniu vegetarian",
@@ -1817,8 +1829,8 @@ export const ro: Record<string, string> = {
     "cookie-ul care te ține conectat, 30 de zile (gather_session);",
   "cookies for signing in with Google, for at most 30 minutes (gather_google_trip, gather_google_new, gather_google_confirmed);":
     "cookie-uri pentru conectarea cu Google, cel mult 30 de minute (gather_google_trip, gather_google_new, gather_google_confirmed);",
-  "the language, the light or dark theme, the currency and the wedding's colours, for a year (gather.lang, gather.theme, gather.currency, gather.palette);":
-    "limba, tema deschisă sau închisă, moneda și culorile nunții, un an (gather.lang, gather.theme, gather.currency, gather.palette);",
+  "the language, the light or dark theme, the currency, the wedding's colours and the app's look, for a year (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);":
+    "limba, tema deschisă sau închisă, moneda, culorile nunții și decorul aplicației, un an (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);",
   "how you last viewed the tables, until you clear it (gather.tablesView), and the invitation you are joining, until you close the tab (gather.joining).":
     "cum ai văzut ultima dată mesele, până ștergi datele din browser (gather.tablesView), și invitația pe care o accepți, până închizi fila (gather.joining).",
   "What you can ask for":

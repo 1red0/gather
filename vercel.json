@@ -6,7 +6,7 @@
       "quiet/*": false,
       "dependabot/*": false,
       "release-please--*": false,
-      "feature/animated-invitations": false
+      "feature/vine-look": false
     }
   }
 }
