@@ -249,7 +249,7 @@ describe("every account", () => {
     await createUser(db, "ana", TEST_USER.password, "viewer");
     await db.updateTable("users").set({ blocked_at: 1 }).where("username", "=", "ana").execute();
     await setMaster(db, "ana");
-    await signInAs("ana");
+    expect(await signInAs("ana")).toMatchObject({ username: "ana" });
   });
 
   it("but its own stays: it can't delete it, block it or replace its password there", async () => {
