@@ -12,7 +12,7 @@ const FIXED = new Set([
   "entertainments", "event", "exchange-rate", "expenses", "export", "features", "google", "guests", "health", "history",
   "invite", "invites", "leave", "link", "login", "logout", "me", "members", "monitoring", "new-password", "occupancy", "open",
   "other-expenses", "overview", "owner", "palette", "partner", "password", "photo-videos", "room", "rsvp", "rsvp-link",
-  "seating", "settings", "sign-up", "tables", "tasks", "undo", "v1", "venues", "weddings",
+  "seating", "settings", "sign-up", "storage", "tables", "tasks", "undo", "v1", "venues", "weddings",
 ]);
 
 /** An address without what is particular to one visit: `/rsvp/k3J…` becomes `/rsvp/:id`. */
