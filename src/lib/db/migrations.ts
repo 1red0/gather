@@ -954,6 +954,33 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
     },
 
+    // Google accounts that sign someone in, next to their password or instead
+    // of it, and everyone's email: one account per email. The accounts there
+    // are have none until they add it.
+    "2026_12_27_0001_google_and_emails": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema
+          .createTable("user_identities")
+          .addColumn("id", "integer", id)
+          .addColumn("user_id", "integer", (col) => col.notNull().references("users.id").onDelete("cascade"))
+          .addColumn("provider", "text", (col) => col.notNull())
+          .addColumn("subject", "text", (col) => col.notNull())
+          .addColumn("linked_at", "bigint", (col) => col.notNull())
+          .execute();
+        await db.schema.createIndex("uq_user_identities_subject").unique().on("user_identities").columns(["provider", "subject"]).execute();
+        await db.schema.createIndex("uq_user_identities_user").unique().on("user_identities").columns(["user_id", "provider"]).execute();
+        await db.schema.alterTable("users").addColumn("email", "text").execute();
+        await db.schema.createIndex("uq_users_email").unique().on("users").column("email").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.dropIndex("uq_users_email").execute();
+        await db.schema.alterTable("users").dropColumn("email").execute();
+        await db.schema.dropTable("user_identities").execute();
+      },
+    },
+
     // Links that let someone into a wedding, once.
     "2026_12_27_invites": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

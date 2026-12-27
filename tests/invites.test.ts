@@ -37,7 +37,7 @@ const look = async (token: string) => call((await r()).link, "GET", { params: { 
 const accept = async (token: string) => call((await r()).link, "POST", { params: { token } });
 const signUp = async (username: string) => {
   cookieJar.clear();
-  return ok((await r()).signUp, "POST", { body: { username, password: TEST_USER.password } });
+  return ok((await r()).signUp, "POST", { body: { username, email: `${username}@example.com`, password: TEST_USER.password } });
 };
 
 beforeEach(signIn);

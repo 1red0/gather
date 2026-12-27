@@ -21,6 +21,14 @@ export const usernameSchema = z
   .toLowerCase()
   .regex(/^[a-z0-9._-]{3,64}$/, "Username must be 3-64 characters: letters, digits, dot, dash or underscore");
 
+/** Kept in lower case, so one address can't have two accounts. */
+export const emailSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .max(254, "Email must be at most 254 characters")
+  .pipe(z.email("Enter a valid email address"));
+
 export const passwordSchema = z
   .string()
   .min(10, "Password must be at least 10 characters")
@@ -120,30 +128,48 @@ export async function createUser(
 
 export const USERNAME_TAKEN = "This username is taken. Choose another one.";
 
+export const EMAIL_TAKEN = "There is already an account with this email. Sign in to that one instead.";
+
+/** Whether another account than this one has an email. */
+export async function emailTaken(db: DB, email: string, userId = 0): Promise<boolean> {
+  return Boolean(await db.selectFrom("users").select("id").where("email", "=", email).where("id", "!=", userId).executeTakeFirst());
+}
+
+/** Kept in place of a hash for an account that only signs in with Google: no password matches it. */
+export const NO_PASSWORD = "none";
+export const hasPassword = (user: { password_hash: string }): boolean => user.password_hash !== NO_PASSWORD;
+
 /**
  * Creates an account for someone who signs up by themselves. It is in no
  * wedding: they make their own, or are added to someone's.
  */
-export async function signUp(db: DB, username: string, password: string): Promise<PublicUser> {
+export async function signUp(db: DB, username: string, emailAddress: string, password: string): Promise<PublicUser> {
   const name = usernameSchema.parse(username);
-  const password_hash = await hashPassword(passwordSchema.parse(password));
+  const email = emailSchema.parse(emailAddress);
+  return insertSignedUp(db, { username: name, email, password_hash: await hashPassword(passwordSchema.parse(password)) });
+}
+
+/** Stores an account its person made themselves, in no wedding. */
+export async function insertSignedUp(db: DB, account: { username: string; email: string; password_hash: string }): Promise<PublicUser> {
   const now = Date.now();
   const created = await db
     .insertInto("users")
-    .values({ username: name, password_hash, created_at: now, last_login_at: now, role: "viewer", signed_up: 1 })
-    // Also when two people ask for the same username at once.
+    .values({ ...account, created_at: now, last_login_at: now, role: "viewer", signed_up: 1 })
+    // Also when two people ask for the same username or email at once.
     .onConflict((conflict) => conflict.doNothing())
     .returning("id")
     .executeTakeFirst();
-  if (!created) throw new HttpError(409, USERNAME_TAKEN);
-  return { id: created.id, username: name };
+  if (!created) throw new HttpError(409, (await emailTaken(db, account.email)) ? EMAIL_TAKEN : USERNAME_TAKEN);
+  return { id: created.id, username: account.username };
 }
 
 /**
  * Sets a new password, clears any lockout and signs the user out everywhere.
  * With `expiresAt` it is a temporary one, to be changed at the next sign-in.
+ * A linked Google account is unlinked, so that a reset shuts out whoever got
+ * in; it stays only when people change their own password.
  */
-export async function setPassword(db: DB, username: string, password: string, expiresAt: number | null = null): Promise<void> {
+export async function setPassword(db: DB, username: string, password: string, expiresAt: number | null = null, { keepGoogle = false } = {}): Promise<void> {
   const name = usernameSchema.parse(username);
   const passwordHash = await hashPassword(passwordSchema.parse(password));
   await db.transaction().execute(async (trx) => {
@@ -155,6 +181,7 @@ export async function setPassword(db: DB, username: string, password: string, ex
       .where("id", "=", user.id)
       .execute();
     await trx.deleteFrom("sessions").where("user_id", "=", user.id).execute();
+    if (!keepGoogle) await trx.deleteFrom("user_identities").where("user_id", "=", user.id).execute();
   });
 }
 
@@ -274,7 +301,8 @@ async function checkPassword(db: DB, user: Selectable<UsersTable>, password: str
     const minutes = Math.ceil((Number(user.locked_until) - now) / 60_000);
     throw new HttpError(429, `Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`);
   }
-  if (await verifyPassword(password, user.password_hash)) return;
+  // Without a password it takes as long as a wrong one, so it can't be told apart.
+  if (await verifyPassword(password, hasPassword(user) ? user.password_hash : await getDummyHash())) return;
 
   const failures = user.failed_logins + 1;
   const locked = failures >= MAX_FAILED_LOGINS;
@@ -324,10 +352,19 @@ export async function authenticate(db: DB, username: string, password: string): 
 
 export const WRONG_CURRENT_PASSWORD = "Current password is incorrect";
 
+/** Asks a signed-in user for their password again, before something that would let another person in. */
+export async function confirmPassword(db: DB, userId: number, password: string): Promise<void> {
+  const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirstOrThrow();
+  // Not a 401: the session is fine, and a 401 would send the browser to the login page.
+  await checkPassword(db, user, password, new HttpError(422, WRONG_CURRENT_PASSWORD));
+}
+
 /**
  * Changes a signed-in user's own password, once they prove they know the
  * current one. Someone with a temporary password has just typed it to sign
- * in, so they only choose the new one. Every session of the account ends; the
+ * in, so they only choose the new one. Someone who has none yet, because they
+ * sign in with Google, must have just done that again (`confirmed`): a browser
+ * left signed in is not enough to add a password. Every session of the account ends; the
  * new one returned here keeps the browser that made the change signed in, with
  * the same wedding open.
  */
@@ -337,17 +374,20 @@ export async function changeOwnPassword(
   currentPassword: string | undefined,
   newPassword: string,
   eventId: number | null,
+  confirmed = false,
 ): Promise<{ token: string; expiresAt: number }> {
   passwordSchema.parse(newPassword);
   const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
   if (!user) throw new HttpError(401, "Authentication required");
   // Not a 401: the session is fine, and a 401 would send the browser to the login page.
-  if (user.temp_password_expires_at == null || currentPassword !== undefined) {
+  if (!hasPassword(user)) {
+    if (!confirmed) throw new HttpError(409, "Confirm with Google that it's you, then choose a password");
+  } else if (user.temp_password_expires_at == null || currentPassword !== undefined) {
     await checkPassword(db, user, currentPassword ?? "", new HttpError(422, WRONG_CURRENT_PASSWORD));
   }
   if (await verifyPassword(newPassword, user.password_hash)) {
     throw new HttpError(422, "The new password must be different from the current one");
   }
-  await setPassword(db, user.username, newPassword);
+  await setPassword(db, user.username, newPassword, null, { keepGoogle: true });
   return createSession(db, user.id, eventId);
 }

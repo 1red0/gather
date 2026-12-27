@@ -158,7 +158,7 @@ export function Members() {
       {asking?.about === "password" && (
         <ConfirmDialog
           title={t("New password for {name}", { name: asking.member.username })}
-          text={t("The old password stops working and {name} is signed out everywhere.", { name: asking.member.username })}
+          text={t("The old password stops working, {name} is signed out everywhere and a linked Google account is unlinked.", { name: asking.member.username })}
           action={t("Make a new password")}
           onConfirm={async () => showPassword(await api<MemberPassword>(`/api/v1/members/${asking.member.id}/password`, { method: "POST" }))}
           onClose={() => setAsking(null)}

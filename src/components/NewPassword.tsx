@@ -3,7 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
-import { nextPath } from "@/lib/client/next-path";
+import { readNext } from "@/lib/client/next-param";
+import { pathAfterSignIn } from "@/lib/domain/paths";
 import { t, tServer } from "@/lib/i18n";
 
 import { SignInCard } from "./SignInCard";
@@ -18,7 +19,7 @@ export function NewPassword() {
     api<{ username: string; must_change_password?: true }>("/api/auth/me")
       .then((user) => {
         setUsername(user.username);
-        if (!user.must_change_password) window.location.replace(nextPath());
+        if (!user.must_change_password) window.location.replace(pathAfterSignIn(readNext()));
       })
       .catch(() => {
         // A 401 already redirected to the login page.
@@ -35,7 +36,7 @@ export function NewPassword() {
     try {
       await api("/api/auth/password", { method: "PUT", body: { new_password: password } });
       // A full page load, so every page starts with the new session.
-      window.location.assign(nextPath());
+      window.location.assign(pathAfterSignIn(readNext()));
     } catch (saveError) {
       setError(tServer((saveError as Error).message));
       setBusy(false);

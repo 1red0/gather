@@ -394,6 +394,16 @@ function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tabl
   );
 }
 
+/** For accounts from before there were emails; it goes away once theirs has one. */
+function AddEmailNotice() {
+  if (usePlanner().email !== null) return null;
+  return (
+    <p className="inline-notice add-email">
+      {t("Your account has no email yet. Add it, or link your Google account, so you don't end up with a second account.")} <Link href="/settings">{t("Open Settings")}</Link>
+    </p>
+  );
+}
+
 export function Dashboard() {
   const { data, error } = usePlannerData();
   const { exchangeRate } = usePlanner();
@@ -407,6 +417,7 @@ export function Dashboard() {
         </div>
         <Link className="button button-primary" href="/seating">{t("Tables & seating")}</Link>
       </div>
+      <AddEmailNotice />
       <div className="insight-content">
         {error ? <div className="report-error">{error}</div> : data && readyToPrice(data, exchangeRate) ? <DashboardContent data={data} /> : <Loading variant="cards" rows={4} />}
       </div>

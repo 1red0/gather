@@ -6,6 +6,7 @@ The main action control: primary (`forest` ground, `on-forest` text), secondary 
 - **Secondary** for the other page actions (export, filters); **quiet** for Cancel in dialogs.
 - Busy: set `aria-busy="true"` and change the label to "Se salvează…"; a spinner appears before it. A button with an icon (the "Exportă PDF" exports) keeps its label instead: the spinner takes the icon's place, so the button never changes size while it works.
 - Icons inside buttons are 16px line drawings in the text colour; on primary they turn lime.
+- **Google** ("Continuă cu Google", "Leagă contul Google"): a secondary button with Google's four-colour G (`.google-mark`, 18px) before the label. The mark is the only drawing whose colours aren't tokens, because Google asks for its own; never redraw, recolour or put it on a primary button. On the sign-in and sign-up cards it is full width and 48px tall (`.login-google`).
 - Labels: verb first, sentence case, Romanian by default (English via the RO/EN switch).
 - Phones: page buttons stretch to share the row in equal columns (`minmax(0, 1fr)`, so one label can't widen the row); under 380px they stack.
 

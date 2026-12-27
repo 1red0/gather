@@ -20,4 +20,11 @@ export const passwordUser = (project: string, attempt: number) => ({
   password: `first ${project} password`,
 });
 
-export const E2E_PASSWORD_USERS = ["desktop-chrome", "iphone-safari"].flatMap((project) => [0, 1].map((attempt) => passwordUser(project, attempt)));
+/** The accounts settings.spec.ts adds an email to, one per browser and attempt too. */
+export const emailUser = (project: string, attempt: number) => ({
+  username: `e2e-email-${project}-${attempt}`,
+  password: `first ${project} password`,
+});
+
+/** All of them, made before the tests start. */
+export const E2E_SETTINGS_USERS = ["desktop-chrome", "iphone-safari"].flatMap((project) => [0, 1].flatMap((attempt) => [passwordUser(project, attempt), emailUser(project, attempt)]));

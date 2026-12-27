@@ -29,6 +29,7 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   await expect(other).toHaveURL(/\/sign-up\?next=/);
   const form = other.locator("form").filter({ visible: true });
   await form.getByLabel(ro("Username")).fill(username);
+  await form.getByLabel(ro("Email")).fill(`${username}@example.com`);
   await form.locator('input[name="password"]').fill(OWN_PASSWORD);
   await form.getByLabel(ro("Repeat the password")).fill(OWN_PASSWORD);
   await form.getByRole("button", { name: ro("Create account") }).click();

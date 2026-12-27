@@ -39,15 +39,86 @@ export const ro: Record<string, string> = {
   "PLAN YOUR OWN WEDDING": "PLANIFICĂ-ȚI NUNTA",
   "Then you make a wedding of your own, or someone invites you to theirs.": "Apoi îți creezi propria nuntă sau primești o invitație la a altcuiva.",
   "3-64 characters: letters, digits, dot, dash or underscore.": "3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos.",
-  "At least 10 characters. Keep it somewhere safe: the app has no email address to send you a new one.":
-    "Cel puțin 10 caractere. Păstreaz-o într-un loc sigur: aplicația nu are o adresă de email la care să îți trimită alta.",
   "Repeat the password": "Repetă parola",
   "The two passwords are not the same.": "Cele două parole nu sunt la fel.",
   "Create account": "Creează contul",
   "Creating the account...": "Se creează contul...",
   "Already have an account?": "Ai deja cont?",
-  "Gather keeps your username, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.":
-    "Gather păstrează numele de utilizator, parola într-o formă pe care nu o poate citi nimeni și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
+  // Emails: one account for each
+  "Email saved.": "Emailul a fost salvat.",
+  "No email": "Fără email",
+  "Signs in with Google": "Se conectează cu Google",
+  "Add an email": "Adaugă un email",
+  "Change the email": "Schimbă emailul",
+  "The old password stops working, {name} is signed out everywhere and a linked Google account is unlinked.":
+    "Parola veche nu mai merge, {name} este deconectat de peste tot, iar contul Google legat se dezleagă.",
+  "Fill in an email.": "Completează un email.",
+  "Email of {name}": "Emailul pentru {name}",
+  "Nobody else can make an account with it. Nothing is sent to it, and it doesn't sign anyone in.":
+    "Nimeni altcineva nu își poate crea un cont cu el. Nu se trimite nimic la el și nu te poți conecta cu el.",
+  "Leave it empty to remove it.": "Lasă-l gol ca să îl ștergi.",
+  "Your account has no email yet. Add it, or link your Google account, so you don't end up with a second account.":
+    "Contul tău nu are încă un email. Adaugă-l sau leagă-ți contul Google, ca să nu ajungi cu două conturi.",
+  "Open Settings": "Deschide Setările",
+  "This Google account can't be linked: it or its email already belongs to another Gather account, or yours has another one linked.":
+    "Acest cont Google nu poate fi legat: el sau emailul lui ține deja de alt cont Gather sau contul tău are legat altul.",
+  "That isn't the Google account linked to your account. Choose the linked one.": "Acesta nu este contul Google legat de contul tău. Alege-l pe cel legat.",
+  "You already have an account": "Ai deja un cont",
+  "There is a Gather account with this email. Sign in to it with its password once, and your Google account opens it from then on.":
+    "Există un cont Gather cu acest email. Conectează-te la el o dată cu parola, iar de atunci îl deschizi și cu Google.",
+  "Not your account, or you no longer know its password? Ask whoever runs the app.": "Nu este contul tău sau nu mai știi parola? Scrie-i administratorului aplicației.",
+  "Is this your first time here?": "Ești aici pentru prima dată?",
+  "No Gather account is linked to this Google account yet.": "Acest cont Google nu este legat încă de niciun cont Gather.",
+  "Do you already sign in to Gather with a username? Then don't make a second account, which would be empty: link the one you have.":
+    "Te conectezi deja la Gather cu un nume de utilizator? Atunci nu crea al doilea cont, care ar fi gol: leagă-l pe cel pe care îl ai.",
+  "or make a new account": "sau creează un cont nou",
+  "Your email": "Emailul tău",
+  "This is the email of your linked Google account. To change it, unlink Google first.":
+    "Este emailul contului Google legat. Ca să îl schimbi, dezleagă întâi contul Google.",
+  "Nothing is sent to it. It makes sure nobody, you included, makes a second account with it.":
+    "Nu se trimite nimic la el. Are grijă ca nimeni, nici tu, să nu creeze al doilea cont cu el.",
+  "Save email": "Salvează emailul",
+  "Google confirmed it's you. Now choose a password.": "Google a confirmat că ești tu. Acum alege o parolă.",
+  "You have no password: you sign in with Google. To add one, first confirm with Google that it's you.":
+    "Nu ai parolă: te conectezi cu Google. Ca să adaugi una, confirmă întâi cu Google că ești tu.",
+  "Confirm with Google": "Confirmă cu Google",
+  "Gather keeps your username, your email, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.":
+    "Gather păstrează numele de utilizator, emailul, parola într-o formă pe care nu o poate citi nimeni și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
+  "Nothing is sent to it. It makes sure each person has only one account.": "Nu se trimite nimic la el. Are grijă ca fiecare persoană să aibă un singur cont.",
+  "At least 10 characters. Keep it somewhere safe: the app can't send you a new one.":
+    "Cel puțin 10 caractere. Păstreaz-o la loc sigur: aplicația nu îți poate trimite alta.",
+  "Enter a valid email address": "Scrie o adresă de email validă",
+  "Email must be at most 254 characters": "Emailul poate avea cel mult 254 de caractere",
+  "There is already an account with this email. Sign in to that one instead.": "Există deja un cont cu acest email. Conectează-te la acela.",
+  "Another account already has this email": "Alt cont are deja acest email",
+  "Another Gather account already has this Google account's email": "Alt cont Gather are deja emailul acestui cont Google",
+  "The email is that of the linked Google account": "Emailul este cel al contului Google legat",
+  "Confirm with Google that it's you, then choose a password": "Confirmă cu Google că ești tu, apoi alege o parolă",
+  "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings.":
+    "Această parolă este temporară. Conectează-te cu ea, alege-ți parola ta, apoi leagă contul Google din Setări.",
+
+  // Sign in with Google
+  or: "sau",
+  "Continue with Google": "Continuă cu Google",
+  "You left Google before finishing. Nothing changed.": "Ai ieșit din Google înainte de final. Nu s-a schimbat nimic.",
+  "Google hasn't verified this account's email address yet. Verify it with Google, then try again.":
+    "Google nu a verificat încă adresa de email a acestui cont. Verific-o la Google, apoi încearcă din nou.",
+  "Signing in with Google didn't work. Try again.": "Conectarea cu Google nu a reușit. Încearcă din nou.",
+  "Link your Google account": "Leagă-ți contul Google",
+  "Sign in with your password once. From then on, your Google account opens your account too.":
+    "Conectează-te o dată cu parola. De atunci înainte, îți deschizi contul și cu Google.",
+  "Sign in and link": "Conectează-te și leagă",
+  "Sign in and link it": "Conectează-te și leagă-l",
+  "Create your account": "Creează-ți contul",
+  "Google account": "Contul Google",
+  "Gather keeps your username, your Google account's email and number, and what you add to your weddings. Whoever runs the app can open them.":
+    "Gather păstrează numele de utilizator, adresa de email și numărul contului tău Google și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
+  "Go back to the sign-in page to start again.": "Întoarce-te la pagina de autentificare ca să o iei de la capăt.",
+  "Back to sign in": "Înapoi la autentificare",
+  "Your Google sign-in has expired. Continue with Google once more.": "Conectarea cu Google a expirat. Continuă cu Google încă o dată.",
+  "Signing in with Google isn't set up on this server": "Conectarea cu Google nu este activată pe acest server",
+  "This Google account is already linked to another Gather account": "Acest cont Google este legat deja de alt cont Gather",
+  "Your account already has another Google account linked. Unlink that one in Settings first.": "Contul tău are deja legat alt cont Google. Dezleagă-l mai întâi pe acela din Setări.",
   Username: "Utilizator",
   Password: "Parolă",
   "Signing in...": "Se conectează...",
@@ -56,7 +127,21 @@ export const ro: Record<string, string> = {
   Account: "Cont",
   Settings: "Setări",
   "YOUR ACCOUNT": "CONTUL TĂU",
-  "How the app looks, and your password.": "Cum arată aplicația și parola ta.",
+  "How the app looks, and how you sign in.": "Cum arată aplicația și cum te conectezi.",
+  "Sign in with Google": "Conectare cu Google",
+  "Link your Google account to sign in without a password. Your password keeps working too.":
+    "Leagă-ți contul Google ca să te conectezi fără parolă. Parola funcționează în continuare.",
+  "Link Google": "Leagă contul Google",
+  "Unlink Google": "Dezleagă contul Google",
+  "You can sign in with this Google account or with your password.": "Te poți conecta cu acest cont Google sau cu parola.",
+  "This is the only way you sign in. To unlink it, choose a password first.": "Te conectezi doar așa. Ca să îl dezlegi, alege mai întâi o parolă.",
+  "Google account linked. You can sign in with it from now on.": "Contul Google a fost legat. De acum te poți conecta cu el.",
+  "Google account unlinked.": "Contul Google a fost dezlegat.",
+  "Choose a password": "Alege o parolă",
+  "Password saved. Other devices were signed out.": "Parola a fost salvată. Celelalte dispozitive au fost deconectate.",
+  "You can then also sign in with your username, {username}, and this password. Your other devices are signed out.":
+    "Apoi te poți conecta și cu utilizatorul tău, {username}, și această parolă. Celelalte dispozitive sunt deconectate.",
+  "Choose a password first, so you can still sign in": "Alege mai întâi o parolă, ca să te poți conecta în continuare",
   Appearance: "Aspect",
   System: "Sistem",
   Light: "Luminos",
@@ -112,7 +197,6 @@ export const ro: Record<string, string> = {
   "Temporary password expired": "Parola temporară a expirat",
   "New password for {name}": "Parolă nouă pentru {name}",
   "Make a new password": "Generează o parolă nouă",
-  "The old password stops working and {name} is signed out everywhere.": "Parola veche nu mai merge, iar {name} este deconectat de peste tot.",
   "Remove {name}?": "Îl scoți pe {name} din nuntă?",
   "They no longer see this wedding. Their account and what they changed in the plan stay. To come back, they need a new invitation.":
     "Nu mai vede această nuntă. Contul și ce a schimbat în plan rămân. Ca să revină, are nevoie de o invitație nouă.",
@@ -189,7 +273,7 @@ export const ro: Record<string, string> = {
   "Receipts are allowed on the wedding's Members page.": "Accesul la chitanțe se dă din pagina Membri a nunții.",
   "New account": "Cont nou",
   "Search accounts": "Caută în conturi",
-  "Username or wedding": "Utilizator sau nuntă",
+  "Username, email or wedding": "Utilizator, email sau nuntă",
   "{n} account": "{n} cont",
   "{n} accounts": "{n} {de}conturi",
   "No account matches the search.": "Niciun cont nu se potrivește căutării.",

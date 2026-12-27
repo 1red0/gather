@@ -4,6 +4,10 @@ import type { UserRole } from "./enums";
 export interface Account {
   id: number;
   username: string;
+  /** Null until someone adds it. */
+  email: string | null;
+  /** Whether they can sign in with Google; the email is then the Google account's. */
+  google: boolean;
   /** The master account itself. */
   master: boolean;
   created_at: number;

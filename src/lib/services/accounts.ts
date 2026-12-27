@@ -1,5 +1,6 @@
 import { currentActor } from "@/lib/audit";
 import { hashPassword } from "@/lib/auth/password";
+import { setEmail } from "@/lib/auth/identities";
 import { setPassword, TEMP_PASSWORD_MS, temporaryPassword, usernameSchema } from "@/lib/auth/users";
 import type { DB } from "@/lib/db";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
@@ -22,17 +23,20 @@ const millis = (value: number | string | null) => (value === null ? null : Numbe
 
 export async function listAccounts(db: DB): Promise<Account[]> {
   requireMaster();
-  const users = await db.selectFrom("users").select(["id", "username", "master", "created_at", "last_login_at", "temp_password_expires_at"]).orderBy("username").execute();
+  const users = await db.selectFrom("users").select(["id", "username", "email", "master", "created_at", "last_login_at", "temp_password_expires_at"]).orderBy("username").execute();
   const memberships = await db
     .selectFrom("event_members")
     .innerJoin("events", "events.id", "event_members.event_id")
     .select(["events.id", "events.name", "events.created_by", "event_members.user_id", "event_members.role"])
     .orderBy("event_members.id")
     .execute();
+  const google = new Set((await db.selectFrom("user_identities").select("user_id").execute()).map(({ user_id }) => user_id));
   const weddings = Map.groupBy(memberships, ({ user_id }) => user_id);
   return users.map((user) => ({
     id: user.id,
     username: user.username,
+    email: user.email,
+    google: google.has(user.id),
     master: Boolean(user.master),
     created_at: Number(user.created_at),
     last_login_at: millis(user.last_login_at),
@@ -63,7 +67,15 @@ export async function createAccount(db: DB, input: string): Promise<AccountPassw
   return { account: await findAccount(db, created.id), password };
 }
 
-/** Replaces anyone's password with a temporary one and signs them out everywhere. */
+/** Fills in, corrects or removes anyone's email. */
+export async function changeAccountEmail(db: DB, id: number, email: string | null): Promise<Account> {
+  requireMaster();
+  await findAccount(db, id);
+  await setEmail(db, id, email);
+  return findAccount(db, id);
+}
+
+/** Replaces anyone's password with a temporary one signs them out everywhere and unlinks their Google account. */
 export async function resetAccountPassword(db: DB, id: number): Promise<AccountPassword> {
   requireMaster();
   if (id === currentActor().userId) throw new HttpError(409, "Change your own password in Settings");

@@ -267,8 +267,16 @@ wedding's colours for those who can edit:
   light and a dark version. Whoever can edit the plan picks them; the choice is
   saved on the wedding, so it changes the app for everyone, the RSVP pages and
   the PDFs. It applies at once and can be undone.
+- **Email:** add or change yours. Nothing is sent to it; it only keeps a second
+  account from being made with it (see [Emails](#emails)). With a Google account
+  linked it is that one's and can't be changed here.
+- **Google account:** link one, after typing your password, to sign in with it
+  from then on; the password keeps working. Unlinking needs a password, so there
+  is always a way to sign in. Only shown when the server is
+  [set up for Google](#sign-in-with-google).
 - **Change password:** keeps you signed in and signs every other device using
-  the account out.
+  the account out. Someone who made their account with Google chooses their first
+  password here, after confirming with Google that it's them.
 
 ## Run it locally
 
@@ -310,6 +318,7 @@ pnpm dev
 | `BLOB_READ_WRITE_TOKEN` or `BLOB_STORE_ID` | not set | The private Vercel Blob store for receipts and photos. Vercel sets it when the store is connected to the project. Without either, files go to `ATTACHMENTS_DIR`. |
 | `ATTACHMENTS_DIR` | `data/attachments` | The folder for receipts and photos when there is no Blob store. |
 | `ATTACHMENTS_MAX_TOTAL_MB` | `900` | New files are refused above this total, to stay inside Vercel Blob's free 1 GB. |
+| `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | not set | The app's client at Google, for [signing in with Google](#sign-in-with-google). Without both, nothing about Google shows. Set them before the build: the sign-in pages are prerendered. |
 
 `pnpm dev` and the `pnpm db:*` scripts both read `.env.local`.
 
@@ -319,10 +328,11 @@ Every page and API route requires a signed-in user. Only `/login`, `/sign-up`,
 `/api/auth/*`, `/api/health`, invite links and guests' RSVP links are public.
 
 Anyone can make an account at `/sign-up`, linked from the sign-in page, with a
-username and a password. It starts in no wedding and sees nobody's plan: they
+username, an email and a password. It starts in no wedding and sees nobody's plan: they
 make a wedding of their own, or join someone else's with an invite link.
-One network address gets 10 tries in 15 minutes. Accounts have no email address,
-so a forgotten password is replaced with `pnpm user:passwd`.
+One network address gets 10 tries in 15 minutes. The app sends no email,
+so a forgotten password is replaced by the master account (All accounts), or with
+`pnpm user:passwd`.
 
 The first wedding's first account is created from the command line and becomes its
 admin. The master account can also make accounts in the app. The commands
@@ -340,7 +350,7 @@ new accounts join it.
 | `pnpm user:receipts <name> none\|see\|manage` | Choose whether an account sees the receipts and photos of expenses, or can also add and remove them. View-only accounts can only see them; admins always do both. |
 | `pnpm user:owner <name>` | Hand the wedding over to one of its members, when its owner can't do it from the Members page. |
 | `pnpm user:master <name>` | Make this the [master account](#master-account), in place of the one there is. |
-| `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout. To change your own password while signed in, use the Settings page. |
+| `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout and unlinks their Google account. To change your own password while signed in, use the Settings page. |
 | `pnpm user:remove <name>` | Delete an account and its sessions. The master account can't be deleted. |
 | `pnpm user:list` | List accounts, their role, their last sign-in, and whether they are locked. |
 
@@ -351,7 +361,60 @@ cookie (also `Secure` and `__Host-` prefixed in production), and the database
 keeps only its SHA-256. Sessions last 30 days and are extended while the app is
 in use. After 5 wrong passwords an account is locked for 15 minutes. Unknown
 usernames get the same answer as wrong passwords, so signing in reveals
-nothing about which accounts exist; signing up has to say when a username is taken.
+nothing about which accounts exist; signing up has to say when a username or an
+email is taken.
+
+### Emails
+
+There is at most one account per email, whether it was made with a password or
+with Google. Someone whose email has an account is told to sign in to that one, and
+can't make another.
+
+- The email of an account linked to Google is the Google account's, which Google
+  has verified. Any other is what someone typed: the app sends no email, so it isn't
+  verified, and it never lets anyone in.
+- Accounts from before there were emails, and those the master account makes, have none and
+  work as before. Their person adds one in Settings, or gets it by linking Google
+  there; the master account can fill it in, correct it or remove it under "All
+  accounts".
+- Until an account has an email, the app can't tell that a Google account belongs to
+  the same person. They should sign in with their password and link it, not make a
+  new account.
+- If someone else typed your email, the master account can remove it from theirs.
+
+### Sign in with Google
+
+"Continue with Google" on the sign-in and sign-up pages opens the account that
+Google account is linked to. For one that isn't linked to any, the person chooses:
+
+- **a new account:** they pick a username, and the account has no password until
+  they choose one in Settings;
+- **the account they already have:** they sign in with its password once, and the
+  two are linked.
+
+When an account here already has the Google account's email, only the second is
+possible: the email never signs anyone in by itself.
+
+A Google account opens one account here, and an account has at most one Google
+account. The app asks Google only for the account's id and email address, and
+keeps those two. Linking needs a password of your own, not a temporary one. When
+someone else replaces your password (the master account or
+`pnpm user:passwd`), Google is unlinked too, so that a reset shuts out whoever got
+in; changing it yourself keeps the link.
+
+To set it up:
+
+1. In the [Google Auth Platform](https://console.developers.google.com/auth/clients),
+   create a client of type **Web application**.
+2. Under **Authorized redirect URIs**, add the app's address followed by
+   `/api/auth/google/callback`, exactly, for each address it is used at:
+   `https://<your-domain>/api/auth/google/callback`, and
+   `http://localhost:3000/api/auth/google/callback` to try it locally.
+3. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (in Vercel, or in
+   `.env.local`), then build or deploy again.
+
+Vercel previews each have an address of their own, which Google doesn't know, so
+leave the two variables out of the Preview environment.
 
 ## Deploy to Vercel
 
@@ -417,19 +480,23 @@ Vercel deploys to production only when a release PR is merged (`.github/scripts/
 
 All endpoints are under `/api/v1` and exchange JSON. They require the session
 cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
-they answer 401. `POST /api/auth/sign-up` (the same fields) makes an account,
-in no wedding yet, and signs it in. `POST /api/auth/logout` ends the session and
-`GET /api/auth/me` returns the signed-in user, with the `wedding` they have open
+they answer 401. `POST /api/auth/sign-up` (the same fields and `email`; 409 when either
+the username or the email has an account) makes an account,
+in no wedding yet, and signs it in. For Google, see [below](#google). `POST /api/auth/logout` ends the session and
+`GET /api/auth/me` returns the signed-in user, with their `email` (null until they add one), the `wedding` they have open
 (`{ id, name }`, null when they are in none), how many `weddings` they can open, `master` (true, only for the master account), and
 their `role` and `receipts` (`none`, `see` or `manage`: what they may do with the
 files of expenses) in the open one.
-Every other endpoint is about the open wedding. A request may name the one it is
+`PUT /api/auth/email` (`email`) changes your own; 409 when another account has it or
+Google is linked. Every other endpoint is about the open wedding. A request may name the one it is
 meant for in an `X-Wedding: <id>` header: it gets 409 when another is open. `PUT /api/auth/password`
 (`{ "current_password", "new_password" }`) changes your own password and signs
 your other devices out. After signing in with a temporary password, login and
 `me` answer with `must_change_password: true` and everything else answers 403
 until `PUT /api/auth/password` sets a new one (no `current_password` needed
-then). Errors look like
+then). An account that has no password yet sets its first one the same way, without
+`current_password`, within 10 minutes of [confirming with Google](#google); 409
+otherwise. Errors look like
 `{ "detail": "…" }`. List endpoints take `offset` (default 0) and `limit`
 (1-1000, default 25).
 
@@ -441,7 +508,7 @@ then). Errors look like
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. |
 | Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it, `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
-| Accounts | The master account only (403 otherwise). `GET /accounts` (with their `weddings`), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
+| Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, and their `weddings`), `PATCH /accounts/{id}` (`email`, null to remove it; 409 while Google is linked), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
 | Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). `POST /members/{id}/owner` hands the wedding over (its owner only) and answers with the members. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
@@ -467,6 +534,20 @@ then). Errors look like
 - A plus-one is a guest of their own. They follow their guest's type, side,
   table and RSVP, and they are deleted together with that guest.
 - When a table is deleted, the guests seated at it become unassigned.
+
+### Google
+
+| Endpoint | What it does |
+| --- | --- |
+| `GET /api/auth/google?next=/path` | Sends the browser to Google. |
+| `GET /api/auth/google/callback` | Where Google sends it back: signed in and on to `next` (or `/weddings`, or `/new-password`), to `/sign-up/google` for a Google account not linked to anyone, or to `/login` or `/settings` with the outcome in `?google=` (`linked`, `confirmed`, `other`, `cancelled`, `failed`, `unverified`, `taken` or `busy`). |
+| `GET /api/auth/google/sign-up` | The Google account waiting for an account here: its `email`, a suggested `username` `has_account` (true when an account has that email: then it can only be linked to it) and `next`. 410 when there is none or it waited over 30 minutes. |
+| `POST /api/auth/google/sign-up` | Makes an account for it (`username`), signs it in and answers with the page to go to (`next`); 409 when one has its email. |
+| `POST /api/auth/login` with `link_google: true` | Signs in and links it to that account; 409 with a temporary password. |
+| `GET /api/auth/google/link` | Whether Google is `available`, whether one is `linked`, the account's `email` (or null), `has_password`, and whether they have just `confirmed` with Google that it's them. |
+| `POST /api/auth/google/link` | Starts linking (`current_password`) and answers with the `url` to open. |
+| `POST /api/auth/google/confirm` | For an account without a password: answers with the `url` where they confirm it's them, before choosing one. |
+| `DELETE /api/auth/google/link` | Unlinks it; 409 for an account without a password. |
 
 ## Project layout
 

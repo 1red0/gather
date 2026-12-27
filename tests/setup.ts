@@ -72,6 +72,7 @@ beforeEach(async () => {
     "event_invites",
     "event_members",
     "events",
+    "user_identities",
     "users",
   ] as const) {
     await db.deleteFrom(table).execute();

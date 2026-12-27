@@ -71,6 +71,7 @@ test("someone new makes an account and their first wedding", async ({ page }, te
   // The sign-in form the link was on stays in the page, hidden.
   const form = page.locator("form").filter({ visible: true });
   await form.getByLabel(ro("Username")).fill(E2E_USER.username);
+  await form.getByLabel(ro("Email")).fill(`${username}@example.com`);
   await form.locator('input[name="password"]').fill("a password of my own");
   await form.getByLabel(ro("Repeat the password")).fill("something else");
   const create = page.getByRole("button", { name: ro("Create account") });

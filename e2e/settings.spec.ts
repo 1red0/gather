@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 import { ro } from "./helpers";
-import { passwordUser } from "./user";
+import { emailUser, passwordUser } from "./user";
 
 // Signs in with its own account: a password change ends the account's other sessions.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -12,6 +12,26 @@ async function signIn(page: Page, username: string, password: string) {
   await page.locator('input[name="password"]').fill(password);
   await page.locator('button[type="submit"]').click();
 }
+
+test("an account without an email is asked for one until it has it", async ({ page }, testInfo) => {
+  const { username, password } = emailUser(testInfo.project.name, testInfo.retry);
+  await signIn(page, username, password);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Settings"));
+  await page.goto("/dashboard");
+  await page.getByRole("link", { name: ro("Open Settings") }).click();
+  const email = page.getByLabel(ro("Your email"));
+  await email.fill("not an email");
+  await page.getByRole("button", { name: ro("Save email") }).click();
+  await expect(page.getByText(ro("Enter a valid email address"))).toBeVisible();
+  await email.fill(`${username}@example.com`);
+  await page.getByRole("button", { name: ro("Save email") }).click();
+  await expect(page.getByText(ro("Email saved."))).toBeVisible();
+
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Dashboard"));
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("link", { name: ro("Open Settings") })).toHaveCount(0);
+});
 
 test("a person changes their own password and stays signed in", async ({ page, browser }, testInfo) => {
   const { username, password } = passwordUser(testInfo.project.name, testInfo.retry);

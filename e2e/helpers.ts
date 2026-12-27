@@ -97,7 +97,7 @@ export async function inviteLink(request: APIRequestContext, role = "viewer"): P
 /** Someone with a new account and a browser of their own, who joined the wedding open for `request`. */
 export async function joinWedding(browser: Browser, testInfo: TestInfo, request: APIRequestContext, username: string, role = "viewer") {
   const context = await otherBrowser(browser, testInfo);
-  const made = await context.request.post("/api/auth/sign-up", { data: { username, password: OWN_PASSWORD } });
+  const made = await context.request.post("/api/auth/sign-up", { data: { username, email: `${username}@example.com`, password: OWN_PASSWORD } });
   expect(made.ok(), await made.text()).toBeTruthy();
   const { id } = (await made.json()) as { id: number };
   const joined = await context.request.post(`/api${await inviteLink(request, role)}`);

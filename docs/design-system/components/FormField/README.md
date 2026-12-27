@@ -11,6 +11,8 @@ A label above a 44px input, 7px corners, `line-dark` border. Labels are 13px at 
 
 Signing in, signing up and choosing a password share one card (`.login-card`, 420px, `radius-card`): the RO / EN and theme switches, the logo, eyebrow, title, one line of text, the fields, then a full-width 48px primary button (`.login-submit`). Under it one centred 14px `muted` line with a `link` to the other page (`.login-other`: "Nu ai cont? Creează un cont"), and on the sign-up page a 12px `muted` note on what the app stores (`.login-note`). A mistake shows in one `.form-error` box above the button.
 
+Where Google is set up, signing in and signing up offer it too, under the primary button: a 12px `muted` "sau" between two `line` rules (`.login-or`), then the Google button (see Button). Someone whose Google account is new here gets the same card. First comes a `soft` box (`.link-existing`) for people who already have an account, with a secondary "Conectează-te și leagă-l"; then "sau creează un cont nou" between the two rules, the Google email in a locked field and the username. When an account already has that email, the card only offers signing in to link it, as the primary button. Someone linking signs in on the usual card, without the Google button.
+
 ## Exchange rate
 
 An item's rate is a wide group (`.rate-row`): a select ("Cursul de azi, actualizat zilnic" / "Cursul dintr-o zi aleasă") and, for a chosen day, a date beside it (under it on phones). Below, 12px `muted` (`.rate-value`), the rate it gives: "Curs EUR/RON: 1 EUR = 5.0100 RON · BNR · 2026-12-01". What is left to pay has the same control, with "Același curs ca la preț" first.
