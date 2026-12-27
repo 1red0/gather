@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
+import { ROUTE_HEADER, routePattern } from "@/lib/domain/route-pattern";
 
 /**
  * Sends visitors without a session cookie to the login page (or answers 401
@@ -19,6 +20,7 @@ const PUBLIC_PATHS = new Set([
   "/api/auth/google/callback",
   "/api/auth/google/sign-up",
   "/api/health",
+  "/api/monitoring",
 ]);
 /** Guests' own RSVP pages and links that invite someone to a wedding; the routes check the link's token themselves. */
 const PUBLIC_PREFIXES = ["/rsvp/", "/api/rsvp/", "/invite/", "/api/invite/"];
@@ -27,7 +29,11 @@ export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const isPublic = PUBLIC_PATHS.has(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   if (isPublic || request.cookies.has(SESSION_COOKIE)) {
-    return NextResponse.next();
+    if (!pathname.startsWith("/api/")) return NextResponse.next();
+    // A route handler isn't told which route it is; the monitoring needs to know.
+    const headers = new Headers(request.headers);
+    headers.set(ROUTE_HEADER, `${request.method} ${routePattern(pathname)}`);
+    return NextResponse.next({ request: { headers } });
   }
 
   if (pathname.startsWith("/api/")) {

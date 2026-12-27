@@ -10,6 +10,7 @@ import type { PaidTable } from "@/lib/domain/enums";
 import type { AttachmentInput } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/errors";
 import { firstBytes, getFileStore, type FileStore } from "@/lib/file-store";
+import { reportError } from "@/lib/monitoring";
 
 import { PAID_RESOURCES } from "./simple-resource";
 import { everyCopy, weddingFolder } from "./wedding-files";
@@ -108,7 +109,7 @@ export async function purgeRemoved(db: Executor, store: FileStore, cutoff: numbe
   try {
     await store.remove(everyCopy(old.map((row) => row.storage_key)));
   } catch (error) {
-    console.error("Could not delete old receipt files:", error);
+    reportError("Could not delete old receipt files", error);
     return;
   }
   await db.deleteFrom("attachments").where("id", "in", old.map((row) => row.id)).execute();
@@ -237,7 +238,7 @@ export async function deletePermanently(db: Executor, id: number): Promise<{ ok:
   try {
     await getFileStore().remove(everyCopy([row.storage_key]));
   } catch (error) {
-    console.error("Could not delete a receipt file:", error);
+    reportError("Could not delete a receipt file", error);
     throw new HttpError(502, "The file could not be deleted from the storage. Try again.");
   }
   await db.transaction().execute((trx) =>
