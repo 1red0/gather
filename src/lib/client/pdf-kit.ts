@@ -102,8 +102,16 @@ export async function createPdf(title: string, fonts: PdfFonts) {
 /** Room on an empty page, between the top margin and the footer. */
 export const PAGE_SPACE = PAGE_HEIGHT - MARGIN - CONTENT_BOTTOM;
 
+/** Extra room above a section that shares its page with the one before. */
+const SECTION_GAP = 14;
+/** What the `samePage` section heading takes. */
+const HEADING_HEIGHT = 44;
+/** What `flowSection` puts above a section's content. */
+export const SECTION_HEADING_SPACE = SECTION_GAP + HEADING_HEIGHT;
+
 /**
- * Lays out pages top to bottom. Each section starts on a new page, and a
+ * Lays out pages top to bottom. Each section starts on a new page (`section`)
+ * or, in PDFs of short sections, follows the one before (`flowSection`). A
  * block (a paragraph, a row, a card) that does not fit in the room left moves
  * whole to the next page instead of being split; only a block taller than a
  * whole page is split.
@@ -172,7 +180,8 @@ export class PdfWriter {
    * Starts a section on a new page (it takes as many pages as it needs): a
    * small capitalised label above a large title and a line, so the section
    * reads as the page's own heading. `samePage` continues the current page
-   * instead, with a smaller title (the seating plan's first page).
+   * instead, with a smaller title (the seating plan's first page, and
+   * `flowSection`).
    */
   section(eyebrow: string, title: string, options: { samePage?: boolean } = {}) {
     if (options.samePage) {
@@ -191,6 +200,16 @@ export class PdfWriter {
     this.y -= 28;
     this.rule(1.5, COLORS.forest);
     this.y -= 14;
+  }
+
+  /**
+   * Starts a section below the one before it, or on the next page when its
+   * heading and the first `room` points of its content don't fit here.
+   */
+  flowSection(eyebrow: string, title: string, room: number) {
+    this.ensure(SECTION_HEADING_SPACE + room);
+    if (!this.atPageTop) this.y -= SECTION_GAP;
+    this.section(eyebrow, title, { samePage: true });
   }
 
   /** "GATHER" and the date, the document's title, then a few lines under it. */

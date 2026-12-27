@@ -8,7 +8,7 @@
  * layout, fonts, title block and footers come from the shared pdf-kit.ts.
  *
  * Sections follow one another on the same page, so the short tables don't
- * leave pages mostly empty (the other PDFs start each section on a new page).
+ * leave pages mostly empty (the seating plan starts each section on a new page).
  */
 import type { PDFFont } from "pdf-lib";
 
@@ -19,7 +19,7 @@ import { formatRonIn, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { venueFees, type ExpenseReport, type GiftSummary, type PaymentReport } from "./expenses";
-import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
+import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE, SECTION_HEADING_SPACE, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
 
 /** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
 interface Figures {
@@ -81,12 +81,8 @@ const SUB_SIZE = 7;
 const PAD = 5;
 const LINE_HEIGHT = SIZE + 3;
 
-/** Extra room above a section that continues a page. */
-const SECTION_GAP = 14;
-/** What the writer's `samePage` section heading takes. */
-const HEADING_HEIGHT = 44;
-/** A section up to this tall is kept on one page; a longer one may run over to the next. */
-const KEEP_WHOLE = PAGE_SPACE / 3;
+/** A table that takes up to a third of a page with its heading is kept on one page; a longer one may run over to the next. */
+const KEEP_WHOLE = PAGE_SPACE / 3 - SECTION_HEADING_SPACE;
 /** Rows a longer table shows under its heading before it may run over. */
 const FIRST_ROWS = 3;
 
@@ -130,11 +126,8 @@ class BudgetLayout {
     const w = this.w;
     const header = this.measure(columns, columns.map((column) => column.header), { header: true }).height;
     const heights = rows.map((row) => this.measure(columns, row.cells, row).height);
-    const top = SECTION_GAP + HEADING_HEIGHT + header;
-    const whole = top + (rows.length ? sum(heights) : 30);
-    w.ensure(whole <= KEEP_WHOLE ? whole : top + sum(heights.slice(0, FIRST_ROWS)));
-    if (!w.atPageTop) w.y -= SECTION_GAP;
-    w.section(eyebrow, title, { samePage: true });
+    const whole = header + (rows.length ? sum(heights) : 30);
+    w.flowSection(eyebrow, title, whole <= KEEP_WHOLE ? whole : header + sum(heights.slice(0, FIRST_ROWS)));
     this.table(columns, rows, heights, empty);
   }
 

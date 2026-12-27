@@ -2,13 +2,15 @@
  * The children report as a PDF, in the app's look: how many children come,
  * what they eat, and one row per family (parents, answer, table, each
  * child's menu). Built in the browser from the guests the dashboard shows.
+ * Sections follow one another on the same page, so the short ones don't leave
+ * pages mostly empty.
  */
 import type { ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames, type ChildrenFamily } from "@/lib/client/children-report";
 import { countPeople, describePeople, placeHeadcounts, tableTitleById, type ChildMenu, type PeopleCount, type Place } from "@/lib/client/seating";
 import { t, tn } from "@/lib/i18n";
 
-import { CONTENT_WIDTH, COLORS, MARGIN, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
+import { CONTENT_BOTTOM, CONTENT_WIDTH, COLORS, MARGIN, clean, createPdf, downloadPdfFile, loadPdfFonts, type PdfFonts, type PdfWriter } from "./pdf-kit";
 
 export interface ChildrenPdfInput {
   guests: ApiRecord[];
@@ -43,9 +45,10 @@ const tableLabel = (tables: ApiRecord[], id: number | null) => {
 const COLUMNS = [150, 70, 90, 40] as const;
 const SIZE = 8.5;
 const LINE = 11;
+/** What the families' column headings take. */
+const HEADER_HEIGHT = 18;
 
 function drawHeader(w: PdfWriter) {
-  w.ensure(40);
   const labels = [t("Parents"), t("RSVP"), t("Table"), t("Children"), t("Menus")];
   let x = MARGIN;
   labels.forEach((label, index) => {
@@ -57,7 +60,8 @@ function drawHeader(w: PdfWriter) {
   w.y -= 6;
 }
 
-function drawFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]) {
+/** A family's row, wrapped to its columns, and the height it takes. */
+function measureFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]) {
   const menusWidth = CONTENT_WIDTH - COLUMNS.reduce((sum, width) => sum + width, 0);
   const cells = [
     w.wrap(parentNames(family), w.regular, SIZE, COLUMNS[0] - 8),
@@ -66,8 +70,12 @@ function drawFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]) {
     [String(family.children)],
     family.menus.flatMap((menu, index) => w.wrap(`${t("Child {n}", { n: index + 1 })}: ${t(MENU_LABEL[menu])}`, w.regular, SIZE, menusWidth)),
   ];
-  const height = Math.max(...cells.map((lines) => lines.length)) * LINE + 8;
-  if (w.y - height < 90) {
+  return { cells, height: Math.max(...cells.map((lines) => lines.length)) * LINE + 8 };
+}
+
+function drawFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]) {
+  const { cells, height } = measureFamily(w, family, tables);
+  if (w.y - height < CONTENT_BOTTOM) {
     w.newPage();
     drawHeader(w);
   }
@@ -88,19 +96,25 @@ const PLACE_COLUMNS = [120, 110, 110, 85] as const;
 
 /** How many people come to each place, children included. */
 function drawPlaces(w: PdfWriter, guests: ApiRecord[]) {
-  w.section(t("HEAD COUNT"), t("Who comes where"));
+  // Room for the whole table: its headings, a row per place (counts may wrap) and the note.
+  w.flowSection(t("HEAD COUNT"), t("Who comes where"), 160);
   const labels = [t("Place"), t("Coming"), t("Awaiting reply"), t("Not coming"), t("Invited")];
   const cell = (people: PeopleCount) => (people.children ? `${people.total} (${describePeople(people)})` : String(people.total));
   const row = (cells: string[], header: boolean) => {
-    w.ensure(18);
-    let x = MARGIN;
-    cells.forEach((text, index) => {
+    const size = header ? 7 : SIZE;
+    const columns = cells.map((text, index) => {
       const width = PLACE_COLUMNS[index] ?? CONTENT_WIDTH - PLACE_COLUMNS.reduce((sum, item) => sum + item, 0);
-      const line = w.wrap(text, header || index === 0 ? w.bold : w.regular, header ? 7 : SIZE, width - 6)[0];
-      w.text(header ? line.toLocaleUpperCase() : line, x, header ? 7 : SIZE, { font: header || index === 0 ? w.bold : w.regular, color: header ? COLORS.muted : COLORS.ink });
-      x += width;
+      const font = header || index === 0 ? w.bold : w.regular;
+      return { width, font, lines: w.wrap(header ? text.toLocaleUpperCase() : text, font, size, width - 6) };
     });
-    w.y -= header ? 12 : 16;
+    const height = (Math.max(...columns.map(({ lines }) => lines.length)) - 1) * LINE + (header ? 12 : 16);
+    w.ensure(height);
+    let x = MARGIN;
+    for (const { width, font, lines } of columns) {
+      lines.forEach((line, index) => w.text(line, x, size, { top: w.y - index * LINE, font, color: header ? COLORS.muted : COLORS.ink }));
+      x += width;
+    }
+    w.y -= height;
     w.rule(header ? 0.75 : 0.5, header ? COLORS.forest : COLORS.line);
     w.y -= 6;
   };
@@ -128,12 +142,13 @@ export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfFonts)
 
   drawPlaces(w, input.guests);
 
-  w.section(t("MENUS"), t("Children's menus"));
+  w.flowSection(t("MENUS"), t("Children's menus"), 50);
   w.paragraph(`${t("Coming")}: ${menuSummary(report.menus)}`, 9, COLORS.ink);
   if (report.awaiting) w.paragraph(`${t("Awaiting reply")}: ${menuSummary(report.awaitingMenus)}`, 9, COLORS.muted);
   w.paragraph(t("Children don't get drinks."), 8);
 
-  w.section(t("FAMILIES"), t("Children per invitation"));
+  const [first] = report.families;
+  w.flowSection(t("FAMILIES"), t("Children per invitation"), first ? HEADER_HEIGHT + measureFamily(w, first, input.tables).height : 12);
   if (!report.families.length) {
     w.paragraph(t("No guest is bringing children."), 9);
   } else {

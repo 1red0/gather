@@ -37,7 +37,7 @@ function family() {
   ];
 }
 
-async function pdfText(bytes: Uint8Array): Promise<string> {
+async function pdfPages(bytes: Uint8Array): Promise<string[]> {
   const task = getDocument({ data: new Uint8Array(bytes), useSystemFonts: false });
   const pdf = await task.promise;
   const parts: string[] = [];
@@ -46,8 +46,9 @@ async function pdfText(bytes: Uint8Array): Promise<string> {
     parts.push(content.items.map((item) => ("str" in item ? item.str : "")).join("\n"));
   }
   await task.destroy();
-  return parts.join("\n");
+  return parts;
 }
+const pdfText = async (bytes: Uint8Array) => (await pdfPages(bytes)).join("\n");
 
 afterEach(() => setCurrentLang(DEFAULT_LANG));
 
@@ -101,6 +102,35 @@ describe("children report", () => {
       expect(text).toContain(expected);
     }
     expect(text).not.toContain("Elena Dobre");
+  });
+
+  it("fits a few families on one page, below the totals", async () => {
+    setCurrentLang("en");
+    const pages = await pdfPages(await buildChildrenPdf({ guests: family(), tables: [], generatedOn: "2026-12-17" }, fonts));
+    expect(pages).toHaveLength(1);
+    for (const title of ["Who comes where", "Children's menus", "Children per invitation", "Radu Matei"]) expect(pages[0]).toContain(title);
+  });
+
+  it("runs a long list over to more pages, with its column headings and no family split", async () => {
+    setCurrentLang("en");
+    const guests = Array.from({ length: 40 }, (_, index) => guest(index + 1, `Family${index + 1}.`, { children_count: 3, children_menus: ["child", "vegetarian", "child"] }));
+    const pages = await pdfPages(await buildChildrenPdf({ guests, tables: [], generatedOn: "2026-12-17" }, fonts));
+    expect(pages.length).toBeGreaterThan(2);
+    expect(pages[0]).toContain("Child 3:");
+    for (const page of pages) {
+      expect(page).toContain("PARENTS");
+      const families = page.match(/Family\d+\./g)?.length;
+      expect(families).toBeGreaterThan(0);
+      for (const child of [1, 2, 3]) expect(page.split(`Child ${child}:`).length - 1).toBe(families);
+    }
+  });
+
+  it("shows each head count in full, however long", async () => {
+    setCurrentLang("ro");
+    const guests = Array.from({ length: 60 }, (_, index) => guest(index + 1, `Guest ${index + 1}`, { children_count: 1, children_menus: ["child"] }));
+    const text = await pdfText(await buildChildrenPdf({ guests, tables: [], generatedOn: "2026-12-17" }, fonts));
+    // Once under "coming" and once under "invited".
+    expect(text.replace(/\s+/g, " ").split("120 (60 de adulți · 60 de copii)")).toHaveLength(3);
   });
 
   it("is a PDF even without children", async () => {
