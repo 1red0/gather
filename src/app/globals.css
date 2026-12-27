@@ -764,7 +764,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 @media (max-width: 900px) {
   .member { grid-template-columns: minmax(0, 1fr); padding: 16px; }
   .member-actions { justify-content: flex-start; }
-  .account-list.list-frame { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
+  .account-list.list-frame, .invite-list.list-frame { border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow); }
 }
 
 /* Event details: settings page and the block on RSVP links */
