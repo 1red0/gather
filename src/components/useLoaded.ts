@@ -2,10 +2,10 @@
 
 import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
-import { useToast } from "@/components/Toast";
+import { api } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
 
-import { api } from "./api";
+import { useToast } from "./Toast";
 
 /** What the API answers at `path`, null until it does; a toast says why it couldn't. Loads nothing without a path, and again when `again` changes. */
 export function useLoaded<T>(path: string | null, again?: unknown): [T | null, Dispatch<SetStateAction<T | null>>] {

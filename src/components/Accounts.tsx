@@ -5,7 +5,6 @@ import { useState } from "react";
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
 import { foldText } from "@/lib/client/guest-search";
-import { useLoaded, useUndoToast } from "@/lib/client/use-loaded";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
 import { MAX_WEDDINGS_PER_ACCOUNT, type UsualWeddingLimit } from "@/lib/domain/wedding-limit";
 import { t, tn } from "@/lib/i18n";
@@ -19,6 +18,7 @@ import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
+import { useLoaded, useUndoToast } from "./useLoaded";
 import { useSaving } from "./useSaving";
 
 const ROLE_NAME: Record<Account["weddings"][number]["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };

@@ -7,7 +7,6 @@ import { api } from "@/lib/client/api";
 import { daysUntil, formatDate } from "@/lib/client/format";
 import { foldText } from "@/lib/client/guest-search";
 import { showPalette } from "@/lib/client/theme";
-import { useLoaded, useUndoToast } from "@/lib/client/use-loaded";
 import { MB, type StorageOverview } from "@/lib/domain/storage";
 import type { OwnWeddingLimit } from "@/lib/domain/wedding-limit";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
@@ -21,6 +20,7 @@ import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
 import { StorageLimitDialog, StorageOverviewPanel, StorageTotalDialog, saveStorageLimit, saveStorageTotal, storageSize } from "./Storage";
 import { useToast } from "./Toast";
+import { useLoaded, useUndoToast } from "./useLoaded";
 import { useSaving } from "./useSaving";
 
 const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };
