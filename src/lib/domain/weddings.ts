@@ -6,6 +6,8 @@ export interface Wedding {
   name: string;
   /** The day of the party, once it is set. */
   date: string | null;
+  /** Its colours, to tell it from the others. */
+  palette: Palette;
   /** What they may do in it. */
   role: UserRole;
   /** They own it: "My events". The others are "Shared with me". */

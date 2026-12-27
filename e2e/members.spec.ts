@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { OWN_PASSWORD, expectNoHorizontalScroll, inviteLink, joinWedding, otherBrowser, ro } from "./helpers";
+import { expectNoHorizontalScroll, inviteLink, joinWedding, otherBrowser, OWN_PASSWORD, pickAction, ro } from "./helpers";
 
 /** The admin makes a link; someone opens it, makes an account and is in the wedding. Then they are removed, and come back with another link by signing in. */
 test("members: someone joins with an invite link", async ({ page, browser }, testInfo) => {
@@ -107,7 +107,7 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
 
   await theirs.goto("/weddings");
   const wedding = theirs.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem", { name });
-  await wedding.getByRole("button", { name: ro("Leave") }).click();
+  await pickAction(wedding, name, ro("Leave"));
   await theirs.getByRole("dialog").getByRole("button", { name: ro("Leave") }).click();
   await expect(wedding).toHaveCount(0);
 

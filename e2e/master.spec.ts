@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { OWN_PASSWORD, expectNoHorizontalScroll, otherBrowser, ro } from "./helpers";
+import { expectNoHorizontalScroll, openMenu, otherBrowser, OWN_PASSWORD, pickAction, ro } from "./helpers";
 import { E2E_MASTER } from "./user";
 
 /** With a session of its own: the other tests share theirs, and one session opens one wedding. */
@@ -22,8 +22,8 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await page.goto("/guests");
   await expect(page.getByRole("button", { name: ro("Add guest") })).toBeVisible();
 
-  await page.goto("/weddings");
-  await page.getByRole("link", { name: ro("All accounts") }).click();
+  // A page of its own, in the menu.
+  await (await openMenu(page)).getByRole("link", { name: ro("All accounts") }).click();
   await expect(page).toHaveURL(/\/accounts$/);
   const username = `e2e-cont-${testInfo.project.name}-${testInfo.retry}`;
   await page.getByRole("button", { name: ro("New account") }).click();
@@ -33,12 +33,13 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await expect(message).toHaveValue(new RegExp(username));
   const password = /(\w{4}-){3}\w{4}/.exec(await message.inputValue())![0];
   await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 
   const row = page.getByRole("listitem", { name: username });
   await expect(row).toContainText(ro("In no wedding"));
   await expectNoHorizontalScroll(page);
 
-  await row.getByRole("button", { name: ro("Access to weddings") }).click();
+  await pickAction(row, username, ro("Access to weddings"));
   const access = page.getByRole("dialog");
   await access.getByRole("combobox").first().selectOption("editor");
   await expect(row).toContainText(ro("Editor"));
@@ -61,7 +62,9 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await expect(other).toHaveURL(/\/dashboard$/);
   await theirs.close();
 
-  await row.getByRole("button", { name: ro("Delete the account") }).click();
+  await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);
+  await expect(page.getByRole("listitem", { name: E2E_MASTER.username })).toHaveCount(0);
+  await pickAction(row, username, ro("Delete the account"));
   await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
   await expect(row).toHaveCount(0);
   await context.close();

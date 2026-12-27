@@ -47,16 +47,17 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
       "event_members.role",
       "users.username as owner",
       eb.selectFrom("event_details").select("event_date").whereRef("event_details.event_id", "=", "events.id").orderBy("event_details.id").limit(1).as("date"),
+      eb.selectFrom("event_details").select("palette").whereRef("event_details.event_id", "=", "events.id").orderBy("event_details.id").limit(1).as("palette"),
     ])
     .$if(!master, (query) => query.where("event_members.id", "is not", null))
     .orderBy((eb) => eb.case().when("event_members.id", "is", null).then(1).else(0).end())
     .orderBy("event_members.id")
     .orderBy("events.id")
     .execute();
-  return rows.map(({ id, name, date, role: given, owner, created_by }) => {
+  return rows.map(({ id, name, date, palette, role: given, owner, created_by }) => {
     const role = master || given === null ? "admin" : given;
     const mine = created_by === userId;
-    return { id, name, date, role, mine, member: given !== null, owner, can_delete: master || mine || (created_by === null && role === "admin") };
+    return { id, name, date, palette: palette ?? "green", role, mine, member: given !== null, owner, can_delete: master || mine || (created_by === null && role === "admin") };
   });
 }
 

@@ -1,17 +1,19 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
+import { foldText } from "@/lib/client/guest-search";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
-import { t, tServer } from "@/lib/i18n";
+import { t, tn, tServer } from "@/lib/i18n";
 
 import { AccountAccessDialog } from "./AccountAccess";
+import { ActionsMenu } from "./ActionsMenu";
 import { Loading } from "./Loading";
 import { PasswordDialog, PasswordNote } from "./MemberDialogs";
 import { usePlanner } from "./PlannerContext";
+import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
 
@@ -24,6 +26,7 @@ export function Accounts() {
   const showToast = useToast();
   const { isMaster, username } = usePlanner();
   const [accounts, setAccounts] = useState<Account[] | null>(null);
+  const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
   const [asking, setAsking] = useState<{ about: "access" | "password" | "delete"; account: Account } | null>(null);
   const [made, setMade] = useState<AccountPassword | null>(null);
@@ -56,8 +59,8 @@ export function Accounts() {
     showToast(t("The account {name} was deleted.", { name: account.username }));
   }
 
-  const weddingsOf = ({ weddings }: Account) =>
-    weddings.length ? weddings.map(({ name, role, owner }) => `${name} (${t(owner ? "Owner" : ROLE_NAME[role])})`).join(", ") : t("In no wedding");
+  const wanted = foldText(search);
+  const shown = (accounts ?? []).filter(({ username: name, weddings }) => foldText([name, ...weddings.map((wedding) => wedding.name)].join(" ")).includes(wanted));
 
   return (
     <section className="page-content" aria-labelledby="accounts-title">
@@ -68,7 +71,6 @@ export function Accounts() {
           <p className="page-description">{t("Everyone who can sign in, and the weddings they can open.")}</p>
         </div>
         <div className="heading-actions">
-          <Link className="button button-secondary" href="/weddings">{t("Weddings")}</Link>
           {isMaster && (
             <button className="button button-primary" type="button" onClick={() => setAdding(true)}>
               <span aria-hidden="true">+</span> {t("New account")}
@@ -84,28 +86,48 @@ export function Accounts() {
       ) : accounts === null ? (
         <Loading />
       ) : (
-        <div className="wedding-lists">
-          <ul className="wedding-list list-frame">
-            {accounts.map((account) => (
-              <li className="wedding" key={account.id} aria-label={account.username}>
-                <div className="wedding-name">
-                  <strong>{account.username}</strong>
-                  {account.master && <span className="tag">{t("Master account")}</span>}
-                  <small>{weddingsOf(account)}</small>
-                  <small>{account.last_login_at === null ? t("Never signed in") : t("Last signed in: {when}", { when: formatDateTime(account.last_login_at) })}</small>
-                  <PasswordNote expiresAt={account.temp_password_expires_at} />
-                </div>
-                {!account.master && (
-                  <div className="wedding-actions">
-                    <button className="action-button" type="button" onClick={() => setAsking({ about: "access", account })}>{t("Access to weddings")}</button>
-                    <button className="action-button" type="button" onClick={() => setAsking({ about: "password", account })}>{t("Make a new password")}</button>
-                    <button className="action-button delete" type="button" onClick={() => setAsking({ about: "delete", account })}>{t("Delete the account")}</button>
+        <>
+          <div className="toolbar accounts-toolbar">
+            <SearchBox label={t("Search accounts")} placeholder={t("Username or wedding")} value={search} onChange={setSearch} />
+            <span className="accounts-count" role="status">{shown.length ? tn(shown.length, "{n} account", "{n} accounts") : t("No account matches the search.")}</span>
+          </div>
+          {shown.length > 0 && (
+            <ul className="account-list list-frame">
+              {shown.map((account) => (
+                <li className="account" key={account.id} aria-label={account.username}>
+                  <span className="user-avatar" aria-hidden="true">{account.username[0].toUpperCase()}</span>
+                  <div className="account-name">
+                    <strong>{account.username}</strong>
+                    {account.master && <span className="tag">{t("Master account")}</span>}
+                    <small>{account.last_login_at === null ? t("Never signed in") : t("Last signed in: {when}", { when: formatDateTime(account.last_login_at) })}</small>
+                    <PasswordNote expiresAt={account.temp_password_expires_at} />
                   </div>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+                  {account.weddings.length ? (
+                    <ul className="account-weddings" aria-label={t("Weddings")}>
+                      {account.weddings.map((wedding) => (
+                        <li key={wedding.id}>
+                          <span>{wedding.name}</span> <small>{t(wedding.owner ? "Owner" : ROLE_NAME[wedding.role])}</small>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="account-weddings">{account.master ? t("Can open every wedding") : t("In no wedding")}</p>
+                  )}
+                  {!account.master && (
+                    <ActionsMenu
+                      label={t("More for {name}", { name: account.username })}
+                      actions={[
+                        { label: t("Access to weddings"), onClick: () => setAsking({ about: "access", account }) },
+                        { label: t("Make a new password"), onClick: () => setAsking({ about: "password", account }) },
+                        { label: t("Delete the account"), danger: true, onClick: () => setAsking({ about: "delete", account }) },
+                      ]}
+                    />
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
       {adding && <NewAccountDialog onMade={showPassword} onClose={() => setAdding(false)} />}
       {asking?.about === "access" && (

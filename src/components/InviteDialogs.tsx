@@ -85,17 +85,15 @@ export function OpenInvites({ invites, onCancelled }: { invites: Invite[]; onCan
   return (
     <section className="open-invites" aria-labelledby="open-invites-title">
       <h2 id="open-invites-title" className="wedding-list-title">{t("Invitations not used yet")}</h2>
-      <ul className="wedding-list list-frame">
+      <ul className="invite-list list-frame">
         {invites.map((invite) => (
-          <li className="wedding" key={invite.id}>
-            <div className="wedding-name">
+          <li className="invite" key={invite.id}>
+            <div className="account-name">
               <strong>{t(ROLE_NAME[invite.role])}</strong>
               <small>{t("Works until {when}", { when: new Date(invite.expires_at).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" }) })}</small>
               {invite.role !== "admin" && invite.receipts !== "none" && <small>{t(invite.receipts === "manage" ? "Can add and remove receipts" : "Can see receipts")}</small>}
             </div>
-            <div className="wedding-actions">
-              <button className="action-button delete" type="button" onClick={() => setAsking(invite)}>{t("Cancel the invitation")}</button>
-            </div>
+            <button className="action-button delete" type="button" onClick={() => setAsking(invite)}>{t("Cancel the invitation")}</button>
           </li>
         ))}
       </ul>
