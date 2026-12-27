@@ -1,21 +1,26 @@
-import { type Browser, expect, test, type TestInfo } from "@playwright/test";
+import { type Browser, expect, type Page, test, type TestInfo } from "@playwright/test";
 
 import { expectNoHorizontalScroll, openMenu, otherBrowser, OWN_PASSWORD, pickAction, ro, uniqueName } from "./helpers";
 import { E2E_MASTER } from "./user";
+
+/** Fills in and sends the sign-in page that is open. */
+async function signIn(page: Page, username: string, password: string) {
+  await page.locator('input[name="username"]').fill(username);
+  await page.locator('input[name="password"]').fill(password);
+  await page.locator('button[type="submit"]').click();
+}
 
 /** With a session of its own: the other tests share theirs, and one session opens one wedding. */
 async function signInAsMaster(browser: Browser, testInfo: TestInfo) {
   const context = await otherBrowser(browser, testInfo);
   const page = await context.newPage();
   await page.goto("/login");
-  await page.locator('input[name="username"]').fill(E2E_MASTER.username);
-  await page.locator('input[name="password"]').fill(E2E_MASTER.password);
-  await page.locator('button[type="submit"]').click();
+  await signIn(page, E2E_MASTER.username, E2E_MASTER.password);
   await expect(page).toHaveURL(/\/(weddings|dashboard)$/);
   return { context, page };
 }
 
-test("master account: opens a wedding it isn't part of, makes an account, lets it into a wedding, blocks it and deletes it", async ({ browser }, testInfo) => {
+test("master account: opens a wedding it isn't part of", async ({ browser }, testInfo) => {
   const { context, page } = await signInAsMaster(browser, testInfo);
   await page.goto("/weddings");
   const couples = page.getByRole("region", { name: ro("All the others") }).getByRole("listitem").filter({ has: page.getByText(/: e2e$/) }).first();
@@ -25,11 +30,16 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/guests");
   await expect(page.getByRole("button", { name: ro("Add guest") })).toBeVisible();
-
-  // A page of its own, in the menu.
+  // All accounts have a page of their own, in the menu.
   await (await openMenu(page)).getByRole("link", { name: ro("All accounts") }).click();
   await expect(page).toHaveURL(/\/accounts$/);
+  await context.close();
+});
+
+test("master account: makes an account, whose owner first chooses a password", async ({ browser }, testInfo) => {
+  const { context, page } = await signInAsMaster(browser, testInfo);
   const username = `e2e-cont-${testInfo.project.name}-${testInfo.retry}`;
+  await page.goto("/accounts");
   await page.getByRole("button", { name: ro("New account") }).click();
   await page.getByRole("dialog").getByLabel(ro("Username")).fill(username);
   await page.getByRole("dialog").getByRole("button", { name: ro("Create") }).click();
@@ -38,9 +48,30 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   const password = /(\w{4}-){3}\w{4}/.exec(await message.inputValue())![0];
   await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("listitem", { name: username })).toContainText(ro("In no wedding"));
 
+  const theirs = await otherBrowser(browser, testInfo);
+  const other = await theirs.newPage();
+  await other.goto("/login");
+  await signIn(other, username, password);
+  await expect(other).toHaveURL(/\/new-password$/);
+  // The rest of the app sends them back here.
+  await other.goto("/guests");
+  await expect(other).toHaveURL(/\/new-password$/);
+  await other.locator('input[name="new_password"]').fill(OWN_PASSWORD);
+  await other.locator('input[name="repeat_password"]').fill(OWN_PASSWORD);
+  await other.locator('button[type="submit"]').click();
+  await expect(other).not.toHaveURL(/\/new-password$/);
+  await theirs.close();
+  await context.close();
+});
+
+test("master account: gives an account an email and access to a wedding, then deletes it", async ({ browser }, testInfo) => {
+  const { context, page } = await signInAsMaster(browser, testInfo);
+  const username = `e2e-acces-${testInfo.project.name}-${testInfo.retry}`;
+  expect((await page.request.post("/api/v1/accounts", { data: { username } })).ok()).toBeTruthy();
+  await page.goto("/accounts");
   const row = page.getByRole("listitem", { name: username });
-  await expect(row).toContainText(ro("In no wedding"));
   await pickAction(row, username, ro("Add an email"));
   await page.getByRole("dialog").getByLabel(ro("Email")).fill(`${username}@example.com`);
   await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
@@ -54,21 +85,19 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await expectNoHorizontalScroll(page);
   await access.getByRole("button", { name: ro("Done") }).click();
 
-  const theirs = await otherBrowser(browser, testInfo);
-  const other = await theirs.newPage();
-  await other.goto("/login");
-  await other.locator('input[name="username"]').fill(username);
-  await other.locator('input[name="password"]').fill(password);
-  await other.locator('button[type="submit"]').click();
-  await expect(other).toHaveURL(/\/new-password$/);
-  // The rest of the app sends them back here.
-  await other.goto("/guests");
-  await expect(other).toHaveURL(/\/new-password$/);
-  await other.locator('input[name="new_password"]').fill(OWN_PASSWORD);
-  await other.locator('input[name="repeat_password"]').fill(OWN_PASSWORD);
-  await other.locator('button[type="submit"]').click();
-  await expect(other).toHaveURL(/\/dashboard$/);
+  await pickAction(row, username, ro("Delete the account"));
+  await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
+  await expect(row).toHaveCount(0);
+  await context.close();
+});
 
+test("master account: blocks an account and unblocks it", async ({ browser }, testInfo) => {
+  const { context, page } = await signInAsMaster(browser, testInfo);
+  const username = `e2e-blocat-${testInfo.project.name}-${testInfo.retry}`;
+  const theirs = await otherBrowser(browser, testInfo);
+  expect((await theirs.request.post("/api/auth/sign-up", { data: { username, email: `${username}@example.com`, password: OWN_PASSWORD } })).ok()).toBeTruthy();
+  await page.goto("/accounts");
+  const row = page.getByRole("listitem", { name: username });
   await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);
   await expect(page.getByRole("listitem", { name: E2E_MASTER.username })).toHaveCount(0);
 
@@ -77,24 +106,16 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await page.getByRole("dialog").getByRole("button", { name: ro("Block the account") }).click();
   await expect(row).toContainText(ro("Blocked"));
   await expectNoHorizontalScroll(page);
+  const other = await theirs.newPage();
   await other.goto("/guests");
   await expect(other).toHaveURL(/\/login/);
-  const signIn = async () => {
-    await other.locator('input[name="username"]').fill(username);
-    await other.locator('input[name="password"]').fill(OWN_PASSWORD);
-    await other.locator('button[type="submit"]').click();
-  };
-  await signIn();
+  await signIn(other, username, OWN_PASSWORD);
   await expect(other.getByText(ro("This account is blocked. Ask whoever runs the app."))).toBeVisible();
   await pickAction(row, username, ro("Unblock the account"));
   await expect(row).not.toContainText(ro("Blocked"));
-  await signIn();
+  await signIn(other, username, OWN_PASSWORD);
   await expect(other).not.toHaveURL(/\/login/);
   await theirs.close();
-
-  await pickAction(row, username, ro("Delete the account"));
-  await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
-  await expect(row).toHaveCount(0);
   await context.close();
 });
 

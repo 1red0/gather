@@ -109,7 +109,8 @@
 .heart-leaf-edge { fill: var(--leaf-fill); }
 .heart-leaf-veins { fill: none; }
 .page-leaves { position: absolute; top: 0; right: 0; max-width: 100%; overflow: hidden; }
-.is-narrow { display: none; }
+/* Art drawn once for a wide screen and once for a phone. Not .is-wide: form fields use that name. */
+.art-narrow { display: none; }
 .menu-leaves { position: fixed; top: 0; bottom: 0; left: 0; width: 252px; display: flex; flex-direction: column-reverse; overflow: hidden; background: var(--sidebar); pointer-events: none; }
 .menu-leaves > .heart-leaves { --line-ink: color-mix(in srgb, var(--on-forest) 15%, var(--sidebar)); --leaf-fill: color-mix(in srgb, var(--on-forest) 3%, var(--sidebar)); flex: none; }
 :root[data-look="leaves"] .brand-mark { border-radius: 0; font-size: 0; rotate: -14deg; mask: url("./invitation-art/heart-leaf.svg") center / contain no-repeat; }
@@ -153,8 +154,8 @@
   :root[data-look="leaves"] .sidebar { z-index: 1; background: none; }
 }
 @media (max-width: 860px) {
-  .is-wide { display: none; }
-  .is-narrow { display: block; }
+  .art-wide { display: none; }
+  .art-narrow { display: block; }
   /* Cut off by the edge of the screen, which must not get wider for it. */
   .page-flowers.plant { right: 0; width: 126px; overflow: hidden; }
   .number-sprig.plant { top: 10px; right: 6px; scale: .85; transform-origin: 100% 0; }
@@ -170,7 +171,7 @@
 @media (max-width: 380px) {
   /* Long titles come close to the flowers. */
   :root[data-look="save-the-date"] .page-heading h1 { font-size: 40px; }
-  .page-flowers.is-narrow > :is(.bloom-heart, .bloom-4, .bloom-9) { display: none; }
+  .page-flowers.art-narrow > :is(.bloom-heart, .bloom-4, .bloom-9) { display: none; }
   /* The switches need the card's whole width: under fewer flowers. */
   :root[data-look="save-the-date"] .card-switches { margin-top: 28px; margin-right: -12px; }
   .card-corner.is-top > :is(:nth-child(3), :nth-child(n+5)) { display: none; }

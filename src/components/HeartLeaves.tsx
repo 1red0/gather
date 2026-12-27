@@ -36,18 +36,18 @@ const Leaves = ({ className, width, height, leaves, stem }: { className: string;
 /** Behind a page's title, cut off by the edge of the page. */
 export const PageLeaves = () => (
   <>
-    <Leaves className="page-leaves is-wide" width={760} height={520} leaves={[{ x: 664, y: 118, height: 470, turn: -68, line: 1.6 }, { x: 200, y: -28, height: 220, turn: -150 }]} />
-    <Leaves className="page-leaves is-narrow" width={320} height={240} leaves={[{ x: 284, y: 66, height: 215, turn: -62 }]} />
+    <Leaves className="page-leaves art-wide" width={760} height={520} leaves={[{ x: 664, y: 118, height: 470, turn: -68, line: 1.6 }, { x: 200, y: -28, height: 220, turn: -150 }]} />
+    <Leaves className="page-leaves art-narrow" width={320} height={240} leaves={[{ x: 284, y: 66, height: 215, turn: -62 }]} />
   </>
 );
 
 /** In the corners of the sign-in page. */
 export const CornerLeaves = () => (
   <div className="corner-leaves" aria-hidden="true">
-    <Leaves className="is-wide at-top" width={700} height={560} leaves={[{ x: 150, y: 110, height: 560, turn: 128, line: 1.8 }, { x: 560, y: -30, height: 230, turn: 196 }]} />
-    <Leaves className="is-wide at-foot" width={700} height={650} leaves={[{ x: 530, y: 530, height: 600, turn: -38, line: 1.8 }]} />
-    <Leaves className="is-narrow at-top" width={300} height={240} leaves={[{ x: 60, y: 26, height: 230, turn: 112 }]} />
-    <Leaves className="is-narrow at-foot" width={320} height={260} leaves={[{ x: 270, y: 220, height: 250, turn: -52 }]} />
+    <Leaves className="art-wide at-top" width={700} height={560} leaves={[{ x: 150, y: 110, height: 560, turn: 128, line: 1.8 }, { x: 560, y: -30, height: 230, turn: 196 }]} />
+    <Leaves className="art-wide at-foot" width={700} height={650} leaves={[{ x: 530, y: 530, height: 600, turn: -38, line: 1.8 }]} />
+    <Leaves className="art-narrow at-top" width={300} height={240} leaves={[{ x: 60, y: 26, height: 230, turn: 112 }]} />
+    <Leaves className="art-narrow at-foot" width={320} height={260} leaves={[{ x: 270, y: 220, height: 250, turn: -52 }]} />
   </div>
 );
 

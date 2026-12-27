@@ -225,8 +225,8 @@ const Flowers = ({ className, flowers }: { className: string; flowers: readonly 
 /** In the top right corner of a page. */
 export const PageFlowers = () => (
   <>
-    <Flowers className="page-flowers is-wide" flowers={[[13, 280, 36, 92], [6, 212, 22, 42], [12, 174, 46, 36], ["heart", 136, 24, 24], [10, 104, 44, 24], [4, 74, 26, 15], [8, 234, 68, 34], [9, 188, 78, 13], ["heart", 38, 46, 16]]} />
-    <Flowers className="page-flowers is-narrow" flowers={[[13, 116, 34, 56], [6, 74, 22, 30], ["heart", 48, 44, 18], [12, 110, 68, 20], [4, 70, 60, 12], [9, 26, 24, 12]]} />
+    <Flowers className="page-flowers art-wide" flowers={[[13, 280, 36, 92], [6, 212, 22, 42], [12, 174, 46, 36], ["heart", 136, 24, 24], [10, 104, 44, 24], [4, 74, 26, 15], [8, 234, 68, 34], [9, 188, 78, 13], ["heart", 38, 46, 16]]} />
+    <Flowers className="page-flowers art-narrow" flowers={[[13, 116, 34, 56], [6, 74, 22, 30], ["heart", 48, 44, 18], [12, 110, 68, 20], [4, 70, 60, 12], [9, 26, 24, 12]]} />
   </>
 );
 

@@ -56,12 +56,12 @@ test("the couple picks how the app is decorated, and can take it back", async ({
   const desktop = page.viewportSize()!;
 
   // Every pick shows its own plants and none of the others'.
-  for (const [name, plant] of [["leaves", ".menu-leaves"], ["save-the-date", ".page-flowers.is-wide"], ["plain", null], ["vine", ".menu-vine"]] as const) {
+  for (const [name, plant] of [["leaves", ".menu-leaves"], ["save-the-date", ".page-flowers.art-wide"], ["plain", null], ["vine", ".menu-vine"]] as const) {
     await expect(async () => {
       await choice(name).click();
       await expect(choice(name)).toBeChecked({ timeout: 500 });
     }).toPass();
-    for (const other of [".menu-leaves", ".page-flowers.is-wide", ".menu-vine"]) await expect(page.locator(other)).toBeVisible({ visible: other === plant });
+    for (const other of [".menu-leaves", ".page-flowers.art-wide", ".menu-vine"]) await expect(page.locator(other)).toBeVisible({ visible: other === plant });
     // On a phone it is cut off by the edge of the screen, never making the page wider.
     await page.setViewportSize({ width: 360, height: 740 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth), name).toBe(360);
