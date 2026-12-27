@@ -5,6 +5,18 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.4.0](https://github.com/1red0/gather/compare/v2.3.0...v2.4.0) (2026-12-27)
+
+
+### Features
+
+* decorate the app with plants, vines and hearts, picked in Settings ([#207](https://github.com/1red0/gather/issues/207)) ([f77fe10](https://github.com/1red0/gather/commit/f77fe1013dfb7b2d77c19d80dc5e723fa168531bc129352fd933779e4449742c))
+
+
+### Bug fixes
+
+* keep the invitations' plants clear of the text ([#205](https://github.com/1red0/gather/issues/205)) ([e41c763](https://github.com/1red0/gather/commit/e41c763036e9cd8fddba39226641ea515f8d959f47e2ca632ffc53f3e5d3a645))
+
 ## [2.3.0](https://github.com/1red0/gather/compare/v2.2.0...v2.3.0) (2026-12-27)
 
 
