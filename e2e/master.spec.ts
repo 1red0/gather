@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { type Browser, expect, test, type TestInfo } from "@playwright/test";
 
 import { expectNoHorizontalScroll, openMenu, otherBrowser, OWN_PASSWORD, pickAction, ro, uniqueName } from "./helpers";
 import { E2E_MASTER } from "./user";
 
 /** With a session of its own: the other tests share theirs, and one session opens one wedding. */
-test("master account: opens a wedding it isn't part of, makes an account, lets it into a wedding and deletes it", async ({ browser }, testInfo) => {
+async function signInAsMaster(browser: Browser, testInfo: TestInfo) {
   const context = await otherBrowser(browser, testInfo);
   const page = await context.newPage();
   await page.goto("/login");
@@ -12,7 +12,11 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await page.locator('input[name="password"]').fill(E2E_MASTER.password);
   await page.locator('button[type="submit"]').click();
   await expect(page).toHaveURL(/\/(weddings|dashboard)$/);
+  return { context, page };
+}
 
+test("master account: opens a wedding it isn't part of, makes an account, lets it into a wedding and deletes it", async ({ browser }, testInfo) => {
+  const { context, page } = await signInAsMaster(browser, testInfo);
   await page.goto("/weddings");
   const couples = page.getByRole("region", { name: ro("All the others") }).getByRole("listitem").filter({ has: page.getByText(/: e2e$/) }).first();
   await expect(couples).toBeVisible();
@@ -21,6 +25,61 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await expect(page).toHaveURL(/\/dashboard$/);
   await page.goto("/guests");
   await expect(page.getByRole("button", { name: ro("Add guest") })).toBeVisible();
+
+  // A page of its own, in the menu.
+  await (await openMenu(page)).getByRole("link", { name: ro("All accounts") }).click();
+  await expect(page).toHaveURL(/\/accounts$/);
+  const username = `e2e-cont-${testInfo.project.name}-${testInfo.retry}`;
+  await page.getByRole("button", { name: ro("New account") }).click();
+  await page.getByRole("dialog").getByLabel(ro("Username")).fill(username);
+  await page.getByRole("dialog").getByRole("button", { name: ro("Create") }).click();
+  const message = page.getByRole("textbox", { name: ro("Message to send") });
+  await expect(message).toHaveValue(new RegExp(username));
+  const password = /(\w{4}-){3}\w{4}/.exec(await message.inputValue())![0];
+  await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+
+  const row = page.getByRole("listitem", { name: username });
+  await expect(row).toContainText(ro("In no wedding"));
+  await pickAction(row, username, ro("Add an email"));
+  await page.getByRole("dialog").getByLabel(ro("Email")).fill(`${username}@example.com`);
+  await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
+  await expect(row).toContainText(`${username}@example.com`);
+  await expectNoHorizontalScroll(page);
+
+  await pickAction(row, username, ro("Access to weddings"));
+  const access = page.getByRole("dialog");
+  await access.getByRole("combobox").first().selectOption("editor");
+  await expect(row).toContainText(ro("Editor"));
+  await expectNoHorizontalScroll(page);
+  await access.getByRole("button", { name: ro("Done") }).click();
+
+  const theirs = await otherBrowser(browser, testInfo);
+  const other = await theirs.newPage();
+  await other.goto("/login");
+  await other.locator('input[name="username"]').fill(username);
+  await other.locator('input[name="password"]').fill(password);
+  await other.locator('button[type="submit"]').click();
+  await expect(other).toHaveURL(/\/new-password$/);
+  // The rest of the app sends them back here.
+  await other.goto("/guests");
+  await expect(other).toHaveURL(/\/new-password$/);
+  await other.locator('input[name="new_password"]').fill(OWN_PASSWORD);
+  await other.locator('input[name="repeat_password"]').fill(OWN_PASSWORD);
+  await other.locator('button[type="submit"]').click();
+  await expect(other).toHaveURL(/\/dashboard$/);
+  await theirs.close();
+
+  await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);
+  await expect(page.getByRole("listitem", { name: E2E_MASTER.username })).toHaveCount(0);
+  await pickAction(row, username, ro("Delete the account"));
+  await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
+  await expect(row).toHaveCount(0);
+  await context.close();
+});
+
+test("master account: changes a wedding's storage and the contact in the privacy notice", async ({ browser }, testInfo) => {
+  const { context, page } = await signInAsMaster(browser, testInfo);
 
   // The storage of a wedding of this test's own.
   const name = uniqueName(testInfo, "Spațiu");
@@ -51,58 +110,27 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await notice.close();
 
   await page.request.delete(`/api/v1/weddings/${id}`, { data: { name } });
-  await page.goto("/dashboard");
+  await context.close();
+});
 
-  // A page of its own, in the menu.
-  await (await openMenu(page)).getByRole("link", { name: ro("All accounts") }).click();
-  await expect(page).toHaveURL(/\/accounts$/);
-  const username = `e2e-cont-${testInfo.project.name}-${testInfo.retry}`;
-  await page.getByRole("button", { name: ro("New account") }).click();
-  await page.getByRole("dialog").getByLabel(ro("Username")).fill(username);
-  await page.getByRole("dialog").getByRole("button", { name: ro("Create") }).click();
-  const message = page.getByRole("textbox", { name: ro("Message to send") });
-  await expect(message).toHaveValue(new RegExp(username));
-  const password = /(\w{4}-){3}\w{4}/.exec(await message.inputValue())![0];
-  await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+test("master account: changes how many weddings an account can own", async ({ browser }, testInfo) => {
+  const username = `e2e-limita-${testInfo.project.name}-${testInfo.retry}`;
+  const theirs = await otherBrowser(browser, testInfo);
+  const made = await theirs.request.post("/api/auth/sign-up", { data: { username, email: `${username}@example.com`, password: OWN_PASSWORD } });
+  expect(made.ok(), await made.text()).toBeTruthy();
+  const { id } = (await made.json()) as { id: number };
 
+  const { context, page } = await signInAsMaster(browser, testInfo);
+  await page.goto("/accounts");
   const row = page.getByRole("listitem", { name: username });
-  await expect(row).toContainText(ro("In no wedding"));
-  await pickAction(row, username, ro("Add an email"));
-  await page.getByRole("dialog").getByLabel(ro("Email")).fill(`${username}@example.com`);
-  await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
-  await expect(row).toContainText(`${username}@example.com`);
-  await expectNoHorizontalScroll(page);
-
   await expect(row).toContainText("0 din 3");
   await pickAction(row, username, ro("Change the limit of weddings"));
   await page.getByRole("dialog").getByLabel(ro("Weddings of their own, at most")).fill("1");
   await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
   await expect(row).toContainText("0 din 1");
 
-  await pickAction(row, username, ro("Access to weddings"));
-  const access = page.getByRole("dialog");
-  await access.getByRole("combobox").first().selectOption("editor");
-  await expect(row).toContainText(ro("Editor"));
-  await expectNoHorizontalScroll(page);
-  await access.getByRole("button", { name: ro("Done") }).click();
-
-  const theirs = await otherBrowser(browser, testInfo);
-  const other = await theirs.newPage();
-  await other.goto("/login");
-  await other.locator('input[name="username"]').fill(username);
-  await other.locator('input[name="password"]').fill(password);
-  await other.locator('button[type="submit"]').click();
-  await expect(other).toHaveURL(/\/new-password$/);
-  // The rest of the app sends them back here.
-  await other.goto("/guests");
-  await expect(other).toHaveURL(/\/new-password$/);
-  await other.locator('input[name="new_password"]').fill(OWN_PASSWORD);
-  await other.locator('input[name="repeat_password"]').fill(OWN_PASSWORD);
-  await other.locator('button[type="submit"]').click();
-  await expect(other).toHaveURL(/\/dashboard$/);
-
   // At their limit, "New wedding" says so instead of asking for a name.
+  const other = await theirs.newPage();
   const own = uniqueName(testInfo, "Limita");
   const owned = (await (await other.request.post("/api/v1/weddings", { data: { name: own } })).json()) as { id: number };
   await other.goto("/weddings");
@@ -113,12 +141,7 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   }).toPass();
   await expectNoHorizontalScroll(other);
   await other.request.delete(`/api/v1/weddings/${owned.id}`, { data: { name: own } });
+  await page.request.delete(`/api/v1/accounts/${id}`);
   await theirs.close();
-
-  await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);
-  await expect(page.getByRole("listitem", { name: E2E_MASTER.username })).toHaveCount(0);
-  await pickAction(row, username, ro("Delete the account"));
-  await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
-  await expect(row).toHaveCount(0);
   await context.close();
 });
