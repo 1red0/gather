@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { OWN_PASSWORD, expectNoHorizontalScroll, joinWedding, ro, uniqueName } from "./helpers";
 
 /** The menu: always there on desktop, behind a button on a phone. */
 async function openMenu(page: Page) {
@@ -22,25 +22,9 @@ async function openMenu(page: Page) {
  */
 test("weddings: a member makes their own, switches between the two and deletes it", async ({ page, browser }, testInfo) => {
   const username = `e2e-nunti-${testInfo.project.name}-${testInfo.retry}`;
-  const added = await page.request.post("/api/v1/members", { data: { username, role: "viewer", receipts: "none" } });
-  expect(added.ok(), await added.text()).toBeTruthy();
-  const { member, password } = (await added.json()) as { member: { id: number }; password: string };
-
-  const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
-  const theirs = await browser.newContext({ viewport, userAgent, hasTouch, isMobile, baseURL, storageState: { cookies: [], origins: [] } });
+  const { id, context: theirs } = await joinWedding(browser, testInfo, page.request, username);
   const other = await theirs.newPage();
-  const signIn = async (secret: string) => {
-    await other.goto("/login");
-    await other.locator('input[name="username"]').fill(username);
-    await other.locator('input[name="password"]').fill(secret);
-    await other.locator('button[type="submit"]').click();
-  };
-  await signIn(password);
-  await expect(other).toHaveURL(/\/new-password$/);
-  await other.locator('input[name="new_password"]').fill("a password of my own");
-  await other.locator('input[name="repeat_password"]').fill("a password of my own");
-  await other.locator('button[type="submit"]').click();
-  await expect(other).toHaveURL(/\/dashboard$/);
+  await other.goto("/dashboard");
 
   // The wedding they were added to is the only one, shared with them.
   await (await openMenu(other)).click();
@@ -67,7 +51,10 @@ test("weddings: a member makes their own, switches between the two and deletes i
 
   // With two weddings, signing in asks which one.
   await theirs.clearCookies();
-  await signIn("a password of my own");
+  await other.goto("/login");
+  await other.locator('input[name="username"]').fill(username);
+  await other.locator('input[name="password"]').fill(OWN_PASSWORD);
+  await other.locator('button[type="submit"]').click();
   await expect(other).toHaveURL(/\/weddings$/);
   const own = other.getByRole("region", { name: ro("My events") }).getByRole("listitem", { name });
   await own.getByRole("button", { name: ro("Open"), exact: true }).click();
@@ -90,5 +77,5 @@ test("weddings: a member makes their own, switches between the two and deletes i
   await confirm.click();
   await expect(own).toHaveCount(0);
   await theirs.close();
-  await page.request.delete(`/api/v1/members/${member.id}`);
+  await page.request.delete(`/api/v1/members/${id}`);
 });

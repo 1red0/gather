@@ -1,48 +1,46 @@
 import { expect, test } from "@playwright/test";
 
-import { expectNoHorizontalScroll, ro } from "./helpers";
+import { OWN_PASSWORD, expectNoHorizontalScroll, inviteLink, joinWedding, otherBrowser, ro } from "./helpers";
 
-/** The admin adds someone, who signs in with the temporary password and chooses their own; then they are removed, and added again with the account they have. */
-test("members: a new person joins with a temporary password", async ({ page, browser }, testInfo) => {
+/** The admin makes a link; someone opens it, makes an account and is in the wedding. Then they are removed, and come back with another link by signing in. */
+test("members: someone joins with an invite link", async ({ page, browser }, testInfo) => {
   const username = `e2e-membru-${testInfo.project.name}-${testInfo.retry}`;
   await page.goto("/members");
-  await page.getByRole("button", { name: ro("Add member") }).click();
-  let dialog = page.getByRole("dialog");
-  await dialog.getByLabel(ro("Username")).fill(username);
+  // Adding by username is only for the master account.
+  await expect(page.getByRole("button", { name: ro("Invite by link") })).toBeVisible();
+  await expect(page.getByRole("button", { name: ro("Add member") })).toHaveCount(0);
+  await page.getByRole("button", { name: ro("Invite by link") }).click();
+  const dialog = page.getByRole("dialog");
   await dialog.getByLabel(ro("Role")).selectOption("editor");
   await dialog.getByLabel(ro("Can see receipts")).check();
   await expectNoHorizontalScroll(page);
-  await dialog.getByRole("button", { name: ro("Add member") }).click();
+  await dialog.getByRole("button", { name: ro("Make the link") }).click();
+  const link = await dialog.getByRole("textbox", { name: ro("Invite link") }).inputValue();
+  expect(link).toMatch(/\/invite\/[\w-]{43}$/);
 
-  const message = await page.getByRole("textbox", { name: ro("Message to send") }).inputValue();
-  expect(message).toContain(username);
-  const password = /(\w{4}-){3}\w{4}/.exec(message)![0];
-  await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
-  const row = page.getByRole("listitem", { name: username });
-  await expect(row.getByLabel(ro("Role"))).toHaveValue("editor");
-  await expect(row.getByLabel(ro("Can see receipts"))).toBeChecked();
-
-  const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
-  const theirs = await browser.newContext({ viewport, userAgent, hasTouch, isMobile, baseURL, storageState: { cookies: [], origins: [] } });
+  const theirs = await otherBrowser(browser, testInfo);
   const other = await theirs.newPage();
-  await other.goto("/login");
-  await other.locator('input[name="username"]').fill(username);
-  await other.locator('input[name="password"]').fill(password);
-  await other.locator('button[type="submit"]').click();
-  await expect(other).toHaveURL(/\/new-password$/);
-  // The rest of the app sends them back here.
-  await other.goto("/guests");
-  await expect(other).toHaveURL(/\/new-password$/);
-  await other.locator('input[name="new_password"]').fill("a password of my own");
-  await other.locator('input[name="repeat_password"]').fill("a password of my own");
-  await other.locator('button[type="submit"]').click();
+  await other.goto(link);
+  await expectNoHorizontalScroll(other);
+  // By way of the sign-in page: the invitation isn't lost between the two.
+  await other.getByRole("link", { name: ro("I already have an account") }).click();
+  await expect(other).toHaveURL(/\/login\?next=/);
+  await other.getByRole("link", { name: ro("Create an account") }).filter({ visible: true }).click();
+  await expect(other).toHaveURL(/\/sign-up\?next=/);
+  const form = other.locator("form").filter({ visible: true });
+  await form.getByLabel(ro("Username")).fill(username);
+  await form.locator('input[name="password"]').fill(OWN_PASSWORD);
+  await form.getByLabel(ro("Repeat the password")).fill(OWN_PASSWORD);
+  await form.getByRole("button", { name: ro("Create account") }).click();
   await expect(other).toHaveURL(/\/dashboard$/);
   // An editor has no Members page.
   await other.goto("/members");
   await expect(other.getByRole("heading", { name: ro("Only for admins") })).toBeVisible();
-  // With a wedding of their own, their account outlives being removed from this one.
-  expect((await other.request.post("/api/v1/weddings", { data: { name: username, date: null } })).ok()).toBeTruthy();
 
+  await page.reload();
+  const row = page.getByRole("listitem", { name: username });
+  await expect(row.getByLabel(ro("Role"))).toHaveValue("editor");
+  await expect(row.getByLabel(ro("Can see receipts"))).toBeChecked();
   const remove = async () => {
     await row.getByRole("button", { name: ro("Remove from the wedding") }).click();
     await page.getByRole("dialog").getByRole("button", { name: ro("Remove from the wedding") }).click();
@@ -50,39 +48,53 @@ test("members: a new person joins with a temporary password", async ({ page, bro
   };
   await remove();
 
-  await page.getByRole("button", { name: ro("Add member") }).click();
-  dialog = page.getByRole("dialog");
-  await dialog.getByLabel(ro("Username")).fill(username);
-  await dialog.getByRole("button", { name: ro("Add member") }).click();
-  await expect(dialog.getByRole("status")).toContainText(username);
-  await expectNoHorizontalScroll(page);
-  await dialog.getByRole("button", { name: ro("Yes, add them") }).click();
-  // No password to pass on: they have theirs.
-  await expect(dialog).toHaveCount(0);
-  await expect(row.getByLabel(ro("Role"))).toHaveValue("viewer");
-  await other.goto("/weddings");
-  await expect(other.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem")).toHaveCount(1);
+  // The link worked once.
+  await other.goto(link);
+  await expect(other.getByRole("heading", { name: ro("This link doesn't work") })).toBeVisible();
+
+  await theirs.clearCookies();
+  await other.goto(await inviteLink(page.request));
+  await other.getByRole("link", { name: ro("I already have an account") }).click();
+  await other.locator('input[name="username"]').filter({ visible: true }).fill(username);
+  await other.locator('input[name="password"]').filter({ visible: true }).fill(OWN_PASSWORD);
+  await other.locator('button[type="submit"]').filter({ visible: true }).click();
+  await expect(other).toHaveURL(/\/dashboard$/);
   await theirs.close();
+  await page.reload();
+  await expect(row.getByLabel(ro("Role"))).toHaveValue("viewer");
   await remove();
+});
+
+test("members: an invitation nobody used is cancelled", async ({ page, browser }, testInfo) => {
+  // In a wedding of its own, so its list holds this one only.
+  const { context } = await joinWedding(browser, testInfo, page.request, `e2e-anulat-${testInfo.project.name}-${testInfo.retry}`);
+  expect((await context.request.post("/api/v1/weddings", { data: { name: "Nunta anulată", date: null } })).ok()).toBeTruthy();
+  const link = await inviteLink(context.request, "admin");
+  const theirs = await context.newPage();
+  // Opening your own link doesn't use it up.
+  await theirs.goto(link);
+  await expect(theirs.getByRole("link", { name: ro("Go to your weddings") })).toBeVisible();
+
+  await theirs.goto("/members");
+  const waiting = theirs.getByRole("region", { name: ro("Invitations not used yet") });
+  await expect(waiting.getByRole("listitem")).toHaveCount(1);
+  await expectNoHorizontalScroll(theirs);
+  await waiting.getByRole("button", { name: ro("Cancel the invitation") }).click();
+  await theirs.getByRole("dialog").getByRole("button", { name: ro("Cancel the invitation") }).click();
+  await expect(waiting).toHaveCount(0);
+  await theirs.goto(link);
+  await expect(theirs.getByRole("heading", { name: ro("This link doesn't work") })).toBeVisible();
+  await context.close();
 });
 
 /** With two accounts and a wedding of their own: the one the other tests share keeps its owner. */
 test("members: the owner hands the wedding over and leaves it", async ({ page, browser }, testInfo) => {
-  const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
-  const own = "a password of my own";
-  const join = async (username: string) => {
-    const added = await page.request.post("/api/v1/members", { data: { username, role: "viewer", receipts: "none" } });
-    const { member, password } = (await added.json()) as { member: { id: number }; password: string };
-    const context = await browser.newContext({ viewport, userAgent, hasTouch, isMobile, baseURL, storageState: { cookies: [], origins: [] } });
-    expect((await context.request.post("/api/auth/login", { data: { username, password } })).ok()).toBeTruthy();
-    expect((await context.request.put("/api/auth/password", { data: { new_password: own } })).ok()).toBeTruthy();
-    return { id: member.id, username, context };
-  };
   const suffix = `${testInfo.project.name}-${testInfo.retry}`;
-  const [before, next] = [await join(`e2e-veche-${suffix}`), await join(`e2e-noua-${suffix}`)];
+  const before = await joinWedding(browser, testInfo, page.request, `e2e-veche-${suffix}`);
   const name = `Nunta ${suffix}`;
   const { id } = (await (await before.context.request.post("/api/v1/weddings", { data: { name, date: null } })).json()) as { id: number };
-  expect((await before.context.request.post("/api/v1/members", { data: { username: next.username, role: "viewer", existing_account: true } })).ok()).toBeTruthy();
+  // Making the wedding opened it, so this link is to it.
+  const next = await joinWedding(browser, testInfo, before.context.request, `e2e-noua-${suffix}`);
 
   const theirs = await before.context.newPage();
   await theirs.goto("/members");
@@ -100,8 +112,7 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
   await expect(wedding).toHaveCount(0);
 
   expect((await next.context.request.delete(`/api/v1/weddings/${id}`, { data: { name } })).ok()).toBeTruthy();
-  for (const { id: account, context } of [before, next]) {
-    await context.close();
-    await page.request.delete(`/api/v1/members/${account}`);
-  }
+  await before.context.close();
+  await next.context.close();
+  await page.request.delete(`/api/v1/members/${before.id}`);
 });

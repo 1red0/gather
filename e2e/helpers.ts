@@ -1,6 +1,6 @@
 import fs from "node:fs";
 
-import { expect, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, type APIRequestContext, type Browser, type Page, type TestInfo } from "@playwright/test";
 
 import { ro as romanian } from "../src/lib/i18n/ro";
 
@@ -76,3 +76,31 @@ export async function expectDownload(page: Page, click: () => Promise<unknown>, 
   return bytes;
 }
 
+
+/** The password of the accounts tests make for themselves. */
+export const OWN_PASSWORD = "a password of my own";
+
+/** Another person's browser, signed out. With an address of its own: one address may only make a few accounts. */
+export async function otherBrowser(browser: Browser, testInfo: TestInfo) {
+  const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
+  const address = `e2e-${testInfo.testId}-${testInfo.project.name}-${testInfo.retry}-${Math.random()}`;
+  return browser.newContext({ viewport, userAgent, hasTouch, isMobile, baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { "x-forwarded-for": address } });
+}
+
+/** An invite link to the wedding that is open for `request`, as its admin would send it. */
+export async function inviteLink(request: APIRequestContext, role = "viewer"): Promise<string> {
+  const response = await request.post("/api/v1/invites", { data: { role } });
+  expect(response.ok(), await response.text()).toBeTruthy();
+  return `/invite/${((await response.json()) as { token: string }).token}`;
+}
+
+/** Someone with a new account and a browser of their own, who joined the wedding open for `request`. */
+export async function joinWedding(browser: Browser, testInfo: TestInfo, request: APIRequestContext, username: string, role = "viewer") {
+  const context = await otherBrowser(browser, testInfo);
+  const made = await context.request.post("/api/auth/sign-up", { data: { username, password: OWN_PASSWORD } });
+  expect(made.ok(), await made.text()).toBeTruthy();
+  const { id } = (await made.json()) as { id: number };
+  const joined = await context.request.post(`/api${await inviteLink(request, role)}`);
+  expect(joined.ok(), await joined.text()).toBeTruthy();
+  return { id, username, context };
+}

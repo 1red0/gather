@@ -716,6 +716,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 /* Weddings: like Members, one row each, its buttons at the end. */
 .wedding-lists { display: grid; gap: 28px; max-width: 960px; }
 .wedding-list-title { margin: 0 0 12px; font-size: 21px; }
+.open-invites { max-width: 960px; margin-top: 28px; }
 .wedding-list { margin: 0; padding: 0; list-style: none; }
 .wedding { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px 22px; }
 .wedding + .wedding { border-top: 1px solid var(--line); }

@@ -257,6 +257,20 @@ export interface EventMembersTable {
   created_at: Millis;
 }
 
+/** A link that makes whoever signs in through it first a member of a wedding. The row is deleted once it is used. */
+export interface EventInvitesTable {
+  id: Generated<number>;
+  event_id: number;
+  /** SHA-256 (hex) of the token in the link. */
+  token_hash: string;
+  role: UserRole;
+  receipts: ReceiptAccess;
+  /** The link works only while they manage the wedding (services/invites.ts). */
+  created_by: number;
+  created_at: Millis;
+  expires_at: Millis;
+}
+
 /** The wedding's date, time and venue (a single row per wedding). */
 export interface EventDetailsTable {
   id: Generated<number>;
@@ -382,6 +396,7 @@ export interface Database {
   sessions: SessionsTable;
   events: EventsTable;
   event_members: EventMembersTable;
+  event_invites: EventInvitesTable;
   tasks: TasksTable;
   event_details: EventDetailsTable;
   audit_log: AuditLogTable;

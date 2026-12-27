@@ -72,6 +72,9 @@ const goneFiles = (entries: Entry[]) => new Set(entries.flatMap((entry) => entry
 /** Only about files that are gone for good: there is nothing left to undo. */
 const isFinal = (entry: Entry, gone: Set<number>) => entry.after.length > 0 && entry.after.every((snap) => snap.table === "attachments" && gone.has(snap.id));
 
+/** Changes made by no member in particular; everyone else is a username. */
+const ACTOR_LABELS = new Set(["RSVP link", "Master account"]);
+
 const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited", delete: "Deleted", undo: "Reverted" };
 
 
@@ -144,7 +147,7 @@ export function History() {
                 <div className="history-body">
                   <p className="history-summary">{translateSummary(entry.summary)}</p>
                   <p className="history-meta">
-                    {formatDateTime(entry.at)} · {entry.actor === "RSVP link" ? t("RSVP link") : entry.actor}
+                    {formatDateTime(entry.at)} · {ACTOR_LABELS.has(entry.actor) ? t(entry.actor) : entry.actor}
                     {entry.undone_at ? ` · ${t("reverted")}` : ""}
                   </p>
                   {details.length > 0 && entry.action !== "create" && entry.action !== "delete" && (

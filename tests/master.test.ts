@@ -23,6 +23,8 @@ const r = async () => ({
   member: (await import("@/app/api/v1/members/[id]/route")) as Routes,
   reset: (await import("@/app/api/v1/members/[id]/password/route")) as Routes,
   owner: (await import("@/app/api/v1/members/[id]/owner/route")) as Routes,
+  access: (await import("@/app/api/v1/accounts/[id]/weddings/[weddingId]/route")) as Routes,
+  history: (await import("@/app/api/v1/history/route")) as Routes,
   tasks: (await import("@/app/api/v1/tasks/route")) as Routes,
   files: (await import("@/app/api/v1/attachments/route")) as Routes,
 });
@@ -106,6 +108,17 @@ describe("every wedding", () => {
     expect(await ok(routes.me, "GET")).toMatchObject({ weddings: 1, wedding: { id: TEST_EVENT_ID } });
   });
 
+  it("shows its members that the master account changed something, not whose it is", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    await enterAsMaster();
+    await ok(routes.tasks, "POST", { body: { title: "In its own" } });
+    expect(await ok(routes.history, "GET")).toMatchObject([{ actor: TEST_USER.username }]);
+    await ok(routes.open, "POST", at(other));
+    await ok(routes.tasks, "POST", { body: { title: "As a visitor" } });
+    expect(await ok(routes.history, "GET")).toMatchObject([{ actor: "Master account" }]);
+  });
+
   it("is its to manage even where it is a view-only member, and after leaving", async () => {
     const routes = await r();
     const other = await addWedding("Nunta Irinei", "irina");
@@ -168,13 +181,32 @@ describe("every account", () => {
     await addWedding("Nunta Irinei", "irina");
     await join("irina", TEST_EVENT_ID, "viewer");
     const irina = await idOf("irina");
-    expect((await call(routes.reset, "POST", at(irina))).status).toBe(409);
+    expect((await call(routes.reset, "POST", at(irina))).status).toBe(403);
     await enterAsMaster();
     await ok(routes.reset, "POST", at(irina));
+  });
 
-    // Also when they made the account themselves.
-    await (await getDb()).updateTable("users").set({ signed_up: 1 }).where("id", "=", irina).execute();
-    await ok(routes.reset, "POST", at(irina));
+  it("is let into any wedding, given another role there and taken out again", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    await createUser(await getDb(), "ana", TEST_USER.password, "viewer");
+    const ana = await idOf("ana");
+    const access = (id: number, weddingId: number, body?: object) => ({ params: { id: String(id), weddingId: String(weddingId) }, body });
+    await enterAsMaster();
+    for (const role of ["viewer", "editor"]) {
+      const { weddings } = await ok(routes.access, "PUT", access(ana, other, { role }));
+      expect(weddings).toMatchObject([{ id: TEST_EVENT_ID, role: "viewer" }, { id: other, role, owner: false }]);
+    }
+    expect((await ok(routes.access, "DELETE", access(ana, TEST_EVENT_ID))).weddings).toMatchObject([{ id: other }]);
+    // Owners stay admins, and there has to be such a wedding.
+    const irina = await idOf("irina");
+    expect((await call(routes.access, "PUT", access(irina, other, { role: "viewer" }))).status).toBe(409);
+    expect((await call(routes.access, "DELETE", access(irina, other))).status).toBe(409);
+    expect((await call(routes.access, "PUT", access(ana, 9999, { role: "viewer" }))).status).toBe(404);
+
+    await signInAs("irina");
+    expect((await call(routes.access, "PUT", access(ana, other, { role: "admin" }))).status).toBe(403);
+    expect((await call(routes.access, "DELETE", access(ana, other))).status).toBe(403);
   });
 
   it("but its own stays: it can't delete it or replace its password there", async () => {
@@ -206,8 +238,6 @@ describe("everybody else", () => {
     const routes = await r();
     await createUser(await getDb(), "ana", TEST_USER.password, "admin");
     const master = await idOf(MASTER_USERNAME);
-    // Made for this wedding, as far as its times tell.
-    await (await getDb()).updateTable("users").set({ created_at: Date.now() + 60_000 }).where("id", "=", master).execute();
     await join(MASTER_USERNAME, TEST_EVENT_ID, "admin");
     await signInAs("ana");
     expect((await call(routes.reset, "POST", at(master))).status).toBe(403);

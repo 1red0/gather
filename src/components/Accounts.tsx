@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/client/format";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
 import { t, tServer } from "@/lib/i18n";
 
+import { AccountAccessDialog } from "./AccountAccess";
 import { Loading } from "./Loading";
 import { PasswordDialog, PasswordNote } from "./MemberDialogs";
 import { usePlanner } from "./PlannerContext";
@@ -24,7 +25,7 @@ export function Accounts() {
   const { isMaster, username } = usePlanner();
   const [accounts, setAccounts] = useState<Account[] | null>(null);
   const [adding, setAdding] = useState(false);
-  const [asking, setAsking] = useState<{ about: "password" | "delete"; account: Account } | null>(null);
+  const [asking, setAsking] = useState<{ about: "access" | "password" | "delete"; account: Account } | null>(null);
   const [made, setMade] = useState<AccountPassword | null>(null);
 
   useEffect(() => {
@@ -38,9 +39,11 @@ export function Accounts() {
     };
   }, [isMaster, showToast]);
 
+  const put = (account: Account) => setAccounts((current) => [...(current ?? []).filter((other) => other.id !== account.id), account].sort(byName));
+
   /** Shows the password in place of the dialog that made it. */
   function showPassword(result: AccountPassword) {
-    setAccounts((current) => [...(current ?? []).filter((other) => other.id !== result.account.id), result.account].sort(byName));
+    put(result.account);
     setAdding(false);
     setAsking(null);
     setMade(result);
@@ -62,7 +65,7 @@ export function Accounts() {
         <div>
           <p className="eyebrow">{t("MASTER ACCOUNT")}</p>
           <h1 id="accounts-title">{t("All accounts")}</h1>
-          <p className="page-description">{t("Everyone who can sign in, in any wedding. To change what someone may do in a wedding, open it and go to Members.")}</p>
+          <p className="page-description">{t("Everyone who can sign in, and the weddings they can open.")}</p>
         </div>
         <div className="heading-actions">
           <Link className="button button-secondary" href="/weddings">{t("Weddings")}</Link>
@@ -94,6 +97,7 @@ export function Accounts() {
                 </div>
                 {!account.master && (
                   <div className="wedding-actions">
+                    <button className="action-button" type="button" onClick={() => setAsking({ about: "access", account })}>{t("Access to weddings")}</button>
                     <button className="action-button" type="button" onClick={() => setAsking({ about: "password", account })}>{t("Make a new password")}</button>
                     <button className="action-button delete" type="button" onClick={() => setAsking({ about: "delete", account })}>{t("Delete the account")}</button>
                   </div>
@@ -104,6 +108,9 @@ export function Accounts() {
         </div>
       )}
       {adding && <NewAccountDialog onMade={showPassword} onClose={() => setAdding(false)} />}
+      {asking?.about === "access" && (
+        <AccountAccessDialog account={accounts?.find(({ id }) => id === asking.account.id) ?? asking.account} onChanged={put} onClose={() => setAsking(null)} />
+      )}
       {asking?.about === "password" && (
         <ConfirmDialog
           title={t("New password for {name}", { name: asking.account.username })}
@@ -155,7 +162,7 @@ function NewAccountDialog({ onMade, onClose }: { onMade: (made: AccountPassword)
             <input name="username" value={username} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={error !== null || undefined} onChange={(event) => setUsername(event.target.value)} />
             <small className="field-hint">{t("Lowercase letters, digits, dot, dash or underscore. They sign in with it.")}</small>
           </label>
-          <small className="field-hint">{t("It starts in no wedding: they make their own, or you add them on a wedding's Members page. They get a temporary password that you send them.")}</small>
+          <small className="field-hint">{t("It starts in no wedding: they make their own, or you give them access to one. They get a temporary password that you send them.")}</small>
           {error && <p className="form-error" role="alert">{error}</p>}
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>

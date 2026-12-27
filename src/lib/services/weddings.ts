@@ -67,7 +67,8 @@ async function findWedding(db: Executor, id: number): Promise<Wedding> {
   return wedding;
 }
 
-const opened = async (db: DB, id: number): Promise<OpenedWedding> => {
+/** Opens a wedding in this browser. The caller checks that the person may. */
+export const opened = async (db: DB, id: number): Promise<OpenedWedding> => {
   await openInSession(db, id);
   return { id, palette: await runAs({ ...currentActor(), eventId: id }, () => getPalette(db)) };
 };

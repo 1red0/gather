@@ -22,6 +22,9 @@ export const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const SECURE = SECURE_COOKIES;
 export { SESSION_COOKIE };
 
+/** Who the history names for what the master account does in a wedding it isn't a member of. */
+const MASTER_LABEL = "Master account";
+
 export const NO_EVENT_MESSAGE = "This account isn't part of any wedding";
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -53,6 +56,8 @@ export interface OpenEvent {
   name: string;
   role: UserRole;
   receipts: ReceiptAccess;
+  /** The master account in a wedding it isn't a member of: its members don't get to see who that is. */
+  visiting?: true;
 }
 
 /** A signed-in user; `event` is null while they are in no wedding. */
@@ -97,16 +102,16 @@ export async function getSessionUser(
     await db.updateTable("sessions").set({ expires_at: expiresAt }).where("id", "=", row.sessionId).execute();
   }
   const { event_id: id, eventName: name, eventRole: role } = row;
-  if (row.master) return { id: row.id, username: row.username, event: await masterEvent(db, row.openId ?? id), master: true, ...mustChange(row), expiresAt, renewed };
+  if (row.master) return { id: row.id, username: row.username, event: await masterEvent(db, row.openId ?? id, id), master: true, ...mustChange(row), expiresAt, renewed };
   const event = id === null || name === null || role === null ? null : { id, name, role, receipts: receiptsOf({ role, receipts: row.eventReceipts ?? "none" }) };
   return { id: row.id, username: row.username, event, ...mustChange(row), expiresAt, renewed };
 }
 
-/** The wedding the master account has open: any there is, as its admin. */
-async function masterEvent(db: DB, eventId: number | null): Promise<OpenEvent | null> {
+/** The wedding the master account has open: any there is, as its admin. `memberOf` is that wedding too when it is a member. */
+async function masterEvent(db: DB, eventId: number | null, memberOf: number | null): Promise<OpenEvent | null> {
   if (eventId === null) return null;
   const event = await db.selectFrom("events").select(["id", "name"]).where("id", "=", eventId).executeTakeFirst();
-  return event ? { ...event, role: "admin", receipts: "manage" } : null;
+  return event ? { ...event, role: "admin", receipts: "manage", ...(eventId !== memberOf && { visiting: true }) } : null;
 }
 
 /** Opens a wedding in the current session. The caller checks that the user may open it. */
@@ -148,5 +153,5 @@ export async function requireUser(): Promise<SessionUser> {
 /** Who the database and the history see for a signed-in user (see runAs()), in the wedding they have open. Throws 403 when there is none. */
 export function actorFor({ id, username, event, master }: SessionUser): Actor {
   if (!event) throw new HttpError(403, NO_EVENT_MESSAGE);
-  return { userId: id, name: username, readOnly: event.role === "viewer", admin: event.role === "admin", receipts: event.receipts, eventId: event.id, ...(master && { master }) };
+  return { userId: id, name: event.visiting ? MASTER_LABEL : username, readOnly: event.role === "viewer", admin: event.role === "admin", receipts: event.receipts, eventId: event.id, ...(master && { master }) };
 }

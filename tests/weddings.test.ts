@@ -8,7 +8,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setOwner } from "@/lib/auth/users";
+import { createUser, setOwner, setPassword } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { EVENT_TABLES, acrossEvents } from "@/lib/db/event-scope";
 import { WEDDING_HEADER } from "@/lib/domain/weddings";
@@ -186,11 +186,12 @@ describe("handing a wedding over", () => {
     await createUser(db, "ana", TEST_USER.password, "admin");
     await createUser(db, "dan", TEST_USER.password, "admin");
     await addWedding("Irina și Dan", "irina");
-    const { member: pending } = await ok(routes.members, "POST", { body: { username: "nasii", role: "viewer" } });
+    await createUser(db, "nasii", TEST_USER.password, "viewer");
+    await setPassword(db, "nasii", TEST_USER.password, Date.now() + 60_000);
     expect((await call(routes.owner, "POST", at(await idOf(TEST_USER.username)))).status).toBe(409);
     expect((await call(routes.owner, "POST", at(await idOf("irina")))).status).toBe(404);
     // Whoever has the temporary password would own the wedding.
-    expect((await call(routes.owner, "POST", at(pending.id))).status).toBe(409);
+    expect((await call(routes.owner, "POST", at(await idOf("nasii")))).status).toBe(409);
     await signInAs("ana");
     expect((await call(routes.owner, "POST", at(await idOf("dan")))).status).toBe(403);
 
@@ -388,8 +389,10 @@ describe("a tab that still shows the wedding that was open before", () => {
 
 it("needs a signed-in person who chose their own password", async () => {
   const routes = await r();
-  const { password } = await ok(routes.members, "POST", { body: { username: "ana", role: "editor" } });
-  await signInAs("ana", password);
+  const db = await getDb();
+  await createUser(db, "ana", TEST_USER.password);
+  await setPassword(db, "ana", TEST_USER.password, Date.now() + 60_000);
+  await signInAs("ana");
   expect((await call(routes.weddings, "GET")).status).toBe(403);
   cookieJar.clear();
   expect((await call(routes.weddings, "GET")).status).toBe(401);

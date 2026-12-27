@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
+import { invitePath, useInviteQuery } from "@/lib/client/next-path";
 import { showPalette } from "@/lib/client/theme";
 import { t, tServer } from "@/lib/i18n";
 
@@ -11,6 +12,7 @@ import { SignInCard } from "./SignInCard";
 
 /** Where anyone makes an account; it opens on the Weddings page, to make the first wedding. */
 export function SignUpForm() {
+  const inviteQuery = useInviteQuery();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -27,8 +29,7 @@ export function SignUpForm() {
       await api("/api/auth/sign-up", { method: "POST", body: { username, password }, redirectOn401: false });
       showPalette("green");
       // A full page load, so every page starts with the new session.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign("/weddings");
+      window.location.assign(invitePath() ?? "/weddings");
     } catch (signUpError) {
       setError(tServer((signUpError as Error).message));
       setBusy(false);
@@ -39,7 +40,7 @@ export function SignUpForm() {
     <SignInCard
       eyebrow={t("PLAN YOUR OWN WEDDING")}
       title={t("Create an account")}
-      description={t("Then you make a wedding of your own, or someone adds you to theirs.")}
+      description={inviteQuery ? t("Then you join the wedding you were invited to.") : t("Then you make a wedding of your own, or someone invites you to theirs.")}
       onSubmit={handleSubmit}
       error={error}
       busy={busy}
@@ -47,7 +48,7 @@ export function SignUpForm() {
       busyAction={t("Creating the account...")}
       footer={
         <>
-          <p className="login-other">{t("Already have an account?")} <Link href="/login">{t("Sign in")}</Link></p>
+          <p className="login-other">{t("Already have an account?")} <Link href={`/login${inviteQuery}`}>{t("Sign in")}</Link></p>
           <p className="login-note">{t("Gather keeps your username, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.")}</p>
         </>
       }

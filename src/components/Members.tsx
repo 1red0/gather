@@ -4,9 +4,11 @@ import { useEffect, useState } from "react";
 
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
+import type { Invite } from "@/lib/domain/invites";
 import type { AddedMember, Member, MemberChange, MemberPassword } from "@/lib/domain/members";
 import { t, tServer } from "@/lib/i18n";
 
+import { InviteDialog, OpenInvites } from "./InviteDialogs";
 import { Loading } from "./Loading";
 import { AccessFields, AddMemberDialog, PasswordDialog, PasswordNote } from "./MemberDialogs";
 import { usePlanner } from "./PlannerContext";
@@ -20,16 +22,22 @@ export function Members() {
   const showToast = useToast();
   const { isAdmin, isMaster, username, reloadAccount } = usePlanner();
   const [members, setMembers] = useState<Member[] | null>(null);
+  const [invites, setInvites] = useState<Invite[]>([]);
   const [busy, setBusy] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [inviting, setInviting] = useState(false);
   const [asking, setAsking] = useState<{ about: "password" | "owner" | "remove"; member: Member } | null>(null);
   const [made, setMade] = useState<MemberPassword | null>(null);
 
   useEffect(() => {
     if (!isAdmin) return;
     let cancelled = false;
-    api<Member[]>("/api/v1/members")
-      .then((loaded) => !cancelled && setMembers(loaded))
+    Promise.all([api<Member[]>("/api/v1/members"), api<Invite[]>("/api/v1/invites")])
+      .then(([loaded, open]) => {
+        if (cancelled) return;
+        setMembers(loaded);
+        setInvites(open);
+      })
       .catch((error) => !cancelled && showToast(tServer((error as Error).message), true));
     return () => {
       cancelled = true;
@@ -95,9 +103,14 @@ export function Members() {
           <p className="page-description">{t("Everyone with an account, and what they can see and change.")}</p>
         </div>
         {isAdmin && (
-          <button className="button button-primary" type="button" onClick={() => setAdding(true)}>
-            <span aria-hidden="true">+</span> {t("Add member")}
-          </button>
+          <div className="heading-actions">
+            <button className={`button ${isMaster ? "button-secondary" : "button-primary"}`} type="button" onClick={() => setInviting(true)}>{t("Invite by link")}</button>
+            {isMaster && (
+              <button className="button button-primary" type="button" onClick={() => setAdding(true)}>
+                <span aria-hidden="true">+</span> {t("Add member")}
+              </button>
+            )}
+          </div>
         )}
       </div>
       {username !== null && !isAdmin ? (
@@ -123,7 +136,7 @@ export function Members() {
                 <AccessFields role={member.role} receipts={member.receipts} roleLocked={member.owner || own} roleHint={member.owner ? t("The wedding's owner stays its admin") : t("Only another admin can change your role.")} disabled={busy} onChange={(change) => save(member, change)} />
                 {!own && (
                   <div className="member-actions">
-                    <button className="action-button" type="button" onClick={() => setAsking({ about: "password", member })}>{t("Make a new password")}</button>
+                    {isMaster && <button className="action-button" type="button" onClick={() => setAsking({ about: "password", member })}>{t("Make a new password")}</button>}
                     {canHandOver && !member.owner && <button className="action-button" type="button" onClick={() => setAsking({ about: "owner", member })}>{t("Hand over the wedding")}</button>}
                     {!member.owner && <button className="action-button delete" type="button" onClick={() => setAsking({ about: "remove", member })}>{t("Remove from the wedding")}</button>}
                   </div>
@@ -133,6 +146,14 @@ export function Members() {
           })}
         </ul>
       )}
+      <OpenInvites
+        invites={invites}
+        onCancelled={(id) => {
+          setInvites((current) => current.filter((invite) => invite.id !== id));
+          showToast(t("The invitation was cancelled."));
+        }}
+      />
+      {inviting && <InviteDialog onMade={(invite) => setInvites((current) => [invite, ...current])} onClose={() => setInviting(false)} />}
       {adding && <AddMemberDialog onAdded={added} onClose={() => setAdding(false)} />}
       {asking?.about === "password" && (
         <ConfirmDialog
@@ -159,7 +180,7 @@ export function Members() {
       {asking?.about === "remove" && (
         <ConfirmDialog
           title={t("Remove {name}?", { name: asking.member.username })}
-          text={t("They no longer see this wedding. An account made for it is deleted too, unless they are in another one. What they changed in the plan stays. This can't be undone.")}
+          text={t("They no longer see this wedding. Their account and what they changed in the plan stay. To come back, they need a new invitation.")}
           action={t("Remove from the wedding")}
           danger
           onConfirm={() => remove(asking.member)}
