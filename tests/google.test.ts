@@ -108,6 +108,14 @@ describe("coming back from Google", () => {
     expect(await links()).toEqual([]);
   });
 
+  it("keeps out a blocked account, and makes no second one with its Google account", async () => {
+    await signUpWithGoogle("ana");
+    await (await getDb()).updateTable("users").set({ blocked_at: 1 }).where("username", "=", "ana").execute();
+    cookieJar.clear();
+    expect(await continueWithGoogle(ANA)).toBe("/login?google=blocked");
+    expect(cookieJar.has(SESSION_COOKIE)).toBe(false);
+  });
+
   it("refuses an email Google hasn't verified", async () => {
     expect(await continueWithGoogle({ ...ANA, email_verified: false })).toBe("/login?google=unverified");
     expect(await continueWithGoogle({ sub: ANA.sub })).toBe("/login?google=unverified");

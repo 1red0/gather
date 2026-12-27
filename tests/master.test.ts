@@ -4,11 +4,13 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createUser, deleteUser, setMaster } from "@/lib/auth/users";
+import { createSession, getSessionUser } from "@/lib/auth/session";
+import { BLOCKED_MESSAGE, createUser, deleteUser, setMaster } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { chooseMaster } from "@/lib/db/master";
+import { getInvitation } from "@/lib/services/invites";
 
-import { MASTER_USERNAME, TEST_EVENT_ID, TEST_USER, addWedding, call, signIn, signInAs, type Routes } from "./helpers";
+import { MASTER_USERNAME, TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
 
 const r = async () => ({
   accounts: (await import("@/app/api/v1/accounts/route")) as Routes,
@@ -18,6 +20,8 @@ const r = async () => ({
   wedding: (await import("@/app/api/v1/weddings/[id]/route")) as Routes,
   open: (await import("@/app/api/v1/weddings/[id]/open/route")) as Routes,
   leave: (await import("@/app/api/v1/weddings/[id]/leave/route")) as Routes,
+  login: (await import("@/app/api/auth/login/route")) as Routes,
+  invites: (await import("@/app/api/v1/invites/route")) as Routes,
   me: (await import("@/app/api/auth/me/route")) as Routes,
   members: (await import("@/app/api/v1/members/route")) as Routes,
   member: (await import("@/app/api/v1/members/[id]/route")) as Routes,
@@ -209,12 +213,52 @@ describe("every account", () => {
     expect((await call(routes.access, "DELETE", access(ana, other))).status).toBe(403);
   });
 
-  it("but its own stays: it can't delete it or replace its password there", async () => {
+  it("is kept out while it is blocked, and comes back to its weddings after", async () => {
+    const routes = await r();
+    const other = await addWedding("Nunta Irinei", "irina");
+    const irina = await idOf("irina");
+    await signInAs("irina");
+    const { token } = await ok(routes.invites, "POST", { body: { role: "admin", receipts: "none" } });
+    const session = new Map(cookieJar);
+
+    await enterAsMaster();
+    expect(await ok(routes.account, "PATCH", at(irina, { blocked: true }))).toMatchObject({ username: "irina", blocked_at: expect.any(Number), weddings: [{ id: other, owner: true }] });
+
+    // The browser they were signed in with, signing in again, and the link they made.
+    const master = new Map(cookieJar);
+    cookieJar.clear();
+    session.forEach((value, name) => cookieJar.set(name, value));
+    expect((await call(routes.me, "GET")).status).toBe(401);
+    cookieJar.clear();
+    expect(await call(routes.login, "POST", { body: { username: "irina", password: TEST_USER.password } })).toMatchObject({ status: 403, body: { detail: BLOCKED_MESSAGE } });
+    // Whoever doesn't know the password isn't told.
+    expect((await call(routes.login, "POST", { body: { username: "irina", password: "not her password" } })).status).toBe(401);
+    expect(await getInvitation(await getDb(), token, null)).toBeNull();
+    // A session that was starting just as it was blocked.
+    const late = await createSession(await getDb(), irina);
+    expect(await getSessionUser(await getDb(), late.token)).toBeNull();
+
+    master.forEach((value, name) => cookieJar.set(name, value));
+    expect(await ok(routes.account, "PATCH", at(irina, { blocked: false }))).toMatchObject({ blocked_at: null });
+    await signInAs("irina");
+    expect(await ok(routes.me, "GET")).toMatchObject({ role: "admin", wedding: { id: other } });
+  });
+
+  it("is unblocked when it is made the master one from the command line", async () => {
+    const db = await getDb();
+    await createUser(db, "ana", TEST_USER.password, "viewer");
+    await db.updateTable("users").set({ blocked_at: 1 }).where("username", "=", "ana").execute();
+    await setMaster(db, "ana");
+    await signInAs("ana");
+  });
+
+  it("but its own stays: it can't delete it, block it or replace its password there", async () => {
     const routes = await r();
     await enterAsMaster();
     const own = await idOf(TEST_USER.username);
     expect((await call(routes.account, "DELETE", at(own))).status).toBe(409);
     expect((await call(routes.password, "POST", at(own))).status).toBe(409);
+    expect((await call(routes.account, "PATCH", at(own, { blocked: true }))).status).toBe(409);
   });
 });
 
@@ -228,8 +272,9 @@ describe("everybody else", () => {
       await call(routes.accounts, "POST", { body: { username: "friend" } }),
       await call(routes.password, "POST", at(irina)),
       await call(routes.account, "DELETE", at(irina)),
+      await call(routes.account, "PATCH", at(irina, { blocked: true })),
     ];
-    expect(refused.map(({ status }) => status)).toEqual([403, 403, 403, 403]);
+    expect(refused.map(({ status }) => status)).toEqual([403, 403, 403, 403, 403]);
     expect((await call(routes.open, "POST", at(other))).status).toBe(404);
     expect(await ok(routes.me, "GET")).not.toHaveProperty("master");
   });

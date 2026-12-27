@@ -1061,6 +1061,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
       async down() {},
     },
+
+    // Accounts the master account keeps out, until it lets them back in.
+    "2026_12_29_blocked_accounts": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("users").addColumn("blocked_at", dialect === "postgres" ? "bigint" : "integer").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("users").dropColumn("blocked_at").execute();
+      },
+    },
   };
 }
 

@@ -69,7 +69,7 @@ export interface SessionUser extends PublicUser {
   master?: true;
 }
 
-/** The user for a session token, or null if the session is unknown or expired. */
+/** The user for a session token, or null if the session is unknown or expired, or the account is blocked. */
 export async function getSessionUser(
   db: DB,
   token: string,
@@ -89,7 +89,8 @@ export async function getSessionUser(
     .orderBy("event_members.id")
     .limit(1)
     .executeTakeFirst();
-  if (!row) return null;
+  // Blocking ends the sessions there are; one that was just starting then opens nothing either.
+  if (!row || row.blocked_at != null) return null;
 
   const now = Date.now();
   let expiresAt = Number(row.expires_at);

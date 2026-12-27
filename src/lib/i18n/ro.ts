@@ -83,7 +83,29 @@ export const ro: Record<string, string> = {
     "3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos. Îl văd și ceilalți din nunțile tale. Dacă te conectezi cu parolă, îl folosești pe cel nou de acum înainte.",
   "Save username": "Salvează utilizatorul",
   "Username saved.": "Utilizatorul a fost salvat.",
-  "Google confirmed it's you. Now choose a password.": "Google a confirmat că ești tu. Acum alege o parolă.",
+  "Google confirmed it's you. You can now choose a password or delete your account.":
+    "Google a confirmat că ești tu. Acum poți alege o parolă sau îți poți șterge contul.",
+  // Deleting one's own account
+  "Delete your account": "Șterge-ți contul",
+  "Delete my account": "Șterge contul meu",
+  "Delete your account?": "Îți ștergi contul?",
+  "Your account is deleted for good. You choose what happens to your weddings.": "Contul tău se șterge definitiv. Tu alegi ce se întâmplă cu nunțile tale.",
+  "The master account can't be deleted, because the app always needs one. Another account has to become the master one first.":
+    "Contul principal nu poate fi șters, pentru că aplicația are mereu nevoie de unul. Mai întâi trebuie ca alt cont să devină cel principal.",
+  "You can no longer sign in, and you leave the weddings of others. What you changed there stays. This can't be undone.":
+    "Nu te mai poți conecta și ieși din nunțile altora. Ce ai modificat acolo rămâne. Acțiunea nu poate fi anulată.",
+  "Your weddings to delete too": "Nunțile tale care se șterg și ele",
+  "A ticked wedding is deleted for everyone, with its guests, receipts and history, and its RSVP links stop working.":
+    "O nuntă bifată se șterge pentru toți, cu invitații, chitanțele și istoricul ei, iar linkurile ei RSVP nu mai merg.",
+  "One that isn't ticked stays with its other admins.": "Una nebifată rămâne celorlalți administratori ai ei.",
+  "One you can't untick has no other admin. To keep it, first make another of its members an admin.":
+    "Cea pe care nu o poți debifa nu are alt administrator. Ca să rămână, fă mai întâi administrator pe altcineva dintre membrii ei.",
+  "You have no password: you sign in with Google. First confirm with Google that it's you, then come back here.":
+    "Nu ai parolă: te conectezi cu Google. Confirmă întâi cu Google că ești tu, apoi revino aici.",
+  "Type your password.": "Scrie-ți parola.",
+  "Confirm with Google that it's you first": "Confirmă întâi cu Google că ești tu",
+  "Your weddings have changed meanwhile. Close this and try again.": "Nunțile tale s-au schimbat între timp. Închide fereastra și încearcă din nou.",
+  "The master account can't be deleted": "Contul principal nu poate fi șters",
   "You have no password: you sign in with Google. To add one, first confirm with Google that it's you.":
     "Nu ai parolă: te conectezi cu Google. Ca să adaugi una, confirmă întâi cu Google că ești tu.",
   "Confirm with Google": "Confirmă cu Google",
@@ -313,6 +335,16 @@ export const ro: Record<string, string> = {
   "They can no longer sign in and leave every wedding they are in. The weddings stay, also those they own, with what they changed. This can't be undone.":
     "Nu se mai poate conecta și iese din toate nunțile în care este. Nunțile rămân, și cele ale căror proprietar este, cu tot ce a modificat. Acțiunea nu poate fi anulată.",
   "The account {name} was deleted.": "Contul {name} a fost șters.",
+  "Blocked": "Blocat",
+  "Block the account": "Blochează contul",
+  "Unblock the account": "Deblochează contul",
+  "Block the account {name}?": "Blochezi contul {name}?",
+  "They are signed out everywhere and can't sign in, with Google either, until you unblock them. Invitation links they made and nobody used stop working. Their weddings stay as they are, and the other members can still open them.":
+    "Este deconectat de peste tot și nu se mai poate conecta, nici cu Google, până îl deblochezi. Linkurile de invitație făcute de el și nefolosite încă nu mai merg. Nunțile lui rămân cum sunt, iar ceilalți membri le pot deschide în continuare.",
+  "The account {name} was blocked.": "Contul {name} a fost blocat.",
+  "The account {name} is no longer blocked.": "Contul {name} nu mai este blocat.",
+  "The master account can't be blocked": "Contul principal nu poate fi blocat",
+  "This account is blocked. Ask whoever runs the app.": "Acest cont este blocat. Scrie-i administratorului aplicației.",
   "It starts in no wedding: they make their own, or you give them access to one. They get a temporary password that you send them.":
     "La început nu este în nicio nuntă: își creează una sau îi dai tu acces la una. Primește o parolă temporară pe care i-o trimiți tu.",
   "Only the master account can manage all accounts": "Doar contul principal poate gestiona toate conturile",
@@ -1664,8 +1696,8 @@ export const ro: Record<string, string> = {
     "Numele de utilizator, emailul și parola, într-o formă pe care nu o poate citi nimeni.",
   "If you use Google to sign in: your Google account's email and its number at Google. Gather asks Google for nothing else.":
     "Dacă te conectezi cu Google: emailul contului Google și numărul lui la Google. Gather nu cere altceva de la Google.",
-  "When you made the account, when you last signed in, and which weddings you are part of.":
-    "Când ai creat contul, când te-ai conectat ultima dată și din ce nunți faci parte.",
+  "When you made the account, when you last signed in, whether and since when it is blocked, and which weddings you are part of.":
+    "Când ai creat contul, când te-ai conectat ultima dată, dacă și de când este blocat și din ce nunți faci parte.",
   "What you change in a wedding: the history shows its members who changed what, and when.":
     "Ce modifici într-o nuntă: istoricul le arată membrilor ei cine, ce și când a schimbat.",
   "The username, the email and a password or a Google account are needed to give you an account; without them you can't have one. The legal basis is the agreement to give you the service you asked for (GDPR, article 6(1)(b)).":
@@ -1722,10 +1754,10 @@ export const ro: Record<string, string> = {
     "Sunt companii americane, așa că unele date pot ajunge în Statele Unite. Acolo sunt protejate prin Cadrul UE-SUA privind confidențialitatea datelor sau prin clauzele contractuale standard ale Comisiei Europene.",
   "How long it is kept":
     "Cât timp se păstrează",
-  "An account: until you ask for it to be deleted. Your username stays in the history of the weddings you worked on.":
-    "Un cont: până ceri ștergerea lui. Numele de utilizator rămâne în istoricul nunților la care ai lucrat.",
-  "A wedding, with its guests, suppliers and receipts: until its owner deletes it.":
-    "O nuntă, cu invitații, furnizorii și bonurile ei: până când o șterge proprietarul ei.",
+  "An account: until you delete it in Settings, or until whoever runs the app deletes it. Your username stays in the history of the weddings you worked on.":
+    "Un cont: până îl ștergi din Setări sau până îl șterge cel care administrează aplicația. Numele de utilizator rămâne în istoricul nunților la care ai lucrat.",
+  "A wedding, with its guests, suppliers and receipts: until its owner deletes it, by itself or together with their account, or until whoever runs the app deletes it.":
+    "O nuntă, cu invitații, furnizorii și bonurile ei: până când o șterge proprietarul ei, separat sau odată cu contul lui, sau până când o șterge cel care administrează aplicația.",
   "A guest: until the couple deletes them, or until whoever brought them says on the invitation link that they no longer come. Everything about them is then deleted at once and for good, from the wedding's history too. If the couple mentioned them in a note or a task, that stays until they delete it.":
     "Un invitat: până îl șterg mirii sau până când cel care îl aduce spune, prin linkul invitației, că nu mai vine. Atunci tot ce ține de el se șterge imediat și definitiv, și din istoricul nunții. Dacă mirii l-au pomenit într-o notiță sau într-o sarcină, aceasta rămâne până o șterg ei.",
   "The history of a wedding also keeps what else was changed or deleted, so that it can be undone, until the wedding is deleted. You can ask for your data to be taken out of it sooner.":

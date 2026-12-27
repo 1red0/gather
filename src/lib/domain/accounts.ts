@@ -16,6 +16,8 @@ export interface Account {
   temp_password_expires_at: number | null;
   /** How many weddings they may own; null for the usual limit (domain/wedding-limit.ts). */
   wedding_limit: number | null;
+  /** When it was blocked: nobody can sign in to it until it is unblocked. Null while it isn't. */
+  blocked_at: number | null;
   /** The weddings they are part of. */
   weddings: Array<{ id: number; name: string; role: UserRole; owner: boolean }>;
 }

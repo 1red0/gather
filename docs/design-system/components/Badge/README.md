@@ -14,10 +14,10 @@ Each tint pairs with its `-ink` token (all 5:1 or better except `tint-neutral`, 
 | Church, photo + video | `tint-purple` / `tint-purple-ink` |
 | Paid, accepted, created | `tint-success` / `tint-success-ink` |
 | Partial, pending, due | `tint-amber` / `tint-amber-ink` |
-| Declined (with line-through) | `tint-clay` / `tint-clay-ink` |
+| Declined (with line-through), blocked account | `tint-clay` / `tint-clay-ink` |
 
 - A venue badge may lead with its 14px place drawing (`.place-glyph`).
-- `.tag` is the smaller 11.5px variant on guest chips (vegetarian, pending, children).
+- `.tag` is the smaller 11.5px variant on guest chips (vegetarian, pending, children) and account names (blocked, `.tag-blocked`).
 - `.count-pill` is forest on lime for counts.
 - Colour is never the only cue: the word always says the state.
 

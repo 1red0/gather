@@ -60,7 +60,7 @@ test("someone new signs up with Google, then chooses a password and unlinks it",
   const { id } = (await (await page.request.get("/api/auth/me")).json()) as { id: number };
   await context.addCookies([{ name: GOOGLE_CONFIRMED_COOKIE, value: seal(GOOGLE_CONFIRMED_COOKIE, { userId: id }, CONFIRMED_MS), url: baseURL! }]);
   await page.goto("/settings?google=confirmed");
-  await expect(page.getByText(ro("Google confirmed it's you. Now choose a password."))).toBeVisible();
+  await expect(page.getByText(ro("Google confirmed it's you. You can now choose a password or delete your account."))).toBeVisible();
   await expect(page.locator('input[name="current_password"]')).toHaveCount(0);
   await page.locator('input[name="new_password"]').fill("a password of my own");
   await page.locator('input[name="repeat_password"]').fill("a password of my own");

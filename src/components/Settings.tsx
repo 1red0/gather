@@ -9,7 +9,8 @@ import { loadPalette, pickPalette } from "@/lib/client/wedding-palette";
 import type { Palette } from "@/lib/domain/enums";
 import { t, tServer } from "@/lib/i18n";
 
-import { GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
+import { DeleteAccount } from "./DeleteAccount";
+import { ConfirmWithGoogleButton, GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PrivacyLink } from "./PrivacyLink";
@@ -62,6 +63,7 @@ export function Settings() {
       )}
       {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
       {isMaster && <AppContact />}
+      <DeleteAccount />
       <PrivacyLink />
     </section>
   );
@@ -324,7 +326,7 @@ function GoogleAccount({ methods: { available, email, linked, has_password }, on
     const problem = googleProblem(result);
     if (problem) showToast(problem, true);
     else if (result === "linked") showToast(t("Google account linked. You can sign in with it from now on."));
-    else if (result === "confirmed") showToast(t("Google confirmed it's you. Now choose a password."));
+    else if (result === "confirmed") showToast(t("Google confirmed it's you. You can now choose a password or delete your account."));
     window.history.replaceState(null, "", window.location.pathname);
   }
 
@@ -405,20 +407,6 @@ type Field = "current_password" | "new_password" | "repeat_password";
 
 /** Someone who only signs in with Google does so once more before choosing a password: a browser left signed in is not enough. */
 function ConfirmWithGoogle({ available }: { available: boolean }) {
-  const showToast = useToast();
-  const [busy, setBusy] = useState(false);
-
-  async function confirm() {
-    setBusy(true);
-    try {
-      const { url } = await api<{ url: string }>("/api/auth/google/confirm", { method: "POST" });
-      window.location.assign(url);
-    } catch (confirmError) {
-      showToast(tServer((confirmError as Error).message), true);
-      setBusy(false);
-    }
-  }
-
   return (
     <section className="insight-panel settings-panel" aria-labelledby="choose-password-title">
       <div className="panel-heading">
@@ -426,10 +414,7 @@ function ConfirmWithGoogle({ available }: { available: boolean }) {
       </div>
       <div className="settings-form">
         <small className="field-hint">{t("You have no password: you sign in with Google. To add one, first confirm with Google that it's you.")}</small>
-        <button className="button button-secondary" type="button" onClick={confirm} disabled={busy || !available} aria-busy={busy}>
-          <GoogleMark />
-          {t("Confirm with Google")}
-        </button>
+        <ConfirmWithGoogleButton disabled={!available} />
       </div>
     </section>
   );

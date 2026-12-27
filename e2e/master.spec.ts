@@ -15,7 +15,7 @@ async function signInAsMaster(browser: Browser, testInfo: TestInfo) {
   return { context, page };
 }
 
-test("master account: opens a wedding it isn't part of, makes an account, lets it into a wedding and deletes it", async ({ browser }, testInfo) => {
+test("master account: opens a wedding it isn't part of, makes an account, lets it into a wedding, blocks it and deletes it", async ({ browser }, testInfo) => {
   const { context, page } = await signInAsMaster(browser, testInfo);
   await page.goto("/weddings");
   const couples = page.getByRole("region", { name: ro("All the others") }).getByRole("listitem").filter({ has: page.getByText(/: e2e$/) }).first();
@@ -68,10 +68,30 @@ test("master account: opens a wedding it isn't part of, makes an account, lets i
   await other.locator('input[name="repeat_password"]').fill(OWN_PASSWORD);
   await other.locator('button[type="submit"]').click();
   await expect(other).toHaveURL(/\/dashboard$/);
-  await theirs.close();
 
   await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);
   await expect(page.getByRole("listitem", { name: E2E_MASTER.username })).toHaveCount(0);
+
+  // Blocked, they are out at once and can't sign in; unblocked, they can.
+  await pickAction(row, username, ro("Block the account"));
+  await page.getByRole("dialog").getByRole("button", { name: ro("Block the account") }).click();
+  await expect(row).toContainText(ro("Blocked"));
+  await expectNoHorizontalScroll(page);
+  await other.goto("/guests");
+  await expect(other).toHaveURL(/\/login/);
+  const signIn = async () => {
+    await other.locator('input[name="username"]').fill(username);
+    await other.locator('input[name="password"]').fill(OWN_PASSWORD);
+    await other.locator('button[type="submit"]').click();
+  };
+  await signIn();
+  await expect(other.getByText(ro("This account is blocked. Ask whoever runs the app."))).toBeVisible();
+  await pickAction(row, username, ro("Unblock the account"));
+  await expect(row).not.toContainText(ro("Blocked"));
+  await signIn();
+  await expect(other).not.toHaveURL(/\/login/);
+  await theirs.close();
+
   await pickAction(row, username, ro("Delete the account"));
   await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
   await expect(row).toHaveCount(0);

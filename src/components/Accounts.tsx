@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/client/format";
 import { foldText } from "@/lib/client/guest-search";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
 import { MAX_WEDDINGS_PER_ACCOUNT, type UsualWeddingLimit } from "@/lib/domain/wedding-limit";
-import { t, tn } from "@/lib/i18n";
+import { t, tServer, tn } from "@/lib/i18n";
 
 import { AccountAccessDialog } from "./AccountAccess";
 import { ActionsMenu } from "./ActionsMenu";
@@ -35,7 +35,7 @@ export function Accounts() {
   const usualLimit = usual?.limit ?? null;
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
-  const [asking, setAsking] = useState<{ about: "access" | "password" | "email" | "limit" | "delete"; account: Account } | null>(null);
+  const [asking, setAsking] = useState<{ about: "access" | "password" | "email" | "limit" | "block" | "delete"; account: Account } | null>(null);
   const [changingUsual, setChangingUsual] = useState(false);
   const [made, setMade] = useState<AccountPassword | null>(null);
 
@@ -55,6 +55,14 @@ export function Accounts() {
     setAsking(null);
     showToast(t("The account {name} was deleted.", { name: account.username }));
   }
+
+  async function setBlocked({ id, username: name }: Account, blocked: boolean) {
+    put(await api<Account>(`/api/v1/accounts/${id}`, { method: "PATCH", body: { blocked } }));
+    setAsking(null);
+    showToast(t(blocked ? "The account {name} was blocked." : "The account {name} is no longer blocked.", { name }));
+  }
+
+  const unblock = (account: Account) => setBlocked(account, false).catch((error) => showToast(tServer((error as Error).message), true));
 
   function emailSaved(saved: Account) {
     setAccounts((current) => current && current.map((other) => (other.id === saved.id ? saved : other)));
@@ -127,6 +135,7 @@ export function Accounts() {
                   <div className="account-name">
                     <strong>{account.username}</strong>
                     {account.master && <span className="tag">{t("Master account")}</span>}
+                    {account.blocked_at !== null && <span className="tag tag-blocked">{t("Blocked")}</span>}
                     <small className="account-email">{account.email ?? t("No email")}{account.google && ` · ${t("Signs in with Google")}`}</small>
                     <small>{account.last_login_at === null ? t("Never signed in") : t("Last signed in: {when}", { when: formatDateTime(account.last_login_at) })}</small>
                     {!account.master && (
@@ -154,7 +163,11 @@ export function Accounts() {
                         ...(account.google ? [] : [{ label: account.email === null ? t("Add an email") : t("Change the email"), onClick: () => setAsking({ about: "email", account }) }]),
                         ...(account.master ? [] : [
                           { label: t("Change the limit of weddings"), onClick: () => setAsking({ about: "limit", account }) },
-                          { label: t("Make a new password"), onClick: () => setAsking({ about: "password", account }) },
+                          // A new password wouldn't let them in.
+                          ...(account.blocked_at === null ? [{ label: t("Make a new password"), onClick: () => setAsking({ about: "password", account }) }] : []),
+                          account.blocked_at === null
+                            ? { label: t("Block the account"), onClick: () => setAsking({ about: "block", account }) }
+                            : { label: t("Unblock the account"), onClick: () => void unblock(account) },
                           { label: t("Delete the account"), danger: true, onClick: () => setAsking({ about: "delete", account }) },
                         ]),
                       ]}
@@ -203,6 +216,15 @@ export function Accounts() {
         />
       )}
       {asking?.about === "email" && <EmailDialog account={asking.account} onSaved={emailSaved} onClose={() => setAsking(null)} />}
+      {asking?.about === "block" && (
+        <ConfirmDialog
+          title={t("Block the account {name}?", { name: asking.account.username })}
+          text={t("They are signed out everywhere and can't sign in, with Google either, until you unblock them. Invitation links they made and nobody used stop working. Their weddings stay as they are, and the other members can still open them.")}
+          action={t("Block the account")}
+          onConfirm={() => setBlocked(asking.account, true)}
+          onClose={() => setAsking(null)}
+        />
+      )}
       {asking?.about === "delete" && (
         <ConfirmDialog
           title={t("Delete the account {name}?", { name: asking.account.username })}

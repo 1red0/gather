@@ -103,6 +103,20 @@ export async function renameWedding(db: DB, id: number, name: string): Promise<W
   return { ...wedding, name };
 }
 
+/** Whether a wedding has an admin besides this person who can look after it: one who isn't blocked. */
+export async function hasOtherAdmin(db: Executor, eventId: number, userId: number): Promise<boolean> {
+  const other = await db
+    .selectFrom("event_members")
+    .innerJoin("users", "users.id", "event_members.user_id")
+    .select("event_members.id")
+    .where("event_id", "=", eventId)
+    .where("event_members.role", "=", "admin")
+    .where("user_id", "!=", userId)
+    .where("blocked_at", "is", null)
+    .executeTakeFirst();
+  return Boolean(other);
+}
+
 /** Takes the signed-in person out of a wedding someone else made. Their account stays. */
 export async function leaveWedding(db: DB, id: number): Promise<{ ok: true }> {
   const userId = me();
@@ -111,8 +125,7 @@ export async function leaveWedding(db: DB, id: number): Promise<{ ok: true }> {
     if (!wedding.member) throw new HttpError(409, "You aren't a member of this wedding");
     if (wedding.mine) throw new HttpError(409, "This wedding is yours: hand it over to another member before you leave it");
     if (wedding.role === "admin") {
-      const other = await trx.selectFrom("event_members").select("id").where("event_id", "=", id).where("role", "=", "admin").where("user_id", "!=", userId).executeTakeFirst();
-      if (!other) throw new HttpError(409, "You are the only admin of this wedding, so you can't leave it");
+      if (!(await hasOtherAdmin(trx, id, userId))) throw new HttpError(409, "You are the only admin of this wedding, so you can't leave it");
     }
     await trx.deleteFrom("event_members").where("event_id", "=", id).where("user_id", "=", userId).execute();
   });
@@ -128,27 +141,33 @@ export async function deleteWedding(db: DB, id: number, typedName: string): Prom
     const wedding = await findWedding(trx, id);
     if (!wedding.can_delete) throw new HttpError(403, "Only the wedding's owner can delete it");
     if (typedName !== wedding.name) throw new HttpError(422, "This isn't the wedding's name");
-    const all = acrossEvents(trx);
-    const files = await all.selectFrom("attachments").select("storage_key").where("event_id", "=", id).execute();
-    const event = await trx.selectFrom("events").select(["id", "created_at"]).where("id", "=", id).executeTakeFirstOrThrow();
-    await all.updateTable("guests").set({ partner_id: null }).where("event_id", "=", id).execute();
-    // Guests first: they point at tables. The rest stand on their own.
-    for (const table of ["guests", ...EVENT_TABLES.filter((name) => name !== "guests")] as const) {
-      await all.deleteFrom(table).where("event_id", "=", id).execute();
-    }
-    await trx.deleteFrom("events").where("id", "=", id).execute();
-    // A deployment with no store connected can still delete a wedding that has no files.
-    if (!files.length && !hasFileStore()) return;
-    // Last, as they don't come back: if the store refuses, the wedding stays too.
-    try {
-      const store = getFileStore();
-      await store.remove(everyCopy(files.map((file) => file.storage_key)));
-      // And whatever else is in its folder, such as an upload that was never finished.
-      await store.removeFolder(weddingFolder(event));
-    } catch (error) {
-      reportError("Could not delete the files of a wedding", error);
-      throw new HttpError(502, "The wedding's files could not be deleted from the storage. Try again.");
-    }
+    await eraseWeddings(trx, [id]);
   });
   return { ok: true };
+}
+
+/** Deletes weddings with everything in them. The last thing in the caller's transaction, which has checked that the person may. */
+export async function eraseWeddings(trx: Executor, ids: number[]): Promise<void> {
+  if (!ids.length) return;
+  const all = acrossEvents(trx);
+  const files = await all.selectFrom("attachments").select("storage_key").where("event_id", "in", ids).execute();
+  const events = await trx.selectFrom("events").select(["id", "created_at"]).where("id", "in", ids).execute();
+  await all.updateTable("guests").set({ partner_id: null }).where("event_id", "in", ids).execute();
+  // Guests first: they point at tables. The rest stand on their own.
+  for (const table of ["guests", ...EVENT_TABLES.filter((name) => name !== "guests")] as const) {
+    await all.deleteFrom(table).where("event_id", "in", ids).execute();
+  }
+  await trx.deleteFrom("events").where("id", "in", ids).execute();
+  // A deployment with no store connected can still delete a wedding that has no files.
+  if (!files.length && !hasFileStore()) return;
+  // Last, as they don't come back: if the store refuses, the weddings stay too.
+  try {
+    const store = getFileStore();
+    await store.remove(everyCopy(files.map((file) => file.storage_key)));
+    // And whatever else is in their folders, such as an upload that was never finished.
+    for (const event of events) await store.removeFolder(weddingFolder(event));
+  } catch (error) {
+    reportError("Could not delete the files of a wedding", error);
+    throw new HttpError(502, "The wedding's files could not be deleted from the storage. Try again.");
+  }
 }

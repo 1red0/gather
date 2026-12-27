@@ -715,6 +715,9 @@ h1 { font-size: 38px; line-height: 1.1; }
 .member-name small { flex-basis: 100%; color: var(--muted); font-size: 12px; }
 .member-name .is-expired, .account-name .is-expired { color: var(--danger); }
 .member-receipts { display: grid; gap: 8px; }
+.own-weddings { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.own-weddings legend { margin-bottom: 8px; padding: 0; color: var(--text); font-size: 13px; font-weight: 650; }
+.own-weddings .checkbox-field > span { min-width: 0; overflow-wrap: anywhere; }
 .member-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 /* Weddings: a card each, with a ribbon in the wedding's own colours. */
 .wedding-lists { display: grid; gap: 32px; }
@@ -1219,6 +1222,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .tag-veg { color: var(--tint-success-ink); background: var(--tint-success); }
 .tag-pending { color: var(--tint-amber-ink); background: var(--tint-amber); }
 .tag-children { color: var(--tint-purple-ink); background: var(--tint-purple-strong); }
+.tag-blocked { color: var(--tint-clay-ink); background: var(--tint-clay); }
 .record-note {
   display: -webkit-box;
   max-width: 320px;

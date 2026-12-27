@@ -2,7 +2,7 @@ import type { DB } from "@/lib/db";
 import { HttpError } from "@/lib/errors";
 
 import type { GoogleAccount } from "./google";
-import { NO_PASSWORD, emailTaken, hasPassword, insertSignedUp, mustChange, usernameSchema, type PublicUser } from "./users";
+import { NO_PASSWORD, emailTaken, hasPassword, insertSignedUp, mustChange, refuseBlocked, usernameSchema, type PublicUser } from "./users";
 
 /*
  * Which Google account opens which of ours. An account is found by Google's id
@@ -14,16 +14,18 @@ import { NO_PASSWORD, emailTaken, hasPassword, insertSignedUp, mustChange, usern
 
 const provider = "google" as const;
 
-/** Signs in whoever linked this Google account; null when nobody has. */
+/** Signs in whoever linked this Google account; null when nobody has. Throws 403 when their account is blocked. */
 export async function authenticateWithGoogle(db: DB, { subject }: GoogleAccount): Promise<PublicUser | null> {
   const user = await db
     .selectFrom("user_identities")
     .innerJoin("users", "users.id", "user_identities.user_id")
-    .select(["users.id", "users.username", "users.temp_password_expires_at"])
+    // All of them: a preview whose database lacks the newest column must still let people in.
+    .selectAll("users")
     .where("provider", "=", provider)
     .where("subject", "=", subject)
     .executeTakeFirst();
   if (!user) return null;
+  refuseBlocked(user);
   await db.updateTable("users").set({ last_login_at: Date.now() }).where("id", "=", user.id).execute();
   return { id: user.id, username: user.username, ...mustChange(user) };
 }

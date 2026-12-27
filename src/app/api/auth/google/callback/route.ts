@@ -50,7 +50,13 @@ async function destination(request: Request): Promise<string> {
 }
 
 async function signIn(db: DB, google: GoogleAccount, next: string): Promise<string> {
-  const user = await authenticateWithGoogle(db, google);
+  let user;
+  try {
+    user = await authenticateWithGoogle(db, google);
+  } catch (error) {
+    if (error instanceof HttpError && error.status === 403) return "/login?google=blocked";
+    throw error;
+  }
   if (!user) {
     await rememberNewGoogleAccount({ ...google, next });
     return "/sign-up/google";

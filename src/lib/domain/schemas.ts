@@ -115,7 +115,7 @@ const weddingLimit = z.int().min(1).max(MAX_WEDDINGS_PER_ACCOUNT);
 export const weddingLimitSchema = z.strictObject({ limit: weddingLimit });
 
 /** What the master account changes about an account, one thing at a time; null removes the email, or brings the usual limit back. */
-export const accountUpdateSchema = z.union([z.strictObject({ email: z.string().max(1024).nullable() }), z.strictObject({ wedding_limit: weddingLimit.nullable() })]);
+export const accountUpdateSchema = z.union([z.strictObject({ email: z.string().max(1024).nullable() }), z.strictObject({ wedding_limit: weddingLimit.nullable() }), z.strictObject({ blocked: z.boolean() })]);
 
 const weddingName = requiredText.max(80);
 export const weddingCreateSchema = z.strictObject({ name: weddingName, date: optionalDate });

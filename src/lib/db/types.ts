@@ -232,6 +232,8 @@ export interface UsersTable {
   email: ColumnType<string | null, string | null | undefined, string | null>;
   /** How many weddings it may own; null for the usual limit (services/wedding-limit.ts). */
   wedding_limit: ColumnType<number | null, number | null | undefined, number | null>;
+  /** When the master account blocked it: nobody can sign in to it. Null while it isn't blocked. */
+  blocked_at: ColumnType<number | string | null, number | null | undefined, number | null>;
 }
 
 /** Accounts elsewhere that sign someone in here: at most one of each provider per user. */
