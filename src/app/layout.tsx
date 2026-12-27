@@ -1,10 +1,11 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 
 import { LanguageProvider } from "@/components/Language";
 import { Monitoring } from "@/components/Monitoring";
 import { VercelInsights } from "@/components/VercelInsights";
 import { THEME_SCRIPT } from "@/lib/client/theme";
-import { monitoringOn } from "@/lib/monitoring/otlp";
+import { browserMonitoringOn } from "@/lib/monitoring/browser-reports";
 import { THEME_COLORS } from "@/lib/palette";
 
 import "./globals.css";
@@ -33,7 +34,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <LanguageProvider>{children}</LanguageProvider>
         <VercelInsights />
-        {monitoringOn() && <Monitoring />}
+        {browserMonitoringOn() && (
+          // It reads the address, which a prerendered page doesn't know yet.
+          <Suspense fallback={null}>
+            <Monitoring />
+          </Suspense>
+        )}
       </body>
     </html>
   );

@@ -341,7 +341,8 @@ pnpm dev
 | `SUPPORT_EMAIL` | not set | The address that a wedding's admins, and anyone whose upload doesn't fit, are told to write to for more space. Without it they are told to ask whoever runs the app. The public [privacy notice](#privacy-notice) shows it too, so set it before the build. |
 | `PRIVACY_CONTROLLER` | not set | The name of the person or company responsible for people's data, shown in the [privacy notice](#privacy-notice). Without it the notice says "whoever runs this app". Set it before the build: the page is prerendered. |
 | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | not set | The app's client at Google, for [signing in with Google](#sign-in-with-google). Without both, nothing about Google shows. Set them before the build: the sign-in pages are prerendered. |
-| `GRAFANA_OTLP_ENDPOINT`, `GRAFANA_OTLP_USER` and `GRAFANA_OTLP_TOKEN` | not set | Where to send [monitoring data](#monitoring): the OTLP address of a Grafana Cloud stack, its id, and a token that may write logs and traces. Without all three, nothing is sent. Set them before the build: pages are prerendered. |
+| `GRAFANA_OTLP_ENDPOINT`, `GRAFANA_OTLP_USER` and `GRAFANA_OTLP_TOKEN` | not set | Where to send [monitoring data](#monitoring): the OTLP address of a Grafana Cloud stack, its id, and a token that may write logs and traces. Without all three, the server sends nothing. |
+| `GRAFANA_FARO_URL` | not set | Where to send what happens in people's browsers (see [Monitoring](#monitoring)): the address of the app in Grafana's Frontend Observability. Without it, pages report nothing. Set it before the build: pages are prerendered. |
 
 `pnpm dev` and the `pnpm db:*` scripts both read `.env.local`.
 
@@ -474,11 +475,20 @@ With the three `GRAFANA_OTLP_*` variables set, the server sends to Grafana Cloud
 
 - a log line and a trace for each API request: route, status, time taken, and
   each database query with its time;
-- unexpected errors on the server, and errors in people's browsers;
-- how fast pages load in the browser.
+- unexpected errors on the server.
 
 In Grafana, look for the service `gather`: `{service_name="gather"}` in the logs,
-where `kind` is `request`, `error`, `browser_error` or `page`.
+where `kind` is `request` or `error`.
+
+With `GRAFANA_FARO_URL` set, pages also report what happens in people's browsers,
+RSVP and invite pages included: which pages a visit opens, how fast the first one
+loads, errors, and the browser, its version and the system. They report to the app
+(`/api/monitoring`), which cleans it and passes it to Grafana in
+[Faro](https://grafana.com/oss/faro/)'s format: look under Frontend Observability,
+or for `{service_name="gather-web"}` in the logs. Faro's own browser SDK isn't used,
+because it writes to the browser's storage. A visit is a random number kept in the
+page's memory until it is closed or reloaded; nothing is stored in the browser, no
+account or wedding is named, and there is no session replay.
 
 What identifies people stays out: addresses are sent as patterns
 (`/rsvp/:id`), queries without their values, a wedding as its id, and quoted text, emails,
