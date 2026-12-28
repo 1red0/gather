@@ -1411,6 +1411,12 @@ export const ro: Record<string, string> = {
     "Copiii nu primesc băuturi. Copiii cu meniu standard sau vegetarian sunt socotiți la acele meniuri.",
   FAMILIES: "FAMILII",
   "children-{date}.pdf": "copii-{date}.pdf",
+  // ---- Guest list PDF ---------------------------------------------------------
+  "guest-list-{date}.pdf": "lista-invitati-{date}.pdf",
+  "Guest list": "Lista de invitați",
+  "The couple and the godparents": "Mirii și nașii",
+  "{n} guest has not replied yet": "{n} invitat nu a răspuns încă",
+  "{n} guests have not replied yet": "{n} {de}invitați nu au răspuns încă",
   "{n} child not confirmed yet": "{n} copil neconfirmat încă",
   "{n} children not confirmed yet": "{n} {de}copii neconfirmați încă",
   "{n} child not coming": "{n} copil nu vine",

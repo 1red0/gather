@@ -12,7 +12,7 @@ import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
-import { longDate, PlaceIcon, type EventDetails } from "./EventInfo";
+import { eventLine, PlaceIcon, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { CostShare, NumberArt, TableFill, YesShare } from "./Look";
 import { MenuIcon } from "./MenuIcon";
@@ -377,11 +377,7 @@ function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tabl
         import("@/lib/client/children-pdf"),
         api<EventDetails>("/api/v1/event").catch(() => null),
       ]);
-      const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
-        .filter(Boolean)
-        .join(" ");
-      const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
-      await downloadChildrenPdf({ guests, tables, eventLine: [when, place].filter(Boolean).join(" · ") || null, generatedOn: todayIso() });
+      await downloadChildrenPdf({ guests, tables, eventLine: eventLine(event), generatedOn: todayIso() });
     } catch (error) {
       console.error("PDF export failed:", error);
       showToast(t("Could not create the PDF. Please try again."), true);

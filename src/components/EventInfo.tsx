@@ -25,6 +25,15 @@ export function longDate(iso: string): string {
   return new Date(year, month - 1, day).toLocaleDateString(locale(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
 }
 
+/** "Saturday, 12 September 2027 at 17:00 · Restaurant, Street 1" for the PDFs' headers; null when nothing is known. */
+export function eventLine(event: EventDetails | null): string | null {
+  const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
+  const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
+    .filter(Boolean)
+    .join(" ");
+  return [when, place].filter(Boolean).join(" · ") || null;
+}
+
 /** The map link entered, or a map search for the address when none was entered. */
 export function mapLink(event: EventDetails): string | null {
   // The server only accepts web links; checked again before it becomes a link.

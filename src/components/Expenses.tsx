@@ -14,7 +14,7 @@ import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { FALLBACK_RATE, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
-import { longDate, PlaceIcon, type EventDetails } from "./EventInfo";
+import { eventLine, PlaceIcon, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { CostShare, NumberArt } from "./Look";
 import { rateNote, usePlanner } from "./PlannerContext";
@@ -47,17 +47,13 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
         const report = buildExpenseReport(priced, formatMoney);
         return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report) };
       };
-      const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
-      const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
-        .filter(Boolean)
-        .join(" ");
       await downloadExpensesPdf({
         ...figuresIn(currency),
         inOther: figuresIn(currency === "RON" ? "EUR" : "RON"),
         currency,
         ronPerEur: exchangeRate.rate,
         rateNote: rateNote(exchangeRate),
-        eventLine: [when, place].filter(Boolean).join(" · ") || null,
+        eventLine: eventLine(event),
         generatedOn: todayIso(),
       });
     } catch (error) {

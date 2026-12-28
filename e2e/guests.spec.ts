@@ -158,6 +158,11 @@ test("the guest list downloads as a CSV", async ({ page }) => {
   expect(csv.toString("utf8")).toContain("Ioana Exemplu");
 });
 
+test("the guest list downloads as a PDF", async ({ page }) => {
+  await page.goto("/guests");
+  await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+});
+
 test("the couple and godparents get no RSVP link", async ({ page }) => {
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(MOCK_COUPLE.bride);
