@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.9.0](https://github.com/1red0/gather/compare/v2.8.0...v2.9.0) (2026-12-28)
+
+
+### Features
+
+* pick the theme, colours, decorations, letters and material on the home page ([#235](https://github.com/1red0/gather/issues/235)) ([62b40d4](https://github.com/1red0/gather/commit/62b40d42a8b21f4343a974c2cc6d2021badb067ec71dc372c363619b83c6e5fe))
+
 ## [2.8.0](https://github.com/1red0/gather/compare/v2.7.0...v2.8.0) (2026-12-28)
 
 
