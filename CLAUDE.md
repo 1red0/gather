@@ -94,6 +94,11 @@ Workflows in `.github/workflows/`:
 - `pr-title.yml`: Conventional title, checked against the branch type.
 - `codeql.yml`: CodeQL code scanning on every PR, a required check like the
   others.
+- `zap.yml`: ZAP attacks a copy of the app on the runner, on the
+  release PR and daily; not a required check. `.github/zap/` holds what it
+  records and scans. The repository is public: findings go only to
+  Security -> Code scanning, and an issue links to them without details.
+  Never print one in a log or describe an unfixed one in a PR, issue or commit.
 - `release.yml` (release-please) and `release-report.yml` (adds test reports
   to a release).
 

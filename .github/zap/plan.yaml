@@ -1,0 +1,73 @@
+# What ZAP does in .github/workflows/zap.yml, as an Automation Framework plan:
+# https://www.zaproxy.org/docs/automate/automation-framework/
+# Paths are relative to this file's folder.
+env:
+  contexts:
+    - name: gather
+      urls: ["http://localhost:3100"]
+      excludePaths:
+        # Build output: read by the passive rules, nothing to attack.
+        - "http://localhost:3100/_next/.*"
+        # Would sign the scan out or lock it out of its account.
+        - "http://localhost:3100/api/auth/(logout|password|account|username|email).*"
+        # Would pass the attacks on to someone else's server (Google, BNR).
+        - "http://localhost:3100/api/auth/google.*"
+        - "http://localhost:3100/api/v1/exchange-rate.*"
+      technology:
+        include: [Db.SQLite, Language.JavaScript, OS.Linux]
+  parameters:
+    failOnError: true
+    progressToStdout: true
+
+jobs:
+  # Rules that only read the answers. They look at everything recorded.
+  - type: passiveScan-config
+    parameters:
+      scanOnlyInScope: false
+
+  # Findings that were checked and are no problem here. Add one only with its
+  # reason; a single finding can also be dismissed in the Security tab.
+  - type: alertFilter
+    alertFilters:
+      # The CSP has no nonces, so inline scripts and styles stay allowed (the
+      # reasons are in next.config.ts).
+      - { ruleId: "10055-5", newRisk: False Positive }
+      - { ruleId: "10055-6", newRisk: False Positive }
+      # The forms are sent as JSON by scripts, and the session cookie is
+      # SameSite, so another site can't send them with it.
+      - { ruleId: "10202", newRisk: False Positive }
+      # The API stores text as typed and returns it as JSON, with nosniff;
+      # React escapes it on the page.
+      - { ruleId: "40014-2", newRisk: False Positive }
+      # Pages with a link's token in the address answer 200 for any token: the
+      # API behind them checks it.
+      - { ruleId: "6-5", newRisk: False Positive, url: "http://localhost:3100/(rsvp|invite)/.*", urlRegex: true }
+
+  # The pages and API calls record.ts made, session cookie included.
+  - type: import
+    parameters:
+      type: har
+      fileName: work/app.har
+
+  - type: passiveScan-wait
+
+  # Rules that attack: they send each of those calls again with
+  # injections and the like in its parameters.
+  - type: activeScan-config
+    parameters:
+      maxRuleDurationInMins: 5
+      maxScanDurationInMins: 30
+    inputVectors:
+      urlPath: true
+
+  - type: activeScan
+    parameters:
+      context: gather
+
+  - type: passiveScan-wait
+
+  - type: report
+    parameters:
+      template: traditional-json
+      reportDir: work
+      reportFile: report.json
