@@ -12,7 +12,7 @@ out of that line with a regex. -->
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=1red0_gather)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=coverage)](https://sonarcloud.io/component_measures?id=1red0_gather&metric=coverage)
 [![Latest release](https://img.shields.io/static/v1?label=release&message=v2.7.0&color=blue)](https://github.com/1red0/gather/releases/latest) <!-- x-release-please-version -->
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed-Vercel-black?logo=vercel)](https://gather-wp.vercel.app)
+[![Deployed on Vercel](https://img.shields.io/badge/Deployed-Vercel-black?logo=vercel)](https://gather-wp.mrred.net)
 
 [![Next.js](https://img.shields.io/github/package-json/dependency-version/1red0/gather/next?label=Next.js&logo=nextdotjs&color=black)](https://nextjs.org/)
 [![React](https://img.shields.io/github/package-json/dependency-version/1red0/gather/react?label=React&logo=react&color=149eca)](https://react.dev/)
@@ -348,7 +348,7 @@ themselves, view-only accounts included, and last what only the master account s
 GDPR: what is kept about accounts, guests and suppliers, why, who sees it, for how
 long, what stays in the browser, and what people can ask for. Sign-in, sign-up,
 invitation and RSVP pages and the Settings page link to it. It describes the app
-at gather-wp.vercel.app (Vercel, Neon in Frankfurt, Grafana Cloud): change it if you host
+at gather-wp.mrred.net (Vercel, Neon in Frankfurt, Grafana Cloud): change it if you host
 the app elsewhere.
 
 There is no button for some of what it offers: whoever runs the app answers those
@@ -538,11 +538,16 @@ or, for an RSVP link, an invitation. Neither has a name in it. Both, and the
 addresses given to search engines, are in `src/lib/site.ts`; they use the project's
 production domain on Vercel, so a custom domain needs no change in the code.
 
-To see how the site does in Google, add its address in
-[Search Console](https://search.google.com/search-console) as a URL prefix, press
-**Verify**, then submit `sitemap.xml` under **Sitemaps**. Google recognises the
-owner by `public/google614bde47884291b3.html`, which has to stay there. Another
-owner can choose **HTML tag** instead and put the tag's `content` in
+After the first production build with a custom domain, pages opened on the project's
+`vercel.app` address go to the new one. RSVP links already sent keep working where
+they are; people sign in once more, since a session belongs to one address. Before
+that build, add the new callback address for [Google](#sign-in-with-google).
+
+To see how the site does in Google, add its domain in
+[Search Console](https://search.google.com/search-console), put the TXT record it
+gives in the domain's DNS, then submit `sitemap.xml`, with its whole address, under
+**Sitemaps**. Without access to the DNS, add the site's address as a URL prefix
+instead, choose **HTML tag**, and put the tag's `content` in
 `GOOGLE_SITE_VERIFICATION` before the build.
 
 ## Monitoring
