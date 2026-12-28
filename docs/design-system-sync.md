@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798451496-4fd7` |
+| Artifact version | `1798454009-82ff` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (pages fill the whole screen; Settings in aligned rows; page titles start with the page's icon from the menu) |
-| App code it describes | branches `feature/settings-layout` and `feature/title-icons` (`Settings.tsx`, `SettingsRow.tsx`, `PageTitle.tsx`, `globals.css`) |
+| Direction | repo → artifact (the lettering of titles and the watercolour material, each apart from the look; preview cards tall enough for what they show) |
+| App code it describes | branch `feature/title-font` (`StylePickers.tsx`, `Settings.tsx`, `plants.css`, `material-art/`, `pdf-look.ts`) |
 
 Update this table every time you sync, in either direction.
 
