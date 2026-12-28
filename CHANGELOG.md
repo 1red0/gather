@@ -5,6 +5,16 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.8.0](https://github.com/1red0/gather/compare/v2.7.0...v2.8.0) (2026-12-28)
+
+
+### Features
+
+* add a public home page in Romanian and English, with a demo of the whole app ([#233](https://github.com/1red0/gather/issues/233)) ([4b138ce](https://github.com/1red0/gather/commit/4b138ce4de6eeb08d8d6c3e71a7062b2809429a76db17ac8460d8f96f1454fc3))
+* help search engines find the app and show an invitation when an RSVP link is sent ([#230](https://github.com/1red0/gather/issues/230)) ([95b6db3](https://github.com/1red0/gather/commit/95b6db35a0e7008cc210e2a8019a15233232b395cc9055988ef549f579a94b5e))
+* move the app to its own address, gather-wp.mrred.net ([#234](https://github.com/1red0/gather/issues/234)) ([58fd653](https://github.com/1red0/gather/commit/58fd653ac0625c7659cb0d0721e275b273c7e48b72d092a7b9f7f713430ef5b1))
+* show the guest list in pages of 25, the wedding party first ([#228](https://github.com/1red0/gather/issues/228)) ([3aa6cf6](https://github.com/1red0/gather/commit/3aa6cf646758b83bc438656bf4a89e630bb8576d3031d8d02a0a34819a471d89))
+
 ## [2.7.0](https://github.com/1red0/gather/compare/v2.6.1...v2.7.0) (2026-12-28)
 
 
