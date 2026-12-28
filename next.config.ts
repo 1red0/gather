@@ -75,6 +75,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
+      // The app's service worker: always the one of the last release.
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
       // After the rule for every page: the last one wins.
       { source: "/demo/:path*", headers: demoHeaders },
       // Private links and data never belong in a search engine, whatever the answer is (an error too).

@@ -738,6 +738,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .settings-about p { margin: 6px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
 .settings-control { min-width: 0; }
 .settings-control:empty { display: none; }
+.settings-steps { margin: 0; color: var(--muted); }
 /* Fields in one column, buttons in another beside the last field, at the right edge. */
 .settings-form { display: grid; grid-template-columns: minmax(0, 1fr) 210px; align-items: end; gap: 16px 12px; }
 .settings-form > * { grid-column: 1; }

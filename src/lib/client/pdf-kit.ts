@@ -10,6 +10,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 
 import { formatDate } from "@/lib/client/format";
+import { handOver, inIphoneApp } from "@/lib/client/installed";
 import { shownLettering, shownLook, shownPalette } from "@/lib/client/theme";
 import { currentLang, t } from "@/lib/i18n";
 import { paletteColors, type PaletteColor } from "@/lib/palette";
@@ -321,8 +322,9 @@ export async function loadPdfAssets(): Promise<PdfAssets> {
   return { ...fonts, art };
 }
 
-/** Saves PDF bytes through the browser's download. */
-export function downloadPdfFile(bytes: Uint8Array, filename: string) {
+/** Saves PDF bytes through the browser's download, or the share sheet in the iPhone's Home Screen app. */
+export async function downloadPdfFile(bytes: Uint8Array, filename: string): Promise<void> {
+  if (inIphoneApp()) return handOver(new File([bytes as BlobPart], filename, { type: "application/pdf" }));
   const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
   const link = document.createElement("a");
   link.href = url;

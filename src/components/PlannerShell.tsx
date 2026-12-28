@@ -12,6 +12,7 @@ import { t } from "@/lib/i18n";
 import { CurrencySwitch } from "./CurrencySwitch";
 import { DemoExit, DemoNotice } from "./DemoNotice";
 import { IconLibrary, NavIcon } from "./Icons";
+import { InstalledApp } from "./InstalledApp";
 import { QuickSwitches } from "./QuickSwitches";
 import { MenuDecor, PageDecor } from "./Look";
 import { PageIconContext } from "./PageTitle";
@@ -168,6 +169,7 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
     <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} isMaster={isMaster} receipts={user?.receipts ?? "none"} username={username} email={user?.email} wedding={wedding} demo={demo} reloadAccount={loadAccount}>
       <ToastProvider>
         <IconLibrary />
+        {!demo && <InstalledApp />}
         <div className={`app-shell${menuOpen ? " menu-open" : ""}${demo ? " is-demo" : ""}`}>
           <a className="skip-link" href="#main-content">{t("Skip to content")}</a>
           <header className="mobile-bar">

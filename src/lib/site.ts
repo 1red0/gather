@@ -29,6 +29,14 @@ const PICTURES = {
   invitation: { url: "/link-preview-invitation.jpg", width: 1200, height: 630, alt: "Invitație la nuntă" },
 };
 
+/**
+ * Lets browsers install the app from a page (src/app/manifest.webmanifest).
+ * Only for the planner and the ways into it: an installed app opens the
+ * planner, which would be the wrong thing for a guest who keeps their
+ * invitation on the Home Screen, or for the demo.
+ */
+export const INSTALLABLE: Metadata = { manifest: "/manifest.webmanifest", appleWebApp: { title: "Gather", statusBarStyle: "default" } };
+
 interface PageText {
   title: string;
   description: string;
@@ -41,5 +49,5 @@ export function linkPreview({ title, description }: PageText, picture: keyof typ
 
 /** The metadata of a page search engines may list. Its canonical address leaves out `?next=…`. */
 export function searchablePage(path: SearchablePage, text: PageText): Metadata {
-  return { ...text, robots: { index: true, follow: true }, alternates: { canonical: path, languages: languagesOf(path) }, openGraph: { ...linkPreview(text, path === "/en" ? "appEn" : "app"), url: path } };
+  return { ...text, ...INSTALLABLE, robots: { index: true, follow: true }, alternates: { canonical: path, languages: languagesOf(path) }, openGraph: { ...linkPreview(text, path === "/en" ? "appEn" : "app"), url: path } };
 }

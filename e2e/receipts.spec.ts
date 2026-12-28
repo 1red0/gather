@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page, type Tes
 
 import { resource } from "../src/lib/client/resources";
 import { setCurrentLang } from "../src/lib/i18n";
-import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 
 setCurrentLang("ro");
 const { phrases } = resource("other-expenses");
@@ -36,10 +36,7 @@ test("receipts: added with a new expense and its payment", async ({ page }, test
   const marker = uniqueName(testInfo, "Chitante");
   await page.goto("/other-expenses");
   const add = page.getByRole("dialog", { name: phrases.add });
-  await expect(async () => {
-    await page.getByRole("button", { name: phrases.add }).click({ timeout: 1000 });
-    await expect(add).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await openDialog(page.getByRole("button", { name: phrases.add }), add);
   await add.getByLabel(new RegExp(`^${ro("Details")}`)).fill(marker);
 
   // Files of something not saved yet wait for Save. The second payment is

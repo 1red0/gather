@@ -2,7 +2,7 @@ import type { Palette } from "@/lib/domain/enums";
 
 /**
  * The app's colours that code needs outside the stylesheet: the PDFs, the
- * palette swatches in Settings and the browser's theme colour. Named and valued
+ * palette swatches in Settings, the offline page and the browser's theme colour. Named and valued
  * like the variables at the top of globals.css (tests/colour-tokens.test.ts
  * keeps the two equal). PDFs always use these light values, whatever the screen
  * shows.
@@ -19,6 +19,7 @@ export const PALETTE = {
   lime: "#d5e785",
   leaf: "#70935b",
   coral: "#d2654f",
+  gold: "#e2c35a",
   plum: "#5c1238",
   "tint-peach": "#f9ede5",
   "table-red": "#b83d2d",

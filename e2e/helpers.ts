@@ -48,6 +48,17 @@ export function ro(english: string, vars: Record<string, string | number> = {}):
 }
 
 /**
+ * Opens a dialog. Tapped before the page is ready, its button does nothing yet, so it taps until the dialog shows;
+ * never once it does, as the button then lies behind it and can't be tapped again.
+ */
+export async function openDialog(button: Locator, dialog: Locator) {
+  await expect(async () => {
+    if (!(await dialog.isVisible())) await button.click({ timeout: 1000 });
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
+/**
  * Shows the tables on the seating page: on a phone they have their own tab.
  * Waits for the page to load first (a tap before it is ready is lost, so retry).
  */
