@@ -19,16 +19,23 @@ What decorates the app: plants, vines and hearts. The couple picks one in Settin
 - **The picker** is six cards, three in a row (two on phones): a 104px picture on `paper` made of the look's own pieces, its name under it, and the chosen one outlined in `forest-ink` on `selected`, like the palette picker.
 - A screen uses `Look.tsx` (`EmptyArt`, `NumberArt`, `TableFill`, `TableSeats`, `CostShare`, `YesShare`) and never asks which look it is.
 
-## Lettering: "Scrisul titlurilor"
+## Lettering: "Scrisul aplicației"
 
-What titles are written in, in the app and in the PDFs, with any look. `data-lettering` on `<html>` holds it; a look never changes it.
+How much of the app is in calligraphic letters (Pinyon Script), with any look. `data-lettering` on `<html>` holds it; a look never changes it.
 
-| Lettering | Titles |
+| Lettering | In script |
 | --- | --- |
-| **Litere simple** (`simple`, the default) | `font-display` in `ink`, with their eyebrow |
-| **Litere caligrafice** (`script`) | Pinyon Script in `plum` for the page's title (58px, 46px on phones, 40px up to 380px), the sign-in card's and an empty page's (46px, 40px on phones), and for the PDFs' titles; the page's icon in `plum` at 0.6 of the title. No eyebrows above titles. Panel titles and large numbers stay in `font-display`, in `plum` |
+| **Litere simple** (`simple`, the default) | Nothing: titles in `font-display` and `ink`, with their eyebrow |
+| **Titluri caligrafice** (`script`) | The page's title (58px, 46px on phones, 40px up to 380px), the sign-in card's and an empty page's (46px, 40px on phones), in `plum`, and the PDFs' titles; the page's icon in `plum` at 0.6 of the title. No eyebrows above titles. Panel titles and large numbers stay in `font-display`, in `plum` |
+| **Mai mult text caligrafic** (`script-more`) | Also every heading, the app's name and a table's name, in `plum`, and the line under a title (18px). Figures, labels, buttons, tables and the menu stay plain |
+| **Tot textul caligrafic** (`script-all`) | Everything, figures too |
 
-Everything else, body, labels, buttons, tables and the menu, never changes: script is only for a few large words.
+Small text in script (`src/components/lettering.css`) must stay readable:
+
+- **Size:** letters are enlarged to 142% and figures to 112%, so a font size keeps the height it has in the app's own letters. Never set script smaller than 12px before that.
+- **Strokes:** a 0.3px outline thickens the thin lines, 0.55px where the app's letters are bold; no browser-made bold. `muted` text becomes `text`.
+- **Never in capitals** and never letter-spaced: eyebrows and table heads take normal case.
+- **Always plain:** emails, passwords, usernames being typed at sign-in and links to copy, the RO/EN and RON/EUR switches, signs that are buttons (×), the room plan, the privacy notice, guests' pages and the PDFs' text below the title.
 
 ## Material: "Materialul aplicației"
 
@@ -41,6 +48,6 @@ What pages and cards look made of, with any look and lettering. `data-material` 
 
 - It follows the palette and the theme, so the colour scheme stays the couple's.
 - **Text first:** the menu, the total panel, dialogs, fields, tables' heads and coloured notices stay plain. Every text keeps 4.5:1 (3:1 from 24px), measured on the darkest and lightest points under it in all four palettes, light and dark. Measure again before making the paint stronger.
-- Both pickers are two cards of the look picker's kind (`.look-picker.is-pair`): the words "Nunta noastră" in each lettering, a small card on a page in each material.
+- Both pickers have the look picker's cards two in a row (`.look-picker.is-pair`): a title, a heading and a line of text in each lettering, a small card on a page in each material.
 
-Source: `src/components/Look.tsx`, `Plants.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `StylePickers.tsx`, `plants.css`, `material-art/`, `src/lib/client/plants.ts`; for the PDFs `src/lib/client/pdf-look.ts` and `pdf-art.ts`.
+Source: `src/components/Look.tsx`, `Plants.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `StylePickers.tsx`, `plants.css`, `lettering.css`, `material-art/`, `src/lib/client/plants.ts`; for the PDFs `src/lib/client/pdf-look.ts` and `pdf-art.ts`.

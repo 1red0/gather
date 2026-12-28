@@ -47,7 +47,7 @@ describe("the app's look on the server", () => {
   });
 });
 
-describe("the title lettering on the server", () => {
+describe("the lettering on the server", () => {
   it("is simple until somebody picks the other one, whatever the look, and can be undone", async () => {
     const api = await routes();
     expect((await call(api.lettering, "GET")).status).toBe(401);
@@ -59,7 +59,7 @@ describe("the title lettering on the server", () => {
     const saved = await call(api.lettering, "PUT", { body: { lettering: "script" } });
     expect(saved.body).toEqual({ lettering: "script", change_id: expect.any(Number) });
     const { summary } = (await call(api.history, "GET", { query: "offset=0&limit=1" })).body[0];
-    expect(translateSummary(summary)).toBe("Scrisul titlurilor a fost schimbat în „Litere caligrafice”");
+    expect(translateSummary(summary)).toBe("Scrisul aplicației a fost schimbat în „Titluri caligrafice”");
 
     cookieJar.clear();
     expect((await call(api.login, "POST", { body: TEST_USER })).body).toMatchObject({ look: "save-the-date", lettering: "script" });

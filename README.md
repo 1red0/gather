@@ -307,8 +307,9 @@ themselves, view-only accounts included, and last what only the master account s
   the app, the sign-in page and the PDFs (plain keeps those plain too); growing
   numbers draws seats, yes answers and costs as plants in place of bars. Saved on the wedding for everyone, applied
   at once, and can be undone. Guests' pages keep their own invitation.
-- **The lettering of titles:** simple or calligraphic letters, with any look. It
-  changes only titles, in the app and in the PDFs. Saved and undone like the look.
+- **The app's lettering:** how much is in calligraphic letters, with any look:
+  nothing, the titles, the headings and the lines under titles too, or all text. In
+  the PDFs only the titles follow it. Saved and undone like the look.
 - **The app's material:** smooth, or a soft watercolour paper painted in the
   palette's own colours, with any look. On screens only, not in the PDFs. Saved
   and undone like the look.
@@ -628,7 +629,7 @@ otherwise. Errors look like
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
 | Wedding colours | `GET /palette`, `PUT /palette` (`palette`: `green` \| `blue` \| `red` \| `orange`). `PUT` also returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | App look | `GET /look`, `PUT /look` (`look`: `vine-numbers` \| `vine` \| `leaves` \| `numbers` \| `save-the-date` \| `plain`). `PUT` also returns `change_id`, as above. |
-| Title lettering | `GET /lettering`, `PUT /lettering` (`lettering`: `simple` \| `script`). `PUT` also returns `change_id`, as above. |
+| App lettering | `GET /lettering`, `PUT /lettering` (`lettering`: `simple` \| `script` \| `script-more` \| `script-all`). `PUT` also returns `change_id`, as above. |
 | App material | `GET /material`, `PUT /material` (`material`: `smooth` \| `watercolour`). `PUT` also returns `change_id`, as above. |
 | Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |

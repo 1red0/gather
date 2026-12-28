@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798469558-bc6b` |
+| Artifact version | `1798470357-30e7` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (the page behind an open dialog or menu stays still) |
-| App code it describes | branch `bugfix/popup-scroll-lock` (`useModalDialog.ts`, `globals.css`) |
+| Direction | repo → artifact (calligraphic letters on more text or on all of it). This version also holds the icons of `feature/more-icons`, which reach the repo with that branch |
+| App code it describes | branch `feature/more-lettering` (`lettering.css`, `plants.css`, `StylePickers.tsx`, `Settings.tsx`) |
 
 Update this table every time you sync, in either direction.
 

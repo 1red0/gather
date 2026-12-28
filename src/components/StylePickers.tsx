@@ -12,7 +12,7 @@ interface PickerProps<T extends string> {
   onPick: (choice: T) => void;
 }
 
-/** Two large cards, each with a sample of its choice whatever the page shows now. */
+/** Large cards, two in a row, each with a sample of its choice whatever the page shows now. */
 function SamplePicker<T extends string>({ labelledBy, onPick, choices, names, shown, sample }: PickerProps<T> & {
   choices: readonly T[];
   names: Record<T, string>;
@@ -32,7 +32,7 @@ function SamplePicker<T extends string>({ labelledBy, onPick, choices, names, sh
   );
 }
 
-/** The same words in each lettering. */
+/** The same title, heading and text in each lettering. */
 export function LetteringPicker(props: PickerProps<Lettering>) {
   return (
     <SamplePicker
@@ -40,7 +40,7 @@ export function LetteringPicker(props: PickerProps<Lettering>) {
       choices={LETTERINGS}
       names={LETTERING_NAMES}
       shown={shownLettering}
-      sample={(lettering) => <span className={`look-preview lettering-${lettering}`} aria-hidden="true">{t("Our wedding")}</span>}
+      sample={(lettering) => <span className={`look-preview lettering-${lettering}`} aria-hidden="true"><b>{t("Our wedding")}</b><i>{t("Coming up")}</i><span>{t("The guests answered.")}</span></span>}
     />
   );
 }
