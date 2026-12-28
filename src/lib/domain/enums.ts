@@ -27,8 +27,8 @@ export type Look = (typeof LOOKS)[number];
 /** The look of a wedding that hasn't picked one. */
 export const DEFAULT_LOOK: Look = "vine-numbers";
 
-/** What titles are written in, whatever the look: the app's own letters until the couple picks the script. */
-export const LETTERINGS = ["simple", "script"] as const;
+/** How much of the app is in calligraphic letters, whatever the look: nothing, the titles, the headings and short texts too, or everything. */
+export const LETTERINGS = ["simple", "script", "script-more", "script-all"] as const;
 export type Lettering = (typeof LETTERINGS)[number];
 
 /** What pages and cards look made of, whatever the look: plain colour until the couple picks the painted paper. */

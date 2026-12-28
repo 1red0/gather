@@ -56,12 +56,12 @@ async function png(address: string): Promise<Uint8Array> {
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-/** What the PDFs need for a look and its lettering; nothing for the plain one in simple letters. */
+/** What the PDFs need for a look and its lettering, of which they follow only the titles: small letters must stay readable on paper. Nothing for the plain one in simple letters. */
 export async function loadPdfArt(look: Look, lettering: Lettering): Promise<PdfArt | undefined> {
   if (look === "plain" && lettering === "simple") return undefined;
   const [pieces, script] = await Promise.all([
     Promise.all(PDF_PIECES[look].map(async (piece) => [piece, await png(FILES[piece].src)] as const)),
-    lettering === "script" ? fetched(SCRIPT).then((response) => response.arrayBuffer()) : undefined,
+    lettering !== "simple" ? fetched(SCRIPT).then((response) => response.arrayBuffer()) : undefined,
   ]);
   return { look, pieces: Object.fromEntries(pieces), script };
 }

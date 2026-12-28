@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { smoothLine, type Point } from "@/lib/client/invitation";
 import { COST_WAVES, costLeaves, growVine, leafArt, onWreath, POT, seatAt, seatLeaves, SEAT_WAVES, wave, wreath, WREATH, type Bloom, type Seat, type StemLeaf, type VineShape } from "@/lib/client/plants";
 import "./plants.css";
+import "./lettering.css";
 
 /*
  * The app's plants: a vine with red hearts at the edge of the pages, flowers,

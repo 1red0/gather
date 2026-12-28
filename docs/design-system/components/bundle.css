@@ -382,7 +382,12 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .look-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .look-preview { position: relative; height: 104px; display: grid; place-items: center; place-content: center; overflow: hidden; border-radius: var(--radius-sm); background: var(--paper); }
 .look-picker.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.lettering-simple { color: var(--ink); font: 30px/1.1 var(--font-display); }
+/* The app writes the script in Pinyon Script; here a serif italic stands in for it. */
+.look-preview[class*="lettering-"] { height: auto; min-height: 124px; gap: 6px; padding: 10px 6px; color: var(--ink); text-align: center; font: 400 14px/1.3 var(--font-body); }
+.look-preview[class*="lettering-"] > b { font: 400 28px/1.1 var(--font-display); }
+.look-preview[class*="lettering-"] > i { font: 400 18px/1.2 var(--font-display); }
+.look-preview[class*="lettering-script"] > b, .look-preview:is(.lettering-script-more, .lettering-script-all) > i { color: var(--plum); font-style: italic; }
+.look-preview.lettering-script-all > span { font: italic 400 15px/1.3 var(--font-display); }
 /* The app adds its paper grain (src/components/material-art/). */
 .look-preview.material-watercolour { background: radial-gradient(70% 90% at 100% 0, color-mix(in srgb, var(--leaf) 9%, transparent), transparent), radial-gradient(60% 80% at 0 100%, color-mix(in srgb, var(--lime) 16%, transparent), transparent), var(--paper); }
 .material-card { width: 104px; display: grid; gap: 8px; padding: 14px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 75%, transparent); box-shadow: var(--shadow); }

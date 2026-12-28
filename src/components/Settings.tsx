@@ -61,7 +61,7 @@ export function Settings() {
         <SettingsGroup id="wedding-settings" icon="rings" title={t("The wedding")} description={t("The same for everyone in it.")}>
           <WeddingColours />
           <AppLook />
-          <TitleLettering />
+          <AppLettering />
           <AppMaterial />
           {wedding && <InvitationSettings key={wedding.id} />}
           {isAdmin && wedding && <WeddingStoragePanel />}
@@ -143,12 +143,12 @@ function AppLook() {
   );
 }
 
-/** What titles are written in, with any look. */
-function TitleLettering() {
-  const pick = useSharedPick(shownLettering, pickLettering, loadLettering, t("The title lettering was changed."));
+/** How much is in calligraphic letters, with any look. */
+function AppLettering() {
+  const pick = useSharedPick(shownLettering, pickLettering, loadLettering, t("The app's lettering was changed."));
   return (
-    <SettingsRow id="title-lettering" title={t("Title lettering")} hint={t("For the titles, in the app and in the PDFs, with any look. The other text stays easy to read. Everyone in this wedding sees it.")}>
-      <LetteringPicker labelledBy="title-lettering-title" onPick={pick} />
+    <SettingsRow id="app-lettering" title={t("The app's lettering")} hint={t("How much is in calligraphic letters, with any look. In the PDFs only the titles are. Everyone in this wedding sees it.")}>
+      <LetteringPicker labelledBy="app-lettering-title" onPick={pick} />
     </SettingsRow>
   );
 }

@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798470047-69b0` |
+| Artifact version | `1798470357-30e7` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (21 more icons, icons in panel titles, and the rules for where they go) |
-| App code it describes | branch `feature/more-icons` (`Icons.tsx`, `PageTitle.tsx`, `Dashboard.tsx`, `Expenses.tsx`, `globals.css`) |
+| Direction | repo → artifact (calligraphic letters on more text or on all of it) and 21 more icons with the rules for where they go |
+| App code it describes | branches `feature/more-lettering` (`lettering.css`, `plants.css`, `StylePickers.tsx`, `Settings.tsx`) and `feature/more-icons` (`Icons.tsx`, `PageTitle.tsx`, `globals.css`) |
 
 Update this table every time you sync, in either direction.
 

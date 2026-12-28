@@ -161,7 +161,7 @@
   --invite-envelope-flap: #ecd3d2;
   --invite-envelope-inside: #e2c4c4;
   --invite-envelope-line: #d3aeb0;
-  /* Titles in calligraphic letters (src/components/plants.css) */
+  /* Titles and headings in calligraphic letters (src/components/plants.css, lettering.css) */
   --plum: #5c1238;
   /* Shade: shadows and the veil behind dialogs mix these */
   --shade: #1d2b24;
@@ -184,8 +184,12 @@
   --fast: 140ms;
   --medium: 240ms;
   --tab-bar: 0px;
-  --display: Georgia, "Times New Roman", serif;
-  --body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --plain-display: Georgia, "Times New Roman", serif;
+  --plain-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: var(--plain-display);
+  --body: var(--plain-body);
+  /* Counts and amounts */
+  --figures: var(--display);
 }
 
 /*
@@ -1186,7 +1190,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .metric-card.metric-gold::before { background: var(--gold); }
 .metric-card.metric-coral::before { background: var(--coral); }
 .metric-card > span { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
-.metric-card strong { color: var(--ink); font: 30px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.metric-card strong { color: var(--ink); font: 30px/1.1 var(--figures); font-variant-numeric: tabular-nums; }
 /* Money figures are long: scale them with the screen so four fit in a row. */
 .money-grid .metric-card { min-width: 0; }
 .money-grid .metric-card strong { font-size: clamp(20px, 1.75vw, 30px); overflow-wrap: anywhere; }
@@ -1223,7 +1227,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .inline-notice { margin: 16px 0 0; padding: 11px 13px; border-radius: var(--radius-sm); color: var(--tint-peach-ink); background: var(--danger-soft); font-size: 14px; }
 .inline-notice.add-email { margin: 0 0 18px; }
 .mix-summary { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 8px; color: var(--muted); font-size: 14px; }
-.mix-summary strong { color: var(--forest-ink); font: 26px var(--display); }
+.mix-summary strong { color: var(--forest-ink); font: 26px var(--figures); }
 .mix-track { margin-bottom: 18px; }
 .mix-list { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
 .mix-row { color: var(--text); font-size: 14px; }
@@ -1233,7 +1237,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .menu-counts-label { margin: 18px 0 -4px; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
 .cost-overview-grid { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(0, 1.3fr); gap: 24px; align-items: center; }
 .cost-total { display: flex; flex-direction: column; gap: 6px; padding-right: 22px; border-right: 1px solid var(--line); }
-.cost-total strong { color: var(--forest-ink); font: 34px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.cost-total strong { color: var(--forest-ink); font: 34px/1.1 var(--figures); font-variant-numeric: tabular-nums; }
 .cost-total span { color: var(--text); font-size: 14px; }
 .cost-total small { color: var(--muted); font-size: 13px; }
 .cost-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 24px; }
@@ -1243,7 +1247,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .expense-total-panel { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px; border-radius: var(--radius); color: var(--on-forest-soft); background: var(--forest); }
 .expense-total-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
 .expense-total-copy .eyebrow { color: var(--on-forest-accent); }
-.expense-total-copy strong { color: var(--on-forest); font: 40px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.expense-total-copy strong { color: var(--on-forest); font: 40px/1.1 var(--figures); font-variant-numeric: tabular-nums; }
 .expense-total-copy > span { color: var(--on-forest-muted); font-size: 14px; }
 .venue-included { width: min(360px, 48%); display: flex; flex-direction: column; gap: 8px; color: var(--sidebar-text); font-size: 13px; font-weight: 650; }
 .venue-included ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
@@ -1305,7 +1309,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .seat-table-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .seat-table-name { color: var(--ink); font: 19px var(--display); }
 .seat-table-heading span { color: var(--muted); font-size: 13px; }
-.seat-count { color: var(--ink); font: 22px var(--display); font-variant-numeric: tabular-nums; }
+.seat-count { color: var(--ink); font: 22px var(--figures); font-variant-numeric: tabular-nums; }
 .seat-dots { display: flex; flex-wrap: wrap; gap: 5px; }
 .seat-dots span { width: 12px; height: 12px; border: 1.5px solid var(--line-dark); border-radius: 50%; }
 .seat-dots span.is-taken { border-color: var(--leaf); background: var(--leaf); }
@@ -1522,7 +1526,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .room-table.type-wedding_party .room-table-number { fill: var(--table-red); }
 .room-table.type-parents .room-table-number { fill: var(--table-blue); }
 .room-table-label { pointer-events: none; }
-.room-table-number { fill: var(--forest-ink); font-family: var(--display); font-weight: 700; pointer-events: none; }
+.room-table-number { fill: var(--forest-ink); font-family: var(--figures); font-weight: 700; pointer-events: none; }
 .room-table-count { fill: var(--muted); font-family: var(--body); font-weight: 650; pointer-events: none; font-variant-numeric: tabular-nums; }
 .room-table.is-full .room-table-count { fill: var(--tint-green-ink); }
 .room-table.is-over .room-table-count { fill: var(--danger); }
