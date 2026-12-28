@@ -57,7 +57,8 @@ test("a field that gets locked is no longer marked as missing", async ({ page })
 
   // Saving again marks only what is still missing (the names of both the bride and the groom).
   await save.click();
-  await expect(marked("Full name")).toHaveCount(2);
+  await expect(marked("Full name")).toHaveCount(1);
+  await expect(marked("Groom's name")).toHaveCount(1);
   await expect(marked("Side")).toHaveCount(0);
 });
 
