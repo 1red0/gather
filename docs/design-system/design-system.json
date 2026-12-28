@@ -451,8 +451,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T12:05:49Z",
-  "via": "GitHub · 1red0/gather (bugfix/iphone-buttons)",
-  "note": "File buttons that take the tap themselves, and busy row buttons"
+  "at": "2026-12-28T14:48:27Z",
+  "via": "GitHub · 1red0/gather (bugfix/popup-scroll-lock)",
+  "note": "The page behind an open dialog or menu stays still"
  }
 }
