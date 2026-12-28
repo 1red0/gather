@@ -60,9 +60,20 @@ test("the guest list shows 25 at a time, the wedding party first", async ({ page
   await expect(pages.getByRole("button", { name: ro("Previous page") })).toBeDisabled();
   await pages.getByRole("button", { name: ro("Next page") }).click();
   await expect(names).toHaveText(["Invitat 23", "Invitat 24", "Invitat 25", "Invitat 26"]);
-  await expect(pages).toContainText(ro("Page {n} of {total}", { n: 2, total: 2 }));
+  await expect(pages.getByRole("button", { name: ro("Page {n}", { n: 2 }) })).toHaveAttribute("aria-current", "page");
   await expect(pages.getByRole("button", { name: ro("Next page") })).toBeDisabled();
   await expectNoHorizontalScroll(page);
+
+  await pages.getByRole("button", { name: ro("First page") }).click();
+  await expect(names).toHaveCount(25);
+  await expect(pages.getByRole("button", { name: ro("First page") })).toBeDisabled();
+  await pages.getByRole("button", { name: ro("Page {n}", { n: 2 }) }).click();
+  await expect(names).toHaveCount(4);
+
+  await pages.getByRole("button", { name: ro("Show all") }).click();
+  await expect(names).toHaveCount(29);
+  await pages.getByRole("button", { name: ro("Show {n} per page", { n: 25 }) }).click();
+  await expect(names).toHaveCount(25);
 
   // A search looks through every page and keeps the list's own order.
   await page.getByRole("searchbox").fill("test");

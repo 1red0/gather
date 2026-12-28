@@ -54,7 +54,7 @@ each family with their children and menus, and exports to PDF or CSV.
 - **Gifts**: a couple gives one gift, recorded on the guest who brings the
   plus-one.
 - The list shows 25 guests at a time: the bride, the groom and the godparents
-  first, then everyone else.
+  first, then everyone else. A button under the list shows them all at once.
 - Search plus filters by type, side, RSVP, menu, table, plus-one, children,
   RSVP link state, phone and gift. CSV export of the list.
 - **PDF** export of the whole list from A to Z with everyone's table: the

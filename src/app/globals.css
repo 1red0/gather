@@ -949,9 +949,17 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .eyebrow { margin: 0 0 8px; color: var(--eyebrow); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
 .page-description { max-width: 620px; margin: 10px 0 0; color: var(--muted); font-size: 15px; }
-.list-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 14px; }
-.list-pages p { display: grid; gap: 1px; margin: 0; color: var(--muted); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
-.list-pages strong { color: var(--ink); font-weight: 650; }
+.list-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 6px; margin-top: 14px; }
+.list-pages p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+.page-arrows, .page-numbers { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.page-button, .page-gap { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.page-button { border: 1px solid var(--line-dark); border-radius: var(--radius-sm); color: var(--ink); background: var(--surface); cursor: pointer; }
+.page-button:hover:not(:disabled, [aria-current]) { border-color: var(--leaf); }
+.page-button[aria-current] { border-color: var(--lime); color: var(--forest); background: var(--lime); }
+.page-button:disabled { color: var(--faint); background: var(--soft); cursor: default; }
+.page-arrows .page-button { font-size: 20px; line-height: 1; }
+.page-gap { color: var(--muted); }
+.list-pages > .button { min-height: 40px; }
 .page-footnote { margin: 14px 2px 0; color: var(--muted); font-size: 13px; }
 .panel-empty { margin: 12px 0 4px; color: var(--muted); font-size: 14px; }
 .panel-empty a { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -1852,8 +1860,15 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
   .table-grid { grid-template-columns: 1fr; }
   /* A guest card's name shares its row with the badges and note: let those
      drop below the name instead of squeezing it into a narrow column. */
-  .list-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-  .list-pages p { grid-column: 1 / -1; grid-row: 1; }
+  /* The numbers on a row of their own, the arrows on both sides of the count below. */
+  .list-pages { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; }
+  .page-numbers { grid-column: 1 / -1; grid-row: 1; justify-content: center; }
+  .list-pages > .button { grid-column: 1 / -1; grid-row: 3; min-height: 44px; }
+  .list-pages p { grid-column: 2; grid-row: 2; }
+  .page-arrows:last-of-type { grid-column: 3; grid-row: 2; }
+  .page-numbers li { flex: 0 1 44px; min-width: 0; }
+  .page-button, .page-gap { min-width: 44px; height: 44px; }
+  .page-numbers :is(.page-button, .page-gap) { width: 100%; min-width: 0; padding: 0; }
   .records-table td.cell-name { flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; }
   .records-table td.cell-name .record-note,
   .records-table td.cell-name .guest-message { flex-basis: 100%; max-width: none; }

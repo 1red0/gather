@@ -605,8 +605,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T16:35:19Z",
+  "at": "2026-12-28T16:44:10Z",
   "via": "GitHub · 1red0/gather (feature/guest-list-pages)",
-  "note": "Guest list: pages of 25, a person icon on each name"
+  "note": "Guest list: numbered pages of 25 with a show all button, a person icon on each name"
  }
 }

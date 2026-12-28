@@ -22,6 +22,7 @@ import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
 import { ExportGuestListPdfButton } from "./ExportGuestListPdfButton";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, GUEST_ICON, NavIcon, OTHER_EXPENSE_ICON, SERVICE_ICON } from "./Icons";
+import { ListPages } from "./ListPages";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { RsvpLinkDialog } from "./RsvpLinkDialog";
@@ -421,12 +422,18 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
 
   // Another search, filter or order starts from its first page; clearing it goes back to the page before.
   const view = JSON.stringify([search.trim(), category, filterState, sort]);
+  const [showAll, setShowAll] = useState(false);
   const [chosenPage, setChosenPage] = useState({ view, page: 1 });
   const list = useRef<HTMLDivElement>(null);
-  const shown = pageOf(filtered, chosenPage.view === view ? chosenPage.page : 1, resourceKey === "guests" ? GUESTS_PER_PAGE : Math.max(1, filtered.length));
+  const shown = pageOf(filtered, chosenPage.view === view ? chosenPage.page : 1, resourceKey === "guests" && !showAll ? GUESTS_PER_PAGE : Math.max(1, filtered.length));
   function goToPage(page: number) {
     setChosenPage({ view, page });
     list.current?.scrollIntoView({ block: "start" });
+  }
+
+  function toggleShowAll() {
+    setShowAll(!showAll);
+    goToPage(1);
   }
 
   const setFilter = (key: string, value: string) => setFilterState((current) => ({ ...current, [key]: value }));
@@ -782,19 +789,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           </div>
         )}
       </div>
-      {!loading && shown.pages > 1 && (
-        <nav className="list-pages" aria-label={t("List pages")}>
-          <button className="button button-secondary" type="button" disabled={shown.page === 1} onClick={() => goToPage(shown.page - 1)}>
-            {t("Previous page")}
-          </button>
-          <p aria-live="polite">
-            <strong>{t("Page {n} of {total}", { n: shown.page, total: shown.pages })}</strong>
-            <span>{t("{from}–{to} of {total}", { from: shown.from, to: shown.to, total: filtered.length })}</span>
-          </p>
-          <button className="button button-secondary" type="button" disabled={shown.page === shown.pages} onClick={() => goToPage(shown.page + 1)}>
-            {t("Next page")}
-          </button>
-        </nav>
+      {!loading && resourceKey === "guests" && filtered.length > GUESTS_PER_PAGE && (
+        <ListPages list={shown} total={filtered.length} size={GUESTS_PER_PAGE} onPick={goToPage} onToggleAll={toggleShowAll} />
       )}
       {canEdit && <p className="page-footnote">{isGuests ? t("Changes are saved right away. All but deleting a guest can be reverted from History.") : t("Changes are saved right away. Anything can be reverted from History.")}</p>}
 

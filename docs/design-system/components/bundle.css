@@ -309,9 +309,17 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .guest-name { display: block; position: relative; padding-left: 22px; }
 .guest-name .nav-icon { position: absolute; left: 0; top: calc((1lh - 16px) / 2); width: 16px; height: 16px; color: var(--icon-leaf); }
 .guest-name ~ * { margin-left: 22px; }
-.list-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 14px; }
-.list-pages p { display: grid; gap: 1px; margin: 0; color: var(--muted); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
-.list-pages strong { color: var(--ink); font-weight: 650; }
+.list-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 6px; margin-top: 14px; }
+.list-pages p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+.page-arrows, .page-numbers { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.page-button, .page-gap { display: grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.page-button { border: 1px solid var(--line-dark); border-radius: var(--radius-sm); color: var(--ink); background: var(--surface); cursor: pointer; }
+.page-button:hover:not(:disabled, [aria-current]) { border-color: var(--leaf); }
+.page-button[aria-current] { border-color: var(--lime); color: var(--forest); background: var(--lime); }
+.page-button:disabled { color: var(--faint); background: var(--soft); cursor: default; }
+.page-arrows .page-button { font-size: 20px; line-height: 1; }
+.page-gap { color: var(--muted); }
+.list-pages > .button { min-height: 40px; }
 .guest-partner { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .row-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .rsvp-select { min-height: 34px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--radius-sm); color: var(--tint-success-ink); background: var(--tint-success); font-size: 13px; font-weight: 650; }

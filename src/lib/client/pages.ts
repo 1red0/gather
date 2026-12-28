@@ -16,3 +16,16 @@ export function pageOf<T>(list: readonly T[], page: number, size: number): ListP
   const items = list.slice(start, start + size);
   return { items, page: shown, pages, from: items.length ? start + 1 : 0, to: start + items.length };
 }
+
+/**
+ * The page numbers to offer: all of them up to seven, otherwise the first, the
+ * last and those around the current page. Null marks the pages left out. Always
+ * seven places for a longer list, so the buttons stay put while paging.
+ */
+export function pageNumbers(page: number, pages: number): Array<number | null> {
+  const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, index) => from + index);
+  if (pages <= 7) return range(1, pages);
+  if (page <= 4) return [...range(1, 5), null, pages];
+  if (page >= pages - 3) return [1, null, ...range(pages - 4, pages)];
+  return [1, null, page - 1, page, page + 1, null, pages];
+}

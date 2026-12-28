@@ -16,7 +16,7 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798475753-9c99` |
+| Artifact version | `1798476256-428d` |
 | Synced on | 2026-12-28 |
 | Direction | repo → artifact (guest list in pages of 25, a person icon on each name) |
 | App code it describes | branch `feature/guest-list-pages` (`ResourcePage.tsx`, `Icons.tsx`), on top of `main@10ee509` |
