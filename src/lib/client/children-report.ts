@@ -37,7 +37,7 @@ export interface ChildrenReport {
 
 const STATUS_ORDER: Record<RsvpStatus, number> = { yes: 0, ceremony: 1, pending: 2, no: 3 };
 
-const statusOf = (guest: ApiRecord): RsvpStatus => {
+export const statusOf = (guest: ApiRecord): RsvpStatus => {
   if (guest.rsvp_status === "yes") return "yes";
   if (answerFor(guest, "church") === "yes" || answerFor(guest, "city_hall") === "yes") return "ceremony";
   return guest.rsvp_status === "no" ? "no" : "pending";

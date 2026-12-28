@@ -55,6 +55,9 @@ each family with their children and menus, and exports to PDF or CSV.
   plus-one.
 - Search plus filters by type, side, RSVP, menu, table, plus-one, children,
   RSVP link state, phone and gift. CSV export of the list.
+- **PDF** export of the whole list from A to Z with everyone's table: the
+  groom, the bride and the godparents first, in a small part of their own, then
+  everyone else. Guests who declined are left out.
 
 ### RSVP links
 

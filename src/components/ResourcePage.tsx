@@ -19,6 +19,7 @@ import { FilesBadge } from "./Attachments";
 import { EmptyArt } from "./Look";
 import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
+import { ExportGuestListPdfButton } from "./ExportGuestListPdfButton";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, GUEST_ICON, NavIcon, OTHER_EXPENSE_ICON, SERVICE_ICON } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
@@ -524,11 +525,14 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           <PageTitle id="page-title">{config.title}</PageTitle>
           <p className="page-description">{config.description}</p>
         </div>
-        <div className="heading-actions">
+        <div className={`heading-actions${isGuests ? " guest-actions" : ""}`}>
           {isGuests && (
-            <a className="button button-secondary" href={`/api/v1/export/guests?currency=${currency}`} download>
-              <NavIcon name="download" /> {t("Download CSV")}
-            </a>
+            <>
+              <a className="button button-secondary" href={`/api/v1/export/guests?currency=${currency}`} download>
+                <NavIcon name="download" /> {t("Download CSV")}
+              </a>
+              <ExportGuestListPdfButton guests={loading ? null : records} />
+            </>
           )}
           {canEdit && (
             <button className="button button-primary" id="add-button" type="button" onClick={() => setEditing({ record: null })}>

@@ -7,7 +7,7 @@ import { todayIso } from "@/lib/client/format";
 import type { RoomPlanData } from "@/lib/client/room-plan";
 import { t } from "@/lib/i18n";
 
-import { longDate, type EventDetails } from "./EventInfo";
+import { eventLine, type EventDetails } from "./EventInfo";
 import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
 
@@ -28,11 +28,7 @@ export function ExportSeatingPdfButton({ tables, guests }: { tables: ApiRecord[]
         // The room plan page; left out if it can't be loaded.
         api<RoomPlanData>("/api/v1/room").catch(() => null),
       ]);
-      const place = [event?.location_name, event?.location_address].filter(Boolean).join(", ");
-      const when = [event?.event_date ? longDate(event.event_date) : null, event?.event_time ? t("at {time}", { time: event.event_time }) : null]
-        .filter(Boolean)
-        .join(" ");
-      await downloadSeatingPdf({ tables, guests, eventLine: [when, place].filter(Boolean).join(" · ") || null, generatedOn: todayIso(), room });
+      await downloadSeatingPdf({ tables, guests, eventLine: eventLine(event), generatedOn: todayIso(), room });
     } catch (error) {
       console.error("PDF export failed:", error);
       showToast(t("Could not create the PDF. Please try again."), true);
