@@ -19788,7 +19788,7 @@
       "post": {
         "operationId": "createWedding",
         "summary": "Make a wedding and open it",
-        "description": "",
+        "description": "It starts with the wedding party table, with 4 seats.",
         "tags": [
           "Weddings"
         ],

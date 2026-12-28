@@ -31,6 +31,7 @@ const r = async () => ({
   history: (await import("@/app/api/v1/history/route")) as Routes,
   tasks: (await import("@/app/api/v1/tasks/route")) as Routes,
   tables: (await import("@/app/api/v1/tables/route")) as Routes,
+  table: (await import("@/app/api/v1/tables/[id]/route")) as Routes,
   guests: (await import("@/app/api/v1/guests/route")) as Routes,
   venues: (await import("@/app/api/v1/venues/route")) as Routes,
   files: (await import("@/app/api/v1/attachments/route")) as Routes,
@@ -65,7 +66,7 @@ describe("a new wedding", () => {
     expect(await ok(routes.me, "GET")).toMatchObject({ role: "admin", wedding: { id, name: "Ana și Mihai" }, weddings: 2 });
     expect(await ok(routes.tasks, "GET")).toEqual([]);
     expect(await ok(routes.event, "GET")).toMatchObject({ event_date: "2099-06-12" });
-    expect(await ok(routes.history, "GET")).toHaveLength(1);
+    expect(await ok(routes.history, "GET")).toMatchObject([{ entity: "event_details" }, { entity: "tables" }]);
     await ok(routes.tasks, "POST", { body: { title: "In the second" } });
     await ok(routes.palette, "PUT", { body: { palette: "blue" } });
 
@@ -75,6 +76,25 @@ describe("a new wedding", () => {
       { id: TEST_EVENT_ID, mine: true, date: null, palette: "green", can_delete: true },
       { id, mine: true, date: "2099-06-12", palette: "blue", owner: TEST_USER.username },
     ]);
+  });
+
+  it("has the wedding party table, with 4 seats that can be changed, and the couple sits there once added", async () => {
+    const routes = await r();
+    const { id } = await ok(routes.weddings, "POST", { body: { name: "Ana și Mihai" } });
+    const [table, ...others] = await ok(routes.tables, "GET");
+    expect(others).toEqual([]);
+    expect(table).toMatchObject({ table_type: "wedding_party", table_number: 1, capacity: 4, occupied: 0, name: null });
+    expect(await ok(routes.history, "GET")).toMatchObject([{ action: "create", entity: "tables", summary: "Added table 1", actor: TEST_USER.username }]);
+
+    await ok(routes.guests, "POST", {
+      body: { name: "Ana", guest_type: "bride", guest_side: "none", menu_type: "standard", plus_one: true, partner: { name: "Mihai", menu_type: "standard" } },
+    });
+    expect(await ok(routes.table, "PATCH", at(table.id, { capacity: 6 }))).toMatchObject({ capacity: 6, occupied: 2 });
+
+    // The wedding that was already there gets none.
+    await ok(routes.open, "POST", at(TEST_EVENT_ID));
+    expect(await ok(routes.tables, "GET")).toEqual([]);
+    expect(id).not.toBe(TEST_EVENT_ID);
   });
 
   it("can be made by someone who only views another one", async () => {
