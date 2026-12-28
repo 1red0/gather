@@ -26,6 +26,7 @@ import { MenuChoice, MenuIcon } from "./MenuIcon";
 
 type MenuType = "standard" | "vegetarian";
 import { DrinksComparison } from "./DrinksComparison";
+import { PlaceIcon } from "./EventInfo";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
 import { GuestCombobox } from "./GuestCombobox";
 import { PaymentsEditor, paymentDrafts, paymentPayload, type PaymentDraft } from "./PaymentsEditor";
@@ -519,6 +520,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
                             disabled={readOnly || isDisabled(item)}
                             onChange={(event) => setValue(item.name, event.target.checked)}
                           />
+                          <PlaceIcon kind={item.name === "attends_church" ? "church" : "city_hall"} bare />
                           <span>{item.label}</span>
                         </label>
                       ))}

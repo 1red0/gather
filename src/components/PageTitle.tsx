@@ -17,3 +17,13 @@ export function PageTitle({ id, children }: { id: string; children: ReactNode })
     </h1>
   );
 }
+
+/** A panel's or a group's h2, with an icon for what it is about. */
+export function PanelTitle({ icon, id, children }: { icon: string; id?: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="panel-title">
+      <NavIcon name={icon} />
+      <span>{children}</span>
+    </h2>
+  );
+}

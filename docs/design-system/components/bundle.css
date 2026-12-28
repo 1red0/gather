@@ -263,17 +263,23 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .metric-card.metric-green::before { background: var(--leaf); }
 .metric-card.metric-gold::before { background: var(--gold); }
 .metric-card.metric-coral::before { background: var(--coral); }
-.metric-card > span { color: var(--muted); font-size: 13px; font-weight: 600; }
+.metric-card > span .nav-icon { margin-top: calc((1lh - 16px) / 2); }
+.metric-card > span { display: flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .metric-card strong { color: var(--ink); font: 30px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
 .metric-card small { color: var(--muted); font-size: 12px; }
 .insight-panel { min-width: 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .panel-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-bottom: 16px; }
 .panel-heading .eyebrow { margin-bottom: 4px; }
 .panel-heading h2 { font-size: 24px; }
+.panel-title { display: flex; align-items: flex-start; gap: .36em; }
+.panel-title > span { min-width: 0; }
+.panel-title .nav-icon { --size: .84em; width: var(--size); height: var(--size); flex: 0 0 var(--size); margin-top: calc((1.45em - var(--size)) / 2); color: var(--icon-leaf); }
 .panel-heading > a { color: var(--link); font-size: 14px; font-weight: 650; text-decoration: none; }
 .panel-heading > a:hover { color: var(--forest-ink); }
 .cost-row { display: grid; gap: 7px; }
 .cost-label { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+.cost-label > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.cost-label .nav-icon, .metric-card .nav-icon { width: 16px; height: 16px; flex-basis: 16px; color: var(--icon-leaf); }
 .cost-label strong { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .cost-track { height: 7px; overflow: hidden; border-radius: 10px; background: var(--soft-strong); }
 .cost-track > span { width: var(--bar-width); height: 100%; display: block; border-radius: inherit; background: var(--leaf); }

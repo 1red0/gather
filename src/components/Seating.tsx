@@ -11,6 +11,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { NavIcon } from "./Icons";
+import { MenuIcon } from "./MenuIcon";
 import { EmptyArt, TableSeats } from "./Look";
 import { useCanEdit } from "./PlannerContext";
 import { RecordEditor } from "./RecordEditor";
@@ -301,10 +302,10 @@ export function Seating() {
           <div className="seating-main">
             <div className="view-switch no-print" role="radiogroup" aria-label={t("Show tables as")}>
               <button type="button" role="radio" aria-checked={tablesView === "list"} onClick={() => chooseTablesView("list")}>
-                {t("Table list")}
+                <NavIcon name="list" />{t("Table list")}
               </button>
               <button type="button" role="radio" aria-checked={tablesView === "plan"} onClick={() => chooseTablesView("plan")}>
-                {t("Room plan")}
+                <NavIcon name="plan" />{t("Room plan")}
               </button>
             </div>
             {tablesView === "plan" ? (
@@ -364,10 +365,11 @@ export function Seating() {
                         {seatedParties.length === 0 && <p className="panel-empty">{t("Empty table")}</p>}
                       </div>
                       <footer className="seat-table-footer">
-                        <span>
-                          {menus.standard} {t("standard")} · {menus.vegetarian} {t("vegetarian")}
-                          {menus.child > 0 && <> · {tn(menus.child, "{n} children's standard menu", "{n} children's standard menus")}</>}
-                          {menus.childVegetarian > 0 && <> · {tn(menus.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus")}</>}
+                        <span className="team-menus">
+                          <span className="menu-with-icon"><MenuIcon kind="standard" />{menus.standard} {t("standard")}</span>
+                          <span className="menu-with-icon"><MenuIcon kind="vegetarian" />{menus.vegetarian} {t("vegetarian")}</span>
+                          {menus.child > 0 && <span className="menu-with-icon"><MenuIcon kind="standard" />{tn(menus.child, "{n} children's standard menu", "{n} children's standard menus")}</span>}
+                          {menus.childVegetarian > 0 && <span className="menu-with-icon"><MenuIcon kind="vegetarian" />{tn(menus.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus")}</span>}
                         </span>
                         <span className="seat-table-actions no-print">
                           {canPlace && (

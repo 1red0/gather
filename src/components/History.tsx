@@ -9,6 +9,7 @@ import { translateSummary } from "@/lib/client/history-text";
 import { loadAppearance } from "@/lib/client/wedding-appearance";
 import { t, tn, tServer } from "@/lib/i18n";
 
+import { BadgeIcon } from "./Icons";
 import { EmptyArt } from "./Look";
 import { useCanEdit } from "./PlannerContext";
 import { ConfirmDialog } from "./SmallDialog";
@@ -83,6 +84,7 @@ const isFinal = (entry: Entry, gone: Set<number>) => entry.after.length > 0 && e
 /** Changes made by no member in particular; everyone else is a username. */
 const ACTOR_LABELS = new Set(["RSVP link", "Master account"]);
 
+const ACTION_ICON: Record<string, string> = { create: "plus", update: "edit", delete: "trash", undo: "undo" };
 const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited", delete: "Deleted", undo: "Reverted" };
 
 
@@ -152,6 +154,7 @@ export function History() {
             return (
               <li key={entry.id} className={`history-item${entry.undone_at ? " is-undone" : ""}`}>
                 <span className={`history-action action-${entry.action}`}>
+                  <BadgeIcon name={entry.action === "undo" && !isUndo(entry) ? "redo" : (ACTION_ICON[entry.action] ?? "history")} />
                   {entry.action === "undo" && !isUndo(entry) ? t("Redone") : ACTION_LABEL[entry.action] ? t(ACTION_LABEL[entry.action]) : humanize(entry.action)}
                 </span>
                 <div className="history-body">

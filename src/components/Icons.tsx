@@ -1,4 +1,4 @@
-/** SVG symbols used by the navigation; render once, reference with <NavIcon>. */
+/** SVG symbols used across the app; render once, reference with <NavIcon>. */
 export function IconLibrary() {
   return (
     <svg className="icon-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -50,6 +50,27 @@ export function IconLibrary() {
       <symbol id="icon-backdrop" viewBox="0 0 24 24"><path d="M4.5 20.5V11a7.5 7.5 0 0 1 15 0v9.5M8 20.5V11a4 4 0 0 1 8 0v9.5M3 20.5h18M6.5 6.5l1.2 1.2M17.5 6.5l-1.2 1.2M12 3.5v1.7" /></symbol>
       <symbol id="icon-signage" viewBox="0 0 24 24"><path d="M4 4.5h16v10H4zM9 14.5 7 20.5M15 14.5l2 6M8 8h8M8 11h5" /></symbol>
       <symbol id="icon-switch" viewBox="0 0 24 24"><path d="m8 9.5 4-4 4 4M8 14.5l4 4 4-4" /></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m8 12.3 2.8 2.8 5.3-5.9" /></symbol>
+      <symbol id="icon-close" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m9 9 6 6M15 9l-6 6" /></symbol>
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+      <symbol id="icon-undo" viewBox="0 0 24 24"><path d="M8.5 5 4.5 9l4 4M4.5 9H14a5.5 5.5 0 0 1 0 11h-4" /></symbol>
+      <symbol id="icon-redo" viewBox="0 0 24 24"><path d="m15.5 5 4 4-4 4M19.5 9H10a5.5 5.5 0 0 0 0 11h4" /></symbol>
+      <symbol id="icon-filter" viewBox="0 0 24 24"><path d="M4 5.5h16l-6.2 7.3v5.7l-3.6-2v-3.7z" /></symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24"><path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.1M4.5 12h.1M4.5 17.5h.1" /></symbol>
+      <symbol id="icon-plan" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5" /><circle cx="8.8" cy="9.8" r="2" /><circle cx="15.2" cy="14.2" r="2" /></symbol>
+      <symbol id="icon-child" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7.5" /><path d="M12 5.5c0-1.6 1-2.5 2.5-2.5M9.3 12h.1M14.6 12h.1M9.5 15.5c1.4 1.4 3.6 1.4 5 0" /></symbol>
+      <symbol id="icon-family" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.5l8.5 7M6 9.7v9.8h12V9.7M12 16.8c-1.8-1.3-2.8-2.1-2.8-3.3a1.4 1.4 0 0 1 2.8-.4 1.4 1.4 0 0 1 2.8.4c0 1.2-1 2-2.8 3.3z" /></symbol>
+      <symbol id="icon-heart" viewBox="0 0 24 24"><path d="M12 19.5C7 16 4 13.2 4 9.6A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 8 1.6c0 3.6-3 6.4-8 9.9z" /></symbol>
+      <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="12.5" rx="1.5" /><path d="m3.8 6.8 8.2 6.4 8.2-6.4" /></symbol>
+      <symbol id="icon-phone" viewBox="0 0 24 24"><path d="M6 3.5h3L10.5 8l-2 1.5a11 11 0 0 0 6 6l1.5-2 4.5 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7a2 2 0 0 1 2-2.2z" /></symbol>
+      <symbol id="icon-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z" /></symbol>
+      <symbol id="icon-wallet" viewBox="0 0 24 24"><path d="M17 7.5V5H6a2 2 0 0 0-2 2v11a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 18V9a1.5 1.5 0 0 0-1.5-1.5H4.1M20 11.5h-4.5a2 2 0 0 0 0 4H20" /></symbol>
+      <symbol id="icon-chart" viewBox="0 0 24 24"><path d="M11 4.5a8 8 0 1 0 8.5 8.5H11zM14.5 3.5a7 7 0 0 1 6 6h-6z" /></symbol>
+      <symbol id="icon-calculator" viewBox="0 0 24 24"><rect x="5.5" y="3.5" width="13" height="17" rx="1.5" /><path d="M8.5 7h7v3h-7zM8.7 13.5h.1M12 13.5h.1M15.3 13.5h.1M8.7 17h.1M12 17h.1M15.3 17h.1" /></symbol>
+      <symbol id="icon-balance" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6.5a2.5 2.5 0 0 0 5 0zM19 7l-2.5 6.5a2.5 2.5 0 0 0 5 0z" /></symbol>
+      <symbol id="icon-video" viewBox="0 0 24 24"><rect x="3.5" y="6.5" width="12" height="11" rx="2" /><path d="m15.5 10.5 5-3v9l-5-3" /></symbol>
+      <symbol id="icon-box" viewBox="0 0 24 24"><path d="m4 8 8-4.5L20 8v8.5l-8 4-8-4zM4 8l8 4 8-4M12 12v8.5" /></symbol>
+      <symbol id="icon-sparkle" viewBox="0 0 24 24"><path d="M11 5c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7zM18.5 3.5v4M16.5 5.5h4" /></symbol>
       <symbol id="icon-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
     </svg>
   );
@@ -107,6 +128,25 @@ export const DECOR_ICON: Record<string, string> = {
   backdrop: "backdrop",
   signage: "signage",
   other: "decor",
+};
+
+/** Icon of each kind of entertainment and of photo + video service, which share the "type" field. */
+export const SERVICE_ICON: Record<string, string> = {
+  music: "entertainment",
+  objects: "box",
+  photography: "photo",
+  videography: "video",
+  photo_video: "photo",
+  other: "sparkle",
+};
+
+/** Icon of each kind of guest. */
+export const GUEST_ICON: Record<string, string> = {
+  family: "family",
+  friend: "heart",
+  godparent: "candles",
+  bride: "dress",
+  groom: "suit",
 };
 
 /** A small category icon inside a badge. */

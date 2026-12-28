@@ -8,6 +8,7 @@ import type { Invite } from "@/lib/domain/invites";
 import type { AddedMember, Member, MemberChange, MemberPassword } from "@/lib/domain/members";
 import { t, tServer } from "@/lib/i18n";
 
+import { NavIcon } from "./Icons";
 import { InviteDialog, OpenInvites } from "./InviteDialogs";
 import { Loading } from "./Loading";
 import { AccessFields, AddMemberDialog, PasswordDialog, PasswordNote } from "./MemberDialogs";
@@ -105,7 +106,7 @@ export function Members() {
         </div>
         {isAdmin && (
           <div className="heading-actions">
-            <button className={`button ${isMaster ? "button-secondary" : "button-primary"}`} type="button" onClick={() => setInviting(true)}>{t("Invite by link")}</button>
+            <button className={`button ${isMaster ? "button-secondary" : "button-primary"}`} type="button" onClick={() => setInviting(true)}><NavIcon name="link" />{t("Invite by link")}</button>
             {isMaster && (
               <button className="button button-primary" type="button" onClick={() => setAdding(true)}>
                 <span aria-hidden="true">+</span> {t("Add member")}

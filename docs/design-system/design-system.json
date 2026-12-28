@@ -96,7 +96,28 @@
     "theme-light.svg",
     "theme-system.svg",
     "transport.svg",
-    "trash.svg"
+    "trash.svg",
+    "check.svg",
+    "close.svg",
+    "plus.svg",
+    "undo.svg",
+    "redo.svg",
+    "filter.svg",
+    "list.svg",
+    "plan.svg",
+    "child.svg",
+    "family.svg",
+    "heart.svg",
+    "mail.svg",
+    "phone.svg",
+    "web.svg",
+    "wallet.svg",
+    "chart.svg",
+    "calculator.svg",
+    "balance.svg",
+    "video.svg",
+    "box.svg",
+    "sparkle.svg"
    ],
    "files": {
     "accessories.svg": {
@@ -439,6 +460,132 @@
      "name": "more.svg",
      "blob": "03c8ebbcb18f39d24ae6500d94149337",
      "size": 304,
+     "type": "image/svg+xml"
+    },
+    "check.svg": {
+     "name": "check.svg",
+     "blob": "bb8c46d334566e521fcd29da219a162e",
+     "size": 243,
+     "type": "image/svg+xml"
+    },
+    "close.svg": {
+     "name": "close.svg",
+     "blob": "25b0a02db1b56b9e5990c6d686f2af90",
+     "size": 238,
+     "type": "image/svg+xml"
+    },
+    "plus.svg": {
+     "name": "plus.svg",
+     "blob": "02466e6fca51cff20bcd543ab7236623",
+     "size": 195,
+     "type": "image/svg+xml"
+    },
+    "undo.svg": {
+     "name": "undo.svg",
+     "blob": "11ca79ea36f5729c16b32b041ed6496c",
+     "size": 226,
+     "type": "image/svg+xml"
+    },
+    "redo.svg": {
+     "name": "redo.svg",
+     "blob": "c50e6f1a8653009aab37b41387b31ff2",
+     "size": 225,
+     "type": "image/svg+xml"
+    },
+    "filter.svg": {
+     "name": "filter.svg",
+     "blob": "4943e2610cf3a30a3c263dc43ec90e9b",
+     "size": 214,
+     "type": "image/svg+xml"
+    },
+    "list.svg": {
+     "name": "list.svg",
+     "blob": "5f883bb738c30c60d47f0235876dfba6",
+     "size": 239,
+     "type": "image/svg+xml"
+    },
+    "plan.svg": {
+     "name": "plan.svg",
+     "blob": "43863b4965c91fe103e1f50ffb54512d",
+     "size": 306,
+     "type": "image/svg+xml"
+    },
+    "child.svg": {
+     "name": "child.svg",
+     "blob": "6a0ee9b5d03162750521f46a363c5101",
+     "size": 297,
+     "type": "image/svg+xml"
+    },
+    "family.svg": {
+     "name": "family.svg",
+     "blob": "0cc85b6df368448b2f34c225a94846d1",
+     "size": 311,
+     "type": "image/svg+xml"
+    },
+    "heart.svg": {
+     "name": "heart.svg",
+     "blob": "850c221ee1c6da42b352ae66953eb5c4",
+     "size": 263,
+     "type": "image/svg+xml"
+    },
+    "mail.svg": {
+     "name": "mail.svg",
+     "blob": "88dc179984fbb813aec556845e9c6053",
+     "size": 264,
+     "type": "image/svg+xml"
+    },
+    "phone.svg": {
+     "name": "phone.svg",
+     "blob": "397e6b537de7a205675e789afef4cde4",
+     "size": 288,
+     "type": "image/svg+xml"
+    },
+    "web.svg": {
+     "name": "web.svg",
+     "blob": "713575ddc95c39a42f251a1a09391041",
+     "size": 320,
+     "type": "image/svg+xml"
+    },
+    "wallet.svg": {
+     "name": "wallet.svg",
+     "blob": "6c43294ed10da092768294223c699b0e",
+     "size": 310,
+     "type": "image/svg+xml"
+    },
+    "chart.svg": {
+     "name": "chart.svg",
+     "blob": "68828981b3016845ddca8fd2e7fae2f6",
+     "size": 235,
+     "type": "image/svg+xml"
+    },
+    "calculator.svg": {
+     "name": "calculator.svg",
+     "blob": "9071cf42b4ae59cd7fc1970e2bf9e9d9",
+     "size": 320,
+     "type": "image/svg+xml"
+    },
+    "balance.svg": {
+     "name": "balance.svg",
+     "blob": "ef6bf875a82c319f6be733ff71b2fae6",
+     "size": 266,
+     "type": "image/svg+xml"
+    },
+    "video.svg": {
+     "name": "video.svg",
+     "blob": "d1cbd82c2351be0874efc87df688f52b",
+     "size": 259,
+     "type": "image/svg+xml"
+    },
+    "box.svg": {
+     "name": "box.svg",
+     "blob": "d8bf743a1da95dd738a8496baa19a01c",
+     "size": 230,
+     "type": "image/svg+xml"
+    },
+    "sparkle.svg": {
+     "name": "sparkle.svg",
+     "blob": "342ae1fa1eba17d8e054475ad70f4f30",
+     "size": 282,
      "type": "image/svg+xml"
     }
    }

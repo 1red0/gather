@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 
+import { PanelTitle } from "./PageTitle";
+
 /** Several settings on one card, under a title saying whom they are about. */
-export function SettingsGroup({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
+export function SettingsGroup({ id, icon, title, description, children }: { id: string; icon: string; title: string; description: string; children: ReactNode }) {
   return (
     <section className="settings-group" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>{title}</h2>
+      <PanelTitle icon={icon} id={`${id}-title`}>{title}</PanelTitle>
       <p className="page-description">{description}</p>
       <div className="insight-panel settings-panel">{children}</div>
     </section>

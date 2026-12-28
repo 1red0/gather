@@ -4,6 +4,7 @@ A table card on the seating page: serif name and seat count (`tint-green-ink` wh
 
 - In the looks with growing numbers the dots are small leaves: painted when taken, a dashed outline when free, `coral` when over (see Looks).
 - `.party-chip` is a draggable guest (or couple) with its tags; selected, it turns lime-tinted with a forest ✓ badge.
+- The foot of the card counts the menus, each after its own drawing (`.menu-with-icon`, 12px apart).
 - A drop target gets a `leaf` border and glow.
 - On phones tables collapse to a heading that opens on tap.
 

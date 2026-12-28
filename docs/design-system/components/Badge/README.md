@@ -16,7 +16,7 @@ Each tint pairs with its `-ink` token (all 5:1 or better except `tint-neutral`, 
 | Partial, pending, due | `tint-amber` / `tint-amber-ink` |
 | Declined (with line-through), blocked account | `tint-clay` / `tint-clay-ink` |
 
-- A venue badge may lead with its 14px place drawing (`.place-glyph`).
+- A badge may lead with a 14px drawing in its own ink (`.place-glyph`): the ceremonies, the kind of guest (family a house, friend a heart, godparent a candle, bride a dress, groom a suit), the categories of attire, decor, entertainment, photo + video and other expenses, and the history's actions (plus, edit, trash, undo, redo). A venue's badge has none, as its row already has the place's disc.
 - `.tag` is the smaller 11.5px variant on guest chips (vegetarian, pending, children) and account names (blocked, `.tag-blocked`).
 - `.count-pill` is forest on lime for counts.
 - Colour is never the only cue: the word always says the state.

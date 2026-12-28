@@ -14,6 +14,7 @@ import { t, tn, tServer } from "@/lib/i18n";
 import { paletteColors } from "@/lib/palette";
 
 import { ActionsMenu, type MenuAction } from "./ActionsMenu";
+import { NavIcon } from "./Icons";
 import { Loading } from "./Loading";
 import { EmptyArt } from "./Look";
 import { PageTitle } from "./PageTitle";
@@ -228,6 +229,7 @@ function WeddingCard({ wedding, isOpen, busy, storage, actions, onOpen }: { wedd
         <ActionsMenu label={t("More for {name}", { name: wedding.name })} actions={actions} />
       </div>
       <p className="wedding-day">
+        <NavIcon name="event" />
         {wedding.date ? formatDate(wedding.date) : t("No date yet")}
         {left && <span>{left}</span>}
       </p>

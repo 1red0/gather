@@ -19,7 +19,7 @@ import { FilesBadge } from "./Attachments";
 import { EmptyArt } from "./Look";
 import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
-import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
+import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, GUEST_ICON, NavIcon, OTHER_EXPENSE_ICON, SERVICE_ICON } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { RsvpLinkDialog } from "./RsvpLinkDialog";
@@ -166,7 +166,7 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">{t("No side")}</span>;
   if (BADGE_FIELDS.has(field)) {
     const label = enumLabel(field, value) ?? humanize(value);
-    const icons: Record<string, Record<string, string>> = { category: OTHER_EXPENSE_ICON, attire_category: ATTIRE_ICON, decoration_type: DECOR_ICON };
+    const icons: Record<string, Record<string, string>> = { category: OTHER_EXPENSE_ICON, attire_category: ATTIRE_ICON, decoration_type: DECOR_ICON, guest_type: GUEST_ICON, type: SERVICE_ICON };
     const icon = icons[field]?.[String(value)];
     return <span className={`type-badge type-${value}`}>{icon && <BadgeIcon name={icon} />}{label}</span>;
   }
@@ -242,9 +242,9 @@ function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord;
       );
     }
     case "contact_summary": {
-      const contacts = [venue.contact_email, venue.contact_phone, venue.contact_website].filter(Boolean);
+      const contacts = ([["mail", venue.contact_email], ["phone", venue.contact_phone], ["web", venue.contact_website]] as const).filter(([, contact]) => contact);
       return contacts.length ? (
-        <div className="venue-contact-list">{contacts.map((contact) => <span key={contact}>{contact}</span>)}</div>
+        <div className="venue-contact-list">{contacts.map(([icon, contact]) => <span key={icon}><NavIcon name={icon} />{contact}</span>)}</div>
       ) : (
         <Muted>{t("No contact details")}</Muted>
       );
@@ -560,6 +560,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
             aria-controls="list-filters"
             onClick={() => setFiltersOpen((open) => !open)}
           >
+            <NavIcon name="filter" />
             {t("Filters")}
             {activeFilters > 0 && <span className="filter-count">{activeFilters}</span>}
           </button>
