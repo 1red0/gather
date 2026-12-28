@@ -111,9 +111,15 @@ export function onThemeChoice(listener: () => void): () => void {
   return () => window.removeEventListener(THEME_EVENT, listener);
 }
 
-/** Tells a page of this site in a frame that a choice changed here: it reads the same cookies. */
+/**
+ * Tells a page of this site in a frame that a choice changed here: it reads the same cookies.
+ * Twice, because Safari answers a page that has just read its cookies from a copy it keeps
+ * for a few milliseconds: the first time the frame may still see the choice before this one.
+ */
 export function tellFrame(frame: HTMLIFrameElement | null): void {
-  frame?.contentWindow?.dispatchEvent(new Event(THEME_EVENT));
+  const tell = () => frame?.contentWindow?.dispatchEvent(new Event(THEME_EVENT));
+  tell();
+  setTimeout(tell, 100);
 }
 
 /** `ending` is what may follow the value, as a pattern. */
