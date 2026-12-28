@@ -3,6 +3,13 @@
  * shape so API clients written for the Python version keep working.
  */
 export class HttpError extends Error {
+  readonly isHttpError = true;
+
+  /** One thrown by the database's rules can come from another copy of this class: see shared.ts. */
+  static [Symbol.hasInstance](value: unknown): boolean {
+    return (value as { isHttpError?: unknown } | null | undefined)?.isHttpError === true;
+  }
+
   constructor(
     readonly status: number,
     readonly detail: string,

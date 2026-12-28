@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 
 import { currentActor } from "@/lib/audit";
 import { ROUTE_HEADER } from "@/lib/domain/route-pattern";
+import { shared } from "@/lib/shared";
 
 import { monitoringOn, send, type Attributes, type Line, type Span } from "./otlp";
 import { scrubMessage, scrubStack } from "./scrub";
@@ -34,7 +35,7 @@ interface Watch {
   sent: boolean;
 }
 
-const watching = new AsyncLocalStorage<Watch>();
+const watching = shared("watching", () => new AsyncLocalStorage<Watch>());
 let firstRequest = true;
 
 const id = (bytes: number) => randomBytes(bytes).toString("hex");
