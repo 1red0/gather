@@ -5,6 +5,20 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.6.0](https://github.com/1red0/gather/compare/v2.5.0...v2.6.0) (2026-12-28)
+
+
+### Features
+
+* fill wide screens on every page and reorganize the settings ([#212](https://github.com/1red0/gather/issues/212)) ([066bedc](https://github.com/1red0/gather/commit/066bedc4d93154a460033e8cd58da609bfce1cf6000f59c8579143dd6997defd))
+* pick the lettering of titles and a watercolour material in Settings ([#214](https://github.com/1red0/gather/issues/214)) ([7ceb9a3](https://github.com/1red0/gather/commit/7ceb9a353784494eecd222ba5e1d42b8dd92559272a2208d6b6b715b78117c5b))
+* show each page's menu icon in its title ([#213](https://github.com/1red0/gather/issues/213)) ([31d25e1](https://github.com/1red0/gather/commit/31d25e1c04a1a776337b37b5efb3da802fd8ed7cf14240020ef51f02ce7f8bdd))
+
+
+### Bug fixes
+
+* **deps:** bump @vercel/functions from 4.0.4 to 4.0.6 in the minor-and-patch group ([#210](https://github.com/1red0/gather/issues/210)) ([6d2b7d9](https://github.com/1red0/gather/commit/6d2b7d9b56b10c45764ebfda90017526b1ffc1ddc2e113132c3230afb49d46c4))
+
 ## [2.5.0](https://github.com/1red0/gather/compare/v2.4.0...v2.5.0) (2026-12-27)
 
 
