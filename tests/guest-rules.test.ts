@@ -58,6 +58,13 @@ describe("adding guests", () => {
     await expectRefused(await call("guests", "POST", { body: { name: "Ana Pop", guest_type: "friend", guest_side: "bride", menu_type: "standard", partner: { name: "Dan Pop", menu_type: "standard" } } }), 422, "plus_one must be true exactly when partner details are provided");
   });
 
+  it("refuses a bride without a groom, and a groom without a bride", async () => {
+    await weddingParty();
+    for (const guest_type of ["bride", "groom"]) {
+      await expectRefused(await call("guests", "POST", { body: { name: "Maria Pop", guest_type, guest_side: "none", menu_type: "standard" } }), 422, "The bride and groom must be created as a pair");
+    }
+  });
+
   it("finds nobody for an empty search", async () => {
     await add("Ana Pop");
     expect((await call("byName", "GET", { params: { name: "   " } })).body).toEqual([]);
