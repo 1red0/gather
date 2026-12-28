@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/client/api";
 import type { PlannerData } from "@/lib/client/expenses";
 import { t, tServer } from "@/lib/i18n";
 
-/** Loads every resource for the dashboard and expense report. */
+/** Loads every resource for the dashboard, the calendar and the expense report. */
 export function usePlannerData() {
   const [data, setData] = useState<PlannerData | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  const [loads, setLoads] = useState(0);
+  const reload = useCallback(() => setLoads((count) => count + 1), []);
 
   useEffect(() => {
     let cancelled = false;
@@ -19,12 +22,13 @@ export function usePlannerData() {
         if (cancelled) return;
         loaded.venues.sort((left, right) => left.id - right.id);
         setData(loaded);
+        setError(null);
       })
       .catch((loadError) => !cancelled && setError(tServer((loadError as Error).message) || t("Could not load the planning data.")));
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [loads]);
 
-  return { data, error };
+  return { data, error, reload };
 }
