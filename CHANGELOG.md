@@ -5,6 +5,29 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.12.0](https://github.com/1red0/gather/compare/v2.11.0...v2.12.0) (2026-12-28)
+
+
+### Features
+
+* add a calendar of the wedding's dates, to-dos and payments ([#255](https://github.com/1red0/gather/issues/255)) ([e38070c](https://github.com/1red0/gather/commit/e38070c4a827eed9c78fb74e13b1119725193a8c3d3828ed4bd6bcc9735380ad))
+* add a link to other expenses, opened from the list ([#251](https://github.com/1red0/gather/issues/251)) ([8d2276e](https://github.com/1red0/gather/commit/8d2276e0d33a2314764cacce83abfcf0b52aa0aaeb928cbf17a7f96c5cd74d41))
+* allow payments only once there is a price ([#254](https://github.com/1red0/gather/issues/254)) ([4baa9dd](https://github.com/1red0/gather/commit/4baa9dda42b26dbb7d6853ee2d54e37142679c1c238c3363d27e050ef7692995))
+* ask for both the bride and the groom when one is added ([#253](https://github.com/1red0/gather/issues/253)) ([b51cb36](https://github.com/1red0/gather/commit/b51cb3631950ab380cd386ec2a4e5c39aae088fa879fb6e2229c0fb4acbd4841))
+* compare restaurants, churches and City Halls, and count only one of each in the budget ([#248](https://github.com/1red0/gather/issues/248)) ([6e16366](https://github.com/1red0/gather/commit/6e16366308c9f47d65bdc9b2fccd042fc2f504205cff114e293335e17cc8c112))
+* require details for expenses in the "Other" category ([#247](https://github.com/1red0/gather/issues/247)) ([4eb563b](https://github.com/1red0/gather/commit/4eb563b34819b1d8e58e3538330cf25feb7e4756f7fab71725341fe68845038b))
+* set a total budget for the wedding and see how far over it you are ([#245](https://github.com/1red0/gather/issues/245)) ([5171dd6](https://github.com/1red0/gather/commit/5171dd6a7e92218e7dab096c52e2f59c0be632ec33e5a7d7a79124f599b190b0))
+* start every new wedding with a wedding party table ([#250](https://github.com/1red0/gather/issues/250)) ([6b29689](https://github.com/1red0/gather/commit/6b296894e21f5c95984b5e6c5eeabfabdd768a03eef270cce4348282b36e5c0a))
+* turn off CSV and PDF downloads while there is nothing to download ([#249](https://github.com/1red0/gather/issues/249)) ([3872bd6](https://github.com/1red0/gather/commit/3872bd6941522c24e79ef8494dc9c6905626674ddb2989dde40e171d4a5fd329))
+
+
+### Bug fixes
+
+* count the limit of 10 children for a guest and their plus-one together ([#256](https://github.com/1red0/gather/issues/256)) ([ea2f8cd](https://github.com/1red0/gather/commit/ea2f8cd395116bb6a2c5f464a9256c367b2cfd09b308419d51f07b7ae8546f76))
+* mark only the required field in payment and fee rows ([#257](https://github.com/1red0/gather/issues/257)) ([7d7db0e](https://github.com/1red0/gather/commit/7d7db0e5090ad0f596cdc9f59deb7069c8d7a96c60571b827dff319daef74fc9))
+* show the last choice in the home page's preview on Safari ([#259](https://github.com/1red0/gather/issues/259)) ([a53ccdf](https://github.com/1red0/gather/commit/a53ccdf73de8db69b99975577c39c01b9a684d13f3485a7ddedaf7f3570a6347))
+* stop marking locked fields as missing ([#252](https://github.com/1red0/gather/issues/252)) ([e607ea3](https://github.com/1red0/gather/commit/e607ea31bfef49f3407d5442246806f22acb4cf4667df81687cd0d63f4fdaa86))
+
 ## [2.11.0](https://github.com/1red0/gather/compare/v2.10.0...v2.11.0) (2026-12-28)
 
 
