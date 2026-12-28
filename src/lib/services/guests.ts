@@ -774,7 +774,7 @@ export interface InvitationGuest {
 }
 
 export interface Invitation {
-  /** The people invited on this link (not a plus-one named here), each with their own answer. */
+  /** The people invited on this link by name, A to Z (not a plus-one named here), each with their own answer. */
   guests: InvitationGuest[];
   responded_at: number | null;
   /** The invitation has a yes or no answer (from the link or set by the couple). */
@@ -922,7 +922,7 @@ async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invit
     return answers.find((value) => value === "yes") ?? answers[0] ?? null;
   };
   return {
-    guests: invitedMembers(found).map((guest) => ({
+    guests: invitedMembers(found).sort((a, b) => a.name.localeCompare(b.name, "ro") || a.id - b.id).map((guest) => ({
       id: guest.id,
       name: guest.name,
       menu_type: guest.menu_type,

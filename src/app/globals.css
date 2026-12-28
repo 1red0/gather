@@ -949,6 +949,9 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .eyebrow { margin: 0 0 8px; color: var(--eyebrow); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
 .page-description { max-width: 620px; margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.list-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin-top: 14px; }
+.list-pages p { display: grid; gap: 1px; margin: 0; color: var(--muted); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
+.list-pages strong { color: var(--ink); font-weight: 650; }
 .page-footnote { margin: 14px 2px 0; color: var(--muted); font-size: 13px; }
 .panel-empty { margin: 12px 0 4px; color: var(--muted); font-size: 14px; }
 .panel-empty a { color: var(--link); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
@@ -993,7 +996,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 14px; padding: 0; list-style: none; }
 .filter-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: 999px; color: var(--text); background: var(--surface); font-size: 13px; cursor: pointer; }
 .filter-chip:hover { border-color: var(--leaf); }
-.list-frame { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.list-frame { scroll-margin-top: 72px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
 .table-scroll { overflow-x: auto; }
 .records-table { width: 100%; border-collapse: collapse; text-align: left; }
 .records-table th { height: 44px; padding: 0 12px; border-bottom: 1px solid var(--line); color: var(--muted); background: var(--table-head); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; }
@@ -1009,6 +1012,18 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 /* Long text wraps instead of widening the table; short values stay on one line. */
 .records-table td.cell-name, .records-table td.cell-title, .records-table td.cell-contact_email { min-width: 120px; white-space: normal; overflow-wrap: anywhere; }
 .records-table td.venue-cell { min-width: 84px; white-space: normal; }
+/* Icon and name in one line of text; what is said under the name starts below the name, not the icon. */
+.guest-name { display: block; position: relative; padding-left: 22px; }
+.guest-name .nav-icon { position: absolute; left: 0; top: calc((1lh - 16px) / 2); width: 16px; height: 16px; color: var(--icon-leaf); }
+@media (min-width: 901px) {
+  .guest-name ~ * { margin-left: 22px; }
+  .records-guests td.cell-name { min-width: 142px; }
+}
+/* Laptops: closer columns, so the icon doesn't push the buttons out of sight. */
+@media (min-width: 901px) and (max-width: 1440px) {
+  .records-guests th, .records-guests td { padding-inline: 6px; }
+  .records-guests :is(th, td):first-child { padding-left: 12px; }
+}
 .guest-partner { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; font-weight: 500; }
 .rsvp-link-action { gap: 4px; width: auto; min-width: 34px; padding: 0 8px; }
 .rsvp-link-action .replied { font-weight: 700; }
@@ -1837,6 +1852,8 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
   .table-grid { grid-template-columns: 1fr; }
   /* A guest card's name shares its row with the badges and note: let those
      drop below the name instead of squeezing it into a narrow column. */
+  .list-pages { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .list-pages p { grid-column: 1 / -1; grid-row: 1; }
   .records-table td.cell-name { flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; }
   .records-table td.cell-name .record-note,
   .records-table td.cell-name .guest-message { flex-basis: 100%; max-width: none; }

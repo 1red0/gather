@@ -57,7 +57,7 @@ const tableFilter = (): ListFilter => ({
   matches: (record, value) => (value === "unassigned" ? record.table_id == null : String(record.table_id) === value),
 });
 
-/** Alone, bringing a plus-one, or someone's plus-one (same reading as the "Brings X" / "Plus-one of X" labels). */
+/** Alone, bringing a plus-one, or someone's plus-one (the list says "Comes with X" for both of a pair). */
 const companyFilter = (): ListFilter => ({
   key: "company",
   label: t("Plus-one"),

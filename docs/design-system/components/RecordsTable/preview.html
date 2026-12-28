@@ -1,4 +1,4 @@
-<!-- @dsCard group="Data" height=260 -->
+<!-- @dsCard group="Data" height=330 -->
 <!doctype html>
 <html lang="ro">
 <head><meta charset="utf-8"><title>RecordsTable</title></head>
@@ -8,11 +8,16 @@
     <table class="records-table">
       <thead><tr><th>Nume</th><th>Partea</th><th>Răspuns</th><th></th></tr></thead>
       <tbody>
-        <tr><td>Ioana Popescu<span class="guest-partner">+ Andrei Popescu</span></td><td><span class="type-badge type-bride">Partea miresei</span></td><td><select class="rsvp-select" aria-label="Răspuns"><option>Vine</option></select></td><td><div class="row-actions"><button class="action-button" type="button">Editează</button><button class="action-button delete" type="button">Șterge</button></div></td></tr>
-        <tr><td>Mihai Ionescu</td><td><span class="type-badge type-groom">Partea mirelui</span></td><td><select class="rsvp-select rsvp-pending" aria-label="Răspuns"><option>Așteaptă</option></select></td><td><div class="row-actions"><button class="action-button" type="button">Editează</button><button class="action-button delete" type="button">Șterge</button></div></td></tr>
+        <tr><td><span class="guest-name"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5.5 19.5v-1.2a6.5 6.5 0 0 1 13 0v1.2z"/></svg>Ioana Popescu</span><span class="guest-partner">Vine cu Andrei Popescu</span></td><td><span class="type-badge type-bride">Partea miresei</span></td><td><select class="rsvp-select" aria-label="Răspuns"><option>Vine</option></select></td><td><div class="row-actions"><button class="action-button" type="button">Editează</button><button class="action-button delete" type="button">Șterge</button></div></td></tr>
+        <tr><td><span class="guest-name"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5.5 19.5v-1.2a6.5 6.5 0 0 1 13 0v1.2z"/></svg>Mihai Ionescu</span></td><td><span class="type-badge type-groom">Partea mirelui</span></td><td><select class="rsvp-select rsvp-pending" aria-label="Răspuns"><option>Așteaptă</option></select></td><td><div class="row-actions"><button class="action-button" type="button">Editează</button><button class="action-button delete" type="button">Șterge</button></div></td></tr>
       </tbody>
     </table>
   </div>
+  <nav class="list-pages" aria-label="Paginile listei">
+    <button class="button button-secondary" type="button" disabled>Pagina anterioară</button>
+    <p><strong>Pagina 1 din 3</strong><span>1–25 din 62</span></p>
+    <button class="button button-secondary" type="button">Pagina următoare</button>
+  </nav>
 </div>
 </body>
 </html>

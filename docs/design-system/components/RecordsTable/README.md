@@ -2,6 +2,8 @@
 
 Every resource list: a `list-frame` card holding a table with 44px uppercase 12px headers on `table-head` and 58px rows. The first column is the name in `ink` at 600 (a partner below it in `muted`); actions sit right-aligned. Under 900px each row becomes its own card and every cell shows its column name (`data-label`) on the left.
 
+- Guests: a 16px person icon in `icon-leaf` before each name; what is under the name starts below the name, not the icon. Both of a pair say "Vine cu …"; the bride and groom say "Partener cu …". The bride, the groom and the godparents come first, except in search results and when a column is sorted.
+- Pages: the guest list shows 25 at a time. Under the list, two secondary buttons ("Pagina anterioară", "Pagina următoare") with "Pagina 1 din 3" in `ink` and "1–25 din 62" in `muted` between them; on phones the text goes above the two buttons. No pages when everything fits on one. Search, filters, sorting and the count cover the whole list, and another page starts from the top of the list.
 - Sorting: one column at a time, a small arrow beside the header.
 - Done rows fade to `faint` with a line-through title.
 - An expense with receipts or photos shows a paperclip tag with their number under its name (see Attachments).

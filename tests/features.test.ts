@@ -182,7 +182,8 @@ describe("RSVP links", () => {
     const token = link.body.token as string;
     const invitation = await call("publicRsvp", "GET", { params: { token } });
     expect(invitation.status).toBe(200);
-    expect(invitation.body.guests.map((row: { name: string }) => row.name)).toEqual(["Radu", "Elena"]);
+    // A to Z, whoever of the two holds the link.
+    expect(invitation.body.guests.map((row: { name: string }) => row.name)).toEqual(["Elena", "Radu"]);
     expect(invitation.body.guests[0]).not.toHaveProperty("phone");
 
     const answer = await call("publicRsvp", "POST", {
@@ -192,8 +193,8 @@ describe("RSVP links", () => {
     expect(answer.status).toBe(200);
     expect(answer.body.responded_at).toEqual(expect.any(Number));
     expect(answer.body.guests).toEqual([
-      expect.objectContaining({ name: "Radu", rsvp_status: "yes", menu_type: "standard" }),
       expect.objectContaining({ name: "Elena", rsvp_status: "yes", menu_type: "vegetarian" }),
+      expect.objectContaining({ name: "Radu", rsvp_status: "yes", menu_type: "standard" }),
     ]);
 
     const login = await call("login", "POST", { body: TEST_USER });

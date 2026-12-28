@@ -39,6 +39,37 @@ test("the guest list shows the mock guests", async ({ page }) => {
   await expectNoHorizontalScroll(page);
 });
 
+test("the guest list shows 25 at a time, the wedding party first", async ({ page }) => {
+  // Its own list, so the other tests' guests don't change what is on each page.
+  const guest = (id: number, name: string, guest_type = "friend", partner_id: number | null = null) => ({
+    id, name, guest_type, partner_id, guest_side: "bride", menu_type: "standard", rsvp_status: "pending", children_count: 0, children_menus: [],
+  });
+  const others = Array.from({ length: 26 }, (_, index) => guest(index + 1, `Invitat ${String(index + 1).padStart(2, "0")}`, "friend", index === 0 ? 2 : null));
+  const party = [guest(40, "Nașul Test", "godparent"), guest(41, "Mirele Test", "groom", 42), guest(42, "Mireasa Test", "bride")];
+  await page.route("**/api/v1/guests?*", (route) => route.fulfill({ json: [...others, ...party] }));
+  await page.goto("/guests");
+
+  const names = page.locator(".guest-name");
+  await expect(names).toHaveCount(25);
+  expect((await names.allTextContents()).slice(0, 4)).toEqual(["Mireasa Test", "Mirele Test", "Nașul Test", "Invitat 01"]);
+  // Both of a pair say who they come with.
+  await expect(page.getByText(ro("Comes with {name}", { name: "Invitat 02" }))).toBeVisible();
+  await expect(page.getByText(ro("Comes with {name}", { name: "Invitat 01" }))).toBeVisible();
+
+  const pages = page.getByRole("navigation", { name: ro("List pages") });
+  await expect(pages.getByRole("button", { name: ro("Previous page") })).toBeDisabled();
+  await pages.getByRole("button", { name: ro("Next page") }).click();
+  await expect(names).toHaveText(["Invitat 23", "Invitat 24", "Invitat 25", "Invitat 26"]);
+  await expect(pages).toContainText(ro("Page {n} of {total}", { n: 2, total: 2 }));
+  await expect(pages.getByRole("button", { name: ro("Next page") })).toBeDisabled();
+  await expectNoHorizontalScroll(page);
+
+  // A search looks through every page and keeps the list's own order.
+  await page.getByRole("searchbox").fill("test");
+  await expect(names).toHaveText(["Nașul Test", "Mirele Test", "Mireasa Test"]);
+  await expect(pages).toHaveCount(0);
+});
+
 test("the couple adds a guest with a plus-one through the form", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Victor");
   const partner = uniqueName(testInfo, "Irina");
