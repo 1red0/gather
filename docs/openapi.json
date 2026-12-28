@@ -11405,7 +11405,7 @@
       "post": {
         "operationId": "createAttire",
         "summary": "Add an attire item",
-        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day.",
+        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Attire"
         ],
@@ -11539,7 +11539,7 @@
       "patch": {
         "operationId": "updateAttire",
         "summary": "Change an attire item",
-        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day.",
+        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Attire"
         ],
@@ -11858,7 +11858,7 @@
       "post": {
         "operationId": "createDecoration",
         "summary": "Add a decoration",
-        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day.",
+        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Decor"
         ],
@@ -11992,7 +11992,7 @@
       "patch": {
         "operationId": "updateDecoration",
         "summary": "Change a decoration",
-        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day.",
+        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Decor"
         ],
@@ -12317,7 +12317,7 @@
       "post": {
         "operationId": "createEntertainment",
         "summary": "Add an entertainment service",
-        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day.",
+        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Entertainment"
         ],
@@ -12451,7 +12451,7 @@
       "patch": {
         "operationId": "updateEntertainment",
         "summary": "Change an entertainment service",
-        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day.",
+        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Entertainment"
         ],
@@ -15426,7 +15426,7 @@
       "post": {
         "operationId": "createOtherExpense",
         "summary": "Add an expense",
-        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day. An expense in the category `other` needs a `name` (its details).",
+        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0. An expense in the category `other` needs a `name` (its details).",
         "tags": [
           "Other expenses"
         ],
@@ -15560,7 +15560,7 @@
       "patch": {
         "operationId": "updateOtherExpense",
         "summary": "Change an expense",
-        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day. An expense in the category `other`\nneeds a `name` (its details).",
+        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0. An expense in the category `other`\nneeds a `name` (its details).",
         "tags": [
           "Other expenses"
         ],
@@ -16356,7 +16356,7 @@
       "post": {
         "operationId": "createPhotoVideo",
         "summary": "Add a photo or video service",
-        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day.",
+        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Photo and video"
         ],
@@ -16490,7 +16490,7 @@
       "patch": {
         "operationId": "updatePhotoVideo",
         "summary": "Change a photo or video service",
-        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day.",
+        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Photo and video"
         ],
@@ -19507,7 +19507,7 @@
       "post": {
         "operationId": "createVenue",
         "summary": "Add a venue",
-        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day.",
+        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Venues"
         ],
@@ -19641,7 +19641,7 @@
       "patch": {
         "operationId": "updateVenue",
         "summary": "Change a venue",
-        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day.",
+        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day. New payments need\nthe item to have a price above 0.",
         "tags": [
           "Venues"
         ],

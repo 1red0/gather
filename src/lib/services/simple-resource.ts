@@ -30,6 +30,7 @@ import {
   venueCreateSchema,
   venueUpdateSchema,
 } from "@/lib/domain/schemas";
+import { addsUnpricedPayment, PRICE_NEEDED } from "@/lib/domain/price";
 import {
   HttpError,
   definedFields,
@@ -205,6 +206,11 @@ async function paidRefs(db: Kysely<Database>, table: PaidTable, id: number) {
   return [...(await paymentRefs(db, table, id)), ...(await attachmentRefs(db, table, id))];
 }
 
+/** Refuses new payments for an item that has no price. */
+function checkPriced(table: PaidTable | null, item: Record<string, unknown>, payments: PaymentInput[]) {
+  if (table && addsUnpricedPayment(table, item, payments)) throw new HttpError(422, PRICE_NEEDED);
+}
+
 /** Splits a request body into the row's own columns, its payments (undefined: left as they are) and the days of its rates. */
 function splitBody(body: Record<string, unknown>): { values: Record<string, unknown>; payments?: PaymentInput[]; rateDays: ChosenDays } {
   const { payments, rate_on, rest_rate_on, ...values } = body;
@@ -248,6 +254,8 @@ export function collectionRoutes<T extends SimpleTable>(resource: SimpleResource
     POST: (request: Request) =>
       respond(async () => {
         const { values: entered, payments = [], rateDays } = splitBody(definedFields(await readJson(request, resource.createSchema)));
+        const table = paidTable(resource);
+        checkPriced(table, entered, payments);
         const db = await anyDb();
         const rates = await ratesForPayments(typed(db), payments);
         const values = { ...entered, ...rateChanges(await ratesForItem(typed(db), rateDays)) };
@@ -255,7 +263,6 @@ export function collectionRoutes<T extends SimpleTable>(resource: SimpleResource
           audited(typed(trx), { action: "create", entity: resource.table, refs: [] }, async () => {
             const row = await trx.insertInto(tableOf(resource)).values(values).returningAll().executeTakeFirstOrThrow();
             const id = Number(row.id);
-            const table = paidTable(resource);
             const added = table ? await replacePayments(typed(trx), table, id, payments, rates) : [];
             return {
               result: await shape(typed(trx), resource, row),
@@ -291,6 +298,7 @@ export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
           const changed = Object.keys(changes).length > 0;
           if (!changed && !payments) return shape(typed(trx), resource, existing);
           await resource.checkUpdate?.(typed(trx), existing, changes);
+          checkPriced(table, { ...existing, ...changes }, payments ?? []);
           const refs = [{ table: resource.table, id }, ...(table && payments ? await paidRefs(typed(trx), table, id) : [])];
           return audited(typed(trx), { action: "update", entity: resource.table, refs }, async () => {
             const row = changed

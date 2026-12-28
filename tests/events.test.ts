@@ -107,7 +107,7 @@ async function planWedding() {
   const party = await ok(routes.tables, "POST", { body: { table_type: "wedding_party" } });
   const bride = await ok(routes.guests, "POST", { body: guestBody("Maria Lac", { guest_type: "bride", guest_side: "none", plus_one: true, partner: { name: "Ion Lac", menu_type: "standard" } }) });
   const guest = await ok(routes.guests, "POST", { body: guestBody("Ana Lac", { table_id: table.id, children_count: 1 }) });
-  const venue = await ok(routes.venues, "POST", { body: { name: "Casa Lac", venue_type: "restaurant", payments: paid } });
+  const venue = await ok(routes.venues, "POST", { body: { name: "Casa Lac", venue_type: "restaurant", price_menu_standard: 90, payments: paid } });
   const attire = await ok(routes.attires, "POST", { body: { attire_type: "bride", description: "Lac dress", price: 10, payments: paid } });
   const decoration = await ok(routes.decorations, "POST", { body: { name: "Lac candles", decoration_type: "candles" } });
   const entertainment = await ok(routes.entertainments, "POST", { body: { type: "music", description: "Lac band" } });

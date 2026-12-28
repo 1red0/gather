@@ -3,6 +3,7 @@
 import { convert, formatIn, type PaymentRecord } from "@/lib/client/item-money";
 import { todayIso } from "@/lib/client/format";
 import { CURRENCIES, type Currency } from "@/lib/domain/currency";
+import { PRICE_NEEDED } from "@/lib/domain/price";
 import { t } from "@/lib/i18n";
 
 import { AttachmentList, type FileEditing } from "./Attachments";
@@ -46,6 +47,7 @@ export function PaymentsEditor({
   payments,
   onChange,
   currency,
+  priced,
   label,
   hint,
   files,
@@ -54,6 +56,8 @@ export function PaymentsEditor({
   onChange: (payments: PaymentDraft[]) => void;
   /** The item's currency: new payments start in it, and others are shown converted to it. */
   currency: Currency;
+  /** Whether the item has a price above 0: without one, no payment can be added. */
+  priced: boolean;
   label: string;
   hint?: string;
   /** Each payment's receipts. */
@@ -156,13 +160,14 @@ export function PaymentsEditor({
       )}
       <div className="payment-actions">
         {!viewOnly && (
-          <button type="button" className="button button-secondary" disabled={payments.length >= MAX_PAYMENTS} onClick={addPayment}>
+          <button type="button" className="button button-secondary" disabled={!priced || payments.length >= MAX_PAYMENTS} aria-describedby={priced ? undefined : "payments-price-needed"} onClick={addPayment}>
             + {t("Add payment")}
           </button>
         )}
         {values.length > 0 && values.every((value) => value != null) && <small>{t("Paid so far: {amount}", { amount: formatIn(total, currency) })}</small>}
         {viewOnly && !payments.length && <small>{t("No payments yet")}</small>}
       </div>
+      {!priced && !viewOnly && <small id="payments-price-needed" className="field-hint">{t(PRICE_NEEDED)}</small>}
       {hint && <small className="field-hint">{hint}</small>}
     </div>
   );

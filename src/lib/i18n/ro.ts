@@ -793,6 +793,7 @@ export const ro: Record<string, string> = {
   "Note, e.g. deposit": "Notă, de ex. avans",
   "Remove payment {n}": "Șterge plata {n}",
   "Add payment": "Adaugă plată",
+  "Enter the price first: payments can't be added while it is 0": "Completează întâi prețul: nu poți adăuga plăți cât timp este 0",
   "No payments yet": "Nicio plată încă",
   "Paid so far: {amount}": "Plătit până acum: {amount}",
   "Counts as {amount} · 1 EUR = {rate} RON": "Se socotește {amount} · 1 EUR = {rate} RON",

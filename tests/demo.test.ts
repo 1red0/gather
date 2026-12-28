@@ -12,6 +12,7 @@ import * as overviewRoute from "@/app/api/v1/overview/route";
 import * as roomRoute from "@/app/api/v1/room/route";
 import { answerWith, api as fetchApi, type ApiRecord } from "@/lib/client/api";
 import { demoApi } from "@/lib/client/demo";
+import { PRICE_NEEDED } from "@/lib/domain/price";
 import { LANGS, setCurrentLang, translator } from "@/lib/i18n";
 import { translateSummary } from "@/lib/client/history-text";
 
@@ -145,7 +146,10 @@ describe("changes in the demo", () => {
     };
     for (const [list, body] of Object.entries(vendors)) {
       const { id } = await send("POST", list, body);
-      const paid = await send("PATCH", `${list}/${id}`, list === "tasks" ? { done: true } : { payments: [{ amount: 100, currency: "EUR", paid_on: "2026-12-01" }], rate_on: "2026-12-01" });
+      const payments = [{ amount: 100, currency: "EUR", paid_on: "2026-12-01" }];
+      if (list !== "tasks") await expect(send("PATCH", `${list}/${id}`, { payments })).rejects.toThrow(PRICE_NEEDED);
+      const price = list === "venues" ? { price_menu_standard: 90 } : { price: 90 };
+      const paid = await send("PATCH", `${list}/${id}`, list === "tasks" ? { done: true } : { ...price, payments, rate_on: "2026-12-01" });
       if (list !== "tasks") expect(paid).toMatchObject({ rate: 5.2, payments: [{ amount: 100, rate: 5.2 }] });
       await send("DELETE", `${list}/${id}`);
       await expect(send("PATCH", `${list}/${id}`, {})).rejects.toThrow("Not found");
