@@ -1872,6 +1872,8 @@ export const ro: Record<string, string> = {
     "limba, tema deschisă sau închisă, moneda, culorile nunții și decorul aplicației, un an (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);",
   "how you last viewed the tables, until you clear it (gather.tablesView), and the invitation you are joining, until you close the tab (gather.joining).":
     "cum ai văzut ultima dată mesele, până ștergi datele din browser (gather.tablesView), și invitația pe care o accepți, până închizi fila (gather.joining).",
+  "once you have signed in, a small program that says so when there is no internet, until you clear the browser's data. It keeps nothing about you or the wedding.":
+    "după ce te conectezi, un mic program care te anunță când nu e internet, până ștergi datele din browser. Nu păstrează nimic despre tine sau despre nuntă.",
   "What you can ask for":
     "Ce poți cere",
   "You have the right to:":
@@ -2025,4 +2027,20 @@ export const ro: Record<string, string> = {
     "Demo-ul nu are linkuri de trimis. La nunta ta, fiecare invitat primește unul.",
   "This works in a wedding of your own. Make an account to try it.":
     "Asta merge la nunta ta. Creează un cont ca să încerci.",
+  // ---- The installed app ----------------------------------------------------
+  "Gather as an app": "Gather ca aplicație",
+  "Opens from its own icon, without the browser's bars. It needs the internet, as it does here.":
+    "Se deschide de pe pictograma ei, fără barele browserului. Are nevoie de internet, ca și aici.",
+  "Install the app": "Instalează aplicația",
+  "Tap the browser's Share button, then “Add to Home Screen”. The first time you open the app from there, sign in again.":
+    "Apasă butonul de partajare al browserului, apoi „Adăugați la ecranul principal”. Prima dată când deschizi aplicația de acolo, conectează-te din nou.",
+  "Look in the browser's menu for “Install” or “Add to Home screen”; in Safari on a Mac, for “Add to Dock”.":
+    "Caută în meniul browserului „Instalează” sau „Adaugă pe ecranul de pornire”; în Safari pe Mac, „Adaugă în Dock”.",
+  "Your file is ready": "Fișierul e gata",
+  "Open or share": "Deschide sau trimite",
+  "The file could not be opened. Please try again.": "Fișierul nu a putut fi deschis. Încearcă din nou.",
+  "No connection": "Fără conexiune",
+  "Gather needs the internet to show your wedding. What you saved is safe, and this page opens by itself when the connection is back.":
+    "Gather are nevoie de internet ca să-ți arate nunta. Ce ai salvat e în siguranță, iar pagina se deschide singură când revine conexiunea.",
+  "Try again": "Încearcă din nou",
 };

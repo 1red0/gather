@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 
 import { api } from "@/lib/client/api";
+import { askToInstall, useWayToInstall } from "@/lib/client/installed";
 import { shownLettering, shownLook, shownMaterial, shownPalette } from "@/lib/client/theme";
 import { undoChange } from "@/lib/client/undo";
 import { loadLettering, loadLook, loadMaterial, loadPalette, pickLettering, pickLook, pickMaterial, pickPalette } from "@/lib/client/wedding-appearance";
@@ -72,6 +73,7 @@ export function Settings() {
         <Appearance />
         {!demo && (
           <>
+            <InstallApp />
             {username !== null && <Username username={username} />}
             {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
             {methods && (methods.available || methods.linked) && (
@@ -96,6 +98,19 @@ function Appearance() {
   return (
     <SettingsRow id="appearance" title={t("Appearance")} hint={t("System follows your phone's or computer's setting. The choice is kept only on this device.")}>
       <ThemeSwitch labelledBy="appearance-title" />
+    </SettingsRow>
+  );
+}
+
+/** How to put the app on this device; nothing once it is there. */
+function InstallApp() {
+  const way = useWayToInstall();
+  if (!way) return null;
+  return (
+    <SettingsRow id="install-app" title={t("Gather as an app")} hint={t("Opens from its own icon, without the browser's bars. It needs the internet, as it does here.")}>
+      {way === "button" && <button className="button button-secondary" type="button" onClick={askToInstall}>{t("Install the app")}</button>}
+      {way === "iphone" && <p className="settings-steps">{t("Tap the browser's Share button, then “Add to Home Screen”. The first time you open the app from there, sign in again.")}</p>}
+      {way === "menu" && <p className="settings-steps">{t("Look in the browser's menu for “Install” or “Add to Home screen”; in Safari on a Mac, for “Add to Dock”.")}</p>}
     </SettingsRow>
   );
 }

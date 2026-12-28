@@ -49,6 +49,24 @@ the CSV downloads need an account.
 `pnpm home:pictures` takes the pictures in `public/home` again, from the demo, with
 the app running (`E2E_CHROMIUM_PATH` picks another Chromium than Playwright's).
 
+## Install it as an app
+
+The planner can be installed: in Chrome or Edge from **Settings → Gather as an app**, on
+an iPhone or iPad with the browser's Share button and **Add to Home Screen**, on a Mac
+with Safari's **Add to Dock**. It then opens from its own icon, without the browser's
+bars, at the dashboard. On an iPhone the Home Screen app has a sign-in of its own, so
+people sign in once more there. Guests' invitations, invite links and the demo don't
+offer it (`INSTALLABLE` in `src/lib/site.ts`; the manifest is `/manifest.webmanifest`).
+
+It needs the internet. Without it, a small service worker (`/sw.js`, from
+`src/lib/service-worker.ts`) shows a page that says so and opens the planner again when
+the connection is back. It saves no pages, no data and no old version of the app on the
+device, and leaves RSVP links, invite links and the API alone. The installed app loads
+again when it is opened after more than 30 minutes, unless something is being typed.
+
+In the iPhone's Home Screen app, PDFs, CSVs and receipts open through the share sheet:
+iOS gives no way back to the app from a file opened there.
+
 ## What it does
 
 ### Dashboard
@@ -322,6 +340,8 @@ themselves, view-only accounts included, and last what only the master account s
   dark mode), Light or Dark. It is remembered on that device, on every
   page. The same choice sits beside the RO/EN switch in the menu, on the
   sign-in page and at the top of each guest's RSVP page.
+- **Gather as an app:** a button that installs it, or the steps for this browser
+  (see [Install it as an app](#install-it-as-an-app)). Hidden in the installed app.
 - **Wedding colours:** green (the default), blue, red or orange, each with a
   light and a dark version. Whoever can edit the plan picks them; the choice is
   saved on the wedding, so it changes the app for everyone, the RSVP pages and

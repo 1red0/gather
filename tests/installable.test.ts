@@ -1,0 +1,120 @@
+/**
+ * The app as something to install: what its manifest says and which pages
+ * offer it, and that its service worker saves nothing and leaves private links
+ * alone.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+
+import type { Metadata, MetadataRoute } from "next";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { GET as getManifest } from "@/app/manifest.webmanifest/route";
+import { GET as getWorker } from "@/app/sw.js/route";
+import { fileNameOf, handOver, inIphoneApp, onFileReady } from "@/lib/client/installed";
+import { metadata as home } from "@/app/page";
+import { metadata as login } from "@/app/login/page";
+import { metadata as planner } from "@/app/(planner)/layout";
+import { metadata as everyPage } from "@/app/layout";
+import { metadata as demo } from "@/app/demo/layout";
+import { metadata as rsvp } from "@/app/rsvp/[token]/page";
+import { metadata as invite } from "@/app/invite/[token]/page";
+
+const root = path.resolve(import.meta.dirname, "..");
+afterEach(() => vi.unstubAllGlobals());
+
+describe("the manifest", () => {
+  it("opens the planner and has icons of the sizes it says", async () => {
+    const response = getManifest();
+    expect(response.headers.get("content-type")).toBe("application/manifest+json");
+    const manifest = (await response.json()) as MetadataRoute.Manifest;
+    expect(manifest).toMatchObject({ name: "Gather", start_url: "/dashboard", display: "standalone" });
+    expect(manifest.icons!.map((icon) => icon.purpose)).toContain("maskable");
+    for (const { src, sizes } of manifest.icons!) {
+      const file = fs.readFileSync(path.join(root, "public", src));
+      expect(`${file.readUInt32BE(16)}x${file.readUInt32BE(20)}`, src).toBe(sizes);
+    }
+  });
+
+  it("is offered by the planner and the ways into it, never to guests or in the demo", () => {
+    for (const page of [planner, home, login] as Metadata[]) expect(page.manifest).toBe("/manifest.webmanifest");
+    for (const page of [everyPage, demo, rsvp, invite] as Metadata[]) expect(page.manifest).toBeUndefined();
+  });
+});
+
+describe("the service worker", () => {
+  interface Asked { mode?: string; method?: string; url: string }
+  /** Runs the script as a browser would; `ask` gives its answer to a request, or null when it leaves it to the browser. */
+  async function worker(fetch: () => Promise<Response>) {
+    const handlers = new Map<string, (event: unknown) => void>();
+    const script = await getWorker().text();
+    vm.runInNewContext(script, { self: { addEventListener: (type: string, handler: (event: unknown) => void) => handlers.set(type, handler) }, fetch, Response, URL });
+    return async ({ url, mode = "navigate", method = "GET" }: Asked): Promise<Response | null> => {
+      let answer: Promise<Response> | null = null;
+      handlers.get("fetch")!({ request: { url: `https://wedding.example.com${url}`, mode, method }, preloadResponse: Promise.resolve(undefined), respondWith: (given: Promise<Response>) => (answer = given) });
+      return answer;
+    };
+  }
+  const offline = () => Promise.reject(new TypeError("Failed to fetch"));
+
+  it("passes on what the server says, and shows its own page without internet", async () => {
+    const online = await worker(async () => new Response("from the server"));
+    expect(await (await online({ url: "/guests" }))!.text()).toBe("from the server");
+
+    const answer = (await (await worker(offline))({ url: "/guests" }))!;
+    expect(answer.status).toBe(503);
+    const html = await answer.text();
+    expect(html).toContain("Fără conexiune");
+    expect(html).toContain("No connection");
+    // Nothing it would have to load.
+    expect(html).not.toMatch(/\b(?:src|href)=|url\(/);
+  });
+
+  it("stays out of guests' and invite links, the API and everything that isn't a page", async () => {
+    const ask = await worker(offline);
+    for (const url of ["/rsvp/k3Jx", "/invite/k3Jx", "/api/v1/attachments/1/content"]) expect(await ask({ url }), url).toBeNull();
+    expect(await ask({ url: "/guests", mode: "cors" })).toBeNull();
+    expect(await ask({ url: "/guests", method: "POST" })).toBeNull();
+  });
+
+  it("saves nothing on the device", async () => {
+    expect(await getWorker().text()).not.toMatch(/\bcaches\b|indexedDB/);
+  });
+});
+
+describe("files on an iPhone's Home Screen", () => {
+  const iphone = (share: () => Promise<void>, standalone = true) => vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X)", maxTouchPoints: 5, standalone, share });
+  const file = new File(["pdf"], "guests.pdf", { type: "application/pdf" });
+
+  it("go through the share sheet only there", () => {
+    vi.stubGlobal("window", new EventTarget());
+    iphone(async () => {});
+    expect(inIphoneApp()).toBe(true);
+    iphone(async () => {}, false);
+    expect(inIphoneApp()).toBe(false);
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Macintosh)", maxTouchPoints: 0, standalone: true });
+    expect(inIphoneApp()).toBe(false);
+  });
+
+  it("wait for another tap when the phone asks for one, and not when the sheet was closed", async () => {
+    vi.stubGlobal("window", new EventTarget());
+    const ready = vi.fn();
+    const stop = onFileReady(ready);
+    iphone(() => Promise.reject(new DOMException("closed", "AbortError")));
+    await handOver(file);
+    expect(ready).not.toHaveBeenCalled();
+    iphone(() => Promise.reject(new DOMException("no tap", "NotAllowedError")));
+    await handOver(file);
+    expect(ready).toHaveBeenCalledExactlyOnceWith(file);
+    stop();
+    iphone(() => Promise.reject(new DOMException("broken", "DataError")));
+    await expect(handOver(file)).rejects.toThrow("broken");
+  });
+
+  it("keep the name the server gives them", () => {
+    expect(fileNameOf("inline; filename*=UTF-8''Contract%20sal%C4%83.pdf")).toBe("Contract sală.pdf");
+    expect(fileNameOf('attachment; filename="guests.csv"')).toBe("guests.csv");
+    expect(fileNameOf(null)).toBeNull();
+  });
+});

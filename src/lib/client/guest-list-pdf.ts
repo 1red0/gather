@@ -162,5 +162,5 @@ export async function buildGuestListPdf(input: GuestListPdfInput, fonts: PdfAsse
 /** Builds the PDF and saves it through the browser's download. */
 export async function downloadGuestListPdf(input: GuestListPdfInput): Promise<void> {
   const bytes = await buildGuestListPdf(input, await loadPdfAssets());
-  downloadPdfFile(bytes, t("guest-list-{date}.pdf", { date: input.generatedOn }));
+  await downloadPdfFile(bytes, t("guest-list-{date}.pdf", { date: input.generatedOn }));
 }

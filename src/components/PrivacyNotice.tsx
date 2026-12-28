@@ -11,7 +11,7 @@ import { QuickSwitches } from "./QuickSwitches";
  * The day the text below last changed. AGENTS.md ("Privacy notice") says when
  * it has to change, and that Andrei approves every change.
  */
-const UPDATED = "2026-12-27";
+const UPDATED = "2026-12-28";
 
 const AUTHORITY = "https://www.dataprotection.ro/";
 
@@ -122,6 +122,7 @@ export function PrivacyNotice({ controller, email, google }: {
             {google && <li>{t("cookies for signing in with Google, for at most 30 minutes (gather_google_trip, gather_google_new, gather_google_confirmed);")}</li>}
             <li>{t("the language, the light or dark theme, the currency, the wedding's colours and the app's look, for a year (gather.lang, gather.theme, gather.currency, gather.palette, gather.look);")}</li>
             <li>{t("how you last viewed the tables, until you clear it (gather.tablesView), and the invitation you are joining, until you close the tab (gather.joining).")}</li>
+            <li>{t("once you have signed in, a small program that says so when there is no internet, until you clear the browser's data. It keeps nothing about you or the wedding.")}</li>
           </ul>
         </Section>
 
