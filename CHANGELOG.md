@@ -5,6 +5,19 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.11.0](https://github.com/1red0/gather/compare/v2.10.0...v2.11.0) (2026-12-28)
+
+
+### Features
+
+* add an OpenAPI definition of the API ([#239](https://github.com/1red0/gather/issues/239)) ([6e77d77](https://github.com/1red0/gather/commit/6e77d776a189a3cda042c98f7eeb76066533c1e2e40eab12b2bfd29a5e8d5e34))
+* install the planner as an app on phones and computers ([#240](https://github.com/1red0/gather/issues/240)) ([5d7eaa8](https://github.com/1red0/gather/commit/5d7eaa8ac1695ebdb0d17fda79f206974f49a7237bd41028faaa9e627fa24e3b))
+
+
+### Bug fixes
+
+* wedding pages no longer fail when the privacy notice is opened first ([#242](https://github.com/1red0/gather/issues/242)) ([615d4f6](https://github.com/1red0/gather/commit/615d4f6254060e6b56e08f864da442c1d375015c5cfa8402d98d09f9189b4a4e))
+
 ## [2.10.0](https://github.com/1red0/gather/compare/v2.9.0...v2.10.0) (2026-12-28)
 
 
