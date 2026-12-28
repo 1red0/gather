@@ -84,12 +84,12 @@ export function demoApi(): ApiStandIn {
   const snap = (table: DemoTable, id: number): Snap => ({ table, id, row: structuredClone(find(table, id) ?? null) });
 
   /** Runs a change of these rows and writes it in the history; answers with the entry's id, or null when nothing changed. */
-  function change(action: Change["action"], summary: string | (() => string), refs: Array<[DemoTable, number]>, work: () => void, by = { actor: demoAccount().username, at: Date.now() }): number | null {
+  function change(action: Change["action"], summary: string | (() => string), refs: Array<[DemoTable, number]>, work: () => void, by?: { actor: string; at: number }): number | null {
     const before = refs.map(([table, id]) => snap(table, id));
     work();
     const after = refs.map(([table, id]) => snap(table, id));
     if (same(before, after)) return null;
-    history.unshift({ id: ++lastChange, ...by, action, entity: refs[0][0], entity_id: refs[0][1], summary: typeof summary === "string" ? summary : summary(), before, after, undone_at: null });
+    history.unshift({ id: ++lastChange, ...(by ?? { actor: demoAccount().username, at: Date.now() }), action, entity: refs[0][0], entity_id: refs[0][1], summary: typeof summary === "string" ? summary : summary(), before, after, undone_at: null });
     return lastChange;
   }
 

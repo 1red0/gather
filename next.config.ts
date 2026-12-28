@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 import { PLAIN_HTTP } from "./src/lib/plain-http";
+import { SITE_URL } from "./src/lib/site";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -41,10 +42,29 @@ const securityHeaders = [
   ...(PLAIN_HTTP ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
 ];
 
+/*
+ * Once the live app has a domain of its own, pages opened on its vercel.app
+ * address move there, so that people don't end up signed in on one address and
+ * out on the other. RSVP links stay where guests got them, and so do the API
+ * (pages still open there call it) and files such as robots.txt.
+ */
+const leavesVercelAddress = process.env.VERCEL_ENV === "production" && !SITE_URL.endsWith(".vercel.app");
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  async redirects() {
+    if (!leavesVercelAddress) return [];
+    return [
+      {
+        source: "/:path((?!(?:api|rsvp|_next|_vercel)/|.*\\.).*)",
+        has: [{ type: "host", value: ".+\\.vercel\\.app" }],
+        destination: `${SITE_URL}/:path`,
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },
