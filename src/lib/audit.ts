@@ -8,6 +8,7 @@ import { todayInRomania } from "@/lib/domain/dates";
 import { PAID_TABLES, type ReceiptAccess } from "@/lib/domain/enums";
 import { undoSummary } from "@/lib/domain/undo-summary";
 import { HttpError } from "@/lib/errors";
+import { shared } from "@/lib/shared";
 
 /*
  * Change history. Every write through the API records which rows it touched,
@@ -32,7 +33,7 @@ export interface Actor {
   eventId?: number;
 }
 
-const actorStorage = new AsyncLocalStorage<Actor>();
+const actorStorage = shared("actor", () => new AsyncLocalStorage<Actor>());
 
 /** Runs `work` with `actor` recorded as the author of any change it makes. */
 export function runAs<T>(actor: Actor, work: () => Promise<T>): Promise<T> {
