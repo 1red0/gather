@@ -9,30 +9,29 @@ import { t } from "@/lib/i18n";
 import { ConfirmWithGoogleButton } from "./GoogleSignIn";
 import { Loading } from "./Loading";
 import { usePlanner } from "./PlannerContext";
+import { SettingsRow } from "./SettingsRow";
 import { SmallDialog } from "./SmallDialog";
 import { useLoaded } from "./useLoaded";
 import { useSaving } from "./useSaving";
 
-/** The end of the Settings page: leaving the app for good. */
+/** The last of the account's settings: leaving the app for good. */
 export function DeleteAccount() {
   const { isMaster, username } = usePlanner();
   const [asking, setAsking] = useState(false);
   if (username === null) return null;
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="delete-account-title">
-      <div className="panel-heading">
-        <h2 id="delete-account-title">{t("Delete your account")}</h2>
-      </div>
-      <div className="settings-form">
-        <small className="field-hint">
-          {isMaster
-            ? t("The master account can't be deleted, because the app always needs one. Another account has to become the master one first.")
-            : t("Your account is deleted for good. You choose what happens to your weddings.")}
-        </small>
-        {!isMaster && <button className="button button-secondary discard-button" type="button" onClick={() => setAsking(true)}>{t("Delete my account")}</button>}
-      </div>
+    <SettingsRow
+      id="delete-account"
+      title={t("Delete your account")}
+      hint={
+        isMaster
+          ? t("The master account can't be deleted, because the app always needs one. Another account has to become the master one first.")
+          : t("Your account is deleted for good. You choose what happens to your weddings.")
+      }
+    >
+      {!isMaster && <button className="button button-secondary discard-button" type="button" onClick={() => setAsking(true)}>{t("Delete my account")}</button>}
       {asking && <DeleteAccountDialog onClose={() => setAsking(false)} />}
-    </section>
+    </SettingsRow>
   );
 }
 

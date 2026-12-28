@@ -16,7 +16,7 @@ The card after an invitation (the form and the thank-you) carries something of i
 
 ## Choosing one, in Settings
 
-- An InsightPanel up to 860px wide: the names and the few words (FormField), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of 132px or wider with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
+- A row of the "Nunta" group (see InsightPanel): the names and the few words (FormField), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of equal height, six across (four on narrow desktops, three on phones), with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
 - A tap opens it full screen (`.invitation-preview`), playing, over a bar with the same switch, "Încă o dată", "Vezi formularul", "Închide" and "Folosește invitația aceasta". Choosing offers "Anulează" in the toast.
 
 Source: `src/components/Invitation.tsx`, `InvitationArt.tsx`, `InvitationSettings.tsx`, `RsvpForm.tsx`, `src/components/invitation.css`, `src/lib/client/invitation.ts`.

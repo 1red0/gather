@@ -199,14 +199,49 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 :is(.palette-picker, .look-picker) button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 650; transition: border-color 140ms ease; }
 :is(.palette-picker, .look-picker) button:hover { border-color: var(--line-strong); }
 :is(.palette-picker, .look-picker) button[aria-checked="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
-.invitation-panel { max-width: 860px; }
-.invitation-panel > .member-form { max-width: 480px; margin: 14px 0 18px; }
-.invitation-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px 12px; margin: 14px 0 0; padding: 0; list-style: none; }
-.invitation-picker button { width: 100%; display: grid; gap: 8px; padding: 6px 6px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 600; }
+/* Settings: a card per group, a row per setting: what it is, then its controls,
+   which start on the same line all the way down. */
+.settings-group + .settings-group { margin-top: 36px; }
+.settings-group > h2 { font-size: 24px; }
+.settings-group > .page-description { margin: 4px 0 14px; }
+.insight-panel.settings-panel { padding: 0 24px; }
+.settings-row { display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: 16px 40px; padding: 26px 0; }
+.settings-row + .settings-row { border-top: 1px solid var(--line); }
+.settings-about h3 { font-size: 19px; line-height: 1.25; }
+.settings-about p { margin: 6px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.settings-control { min-width: 0; }
+.settings-control:empty { display: none; }
+/* Fields in one column, buttons in another beside the last field, at the right edge. */
+.settings-form { display: grid; grid-template-columns: minmax(0, 1fr) 210px; align-items: end; gap: 16px 12px; }
+.settings-form > * { grid-column: 1; }
+.settings-form > .button { grid-column: 2; }
+.settings-form > .form-error { grid-column: 1 / -1; margin: 0; }
+.settings-form + .segmented { margin-top: 20px; }
+.segmented.theme-switch { width: calc(100% - 222px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.invitation-picker { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.invitation-picker button { width: 100%; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 8px; padding: 6px 6px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 600; }
 .invitation-picker button:hover { border-color: var(--line-strong); }
 .invitation-picker button[aria-pressed="true"] { border-color: var(--forest-ink); color: var(--ink); background: var(--selected); box-shadow: inset 0 0 0 1px var(--forest-ink); }
 .invitation-picture { display: block; aspect-ratio: 9 / 15; border-radius: var(--radius-sm); overflow: hidden; background: var(--invite-paper); pointer-events: none; }
 .invitation-picture.is-none { display: grid; place-items: center; padding: 14px; color: var(--muted); background: var(--soft); font-weight: 400; }
+@media (min-width: 901px) and (max-width: 1360px) {
+  .invitation-picker { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .settings-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .settings-group + .settings-group { margin-top: 28px; }
+  .insight-panel.settings-panel { padding: 0 16px; }
+  .settings-row { gap: 14px; padding: 20px 0; }
+  .settings-form { grid-template-columns: minmax(0, 1fr); }
+  .settings-form > *, .settings-form > .button { grid-column: 1; }
+  .settings-control > .button { width: 100%; }
+  .segmented.theme-switch { width: 100%; }
+  .invitation-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .invitation-picker button { padding: 4px 4px 8px; font-size: 12px; }
+  .invitation-picture.is-none { padding: 6px; }
+}
 .palette-swatch { height: 44px; display: grid; grid-template-columns: 2fr 1fr 1fr; overflow: hidden; border-radius: var(--radius-sm); }
 @media (max-width: 640px) {
   .palette-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -247,7 +282,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .storage-figures { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 14px 0 0; }
 .storage-figures dt { color: var(--muted); font-size: 13px; }
 .storage-figures dd { margin: 2px 0 0; color: var(--ink); font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.storage-overview > .field-hint, .settings-panel > .storage-figures + .field-hint { display: block; margin: 12px 0 0; }
+.storage-overview > .field-hint, .settings-control > .storage-figures + .field-hint { display: block; margin: 12px 0 0; }
 .storage-more { margin: 14px 0 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
 .storage-more a { color: var(--link); font-weight: 650; }
 .storage-notes { display: grid; gap: 10px; }

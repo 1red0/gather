@@ -11,6 +11,7 @@ import { t, tServer } from "@/lib/i18n";
 import { EMPTY_EVENT } from "./EventInfo";
 import type { InvitationCard } from "./Invitation";
 import type { Invitation as RsvpInvitation } from "./RsvpForm";
+import { SettingsRow } from "./SettingsRow";
 import { useToast } from "./Toast";
 import { useModalDialog } from "./useModalDialog";
 
@@ -170,13 +171,9 @@ export function InvitationSettings() {
 
   const card = { names: words.names ?? SAMPLE_NAMES, message: words.message, date };
   return (
-    <section className="insight-panel settings-panel invitation-panel" aria-labelledby="invitation-title">
-      <div className="panel-heading">
-        <h2 id="invitation-title">{t("Your guests' invitation")}</h2>
-      </div>
-      <p className="page-description">{t("What a guest sees when they open their link, before they answer. Tap one to watch it.")}</p>
+    <SettingsRow id="invitation" title={t("Your guests' invitation")} hint={t("What a guest sees when they open their link, before they answer. Tap one to watch it.")}>
       <form
-        className="member-form"
+        className="settings-form"
         onSubmit={(event) => {
           event.preventDefault();
           void save(design);
@@ -190,9 +187,9 @@ export function InvitationSettings() {
           <span>{t("A few words for your guests (optional)")}</span>
           <textarea name="message" rows={2} maxLength={MAX_INVITATION_MESSAGE} placeholder={t("We're getting married and we'd love to have you with us.")} value={message} onChange={(event) => setMessage(event.target.value)} />
         </label>
+        {changedWords && <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{t("Save the words")}</button>}
         {!date && <small className="field-hint">{t("The date appears once you fill it in on the Event page.")}</small>}
         {error && <p className="form-error" role="alert">{error}</p>}
-        {changedWords && <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{t("Save the words")}</button>}
       </form>
       <GuestCountSwitch count={count} onPick={setCount} />
       <ul className="invitation-picker">
@@ -214,6 +211,6 @@ export function InvitationSettings() {
       {shown && (
         <Preview design={shown} {...card} count={count} isUsed={design === shown && !changedWords} saving={saving} onCount={setCount} onUse={() => save(shown)} onClose={() => setShown(null)} />
       )}
-    </section>
+    </SettingsRow>
   );
 }
