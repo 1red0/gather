@@ -1115,6 +1115,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("event_details").dropColumn("lettering").execute();
       },
     },
+
+    // Other expenses can have a link, such as the shop's page.
+    "2026_12_31_other_expense_link": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("other_expenses").addColumn("link", "text").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("other_expenses").dropColumn("link").execute();
+      },
+    },
   };
 }
 

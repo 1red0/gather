@@ -487,6 +487,7 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
+      { name: "link", label: "Link", kind: "url", wide: true, hint: "Such as the shop's page. It opens from the list." },
       ...paymentFields,
       notesField,
     ],

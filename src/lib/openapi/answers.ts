@@ -372,6 +372,7 @@ export const otherExpense = z.strictObject({
   name: z.string(),
   category: z.enum(OTHER_EXPENSE_CATEGORIES),
   description: text,
+  link: text,
   price: number,
   ...paidShape,
 }) satisfies z.ZodType<Paid<Db.OtherExpensesTable>>;

@@ -103,6 +103,16 @@ function GuestExtras({ guest }: { guest: ApiRecord }) {
   );
 }
 
+/** A saved link, opened in a new tab; nothing for an address that isn't a web page's. */
+function WebLink({ url, className, children }: { url: unknown; className: string; children: string }) {
+  if (typeof url !== "string" || !/^https?:\/\//i.test(url)) return null;
+  return (
+    <a className={className} href={url} target="_blank" rel="noopener noreferrer">
+      {children} ↗
+    </a>
+  );
+}
+
 /** The record's private notes, under its first column (tasks show them in their own column). */
 function NoteLine({ notes }: { notes: unknown }) {
   if (typeof notes !== "string" || !notes) return null;
@@ -207,11 +217,7 @@ function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord;
             <strong>{venue.name}</strong>
             <span className={`type-badge venue-type-badge type-${venue.venue_type ?? "restaurant"}`}>{choiceLabel("venue_type", venue.venue_type ?? "restaurant")}</span>
             <span>{venue.address || t("Address not set")}</span>
-            {/^https?:\/\//i.test(String(venue.map_url ?? "")) && (
-              <a className="venue-map-link" href={venue.map_url} target="_blank" rel="noopener noreferrer">
-                {t("Open in maps")} ↗
-              </a>
-            )}
+            <WebLink className="venue-map-link" url={venue.map_url}>{t("Open in maps")}</WebLink>
             {badge}
           </div>
         </div>
@@ -699,6 +705,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                           <Cell record={record} field={field} />
                         )}
                         {column === 0 && table && !isVenues && <FilesBadge files={files} table={table} id={record.id} />}
+                        {column === 0 && <WebLink className="record-link" url={record.link}>{t("Open link")}</WebLink>}
                         {column === 0 && resourceKey !== "tasks" && <NoteLine notes={record.notes} />}
                       </td>
                     ))}

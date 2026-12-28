@@ -4434,6 +4434,12 @@
               "null"
             ]
           },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "price": {
             "type": [
               "number",
@@ -4570,6 +4576,7 @@
           "name",
           "category",
           "description",
+          "link",
           "price",
           "currency",
           "rate_on",
@@ -4608,6 +4615,18 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "price": {
@@ -4758,6 +4777,18 @@
             "type": [
               "string",
               "null"
+            ]
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2000,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "price": {
@@ -6327,6 +6358,12 @@
                     "null"
                   ]
                 },
+                "link": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "price": {
                   "type": [
                     "number",
@@ -6463,6 +6500,7 @@
                 "name",
                 "category",
                 "description",
+                "link",
                 "price",
                 "currency",
                 "rate_on",

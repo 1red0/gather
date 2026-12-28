@@ -1135,6 +1135,7 @@ export const ro: Record<string, string> = {
   "contact email": "email de contact",
   "contact phone": "telefon de contact",
   "contact website": "site web",
+  link: "link",
   "price menu standard": "preț meniu standard",
   "price menu vegetarian": "preț meniu vegetarian",
   "price drinks": "preț băuturi",
@@ -1604,6 +1605,10 @@ export const ro: Record<string, string> = {
   "Optional, such as the shop or what exactly. Leave empty if the category says it all.":
     "Opțional, de exemplu magazinul sau ce anume. Lasă gol dacă ajunge categoria.",
   "What the expense is for.": "Pentru ce este cheltuiala.",
+  Link: "Link",
+  "Such as the shop's page. It opens from the list.": "De exemplu pagina magazinului. Se deschide din listă.",
+  "Open link": "Deschide linkul",
+  "The link must start with http:// or https://": "Linkul trebuie să înceapă cu http:// sau https://",
   'Fill in the details of an expense in the "Other" category': "Completează detaliile unei cheltuieli din categoria „Altele”",
   Candles: "Lumânări",
   "Linens & textiles": "Textile și fețe de masă",

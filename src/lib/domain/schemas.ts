@@ -399,12 +399,13 @@ export type RoomFeatureUpdate = z.infer<typeof roomFeatureUpdateSchema>;
 // Vendors and items
 // ---------------------------------------------------------------------------
 
-/** A web link guests may open: only http(s), so it can't run script. */
-const optionalMapUrl = z
-  .url({ protocol: /^https?$/, error: "The map link must start with http:// or https://" })
-  .max(2000)
-  .nullish()
-  .transform((value) => value ?? null);
+/** A web link people open from the app: only http(s), so it can't run script. */
+const optionalWebLink = (error: string) =>
+  z
+    .url({ protocol: /^https?$/, error })
+    .max(2000)
+    .nullish()
+    .transform((value) => value ?? null);
 
 /** Most fees one venue can list. */
 export const MAX_VENUE_FEES = 30;
@@ -423,7 +424,7 @@ const venueShape = {
   name: requiredText,
   venue_type: z.enum(VENUE_TYPES),
   address: optionalText,
-  map_url: optionalMapUrl,
+  map_url: optionalWebLink("The map link must start with http:// or https://"),
   contact_email: optionalEmail,
   contact_phone: optionalText,
   contact_website: optionalText,
@@ -517,6 +518,8 @@ const otherExpenseShape = {
   name: z.string().trim().nullish().transform((value) => value ?? ""),
   category: z.enum(OTHER_EXPENSE_CATEGORIES),
   description: optionalText,
+  /** A page about it, such as the shop's. */
+  link: optionalWebLink("The link must start with http:// or https://"),
   price: optionalMoney,
   notes: optionalNotes,
   ...paymentShape,

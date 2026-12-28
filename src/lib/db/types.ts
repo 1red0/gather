@@ -368,6 +368,8 @@ export interface OtherExpensesTable extends PaidItemColumns {
   /** Rings, invitations, transport…; "other" for anything else. */
   category: ColumnType<OtherExpenseCategory, OtherExpenseCategory | undefined, OtherExpenseCategory>;
   description: string | null;
+  /** A page about it, such as the shop's. */
+  link: ColumnType<string | null, string | null | undefined, string | null>;
   price: number | null;
 }
 
