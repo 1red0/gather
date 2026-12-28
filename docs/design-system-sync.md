@@ -18,8 +18,8 @@ The rules agents follow are in AGENTS.md, under "Design system".
 | --- | --- |
 | Artifact version | `1798494050-57ee` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (only the required field is marked red; the artifact also holds the calendar page of `feature/wedding-calendar` and a line in `Button/README.md` from `feature/no-empty-downloads`, which those branches bring here) |
-| App code it describes | branch `bugfix/mark-only-required-fields` (`RecordEditor.tsx`), on top of `main@8d2276e` |
+| Direction | repo → artifact (only the required field is marked red; the artifact also holds a line in `Button/README.md` from `feature/no-empty-downloads`, which that branch brings here) |
+| App code it describes | branch `bugfix/mark-only-required-fields` (`RecordEditor.tsx`), on top of `main@e38070c` |
 
 Update this table every time you sync, in either direction.
 
@@ -36,7 +36,7 @@ Assets (pictures) are stored in the artifact's asset store and named by
 - **Logos** are copied into `docs/design-system/assets/Logos/`. They are the
   app's own `src/app/icon.svg` and `src/app/apple-icon.png`; when those
   change, copy them here and upload them to the artifact.
-- **Icons** (79 SVGs) are not copied. They are drawn from the app's
+- **Icons** (80 SVGs) are not copied. They are drawn from the app's
   `src/components/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx` and `ThemeSwitch.tsx`, which stay
   the source. When an icon is added or changed in the app, upload the new SVG
   to the artifact's Icons group (24×24 viewBox, stroke `#203a2f`, width 1.7,

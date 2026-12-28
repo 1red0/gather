@@ -4,3 +4,13 @@ export function todayInRomania(now: Date = new Date()): string {
   const part = (type: string) => parts.find((item) => item.type === type)!.value;
   return `${part("year")}-${part("month")}-${part("day")}`;
 }
+
+/** The link takes answers (first ones and changes) until this many days before the event. */
+export const ANSWER_CHANGE_DAYS = 30;
+
+/** The last day the link takes an answer: the event date minus ANSWER_CHANGE_DAYS. */
+export function answerChangeDeadline(eventDate: string | null): string | null {
+  if (!eventDate) return null;
+  const [year, month, day] = eventDate.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1, day - ANSWER_CHANGE_DAYS)).toISOString().slice(0, 10);
+}

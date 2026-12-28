@@ -6,6 +6,7 @@ import { currentEventId, recordChange, snapshot, type ChangeInput, type Snapshot
 import { forgetGoneGuests } from "@/lib/db/forget-guests";
 import type { Database, DB } from "@/lib/db";
 import { acrossEvents } from "@/lib/db/event-scope";
+import { answerChangeDeadline } from "@/lib/domain/dates";
 import {
   CEREMONY_ANSWER_COLUMN,
   CEREMONY_COLUMN,
@@ -890,21 +891,12 @@ function guestEventView(event: EventDetails): Invitation["event"] {
   return { event_date, event_time, location_name, location_address, location_url };
 }
 
-/** The link takes answers (first ones and changes) until this many days before the event. */
-export const ANSWER_CHANGE_DAYS = 30;
 /** The wedding's time zone: the deadline ends at midnight there. */
 const EVENT_TIME_ZONE = "Europe/Bucharest";
 
 /** Today's date (YYYY-MM-DD) where the wedding takes place. */
 export function eventToday(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: EVENT_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
-}
-
-/** The last day the link takes an answer: the event date minus ANSWER_CHANGE_DAYS. */
-export function answerChangeDeadline(eventDate: string | null): string | null {
-  if (!eventDate) return null;
-  const [year, month, day] = eventDate.split("-").map(Number);
-  return new Date(Date.UTC(year, month - 1, day - ANSWER_CHANGE_DAYS)).toISOString().slice(0, 10);
 }
 
 async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invitation> {

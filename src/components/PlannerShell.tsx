@@ -39,6 +39,7 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
     items: [
       { href: "/dashboard", label: t("Dashboard"), icon: "dashboard" },
       { href: "/event", label: t("The event"), icon: "event" },
+      { href: "/calendar", label: t("Calendar"), icon: "calendar" },
       resourceItem("tasks"),
       { href: "/expenses", label: t("Budget"), icon: "expenses" },
     ],

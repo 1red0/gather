@@ -7,7 +7,7 @@ import type { PlannerData } from "@/lib/client/expenses";
 import { markOptions, pickedVenues, type EventVenues, type PickedVenues } from "@/lib/client/venue-choice";
 import { t, tServer } from "@/lib/i18n";
 
-/** Loads every resource for the dashboard and expense report, with the venues that don't count marked as options. */
+/** Loads every resource for the dashboard, the calendar and the expense report, with the venues that don't count marked as options. */
 export function usePlannerData() {
   const [data, setData] = useState<PlannerData | null>(null);
   const [picked, setPicked] = useState<PickedVenues | null>(null);

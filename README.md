@@ -235,6 +235,14 @@ tableware, furniture), entertainment (music, objects) and photo/video, each
 with price, payments, due date and notes. The to-do list tracks tasks with
 deadlines; the dashboard shows what is overdue or coming up.
 
+### Calendar
+
+Every date of the wedding, past and coming, a month at a time: the ceremonies and
+the party, the last day guests can answer their RSVP link, to-dos, payments due and
+payments made. Each kind can be hidden. Picking a day lists what is on it; from
+there a to-do is ticked off or added on that day, and any item opens for changes.
+With a mouse, a to-do or a payment due is dragged to another day.
+
 ### History
 
 Every change is recorded with who made it, including answers that came through
