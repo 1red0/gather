@@ -1,0 +1,37 @@
+import { z } from "zod";
+
+import { CURRENCIES } from "../domain/currency";
+import { ATTIRE_TYPES, DECORATION_TYPES, ENTERTAINMENT_TYPES, GUEST_SIDES, GUEST_TYPES, MENU_TYPES, PAID_TABLES, PHOTO_VIDEO_TYPES } from "../domain/enums";
+import { WEDDING_HEADER } from "../domain/weddings";
+
+/*
+ * The parameters in the addresses of the API, for its OpenAPI definition: the
+ * comments of the routes name them. Nothing in the app reads these. Imports
+ * here are relative, as the generator doesn't know the `@/` alias.
+ */
+
+const id = z.int().min(0);
+const text = z.string().min(1);
+
+export const idParams = z.object({ id });
+export const accountWeddingParams = z.object({ id, weddingId: id });
+export const tokenParams = z.object({ token: text.describe("The last part of the link.") });
+export const guestNameParams = z.object({ name: text });
+export const guestTypeParams = z.object({ type: z.enum(GUEST_TYPES) });
+export const guestSideParams = z.object({ side: z.enum(GUEST_SIDES) });
+export const guestMenuParams = z.object({ menuType: z.enum(MENU_TYPES) });
+export const attireTypeParams = z.object({ type: z.enum(ATTIRE_TYPES) });
+export const decorationTypeParams = z.object({ type: z.enum(DECORATION_TYPES) });
+export const entertainmentTypeParams = z.object({ type: z.enum(ENTERTAINMENT_TYPES) });
+export const photoVideoTypeParams = z.object({ type: z.enum(PHOTO_VIDEO_TYPES) });
+
+export const googleSignInQuery = z.object({ next: z.string().optional().describe("The page of the app to go to afterwards.") });
+export const googleCallbackQuery = z.object({ code: z.string().optional(), state: z.string().optional(), error: z.string().optional() });
+export const attachmentsQuery = z.object({ item_table: z.enum(PAID_TABLES).optional(), item_id: id.optional() });
+export const deletionQuery = z.object({ permanently: z.boolean().optional() });
+export const rateQuery = z.object({ date: z.iso.date().optional() });
+export const giftCurrencyQuery = z.object({ currency: z.enum(CURRENCIES).default("RON").describe("For the gifts.") });
+
+export const openWeddingHeader = z.object({
+  [WEDDING_HEADER]: z.int().optional().describe("The id of the wedding the request is meant for: it is refused with 409 when another one is open."),
+});

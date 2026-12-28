@@ -9,11 +9,20 @@ import { HttpError, redirectTo, respondWith } from "@/lib/http";
 import { reportError } from "@/lib/monitoring";
 
 /**
- * Where Google sends the browser back. It is a page load, not a call from our
- * pages, so every outcome is a redirect; what went wrong goes along as
- * `?google=`, which the sign-in and Settings pages put in words.
+ * Where Google sends the browser back
+ *
+ * Every outcome is a redirect to a page of the app; what went wrong goes along as `?google=`.
+ *
+ * @operationId finishGoogleSignIn
+ * @tag Google
+ * @auth none
+ * @query googleCallbackQuery
+ * @response 303
+ * @responseDescription On to another page.
+ * @responseSet invalid
  */
 export function GET(request: Request) {
+  // A page load, not a call from our pages: the sign-in and Settings pages put `?google=` in words.
   return respondWith(async () => redirectTo(await destination(request)), { public: true });
 }
 

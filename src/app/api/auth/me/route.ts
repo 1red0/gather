@@ -3,7 +3,14 @@ import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import { respond } from "@/lib/http";
 
-/** The signed-in user, the wedding they have open (null when they are in none) and what they may do in it, or 401. */
+/**
+ * Get the signed-in person and what they may do in the open wedding
+ *
+ * @operationId getMe
+ * @tag Sign-in
+ * @response 200:me:Done.
+ * @responseSet account
+ */
 export function GET() {
   return respond(
     async () => {

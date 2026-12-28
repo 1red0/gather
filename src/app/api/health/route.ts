@@ -4,7 +4,14 @@ import { getDb } from "@/lib/db";
 import { resolveDatabaseConfig } from "@/lib/db/config";
 import { respond } from "@/lib/http";
 
-/** Public liveness check: reports the database type and whether it answers. */
+/**
+ * Check that the app and its database answer
+ *
+ * @operationId getHealth
+ * @tag Health
+ * @auth none
+ * @response 200:health:Done.
+ */
 export function GET(request: Request) {
   void request.url; // read the request so the handler is never prerendered
   return respond(

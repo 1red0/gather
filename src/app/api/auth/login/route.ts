@@ -10,7 +10,25 @@ import { DEFAULT_LOOK } from "@/lib/domain/enums";
 import { HttpError, readJson, respond } from "@/lib/http";
 import { getAppearance } from "@/lib/services/event";
 
-/** Signs in with a username and password and sets the session cookie. */
+/**
+ * Sign in with a username and password
+ *
+ * Sets the session cookie. With `link_google: true` it also links the Google account that has just signed in and
+ * isn't linked to anyone.
+ *
+ * @operationId signIn
+ * @tag Sign-in
+ * @auth none
+ * @body loginSchema required
+ * @response 200:signedIn:Done.
+ * @responseSet invalid
+ * @add 401:errorAnswer:The username or the password is wrong.
+ * @add 403:errorAnswer:The account is blocked or its temporary password has expired.
+ * @add 404:errorAnswer:This server has no Google sign-in.
+ * @add 409:errorAnswer:Google can't be linked: the password is a temporary one or one of the accounts is linked already.
+ * @add 410:errorAnswer:Google sign-in was too long ago to link the account.
+ * @add 429:errorAnswer:Too many failed attempts for this account or from this network address.
+ */
 export function POST(request: Request) {
   return respond(
     async () => {

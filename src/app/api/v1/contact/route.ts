@@ -3,11 +3,29 @@ import { contactSchema } from "@/lib/domain/schemas";
 import { readJson, respond } from "@/lib/http";
 import { getContact, setContact } from "@/lib/services/contact";
 
-/** Who runs the app, as the privacy notice names them, for the master account to change. */
+/**
+ * Get who the privacy notice names
+ *
+ * @operationId getContact
+ * @tag Accounts
+ * @response 200:contact:Done.
+ * @responseSet account
+ * @add 403:errorAnswer:Only for the master account.
+ */
 export function GET() {
   return respond(async () => getContact(await getDb()), { anyWedding: true });
 }
 
+/**
+ * Change who the privacy notice names
+ *
+ * @operationId setContact
+ * @tag Accounts
+ * @body contactSchema required
+ * @response 200:contact:Done.
+ * @responseSet account,invalid
+ * @add 403:errorAnswer:Only for the master account.
+ */
 export function PUT(request: Request) {
   return respond(async () => setContact(await getDb(), await readJson(request, contactSchema)), { anyWedding: true });
 }

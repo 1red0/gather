@@ -3,7 +3,21 @@ import { guestPartnerAssignmentSchema } from "@/lib/domain/schemas";
 import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
 import { assignGuestPartner, removeGuestPartner } from "@/lib/services/guests";
 
-/** Pairs the guest with an existing guest or a new one. */
+/**
+ * Give a guest a plus-one
+ *
+ * Either another guest (`partner_guest_id`) or someone new (`new_partner`).
+ *
+ * @operationId setGuestPartner
+ * @tag Guests
+ * @path idParams
+ * @header openWeddingHeader
+ * @body guestPartnerAssignmentSchema required
+ * @response 200:guest:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such guest.
+ * @add 409:errorAnswer:One of them is paired already or the table is full.
+ */
 export function PATCH(request: Request, { params }: RouteParams<"id">) {
   return respond(async () => {
     const id = parseId((await params).id);
@@ -11,7 +25,20 @@ export function PATCH(request: Request, { params }: RouteParams<"id">) {
   });
 }
 
-/** Unlinks the guest from their plus-one; both guests are kept. */
+/**
+ * Unlink a guest from their plus-one
+ *
+ * Both stay on the list.
+ *
+ * @operationId removeGuestPartner
+ * @tag Guests
+ * @path idParams
+ * @header openWeddingHeader
+ * @response 200:ok:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such guest.
+ * @add 409:errorAnswer:The bride and groom stay paired.
+ */
 export function DELETE(_request: Request, { params }: RouteParams<"id">) {
   return respond(async () => removeGuestPartner(await getDb(), parseId((await params).id)));
 }

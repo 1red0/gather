@@ -1,3 +1,16 @@
 import { byTypeRoute, entertainmentsResource } from "@/lib/services/simple-resource";
 
-export const { GET } = byTypeRoute(entertainmentsResource);
+const routes = byTypeRoute(entertainmentsResource);
+
+/**
+ * List entertainment services of one type
+ *
+ * @operationId listEntertainmentsByType
+ * @tag Entertainment
+ * @path entertainmentTypeParams
+ * @query paginationSchema
+ * @header openWeddingHeader
+ * @response 200:entertainment[]:Done.
+ * @responseSet wedding,invalid
+ */
+export const GET = routes.GET;

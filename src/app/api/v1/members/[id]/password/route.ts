@@ -2,7 +2,19 @@ import { getDb } from "@/lib/db";
 import { parseId, respond, type RouteParams } from "@/lib/http";
 import { resetMemberPassword } from "@/lib/services/members";
 
-/** A new temporary password, for someone who lost theirs. */
+/**
+ * Give a member a new temporary password
+ *
+ * @operationId resetMemberPassword
+ * @tag Members
+ * @path idParams
+ * @header openWeddingHeader
+ * @response 200:memberPassword:Done.
+ * @responseSet wedding,invalid
+ * @add 403:errorAnswer:Only for the master account.
+ * @add 404:errorAnswer:No such member.
+ * @add 409:errorAnswer:It is your own password.
+ */
 export function POST(_request: Request, { params }: RouteParams<"id">) {
   return respond(async () => resetMemberPassword(await getDb(), parseId((await params).id)));
 }

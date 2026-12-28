@@ -3,7 +3,16 @@ import { clearSessionCookie, deleteSession, readSessionToken } from "@/lib/auth/
 import { getDb } from "@/lib/db";
 import { respond } from "@/lib/http";
 
-/** Ends the current session (also when it has already expired). */
+/**
+ * Sign out
+ *
+ * Works also when the session has already ended.
+ *
+ * @operationId signOut
+ * @tag Sign-in
+ * @auth none
+ * @response 200:ok:Done.
+ */
 export function POST() {
   return respond(
     async () => {

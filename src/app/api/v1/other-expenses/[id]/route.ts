@@ -1,3 +1,47 @@
 import { itemRoutes, otherExpensesResource } from "@/lib/services/simple-resource";
 
-export const { GET, PATCH, DELETE } = itemRoutes(otherExpensesResource);
+const routes = itemRoutes(otherExpensesResource);
+
+/**
+ * Get an expense
+ *
+ * @operationId getOtherExpense
+ * @tag Other expenses
+ * @path idParams
+ * @header openWeddingHeader
+ * @response 200:otherExpense:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such expense.
+ */
+export const GET = routes.GET;
+
+/**
+ * Change an expense
+ *
+ * Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a
+ * payment's `id` to change it. The server adds BNR's exchange rate of each day.
+ *
+ * @operationId updateOtherExpense
+ * @tag Other expenses
+ * @path idParams
+ * @header openWeddingHeader
+ * @body otherExpenseUpdateSchema required
+ * @response 200:otherExpense:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such expense.
+ * @add 409:errorAnswer:The payments were changed elsewhere meanwhile.
+ */
+export const PATCH = routes.PATCH;
+
+/**
+ * Delete an expense
+ *
+ * @operationId deleteOtherExpense
+ * @tag Other expenses
+ * @path idParams
+ * @header openWeddingHeader
+ * @response 200:ok:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such expense.
+ */
+export const DELETE = routes.DELETE;

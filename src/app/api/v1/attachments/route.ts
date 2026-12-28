@@ -5,7 +5,19 @@ import { parseEnum, parseId, readJson, respond } from "@/lib/http";
 import { listAttachments, startUpload } from "@/lib/services/attachments";
 import { moveOldFilesOnce } from "@/lib/services/wedding-files";
 
-/** Every receipt, or with `item_table` and `item_id` those of one expense. */
+/**
+ * List receipts, contracts and photos
+ *
+ * All of them, or those of one expense with both `item_table` and `item_id`.
+ *
+ * @operationId listAttachments
+ * @tag Receipts
+ * @query attachmentsQuery
+ * @header openWeddingHeader
+ * @response 200:attachment[]:Done.
+ * @responseSet wedding,invalid
+ * @add 403:errorAnswer:They may not do this with receipts.
+ */
 export function GET(request: Request) {
   return respond(async () => {
     const params = new URL(request.url).searchParams;
@@ -19,7 +31,21 @@ export function GET(request: Request) {
   });
 }
 
-/** Starts an upload: answers with the address to PUT the file to. */
+/**
+ * Start uploading a file
+ *
+ * `PUT` the file to the `upload_url` of the answer, then complete it. Until then it isn't attached.
+ *
+ * @operationId startUpload
+ * @tag Receipts
+ * @header openWeddingHeader
+ * @body attachmentSchema required
+ * @response 200:startedUpload:Done.
+ * @responseSet wedding,invalid
+ * @add 403:errorAnswer:They may not do this with receipts.
+ * @add 404:errorAnswer:No such expense or payment.
+ * @add 409:errorAnswer:The storage is full.
+ */
 export function POST(request: Request) {
   return respond(async () => startUpload(await getDb(), await readJson(request, attachmentSchema)));
 }

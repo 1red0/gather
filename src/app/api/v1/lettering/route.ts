@@ -3,12 +3,29 @@ import { letteringSchema } from "@/lib/domain/schemas";
 import { readJson, respond } from "@/lib/http";
 import { getLettering, saveLettering } from "@/lib/services/event";
 
-/** What titles are written in, the same for everyone in the wedding. */
+/**
+ * Get how much of the app is in calligraphic letters
+ *
+ * @operationId getLettering
+ * @tag Appearance
+ * @header openWeddingHeader
+ * @response 200:chosenLettering:Done.
+ * @responseSet wedding
+ */
 export function GET() {
   return respond(async () => ({ lettering: await getLettering(await getDb()) }));
 }
 
-/** Changes it; answers with the history entry to undo it by. */
+/**
+ * Change how much of the app is in calligraphic letters
+ *
+ * @operationId setLettering
+ * @tag Appearance
+ * @header openWeddingHeader
+ * @body letteringSchema required
+ * @response 200:savedLettering:Done.
+ * @responseSet wedding,invalid
+ */
 export function PUT(request: Request) {
   return respond(async () => {
     const { lettering } = await readJson(request, letteringSchema);

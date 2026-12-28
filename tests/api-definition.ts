@@ -1,9 +1,28 @@
+import fs from "node:fs";
+
 import { z } from "zod";
 
-import { apiDefinition } from "@/lib/openapi/document";
-import { OPERATIONS } from "@/lib/openapi/operations";
+import * as answers from "@/lib/openapi/answers";
 
 import type { Routes } from "./helpers";
+
+interface SchemaRef {
+  $ref?: string;
+  type?: string;
+  items?: SchemaRef;
+}
+interface Operation {
+  operationId: string;
+  requestBody?: { content: Record<string, { schema?: object }> };
+  responses: Record<string, { content?: Record<string, { schema?: SchemaRef }> }>;
+}
+export interface Definition {
+  paths: Record<string, Record<string, Operation>>;
+  components: { securitySchemes: { session: { name: string } } };
+}
+
+/** The OpenAPI definition, as `pnpm api:definition` wrote it. */
+export const definition = JSON.parse(fs.readFileSync("docs/openapi.json", "utf8")) as Definition;
 
 /** Every route file there is, by its address as the OpenAPI definition writes it: `/api/v1/guests/{id}`. */
 export async function allRoutes(): Promise<Map<string, Routes>> {
@@ -15,26 +34,32 @@ export async function allRoutes(): Promise<Map<string, Routes>> {
   return new Map(await Promise.all(loaded));
 }
 
-/** The operation each handler answers, as "GET /api/v1/guests". */
-let operationOf: Promise<Map<unknown, string>> | undefined;
+/** The method and address each handler answers. */
+let operationOf: Promise<Map<unknown, readonly [method: string, address: string]>> | undefined;
 async function loadOperations() {
   const routes = await allRoutes();
-  return new Map([...routes].flatMap(([address, handlers]) => Object.entries(handlers).map(([method, handler]) => [handler as unknown, `${method} ${address}`] as const)));
+  return new Map([...routes].flatMap(([address, handlers]) => Object.entries(handlers).map(([method, handler]) => [handler as unknown, [method, address] as const] as const)));
 }
 
-const definition = apiDefinition() as { paths: Record<string, Record<string, { responses: object }>> };
+/** The zod schema in answers.ts behind what the definition says about an answer. */
+function answerSchema(schema: SchemaRef): z.ZodType {
+  if (schema.type === "array" && schema.items) return z.array(answerSchema(schema.items));
+  const name = schema.$ref?.replace("#/components/schemas/", "") ?? "";
+  const found = (answers as Record<string, z.ZodType>)[name];
+  if (!found) throw new Error(`An @response names "${name}", which src/lib/openapi/answers.ts doesn't have`);
+  return found;
+}
 
 /** Throws when a route answers with something the OpenAPI definition doesn't say it can. */
 export async function checkAnswer(handler: unknown, status: number, body: unknown): Promise<void> {
-  const key = (await (operationOf ??= loadOperations())).get(handler);
-  const operation = key && OPERATIONS[key];
+  const [method, address] = (await (operationOf ??= loadOperations())).get(handler) ?? [];
+  const operation = method && address && definition.paths[address]?.[method.toLowerCase()];
   if (!operation || status === 500) return;
-  const [method, address] = key.split(" ");
-  const update = "correct src/lib/openapi and run `pnpm api:definition`";
-  if (!(status in definition.paths[address][method.toLowerCase()].responses)) {
-    throw new Error(`${key} answered ${status} (${JSON.stringify(body)}), which the OpenAPI definition doesn't mention: ${update}`);
-  }
-  if (status !== 200 || !(operation.answer instanceof z.ZodType)) return;
-  const result = operation.answer.safeParse(body);
-  if (!result.success) throw new Error(`${key} doesn't answer as the OpenAPI definition says: ${update}\n${z.prettifyError(result.error)}`);
+  const update = "correct the comment above the route, or src/lib/openapi/answers.ts, and run `pnpm api:definition`";
+  const response = operation.responses[status];
+  if (!response) throw new Error(`${method} ${address} answered ${status} (${JSON.stringify(body)}), which the OpenAPI definition doesn't mention: ${update}`);
+  const schema = response.content?.["application/json"]?.schema;
+  if (status !== 200 || !schema) return;
+  const result = answerSchema(schema).safeParse(body);
+  if (!result.success) throw new Error(`${method} ${address} doesn't answer as the OpenAPI definition says: ${update}\n${z.prettifyError(result.error)}`);
 }

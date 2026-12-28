@@ -3,12 +3,29 @@ import { paletteSchema } from "@/lib/domain/schemas";
 import { readJson, respond } from "@/lib/http";
 import { getPalette, savePalette } from "@/lib/services/event";
 
-/** The wedding's colours, the same for everyone who opens the app or an RSVP link. */
+/**
+ * Get the wedding's colours
+ *
+ * @operationId getPalette
+ * @tag Appearance
+ * @header openWeddingHeader
+ * @response 200:chosenPalette:Done.
+ * @responseSet wedding
+ */
 export function GET() {
   return respond(async () => ({ palette: await getPalette(await getDb()) }));
 }
 
-/** Changes them; answers with the history entry to undo it by. */
+/**
+ * Change the wedding's colours
+ *
+ * @operationId setPalette
+ * @tag Appearance
+ * @header openWeddingHeader
+ * @body paletteSchema required
+ * @response 200:savedPalette:Done.
+ * @responseSet wedding,invalid
+ */
 export function PUT(request: Request) {
   return respond(async () => {
     const { palette } = await readJson(request, paletteSchema);

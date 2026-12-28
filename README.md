@@ -642,8 +642,10 @@ Vercel deploys to production only when a release PR is merged (`.github/scripts/
 
 [`docs/openapi.json`](docs/openapi.json) is the API's OpenAPI 3.1 definition: every
 endpoint with what it takes, answers and refuses, for tools such as Swagger Editor,
-Postman or a client generator. `pnpm api:definition` writes it from the code
-(`src/lib/openapi/`), and the tests fail when the two differ. The app doesn't serve it.
+Postman or a client generator. `pnpm api:definition` writes it with
+[next-openapi-gen](https://github.com/tazo90/next-openapi-gen) (settings in
+`openapi-gen.config.mts`) from the comments above the routes and the zod schemas they
+name, and the tests fail when the two differ. The app doesn't serve it.
 What follows says the same in words.
 
 All endpoints are under `/api/v1` and exchange JSON. They require the session

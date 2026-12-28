@@ -5,8 +5,22 @@ import type { HistoryEntry } from "@/lib/audit";
 import type { PublicUser } from "@/lib/auth/users";
 import type * as Db from "@/lib/db/types";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
-import { ATTACHMENT_TYPE_LIST, type Attachment } from "@/lib/domain/attachments";
-import { CURRENCIES, type ExchangeRate } from "@/lib/domain/currency";
+import type { Invitation as InvitePreview, Invite, NewInvite } from "@/lib/domain/invites";
+import type { AddedMember, Member, MemberPassword } from "@/lib/domain/members";
+import type { OwnAccount } from "@/lib/domain/own-account";
+import type { StorageOverview, WeddingStorage } from "@/lib/domain/storage";
+import type { OwnWeddingLimit, UsualWeddingLimit } from "@/lib/domain/wedding-limit";
+import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
+import type { Contact } from "@/lib/services/contact";
+import type { CeremonyDetails, EventDetails } from "@/lib/services/event";
+import type { Guest } from "@/lib/services/guest-model";
+import type { Invitation } from "@/lib/services/guests";
+import type { Payment } from "@/lib/services/payments";
+import type { RoomPlan } from "@/lib/services/room";
+import type { TableSummary } from "@/lib/services/tables";
+
+import { ATTACHMENT_TYPE_LIST, type Attachment } from "../domain/attachments";
+import { CURRENCIES, type ExchangeRate } from "../domain/currency";
 import {
   ATTIRE_CATEGORIES,
   ATTIRE_TYPES,
@@ -34,26 +48,15 @@ import {
   TABLE_TYPES,
   USER_ROLES,
   VENUE_TYPES,
-} from "@/lib/domain/enums";
-import type { Invitation as InvitePreview, Invite, NewInvite } from "@/lib/domain/invites";
-import type { AddedMember, Member, MemberPassword } from "@/lib/domain/members";
-import type { OwnAccount } from "@/lib/domain/own-account";
-import type { StorageOverview, WeddingStorage } from "@/lib/domain/storage";
-import type { OwnWeddingLimit, UsualWeddingLimit } from "@/lib/domain/wedding-limit";
-import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
-import type { Contact } from "@/lib/services/contact";
-import type { CeremonyDetails, EventDetails } from "@/lib/services/event";
-import type { Guest } from "@/lib/services/guest-model";
-import type { Invitation } from "@/lib/services/guests";
-import type { Payment } from "@/lib/services/payments";
-import type { RoomPlan } from "@/lib/services/room";
-import type { TableSummary } from "@/lib/services/tables";
+} from "../domain/enums";
 
 /*
- * What the API answers with, for its OpenAPI definition. Nothing in the app
- * reads these. `satisfies` ties each to the type its service returns, and the
- * tests check every answer they get against them (tests/helpers.ts), where a
- * field that isn't listed fails too.
+ * What the API answers with, for its OpenAPI definition: the `@response` in the
+ * comments of the routes names these. Nothing in the app reads them.
+ * `satisfies` ties each to the type its service returns, and the tests check
+ * every answer they get against them (tests/helpers.ts), where a field that
+ * isn't listed fails too. next-openapi-gen loads this file without knowing the
+ * `@/` alias: only types are imported through it.
  */
 
 const id = z.int();
@@ -76,6 +79,7 @@ export const ok = z.strictObject({ ok: z.literal(true) });
 export const okWithChange = z.strictObject({ ok: z.literal(true), change_id: changeId });
 export const errorAnswer = z.strictObject({ detail: z.string().describe("What went wrong, in English.") });
 export const health = z.strictObject({ ok: z.literal(true), database: z.enum(["sqlite", "postgres"]) });
+export const csvFile = z.string();
 
 // ---------------------------------------------------------------------------
 // Accounts and sign-in
@@ -248,6 +252,8 @@ export const table = z.strictObject({
   occupied: z.int().describe("Seats taken, children included."),
   available_seats: z.int(),
 }) satisfies z.ZodType<TableSummary & Db.TableRow>;
+export const tableAvailable = z.boolean().describe("Whether it has a free seat.");
+export const tableOccupancy = z.int().describe("Seats taken, children included.");
 
 export const roomFeature = z.strictObject({
   id,
@@ -401,6 +407,7 @@ export const exchangeRate = z.strictObject({
   date: day.nullable().describe("The day it was published; null for the fallback."),
   source: z.enum(["BNR", "ECB", "Fallback"]),
 }) satisfies z.ZodType<ExchangeRate>;
+export const foundExchangeRate = exchangeRate.nullable().describe("Null when BNR's rate of that day can't be had.");
 
 // ---------------------------------------------------------------------------
 // The event, its looks and its invitation
@@ -417,12 +424,14 @@ export const eventDetails = z.strictObject({
   city_hall: ceremony,
 }) satisfies z.ZodType<EventDetails>;
 
-export const wearing = {
-  palette: { read: z.strictObject({ palette }), saved: z.strictObject({ palette, change_id: changeId }) },
-  look: { read: z.strictObject({ look }), saved: z.strictObject({ look, change_id: changeId }) },
-  lettering: { read: z.strictObject({ lettering }), saved: z.strictObject({ lettering, change_id: changeId }) },
-  material: { read: z.strictObject({ material }), saved: z.strictObject({ material, change_id: changeId }) },
-};
+export const chosenPalette = z.strictObject({ palette });
+export const savedPalette = z.strictObject({ palette, change_id: changeId });
+export const chosenLook = z.strictObject({ look });
+export const savedLook = z.strictObject({ look, change_id: changeId });
+export const chosenLettering = z.strictObject({ lettering });
+export const savedLettering = z.strictObject({ lettering, change_id: changeId });
+export const chosenMaterial = z.strictObject({ material });
+export const savedMaterial = z.strictObject({ material, change_id: changeId });
 
 const invitationShape = { design: z.enum(INVITATION_DESIGNS).nullable().describe("Null while links open the form directly."), names: text, message: text };
 export const invitationSettings = z.strictObject({ ...invitationShape, suggested_names: text.describe("The bride's and groom's, from the guest list."), event_date: day.nullable() });

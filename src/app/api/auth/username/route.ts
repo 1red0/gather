@@ -5,7 +5,17 @@ import { changeUsername, usernameSchema } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { HttpError, readJson, respond } from "@/lib/http";
 
-/** Changes the signed-in person's own username, view-only members' included. They stay signed in everywhere. */
+/**
+ * Change your own username
+ *
+ * @operationId changeOwnUsername
+ * @tag Own account
+ * @body usernameChangeSchema required
+ * @response 200:username:Done.
+ * @responseSet account,invalid
+ * @add 409:errorAnswer:The username is taken.
+ * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
+ */
 export function PUT(request: Request) {
   return respond(
     async () => {

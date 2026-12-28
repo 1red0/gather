@@ -2,7 +2,17 @@ import { getDb } from "@/lib/db";
 import { parseId, respond, type RouteParams } from "@/lib/http";
 import { ensureRsvpToken } from "@/lib/services/guests";
 
-/** The guest's private RSVP link token (created on first use). */
+/**
+ * Get a guest's RSVP link, made on first use
+ *
+ * @operationId getGuestRsvpLink
+ * @tag RSVP
+ * @path idParams
+ * @header openWeddingHeader
+ * @response 200:rsvpToken:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such guest.
+ */
 export function POST(_request: Request, { params }: RouteParams<"id">) {
   return respond(async () => ensureRsvpToken(await getDb(), parseId((await params).id)));
 }

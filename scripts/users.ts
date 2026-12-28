@@ -32,7 +32,8 @@ import { createDb, migrateToLatest } from "@/lib/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
 import type { ReceiptAccess } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
-import { createUser, deleteUser, listUsers, parseRole, passwordSchema, setMaster, setOwner, setPassword, setReceiptAccess, setRole } from "@/lib/auth/users";
+import { passwordSchema } from "@/lib/auth/schemas";
+import { createUser, deleteUser, listUsers, parseRole, setMaster, setOwner, setPassword, setReceiptAccess, setRole } from "@/lib/auth/users";
 
 function usage(): never {
   console.error(

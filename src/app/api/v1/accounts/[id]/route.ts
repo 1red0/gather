@@ -4,7 +4,21 @@ import { accountUpdateSchema } from "@/lib/domain/schemas";
 import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
 import { changeAccountEmail, changeWeddingLimit, deleteAccount, setBlocked } from "@/lib/services/accounts";
 
-/** Changes an account's email or how many weddings it may own, or blocks or unblocks it. */
+/**
+ * Change an account's email or limit of weddings, or block it
+ *
+ * One of them at a time.
+ *
+ * @operationId updateAccount
+ * @tag Accounts
+ * @path idParams
+ * @body accountUpdateSchema required
+ * @response 200:account:Done.
+ * @responseSet account,invalid
+ * @add 403:errorAnswer:Only for the master account.
+ * @add 404:errorAnswer:No such account.
+ * @add 409:errorAnswer:Another account has the email; or Google is linked; or it is the master account.
+ */
 export function PATCH(request: Request, { params }: RouteParams<"id">) {
   return respond(
     async () => {
@@ -19,6 +33,20 @@ export function PATCH(request: Request, { params }: RouteParams<"id">) {
   );
 }
 
+/**
+ * Delete an account
+ *
+ * Its weddings stay.
+ *
+ * @operationId deleteAccount
+ * @tag Accounts
+ * @path idParams
+ * @response 200:ok:Done.
+ * @responseSet account,invalid
+ * @add 403:errorAnswer:Only for the master account.
+ * @add 404:errorAnswer:No such account.
+ * @add 409:errorAnswer:It is your own account.
+ */
 export function DELETE(_request: Request, { params }: RouteParams<"id">) {
   return respond(async () => deleteAccount(await getDb(), parseId((await params).id)), { anyWedding: true });
 }
