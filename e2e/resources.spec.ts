@@ -157,6 +157,31 @@ test("a list sorts by one column at a time", async ({ page, request }, testInfo)
   }
 });
 
+test("an expense in the Other category can't be saved without details", async ({ page }, testInfo) => {
+  const { phrases } = resource("other-expenses");
+  await page.goto("/other-expenses");
+  const add = page.getByRole("dialog", { name: phrases.add });
+  await openDialog(page.getByRole("button", { name: phrases.add }), add);
+  const category = add.getByLabel(new RegExp(`^${ro("Category")} \\*`));
+  const details = add.getByLabel(new RegExp(`^${ro("Details")}`));
+  const save = add.getByRole("button", { name: ro("Save details") });
+
+  await expect(category).toHaveValue("other");
+  await save.click();
+  await expect(add.getByRole("alert")).toHaveText(ro("Fill in the fields marked in red."));
+  await expect(details).toHaveAttribute("aria-invalid", "true");
+
+  // A category that says what it is asks for nothing more, and the red goes away.
+  await category.selectOption("rings");
+  await expect(details).not.toHaveAttribute("required");
+  await expect(add.locator(".is-invalid")).toHaveCount(0);
+
+  await category.selectOption("other");
+  await details.fill(uniqueName(testInfo, "Artificii"));
+  await save.click();
+  await expect(add).toBeHidden();
+});
+
 test("an item keeps the exchange rate of a chosen day, and the rest can follow today's", async ({ page }, testInfo) => {
   const marker = uniqueName(testInfo, "Curs");
   // BNR can't be asked from a test: the form shows this rate, the server stores none.
