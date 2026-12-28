@@ -10,10 +10,12 @@ export const LOOK_NAMES: Record<Look, string> = {
   plain: "Plain",
 };
 
-/** What titles can be written in, likewise. */
+/** How much of the app can be in calligraphic letters, likewise. */
 export const LETTERING_NAMES: Record<Lettering, string> = {
   simple: "Simple letters",
-  script: "Calligraphic letters",
+  script: "Calligraphic titles",
+  "script-more": "More calligraphic text",
+  "script-all": "All text calligraphic",
 };
 
 /** What the pages can look made of, likewise. */

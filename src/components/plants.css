@@ -89,7 +89,7 @@
 .answer-wreath { width: 184px; height: 184px; margin: 0 auto 14px; }
 .answer-wreath circle { fill: none; stroke: var(--line-strong); stroke-width: 1.3; stroke-dasharray: 3 4; }
 .answer-wreath p { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; margin: 0; }
-.answer-wreath strong { color: var(--ink); font: 34px/1.1 var(--display); font-variant-numeric: tabular-nums; }
+.answer-wreath strong { color: var(--ink); font: 34px/1.1 var(--figures); font-variant-numeric: tabular-nums; }
 .answer-wreath p span { color: var(--muted); font-size: 12px; font-weight: 600; }
 
 /* Growing numbers: sprigs on the cards, flowers on the sign-in card */
@@ -151,14 +151,18 @@
   :root[data-material="watercolour"] :is(.metric-card, .insight-panel:not(.expense-total-panel), .seat-table, .list-frame, .unseated-panel, .wedding-card, .room-plan, .history-list, .login-card) { background: var(--painted), var(--surface); }
 }
 
-/* Titles in calligraphic letters, picked apart from the look (data-lettering) */
+/*
+ * Calligraphic letters, picked apart from the look (data-lettering): "script" on
+ * the titles, "script-more" on the headings, names and lines under titles too,
+ * "script-all" on everything. The last two are in lettering.css.
+ */
 @font-face { font-family: "Gather Script"; src: url("./invitation-art/pinyon-script.woff2") format("woff2"); font-display: swap; }
-:root[data-lettering="script"] :is(.page-heading h1, .login-card h1, .empty-state h2) { padding: 0 .1em; color: var(--plum); font-family: "Gather Script", cursive; font-size: 58px; line-height: 1.1; letter-spacing: 0; }
-:root[data-lettering="script"] .empty-state h2 { font-size: 46px; }
-:root[data-lettering="script"] .page-heading .page-title { padding-left: 0; }
-:root[data-lettering="script"] .page-title .nav-icon { --size: .6em; color: inherit; }
-:root[data-lettering="script"] :is(.page-heading, .panel-heading, .login-card) .eyebrow { display: none; }
-:root[data-lettering="script"] :is(.panel-heading h2, .metric-card strong) { color: var(--plum); }
+:root[data-lettering^="script"] :is(.page-heading h1, .login-card h1, .empty-state h2) { padding: 0 .1em; color: var(--plum); font-family: "Gather Script", cursive; font-size: 58px; line-height: 1.1; letter-spacing: 0; }
+:root[data-lettering^="script"] .empty-state h2 { font-size: 46px; }
+:root[data-lettering^="script"] .page-heading .page-title { padding-left: 0; }
+:root[data-lettering^="script"] .page-title .nav-icon { --size: .6em; color: inherit; }
+:root[data-lettering^="script"] :is(.page-heading, .panel-heading, .login-card) .eyebrow { display: none; }
+:root[data-lettering^="script"] :is(.panel-heading h2, .metric-card strong) { color: var(--plum); }
 
 /* Save the Date: the flowers of the couple's own card */
 :root[data-look="save-the-date"] .login-page:has(.login-card) { position: relative; overflow: clip; }
@@ -185,8 +189,8 @@
   .number-sprig.plant { top: 10px; right: 6px; scale: .85; transform-origin: 100% 0; }
   .number-flower.plant { top: 8px; right: 8px; scale: .85; }
   .number-leaf { top: 10px; right: 10px; }
-  :root[data-lettering="script"] :is(.page-heading h1, .login-card h1) { font-size: 46px; }
-  :root[data-lettering="script"] .empty-state h2 { font-size: 40px; }
+  :root[data-lettering^="script"] :is(.page-heading h1, .login-card h1) { font-size: 46px; }
+  :root[data-lettering^="script"] .empty-state h2 { font-size: 40px; }
   .card-corner.is-foot { left: -22px; scale: .8; transform-origin: 0 100%; }
   /* Clear of the link under the card */
   .card-corner.is-foot > :nth-child(3) { display: none; }
@@ -194,7 +198,7 @@
 
 @media (max-width: 380px) {
   /* Long titles come close to the flowers. */
-  :root[data-lettering="script"] .page-heading h1 { font-size: 40px; }
+  :root[data-lettering^="script"] .page-heading h1 { font-size: 40px; }
   .page-flowers.art-narrow > :is(.bloom-heart, .bloom-4, .bloom-9) { display: none; }
   /* The switches need the card's whole width: under fewer flowers. */
   :root[data-look="save-the-date"] .card-switches { margin-top: 28px; margin-right: -12px; }
@@ -207,8 +211,14 @@
 .look-preview > .answer-wreath { margin: -46px; scale: .5; }
 .look-preview.is-vine-numbers > .empty-art { margin: -14px -40px -18px; scale: .58; }
 .look-preview.is-vine-numbers > .seat-stem { width: 124px; }
-.lettering-script { color: var(--plum); font: 40px/1.1 "Gather Script", cursive; }
-.lettering-simple { color: var(--ink); font: 30px/1.1 var(--display); }
+.look-preview[class*="lettering-"] { height: auto; min-height: 124px; gap: 6px; padding: 10px 6px; color: var(--ink); text-align: center; font: 400 14px/1.3 var(--plain-body); -webkit-text-stroke: 0; }
+.look-preview[class*="lettering-"] > b { font: 400 28px/1.1 var(--plain-display); }
+.look-preview[class*="lettering-"] > i { font: 400 18px/1.2 var(--plain-display); }
+.look-preview[class*="lettering-script"] > b { color: var(--plum); font: 400 38px/1.1 "Gather Script", cursive; }
+.look-preview:is(.lettering-script-more, .lettering-script-all) > i { color: var(--plum); font-family: "Gather Script Text", cursive; }
+.look-preview.lettering-script-all > span { font-family: "Gather Script Text", cursive; }
+:root .look-preview[class*="lettering-"] > * { -webkit-text-stroke-width: 0 !important; }
+:root .look-preview.lettering-script-all > span { -webkit-text-stroke-width: .3px !important; }
 .material-card { width: 104px; display: grid; gap: 8px; padding: 14px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 75%, transparent); box-shadow: var(--shadow); }
 .material-card > span { height: 6px; border-radius: 6px; background: var(--leaf); }
 .material-card > span:last-child { width: 62%; background: var(--line-dark); }

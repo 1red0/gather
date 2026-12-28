@@ -179,7 +179,7 @@ export async function getLettering(db: Executor): Promise<Lettering> {
 }
 
 export async function saveLettering(db: DB, lettering: Lettering): Promise<{ lettering: Lettering; change_id: number | null }> {
-  const change_id = await db.transaction().execute((trx) => changeRow(trx, { lettering }, `Changed the title lettering to ${lettering}`));
+  const change_id = await db.transaction().execute((trx) => changeRow(trx, { lettering }, `Changed the app's lettering to ${lettering}`));
   return { lettering, change_id };
 }
 

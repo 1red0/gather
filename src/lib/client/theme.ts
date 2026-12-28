@@ -11,12 +11,12 @@
  *
  * The colours (data-palette) and the look, i.e. the plants the app is
  * decorated with (data-look), are the wedding's, saved on the server. So is
- * what titles are written in (data-lettering) and what the pages look made of
+ * how much is in calligraphic letters (data-lettering) and what the pages look made of
  * (data-material), with any look. Cookies keep the last ones seen, so the
  * script can show them before the first paint; the look's holds all three:
  * "vine", or "vine.script.watercolour" when the others were picked too.
  */
-import { DEFAULT_LOOK, LOOKS, PALETTES, type Lettering, type Look, type Material, type Palette } from "@/lib/domain/enums";
+import { DEFAULT_LOOK, LETTERINGS, LOOKS, PALETTES, type Lettering, type Look, type Material, type Palette } from "@/lib/domain/enums";
 import { THEME_COLORS } from "@/lib/palette";
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -73,9 +73,9 @@ export function showLook(look: Look): void {
 const pickedWithLook = (choice: Lettering | Material) =>
   typeof document !== "undefined" && !!savedCookie(document.cookie, LOOK_COOKIE)?.split(".").includes(choice);
 
-/** What this browser writes titles in; simple until another is known. */
+/** How much this browser writes in calligraphic letters; nothing until another is known. */
 export function shownLettering(): Lettering {
-  return pickedWithLook("script") ? "script" : "simple";
+  return LETTERINGS.find(pickedWithLook) ?? "simple";
 }
 
 /** Shows the wedding's lettering at once and remembers it for the next page load. */
@@ -95,7 +95,7 @@ export function showMaterial(material: Material): void {
 
 /** The defaults are left out, so the cookie of a wedding without them stays as it was. */
 const saveLook = (look: Look, lettering: Lettering, material: Material) =>
-  saveCookie(LOOK_COOKIE, [look, ...(lettering === "script" ? [lettering] : []), ...(material === "watercolour" ? [material] : [])].join("."));
+  saveCookie(LOOK_COOKIE, [look, ...(lettering === "simple" ? [] : [lettering]), ...(material === "watercolour" ? [material] : [])].join("."));
 
 /** All at once, for the wedding somebody just signed in to or opened. Somebody new has none yet and sees the defaults. */
 export function showAppearance(palette: Palette = "green", look: Look = DEFAULT_LOOK, lettering: Lettering = "simple", material: Material = "smooth"): void {
@@ -126,13 +126,13 @@ export const THEME_SCRIPT = `(function () {
   function apply() {
     var saved = document.cookie.match(${cookiePattern(THEME_COOKIE, ["light", "dark"])});
     var picked = document.cookie.match(${cookiePattern(PALETTE_COOKIE, PALETTES)});
-    var look = document.cookie.match(${cookiePattern(LOOK_COOKIE, LOOKS, String.raw`(\.script)?(\.watercolour)?`)});
+    var look = document.cookie.match(${cookiePattern(LOOK_COOKIE, LOOKS, String.raw`(?:\.(${LETTERINGS.slice(1).join("|")}))?(\.watercolour)?`)});
     var theme = (saved ? saved[1] === "dark" : device.matches) ? "dark" : "light";
     var palette = picked ? picked[1] : "green";
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.palette = palette;
     document.documentElement.dataset.look = look ? look[1] : "${DEFAULT_LOOK}";
-    document.documentElement.dataset.lettering = look && look[2] ? "script" : "simple";
+    document.documentElement.dataset.lettering = look && look[2] || "simple";
     document.documentElement.dataset.material = look && look[3] ? "watercolour" : "smooth";
     bars.content = colors[palette][theme];
   }

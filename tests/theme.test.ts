@@ -109,10 +109,15 @@ describe("the theme on the page", () => {
     expect([page.look(), page.lettering(), shownLettering()]).toEqual(["save-the-date", "script", "script"]);
     showLook("leaves");
     expect([page.look(), page.lettering()]).toEqual(["leaves", "script"]);
+    for (const more of ["script-more", "script-all"] as const) {
+      showLettering(more);
+      expect([page.look(), page.lettering(), shownLettering()]).toEqual(["leaves", more, more]);
+    }
     showLettering("simple");
     expect([page.look(), page.lettering()]).toEqual(["leaves", "simple"]);
     // The next page load has it before the first paint.
     expect(browser("gather.lang=en; gather.look=vine.script; gather.palette=red", false).lettering()).toBe("script");
+    expect(browser("gather.look=vine.script-all.watercolour", false).lettering()).toBe("script-all");
     showAppearance("red", "vine");
     expect(shownLettering()).toBe("simple");
   });
