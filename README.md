@@ -397,6 +397,7 @@ pnpm dev
 | `ATTACHMENTS_MAX_TOTAL_MB` | `900` | New files are refused above this total, to stay inside Vercel Blob's free 1 GB. Used until the master account sets a total in the app. |
 | `SUPPORT_EMAIL` | not set | The address that a wedding's admins, and anyone whose upload doesn't fit or who is at their limit of weddings, are told to write to for more. Without it they are told to ask whoever runs the app. The public [privacy notice](#privacy-notice) shows it too. Used until the master account sets an email in Settings. |
 | `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` | not set | The app's client at Google, for [signing in with Google](#sign-in-with-google). Without both, nothing about Google shows. Set them before the build: the sign-in pages are prerendered. |
+| `GOOGLE_SITE_VERIFICATION` | not set | The code Google Search Console gives to prove whose site this is (see [Search engines and link previews](#search-engines-and-link-previews)). Set it before the build: pages are prerendered. |
 | `GRAFANA_OTLP_ENDPOINT`, `GRAFANA_OTLP_USER` and `GRAFANA_OTLP_TOKEN` | not set | Where to send [monitoring data](#monitoring): the OTLP address of a Grafana Cloud stack, its id, and a token that may write logs and traces. Without all three, the server sends nothing. |
 | `GRAFANA_FARO_URL` | not set | Where to send what happens in people's browsers (see [Monitoring](#monitoring)): the address of the app in Grafana's Frontend Observability. Without it, pages report nothing. Set it before the build: pages are prerendered. |
 
@@ -524,6 +525,23 @@ Preview deployments use the same `DATABASE_URL` as production unless you give
 them their own (Neon can create a database branch for each preview). They don't
 apply migrations, so a PR can't change the live database before its release;
 until then, the pages of such a preview that need the new tables show an error.
+
+## Search engines and link previews
+
+Search engines may list the sign-in and sign-up pages (`/sitemap.xml`); everything
+else is behind sign-in. RSVP and invite links, the API and the privacy notice say
+`noindex`. RSVP and invite links are left out of `/robots.txt` on purpose: a page
+that search engines may not open can't tell them to leave it out.
+
+A link sent in WhatsApp or Messenger shows a picture and a line of text: the app's,
+or, for an RSVP link, an invitation. Neither has a name in it. Both, and the
+addresses given to search engines, are in `src/lib/site.ts`; they use the project's
+production domain on Vercel, so a custom domain needs no change in the code.
+
+To see how the site does in Google, add its address in
+[Search Console](https://search.google.com/search-console) as a URL prefix, choose
+**HTML tag**, put the tag's `content` in `GOOGLE_SITE_VERIFICATION`, deploy to
+production, press **Verify**, then submit `sitemap.xml` under **Sitemaps**.
 
 ## Monitoring
 

@@ -1,9 +1,11 @@
-import type { Metadata } from "next";
-
 import { LoginForm } from "@/components/LoginForm";
 import { googleEnabled } from "@/lib/auth/google";
+import { searchablePage } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Autentificare | Gather" };
+export const metadata = searchablePage("/login", {
+  title: "Autentificare | Gather, planificator de nuntă",
+  description: "Planifică-ți nunta într-un singur loc: invitați și răspunsuri online, așezarea la mese, furnizori, buget în lei sau euro și lucrurile de făcut.",
+});
 
 export default function LoginPage() {
   return <LoginForm google={googleEnabled()} />;
