@@ -31,7 +31,7 @@ export interface ExpenseReport {
   rows: ExpenseRow[];
   categories: Array<{ name: string; amount: number }>;
   total: number;
-  /** Every venue, restaurant first, then City Hall and church. */
+  /** The venues that count, one of each type: restaurant first, then City Hall and church. */
   venues: VenueCost[];
   /** Guests who replied yes: the restaurant's menus and drinks are for them. */
   confirmedCount: number;
@@ -74,7 +74,8 @@ export function teamMenuTotals(data: PlannerData) {
 }
 
 export type VenueType = "restaurant" | "church" | "city_hall";
-const VENUE_ORDER: VenueType[] = ["restaurant", "city_hall", "church"];
+/** The order venues are listed in, by type. */
+export const VENUE_ORDER: VenueType[] = ["restaurant", "city_hall", "church"];
 export const venueType = (venue: ApiRecord): VenueType => (VENUE_ORDER.includes(venue.venue_type) ? venue.venue_type : "restaurant");
 
 const photoVideoLabel = (type: string) => choiceLabel("photo_video_type", type);
@@ -112,6 +113,11 @@ const decorations = (data: PlannerData) =>
   );
 
 export const EXPENSE_CATEGORIES = ["Venue", "Attire", "Decor", "Entertainment", "Photo + video", "Other"] as const;
+
+/** What was handed over for an item (in RON, see recordInRon). */
+export const paidShown = (record: ApiRecord) => Number(record.paid_shown ?? record.amount_paid ?? 0);
+/** Venues that aren't the one picked for their type, but were paid something. */
+const paidOptions = (data: PlannerData) => data.venues.filter((venue) => venue.is_option && paidShown(venue) > 0);
 
 /** A church's or City Hall's fees, one by one. */
 export const venueFees = (venue: ApiRecord): Array<{ name: string; amount: number }> =>
@@ -174,7 +180,8 @@ export function drinksDifference({ difference }: DrinksPrice, formatMoney: (valu
 
 /**
  * Estimates the wedding's known costs. Item prices are taken as listed
- * (decor multiplies by quantity). Every venue is added by its type: the
+ * (decor multiplies by quantity). One venue of each type is added (the others are
+ * options, see venue-choice.ts; only what was already paid to them counts): the
  * restaurant charges menus and drinks for every guest who replied yes (or the
  * final drinks bill, once entered), the church and City Hall the fees listed on them. Other expenses are added as listed.
  */
@@ -214,7 +221,7 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   const menuCount = menuCounts(confirmed);
   const childrenLabel = (count: number) => tn(count, "{n} child", "{n} children");
   const guestsLabel = (count: number) => tn(count, "{n} guest", "{n} guests");
-  const venues = [...data.venues].sort(
+  const venues = data.venues.filter((venue) => !venue.is_option).sort(
     (left, right) => VENUE_ORDER.indexOf(venueType(left)) - VENUE_ORDER.indexOf(venueType(right)) || left.id - right.id,
   );
   // Vendor teams eat at the (first) restaurant, on its bill.
@@ -278,6 +285,8 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
       );
     }
   }
+  // Money already paid to a venue that isn't the one picked is spent all the same.
+  for (const venue of paidOptions(data)) add("Venue", venue.name, t("Paid to a venue that isn't picked"), paidShown(venue));
   // No restaurant yet: the team menus are listed, not priced.
   if (!teamRestaurant) {
     for (const team of teams) add("Venue", t("{vendor} team menus", { vendor: team.item }), t("No restaurant yet"), null);
@@ -373,7 +382,7 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
       category,
       item,
       cost,
-      paid: Number(record.paid_shown ?? covered),
+      paid: paidShown(record),
       remaining: left,
       due_date: record.due_date ?? null,
       rates: chosenRates(record),
@@ -383,6 +392,11 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
   const price = (value: unknown) => (value == null ? null : Number(value));
 
   for (const { venue, type, cost } of report.venues) add("venues", venue, "Venue", venue.name, cost, type === "restaurant");
+  // What was paid is all they cost: nothing more is owed to a venue that isn't picked.
+  for (const venue of paidOptions(data)) {
+    const paid = paidShown(venue);
+    lines.push({ resource: "venues", id: venue.id, category: "Venue", subcategory: t("Not picked"), item: venue.name, cost: paid, paid, remaining: 0, due_date: null, rates: [], status: "paid" });
+  }
   for (const item of data.attires) {
     add("attires", item, "Attire", attireLabel(item), price(item.price));
     lines[lines.length - 1].subcategory = attireSubcategory(item);
@@ -411,13 +425,16 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
 /** What a restaurant's cost depends on besides its own prices: who comes, and the vendor teams it feeds. */
 export type VenueParty = Pick<PlannerData, "guests" | "entertainments" | "photo-videos">;
 
+/** The planner's data with only one page's records (and who the restaurant feeds) in it. */
+export const pageData = (resource: ResourceKey, records: ApiRecord[], party?: VenueParty): PlannerData => ({
+  guests: [], tables: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [], "other-expenses": [], tasks: [],
+  ...party,
+  [resource]: records,
+});
+
 /** The payments of one page's records (in RON, see recordInRon), by record id, worked out as on the budget page. */
 export function paymentLinesFor(resource: ResourceKey, records: ApiRecord[], party?: VenueParty): Map<number, PaymentLine> {
-  const data: PlannerData = {
-    guests: [], tables: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [], "other-expenses": [], tasks: [],
-    ...party,
-    [resource]: records,
-  };
+  const data = pageData(resource, records, party);
   const { lines } = buildPaymentReport(data, buildExpenseReport(data, String));
   return new Map(lines.filter((line) => line.resource === resource).map((line) => [line.id, line]));
 }

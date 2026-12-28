@@ -216,7 +216,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
       <section className="insight-panel cost-overview">
         <div className="panel-heading">
           <div>
-            <p className="eyebrow">{t("ALL VENUES INCLUDED")}</p>
+            <p className="eyebrow">{t("ONE VENUE OF EACH TYPE")}</p>
             <PanelTitle icon="expenses">{t("Estimated expenses")}</PanelTitle>
           </div>
           <PlannerLink href="/expenses">{t("Open report")}</PlannerLink>
@@ -224,7 +224,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
         <div className="cost-overview-grid">
           <div className="cost-total">
             <strong>{formatMoney(report.total)}</strong>
-            <span>{t("Known costs, including every venue")}</span>
+            <span>{t("Known costs, including the venues")}</span>
             <BudgetLine total={report.total} />
             <small>
               {report.venues.length

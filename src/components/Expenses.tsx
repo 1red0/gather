@@ -10,6 +10,7 @@ import { choiceLabel, paidTableOf, type ResourceKey } from "@/lib/client/resourc
 import { describePeople } from "@/lib/client/seating";
 import { sortItems } from "@/lib/client/sort";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
+import { compareVenues, type PickedVenues } from "@/lib/client/venue-choice";
 import { compareWithBudget } from "@/lib/client/wedding-budget";
 import { FALLBACK_RATE, type Currency } from "@/lib/domain/currency";
 import type { WeddingBudget } from "@/lib/domain/schemas";
@@ -27,6 +28,7 @@ import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
 import { PageTitle, PanelTitle } from "./PageTitle";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
+import { VenueComparisonPanel } from "./VenueComparison";
 import { useWeddingBudget, WeddingBudgetPanel } from "./WeddingBudget";
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
@@ -48,7 +50,7 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
       const figuresIn = (shown: Currency) => {
         const priced = dataInRon(data, exchangeRate.rate, shown);
         const report = buildExpenseReport(priced, formatMoney);
-        return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report), budget: budget && compareWithBudget(budget, report.total, exchangeRate.rate) };
+        return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report), venues: compareVenues(priced), budget: budget && compareWithBudget(budget, report.total, exchangeRate.rate) };
       };
       await downloadExpensesPdf({
         ...figuresIn(currency),
@@ -77,7 +79,12 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
   );
 }
 
-function ExpensesContent({ data, budget }: { data: PlannerData; budget: ReturnType<typeof useWeddingBudget> }) {
+function ExpensesContent({ data, picked, onPicked, budget }: {
+  data: PlannerData;
+  picked: PickedVenues;
+  onPicked: () => void;
+  budget: ReturnType<typeof useWeddingBudget>;
+}) {
   const { currency, formatMoney, exchangeRate } = usePlanner();
   const { files } = useAttachments();
   const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate, currency);
@@ -129,7 +136,7 @@ function ExpensesContent({ data, budget }: { data: PlannerData; budget: ReturnTy
       </div>
 
       <p className="calculation-note">
-        {t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.", {
+        {t("One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.", {
           n: report.guestCount,
           people: describePeople({ adults: report.confirmedCount, children: report.childrenCount, total: report.guestCount }),
         })}
@@ -143,6 +150,12 @@ function ExpensesContent({ data, budget }: { data: PlannerData; budget: ReturnTy
       </p>
 
       <WeddingBudgetPanel {...budget} total={report.total} />
+      <VenueComparisonPanel
+        comparisons={compareVenues(priced)}
+        picked={picked}
+        compare={(total) => budget.budget && compareWithBudget(budget.budget, total, exchangeRate?.rate ?? FALLBACK_RATE.rate)}
+        onPicked={onPicked}
+      />
 
       <div className="metric-grid money-grid">
         <article className="metric-card metric-green">
@@ -317,7 +330,7 @@ function ExpensesContent({ data, budget }: { data: PlannerData; budget: ReturnTy
 }
 
 export function Expenses() {
-  const { data, error } = usePlannerData();
+  const { data, picked, error, reload } = usePlannerData();
   const { exchangeRate } = usePlanner();
   const budget = useWeddingBudget();
   const ready = data && readyToPrice(data, exchangeRate) && budget.settled && (exchangeRate || budget.budget?.currency !== "EUR");
@@ -332,7 +345,7 @@ export function Expenses() {
         <ExportPdfButton data={budget.settled ? data : null} budget={budget.budget} />
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : ready ? <ExpensesContent data={data} budget={budget} /> : <Loading variant="cards" rows={4} />}
+        {error ? <div className="report-error">{error}</div> : ready && picked ? <ExpensesContent data={data} picked={picked} onPicked={reload} budget={budget} /> : <Loading variant="cards" rows={4} />}
       </div>
     </section>
   );
