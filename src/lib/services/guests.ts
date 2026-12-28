@@ -13,8 +13,10 @@ import {
   CEREMONIES,
   childMenusFor,
   isCoupleType,
+  MAX_CHILDREN,
   oppositeCoupleType,
   requiresConfirmedRsvp,
+  tooManyChildren,
   type GuestSide,
   type Ceremony,
   type CeremonyAnswer,
@@ -59,7 +61,8 @@ export type { Guest } from "./guest-model";
  *   them (`children_count`), and each takes a seat at that guest's table and
  *   has a menu (`children_menus`: the children's menu, standard or
  *   vegetarian). Every invitation may bring children; the guests say how
- *   many and what they eat.
+ *   many and what they eat. A guest and their plus-one bring at most
+ *   MAX_CHILDREN together.
  * - A pair gives one gift, recorded on the guest who brings the plus-one.
  *   Linking moves the plus-one's amount onto that guest (added to theirs);
  *   while linked the plus-one has none. Once unlinked, each can have one.
@@ -160,6 +163,11 @@ export function changedChildMenus(current: readonly ChildMenu[], count?: number,
     return menus;
   }
   return count === undefined ? undefined : childMenusFor(count, current);
+}
+
+/** Refuses more children than a guest and their plus-one may bring together; none is ever dropped to make them fit. */
+function ensureChildrenFit(total: number): void {
+  if (total > MAX_CHILDREN) throw new HttpError(422, tooManyChildren(total));
 }
 
 const childrenValues = (menus: ChildMenu[]) => ({ children_count: menus.length, children_menus: menus });
@@ -467,6 +475,8 @@ export async function assignGuestPartner(db: DB, guestId: number, assignment: Gu
       throw new HttpError(422, COUPLE_PAIR_ONLY);
     }
 
+    ensureChildrenFit(guest.children_count + partner.children_count);
+
     linkGuestRecords(guest, partner, weddingPartyTableId);
     await saveGuest(trx, guest);
     await saveGuest(trx, partner);
@@ -632,6 +642,11 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     if (update.attends_church !== undefined) guest.attends_church = update.attends_church;
     if (update.attends_city_hall !== undefined) guest.attends_city_hall = update.attends_city_hall;
     const children = changedChildMenus(guest.children_menus, update.children_count, update.children_menus);
+    // Only more children are refused: a pair entered before the limit was shared can still be saved or lowered.
+    if (children && children.length > guest.children_count) {
+      const companion = await findLinkedGuest(trx, guest);
+      ensureChildrenFit(children.length + (companion?.children_count ?? 0));
+    }
     if (children) Object.assign(guest, childrenValues(children));
     if (has("notes")) guest.notes = update.notes ?? null;
     guest.guest_type = targetType;
@@ -1087,6 +1102,8 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     // The children are counted once, on the first guest who comes (the holder when they do).
     const answeredChildren = coming.length ? changedChildMenus(invitation.children_menus, response.children, response.children_menus) : [];
     const children = answeredChildren ?? invitation.children_menus;
+    // Two who answered apart and come together again may have too many between them.
+    ensureChildrenFit(children.length);
     await trx.updateTable("guests").set({ children_count: 0, children_menus: null }).where("id", "in", ids).execute();
     if (coming.length && children.length) {
       await trx

@@ -1521,6 +1521,9 @@ export const ro: Record<string, string> = {
   "Children don't get drinks.": "Copiii nu primesc băuturi.",
   "standard menu": "meniu standard",
   "vegetarian menu": "meniu vegetarian",
+  "That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first.":
+    "Numărul de copii ar ajunge la {1}, iar un invitat și însoțitorul lui pot veni împreună cu cel mult {2}. Numărul trebuie micșorat mai întâi.",
+  "At most {max} children for the two of them, and {name} already brings {n}.": "Cel mult {max} copii pentru amândoi, iar la {name} sunt deja trecuți {n}.",
   "Give one menu for each child": "Alegeți câte un meniu pentru fiecare copil",
   "Children coming": "Copii care vin",
   "Named on the RSVP link": "Adăugat prin link",

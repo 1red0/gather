@@ -7,6 +7,7 @@ import { assignGuestPartner, removeGuestPartner } from "@/lib/services/guests";
  * Give a guest a plus-one
  *
  * Either another guest (`partner_guest_id`) or someone new (`new_partner`).
+ * The two bring at most 10 children together.
  *
  * @operationId setGuestPartner
  * @tag Guests

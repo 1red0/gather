@@ -71,6 +71,57 @@ describe("children", () => {
     expect((await patchGuest(ana.id, { name: "Ana Popescu" })).body).toMatchObject({ children_count: 2 });
   });
 
+  const tooMany = (total: number) => ({
+    status: 422,
+    body: { detail: `That makes ${total} children, and a guest and their plus-one can bring at most 10 together. Lower the number of children first.` },
+  });
+  const pair = (id: number, partnerId: number) => call("partner", "PATCH", { params: { id: String(id) }, body: { partner_guest_id: partnerId } });
+
+  it("are at most 10 for a couple together, whichever of the two they are entered on", async () => {
+    const dan = await addGuest({ name: "Dan Ion", children_count: 6, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const ioanaId = dan.partner_id as number;
+
+    expect(await patchGuest(ioanaId, { children_count: 5 })).toMatchObject(tooMany(11));
+    expect((await patchGuest(ioanaId, { children_count: 4 })).status).toBe(200);
+    expect(await patchGuest(dan.id, { children_menus: Array(7).fill("child") })).toMatchObject(tooMany(11));
+    // Saving the same count again, with another change, is fine.
+    expect((await patchGuest(dan.id, { name: "Dan Ionescu", children_count: 6 })).status).toBe(200);
+  });
+
+  it("keep two guests with 10 each from being linked until there are 10 in all", async () => {
+    const ana = await addGuest({ name: "Ana Pop", children_count: 10 });
+    const radu = await addGuest({ name: "Radu Mic", children_count: 10 });
+    expect(await pair(ana.id, radu.id)).toMatchObject(tooMany(20));
+    // Nothing changed: no child is dropped to make them fit.
+    expect(await getGuest(ana.id)).toMatchObject({ partner_id: null, children_count: 10 });
+    expect(await getGuest(radu.id)).toMatchObject({ partner_id: null, children_count: 10 });
+
+    await patchGuest(radu.id, { children_count: 0 });
+    expect((await pair(ana.id, radu.id)).body).toMatchObject({ partner_id: radu.id, children_count: 10 });
+  });
+
+  it("are not added up past 10 when two who answered apart come together again", async () => {
+    const dan = await addGuest({ name: "Dan Ion", plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const ioanaId = dan.partner_id as number;
+    const token = await linkFor(dan.id);
+    await answer(token, { status: "yes", coming: [dan.id], children: 10 });
+    await patchGuest(ioanaId, { children_count: 10 });
+    expect(await answer(token, { status: "yes", coming: [dan.id, ioanaId] })).toMatchObject(tooMany(20));
+    expect(await getGuest(dan.id)).toMatchObject({ partner_id: null, children_count: 10 });
+    expect((await answer(token, { status: "yes", coming: [dan.id, ioanaId], children: 3 })).body).toMatchObject({ children_count: 3 });
+  });
+
+  it("of a couple with more than 10 from before the limit was shared can still be lowered", async () => {
+    const { getDb } = await import("@/lib/db");
+    const { acrossEvents } = await import("@/lib/db/event-scope");
+    const dan = await addGuest({ name: "Dan Ion", children_count: 8, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const ioanaId = dan.partner_id as number;
+    await acrossEvents(await getDb()).updateTable("guests").set({ children_count: 8 }).where("id", "=", ioanaId).execute();
+    expect((await patchGuest(dan.id, { name: "Dan Ionescu", children_count: 8 })).status).toBe(200);
+    expect((await patchGuest(dan.id, { children_count: 7 })).status).toBe(200);
+    expect((await patchGuest(dan.id, { children_count: 8 })).status).toBe(422);
+  });
+
   it("take seats at their guest's table", async () => {
     const table = (await call("tables", "POST", { body: { table_type: "guests", capacity: 8 } })).body as Rec;
     await addGuest({ name: "Ana Pop", table_id: table.id, children_count: 3 });

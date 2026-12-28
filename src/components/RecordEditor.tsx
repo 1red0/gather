@@ -16,8 +16,9 @@ import {
   type FieldConfig,
   type ResourceConfig,
 } from "@/lib/client/resources";
-import { tableTitle } from "@/lib/client/seating";
+import { childrenOf, tableTitle } from "@/lib/client/seating";
 import type { Attachment } from "@/lib/domain/attachments";
+import { MAX_CHILDREN, tooManyChildren } from "@/lib/domain/enums";
 import { hasPrice } from "@/lib/domain/price";
 import { t, tServer } from "@/lib/i18n";
 
@@ -299,6 +300,9 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
   const giftHolder = isGuests && record && partner && !isCouple(record.guest_type) && record.partner_id == null ? partner : undefined;
   const pairingNow = editing && isGuests && !partner && ((partnerMode === "existing" && Boolean(partnerGuestId)) || (partnerMode === "new" && Boolean(String(newPartner.name ?? "").trim())));
   const pickedPartner = partnerMode === "existing" && partnerGuestId ? records.find((item) => String(item.id) === partnerGuestId) : undefined;
+  // The children limit is for the two of them together.
+  const companion = partner ?? pickedPartner;
+  const companionChildren = companion ? childrenOf(companion) : 0;
 
   // ---- Derived table rules ------------------------------------------------
   const tableTypeChoices = choices("table_type").filter(([value]) => {
@@ -439,9 +443,11 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
       if (pairingNow) {
         // Pairing adds the plus-one's gift to this guest's: save a changed amount first, then leave it alone.
         const gift = payload.gift_amount ?? null;
-        if (gift !== (record.gift_amount == null ? null : Number(record.gift_amount))) {
-          await api(`${config.endpoint}/${record.id}`, { method: "PATCH", body: { gift_amount: gift } });
-        }
+        const first: Record<string, unknown> = {};
+        if (gift !== (record.gift_amount == null ? null : Number(record.gift_amount))) first.gift_amount = gift;
+        // Fewer children may be what lets the two be paired.
+        if (childMenus.length < childrenOf(record)) first.children_menus = childMenus;
+        if (Object.keys(first).length) await api(`${config.endpoint}/${record.id}`, { method: "PATCH", body: first });
         delete payload.gift_amount;
       }
       if (editing && isGuests && !partner) {
@@ -576,9 +582,11 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
               <PaymentsEditor key="payments" files={fileEditing} payments={payments} onChange={setPayments} currency={currency} priced={priced} label={field.label} hint={field.hint} />
             ) : isGuests && field.name === "children_count" ? (
               <div key="children" className="form-field is-wide">
-                <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={0} label={t("Children coming")} idPrefix="editor-children" />
+                <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={0} max={Math.max(0, MAX_CHILDREN - companionChildren)} label={t("Children coming")} idPrefix="editor-children" />
                 <small className="field-hint">
                   {t("Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.")}
+                  {companion && companionChildren > 0 &&
+                    ` ${t("At most {max} children for the two of them, and {name} already brings {n}.", { max: MAX_CHILDREN, name: companion.name, n: companionChildren })}`}
                 </small>
               </div>
             ) : field.name === "price_drinks_total" ? (
@@ -682,7 +690,11 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
                   guests={candidates}
                   value={partnerGuestId}
                   onChange={setPartnerGuestId}
-                  hint={t("Only guests who are not paired yet are listed.")}
+                  hint={
+                    pickedPartner && childMenus.length + companionChildren > MAX_CHILDREN
+                      ? tServer(tooManyChildren(childMenus.length + companionChildren))
+                      : t("Only guests who are not paired yet are listed.")
+                  }
                 />
               ) : (
                 <NewPartnerFields values={newPartner} onChange={(name, value) => setNewPartner((current) => ({ ...current, [name]: value }))} />

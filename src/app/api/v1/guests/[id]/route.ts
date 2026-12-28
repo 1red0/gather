@@ -22,6 +22,7 @@ export function GET(_request: Request, { params }: RouteParams<"id">) {
  * Change a guest
  *
  * Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.
+ * A guest and their plus-one bring at most 10 children together.
  *
  * @operationId updateGuest
  * @tag Guests

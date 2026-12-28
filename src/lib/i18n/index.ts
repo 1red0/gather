@@ -72,6 +72,7 @@ const SERVER_PATTERNS: Array<[RegExp, string]> = [
   [/^The wedding party table is always table (\d+)$/, "The wedding party table is always table {1}"],
   [/^A table number is from 1 to (\d+)$/, "A table number is from 1 to {1}"],
   [/^The wedding party table needs at least (\d+) seats for the couple and godparents$/, "The wedding party table needs at least {1} seats for the couple and godparents"],
+  [/^That makes (\d+) children, and a guest and their plus-one can bring at most (\d+) together\. Lower the number of children first\.$/, "That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first."],
   [/^Your account has reached its limit of weddings \((\d+)\)$/, "Your account has reached its limit of weddings ({1})"],
   [/^This wedding's storage for receipts is full\. Permanently delete files you no longer need, or ask for more space at ([^\s@]+@[^\s@]+)\.$/, "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at {1}."],
 ];

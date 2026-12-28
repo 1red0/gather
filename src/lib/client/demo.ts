@@ -5,7 +5,7 @@
  * page starts over. Whatever isn't here says that it needs a wedding of one's own.
  */
 import type { ExchangeRate } from "@/lib/domain/currency";
-import { childMenusFor, compareTables, DEFAULT_TABLE_CAPACITY, isCoupleType, requiresConfirmedRsvp, SINGLE_TABLE_TYPES, WEDDING_PARTY_TABLE_NUMBER, type PaidTable, type TableType } from "@/lib/domain/enums";
+import { childMenusFor, compareTables, DEFAULT_TABLE_CAPACITY, isCoupleType, MAX_CHILDREN, requiresConfirmedRsvp, SINGLE_TABLE_TYPES, tooManyChildren, WEDDING_PARTY_TABLE_NUMBER, type PaidTable, type TableType } from "@/lib/domain/enums";
 import { addsUnpricedPayment, PRICE_NEEDED } from "@/lib/domain/price";
 import { undoSummary } from "@/lib/domain/undo-summary";
 import { currentLang, t } from "@/lib/i18n";
@@ -126,6 +126,10 @@ export function demoApi(): ApiStandIn {
   const taken = (tableId: number) => rows.guests.filter((guest) => guest.table_id === tableId).reduce((sum, guest) => sum + 1 + guest.children_count, 0);
   const summarize = (table: ApiRecord) => ({ ...table, occupied: taken(table.id), available_seats: Math.max(0, table.capacity - taken(table.id)) });
 
+  function ensureChildrenFit(total: number): void {
+    if (total > MAX_CHILDREN) throw new Error(tooManyChildren(total));
+  }
+
   /** What always holds for a guest, and what their plus-one shares with them. */
   function settle(guest: ApiRecord): void {
     guest.children_count = guest.children_menus.length;
@@ -154,6 +158,8 @@ export function demoApi(): ApiStandIn {
     const guest = id === null ? newRow("guests", {}) : get("guests", id);
     if (id === null && isCoupleType(values.guest_type as "bride")) throw new Error(`Only one ${values.guest_type} can be added`);
     const partner = plusOne ? newRow("guests", plusOne as Values) : null;
+    const children = (menus as unknown[] | undefined)?.length ?? 0;
+    if (children > guest.children_count) ensureChildrenFit(children + (id === null ? 0 : (partnerOf(guest)?.children_count ?? 0)));
     const seated = Object.keys(body).every((field) => field === "table_id");
     const summary = () => {
       if (id === null) return partner ? `Added guest ${guest.name} with plus-one ${partner.name}` : `Added guest ${guest.name}`;
@@ -332,6 +338,7 @@ export function demoApi(): ApiStandIn {
     if (first === "guests" && third === "partner") {
       const guest = get("guests", id);
       const partner = method === "DELETE" ? partnerOf(guest)! : body.new_partner ? newRow("guests", body.new_partner as Values) : get("guests", Number(body.partner_guest_id));
+      if (method !== "DELETE") ensureChildrenFit(guest.children_count + partner.children_count);
       const refs: Array<[DemoTable, number]> = [["guests", guest.id], ["guests", partner.id]];
       if (method === "DELETE") change("update", `Unpaired ${guest.name} from their plus-one`, refs, () => [guest, partner].forEach((one) => Object.assign(one, { partner_id: null, plus_one: false })));
       else change("update", `Paired ${guest.name} with ${partner.name}`, refs, () => link(guest, partner));

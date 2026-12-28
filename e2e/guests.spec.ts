@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 import { addGuest, expectDownload, expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 
+const tooMany = (total: number) =>
+  ro("That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first.", { 1: total, 2: 10 });
+
 test("the couple adds a guest and sets their answer", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Andreea");
   await page.goto("/guests");
@@ -285,4 +288,32 @@ test("the couple and godparents get no RSVP link", async ({ page }) => {
   await expect(rows).toHaveCount(2);
   await expect(rows.getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })).toHaveCount(0);
   await expect(rows.first().getByRole("button", { name: ro("Edit") })).toBeVisible();
+});
+
+test("two guests with 10 children each are linked only once they bring 10 together", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Ana");
+  const other = uniqueName(testInfo, "Radu");
+  await addGuest(request, name, { children_count: 10 });
+  const { id } = await addGuest(request, other, { children_count: 10 });
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
+  await openDialog(page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: ro("Edit") }), dialog);
+
+  // Picking the plus-one already says why the two can't be linked, and so does saving.
+  await dialog.getByRole("combobox", { name: ro("Plus-one") }).fill(other);
+  await dialog.getByRole("option", { name: other }).click();
+  await expect(dialog.getByText(tooMany(20))).toBeVisible();
+  await dialog.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(dialog.getByRole("alert")).toHaveText(tooMany(20));
+  await expectNoHorizontalScroll(page);
+
+  // Without children on this guest there are 10 together: saved in one go.
+  await dialog.getByLabel(ro("Children coming")).and(dialog.getByRole("textbox")).fill("0");
+  await expect(dialog.getByRole("button", { name: ro("One child more") })).toBeDisabled();
+  await dialog.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(dialog).toBeHidden();
+  const guests = (await (await request.get("/api/v1/guests?limit=1000")).json()) as Array<Record<string, unknown>>;
+  expect(guests.find((guest) => guest.name === name)).toMatchObject({ partner_id: id, children_count: 0 });
+  expect(guests.find((guest) => guest.id === id)).toMatchObject({ children_count: 10 });
 });

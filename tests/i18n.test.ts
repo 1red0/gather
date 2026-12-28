@@ -7,6 +7,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
+import { tooManyChildren } from "@/lib/domain/enums";
 import { setCurrentLang, t, tn, tServer } from "@/lib/i18n";
 import { ro } from "@/lib/i18n/ro";
 import { translateSummary } from "@/lib/client/history-text";
@@ -78,6 +79,7 @@ describe("translations", () => {
     setCurrentLang("ro");
     expect(tServer("Selected table does not exist")).toBe("Masa aleasă nu există");
     expect(tServer("Too many failed attempts. Try again in 12 minutes.")).toBe("Prea multe încercări greșite. Încearcă din nou peste 12 minute.");
+    expect(tServer(tooManyChildren(20))).toMatch(/^Numărul de copii ar ajunge la 20, .* cel mult 10\./);
     expect(tServer("Something unexpected")).toBe("Something unexpected");
     expect(translateSummary("Seated Ana and Mihai at table 4")).toBe("Ana și Mihai așezați la masa 4");
     expect(translateSummary("Undid: Edited venue \"Hall\"")).toBe("Revocat: Modificat: locația „Hall”");

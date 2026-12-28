@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { MAX_CHILDREN } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
 
 import { MenuChoice } from "./MenuIcon";
@@ -9,9 +10,6 @@ import { lockProps, useViewOnly } from "./ViewOnly";
 
 /** A child's menu: the children's standard ("child") or vegetarian menu. */
 export type ChildMenu = "child" | "vegetarian";
-
-/** Most children one invitation can bring (the server's limit too). */
-export const MAX_CHILDREN = 10;
 
 const MENU_LABEL: Record<ChildMenu, string> = {
   child: "Children's standard menu",
@@ -31,6 +29,7 @@ export function ChildrenPicker({
   menus,
   onChange,
   min = 0,
+  max = MAX_CHILDREN,
   label,
   idPrefix = "children",
   withMenus = true,
@@ -39,6 +38,8 @@ export function ChildrenPicker({
   onChange: (menus: ChildMenu[]) => void;
   /** 1 on the RSVP link once they said "yes"; 0 in the guest editor. */
   min?: number;
+  /** Fewer in the guest editor when the other half of the pair already brings some. */
+  max?: number;
   label: string;
   idPrefix?: string;
   /** False where no meal is served (a guest coming to the ceremonies only): just the count. */
@@ -49,7 +50,8 @@ export function ChildrenPicker({
   // What is being typed, which may be empty for a moment; otherwise the count.
   const [draft, setDraft] = useState<string | null>(null);
 
-  const setCount = (next: number) => onChange(resizeMenus(menus, Math.min(MAX_CHILDREN, Math.max(min, next))));
+  // A count already over the limit can only go down, one at a time.
+  const setCount = (next: number) => onChange(resizeMenus(menus, Math.min(Math.max(max, count), Math.max(min, next))));
   const step = (delta: number) => {
     setDraft(null);
     setCount(count + delta);
@@ -81,7 +83,7 @@ export function ChildrenPicker({
           }}
           onBlur={() => setDraft(null)}
         />
-        <button type="button" className="stepper-button" aria-label={t("One child more")} disabled={viewOnly || count >= MAX_CHILDREN} onClick={() => step(1)}>
+        <button type="button" className="stepper-button" aria-label={t("One child more")} disabled={viewOnly || count >= max} onClick={() => step(1)}>
           +
         </button>
       </div>
