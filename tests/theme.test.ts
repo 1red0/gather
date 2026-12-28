@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { onThemeChoice, saveThemeChoice, showAppearance, showLettering, showLook, showMaterial, showPalette, shownLettering, shownLook, shownMaterial, shownPalette, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
+import { onThemeChoice, saveThemeChoice, showAppearance, showLettering, showLook, showMaterial, showPalette, shownLettering, shownLook, shownMaterial, shownPalette, tellFrame, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
 import { THEME_COLORS } from "@/lib/palette";
 
 describe("the saved theme choice", () => {
@@ -136,4 +136,16 @@ describe("the theme on the page", () => {
     showMaterial("smooth");
     expect([next.look(), next.lettering(), next.material()]).toEqual(["leaves", "script", "smooth"]);
   });
+});
+
+it("a page in a frame hears about a choice made around it", () => {
+  const inside = new EventTarget();
+  vi.stubGlobal("window", inside);
+  const heard = vi.fn();
+  const quiet = onThemeChoice(heard);
+  tellFrame({ contentWindow: inside } as unknown as HTMLIFrameElement);
+  tellFrame(null);
+  expect(heard).toHaveBeenCalledTimes(1);
+  quiet();
+  vi.unstubAllGlobals();
 });

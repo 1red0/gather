@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798485209-540a` |
+| Artifact version | `1798486504-2f42` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (Home: every picker, decorations, letters, material, a box for each text) |
-| App code it describes | branch `feature/home-colours` (`Home.tsx`, `HomeAppearance.tsx`, `home.css`), on top of `main@8ee6c91` |
+| Direction | repo → artifact (Home: the pictures follow every picker) |
+| App code it describes | branch `feature/home-live-pictures` (`Home.tsx`, `HomeAppearance.tsx`, `home.css`), on top of `main@2dabd8e` |
 
 Update this table every time you sync, in either direction.
 

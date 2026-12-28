@@ -1,9 +1,10 @@
 "use client";
 
-import { useLayoutEffect, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, type ReactNode } from "react";
 
 import { answerWith } from "@/lib/client/api";
 import { demoApi } from "@/lib/client/demo";
+import { markWhenReady, previewFrame } from "@/lib/client/preview";
 
 import { PlannerShell } from "./PlannerShell";
 
@@ -11,5 +12,9 @@ import { PlannerShell } from "./PlannerShell";
 export function DemoShell({ children }: { children: ReactNode }) {
   // A layout effect: in place before any screen's own effects ask for their data.
   useLayoutEffect(() => answerWith(demoApi()), []);
+  useEffect(() => {
+    const frame = previewFrame();
+    if (frame) return markWhenReady(frame);
+  }, []);
   return <PlannerShell demo>{children}</PlannerShell>;
 }

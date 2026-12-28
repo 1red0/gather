@@ -46,7 +46,12 @@
 .home-feature { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); align-items: center; gap: clamp(24px, 4vw, 72px); margin-top: clamp(40px, 5vw, 72px); }
 .home-feature div h3 + p { margin-top: 12px; }
 .home-feature div p + p { margin-top: 6px; }
-.home-window { display: block; border: 1px solid var(--line-dark); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+.home-window { position: relative; border: 1px solid var(--line-dark); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+/* The real screen over its picture: laid out as wide as the picture was taken, then shrunk to it. */
+.home-live { position: absolute; top: 0; left: 0; width: 1280px; height: 860px; border: 0; transform: scale(var(--fit, 1)); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.home-live[data-ready] { opacity: 1; }
+@media (max-width: 640px) { .home-live { width: 390px; height: 520px; } }
+@media (prefers-reduced-motion: reduce) { .home-live { transition: none; } }
 .home-screen { display: block; }
 .home-screen img { display: block; width: 100%; height: auto; }
 .home-screen.is-dark, :root[data-theme="dark"] .home-screen.is-light { display: none; }

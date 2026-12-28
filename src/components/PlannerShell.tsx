@@ -135,9 +135,10 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
   }, [lost, router]);
 
   // This browser shows the colours and the look it saw last; get the wedding's current ones.
+  // The demo's are the browser's own, and asking could put back what was just changed on the home page.
   useEffect(() => {
-    loadAppearance().catch(() => {});
-  }, []);
+    if (!demo) loadAppearance().catch(() => {});
+  }, [demo]);
 
   // Tab title in the current language.
   useEffect(() => {

@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { useReportWebVitals } from "next/web-vitals";
 import { useEffect } from "react";
 
+import { previewFrame } from "@/lib/client/preview";
 import type { BrowserReport } from "@/lib/monitoring/browser-reports";
 
 type Vital = NonNullable<BrowserReport["vitals"]>[number];
@@ -27,6 +28,8 @@ function noteVital({ name, value, rating }: { name: string; value: number; ratin
 
 /** The server takes the names, tokens and the like out before anything goes to Grafana (lib/monitoring/scrub.ts). */
 function report(content: Omit<BrowserReport, "visit" | "page">, page = window.location.pathname): void {
+  // A screen shown on the home page is no visit; an error in it still counts.
+  if (previewFrame() && !content.errors) return;
   // randomUUID() is missing on plain http.
   visit ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
   navigator.sendBeacon("/api/monitoring", new Blob([JSON.stringify({ visit, page, ...content })], { type: "application/json" }));

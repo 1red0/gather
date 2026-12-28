@@ -39,6 +39,13 @@ test("what a visitor picks changes the page, its pictures and the demo", async (
   }).toPass();
   await pick("Light or dark", "Dark");
   await pick("Wedding colours", "Blue");
+
+  const picture = page.locator(".home-screen.is-dark img").first();
+  await picture.scrollIntoViewIfNeeded();
+  // The picture for these colours is there and loads.
+  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0 && image.currentSrc)).toMatch(/guests-en-blue-dark-(wide|phone)\.webp$/);
+  await expect(page.locator(".home-live")).toHaveCount(0);
+
   // Each look brings its own decorations.
   await expect(page.locator(".home-invitation .decor-vine .card-top")).toBeVisible();
   await pick("The app's look", "Save the Date");
@@ -51,10 +58,23 @@ test("what a visitor picks changes the page, its pictures and the demo", async (
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(html).toHaveAttribute("data-palette", "blue");
 
-  const picture = page.locator(".home-screen.is-dark img").first();
-  await picture.scrollIntoViewIfNeeded();
-  // The picture for these colours is there and loads.
-  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0 && image.currentSrc)).toMatch(/guests-en-blue-dark-(wide|phone)\.webp$/);
+  // No picture has this look: the demo's own screen stands in, in the page's language, and follows the next choices too.
+  await page.locator(".home-window").first().scrollIntoViewIfNeeded();
+  await expect(page.locator(".home-live").first()).toHaveAttribute("data-ready", "");
+  const screen = page.frameLocator(".home-live").first();
+  await expect(screen.locator("h1")).toHaveText(t("Guests"));
+  const shows = async (choices: Record<string, string>) => {
+    for (const [name, value] of Object.entries(choices)) await expect(screen.locator("html")).toHaveAttribute(`data-${name}`, value);
+  };
+  await shows({ theme: "dark", palette: "blue", look: "save-the-date", lettering: "script", material: "watercolour" });
+  await pick("Wedding colours", "Red");
+  await pick("The app's look", "Heart leaves");
+  await pick("The app's material", "Smooth");
+  await shows({ theme: "dark", palette: "red", look: "leaves", lettering: "script", material: "smooth" });
+  await expect(screen.locator(".decor-leaves").first()).toBeAttached();
+  await pick("Wedding colours", "Blue");
+  await pick("The app's look", "Save the Date");
+  await pick("The app's material", "Watercolour");
 
   await page.getByRole("link", { name: t("Try the demo") }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: t("Dashboard") })).toBeVisible();
