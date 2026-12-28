@@ -1189,7 +1189,8 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .metric-card.metric-green::before { background: var(--leaf); }
 .metric-card.metric-gold::before { background: var(--gold); }
 .metric-card.metric-coral::before { background: var(--coral); }
-.metric-card > span { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.metric-card > span .nav-icon { margin-top: calc((1lh - 16px) / 2); }
+.metric-card > span { display: flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .metric-card strong { color: var(--ink); font: 30px/1.1 var(--figures); font-variant-numeric: tabular-nums; }
 /* Money figures are long: scale them with the screen so four fit in a row. */
 .money-grid .metric-card { min-width: 0; }

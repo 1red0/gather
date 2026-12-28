@@ -161,7 +161,7 @@
 :root[data-lettering^="script"] .empty-state h2 { font-size: 46px; }
 :root[data-lettering^="script"] .page-heading .page-title { padding-left: 0; }
 :root[data-lettering^="script"] .page-title .nav-icon { --size: .6em; color: inherit; }
-:root[data-lettering^="script"] .panel-heading .panel-title .nav-icon { color: inherit; }
+:root[data-lettering^="script"] .panel-title .nav-icon { color: inherit; }
 :root[data-lettering^="script"] :is(.page-heading, .panel-heading, .login-card) .eyebrow { display: none; }
 :root[data-lettering^="script"] :is(.panel-heading h2, .metric-card strong) { color: var(--plum); }
 

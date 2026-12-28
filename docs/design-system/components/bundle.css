@@ -263,7 +263,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .metric-card.metric-green::before { background: var(--leaf); }
 .metric-card.metric-gold::before { background: var(--gold); }
 .metric-card.metric-coral::before { background: var(--coral); }
-.metric-card > span { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.metric-card > span .nav-icon { margin-top: calc((1lh - 16px) / 2); }
+.metric-card > span { display: flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 13px; font-weight: 600; }
 .metric-card strong { color: var(--ink); font: 30px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
 .metric-card small { color: var(--muted); font-size: 12px; }
 .insight-panel { min-width: 0; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
