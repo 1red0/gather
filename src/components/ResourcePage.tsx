@@ -4,11 +4,11 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { drinksDifference, drinksPrice, paymentLinesFor, type PaymentLine, type VenueParty } from "@/lib/client/expenses";
-import { CLIPBOARD_WAIT_MS, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
+import { CLIPBOARD_WAIT_MS, copyNow, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
 import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
-import { choiceLabel, choices, isSpecialGuest, paidTableOf, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
+import { choiceLabel, choices, findPartner, isSpecialGuest, paidTableOf, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
 import { sortItems } from "@/lib/client/sort";
 import { recordInRon, usesEur } from "@/lib/client/item-money";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
@@ -22,7 +22,7 @@ import { PlaceIcon } from "./EventInfo";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, NavIcon, OTHER_EXPENSE_ICON } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
-import { copyText, RsvpLinkDialog } from "./RsvpLinkDialog";
+import { RsvpLinkDialog } from "./RsvpLinkDialog";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog } from "./SmallDialog";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
@@ -337,6 +337,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
+  /** The guest whose RSVP link is being fetched. */
+  const [copyingLink, setCopyingLink] = useState<number | null>(null);
   const [linkShown, setLinkShown] = useState<{ name: string; url: string } | null>(null);
   const [savingRsvp, setSavingRsvp] = useState<number | null>(null);
   const [savingTask, setSavingTask] = useState<number | null>(null);
@@ -445,32 +447,32 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   }
 
   async function copyRsvpLink(guest: ApiRecord) {
-    // iPhone Safari only lets a page copy during the tap itself, not after a
-    // fetch. Handing the clipboard a promise of the link starts the copy now
-    // and fills it in once the link arrives.
-    const link = api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" })
-      .then(({ token }) => `${window.location.origin}/rsvp/${token}`);
-    // The write is started here but never awaited on its own: some browsers
-    // leave it pending for a link made on this tap (the first one for a
-    // guest), which used to stop the list from refreshing and the link from
-    // showing at all.
-    const written = startClipboardWrite(link);
-    let url: string;
+    if (copyingLink !== null) return;
+    const rsvpUrl = (token: unknown) => `${window.location.origin}/rsvp/${token}`;
+    const sayCopied = () => showToast(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
+
+    // A link made before came with the list: copy it during the tap itself,
+    // the only moment an iPhone surely allows it.
+    const known = guest.rsvp_token ?? findPartner(guest, records)?.rsvp_token;
+    if (known && copyNow(rsvpUrl(known))) return sayCopied();
+
+    setCopyingLink(guest.id);
     try {
-      url = await link;
+      // Handing the clipboard a promise of the link starts the copy now, inside
+      // the tap, and fills it in once the link arrives. Some browsers refuse
+      // that or leave it pending for good, so it is never awaited without a limit.
+      const link = api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" }).then(({ token }) => rsvpUrl(token));
+      const written = startClipboardWrite(link);
+      const url = await link;
+      // The guest now has a link: show it in the list straight away.
+      reload();
+      if (copyNow(url) || (await settleWithin(written, CLIPBOARD_WAIT_MS))) sayCopied();
+      // Show the link with its own Copy and Share buttons, which work from a fresh tap.
+      else setLinkShown({ name: String(guest.name), url });
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not create the RSVP link."), true);
-      return;
-    }
-    // The guest now has a link: show it in the list straight away.
-    reload();
-    let copied = await settleWithin(written, CLIPBOARD_WAIT_MS);
-    if (!copied) copied = await settleWithin(copyText(url), CLIPBOARD_WAIT_MS);
-    if (copied) {
-      showToast(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
-    } else {
-      // Show the link with its own Copy and Share buttons, which work from a fresh tap.
-      setLinkShown({ name: String(guest.name), url });
+    } finally {
+      setCopyingLink(null);
     }
   }
 
@@ -696,6 +698,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                                     ? t("Link created, no reply yet. Click to copy it again.")
                                     : t("Copy a private link the guest can use to answer")
                               }
+                              aria-busy={copyingLink === record.id}
                               onClick={() => copyRsvpLink(record)}
                             >
                               <NavIcon name="link" />

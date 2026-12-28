@@ -15,7 +15,7 @@ const pdf = (name: string) => ({ name, mimeType: "application/pdf", buffer: Buff
 
 const rowWith = (page: Page, text: string) => page.getByRole("row").filter({ hasText: text });
 const files = (dialog: Locator) => dialog.getByRole("group", { name: ro("Files"), exact: true });
-/** The file field behind "Add files" / "Add receipt" (hidden: the button opens it). */
+/** The file field behind "Add files" / "Add receipt" (it lies unseen over the button). */
 const picker = (group: Locator) => group.locator('input[type="file"]:not([data-camera])');
 
 async function openEditor(page: Page, marker: string) {
@@ -132,4 +132,19 @@ test("receipts: a file of another kind is refused with the reason", async ({ pag
   const { edit } = await savedExpense(page, request, testInfo, "Refuz");
   await picker(files(edit)).setInputFiles({ name: "lista.txt", mimeType: "text/plain", buffer: Buffer.from("text") });
   await expect(files(edit).getByRole("alert")).toHaveText(ro("Only photos, PDF and Word documents can be added."));
+});
+
+test("receipts: a tap on the button opens the file picker", async ({ page, request }, testInfo) => {
+  const { edit } = await savedExpense(page, request, testInfo, "Alegere");
+  const actions = files(edit).locator(".file-button:visible");
+  // The camera button is there on phones only.
+  await expect(actions).toHaveCount(testInfo.project.name === "iphone-safari" ? 2 : 1);
+  for (const button of await actions.all()) {
+    await button.scrollIntoViewIfNeeded();
+    // Near its edge, where the field must reach too.
+    const box = (await button.boundingBox())!;
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.mouse.click(box.x + 6, box.y + box.height - 6)]);
+    await chooser.setFiles(pdf("oferta.pdf"));
+    await expect(files(edit).getByText("oferta", { exact: false }).last()).toBeVisible();
+  }
 });

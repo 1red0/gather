@@ -7,8 +7,8 @@ import type { Invite, NewInvite } from "@/lib/domain/invites";
 import { receiptsOf, type Member } from "@/lib/domain/members";
 import { locale, t, tServer } from "@/lib/i18n";
 
+import { CopyButton } from "./CopyButton";
 import { AccessFields } from "./MemberDialogs";
-import { copyText } from "./RsvpLinkDialog";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
 
 /** Chooses what the invited person may do, then shows the link, the one time it can be read. */
@@ -65,9 +65,7 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
             <input ref={inputRef} className="link-dialog-url" type="text" readOnly value={url} aria-label={t("Invite link")} onFocus={(event) => event.currentTarget.select()} />
             <div className="link-dialog-actions">
               {canShare && <button className="button button-secondary" type="button" onClick={share}>{t("Send link")}</button>}
-              <button className="button button-primary" type="button" onClick={async () => setCopied(await copyText(url, inputRef.current))}>
-                {copied ? t("Copied") : t("Copy link")}
-              </button>
+              <CopyButton text={url} label={t("Copy link")} source={inputRef} onCopied={() => setCopied(true)} />
             </div>
           </>
         )

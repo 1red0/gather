@@ -653,6 +653,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 ::placeholder { color: var(--faint); opacity: 1; }
 button, a, select, input { -webkit-tap-highlight-color: transparent; }
 button { cursor: pointer; }
+/* Phones wait after a tap to see if a second one zooms, and quick taps in a row are lost to it. Pinching still zooms. */
+button, a, select, input, label, summary { touch-action: manipulation; }
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--display); font-weight: 400; letter-spacing: -0.01em; }
@@ -1155,8 +1157,11 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .link-dialog::backdrop { background: var(--overlay); }
 .link-dialog .dialog-heading h2 { font-size: 20px; }
 .link-dialog-url { width: 100%; min-width: 0; min-height: 44px; margin: 16px 0 14px; padding: 10px 12px; border: 1px solid var(--line-dark); border-radius: var(--radius-sm); color: var(--ink); background: var(--surface); font-size: 16px; }
-.link-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.link-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .link-dialog-actions .button { flex: 1; }
+.link-dialog-actions .form-error { flex: 1 0 100%; }
+/* The text being copied: there for an instant, never seen. 16px keeps iPhones from zooming in on it. */
+.copy-source { position: fixed; top: 0; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; font-size: 16px; }
 .dialog-actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; margin: 0 -26px; padding: 14px 26px 18px; border-top: 1px solid var(--line); background: var(--surface); }
 .toast { position: fixed; z-index: 50; right: 24px; bottom: 24px; max-width: min(420px, calc(100vw - 32px)); padding: 13px 17px; transform: translateY(12px); opacity: 0; border-radius: var(--radius-sm); color: var(--on-forest); background: var(--forest); box-shadow: var(--shadow-toast); font-size: 14px; pointer-events: none; transition: opacity 160ms ease, transform 160ms ease; }
 .toast.visible { transform: translateY(0); opacity: 1; }
@@ -1402,6 +1407,12 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .attachment progress { flex: 1 0 100%; width: 100%; height: 4px; margin: 0 8px 4px 0; accent-color: var(--leaf); }
 .attachment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .attachment-actions .link-button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; }
+/* The file field covers its button, unseen, so taps land on the field itself.
+   The long selector outweighs the look .form-field gives its fields. */
+.file-button { position: relative; overflow: hidden; }
+.attachments .file-button.file-button input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; font-size: 16px; cursor: pointer; }
+.file-button input::file-selector-button { cursor: pointer; }
+.file-button:has(input:focus-visible) { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* A camera button only helps where there is a camera to point: phones and tablets. */
 .take-photo.take-photo { display: none; }
 @media (hover: none) and (pointer: coarse) {
@@ -1926,6 +1937,8 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
    icon's 16px place, so the button keeps its size while it works. */
 .button[aria-busy="true"]:has(> .nav-icon)::before { box-sizing: border-box; width: 16px; height: 16px; }
 .button[aria-busy="true"] > :is(.nav-icon, .google-mark) { display: none; }
+.action-button[aria-busy="true"]::before { content: ""; box-sizing: border-box; width: 16px; height: 16px; flex: 0 0 auto; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 700ms linear infinite; }
+.action-button[aria-busy="true"] > .nav-icon { display: none; }
 .button-primary[aria-busy="true"]:has(> .nav-icon)::before { border-color: var(--lime); border-right-color: transparent; }
 /* Softer, rounder focus ring. */
 :focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

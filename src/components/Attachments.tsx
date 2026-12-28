@@ -203,8 +203,6 @@ function DeleteFileDialog({ file, editing, onClose }: { file: Attachment; editin
 
 /** The files of an expense, or of one payment (`payment`): open, add, remove. */
 export function AttachmentList({ editing, payment, label }: { editing: FileEditing; payment?: PaymentSlot; label: string }) {
-  const picker = useRef<HTMLInputElement>(null);
-  const camera = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<{ file: Attachment; removed: boolean } | null>(null);
@@ -232,25 +230,30 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
     }
   }
 
-  const input = (ref: typeof picker, fromCamera: boolean) => (
-    <input
-      ref={ref}
-      type="file"
-      hidden
-      accept={fromCamera ? "image/*" : FILE_ACCEPT}
-      multiple={!fromCamera}
-      capture={fromCamera ? "environment" : undefined}
-      data-camera={fromCamera || undefined}
-      aria-label={fromCamera ? `${label}: ${t("Take photo")}` : label}
-      // Picking a file isn't typing: it must not count as an unsaved change.
-      onInput={(event) => event.stopPropagation()}
-      onChange={(event) => {
-        event.stopPropagation();
-        const picked = [...(event.target.files ?? [])];
-        event.target.value = "";
-        if (picked.length) void editing.add(slot, paymentId, picked);
-      }}
-    />
+  // The real file field lies, see-through, over what looks like a button: the
+  // tap lands on the field itself. Opening a hidden one from a script is slow
+  // or ignored in some iPhone browsers.
+  const fileButton = (text: string, icon: "paperclip" | "photo", fromCamera: boolean) => (
+    <span className={`${payment ? "link-button" : "button button-secondary"} file-button${fromCamera ? " take-photo" : ""}`}>
+      <NavIcon name={icon} />
+      <span aria-hidden="true">{text}</span>
+      <input
+        type="file"
+        accept={fromCamera ? "image/*" : FILE_ACCEPT}
+        multiple={!fromCamera}
+        capture={fromCamera ? "environment" : undefined}
+        data-camera={fromCamera || undefined}
+        aria-label={`${text}: ${label}`}
+        // Picking a file isn't typing: it must not count as an unsaved change.
+        onInput={(event) => event.stopPropagation()}
+        onChange={(event) => {
+          event.stopPropagation();
+          const picked = [...(event.target.files ?? [])];
+          event.target.value = "";
+          if (picked.length) void editing.add(slot, paymentId, picked);
+        }}
+      />
+    </span>
   );
 
   return (
@@ -327,16 +330,8 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
       )}
       {editing.canManage ? (
         <div className="attachment-actions">
-          {input(picker, false)}
-          {input(camera, true)}
-          <button className={payment ? "link-button" : "button button-secondary"} type="button" onClick={() => picker.current?.click()}>
-            <NavIcon name="paperclip" />
-            {payment ? t("Add receipt") : t("Add files")}
-          </button>
-          <button className={`${payment ? "link-button" : "button button-secondary"} take-photo`} type="button" onClick={() => camera.current?.click()}>
-            <NavIcon name="photo" />
-            {t("Take photo")}
-          </button>
+          {fileButton(payment ? t("Add receipt") : t("Add files"), "paperclip", false)}
+          {fileButton(t("Take photo"), "photo", true)}
         </div>
       ) : (
         !files.length && <small>{t("No files yet")}</small>

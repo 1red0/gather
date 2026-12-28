@@ -1,30 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import { t } from "@/lib/i18n";
 
+import { CopyButton } from "./CopyButton";
 import { useModalDialog } from "./useModalDialog";
-
-/**
- * Copies text right away, inside the tap that called it. Falls back to the old
- * select-and-copy command for browsers without the Clipboard API.
- */
-export async function copyText(text: string, input?: HTMLInputElement | HTMLTextAreaElement | null): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    if (!input) return false;
-    input.focus();
-    input.setSelectionRange(0, text.length);
-    try {
-      return document.execCommand("copy");
-    } catch {
-      return false;
-    }
-  }
-}
 
 /**
  * Shows a guest's RSVP link when the browser would not copy it on its own
@@ -34,14 +15,9 @@ export async function copyText(text: string, input?: HTMLInputElement | HTMLText
 export function RsvpLinkDialog({ name, url, onClose }: { name: string; url: string; onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [copied, setCopied] = useState(false);
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const { close, dialogProps } = useModalDialog(dialogRef);
-
-  async function copy() {
-    setCopied(await copyText(url, inputRef.current));
-  }
 
   async function share() {
     try {
@@ -80,9 +56,7 @@ export function RsvpLinkDialog({ name, url, onClose }: { name: string; url: stri
             {t("Send link")}
           </button>
         )}
-        <button className="button button-primary" type="button" onClick={copy}>
-          {copied ? t("Copied") : t("Copy link")}
-        </button>
+        <CopyButton text={url} label={t("Copy link")} source={inputRef} />
       </div>
     </dialog>
   );
