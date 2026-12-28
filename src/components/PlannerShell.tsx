@@ -14,6 +14,7 @@ import { CurrencySwitch } from "./CurrencySwitch";
 import { IconLibrary, NavIcon } from "./Icons";
 import { QuickSwitches } from "./QuickSwitches";
 import { MenuDecor, PageDecor } from "./Look";
+import { PageIconContext } from "./PageTitle";
 import { PlannerProvider } from "./PlannerContext";
 import { ToastProvider } from "./Toast";
 
@@ -236,7 +237,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
           {/* The key replays the short fade-in on every page change. */}
           <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>
             <PageDecor />
-            {children}
+            <PageIconContext value={current?.icon}>{children}</PageIconContext>
           </main>
 
           {/* Phones: the pages used most, a thumb away; "More" opens the full menu. */}

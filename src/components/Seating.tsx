@@ -18,6 +18,7 @@ import { RoomPlan } from "./RoomPlan";
 import { SearchBox } from "./SearchBox";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
+import { PageTitle } from "./PageTitle";
 
 const TABLES_VIEW_KEY = "gather.tablesView";
 
@@ -231,7 +232,7 @@ export function Seating() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("A PLACE FOR EVERYONE")}</p>
-          <h1 id="seating-title">{t("Tables & seating")}</h1>
+          <PageTitle id="seating-title">{t("Tables & seating")}</PageTitle>
           <p className="page-description">
             {canEdit
               ? t("Add your tables, then drag guests onto them, or tap a guest and choose a table. Plus-ones always move together.")

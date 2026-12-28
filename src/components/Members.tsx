@@ -11,6 +11,7 @@ import { t, tServer } from "@/lib/i18n";
 import { InviteDialog, OpenInvites } from "./InviteDialogs";
 import { Loading } from "./Loading";
 import { AccessFields, AddMemberDialog, PasswordDialog, PasswordNote } from "./MemberDialogs";
+import { PageTitle } from "./PageTitle";
 import { usePlanner } from "./PlannerContext";
 import { ConfirmDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
@@ -99,7 +100,7 @@ export function Members() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("WHO CAN DO WHAT")}</p>
-          <h1 id="members-title">{t("Members")}</h1>
+          <PageTitle id="members-title">{t("Members")}</PageTitle>
           <p className="page-description">{t("Everyone with an account, and what they can see and change.")}</p>
         </div>
         {isAdmin && (

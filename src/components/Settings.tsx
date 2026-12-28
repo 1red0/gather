@@ -12,6 +12,7 @@ import { DeleteAccount } from "./DeleteAccount";
 import { ConfirmWithGoogleButton, GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { InvitationSettings } from "./InvitationSettings";
 import { LookPicker } from "./LookPicker";
+import { PageTitle } from "./PageTitle";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PrivacyLink } from "./PrivacyLink";
@@ -51,7 +52,7 @@ export function Settings() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("ACCOUNT")}</p>
-          <h1 id="settings-title">{t("Settings")}</h1>
+          <PageTitle id="settings-title">{t("Settings")}</PageTitle>
           <p className="page-description">{t("How the app and the invitations look, and how you sign in.")}</p>
         </div>
       </div>
