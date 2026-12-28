@@ -42,6 +42,7 @@
    "order": [
     "dashboard.svg",
     "event.svg",
+    "calendar.svg",
     "guests.svg",
     "tables.svg",
     "seating.svg",
@@ -594,6 +595,12 @@
      "blob": "342ae1fa1eba17d8e054475ad70f4f30",
      "size": 282,
      "type": "image/svg+xml"
+    },
+    "calendar.svg": {
+     "name": "calendar.svg",
+     "blob": "8c5b120b88c6282d33363258c6b4f00a",
+     "size": 310,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -605,8 +612,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T21:08:00Z",
-  "via": "GitHub · 1red0/gather (feature/wedding-budget)",
-  "note": "The total budget panel, with how far over the costs are"
+  "at": "2026-12-28T21:23:00Z",
+  "via": "GitHub · 1red0/gather (feature/wedding-calendar)",
+  "note": "The calendar page and its icon"
  }
 }
