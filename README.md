@@ -580,6 +580,8 @@ The PR title check (`.github/workflows/pr-title.yml`) fails a PR whose title isn
 
 Once CI has passed on the release's commit, `.github/workflows/release-report.yml` adds a test report to the release notes (each test suite, unit test coverage, the SonarQube quality gate) and attaches the full HTML reports as zip files. To add it to an older release, run that workflow by hand with the tag.
 
+The reports of the latest CI run on `main` that ran the tests are also public at <https://1red0.github.io/gather/> (GitHub Pages): test results, coverage and, for failed browser tests, screenshots and traces. The tests use only made-up data. The `pages` job in `.github/workflows/ci.yml` publishes them, whether the tests passed or not; it needs **Settings → Pages → Source** set to **GitHub Actions**. To publish again without a merge, run the CI workflow by hand on `main`.
+
 Vercel deploys to production only when a release PR is merged (`.github/scripts/vercel-ignore-build.sh`, the `ignoreCommand` in `vercel.json`): other merges into `main` go live with the next release, so each release is deployed once. PRs still get their preview deployments.
 
 [Vercel CI](https://vercel.com/docs/ci) also runs `lint`, `typecheck` and `test` (SQLite) on each push, next to the GitHub Actions workflow, which still holds the required checks. It picks the tasks tagged `ci` in `turbo.json`; run the same set locally with `pnpm exec turbo run lint typecheck test`. It is turned on for the repository with `vercel ci enable`, and `vercel ci inspect` shows the run for the current commit.

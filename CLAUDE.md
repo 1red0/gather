@@ -88,7 +88,8 @@ Workflows in `.github/workflows/`:
 
 - `ci.yml`: Scope (skips the rest for `quiet/` and release PRs), Lint,
   typecheck, build; Tests (SQLite); Tests (PostgreSQL); SonarQube (quality
-  gate, coverage from the SQLite run); End-to-end tests (Playwright).
+  gate, coverage from the SQLite run); End-to-end tests (Playwright); on
+  `main`, Publish reports (GitHub Pages), which is not a required check.
 - `pr-title.yml`: Conventional title, checked against the branch type.
 - `codeql.yml`: CodeQL code scanning on every PR, a required check like the
   others.
