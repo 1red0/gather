@@ -8,10 +8,10 @@ name: CodeQL
 # The "CodeQL" job is a required check for merging into main, so it reports on
 # every PR: no path filters and no skipped branches (quiet/*, release-please
 # and Dependabot PRs included), or a required check that never reports would
-# block the PR. Release PRs (release-please--*) are analysed too, unlike in
-# ci.yml: the main ruleset's "Require code scanning results" rule needs CodeQL
-# results uploaded for the PR's own head commit, so skipping the analysis
-# leaves the release PR unmergeable. It also runs on pushes to main (the
+# block the PR. Every PR also gets at least the workflow scan, release PRs
+# (release-please--*) included, unlike in ci.yml: the main ruleset's "Require
+# code scanning results" rule needs CodeQL results uploaded for the PR's own
+# head commit, so skipping the analysis leaves the PR unmergeable. It also runs on pushes to main (the
 # baseline PRs are compared against) and weekly, to pick up new queries for
 # code that hasn't changed.
 #
@@ -33,8 +33,37 @@ concurrency:
 permissions: {}
 
 jobs:
+  # A PR that changes no JavaScript, TypeScript or HTML (docs, workflows,
+  # Dependabot's updates, releases) only gets the short workflow scan: the app's
+  # code is main's, which is scanned after every merge. When the list of files
+  # can't be read, everything is scanned.
+  languages:
+    name: Languages to scan
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read # the PR's files
+    outputs:
+      languages: ${{ steps.languages.outputs.languages }}
+    steps:
+      - id: languages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          languages='["javascript-typescript", "actions"]'
+          if [[ -n "$PR" ]] \
+            && files=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[] | .filename, .previous_filename // empty') \
+            && ! grep -Eq '\.([cm]?[jt]sx?|html?)$' <<< "$files"; then
+            echo "No app code in this PR: scanning only the workflows."
+            languages='["actions"]'
+          fi
+          echo "languages=$languages" >> "$GITHUB_OUTPUT"
+
   analyze:
     name: CodeQL (${{ matrix.language }})
+    needs: languages
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -44,7 +73,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [javascript-typescript, actions]
+        language: ${{ fromJSON(needs.languages.outputs.languages) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
