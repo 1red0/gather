@@ -87,7 +87,11 @@ jobs:
         if: steps.find.outputs.tag
         env:
           RUN_ID: ${{ steps.find.outputs.run_id }}
-        run: gh run download "$RUN_ID" --repo "$REPO" --dir reports
+        # Not the run's other artifacts: the shards' partial results and
+        # the copy of the reports made for GitHub Pages.
+        run: |
+          gh run download "$RUN_ID" --repo "$REPO" --dir reports \
+            --pattern 'test-report-*' --pattern e2e-report
 
       - name: Quality gate from SonarQube Cloud
         if: steps.find.outputs.tag
