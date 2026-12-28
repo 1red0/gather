@@ -294,7 +294,7 @@ function NewWeddingDialog({ onClose }: { onClose: () => void }) {
         <form className="member-form" noValidate onSubmit={submit}>
           <label className={`form-field${error && !name.trim() ? " is-invalid" : ""}`}>
             <span>{t("Name")}</span>
-            <input name="name" value={name} maxLength={NAME_LENGTH} autoComplete="off" onChange={(event) => setName(event.target.value)} />
+            <input name="name" value={name} maxLength={NAME_LENGTH} autoComplete="off" aria-invalid={(error !== null && !name.trim()) || undefined} onChange={(event) => setName(event.target.value)} />
             <small className="field-hint">{t("For example the couple's names. Guests don't see it.")}</small>
           </label>
           <label className="form-field">

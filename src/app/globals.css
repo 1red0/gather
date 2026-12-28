@@ -2152,9 +2152,9 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .discard-question { flex: 1; margin: 0; color: var(--tint-amber-ink); font-size: 14px; font-weight: 650; }
 .discard-button { color: var(--danger); }
 .discard-button:hover { background: var(--danger-soft); }
-/* A required field left empty. */
-.form-field.is-invalid > span, fieldset.is-invalid legend { color: var(--danger); }
-.form-field.is-invalid :is(input, select, textarea), fieldset.is-invalid .menu-choice label { border-color: var(--danger-line-strong) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent); }
+/* A required field left empty: only the field itself, not the rest of its group (a payment's note). */
+.form-field.is-invalid:not([role="group"]) > span { color: var(--danger); }
+.form-field.is-invalid :is(input, select, textarea)[aria-invalid], .form-field.is-invalid .menu-choice label { border-color: var(--danger-line-strong) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent); }
 /* Event page: the Save bar stays in view while something is unsaved. */
 .event-actions { align-items: center; }
 .event-actions.is-pending { position: sticky; z-index: 12; bottom: calc(var(--tab-bar) + 12px); justify-content: space-between; padding: 10px 10px 10px 16px; border: 1px solid var(--line-dark); border-radius: var(--radius); background: color-mix(in srgb, var(--surface) 96%, transparent); box-shadow: var(--shadow-lift); animation: rise 220ms var(--ease) backwards; }
