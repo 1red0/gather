@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798459550-d046` |
+| Artifact version | `1798469558-bc6b` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (file buttons that take the tap themselves; a spinner in busy row buttons) |
-| App code it describes | branch `bugfix/iphone-buttons` (`Attachments.tsx`, `ResourcePage.tsx`, `globals.css`) |
+| Direction | repo → artifact (the page behind an open dialog or menu stays still) |
+| App code it describes | branch `bugfix/popup-scroll-lock` (`useModalDialog.ts`, `globals.css`) |
 
 Update this table every time you sync, in either direction.
 

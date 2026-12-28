@@ -2,11 +2,23 @@
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type RefObject, type SyntheticEvent } from "react";
 
+/**
+ * Notes how wide the page's scrollbar is, for globals.css to keep its room
+ * free while a dialog hides it. A dialog opened over another finds it gone
+ * already, so what the first one noted stays.
+ */
+function noteScrollbarWidth() {
+  if (document.querySelector("dialog[open]")) return;
+  const root = document.documentElement;
+  root.style.setProperty("--scrollbar-width", `${window.innerWidth - root.clientWidth}px`);
+}
+
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Opens a native <dialog> as a modal when it mounts and closes it with a
- * short exit animation. A click on the backdrop or Escape closes it too,
+ * short exit animation. The page behind doesn't scroll meanwhile
+ * (globals.css). A click on the backdrop or Escape closes it too,
  * unless `isDirty()` says the form holds unsaved typing: then the dialog
  * gives a small shake and `askedToDiscard` turns true, so the dialog can say
  * why and offer Discard. The Cancel and × buttons always close.
@@ -17,7 +29,9 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
 
   useEffect(() => {
     const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
+    if (!dialog || dialog.open) return;
+    noteScrollbarWidth();
+    dialog.showModal();
   }, [ref]);
 
   const close = useCallback(() => {
