@@ -55,6 +55,7 @@ Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment t
 - `@responseSet` lists the usual refusals: `account` (signed in, any wedding) or `wedding` (about the open wedding, always with `@header openWeddingHeader`), and `invalid` when it takes a body or parameters. A route that works signed out has `@auth none` instead of the first two.
 - `@add` gives any other refusal with its reason, on one line and without commas or `@`: the generator cuts the text there.
 - `@openapi-override {…}` (JSON, last in the comment) is for what the tags can't say: files, and a body on DELETE.
+- A route file outside `src/app/api` (a file the app serves, such as `/sw.js`) isn't part of the API: add its address to `ignoreRoutes` in `openapi-gen.config.mts`.
 - Handlers made by a shared function are exported one by one (`export const GET = routes.GET;`), so each has its own comment.
 - The generator loads the files in `src/lib/openapi/`, `src/lib/domain/schemas.ts` and `src/lib/auth/schemas.ts` without knowing the `@/` alias: import values there by relative path (types may use `@/`), and nothing that opens the database.
 - It prints a "Could not convert the output" warning for each schema that transforms what it reads. Those are expected; the test fails on any other.

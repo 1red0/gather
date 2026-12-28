@@ -44,8 +44,9 @@ export default defineConfig({
   schemaType: "standard-schema",
   // Parameters stand in each operation, not among the named schemas.
   excludeSchemas: ["*Params", "*Query", "*Header", "paginationSchema"],
-  // What the app's own pages report to the monitoring; refused from anywhere else.
-  ignoreRoutes: ["/api/monitoring"],
+  // The first is what the app's own pages report to the monitoring, refused from anywhere else;
+  // the others are files of the installed app, outside src/app/api.
+  ignoreRoutes: ["/api/monitoring", "/manifest.webmanifest", "/sw.js"],
   outputDir: "./docs",
   outputFile: "openapi.json",
 });
