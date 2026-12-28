@@ -543,11 +543,11 @@ After the first production build with a custom domain, pages opened on the proje
 they are; people sign in once more, since a session belongs to one address. Before
 that build, add the new callback address for [Google](#sign-in-with-google).
 
-To see how the site does in Google, add its address in
-[Search Console](https://search.google.com/search-console) as a URL prefix, press
-**Verify**, then submit `sitemap.xml` under **Sitemaps**. Google recognises the
-owner by `public/google614bde47884291b3.html`, which has to stay there. Another
-owner can choose **HTML tag** instead and put the tag's `content` in
+To see how the site does in Google, add its domain in
+[Search Console](https://search.google.com/search-console), put the TXT record it
+gives in the domain's DNS, then submit `sitemap.xml`, with its whole address, under
+**Sitemaps**. Without access to the DNS, add the site's address as a URL prefix
+instead, choose **HTML tag**, and put the tag's `content` in
 `GOOGLE_SITE_VERIFICATION` before the build.
 
 ## Monitoring

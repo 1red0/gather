@@ -50,5 +50,5 @@ export const config = {
   // Everything except build assets, the tab icons, what search engines and link
   // previews read, and Vercel's analytics scripts and endpoints (/_vercel/…),
   // which contain no planner data and must load on the login and RSVP pages too.
-  matcher: ["/((?!_next/static|_next/image|_vercel|favicon.ico|icon.svg|apple-icon.png|robots.txt|google614bde47884291b3.html|sitemap.xml|link-preview.jpg|link-preview-invitation.jpg).*)"],
+  matcher: ["/((?!_next/static|_next/image|_vercel|favicon.ico|icon.svg|apple-icon.png|robots.txt|sitemap.xml|link-preview.jpg|link-preview-invitation.jpg).*)"],
 };
