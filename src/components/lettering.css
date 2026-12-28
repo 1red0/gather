@@ -22,6 +22,8 @@
 :root[data-lettering="script-all"] :is(.app-shell, .login-page, .toast) :is(strong, b, button, .button, th, label, .active, .records-table td:first-child, .type-badge, .pay-badge, .status-pill, .tag, .answer-tag, .upcoming-kind, .upcoming-title) { -webkit-text-stroke-width: .55px; }
 :root[data-lettering="script-all"] :is(.app-shell, .login-page) :is(p, li, .field-hint) { line-height: 1.6; }
 :root[data-lettering="script-all"] .money-grid .metric-card strong { font-size: clamp(17px, 1.45vw, 26px); }
+/* Lines cut short when they don't fit also cut the tail of a last letter: room for it. */
+:root[data-lettering="script-all"] :is(.tab-bar span, .wedding-link span, .user-name, .upcoming-title, .attachment a, .attachment-name, .seat-action-who strong, .mobile-title, .mobile-title small) { padding: .1em .35em .1em .15em; }
 /* Capitals in script can't be read next to each other. */
 :root[data-lettering="script-all"] :is(.app-shell, .login-page) * { letter-spacing: 0 !important; text-transform: none !important; }
 :root[data-lettering="script-all"] :is(.app-shell, .login-page) .eyebrow { text-transform: lowercase !important; }
