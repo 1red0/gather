@@ -149,7 +149,8 @@ who has a link and who replied online.
 Guest tables of 2 to 15 seats (10 unless you pick another number), plus one
 parents table and one wedding party table (4 seats unless changed, also 2 to
 15; the couple and godparents always sit at the wedding party table, and a
-new wedding party table seats them at once). The wedding party table is
+new wedding party table seats them at once). A new wedding starts with its
+wedding party table, which you can change or delete. The wedding party table is
 always listed first and the parents table second, whenever they were added.
 Each table has a number: the wedding party table is always table 1, and the
 others get the lowest free number or one you choose (no two tables share one). On the seating plan
@@ -189,6 +190,13 @@ to pay follows the item's rate, or can be given today's or another day's. What
 was paid always shows at the rate of its day, so a cost can differ from what is
 paid plus what is left. The **PDF** export shows the chosen currency, with the other one
 beside each amount.
+
+One venue of each type counts in the total: the one picked for the event, or
+the first one added until one is picked. When there are several restaurants,
+churches or City Halls, the page compares them: what each would cost, and what
+the whole wedding would cost with it. Picking one there is the same as picking
+it on the event page. Money already paid to a venue that isn't picked still
+counts as spent.
 
 A **total budget** can be set for the whole wedding, in RON or EUR. The page
 then shows it next to the estimated total, with what is left of it or by how
@@ -728,9 +736,9 @@ otherwise. Errors look like
 
 ### Rules the API enforces
 
-- Each table type has a fixed number of seats: 8, 10, 4 (parents) or 4
-  (wedding party). There can be only one parents table and one wedding party
-  table.
+- A table has 2 to 15 seats: 10 unless another number is given, or 4 for the
+  parents and wedding party tables. There can be only one parents table and one
+  wedding party table.
 - There is at most one bride and one groom. They are created as a pair, are
   each other's plus-one, and cannot be unpaired.
 - The bride, groom and godparents always RSVP yes and sit at the wedding party

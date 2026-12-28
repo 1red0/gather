@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798491802-cc59` |
+| Artifact version | `1798492818-2490` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (the total budget panel) |
-| App code it describes | branch `feature/wedding-budget` (`WeddingBudget.tsx`), on top of `main@d7544ba` |
+| Direction | repo → artifact (the Budget page's comparison of venues; the artifact also holds a line in `Button/README.md` from branch `feature/no-empty-downloads`, which that branch brings here) |
+| App code it describes | branch `feature/compare-venues` (`VenueComparison.tsx`), on top of `main@5171dd6` |
 
 Update this table every time you sync, in either direction.
 
