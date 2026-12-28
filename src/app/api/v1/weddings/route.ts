@@ -20,6 +20,8 @@ export function GET() {
 /**
  * Make a wedding and open it
  *
+ * It starts with the wedding party table, with 4 seats.
+ *
  * @operationId createWedding
  * @tag Weddings
  * @body weddingCreateSchema required

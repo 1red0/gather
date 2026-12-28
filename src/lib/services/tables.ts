@@ -159,24 +159,25 @@ async function seatWeddingParty(db: Executor, table: TableRow, guestIds: number[
   await db.updateTable("guests").set({ table_id: table.id }).where("id", "in", guestIds).execute();
 }
 
-export async function createTable(db: DB, input: TableCreate): Promise<TableSummary> {
-  return db.transaction().execute(async (trx) => {
-    await ensureSingleTableType(trx, input.table_type);
-    // A new wedding party table seats the couple and godparents at once.
-    const party = input.table_type === "wedding_party" ? await weddingPartyGuests(trx, null) : { refs: [], seats: 0 };
-    return audited(trx, { action: "create", entity: "tables", refs: party.refs }, async () => {
-      const table_number = await pickTableNumber(trx, input.table_type, input.table_number, null);
-      const table = await trx.insertInto("tables").values({ ...input, table_number }).returningAll().executeTakeFirstOrThrow();
-      await seatWeddingParty(trx, table, party.refs.map((ref) => ref.id), party.seats);
-      return {
-        result: (await summarizeTables(trx, [table]))[0],
-        summary: `Added ${tableLabel(table)}`,
-        entityId: table.id,
-        created: [{ table: "tables", id: table.id }],
-      };
-    });
+/** Adds a table, inside the caller's transaction. */
+export async function addTable(trx: Executor, input: TableCreate): Promise<TableSummary> {
+  await ensureSingleTableType(trx, input.table_type);
+  // A new wedding party table seats the couple and godparents at once.
+  const party = input.table_type === "wedding_party" ? await weddingPartyGuests(trx, null) : { refs: [], seats: 0 };
+  return audited(trx, { action: "create", entity: "tables", refs: party.refs }, async () => {
+    const table_number = await pickTableNumber(trx, input.table_type, input.table_number, null);
+    const table = await trx.insertInto("tables").values({ ...input, table_number }).returningAll().executeTakeFirstOrThrow();
+    await seatWeddingParty(trx, table, party.refs.map((ref) => ref.id), party.seats);
+    return {
+      result: (await summarizeTables(trx, [table]))[0],
+      summary: `Added ${tableLabel(table)}`,
+      entityId: table.id,
+      created: [{ table: "tables", id: table.id }],
+    };
   });
 }
+
+export const createTable = (db: DB, input: TableCreate): Promise<TableSummary> => db.transaction().execute((trx) => addTable(trx, input));
 
 export async function updateTable(db: DB, id: number, changes: TableUpdate): Promise<TableSummary> {
   return db.transaction().execute(async (trx) => {
