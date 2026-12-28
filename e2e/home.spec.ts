@@ -28,7 +28,7 @@ test("a visitor answers an invitation on the home page, in Romanian and in Engli
   }
 });
 
-test("the theme and the colours a visitor picks change the page, its pictures and the demo", async ({ page }) => {
+test("what a visitor picks changes the page, its pictures and the demo", async ({ page }) => {
   const t = translator("en");
   const html = page.locator("html");
   await page.goto("/en");
@@ -39,6 +39,15 @@ test("the theme and the colours a visitor picks change the page, its pictures an
   }).toPass();
   await pick("Light or dark", "Dark");
   await pick("Wedding colours", "Blue");
+  // Each look brings its own decorations.
+  await expect(page.locator(".home-invitation .decor-vine .card-top")).toBeVisible();
+  await pick("The app's look", "Save the Date");
+  await expect(page.locator(".home-invitation .decor-flowers .card-corner").first()).toBeVisible();
+  await expect(page.locator(".home-invitation .decor-vine")).toHaveCount(0);
+  await pick("The app's lettering", "Calligraphic titles");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Gather Script/);
+  await pick("The app's material", "Watercolour");
+  await expectNoHorizontalScroll(page);
   await expect(html).toHaveAttribute("data-theme", "dark");
   await expect(html).toHaveAttribute("data-palette", "blue");
 
@@ -49,10 +58,13 @@ test("the theme and the colours a visitor picks change the page, its pictures an
 
   await page.getByRole("link", { name: t("Try the demo") }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: t("Dashboard") })).toBeVisible();
-  // The demo's answers are in by now, and none of them puts the usual green back.
+  // The demo's answers are in by now, and none of them puts the usual look back.
   await expect(page.getByText("Ana & Mihai (demo)").first()).toBeAttached();
   await expect(html).toHaveAttribute("data-palette", "blue");
   await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-look", "save-the-date");
+  await expect(html).toHaveAttribute("data-lettering", "script");
+  await expect(html).toHaveAttribute("data-material", "watercolour");
 });
 
 test("the page's language follows the visitor into the demo", async ({ page }) => {

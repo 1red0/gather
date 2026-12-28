@@ -5,6 +5,7 @@ import { translator, type Lang } from "@/lib/i18n";
 import { HomeAppearance, Screen, type Shown } from "./HomeAppearance";
 import { InvitationGallery, PlayingInvitation } from "./HomeInvitations";
 import { PageLanguage } from "./Language";
+import { EmptyArt, MenuDecor, NumberArt, SignInDecor } from "./Look";
 
 import "./home.css";
 
@@ -63,6 +64,8 @@ export function Home({ lang }: { lang: Lang }) {
   return (
     <PageLanguage lang={lang}>
       <div className="home">
+        <MenuDecor />
+        <SignInDecor />
         <header className="home-top">
           <a className="brand login-brand" href={lang === "ro" ? "/" : "/en"} aria-label="Gather">
             <span className="brand-mark" aria-hidden="true">G</span>
@@ -112,24 +115,24 @@ export function Home({ lang }: { lang: Lang }) {
             </Feature>
           </section>
 
-          <section className="home-box home-rest" aria-labelledby="home-rest">
+          <section className="home-texts home-rest" aria-labelledby="home-rest">
             <h2 id="home-rest">{t("And the rest of the work")}</h2>
             <dl>
-              {everythingElse(t).map(([title, text]) => (
-                <div key={title}>
-                  <dt>{title}</dt>
+              {everythingElse(t).map(([title, text], index) => (
+                <div key={title} className="home-box">
+                  <dt>{title}<NumberArt kind={index} /></dt>
                   <dd>{text}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
-          <section className="home-box home-questions" aria-labelledby="home-questions">
+          <section className="home-texts home-questions" aria-labelledby="home-questions">
             <h2 id="home-questions">{t("Questions")}</h2>
             <dl>
-              {questions(t).map(([question, answer]) => (
-                <div key={question}>
-                  <dt>{question}</dt>
+              {questions(t).map(([question, answer], index) => (
+                <div key={question} className="home-box">
+                  <dt>{question}<NumberArt kind={index} /></dt>
                   <dd>{answer}</dd>
                 </div>
               ))}
@@ -137,6 +140,7 @@ export function Home({ lang }: { lang: Lang }) {
           </section>
 
           <section className="home-start" aria-labelledby="home-start">
+            <div className="home-art"><EmptyArt /></div>
             <h2 id="home-start">{t("Start with the first name on the list")}</h2>
             <p>{t("Make an account, name your wedding and add your first guest. You can invite your partner right after.")}</p>
             <Ways t={t} />

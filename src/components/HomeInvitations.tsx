@@ -7,6 +7,7 @@ import { demoWeddingDay } from "@/lib/client/demo-wedding";
 import { INVITATION_DESIGNS, type InvitationDesign } from "@/lib/domain/enums";
 import { translator, type Lang } from "@/lib/i18n";
 
+import { CardDecor } from "./Look";
 import { INVITATION_NAMES, InvitationPicture, InvitationPreview, SAMPLE_NAMES, type GuestCount, type SampleCard } from "./InvitationPreview";
 
 const Invitation = dynamic(() => import("./Invitation").then((module) => module.Invitation), { ssr: false });
@@ -48,8 +49,11 @@ export function PlayingInvitation({ lang }: { lang: Lang }) {
   const [answering, setAnswering] = useState(false);
   return (
     <figure className="home-invitation">
-      <div className="home-invitation-frame" ref={frame}>
-        {near && <Invitation key={plays} inPage card={{ ...sample(FIRST), guests: ["Maria Popescu"] }} onAnswer={() => setAnswering(true)} />}
+      <div className="home-invitation-card">
+        <div className="home-invitation-frame" ref={frame}>
+          {near && <Invitation key={plays} inPage card={{ ...sample(FIRST), guests: ["Maria Popescu"] }} onAnswer={() => setAnswering(true)} />}
+        </div>
+        <CardDecor />
       </div>
       <figcaption>
         {t("What Maria, an invented guest, sees when she opens her link.")}{" "}

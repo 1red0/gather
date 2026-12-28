@@ -2,10 +2,12 @@
 
 import { useSyncExternalStore } from "react";
 
-import { onThemeChoice, showPalette, shownPalette } from "@/lib/client/theme";
+import { onThemeChoice, showLettering, showLook, showMaterial, showPalette, shownPalette } from "@/lib/client/theme";
 import { translator, type Lang } from "@/lib/i18n";
 
+import { LookPicker } from "./LookPicker";
 import { PalettePicker } from "./PalettePicker";
+import { LetteringPicker, MaterialPicker } from "./StylePickers";
 import { ThemeSwitch } from "./ThemeSwitch";
 
 /** The demo's pages with a picture here: public/home/<page>-<language>-<palette>-<theme>-<wide|phone>.webp, made by scripts/home-pictures.ts. */
@@ -41,7 +43,19 @@ export function HomeAppearance({ lang }: { lang: Lang }) {
         <h3 id="home-colours">{t("Wedding colours")}</h3>
         <PalettePicker labelledBy="home-colours" onPick={showPalette} />
       </div>
-      <p>{t("Pick what you like: this page changes at once, and the demo opens the same way.")}</p>
+      <div>
+        <h3 id="home-look">{t("The app's look")}</h3>
+        <LookPicker labelledBy="home-look" onPick={showLook} />
+      </div>
+      <div>
+        <h3 id="home-lettering">{t("The app's lettering")}</h3>
+        <LetteringPicker labelledBy="home-lettering" onPick={showLettering} />
+      </div>
+      <div>
+        <h3 id="home-material">{t("The app's material")}</h3>
+        <MaterialPicker labelledBy="home-material" onPick={showMaterial} />
+      </div>
+      <p>{t("Pick what you like: this page changes at once, and the demo opens the same way. The pictures below follow the colours, but always show the vines, the simple letters and the smooth material.")}</p>
     </div>
   );
 }

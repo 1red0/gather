@@ -5,7 +5,9 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { LETTERING_NAMES, MATERIAL_NAMES } from "@/lib/client/look-names";
 import { onThemeChoice, shownLettering, shownMaterial } from "@/lib/client/theme";
 import { LETTERINGS, MATERIALS, type Lettering, type Material } from "@/lib/domain/enums";
-import { t } from "@/lib/i18n";
+import { translator } from "@/lib/i18n";
+
+import { useLanguage } from "./Language";
 
 interface PickerProps<T extends string> {
   labelledBy: string;
@@ -19,6 +21,7 @@ function SamplePicker<T extends string>({ labelledBy, onPick, choices, names, sh
   shown: () => T;
   sample: (choice: T) => ReactNode;
 }) {
+  const t = translator(useLanguage().lang);
   const chosen = useSyncExternalStore(onThemeChoice, shown, () => null);
   return (
     <div className="look-picker is-pair" role="radiogroup" aria-labelledby={labelledBy}>
@@ -34,6 +37,7 @@ function SamplePicker<T extends string>({ labelledBy, onPick, choices, names, sh
 
 /** The same title, heading and text in each lettering. */
 export function LetteringPicker(props: PickerProps<Lettering>) {
+  const t = translator(useLanguage().lang);
   return (
     <SamplePicker
       {...props}

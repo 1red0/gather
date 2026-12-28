@@ -1963,8 +1963,8 @@ export const ro: Record<string, string> = {
   "Pick a drawing, write your names and a few words, and send each guest their link. They watch the invitation, then say whether they come, with whom and what they eat. Tap one to open it as a guest would; nothing you answer here is sent.":
     "Alegi un desen, scrii numele voastre și câteva cuvinte, apoi trimiți fiecărui invitat linkul lui. Invitatul vede invitația, apoi spune dacă vine, cu cine și ce mănâncă. Atinge una ca să o deschizi ca un invitat; răspunsurile de aici nu se trimit nicăieri.",
   "Light or dark": "Luminos sau întunecat",
-  "Pick what you like: this page changes at once, and the demo opens the same way.":
-    "Alege ce îți place: pagina se schimbă pe loc, iar demo-ul se deschide la fel.",
+  "Pick what you like: this page changes at once, and the demo opens the same way. The pictures below follow the colours, but always show the vines, the simple letters and the smooth material.":
+    "Alege ce îți place: pagina se schimbă pe loc, iar demo-ul se deschide la fel. Imaginile de mai jos urmează culorile, dar arată mereu lujerii, literele simple și materialul neted.",
   "Walk through a wedding that is already planned":
     "Vezi o nuntă aproape gata",
   "Ana and Mihai don't exist, but their wedding is almost ready. Open any screen and change what you like.":

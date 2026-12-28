@@ -34,8 +34,8 @@ the sign-in page and on RSVP links (remembered in a cookie).
 
 Signed-out visitors get a public home page, in Romanian at `/` and in English at
 `/en`: what the app does, a guest's invitation that plays and can be answered, all
-the invitation drawings, and pictures of the app. Visitors can pick light or dark and
-one of the four palettes there; the demo opens the same way. Whoever is signed in goes from `/`
+the invitation drawings, and pictures of the app. Visitors can pick light or dark,
+the colours, the decorations, the letters and the material there; the demo opens the same way. Whoever is signed in goes from `/`
 to their wedding.
 
 `/demo` is the whole planner with an invented wedding, for trying it without an

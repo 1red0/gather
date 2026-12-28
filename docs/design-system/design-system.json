@@ -605,8 +605,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T18:47:34Z",
+  "at": "2026-12-28T19:05:08Z",
   "via": "GitHub · 1red0/gather (feature/home-colours)",
-  "note": "Home: theme and palette pickers, boxes for the last two lists, pictures in every palette"
+  "note": "Home: every picker (theme, colours, look, lettering, material), decorations, a box for each text"
  }
 }

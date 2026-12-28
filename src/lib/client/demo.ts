@@ -11,7 +11,7 @@ import { currentLang, t } from "@/lib/i18n";
 
 import type { ApiRecord, ApiStandIn } from "./api";
 import { BLANK, DEMO_RATE, dayFromNow, demoWedding, type DemoRows, type DemoTable } from "./demo-wedding";
-import { shownPalette } from "./theme";
+import { shownLettering, shownLook, shownMaterial, shownPalette } from "./theme";
 
 type Values = Record<string, unknown>;
 interface Snap {
@@ -72,8 +72,8 @@ const demoAccount = () => ({
 /** A new invented wedding, and what answers for it. */
 export function demoApi(): ApiStandIn {
   const rows: DemoRows = demoWedding(currentLang());
-  // The colours picked on the home page.
-  rows.event_details[0].palette = shownPalette();
+  // What was picked on the home page.
+  Object.assign(rows.event_details[0], { palette: shownPalette(), look: shownLook(), lettering: shownLettering(), material: shownMaterial() });
   const history: Change[] = [];
   let lastId = 1000;
   let lastChange = 0;
