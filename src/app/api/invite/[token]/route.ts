@@ -19,7 +19,20 @@ async function guarded<T>(request: Request, work: (db: DB) => Promise<T | null>)
   return result;
 }
 
-/** What the link is for, signed in or not. Looking at it doesn't use it up. */
+/**
+ * Get what an invite link is for
+ *
+ * Looking at it doesn't use it up.
+ *
+ * @operationId getInvite
+ * @tag Members
+ * @auth none
+ * @path tokenParams
+ * @response 200:invitePreview:Done.
+ * @responseSet invalid
+ * @add 404:errorAnswer:The link was already used or cancelled or has expired.
+ * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
+ */
 export function GET(request: Request, { params }: RouteParams<"token">) {
   return respond(
     async () => {
@@ -33,7 +46,20 @@ export function GET(request: Request, { params }: RouteParams<"token">) {
   );
 }
 
-/** The signed-in person joins the wedding, which uses the link up. */
+/**
+ * Join a wedding through an invite link
+ *
+ * Uses the link up and opens the wedding.
+ *
+ * @operationId acceptInvite
+ * @tag Members
+ * @path tokenParams
+ * @response 200:openedWedding:Done.
+ * @responseSet account,invalid
+ * @add 404:errorAnswer:The link was already used or cancelled or has expired.
+ * @add 409:errorAnswer:You can open this wedding already.
+ * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
+ */
 export function POST(request: Request, { params }: RouteParams<"token">) {
   return respond(
     async () => {

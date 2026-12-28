@@ -29,6 +29,7 @@ Claude Code session needs on top; don't copy rules from AGENTS.md into here.
 | `pnpm test --coverage` | Coverage report in `test-results/coverage`; CI fails under 80% |
 | `pnpm test:e2e` | Playwright (builds the app; `E2E_SKIP_BUILD=1` reuses the last build). Run `pnpm exec playwright install chromium webkit` once first |
 | `pnpm build` | Production build |
+| `pnpm api:definition` | Write `docs/openapi.json` from the comments above the routes (AGENTS.md, "API comments"), after changing the API |
 | `pnpm db:postgres` | Start the local PostgreSQL container (`docker-compose.yml`) |
 | `pnpm db:migrate` / `db:backup` / `db:restore` | Migrations, backup to SQLite, restore (`db:restore` without `--yes` only previews) |
 | `pnpm user:add <name>` | Create an account (also `user:passwd`, `user:role`, `user:remove`, `user:list`) |

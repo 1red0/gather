@@ -3,12 +3,29 @@ import { lookSchema } from "@/lib/domain/schemas";
 import { readJson, respond } from "@/lib/http";
 import { getLook, saveLook } from "@/lib/services/event";
 
-/** How the app is decorated, the same for everyone in the wedding. */
+/**
+ * Get how the app is decorated
+ *
+ * @operationId getLook
+ * @tag Appearance
+ * @header openWeddingHeader
+ * @response 200:chosenLook:Done.
+ * @responseSet wedding
+ */
 export function GET() {
   return respond(async () => ({ look: await getLook(await getDb()) }));
 }
 
-/** Changes it; answers with the history entry to undo it by. */
+/**
+ * Change how the app is decorated
+ *
+ * @operationId setLook
+ * @tag Appearance
+ * @header openWeddingHeader
+ * @body lookSchema required
+ * @response 200:savedLook:Done.
+ * @responseSet wedding,invalid
+ */
 export function PUT(request: Request) {
   return respond(async () => {
     const { look } = await readJson(request, lookSchema);

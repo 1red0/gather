@@ -12,6 +12,7 @@ import { HttpError, isUniqueViolation } from "@/lib/errors";
 import { reportError } from "@/lib/monitoring";
 
 import { getDummyHash, hashPassword, needsRehash, verifyPassword } from "./password";
+import { passwordSchema } from "./schemas";
 import { createSession } from "./session";
 
 export const MAX_FAILED_LOGINS = 5;
@@ -30,11 +31,6 @@ export const emailSchema = z
   .toLowerCase()
   .max(254, "Email must be at most 254 characters")
   .pipe(z.email("Enter a valid email address"));
-
-export const passwordSchema = z
-  .string()
-  .min(10, "Password must be at least 10 characters")
-  .max(256, "Password must be at most 256 characters");
 
 export interface PublicUser {
   id: number;

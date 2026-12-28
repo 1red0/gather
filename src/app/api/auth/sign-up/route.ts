@@ -1,14 +1,25 @@
-import { z } from "zod";
-
+import { passwordSchema, signUpSchema } from "@/lib/auth/schemas";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { emailSchema, passwordSchema, signUp, usernameSchema } from "@/lib/auth/users";
+import { emailSchema, signUp, usernameSchema } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { readJson, respond } from "@/lib/http";
 
-const signUpSchema = z.strictObject({ username: z.string().max(256), email: z.string().max(1024), password: z.string().max(1024) });
-
-/** Makes an account for whoever asks, in no wedding yet, and signs them in. */
+/**
+ * Make an account and sign in to it
+ *
+ * The account is in no wedding yet. The username has 3-64 letters, digits, dots, dashes or underscores, and the
+ * password 10-256 characters.
+ *
+ * @operationId signUp
+ * @tag Sign-in
+ * @auth none
+ * @body signUpSchema required
+ * @response 200:signedUp:Done.
+ * @responseSet invalid
+ * @add 409:errorAnswer:The username or the email has an account.
+ * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
+ */
 export function POST(request: Request) {
   return respond(
     async () => {

@@ -1,3 +1,31 @@
 import { collectionRoutes, otherExpensesResource } from "@/lib/services/simple-resource";
 
-export const { GET, POST } = collectionRoutes(otherExpensesResource);
+const routes = collectionRoutes(otherExpensesResource);
+
+/**
+ * List other expenses
+ *
+ * @operationId listOtherExpenses
+ * @tag Other expenses
+ * @query paginationSchema
+ * @header openWeddingHeader
+ * @response 200:otherExpense[]:Done.
+ * @responseSet wedding,invalid
+ */
+export const GET = routes.GET;
+
+/**
+ * Add an expense
+ *
+ * `payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The
+ * server adds BNR's exchange rate of each day.
+ *
+ * @operationId createOtherExpense
+ * @tag Other expenses
+ * @header openWeddingHeader
+ * @body otherExpenseCreateSchema required
+ * @response 200:otherExpense:Done.
+ * @responseSet wedding,invalid
+ * @add 409:errorAnswer:The payments were changed elsewhere meanwhile.
+ */
+export const POST = routes.POST;

@@ -26,6 +26,18 @@ async function guarded<T>(request: Request, token: string, work: () => Promise<T
   return result;
 }
 
+/**
+ * Get the invitation behind an RSVP link
+ *
+ * @operationId getInvitation
+ * @tag RSVP
+ * @auth none
+ * @path tokenParams
+ * @response 200:rsvpInvitation:Done.
+ * @responseSet invalid
+ * @add 404:errorAnswer:The link isn't valid.
+ * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
+ */
 export function GET(request: Request, { params }: RouteParams<"token">) {
   return respond(async () => {
     const { token } = await params;
@@ -33,6 +45,24 @@ export function GET(request: Request, { params }: RouteParams<"token">) {
   }, PUBLIC);
 }
 
+/**
+ * Answer an invitation
+ *
+ * `status` is for the party and `ceremonies` for the church and City Hall. `menus` is keyed by guest id. `coming` has
+ * the ids of those who come, and the others answer no; left out, everyone comes. `plus_one` is for one person who
+ * comes alone. Of `children`, `children_menus`, `plus_one` and `message`, what is left out stays as it was.
+ *
+ * @operationId answerInvitation
+ * @tag RSVP
+ * @auth none
+ * @path tokenParams
+ * @body invitationResponseSchema required
+ * @response 200:rsvpInvitation:Done.
+ * @responseSet invalid
+ * @add 404:errorAnswer:The link isn't valid.
+ * @add 409:errorAnswer:It is too late to answer.
+ * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
+ */
 export function POST(request: Request, { params }: RouteParams<"token">) {
   return respond(async () => {
     const { token } = await params;

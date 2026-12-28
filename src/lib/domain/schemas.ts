@@ -70,6 +70,12 @@ const optionalId = z.number().int().positive().nullish().transform((value) => va
 /** A calendar date as YYYY-MM-DD. */
 const optionalDate = z.iso.date().nullish().transform((value) => value ?? null);
 
+/** The page of a list, from the query string. */
+export const paginationSchema = z.object({
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(1000).default(25),
+});
+
 /** Most payments one item can list. */
 export const MAX_PAYMENTS = 60;
 /** One payment as the couple enters it; the server adds that day's rate. */

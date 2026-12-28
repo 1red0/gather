@@ -3,7 +3,17 @@ import { CURRENCIES } from "@/lib/domain/currency";
 import { parseEnum, respondWith } from "@/lib/http";
 import { csvResponse, guestListCsv } from "@/lib/services/exports";
 
-/** `?currency=EUR` gives the gifts in euros; RON without it. */
+/**
+ * Download the guest list
+ *
+ * @operationId exportGuests
+ * @tag Overview and exports
+ * @query giftCurrencyQuery
+ * @header openWeddingHeader
+ * @response 200:csvFile:The file.
+ * @responseContentType text/csv
+ * @responseSet wedding,invalid
+ */
 export function GET(request: Request) {
   return respondWith(async () => {
     const currency = parseEnum(new URL(request.url).searchParams.get("currency") ?? "RON", CURRENCIES, "currency");

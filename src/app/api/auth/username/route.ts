@@ -1,16 +1,25 @@
-import { z } from "zod";
-
 import { currentActor } from "@/lib/audit";
+import { usernameChangeSchema } from "@/lib/auth/schemas";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { changeUsername, usernameSchema } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { HttpError, readJson, respond } from "@/lib/http";
 
-/** Changes the signed-in person's own username, view-only members' included. They stay signed in everywhere. */
+/**
+ * Change your own username
+ *
+ * @operationId changeOwnUsername
+ * @tag Own account
+ * @body usernameChangeSchema required
+ * @response 200:username:Done.
+ * @responseSet account,invalid
+ * @add 409:errorAnswer:The username is taken.
+ * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
+ */
 export function PUT(request: Request) {
   return respond(
     async () => {
-      const body = await readJson(request, z.strictObject({ username: z.string().max(256) }));
+      const body = await readJson(request, usernameChangeSchema);
       const username = usernameSchema.parse(body.username);
       const db = await getDb();
       const address = clientAddress(request);

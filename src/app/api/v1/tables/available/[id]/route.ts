@@ -2,7 +2,17 @@ import { getDb } from "@/lib/db";
 import { parseId, respond, type RouteParams } from "@/lib/http";
 import { countSeated, getTable } from "@/lib/services/tables";
 
-/** `true` when the table has at least one free seat. */
+/**
+ * Get whether a table has a free seat
+ *
+ * @operationId isTableAvailable
+ * @tag Tables
+ * @path idParams
+ * @header openWeddingHeader
+ * @response 200:tableAvailable:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such table.
+ */
 export function GET(_request: Request, { params }: RouteParams<"id">) {
   return respond(async () => {
     const db = await getDb();

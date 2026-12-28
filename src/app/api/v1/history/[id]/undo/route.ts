@@ -3,7 +3,19 @@ import { getDb, getDialect } from "@/lib/db";
 import { parseId, respond, type RouteParams } from "@/lib/http";
 import { requireReceiptsForUndo } from "@/lib/services/attachments";
 
-/** Restores the records of a history entry to how they were before it. */
+/**
+ * Undo a change
+ *
+ * @operationId undoChange
+ * @tag History
+ * @path idParams
+ * @header openWeddingHeader
+ * @response 200:historyEntry:Done.
+ * @responseSet wedding,invalid
+ * @add 403:errorAnswer:They may not do this with receipts.
+ * @add 404:errorAnswer:No such change.
+ * @add 409:errorAnswer:It was undone already or what it changed was changed or erased since.
+ */
 export function POST(_request: Request, { params }: RouteParams<"id">) {
   return respond(async () => {
     const id = parseId((await params).id);

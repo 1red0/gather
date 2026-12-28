@@ -1,17 +1,27 @@
-import { z } from "zod";
-
 import { currentActor } from "@/lib/audit";
 import { setEmail } from "@/lib/auth/identities";
+import { emailChangeSchema } from "@/lib/auth/schemas";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { emailSchema } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { HttpError, readJson, respond } from "@/lib/http";
 
-/** Changes the signed-in person's own email. Nothing is sent to it, so it only keeps a second account from being made with it. */
+/**
+ * Change your own email
+ *
+ * @operationId changeOwnEmail
+ * @tag Own account
+ * @body emailChangeSchema required
+ * @response 200:email:Done.
+ * @responseSet account,invalid
+ * @add 409:errorAnswer:Another account has this email or it is that of the linked Google account.
+ * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
+ */
 export function PUT(request: Request) {
+  // Nothing is sent to it, so it only keeps a second account from being made with it.
   return respond(
     async () => {
-      const body = await readJson(request, z.strictObject({ email: z.string().max(1024) }));
+      const body = await readJson(request, emailChangeSchema);
       const email = emailSchema.parse(body.email);
       const db = await getDb();
       const address = clientAddress(request);

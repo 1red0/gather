@@ -7,9 +7,16 @@ import { HttpError, respond } from "@/lib/http";
 import { currentRate, rateOn } from "@/lib/services/exchange-rates";
 
 /**
- * RON per euro today, for showing amounts in either currency. With
- * `?date=YYYY-MM-DD`, BNR's rate in force on that day, or null when it can't
- * be had.
+ * Get the RON to EUR exchange rate
+ *
+ * Today's, or BNR's for a `date`: null when that one can't be had.
+ *
+ * @operationId getExchangeRate
+ * @tag Overview and exports
+ * @query rateQuery
+ * @header openWeddingHeader
+ * @response 200:foundExchangeRate:Done.
+ * @responseSet wedding,invalid
  */
 export function GET(request: Request) {
   return respond(async (): Promise<ExchangeRate | null> => {

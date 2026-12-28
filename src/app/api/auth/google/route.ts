@@ -2,7 +2,19 @@ import { googleEnabled, startTrip } from "@/lib/auth/google";
 import { pathAfterSignIn, withNext } from "@/lib/domain/paths";
 import { redirectTo, respondWith } from "@/lib/http";
 
-/** Sends the browser to Google to sign in; Google sends it back to ./callback. `next` is where to go after that. */
+/**
+ * Send the browser to Google to sign in
+ *
+ * To open in a browser, not to call.
+ *
+ * @operationId startGoogleSignIn
+ * @tag Google
+ * @auth none
+ * @query googleSignInQuery
+ * @response 303
+ * @responseDescription On to another page.
+ * @responseSet invalid
+ */
 export function GET(request: Request) {
   return respondWith(
     async () => {

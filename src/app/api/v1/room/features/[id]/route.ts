@@ -3,6 +3,18 @@ import { roomFeatureUpdateSchema } from "@/lib/domain/schemas";
 import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
 import { deleteRoomFeature, updateRoomFeature } from "@/lib/services/room";
 
+/**
+ * Change something in the room
+ *
+ * @operationId updateRoomFeature
+ * @tag Room plan
+ * @path idParams
+ * @header openWeddingHeader
+ * @body roomFeatureUpdateSchema required
+ * @response 200:savedRoomFeature:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such thing in the room.
+ */
 export function PATCH(request: Request, { params }: RouteParams<"id">) {
   return respond(async () => {
     const id = parseId((await params).id);
@@ -10,6 +22,17 @@ export function PATCH(request: Request, { params }: RouteParams<"id">) {
   });
 }
 
+/**
+ * Remove something from the room
+ *
+ * @operationId deleteRoomFeature
+ * @tag Room plan
+ * @path idParams
+ * @header openWeddingHeader
+ * @response 200:okWithChange:Done.
+ * @responseSet wedding,invalid
+ * @add 404:errorAnswer:No such thing in the room.
+ */
 export function DELETE(_request: Request, { params }: RouteParams<"id">) {
   return respond(async () => deleteRoomFeature(await getDb(), parseId((await params).id)));
 }
