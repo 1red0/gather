@@ -23,6 +23,7 @@ import { FilesBadge } from "./Attachments";
 import { useAttachments } from "./useAttachments";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
+import { PageTitle } from "./PageTitle";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
@@ -322,7 +323,7 @@ export function Expenses() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("COSTS, PAYMENTS AND GIFTS")}</p>
-          <h1 id="expenses-title">{t("Budget")}</h1>
+          <PageTitle id="expenses-title">{t("Budget")}</PageTitle>
           <p className="page-description">{t("Estimated costs from your vendors and guest menus, what is paid, and what is still owed.")}</p>
         </div>
         <ExportPdfButton data={data} />

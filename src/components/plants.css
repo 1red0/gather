@@ -131,6 +131,8 @@
 @font-face { font-family: "Gather Script"; src: url("./invitation-art/pinyon-script.woff2") format("woff2"); font-display: swap; }
 :root[data-lettering="script"] :is(.page-heading h1, .login-card h1, .empty-state h2) { padding: 0 .1em; color: var(--plum); font-family: "Gather Script", cursive; font-size: 58px; line-height: 1.1; letter-spacing: 0; }
 :root[data-lettering="script"] .empty-state h2 { font-size: 46px; }
+:root[data-lettering="script"] .page-heading .page-title { padding-left: 0; }
+:root[data-lettering="script"] .page-title .nav-icon { --size: .6em; color: inherit; }
 :root[data-lettering="script"] :is(.page-heading, .panel-heading, .login-card) .eyebrow { display: none; }
 :root[data-lettering="script"] :is(.panel-heading h2, .metric-card strong) { color: var(--plum); }
 

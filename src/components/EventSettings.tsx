@@ -11,6 +11,7 @@ import { InvitationPlaces, PlaceIcon, type EventDetails, type InvitationPlace } 
 import { useCanEdit } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
+import { PageTitle } from "./PageTitle";
 
 interface Ceremony {
   venue_id: number | null;
@@ -181,7 +182,7 @@ export function EventSettings() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("SAVE THE DATE")}</p>
-          <h1 id="event-title">{t("The event")}</h1>
+          <PageTitle id="event-title">{t("The event")}</PageTitle>
           <p className="page-description">
             {t("Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.")}
           </p>

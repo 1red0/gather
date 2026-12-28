@@ -932,6 +932,10 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 /* ---------------------------------------------------------------- Page */
 .page-content { width: 100%; margin: 0; padding: 44px 40px 56px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
+/* The page's icon from the menu, level with the title's first line */
+.page-title { display: flex; align-items: flex-start; gap: .32em; }
+.page-title > span { min-width: 0; }
+.page-title .nav-icon { --size: .76em; width: var(--size); height: var(--size); flex: 0 0 var(--size); margin-top: calc((1.1em - var(--size)) / 2); color: var(--forest-ink); }
 .heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .eyebrow { margin: 0 0 8px; color: var(--eyebrow); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
 .page-description { max-width: 620px; margin: 10px 0 0; color: var(--muted); font-size: 15px; }

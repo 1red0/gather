@@ -14,6 +14,7 @@ import { useCanEdit } from "./PlannerContext";
 import { ConfirmDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
+import { PageTitle } from "./PageTitle";
 
 interface Snapshot {
   table: string;
@@ -131,7 +132,7 @@ export function History() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("EVERY CHANGE")}</p>
-          <h1 id="history-title">{t("History")}</h1>
+          <PageTitle id="history-title">{t("History")}</PageTitle>
           <p className="page-description">{t("Every change, who made it, and a way back. Revert works while the records are unchanged since. Deleted guests are erased from here too.")}</p>
         </div>
       </div>

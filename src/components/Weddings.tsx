@@ -16,6 +16,7 @@ import { paletteColors } from "@/lib/palette";
 import { ActionsMenu, type MenuAction } from "./ActionsMenu";
 import { Loading } from "./Loading";
 import { EmptyArt } from "./Look";
+import { PageTitle } from "./PageTitle";
 import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
@@ -131,7 +132,7 @@ export function Weddings() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("EVERY PLAN ON ITS OWN")}</p>
-          <h1 id="weddings-title">{t("Weddings")}</h1>
+          <PageTitle id="weddings-title">{t("Weddings")}</PageTitle>
           <p className="page-description">{t("Each wedding has its own guests, budget, colours and members.")}</p>
         </div>
         <div className="heading-actions">

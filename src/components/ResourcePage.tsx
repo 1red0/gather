@@ -29,6 +29,7 @@ import { PhoneSort, SortHeader, useSort } from "./Sortable";
 import { useToast } from "./Toast";
 import { useAttachments } from "./useAttachments";
 import { Loading } from "./Loading";
+import { PageTitle } from "./PageTitle";
 
 const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type", "category", "attire_category"]);
 /** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
@@ -518,7 +519,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{config.eyebrow}</p>
-          <h1 id="page-title">{config.title}</h1>
+          <PageTitle id="page-title">{config.title}</PageTitle>
           <p className="page-description">{config.description}</p>
         </div>
         <div className="heading-actions">

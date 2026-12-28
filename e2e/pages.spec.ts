@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { expectNoHorizontalScroll, ro } from "./helpers";
 
-/** Every planner page opens, shows its title and fits the screen. */
+/** Every planner page opens, shows its title with its icon from the menu, and fits the screen. */
 const PAGES: Array<[path: string, title: string]> = [
   ["/dashboard", "Dashboard"],
   ["/event", "The event"],
@@ -19,6 +19,7 @@ const PAGES: Array<[path: string, title: string]> = [
   ["/history", "History"],
   ["/members", "Members"],
   ["/settings", "Settings"],
+  ["/weddings", "Weddings"],
 ];
 
 for (const [path, title] of PAGES) {
@@ -28,6 +29,8 @@ for (const [path, title] of PAGES) {
 
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro(title));
+    const menuIcon = await page.locator(".sidebar a[aria-current=page] use").first().getAttribute("href");
+    await expect(page.locator("h1 use")).toHaveAttribute("href", menuIcon!);
     await expectNoHorizontalScroll(page);
     expect(errors, "JavaScript errors on the page").toEqual([]);
   });
