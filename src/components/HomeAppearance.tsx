@@ -1,8 +1,9 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { onThemeChoice, showLettering, showLook, showMaterial, showPalette, shownPalette } from "@/lib/client/theme";
+import { onThemeChoice, showLettering, showLook, showMaterial, showPalette, shownLettering, shownLook, shownMaterial, shownPalette, tellFrame } from "@/lib/client/theme";
+import { DEFAULT_LOOK } from "@/lib/domain/enums";
 import { translator, type Lang } from "@/lib/i18n";
 
 import { LookPicker } from "./LookPicker";
@@ -15,8 +16,48 @@ export type Shown = "guests" | "seating" | "expenses" | "dashboard";
 const WIDE = { width: 1280, height: 860 };
 const PHONE = { width: 780, height: 1040 };
 
-/** A screen of the app in the page's colours. The stylesheet shows the one in the visitor's theme, and the browser loads only that. */
+/** Whether the pictures, taken with the usual look, letters and material, show what is picked. */
+const picturesShowIt = () => shownLook() === DEFAULT_LOOK && shownLettering() === "simple" && shownMaterial() === "smooth";
+
+/**
+ * The demo's own screen in place of its picture, shrunk to the same size, so that it can show
+ * every choice. The browser loads it when it comes near, and it shows once it is ready.
+ */
+function LiveScreen({ page, lang }: { page: Shown; lang: Lang }) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => {
+    const element = frame.current!;
+    const fit = () => element.style.setProperty("--fit", String(element.parentElement!.clientWidth / element.offsetWidth));
+    const resized = new ResizeObserver(fit);
+    resized.observe(element.parentElement!);
+    // The frame's own width changes too, between the phone's screen and the wide one.
+    resized.observe(element);
+    const quiet = onThemeChoice(() => tellFrame(element));
+    return () => {
+      resized.disconnect();
+      quiet();
+    };
+  }, []);
+  // Only looked at: the link around the picture is what opens the demo.
+  return <iframe ref={frame} className="home-live" src={`/demo/${page}`} lang={lang} title="" loading="lazy" tabIndex={-1} aria-hidden="true" inert />;
+}
+
+/** A screen of the app as the visitor has set it: its picture, and the real screen over it once they pick what no picture has. */
 export function Screen({ page, lang, alt }: { page: Shown; lang: Lang; alt: string }) {
+  const pictured = useSyncExternalStore(onThemeChoice, picturesShowIt, () => true);
+  // Once loaded it stays: it follows every later choice at once.
+  const [live, setLive] = useState(false);
+  if (!pictured && !live) setLive(true);
+  return (
+    <>
+      <a href={`/demo/${page}`} tabIndex={-1} aria-hidden="true"><Picture page={page} lang={lang} alt={alt} /></a>
+      {live && <LiveScreen page={page} lang={lang} />}
+    </>
+  );
+}
+
+/** A screen of the app in the page's colours. The stylesheet shows the one in the visitor's theme, and the browser loads only that. */
+function Picture({ page, lang, alt }: { page: Shown; lang: Lang; alt: string }) {
   const palette = useSyncExternalStore(onThemeChoice, shownPalette, () => "green" as const);
   return (["light", "dark"] as const).map((theme) => {
     const file = (size: string) => `/home/${page}-${lang}-${palette}-${theme}-${size}.webp`;
@@ -55,7 +96,7 @@ export function HomeAppearance({ lang }: { lang: Lang }) {
         <h3 id="home-material">{t("The app's material")}</h3>
         <MaterialPicker labelledBy="home-material" onPick={showMaterial} />
       </div>
-      <p>{t("Pick what you like: this page changes at once, and the demo opens the same way. The pictures below follow the colours, but always show the vines, the simple letters and the smooth material.")}</p>
+      <p>{t("Pick what you like: this page and the pictures below change at once, and the demo opens the same way.")}</p>
     </div>
   );
 }

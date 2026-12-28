@@ -702,6 +702,11 @@ h1 { font-size: 38px; line-height: 1.1; }
 .is-demo a[href^="/api/"], .is-demo :is(.event-map-link, .venue-map-link) { display: none; }
 .page-content.demo-top { padding-bottom: 0; }
 .demo-top + .page-content.page-content { padding-top: 26px; }
+/* A screen shown on the home page (lib/client/preview.ts), as in its pictures (scripts/home-pictures.ts). */
+:root[data-preview] { overflow: hidden; }
+:root[data-preview] :is(*, *::before, *::after) { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; }
+:root[data-preview] :is(.demo-top, .tab-bar) { display: none; }
+:root[data-preview] .demo-top + .page-content.page-content { padding-top: 44px; }
 .demo-notice { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; margin: 0; padding: 11px 16px; border-radius: var(--radius-sm); color: var(--tint-blue-ink); background: var(--tint-blue); font-size: 14px; }
 .demo-notice a { display: inline-flex; align-items: center; min-height: 28px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
 .sign-out:hover { background: color-mix(in srgb, var(--on-forest) 10%, transparent); }

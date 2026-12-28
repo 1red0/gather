@@ -111,6 +111,11 @@ export function onThemeChoice(listener: () => void): () => void {
   return () => window.removeEventListener(THEME_EVENT, listener);
 }
 
+/** Tells a page of this site in a frame that a choice changed here: it reads the same cookies. */
+export function tellFrame(frame: HTMLIFrameElement | null): void {
+  frame?.contentWindow?.dispatchEvent(new Event(THEME_EVENT));
+}
+
 /** `ending` is what may follow the value, as a pattern. */
 const cookiePattern = (name: string, values: readonly string[], ending = "") => `/(?:^|; )${name.replace(".", "\\.")}=(${values.join("|")})${ending}(?:;|$)/`;
 

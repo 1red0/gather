@@ -25,9 +25,9 @@ function Feature({ page, lang, alt, title, action, children }: { page: Shown; la
         {children}
         <p><a className="home-link" href={`/demo/${page}`}>{action}</a></p>
       </div>
-      <a className="home-window" href={`/demo/${page}`} tabIndex={-1} aria-hidden="true">
+      <div className="home-window">
         <Screen page={page} lang={lang} alt={alt} />
-      </a>
+      </div>
     </article>
   );
 }

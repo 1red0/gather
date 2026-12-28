@@ -2,9 +2,16 @@
 
 import { createContext, Fragment, useCallback, useContext, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 
+import { previewFrame } from "@/lib/client/preview";
 import { currentLang, DEFAULT_LANG, isLang, LANG_COOKIE, LANGS, setCurrentLang, t, type Lang } from "@/lib/i18n";
 
 const LanguageContext = createContext<{ lang: Lang; setLang: (lang: Lang) => void } | null>(null);
+
+/** A page in the home page's frame is in that page's language, whatever this browser was set to. */
+function savedLang(): Lang {
+  const frame = previewFrame()?.getAttribute("lang");
+  return isLang(frame) ? frame : readCookie();
+}
 
 function readCookie(): Lang {
   const match = document.cookie.match(new RegExp(`(?:^|; )${LANG_COOKIE.replace(".", "\\.")}=([^;]*)`));
@@ -26,7 +33,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   setCurrentLang(lang);
 
   useEffect(() => {
-    const saved = readCookie();
+    const saved = savedLang();
     // The saved choice is only known in the browser, after hydration.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (saved !== DEFAULT_LANG) setLangState(saved);
