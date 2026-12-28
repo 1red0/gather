@@ -31,6 +31,8 @@ interface PlannerPreferences {
   email: string | null | undefined;
   /** The wedding that is open; null until it is known, or when they are in none. */
   wedding: { id: number; name: string } | null;
+  /** A visitor trying the app with an invented wedding (/demo): no account, and nothing is kept. */
+  demo?: boolean;
   /** Asks the server again what this account may do. */
   reloadAccount: () => void;
 }
@@ -39,14 +41,15 @@ const PlannerContext = createContext<PlannerPreferences | null>(null);
 
 /** The rate as a sentence, with its source and day. */
 export function rateNote({ rate, date, source }: ExchangeRate): string {
+  if (source === "Demo") return t("1 EUR = {rate} RON, a made-up rate for the demo.", { rate: rate.toFixed(2) });
   return source === "Fallback"
     ? t("Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.", { rate: rate.toFixed(2) })
     : t("EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}", { rate: rate.toFixed(4), source: t(source), date: String(date) });
 }
 
-type Account = Pick<PlannerPreferences, "canEdit" | "isAdmin" | "isMaster" | "receipts" | "username" | "email" | "wedding" | "reloadAccount">;
+type Account = Pick<PlannerPreferences, "canEdit" | "isAdmin" | "isMaster" | "receipts" | "username" | "email" | "wedding" | "demo" | "reloadAccount">;
 
-export function PlannerProvider({ children, canEdit, isAdmin, isMaster, receipts, username, email, wedding, reloadAccount }: Account & { children: ReactNode }) {
+export function PlannerProvider({ children, canEdit, isAdmin, isMaster, receipts, username, email, wedding, demo = false, reloadAccount }: Account & { children: ReactNode }) {
   const currency = useSyncExternalStore(onCurrencyChoice, () => currencyChoice(document.cookie), () => DEFAULT_CURRENCY);
   const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null);
 
@@ -75,9 +78,10 @@ export function PlannerProvider({ children, canEdit, isAdmin, isMaster, receipts
       username,
       email,
       wedding,
+      demo,
       reloadAccount,
     }),
-    [currency, exchangeRate, canEdit, isAdmin, isMaster, receipts, username, email, wedding, reloadAccount],
+    [currency, exchangeRate, canEdit, isAdmin, isMaster, receipts, username, email, wedding, demo, reloadAccount],
   );
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>;

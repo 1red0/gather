@@ -1,8 +1,8 @@
 "use client";
 
-import { createContext, Fragment, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, Fragment, useCallback, useContext, useEffect, useState, type MouseEvent, type ReactNode } from "react";
 
-import { DEFAULT_LANG, isLang, LANG_COOKIE, LANGS, setCurrentLang, t, type Lang } from "@/lib/i18n";
+import { currentLang, DEFAULT_LANG, isLang, LANG_COOKIE, LANGS, setCurrentLang, t, type Lang } from "@/lib/i18n";
 
 const LanguageContext = createContext<{ lang: Lang; setLang: (lang: Lang) => void } | null>(null);
 
@@ -11,6 +11,10 @@ function readCookie(): Lang {
   const value = match ? decodeURIComponent(match[1]) : null;
   return isLang(value) ? value : DEFAULT_LANG;
 }
+
+const saveLang = (lang: Lang) => {
+  document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+};
 
 /**
  * Holds the interface language. The page first renders in the default
@@ -29,17 +33,48 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = lang;
+    // Not `lang`: a <PageLanguage> inside has the last word.
+    document.documentElement.lang = currentLang();
   }, [lang]);
 
   const setLang = useCallback((next: Lang) => {
-    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    saveLang(next);
     setLangState(next);
   }, []);
 
   return (
     <LanguageContext.Provider value={{ lang, setLang }}>
       <Fragment key={lang}>{children}</Fragment>
+    </LanguageContext.Provider>
+  );
+}
+
+const stay = () => {};
+
+/**
+ * A page whose address says its language ("/en"), whatever this browser was
+ * set to. The server writes such a page through translator(): t() is Romanian
+ * there, so nothing inside may use it before the browser has taken over. Links
+ * out of the page load the next one whole (plain <a>) and take the language along.
+ */
+export function PageLanguage({ lang, children }: { lang: Lang; children: ReactNode }) {
+  if (typeof window !== "undefined") setCurrentLang(lang);
+
+  useEffect(() => {
+    // The page may wake up after the provider around it has set this.
+    document.documentElement.lang = lang;
+  }, [lang]);
+
+  function keepLanguage(event: MouseEvent) {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="/"]');
+    if (!link) return;
+    const next = isLang(link.hreflang) ? link.hreflang : lang;
+    if (next !== readCookie()) saveLang(next);
+  }
+
+  return (
+    <LanguageContext.Provider value={{ lang, setLang: stay }}>
+      <div lang={lang} onClickCapture={keepLanguage}>{children}</div>
     </LanguageContext.Provider>
   );
 }

@@ -6,6 +6,7 @@ import { SUMMARY_LENGTH, forgetGoneGuests } from "@/lib/db/forget-guests";
 import type { Database } from "@/lib/db/types";
 import { todayInRomania } from "@/lib/domain/dates";
 import { PAID_TABLES, type ReceiptAccess } from "@/lib/domain/enums";
+import { undoSummary } from "@/lib/domain/undo-summary";
 import { HttpError } from "@/lib/errors";
 
 /*
@@ -257,17 +258,6 @@ export async function listHistory(db: Executor, offset: number, limit: number, r
 
 /** Guests last, because they reference tables and each other. */
 const RESTORE_ORDER: readonly AuditedTable[] = AUDITED_TABLES;
-
-/**
- * The summary of an undo. Undoing an undo brings the change back, so it reads
- * "Redid: …", and undoing that reads "Undid: …" again, instead of stacking
- * "Undid: Undid: …" prefixes.
- */
-export function undoSummary(summary: string): string {
-  if (summary.startsWith("Undid: ")) return `Redid: ${summary.slice(7)}`;
-  if (summary.startsWith("Redid: ")) return `Undid: ${summary.slice(7)}`;
-  return `Undid: ${summary}`;
-}
 
 /** The item, and the payment if it has one, that each of these files belongs to. */
 const ownersOf = (file: { item_table: string; item_id: number; payment_id: number | null }): RowRef[] => [

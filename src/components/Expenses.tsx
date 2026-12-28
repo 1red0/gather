@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 
-import Link from "next/link";
 
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees, type PlannerData } from "@/lib/client/expenses";
@@ -18,6 +17,7 @@ import { eventLine, PlaceIcon, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { CostShare, NumberArt } from "./Look";
 import { rateNote, usePlanner } from "./PlannerContext";
+import { PlannerLink } from "./PlannerLink";
 import { useToast } from "./Toast";
 import { FilesBadge } from "./Attachments";
 import { useAttachments } from "./useAttachments";
@@ -194,11 +194,11 @@ function ExpensesContent({ data }: { data: PlannerData }) {
                   return (
                     <tr key={`${line.resource}-${line.id}`} className={settled ? "is-done" : undefined}>
                       <td data-label={t("Item")}>
-                        <Link className="item-link" href={`/${line.resource}`}>
+                        <PlannerLink className="item-link" href={`/${line.resource}`}>
                           <small>{t(line.category)}{line.subcategory && ` · ${line.subcategory}`}</small>
                           {line.item}
                           {line.rates.map((rate) => <small key={rate} className="rate-value">{rate}</small>)}
-                        </Link>
+                        </PlannerLink>
                         <FilesBadge files={files} table={paidTableOf(line.resource as ResourceKey)!} id={line.id} />
                       </td>
                       <td data-label={t("Next due")}>
