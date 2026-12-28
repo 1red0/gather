@@ -810,6 +810,7 @@ export const ro: Record<string, string> = {
   "Could not create the RSVP link.": "Linkul de răspuns nu a putut fi creat.",
   "Copy link": "Copiază linkul",
   "Copied": "Copiat",
+  "The browser didn't allow the copy. Press and hold the selected text, then choose Copy.": "Browserul nu a permis copierea. Ține apăsat pe textul selectat, apoi alege Copiază.",
   "Send link": "Trimite linkul",
   "Could not delete this item.": "Nu a putut fi șters.",
   "Search this list": "Caută în listă",

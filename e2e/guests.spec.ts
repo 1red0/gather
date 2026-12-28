@@ -116,6 +116,7 @@ test("a first RSVP link shows up even when the browser never finishes the copy",
       configurable: true,
       value: { write: () => new Promise(() => {}), writeText: () => Promise.reject(new Error("NotAllowedError")) },
     });
+    document.execCommand = () => false;
   });
   const name = uniqueName(testInfo, "Sorina");
   await addGuest(request, name);
@@ -127,6 +128,28 @@ test("a first RSVP link shows up even when the browser never finishes the copy",
   await expect(dialog.getByRole("textbox", { name: ro("RSVP link") })).toHaveValue(/\/rsvp\/[\w-]{20,}$/);
   await dialog.getByRole("button", { name: ro("Close dialog") }).click();
   await expect(row.getByRole("button", { name: `${ro("RSVP link")}: ${ro("Link created, no online reply")}` })).toBeVisible();
+});
+
+test("a guest's RSVP link is copied on the first tap where the Clipboard API never answers", async ({ page, request }, testInfo) => {
+  // Chrome on iPhone holds Clipboard API calls until the app approves them.
+  await page.addInitScript(() => {
+    const never = () => new Promise(() => {});
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { write: never, writeText: never } });
+    document.addEventListener("copy", (event) => {
+      const field = event.target as HTMLTextAreaElement;
+      document.documentElement.dataset.copied = field.value.slice(field.selectionStart, field.selectionEnd);
+    });
+  });
+  const name = uniqueName(testInfo, "Ilinca");
+  const guest = await addGuest(request, name);
+  const { token } = (await (await request.post(`/api/v1/guests/${guest.id}/rsvp-link`)).json()) as { token: string };
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  // Nothing to wait for: the link is already in the list.
+  await page.route("**/rsvp-link", (route) => route.abort());
+  await page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) }).click();
+  await expect(page.getByRole("status").filter({ hasText: ro("RSVP link for {name} copied. Send it by message or email.", { name }) })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-copied", new RegExp(`/rsvp/${token}$`));
 });
 
 test("the guest list downloads as a CSV", async ({ page }) => {

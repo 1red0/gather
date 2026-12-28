@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798454009-82ff` |
+| Artifact version | `1798459550-d046` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (the lettering of titles and the watercolour material, each apart from the look; preview cards tall enough for what they show) |
-| App code it describes | branch `feature/title-font` (`StylePickers.tsx`, `Settings.tsx`, `plants.css`, `material-art/`, `pdf-look.ts`) |
+| Direction | repo → artifact (file buttons that take the tap themselves; a spinner in busy row buttons) |
+| App code it describes | branch `bugfix/iphone-buttons` (`Attachments.tsx`, `ResourcePage.tsx`, `globals.css`) |
 
 Update this table every time you sync, in either direction.
 

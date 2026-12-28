@@ -6,7 +6,7 @@ import { api } from "@/lib/client/api";
 import { EXISTING_ACCOUNT_MESSAGE, receiptsOf, type AddedMember, type Member } from "@/lib/domain/members";
 import { locale, t, tServer } from "@/lib/i18n";
 
-import { copyText } from "./RsvpLinkDialog";
+import { CopyButton } from "./CopyButton";
 import { SmallDialog } from "./SmallDialog";
 
 const ROLE_HINT: Record<Member["role"], string> = {
@@ -140,9 +140,7 @@ export function PasswordDialog({ username, password, onClose }: { username: stri
           <textarea ref={textRef} className="link-dialog-url" readOnly rows={7} value={message} aria-label={t("Message to send")} onFocus={(event) => event.currentTarget.select()} />
           <div className="link-dialog-actions">
             {canShare && <button className="button button-secondary" type="button" onClick={share}>{t("Send message")}</button>}
-            <button className="button button-primary" type="button" onClick={async () => setCopied(await copyText(message, textRef.current))}>
-              {copied ? t("Copied") : t("Copy message")}
-            </button>
+            <CopyButton text={message} label={t("Copy message")} source={textRef} onCopied={() => setCopied(true)} />
           </div>
         </>
       )}
