@@ -451,8 +451,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T09:41:00Z",
-  "via": "GitHub · 1red0/gather (feature/title-icons)",
-  "note": "Page titles start with the page's icon from the menu"
+  "at": "2026-12-28T09:51:26Z",
+  "via": "GitHub · 1red0/gather (feature/settings-layout)",
+  "note": "Pages fill the whole screen; Settings in aligned rows"
  }
 }

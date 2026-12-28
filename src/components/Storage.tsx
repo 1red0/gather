@@ -10,6 +10,7 @@ import { locale, t, tServer } from "@/lib/i18n";
 
 import { NumberDialog } from "./NumberDialog";
 import { usePlanner } from "./PlannerContext";
+import { SettingsRow } from "./SettingsRow";
 
 export const storageSize = (bytes: number) => (bytes > 0 ? fileSize(bytes, locale()) : "0 MB");
 
@@ -51,10 +52,7 @@ export function WeddingStoragePanel() {
 
   if (!storage && !error) return null;
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="storage-title">
-      <div className="panel-heading">
-        <h2 id="storage-title">{t("Storage for receipts")}</h2>
-      </div>
+    <SettingsRow id="storage" title={t("Storage for receipts")} hint={t("How much room this wedding's receipts and photos take.")}>
       {error && <p className="form-error" role="alert">{error}</p>}
       {storage && (
         <>
@@ -80,7 +78,7 @@ export function WeddingStoragePanel() {
           </p>
         </>
       )}
-    </section>
+    </SettingsRow>
   );
 }
 

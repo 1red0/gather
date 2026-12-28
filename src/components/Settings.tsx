@@ -16,6 +16,7 @@ import { PageTitle } from "./PageTitle";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PrivacyLink } from "./PrivacyLink";
+import { SettingsGroup, SettingsRow } from "./SettingsRow";
 import { WeddingStoragePanel } from "./Storage";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
@@ -50,24 +51,34 @@ export function Settings() {
     <section className="page-content" aria-labelledby="settings-title">
       <div className="page-heading">
         <div>
-          <p className="eyebrow">{t("YOUR ACCOUNT")}</p>
+          <p className="eyebrow">{t("ACCOUNT")}</p>
           <PageTitle id="settings-title">{t("Settings")}</PageTitle>
-          <p className="page-description">{t("How the app looks, and how you sign in.")}</p>
+          <p className="page-description">{t("How the app and the invitations look, and how you sign in.")}</p>
         </div>
       </div>
-      <Appearance />
-      {canEdit && <WeddingColours />}
-      {canEdit && <AppLook />}
-      {canEdit && wedding && <InvitationSettings key={wedding.id} />}
-      {isAdmin && wedding && <WeddingStoragePanel />}
-      {username !== null && <Username username={username} />}
-      {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
-      {methods && (methods.available || methods.linked) && (
-        <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
+      {canEdit && (
+        <SettingsGroup id="wedding-settings" title={t("The wedding")} description={t("The same for everyone in it.")}>
+          <WeddingColours />
+          <AppLook />
+          {wedding && <InvitationSettings key={wedding.id} />}
+          {isAdmin && wedding && <WeddingStoragePanel />}
+        </SettingsGroup>
       )}
-      {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
-      {isMaster && <AppContact />}
-      <DeleteAccount />
+      <SettingsGroup id="account-settings" title={t("Your account")} description={t("Yours, whichever wedding is open.")}>
+        <Appearance />
+        {username !== null && <Username username={username} />}
+        {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
+        {methods && (methods.available || methods.linked) && (
+          <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
+        )}
+        {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
+        <DeleteAccount />
+      </SettingsGroup>
+      {isMaster && (
+        <SettingsGroup id="app-settings" title={t("The whole app")} description={t("Only the master account sees this.")}>
+          <AppContact />
+        </SettingsGroup>
+      )}
       <PrivacyLink />
     </section>
   );
@@ -75,13 +86,9 @@ export function Settings() {
 
 function Appearance() {
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="appearance-title">
-      <div className="panel-heading">
-        <h2 id="appearance-title">{t("Appearance")}</h2>
-      </div>
+    <SettingsRow id="appearance" title={t("Appearance")} hint={t("System follows your phone's or computer's setting. The choice is kept only on this device.")}>
       <ThemeSwitch labelledBy="appearance-title" />
-      <small className="field-hint">{t("System follows your phone's or computer's setting. The choice is kept only on this device.")}</small>
-    </section>
+    </SettingsRow>
   );
 }
 
@@ -117,13 +124,9 @@ function useSharedPick<T>(shown: () => T, save: (choice: T) => Promise<number | 
 function WeddingColours() {
   const pick = useSharedPick(shownPalette, pickPalette, loadPalette, t("Wedding colours changed."));
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="wedding-colours-title">
-      <div className="panel-heading">
-        <h2 id="wedding-colours-title">{t("Wedding colours")}</h2>
-      </div>
+    <SettingsRow id="wedding-colours" title={t("Wedding colours")} hint={t("Everyone sees them: in the app, on your guests' invitations and in the PDFs.")}>
       <PalettePicker labelledBy="wedding-colours-title" onPick={pick} />
-      <small className="field-hint">{t("Everyone sees them: in the app, on your guests' invitations and in the PDFs.")}</small>
-    </section>
+    </SettingsRow>
   );
 }
 
@@ -131,13 +134,9 @@ function WeddingColours() {
 function AppLook() {
   const pick = useSharedPick(shownLook, pickLook, loadLook, t("The app's look was changed."));
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="app-look-title">
-      <div className="panel-heading">
-        <h2 id="app-look-title">{t("The app's look")}</h2>
-      </div>
+    <SettingsRow id="app-look" title={t("The app's look")} hint={t("Everyone in this wedding sees it. Your guests' invitation has its own drawing.")}>
       <LookPicker labelledBy="app-look-title" onPick={pick} />
-      <small className="field-hint">{t("Everyone in this wedding sees it. Your guests' invitation has its own drawing.")}</small>
-    </section>
+    </SettingsRow>
   );
 }
 
@@ -181,21 +180,17 @@ function AccountField({ id, title, label, hint, value, saveLabel, onSave, ...inp
   }
 
   return (
-    <section className="insight-panel settings-panel" aria-labelledby={`${id}-title`}>
-      <div className="panel-heading">
-        <h2 id={`${id}-title`}>{title}</h2>
-      </div>
+    <SettingsRow id={id} title={title} hint={hint}>
       <form className="settings-form" method="post" noValidate onSubmit={save}>
         <label className={`form-field${invalid ? " is-invalid" : ""}`}>
           <span>{label}</span>
           {/* Starts over when something else changes the value, such as linking Google. */}
-          <input key={value} name={id} autoCapitalize="none" spellCheck={false} defaultValue={value} ref={field} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} {...input} />
-          <small className="field-hint">{hint}</small>
+          <input key={value} name={id} autoCapitalize="none" spellCheck={false} defaultValue={value} ref={field} aria-describedby={`${id}-hint`} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} {...input} />
         </label>
-        {error && <p className="form-error" role="alert">{error}</p>}
         {!input.readOnly && <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : saveLabel}</button>}
+        {error && <p className="form-error" role="alert">{error}</p>}
       </form>
-    </section>
+    </SettingsRow>
   );
 }
 
@@ -311,10 +306,7 @@ function AppContact() {
   }
 
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="contact-title">
-      <div className="panel-heading">
-        <h2 id="contact-title">{t("Contact in the privacy notice")}</h2>
-      </div>
+    <SettingsRow id="contact" title={t("Contact in the privacy notice")} hint={t("Anyone can read both in the privacy notice. A wedding's admins also see the email when they need more storage.")}>
       {!contact && error && <p className="form-error" role="alert">{error}</p>}
       {contact && (
         <form className="settings-form" method="post" noValidate onSubmit={save}>
@@ -326,13 +318,12 @@ function AppContact() {
           <label className={`form-field${invalid ? " is-invalid" : ""}`}>
             <span>{t("Contact email")}</span>
             <input name="contact_email" type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={254} defaultValue={contact.email ?? ""} ref={emailField} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} />
-            <small className="field-hint">{t("Anyone can read both in the privacy notice. A wedding's admins also see the email when they need more storage.")}</small>
           </label>
-          {error && <p className="form-error" role="alert">{error}</p>}
           <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : t("Save contact")}</button>
+          {error && <p className="form-error" role="alert">{error}</p>}
         </form>
       )}
-    </section>
+    </SettingsRow>
   );
 }
 
@@ -392,36 +383,35 @@ function GoogleAccount({ methods: { available, email, linked, has_password }, on
   }
 
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="google-title">
+    <SettingsRow id="google" title={t("Sign in with Google")} hint={
+        !linked
+          ? t("Link your Google account to sign in without a password. Your password keeps working too.")
+          : has_password
+            ? t("You can sign in with this Google account or with your password.")
+            : t("This is the only way you sign in. To unlink it, choose a password first.")
+      }>
       <GoogleResult onRead={tellResult} />
-      <div className="panel-heading">
-        <h2 id="google-title">{t("Sign in with Google")}</h2>
-      </div>
       {!linked ? (
         <form className="settings-form" method="post" noValidate onSubmit={link}>
-          <small className="field-hint">{t("Link your Google account to sign in without a password. Your password keeps working too.")}</small>
           <label className={`form-field${invalid ? " is-invalid" : ""}`}>
             <span>{t("Current password")}</span>
             <input name="google_password" type="password" autoComplete="current-password" ref={passwordField} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} />
           </label>
-          {error && <p className="form-error" role="alert">{error}</p>}
           <button className="button button-secondary" type="submit" disabled={busy || !available} aria-busy={busy}>
             <GoogleMark />
             {t("Link Google")}
           </button>
+          {error && <p className="form-error" role="alert">{error}</p>}
         </form>
       ) : (
         <div className="settings-form">
           <p className="google-account"><GoogleMark /><span>{email}</span></p>
-          <small className="field-hint">
-            {has_password ? t("You can sign in with this Google account or with your password.") : t("This is the only way you sign in. To unlink it, choose a password first.")}
-          </small>
           <button className="button button-secondary" type="button" onClick={unlink} disabled={busy || !has_password} aria-busy={busy}>
             {t("Unlink Google")}
           </button>
         </div>
       )}
-    </section>
+    </SettingsRow>
   );
 }
 
@@ -432,15 +422,9 @@ type Field = "current_password" | "new_password" | "repeat_password";
 /** Someone who only signs in with Google does so once more before choosing a password: a browser left signed in is not enough. */
 function ConfirmWithGoogle({ available }: { available: boolean }) {
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="choose-password-title">
-      <div className="panel-heading">
-        <h2 id="choose-password-title">{t("Choose a password")}</h2>
-      </div>
-      <div className="settings-form">
-        <small className="field-hint">{t("You have no password: you sign in with Google. To add one, first confirm with Google that it's you.")}</small>
-        <ConfirmWithGoogleButton disabled={!available} />
-      </div>
-    </section>
+    <SettingsRow id="choose-password" title={t("Choose a password")} hint={t("You have no password: you sign in with Google. To add one, first confirm with Google that it's you.")}>
+      <ConfirmWithGoogleButton disabled={!available} />
+    </SettingsRow>
   );
 }
 
@@ -507,10 +491,11 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
   );
 
   return (
-    <section className="insight-panel settings-panel" aria-labelledby="change-password-title">
-      <div className="panel-heading">
-        <h2 id="change-password-title">{hasPassword ? t("Change password") : t("Choose a password")}</h2>
-      </div>
+    <SettingsRow id="change-password" title={hasPassword ? t("Change password") : t("Choose a password")} hint={
+        hasPassword
+          ? t("You stay signed in here. Every other device using this account is signed out and needs the new password.")
+          : t("You can then also sign in with your username, {username}, and this password. Your other devices are signed out.", { username: username ?? "" })
+      }>
       {/* As on the sign-in form: the button waits for the page's script, and
           method="post" keeps the passwords out of the address even then. */}
       <form className="settings-form" method="post" noValidate ref={form} onSubmit={save}>
@@ -519,16 +504,11 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
         {hasPassword && field("current_password", t("Current password"), "current-password")}
         {field("new_password", t("New password"), "new-password", t("At least 10 characters."))}
         {field("repeat_password", t("Repeat the new password"), "new-password")}
-        <small className="field-hint">
-          {hasPassword
-            ? t("You stay signed in here. Every other device using this account is signed out and needs the new password.")
-            : t("You can then also sign in with your username, {username}, and this password. Your other devices are signed out.", { username: username ?? "" })}
-        </small>
-        {error && <p className="form-error" role="alert">{error}</p>}
         <button className="button button-primary" type="submit" disabled={saving || !hydrated} aria-busy={saving}>
           {saving ? t("Saving...") : hasPassword ? t("Change password") : t("Save password")}
         </button>
+        {error && <p className="form-error" role="alert">{error}</p>}
       </form>
-    </section>
+    </SettingsRow>
   );
 }

@@ -290,8 +290,9 @@ the role to another account; it can't be left with nobody.
 
 ### Settings
 
-What each person sets for themselves, view-only accounts included, and the
-wedding's colours, the app's look and its guests' invitation for those who can edit:
+In groups: the wedding's own (colours, the app's look, the guests' invitation and,
+for admins, its storage) for those who can edit, then what each person sets for
+themselves, view-only accounts included, and last what only the master account sets:
 
 - **Appearance:** System (the default, follows the phone's or computer's light or
   dark mode), Light or Dark. It is remembered on that device, on every
