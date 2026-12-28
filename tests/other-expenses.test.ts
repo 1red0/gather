@@ -45,14 +45,38 @@ describe("other expenses", () => {
     expect((await call("expenses", "GET")).body).toEqual([expect.objectContaining({ name: "Verighete" })]);
     expect((await call("expense", "PATCH", { params: { id }, body: { payments: [payment(2400)] } })).body).toMatchObject({ price: 2400, payments: [payment(2400)] });
 
-    // The name is optional: the category names the expense.
+    // The name is optional for a category that says what it is: the category names the expense.
     expect((await call("expenses", "POST", { body: { category: "rings", price: 5 } })).body).toMatchObject({ name: "", category: "rings" });
     expect((await call("expenses", "POST", { body: { name: "X", price: -1 } })).status).toBe(422);
-    expect((await call("expense", "PATCH", { params: { id }, body: { name: null } })).body).toMatchObject({ name: "" });
     expect((await call("expense", "PATCH", { params: { id }, body: { unknown: 1 } })).status).toBe(422);
 
     expect((await call("expense", "DELETE", { params: { id } })).body).toEqual({ ok: true });
     expect((await call("expense", "GET", { params: { id } })).status).toBe(404);
+  });
+
+  it("need details in the \"other\" category, which says nothing by itself", async () => {
+    const refused = { status: 422, body: { detail: 'name: Fill in the details of an expense in the "Other" category' } };
+    expect(await call("expenses", "POST", { body: { category: "other", price: 5 } })).toMatchObject(refused);
+    expect(await call("expenses", "POST", { body: { name: "  " } })).toMatchObject(refused);
+    // The description stays optional.
+    const other = await call("expenses", "POST", { body: { category: "other", name: "Artificii" } });
+    expect(other.body).toMatchObject({ name: "Artificii", description: null });
+    const rings = await call("expenses", "POST", { body: { category: "rings" } });
+
+    const change = (saved: typeof other, body: Record<string, unknown>) => call("expense", "PATCH", { params: { id: String(saved.body.id) }, body });
+    expect(await change(other, { name: null })).toMatchObject(refused);
+    expect(await change(rings, { category: "other" })).toMatchObject(refused);
+    expect((await change(rings, { category: "other", name: "Cutie" })).body).toMatchObject({ category: "other", name: "Cutie" });
+    expect((await change(other, { category: "favors", name: null })).body).toMatchObject({ category: "favors", name: "" });
+  });
+
+  it("saved without details before they were asked for can still be paid", async () => {
+    const { getDb } = await import("@/lib/db");
+    const { id } = (await call("expenses", "POST", { body: { category: "rings", price: 100 } })).body;
+    const { acrossEvents } = await import("@/lib/db/event-scope");
+    await acrossEvents(await getDb()).updateTable("other_expenses").set({ category: "other" }).where("id", "=", id).execute();
+    const paid = await call("expense", "PATCH", { params: { id: String(id) }, body: { price: 120, payments: [{ paid_on: "2026-12-01", amount: 50, currency: "RON" }] } });
+    expect(paid).toMatchObject({ status: 200, body: { name: "", category: "other", price: 120 } });
   });
 
   it("are in the change history, and a delete can be undone", async () => {

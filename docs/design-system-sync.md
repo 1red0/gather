@@ -19,7 +19,7 @@ The rules agents follow are in AGENTS.md, under "Design system".
 | Artifact version | `1798492999-05f8` |
 | Synced on | 2026-12-28 |
 | Direction | repo → artifact (the calendar) |
-| App code it describes | branch `feature/wedding-calendar` (`Calendar.tsx`), on top of `main@5171dd6` |
+| App code it describes | branch `feature/wedding-calendar` (`Calendar.tsx`), on top of `main@6e16366` |
 
 Update this table every time you sync, in either direction.
 

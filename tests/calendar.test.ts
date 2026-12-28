@@ -49,6 +49,12 @@ describe("what is on the calendar", () => {
     expect(shown(items({ attires: [{ ...suit, price: 400 }] }))).toEqual([["paid", "2027-01-05", "400 RON"]]);
   });
 
+  it("asks no more money for a venue that isn't the one picked, and keeps what it was paid", () => {
+    const church = { id: 3, name: "Biserica", venue_type: "church", currency: "RON", due_date: "2027-03-01", fees: [{ name: "Cununia", amount: 500 }], payments: [{ id: 1, paid_on: "2027-01-05", amount: 100, currency: "RON", rate: null }] };
+    const kinds = (is_option: boolean) => items({ venues: [{ ...church, is_option }] }).map(({ kind }) => kind);
+    expect([kinds(false), kinds(true)]).toEqual([["paid", "due"], ["paid"]]);
+  });
+
   it("is late only when still to be done or paid, and only due dates can be moved", () => {
     const [done, open] = items({ tasks: [{ id: 1, title: "A", due_date: "2027-01-01", done: true }, { id: 2, title: "B", due_date: "2027-01-01", done: false }] });
     expect([done, open].map((item) => isLate(item, "2027-01-02"))).toEqual([false, true]);

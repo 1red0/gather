@@ -53,6 +53,8 @@ export interface FieldConfig {
   kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "tel" | "email" | "url" | "date";
   choices?: readonly Choice[];
   required?: boolean;
+  /** Required only while another field holds this value, with a hint of its own for then. */
+  requiredWhen?: { field: string; value: string; hint: string };
   wide?: boolean;
   integer?: boolean;
   step?: string;
@@ -475,7 +477,12 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     columns: [["category", "Category"], ["name", "Details"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
     fields: [
       { name: "category", label: "Category", kind: "select", choices: enumChoices.other_expense_category, default: "other", required: true },
-      { name: "name", label: "Details", hint: "Optional, such as the shop or what exactly. Leave empty if the category says it all." },
+      {
+        name: "name",
+        label: "Details",
+        hint: "Optional, such as the shop or what exactly. Leave empty if the category says it all.",
+        requiredWhen: { field: "category", value: "other", hint: "What the expense is for." },
+      },
       currencyField,
       rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
@@ -520,6 +527,7 @@ const translateField = (field: FieldConfig): FieldConfig => ({
   ...field,
   label: t(field.label),
   hint: field.hint && t(field.hint),
+  requiredWhen: field.requiredWhen && { ...field.requiredWhen, hint: t(field.requiredWhen.hint) },
   choices: field.choices && translateChoices(field.choices),
 });
 

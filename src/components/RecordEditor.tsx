@@ -327,6 +327,12 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
     return undefined;
   }
 
+  /** The field as the rest of the form makes it: some are required only for one choice of another. */
+  function asRequired(field: FieldConfig): FieldConfig {
+    const { requiredWhen } = field;
+    return requiredWhen && values[requiredWhen.field] === requiredWhen.value ? { ...field, required: true, hint: requiredWhen.hint } : field;
+  }
+
   function effectiveValue(field: FieldConfig): string | boolean {
     if (isGuests && field.name === "table_id") return tableValue;
     if (isGuests && field.name === "guest_side" && couple) return "none";
@@ -503,7 +509,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
               <small className="field-hint">{t("Left with their RSVP answer. Only they can change it, on their link.")}</small>
             </div>
           )}
-          {fields.filter((field) => !isHidden(field)).map((field) =>
+          {fields.filter((field) => !isHidden(field)).map(asRequired).map((field) =>
             isGuests && CEREMONY_FIELDS.has(field.name) ? (
               field.name === "attends_church" && (
                 <div key="ceremonies" className="form-field is-wide" role="group" aria-labelledby="ceremonies-label">
@@ -554,7 +560,8 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
               </Fragment>
             ) : (
             <Control
-              key={field.name}
+              // Made anew when it stops being required, so it doesn't stay marked in red.
+              key={`${field.name}${field.required ? " *" : ""}`}
               field={isGuests && field.name === "gift_amount" ? { ...field, hint: [giftInEuros(), giftHint()].filter(Boolean).join(" ") || undefined } : field.money ? { ...field, label: `${field.label} (${currency})` } : field}
               value={effectiveValue(field)}
               onChange={(value) => setValue(field.name, value)}

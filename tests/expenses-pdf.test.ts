@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { compareVenues } from "@/lib/client/venue-choice";
 import { buildExpensesPdf, type ExpensesPdfInput } from "@/lib/client/expenses-pdf";
 import { dataInRon } from "@/lib/client/item-money";
 import { compareWithBudget } from "@/lib/client/wedding-budget";
@@ -65,7 +66,7 @@ const eurText = (ron: number) => plain(eur.format(ron / RATE));
 
 function input(data: PlannerData, currency: Currency = "RON"): ExpensesPdfInput {
   const report = buildExpenseReport(data, formatRon);
-  const figures = { report, payments: buildPaymentReport(data, report), gifts: buildGiftSummary(data, report), budget: null };
+  const figures = { report, payments: buildPaymentReport(data, report), gifts: buildGiftSummary(data, report), venues: compareVenues(data), budget: null };
   return {
     ...figures,
     inOther: figures,
@@ -123,7 +124,7 @@ describe("budget PDF", () => {
       "Rămas de plată",
       ronText(2450),
       ronText(1000),
-      "Fiecare locație se adaugă după tipul ei",
+      "Se adaugă câte o locație de fiecare fel",
       "Meniuri și băuturi, 2 invitați",
       "Plătit parțial",
       "Rochie de mireasă cu dantelă",
@@ -208,7 +209,7 @@ describe("budget PDF", () => {
     const figures = (shown: Currency) => {
       const priced = dataInRon(data, RATE, shown);
       const report = buildExpenseReport(priced, formatRon);
-      return { report, payments: buildPaymentReport(priced, report), budget: null, gifts: buildGiftSummary(data, report) };
+      return { report, payments: buildPaymentReport(priced, report), budget: null, venues: [], gifts: buildGiftSummary(data, report) };
     };
     const text = (await pageTexts(await buildExpensesPdf({ ...input(data), ...figures("RON"), inOther: figures("EUR") }, fonts))).join("\n");
     // 1,000 EUR in both: 4,800 RON as a cost, 5,000 RON left to pay today.
@@ -217,6 +218,20 @@ describe("budget PDF", () => {
     expect(text).not.toContain(plain(eur.format(960)));
     expect(text).toContain(ronText(5000));
     expect(text.replace(/\s+/g, " ")).toContain("4.8000 RON");
+  });
+
+  it("compares the venues of a type that has several, and leaves the section out otherwise", async () => {
+    setCurrentLang("en");
+    const { venues } = plannerData();
+    const options = [venues[0], record({ id: 8, name: "Lake Manor", price_menu_standard: 100, price_drinks: 0, is_option: true })];
+    const text = (await pageTexts(await buildExpensesPdf(input(plannerData({ venues: options })), fonts))).join("\n");
+    expect(text).toContain("Compare venues");
+    expect(text.replace(/\s+/g, " ")).toContain("Conacul Bălănești (In the total)");
+    expect(text.replace(/\s+/g, " ")).toContain(`Lake Manor (the total includes ${ronText(500)} already paid to another venue)`);
+    // Two menus at 100, and the total with them instead of the first one's 750, whose 500 already paid stay spent.
+    expect(text).toContain(ronText(200));
+    expect(text).toContain(ronText(7900));
+    expect((await pageTexts(await buildExpensesPdf(input(plannerData()), fonts))).join("\n")).not.toContain("Compare venues");
   });
 
   it("works with no venue and no data at all", async () => {
@@ -251,7 +266,7 @@ describe("budget PDF", () => {
   it("puts the short sections on the first page, under the totals", async () => {
     setCurrentLang("en");
     const pages = await pageTexts(await buildExpensesPdf(input(plannerData()), fonts));
-    for (const expected of ["Estimated total", "ALL VENUES INCLUDED", "BY CATEGORY"]) expect(pages[0]).toContain(expected);
+    for (const expected of ["Estimated total", "ONE VENUE OF EACH TYPE", "BY CATEGORY"]) expect(pages[0]).toContain(expected);
     expect(pages.length).toBeLessThanOrEqual(2);
   });
 
