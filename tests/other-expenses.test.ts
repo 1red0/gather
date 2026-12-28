@@ -70,6 +70,20 @@ describe("other expenses", () => {
     expect((await change(other, { category: "favors", name: null })).body).toMatchObject({ category: "favors", name: "" });
   });
 
+  it("keep a link to a web page, which can be taken off", async () => {
+    const link = "https://magazin.example.com/verighete?culoare=alb";
+    const created = await call("expenses", "POST", { body: { category: "rings", link } });
+    expect(created.body).toMatchObject({ link });
+    const params = { id: String(created.body.id) };
+    expect((await call("expense", "PATCH", { params, body: { price: 10 } })).body).toMatchObject({ link });
+    // It is opened from the list, so nothing that could run script.
+    for (const bad of ["javascript:alert(1)", "magazin.example.com"]) {
+      expect(await call("expense", "PATCH", { params, body: { link: bad } })).toMatchObject({ status: 422, body: { detail: "link: The link must start with http:// or https://" } });
+    }
+    expect((await call("expense", "PATCH", { params, body: { link: null } })).body).toMatchObject({ link: null });
+    expect((await call("expenses", "POST", { body: { category: "rings" } })).body).toMatchObject({ link: null });
+  });
+
   it("saved without details before they were asked for can still be paid", async () => {
     const { getDb } = await import("@/lib/db");
     const { id } = (await call("expenses", "POST", { body: { category: "rings", price: 100 } })).body;

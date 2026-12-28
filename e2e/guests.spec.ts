@@ -31,6 +31,33 @@ test("the couple adds a guest and sets their answer", async ({ page, request }, 
     .toBe("yes");
 });
 
+test("a field that gets locked is no longer marked as missing", async ({ page }) => {
+  await page.goto("/guests");
+  await page.getByRole("button", { name: ro("Add guest") }).click();
+  const dialog = page.getByRole("dialog", { name: ro("Add guest") });
+  const save = dialog.getByRole("button", { name: ro("Save details") });
+  const side = dialog.getByLabel(ro("Side"));
+  const marked = (label: string) => dialog.locator(".is-invalid").filter({ hasText: ro(label) });
+
+  await save.click();
+  await expect(marked("Side")).toHaveCount(1);
+  await expect(side).toHaveAttribute("aria-invalid", "true");
+
+  // Godparents still have to be on a side; the bride and groom have none, so theirs is locked.
+  await dialog.getByLabel(ro("Guest type")).selectOption("godparent");
+  await expect(side).toBeEnabled();
+  await expect(marked("Side")).toHaveCount(1);
+  await dialog.getByLabel(ro("Guest type")).selectOption("bride");
+  await expect(side).toBeDisabled();
+  await expect(marked("Side")).toHaveCount(0);
+  await expect(side).not.toHaveAttribute("aria-invalid");
+
+  // Saving again marks only what is still missing (the names of both the bride and the groom).
+  await save.click();
+  await expect(marked("Full name")).toHaveCount(2);
+  await expect(marked("Side")).toHaveCount(0);
+});
+
 test("the guest list shows the mock guests", async ({ page }) => {
   await page.goto("/guests");
   for (const name of ["Ioana Exemplu", "Mihai Exemplu", "Elena Fictiv"]) {
