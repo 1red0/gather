@@ -19,6 +19,7 @@ import { usePlanner } from "./PlannerContext";
 import { PlannerLink } from "./PlannerLink";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
+import { BudgetLine } from "./WeddingBudget";
 import { Loading } from "./Loading";
 import { PageTitle, PanelTitle } from "./PageTitle";
 
@@ -224,6 +225,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
           <div className="cost-total">
             <strong>{formatMoney(report.total)}</strong>
             <span>{t("Known costs, including every venue")}</span>
+            <BudgetLine total={report.total} />
             <small>
               {report.venues.length
                 ? t("Includes {venues}.", { venues: report.venues.map(({ venue }) => venue.name).join(", ") })

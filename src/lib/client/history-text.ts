@@ -1,7 +1,9 @@
 import { ERASED_NAME } from "@/lib/db/forget-guests";
+import type { Currency } from "@/lib/domain/currency";
 import type { Lettering, Look, Material } from "@/lib/domain/enums";
 import { t, tn } from "@/lib/i18n";
 
+import { formatIn } from "./item-money";
 import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "./look-names";
 import { featureName } from "./room-plan";
 
@@ -55,6 +57,8 @@ function rsvpNote(note: string): string {
 const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Edited the event details$/, () => t("Edited the event details")],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
+  [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],
+  [/^Set the wedding budget to ([\d.]+) (RON|EUR)$/, (m) => t("Set the wedding budget to {amount}", { amount: formatIn(Number(m[1]), m[2] as Currency) })],
   [/^Changed the wedding colours to (\w+)$/, (m) => t("Changed the wedding colours to {colour}", { colour: t(`${m[1][0].toUpperCase()}${m[1].slice(1)}`).toLowerCase() })],
   [/^Changed the app's material to (\w+)$/, (m) => t("Changed the app's material to {material}", { material: t(MATERIAL_NAMES[m[1] as Material] ?? m[1]) })],
   [/^Changed the (?:title|app's) lettering to ([\w-]+)$/, (m) => t("Changed the app's lettering to {lettering}", { lettering: t(LETTERING_NAMES[m[1] as Lettering] ?? m[1]) })],

@@ -8416,6 +8416,44 @@
         ],
         "additionalProperties": false
       },
+      "savedWeddingBudget": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "description": "The most to spend in all; null without a budget.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "RON",
+              "EUR"
+            ]
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "signedIn": {
         "type": "object",
         "properties": {
@@ -10074,6 +10112,58 @@
           "member",
           "owner",
           "can_delete"
+        ],
+        "additionalProperties": false
+      },
+      "weddingBudget": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "description": "The most to spend in all; null without a budget.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "RON",
+              "EUR"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
+      "weddingBudgetSchema": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "RON",
+              "EUR"
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "currency"
         ],
         "additionalProperties": false
       },
@@ -12583,6 +12673,109 @@
                   "items": {
                     "$ref": "#/components/schemas/entertainment"
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/budget": {
+      "get": {
+        "operationId": "getBudget",
+        "summary": "Get the wedding's total budget",
+        "description": "",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/weddingBudget"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setBudget",
+        "summary": "Set the wedding's total budget",
+        "description": "An amount of null takes the budget away.",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/weddingBudgetSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedWeddingBudget"
                 }
               }
             }

@@ -19,7 +19,7 @@ The rules agents follow are in AGENTS.md, under "Design system".
 | Artifact version | `1798493176-8e5e` |
 | Synced on | 2026-12-28 |
 | Direction | repo → artifact (the link of another expense). The artifact already has the calendar page of `feature/wedding-calendar`, which that branch brings here |
-| App code it describes | branch `feature/expense-link` (`ResourcePage.tsx`), on top of `main@21add48` |
+| App code it describes | branch `feature/expense-link` (`ResourcePage.tsx`), on top of `main@5171dd6` |
 
 Update this table every time you sync, in either direction.
 

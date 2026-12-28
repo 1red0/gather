@@ -5,6 +5,7 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 
+import * as budgetRoute from "@/app/api/v1/budget/route";
 import * as eventRoute from "@/app/api/v1/event/route";
 import * as invitationRoute from "@/app/api/v1/invitation/route";
 import * as overviewRoute from "@/app/api/v1/overview/route";
@@ -51,7 +52,7 @@ describe("the demo's answers", () => {
     for (const [list, rows] of Object.entries(real)) {
       for (const row of demo[list]) expect(Object.keys(row).sort(), list).toEqual(Object.keys(rows[0]).sort());
     }
-    for (const [path, route] of [["event", eventRoute], ["invitation", invitationRoute], ["room", roomRoute]] as const) {
+    for (const [path, route] of [["event", eventRoute], ["budget", budgetRoute], ["invitation", invitationRoute], ["room", roomRoute]] as const) {
       expect(Object.keys(await get<object>(path)).sort(), path).toEqual(Object.keys((await call(route as Routes, "GET")).body).sort());
     }
   });
@@ -143,11 +144,12 @@ describe("changes in the demo", () => {
       await send("PUT", setting, { [setting]: value });
       expect(await get(setting)).toEqual({ [setting]: value });
     }
+    await send("PUT", "budget", { amount: 20_000, currency: "EUR" });
     await send("PUT", "invitation", { design: "wreath", names: "Ana & Mihai", message: null });
   }
 
   it("of every kind can be taken back one by one, to where the demo began", async () => {
-    const paths = ["overview", "event", "room", "invitation", "palette", "look", "lettering", "material"];
+    const paths = ["overview", "event", "room", "invitation", "palette", "look", "lettering", "material", "budget"];
     const all = () => Promise.all(paths.map((path) => get<object>(path)));
     const before = await all();
     const start = (await get("history")).length;

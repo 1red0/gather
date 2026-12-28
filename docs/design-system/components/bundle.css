@@ -288,6 +288,9 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .storage-figures { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 14px 0 0; }
 .storage-figures dt { color: var(--muted); font-size: 13px; }
 .storage-figures dd { margin: 2px 0 0; color: var(--ink); font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+/* The wedding's budget, against the estimated total. */
+.cost-track.is-over > span { background: var(--coral); }
+.storage-figures .is-over { color: var(--danger); }
 .storage-overview > .field-hint, .settings-control > .storage-figures + .field-hint { display: block; margin: 12px 0 0; }
 .storage-more { margin: 14px 0 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
 .storage-more a { color: var(--link); font-weight: 650; }

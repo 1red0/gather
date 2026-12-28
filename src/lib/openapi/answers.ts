@@ -12,6 +12,7 @@ import type { StorageOverview, WeddingStorage } from "@/lib/domain/storage";
 import type { OwnWeddingLimit, UsualWeddingLimit } from "@/lib/domain/wedding-limit";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
 import type { Contact } from "@/lib/services/contact";
+import type { WeddingBudget } from "@/lib/domain/schemas";
 import type { CeremonyDetails, EventDetails } from "@/lib/services/event";
 import type { Guest } from "@/lib/services/guest-model";
 import type { Invitation } from "@/lib/services/guests";
@@ -433,6 +434,10 @@ export const chosenLettering = z.strictObject({ lettering });
 export const savedLettering = z.strictObject({ lettering, change_id: changeId });
 export const chosenMaterial = z.strictObject({ material });
 export const savedMaterial = z.strictObject({ material, change_id: changeId });
+
+const budgetShape = { amount: z.number().nullable().describe("The most to spend in all; null without a budget."), currency: z.enum(CURRENCIES) };
+export const weddingBudget = z.strictObject(budgetShape) satisfies z.ZodType<WeddingBudget>;
+export const savedWeddingBudget = z.strictObject({ ...budgetShape, change_id: changeId });
 
 const invitationShape = { design: z.enum(INVITATION_DESIGNS).nullable().describe("Null while links open the form directly."), names: text, message: text };
 export const invitationSettings = z.strictObject({ ...invitationShape, suggested_names: text.describe("The bride's and groom's, from the guest list."), event_date: day.nullable() });
