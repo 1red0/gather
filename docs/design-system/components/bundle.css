@@ -94,7 +94,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .checkbox-field:has(input:disabled) { border-color: var(--line); color: var(--muted); background: var(--soft); cursor: not-allowed; }
 .form-field select:disabled { border-color: var(--line); color: var(--muted); background: var(--soft); opacity: 1; cursor: not-allowed; }
 /* Members: one row per account */
-.member-list { max-width: 960px; margin: 0; padding: 0; list-style: none; }
+.member-list { margin: 0; padding: 0; list-style: none; }
 .member { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 270px); align-items: start; gap: 14px 24px; padding: 18px 22px; }
 .member + .member { border-top: 1px solid var(--line); }
 .member-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
@@ -109,7 +109,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 /* Weddings: a card each, with a ribbon in the wedding's own colours. */
 .wedding-lists { display: grid; gap: 32px; }
 .wedding-list-title { margin: 0 0 12px; font: 21px var(--font-display); color: var(--ink); }
-.open-invites { max-width: 960px; margin-top: 32px; }
+.open-invites { margin-top: 32px; }
 .invite-list { margin: 0; padding: 0; list-style: none; }
 .invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px 22px; }
 .invite + .invite { border-top: 1px solid var(--line); }
@@ -380,6 +380,19 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .look-bar > span { width: 64%; height: 100%; display: block; border-radius: inherit; background: var(--leaf); }
 .look-preview .heart-leaf-edge { fill: color-mix(in srgb, var(--leaf) 14%, var(--surface)); stroke: var(--leaf); stroke-linejoin: round; }
 .look-preview .heart-leaf-veins { fill: none; stroke: var(--leaf); stroke-linecap: round; }
+/* Pages fill the screen whatever its size: on wide ones, more goes side by side
+   instead of everything stretching. */
+@media (min-width: 1600px) {
+  .member { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); }
+  .member > .member-receipts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (min-width: 1700px) {
+  .seat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+}
+@media (min-width: 2100px) {
+  .look-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .invitation-picker { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
 @media (max-width: 640px) {
   .look-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

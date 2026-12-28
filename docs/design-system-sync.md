@@ -16,9 +16,9 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798450706-9540` |
+| Artifact version | `1798451496-4fd7` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (Settings: groups of aligned rows) |
+| Direction | repo → artifact (pages fill the whole screen; Settings in aligned rows) |
 | App code it describes | branch `feature/settings-layout` (`Settings.tsx`, `SettingsRow.tsx`, `globals.css`) |
 
 Update this table every time you sync, in either direction.

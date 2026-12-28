@@ -773,7 +773,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 .google-account span { min-width: 0; }
 
 /* Members: one row per account, its choices saved at once */
-.member-list { max-width: 960px; margin: 0; padding: 0; list-style: none; }
+.member-list { margin: 0; padding: 0; list-style: none; }
 .member { display: grid; grid-template-columns: minmax(0, 1fr) 220px minmax(0, 270px); align-items: start; gap: 14px 24px; padding: 18px 22px; }
 .member + .member { border-top: 1px solid var(--line); }
 .member-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
@@ -788,7 +788,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 /* Weddings: a card each, with a ribbon in the wedding's own colours. */
 .wedding-lists { display: grid; gap: 32px; }
 .wedding-list-title { margin: 0 0 12px; font-size: 21px; }
-.open-invites { max-width: 960px; margin-top: 32px; }
+.open-invites { margin-top: 32px; }
 .invite-list { margin: 0; padding: 0; list-style: none; }
 .invite { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; padding: 18px 22px; }
 .invite + .invite { border-top: 1px solid var(--line); }
@@ -929,7 +929,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .main-content { min-width: 0; }
 
 /* ---------------------------------------------------------------- Page */
-.page-content { width: min(1440px, 100%); margin: 0 auto; padding: 44px 40px 56px; }
+.page-content { width: 100%; margin: 0; padding: 44px 40px 56px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 26px; }
 .heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .eyebrow { margin: 0 0 8px; color: var(--eyebrow); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; }
@@ -1247,6 +1247,20 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .item-link:hover { color: var(--link); }
 .empty-table-cell { padding: 26px !important; color: var(--muted) !important; text-align: center !important; white-space: normal !important; }
 .report-error { padding: 16px; border-radius: var(--radius-sm); color: var(--danger); background: var(--danger-soft); }
+
+/* Pages fill the screen whatever its size: on wide ones, more goes side by side
+   instead of everything stretching. */
+@media (min-width: 1600px) {
+  .member { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); }
+  .member > .member-receipts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (min-width: 1700px) {
+  .seat-list { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+}
+@media (min-width: 2100px) {
+  .look-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .invitation-picker { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
 
 /* ---------------------------------------------------------------- Seating */
 .seating-layout { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 18px; align-items: start; }
