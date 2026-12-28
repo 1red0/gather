@@ -153,6 +153,11 @@ export function demoWedding(lang: Lang): DemoRows {
   });
   add("venues", { name: say("Biserica din Deal", "The Church on the Hill"), venue_type: "church", address: say("Strada Exemplului 3", "3 Example Street"), fees: [{ name: say("Cununia", "The ceremony"), amount: 600 }, { name: say("Corul", "The choir"), amount: 400 }] });
   add("venues", { name: say("Casa Căsătoriilor", "The Registry Office"), venue_type: "city_hall", address: say("Piața Exemplului 1", "1 Example Square"), fees: [{ name: say("Oficierea la sfârșit de săptămână", "Weekend ceremony"), amount: 300 }], payments: paid([12, 300]) });
+  // A second restaurant to compare with the one picked.
+  add("venues", {
+    name: say("Conacul de pe Lac", "The Lake Manor"), address: say("Strada Exemplului 25", "25 Example Street"), ...contact("conacul"), capacity: 150,
+    price_menu_standard: 110, price_menu_vegetarian: 100, price_menu_child: 55, price_menu_vendor: 60, price_drinks: 25, currency: "EUR",
+  });
 
   add("attires", { attire_type: "bride", attire_category: "dress", description: say("Dantelă, cu mâneci lungi", "Lace, with long sleeves"), price: 5200, payments: paid([60, 2000]), due_date: dayFromNow(38) });
   add("attires", { attire_type: "bride", attire_category: "shoes", description: say("Ivoire, toc mic", "Ivory, low heel"), price: 480, payments: paid([20, 480]) });
