@@ -49,7 +49,7 @@ export function PlayingInvitation({ lang }: { lang: Lang }) {
   return (
     <figure className="home-invitation">
       <div className="home-invitation-frame" ref={frame}>
-        {near && <Invitation key={plays} card={{ ...sample(FIRST), guests: ["Maria Popescu"] }} onAnswer={() => setAnswering(true)} />}
+        {near && <Invitation key={plays} inPage card={{ ...sample(FIRST), guests: ["Maria Popescu"] }} onAnswer={() => setAnswering(true)} />}
       </div>
       <figcaption>
         {t("What Maria, an invented guest, sees when she opens her link.")}{" "}

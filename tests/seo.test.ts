@@ -79,6 +79,14 @@ describe("pages for search engines", () => {
     }
   });
 
+  it("name their other language, both ways, or search engines ignore it", () => {
+    const languages = { ro: "/", en: "/en", "x-default": "/" };
+    for (const address of ["/", "/en"]) expect(page(address).metadata.alternates?.languages).toEqual(languages);
+    const absolute = Object.fromEntries(Object.entries(languages).map(([lang, address]) => [lang, `${SITE_URL}${address}`]));
+    expect(sitemap().filter((entry) => entry.alternates).map(({ url, alternates }) => [url, alternates?.languages])).toEqual([[`${SITE_URL}/`, absolute], [`${SITE_URL}/en`, absolute]]);
+    expect(page("/en").metadata.openGraph).toMatchObject({ locale: "en_GB", images: [{ url: "/link-preview-en.jpg" }] });
+  });
+
   it("are the whole sitemap, which robots.txt names", () => {
     expect(sitemap().map(({ url }) => url)).toEqual(SEARCHABLE_PAGES.map((address) => `${SITE_URL}${address}`));
     expect(robots().sitemap).toBe(`${SITE_URL}/sitemap.xml`);

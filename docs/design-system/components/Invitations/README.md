@@ -19,4 +19,10 @@ The card after an invitation (the form and the thank-you) carries something of i
 - A row of the "Nunta" group (see InsightPanel): the names and the few words (FormField), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of equal height, six across (four on narrow desktops, three on phones, all twelve from 2100px), with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
 - A tap opens it full screen (`.invitation-preview`), playing, over a bar with the same switch, "Încă o dată", "Vezi formularul", "Închide" and "Folosește invitația aceasta". Choosing offers "Anulează" in the toast.
 
-Source: `src/components/Invitation.tsx`, `InvitationArt.tsx`, `InvitationSettings.tsx`, `RsvpForm.tsx`, `src/components/invitation.css`, `src/lib/client/invitation.ts`.
+## On the home page
+
+- The first thing beside the title: one invitation playing in a frame (16px corners, `shadow-card`), with a line saying whose it is and "Încă o dată". Its own button opens the preview at the form.
+- Further down, all eleven in the same `.invitation-picker`, without "Fără invitație". The preview's bar ends in "Creează un cont" instead of choosing.
+- Only an invitation that is a page of its own has its greeting as the page's title (`h1`); in another page it is plain text.
+
+Source: `src/components/Invitation.tsx`, `InvitationArt.tsx`, `InvitationPreview.tsx`, `InvitationSettings.tsx`, `HomeInvitations.tsx`, `RsvpForm.tsx`, `src/components/invitation.css`, `src/lib/client/invitation.ts`.

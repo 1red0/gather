@@ -67,7 +67,7 @@ An icon has to help someone find or recognise something; it is never there to fi
 
 The app icon is a forest rounded square with two interlocking rings, the left one `gold`, the right one `lime`, and a small gold four-point spark above. In the interface the brand is a lime disc holding a serif "G" next to the wordmark **gather.**, lowercase, in the display serif, with the full stop in `gold`. There is no separate logo file for the wordmark; set it in type.
 
-**Link previews** (what a chat app shows for a link) are two pictures, 1200x630 on `paper`, with the invitations' painted flowers, leaves and hearts in the top-left and bottom-right corners and the words in the middle, clear of them. The app's (`public/link-preview.jpg`) has the icon, the wordmark and "Planificator de nuntă" in `muted`; the one for guests' RSVP links (`public/link-preview-invitation.jpg`) says "Invitație la nuntă" in Pinyon Script, `plum`, and "Vă așteptăm răspunsul" under it. They are the same for every wedding and palette, and never hold a name.
+**Link previews** (what a chat app shows for a link) are two pictures, 1200x630 on `paper`, with the invitations' painted flowers, leaves and hearts in the top-left and bottom-right corners and the words in the middle, clear of them. The app's (`public/link-preview.jpg`) has the icon, the wordmark and "Planificator de nuntă" in `muted` ("Wedding planner" in `link-preview-en.jpg`, for the English home page); the one for guests' RSVP links (`public/link-preview-invitation.jpg`) says "Invitație la nuntă" in Pinyon Script, `plum`, and "Vă așteptăm răspunsul" under it. They are the same for every wedding and palette, and never hold a name.
 
 ## Accessibility notes
 

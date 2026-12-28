@@ -28,7 +28,6 @@ function Screen({ page, lang, alt }: { page: Shown; lang: Lang; alt: string }) {
       <picture key={theme} className={`home-screen is-${theme}`}>
         <source media="(max-width: 640px)" srcSet={file("phone")} {...PHONE} />
         {/* The files are made in the two sizes they are shown in. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={file("wide")} alt={alt} loading="lazy" decoding="async" {...WIDE} />
       </picture>
     );
@@ -88,6 +87,8 @@ export function Home({ lang }: { lang: Lang }) {
             <span className="brand-name">gather<span>.</span></span>
           </a>
           <nav aria-label={t("Language")} className="lang-switch home-languages">
+            {/* A full load, so the page starts over in the other language. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a href="/" hrefLang="ro" lang="ro" title="Română" aria-current={lang === "ro" ? "page" : undefined}>RO</a>
             <a href="/en" hrefLang="en" lang="en" title="English" aria-current={lang === "en" ? "page" : undefined}>EN</a>
           </nav>
