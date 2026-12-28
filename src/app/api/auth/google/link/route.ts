@@ -1,8 +1,7 @@
-import { z } from "zod";
-
 import { currentActor } from "@/lib/audit";
 import { googleEnabled, hasConfirmed, startTrip } from "@/lib/auth/google";
 import { signInMethods, unlinkGoogle } from "@/lib/auth/identities";
+import { passwordConfirmationSchema } from "@/lib/auth/schemas";
 import { confirmPassword } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { readJson, respond } from "@/lib/http";
@@ -26,7 +25,7 @@ export function GET() {
 export function POST(request: Request) {
   return respond(
     async () => {
-      const { current_password } = await readJson(request, z.strictObject({ current_password: z.string().max(1024) }));
+      const { current_password } = await readJson(request, passwordConfirmationSchema);
       const userId = currentActor().userId!;
       await confirmPassword(await getDb(), userId, current_password);
       return { url: await startTrip(request, { next: "/settings", purpose: "link", userId }) };

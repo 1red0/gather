@@ -6,6 +6,7 @@ import { runAs, type Actor } from "./audit";
 import { HttpError, isUniqueViolation } from "./errors";
 import { actorFor, requireUser } from "./auth/session";
 import { CHOOSE_PASSWORD_MESSAGE } from "./domain/members";
+import { paginationSchema } from "./domain/schemas";
 import { OTHER_WEDDING_MESSAGE, WEDDING_HEADER } from "./domain/weddings";
 import { reportError, watched } from "./monitoring";
 
@@ -143,11 +144,6 @@ export function parseEnum<T extends string>(value: string, allowed: readonly T[]
   }
   return value as T;
 }
-
-const paginationSchema = z.object({
-  offset: z.coerce.number().int().min(0).default(0),
-  limit: z.coerce.number().int().min(1).max(1000).default(25),
-});
 
 /** Bounded `offset`/`limit` query parameters (limit 1-1000, default 25). */
 export function parsePagination(request: Request): { offset: number; limit: number } {

@@ -1,16 +1,9 @@
-import { z } from "zod";
-
 import { clearConfirmed, hasConfirmed } from "@/lib/auth/google";
+import { passwordChangeSchema } from "@/lib/auth/schemas";
 import { requireUser, setSessionCookie } from "@/lib/auth/session";
-import { changeOwnPassword, passwordSchema } from "@/lib/auth/users";
+import { changeOwnPassword } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { readJson, respond } from "@/lib/http";
-
-const passwordChangeSchema = z.strictObject({
-  /** Not needed to replace a temporary password; someone who has none (they sign in with Google) confirms with Google instead. */
-  current_password: z.string().max(1024).optional(),
-  new_password: passwordSchema,
-});
 
 /**
  * Changes the signed-in user's own password and signs their other devices

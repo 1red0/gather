@@ -1,7 +1,6 @@
-import { z } from "zod";
-
 import { clearNewGoogleAccount, newGoogleAccount } from "@/lib/auth/google";
 import { linkGoogle } from "@/lib/auth/identities";
+import { loginSchema } from "@/lib/auth/schemas";
 import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { authenticate, countEvents } from "@/lib/auth/users";
 import { actorFor, createSession, getSessionUser, setSessionCookie } from "@/lib/auth/session";
@@ -10,13 +9,6 @@ import { getDb } from "@/lib/db";
 import { DEFAULT_LOOK } from "@/lib/domain/enums";
 import { HttpError, readJson, respond } from "@/lib/http";
 import { getAppearance } from "@/lib/services/event";
-
-const loginSchema = z.strictObject({
-  username: z.string().max(256),
-  password: z.string().max(1024),
-  /** Also links the Google account that has just signed in and isn't linked to anyone. */
-  link_google: z.literal(true).optional(),
-});
 
 /** Signs in with a username and password and sets the session cookie. */
 export function POST(request: Request) {

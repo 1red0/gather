@@ -1,7 +1,6 @@
-import { z } from "zod";
-
 import { clearNewGoogleAccount, newGoogleAccount } from "@/lib/auth/google";
 import { signUpWithGoogle, suggestUsername } from "@/lib/auth/identities";
+import { usernameChangeSchema } from "@/lib/auth/schemas";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { emailTaken, usernameSchema } from "@/lib/auth/users";
@@ -25,7 +24,7 @@ export function GET() {
 export function POST(request: Request) {
   return respond(
     async () => {
-      const body = await readJson(request, z.strictObject({ username: z.string().max(256) }));
+      const body = await readJson(request, usernameChangeSchema);
       const username = usernameSchema.parse(body.username);
       const google = await newGoogleAccount();
       const db = await getDb();

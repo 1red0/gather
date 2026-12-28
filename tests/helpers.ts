@@ -7,7 +7,7 @@ export const sentHeaders = { current: new Headers() };
 type Handler = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response>;
 export type Routes = Partial<Record<"GET" | "POST" | "PUT" | "PATCH" | "DELETE", Handler>>;
 
-/** Calls a route handler as if through HTTP and returns status and JSON body. */
+/** Calls a route handler as if through HTTP and returns status and JSON body. The answer must be one the OpenAPI definition describes. */
 export async function call(
   routes: Routes,
   method: keyof Routes,
@@ -24,7 +24,11 @@ export async function call(
   const response = await handler(request, { params: Promise.resolve(options.params ?? {}) });
   const isJson = response.headers.get("content-type")?.includes("json") ?? true;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return { status: response.status, body: (isJson ? await response.json() : await response.text()) as any };
+  const body = (isJson ? await response.json() : await response.text()) as any;
+  // Not at the top: it loads the app, which needs the mocks setup.ts makes with this file.
+  const { checkAnswer } = await import("./api-definition");
+  await checkAnswer(handler, response.status, body);
+  return { status: response.status, body };
 }
 
 export const TEST_USER = { username: "tester", password: "a long test password" };

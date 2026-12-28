@@ -609,6 +609,7 @@ tracing reads them, and would send full addresses, RSVP links included.
 | `pnpm build` / `pnpm start` | Production build and server |
 | `pnpm test` | API and auth tests on a throwaway SQLite database. Set `TEST_DATABASE_URL=postgres://…` to run them on PostgreSQL; **that database is wiped**. Add `--coverage` for a report of what they run (`test-results/coverage`; always on CI, shown on the run page). |
 | `pnpm test:e2e` | End-to-end tests in real browsers (desktop Chrome and Safari on iPhone) against a production build it makes itself (`pnpm exec playwright install chromium webkit` once first). Each run starts the app on a fresh SQLite database (`data/e2e/`) with made-up guests, never your data. The HTML report is written to `e2e-results/report`. |
+| `pnpm api:definition` | Writes the [OpenAPI definition](#api) of the API to `docs/openapi.json`; run it after changing the API |
 | `pnpm lint` / `pnpm typecheck` | ESLint and TypeScript checks (`tsc` is TypeScript 7; ESLint uses the TypeScript 6 API package until typescript-eslint supports 7) |
 | `pnpm db:migrate` | Apply pending schema migrations |
 | `pnpm db:backup [file]` | Copy the database in `DATABASE_URL` into a new SQLite file (default `backups/wedding-planner-<date-time>.db`). Read-only on the source. Receipts and photos go into a folder beside it (`<file>-files`): keep the two together. To include production's, `.env.local` also needs the Blob store's variables (`vercel env pull`). |
@@ -638,6 +639,12 @@ Vercel deploys to production only when a release PR is merged (`.github/scripts/
 [Vercel CI](https://vercel.com/docs/ci) also runs `lint`, `typecheck` and `test` (SQLite) on each push, next to the GitHub Actions workflow, which still holds the required checks. It picks the tasks tagged `ci` in `turbo.json`; run the same set locally with `pnpm exec turbo run lint typecheck test`. It is turned on for the repository with `vercel ci enable`, and `vercel ci inspect` shows the run for the current commit.
 
 ## API
+
+[`docs/openapi.json`](docs/openapi.json) is the API's OpenAPI 3.1 definition: every
+endpoint with what it takes, answers and refuses, for tools such as Swagger Editor,
+Postman or a client generator. `pnpm api:definition` writes it from the code
+(`src/lib/openapi/`), and the tests fail when the two differ. The app doesn't serve it.
+What follows says the same in words.
 
 All endpoints are under `/api/v1` and exchange JSON. They require the session
 cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
@@ -727,6 +734,7 @@ src/lib/db/              Kysely setup, SQLite/Postgres selection, migrations, ta
                          keeping each wedding's data apart (event-scope.ts)
 src/lib/domain/          enums and zod validation schemas
 src/lib/services/        business rules (guests, tables, generic CRUD)
+src/lib/openapi/         the API's OpenAPI definition: its operations and answers
 src/lib/auth/            password hashing, users, sessions
 src/lib/client/          browser-side helpers: API client, resource config, expense maths
 src/proxy.ts             sends signed-out visitors to /login

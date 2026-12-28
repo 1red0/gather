@@ -1,6 +1,5 @@
-import { z } from "zod";
-
 import { currentActor } from "@/lib/audit";
+import { usernameChangeSchema } from "@/lib/auth/schemas";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { changeUsername, usernameSchema } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
@@ -10,7 +9,7 @@ import { HttpError, readJson, respond } from "@/lib/http";
 export function PUT(request: Request) {
   return respond(
     async () => {
-      const body = await readJson(request, z.strictObject({ username: z.string().max(256) }));
+      const body = await readJson(request, usernameChangeSchema);
       const username = usernameSchema.parse(body.username);
       const db = await getDb();
       const address = clientAddress(request);

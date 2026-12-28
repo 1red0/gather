@@ -1,12 +1,9 @@
-import { z } from "zod";
-
+import { signUpSchema } from "@/lib/auth/schemas";
 import { createSession, setSessionCookie } from "@/lib/auth/session";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
 import { emailSchema, passwordSchema, signUp, usernameSchema } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { readJson, respond } from "@/lib/http";
-
-const signUpSchema = z.strictObject({ username: z.string().max(256), email: z.string().max(1024), password: z.string().max(1024) });
 
 /** Makes an account for whoever asks, in no wedding yet, and signs them in. */
 export function POST(request: Request) {

@@ -15,6 +15,7 @@
     "db:postgres": "docker compose --env-file .env.local up -d postgres",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "api:definition": "tsx scripts/openapi.ts",
     "home:pictures": "tsx scripts/home-pictures.ts",
     "user:add": "tsx scripts/users.ts add",
     "user:passwd": "tsx scripts/users.ts passwd",
