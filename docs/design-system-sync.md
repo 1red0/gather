@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798493176-8e5e` |
+| Artifact version | `1798494050-57ee` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (the link of another expense). The artifact already has the calendar page of `feature/wedding-calendar` and a line in `Button/README.md` from `feature/no-empty-downloads`, which those branches bring here |
-| App code it describes | branch `feature/expense-link` (`ResourcePage.tsx`), on top of `main@6e16366` |
+| Direction | repo → artifact (only the required field is marked red; the artifact also holds the calendar page of `feature/wedding-calendar` and a line in `Button/README.md` from `feature/no-empty-downloads`, which those branches bring here) |
+| App code it describes | branch `bugfix/mark-only-required-fields` (`RecordEditor.tsx`), on top of `main@8d2276e` |
 
 Update this table every time you sync, in either direction.
 
