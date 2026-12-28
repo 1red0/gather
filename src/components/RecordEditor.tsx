@@ -261,6 +261,17 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
     }
   }, []);
 
+  // One field can lock or fill in another (the bride and groom have no side):
+  // after every change, take the red mark off fields that no longer miss anything.
+  useEffect(() => {
+    dialogRef.current?.querySelectorAll(".is-invalid [aria-invalid]").forEach((field) => {
+      if (field.matches(":invalid")) return;
+      field.removeAttribute("aria-invalid");
+      const marked = field.closest(".is-invalid");
+      if (!marked?.querySelector("[aria-invalid]")) marked?.classList.remove("is-invalid");
+    });
+  });
+
   useEffect(() => {
     if (!isGuests) return;
     listAll("/api/v1/tables")
