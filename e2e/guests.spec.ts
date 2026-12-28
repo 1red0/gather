@@ -63,6 +63,8 @@ test("only the required field of a payment is marked, not its note", async ({ pa
   await page.goto("/attires");
   await page.getByRole("button", { name: ro("Add attire item") }).click();
   const dialog = page.getByRole("dialog", { name: ro("Add attire item") });
+  // Payments can only be added once there is a price.
+  await dialog.locator('input[name="price"]').fill("500");
   await dialog.getByRole("button", { name: ro("Add payment") }).click();
   await dialog.getByRole("button", { name: ro("Save details") }).click();
 
