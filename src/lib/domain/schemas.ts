@@ -575,6 +575,13 @@ export const letteringSchema = z.strictObject({ lettering: z.enum(LETTERINGS) })
 
 export const materialSchema = z.strictObject({ material: z.enum(MATERIALS) });
 
+/** The most the couple wants to spend in all; an amount of null takes the budget away. */
+export const weddingBudgetSchema = z.strictObject({
+  amount: z.number().finite().positive("The budget must be more than 0").nullable(),
+  currency: z.enum(CURRENCIES),
+});
+export type WeddingBudget = z.infer<typeof weddingBudgetSchema>;
+
 /** What RSVP links open with, replaced as a whole. Without a design they open the form. */
 export const invitationSchema = z
   .strictObject({

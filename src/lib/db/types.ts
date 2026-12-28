@@ -328,6 +328,10 @@ export interface EventDetailsTable {
   invitation_names: ColumnType<string | null, string | null | undefined, string | null>;
   /** Their own words on it; null shows the usual ones. */
   invitation_message: ColumnType<string | null, string | null | undefined, string | null>;
+  /** The most they want to spend in all; null until they set it. */
+  budget_amount: ColumnType<number | null, number | null | undefined, number | null>;
+  /** What it was typed in; null without a budget. */
+  budget_currency: ColumnType<Currency | null, Currency | null | undefined, Currency | null>;
 }
 
 export interface TasksTable {

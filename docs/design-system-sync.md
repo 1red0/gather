@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798489476-0c97` |
+| Artifact version | `1798491802-cc59` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (the installed app's icons and the offline page) |
-| App code it describes | branch `feature/installable-app` (`service-worker.ts`, `public/app-icons/`), on top of `main@5574726` |
+| Direction | repo → artifact (the total budget panel) |
+| App code it describes | branch `feature/wedding-budget` (`WeddingBudget.tsx`), on top of `main@d7544ba` |
 
 Update this table every time you sync, in either direction.
 

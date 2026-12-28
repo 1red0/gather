@@ -62,6 +62,7 @@ const r = async () => ({
   look: (await import("@/app/api/v1/look/route")) as Routes,
   lettering: (await import("@/app/api/v1/lettering/route")) as Routes,
   material: (await import("@/app/api/v1/material/route")) as Routes,
+  budget: (await import("@/app/api/v1/budget/route")) as Routes,
   invitation: (await import("@/app/api/v1/invitation/route")) as Routes,
   room: (await import("@/app/api/v1/room/route")) as Routes,
   roomTables: (await import("@/app/api/v1/room/tables/route")) as Routes,
@@ -124,6 +125,7 @@ async function planWedding() {
   await ok(routes.look, "PUT", { body: { look: "leaves" } });
   await ok(routes.lettering, "PUT", { body: { lettering: "script" } });
   await ok(routes.material, "PUT", { body: { material: "watercolour" } });
+  await ok(routes.budget, "PUT", { body: { amount: 71_000, currency: "EUR" } });
   await ok(routes.invitation, "PUT", { body: { design: "wreath", names: "Maria & Ion Lac", message: null } });
   await ok(routes.room, "PUT", { body: { width: 31, length: 17 } });
   const { feature } = await ok(routes.features, "POST", { body: { kind: "bar", label: "Lac bar", x: 1, y: 1, width: 1, length: 1 } });
@@ -168,6 +170,7 @@ describe("two weddings", () => {
     expect(await ok(routes.look, "GET")).toEqual({ look: "vine-numbers" });
     expect(await ok(routes.lettering, "GET")).toEqual({ lettering: "simple" });
     expect(await ok(routes.material, "GET")).toEqual({ material: "smooth" });
+    expect(await ok(routes.budget, "GET")).toEqual({ amount: null, currency: "RON" });
     expect(await ok(routes.invitation, "GET")).toEqual({ design: null, names: null, message: null, suggested_names: null, event_date: null });
     expect(await ok(routes.room, "GET")).toMatchObject({ saved: false, features: [] });
   });

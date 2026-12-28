@@ -14,6 +14,7 @@ import type { ApiRecord } from "@/lib/client/api";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { buildExpensesPdf, type ExpensesPdfInput } from "@/lib/client/expenses-pdf";
 import { dataInRon } from "@/lib/client/item-money";
+import { compareWithBudget } from "@/lib/client/wedding-budget";
 import type { Currency } from "@/lib/domain/currency";
 import { setCurrentLang } from "@/lib/i18n";
 
@@ -64,7 +65,7 @@ const eurText = (ron: number) => plain(eur.format(ron / RATE));
 
 function input(data: PlannerData, currency: Currency = "RON"): ExpensesPdfInput {
   const report = buildExpenseReport(data, formatRon);
-  const figures = { report, payments: buildPaymentReport(data, report), gifts: buildGiftSummary(data, report) };
+  const figures = { report, payments: buildPaymentReport(data, report), gifts: buildGiftSummary(data, report), budget: null };
   return {
     ...figures,
     inOther: figures,
@@ -186,6 +187,20 @@ describe("budget PDF", () => {
     expect(text.slice(photo, photo + 60)).toContain(ronText(3000));
   });
 
+  it("says how the costs stand against the budget, in both currencies", async () => {
+    setCurrentLang("ro");
+    const figures = input(plannerData());
+    const withBudget = async (amount: number) => {
+      const budget = compareWithBudget({ amount, currency: "RON" }, figures.report.total, RATE);
+      return (await pageTexts(await buildExpensesPdf({ ...figures, budget, inOther: { ...figures.inOther, budget } }, fonts)))[0].replace(/\s+/g, " ");
+    };
+    const over = await withBudget(7000);
+    expect(over).toContain("Buget total");
+    expect(over).toContain(`Peste buget cu ${ronText(950)} (${eurText(950)})`);
+    expect(await withBudget(8000)).toContain(`Mai ai ${ronText(50)} (${eurText(50)}) din buget`);
+    expect((await pageTexts(await buildExpensesPdf(figures, fonts)))[0]).not.toContain("Buget total");
+  });
+
   it("converts an item with a rate of its own at that rate, and says which", async () => {
     setCurrentLang("en");
     const photo = record({ id: 1, type: "photo", description: "Fotograf", currency: "EUR", price: 1000, rate_on: "2026-06-10", rate: 4.8, rest_rate_on: "today", payments: [] });
@@ -193,7 +208,7 @@ describe("budget PDF", () => {
     const figures = (shown: Currency) => {
       const priced = dataInRon(data, RATE, shown);
       const report = buildExpenseReport(priced, formatRon);
-      return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report) };
+      return { report, payments: buildPaymentReport(priced, report), budget: null, gifts: buildGiftSummary(data, report) };
     };
     const text = (await pageTexts(await buildExpensesPdf({ ...input(data), ...figures("RON"), inOther: figures("EUR") }, fonts))).join("\n");
     // 1,000 EUR in both: 4,800 RON as a cost, 5,000 RON left to pay today.
