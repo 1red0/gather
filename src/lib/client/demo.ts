@@ -5,7 +5,8 @@
  * page starts over. Whatever isn't here says that it needs a wedding of one's own.
  */
 import type { ExchangeRate } from "@/lib/domain/currency";
-import { childMenusFor, compareTables, DEFAULT_TABLE_CAPACITY, isCoupleType, requiresConfirmedRsvp, SINGLE_TABLE_TYPES, WEDDING_PARTY_TABLE_NUMBER, type TableType } from "@/lib/domain/enums";
+import { childMenusFor, compareTables, DEFAULT_TABLE_CAPACITY, isCoupleType, requiresConfirmedRsvp, SINGLE_TABLE_TYPES, WEDDING_PARTY_TABLE_NUMBER, type PaidTable, type TableType } from "@/lib/domain/enums";
+import { addsUnpricedPayment, PRICE_NEEDED } from "@/lib/domain/price";
 import { undoSummary } from "@/lib/domain/undo-summary";
 import { currentLang, t } from "@/lib/i18n";
 
@@ -230,6 +231,7 @@ export function demoApi(): ApiStandIn {
   function saveRow({ table, describe }: (typeof LISTS)[string], id: number | null, body: Values): ApiRecord {
     const row = id === null ? newRow(table, {}) : get(table, id);
     const values = { ...body };
+    if (Array.isArray(values.payments) && addsUnpricedPayment(table as PaidTable, { ...row, ...values }, values.payments)) throw new Error(PRICE_NEEDED);
     if (Array.isArray(values.payments)) values.payments = values.payments.map((payment: Values) => ({ note: null, ...payment, id: payment.id ?? ++lastId, rate: DEMO_RATE }));
     for (const [day, rate] of [["rate_on", "rate"], ["rest_rate_on", "rest_rate"]]) if (day in values) values[rate] = values[day] && values[day] !== "today" ? DEMO_RATE : null;
     change(id === null ? "create" : "update", () => `${id === null ? "Added" : "Edited"} ${describe(row)}`, [[table, row.id]], () => {
