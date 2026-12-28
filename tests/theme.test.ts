@@ -138,7 +138,8 @@ describe("the theme on the page", () => {
   });
 });
 
-it("a page in a frame hears about a choice made around it", () => {
+it("a page in a frame hears about a choice made around it, and again once Safari shows it the new cookies", () => {
+  vi.useFakeTimers();
   const inside = new EventTarget();
   vi.stubGlobal("window", inside);
   const heard = vi.fn();
@@ -146,6 +147,9 @@ it("a page in a frame hears about a choice made around it", () => {
   tellFrame({ contentWindow: inside } as unknown as HTMLIFrameElement);
   tellFrame(null);
   expect(heard).toHaveBeenCalledTimes(1);
+  vi.runAllTimers();
+  expect(heard).toHaveBeenCalledTimes(2);
   quiet();
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
