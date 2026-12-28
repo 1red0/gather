@@ -1,6 +1,8 @@
 # MetricCard
 
-A dashboard number: a 28×4px colour tick, a 13px label in `muted`, the value in the display serif at 30px with tabular numerals, and a 12px note. Four in a row, two under 1080px. The tick says which family the number belongs to: `leaf` (guests, seats), `gold` (money), `coral` (what's left or late), grey by default. Money values shrink with the screen (clamp 20–30px) so four still fit.
+A dashboard number: a 28×4px colour tick, a 13px label in `muted` after a 16px icon in `icon-leaf`, the value in the display serif at 30px with tabular numerals, and a 12px note. Four in a row, two under 1080px. The tick says which family the number belongs to: `leaf` (guests, seats), `gold` (money), `coral` (what's left or late), grey by default. Money values shrink with the screen (clamp 20–30px) so four still fit.
+
+Icons: guests, check (yes, paid), furniture (seats), seating (needs a table), clock (still to pay), favors (gifts), balance (gifts minus costs).
 
 In the looks "Frunze în formă de inimă", "Numere care cresc" and "Save the Date" a small drawing in the top right corner takes the tick's place (see Looks).
 

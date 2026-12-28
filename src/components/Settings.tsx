@@ -58,7 +58,7 @@ export function Settings() {
         </div>
       </div>
       {canEdit && (
-        <SettingsGroup id="wedding-settings" title={t("The wedding")} description={t("The same for everyone in it.")}>
+        <SettingsGroup id="wedding-settings" icon="rings" title={t("The wedding")} description={t("The same for everyone in it.")}>
           <WeddingColours />
           <AppLook />
           <TitleLettering />
@@ -67,7 +67,7 @@ export function Settings() {
           {isAdmin && wedding && <WeddingStoragePanel />}
         </SettingsGroup>
       )}
-      <SettingsGroup id="account-settings" title={t("Your account")} description={t("Yours, whichever wedding is open.")}>
+      <SettingsGroup id="account-settings" icon="accounts" title={t("Your account")} description={t("Yours, whichever wedding is open.")}>
         <Appearance />
         {username !== null && <Username username={username} />}
         {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
@@ -78,7 +78,7 @@ export function Settings() {
         <DeleteAccount />
       </SettingsGroup>
       {isMaster && (
-        <SettingsGroup id="app-settings" title={t("The whole app")} description={t("Only the master account sees this.")}>
+        <SettingsGroup id="app-settings" icon="settings" title={t("The whole app")} description={t("Only the master account sees this.")}>
           <AppContact />
         </SettingsGroup>
       )}

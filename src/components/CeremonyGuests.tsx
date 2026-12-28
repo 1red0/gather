@@ -8,6 +8,7 @@ import { countPeople, describePeople } from "@/lib/client/seating";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { PlaceIcon } from "./EventInfo";
+import { BadgeIcon, GUEST_ICON } from "./Icons";
 import { useCanEdit } from "./PlannerContext";
 import { useToast } from "./Toast";
 
@@ -153,7 +154,7 @@ export function CeremonyGuests({
                     </span>
                   )}
                   {guest.guest_type === "godparent" || couple ? (
-                    <span className={`type-badge type-${guest.guest_type}`}>{choiceLabel("guest_type", guest.guest_type)}</span>
+                    <span className={`type-badge type-${guest.guest_type}`}><BadgeIcon name={GUEST_ICON[guest.guest_type]} />{choiceLabel("guest_type", guest.guest_type)}</span>
                   ) : null}
                 </label>
               </li>

@@ -52,7 +52,15 @@ The places of the day each have a colour and a drawing: restaurant green (wine g
 
 ## Iconography
 
-Line drawings on a 24px grid, stroke 1.7 (1.6–1.8 in badges), round caps and joins, no fills, drawn in `currentColor`. 18px in navigation, 16px in buttons and actions, 14px inside badges, 20px for menu choices. A page's title starts with the same icon its menu link has, in `forest-ink` at 0.76 of the title's size (29px, 23px on phones) and level with its first line; with calligraphic letters it is `plum` at 0.6, beside the script (`PageTitle.tsx`, which takes the icon from the menu). The set covers navigation (dashboard, guests, seating, expenses, history, settings …), budget categories (venues, attire, decor, photo …), other-expense items (rings, invitations, transport …), decor items, the three places (restaurant, church, city hall) and the two menus (standard drumstick, vegetarian leaves). See the **Icons** asset group; the files are stroked in `forest` so they show as images. In code they are `<symbol>`s referenced with `<use>`.
+Line drawings on a 24px grid, stroke 1.7 (1.6–1.8 in badges), round caps and joins, no fills, drawn in `currentColor`. 18px in navigation, 16px in buttons and actions, 14px inside badges, 20px for menu choices. A page's title starts with the same icon its menu link has, in `forest-ink` at 0.76 of the title's size (29px, 23px on phones) and level with its first line; with calligraphic letters it is `plum` at 0.6, beside the script (`PageTitle.tsx`, which takes the icon from the menu). A panel's title, and a group's in Settings, has one too, quieter: `icon-leaf` at 0.84 of the title's size (`PanelTitle` in the same file). The set covers navigation (dashboard, guests, seating, expenses, history, settings …), budget categories (venues, attire, decor, photo …), other-expense items (rings, invitations, transport …), decor items, the three places (restaurant, church, city hall) the kinds of guest, the answers (yes, no, waiting) and the two menus (standard drumstick, vegetarian leaves). See the **Icons** asset group; the files are stroked in `forest` so they show as images. In code they are `<symbol>`s referenced with `<use>`.
+
+An icon has to help someone find or recognise something; it is never there to fill space. So:
+
+- **One per thing:** a title, a number, a row or a badge has at most one, before its text. The text always says the same; icons are hidden from screen readers.
+- **Never twice for one thing:** where a row already has its place's coloured disc or its category's drawing, its badge and its small text have none.
+- **Not on every row of a long table of amounts**, on form labels, on hints or in empty cells.
+- **The same drawing for the same meaning everywhere:** a check for yes or paid, a clock for what is still waited for, the drumstick and the leaves for menus.
+- Beside plain text they are 16px in `icon-leaf`; in a badge or a button they take its text colour. On phones they keep their size and stay on the first line, and nothing may get wider than the screen because of one.
 
 ## Brand mark
 

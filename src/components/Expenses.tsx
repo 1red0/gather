@@ -23,7 +23,7 @@ import { FilesBadge } from "./Attachments";
 import { useAttachments } from "./useAttachments";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
-import { PageTitle } from "./PageTitle";
+import { PageTitle, PanelTitle } from "./PageTitle";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
@@ -145,25 +145,25 @@ function ExpensesContent({ data }: { data: PlannerData }) {
 
       <div className="metric-grid money-grid">
         <article className="metric-card metric-green">
-          <span>{t("Paid so far")}</span>
+          <span><NavIcon name="check" />{t("Paid so far")}</span>
           <strong>{formatMoney(payments.totalPaid)}</strong>
           <small>{t("Deposits and payments entered on vendors")}</small>
           <NumberArt kind={0} />
         </article>
         <article className="metric-card metric-coral">
-          <span>{t("Still to pay")}</span>
+          <span><NavIcon name="clock" />{t("Still to pay")}</span>
           <strong>{formatMoney(payments.totalRemaining)}</strong>
           <small>{t("Priced items only")}</small>
           <NumberArt kind={1} />
         </article>
         <article className="metric-card metric-gold">
-          <span>{t("Gifts received")}</span>
+          <span><NavIcon name="favors" />{t("Gifts received")}</span>
           <strong>{formatMoney(gifts.total)}</strong>
           <small>{tn(gifts.givers, "{n} guest with a gift recorded", "{n} guests with a gift recorded")}</small>
           <NumberArt kind={2} />
         </article>
         <article className={`metric-card ${gifts.balance >= 0 ? "metric-green" : ""}`}>
-          <span>{t("Gifts minus costs")}</span>
+          <span><NavIcon name="balance" />{t("Gifts minus costs")}</span>
           <strong>{formatMoney(gifts.balance)}</strong>
           <small>
             {gifts.costPerGuest == null ? t("No confirmed guests yet") : t("{amount} per confirmed guest", { amount: formatMoney(gifts.costPerGuest) })}
@@ -176,7 +176,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
         <div className="panel-heading">
           <div>
             <p className="eyebrow">{t("WHAT IS OWED")}</p>
-            <h2>{t("Payments")}</h2>
+            <PanelTitle icon="wallet">{t("Payments")}</PanelTitle>
           </div>
           <span>{t("Add payments and the next due date when editing a vendor.")}</span>
         </div>
@@ -243,7 +243,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           <div className="panel-heading">
             <div>
               <p className="eyebrow">{t("BY CATEGORY")}</p>
-              <h2>{t("Cost breakdown")}</h2>
+              <PanelTitle icon="chart">{t("Cost breakdown")}</PanelTitle>
             </div>
           </div>
           <div className="expense-breakdown">
@@ -259,7 +259,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
           <div className="panel-heading">
             <div>
               <p className="eyebrow">{t("HOW IT IS CALCULATED")}</p>
-              <h2>{t("Estimate basis")}</h2>
+              <PanelTitle icon="calculator">{t("Estimate basis")}</PanelTitle>
             </div>
           </div>
           <p>{t("Prices are in each item's own currency, and those in EUR are added at today's rate, or at the rate of the day chosen for the item. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
@@ -274,7 +274,7 @@ function ExpensesContent({ data }: { data: PlannerData }) {
         <div className="panel-heading">
           <div>
             <p className="eyebrow">{t("ITEMIZED")}</p>
-            <h2>{t("Cost details")}</h2>
+            <PanelTitle icon="other">{t("Cost details")}</PanelTitle>
           </div>
           <span>{tn(pricedLines, "{n} priced line item", "{n} priced line items")}</span>
         </div>
