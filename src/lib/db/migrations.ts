@@ -1099,14 +1099,19 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       },
     },
 
-    // What titles are written in, apart from the look.
-    "2026_12_31_title_lettering": {
+    // What titles are written in and what the pages look made of, apart from
+    // the look. The Save the Date look had both: it keeps its painted paper,
+    // while titles are simple everywhere until the couple picks (their wish).
+    "2026_12_31_lettering_and_material": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
         await db.schema.alterTable("event_details").addColumn("lettering", "text", (col) => col.notNull().defaultTo("simple")).execute();
+        await db.schema.alterTable("event_details").addColumn("material", "text", (col) => col.notNull().defaultTo("smooth")).execute();
+        await db.updateTable("event_details").set({ material: "watercolour" }).where("look", "=", "save-the-date").execute();
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").dropColumn("material").execute();
         await db.schema.alterTable("event_details").dropColumn("lettering").execute();
       },
     },

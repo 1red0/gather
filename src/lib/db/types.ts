@@ -14,6 +14,7 @@ import type {
   InvitationDesign,
   Lettering,
   Look,
+  Material,
   Palette,
   GuestSide,
   GuestType,
@@ -319,6 +320,8 @@ export interface EventDetailsTable {
   look: Generated<Look>;
   /** What titles are written in. */
   lettering: Generated<Lettering>;
+  /** What pages and cards look made of. */
+  material: Generated<Material>;
   /** What guests' RSVP links open with; null opens the form. */
   invitation_design: ColumnType<InvitationDesign | null, InvitationDesign | null | undefined, InvitationDesign | null>;
   /** The couple's names as they stand on it. */

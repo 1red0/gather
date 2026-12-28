@@ -74,7 +74,7 @@ describe("the looks in the PDFs", () => {
     const script = await read(await buildSeatingPdf(input, { ...fonts, art: art(look, "script") }));
     expect(script).toHaveLength(simple.length);
     // The titles and the small capitals above them, which a title in script does without.
-    const titles = /^(?:[A-ZĂÂÎȘȚ ]+|Mesele pe scurt|Așezarea la mese) \d+ \d+$/;
+    const titles = /^(?:[A-ZĂÂÎȘȚ ]+|Mese|Mesele pe scurt|Așezarea la mese|Invitații de la A la Z) \d+ \d+$/;
     const rest = (page: (typeof simple)[number]) => page.items.map(({ text, x, y }) => `${text} ${x} ${y}`).filter((line) => !titles.test(line));
     script.forEach((page, index) => expect(rest(page)).toEqual(rest(simple[index])));
     expect(script[0].items).not.toEqual(simple[0].items);

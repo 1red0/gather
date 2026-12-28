@@ -127,6 +127,30 @@
 .corner-leaves > .at-top { top: 0; left: 0; }
 .corner-leaves > .at-foot { right: 0; bottom: 0; }
 
+/*
+ * Watercolour, the painted material, picked apart from the look (data-material):
+ * the washes and the paper of the couple's save the date, in the wedding's own
+ * colours. The page has the washes around its edges; cards have the paper and a
+ * breath of colour in two corners, faint enough for text to keep its contrast.
+ * The menu stays plain: its small headings have none to spare.
+ */
+.material-watercolour, :root[data-material="watercolour"] {
+  --grain-art: url("./material-art/grain.webp");
+  --paint: color-mix(in srgb, var(--leaf) 9%, transparent);
+  --paint-light: color-mix(in srgb, var(--lime) 16%, transparent);
+  --painted: var(--grain-art) 0 0 / 200px, radial-gradient(70% 90% at 100% 0, var(--paint), transparent), radial-gradient(60% 80% at 0 100%, var(--paint-light), transparent);
+}
+.look-preview.material-watercolour { position: relative; isolation: isolate; overflow: hidden; background: var(--painted), var(--paper); }
+.look-preview.material-watercolour::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf)); mask: url("./material-art/wash.webp") center / 100% 100%; }
+@media screen {
+  :root[data-material="watercolour"] :is(.app-shell, .login-page) { position: relative; z-index: 0; }
+  :root[data-material="watercolour"] .login-page { background: var(--paper); }
+  :root[data-material="watercolour"] :is(.app-shell, .login-page)::before, :root[data-material="watercolour"] :is(.app-shell, .login-page)::after { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; }
+  :root[data-material="watercolour"] :is(.app-shell, .login-page)::before { background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf)); mask: url("./material-art/wash.webp") center / 100% 100%; opacity: .5; }
+  :root[data-material="watercolour"] :is(.app-shell, .login-page)::after { background: var(--grain-art) 0 0 / 200px; }
+  :root[data-material="watercolour"] :is(.metric-card, .insight-panel:not(.expense-total-panel), .seat-table, .list-frame, .unseated-panel, .wedding-card, .room-plan, .history-list, .login-card) { background: var(--painted), var(--surface); }
+}
+
 /* Titles in calligraphic letters, picked apart from the look (data-lettering) */
 @font-face { font-family: "Gather Script"; src: url("./invitation-art/pinyon-script.woff2") format("woff2"); font-display: swap; }
 :root[data-lettering="script"] :is(.page-heading h1, .login-card h1, .empty-state h2) { padding: 0 .1em; color: var(--plum); font-family: "Gather Script", cursive; font-size: 58px; line-height: 1.1; letter-spacing: 0; }
@@ -136,13 +160,9 @@
 :root[data-lettering="script"] :is(.page-heading, .panel-heading, .login-card) .eyebrow { display: none; }
 :root[data-lettering="script"] :is(.panel-heading h2, .metric-card strong) { color: var(--plum); }
 
-/* Save the Date: the couple's own card, on its watercolour paper */
+/* Save the Date: the flowers of the couple's own card */
 :root[data-look="save-the-date"] .login-page:has(.login-card) { position: relative; overflow: clip; }
 :root[data-look="save-the-date"] .card-switches { margin-top: 10px; margin-right: 26px; }
-@media screen {
-  :root[data-look="save-the-date"]:not([data-theme="dark"]) :is(.app-shell, .login-page) { position: relative; z-index: 0; background: var(--invite-paper); }
-  :root[data-look="save-the-date"]:not([data-theme="dark"]) :is(.app-shell, .login-page)::before { content: ""; position: fixed; z-index: -1; inset: 0; background: url("./invitation-art/watercolour.webp") center / 100% 100%; opacity: .8; }
-}
 .page-flowers.plant { position: absolute; top: 0; right: 40px; width: 330px; height: 110px; }
 .number-flower.plant { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; }
 .empty-flowers { width: 170px; height: 70px; }
@@ -189,6 +209,9 @@
 .look-preview.is-vine-numbers > .seat-stem { width: 124px; }
 .lettering-script { color: var(--plum); font: 40px/1.1 "Gather Script", cursive; }
 .lettering-simple { color: var(--ink); font: 30px/1.1 var(--display); }
+.material-card { width: 104px; display: grid; gap: 8px; padding: 14px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 75%, transparent); box-shadow: var(--shadow); }
+.material-card > span { height: 6px; border-radius: 6px; background: var(--leaf); }
+.material-card > span:last-child { width: 62%; background: var(--line-dark); }
 .look-bar { width: 100px; height: 7px; overflow: hidden; border-radius: 10px; background: var(--soft-strong); }
 .look-bar > span { width: 64%; height: 100%; display: block; border-radius: inherit; background: var(--leaf); }
 

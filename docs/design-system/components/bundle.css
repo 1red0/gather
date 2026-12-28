@@ -376,6 +376,13 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 /* Looks: the picker in Settings (the plants themselves are in src/components/plants.css) */
 .look-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .look-preview { position: relative; height: 104px; display: grid; place-items: center; place-content: center; overflow: hidden; border-radius: var(--radius-sm); background: var(--paper); }
+.look-picker.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.lettering-simple { color: var(--ink); font: 30px/1.1 var(--font-display); }
+/* The app adds its paper grain (src/components/material-art/). */
+.look-preview.material-watercolour { background: radial-gradient(70% 90% at 100% 0, color-mix(in srgb, var(--leaf) 9%, transparent), transparent), radial-gradient(60% 80% at 0 100%, color-mix(in srgb, var(--lime) 16%, transparent), transparent), var(--paper); }
+.material-card { width: 104px; display: grid; gap: 8px; padding: 14px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 75%, transparent); box-shadow: var(--shadow); }
+.material-card > span { height: 6px; border-radius: 6px; background: var(--leaf); }
+.material-card > span:last-child { width: 62%; background: var(--line-dark); }
 .look-bar { width: 100px; height: 7px; overflow: hidden; border-radius: 10px; background: var(--soft-strong); }
 .look-bar > span { width: 64%; height: 100%; display: block; border-radius: inherit; background: var(--leaf); }
 .look-preview .heart-leaf-edge { fill: color-mix(in srgb, var(--leaf) 14%, var(--surface)); stroke: var(--leaf); stroke-linejoin: round; }
@@ -391,6 +398,7 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 }
 @media (min-width: 2100px) {
   .look-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .look-picker.is-pair { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .invitation-picker { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {

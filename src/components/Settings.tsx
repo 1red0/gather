@@ -3,15 +3,14 @@
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 
 import { api } from "@/lib/client/api";
-import { shownLettering, shownLook, shownPalette } from "@/lib/client/theme";
+import { shownLettering, shownLook, shownMaterial, shownPalette } from "@/lib/client/theme";
 import { undoChange } from "@/lib/client/undo";
-import { loadLettering, loadLook, loadPalette, pickLettering, pickLook, pickPalette } from "@/lib/client/wedding-appearance";
+import { loadLettering, loadLook, loadMaterial, loadPalette, pickLettering, pickLook, pickMaterial, pickPalette } from "@/lib/client/wedding-appearance";
 import { t, tServer } from "@/lib/i18n";
 
 import { DeleteAccount } from "./DeleteAccount";
 import { ConfirmWithGoogleButton, GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { InvitationSettings } from "./InvitationSettings";
-import { LetteringPicker } from "./LetteringPicker";
 import { LookPicker } from "./LookPicker";
 import { PageTitle } from "./PageTitle";
 import { PalettePicker } from "./PalettePicker";
@@ -19,6 +18,7 @@ import { useCanEdit, usePlanner } from "./PlannerContext";
 import { PrivacyLink } from "./PrivacyLink";
 import { SettingsGroup, SettingsRow } from "./SettingsRow";
 import { WeddingStoragePanel } from "./Storage";
+import { LetteringPicker, MaterialPicker } from "./StylePickers";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
 import { useHydrated } from "./useHydrated";
@@ -62,6 +62,7 @@ export function Settings() {
           <WeddingColours />
           <AppLook />
           <TitleLettering />
+          <AppMaterial />
           {wedding && <InvitationSettings key={wedding.id} />}
           {isAdmin && wedding && <WeddingStoragePanel />}
         </SettingsGroup>
@@ -148,6 +149,16 @@ function TitleLettering() {
   return (
     <SettingsRow id="title-lettering" title={t("Title lettering")} hint={t("For the titles, in the app and in the PDFs, with any look. The other text stays easy to read. Everyone in this wedding sees it.")}>
       <LetteringPicker labelledBy="title-lettering-title" onPick={pick} />
+    </SettingsRow>
+  );
+}
+
+/** What pages and cards look made of, with any look. */
+function AppMaterial() {
+  const pick = useSharedPick(shownMaterial, pickMaterial, loadMaterial, t("The app's material was changed."));
+  return (
+    <SettingsRow id="app-material" title={t("The app's material")} hint={t("What the pages and the cards look made of, with any look. Everyone in this wedding sees it.")}>
+      <MaterialPicker labelledBy="app-material-title" onPick={pick} />
     </SettingsRow>
   );
 }

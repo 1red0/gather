@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { LETTERING_NAMES, LOOK_NAMES } from "../src/lib/client/look-names";
+import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "../src/lib/client/look-names";
 import { PALETTES, type Palette } from "../src/lib/domain/enums";
 import { THEME_COLORS } from "../src/lib/palette";
 import { addGuest, ro, rsvpLink, uniqueName } from "./helpers";
@@ -80,7 +80,7 @@ test("the couple picks how the app is decorated, and can take it back", async ({
   await expect(page.locator(".seat-stem")).toHaveCount(0);
 });
 
-test("the couple picks the letters of the titles, apart from the look", async ({ page }) => {
+test("the couple picks the letters of the titles and the material, apart from the look", async ({ page }) => {
   await page.goto("/settings");
   const pick = async (name: string) => {
     const choice = page.getByRole("radio", { name: ro(name), exact: true });
@@ -92,22 +92,31 @@ test("the couple picks the letters of the titles, apart from the look", async ({
   const title = page.getByRole("heading", { level: 1 });
   const script = /Gather Script/;
 
-  // The Save the Date look leaves the letters alone.
+  const card = page.locator(".settings-panel").first();
+  const painted = /grain/;
+
+  // The Save the Date look leaves the letters and the material alone.
   await pick(LOOK_NAMES["save-the-date"]);
   await expect(title).not.toHaveCSS("font-family", script);
+  await expect(card).not.toHaveCSS("background-image", painted);
   await pick(LETTERING_NAMES.script);
+  await pick(MATERIAL_NAMES.watercolour);
   await expect(title).toHaveCSS("font-family", script);
   await pick(LOOK_NAMES.vine);
   await expect(title).toHaveCSS("font-family", script);
+  await expect(card).toHaveCSS("background-image", painted);
   await expect(page.getByRole("heading", { level: 2 }).first()).not.toHaveCSS("font-family", script);
 
   // Kept on other pages, before the server answers.
-  await page.route("**/api/v1/lettering", (route) => route.abort());
+  await page.route(/\/api\/v1\/(lettering|material)$/, (route) => route.abort());
   await page.goto("/dashboard");
   await expect(title).toHaveCSS("font-family", script);
-  await page.unroute("**/api/v1/lettering");
+  await expect(page.locator(".metric-card").first()).toHaveCSS("background-image", painted);
+  await page.unroute(/\/api\/v1\/(lettering|material)$/);
 
   await page.goto("/settings");
   await pick(LETTERING_NAMES.simple);
   await expect(title).not.toHaveCSS("font-family", script);
+  await pick(MATERIAL_NAMES.smooth);
+  await expect(card).not.toHaveCSS("background-image", painted);
 });

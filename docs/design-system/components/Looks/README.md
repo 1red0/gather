@@ -8,15 +8,39 @@ What decorates the app: plants, vines and hearts. The couple picks one in Settin
 | **Lujeri** (`vine`) | the same | bars and dots | the same | the same |
 | **Frunze în formă de inimă** (`leaves`) | very large pale leaves behind the title, fainter ones in the menu, the brand mark as a leaf | bars; a small leaf in the card's accent | large leaves in two corners | three leaves on a stem |
 | **Numere care cresc** (`numbers`) | none | plants; a small sprig on each card | flowers growing from the card's top | a seedling in a pot |
-| **Save the Date** (`save-the-date`) | watercolour paper (light only), titles in Pinyon Script and `plum` (their icon too), no eyebrows, flowers in the top corner | bars, large numbers in `plum`; a flower or heart on each card | flowers on two corners | a row of flowers |
+| **Save the Date** (`save-the-date`) | flowers and hearts in the top corner | bars; a flower or heart on each card | flowers on two corners | a row of flowers |
 | **Simplu** (`plain`) | none | bars and dots | none | the "+" disc |
 
 - **Numbers as plants:** a table is a stem with one leaf per seat, painted when taken, a dashed outline when free, filled `coral` when over, with a heart at the end once it is full; the share of yes answers is a wreath that closes at 100%, with the number in its middle; a cost is a stem as long as its share of the largest, ending in a flower, and a cost of zero grows nothing. The number itself always stands beside them in words.
 - **The drawings** are the invitations' own leaves, blooms and heart (`src/components/invitation-art/`), and one heart-shaped leaf with its veins, drawn in `leaf` mixed into the ground it lies on, so it follows the palette. The painted ones keep their colours in every palette and in dark. Stems use `text`.
 - **Never in the way:** decoration is `aria-hidden`, takes no taps, stands behind or beside the text and never makes a page scroll sideways. On phones there is one small branch, leaf or bunch in the top right corner.
 - **Motion:** numbers grow in once, 420ms with the house spring, leaf after leaf; the rest is simply there. Nothing moves under `prefers-reduced-motion`, and nothing of it is printed from the screen; the PDFs have their own (below).
-- **In the PDFs** (seating, budget, children) the first page has the look beside its title and the other pages a small piece in the top margin: the vine's branch, large pale leaves, or the flowers with titles in Pinyon Script and `plum` and no eyebrows. "Numere care cresc" has three pots beside the title and flowers growing from the lower edge of every page. Except with the vines, each number box has a small leaf, sprig or flower beside its number. Decoration only takes room the content leaves free, so every look has the same page breaks, and it is never behind a table or a list. "Simplu" gives a plain PDF. Always in light colours.
+- **In the PDFs** (seating, budget, children) the first page has the look beside its title and the other pages a small piece in the top margin: the vine's branch, large pale leaves, or the flowers. "Numere care cresc" has three pots beside the title and flowers growing from the lower edge of every page. Except with the vines, each number box has a small leaf, sprig or flower beside its number. Decoration only takes room the content leaves free, so every look has the same page breaks, and it is never behind a table or a list. "Simplu" gives a plain PDF. Always in light colours, on plain paper whatever the material.
 - **The picker** is six cards, three in a row (two on phones): a 104px picture on `paper` made of the look's own pieces, its name under it, and the chosen one outlined in `forest-ink` on `selected`, like the palette picker.
 - A screen uses `Look.tsx` (`EmptyArt`, `NumberArt`, `TableFill`, `TableSeats`, `CostShare`, `YesShare`) and never asks which look it is.
 
-Source: `src/components/Look.tsx`, `Plants.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `plants.css`, `src/lib/client/plants.ts`; for the PDFs `src/lib/client/pdf-look.ts` and `pdf-art.ts`.
+## Lettering: "Scrisul titlurilor"
+
+What titles are written in, in the app and in the PDFs, with any look. `data-lettering` on `<html>` holds it; a look never changes it.
+
+| Lettering | Titles |
+| --- | --- |
+| **Litere simple** (`simple`, the default) | `font-display` in `ink`, with their eyebrow |
+| **Litere caligrafice** (`script`) | Pinyon Script in `plum` for the page's title (58px, 46px on phones, 40px up to 380px), the sign-in card's and an empty page's (46px, 40px on phones), and for the PDFs' titles; the page's icon in `plum` at 0.6 of the title. No eyebrows above titles. Panel titles and large numbers stay in `font-display`, in `plum` |
+
+Everything else, body, labels, buttons, tables and the menu, never changes: script is only for a few large words.
+
+## Material: "Materialul aplicației"
+
+What pages and cards look made of, with any look and lettering. `data-material` on `<html>` holds it. On screens only, never printed or in the PDFs.
+
+| Material | Page | Cards |
+| --- | --- | --- |
+| **Neted** (`smooth`, the default) | `paper` | `surface` |
+| **Acuarelă** (`watercolour`) | `paper` with a fine paper grain and the save the date's washes around its edges, painted from `leaf` to `lime` at half strength | `surface` with the same grain, `leaf` at 9% in the top right corner and `lime` at 16% in the bottom left |
+
+- It follows the palette and the theme, so the colour scheme stays the couple's.
+- **Text first:** the menu, the total panel, dialogs, fields, tables' heads and coloured notices stay plain. Every text keeps 4.5:1 (3:1 from 24px), measured on the darkest and lightest points under it in all four palettes, light and dark. Measure again before making the paint stronger.
+- Both pickers are two cards of the look picker's kind (`.look-picker.is-pair`): the words "Nunta noastră" in each lettering, a small card on a page in each material.
+
+Source: `src/components/Look.tsx`, `Plants.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `StylePickers.tsx`, `plants.css`, `material-art/`, `src/lib/client/plants.ts`; for the PDFs `src/lib/client/pdf-look.ts` and `pdf-art.ts`.

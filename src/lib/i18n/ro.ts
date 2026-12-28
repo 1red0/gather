@@ -206,6 +206,13 @@ export const ro: Record<string, string> = {
   "Calligraphic letters": "Litere caligrafice",
   "Simple letters": "Litere simple",
   "Our wedding": "Nunta noastră",
+  "The app's material": "Materialul aplicației",
+  "What the pages and the cards look made of, with any look. Everyone in this wedding sees it.":
+    "Din ce par făcute paginile și cardurile, cu orice decor. Îl vede toată lumea din această nuntă.",
+  Smooth: "Neted",
+  Watercolour: "Acuarelă",
+  "The app's material was changed.": "Materialul aplicației a fost schimbat.",
+  "Changed the app's material to {material}": "Materialul aplicației a fost schimbat în „{material}”",
   "The title lettering was changed.": "Scrisul titlurilor a fost schimbat.",
   "Your guests' invitation": "Invitația pentru oaspeți",
   "What a guest sees when they open their link, before they answer. Tap one to watch it.":

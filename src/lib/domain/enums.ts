@@ -31,6 +31,10 @@ export const DEFAULT_LOOK: Look = "vine-numbers";
 export const LETTERINGS = ["simple", "script"] as const;
 export type Lettering = (typeof LETTERINGS)[number];
 
+/** What pages and cards look made of, whatever the look: plain colour until the couple picks the painted paper. */
+export const MATERIALS = ["smooth", "watercolour"] as const;
+export type Material = (typeof MATERIALS)[number];
+
 /** The invitations a guest's link can open with, in the order the picker shows them. Without one it opens the form. */
 export const INVITATION_DESIGNS = [
   "cats-heart", "cats-vine", "cats-paws", "cats-postcard",
