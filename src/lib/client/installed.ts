@@ -53,9 +53,10 @@ function onOffer(listener: () => void) {
 /** With a button, the iPhone's steps, or the browser's menu. */
 export type WayToInstall = "button" | "iphone" | "menu";
 
-const wayToInstall = (): WayToInstall | null => (isInstalledApp() ? null : offer ? "button" : isIos() ? "iphone" : "menu");
+/** How this browser installs the app; null in the installed app. */
+export const wayToInstall = (): WayToInstall | null => (isInstalledApp() ? null : offer ? "button" : isIos() ? "iphone" : "menu");
 
-/** How this browser installs the app; null in the installed app, and until the page's script runs. */
+/** The same for a screen; null too until the page's script runs. */
 export const useWayToInstall = (): WayToInstall | null => useSyncExternalStore(onOffer, wayToInstall, () => null);
 
 export async function askToInstall(): Promise<void> {

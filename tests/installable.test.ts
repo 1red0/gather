@@ -12,7 +12,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GET as getManifest } from "@/app/manifest.webmanifest/route";
 import { GET as getWorker } from "@/app/sw.js/route";
-import { fileNameOf, handOver, inIphoneApp, onFileReady } from "@/lib/client/installed";
+import { fetchFile, fileNameOf, handOver, inIphoneApp, onFileReady } from "@/lib/client/installed";
+import { downloadPdfFile } from "@/lib/client/pdf-kit";
 import { metadata as home } from "@/app/page";
 import { metadata as login } from "@/app/login/page";
 import { metadata as planner } from "@/app/(planner)/layout";
@@ -83,6 +84,35 @@ describe("the service worker", () => {
   });
 });
 
+describe("installing", () => {
+  /** A browser that is or isn't showing the installed app, with the module as it loads there. */
+  async function browser(userAgent: string, installed = false) {
+    const window = Object.assign(new EventTarget(), { matchMedia: () => ({ matches: installed }) });
+    vi.stubGlobal("window", window);
+    vi.stubGlobal("navigator", { userAgent, maxTouchPoints: userAgent.includes("iPhone") ? 5 : 0 });
+    vi.resetModules();
+    return { window, ...(await import("@/lib/client/installed")) };
+  }
+
+  it("goes by the browser: a button where it offers one, its own steps elsewhere, nothing once installed", async () => {
+    expect((await browser("Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X)")).wayToInstall()).toBe("iphone");
+    expect((await browser("Mozilla/5.0 (X11; Linux x86_64) Chrome/140", true)).wayToInstall()).toBeNull();
+
+    const { window, wayToInstall, askToInstall } = await browser("Mozilla/5.0 (X11; Linux x86_64) Chrome/140");
+    expect(wayToInstall()).toBe("menu");
+    const prompt = vi.fn(async () => {});
+    const offer = Object.assign(new Event("beforeinstallprompt", { cancelable: true }), { prompt });
+    window.dispatchEvent(offer);
+    // No banner of the browser's own over the page.
+    expect(offer.defaultPrevented).toBe(true);
+    expect(wayToInstall()).toBe("button");
+    await askToInstall();
+    expect(prompt).toHaveBeenCalledOnce();
+    // An offer works only once.
+    expect(wayToInstall()).toBe("menu");
+  });
+});
+
 describe("files on an iPhone's Home Screen", () => {
   const iphone = (share: () => Promise<void>, standalone = true) => vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X)", maxTouchPoints: 5, standalone, share });
   const file = new File(["pdf"], "guests.pdf", { type: "application/pdf" });
@@ -116,5 +146,21 @@ describe("files on an iPhone's Home Screen", () => {
     expect(fileNameOf("inline; filename*=UTF-8''Contract%20sal%C4%83.pdf")).toBe("Contract sală.pdf");
     expect(fileNameOf('attachment; filename="guests.csv"')).toBe("guests.csv");
     expect(fileNameOf(null)).toBeNull();
+  });
+
+  it("are fetched with their name, and a refusal isn't handed over as a file", async () => {
+    vi.stubGlobal("fetch", async () => new Response("a,b", { headers: { "content-type": "text/csv", "content-disposition": 'attachment; filename="guests.csv"' } }));
+    const list = await fetchFile("/api/v1/export/guests");
+    expect([list.name, list.type, await list.text()]).toEqual(["guests.csv", "text/csv", "a,b"]);
+    vi.stubGlobal("fetch", async () => new Response("{}", { status: 403 }));
+    await expect(fetchFile("/api/v1/export/guests")).rejects.toThrow("403");
+  });
+
+  it("include the PDFs made in the app", async () => {
+    vi.stubGlobal("window", new EventTarget());
+    const share = vi.fn<(data: { files: File[] }) => Promise<void>>(async () => {});
+    vi.stubGlobal("navigator", { userAgent: "iPhone", maxTouchPoints: 5, standalone: true, share });
+    await downloadPdfFile(new Uint8Array([1]), "buget.pdf");
+    expect(share.mock.calls[0][0].files[0]).toMatchObject({ name: "buget.pdf", type: "application/pdf" });
   });
 });
