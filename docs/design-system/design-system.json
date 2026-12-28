@@ -605,8 +605,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T21:08:00Z",
-  "via": "GitHub · 1red0/gather (feature/wedding-budget)",
-  "note": "The total budget panel, with how far over the costs are"
+  "at": "2026-12-28T21:13:00Z",
+  "via": "GitHub · 1red0/gather (feature/no-empty-downloads)",
+  "note": "Download buttons are off while there is nothing to download"
  }
 }

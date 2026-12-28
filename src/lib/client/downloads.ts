@@ -6,6 +6,7 @@
 import type { ApiRecord } from "@/lib/client/api";
 import { statusOf } from "@/lib/client/children-report";
 import type { PlannerData } from "@/lib/client/expenses";
+import type { WeddingBudget } from "@/lib/domain/schemas";
 
 /** The guest list PDF leaves out whoever declined; the CSV has everyone. */
 export const hasGuestsToList = (guests: ApiRecord[]): boolean => guests.some((guest) => statusOf(guest) !== "no");
@@ -16,8 +17,10 @@ export function hasSeatedGuests(tables: ApiRecord[], guests: ApiRecord[]): boole
   return guests.some((guest) => ids.has(guest.table_id) && guest.rsvp_status !== "no");
 }
 
-/** The budget PDF shows what the wedding costs, priced yet or not, and the gifts. */
-export function hasBudget(data: PlannerData): boolean {
+/** The budget PDF shows what the wedding costs, priced yet or not, the gifts and the total budget, once set. */
+export function hasBudget(data: PlannerData, budget: WeddingBudget | null): boolean {
+  // Never set, or taken away again: a budget without an amount.
+  if (budget?.amount != null) return true;
   const { guests, venues, attires, entertainments } = data;
   const costs = [venues, attires, data.decorations, entertainments, data["photo-videos"], data["other-expenses"]];
   return costs.some((items) => (items?.length ?? 0) > 0) || guests.some((guest) => Number(guest.gift_amount ?? 0) > 0);

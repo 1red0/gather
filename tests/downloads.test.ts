@@ -32,13 +32,20 @@ describe("the budget PDF", () => {
   const planner = (fields: Partial<PlannerData> = {}) =>
     ({ guests: [], tables: [], tasks: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [], "other-expenses": [], ...fields }) as PlannerData;
 
-  it("needs a cost or a gift; guests alone are not enough", () => {
-    expect(hasBudget(planner())).toBe(false);
-    expect(hasBudget(planner({ guests: [guest({ gift_amount: null }), guest({ gift_amount: 0 })] }))).toBe(false);
-    expect(hasBudget(planner({ guests: [guest({ gift_amount: 500 })] }))).toBe(true);
+  const unset = { amount: null, currency: "RON" } as const;
+
+  it("needs a cost, a gift or a total budget; guests alone are not enough", () => {
+    expect(hasBudget(planner(), unset)).toBe(false);
+    expect(hasBudget(planner({ guests: [guest({ gift_amount: null }), guest({ gift_amount: 0 })] }), unset)).toBe(false);
+    expect(hasBudget(planner({ guests: [guest({ gift_amount: 500 })] }), unset)).toBe(true);
+  });
+
+  it("counts a total budget once it is set", () => {
+    expect(hasBudget(planner(), null)).toBe(false);
+    expect(hasBudget(planner(), { amount: 90_000, currency: "RON" })).toBe(true);
   });
 
   it.each(["venues", "attires", "decorations", "entertainments", "photo-videos", "other-expenses"] as const)("counts %s, priced or not", (key) => {
-    expect(hasBudget(planner({ [key]: [{ id: 1, price: null } as ApiRecord] }))).toBe(true);
+    expect(hasBudget(planner({ [key]: [{ id: 1, price: null } as ApiRecord] }), unset)).toBe(true);
   });
 });

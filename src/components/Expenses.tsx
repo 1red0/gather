@@ -36,7 +36,7 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
   const { currency, exchangeRate, formatMoney } = usePlanner();
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
-  const hasData = data && hasBudget(data);
+  const hasData = data && hasBudget(data, budget);
 
   const exportPdf = async () => {
     if (!data || !exchangeRate) return;
