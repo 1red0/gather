@@ -291,6 +291,19 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 /* The wedding's budget, against the estimated total. */
 .cost-track.is-over > span { background: var(--coral); }
 .storage-figures .is-over { color: var(--danger); }
+/* Venues of a type, compared on the Budget page. */
+.venue-comparison { padding-bottom: 6px; }
+.venue-comparison .panel-heading { padding-bottom: 6px; }
+.venue-comparison-note { margin: 0; padding: 0 22px 12px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.venue-comparison-type h3 { margin: 0; padding: 10px 22px; display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; }
+.venue-comparison .expense-table { table-layout: fixed; }
+.venue-comparison .expense-table td { font-variant-numeric: tabular-nums; }
+.venue-comparison .cell-actions { text-align: right; }
+.venue-comparison th:first-child { width: 36%; }
+.venue-option-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; overflow-wrap: anywhere; }
+.venue-option-total { display: grid; gap: 2px; }
+.venue-option-total small { color: var(--muted); font-size: 12px; }
+.venue-option-total .is-over { color: var(--danger); }
 .storage-overview > .field-hint, .settings-control > .storage-figures + .field-hint { display: block; margin: 12px 0 0; }
 .storage-more { margin: 14px 0 0; color: var(--text); font-size: 14px; overflow-wrap: anywhere; }
 .storage-more a { color: var(--link); font-weight: 650; }

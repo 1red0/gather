@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { drinksDifference, drinksPrice, paymentLinesFor, type PaymentLine, type VenueParty } from "@/lib/client/expenses";
+import { drinksDifference, drinksPrice, pageData, paymentLinesFor, type PaymentLine, type VenueParty } from "@/lib/client/expenses";
 import { CLIPBOARD_WAIT_MS, copyNow, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
 import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
@@ -12,6 +12,7 @@ import { choiceLabel, choices, findPartner, isSpecialGuest, paidTableOf, partner
 import { sortItems } from "@/lib/client/sort";
 import { pageOf } from "@/lib/client/pages";
 import { recordInRon, usesEur } from "@/lib/client/item-money";
+import { compareVenues, markOptions, pickedVenues, type EventVenues, type VenueOption } from "@/lib/client/venue-choice";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn, tServer } from "@/lib/i18n";
@@ -142,8 +143,18 @@ function Muted({ children }: { children?: string }) {
 }
 
 /** Paid in full, or what was paid and what is left to pay, with the due date. */
-function PaymentCell({ line }: { line?: PaymentLine }) {
+function PaymentCell({ line, option }: { line?: PaymentLine; option?: VenueOption }) {
   const { formatMoney } = usePlanner();
+  // Not the venue picked for its type: nothing is owed to it, so say what it would cost.
+  if (option && !option.counted) {
+    return (
+      <span className="pay-cell">
+        <span className="pay-badge">{t("Not picked")}</span>
+        {option.cost !== null && <small className="pay-left">{t("Would cost {amount}", { amount: formatMoney(option.cost) })}</small>}
+        {line && <small className="pay-left">{t("{amount} paid", { amount: formatMoney(line.paid) })}</small>}
+      </span>
+    );
+  }
   if (!line) return <Muted />;
   if (line.status === "paid") return <span className="pay-badge is-paid">{t("Paid")}</span>;
   const partial = line.status === "partial";
@@ -366,7 +377,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       listAll(config.endpoint),
       resourceKey === "guests" ? listAll("/api/v1/tables") : Promise.resolve([]),
       resourceKey === "venues"
-        ? Promise.all([listAll("/api/v1/guests"), listAll("/api/v1/entertainments"), listAll("/api/v1/photo-videos")])
+        ? Promise.all([listAll("/api/v1/guests"), listAll("/api/v1/entertainments"), listAll("/api/v1/photo-videos"), api<EventVenues>("/api/v1/event")])
         : Promise.resolve(null),
     ])
       .then(([loaded, tables, bill]) => {
@@ -386,7 +397,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         setRecords(
           resourceKey === "guests"
             ? loaded.map((guest) => ({ ...guest, partner_label: partnerLabel(guest, loaded), table_number: tableNumbers.get(guest.table_id) ?? guest.table_id }))
-            : loaded,
+            : bill
+              ? markOptions(loaded, pickedVenues(bill[3]))
+              : loaded,
         );
       })
       .catch((error) => {
@@ -408,6 +421,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   );
 
   const payments = hasPayments ? paymentLinesFor(resourceKey, listed, party) : null;
+  const venueOptions = new Map(
+    (resourceKey === "venues" ? compareVenues(pageData("venues", listed, party)) : []).flatMap(({ options }) => options.map((option) => [option.venue.id, option] as const)),
+  );
 
   // Built on each render so the labels follow the chosen language.
   const listFilters: ListFilter[] = LIST_FILTERS[resourceKey]?.() ?? [];
@@ -698,7 +714,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             <GuestMessage message={record.rsvp_message} />
                           </>
                         ) : field === "payment_status" ? (
-                          <PaymentCell line={payments?.get(record.id)} />
+                          <PaymentCell line={payments?.get(record.id)} option={venueOptions.get(record.id)} />
                         ) : isVenues ? (
                           <VenueCell venue={record} field={field} confirmedGuests={confirmedGuests} badge={column === 0 && table && <FilesBadge files={files} table={table} id={record.id} />} />
                         ) : (

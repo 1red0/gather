@@ -189,6 +189,13 @@ was paid always shows at the rate of its day, so a cost can differ from what is
 paid plus what is left. The **PDF** export shows the chosen currency, with the other one
 beside each amount.
 
+One venue of each type counts in the total: the one picked for the event, or
+the first one added until one is picked. When there are several restaurants,
+churches or City Halls, the page compares them: what each would cost, and what
+the whole wedding would cost with it. Picking one there is the same as picking
+it on the event page. Money already paid to a venue that isn't picked still
+counts as spent.
+
 A **total budget** can be set for the whole wedding, in RON or EUR. The page
 then shows it next to the estimated total, with what is left of it or by how
 much the costs are over; the dashboard and the PDF say it too. A budget in EUR
