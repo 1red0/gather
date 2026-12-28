@@ -8,7 +8,7 @@ import path from "node:path";
 
 import type { Metadata } from "next";
 import { NextRequest } from "next/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import nextConfig from "../next.config";
 import robots from "@/app/robots";
@@ -103,5 +103,37 @@ describe("link previews", () => {
       expect(alt).not.toBe("");
       expect(matcher.test(url), url).toBe(false);
     }
+  });
+});
+
+describe("the vercel.app address, once the app has its own domain", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+  async function redirects(environment: string, domain: string) {
+    vi.stubEnv("VERCEL_ENV", environment);
+    vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", domain);
+    vi.resetModules();
+    return (await import("../next.config")).default.redirects!();
+  }
+
+  it("sends pages to the new one, but keeps RSVP links, the API and files", async () => {
+    const [rule, ...others] = await redirects("production", "wedding.example.com");
+    expect(others).toEqual([]);
+    expect(rule).toMatchObject({ destination: "https://wedding.example.com/:path", permanent: true });
+
+    const host = new RegExp(`^${rule.has![0].value}$`);
+    expect(host.test("my-app.vercel.app")).toBe(true);
+    expect(host.test("wedding.example.com")).toBe(false);
+
+    const source = new RegExp(`^${rule.source.replace(":path", "")}$`);
+    for (const address of ["/", "/login", "/guests", "/invite/abc", "/sign-up/google"]) expect(source.test(address), address).toBe(true);
+    for (const address of ["/rsvp/abc", "/api/rsvp/abc", "/api/auth/google/callback", "/_next/static/a.js", "/robots.txt"]) expect(source.test(address), address).toBe(false);
+  });
+
+  it("stays as it is on previews and without a domain", async () => {
+    expect(await redirects("preview", "wedding.example.com")).toEqual([]);
+    expect(await redirects("production", "my-app.vercel.app")).toEqual([]);
   });
 });
