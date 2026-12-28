@@ -13,7 +13,7 @@ import type { ApiRecord } from "@/lib/client/api";
 import { loadPdfArt } from "@/lib/client/pdf-art";
 import { PDF_PIECES, type PdfArt } from "@/lib/client/pdf-look";
 import { buildSeatingPdf } from "@/lib/client/seating-pdf";
-import { LOOKS, type Look } from "@/lib/domain/enums";
+import { LOOKS, type Lettering, type Look } from "@/lib/domain/enums";
 
 const fontFile = (name: string) => fs.readFileSync(path.resolve(import.meta.dirname, "../public/fonts", name));
 const fonts = { regular: fontFile("DejaVuSans.ttf"), bold: fontFile("DejaVuSans-Bold.ttf") };
@@ -21,10 +21,10 @@ const fonts = { regular: fontFile("DejaVuSans.ttf"), bold: fontFile("DejaVuSans-
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 const DECORATED = LOOKS.filter((look) => look !== "plain");
 
-const art = (look: Exclude<Look, "plain">): PdfArt => ({
+const art = (look: Look, lettering: Lettering = "simple"): PdfArt => ({
   look,
   pieces: Object.fromEntries(PDF_PIECES[look].map((piece) => [piece, PNG])),
-  script: look === "save-the-date" ? fontFile("PinyonScript.ttf") : undefined,
+  script: lettering === "script" ? fontFile("PinyonScript.ttf") : undefined,
 });
 
 const record = (fields: Record<string, unknown>) => fields as ApiRecord;
@@ -62,12 +62,22 @@ describe("the looks in the PDFs", () => {
     expect(decorated).toHaveLength(plain.length);
     // Everything under a title: the numbers, the tables, the guests and the footers.
     const content = (page: (typeof plain)[number]) => page.items.filter(({ y }) => y < 740).map(({ text, x, y }) => `${text} ${x} ${y}`);
-    const titles = look === "save-the-date" ? /^(?:[A-ZĂÂÎȘȚ ]+|Mesele pe scurt) \d+ \d+$/ : /^$/;
     decorated.forEach((page, index) => {
-      expect(content(page).filter((line) => !titles.test(line))).toEqual(content(plain[index]).filter((line) => !titles.test(line)));
+      expect(content(page)).toEqual(content(plain[index]));
       expect(page.operations).toBeGreaterThan(plain[index].operations);
       expect(page.pictures > 0).toBe(look !== "leaves");
     });
+  });
+
+  it.each(LOOKS)("%s with titles in calligraphic letters changes only the titles", async (look) => {
+    const simple = await read(await buildSeatingPdf(input, { ...fonts, art: look === "plain" ? undefined : art(look) }));
+    const script = await read(await buildSeatingPdf(input, { ...fonts, art: art(look, "script") }));
+    expect(script).toHaveLength(simple.length);
+    // The titles and the small capitals above them, which a title in script does without.
+    const titles = /^(?:[A-ZĂÂÎȘȚ ]+|Mesele pe scurt|Așezarea la mese) \d+ \d+$/;
+    const rest = (page: (typeof simple)[number]) => page.items.map(({ text, x, y }) => `${text} ${x} ${y}`).filter((line) => !titles.test(line));
+    script.forEach((page, index) => expect(rest(page)).toEqual(rest(simple[index])));
+    expect(script[0].items).not.toEqual(simple[0].items);
   });
 
   it("wraps a table's menus inside its card", async () => {
@@ -85,17 +95,18 @@ describe("the looks in the PDFs", () => {
     vi.stubGlobal("createImageBitmap", async () => ({ width: 1, height: 1 }));
     vi.stubGlobal("document", { createElement: () => ({ getContext: () => ({ drawImage: () => {} }), toBlob: (done: (blob: Blob) => void) => done(new Blob([PNG])) }) });
 
-    expect(await loadPdfArt("plain")).toBeUndefined();
-    expect(await loadPdfArt("leaves")).toEqual({ look: "leaves", pieces: {}, script: undefined });
+    expect(await loadPdfArt("plain", "simple")).toBeUndefined();
+    expect(await loadPdfArt("leaves", "simple")).toEqual({ look: "leaves", pieces: {}, script: undefined });
     expect(asked).toEqual([]);
 
-    const vine = await loadPdfArt("vine");
+    const vine = await loadPdfArt("vine", "simple");
     expect(Object.keys(vine!.pieces)).toEqual(PDF_PIECES.vine);
     expect(asked).toHaveLength(PDF_PIECES.vine.length);
-    expect((await loadPdfArt("save-the-date"))!.script).toBeInstanceOf(ArrayBuffer);
+    expect((await loadPdfArt("save-the-date", "simple"))!.script).toBeUndefined();
+    expect(await loadPdfArt("plain", "script")).toEqual({ look: "plain", pieces: {}, script: expect.any(ArrayBuffer) });
 
     vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
-    await expect(loadPdfArt("vine")).rejects.toThrow("could not be loaded (404)");
+    await expect(loadPdfArt("vine", "simple")).rejects.toThrow("could not be loaded (404)");
   });
 
   it("gives a plain PDF when a drawing can't be loaded, and none without its fonts", async () => {

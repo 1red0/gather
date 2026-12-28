@@ -8,6 +8,7 @@ import {
   CEREMONIES,
   CHILD_MENU_TYPES,
   INVITATION_DESIGNS,
+  LETTERINGS,
   LOOKS,
   MAX_CHILDREN,
   MAX_COUPLE_NAMES,
@@ -562,6 +563,8 @@ export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
 export const paletteSchema = z.strictObject({ palette: z.enum(PALETTES) });
 
 export const lookSchema = z.strictObject({ look: z.enum(LOOKS) });
+
+export const letteringSchema = z.strictObject({ lettering: z.enum(LETTERINGS) });
 
 /** What RSVP links open with, replaced as a whole. Without a design they open the form. */
 export const invitationSchema = z

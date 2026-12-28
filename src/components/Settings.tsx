@@ -3,14 +3,15 @@
 import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 
 import { api } from "@/lib/client/api";
-import { shownLook, shownPalette } from "@/lib/client/theme";
+import { shownLettering, shownLook, shownPalette } from "@/lib/client/theme";
 import { undoChange } from "@/lib/client/undo";
-import { loadLook, loadPalette, pickLook, pickPalette } from "@/lib/client/wedding-appearance";
+import { loadLettering, loadLook, loadPalette, pickLettering, pickLook, pickPalette } from "@/lib/client/wedding-appearance";
 import { t, tServer } from "@/lib/i18n";
 
 import { DeleteAccount } from "./DeleteAccount";
 import { ConfirmWithGoogleButton, GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
 import { InvitationSettings } from "./InvitationSettings";
+import { LetteringPicker } from "./LetteringPicker";
 import { LookPicker } from "./LookPicker";
 import { PalettePicker } from "./PalettePicker";
 import { useCanEdit, usePlanner } from "./PlannerContext";
@@ -59,6 +60,7 @@ export function Settings() {
         <SettingsGroup id="wedding-settings" title={t("The wedding")} description={t("The same for everyone in it.")}>
           <WeddingColours />
           <AppLook />
+          <TitleLettering />
           {wedding && <InvitationSettings key={wedding.id} />}
           {isAdmin && wedding && <WeddingStoragePanel />}
         </SettingsGroup>
@@ -135,6 +137,16 @@ function AppLook() {
   return (
     <SettingsRow id="app-look" title={t("The app's look")} hint={t("Everyone in this wedding sees it. Your guests' invitation has its own drawing.")}>
       <LookPicker labelledBy="app-look-title" onPick={pick} />
+    </SettingsRow>
+  );
+}
+
+/** What titles are written in, with any look. */
+function TitleLettering() {
+  const pick = useSharedPick(shownLettering, pickLettering, loadLettering, t("The title lettering was changed."));
+  return (
+    <SettingsRow id="title-lettering" title={t("Title lettering")} hint={t("For the titles, in the app and in the PDFs, with any look. The other text stays easy to read. Everyone in this wedding sees it.")}>
+      <LetteringPicker labelledBy="title-lettering-title" onPick={pick} />
     </SettingsRow>
   );
 }

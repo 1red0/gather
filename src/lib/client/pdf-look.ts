@@ -11,27 +11,26 @@ import type { Look } from "@/lib/domain/enums";
 import { COLORS, PAGE_HEIGHT, PAGE_WIDTH, paletteColor } from "./pdf-kit";
 import { growVine, HEART_LEAF, POT, type VineShape } from "./plants";
 
-type DecoratedLook = Exclude<Look, "plain">;
-
 /** A painted piece by its file's name; "bloom-heart" is heart.webp. */
 export type Piece = `leaf-${0 | 1 | 2 | 3 | 4}` | `bloom-${"heart" | 4 | 6 | 8 | 9 | 10 | 12 | 13}`;
 
 const LEAVES: readonly Piece[] = ["leaf-0", "leaf-1", "leaf-2", "leaf-3", "leaf-4"];
 
 /** The painted pieces each look uses. The heart-shaped leaves are drawn, not painted. */
-export const PDF_PIECES: Record<DecoratedLook, readonly Piece[]> = {
+export const PDF_PIECES: Record<Look, readonly Piece[]> = {
   "vine-numbers": [...LEAVES, "bloom-heart"],
   vine: [...LEAVES, "bloom-heart"],
   leaves: [],
   numbers: [...LEAVES, "bloom-heart", "bloom-8", "bloom-10", "bloom-12", "bloom-13"],
   "save-the-date": ["bloom-heart", "bloom-4", "bloom-6", "bloom-8", "bloom-9", "bloom-10", "bloom-12", "bloom-13"],
+  plain: [],
 };
 
 export interface PdfArt {
-  look: DecoratedLook;
+  look: Look;
   /** PNG files. */
   pieces: Partial<Record<Piece, Uint8Array>>;
-  /** The font of the titles, when the look has its own. */
+  /** The font of the titles, when they are in script. */
   script?: ArrayBuffer | Uint8Array;
 }
 
@@ -72,7 +71,7 @@ const mixedIntoPaper = (color: RGB, share: number): RGB => ({
 
 export class PdfLook {
   private constructor(
-    private readonly look: DecoratedLook,
+    private readonly look: Look,
     private readonly pieces: Partial<Record<Piece, PDFImage>>,
     /** What titles are written in, instead of the app's bold. */
     readonly script?: PDFFont,
@@ -81,6 +80,11 @@ export class PdfLook {
   static async embed(doc: PDFDocument, { look, pieces, script }: PdfArt): Promise<PdfLook> {
     const images = await Promise.all(Object.entries(pieces).map(async ([piece, file]) => [piece, await doc.embedPng(file)] as const));
     return new PdfLook(look, Object.fromEntries(images), script && (await doc.embedFont(script, { subset: true })));
+  }
+
+  /** Whether the top right corner of the first page is taken by a drawing. */
+  get decorated() {
+    return this.look !== "plain";
   }
 
   /** On a new page, before anything is written: the first has the document's title, the others only their margins to spare. */

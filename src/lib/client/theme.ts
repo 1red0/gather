@@ -1,5 +1,5 @@
 /**
- * What the page looks like: light or dark, and the wedding's colours and look.
+ * What the page looks like: light or dark, and the wedding's colours, look and lettering.
  *
  * Light, dark, or whatever the device is set to (the default). The choice is
  * kept in a cookie, as the language is, so it belongs to this browser.
@@ -9,10 +9,12 @@
  * the device's setting or the choice changes. globals.css does the rest.
  *
  * The colours (data-palette) and the look, i.e. the plants the app is
- * decorated with (data-look), are the wedding's, saved on the server. Cookies
- * keep the last ones seen, so the script can show them before the first paint.
+ * decorated with (data-look), are the wedding's, saved on the server. So is
+ * what titles are written in (data-lettering), with any look. Cookies keep the
+ * last ones seen, so the script can show them before the first paint; the
+ * look's holds both: "vine", or "vine.script" for titles in script.
  */
-import { DEFAULT_LOOK, LOOKS, PALETTES, type Look, type Palette } from "@/lib/domain/enums";
+import { DEFAULT_LOOK, LOOKS, PALETTES, type Lettering, type Look, type Palette } from "@/lib/domain/enums";
 import { THEME_COLORS } from "@/lib/palette";
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -56,28 +58,43 @@ export function showPalette(palette: Palette): void {
 /** The look this browser shows; the default until another is known. */
 export function shownLook(): Look {
   if (typeof document === "undefined") return DEFAULT_LOOK;
-  const value = savedCookie(document.cookie, LOOK_COOKIE);
+  const value = savedCookie(document.cookie, LOOK_COOKIE)?.split(".")[0];
   return LOOKS.find((look) => look === value) ?? DEFAULT_LOOK;
 }
 
 /** Shows the wedding's look at once and remembers it for the next page load. */
 export function showLook(look: Look): void {
-  if (look !== shownLook()) saveCookie(LOOK_COOKIE, look);
+  if (look !== shownLook()) saveLook(look, shownLettering());
 }
 
-/** Both at once, for the wedding somebody just signed in to or opened. Somebody new has none yet and sees the defaults. */
-export function showAppearance(palette: Palette = "green", look: Look = DEFAULT_LOOK): void {
+/** What this browser writes titles in; simple until another is known. */
+export function shownLettering(): Lettering {
+  if (typeof document === "undefined") return "simple";
+  return savedCookie(document.cookie, LOOK_COOKIE)?.split(".")[1] === "script" ? "script" : "simple";
+}
+
+/** Shows the wedding's lettering at once and remembers it for the next page load. */
+export function showLettering(lettering: Lettering): void {
+  if (lettering !== shownLettering()) saveLook(shownLook(), lettering);
+}
+
+const saveLook = (look: Look, lettering: Lettering) => saveCookie(LOOK_COOKIE, lettering === "script" ? `${look}.script` : look);
+
+/** All at once, for the wedding somebody just signed in to or opened. Somebody new has none yet and sees the defaults. */
+export function showAppearance(palette: Palette = "green", look: Look = DEFAULT_LOOK, lettering: Lettering = "simple"): void {
   showPalette(palette);
   showLook(look);
+  showLettering(lettering);
 }
 
-/** For useSyncExternalStore: tells React when the choice, the palette or the look changes. */
+/** For useSyncExternalStore: tells React when the choice, the palette, the look or the lettering changes. */
 export function onThemeChoice(listener: () => void): () => void {
   window.addEventListener(THEME_EVENT, listener);
   return () => window.removeEventListener(THEME_EVENT, listener);
 }
 
-const cookiePattern = (name: string, values: readonly string[]) => `/(?:^|; )${name.replace(".", "\\.")}=(${values.join("|")})(?:;|$)/`;
+/** `ending` is what may follow the value, as a pattern. */
+const cookiePattern = (name: string, values: readonly string[], ending = "") => `/(?:^|; )${name.replace(".", "\\.")}=(${values.join("|")})${ending}(?:;|$)/`;
 
 /**
  * The script for <head>. Its theme-color goes first in <head>, before the two
@@ -91,12 +108,13 @@ export const THEME_SCRIPT = `(function () {
   function apply() {
     var saved = document.cookie.match(${cookiePattern(THEME_COOKIE, ["light", "dark"])});
     var picked = document.cookie.match(${cookiePattern(PALETTE_COOKIE, PALETTES)});
-    var look = document.cookie.match(${cookiePattern(LOOK_COOKIE, LOOKS)});
+    var look = document.cookie.match(${cookiePattern(LOOK_COOKIE, LOOKS, String.raw`(\.script)?`)});
     var theme = (saved ? saved[1] === "dark" : device.matches) ? "dark" : "light";
     var palette = picked ? picked[1] : "green";
     document.documentElement.dataset.theme = theme;
     document.documentElement.dataset.palette = palette;
     document.documentElement.dataset.look = look ? look[1] : "${DEFAULT_LOOK}";
+    document.documentElement.dataset.lettering = look && look[2] ? "script" : "simple";
     bars.content = colors[palette][theme];
   }
   apply();

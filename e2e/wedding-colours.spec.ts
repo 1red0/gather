@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { LOOK_NAMES } from "../src/lib/client/look-names";
+import { LETTERING_NAMES, LOOK_NAMES } from "../src/lib/client/look-names";
 import { PALETTES, type Palette } from "../src/lib/domain/enums";
 import { THEME_COLORS } from "../src/lib/palette";
 import { addGuest, ro, rsvpLink, uniqueName } from "./helpers";
@@ -9,7 +9,7 @@ const rgb = (hex: string) => `rgb(${[1, 3, 5].map((at) => Number.parseInt(hex.sl
 const palette = (page: Page) => page.locator("html").getAttribute("data-palette");
 const look = (page: Page) => page.locator("html").getAttribute("data-look");
 
-// One after the other: both are kept in the same row, and Undo refuses once somebody changed it again.
+// One after the other: all of these are kept in the same row, and Undo refuses once somebody changed it again.
 test.describe.configure({ mode: "default" });
 
 test("the couple picks the wedding's colours, and guests see them", async ({ page, request, browser }, testInfo) => {
@@ -78,4 +78,36 @@ test("the couple picks how the app is decorated, and can take it back", async ({
   expect(await look(page)).toBe("plain");
   await expect(page.locator(".seat-track").first()).toBeVisible();
   await expect(page.locator(".seat-stem")).toHaveCount(0);
+});
+
+test("the couple picks the letters of the titles, apart from the look", async ({ page }) => {
+  await page.goto("/settings");
+  const pick = async (name: string) => {
+    const choice = page.getByRole("radio", { name: ro(name), exact: true });
+    await expect(async () => {
+      await choice.click();
+      await expect(choice).toBeChecked({ timeout: 500 });
+    }).toPass();
+  };
+  const title = page.getByRole("heading", { level: 1 });
+  const script = /Gather Script/;
+
+  // The Save the Date look leaves the letters alone.
+  await pick(LOOK_NAMES["save-the-date"]);
+  await expect(title).not.toHaveCSS("font-family", script);
+  await pick(LETTERING_NAMES.script);
+  await expect(title).toHaveCSS("font-family", script);
+  await pick(LOOK_NAMES.vine);
+  await expect(title).toHaveCSS("font-family", script);
+  await expect(page.getByRole("heading", { level: 2 }).first()).not.toHaveCSS("font-family", script);
+
+  // Kept on other pages, before the server answers.
+  await page.route("**/api/v1/lettering", (route) => route.abort());
+  await page.goto("/dashboard");
+  await expect(title).toHaveCSS("font-family", script);
+  await page.unroute("**/api/v1/lettering");
+
+  await page.goto("/settings");
+  await pick(LETTERING_NAMES.simple);
+  await expect(title).not.toHaveCSS("font-family", script);
 });

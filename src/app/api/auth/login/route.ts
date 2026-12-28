@@ -44,8 +44,8 @@ export function POST(request: Request) {
       const { token, expiresAt } = await createSession(db, user.id);
       const member = (await getSessionUser(db, token))!;
       await setSessionCookie(token, expiresAt);
-      // The wedding's colours and look come along, so the first page after signing in already has them.
-      const appearance = member.event ? await runAs(actorFor(member), () => getAppearance(db)) : { palette: "green", look: DEFAULT_LOOK };
+      // The wedding's colours, look and lettering come along, so the first page after signing in already has them.
+      const appearance = member.event ? await runAs(actorFor(member), () => getAppearance(db)) : { palette: "green", look: DEFAULT_LOOK, lettering: "simple" };
       return { ...user, role: member.event?.role ?? "viewer", ...appearance, weddings: await countEvents(db, user.id, member.master) };
     },
     { public: true },

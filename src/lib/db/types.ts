@@ -12,6 +12,7 @@ import type {
   ReceiptAccess,
   UserRole,
   InvitationDesign,
+  Lettering,
   Look,
   Palette,
   GuestSide,
@@ -316,6 +317,8 @@ export interface EventDetailsTable {
   palette: Generated<Palette>;
   /** How the app is decorated. */
   look: Generated<Look>;
+  /** What titles are written in. */
+  lettering: Generated<Lettering>;
   /** What guests' RSVP links open with; null opens the form. */
   invitation_design: ColumnType<InvitationDesign | null, InvitationDesign | null | undefined, InvitationDesign | null>;
   /** The couple's names as they stand on it. */

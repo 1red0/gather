@@ -1,8 +1,8 @@
 import { ERASED_NAME } from "@/lib/db/forget-guests";
-import type { Look } from "@/lib/domain/enums";
+import type { Lettering, Look } from "@/lib/domain/enums";
 import { t, tn } from "@/lib/i18n";
 
-import { LOOK_NAMES } from "./look-names";
+import { LETTERING_NAMES, LOOK_NAMES } from "./look-names";
 import { featureName } from "./room-plan";
 
 /**
@@ -56,6 +56,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Edited the event details$/, () => t("Edited the event details")],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
   [/^Changed the wedding colours to (\w+)$/, (m) => t("Changed the wedding colours to {colour}", { colour: t(`${m[1][0].toUpperCase()}${m[1].slice(1)}`).toLowerCase() })],
+  [/^Changed the title lettering to (\w+)$/, (m) => t("Changed the title lettering to {lettering}", { lettering: t(LETTERING_NAMES[m[1] as Lettering] ?? m[1]) })],
   [/^Changed the app's look to ([\w-]+)$/, (m) => t("Changed the app's look to {look}", { look: t(LOOK_NAMES[m[1] as Look] ?? m[1]) })],
   [
     /^Invited (\d+) guests? to the (church|City Hall) ceremony$/,

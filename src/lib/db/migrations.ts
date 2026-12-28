@@ -1098,6 +1098,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("event_details").dropColumn("look").execute();
       },
     },
+
+    // What titles are written in, apart from the look.
+    "2026_12_31_title_lettering": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").addColumn("lettering", "text", (col) => col.notNull().defaultTo("simple")).execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").dropColumn("lettering").execute();
+      },
+    },
   };
 }
 

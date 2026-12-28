@@ -10,7 +10,7 @@ import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
 
 import { formatDate } from "@/lib/client/format";
-import { shownLook, shownPalette } from "@/lib/client/theme";
+import { shownLettering, shownLook, shownPalette } from "@/lib/client/theme";
 import { currentLang, t } from "@/lib/i18n";
 import { paletteColors, type PaletteColor } from "@/lib/palette";
 
@@ -20,7 +20,7 @@ import { PdfLook, type PdfArt } from "./pdf-look";
 export interface PdfAssets {
   regular: ArrayBuffer | Uint8Array;
   bold: ArrayBuffer | Uint8Array;
-  /** The drawings of the wedding's look; without them the PDF is plain. */
+  /** The drawings of the wedding's look and the script of its titles; without them the PDF is plain. */
   art?: PdfArt;
 }
 
@@ -143,7 +143,7 @@ export class PdfWriter {
     this.look?.page(this.page, this.doc.getPageCount() === 1);
   }
 
-  /** A title, where one of `size` in bold goes; larger and in script when the look has its own lettering. */
+  /** A title, where one of `size` in bold goes; larger and in script when the couple picked it. */
   private title(value: string, size: number) {
     const { script } = this.look ?? {};
     if (!script) return this.text(value, MARGIN, size, { font: this.bold, color: COLORS.forest });
@@ -245,7 +245,7 @@ export class PdfWriter {
     this.text("GATHER", MARGIN, 8, { font: this.bold, color: COLORS.leaf });
     const made = t("Generated on {date}", { date: formatDate(generatedOn) });
     // The corner is the drawing's when there is one.
-    if (this.look) this.text(made, MARGIN + this.bold.widthOfTextAtSize("GATHER", 8) + 10, 8, { color: COLORS.muted });
+    if (this.look?.decorated) this.text(made, MARGIN + this.bold.widthOfTextAtSize("GATHER", 8) + 10, 8, { color: COLORS.muted });
     else this.textRight(made, PAGE_WIDTH - MARGIN, 8, { color: COLORS.muted });
     this.y -= 16;
     this.title(title, 24);
@@ -313,11 +313,11 @@ function loadFonts(): Promise<PdfAssets> {
   return fontCache;
 }
 
-/** The fonts, and the drawings of the look this browser shows. */
+/** The fonts, the drawings of the look this browser shows and the script of its titles. */
 export async function loadPdfAssets(): Promise<PdfAssets> {
   const { loadPdfArt } = await import("./pdf-art");
   // Without the drawings (a lost connection, say) a plain PDF is still better than none.
-  const [fonts, art] = await Promise.all([loadFonts(), loadPdfArt(shownLook()).catch(() => undefined)]);
+  const [fonts, art] = await Promise.all([loadFonts(), loadPdfArt(shownLook(), shownLettering()).catch(() => undefined)]);
   return { ...fonts, art };
 }
 
