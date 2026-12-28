@@ -4,7 +4,7 @@ import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { EventDetailsTable } from "@/lib/db/types";
 import { DEFAULT_LOOK, MAX_COUPLE_NAMES, type Ceremony, type InvitationDesign, type Lettering, type Look, type Material, type Palette, type VenueType } from "@/lib/domain/enums";
-import type { EventDetailsInput, InvitationInput } from "@/lib/domain/schemas";
+import type { EventDetailsInput, InvitationInput, WeddingBudget } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/http";
 
 type Executor = Kysely<Database>;
@@ -191,6 +191,19 @@ export async function getMaterial(db: Executor): Promise<Material> {
 export async function saveMaterial(db: DB, material: Material): Promise<{ material: Material; change_id: number | null }> {
   const change_id = await db.transaction().execute((trx) => changeRow(trx, { material }, `Changed the app's material to ${material}`));
   return { material, change_id };
+}
+
+/** The most the couple wants to spend in all; without a budget the amount is null. */
+export async function getWeddingBudget(db: Executor): Promise<WeddingBudget> {
+  const row = await findRow(db);
+  return { amount: row?.budget_amount ?? null, currency: row?.budget_currency ?? "RON" };
+}
+
+export async function saveWeddingBudget(db: DB, { amount, currency }: WeddingBudget): Promise<WeddingBudget & { change_id: number | null }> {
+  const values = { budget_amount: amount, budget_currency: amount === null ? null : currency };
+  const summary = amount === null ? "Removed the wedding budget" : `Set the wedding budget to ${amount} ${currency}`;
+  const change_id = await db.transaction().execute((trx) => changeRow(trx, values, summary));
+  return { amount, currency, change_id };
 }
 
 /** What a guest's link opens with: the drawing, and the words the couple put on it. */

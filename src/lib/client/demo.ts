@@ -258,6 +258,7 @@ export function demoApi(): ApiStandIn {
     };
   }
   const invitation = () => ({ design: settings().invitation_design, names: settings().invitation_names, message: settings().invitation_message, suggested_names: null, event_date: settings().event_date });
+  const budget = () => ({ amount: settings().budget_amount, currency: settings().budget_currency ?? "RON" });
   const setSettings = (summary: string, values: Values) => change("update", summary, [["event_details", 1]], () => Object.assign(settings(), values));
 
   const room = () => ({ width: rows.room_plan[0].width, length: rows.room_plan[0].length, saved: true, features: rows.room_features });
@@ -283,6 +284,12 @@ export function demoApi(): ApiStandIn {
         if (second === "ceremony-guests") return setCeremony(body as Parameters<typeof setCeremony>[0]);
         setSettings("Edited the event details", body);
         return event();
+      case "GET budget": return budget();
+      case "PUT budget": {
+        const { amount, currency } = body;
+        const change_id = setSettings(amount === null ? "Removed the wedding budget" : `Set the wedding budget to ${amount} ${currency}`, { budget_amount: amount, budget_currency: amount === null ? null : currency });
+        return { ...body, change_id };
+      }
       case "GET invitation": return invitation();
       case "PUT invitation": {
         const change_id = setSettings("Changed the guests' invitation", { invitation_design: body.design, invitation_names: body.names, invitation_message: body.message });

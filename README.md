@@ -189,6 +189,11 @@ was paid always shows at the rate of its day, so a cost can differ from what is
 paid plus what is left. The **PDF** export shows the chosen currency, with the other one
 beside each amount.
 
+A **total budget** can be set for the whole wedding, in RON or EUR. The page
+then shows it next to the estimated total, with what is left of it or by how
+much the costs are over; the dashboard and the PDF say it too. A budget in EUR
+is compared at today's rate.
+
 The RON / EUR switch in the menu changes the amounts on every page, and is
 remembered in that browser. Euro amounts use the National Bank of Romania's
 (BNR) rate of the day, kept in the database; if BNR can't be reached, the
@@ -710,6 +715,7 @@ otherwise. Errors look like
 | App look | `GET /look`, `PUT /look` (`look`: `vine-numbers` \| `vine` \| `leaves` \| `numbers` \| `save-the-date` \| `plain`). `PUT` also returns `change_id`, as above. |
 | App lettering | `GET /lettering`, `PUT /lettering` (`lettering`: `simple` \| `script` \| `script-more` \| `script-all`). `PUT` also returns `change_id`, as above. |
 | App material | `GET /material`, `PUT /material` (`material`: `smooth` \| `watercolour`). `PUT` also returns `change_id`, as above. |
+| Total budget | `GET /budget`, `PUT /budget` (`amount`: more than 0, or null for no budget; `currency`: `RON` \| `EUR`). `PUT` also returns `change_id`, as above. |
 | Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
