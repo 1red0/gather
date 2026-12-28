@@ -612,8 +612,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T21:26:00Z",
-  "via": "GitHub · 1red0/gather (feature/expense-link)",
-  "note": "The link of another expense in its list"
+  "at": "2026-12-28T21:41:00Z",
+  "via": "GitHub · 1red0/gather (bugfix/mark-only-required-fields)",
+  "note": "Only the required field is marked red, not the rest of its group"
  }
 }

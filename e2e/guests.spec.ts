@@ -62,6 +62,31 @@ test("a field that gets locked is no longer marked as missing", async ({ page })
   await expect(marked("Side")).toHaveCount(0);
 });
 
+test("only the required field of a payment is marked, not its note", async ({ page }) => {
+  await page.goto("/attires");
+  await page.getByRole("button", { name: ro("Add attire item") }).click();
+  const dialog = page.getByRole("dialog", { name: ro("Add attire item") });
+  // Payments can only be added once there is a price.
+  await dialog.locator('input[name="price"]').fill("500");
+  await dialog.getByRole("button", { name: ro("Add payment") }).click();
+  await dialog.getByRole("button", { name: ro("Save details") }).click();
+
+  const amount = dialog.getByLabel(ro("Payment {n}: amount", { n: 1 }));
+  const note = dialog.getByLabel(ro("Payment {n}: note", { n: 1 }));
+  await expect(amount).toHaveAttribute("aria-invalid", "true");
+  await expect(amount).not.toHaveCSS("box-shadow", "none");
+  await expect(note).toHaveCSS("box-shadow", "none");
+
+  // Writing the optional note doesn't take the mark off the amount.
+  await note.fill("Avans");
+  await note.blur();
+  await expect(note).toHaveCSS("box-shadow", "none");
+  await expect(amount).not.toHaveCSS("box-shadow", "none");
+  await amount.fill("100");
+  await amount.blur();
+  await expect(amount).toHaveCSS("box-shadow", "none");
+});
+
 test("the guest list shows the mock guests", async ({ page }) => {
   await page.goto("/guests");
   for (const name of ["Ioana Exemplu", "Mihai Exemplu", "Elena Fictiv"]) {

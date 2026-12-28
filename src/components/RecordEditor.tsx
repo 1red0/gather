@@ -202,6 +202,13 @@ const personPayload = (values: Values) => ({
   phone: String(values.phone ?? "").trim() || null,
 });
 
+/** Takes the red mark off a field; its group (a list of payments) keeps its own while another field in it is marked. */
+function unmark(field: Element) {
+  field.removeAttribute("aria-invalid");
+  const marked = field.closest(".is-invalid");
+  if (!marked?.querySelector("[aria-invalid]")) marked?.classList.remove("is-invalid");
+}
+
 export function RecordEditor({ config, record, records, confirmedGuests = 0, readOnly = false, onClose, onSaved, files = [], onFilesChanged = () => {} }: RecordEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const showToast = useToast();
@@ -268,10 +275,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
   // after every change, take the red mark off fields that no longer miss anything.
   useEffect(() => {
     dialogRef.current?.querySelectorAll(".is-invalid [aria-invalid]").forEach((field) => {
-      if (field.matches(":invalid")) return;
-      field.removeAttribute("aria-invalid");
-      const marked = field.closest(".is-invalid");
-      if (!marked?.querySelector("[aria-invalid]")) marked?.classList.remove("is-invalid");
+      if (!field.matches(":invalid")) unmark(field);
     });
   });
 
@@ -501,9 +505,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
         }}
         onChange={(event) => {
           dirty.current = true;
-          const target = event.target as HTMLElement;
-          target.closest(".form-field")?.classList.remove("is-invalid");
-          target.removeAttribute("aria-invalid");
+          unmark(event.target as HTMLElement);
         }}
         // A required field left empty: mark it in red and say so in the
         // app's own words, instead of the browser's bubble in English.
@@ -511,7 +513,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
           event.preventDefault();
           const field = event.target as HTMLElement;
           field.setAttribute("aria-invalid", "true");
-          field.closest(".form-field, fieldset")?.classList.add("is-invalid");
+          field.closest(".form-field")?.classList.add("is-invalid");
           const form = event.currentTarget;
           // The first empty field (a fieldset around it counts as invalid too, so skip those).
           if (form.querySelector("input:invalid, select:invalid, textarea:invalid") === field) {

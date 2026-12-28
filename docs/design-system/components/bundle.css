@@ -164,8 +164,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
   .actions-menu-list button { min-height: 44px; }
   .wedding-card-foot .button { flex: 1; }
 }
-.form-field.is-invalid > span { color: var(--danger); }
-.form-field.is-invalid input { border-color: var(--danger-line-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent); }
+.form-field.is-invalid:not([role="group"]) > span { color: var(--danger); }
+.form-field.is-invalid :is(input, select, textarea)[aria-invalid], .form-field.is-invalid .menu-choice label { border-color: var(--danger-line-strong); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent); }
 .field-hint { color: var(--muted); font-size: 12px; }
 .drinks-comparison { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--soft); }
 .drinks-comparison dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
