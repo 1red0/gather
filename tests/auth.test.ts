@@ -194,9 +194,9 @@ describe("proxy", () => {
     expect(proxy(request("/guests", true)).headers.get("x-middleware-next")).toBe("1");
   });
 
-  it("skips the browser tab icons so signed-out pages show them", () => {
+  it("skips the browser tab icons, and what search engines and link previews read", () => {
     const matcher = new RegExp(`^${proxyConfig.matcher[0]}$`);
-    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png"]) expect(matcher.test(path)).toBe(false);
+    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/robots.txt", "/google614bde47884291b3.html", "/sitemap.xml", "/link-preview.jpg", "/link-preview-invitation.jpg"]) expect(matcher.test(path)).toBe(false);
     for (const path of ["/", "/guests", "/rsvp/abc", "/api/v1/guests"]) expect(matcher.test(path)).toBe(true);
   });
 });

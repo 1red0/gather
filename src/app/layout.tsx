@@ -7,12 +7,23 @@ import { VercelInsights } from "@/components/VercelInsights";
 import { THEME_SCRIPT } from "@/lib/client/theme";
 import { browserMonitoringOn } from "@/lib/monitoring/browser-reports";
 import { THEME_COLORS } from "@/lib/palette";
+import { linkPreview, SITE_URL } from "@/lib/site";
 
 import "./globals.css";
 
-export const metadata: Metadata = {
+const ABOUT = {
   title: "Gather | Planificator de nuntă",
   description: "Invitați, mese, furnizori și costuri pentru nuntă, într-un singur loc.",
+};
+
+export const metadata: Metadata = {
+  ...ABOUT,
+  metadataBase: new URL(SITE_URL),
+  openGraph: linkPreview(ABOUT),
+  // Private unless a page says otherwise: only searchablePage() (src/lib/site.ts) opens one to search engines.
+  robots: { index: false, follow: false },
+  // Proves to Google Search Console whose site this is.
+  verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 export const viewport: Viewport = {

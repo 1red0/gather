@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798476256-428d` |
+| Artifact version | `1798478357-3df0` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (guest list in pages of 25, a person icon on each name) |
-| App code it describes | branch `feature/guest-list-pages` (`ResourcePage.tsx`, `Icons.tsx`), on top of `main@10ee509` |
+| Direction | repo → artifact (link preview pictures, under Brand mark) |
+| App code it describes | branch `feature/search-and-link-previews` (`src/lib/site.ts`, `public/link-preview*.jpg`), on top of `main@3aa6cf6` |
 
 Update this table every time you sync, in either direction.
 

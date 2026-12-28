@@ -3,11 +3,14 @@ import { Suspense } from "react";
 
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { RsvpForm } from "@/components/RsvpForm";
+import { linkPreview } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "RSVP | Gather",
   // Private links: keep them out of search engines.
   robots: { index: false, follow: false },
+  // What the guest sees in the chat where they get the link.
+  openGraph: linkPreview({ title: "Invitație la nuntă", description: "Deschideți invitația și spuneți-ne dacă veniți." }, "invitation"),
 };
 
 /** Public: a guest answers their invitation through their private link. */
