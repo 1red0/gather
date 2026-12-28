@@ -513,7 +513,7 @@ export const photoVideoUpdateSchema = z.strictObject(updateShape(photoVideoShape
 // ---------------------------------------------------------------------------
 
 const otherExpenseShape = {
-  /** Optional: the category names the expense when it is empty (stored as ""). */
+  /** The category names the expense when it is empty (stored as ""); only "other" needs it. */
   name: z.string().trim().nullish().transform((value) => value ?? ""),
   category: z.enum(OTHER_EXPENSE_CATEGORIES),
   description: optionalText,
@@ -521,7 +521,15 @@ const otherExpenseShape = {
   notes: optionalNotes,
   ...paymentShape,
 };
-export const otherExpenseCreateSchema = z.strictObject({ ...otherExpenseShape, category: otherExpenseShape.category.default("other") });
+
+export const EXPENSE_DETAILS_NEEDED = 'Fill in the details of an expense in the "Other" category';
+/** "Other" doesn't say what the money is for, so its details can't be empty. */
+export const lacksExpenseDetails = (expense: { category?: unknown; name?: unknown }) => expense.category === "other" && !expense.name;
+
+export const otherExpenseCreateSchema = z
+  .strictObject({ ...otherExpenseShape, category: otherExpenseShape.category.default("other") })
+  .refine((expense) => !lacksExpenseDetails(expense), { path: ["name"], message: EXPENSE_DETAILS_NEEDED });
+/** The service checks the details of "other": they may be stored already. */
 export const otherExpenseUpdateSchema = z.strictObject(updateShape(otherExpenseShape));
 
 // ---------------------------------------------------------------------------

@@ -15195,7 +15195,7 @@
       "post": {
         "operationId": "createOtherExpense",
         "summary": "Add an expense",
-        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day.",
+        "description": "`payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The\nserver adds BNR's exchange rate of each day. An expense in the category `other` needs a `name` (its details).",
         "tags": [
           "Other expenses"
         ],
@@ -15329,7 +15329,7 @@
       "patch": {
         "operationId": "updateOtherExpense",
         "summary": "Change an expense",
-        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day.",
+        "description": "Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a\npayment's `id` to change it. The server adds BNR's exchange rate of each day. An expense in the category `other`\nneeds a `name` (its details).",
         "tags": [
           "Other expenses"
         ],

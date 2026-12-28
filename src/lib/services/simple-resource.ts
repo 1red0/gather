@@ -18,6 +18,8 @@ import {
   decorationUpdateSchema,
   entertainmentCreateSchema,
   entertainmentUpdateSchema,
+  EXPENSE_DETAILS_NEEDED,
+  lacksExpenseDetails,
   otherExpenseCreateSchema,
   otherExpenseUpdateSchema,
   photoVideoCreateSchema,
@@ -61,7 +63,7 @@ export interface SimpleResource<T extends SimpleTable = SimpleTable> {
   toApi?: (row: Record<string, unknown>) => Record<string, unknown>;
   /** A short name for one record, used in the change history. */
   describe: (row: Record<string, unknown>) => string;
-  /** Rejects an update (by throwing an HttpError) that would break another record. */
+  /** Rejects an update (by throwing an HttpError) that would break this record or another. */
   checkUpdate?: (db: import("kysely").Kysely<Database>, existing: Record<string, unknown>, changes: Record<string, unknown>) => Promise<void>;
 }
 
@@ -141,6 +143,11 @@ export const otherExpensesResource: SimpleResource<"other_expenses"> = {
   createSchema: otherExpenseCreateSchema,
   updateSchema: otherExpenseUpdateSchema,
   describe: (row) => `other expense "${text(row.name, humanType(row.category ?? "other"))}"`,
+  // One saved before details were asked for can still be paid or priced without them.
+  checkUpdate: async (_db, existing, changes) => {
+    if (changes.name === undefined && changes.category === undefined) return;
+    if (lacksExpenseDetails({ ...existing, ...changes })) throw new HttpError(422, `name: ${EXPENSE_DETAILS_NEEDED}`);
+  },
 };
 
 /** The resource of each table whose rows cost money. */

@@ -1603,6 +1603,8 @@ export const ro: Record<string, string> = {
   "All categories": "Toate categoriile",
   "Optional, such as the shop or what exactly. Leave empty if the category says it all.":
     "Opțional, de exemplu magazinul sau ce anume. Lasă gol dacă ajunge categoria.",
+  "What the expense is for.": "Pentru ce este cheltuiala.",
+  'Fill in the details of an expense in the "Other" category': "Completează detaliile unei cheltuieli din categoria „Altele”",
   Candles: "Lumânări",
   "Linens & textiles": "Textile și fețe de masă",
   "Arches & backdrops": "Arcade și panouri foto",
