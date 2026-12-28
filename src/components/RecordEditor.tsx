@@ -587,15 +587,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
                 ) : (
                   <div className="pair-card">
                     <p className="pair-names">
-                      {record.partner_id === partner.id ? (
-                        <>
-                          <strong>{record.name}</strong> {t("brings")} <strong>{partner.name}</strong>
-                        </>
-                      ) : (
-                        <>
-                          <strong>{record.name}</strong> {t("is the plus-one of")} <strong>{partner.name}</strong>
-                        </>
-                      )}
+                      <strong>{record.name}</strong> {t("comes with")} <strong>{partner.name}</strong>
                     </p>
                     <p>{t("They sit together and share the same RSVP.")}</p>
                   </div>

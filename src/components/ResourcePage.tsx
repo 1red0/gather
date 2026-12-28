@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { drinksDifference, drinksPrice, paymentLinesFor, type PaymentLine, type VenueParty } from "@/lib/client/expenses";
@@ -8,8 +8,9 @@ import { CLIPBOARD_WAIT_MS, copyNow, settleWithin, startClipboardWrite } from "@
 import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
-import { choiceLabel, choices, findPartner, isSpecialGuest, paidTableOf, partnerLabel, resource, type ResourceKey } from "@/lib/client/resources";
+import { choiceLabel, choices, findPartner, isSpecialGuest, paidTableOf, partnerLabel, resource, weddingPartyFirst, type ResourceKey } from "@/lib/client/resources";
 import { sortItems } from "@/lib/client/sort";
+import { pageOf } from "@/lib/client/pages";
 import { recordInRon, usesEur } from "@/lib/client/item-money";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
@@ -21,6 +22,7 @@ import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
 import { ExportGuestListPdfButton } from "./ExportGuestListPdfButton";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, GUEST_ICON, NavIcon, OTHER_EXPENSE_ICON, SERVICE_ICON } from "./Icons";
+import { ListPages } from "./ListPages";
 import { MenuIcon } from "./MenuIcon";
 import { RecordEditor } from "./RecordEditor";
 import { RsvpLinkDialog } from "./RsvpLinkDialog";
@@ -44,6 +46,8 @@ function enumLabel(field: string, value: unknown): string | null {
   }
   return field in ENUM_FIELDS ? choiceLabel(ENUM_FIELDS[field as keyof typeof ENUM_FIELDS], value) : null;
 }
+/** Guests shown at a time; the other lists are short and show everything. */
+const GUESTS_PER_PAGE = 25;
 /** Columns that render something meaningful even without a value. */
 const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status", "ceremonies", "team_menus"]);
 
@@ -411,8 +415,26 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       return matchesQuery && matchesCategory;
     });
     const filters = LIST_FILTERS[resourceKey]?.() ?? [];
-    return sortItems(applyFilters(matching, filters, filterState), sort, sortValue);
+    const found = applyFilters(matching, filters, filterState);
+    // The wedding party opens the guest list, unless a search or a sorted column sets the order.
+    return sortItems(resourceKey === "guests" && !query ? weddingPartyFirst(found) : found, sort, sortValue);
   }, [listed, search, category, config.filter, resourceKey, filterState, sort]);
+
+  // Another search, filter or order starts from its first page; clearing it goes back to the page before.
+  const view = JSON.stringify([search.trim(), category, filterState, sort]);
+  const [showAll, setShowAll] = useState(false);
+  const [chosenPage, setChosenPage] = useState({ view, page: 1 });
+  const list = useRef<HTMLDivElement>(null);
+  const shown = pageOf(filtered, chosenPage.view === view ? chosenPage.page : 1, resourceKey === "guests" && !showAll ? GUESTS_PER_PAGE : Math.max(1, filtered.length));
+  function goToPage(page: number) {
+    setChosenPage({ view, page });
+    list.current?.scrollIntoView({ block: "start" });
+  }
+
+  function toggleShowAll() {
+    setShowAll(!showAll);
+    goToPage(1);
+  }
 
   const setFilter = (key: string, value: string) => setFilterState((current) => ({ ...current, [key]: value }));
 
@@ -624,7 +646,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         </ul>
       )}
 
-      <div className="list-frame">
+      <div className="list-frame" ref={list}>
         {loading && <Loading />}
         {!loading && !isEmpty && (
           <div className="table-scroll">
@@ -638,7 +660,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                 </tr>
               </thead>
               <tbody>
-                {filtered.map((record) => (
+                {shown.items.map((record) => (
                   <tr key={record.id} className={record.done ? "is-done" : undefined}>
                     {config.columns.map(([field, label], column) => (
                       <td
@@ -664,7 +686,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                           <RsvpSelector guest={record} disabled={savingRsvp === record.id} readOnly={!canEdit} onChange={(status) => updateRsvp(record, status)} />
                         ) : isGuests && field === "name" ? (
                           <>
-                            {record.name}
+                            <span className="guest-name"><NavIcon name="person" />{record.name}</span>
                             {record.partner_label && <span className="guest-partner">{record.partner_label}</span>}
                             <GuestExtras guest={record} />
                             <GuestMessage message={record.rsvp_message} />
@@ -767,6 +789,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           </div>
         )}
       </div>
+      {!loading && resourceKey === "guests" && filtered.length > GUESTS_PER_PAGE && (
+        <ListPages list={shown} total={filtered.length} size={GUESTS_PER_PAGE} onPick={goToPage} onToggleAll={toggleShowAll} />
+      )}
       {canEdit && <p className="page-footnote">{isGuests ? t("Changes are saved right away. All but deleting a guest can be reverted from History.") : t("Changes are saved right away. Anything can be reverted from History.")}</p>}
 
       {editing && (

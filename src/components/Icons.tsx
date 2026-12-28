@@ -24,6 +24,7 @@ export function IconLibrary() {
       <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></symbol>
       <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.2" /></symbol>
       <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14" /></symbol>
+      <symbol id="icon-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" /><path d="M5.5 19.5v-1.2a6.5 6.5 0 0 1 13 0v1.2z" /></symbol>
       <symbol id="icon-members" viewBox="0 0 24 24"><circle cx="9.5" cy="8" r="3.2" /><path d="M12.5 13.2A5.5 5.5 0 0 0 4 17.7V19h7.5M14 16.8l2.3 2.3 4.2-4.8" /></symbol>
       <symbol id="icon-accounts" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="10" r="2.8" /><path d="M6.6 18.5a5.8 5.8 0 0 1 10.8 0" /></symbol>
       <symbol id="icon-more" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="18.5" cy="12" r="1" /></symbol>

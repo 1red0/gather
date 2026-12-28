@@ -77,6 +77,7 @@
     "menu-vegetarian.svg",
     "other.svg",
     "paperclip.svg",
+    "person.svg",
     "members.svg",
     "switch.svg",
     "accounts.svg",
@@ -438,6 +439,12 @@
      "size": 295,
      "type": "image/svg+xml"
     },
+    "person.svg": {
+     "name": "person.svg",
+     "blob": "c2ba18b7d47bef71cc19f93d9afd3b82",
+     "size": 280,
+     "type": "image/svg+xml"
+    },
     "members.svg": {
      "name": "members.svg",
      "blob": "2b751c6c2fcaaed97d8e25c10f9d39fe",
@@ -598,8 +605,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T16:05:30Z",
-  "via": "GitHub · 1red0/gather (feature/guest-list-pdf)",
-  "note": "The looks also decorate the guest list PDF"
+  "at": "2026-12-28T16:44:10Z",
+  "via": "GitHub · 1red0/gather (feature/guest-list-pages)",
+  "note": "Guest list: numbered pages of 25 with a show all button, a person icon on each name"
  }
 }

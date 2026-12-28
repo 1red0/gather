@@ -567,13 +567,12 @@ export function findPartner(guest: ApiRecordLike, guests: ApiRecordLike[]): ApiR
   return guests.find((other) => other.partner_id === guest.id);
 }
 
-/** "Brings X", "Plus-one of X", or for the couple "Partner of X". */
+/** "Comes with X" on both guests of a pair, or for the couple "Partner of X". */
 export function partnerLabel(guest: ApiRecordLike, guests: ApiRecordLike[]): string | null {
   const partner = findPartner(guest, guests);
   if (!partner) return null;
   const name = String(partner.name);
-  if (isCouple(guest.guest_type)) return t("Partner of {name}", { name });
-  return guest.partner_id === partner.id ? t("Brings {name}", { name }) : t("Plus-one of {name}", { name });
+  return isCouple(guest.guest_type) ? t("Partner of {name}", { name }) : t("Comes with {name}", { name });
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -585,4 +584,12 @@ export function isCouple(type: unknown): boolean {
 
 export function isSpecialGuest(type: unknown): boolean {
   return type === "bride" || type === "groom" || type === "godparent";
+}
+
+const WEDDING_PARTY = ["bride", "groom", "godparent"];
+
+/** The bride, the groom and the godparents first, then everyone else in the order they were. */
+export function weddingPartyFirst<T extends ApiRecordLike>(guests: readonly T[]): T[] {
+  const rank = (guest: T) => (isSpecialGuest(guest.guest_type) ? WEDDING_PARTY.indexOf(guest.guest_type) : WEDDING_PARTY.length);
+  return [...guests].sort((a, b) => rank(a) - rank(b));
 }

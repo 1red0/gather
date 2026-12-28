@@ -8,6 +8,7 @@ import { fitPhoto, kindOf, newPaymentIds } from "@/lib/client/attachments";
 import { api, listAll } from "@/lib/client/api";
 import { capitalize, daysUntil, dueLabel, formatDate, formatDateTime, humanize, todayIso } from "@/lib/client/format";
 import { translateSummary } from "@/lib/client/history-text";
+import { pageNumbers, pageOf } from "@/lib/client/pages";
 import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
 import {
   choiceLabel,
@@ -18,6 +19,7 @@ import {
   partnerLabel,
   resource,
   resourceKeys,
+  weddingPartyFirst,
 } from "@/lib/client/resources";
 import { setCurrentLang } from "@/lib/i18n";
 
@@ -263,14 +265,40 @@ describe("resource screens", () => {
     ];
     expect(findPartner(guests[0], guests)?.name).toBe("Mihai");
     expect(findPartner(guests[1], guests)?.name).toBe("Ana");
-    expect(partnerLabel(guests[0], guests)).toBe("Brings Mihai");
-    expect(partnerLabel(guests[1], guests)).toBe("Plus-one of Ana");
+    expect(partnerLabel(guests[0], guests)).toBe("Comes with Mihai");
+    expect(partnerLabel(guests[1], guests)).toBe("Comes with Ana");
     expect(partnerLabel(guests[2], guests)).toBe("Partner of Ion");
     expect(partnerLabel(guests[4], guests)).toBeNull();
     expect(isCouple("bride")).toBe(true);
     expect(isCouple("godparent")).toBe(false);
     expect(isSpecialGuest("godparent")).toBe(true);
     expect(isSpecialGuest("friend")).toBe(false);
+  });
+});
+
+describe("the guest list's order and pages", () => {
+  it("puts the bride, the groom and the godparents first and keeps the others' order", () => {
+    const guests = ["friend", "godparent", "groom", "family", "godparent", "bride", "friend"].map((guest_type, index) => ({ id: index + 1, guest_type }));
+    expect(weddingPartyFirst(guests).map(({ id }) => id)).toEqual([6, 3, 2, 5, 1, 4, 7]);
+  });
+
+  it("cuts a list into pages and stays inside it", () => {
+    const list = Array.from({ length: 51 }, (_, index) => index + 1);
+    expect(pageOf(list, 1, 25)).toMatchObject({ page: 1, pages: 3, from: 1, to: 25 });
+    expect(pageOf(list, 3, 25)).toEqual({ items: [51], page: 3, pages: 3, from: 51, to: 51 });
+    // The only guest of the last page was deleted.
+    expect(pageOf(list.slice(0, 50), 3, 25)).toMatchObject({ page: 2, pages: 2, from: 26, to: 50 });
+    expect(pageOf([], 1, 25)).toEqual({ items: [], page: 1, pages: 1, from: 0, to: 0 });
+  });
+});
+
+describe("the page numbers under a list", () => {
+  it("shows every page up to seven, then the ends and the pages around the current one", () => {
+    expect(pageNumbers(2, 3)).toEqual([1, 2, 3]);
+    expect(pageNumbers(7, 7)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(pageNumbers(4, 12)).toEqual([1, 2, 3, 4, 5, null, 12]);
+    expect(pageNumbers(5, 12)).toEqual([1, null, 4, 5, 6, null, 12]);
+    expect(pageNumbers(9, 12)).toEqual([1, null, 8, 9, 10, 11, 12]);
   });
 });
 

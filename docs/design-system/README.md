@@ -58,6 +58,7 @@ An icon has to help someone find or recognise something; it is never there to fi
 
 - **One per thing:** a title, a number, a row or a badge has at most one, before its text. The text always says the same; icons are hidden from screen readers.
 - **Never twice for one thing:** where a row already has its place's coloured disc or its category's drawing, its badge and its small text have none.
+- **People:** each name in the guest list starts with the person drawing, the same for everyone; what is said under the name lines up with the name.
 - **Not on every row of a long table of amounts**, on form labels, on hints or in empty cells.
 - **The same drawing for the same meaning everywhere:** a check for yes or paid, a clock for what is still waited for, the drumstick and the leaves for menus.
 - Beside plain text they are 16px in `icon-leaf`; in a badge or a button they take its text colour. On phones they keep their size and stay on the first line, and nothing may get wider than the screen because of one.
