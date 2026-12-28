@@ -78,8 +78,7 @@ assuming it passes. For changes only under `.github/`, see "CI" below.
 - Never print, log, commit or paste the values in `.env.local` (including a
   `VERCEL_OIDC_TOKEN` pulled by the Vercel CLI). Mention variables by name.
 - CI secrets live in GitHub Actions secrets (`SONAR_TOKEN`,
-  `RELEASE_PLEASE_TOKEN`; `SONAR_TOKEN` is also needed as a Dependabot
-  secret). The PostgreSQL test job uses a throwaway password generated per
+  `RELEASE_PLEASE_TOKEN`). The PostgreSQL test job uses a throwaway password generated per
   run, not a stored one.
 
 ## CI
@@ -88,7 +87,7 @@ Workflows in `.github/workflows/`:
 
 - `ci.yml`: Scope (skips the rest for `quiet/` and release PRs), Lint,
   typecheck, build; Tests (SQLite); Tests (PostgreSQL); SonarQube (quality
-  gate, coverage from the SQLite run); End-to-end tests (Playwright); on
+  gate, coverage from the SQLite run; skipped on Dependabot's PRs); End-to-end tests (Playwright); on
   `main`, Publish reports (GitHub Pages), which is not a required check.
 - `pr-title.yml`: Conventional title, checked against the branch type.
 - `codeql.yml`: CodeQL code scanning on every PR, a required check like the
