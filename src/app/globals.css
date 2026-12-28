@@ -647,7 +647,7 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { --scrollbar-width: 0px; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-width: 320px; color: var(--ink); background: var(--paper); font-family: var(--body); font-size: 15px; line-height: 1.45; }
 button, input, select, textarea { font: inherit; color: inherit; }
 ::placeholder { color: var(--faint); opacity: 1; }
@@ -1081,6 +1081,11 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .task-check input { width: 22px; height: 22px; margin: 0; accent-color: var(--forest-ink); cursor: pointer; }
 
 /* ---------------------------------------------------------------- Dialogs and forms */
+/* The page behind an open dialog stays where it is. Without its scrollbar the
+   page would grow wider and jump, so useModalDialog notes how wide that was. */
+:root:has(dialog[open]) { overflow: hidden; }
+:root:has(dialog[open]) body { padding-right: var(--scrollbar-width); }
+.editor-dialog, .link-dialog { overscroll-behavior: contain; }
 .editor-dialog { width: min(640px, calc(100% - 28px)); max-height: min(92vh, 860px); padding: 0; overflow: auto; border: 0; border-radius: 14px; color: var(--ink); background: var(--surface); box-shadow: var(--shadow-dialog); }
 .editor-dialog::backdrop { background: var(--overlay); backdrop-filter: blur(2px); }
 .editor-dialog form { padding: 24px 26px 0; }
@@ -1670,7 +1675,8 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
   .menu-button { width: 42px; height: 42px; display: grid; place-items: center; border: 0; border-radius: var(--radius-sm); color: var(--on-forest); background: color-mix(in srgb, var(--on-forest) 8%, transparent); }
   .menu-button .nav-icon { width: 22px; height: 22px; color: var(--on-forest); }
   .sidebar { position: fixed; z-index: 40; top: 0; left: 0; width: min(300px, 84vw); height: 100dvh; transform: translateX(-105%); transition: transform 200ms ease; box-shadow: 10px 0 40px color-mix(in srgb, var(--shade-deep) 20%, transparent); }
-  .menu-open .sidebar { transform: translateX(0); }
+  .menu-open .sidebar { transform: translateX(0); overscroll-behavior: contain; }
+  :root:has(.menu-open) { overflow: hidden; }
   .nav-backdrop { position: fixed; z-index: 30; inset: 0; display: block; opacity: 0; pointer-events: none; background: var(--overlay); transition: opacity 200ms ease; }
   .menu-open .nav-backdrop { opacity: 1; pointer-events: auto; }
   .primary-nav a { min-height: 46px; font-size: 15px; }
