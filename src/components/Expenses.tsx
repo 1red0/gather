@@ -10,7 +10,9 @@ import { choiceLabel, paidTableOf, type ResourceKey } from "@/lib/client/resourc
 import { describePeople } from "@/lib/client/seating";
 import { sortItems } from "@/lib/client/sort";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
+import { compareWithBudget } from "@/lib/client/wedding-budget";
 import { FALLBACK_RATE, type Currency } from "@/lib/domain/currency";
+import type { WeddingBudget } from "@/lib/domain/schemas";
 import { t, tn } from "@/lib/i18n";
 
 import { eventLine, PlaceIcon, type EventDetails } from "./EventInfo";
@@ -25,9 +27,10 @@ import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
 import { PageTitle, PanelTitle } from "./PageTitle";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
+import { useWeddingBudget, WeddingBudgetPanel } from "./WeddingBudget";
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
-function ExportPdfButton({ data }: { data: PlannerData | null }) {
+function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: WeddingBudget | null }) {
   const { currency, exchangeRate, formatMoney } = usePlanner();
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
@@ -45,7 +48,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
       const figuresIn = (shown: Currency) => {
         const priced = dataInRon(data, exchangeRate.rate, shown);
         const report = buildExpenseReport(priced, formatMoney);
-        return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report) };
+        return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report), budget: budget && compareWithBudget(budget, report.total, exchangeRate.rate) };
       };
       await downloadExpensesPdf({
         ...figuresIn(currency),
@@ -74,7 +77,7 @@ function ExportPdfButton({ data }: { data: PlannerData | null }) {
   );
 }
 
-function ExpensesContent({ data }: { data: PlannerData }) {
+function ExpensesContent({ data, budget }: { data: PlannerData; budget: ReturnType<typeof useWeddingBudget> }) {
   const { currency, formatMoney, exchangeRate } = usePlanner();
   const { files } = useAttachments();
   const priced = dataInRon(data, exchangeRate?.rate ?? FALLBACK_RATE.rate, currency);
@@ -138,6 +141,8 @@ function ExpensesContent({ data }: { data: PlannerData }) {
       <p className={`exchange-rate-status${exchangeRate?.source === "Fallback" ? " is-fallback" : ""}`} aria-live="polite">
         {exchangeRate && rateNote(exchangeRate)}
       </p>
+
+      <WeddingBudgetPanel {...budget} total={report.total} />
 
       <div className="metric-grid money-grid">
         <article className="metric-card metric-green">
@@ -314,6 +319,8 @@ function ExpensesContent({ data }: { data: PlannerData }) {
 export function Expenses() {
   const { data, error } = usePlannerData();
   const { exchangeRate } = usePlanner();
+  const budget = useWeddingBudget();
+  const ready = data && readyToPrice(data, exchangeRate) && budget.settled && (exchangeRate || budget.budget?.currency !== "EUR");
   return (
     <section className="page-content insight-page" aria-labelledby="expenses-title">
       <div className="page-heading">
@@ -322,10 +329,10 @@ export function Expenses() {
           <PageTitle id="expenses-title">{t("Budget")}</PageTitle>
           <p className="page-description">{t("Estimated costs from your vendors and guest menus, what is paid, and what is still owed.")}</p>
         </div>
-        <ExportPdfButton data={data} />
+        <ExportPdfButton data={budget.settled ? data : null} budget={budget.budget} />
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : data && readyToPrice(data, exchangeRate) ? <ExpensesContent data={data} /> : <Loading variant="cards" rows={4} />}
+        {error ? <div className="report-error">{error}</div> : ready ? <ExpensesContent data={data} budget={budget} /> : <Loading variant="cards" rows={4} />}
       </div>
     </section>
   );

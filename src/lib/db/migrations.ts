@@ -1115,6 +1115,20 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.alterTable("event_details").dropColumn("lettering").execute();
       },
     },
+
+    // The most the couple wants to spend in all, in the currency they typed it in.
+    "2026_12_31_wedding_budget": {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async up(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").addColumn("budget_amount", "double precision").execute();
+        await db.schema.alterTable("event_details").addColumn("budget_currency", "text").execute();
+      },
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      async down(db: Kysely<any>) {
+        await db.schema.alterTable("event_details").dropColumn("budget_currency").execute();
+        await db.schema.alterTable("event_details").dropColumn("budget_amount").execute();
+      },
+    },
   };
 }
 

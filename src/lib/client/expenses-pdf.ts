@@ -19,6 +19,7 @@ import { formatRonIn, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { venueFees, type ExpenseReport, type GiftSummary, type PaymentReport } from "./expenses";
+import type { BudgetComparison } from "./wedding-budget";
 import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE, SECTION_HEADING_SPACE, clean, createPdf, downloadPdfFile, loadPdfAssets, type PdfAssets, type PdfWriter } from "./pdf-kit";
 
 /** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
@@ -26,6 +27,8 @@ interface Figures {
   report: ExpenseReport;
   payments: PaymentReport;
   gifts: GiftSummary;
+  /** Null without a budget. */
+  budget: BudgetComparison | null;
 }
 
 export interface ExpensesPdfInput extends Figures {
@@ -229,7 +232,7 @@ class BudgetLayout {
 
 /** The PDF file's bytes. */
 export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfAssets): Promise<Uint8Array> {
-  const { report, payments, gifts, inOther } = input;
+  const { report, payments, gifts, budget: budgeted, inOther } = input;
   const money = (ron: number, otherRon: number): MoneyCell => ({ ron, otherRon });
   /** A figure read from both sets. */
   const both = (read: (figures: Figures) => number) => money(read(input), read(inOther));
@@ -256,6 +259,15 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfAssets
   // Totals
   budget.metrics([
     { label: t("Estimated total"), ...both((figures) => figures.report.total), note: t("Known costs only; unpriced items are excluded.") },
+    ...(budgeted
+      ? [{
+          label: t("Total budget"),
+          ...both((figures) => figures.budget?.limit ?? 0),
+          note: t(budgeted.over > 0 ? "Over budget by {amount}" : "{amount} left in the budget", {
+            amount: `${budget.main(budgeted.over || budgeted.left)} (${budget.other(inOther.budget ? inOther.budget.over || inOther.budget.left : 0)})`,
+          }),
+        }]
+      : []),
     { label: t("Paid so far"), ...both((figures) => figures.payments.totalPaid), note: t("Deposits and payments entered on vendors") },
     { label: t("Still to pay"), ...both((figures) => figures.payments.totalRemaining), note: t("Priced items only") },
     {

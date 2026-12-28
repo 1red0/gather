@@ -190,6 +190,7 @@ export function demoWedding(lang: Lang): DemoRows {
     event_date: demoWeddingDay(), event_time: "18:00", venue_id: 1, church_venue_id: 2, church_date: null, church_time: "15:00", city_hall_venue_id: 3, city_hall_date: null, city_hall_time: "12:30",
     palette: "green", look: "vine-numbers", lettering: "simple", material: "smooth",
     invitation_design: "flower-heart", invitation_names: "Ana & Mihai", invitation_message: null,
+    budget_amount: 90_000, budget_currency: "RON",
   });
 
   add("room_plan", { width: 22, length: 16 });
