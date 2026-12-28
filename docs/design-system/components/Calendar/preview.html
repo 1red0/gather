@@ -1,0 +1,20 @@
+<!-- @dsCard group="Cards" height=400 -->
+<!doctype html>
+<html lang="ro">
+<head><meta charset="utf-8"><title>Calendar</title></head>
+<body>
+<div class="ds-stack">
+  <div class="calendar-kinds"><button class="is-event" type="button" aria-pressed="true"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5.5" /><circle cx="15" cy="14" r="5.5" /><path d="M10.5 4.5 12 3l1.5 1.5L12 6.5z" /></svg>Nunta</button><button class="is-task" type="button" aria-pressed="true"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11M3.8 6.5l1.2 1.2 2-2.4M3.8 12l1.2 1.2 2-2.4M4 17.5h2" /></svg>De făcut</button><button class="is-due" type="button" aria-pressed="true"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>Plăți de făcut</button><button class="is-paid" type="button" aria-pressed="false"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m8 12.3 2.8 2.8 5.3-5.9" /></svg>Plăți făcute</button></div>
+  <table class="calendar-grid">
+    <thead><tr><th scope="col">lun.</th><th scope="col">mar.</th><th scope="col">mie.</th><th scope="col">joi</th><th scope="col">vin.</th><th scope="col">sâm.</th><th scope="col">dum.</th></tr></thead>
+    <tbody><tr><td class="is-past"><button class="calendar-day" type="button"><span class="calendar-number">11</span></button><div class="calendar-items"><button class="calendar-item is-task is-late" type="button"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11M3.8 6.5l1.2 1.2 2-2.4M3.8 12l1.2 1.2 2-2.4M4 17.5h2" /></svg><span>Sună formația</span></button></div></td><td class="is-past"><button class="calendar-day" type="button"><span class="calendar-number">12</span></button><div class="calendar-items"><button class="calendar-item is-paid" type="button"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m8 12.3 2.8 2.8 5.3-5.9" /></svg><span>Rochie</span></button></div></td><td class="is-today"><button class="calendar-day" type="button"><span class="calendar-number">13</span></button></td><td class="is-selected"><button class="calendar-day" type="button"><span class="calendar-number">14</span></button><div class="calendar-items"><button class="calendar-item is-task" type="button"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11M3.8 6.5l1.2 1.2 2-2.4M3.8 12l1.2 1.2 2-2.4M4 17.5h2" /></svg><span>Alege meniul</span></button></div></td><td><button class="calendar-day" type="button"><span class="calendar-number">15</span></button></td><td><button class="calendar-day" type="button"><span class="calendar-number">16</span></button><div class="calendar-items"><button class="calendar-item is-due" type="button"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg><span>Foto + video</span></button></div></td><td><button class="calendar-day" type="button"><span class="calendar-number">17</span></button></td></tr></tbody>
+  </table>
+  <section class="insight-panel">
+    <div class="panel-heading"><h2 class="panel-title"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4M8 13.5h.1M12 13.5h.1M16 13.5h.1M8 17h.1M12 17h.1" /></svg><span>Joi, 14 ianuarie 2027</span></h2></div>
+    <ul class="agenda-list">
+      <li class="is-task"><label class="task-check"><input type="checkbox" aria-label="Gata"></label><button class="agenda-item" type="button"><strong>Alege meniul</strong><small>De făcut · Mâine</small></button></li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

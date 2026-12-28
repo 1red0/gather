@@ -42,6 +42,7 @@
    "order": [
     "dashboard.svg",
     "event.svg",
+    "calendar.svg",
     "guests.svg",
     "tables.svg",
     "seating.svg",
@@ -593,6 +594,12 @@
      "name": "sparkle.svg",
      "blob": "342ae1fa1eba17d8e054475ad70f4f30",
      "size": 282,
+     "type": "image/svg+xml"
+    },
+    "calendar.svg": {
+     "name": "calendar.svg",
+     "blob": "8c5b120b88c6282d33363258c6b4f00a",
+     "size": 310,
      "type": "image/svg+xml"
     }
    }
