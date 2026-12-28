@@ -200,6 +200,20 @@ export const ro: Record<string, string> = {
   "Save the Date": "Save the Date",
   Plain: "Simplu",
   "The app's look was changed.": "Decorul aplicației a fost schimbat.",
+  "Title lettering": "Scrisul titlurilor",
+  "For the titles, in the app and in the PDFs, with any look. The other text stays easy to read. Everyone in this wedding sees it.":
+    "Pentru titluri, în aplicație și în PDF-uri, cu orice decor. Restul textului rămâne ușor de citit. Îl vede toată lumea din această nuntă.",
+  "Calligraphic letters": "Litere caligrafice",
+  "Simple letters": "Litere simple",
+  "Our wedding": "Nunta noastră",
+  "The app's material": "Materialul aplicației",
+  "What the pages and the cards look made of, with any look. Everyone in this wedding sees it.":
+    "Din ce par făcute paginile și cardurile, cu orice decor. Îl vede toată lumea din această nuntă.",
+  Smooth: "Neted",
+  Watercolour: "Acuarelă",
+  "The app's material was changed.": "Materialul aplicației a fost schimbat.",
+  "Changed the app's material to {material}": "Materialul aplicației a fost schimbat în „{material}”",
+  "The title lettering was changed.": "Scrisul titlurilor a fost schimbat.",
   "Your guests' invitation": "Invitația pentru oaspeți",
   "What a guest sees when they open their link, before they answer. Tap one to watch it.":
     "Ce vede un invitat când își deschide linkul, înainte să răspundă. Atinge una ca să o vezi.",
@@ -232,6 +246,7 @@ export const ro: Record<string, string> = {
   "Invitation changed.": "Invitația a fost schimbată.",
   "Changed the guests' invitation": "Invitația pentru oaspeți a fost schimbată",
   "Changed the wedding colours to {colour}": "Culorile nunții au fost schimbate în {colour}",
+  "Changed the title lettering to {lettering}": "Scrisul titlurilor a fost schimbat în „{lettering}”",
   "Changed the app's look to {look}": "Decorul aplicației a fost schimbat în „{look}”",
   "Change password": "Schimbă parola",
   "Current password": "Parola actuală",

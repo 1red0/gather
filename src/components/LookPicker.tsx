@@ -16,7 +16,7 @@ const PREVIEWS: Record<Look, ReactNode> = {
   vine: <EmptySprig />,
   leaves: <EmptyLeaves />,
   numbers: <AnswerWreath percent={70} />,
-  "save-the-date": <><EmptyFlowers /><span className="look-script">Save the Date</span></>,
+  "save-the-date": <EmptyFlowers />,
   plain: <span className="look-bar"><span /></span>,
 };
 

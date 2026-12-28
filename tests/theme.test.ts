@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { onThemeChoice, saveThemeChoice, showAppearance, showLook, showPalette, shownLook, shownPalette, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
+import { onThemeChoice, saveThemeChoice, showAppearance, showLettering, showLook, showMaterial, showPalette, shownLettering, shownLook, shownMaterial, shownPalette, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
 import { THEME_COLORS } from "@/lib/palette";
 
 describe("the saved theme choice", () => {
@@ -20,7 +20,7 @@ describe("the saved theme choice", () => {
 function browser(cookie: string, deviceIsDark: boolean) {
   const page = new EventTarget();
   const device = Object.assign(new EventTarget(), { matches: deviceIsDark });
-  const html = { dataset: {} as { theme?: string; palette?: string; look?: string } };
+  const html = { dataset: {} as { theme?: string; palette?: string; look?: string; lettering?: string; material?: string } };
   const bars = { name: "", content: "" };
   vi.stubGlobal("window", page);
   vi.stubGlobal("addEventListener", page.addEventListener.bind(page));
@@ -31,6 +31,8 @@ function browser(cookie: string, deviceIsDark: boolean) {
     shows: () => [html.dataset.theme, bars.content],
     palette: () => html.dataset.palette,
     look: () => html.dataset.look,
+    lettering: () => html.dataset.lettering,
+    material: () => html.dataset.material,
     setDevice(dark: boolean) {
       device.matches = dark;
       device.dispatchEvent(new Event("change"));
@@ -98,5 +100,35 @@ describe("the theme on the page", () => {
     // Somebody signs up, with no wedding yet.
     showAppearance();
     expect([other.look(), other.palette()]).toEqual(["vine-numbers", "green"]);
+  });
+
+  it("writes titles in calligraphic letters only when they were picked, whatever the look", () => {
+    const page = browser("gather.look=save-the-date", false);
+    expect([page.lettering(), shownLettering()]).toEqual(["simple", "simple"]);
+    showLettering("script");
+    expect([page.look(), page.lettering(), shownLettering()]).toEqual(["save-the-date", "script", "script"]);
+    showLook("leaves");
+    expect([page.look(), page.lettering()]).toEqual(["leaves", "script"]);
+    showLettering("simple");
+    expect([page.look(), page.lettering()]).toEqual(["leaves", "simple"]);
+    // The next page load has it before the first paint.
+    expect(browser("gather.lang=en; gather.look=vine.script; gather.palette=red", false).lettering()).toBe("script");
+    showAppearance("red", "vine");
+    expect(shownLettering()).toBe("simple");
+  });
+
+  it("has the wedding's material with any look and lettering", () => {
+    const page = browser("gather.look=save-the-date", false);
+    expect([page.material(), shownMaterial()]).toEqual(["smooth", "smooth"]);
+    showMaterial("watercolour");
+    expect([page.look(), page.lettering(), page.material()]).toEqual(["save-the-date", "simple", "watercolour"]);
+    showLettering("script");
+    showLook("vine");
+    expect([page.look(), page.lettering(), page.material()]).toEqual(["vine", "script", "watercolour"]);
+    // The next page load has all three.
+    const next = browser("gather.look=leaves.script.watercolour", false);
+    expect([next.look(), next.lettering(), next.material()]).toEqual(["leaves", "script", "watercolour"]);
+    showMaterial("smooth");
+    expect([next.look(), next.lettering(), next.material()]).toEqual(["leaves", "script", "smooth"]);
   });
 });

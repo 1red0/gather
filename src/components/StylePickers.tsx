@@ -1,0 +1,59 @@
+"use client";
+
+import { useSyncExternalStore, type ReactNode } from "react";
+
+import { LETTERING_NAMES, MATERIAL_NAMES } from "@/lib/client/look-names";
+import { onThemeChoice, shownLettering, shownMaterial } from "@/lib/client/theme";
+import { LETTERINGS, MATERIALS, type Lettering, type Material } from "@/lib/domain/enums";
+import { t } from "@/lib/i18n";
+
+interface PickerProps<T extends string> {
+  labelledBy: string;
+  onPick: (choice: T) => void;
+}
+
+/** Two large cards, each with a sample of its choice whatever the page shows now. */
+function SamplePicker<T extends string>({ labelledBy, onPick, choices, names, shown, sample }: PickerProps<T> & {
+  choices: readonly T[];
+  names: Record<T, string>;
+  shown: () => T;
+  sample: (choice: T) => ReactNode;
+}) {
+  const chosen = useSyncExternalStore(onThemeChoice, shown, () => null);
+  return (
+    <div className="look-picker is-pair" role="radiogroup" aria-labelledby={labelledBy}>
+      {choices.map((choice) => (
+        <button key={choice} type="button" role="radio" aria-checked={chosen === choice} onClick={() => onPick(choice)}>
+          {sample(choice)}
+          {t(names[choice])}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The same words in each lettering. */
+export function LetteringPicker(props: PickerProps<Lettering>) {
+  return (
+    <SamplePicker
+      {...props}
+      choices={LETTERINGS}
+      names={LETTERING_NAMES}
+      shown={shownLettering}
+      sample={(lettering) => <span className={`look-preview lettering-${lettering}`} aria-hidden="true">{t("Our wedding")}</span>}
+    />
+  );
+}
+
+/** A small card on a page, in each material. */
+export function MaterialPicker(props: PickerProps<Material>) {
+  return (
+    <SamplePicker
+      {...props}
+      choices={MATERIALS}
+      names={MATERIAL_NAMES}
+      shown={shownMaterial}
+      sample={(material) => <span className={`look-preview material-${material}`} aria-hidden="true"><span className="material-card"><span /><span /></span></span>}
+    />
+  );
+}

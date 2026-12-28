@@ -1,8 +1,8 @@
-/** The wedding's colours and look as saved on the server, kept level with what this browser shows. */
-import type { Look, Palette } from "@/lib/domain/enums";
+/** The wedding's colours, look, lettering and material as saved on the server, kept level with what this browser shows. */
+import type { Lettering, Look, Material, Palette } from "@/lib/domain/enums";
 
 import { api } from "./api";
-import { showLook, showPalette, shownLook, shownPalette } from "./theme";
+import { showLettering, showLook, showMaterial, showPalette, shownLettering, shownLook, shownMaterial, shownPalette } from "./theme";
 
 /** One such setting: `name` is both its address and its field. */
 function weddingSetting<T extends string>(name: string, shown: () => T, show: (value: T) => void) {
@@ -43,5 +43,8 @@ function weddingSetting<T extends string>(name: string, shown: () => T, show: (v
 export const { load: loadPalette, pick: pickPalette } = weddingSetting<Palette>("palette", shownPalette, showPalette);
 export const { load: loadLook, pick: pickLook } = weddingSetting<Look>("look", shownLook, showLook);
 
-/** Both, for a page that has just opened. */
-export const loadAppearance = () => Promise.all([loadPalette(), loadLook()]);
+export const { load: loadLettering, pick: pickLettering } = weddingSetting<Lettering>("lettering", shownLettering, showLettering);
+export const { load: loadMaterial, pick: pickMaterial } = weddingSetting<Material>("material", shownMaterial, showMaterial);
+
+/** All of them, for a page that has just opened. */
+export const loadAppearance = () => Promise.all([loadPalette(), loadLook(), loadLettering(), loadMaterial()]);

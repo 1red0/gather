@@ -161,7 +161,7 @@
   --invite-envelope-flap: #ecd3d2;
   --invite-envelope-inside: #e2c4c4;
   --invite-envelope-line: #d3aeb0;
-  /* Titles in the Save the Date look (src/components/plants.css) */
+  /* Titles in calligraphic letters (src/components/plants.css) */
   --plum: #5c1238;
   /* Shade: shadows and the veil behind dialogs mix these */
   --shade: #1d2b24;
@@ -743,6 +743,7 @@ h1 { font-size: 38px; line-height: 1.1; }
 }
 .segmented.theme-switch { width: calc(100% - 222px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .look-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.look-picker.is-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .palette-picker { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
 :is(.palette-picker, .look-picker) button { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 8px 8px 10px; border: 1px solid var(--line-dark); border-radius: var(--radius); color: var(--text); background: var(--surface); font-size: 14px; font-weight: 650; transition: border-color var(--fast) ease; }
 :is(.palette-picker, .look-picker) button:hover { border-color: var(--line-strong); }
@@ -1263,6 +1264,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 }
 @media (min-width: 2100px) {
   .look-picker { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .look-picker.is-pair { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .invitation-picker { grid-template-columns: repeat(12, minmax(0, 1fr)); }
 }
 
