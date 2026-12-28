@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.6.1](https://github.com/1red0/gather/compare/v2.6.0...v2.6.1) (2026-12-28)
+
+
+### Bug fixes
+
+* make copy link, add files and take photo answer the first tap on iPhone ([#215](https://github.com/1red0/gather/issues/215)) ([33e15c3](https://github.com/1red0/gather/commit/33e15c3d166881e9980e89797f8e867c4761212f7626aa9554bee559a74aa217))
+
 ## [2.6.0](https://github.com/1red0/gather/compare/v2.5.0...v2.6.0) (2026-12-28)
 
 
