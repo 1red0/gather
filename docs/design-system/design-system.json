@@ -605,8 +605,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T21:13:00Z",
-  "via": "GitHub · 1red0/gather (feature/no-empty-downloads)",
-  "note": "Download buttons are off while there is nothing to download"
+  "at": "2026-12-28T21:19:00Z",
+  "via": "GitHub · 1red0/gather (feature/compare-venues)",
+  "note": "The Budget page's comparison of venues, and the badges of the one that counts"
  }
 }

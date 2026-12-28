@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798492375-a2b4` |
+| Artifact version | `1798492818-2490` |
 | Synced on | 2026-12-28 |
-| Direction | repo → artifact (downloads off while empty) |
-| App code it describes | branch `feature/no-empty-downloads` (`DownloadCsvLink.tsx`), on top of `main@5171dd6` |
+| Direction | repo → artifact (the Budget page's comparison of venues, and downloads off while empty in `Button/README.md`) |
+| App code it describes | branch `feature/compare-venues` (`VenueComparison.tsx`), on top of `main@5171dd6` |
 
 Update this table every time you sync, in either direction.
 

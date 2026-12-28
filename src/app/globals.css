@@ -1313,6 +1313,18 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .expense-table td { white-space: normal; }
 .expense-table .amount-cell, .expense-table th:nth-last-child(-n+1) { text-align: right; font-variant-numeric: tabular-nums; }
 .payments-table th:nth-last-child(-n+3) { text-align: right; }
+.venue-comparison { padding-bottom: 6px; }
+.venue-comparison .panel-heading { padding-bottom: 6px; }
+.venue-comparison-note { margin: 0; padding: 0 22px 12px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+.venue-comparison-type h3 { margin: 0; padding: 10px 22px; display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 15px; }
+.venue-comparison .expense-table { table-layout: fixed; }
+.venue-comparison .expense-table td { font-variant-numeric: tabular-nums; }
+.venue-comparison .cell-actions { text-align: right; }
+.venue-comparison th:first-child { width: 36%; }
+.venue-option-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; overflow-wrap: anywhere; }
+.venue-option-total { display: grid; gap: 2px; }
+.venue-option-total small { color: var(--muted); font-size: 12px; }
+.venue-option-total .is-over { color: var(--danger); }
 .item-link { display: flex; flex-direction: column; gap: 2px; color: var(--ink); }
 .item-link small { color: var(--muted); font-size: 12px; font-weight: 600; }
 .item-link:hover { color: var(--link); }

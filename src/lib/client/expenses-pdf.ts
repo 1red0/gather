@@ -3,7 +3,7 @@
  * each vendor and the itemised estimate, laid out for A4 paper.
  *
  * Built in the browser with pdf-lib so the file uses exactly what the
- * Budget page shows (every venue, the chosen currency and the language), with
+ * Budget page shows (the venues that count, the chosen currency and the language), with
  * the other currency beside each amount. Page
  * layout, fonts, title block and footers come from the shared pdf-kit.ts.
  *
@@ -19,6 +19,7 @@ import { formatRonIn, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 import { venueFees, type ExpenseReport, type GiftSummary, type PaymentReport } from "./expenses";
+import type { VenueComparison } from "./venue-choice";
 import type { BudgetComparison } from "./wedding-budget";
 import { COLORS, CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE, SECTION_HEADING_SPACE, clean, createPdf, downloadPdfFile, loadPdfAssets, type PdfAssets, type PdfWriter } from "./pdf-kit";
 
@@ -27,6 +28,8 @@ interface Figures {
   report: ExpenseReport;
   payments: PaymentReport;
   gifts: GiftSummary;
+  /** The types with several venues, compared. */
+  venues: VenueComparison[];
   /** Null without a budget. */
   budget: BudgetComparison | null;
 }
@@ -246,7 +249,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfAssets
     { text: `${t("Amounts in {currency}, with the {other} equivalent next to or under each one.", { currency: input.currency, other: otherCurrency(input.currency) })} ${input.rateNote}` },
     {
       text:
-        t("Every venue is added by its type: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.", {
+        t("One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.", {
           n: report.guestCount,
           people: describePeople({ adults: report.confirmedCount, children: report.childrenCount, total: report.guestCount }),
         }) +
@@ -287,7 +290,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfAssets
 
   // Venues
   budget.section(
-    t("ALL VENUES INCLUDED"),
+    t("ONE VENUE OF EACH TYPE"),
     t("Venues"),
     [
       { header: t("Venue"), width: 0.36 },
@@ -318,6 +321,40 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfAssets
       : [],
     t("No venues yet."),
   );
+
+  // Types with several venues: what each would cost
+  if (input.venues.length) {
+    budget.section(
+      t("BEFORE YOU DECIDE"),
+      t("Compare venues"),
+      [
+        { header: t("Venue"), width: 0.34 },
+        { header: t("Venue type"), width: 0.2 },
+        { header: t("Its cost"), width: 0.22, align: "right" },
+        { header: t("Wedding total with it"), width: 0.24, align: "right" },
+      ],
+      input.venues.flatMap(({ type, options }, group) =>
+        options.map(({ venue, counted, cost, total, paidElsewhere }, index) => {
+          const other = inOther.venues[group].options[index];
+          const notes = [
+            counted && t("In the total"),
+            paidElsewhere > 0 && cost !== null && t("the total includes {amount} already paid to another venue", { amount: budget.main(paidElsewhere) }),
+          ].filter(Boolean);
+          return {
+            cells: [
+              notes.length ? `${clean(venue.name)} (${notes.join("; ")})` : clean(venue.name),
+              choiceLabel("venue_type", type),
+              cost == null ? t("Not priced") : money(cost, other.cost ?? 0),
+              cost == null ? t("Not known yet") : money(total, other.total),
+            ],
+            bold: counted,
+            muted: cost == null,
+          };
+        }),
+      ),
+      "",
+    );
+  }
 
   // By category
   const share = (amount: number) => (report.total > 0 ? `${Math.round((amount / report.total) * 100)}%` : "—");

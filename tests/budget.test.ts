@@ -1,6 +1,6 @@
 /**
- * The budget adds every venue by its type (restaurant per guest, church and
- * City Hall a flat fee), and a vendor only counts as paid when its whole
+ * The budget adds one venue of each type (restaurant per guest, church and
+ * City Hall a flat fee; see venue-choice.test.ts for the others), and a vendor only counts as paid when its whole
  * known cost is covered.
  */
 import { describe, expect, it } from "vitest";
@@ -34,7 +34,7 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
   } as PlannerData;
 }
 
-describe("budget with every venue", () => {
+describe("budget with a venue of each type", () => {
   it("adds the restaurant per confirmed guest and the church and City Hall fees", () => {
     const report = buildExpenseReport(plannerData(), money);
     // Restaurant: 2 × 300 + 1 × 250 + 3 × 100 = 1150; City Hall 150; church 800.
