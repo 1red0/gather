@@ -1,0 +1,70 @@
+/*
+ * The public home page (Home.tsx). Its first screen is a guest's invitation,
+ * playing; everything around it stays quiet: one column of words, no cards.
+ */
+.home { min-height: 100vh; padding: 0 clamp(16px, 4vw, 64px); background: var(--paper); font-size: 16px; line-height: 1.6; }
+.home-top { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
+.home-top .brand { margin-right: auto; }
+.home-languages a { min-width: 40px; min-height: 34px; display: grid; place-items: center; border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.home-languages a:hover { color: var(--ink); }
+.home-languages a[aria-current] { color: var(--on-forest); background: var(--forest); }
+
+/* Never the bare .home h1 or .home p: the invitations and their form are in here too, with looks of their own. */
+.home-hero > div h1 { max-width: 17ch; font-size: clamp(36px, 4.6vw, 68px); line-height: 1.06; text-wrap: balance; }
+.home section > h2 { max-width: 24ch; font-size: clamp(28px, 3vw, 42px); line-height: 1.15; text-wrap: balance; }
+.home-feature h3 { font-size: clamp(23px, 2vw, 28px); line-height: 1.2; }
+.home-hero > div p, .home section > p, .home-feature p, .home :is(.home-rest, .home-questions) dd { max-width: 62ch; margin: 0; color: var(--text); }
+.home section > h2 + p { margin-top: 14px; }
+.home-hero .home-lead { margin-top: 22px; font-size: clamp(17px, 1.3vw, 20px); }
+.home-hero .home-note { margin-top: 14px; color: var(--muted); font-size: 14px; }
+.home-ways { display: flex; flex-wrap: wrap; gap: 10px; }
+.home .home-ways.home-ways { margin-top: 28px; }
+.home-ways .button { min-height: 48px; padding: 0 24px; font-size: 16px; }
+.home-link, .home-questions dd a { color: var(--link); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.home-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+.home-hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); align-items: center; gap: clamp(32px, 6vw, 110px); padding: clamp(16px, 3vw, 48px) 0 clamp(64px, 8vw, 120px); }
+.home-invitation { width: min(400px, 100%); margin: 0 auto; }
+.home-invitation-frame { position: relative; aspect-ratio: 9 / 15; border-radius: 16px; overflow: hidden; background: var(--invite-paper); box-shadow: var(--shadow-card); }
+.home-invitation figcaption { margin-top: 12px; color: var(--muted); font-size: 14px; }
+.home-invitation figcaption button { min-height: 40px; padding: 0 4px; border: 0; color: var(--link); background: none; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+
+.home-invitations, .home-screens, .home-rest, .home-questions { padding-bottom: clamp(64px, 8vw, 120px); }
+.home .invitation-preview { font-size: 15px; line-height: 1.45; }
+.home-gallery { margin-top: 28px; }
+
+.home-feature { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); align-items: center; gap: clamp(24px, 4vw, 72px); margin-top: clamp(40px, 5vw, 72px); }
+.home-feature div h3 + p { margin-top: 12px; }
+.home-feature div p + p { margin-top: 6px; }
+.home-window { display: block; border: 1px solid var(--line-dark); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+.home-screen { display: block; }
+.home-screen img { display: block; width: 100%; height: auto; }
+.home-screen.is-dark, :root[data-theme="dark"] .home-screen.is-light { display: none; }
+:root[data-theme="dark"] .home-screen.is-dark { display: block; }
+
+.home-rest dl, .home-questions dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 30px clamp(24px, 4vw, 64px); margin: 32px 0 0; }
+.home-rest dt, .home-questions dt { color: var(--ink); font: 20px/1.3 var(--display); }
+.home :is(.home-rest, .home-questions) dd { margin-top: 6px; }
+.home-questions dd a { display: inline-block; padding: 6px 0; }
+
+.home-start { padding: clamp(40px, 5vw, 72px) 0; border-top: 1px solid var(--line-dark); }
+.home-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 20px 0 32px; border-top: 1px solid var(--line-dark); color: var(--muted); font-size: 14px; }
+.home-foot .brand-name { margin-right: auto; color: var(--forest-ink); }
+.home-foot a { display: inline-flex; align-items: center; min-height: 44px; }
+.home-foot a:hover { color: var(--ink); text-decoration: underline; }
+
+@media (max-width: 860px) {
+  .home-hero, .home-feature { grid-template-columns: minmax(0, 1fr); }
+  .home-hero { gap: 40px; }
+  .home-invitation { width: min(340px, 100%); }
+}
+@media (max-width: 480px) {
+  .home-top { gap: 8px; }
+  .home-top .button { padding: 0 12px; }
+  .home-ways .button { flex: 1 1 100%; }
+  .home-languages a { min-width: 40px; min-height: 40px; }
+  .home-foot .brand-name { flex: 1 0 100%; }
+}
+@media (max-width: 359px) {
+  .home-top .brand-name { display: none; }
+}

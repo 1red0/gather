@@ -1,7 +1,7 @@
 "use client";
 
 import localFont from "next/font/local";
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 
 import { formatInvitationDate, formatPostmark } from "@/lib/client/format";
 import { coupleLines, fittingSize, guestLines, handwriting, handwrittenSize, hasCats, opensOnTap } from "@/lib/client/invitation";
@@ -67,18 +67,23 @@ const dear = (guests: string[]) => (guests.length > 1 ? t("Dear {names}", { name
 const invite = ({ message, guests }: Shown) =>
   message ?? (guests.length > 1 ? t("We're getting married and we'd love to have you both with us.") : t("We're getting married and we'd love to have you with us."));
 
+/** Whether the page around the invitation has a title of its own; if not, the greeting is the title. */
+const InPage = createContext(false);
+
 /** "Dear" and the guests' names, each on a line of its own. */
 function Greeting({ guests, start, size, width }: { guests: string[]; start: number; size: number; width: number }) {
+  const inPage = useContext(InPage);
   const lines = guestLines(guests);
   const fitted = fittingSize(lines, lines.length > 1 ? size * 0.76 : size, width);
-  return (
-    <h1 className="inv-script inv-greeting">
+  const words = (
+    <>
       <span style={{ fontSize: share(lines.length > 1 ? size * 0.7 : size * 0.82) }}><Written start={start} lasts={0.6}>{dear(guests)}</Written></span>{" "}
       {lines.map((line, index) => (
         <span key={index} style={{ fontSize: share(fitted) }}><Written start={start + 0.5 + index * 0.6} lasts={1}>{line}</Written></span>
       ))}
-    </h1>
+    </>
   );
+  return inPage ? <p className="inv-script inv-greeting">{words}</p> : <h1 className="inv-script inv-greeting">{words}</h1>;
 }
 
 /** The couple on one line, then the date. */
@@ -359,9 +364,9 @@ function Postcard({ card, still, onAnswer }: { card: Shown; still?: boolean; onA
  * The invitation a guest's link opens with. It plays once; a tap shows it
  * finished. `still` draws only how it looks, for the picker's small pictures.
  * Without `onAnswer` (a preview) its button does nothing. To play it again,
- * give it a new `key`.
+ * give it a new `key`. `inPage` is for a page with a title of its own.
  */
-export function Invitation({ card, still, onAnswer }: { card: Shown; still?: boolean; onAnswer?: () => void }) {
+export function Invitation({ card, still, inPage = still, onAnswer }: { card: Shown; still?: boolean; inPage?: boolean; onAnswer?: () => void }) {
   const stage = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(!!still);
 
@@ -382,7 +387,9 @@ export function Invitation({ card, still, onAnswer }: { card: Shown; still?: boo
   return (
     // Only a shortcut for impatient taps: with a keyboard the button is there to press from the start.
     <div ref={stage} role="presentation" className={`inv-stage ${script.variable} ${pen.variable}${still ? " inv-still" : ""}`} data-design={card.design} onClick={finish}>
-      {ready && (View ? <View card={card} still={still} onAnswer={onAnswer} /> : <Opened card={card} start={0.3} still={still} onAnswer={onAnswer} />)}
+      <InPage value={!!inPage}>
+        {ready && (View ? <View card={card} still={still} onAnswer={onAnswer} /> : <Opened card={card} start={0.3} still={still} onAnswer={onAnswer} />)}
+      </InPage>
     </div>
   );
 }

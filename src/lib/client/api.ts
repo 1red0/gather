@@ -27,6 +27,19 @@ export function showsWedding(id: number): void {
   shownWedding ??= id;
 }
 
+/** Answers instead of the server: the demo (demo.ts). */
+export type ApiStandIn = (path: string, method: string, body: unknown) => Promise<unknown>;
+
+let standIn: ApiStandIn | null = null;
+
+/** Has `answer` answer every request from now on, until the returned function is called. */
+export function answerWith(answer: ApiStandIn): () => void {
+  standIn = answer;
+  return () => {
+    if (standIn === answer) standIn = null;
+  };
+}
+
 /**
  * Fetches JSON from the API; throws an Error with the server's message on
  * failure. A 401 (session expired or signed out elsewhere) goes to the login
@@ -36,6 +49,7 @@ export async function api<T = unknown>(
   path: string,
   init?: { method?: string; body?: unknown; redirectOn401?: boolean },
 ): Promise<T> {
+  if (standIn) return (await standIn(path, init?.method ?? "GET", init?.body)) as T;
   const headers = {
     ...(init?.body !== undefined && { "Content-Type": "application/json" }),
     ...(shownWedding !== null && { [WEDDING_HEADER]: String(shownWedding) }),

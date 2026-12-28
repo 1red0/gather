@@ -48,6 +48,9 @@ export function t(text: string, vars?: Vars): string {
   return fill(current === "ro" ? (ro[text] ?? text) : text, vars);
 }
 
+/** `t()` for one language, whatever is being rendered: for pages whose address says their language, which the server writes in it. */
+export const translator = (lang: Lang) => (text: string): string => (lang === "ro" ? (ro[text] ?? text) : text);
+
 /**
  * A counted phrase: `tn(n, "{n} guest", "{n} guests")`. Romanian adds "de"
  * after 20 and more ("20 de invitați"): its plural entries use `{de}`.

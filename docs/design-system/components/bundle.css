@@ -429,3 +429,28 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 @media (max-width: 640px) {
   .look-picker { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---- Home page and demo ---- */
+.home { padding: 0 clamp(16px, 4vw, 64px); background: var(--paper); font-size: 16px; line-height: 1.6; }
+.home-hero > div h1 { max-width: 17ch; font-size: clamp(36px, 4.6vw, 68px); line-height: 1.06; text-wrap: balance; }
+.home-feature h3 { font-size: clamp(23px, 2vw, 28px); line-height: 1.2; }
+.home-hero > div p, .home section > p, .home-feature p, .home :is(.home-rest, .home-questions) dd { max-width: 62ch; margin: 0; color: var(--text); }
+.home-hero .home-lead { margin-top: 22px; font-size: clamp(17px, 1.3vw, 20px); }
+.home-hero .home-note { margin-top: 14px; color: var(--muted); font-size: 14px; }
+.home-ways { display: flex; flex-wrap: wrap; gap: 10px; }
+.home .home-ways.home-ways { margin-top: 28px; }
+.home-ways .button { min-height: 48px; padding: 0 24px; font-size: 16px; }
+.home-link, .home-questions dd a { color: var(--link); font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.home-link { display: inline-flex; align-items: center; min-height: 44px; }
+.home-feature { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); align-items: center; gap: clamp(24px, 4vw, 72px); margin-top: clamp(40px, 5vw, 72px); }
+.home-feature div h3 + p { margin-top: 12px; }
+.home-feature div p + p { margin-top: 6px; }
+.home-window { display: block; border: 1px solid var(--line-dark); border-radius: var(--radius); overflow: hidden; background: var(--surface); box-shadow: var(--shadow-lift); }
+.home-languages a { min-width: 40px; min-height: 34px; display: grid; place-items: center; border-radius: 999px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.home-languages a:hover { color: var(--ink); }
+.home-languages a[aria-current] { color: var(--on-forest); background: var(--forest); }
+.demo-notice { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; margin: 0; padding: 11px 16px; border-radius: var(--radius-sm); color: var(--tint-blue-ink); background: var(--tint-blue); font-size: 14px; }
+.demo-notice a { color: inherit; display: inline-flex; align-items: center; min-height: 28px; font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) {
+  .home-feature { grid-template-columns: minmax(0, 1fr); }
+}

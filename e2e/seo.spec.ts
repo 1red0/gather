@@ -10,12 +10,12 @@ test("search engines get the public pages, with their address and one heading", 
   expect(await (await request.get("/robots.txt")).text()).toMatch(/^Sitemap: \S+\/sitemap\.xml$/m);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
-  expect(addresses).toContain("/login");
+  expect(addresses).toEqual(expect.arrayContaining(["/", "/en", "/login"]));
 
   for (const address of addresses) {
     await page.goto(`${address}?next=%2Fguests`);
     await expect(page.locator("head meta[name=robots]")).toHaveAttribute("content", "index, follow");
-    await expect(page.locator("head link[rel=canonical]")).toHaveAttribute("href", new RegExp(`${address}$`));
+    await expect(page.locator("head link[rel=canonical]")).toHaveAttribute("href", address === "/" ? /^https?:\/\/[^/]+\/?$/ : new RegExp(`${address}$`));
     await expect(page.locator("head meta[name=description]")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   }

@@ -7,7 +7,8 @@ export interface ExchangeRate {
   rate: number;
   /** The day it was published (YYYY-MM-DD); null for the fallback. */
   date: string | null;
-  source: "BNR" | "ECB" | "Fallback";
+  /** "Demo": made up, for the demo's invented wedding. */
+  source: "BNR" | "ECB" | "Fallback" | "Demo";
 }
 
 /** Used only when no published rate can be had. */

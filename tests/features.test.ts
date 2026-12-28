@@ -9,7 +9,7 @@ import path from "node:path";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { call as callRoute, cookieJar, signIn, TEST_USER, type Routes } from "./helpers";
-import { undoSummary } from "@/lib/audit";
+import { undoSummary } from "@/lib/domain/undo-summary";
 
 let routes: Record<string, Routes>;
 

@@ -1,0 +1,15 @@
+"use client";
+
+import { useLayoutEffect, type ReactNode } from "react";
+
+import { answerWith } from "@/lib/client/api";
+import { demoApi } from "@/lib/client/demo";
+
+import { PlannerShell } from "./PlannerShell";
+
+/** The planner over an invented wedding, for visitors. It lasts from page to page, until a reload. */
+export function DemoShell({ children }: { children: ReactNode }) {
+  // A layout effect: in place before any screen's own effects ask for their data.
+  useLayoutEffect(() => answerWith(demoApi()), []);
+  return <PlannerShell demo>{children}</PlannerShell>;
+}

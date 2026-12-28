@@ -38,15 +38,16 @@ interface SignInMethods {
 /** What each person sets for themselves, view-only accounts included, and the wedding's colours for those who can edit. */
 export function Settings() {
   const canEdit = useCanEdit();
-  const { isAdmin, isMaster, username, wedding } = usePlanner();
+  const { demo, isAdmin, isMaster, username, wedding } = usePlanner();
   const [methods, setMethods] = useState<SignInMethods | null>(null);
 
   useEffect(() => {
+    if (demo) return;
     api<SignInMethods>("/api/auth/google/link")
       .then(setMethods)
       // Without an answer the page still offers what everyone has: a password to change.
       .catch(() => {});
-  }, []);
+  }, [demo]);
 
   return (
     <section className="page-content" aria-labelledby="settings-title">
@@ -67,15 +68,19 @@ export function Settings() {
           {isAdmin && wedding && <WeddingStoragePanel />}
         </SettingsGroup>
       )}
-      <SettingsGroup id="account-settings" icon="accounts" title={t("Your account")} description={t("Yours, whichever wedding is open.")}>
+      <SettingsGroup id="account-settings" icon="accounts" title={demo ? t("This device") : t("Your account")} description={demo ? t("What you pick here is only yours.") : t("Yours, whichever wedding is open.")}>
         <Appearance />
-        {username !== null && <Username username={username} />}
-        {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
-        {methods && (methods.available || methods.linked) && (
-          <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
+        {!demo && (
+          <>
+            {username !== null && <Username username={username} />}
+            {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
+            {methods && (methods.available || methods.linked) && (
+              <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
+            )}
+            {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
+            <DeleteAccount />
+          </>
         )}
-        {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
-        <DeleteAccount />
       </SettingsGroup>
       {isMaster && (
         <SettingsGroup id="app-settings" icon="settings" title={t("The whole app")} description={t("Only the master account sees this.")}>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
@@ -17,6 +16,7 @@ import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { CostShare, NumberArt, TableFill, YesShare } from "./Look";
 import { MenuIcon } from "./MenuIcon";
 import { usePlanner } from "./PlannerContext";
+import { PlannerLink } from "./PlannerLink";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
@@ -107,7 +107,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
             <p className="eyebrow">{t("NEXT UP")}</p>
             <PanelTitle icon="event">{t("Coming up")}</PanelTitle>
           </div>
-          <Link href="/tasks">{t("All tasks")}</Link>
+          <PlannerLink href="/tasks">{t("All tasks")}</PlannerLink>
         </div>
         {upcoming.length ? (
           <ul className="upcoming-list">
@@ -115,20 +115,20 @@ function DashboardContent({ data }: { data: PlannerData }) {
               const overdue = item.due != null && daysUntil(item.due) < 0;
               return (
                 <li key={item.key}>
-                  <Link href={item.href}>
+                  <PlannerLink href={item.href}>
                     <span className={`upcoming-kind kind-${item.kind}`}>{item.kind === "task" ? t("To-do") : t("Payment")}</span>
                     <span className="upcoming-title">{item.title}</span>
                     <span className={`upcoming-due${overdue ? " is-overdue" : ""}`}>
                       {item.due ? `${formatDate(item.due)} · ${dueLabel(item.due)}` : t("No date")}
                     </span>
-                  </Link>
+                  </PlannerLink>
                 </li>
               );
             })}
           </ul>
         ) : (
           <p className="panel-empty">
-            {t("Nothing pending.")} <Link href="/tasks">{t("Add a task")}</Link> {t("or set payment due dates on your vendors.")}
+            {t("Nothing pending.")} <PlannerLink href="/tasks">{t("Add a task")}</PlannerLink> {t("or set payment due dates on your vendors.")}
           </p>
         )}
       </section>
@@ -140,7 +140,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
               <p className="eyebrow">{t("SEATING")}</p>
               <PanelTitle icon="plan">{t("Table plan")}</PanelTitle>
             </div>
-            <Link href="/seating">{t("Tables & seating")}</Link>
+            <PlannerLink href="/seating">{t("Tables & seating")}</PlannerLink>
           </div>
           {tables.length ? (
             <div className="seat-list">
@@ -175,7 +175,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
               <p className="eyebrow">{t("GUEST DETAILS")}</p>
               <PanelTitle icon="invitations">{t("RSVP summary")}</PanelTitle>
             </div>
-            <Link href="/guests">{t("View guests")}</Link>
+            <PlannerLink href="/guests">{t("View guests")}</PlannerLink>
           </div>
           <YesShare percent={yesShare} />
           <div className="mix-list">
@@ -218,7 +218,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
             <p className="eyebrow">{t("ALL VENUES INCLUDED")}</p>
             <PanelTitle icon="expenses">{t("Estimated expenses")}</PanelTitle>
           </div>
-          <Link href="/expenses">{t("Open report")}</Link>
+          <PlannerLink href="/expenses">{t("Open report")}</PlannerLink>
         </div>
         <div className="cost-overview-grid">
           <div className="cost-total">
@@ -243,12 +243,12 @@ function DashboardContent({ data }: { data: PlannerData }) {
 
       <div className="quick-links">
         <span>{t("Plan")}</span>
-        <Link href="/venues"><NavIcon name="venues" />{t("Venues")}</Link>
-        <Link href="/attires"><NavIcon name="attire" />{t("Attire")}</Link>
-        <Link href="/decorations"><NavIcon name="decor" />{t("Decor")}</Link>
-        <Link href="/entertainments"><NavIcon name="entertainment" />{t("Entertainment")}</Link>
-        <Link href="/photo-videos"><NavIcon name="photo" />{t("Photo + video")}</Link>
-        <Link href="/other-expenses"><NavIcon name="other" />{t("Other expenses")}</Link>
+        <PlannerLink href="/venues"><NavIcon name="venues" />{t("Venues")}</PlannerLink>
+        <PlannerLink href="/attires"><NavIcon name="attire" />{t("Attire")}</PlannerLink>
+        <PlannerLink href="/decorations"><NavIcon name="decor" />{t("Decor")}</PlannerLink>
+        <PlannerLink href="/entertainments"><NavIcon name="entertainment" />{t("Entertainment")}</PlannerLink>
+        <PlannerLink href="/photo-videos"><NavIcon name="photo" />{t("Photo + video")}</PlannerLink>
+        <PlannerLink href="/other-expenses"><NavIcon name="other" />{t("Other expenses")}</PlannerLink>
       </div>
     </>
   );
@@ -276,7 +276,7 @@ function PlacesPanel({ guests }: { guests: ApiRecord[] }) {
           <p className="eyebrow">{t("HEAD COUNT")}</p>
           <PanelTitle icon="pin">{t("Who comes where")}</PanelTitle>
         </div>
-        <Link href="/event">{t("The event")}</Link>
+        <PlannerLink href="/event">{t("The event")}</PlannerLink>
       </div>
       <div className="table-scroll">
         <table className="places-table">
@@ -398,7 +398,7 @@ function AddEmailNotice() {
   if (usePlanner().email !== null) return null;
   return (
     <p className="inline-notice add-email">
-      {t("Your account has no email yet. Add it, or link your Google account, so you don't end up with a second account.")} <Link href="/settings">{t("Open Settings")}</Link>
+      {t("Your account has no email yet. Add it, or link your Google account, so you don't end up with a second account.")} <PlannerLink href="/settings">{t("Open Settings")}</PlannerLink>
     </p>
   );
 }
@@ -414,7 +414,7 @@ export function Dashboard() {
           <PageTitle id="dashboard-title">{t("Dashboard")}</PageTitle>
           <p className="page-description">{t("A quick read on your guest list, seating, and estimated costs.")}</p>
         </div>
-        <Link className="button button-primary" href="/seating"><NavIcon name="seating" />{t("Tables & seating")}</Link>
+        <PlannerLink className="button button-primary" href="/seating"><NavIcon name="seating" />{t("Tables & seating")}</PlannerLink>
       </div>
       <AddEmailNotice />
       <div className="insight-content">

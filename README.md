@@ -30,6 +30,21 @@ Every page works on a phone and has a light and a dark theme.
 The interface is in Romanian by default, with an RO/EN switch in the sidebar, on
 the sign-in page and on RSVP links (remembered in a cookie).
 
+## Home page and demo
+
+Signed-out visitors get a public home page, in Romanian at `/` and in English at
+`/en`: what the app does, a guest's invitation that plays and can be answered, all
+the invitation drawings, and pictures of the app. Whoever is signed in goes from `/`
+to their wedding.
+
+`/demo` is the whole planner with an invented wedding, for trying it without an
+account. `src/lib/client/demo.ts` answers for the API in the visitor's browser, so
+nothing is sent or stored and a reload starts over. RSVP links, receipts, members and
+the CSV downloads need an account.
+
+`pnpm home:pictures` takes the pictures in `public/home` again, from the demo, with
+the app running (`E2E_CHROMIUM_PATH` picks another Chromium than Playwright's).
+
 ## What it does
 
 ### Dashboard
@@ -528,8 +543,9 @@ until then, the pages of such a preview that need the new tables show an error.
 
 ## Search engines and link previews
 
-Search engines may list the sign-in and sign-up pages (`/sitemap.xml`); everything
-else is behind sign-in. RSVP and invite links, the API and the privacy notice say
+Search engines may list the home page in Romanian (`/`) and English (`/en`), and the
+sign-in and sign-up pages (`/sitemap.xml`); everything else is behind sign-in or, like
+the demo, says `noindex`. RSVP and invite links, the API and the privacy notice say
 `noindex`. RSVP and invite links are left out of `/robots.txt` on purpose: a page
 that search engines may not open can't tell them to leave it out.
 

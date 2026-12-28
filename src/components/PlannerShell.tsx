@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 
@@ -11,11 +10,13 @@ import type { ReceiptAccess, UserRole } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
 
 import { CurrencySwitch } from "./CurrencySwitch";
+import { DemoExit, DemoNotice } from "./DemoNotice";
 import { IconLibrary, NavIcon } from "./Icons";
 import { QuickSwitches } from "./QuickSwitches";
 import { MenuDecor, PageDecor } from "./Look";
 import { PageIconContext } from "./PageTitle";
 import { PlannerProvider } from "./PlannerContext";
+import { DEMO, PlannerLink } from "./PlannerLink";
 import { ToastProvider } from "./Toast";
 
 interface NavItem {
@@ -90,8 +91,10 @@ interface Account {
   weddings: number;
 }
 
-export function PlannerShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+/** The frame around the planner's pages. The demo is the same planner, for a visitor without an account. */
+export function PlannerShell({ demo = false, children }: { demo?: boolean; children: ReactNode }) {
+  const address = usePathname();
+  const pathname = demo ? address.slice(DEMO.length) : address;
   const router = useRouter();
   const [navigation] = useState(buildNavigation);
   const [tabs] = useState(buildTabs);
@@ -161,19 +164,19 @@ export function PlannerShell({ children }: { children: ReactNode }) {
     .filter((group) => group.items.length);
 
   return (
-    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} isMaster={isMaster} receipts={user?.receipts ?? "none"} username={username} email={user?.email} wedding={wedding} reloadAccount={loadAccount}>
+    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} isMaster={isMaster} receipts={user?.receipts ?? "none"} username={username} email={user?.email} wedding={wedding} demo={demo} reloadAccount={loadAccount}>
       <ToastProvider>
         <IconLibrary />
-        <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
+        <div className={`app-shell${menuOpen ? " menu-open" : ""}${demo ? " is-demo" : ""}`}>
           <a className="skip-link" href="#main-content">{t("Skip to content")}</a>
           <header className="mobile-bar">
             <button className="menu-button" type="button" aria-label={t("Open menu")} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
               <NavIcon name="menu" />
             </button>
-            <Link className="brand" href="/dashboard" aria-label={t("Gather home")}>
+            <PlannerLink className="brand" href="/dashboard" aria-label={t("Gather home")}>
               <span className="brand-mark" aria-hidden="true">G</span>
               <span className="brand-name">gather<span>.</span></span>
-            </Link>
+            </PlannerLink>
             <span className="mobile-title">
               {current?.label}
               {wedding && user!.weddings > 1 && <small>{wedding.name}</small>}
@@ -182,25 +185,29 @@ export function PlannerShell({ children }: { children: ReactNode }) {
           <div className="nav-backdrop" aria-hidden="true" onClick={() => setMenuOpen(false)} />
 
           <aside className="sidebar" aria-label={t("Main navigation")}>
-            <Link className="brand" href="/dashboard" aria-label={t("Gather home")}>
+            <PlannerLink className="brand" href="/dashboard" aria-label={t("Gather home")}>
               <span className="brand-mark" aria-hidden="true">G</span>
               <span className="brand-name">gather<span>.</span></span>
-            </Link>
-            <Link
-              className={`wedding-link${current === weddings ? " active" : ""}`}
-              href={weddings.href}
-              aria-current={current === weddings ? "page" : undefined}
-              aria-label={wedding ? t("Weddings, now open: {name}", { name: wedding.name }) : t("Weddings")}
-            >
-              <NavIcon name="rings" />
-              <span>{wedding?.name ?? (noWedding ? t("Weddings") : "…")}</span>
-              <NavIcon name="switch" />
-            </Link>
+            </PlannerLink>
+            {demo ? (
+              <p className="wedding-link"><NavIcon name="rings" /><span>{wedding?.name ?? "…"}</span></p>
+            ) : (
+              <PlannerLink
+                className={`wedding-link${current === weddings ? " active" : ""}`}
+                href={weddings.href}
+                aria-current={current === weddings ? "page" : undefined}
+                aria-label={wedding ? t("Weddings, now open: {name}", { name: wedding.name }) : t("Weddings")}
+              >
+                <NavIcon name="rings" />
+                <span>{wedding?.name ?? (noWedding ? t("Weddings") : "…")}</span>
+                <NavIcon name="switch" />
+              </PlannerLink>
+            )}
             {isMaster && (
-              <Link className={`wedding-link accounts-link${current === accounts ? " active" : ""}`} href={accounts.href} aria-current={current === accounts ? "page" : undefined}>
+              <PlannerLink className={`wedding-link accounts-link${current === accounts ? " active" : ""}`} href={accounts.href} aria-current={current === accounts ? "page" : undefined}>
                 <NavIcon name={accounts.icon} />
                 <span>{accounts.label}</span>
-              </Link>
+              </PlannerLink>
             )}
             <nav className="primary-nav">
               {shownNavigation.map((group) => (
@@ -209,9 +216,9 @@ export function PlannerShell({ children }: { children: ReactNode }) {
                   {group.items.map((item) => {
                     const active = item === current;
                     return (
-                      <Link key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
+                      <PlannerLink key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
                         <NavIcon name={item.icon} /> {item.label}
-                      </Link>
+                      </PlannerLink>
                     );
                   })}
                 </div>
@@ -220,16 +227,18 @@ export function PlannerShell({ children }: { children: ReactNode }) {
             <QuickSwitches className="sidebar-switches">
               <CurrencySwitch />
             </QuickSwitches>
-            <div className="sidebar-user">
-              <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
-              <span className="user-name">
-                {username ?? "…"}
-                {isMaster ? <small className="user-role">{t("Master")}</small> : readOnly && !noWedding && <small className="user-role">{t("View only")}</small>}
-              </span>
-              <button className="sign-out" type="button" onClick={signOut}>
-                {t("Sign out")}
-              </button>
-            </div>
+            {demo ? <DemoExit /> : (
+              <div className="sidebar-user">
+                <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
+                <span className="user-name">
+                  {username ?? "…"}
+                  {isMaster ? <small className="user-role">{t("Master")}</small> : readOnly && !noWedding && <small className="user-role">{t("View only")}</small>}
+                </span>
+                <button className="sign-out" type="button" onClick={signOut}>
+                  {t("Sign out")}
+                </button>
+              </div>
+            )}
           </aside>
 
           <MenuDecor />
@@ -237,6 +246,7 @@ export function PlannerShell({ children }: { children: ReactNode }) {
           {/* The key replays the short fade-in on every page change. */}
           <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>
             <PageDecor />
+            {demo && <DemoNotice />}
             <PageIconContext value={current?.icon}>{children}</PageIconContext>
           </main>
 
@@ -246,10 +256,10 @@ export function PlannerShell({ children }: { children: ReactNode }) {
               {tabs.map((item) => {
                 const active = item.href === current?.href;
                 return (
-                  <Link key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
+                  <PlannerLink key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
                     <NavIcon name={item.icon} />
                     <span>{item.label}</span>
-                  </Link>
+                  </PlannerLink>
                 );
               })}
               <button type="button" className={menuOpen ? "active" : undefined} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>

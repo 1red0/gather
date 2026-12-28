@@ -188,15 +188,21 @@ describe("proxy", () => {
   });
 
   it("lets through public paths and visitors with a session cookie", () => {
-    for (const path of ["/login", "/privacy", "/api/auth/login", "/api/health"]) {
+    for (const path of ["/", "/en", "/demo", "/demo/guests", "/login", "/privacy", "/api/auth/login", "/api/health"]) {
       expect(proxy(request(path)).headers.get("x-middleware-next")).toBe("1");
     }
     expect(proxy(request("/guests", true)).headers.get("x-middleware-next")).toBe("1");
+    expect(proxy(request("/demonstration")).status).toBe(307);
+  });
+
+  it("takes signed-in visitors from the home page to their wedding", () => {
+    expect(proxy(request("/", true)).headers.get("location")).toBe("http://test.local/dashboard");
+    expect(proxy(request("/en", true)).headers.get("x-middleware-next")).toBe("1");
   });
 
   it("skips the browser tab icons, and what search engines and link previews read", () => {
     const matcher = new RegExp(`^${proxyConfig.matcher[0]}$`);
-    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/robots.txt", "/sitemap.xml", "/link-preview.jpg", "/link-preview-invitation.jpg"]) expect(matcher.test(path)).toBe(false);
+    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/robots.txt", "/sitemap.xml", "/link-preview.jpg", "/link-preview-en.jpg", "/home/guests-ro-light-wide.webp", "/link-preview-invitation.jpg"]) expect(matcher.test(path)).toBe(false);
     for (const path of ["/", "/guests", "/rsvp/abc", "/api/v1/guests"]) expect(matcher.test(path)).toBe(true);
   });
 });

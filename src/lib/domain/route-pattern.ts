@@ -8,8 +8,8 @@ export const ROUTE_HEADER = "x-gather-route";
  */
 const FIXED = new Set([
   "account", "accounts", "api", "attachments", "attires", "auth", "available", "by-exact-name", "by-menu-type", "by-name", "by-side",
-  "by-type", "callback", "ceremony-guests", "children", "complete", "confirm", "contact", "content", "dashboard", "decorations", "email",
-  "entertainments", "event", "exchange-rate", "expenses", "export", "features", "google", "guests", "health", "history",
+  "by-type", "callback", "ceremony-guests", "children", "complete", "confirm", "contact", "content", "dashboard", "decorations", "demo", "email",
+  "en", "entertainments", "event", "exchange-rate", "expenses", "export", "features", "google", "guests", "health", "history",
   "invitation", "invite", "invites", "leave", "lettering", "limit", "link", "login", "logout", "look", "material", "me", "members", "monitoring", "new-password", "occupancy", "open",
   "other-expenses", "overview", "owner", "palette", "partner", "password", "photo-videos", "privacy", "room", "rsvp", "rsvp-link",
   "seating", "settings", "sign-up", "storage", "tables", "tasks", "undo", "username", "v1", "venues", "weddings",

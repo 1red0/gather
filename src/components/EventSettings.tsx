@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
@@ -9,6 +8,7 @@ import { t, tServer } from "@/lib/i18n";
 import { CeremonyGuests } from "./CeremonyGuests";
 import { InvitationPlaces, PlaceIcon, type EventDetails, type InvitationPlace } from "./EventInfo";
 import { useCanEdit } from "./PlannerContext";
+import { PlannerLink } from "./PlannerLink";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
 import { PageTitle } from "./PageTitle";
@@ -229,7 +229,7 @@ export function EventSettings() {
                         </select>
                         {canEdit && options.length === 0 && (
                           <small className="field-hint">
-                            <Link href="/venues">{t("Add one on the Venues page, with this venue type.")}</Link>
+                            <PlannerLink href="/venues">{t("Add one on the Venues page, with this venue type.")}</PlannerLink>
                           </small>
                         )}
                       </label>
@@ -244,7 +244,7 @@ export function EventSettings() {
               {canEdit && (
                 <>
                   <small className="field-hint">
-                    {t("The address and map link come from the venue.")} <Link href="/venues">{t("Edit them on the Venues page.")}</Link>
+                    {t("The address and map link come from the venue.")} <PlannerLink href="/venues">{t("Edit them on the Venues page.")}</PlannerLink>
                   </small>
                   {error && <p className="form-error" role="alert">{error}</p>}
                   {/* Sticks to the bottom of the screen while there is something to save. */}
