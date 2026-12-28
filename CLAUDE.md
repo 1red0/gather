@@ -93,8 +93,7 @@ Workflows in `.github/workflows/`:
   `main`, Publish reports (GitHub Pages).
 - `pr-title.yml`: Conventional title, checked against the branch type.
 - `codeql.yml`: CodeQL code scanning on every PR, a required check like the
-  others; without JavaScript, TypeScript or HTML changes only the workflows
-  are scanned.
+  others.
 - `release.yml` (release-please) and `release-report.yml` (adds test reports
   to a release).
 
