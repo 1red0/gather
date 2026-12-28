@@ -64,7 +64,7 @@ async function upload(venue: number, extra: object = {}, bytes: Uint8Array = PDF
 }
 
 const addVenue = async (payments: object[] = []) =>
-  ok((await r()).venues, "POST", { body: { name: "Lake house", venue_type: "restaurant", payments } });
+  ok((await r()).venues, "POST", { body: { name: "Lake house", venue_type: "restaurant", price_menu_standard: 90, payments } });
 const PAYMENT = { paid_on: "2026-12-01", amount: 500, currency: "RON" };
 
 async function signInWith(access: ReceiptAccess, role: "editor" | "viewer" = "editor") {

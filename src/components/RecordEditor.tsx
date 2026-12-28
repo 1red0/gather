@@ -18,6 +18,7 @@ import {
 } from "@/lib/client/resources";
 import { tableTitle } from "@/lib/client/seating";
 import type { Attachment } from "@/lib/domain/attachments";
+import { hasPrice } from "@/lib/domain/price";
 import { t, tServer } from "@/lib/i18n";
 
 import { AttachmentList, useFileEditing } from "./Attachments";
@@ -206,6 +207,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
   const { currency: shownCurrency, formatMoney } = usePlanner();
   const editing = record !== null;
   const isGuests = config.key === "guests";
+  const paidTable = paidTableOf(config.key);
   const fields = editorFields(config, editing);
 
   const [values, setValues] = useState<Values>(() => initialValues(fields, record));
@@ -241,7 +243,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
   const { close, dismiss, dialogProps, askedToDiscard, keepEditing } = useModalDialog(dialogRef, () => dirty.current);
 
   const fileEditing = useFileEditing({
-    table: paidTableOf(config.key),
+    table: paidTable,
     itemId: record?.id ?? null,
     files,
     onChanged: onFilesChanged,
@@ -368,6 +370,8 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
 
   /** What this record is priced in, as picked in the form. */
   const currency = currencyOf(values);
+
+  const priced = paidTable !== null && hasPrice(paidTable, { ...values, fees: feePayload(fees) });
 
   // Church and City Hall venues list fees instead of menus and drinks.
   const isHidden = (field: FieldConfig) => {
@@ -545,7 +549,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
             ) : field.name === "rest_rate_on" ? (
               <RateEditor key="rest-rate" name="rest_rate_on" rate={restRate} onChange={setRestRate} label={field.label} hint={field.hint} canFollowItem />
             ) : field.name === "payments" ? (
-              <PaymentsEditor key="payments" files={fileEditing} payments={payments} onChange={setPayments} currency={currency} label={field.label} hint={field.hint} />
+              <PaymentsEditor key="payments" files={fileEditing} payments={payments} onChange={setPayments} currency={currency} priced={priced} label={field.label} hint={field.hint} />
             ) : isGuests && field.name === "children_count" ? (
               <div key="children" className="form-field is-wide">
                 <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={0} label={t("Children coming")} idPrefix="editor-children" />

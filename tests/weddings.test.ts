@@ -224,7 +224,7 @@ describe("deleting a wedding", () => {
     await ok(routes.guests, "POST", {
       body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.id, plus_one: true, partner: { name: "Dan", menu_type: "standard" } },
     });
-    const venue = await ok(routes.venues, "POST", { body: { name: "Lac", venue_type: "restaurant", payments: [{ paid_on: "2026-12-01", amount: 100, currency: "RON", note: null }] } });
+    const venue = await ok(routes.venues, "POST", { body: { name: "Lac", venue_type: "restaurant", price_menu_standard: 90, payments: [{ paid_on: "2026-12-01", amount: 100, currency: "RON", note: null }] } });
     await ok(routes.event, "PUT", {
       body: { event_date: "2099-09-11", event_time: null, venue_id: venue.id, church_venue_id: null, church_date: null, church_time: null, city_hall_venue_id: null, city_hall_date: null, city_hall_time: null },
     });

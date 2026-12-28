@@ -18,7 +18,8 @@ export const GET = routes.GET;
  * Add an entertainment service
  *
  * `payments` is the whole list: left out, the payments stay as they are; keep a payment's `id` to change it. The
- * server adds BNR's exchange rate of each day.
+ * server adds BNR's exchange rate of each day. New payments need
+ * the item to have a price above 0.
  *
  * @operationId createEntertainment
  * @tag Entertainment
