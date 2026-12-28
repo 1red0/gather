@@ -87,7 +87,8 @@ each family with their children and menus, and exports to PDF or CSV.
   can be unlinked later. The bride and groom are added as a pair.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
-  standard or vegetarian).
+  standard or vegetarian). A guest and their plus-one bring at most 10 together;
+  two guests with more between them can't be linked until the number is lowered.
 - **Gifts**: a couple gives one gift, recorded on the guest who brings the
   plus-one.
 - The list shows 25 guests at a time: the bride, the groom and the godparents

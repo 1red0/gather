@@ -49,8 +49,11 @@ export const MAX_INVITATION_MESSAGE = 160;
  * vegetarian menu. (Older answers with "standard" are read as "child".)
  */
 export const CHILD_MENU_TYPES = ["child", "vegetarian"] as const;
-/** Children one invitation may bring. */
+/** Children one invitation may bring: a guest and their plus-one together. */
 export const MAX_CHILDREN = 10;
+/** Why two guests who bring this many children between them can't be saved, or linked, as they are. */
+export const tooManyChildren = (total: number) =>
+  `That makes ${total} children, and a guest and their plus-one can bring at most ${MAX_CHILDREN} together. Lower the number of children first.`;
 
 /** Tables whose rows cost money and list their payments. */
 export const PAID_TABLES = ["venues", "attires", "decorations", "entertainments", "photo_videos", "other_expenses"] as const;

@@ -13516,7 +13516,7 @@
       "patch": {
         "operationId": "updateGuest",
         "summary": "Change a guest",
-        "description": "Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.",
+        "description": "Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.\nA guest and their plus-one bring at most 10 children together.",
         "tags": [
           "Guests"
         ],
@@ -13671,7 +13671,7 @@
       "patch": {
         "operationId": "setGuestPartner",
         "summary": "Give a guest a plus-one",
-        "description": "Either another guest (`partner_guest_id`) or someone new (`new_partner`).",
+        "description": "Either another guest (`partner_guest_id`) or someone new (`new_partner`).\nThe two bring at most 10 children together.",
         "tags": [
           "Guests"
         ],

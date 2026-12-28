@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 
 import { formatDate } from "@/lib/client/format";
 import { showPalette } from "@/lib/client/theme";
-import type { Palette } from "@/lib/domain/enums";
+import { MAX_CHILDREN, tooManyChildren, type Palette } from "@/lib/domain/enums";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
@@ -262,6 +262,11 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
     const ownMenus = Object.fromEntries(Object.entries(menus).filter(([id]) => who.includes(Number(id))));
     const body: Record<string, unknown> = { status: answer, coming: who, menus: ownMenus, ceremonies, message: message.trim() || null };
     body.children_menus = who.length > 0 && bringsChildren === "yes" ? childMenus : [];
+    if ((body.children_menus as ChildMenu[]).length > MAX_CHILDREN) {
+      // The numbers entered for each of the two, added up: they lower them, nobody is dropped for them.
+      setError(tServer(tooManyChildren(childMenus.length)));
+      return;
+    }
     if (invitation.plus_one_allowed) {
       // Only someone who comes alone brings a plus-one; with two coming there is none.
       body.plus_one = who.length === 1 && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;

@@ -66,6 +66,16 @@ describe("the demo's answers", () => {
     expect(en.tasks[0].title).not.toBe(ro.tasks[0].title);
   });
 
+  it("take at most 10 children for two linked guests together, as the app does", async () => {
+    const add = (name: string, children: number) => send("POST", "guests", { name, guest_type: "friend", guest_side: "bride", children_menus: Array(children).fill("child") });
+    const [ana, radu] = [await add("Ana Pop", 10), await add("Radu Mic", 10)];
+    const link = () => send("POST", `guests/${ana.id}/partner`, { partner_guest_id: radu.id });
+    await expect(link()).rejects.toThrow("That makes 20 children");
+    await send("PATCH", `guests/${radu.id}`, { children_menus: [] });
+    await link();
+    await expect(send("PATCH", `guests/${radu.id}`, { children_menus: ["child"] })).rejects.toThrow("That makes 11 children");
+  });
+
   it("never seat more people at a table than it has chairs", async () => {
     for (const table of await get("tables")) expect(table.occupied, table.name).toBeLessThanOrEqual(table.capacity);
   });
