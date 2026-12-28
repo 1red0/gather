@@ -539,9 +539,11 @@ addresses given to search engines, are in `src/lib/site.ts`; they use the projec
 production domain on Vercel, so a custom domain needs no change in the code.
 
 To see how the site does in Google, add its address in
-[Search Console](https://search.google.com/search-console) as a URL prefix, choose
-**HTML tag**, put the tag's `content` in `GOOGLE_SITE_VERIFICATION`, deploy to
-production, press **Verify**, then submit `sitemap.xml` under **Sitemaps**.
+[Search Console](https://search.google.com/search-console) as a URL prefix, press
+**Verify**, then submit `sitemap.xml` under **Sitemaps**. Google recognises the
+owner by `public/google614bde47884291b3.html`, which has to stay there. Another
+owner can choose **HTML tag** instead and put the tag's `content` in
+`GOOGLE_SITE_VERIFICATION` before the build.
 
 ## Monitoring
 
