@@ -180,10 +180,10 @@ function Control({ field, value, onChange, choices, disabled, emptyLabel, allowE
 }
 
 /** Fields for a new person (plus-one, partner): name, menu and phone. */
-function PersonFields({ values, onChange }: { values: Values; onChange: (name: string, value: string) => void }) {
+function PersonFields({ nameLabel = t("Full name"), values, onChange }: { nameLabel?: string; values: Values; onChange: (name: string, value: string) => void }) {
   return (
     <div className="partner-field-grid">
-      <Control field={{ name: "name", label: t("Full name"), required: true }} value={values.name ?? ""} onChange={(value) => onChange("name", String(value))} />
+      <Control field={{ name: "name", label: nameLabel, required: true }} value={values.name ?? ""} onChange={(value) => onChange("name", String(value))} />
       <Control
         field={{ name: "menu_type", label: t("Menu"), kind: "select", choices: choices("menu_type"), required: true }}
         value={values.menu_type ?? ""}
@@ -261,6 +261,17 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
     }
   }, []);
 
+  // One field can lock or fill in another (the bride and groom have no side):
+  // after every change, take the red mark off fields that no longer miss anything.
+  useEffect(() => {
+    dialogRef.current?.querySelectorAll(".is-invalid [aria-invalid]").forEach((field) => {
+      if (field.matches(":invalid")) return;
+      field.removeAttribute("aria-invalid");
+      const marked = field.closest(".is-invalid");
+      if (!marked?.querySelector("[aria-invalid]")) marked?.classList.remove("is-invalid");
+    });
+  });
+
   useEffect(() => {
     if (!isGuests) return;
     listAll("/api/v1/tables")
@@ -278,6 +289,9 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
   const sideChoices = choices("guest_side").filter(([value]) => (couple ? value === "none" : value !== "none"));
   const tableValue = special ? String(weddingPartyTable?.id ?? "") : String(values.table_id ?? "");
   const bringsPlusOne = !editing && isGuests && (couple || Boolean(values.plus_one));
+  // The bride and groom are added in one go: the form asks for both.
+  const addingCouple = !editing && couple;
+  const otherIsBride = guestType === "groom";
   // Only a single guest names a plus-one on their link (or one who already did).
   // A pair gives one gift, recorded on the guest who brings the plus-one.
   const giftHolder = isGuests && record && partner && !isCouple(record.guest_type) && record.partner_id == null ? partner : undefined;
@@ -323,6 +337,8 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
       ]);
     }
     if (field.name === "guest_side" && isGuests) return sideChoices;
+    // The bride and groom are only ever added together, so nobody on the list can become one of them alone.
+    if (field.name === "guest_type" && isGuests && editing && !isCouple(record.guest_type)) return field.choices?.filter(([value]) => !isCouple(value));
     if (field.name === "table_type") return tableTypeChoices;
     return undefined;
   }
@@ -340,6 +356,14 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
     if (isGuests && CEREMONY_FIELDS.has(field.name) && special) return true;
     if (isGuests && field.name === "gift_amount" && giftHolder) return "";
     return values[field.name] ?? "";
+  }
+
+  function fieldWithHint(field: FieldConfig): FieldConfig {
+    if (isGuests && field.name === "gift_amount") return { ...field, hint: [giftInEuros(), giftHint()].filter(Boolean).join(" ") || undefined };
+    if (addingCouple && field.name === "guest_type") {
+      return { ...field, hint: otherIsBride ? t("The bride is added together with the groom: fill in her details below.") : t("The groom is added together with the bride: fill in his details below.") };
+    }
+    return field.money ? { ...field, label: `${field.label} (${currency})` } : field;
   }
 
   /** Gifts are kept in RON: when the app shows euros, say so and what the amount comes to. */
@@ -562,7 +586,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
             <Control
               // Made anew when it stops being required, so it doesn't stay marked in red.
               key={`${field.name}${field.required ? " *" : ""}`}
-              field={isGuests && field.name === "gift_amount" ? { ...field, hint: [giftInEuros(), giftHint()].filter(Boolean).join(" ") || undefined } : field.money ? { ...field, label: `${field.label} (${currency})` } : field}
+              field={fieldWithHint(field)}
               value={effectiveValue(field)}
               onChange={(value) => setValue(field.name, value)}
               choices={choicesFor(field)}
@@ -578,10 +602,10 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
           {bringsPlusOne && (
             <section className="partner-details">
               <div className="partner-heading">
-                <h3>{t("Plus-one details")}</h3>
-                <p>{t("They will be added as a guest and seated with you.")}</p>
+                <h3>{!addingCouple ? t("Plus-one details") : otherIsBride ? t("Bride") : t("Groom")}</h3>
+                <p>{addingCouple ? t("The bride and groom are added together and sit at the wedding table.") : t("They will be added as a guest and seated with you.")}</p>
               </div>
-              <PersonFields values={plusOne} onChange={(name, value) => setPlusOne((current) => ({ ...current, [name]: value }))} />
+              <PersonFields nameLabel={!addingCouple ? undefined : otherIsBride ? t("Bride's name") : t("Groom's name")} values={plusOne} onChange={(name, value) => setPlusOne((current) => ({ ...current, [name]: value }))} />
             </section>
           )}
 

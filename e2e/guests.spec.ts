@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, expectDownload, expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 
 test("the couple adds a guest and sets their answer", async ({ page, request }, testInfo) => {
@@ -29,6 +29,34 @@ test("the couple adds a guest and sets their answer", async ({ page, request }, 
       return guests.find((guest) => guest.name === name)?.rsvp_status;
     })
     .toBe("yes");
+});
+
+test("a field that gets locked is no longer marked as missing", async ({ page }) => {
+  await page.goto("/guests");
+  await page.getByRole("button", { name: ro("Add guest") }).click();
+  const dialog = page.getByRole("dialog", { name: ro("Add guest") });
+  const save = dialog.getByRole("button", { name: ro("Save details") });
+  const side = dialog.getByLabel(ro("Side"));
+  const marked = (label: string) => dialog.locator(".is-invalid").filter({ hasText: ro(label) });
+
+  await save.click();
+  await expect(marked("Side")).toHaveCount(1);
+  await expect(side).toHaveAttribute("aria-invalid", "true");
+
+  // Godparents still have to be on a side; the bride and groom have none, so theirs is locked.
+  await dialog.getByLabel(ro("Guest type")).selectOption("godparent");
+  await expect(side).toBeEnabled();
+  await expect(marked("Side")).toHaveCount(1);
+  await dialog.getByLabel(ro("Guest type")).selectOption("bride");
+  await expect(side).toBeDisabled();
+  await expect(marked("Side")).toHaveCount(0);
+  await expect(side).not.toHaveAttribute("aria-invalid");
+
+  // Saving again marks only what is still missing (the names of both the bride and the groom).
+  await save.click();
+  await expect(marked("Full name")).toHaveCount(1);
+  await expect(marked("Groom's name")).toHaveCount(1);
+  await expect(marked("Side")).toHaveCount(0);
 });
 
 test("the guest list shows the mock guests", async ({ page }) => {
@@ -104,6 +132,50 @@ test("the couple adds a guest with a plus-one through the form", async ({ page, 
   expect(guest).toMatchObject({ guest_type: "family", attends_church: true, plus_one: true });
   // The plus-one follows the guest to the church.
   expect(guests.find((g) => g.id === guest.partner_id)).toMatchObject({ name: partner, menu_type: "vegetarian", attends_church: true });
+});
+
+for (const { type, other } of [{ type: "bride", other: "Groom" }, { type: "groom", other: "Bride" }]) {
+  test(`adding a ${type} asks for the ${other.toLowerCase()} too`, async ({ page }) => {
+    // The mock wedding has its couple already, so the server's answer is made up here.
+    const sent: unknown[] = [];
+    await page.route("**/api/v1/guests", (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      sent.push(route.request().postDataJSON());
+      return route.fulfill({ json: { id: 1 } });
+    });
+    await page.goto("/guests");
+    const dialog = page.getByRole("dialog", { name: ro("Add guest") });
+    await openDialog(page.getByRole("button", { name: ro("Add guest") }), dialog);
+    await dialog.getByLabel(ro("Full name")).fill("Prima Test");
+    await dialog.getByLabel(ro("Guest type")).selectOption(type);
+    await dialog.getByRole("radiogroup", { name: ro("Menu") }).first().getByLabel(ro("Standard")).check();
+
+    const partner = dialog.locator(".partner-details");
+    await expect(partner.getByRole("heading", { name: ro(other), exact: true })).toBeVisible();
+    const name = partner.getByLabel(ro(`${other}'s name`));
+    await dialog.getByRole("button", { name: ro("Save details") }).click();
+    await expect(dialog.getByRole("alert")).toHaveText(ro("Fill in the fields marked in red."));
+    await expect(name).toHaveAttribute("aria-invalid", "true");
+    await expectNoHorizontalScroll(page);
+    expect(sent).toEqual([]);
+
+    await name.fill("A Doua Test");
+    await partner.getByRole("radiogroup", { name: ro("Menu") }).getByLabel(ro("Vegetarian")).check();
+    await dialog.getByRole("button", { name: ro("Save details") }).click();
+    await expect(dialog).toBeHidden();
+    expect(sent).toMatchObject([{ name: "Prima Test", guest_type: type, guest_side: "none", plus_one: true, partner: { name: "A Doua Test", menu_type: "vegetarian" } }]);
+  });
+}
+
+test("a guest on the list can't be made a bride or groom alone", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Sorin");
+  await addGuest(request, name);
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const dialog = page.getByRole("dialog");
+  await openDialog(page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: ro("Edit") }), dialog);
+  const type = dialog.getByLabel(ro("Guest type"));
+  await expect(type.locator("option:enabled")).toHaveText([ro("Family"), ro("Friend"), ro("Godparent")]);
 });
 
 test("the couple renames a guest and then deletes them", async ({ page, request }, testInfo) => {
