@@ -2,7 +2,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 
 import { resource, type FieldConfig, type ResourceKey } from "../src/lib/client/resources";
 import { setCurrentLang } from "../src/lib/i18n";
-import { expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 
 // The labels the screens show, in Romanian (the default language).
 setCurrentLang("ro");
@@ -164,10 +164,7 @@ test("an item keeps the exchange rate of a chosen day, and the rest can follow t
   await page.goto("/photo-videos");
   const phrases = resource("photo-videos").phrases;
   const add = page.getByRole("dialog", { name: phrases.add });
-  await expect(async () => {
-    await page.getByRole("button", { name: phrases.add }).click({ timeout: 1000 });
-    await expect(add).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await openDialog(page.getByRole("button", { name: phrases.add }), add);
   await fillForm(add, "photo-videos", marker);
   // No price: other tests convert the shared budget's total at one rate.
   await add.getByLabel(`${ro("Price")} (RON)`).fill("");
@@ -194,11 +191,7 @@ test("an item in EUR takes payments one by one, and keeps them when edited", asy
   const marker = uniqueName(testInfo, "Plati");
   await page.goto("/other-expenses");
   const add = page.getByRole("dialog", { name: resource("other-expenses").phrases.add });
-  // Tapped before hydration, the button does nothing yet: tap until the form opens.
-  await expect(async () => {
-    await page.getByRole("button", { name: resource("other-expenses").phrases.add }).click({ timeout: 1000 });
-    await expect(add).toBeVisible({ timeout: 1000 });
-  }).toPass();
+  await openDialog(page.getByRole("button", { name: resource("other-expenses").phrases.add }), add);
   await add.getByLabel(new RegExp(`^${ro("Details")}`)).fill(marker);
   await add.getByLabel(new RegExp(`^${ro("Currency")} \\*`)).selectOption("EUR");
   // The price is asked in the item's own currency.

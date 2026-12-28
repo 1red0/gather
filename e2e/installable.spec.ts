@@ -48,7 +48,7 @@ test("in the iPhone's Home Screen app a list goes to the share sheet, and the ap
   await page.goto("/seating");
   const open = page.getByRole("button", { name: ro("Open or share") });
   await expect(async () => {
-    await page.getByRole("link", { name: ro("Download CSV") }).click();
+    if (!(await open.isVisible())) await page.getByRole("link", { name: ro("Download CSV") }).click({ timeout: 1000 });
     await expect(open).toBeVisible({ timeout: 3000 });
   }).toPass();
   await open.click();
