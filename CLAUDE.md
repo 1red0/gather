@@ -85,11 +85,12 @@ assuming it passes. For changes only under `.github/`, see "CI" below.
 
 Workflows in `.github/workflows/`:
 
-- `ci.yml`: Scope (skips the rest for `quiet/` and release PRs), Lint,
-  typecheck, build; Tests (SQLite); Tests (PostgreSQL); SonarQube (quality
-  gate, coverage from the SQLite run; skipped on Dependabot's PRs);
-  End-to-end tests (Playwright); on `main`, Publish reports (GitHub Pages),
-  which is not a required check.
+- `ci.yml`: Scope (skips the rest for `quiet/` and release PRs, and for a
+  merge whose exact code its PR already tested), Lint, typecheck, build;
+  Tests (SQLite); Tests (PostgreSQL); SonarQube (quality gate, coverage from
+  the SQLite run; skipped on Dependabot's PRs); End-to-end tests
+  (Playwright). Not required checks: on PRs, Mark the code as tested; on
+  `main`, Publish reports (GitHub Pages).
 - `pr-title.yml`: Conventional title, checked against the branch type.
 - `codeql.yml`: CodeQL code scanning on every PR, a required check like the
   others.

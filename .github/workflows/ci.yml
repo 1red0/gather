@@ -22,12 +22,18 @@ jobs:
   # Release PRs (release-please--*) are skipped the same way: they only change
   # the version and CHANGELOG.md, so their code is main's, which CI already
   # tested. CI still runs when a release PR is merged: the Release report
-  # workflow reads that run's test reports, and SonarQube analyses main there.
+  # workflow reads that run's test reports, SonarQube analyses main there and
+  # the report site is published.
+  #
+  # Any other merge into main is skipped when its files are exactly the ones
+  # its PR's CI run tested (the "tested" job below leaves a marker for them).
+  # If main had moved on since that run, the mix is new and everything runs.
   scope:
     name: Scope
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read # the markers of tested code
       pull-requests: read # the PR's files, and the PR a pushed commit came from
     outputs:
       quiet: ${{ steps.scope.outputs.quiet }}
@@ -38,6 +44,7 @@ jobs:
       HEAD_REF: ${{ github.head_ref }}
       PR: ${{ github.event.pull_request.number }}
       SHA: ${{ github.sha }}
+      RUNS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs
     steps:
       - id: scope
         run: |
@@ -55,6 +62,23 @@ jobs:
             echo "Release PR ($branch): only the version and changelog change, skipping checks and tests."
             echo "quiet=true" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+
+          if [[ "$EVENT" == push && "$branch" != quiet/* && "$branch" != release-please--* ]]; then
+            # The CI run that tested these files, if any (never a fork's). When
+            # the lookup fails, the tests run.
+            tested=$(
+              tree=$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha) &&
+              gh api "repos/$REPO/actions/artifacts?name=tested-$tree" --jq '
+                [.artifacts[] | select(.expired | not) | .workflow_run
+                 | select(.head_repository_id == .repository_id)][0].id // ""'
+            ) || tested=""
+            if [[ -n "$tested" ]]; then
+              echo "The PR's CI run tested exactly this code, skipping checks and tests: $RUNS_URL/$tested" \
+                | tee -a "$GITHUB_STEP_SUMMARY"
+              echo "quiet=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
           fi
 
           if [[ "$branch" != quiet/* ]]; then
@@ -185,7 +209,8 @@ jobs:
           node-version: 26
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm test
+      # Coverage is measured, and its minimum checked, in the SQLite run.
+      - run: pnpm test --coverage.enabled=false
       - name: Upload test report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -322,10 +347,44 @@ jobs:
           echo "::error::The end-to-end test shards finished with: $RESULT"
           exit 1
 
+  # Marks a PR's code as tested once everything above passed, for the Scope job
+  # of its merge: an artifact named after the Git tree (the id of the exact
+  # contents of all files) of what this run checked out, the PR merged into main.
+  # SonarQube is skipped on Dependabot's PRs.
+  tested:
+    name: Mark the code as tested
+    needs: [check, test-sqlite, test-postgres, sonarqube, e2e]
+    if: >-
+      ${{ !cancelled() && github.event_name == 'pull_request'
+      && needs.check.result == 'success'
+      && needs.test-sqlite.result == 'success'
+      && needs.test-postgres.result == 'success'
+      && needs.e2e.result == 'success'
+      && (needs.sonarqube.result == 'success' || needs.sonarqube.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - id: tree
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          tree=$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha)
+          echo "$tree" > tree.txt
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tested-${{ steps.tree.outputs.tree }}
+          path: tree.txt
+          overwrite: true # when the run is started again
+          retention-days: 90
+
   # Publishes main's latest reports, failed runs included, as a public site on
-  # GitHub Pages. The tests use only made-up data. quiet/ merges run no tests,
-  # so they leave the site as it is. Needs Settings -> Pages -> Source set to
-  # "GitHub Actions"; until then this job only says so.
+  # GitHub Pages. The tests use only made-up data. Merges that run no
+  # tests (see Scope) leave the site as it is. Needs Settings -> Pages ->
+  # Source set to "GitHub Actions"; until then this job only says so.
   pages:
     name: Publish reports (GitHub Pages)
     needs: [scope, test-sqlite, test-postgres, e2e]
