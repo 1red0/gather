@@ -3,6 +3,7 @@ import path from "node:path";
 import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 import { resource } from "../src/lib/client/resources";
+import { PRICE_NEEDED } from "../src/lib/domain/price";
 import { setCurrentLang } from "../src/lib/i18n";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 
@@ -38,13 +39,19 @@ test("receipts: added with a new expense and its payment", async ({ page }, test
   const add = page.getByRole("dialog", { name: phrases.add });
   await openDialog(page.getByRole("button", { name: phrases.add }), add);
   await add.getByLabel(new RegExp(`^${ro("Details")}`)).fill(marker);
+  // Payments wait for a price.
+  const addPayment = add.getByRole("button", { name: ro("Add payment") });
+  await expect(addPayment).toBeDisabled();
+  await expect(add.getByText(ro(PRICE_NEEDED))).toBeVisible();
+  await add.getByLabel(`${ro("Price")} (RON)`).fill("300");
+  await expect(add.getByText(ro(PRICE_NEEDED))).toBeHidden();
 
   // Files of something not saved yet wait for Save. The second payment is
   // older, so the saved list shows it first: its receipt must stay with it.
   await picker(files(add)).setInputFiles(pdf("contract.pdf"));
   await expect(files(add).getByText(ro("Added when you save"))).toBeVisible();
   for (const n of [1, 2]) {
-    await add.getByRole("button", { name: ro("Add payment") }).click();
+    await addPayment.click();
     await add.getByLabel(ro("Payment {n}: amount", { n })).fill(String(n * 100));
   }
   await add.getByLabel(ro("Payment {n}: date", { n: 2 })).fill("2026-11-02");

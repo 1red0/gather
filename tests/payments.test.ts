@@ -16,6 +16,7 @@ import { buildExpenseReport, buildPaymentReport, paymentLinesFor, type PlannerDa
 import { shouldAutoMigrate } from "@/lib/db";
 import { todayInRomania } from "@/lib/domain/dates";
 import type { Currency } from "@/lib/domain/currency";
+import { hasPrice, PRICE_NEEDED } from "@/lib/domain/price";
 import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
@@ -77,6 +78,39 @@ describe("payments on an item", () => {
     // The good payment of a refused list isn't kept either.
     expect((await edit(dress.id, { payments: [payment, { ...payment, id: 999_999 }] })).status).toBe(409);
     expect((await read(dress.id)).payments).toEqual([]);
+  });
+
+  it("can't be added while there is no price, but saved ones can still be corrected or removed", async () => {
+    const payment = { paid_on: "2026-12-01", amount: 10, currency: "RON", note: null };
+    const refused = await call("attires", "POST", { body: { attire_type: "bride", price: 0, payments: [payment] } });
+    expect(refused).toMatchObject({ status: 422, body: { detail: PRICE_NEEDED } });
+    const dress = await add({});
+    expect((await edit(dress.id, { payments: [payment] })).status).toBe(422);
+    // The price may come in the same save.
+    const paid = (await edit(dress.id, { price: 50, payments: [payment] })).body;
+    expect(paid.payments).toHaveLength(1);
+
+    const [{ id }] = paid.payments;
+    expect((await edit(dress.id, { price: 0, payments: [{ ...payment, id }, payment] })).status).toBe(422);
+    expect((await edit(dress.id, { price: 0, payments: [{ ...payment, id, amount: 5 }] })).body).toMatchObject({ price: 0, payments: [{ amount: 5 }] });
+    expect((await edit(dress.id, { payments: [] })).body.payments).toEqual([]);
+  });
+
+  it("need a price that counts for the kind of item", () => {
+    expect(hasPrice("attires", { price: "0" })).toBe(false);
+    expect(hasPrice("attires", { price: "12.5" })).toBe(true);
+    expect(hasPrice("decorations", { price: 20, quantity: 0 })).toBe(false);
+    expect(hasPrice("decorations", { price: 20, quantity: null })).toBe(true);
+    // A restaurant is priced per guest, so a deposit can be paid before anyone has replied.
+    expect(hasPrice("venues", { venue_type: "restaurant", price_menu_standard: 0, price_drinks: 40 })).toBe(true);
+    expect(hasPrice("venues", { venue_type: "restaurant", fees: [{ name: "Slujba", amount: 100 }] })).toBe(false);
+    // The final drinks bill counts only when the price per person is an estimate.
+    expect(hasPrice("venues", { price_drinks_total: 900, drinks_price_mode: "average_per_person" })).toBe(true);
+    expect(hasPrice("venues", { price_drinks_total: 900, drinks_price_mode: "fixed_per_person" })).toBe(false);
+    // A church or City Hall costs its fees, as sent or as stored.
+    expect(hasPrice("venues", { venue_type: "church", price_menu_standard: 90, fees: [] })).toBe(false);
+    expect(hasPrice("venues", { venue_type: "church", fees: [{ name: "Slujba", amount: 0 }] })).toBe(false);
+    expect(hasPrice("venues", { venue_type: "city_hall", fees: JSON.stringify([{ name: "Taxa", amount: 100 }]) })).toBe(true);
   });
 
   it("come back with Undo, after an edit and after the item was deleted", async () => {
