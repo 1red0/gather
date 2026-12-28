@@ -184,7 +184,9 @@ Each venue, vendor and expense has its own currency, RON or EUR: the one it
 must be paid in. Payments are entered one by one with their date, amount and
 currency, and each counts at the BNR rate of its day. What is left to pay is
 therefore fixed in the item's currency: 500 EUR with half paid in RON leaves
-250 EUR, whatever the rate does afterwards. Totals over both currencies use
+250 EUR, whatever the rate does afterwards. A payment can be added
+only once there is a price above 0: any menu or drinks price for a restaurant, a
+fee for a church or City Hall. Totals over both currencies use
 today's rate, unless the item has one of its own: it can be converted at the
 BNR rate of a chosen day, such as the day the contract was signed. What is left
 to pay follows the item's rate, or can be given today's or another day's. What

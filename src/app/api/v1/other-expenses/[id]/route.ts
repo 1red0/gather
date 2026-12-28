@@ -19,7 +19,8 @@ export const GET = routes.GET;
  * Change an expense
  *
  * Fields left out stay as they are. `payments` is the whole list: left out, the payments stay as they are; keep a
- * payment's `id` to change it. The server adds BNR's exchange rate of each day. An expense in the category `other`
+ * payment's `id` to change it. The server adds BNR's exchange rate of each day. New payments need
+ * the item to have a price above 0. An expense in the category `other`
  * needs a `name` (its details).
  *
  * @operationId updateOtherExpense
