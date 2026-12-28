@@ -73,7 +73,7 @@ test("weddings: a member makes their own, switches between the two and deletes i
 test("downloads: the CSV and PDF buttons stay off until there is something to download", async ({ page, browser }, testInfo) => {
   const { id, context: theirs } = await joinWedding(browser, testInfo, page.request, `e2e-gol-${testInfo.project.name}-${testInfo.retry}`);
   const name = uniqueName(testInfo, "Nunta");
-  // Making it opens it: a wedding with nothing in it yet.
+  // Making it opens it: a wedding with nothing in it yet but its empty wedding party table.
   const made = await theirs.request.post("/api/v1/weddings", { data: { name } });
   expect(made.ok(), await made.text()).toBeTruthy();
   const other = await theirs.newPage();
@@ -88,12 +88,15 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   await other.goto("/expenses");
   await expect(off("Export PDF")).toBeDisabled();
 
-  // The first guest turns on the guest list, and nothing else.
+  // The first guest turns on the guest list and the seating PDF, which lists who has no seat, but nothing else.
   await addGuest(theirs.request, uniqueName(testInfo, "Ana"));
   await other.goto("/guests");
   await expect(other.getByRole("link", { name: ro("Download CSV") })).toBeVisible();
   await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
   await other.goto("/seating");
+  await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
+  await expect(off("Download CSV")).toBeDisabled();
+  await other.goto("/dashboard");
   await expect(off("Export PDF")).toBeDisabled();
 
   await theirs.close();

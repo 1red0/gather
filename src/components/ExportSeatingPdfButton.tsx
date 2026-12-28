@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { api, type ApiRecord } from "@/lib/client/api";
+import { hasSeatingPlan } from "@/lib/client/downloads";
 import { todayIso } from "@/lib/client/format";
 import type { RoomPlanData } from "@/lib/client/room-plan";
 import { t } from "@/lib/i18n";
@@ -16,7 +17,7 @@ import { useToast } from "./Toast";
 export function ExportSeatingPdfButton({ tables, guests }: { tables: ApiRecord[] | null; guests: ApiRecord[] }) {
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
-  const hasData = tables && tables.length > 0;
+  const hasData = tables && hasSeatingPlan(tables, guests);
 
   const exportPdf = async () => {
     if (!tables) return;

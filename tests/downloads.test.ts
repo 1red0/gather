@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
-import { hasBudget, hasGuestsToList, hasSeatedGuests } from "@/lib/client/downloads";
+import { hasBudget, hasGuestsToList, hasSeatedGuests, hasSeatingPlan } from "@/lib/client/downloads";
 import type { PlannerData } from "@/lib/client/expenses";
 
 const guest = (fields: Record<string, unknown> = {}) => ({ id: 1, name: "Ana Pop", rsvp_status: "pending", table_id: null, ...fields }) as ApiRecord;
@@ -25,6 +25,18 @@ describe("the seating CSV", () => {
     expect(hasSeatedGuests(tables, [guest()])).toBe(false);
     expect(hasSeatedGuests(tables, [guest({ table_id: 7, rsvp_status: "no" })])).toBe(false);
     expect(hasSeatedGuests(tables, [guest({ table_id: 7 })])).toBe(true);
+  });
+});
+
+describe("the seating PDF", () => {
+  const party = { id: 7, table_type: "wedding_party" } as ApiRecord;
+
+  it("needs more than the empty table every wedding starts with", () => {
+    expect(hasSeatingPlan([], [guest()])).toBe(false);
+    expect(hasSeatingPlan([party], [])).toBe(false);
+    expect(hasSeatingPlan([party], [guest({ rsvp_status: "no" })])).toBe(false);
+    expect(hasSeatingPlan([party], [guest()])).toBe(true);
+    expect(hasSeatingPlan([party, { id: 8 } as ApiRecord], [])).toBe(true);
   });
 });
 
