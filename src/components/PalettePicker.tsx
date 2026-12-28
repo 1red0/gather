@@ -4,13 +4,16 @@ import { useSyncExternalStore } from "react";
 
 import { onThemeChoice, shownPalette } from "@/lib/client/theme";
 import { PALETTES, type Palette } from "@/lib/domain/enums";
-import { t } from "@/lib/i18n";
+import { translator } from "@/lib/i18n";
 import { paletteColors } from "@/lib/palette";
+
+import { useLanguage } from "./Language";
 
 const NAMES: Record<Palette, string> = { green: "Green", blue: "Blue", red: "Red", orange: "Orange" };
 
 /** One swatch per palette, in its own light colours whatever the page shows now. */
 export function PalettePicker({ labelledBy, onPick }: { labelledBy: string; onPick: (palette: Palette) => void }) {
+  const t = translator(useLanguage().lang);
   const chosen = useSyncExternalStore(onThemeChoice, shownPalette, () => null);
   return (
     <div className="palette-picker" role="radiogroup" aria-labelledby={labelledBy}>

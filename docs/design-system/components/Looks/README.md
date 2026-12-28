@@ -1,6 +1,6 @@
 # Looks
 
-What decorates the app: plants, vines and hearts. The couple picks one in Settings, under "Decorul aplicației"; it is saved on the wedding, applies at once for everyone and can be undone. `data-look` on `<html>` holds it. The guests' invitation has its own drawing and doesn't follow it.
+What decorates the app: plants, vines and hearts. The couple picks one in Settings, under "Decorul aplicației"; it is saved on the wedding, applies at once for everyone and can be undone. `data-look` on `<html>` holds it. The guests' invitation has its own drawing and doesn't follow it. Visitors can try the looks, the letterings and the materials on the public home page (see Home).
 
 | Look | Pages | Numbers | Sign-in | Empty page |
 | --- | --- | --- | --- | --- |

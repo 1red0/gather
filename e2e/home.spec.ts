@@ -28,6 +28,45 @@ test("a visitor answers an invitation on the home page, in Romanian and in Engli
   }
 });
 
+test("what a visitor picks changes the page, its pictures and the demo", async ({ page }) => {
+  const t = translator("en");
+  const html = page.locator("html");
+  await page.goto("/en");
+  const pick = (group: string, name: string) => expect(async () => {
+    const choice = page.getByRole("radiogroup", { name: t(group) }).getByRole("radio", { name: t(name) });
+    await choice.click({ timeout: 2000 });
+    await expect(choice).toBeChecked({ timeout: 1000 });
+  }).toPass();
+  await pick("Light or dark", "Dark");
+  await pick("Wedding colours", "Blue");
+  // Each look brings its own decorations.
+  await expect(page.locator(".home-invitation .decor-vine .card-top")).toBeVisible();
+  await pick("The app's look", "Save the Date");
+  await expect(page.locator(".home-invitation .decor-flowers .card-corner").first()).toBeVisible();
+  await expect(page.locator(".home-invitation .decor-vine")).toHaveCount(0);
+  await pick("The app's lettering", "Calligraphic titles");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /Gather Script/);
+  await pick("The app's material", "Watercolour");
+  await expectNoHorizontalScroll(page);
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-palette", "blue");
+
+  const picture = page.locator(".home-screen.is-dark img").first();
+  await picture.scrollIntoViewIfNeeded();
+  // The picture for these colours is there and loads.
+  await expect.poll(() => picture.evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0 && image.currentSrc)).toMatch(/guests-en-blue-dark-(wide|phone)\.webp$/);
+
+  await page.getByRole("link", { name: t("Try the demo") }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: t("Dashboard") })).toBeVisible();
+  // The demo's answers are in by now, and none of them puts the usual look back.
+  await expect(page.getByText("Ana & Mihai (demo)").first()).toBeAttached();
+  await expect(html).toHaveAttribute("data-palette", "blue");
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-look", "save-the-date");
+  await expect(html).toHaveAttribute("data-lettering", "script");
+  await expect(html).toHaveAttribute("data-material", "watercolour");
+});
+
 test("the page's language follows the visitor into the demo", async ({ page }) => {
   const t = translator("en");
   await page.goto("/");

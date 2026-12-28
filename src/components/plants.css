@@ -143,12 +143,12 @@
 .look-preview.material-watercolour { position: relative; isolation: isolate; overflow: hidden; background: var(--painted), var(--paper); }
 .look-preview.material-watercolour::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf)); mask: url("./material-art/wash.webp") center / 100% 100%; }
 @media screen {
-  :root[data-material="watercolour"] :is(.app-shell, .login-page) { position: relative; z-index: 0; }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page) { position: relative; z-index: 0; }
   :root[data-material="watercolour"] .login-page { background: var(--paper); }
-  :root[data-material="watercolour"] :is(.app-shell, .login-page)::before, :root[data-material="watercolour"] :is(.app-shell, .login-page)::after { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; }
-  :root[data-material="watercolour"] :is(.app-shell, .login-page)::before { background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf)); mask: url("./material-art/wash.webp") center / 100% 100%; opacity: .5; }
-  :root[data-material="watercolour"] :is(.app-shell, .login-page)::after { background: var(--grain-art) 0 0 / 200px; }
-  :root[data-material="watercolour"] :is(.metric-card, .insight-panel:not(.expense-total-panel), .seat-table, .list-frame, .unseated-panel, .wedding-card, .room-plan, .history-list, .login-card) { background: var(--painted), var(--surface); }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::before, :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::after { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::before { background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf)); mask: url("./material-art/wash.webp") center / 100% 100%; opacity: .5; }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::after { background: var(--grain-art) 0 0 / 200px; }
+  :root[data-material="watercolour"] :is(.metric-card, .insight-panel:not(.expense-total-panel), .seat-table, .list-frame, .unseated-panel, .wedding-card, .room-plan, .history-list, .login-card, .home-box) { background: var(--painted), var(--surface); }
 }
 
 /*

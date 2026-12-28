@@ -5,9 +5,10 @@ import { useSyncExternalStore, type ReactNode } from "react";
 import { LOOK_NAMES } from "@/lib/client/look-names";
 import { onThemeChoice, shownLook } from "@/lib/client/theme";
 import { LOOKS, type Look } from "@/lib/domain/enums";
-import { t } from "@/lib/i18n";
+import { translator } from "@/lib/i18n";
 
 import { EmptyLeaves } from "./HeartLeaves";
+import { useLanguage } from "./Language";
 import { AnswerWreath, EmptyFlowers, EmptySprig, SeatStem } from "./Plants";
 
 /** A small piece of each look, drawn with its own parts. */
@@ -22,6 +23,7 @@ const PREVIEWS: Record<Look, ReactNode> = {
 
 /** One picture per look, whatever the page shows now. */
 export function LookPicker({ labelledBy, onPick }: { labelledBy: string; onPick: (look: Look) => void }) {
+  const t = translator(useLanguage().lang);
   const chosen = useSyncExternalStore(onThemeChoice, shownLook, () => null);
   return (
     <div className="look-picker" role="radiogroup" aria-labelledby={labelledBy}>

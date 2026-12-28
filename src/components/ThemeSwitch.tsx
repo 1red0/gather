@@ -3,7 +3,9 @@
 import { useSyncExternalStore, type ReactNode } from "react";
 
 import { onThemeChoice, saveThemeChoice, THEME_CHOICES, themeChoice, type ThemeChoice } from "@/lib/client/theme";
-import { t } from "@/lib/i18n";
+import { translator } from "@/lib/i18n";
+
+import { useLanguage } from "./Language";
 
 const NAMES: Record<ThemeChoice, string> = { system: "System", light: "Light", dark: "Dark" };
 
@@ -28,8 +30,12 @@ function useThemeChoice() {
   return useSyncExternalStore(onThemeChoice, () => themeChoice(document.cookie), () => null);
 }
 
+/** In the language of the page around it: the home page is written on the server in both. */
+const useT = () => translator(useLanguage().lang);
+
 /** System / Light / Dark, applied at once and remembered in this browser. */
 export function ThemeSwitch({ labelledBy }: { labelledBy: string }) {
+  const t = useT();
   const chosen = useThemeChoice();
   return (
     <div className="segmented theme-switch" role="radiogroup" aria-labelledby={labelledBy}>
@@ -44,6 +50,7 @@ export function ThemeSwitch({ labelledBy }: { labelledBy: string }) {
 
 /** The same choice as icons, a pill that sits beside the RO / EN switch. */
 export function ThemeIconSwitch() {
+  const t = useT();
   const chosen = useThemeChoice();
   return (
     <div className="lang-switch" role="radiogroup" aria-label={t("Appearance")}>

@@ -1,6 +1,8 @@
 /*
  * The public home page (Home.tsx). Its first screen is a guest's invitation,
- * playing; everything around it stays quiet: one column of words, no cards.
+ * playing; everything around it stays quiet: one column of words, with the
+ * pickers, each text and each question at the end in boxes. The decorations and the
+ * letters are the app's own (plants.css, lettering.css), as the visitor picks them.
  */
 .home { min-height: 100vh; padding: 0 clamp(16px, 4vw, 64px); background: var(--paper); font-size: 16px; line-height: 1.6; }
 .home-top { display: flex; align-items: center; gap: 12px; padding: 18px 0; }
@@ -29,9 +31,17 @@
 .home-invitation figcaption { margin-top: 12px; color: var(--muted); font-size: 14px; }
 .home-invitation figcaption button { min-height: 40px; padding: 0 4px; border: 0; color: var(--link); background: none; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
 
-.home-invitations, .home-screens, .home-rest, .home-questions { padding-bottom: clamp(64px, 8vw, 120px); }
+.home-invitations, .home-screens { padding-bottom: clamp(64px, 8vw, 120px); }
+.home-box { padding: clamp(22px, 3vw, 48px); border: 1px solid var(--line-dark); border-radius: 16px; background: var(--surface); }
+.home-texts { padding-bottom: clamp(48px, 6vw, 88px); }
 .home .invitation-preview { font-size: 15px; line-height: 1.45; }
 .home-gallery { margin-top: 28px; }
+
+.home-appearance { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 20px clamp(24px, 4vw, 64px); margin-top: 28px; padding: clamp(18px, 2vw, 28px); }
+.home-appearance h3 { margin-bottom: 12px; font-size: 20px; line-height: 1.3; }
+.home-appearance .theme-switch { width: 100%; }
+.home-appearance .theme-switch button { min-height: 44px; padding: 0 4px; }
+.home-appearance > p { align-self: end; max-width: 62ch; margin: 0; color: var(--muted); font-size: 14px; }
 
 .home-feature { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(0, 2.2fr); align-items: center; gap: clamp(24px, 4vw, 72px); margin-top: clamp(40px, 5vw, 72px); }
 .home-feature div h3 + p { margin-top: 12px; }
@@ -42,10 +52,39 @@
 .home-screen.is-dark, :root[data-theme="dark"] .home-screen.is-light { display: none; }
 :root[data-theme="dark"] .home-screen.is-dark { display: block; }
 
-.home-rest dl, .home-questions dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 30px clamp(24px, 4vw, 64px); margin: 32px 0 0; }
-.home-rest dt, .home-questions dt { color: var(--ink); font: 20px/1.3 var(--display); }
+.home-texts dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); margin: 28px 0 0; }
+.home-questions dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.home-texts .home-box { position: relative; padding: clamp(18px, 1.8vw, 28px); }
+:root:is([data-look="leaves"], [data-look="numbers"], [data-look="save-the-date"]) .home-texts dt { padding-right: 40px; }
+.home-texts dt { color: var(--ink); font: 20px/1.3 var(--display); }
 .home :is(.home-rest, .home-questions) dd { margin-top: 6px; }
 .home-questions dd a { display: inline-block; padding: 6px 0; }
+
+/* The decorations: the vine climbs along the page's edge, and the invitation is dressed like the sign-in card. */
+/* Cut off at the page's edge, which must not get wider for them. */
+.home { position: relative; overflow-x: clip; }
+.home > :is(.home-top, main, .home-foot) { position: relative; }
+.home .menu-vine { left: 4px; }
+.home .menu-branch.plant, .home .menu-leaves { display: none; }
+.home > .decor-leaves > .corner-leaves { position: absolute; inset: 0 0 auto; height: 980px; overflow: hidden; pointer-events: none; mask: linear-gradient(#000 78%, transparent); }
+.home-invitation-card { position: relative; }
+/* Room for what grows over the card and under it. */
+:root[data-look="numbers"] .home-invitation-card { margin-top: 100px; }
+:root:is([data-look^="vine"], [data-look="save-the-date"]) .home-invitation figcaption { margin-top: 38px; }
+:root[data-look="leaves"] .home-invitation figcaption { color: var(--text); }
+:root[data-look="numbers"] .home-texts dd { padding-right: 34px; }
+@media (min-width: 1181px) {
+  :root[data-look^="vine"] .home { padding-inline: 84px; }
+}
+.home-art:empty { display: none; }
+.home-art { margin-bottom: 18px; }
+
+/* The letters: titles in script, then headings and leads, then everything; the invitations keep their own. */
+:root[data-lettering^="script"] .home-hero > div h1 { max-width: 19ch; color: var(--plum); font: 400 clamp(46px, 5.6vw, 84px)/1.05 "Gather Script", cursive; letter-spacing: 0; -webkit-text-stroke: 0; }
+:root[data-lettering^="script"] .home section > h2 { color: var(--plum); }
+:root:is([data-lettering="script-more"], [data-lettering="script-all"]) .home :is(.home-feature h3, .home-appearance h3, .home-texts dt) { color: var(--plum); letter-spacing: 0; }
+:root[data-lettering="script-more"] .home :is(.home-lead, section > h2 + p) { font: 20px/1.4 "Gather Script Text", cursive; -webkit-text-stroke: .3px; }
+:root[data-lettering="script-all"] .home :is(.button, .home-link, .home-texts dd a, .segmented button, .palette-picker button, .look-picker button, .home-invitation figcaption button):not(.home-invitation-frame *, .invitation-preview-page *) { -webkit-text-stroke-width: .55px; }
 
 .home-start { padding: clamp(40px, 5vw, 72px) 0; border-top: 1px solid var(--line-dark); }
 .home-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 20px 0 32px; border-top: 1px solid var(--line-dark); color: var(--muted); font-size: 14px; }
@@ -54,9 +93,14 @@
 .home-foot a:hover { color: var(--ink); text-decoration: underline; }
 
 @media (max-width: 860px) {
-  .home-hero, .home-feature { grid-template-columns: minmax(0, 1fr); }
-  .home-hero { gap: 40px; }
+  .home-hero, .home-feature, .home-appearance { grid-template-columns: minmax(0, 1fr); }
+  .home-hero { gap: 72px; }
+  :root[data-look="numbers"] .home-invitation-card { margin-top: 50px; }
+  .home-texts dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .home-invitation { width: min(340px, 100%); }
+}
+@media (max-width: 640px) {
+  .home .home-texts dl { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 480px) {
   .home-top { gap: 8px; }
