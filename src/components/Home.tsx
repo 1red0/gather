@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { translator, type Lang } from "@/lib/i18n";
 
+import { HomeAppearance, Screen, type Shown } from "./HomeAppearance";
 import { InvitationGallery, PlayingInvitation } from "./HomeInvitations";
 import { PageLanguage } from "./Language";
 
@@ -14,25 +15,6 @@ import "./home.css";
  */
 
 type Say = (text: string) => string;
-
-/** The demo's pages with a picture here: public/home/<page>-<language>-<theme>-<wide|phone>.webp, made by scripts/home-pictures.ts. */
-type Shown = "guests" | "seating" | "expenses" | "dashboard";
-const WIDE = { width: 1280, height: 860 };
-const PHONE = { width: 780, height: 1040 };
-
-/** A screen of the app; the stylesheet shows the one in the visitor's theme, and the browser loads only that. */
-function Screen({ page, lang, alt }: { page: Shown; lang: Lang; alt: string }) {
-  return (["light", "dark"] as const).map((theme) => {
-    const file = (size: string) => `/home/${page}-${lang}-${theme}-${size}.webp`;
-    return (
-      <picture key={theme} className={`home-screen is-${theme}`}>
-        <source media="(max-width: 640px)" srcSet={file("phone")} {...PHONE} />
-        {/* The files are made in the two sizes they are shown in. */}
-        <img src={file("wide")} alt={alt} loading="lazy" decoding="async" {...WIDE} />
-      </picture>
-    );
-  });
-}
 
 function Feature({ page, lang, alt, title, action, children }: { page: Shown; lang: Lang; alt: string; title: string; action: string; children: ReactNode }) {
   return (
@@ -115,6 +97,7 @@ export function Home({ lang }: { lang: Lang }) {
           <section className="home-screens" aria-labelledby="home-screens">
             <h2 id="home-screens">{t("Walk through a wedding that is already planned")}</h2>
             <p>{t("Ana and Mihai don't exist, but their wedding is almost ready. Open any screen and change what you like.")}</p>
+            <HomeAppearance lang={lang} />
             <Feature page="guests" lang={lang} title={t("The guest list fills itself in")} action={t("Open the guest list")} alt={t("The guest list, with each guest's answer, menu and table")}>
               <p>{t("Answers arrive in the list as your guests send them: who comes, the menu, the children and the plus-one. Look for a name, filter by answer or side, and see at once who hasn't replied.")}</p>
             </Feature>
@@ -129,7 +112,7 @@ export function Home({ lang }: { lang: Lang }) {
             </Feature>
           </section>
 
-          <section className="home-rest" aria-labelledby="home-rest">
+          <section className="home-box home-rest" aria-labelledby="home-rest">
             <h2 id="home-rest">{t("And the rest of the work")}</h2>
             <dl>
               {everythingElse(t).map(([title, text]) => (
@@ -141,7 +124,7 @@ export function Home({ lang }: { lang: Lang }) {
             </dl>
           </section>
 
-          <section className="home-questions" aria-labelledby="home-questions">
+          <section className="home-box home-questions" aria-labelledby="home-questions">
             <h2 id="home-questions">{t("Questions")}</h2>
             <dl>
               {questions(t).map(([question, answer]) => (

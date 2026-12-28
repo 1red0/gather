@@ -1,6 +1,6 @@
 /**
  * Takes the pictures of the app that the home page shows (public/home), from
- * the demo and its invented wedding. Run it again when one of those screens
+ * the demo and its invented wedding, in each palette. Run it again when one of those screens
  * changes its look: `pnpm home:pictures`, with `pnpm dev` or `pnpm start` running.
  * Another address goes last: `pnpm home:pictures http://localhost:3200`.
  */
@@ -8,6 +8,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { chromium } from "@playwright/test";
+
+import { PALETTES } from "@/lib/domain/enums";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const folder = path.resolve(import.meta.dirname, "../public/home");
@@ -21,11 +23,11 @@ const SIZES = [
 async function main() {
   fs.mkdirSync(folder, { recursive: true });
   const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM_PATH });
-  for (const lang of ["ro", "en"]) {
+  for (const [lang, palette] of ["ro", "en"].flatMap((one) => PALETTES.map((colours) => [one, colours]))) {
     for (const theme of ["light", "dark"]) {
       for (const { name, ...size } of SIZES) {
         const context = await browser.newContext({ ...size, reducedMotion: "reduce", timezoneId: "Europe/Bucharest" });
-        await context.addCookies([{ name: "gather.lang", value: lang, url: base }, { name: "gather.theme", value: theme, url: base }]);
+        await context.addCookies([{ name: "gather.lang", value: lang, url: base }, { name: "gather.theme", value: theme, url: base }, { name: "gather.palette", value: palette, url: base }]);
         const page = await context.newPage();
         for (const screen of PAGES) {
           await page.goto(`${base}/demo/${screen}`, { waitUntil: "networkidle" });
@@ -44,7 +46,7 @@ async function main() {
             canvas.getContext("2d")!.drawImage(image, 0, 0);
             return canvas.toDataURL("image/webp", 0.82).split(",")[1];
           }, png);
-          fs.writeFileSync(path.join(folder, `${screen}-${lang}-${theme}-${name}.webp`), Buffer.from(webp, "base64"));
+          fs.writeFileSync(path.join(folder, `${screen}-${lang}-${palette}-${theme}-${name}.webp`), Buffer.from(webp, "base64"));
         }
         await context.close();
       }

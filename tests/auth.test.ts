@@ -202,7 +202,7 @@ describe("proxy", () => {
 
   it("skips the browser tab icons, and what search engines and link previews read", () => {
     const matcher = new RegExp(`^${proxyConfig.matcher[0]}$`);
-    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/robots.txt", "/sitemap.xml", "/link-preview.jpg", "/link-preview-en.jpg", "/home/guests-ro-light-wide.webp", "/link-preview-invitation.jpg"]) expect(matcher.test(path)).toBe(false);
+    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/robots.txt", "/sitemap.xml", "/link-preview.jpg", "/link-preview-en.jpg", "/home/guests-ro-green-light-wide.webp", "/link-preview-invitation.jpg"]) expect(matcher.test(path)).toBe(false);
     for (const path of ["/", "/guests", "/rsvp/abc", "/api/v1/guests"]) expect(matcher.test(path)).toBe(true);
   });
 });
