@@ -6,6 +6,7 @@ import { useState } from "react";
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees, type PlannerData } from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
+import { hasBudget } from "@/lib/client/downloads";
 import { choiceLabel, paidTableOf, type ResourceKey } from "@/lib/client/resources";
 import { describePeople } from "@/lib/client/seating";
 import { sortItems } from "@/lib/client/sort";
@@ -16,6 +17,7 @@ import { FALLBACK_RATE, type Currency } from "@/lib/domain/currency";
 import type { WeddingBudget } from "@/lib/domain/schemas";
 import { t, tn } from "@/lib/i18n";
 
+import { nothingToDownload } from "./DownloadCsvLink";
 import { eventLine, PlaceIcon, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { CostShare, NumberArt } from "./Look";
@@ -36,6 +38,7 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
   const { currency, exchangeRate, formatMoney } = usePlanner();
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
+  const hasData = data && hasBudget(data, budget);
 
   const exportPdf = async () => {
     if (!data || !exchangeRate) return;
@@ -71,7 +74,7 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
 
   return (
     <div className="heading-actions no-print">
-      <button className="button button-primary" type="button" disabled={!data || !exchangeRate || busy} aria-busy={busy} onClick={exportPdf}>
+      <button className="button button-primary" type="button" disabled={!hasData || !exchangeRate || busy} title={nothingToDownload(hasData)} aria-busy={busy} onClick={exportPdf}>
         <NavIcon name="download" />
         {t("Export PDF")}
       </button>

@@ -3,12 +3,14 @@
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
+import { hasSeatedGuests } from "@/lib/client/downloads";
 import { choiceLabel, resource } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
 import { buildParties, menuCounts, seatsFor, tableTitle, type Party } from "@/lib/client/seating";
 import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
+import { DownloadCsvLink } from "./DownloadCsvLink";
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { NavIcon } from "./Icons";
 import { MenuIcon } from "./MenuIcon";
@@ -246,7 +248,7 @@ export function Seating() {
               <span aria-hidden="true">+</span> {tablesConfig.phrases.add}
             </button>
           )}
-          <a className="button button-secondary" href="/api/v1/export/seating" download><NavIcon name="download" />{t("Download CSV")}</a>
+          <DownloadCsvLink href="/api/v1/export/seating" hasData={tables && hasSeatedGuests(tables, guests)} />
           <ExportSeatingPdfButton tables={tables} guests={guests} />
         </div>
       </div>

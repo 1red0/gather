@@ -239,7 +239,9 @@ test("budget: totals include the venues, and download as a PDF", async ({ page }
   await expect(page.getByRole("row").filter({ hasText: "Rochie exemplu" })).toContainText(/Rămas de plată: 3\.000,00/);
 });
 
-test("dashboard: counts everyone and exports the children report", async ({ page }) => {
+test("dashboard: counts everyone and exports the children report", async ({ page, request }, testInfo) => {
+  // The report downloads only when someone brings children.
+  await addGuest(request, uniqueName(testInfo, "Irina"), { children_count: 1, children_menus: ["child"] });
   await page.goto("/dashboard");
   // At least the 7 mock guests (other tests add more while this runs).
   const guests = page.getByRole("article").filter({ hasText: ro("Guests") }).first().locator("strong");

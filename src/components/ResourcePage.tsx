@@ -21,6 +21,7 @@ import { FilesBadge } from "./Attachments";
 import { EmptyArt } from "./Look";
 import { usePlanner } from "./PlannerContext";
 import { PlaceIcon } from "./EventInfo";
+import { DownloadCsvLink } from "./DownloadCsvLink";
 import { ExportGuestListPdfButton } from "./ExportGuestListPdfButton";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, GUEST_ICON, NavIcon, OTHER_EXPENSE_ICON, SERVICE_ICON } from "./Icons";
 import { ListPages } from "./ListPages";
@@ -572,9 +573,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         <div className={`heading-actions${isGuests ? " guest-actions" : ""}`}>
           {isGuests && (
             <>
-              <a className="button button-secondary" href={`/api/v1/export/guests?currency=${currency}`} download>
-                <NavIcon name="download" /> {t("Download CSV")}
-              </a>
+              <DownloadCsvLink href={`/api/v1/export/guests?currency=${currency}`} hasData={loading ? null : records.length > 0} />
               <ExportGuestListPdfButton guests={loading ? null : records} />
             </>
           )}

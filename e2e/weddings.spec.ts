@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoHorizontalScroll, joinWedding, openMenu, OWN_PASSWORD, pickAction, ro, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, joinWedding, openMenu, OWN_PASSWORD, pickAction, ro, uniqueName } from "./helpers";
 
 /** The open wedding's name in the menu, which leads to the Weddings page. */
 const weddingLink = async (page: Page) => (await openMenu(page)).getByRole("link", { name: ro("Weddings") });
@@ -66,6 +66,39 @@ test("weddings: a member makes their own, switches between the two and deletes i
   await dialog.getByRole("textbox").fill(name);
   await confirm.click();
   await expect(own).toHaveCount(0);
+  await theirs.close();
+  await page.request.delete(`/api/v1/members/${id}`);
+});
+
+test("downloads: the CSV and PDF buttons stay off until there is something to download", async ({ page, browser }, testInfo) => {
+  const { id, context: theirs } = await joinWedding(browser, testInfo, page.request, `e2e-gol-${testInfo.project.name}-${testInfo.retry}`);
+  const name = uniqueName(testInfo, "Nunta");
+  // Making it opens it: a wedding with nothing in it yet but its empty wedding party table.
+  const made = await theirs.request.post("/api/v1/weddings", { data: { name } });
+  expect(made.ok(), await made.text()).toBeTruthy();
+  const other = await theirs.newPage();
+  const off = (label: string) => other.getByRole("button", { name: ro(label) }).and(other.getByTitle(ro("Nothing to download yet")));
+
+  for (const address of ["/guests", "/seating", "/dashboard"]) {
+    await other.goto(address);
+    await expect(off("Download CSV")).toBeDisabled();
+    await expect(off("Export PDF")).toBeDisabled();
+    await expectNoHorizontalScroll(other);
+  }
+  await other.goto("/expenses");
+  await expect(off("Export PDF")).toBeDisabled();
+
+  // The first guest turns on the guest list and the seating PDF, which lists who has no seat, but nothing else.
+  await addGuest(theirs.request, uniqueName(testInfo, "Ana"));
+  await other.goto("/guests");
+  await expect(other.getByRole("link", { name: ro("Download CSV") })).toBeVisible();
+  await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
+  await other.goto("/seating");
+  await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
+  await expect(off("Download CSV")).toBeDisabled();
+  await other.goto("/dashboard");
+  await expect(off("Export PDF")).toBeDisabled();
+
   await theirs.close();
   await page.request.delete(`/api/v1/members/${id}`);
 });
