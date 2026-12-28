@@ -45,15 +45,20 @@ test("a visitor changes the demo's guest list, finds it whole again after a relo
   });
   await page.goto("/demo/guests");
   await expect(page.getByText(ro("This is a demo with an invented wedding. Change anything: nothing is saved, and it starts over when you reload the page."))).toBeVisible();
-  await page.getByRole("searchbox").first().fill("Cosmin Albu");
   const guest = page.getByRole("row", { name: /Cosmin Albu/ });
-  await expect(guest).toHaveCount(1);
+  // What is typed before the page is ready is lost, so type again until the list answers.
+  const find = () => expect(async () => {
+    await page.getByRole("searchbox").first().fill("");
+    await page.getByRole("searchbox").first().fill("Cosmin Albu");
+    await expect(guest).toHaveCount(1, { timeout: 1000 });
+    await expect(page.getByRole("row", { name: /Ana Ionescu/ })).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
+  await find();
   await guest.getByRole("button", { name: ro("Delete") }).click();
   await page.getByRole("dialog").getByRole("button", { name: ro("Delete permanently") }).click();
   await expect(guest).toHaveCount(0);
   await page.reload();
-  await page.getByRole("searchbox").first().fill("Cosmin Albu");
-  await expect(guest).toHaveCount(1);
+  await find();
   expect(calls).toEqual([]);
 });
 
