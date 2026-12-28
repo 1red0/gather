@@ -182,6 +182,24 @@ test("an expense in the Other category can't be saved without details", async ({
   await expect(add).toBeHidden();
 });
 
+test("an expense's link opens from the list", async ({ page }, testInfo) => {
+  const marker = uniqueName(testInfo, "Legatura");
+  const { phrases } = resource("other-expenses");
+  await page.goto("/other-expenses");
+  const add = page.getByRole("dialog", { name: phrases.add });
+  await openDialog(page.getByRole("button", { name: phrases.add }), add);
+  await add.getByLabel(new RegExp(`^${ro("Details")}`)).fill(marker);
+  await add.getByLabel(new RegExp(`^${ro("Link")}`)).fill("https://magazin.example.com/verighete");
+  await add.getByRole("button", { name: ro("Save details") }).click();
+  await expect(add).toBeHidden();
+
+  await page.getByRole("searchbox").fill(marker);
+  const link = rowWith(page, marker).getByRole("link", { name: ro("Open link") });
+  await expect(link).toHaveAttribute("href", "https://magazin.example.com/verighete");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expectNoHorizontalScroll(page);
+});
+
 test("an item keeps the exchange rate of a chosen day, and the rest can follow today's", async ({ page }, testInfo) => {
   const marker = uniqueName(testInfo, "Curs");
   // BNR can't be asked from a test: the form shows this rate, the server stores none.

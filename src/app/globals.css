@@ -1074,7 +1074,8 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .venue-main-cell strong { color: var(--ink); font-size: 15px; overflow-wrap: anywhere; }
 .venue-contact-list > span { display: flex; align-items: flex-start; gap: 7px; }
 .venue-main-cell > div > span, .venue-contact-list span { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
-.venue-map-link { width: fit-content; color: var(--forest-ink); font-size: 13px; font-weight: 650; }
+.record-link { display: block; margin-top: 4px; white-space: nowrap; }
+.venue-map-link, .record-link { width: fit-content; color: var(--forest-ink); font-size: 13px; font-weight: 650; }
 .venue-detail-list > span:not(.venue-mode-badge) { display: flex; flex-direction: column; gap: 1px; color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .venue-detail-list .venue-drinks-difference { font-size: 12px; white-space: normal; }
 .venue-detail-list small { color: var(--muted); font-size: 12px; font-weight: 600; }
@@ -1903,6 +1904,10 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
   .page-button, .page-gap { min-width: 44px; height: 44px; }
   .page-numbers :is(.page-button, .page-gap) { width: 100%; min-width: 0; padding: 0; }
   .records-table td.cell-name { flex-wrap: wrap; justify-content: flex-start; gap: 4px 8px; }
+  .records-table td:has(.record-link) { flex-wrap: wrap; }
+  .records-table td:has(.record-link) .record-note { flex-basis: 100%; max-width: none; }
+  /* Tall enough to tap, without making the row taller. */
+  .record-link { margin: -11px 0; padding: 12px 0; }
   .records-table td.cell-name .record-note,
   .records-table td.cell-name .guest-message { flex-basis: 100%; max-width: none; }
   .ceremony-guests-heading { flex-direction: column; align-items: stretch; }
@@ -2050,7 +2055,7 @@ textarea.link-dialog-url { display: block; line-height: 1.5; resize: none; }
 .primary-nav a.active { box-shadow: 0 4px 14px color-mix(in srgb, var(--shade-deep) 12%, transparent); }
 
 /* Things you can open lift a little under the pointer. */
-.upcoming-list a, .quick-links a, .panel-heading > a, .item-link, .venue-map-link { transition: background-color var(--fast) ease, color var(--fast) ease, border-color var(--fast) ease, transform var(--fast) var(--ease); }
+.upcoming-list a, .quick-links a, .panel-heading > a, .item-link, .venue-map-link, .record-link { transition: background-color var(--fast) ease, color var(--fast) ease, border-color var(--fast) ease, transform var(--fast) var(--ease); }
 .quick-links a:hover { border-color: var(--line-dark); transform: translateY(-1px); }
 .seat-table { transition: border-color var(--fast) ease, box-shadow var(--medium) var(--ease), transform var(--medium) var(--ease); }
 @media (hover: hover) {

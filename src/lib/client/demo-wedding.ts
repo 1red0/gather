@@ -49,7 +49,7 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
   photo_videos: {
     ...PAID, type: "other", description: null, contact_email: null, contact_phone: null, contact_website: null, price: null, team_menus_standard: null, team_menus_vegetarian: null,
   },
-  other_expenses: { ...PAID, name: "", category: "other", description: null, price: null },
+  other_expenses: { ...PAID, name: "", category: "other", description: null, link: null, price: null },
   tasks: { title: "", due_date: null, done: false, notes: null },
   event_details: {},
   room_plan: { width: 20, length: 14 },
