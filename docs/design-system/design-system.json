@@ -451,8 +451,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-27T21:17:10Z",
-  "via": "GitHub · 1red0/gather (feature/pdf-looks)",
-  "note": "Looks: how each one decorates the PDFs"
+  "at": "2026-12-28T09:51:26Z",
+  "via": "GitHub · 1red0/gather (feature/settings-layout)",
+  "note": "Pages fill the whole screen; Settings in aligned rows"
  }
 }

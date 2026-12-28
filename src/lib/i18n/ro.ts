@@ -153,8 +153,15 @@ export const ro: Record<string, string> = {
   // ---- Settings --------------------------------------------------------------
   Account: "Cont",
   Settings: "Setări",
-  "YOUR ACCOUNT": "CONTUL TĂU",
-  "How the app looks, and how you sign in.": "Cum arată aplicația și cum te conectezi.",
+  ACCOUNT: "CONT",
+  "How the app and the invitations look, and how you sign in.": "Cum arată aplicația și invitațiile și cum te conectezi.",
+  "The wedding": "Nunta",
+  "The same for everyone in it.": "La fel pentru toată lumea din nuntă.",
+  "Your account": "Contul tău",
+  "Yours, whichever wedding is open.": "Ale tale, indiferent ce nuntă e deschisă.",
+  "The whole app": "Toată aplicația",
+  "Only the master account sees this.": "Doar contul principal vede partea aceasta.",
+  "How much room this wedding's receipts and photos take.": "Cât loc ocupă chitanțele și pozele acestei nunți.",
   "Sign in with Google": "Conectare cu Google",
   "Link your Google account to sign in without a password. Your password keeps working too.":
     "Leagă-ți contul Google ca să te conectezi fără parolă. Parola funcționează în continuare.",
