@@ -5,6 +5,20 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [2.7.0](https://github.com/1red0/gather/compare/v2.6.1...v2.7.0) (2026-12-28)
+
+
+### Features
+
+* add more icons across the app ([#224](https://github.com/1red0/gather/issues/224)) ([4398c74](https://github.com/1red0/gather/commit/4398c7443c957f3b3bc9cdaf1105c7a16022aeae4a686ef6ceef4a0e832bb01a))
+* export the guest list to PDF ([#227](https://github.com/1red0/gather/issues/227)) ([90a9651](https://github.com/1red0/gather/commit/90a9651b73d01140317a7b5c6a7e0b7d96695be07a0f9139ff5ba607e5139855))
+* pick calligraphic letters for more text or for all of it ([#223](https://github.com/1red0/gather/issues/223)) ([9a7ea94](https://github.com/1red0/gather/commit/9a7ea94eeeee74bd5105c722d6120f4247f23bc85b5b96f25f080c1516b9040c))
+
+
+### Bug fixes
+
+* keep the page still behind open popups and the phone's menu ([#221](https://github.com/1red0/gather/issues/221)) ([d89c4f9](https://github.com/1red0/gather/commit/d89c4f9d23325aa04a34eee0ef9dfedd073805d5e2e2b3ffa96de9a90ea3e15a))
+
 ## [2.6.1](https://github.com/1red0/gather/compare/v2.6.0...v2.6.1) (2026-12-28)
 
 
