@@ -531,6 +531,7 @@ export const ro: Record<string, string> = {
   // ---- Common ----------------------------------------------------------------
   "Gathering the details...": "Se încarcă detaliile...",
   "Download CSV": "Descarcă CSV",
+  "Nothing to download yet": "Încă nu e nimic de descărcat",
   Cancel: "Anulează",
   Close: "Închide",
   "Close dialog": "Închide fereastra",

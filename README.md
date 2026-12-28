@@ -97,6 +97,8 @@ each family with their children and menus, and exports to PDF or CSV.
 - **PDF** export of the whole list from A to Z with everyone's table: the
   groom, the bride and the godparents first, in a small part of their own, then
   everyone else. Guests who declined are left out.
+- Here and on the other pages, the CSV and PDF buttons are off while their file
+  would have nothing in it.
 
 ### RSVP links
 

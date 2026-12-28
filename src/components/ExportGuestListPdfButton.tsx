@@ -3,9 +3,11 @@
 import { useState } from "react";
 
 import { api, type ApiRecord } from "@/lib/client/api";
+import { hasGuestsToList } from "@/lib/client/downloads";
 import { todayIso } from "@/lib/client/format";
 import { t } from "@/lib/i18n";
 
+import { nothingToDownload } from "./DownloadCsvLink";
 import { eventLine, type EventDetails } from "./EventInfo";
 import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
@@ -14,6 +16,7 @@ import { useToast } from "./Toast";
 export function ExportGuestListPdfButton({ guests }: { guests: ApiRecord[] | null }) {
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
+  const hasData = guests && hasGuestsToList(guests);
 
   const exportPdf = async () => {
     if (!guests) return;
@@ -35,7 +38,7 @@ export function ExportGuestListPdfButton({ guests }: { guests: ApiRecord[] | nul
   };
 
   return (
-    <button className="button button-secondary" type="button" disabled={!guests || busy} aria-busy={busy} onClick={exportPdf}>
+    <button className="button button-secondary" type="button" disabled={!hasData || busy} title={nothingToDownload(hasData)} aria-busy={busy} onClick={exportPdf}>
       <NavIcon name="download" />
       {t("Export PDF")}
     </button>

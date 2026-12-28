@@ -1,0 +1,24 @@
+/**
+ * Whether a page's CSV or PDF would have anything in it. The download buttons
+ * are off when it wouldn't. Each answer follows what its file leaves out:
+ * src/lib/services/exports.ts for the CSVs, the `*-pdf.ts` files for the PDFs.
+ */
+import type { ApiRecord } from "@/lib/client/api";
+import { statusOf } from "@/lib/client/children-report";
+import type { PlannerData } from "@/lib/client/expenses";
+
+/** The guest list PDF leaves out whoever declined; the CSV has everyone. */
+export const hasGuestsToList = (guests: ApiRecord[]): boolean => guests.some((guest) => statusOf(guest) !== "no");
+
+/** The seating CSV has a row for each guest at a table; the PDF shows the tables, empty ones too. */
+export function hasSeatedGuests(tables: ApiRecord[], guests: ApiRecord[]): boolean {
+  const ids = new Set(tables.map((table) => table.id));
+  return guests.some((guest) => ids.has(guest.table_id) && guest.rsvp_status !== "no");
+}
+
+/** The budget PDF shows what the wedding costs, priced yet or not, and the gifts. */
+export function hasBudget(data: PlannerData): boolean {
+  const { guests, venues, attires, entertainments } = data;
+  const costs = [venues, attires, data.decorations, entertainments, data["photo-videos"], data["other-expenses"]];
+  return costs.some((items) => (items?.length ?? 0) > 0) || guests.some((guest) => Number(guest.gift_amount ?? 0) > 0);
+}

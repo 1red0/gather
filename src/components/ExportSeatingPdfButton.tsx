@@ -7,6 +7,7 @@ import { todayIso } from "@/lib/client/format";
 import type { RoomPlanData } from "@/lib/client/room-plan";
 import { t } from "@/lib/i18n";
 
+import { nothingToDownload } from "./DownloadCsvLink";
 import { eventLine, type EventDetails } from "./EventInfo";
 import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
@@ -15,6 +16,7 @@ import { useToast } from "./Toast";
 export function ExportSeatingPdfButton({ tables, guests }: { tables: ApiRecord[] | null; guests: ApiRecord[] }) {
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
+  const hasData = tables && tables.length > 0;
 
   const exportPdf = async () => {
     if (!tables) return;
@@ -38,7 +40,7 @@ export function ExportSeatingPdfButton({ tables, guests }: { tables: ApiRecord[]
   };
 
   return (
-    <button className="button button-primary" type="button" disabled={!tables || busy} aria-busy={busy} onClick={exportPdf}>
+    <button className="button button-primary" type="button" disabled={!hasData || busy} title={nothingToDownload(hasData)} aria-busy={busy} onClick={exportPdf}>
       <NavIcon name="download" />
       {t("Export PDF")}
     </button>

@@ -11,6 +11,7 @@ import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
+import { DownloadCsvLink, nothingToDownload } from "./DownloadCsvLink";
 import { eventLine, PlaceIcon, type EventDetails } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { CostShare, NumberArt, TableFill, YesShare } from "./Look";
@@ -312,6 +313,7 @@ const STATUS_LABEL = { yes: "Coming", ceremony: "Ceremony only", pending: "Await
 /** Children and their parents: counts, menus and one row per family, with the report downloads. */
 function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRecord[] }) {
   const report = buildChildrenReport(guests);
+  const hasChildren = report.families.length > 0;
   const tableLabel = (id: number | null) => {
     if (id == null) return t("No table");
     return tableTitleById(tables, id);
@@ -324,8 +326,8 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
           <PanelTitle icon="child">{t("Children and parents")}</PanelTitle>
         </div>
         <div className="panel-actions">
-          <a className="button button-secondary" href="/api/v1/export/children" download><NavIcon name="download" />{t("Download CSV")}</a>
-          <ExportChildrenPdfButton guests={guests} tables={tables} />
+          <DownloadCsvLink href="/api/v1/export/children" hasData={hasChildren} />
+          <ExportChildrenPdfButton guests={guests} tables={tables} hasData={hasChildren} />
         </div>
       </div>
       <div className="children-stats">
@@ -366,7 +368,7 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
 }
 
 /** Downloads the children report as a PDF. */
-function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tables: ApiRecord[] }) {
+function ExportChildrenPdfButton({ guests, tables, hasData }: { guests: ApiRecord[]; tables: ApiRecord[]; hasData: boolean }) {
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
   const exportPdf = async () => {
@@ -386,7 +388,7 @@ function ExportChildrenPdfButton({ guests, tables }: { guests: ApiRecord[]; tabl
     }
   };
   return (
-    <button className="button button-primary" type="button" disabled={busy} aria-busy={busy} onClick={exportPdf}>
+    <button className="button button-primary" type="button" disabled={!hasData || busy} title={nothingToDownload(hasData)} aria-busy={busy} onClick={exportPdf}>
       <NavIcon name="download" />
       {t("Export PDF")}
     </button>
