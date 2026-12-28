@@ -451,8 +451,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T10:33:07Z",
-  "via": "GitHub · 1red0/gather (feature/title-font)",
-  "note": "Title lettering and the watercolour material, apart from the looks"
+  "at": "2026-12-28T12:05:49Z",
+  "via": "GitHub · 1red0/gather (bugfix/iphone-buttons)",
+  "note": "File buttons that take the tap themselves, and busy row buttons"
  }
 }
