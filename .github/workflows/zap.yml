@@ -1,0 +1,158 @@
+name: ZAP
+
+# Attacks a running copy of the app with ZAP (https://www.zaproxy.org), the way
+# someone on the internet would: injections, path tricks, unsafe headers.
+# CodeQL reads the code instead. The copy lives on this runner, with the
+# made-up data of the browser tests. Never point ZAP at production or at a
+# Vercel preview (they share a database): it writes thousands of rows.
+#
+# Runs on the release PR, whose merge is what production deploys, each time a
+# merge updates it, and once a day. On other PRs it runs only when the scan
+# itself changes, to show that it works; nothing is reported there.
+#
+# The repository is public, so what ZAP finds is kept out of the log, the
+# summary, artifacts and PR annotations. It goes to Security -> Code scanning
+# (filter by tool: ZAP), which only people who can push see. While a medium or
+# high finding is open there, so is one issue that links to it without saying what
+# it is. Fix the finding, or dismiss it there with a reason, and the next
+# scan closes the issue.
+
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  pull_request:
+    paths:
+      - .release-please-manifest.json # holds the version: only release PRs change it
+      - .github/workflows/zap.yml
+      - .github/zap/**
+      - .github/scripts/zap-sarif.py
+  workflow_dispatch:
+
+concurrency:
+  group: zap-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions: {}
+
+jobs:
+  zap:
+    name: ZAP scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write # upload the findings
+    outputs:
+      report: ${{ env.REPORT }}
+    env:
+      REPORT: >-
+        ${{ github.ref == 'refs/heads/main' || (startsWith(github.head_ref, 'release-please--')
+        && github.event.pull_request.head.repo.full_name == github.repository) }}
+      GATHER_PLAIN_HTTP: "1"
+      DATABASE_URL: file:./data/e2e/e2e.db
+      ATTACHMENTS_DIR: data/e2e/attachments
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+
+      - name: Start the app with made-up data
+        run: |
+          pnpm exec tsx e2e/prepare-db.ts
+          nohup pnpm start --port 3100 > /dev/null 2>&1 &
+          curl -sf --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:3100/api/health
+
+      - name: Record the app's requests
+        run: |
+          mkdir -m 777 .github/zap/work
+          pnpm exec tsx .github/zap/record.ts .github/zap/work/app.har
+
+      # ZAP's own image, not pinned: "stable" brings its new rules, and it gets
+      # nothing but the scan's folder. -silent: no calls home.
+      - name: Scan
+        run: |
+          docker run --rm --network host -v "$PWD/.github/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap.sh -cmd -silent -autorun /zap/wrk/plan.yaml > zap.log 2>&1 || failed=1
+          grep -E '^(Job|Automation plan) ' zap.log || true # the steps, not the findings
+          if [[ -n "${failed:-}" ]]; then
+            echo "::error::ZAP didn't finish the scan."
+            exit 1
+          fi
+          python3 -I .github/scripts/zap-sarif.py .github/zap/work/report.json zap.sarif
+          echo "ZAP scanned the app." | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # As findings of main, also from the release PR (its code is main's): on a
+      # PR they would become annotations, which everyone can read.
+      - name: Send the findings to code scanning
+        if: env.REPORT == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          gzip -c zap.sarif | base64 -w0 > zap.b64
+          id=$(jq -n --arg sha "$SHA" --rawfile sarif zap.b64 \
+            '{commit_sha: $sha, ref: "refs/heads/main", sarif: $sarif, tool_name: "ZAP"}' \
+            | gh api "repos/$REPO/code-scanning/sarifs" --input - --jq .id)
+          for _ in $(seq 1 30); do
+            status=$(gh api "repos/$REPO/code-scanning/sarifs/$id" --jq .processing_status || true)
+            [[ "$status" == complete ]] && exit 0
+            [[ "$status" == failed ]] && break
+            sleep 5
+          done
+          echo "::error::Code scanning didn't take the findings (${status:-no answer})."
+          exit 1
+
+  issue:
+    name: Open or close the issue
+    needs: zap
+    if: needs.zap.outputs.report == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: read # which findings are open
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      OWNER: ${{ github.repository_owner }}
+      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+      TITLE: Look at what the ZAP security scan found
+    steps:
+      - run: |
+          # Only links: they open for people who can push, and say nothing to others.
+          gh api "repos/$GH_REPO/code-scanning/alerts?tool_name=ZAP&state=open&ref=refs/heads/main&per_page=100" --jq '
+            .[] | select(.rule.security_severity_level != "low") | "- \(.html_url)"' > findings.md
+          issue=$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
+            --jq "[.[] | select(.title == env.TITLE)][0].number // empty")
+
+          if [[ ! -s findings.md ]]; then
+            echo "No open medium or high findings." | tee -a "$GITHUB_STEP_SUMMARY"
+            if [[ -n "$issue" ]]; then
+              gh issue close "$issue" --comment "The last scan found nothing open."
+            fi
+            exit 0
+          fi
+
+          {
+            echo "ZAP attacked a test copy of the app and found something to look at:"
+            echo
+            cat findings.md
+            echo
+            echo "The details are only on those pages, as this repository is public: please don't describe them here before they are fixed."
+            echo "Fix each one, or dismiss it on its page with a reason. The next scan then closes this issue."
+            echo
+            echo "All of them: $REPO_URL/security/code-scanning?query=is%3Aopen+tool%3AZAP"
+          } > body.md
+          if [[ -n "$issue" ]]; then
+            gh issue edit "$issue" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --label bug --assignee "$OWNER" --body-file body.md
+          fi
