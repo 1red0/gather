@@ -55,7 +55,7 @@ async function addGuest(body: Record<string, unknown>) {
 describe("payments, tasks and gifts", () => {
   it("stores what was paid and when the rest is due", async () => {
     const payment = (amount: number) => ({ paid_on: "2026-12-01", amount, currency: "RON" });
-    const created = await call("venues", "POST", { body: { name: "Hall", payments: [payment(5000)], due_date: "2027-05-01" } });
+    const created = await call("venues", "POST", { body: { name: "Hall", price_menu_standard: 90, payments: [payment(5000)], due_date: "2027-05-01" } });
     expect(created.body).toMatchObject({ payments: [payment(5000)], due_date: "2027-05-01" });
     const id = String(created.body.id);
     expect((await call("venue", "PATCH", { params: { id }, body: { due_date: "1 May" } })).status).toBe(422);
