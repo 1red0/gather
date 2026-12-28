@@ -25,7 +25,7 @@ test("the couple adds a guest and sets their answer", async ({ page, request }, 
   // Saved on the server, not only on screen.
   await expect
     .poll(async () => {
-      const guests = (await (await request.get("/api/v1/guests")).json()) as Array<{ name: string; rsvp_status: string }>;
+      const guests = (await (await request.get("/api/v1/guests?limit=1000")).json()) as Array<{ name: string; rsvp_status: string }>;
       return guests.find((guest) => guest.name === name)?.rsvp_status;
     })
     .toBe("yes");
