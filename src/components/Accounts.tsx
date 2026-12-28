@@ -14,6 +14,7 @@ import { ActionsMenu } from "./ActionsMenu";
 import { Loading } from "./Loading";
 import { NumberDialog } from "./NumberDialog";
 import { PasswordDialog, PasswordNote } from "./MemberDialogs";
+import { PageTitle } from "./PageTitle";
 import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
@@ -99,7 +100,7 @@ export function Accounts() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("MASTER ACCOUNT")}</p>
-          <h1 id="accounts-title">{t("All accounts")}</h1>
+          <PageTitle id="accounts-title">{t("All accounts")}</PageTitle>
           <p className="page-description">{t("Everyone who can sign in, and the weddings they can open.")}</p>
         </div>
         <div className="heading-actions">

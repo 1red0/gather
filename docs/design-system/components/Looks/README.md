@@ -8,7 +8,7 @@ What decorates the app: plants, vines and hearts. The couple picks one in Settin
 | **Lujeri** (`vine`) | the same | bars and dots | the same | the same |
 | **Frunze în formă de inimă** (`leaves`) | very large pale leaves behind the title, fainter ones in the menu, the brand mark as a leaf | bars; a small leaf in the card's accent | large leaves in two corners | three leaves on a stem |
 | **Numere care cresc** (`numbers`) | none | plants; a small sprig on each card | flowers growing from the card's top | a seedling in a pot |
-| **Save the Date** (`save-the-date`) | watercolour paper (light only), titles in Pinyon Script and `plum`, no eyebrows, flowers in the top corner | bars, large numbers in `plum`; a flower or heart on each card | flowers on two corners | a row of flowers |
+| **Save the Date** (`save-the-date`) | watercolour paper (light only), titles in Pinyon Script and `plum` (their icon too), no eyebrows, flowers in the top corner | bars, large numbers in `plum`; a flower or heart on each card | flowers on two corners | a row of flowers |
 | **Simplu** (`plain`) | none | bars and dots | none | the "+" disc |
 
 - **Numbers as plants:** a table is a stem with one leaf per seat, painted when taken, a dashed outline when free, filled `coral` when over, with a heart at the end once it is full; the share of yes answers is a wreath that closes at 100%, with the number in its middle; a cost is a stem as long as its share of the largest, ending in a flower, and a cost of zero grows nothing. The number itself always stands beside them in words.

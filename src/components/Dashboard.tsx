@@ -20,6 +20,7 @@ import { usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
 import { Loading } from "./Loading";
+import { PageTitle } from "./PageTitle";
 
 function Metric({ label, value, detail, art, accent = "" }: { label: string; value: number; detail: string; art: number; accent?: string }) {
   return (
@@ -411,7 +412,7 @@ export function Dashboard() {
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("THE WHOLE DAY, AT A GLANCE")}</p>
-          <h1 id="dashboard-title">{t("Dashboard")}</h1>
+          <PageTitle id="dashboard-title">{t("Dashboard")}</PageTitle>
           <p className="page-description">{t("A quick read on your guest list, seating, and estimated costs.")}</p>
         </div>
         <Link className="button button-primary" href="/seating">{t("Tables & seating")}</Link>

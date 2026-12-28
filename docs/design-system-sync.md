@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798406231-64fb` |
-| Synced on | 2026-12-27 |
-| Direction | repo → artifact (Looks: how each one decorates the PDFs) |
-| App code it describes | branch `feature/pdf-looks` (`pdf-look.ts`, `pdf-art.ts`, `pdf-kit.ts`) |
+| Artifact version | `1798450823-14f3` |
+| Synced on | 2026-12-28 |
+| Direction | repo → artifact (page titles start with the page's icon from the menu) |
+| App code it describes | branch `feature/title-icons` (`PageTitle.tsx`) |
 
 Update this table every time you sync, in either direction.
 
