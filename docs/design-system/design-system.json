@@ -612,8 +612,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-28T21:41:00Z",
-  "via": "GitHub · 1red0/gather (bugfix/mark-only-required-fields)",
-  "note": "Only the required field is marked red, not the rest of its group"
+  "at": "2026-12-29T08:43:04Z",
+  "via": "GitHub · 1red0/gather (main, PR 300)",
+  "note": "Names of files and folders follow the app's new structure; clearer Romanian examples"
  }
 }

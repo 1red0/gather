@@ -1,5 +1,6 @@
 "use client";
 
+import { CardBrand } from "@/shared/ui/BrandName";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
@@ -122,14 +123,7 @@ export function InviteCard() {
     <section className="login-card" aria-labelledby="invite-title" aria-busy={busy}>
       <CardDecor />
       <QuickSwitches className="card-switches" />
-      <div className="brand login-brand">
-        <span className="brand-mark" aria-hidden="true">
-          G
-        </span>
-        <span className="brand-name">
-          gather<span>.</span>
-        </span>
-      </div>
+      <CardBrand />
       <p className="eyebrow">{t("YOU ARE INVITED")}</p>
       <h1 id="invite-title">{titleOf(invitation, error)}</h1>
       {invitation && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { CardBrand } from "@/shared/ui/BrandName";
 import { formatDate } from "@/shared/client/format";
 import { t } from "@/shared/i18n";
 
@@ -12,7 +13,7 @@ import { Safety } from "./notice/Safety";
 import { WhoseData } from "./notice/WhoseData";
 
 /**
- * The day the text below last changed. AGENTS.md ("Privacy notice") says when
+ * The day the text below last changed. docs/guides/privacy.md says when
  * it has to change, and that Andrei approves every change.
  */
 const UPDATED = "2026-12-28";
@@ -34,14 +35,7 @@ export function PrivacyNotice({
     <main className="login-page">
       <article className="login-card privacy-card">
         <QuickSwitches className="card-switches" />
-        <div className="brand login-brand">
-          <span className="brand-mark" aria-hidden="true">
-            G
-          </span>
-          <span className="brand-name">
-            gather<span>.</span>
-          </span>
-        </div>
+        <CardBrand />
         <p className="eyebrow">{t("YOUR DATA")}</p>
         <h1>{t("Data and privacy")}</h1>
         <p className="page-description">

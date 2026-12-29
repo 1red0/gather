@@ -37,6 +37,7 @@ export default defineConfig({
         "src/features/*/{model,pdf,server}/**",
         "src/app/api/**",
         "src/proxy.ts",
+        "scripts/ci/**",
       ],
       // lcov.info is what SonarQube Cloud reads (the SonarQube job in ci.yml).
       reporter: ["text-summary", "html", "json-summary", "lcov"],

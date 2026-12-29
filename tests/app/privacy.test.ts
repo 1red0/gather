@@ -1,6 +1,6 @@
 /**
  * The privacy notice lists everything the app keeps in a visitor's browser.
- * When this fails, the notice is out of date: see "Privacy notice" in AGENTS.md.
+ * When this fails, the notice is out of date: see docs/guides/privacy.md.
  */
 import fs from "node:fs";
 import path from "node:path";

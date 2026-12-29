@@ -10,6 +10,7 @@
 import { fail, fromEnv } from "./actions.ts";
 import { installBrowsers } from "./browsers.ts";
 import { coverageSummary } from "./markdown-report.ts";
+import { checkGuides } from "./guides.ts";
 import { prTitle } from "./pr-title.ts";
 import { findRelease } from "./release.ts";
 import { addReleaseReport } from "./release-report.ts";
@@ -25,6 +26,7 @@ const COMMANDS = new Map<string | undefined, Command>([
   ["scope", scope],
   ["tested-marker", testedMarker],
   ["pr-title", prTitle],
+  ["guides", checkGuides],
   ["coverage-summary", coverageSummary],
   [
     "report-site",

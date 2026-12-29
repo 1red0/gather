@@ -10,16 +10,16 @@ The "Gather" design system lives in two places that must say the same thing:
   `project/` folder, file for file, with the same paths (the artifact's
   `project/README.md` is `docs/design-system/README.md`, and so on).
 
-The rules agents follow are in AGENTS.md, under "Design system".
+The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 ## Last sync
 
 | | |
 | --- | --- |
-| Artifact version | `1798507355-c7ef` |
+| Artifact version | `1798533804-e472` |
 | Synced on | 2026-12-29 |
-| Direction | repo → artifact (the card for a page that can't be shown, in `FormField/README.md`) |
-| App code it describes | branch `bugfix/search-and-errors` (`PageProblem.tsx`), on top of `main@b90ee50` |
+| Direction | repo → artifact (the names of files and folders after the app's new structure, clearer Romanian examples) |
+| App code it describes | `main@bb87b7f` |
 
 Update this table every time you sync, in either direction.
 

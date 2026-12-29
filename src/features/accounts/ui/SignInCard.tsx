@@ -1,3 +1,4 @@
+import { CardBrand } from "@/shared/ui/BrandName";
 import type { SubmitEvent, ReactNode } from "react";
 
 import { GoogleButton } from "./GoogleSignIn";
@@ -47,14 +48,7 @@ export function SignInCard({
       <form className="login-card" method="post" onSubmit={onSubmit}>
         <CardDecor />
         <QuickSwitches className="card-switches" />
-        <div className="brand login-brand">
-          <span className="brand-mark" aria-hidden="true">
-            G
-          </span>
-          <span className="brand-name">
-            gather<span>.</span>
-          </span>
-        </div>
+        <CardBrand />
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="page-description">{description}</p>

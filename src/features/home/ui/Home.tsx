@@ -6,13 +6,14 @@ import { InvitationGallery, PlayingInvitation } from "./HomeInvitations";
 import { HomeTexts } from "./HomeTexts";
 import { PageLanguage } from "@/shared/appearance/Language";
 import { EmptyArt, MenuDecor, SignInDecor } from "@/shared/appearance/Look";
+import { BrandName } from "@/shared/ui/BrandName";
 
 import "./home.css";
 
 /*
  * The public home page, in the language of its address ("/" Romanian, "/en"
  * English). The server writes all of its text. Everything on it is invented,
- * and it says only what the app does (AGENTS.md, "Search engines and link previews").
+ * and it says only what the app does (docs/guides/seo.md).
  */
 
 type Say = (text: string) => string;
@@ -38,12 +39,7 @@ export function Home({ lang }: { lang: Lang }) {
         <SignInDecor />
         <header className="home-top">
           <a className="brand login-brand" href={lang === "ro" ? "/" : "/en"} aria-label="Gather">
-            <span className="brand-mark" aria-hidden="true">
-              G
-            </span>
-            <span className="brand-name">
-              gather<span>.</span>
-            </span>
+            <BrandName />
           </a>
           <nav aria-label={t("Language")} className="lang-switch home-languages">
             {/* A full load, so the page starts over in the other language. */}
