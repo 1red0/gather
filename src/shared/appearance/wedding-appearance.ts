@@ -20,11 +20,18 @@ function weddingSetting<T extends string>(name: string, shown: () => T, show: (v
   let picks = 0;
   let lastSave: Promise<unknown> = Promise.resolve();
 
+  /** Called before asking the server: shows its answer, unless something was picked here in between. */
+  function awaiting(): (saved: Record<string, T>) => void {
+    const before = picks;
+    return (saved) => {
+      if (before === picks) show(saved[name]);
+    };
+  }
+
   /** Shows what is saved: it may have changed on another device, or by an undo. */
   async function load(): Promise<void> {
-    const before = picks;
-    const saved = await api<Record<string, T>>(path);
-    if (before === picks) show(saved[name]);
+    const showSaved = awaiting();
+    showSaved(await api<Record<string, T>>(path));
   }
 
   /**
@@ -48,22 +55,38 @@ function weddingSetting<T extends string>(name: string, shown: () => T, show: (v
     }
   }
 
-  return { load, pick };
+  return { awaiting, load, pick };
 }
 
-export const { load: loadPalette, pick: pickPalette } = weddingSetting<Palette>("palette", shownPalette, showPalette);
-export const { load: loadLook, pick: pickLook } = weddingSetting<Look>("look", shownLook, showLook);
+const paletteSetting = weddingSetting<Palette>("palette", shownPalette, showPalette);
+const lookSetting = weddingSetting<Look>("look", shownLook, showLook);
+const letteringSetting = weddingSetting<Lettering>("lettering", shownLettering, showLettering);
+const materialSetting = weddingSetting<Material>("material", shownMaterial, showMaterial);
 
-export const { load: loadLettering, pick: pickLettering } = weddingSetting<Lettering>(
-  "lettering",
-  shownLettering,
-  showLettering,
-);
-export const { load: loadMaterial, pick: pickMaterial } = weddingSetting<Material>(
-  "material",
-  shownMaterial,
-  showMaterial,
-);
+export const { load: loadPalette, pick: pickPalette } = paletteSetting;
+export const { load: loadLook, pick: pickLook } = lookSetting;
+export const { load: loadLettering, pick: pickLettering } = letteringSetting;
+export const { load: loadMaterial, pick: pickMaterial } = materialSetting;
 
-/** All of them, for a page that has just opened. */
-export const loadAppearance = () => Promise.all([loadPalette(), loadLook(), loadLettering(), loadMaterial()]);
+/** What `/api/v1/appearance` answers. */
+interface Appearance {
+  palette: Palette;
+  look: Look;
+  lettering: Lettering;
+  material: Material;
+}
+
+/** All of them, in one request, for a page that has just opened. */
+export async function loadAppearance(): Promise<void> {
+  const [palette, look, lettering, material] = [
+    paletteSetting.awaiting(),
+    lookSetting.awaiting(),
+    letteringSetting.awaiting(),
+    materialSetting.awaiting(),
+  ];
+  const saved = await api<Appearance>("/api/v1/appearance");
+  palette({ palette: saved.palette });
+  look({ look: saved.look });
+  lettering({ lettering: saved.lettering });
+  material({ material: saved.material });
+}

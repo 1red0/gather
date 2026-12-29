@@ -1186,6 +1186,54 @@
         ],
         "additionalProperties": false
       },
+      "chosenAppearance": {
+        "type": "object",
+        "properties": {
+          "palette": {
+            "type": "string",
+            "enum": [
+              "green",
+              "blue",
+              "red",
+              "orange"
+            ]
+          },
+          "look": {
+            "type": "string",
+            "enum": [
+              "vine-numbers",
+              "vine",
+              "leaves",
+              "numbers",
+              "save-the-date",
+              "plain"
+            ]
+          },
+          "lettering": {
+            "type": "string",
+            "enum": [
+              "simple",
+              "script",
+              "script-more",
+              "script-all"
+            ]
+          },
+          "material": {
+            "type": "string",
+            "enum": [
+              "smooth",
+              "watercolour"
+            ]
+          }
+        },
+        "required": [
+          "palette",
+          "look",
+          "lettering",
+          "material"
+        ],
+        "additionalProperties": false
+      },
       "chosenLettering": {
         "type": "object",
         "properties": {
@@ -10953,6 +11001,52 @@
           },
           "422": {
             "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/appearance": {
+      "get": {
+        "operationId": "getAppearance",
+        "summary": "Get everything that makes the app look like the wedding's",
+        "description": "Its colours, decorations, lettering and material in one answer. Each has an address of its own to change it.",
+        "tags": [
+          "Appearance"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/chosenAppearance"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
           }
         }
       }

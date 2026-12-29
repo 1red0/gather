@@ -81,6 +81,12 @@ export function saveInvitation(store: DemoStore, body: Values) {
   return { ...body, change_id };
 }
 
+/** All that makes the app look like the wedding's. */
+export function appearance(store: DemoStore) {
+  const { palette, look, lettering, material } = settings(store);
+  return { palette, look, lettering, material };
+}
+
 /** One of the settings that are a single word: colours, look, lettering, material. */
 export const choice = (store: DemoStore, name: string) => ({ [name]: settings(store)[name] });
 
