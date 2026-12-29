@@ -6,6 +6,9 @@ import { tell } from "./actions.ts";
 const MOST_SECONDS = 180;
 const TRIES = 4;
 
+/** Where GitHub's runners name the servers that packages come from, the one nearest to them first. */
+const MIRRORS = "/etc/apt/apt-mirrors.txt";
+
 const PLAYWRIGHT = [process.execPath, "node_modules/@playwright/test/cli.js"];
 const LIMIT = ["timeout", "--kill-after=10", String(MOST_SECONDS)];
 
@@ -31,8 +34,12 @@ export function installBrowsers(browsers: string[], run: Run = runInLog): void {
     "the browsers' system packages",
     // The limit runs as root too: from outside, it can't stop the package manager, whose lock then fails the next try.
     () => run("sudo", [...LIMIT, ...PLAYWRIGHT, "install-deps", ...browsers]),
-    // Finishes what a stopped try had started to set up.
-    () => run("sudo", ["dpkg", "--configure", "-a"]),
+    () => {
+      // Finishes what a stopped try had started to set up.
+      run("sudo", ["dpkg", "--configure", "-a"]);
+      // The nearest server is sometimes so slow that no number of tries is enough: ask Ubuntu's own instead.
+      run("sudo", ["sed", "--in-place", "/azure/d", MIRRORS]);
+    },
   );
   insist("the browsers", () => {
     const [command, ...args] = [...LIMIT, ...PLAYWRIGHT, "install", ...browsers];

@@ -142,12 +142,13 @@ describe("installing the browsers", () => {
     expect(commands).toEqual(["sudo install-deps chromium webkit", "install chromium webkit"]);
   });
 
-  it("starts again after a try that failed or hung, once the packages are put right", () => {
+  it("starts again after a try that failed or hung, from Ubuntu's own server, once the packages are put right", () => {
     const { commands, run } = commandsOf(/install-deps/, 1);
     installBrowsers(["webkit"], run);
     expect(commands).toEqual([
       "sudo install-deps webkit",
       "sudo dpkg --configure -a",
+      "sudo sed --in-place /azure/d /etc/apt/apt-mirrors.txt",
       "sudo install-deps webkit",
       "install webkit",
     ]);

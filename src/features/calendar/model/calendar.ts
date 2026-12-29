@@ -144,6 +144,10 @@ export function calendarItems(
 export const isLate = (item: CalendarItem, today: string): boolean =>
   item.date < today && (item.kind === "due" || (item.kind === "task" && !item.done));
 
+/** An item's colour and state, as classes. */
+export const itemClass = (item: CalendarItem, today: string): string =>
+  `is-${item.moment ?? item.kind}${item.done ? " is-done" : ""}${isLate(item, today) ? " is-late" : ""}`;
+
 /** What moving to another day changes: a due date. The rest is moved where it is kept. */
 export const canMove = (item: CalendarItem): boolean => item.kind === "task" || item.kind === "due";
 

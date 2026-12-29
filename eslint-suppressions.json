@@ -257,27 +257,6 @@
       "count": 1
     }
   },
-  "src/features/calendar/ui/Calendar.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/features/calendar/ui/CalendarAgenda.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/features/calendar/ui/CalendarMonth.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
   "src/features/demo/model/demo-wedding.ts": {
     "complexity": {
       "count": 1
