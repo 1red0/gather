@@ -7,6 +7,9 @@ import { sql } from "kysely";
 import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
+import { getDb } from "@/lib/db";
+import { acrossEvents } from "@/lib/db/event-scope";
+
 import { call as callRoute, signIn, type Routes } from "./helpers";
 
 let routes: Record<string, Routes>;
@@ -94,11 +97,30 @@ describe("one gift per couple", () => {
     expect((await patchGuest(vladId, { gift_amount: 50 })).status).toBe(422);
   });
 
-  it("leaves the bride and groom alone", async () => {
+  it("is never recorded on the bride or groom", async () => {
+    await call("tables", "POST", { body: { table_type: "wedding_party" } });
+    const couple = { name: "Maria", guest_type: "bride", guest_side: "none", menu_type: "standard", plus_one: true, partner: { name: "Andrei", menu_type: "standard" } };
+    const refused = await call("guests", "POST", { body: { ...couple, gift_amount: 20 } });
+    expect(refused).toMatchObject({ status: 422, body: { detail: "The bride and groom don't give gifts" } });
+
+    const bride = await addGuest(couple);
+    for (const id of [bride.id, bride.partner_id as number]) {
+      expect(await patchGuest(id, { gift_amount: 10 })).toMatchObject({ status: 422, body: { detail: "The bride and groom don't give gifts" } });
+      expect((await patchGuest(id, { phone: "0712345678", gift_amount: null })).status).toBe(200);
+    }
+  });
+
+  it("leaves out an amount recorded on the bride or groom before that, and clears it when they are saved", async () => {
     await call("tables", "POST", { body: { table_type: "wedding_party" } });
     const bride = await addGuest({ name: "Maria", guest_type: "bride", guest_side: "none", plus_one: true, partner: { name: "Andrei", menu_type: "standard" } });
-    expect((await patchGuest(bride.partner_id as number, { gift_amount: 10 })).status).toBe(200);
-    expect((await patchGuest(bride.id, { gift_amount: 20 })).status).toBe(200);
+    const db = acrossEvents(await getDb());
+    const stored = async () => (await db.selectFrom("guests").select("gift_amount").where("id", "=", bride.id).executeTakeFirstOrThrow()).gift_amount;
+    await db.updateTable("guests").set({ gift_amount: 500 }).where("id", "=", bride.id).execute();
+
+    expect(await getGuest(bride.id)).toMatchObject({ gift_amount: null });
+    expect(await stored()).toBe(500);
+    await patchGuest(bride.id, { name: "Maria Pop" });
+    expect(await stored()).toBeNull();
   });
 });
 

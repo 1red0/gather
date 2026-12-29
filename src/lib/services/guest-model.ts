@@ -1,5 +1,5 @@
 import type { GuestRow } from "@/lib/db/types";
-import { CHILD_MENU_TYPES, childMenusFor, type ChildMenu } from "@/lib/domain/enums";
+import { CHILD_MENU_TYPES, childMenusFor, isCoupleType, type ChildMenu } from "@/lib/domain/enums";
 import type { CeremonyAnswer, GuestSide, GuestType, MenuType, RsvpStatus } from "@/lib/domain/enums";
 
 /** A guest as returned by the API. */
@@ -14,7 +14,7 @@ export interface Guest {
   rsvp_status: RsvpStatus;
   table_id: number | null;
   menu_type: MenuType;
-  /** Money gift received (RON). */
+  /** Money gift received (RON). Always null for the bride and groom. */
   gift_amount: number | null;
   /** Token of the guest's RSVP link, once one was created. */
   rsvp_token: string | null;
@@ -67,7 +67,8 @@ export function toGuest(row: GuestRow): Guest {
     rsvp_status: row.rsvp_status,
     table_id: row.table_id,
     menu_type: row.menu_type,
-    gift_amount: row.gift_amount == null ? null : Number(row.gift_amount),
+    // One stored for the bride or groom, from when that was possible, counts nowhere and goes at their next save.
+    gift_amount: row.gift_amount == null || isCoupleType(row.guest_type) ? null : Number(row.gift_amount),
     rsvp_token: row.rsvp_token ?? null,
     rsvp_responded_at: row.rsvp_responded_at == null ? null : Number(row.rsvp_responded_at),
     attends_church: Boolean(row.attends_church),

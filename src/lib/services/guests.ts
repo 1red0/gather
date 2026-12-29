@@ -66,7 +66,7 @@ export type { Guest } from "./guest-model";
  * - A pair gives one gift, recorded on the guest who brings the plus-one.
  *   Linking moves the plus-one's amount onto that guest (added to theirs);
  *   while linked the plus-one has none. Once unlinked, each can have one.
- *   The bride and groom don't give gifts, so they are left alone.
+ *   The bride and groom don't give gifts, so none can be recorded on them.
  * - On an RSVP link each person invited answers for themselves. A linked
  *   pair always shares one answer, so when only one of the two comes they
  *   are unlinked: the other is marked "no" (and "no" for their ceremonies)
@@ -298,6 +298,7 @@ function moveGiftToHolder(holder: Guest, plusOne: Guest): void {
   plusOne.gift_amount = null;
 }
 
+const COUPLE_GIFT = "The bride and groom don't give gifts";
 export const PLUS_ONE_GIFT = "A couple's gift is recorded on the guest who brings the plus-one";
 
 // ---------------------------------------------------------------------------
@@ -356,6 +357,7 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
     if (isCoupleType(input.guest_type) && (!input.plus_one || input.partner === null)) {
       throw new HttpError(422, "The bride and groom must be created as a pair");
     }
+    if (isCoupleType(input.guest_type) && input.gift_amount !== null) throw new HttpError(422, COUPLE_GIFT);
     await ensureUniqueCoupleType(trx, input.guest_type);
     if (input.plus_one !== (input.partner !== null)) {
       throw new HttpError(422, "plus_one must be true exactly when partner details are provided");
@@ -634,7 +636,8 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     if (has("phone")) guest.phone = update.phone ?? null;
     if (update.menu_type != null) guest.menu_type = update.menu_type;
     if (has("gift_amount") && (update.gift_amount ?? null) !== guest.gift_amount) {
-      if (update.gift_amount != null && guest.partner_id === null && !isCoupleType(guest.guest_type) && (await findPartnerOwner(trx, guest.id))) {
+      if (isCoupleType(guest.guest_type)) throw new HttpError(422, COUPLE_GIFT);
+      if (update.gift_amount != null && guest.partner_id === null && (await findPartnerOwner(trx, guest.id))) {
         throw new HttpError(422, PLUS_ONE_GIFT);
       }
       guest.gift_amount = update.gift_amount ?? null;
