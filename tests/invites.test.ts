@@ -3,7 +3,9 @@ import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { INVITE_RULE } from "@/server/auth/throttle";
-import { createUser, setMaster, setPassword } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { setMaster } from "@/server/auth/master";
+import { setPassword } from "@/server/auth/change-password";
 import { getDb } from "@/server/db";
 import { proxy } from "@/proxy";
 
@@ -88,7 +90,7 @@ describe("an invite link", () => {
   it("opens its wedding for someone who has another, also when they only view that one", async () => {
     const routes = await r();
     const other = await addWedding("Nunta Irinei", "irina");
-    await createUser(await getDb(), "ana", TEST_USER.password, "viewer", other);
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "viewer", eventId: other });
     const { token } = await invite("admin");
     await signInAs("ana");
     expect((await accept(token)).status).toBe(200);
@@ -149,7 +151,7 @@ describe("an invite link", () => {
     expect((await look(cancelled.token)).status).toBe(404);
     expect((await call(routes.invite, "DELETE", at(cancelled.invite.id))).status).toBe(404);
 
-    await createUser(await getDb(), "ana", TEST_USER.password, "admin");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "admin" });
     await signInAs("ana");
     const { token } = await invite("admin");
     await signInAs(TEST_USER.username);
@@ -166,7 +168,7 @@ describe("an invite link", () => {
     const { token } = await invite();
     const db = await getDb();
     await signUp("ana");
-    await setPassword(db, "ana", TEST_USER.password, Date.now() + DAY);
+    await setPassword(db, "ana", TEST_USER.password, { expiresAt: Date.now() + DAY });
     await signInAs("ana");
     expect(await accept(token)).toMatchObject({ status: 403, body: { detail: "Choose your own password first" } });
     await setPassword(db, "ana", TEST_USER.password);
@@ -200,7 +202,7 @@ describe("making invite links", () => {
     const { invite: made } = await invite();
     const db = await getDb();
     for (const role of ["editor", "viewer"] as const) {
-      await createUser(db, `some-${role}`, TEST_USER.password, role);
+      await createUser(db, `some-${role}`, TEST_USER.password, { role });
       await signInAs(`some-${role}`);
       const refused = [
         await call(routes.invites, "GET"),

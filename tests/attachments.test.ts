@@ -6,13 +6,14 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setReceiptAccess } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { setReceiptAccess } from "@/server/auth/memberships";
 import { copyFiles } from "@/server/backup-files";
 import { createDb, getDb, migrateToLatest } from "@/server/db";
 import { copyAllData } from "@/server/db/copy";
 import type { ReceiptAccess } from "@/shared/domain/enums";
 import { getFileStore, openFolder } from "@/server/file-store";
-import { KEEP_REMOVED_MS } from "@/features/attachments/server/attachments";
+import { KEEP_REMOVED_MS } from "@/features/attachments/server/purge";
 
 import { call, cookieJar, signIn, type Routes } from "./helpers";
 
@@ -74,7 +75,7 @@ const PAYMENT = { paid_on: "2026-12-01", amount: 500, currency: "RON" };
 async function signInWith(access: ReceiptAccess, role: "editor" | "viewer" = "editor") {
   const user = { username: `helper-${access}-${role}`, password: "a helper's password" };
   const db = await getDb();
-  await createUser(db, user.username, user.password, role);
+  await createUser(db, user.username, user.password, { role });
   await setReceiptAccess(db, user.username, access);
   cookieJar.clear();
   await ok((await r()).login, "POST", { body: user });

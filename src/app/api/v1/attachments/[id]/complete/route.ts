@@ -1,6 +1,6 @@
 import { getDb } from "@/server/db";
 import { parseId, respond, type RouteParams } from "@/server/http";
-import { finishUpload } from "@/features/attachments/server/attachments";
+import { finishUpload } from "@/features/attachments/server/upload";
 
 /**
  * Attach an uploaded file

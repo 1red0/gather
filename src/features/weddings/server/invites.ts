@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 
 import type { Kysely } from "kysely";
 
-import { currentActor, currentEventId } from "@/server/audit";
+import { currentActor, currentEventId } from "@/server/actor";
 import type { SessionUser } from "@/server/auth/session";
 import type { DB } from "@/server/db";
 import type { Database } from "@/server/db/types";

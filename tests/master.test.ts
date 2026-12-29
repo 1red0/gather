@@ -5,7 +5,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { createSession, getSessionUser } from "@/server/auth/session";
-import { BLOCKED_MESSAGE, createUser, deleteUser, setMaster } from "@/server/auth/users";
+import { BLOCKED_MESSAGE } from "@/server/auth/check-password";
+import { createUser } from "@/server/auth/new-accounts";
+import { deleteUser, setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
 import { chooseMaster } from "@/server/db/master";
 import { getInvitation } from "@/features/weddings/server/invites";
@@ -75,7 +77,7 @@ beforeEach(signIn);
 describe("who it is", () => {
   it("the first person to sign in while there is none, and nobody after", async () => {
     const db = await getDb();
-    await createUser(db, "ana", TEST_USER.password, "viewer");
+    await createUser(db, "ana", TEST_USER.password, { role: "viewer" });
     expect(await masters()).toEqual([MASTER_USERNAME]);
     await noMaster();
     await signInAs("ana"); // Signing up counts too: it signs them in.
@@ -85,8 +87,8 @@ describe("who it is", () => {
 
   it("on a server that had accounts, the admin from before there were several weddings, even after handing theirs over", async () => {
     const db = await getDb();
-    await createUser(db, "ana", TEST_USER.password, "viewer");
-    await createUser(db, "mihai", TEST_USER.password, "admin");
+    await createUser(db, "ana", TEST_USER.password, { role: "viewer" });
+    await createUser(db, "mihai", TEST_USER.password, { role: "admin" });
     await noMaster();
     await db.updateTable("users").set({ role: "admin" }).where("username", "=", "ana").execute();
     await chooseMaster(db);
@@ -163,7 +165,7 @@ describe("every wedding", () => {
   it("can be handed to another of its members, whoever owns it", async () => {
     const routes = await r();
     const other = await addWedding("Nunta Irinei", "irina");
-    await createUser(await getDb(), "dan", TEST_USER.password, "viewer", other);
+    await createUser(await getDb(), "dan", TEST_USER.password, { role: "viewer", eventId: other });
     await enterAsMaster();
     await ok(routes.open, "POST", at(other));
     // addWedding() gave it to its first member.
@@ -226,7 +228,7 @@ describe("every account", () => {
   it("is let into any wedding, given another role there and taken out again", async () => {
     const routes = await r();
     const other = await addWedding("Nunta Irinei", "irina");
-    await createUser(await getDb(), "ana", TEST_USER.password, "viewer");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "viewer" });
     const ana = await idOf("ana");
     const access = (id: number, weddingId: number, body?: object) => ({
       params: { id: String(id), weddingId: String(weddingId) },
@@ -293,7 +295,7 @@ describe("every account", () => {
 
   it("is unblocked when it is made the master one from the command line", async () => {
     const db = await getDb();
-    await createUser(db, "ana", TEST_USER.password, "viewer");
+    await createUser(db, "ana", TEST_USER.password, { role: "viewer" });
     await db.updateTable("users").set({ blocked_at: 1 }).where("username", "=", "ana").execute();
     await setMaster(db, "ana");
     expect(await signInAs("ana")).toMatchObject({ username: "ana" });
@@ -328,7 +330,7 @@ describe("everybody else", () => {
 
   it("can't take the master account over by being an admin of its only wedding", async () => {
     const routes = await r();
-    await createUser(await getDb(), "ana", TEST_USER.password, "admin");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "admin" });
     const master = await idOf(MASTER_USERNAME);
     await join(MASTER_USERNAME, TEST_EVENT_ID, "admin");
     await signInAs("ana");

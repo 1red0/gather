@@ -1,4 +1,4 @@
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import { startTrip } from "@/server/auth/google";
 import { respond } from "@/server/http";
 

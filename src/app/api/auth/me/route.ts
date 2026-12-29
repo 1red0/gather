@@ -1,4 +1,4 @@
-import { countEvents } from "@/server/auth/users";
+import { countEvents } from "@/server/auth/memberships";
 import { requireUser } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 import { respond } from "@/server/http";

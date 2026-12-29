@@ -8,7 +8,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { SESSION_COOKIE } from "@/server/auth/cookie";
 import { SIGN_UP_RULE } from "@/server/auth/throttle";
-import { createUser, setMaster } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { setMaster } from "@/server/auth/master";
 import { createDb, getDb } from "@/server/db";
 import { buildMigrations } from "@/server/db/migrations";
 
@@ -165,7 +166,7 @@ describe("one's own email", () => {
   it("is also for view-only members and people in no wedding", async () => {
     const db = await getDb();
     await createUser(db, TEST_USER.username, TEST_USER.password);
-    await createUser(db, "nasi", TEST_USER.password, "viewer");
+    await createUser(db, "nasi", TEST_USER.password, { role: "viewer" });
     await signInAs("nasi");
     expect((await typeEmail("nasi@example.com")).status).toBe(200);
     await signUp("ana", ANA.email);

@@ -1,6 +1,6 @@
 import { getDb } from "@/server/db";
 import { parseId, parsePagination, respond, type RouteParams } from "@/server/http";
-import { listTableGuests } from "@/features/seating/server/tables";
+import { listTableGuests } from "@/features/seating/server/table-summary";
 
 /**
  * List the guests at a table

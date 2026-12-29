@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { accountAccessSchema } from "@/shared/domain/schemas";
+import { accountAccessSchema } from "@/shared/domain/schemas/accounts";
 import { parseId, readJson, respond, type RouteParams } from "@/server/http";
 import { giveAccess, takeAccess } from "@/features/accounts/server/accounts";
 

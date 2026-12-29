@@ -6,7 +6,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { SESSION_TTL_MS, createSession, getSessionUser, requireUser } from "@/server/auth/session";
-import { createUser, deleteUser, listUsers, setPassword, authenticate } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { deleteUser } from "@/server/auth/master";
+import { listUsers } from "@/server/auth/memberships";
+import { setPassword } from "@/server/auth/change-password";
+import { authenticate } from "@/server/auth/check-password";
 import { getDb, getDialect } from "@/server/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 import {

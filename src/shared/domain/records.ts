@@ -1,17 +1,19 @@
-/** What the lists of the API hold, as the screens read them. The shapes are the API's own (src/server/openapi/answers.ts). */
+/** What the lists of the API hold, as the screens read them. The shapes are the API's own (src/server/openapi/answers). */
 import type { z } from "zod";
 
-import type * as answers from "@/server/openapi/answers";
+import type * as expenses from "@/server/openapi/answers/expenses";
+import type { guest } from "@/server/openapi/answers/guests";
+import type { table } from "@/server/openapi/answers/seating";
 
-export type Guest = z.infer<typeof answers.guest>;
-export type SeatingTable = z.infer<typeof answers.table>;
-export type Venue = z.infer<typeof answers.venue>;
-export type Attire = z.infer<typeof answers.attire>;
-export type Decoration = z.infer<typeof answers.decoration>;
-export type Entertainment = z.infer<typeof answers.entertainment>;
-export type PhotoVideo = z.infer<typeof answers.photoVideo>;
-export type OtherExpense = z.infer<typeof answers.otherExpense>;
-export type Task = z.infer<typeof answers.task>;
+export type Guest = z.infer<typeof guest>;
+export type SeatingTable = z.infer<typeof table>;
+export type Venue = z.infer<typeof expenses.venue>;
+export type Attire = z.infer<typeof expenses.attire>;
+export type Decoration = z.infer<typeof expenses.decoration>;
+export type Entertainment = z.infer<typeof expenses.entertainment>;
+export type PhotoVideo = z.infer<typeof expenses.photoVideo>;
+export type OtherExpense = z.infer<typeof expenses.otherExpense>;
+export type Task = z.infer<typeof expenses.task>;
 
 /** The records of each list, by its place in the API's addresses. */
 export interface RecordsByKey {

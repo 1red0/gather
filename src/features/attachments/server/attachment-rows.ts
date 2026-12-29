@@ -1,6 +1,6 @@
 import type { Kysely } from "kysely";
 
-import type { RowRef } from "@/server/audit";
+import type { RowRef } from "@/server/audit/snapshots";
 import type { Database } from "@/server/db/types";
 import type { PaidTable } from "@/shared/domain/enums";
 

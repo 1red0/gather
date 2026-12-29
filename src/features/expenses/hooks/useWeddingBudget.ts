@@ -1,7 +1,7 @@
 "use client";
 
 import { useLoaded } from "@/shared/hooks/useLoaded";
-import type { WeddingBudget } from "@/shared/domain/schemas";
+import type { WeddingBudget } from "@/shared/domain/schemas/event";
 import { t } from "@/shared/i18n";
 
 export const BUDGET_PATH = "/api/v1/budget";

@@ -10,13 +10,15 @@ import { sql, type Kysely } from "kysely";
 import { Migrator } from "kysely/migration";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AUDITED_TABLES, OUTSIDE_REQUEST, runAs } from "@/server/audit";
-import { createUser, setReceiptAccess, setRole } from "@/server/auth/users";
+import { AUDITED_TABLES } from "@/server/audit/snapshots";
+import { OUTSIDE_REQUEST, runAs } from "@/server/actor";
+import { createUser } from "@/server/auth/new-accounts";
+import { setReceiptAccess, setRole } from "@/server/auth/memberships";
 import { createDb, getDb, getDialect, migrateToLatest } from "@/server/db";
 import { copyAllData } from "@/server/db/copy";
 import { EVENT_TABLES, acrossEvents } from "@/server/db/event-scope";
 import { buildMigrations } from "@/server/db/migrations";
-import { KEEP_REMOVED_MS } from "@/features/attachments/server/attachments";
+import { KEEP_REMOVED_MS } from "@/features/attachments/server/purge";
 
 import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
 
@@ -462,7 +464,7 @@ describe("the members of a wedding", () => {
     ]) {
       expect((await attempt).status).toBe(404);
     }
-    await createUser(await getDb(), "nasa", TEST_USER.password, "viewer", otherEvent);
+    await createUser(await getDb(), "nasa", TEST_USER.password, { role: "viewer", eventId: otherEvent });
     await signInAs(TEST_USER.username);
     expect((await ok(routes.members, "GET")).map(({ username }: { username: string }) => username)).toEqual([
       TEST_USER.username,
@@ -496,7 +498,7 @@ describe("the members of a wedding", () => {
 
   it("keep their account and their other wedding when they are taken out of one", async () => {
     const routes = await r();
-    await createUser(await getDb(), "ana", TEST_USER.password, "editor");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "editor" });
     await join("ana", otherEvent, "editor");
     await signInAs("ana");
     await use(otherEvent);

@@ -1,6 +1,6 @@
 import { getDb } from "@/server/db";
 import { parseId, respond, type RouteParams } from "@/server/http";
-import { countSeated, getTable } from "@/features/seating/server/tables";
+import { countSeated, getTable } from "@/features/seating/server/table-summary";
 
 /**
  * Get how many seats of a table are taken

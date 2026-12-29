@@ -4,7 +4,8 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createUser, listUsers, setRole } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { listUsers, setRole } from "@/server/auth/memberships";
 import { getDb } from "@/server/db";
 
 import { TEST_EVENT_ID, call, cookieJar, signIn, type Routes } from "./helpers";
@@ -96,7 +97,7 @@ async function seedAndSignInViewer() {
   const history = await ok(routes.history, "GET", { query: "offset=0&limit=1" });
 
   cookieJar.clear();
-  await createUser(await getDb(), VIEWER.username, VIEWER.password, "viewer");
+  await createUser(await getDb(), VIEWER.username, VIEWER.password, { role: "viewer" });
   await ok(routes.login, "POST", { body: VIEWER });
   return { routes, venue, table, guest, loner, task, entry: history[0] };
 }

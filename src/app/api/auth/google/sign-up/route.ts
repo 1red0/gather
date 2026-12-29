@@ -3,7 +3,7 @@ import { signUpWithGoogle, suggestUsername } from "@/server/auth/identities";
 import { usernameChangeSchema } from "@/server/auth/schemas";
 import { createSession, setSessionCookie } from "@/server/auth/session";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
-import { emailTaken, usernameSchema } from "@/server/auth/users";
+import { emailTaken, usernameSchema } from "@/server/auth/identity-fields";
 import { getDb } from "@/server/db";
 import { destinationAfterSignIn } from "@/shared/domain/paths";
 import { readJson, respond } from "@/server/http";

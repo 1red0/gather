@@ -10,7 +10,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SESSION_COOKIE } from "@/server/auth/cookie";
 import { GOOGLE_EXPIRED, NEW_ACCOUNT_MS, seal } from "@/server/auth/google";
 import { LOGIN_RULE, SIGN_UP_RULE } from "@/server/auth/throttle";
-import { createUser, deleteUser, setMaster, setPassword } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { deleteUser, setMaster } from "@/server/auth/master";
+import { setPassword } from "@/server/auth/change-password";
 import { createDb, getDb, migrateToLatest } from "@/server/db";
 import { copyAllData } from "@/server/db/copy";
 import { pathAfterSignIn } from "@/shared/domain/paths";
@@ -343,7 +345,7 @@ describe("signing in with the password to link a new Google account", () => {
   });
 
   it("refuses a temporary password, which whoever made it knows too", async () => {
-    await setPassword(await getDb(), TEST_USER.username, TEST_USER.password, Date.now() + 60_000);
+    await setPassword(await getDb(), TEST_USER.username, TEST_USER.password, { expiresAt: Date.now() + 60_000 });
     await continueWithGoogle(ANA);
     expect(await login()).toEqual({
       status: 409,
@@ -410,8 +412,8 @@ describe("linking from Settings", () => {
   it("works for view-only members and for people in no wedding", async () => {
     const db = await getDb();
     await createUser(db, TEST_USER.username, TEST_USER.password);
-    await createUser(db, "nasi", TEST_USER.password, "viewer");
-    await createUser(db, "singur", TEST_USER.password, "viewer");
+    await createUser(db, "nasi", TEST_USER.password, { role: "viewer" });
+    await createUser(db, "singur", TEST_USER.password, { role: "viewer" });
     await db
       .deleteFrom("event_members")
       .where("user_id", "in", db.selectFrom("users").select("id").where("username", "=", "singur"))
@@ -536,7 +538,7 @@ describe("a password reset", () => {
     const memberReset = (await import("@/app/api/v1/members/[id]/password/route")) as Routes;
     const accountReset = (await import("@/app/api/v1/accounts/[id]/password/route")) as Routes;
     await signIn();
-    const nasi = await createUser(db, "nasi", TEST_USER.password, "viewer");
+    const nasi = await createUser(db, "nasi", TEST_USER.password, { role: "viewer" });
     const at = { params: { id: String(nasi.id) } };
     await setMaster(db, TEST_USER.username);
     const reset = {

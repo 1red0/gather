@@ -1,7 +1,8 @@
 import { getDb } from "@/server/db";
-import { tableCreateSchema } from "@/shared/domain/schemas";
+import { tableCreateSchema } from "@/shared/domain/schemas/tables";
 import { parsePagination, readJson, respond } from "@/server/http";
-import { createTable, listTables } from "@/features/seating/server/tables";
+import { createTable } from "@/features/seating/server/tables";
+import { listTables } from "@/features/seating/server/table-summary";
 
 /**
  * List tables

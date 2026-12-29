@@ -2,14 +2,15 @@ import { createHash, randomBytes } from "node:crypto";
 
 import { cookies } from "next/headers";
 
-import type { Actor } from "../audit";
+import type { Actor } from "../actor";
 import { getDb, type DB } from "../db";
 import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
 import { receiptsOf } from "@/shared/domain/members";
 import { HttpError } from "@/shared/errors";
 
 import { SECURE_COOKIES, SESSION_COOKIE } from "./cookie";
-import { claimMaster, mustChange, type PublicUser } from "./users";
+import { claimMaster } from "./master";
+import { mustChange, type PublicUser } from "./temporary-password";
 
 /*
  * Sessions: the browser holds a random 256-bit token in an HttpOnly cookie;

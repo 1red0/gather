@@ -4,7 +4,7 @@
  * when the last one stays in force. Every rate read is stored, so a past day
  * always gives the same figure.
  */
-import { runAs } from "@/server/audit";
+import { runAs } from "@/server/actor";
 import type { DB } from "@/server/db";
 import { FALLBACK_RATE, type ExchangeRate } from "@/shared/domain/currency";
 

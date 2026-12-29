@@ -1,8 +1,8 @@
 import type { Kysely } from "kysely";
 
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import { signInMethods } from "@/server/auth/identities";
-import { confirmPassword } from "@/server/auth/users";
+import { confirmPassword } from "@/server/auth/check-password";
 import type { DB } from "@/server/db";
 import type { Database } from "@/server/db/types";
 import type { OwnAccount } from "@/shared/domain/own-account";

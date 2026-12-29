@@ -47,7 +47,7 @@ beforeEach(async () => {
   });
   const { getDb } = await import("@/server/db");
   const { acrossEvents } = await import("@/server/db/event-scope");
-  const { OUTSIDE_REQUEST } = await import("@/server/audit");
+  const { OUTSIDE_REQUEST } = await import("@/server/actor");
   const db = acrossEvents(await getDb());
   await db.updateTable("guests").set({ partner_id: null }).execute();
   for (const table of [

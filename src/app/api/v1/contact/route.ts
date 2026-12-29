@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { contactSchema } from "@/shared/domain/schemas";
+import { contactSchema } from "@/shared/domain/schemas/accounts";
 import { readJson, respond } from "@/server/http";
 import { getContact, setContact } from "@/features/privacy/server/contact";
 

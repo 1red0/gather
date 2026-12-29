@@ -1,7 +1,7 @@
-import { undoChange } from "@/server/audit";
+import { undoChange } from "@/server/audit/undo";
 import { getDb, getDialect } from "@/server/db";
 import { parseId, respond, type RouteParams } from "@/server/http";
-import { requireReceiptsForUndo } from "@/features/attachments/server/attachments";
+import { requireReceiptsForUndo } from "@/features/attachments/server/receipts-access";
 
 /**
  * Undo a change

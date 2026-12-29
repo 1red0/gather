@@ -2,7 +2,9 @@
 import { sql } from "kysely";
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
 
-import { createUser, setMaster, TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { setMaster } from "@/server/auth/master";
+import { TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/temporary-password";
 import { getDb } from "@/server/db";
 
 import { MASTER_USERNAME, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
@@ -123,7 +125,7 @@ describe("managing members", () => {
   it("an admin manages the members, but not their accounts: those are the master account's", async () => {
     const routes = await r();
     const { id } = await join("ana", "viewer");
-    await createUser(await getDb(), "dan", OWN, "admin");
+    await createUser(await getDb(), "dan", OWN, { role: "admin" });
     await addWedding("Irina și Dan", "irina");
     await enter("dan", OWN);
     await ok(routes.member, "PATCH", at(id, { role: "editor" }));
@@ -247,8 +249,8 @@ it("the first account is always an admin, the next ones only when asked for", as
   const db = await getDb();
   await db.deleteFrom("sessions").execute();
   await db.deleteFrom("users").execute();
-  expect((await createUser(db, "anna", OWN, "viewer")).role).toBe("admin");
-  expect((await createUser(db, "nasii", OWN, "viewer")).role).toBe("viewer");
+  expect((await createUser(db, "anna", OWN, { role: "viewer" })).role).toBe("admin");
+  expect((await createUser(db, "nasii", OWN, { role: "viewer" })).role).toBe("viewer");
   expect((await createUser(db, "mihai", OWN)).role).toBe("editor");
 });
 
@@ -258,7 +260,7 @@ it("the oldest account that can edit becomes the admin", async () => {
   const db = await getDb();
   await db.deleteFrom("users").where("username", "=", MASTER_USERNAME).execute();
   await createUser(db, "second", OWN);
-  await createUser(db, "nasii", OWN, "viewer");
+  await createUser(db, "nasii", OWN, { role: "viewer" });
   const migration = buildMigrations(dialect)["2026_12_23_0005_members"];
   // The roles as they were then, one per account.
   for (const [username, role] of [
