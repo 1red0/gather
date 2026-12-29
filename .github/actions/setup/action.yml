@@ -26,4 +26,4 @@ runs:
         BROWSERS: ${{ inputs.browsers }}
       run: |
         read -ra browsers <<< "$BROWSERS"
-        pnpm exec playwright install --with-deps "${browsers[@]}"
+        node scripts/ci/main.ts install-browsers "${browsers[@]}"
