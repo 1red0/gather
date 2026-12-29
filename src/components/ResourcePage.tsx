@@ -1,17 +1,10 @@
 "use client";
 
 import type { Guest, PaidRecord, PlannerData, ShownGuest, Task, Venue, VenueChoice } from "@/lib/domain/records";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import {
-  drinksDifference,
-  drinksPrice,
-  pageData,
-  paymentLinesFor,
-  type PaymentLine,
-  type VenueParty,
-} from "@/lib/client/expenses";
+import { pageData, paymentLinesFor, type VenueParty } from "@/lib/client/expenses";
 import { CLIPBOARD_WAIT_MS, copyNow, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
 import {
   activeFilterCount,
@@ -21,11 +14,9 @@ import {
   type FilterState,
   type ListFilter,
 } from "@/lib/client/filters";
-import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
-import { describeChildMenus, tableNumber } from "@/lib/client/seating";
+import { formatDateTime } from "@/lib/client/format";
+import { tableNumber } from "@/lib/client/seating";
 import {
-  choiceLabel,
-  choices,
   findPartner,
   isSpecialGuest,
   paidTableOf,
@@ -35,29 +26,27 @@ import {
   type ResourceKey,
 } from "@/lib/client/resources";
 import { recordMatches } from "@/lib/client/list-search";
+import { sortValue } from "@/lib/client/record-text";
 import { sortItems } from "@/lib/client/sort";
 import { pageOf } from "@/lib/client/pages";
 import { recordInRon, usesEur } from "@/lib/client/item-money";
-import {
-  compareVenues,
-  markOptions,
-  pickedVenues,
-  type EventVenues,
-  type VenueOption,
-} from "@/lib/client/venue-choice";
+import { compareVenues, markOptions, pickedVenues, type EventVenues } from "@/lib/client/venue-choice";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn, tServer } from "@/lib/i18n";
 
 import { FilesBadge } from "./Attachments";
+import { Cell, NoteLine, PaymentCell, WebLink } from "./ListCells";
+import { GuestName, RsvpSelector } from "./GuestCells";
+import { VenueCell } from "./VenueCell";
 import { EmptyArt } from "./Look";
 import { usePlanner } from "./PlannerContext";
-import { PlaceIcon } from "./EventInfo";
+
 import { DownloadCsvLink } from "./DownloadCsvLink";
 import { ExportGuestListPdfButton } from "./ExportGuestListPdfButton";
-import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, GUEST_ICON, NavIcon, OTHER_EXPENSE_ICON, SERVICE_ICON } from "./Icons";
+import { NavIcon } from "./Icons";
 import { ListPages } from "./ListPages";
-import { MenuIcon } from "./MenuIcon";
+
 import { RecordEditor } from "./RecordEditor";
 import { RsvpLinkDialog } from "./RsvpLinkDialog";
 import { SearchBox } from "./SearchBox";
@@ -68,445 +57,10 @@ import { useAttachments } from "./useAttachments";
 import { Loading } from "./Loading";
 import { PageTitle } from "./PageTitle";
 
-const BADGE_FIELDS = new Set([
-  "guest_type",
-  "table_type",
-  "decoration_type",
-  "attire_type",
-  "type",
-  "category",
-  "attire_category",
-]);
-/** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
-const ENUM_FIELDS = {
-  guest_side: "guest_side",
-  menu_type: "menu_type",
-  rsvp_status: "rsvp_status",
-  drinks_price_mode: "drinks_price_mode",
-  guest_type: "guest_type",
-  table_type: "table_type",
-  decoration_type: "decoration_type",
-  attire_type: "attire_type",
-  category: "other_expense_category",
-  attire_category: "attire_category",
-} as const;
-
-/** Label of a fixed value; the generic "type" column belongs to entertainment or photo + video. */
-function enumLabel(field: string, value: unknown): string | null {
-  if (field === "type") {
-    const label = choiceLabel("photo_video_type", value);
-    return label !== String(value) ? label : choiceLabel("entertainment_type", value);
-  }
-  return field in ENUM_FIELDS ? choiceLabel(ENUM_FIELDS[field as keyof typeof ENUM_FIELDS], value) : null;
-}
 /** Guests shown at a time; the other lists are short and show everything. */
 const GUESTS_PER_PAGE = 25;
 /** Columns that render something meaningful even without a value. */
 const ALWAYS_SHOWN = new Set(["payment_status", "due_date", "done", "rsvp_status", "ceremonies", "team_menus"]);
-
-/** A vendor's team menus: "2 standard · 1 vegetarian", with the menu icons. */
-function TeamMenusCell({ record }: { record: ApiRecord }) {
-  const standard = Number(record.team_menus_standard ?? 0);
-  const vegetarian = Number(record.team_menus_vegetarian ?? 0);
-  if (standard + vegetarian === 0) return <Muted>{t("None")}</Muted>;
-  return (
-    <span className="team-menus">
-      {standard > 0 && (
-        <span className="menu-with-icon">
-          <MenuIcon kind="standard" />
-          {t("{n} standard", { n: standard })}
-        </span>
-      )}
-      {vegetarian > 0 && (
-        <span className="menu-with-icon">
-          <MenuIcon kind="vegetarian" />
-          {t("{n} vegetarian", { n: vegetarian })}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** One ceremony, with the guest's own answer: ✓ coming, ✕ not coming, nothing while unanswered. */
-function CeremonyBadge({ kind, label, answer }: { kind: "church" | "city_hall"; label: string; answer: unknown }) {
-  const title = answer === "yes" ? t("Confirmed") : answer === "no" ? t("Not coming") : t("Awaiting reply");
-  return (
-    <span className={`type-badge type-${kind}${answer === "no" ? " is-declined" : ""}`} title={`${label}: ${title}`}>
-      <PlaceIcon kind={kind} bare />
-      {label}
-      {answer === "yes" ? " ✓" : answer === "no" ? " ✕" : ""}
-    </span>
-  );
-}
-
-/** Church and City Hall badges; everyone comes to the restaurant, so it isn't shown. */
-function CeremoniesCell({ guest }: { guest: Guest }) {
-  if (!guest.attends_church && !guest.attends_city_hall) return <Muted>{t("Restaurant only")}</Muted>;
-  return (
-    <span className="ceremony-badges">
-      {guest.attends_city_hall && (
-        <CeremonyBadge kind="city_hall" label={t("City Hall")} answer={guest.city_hall_answer} />
-      )}
-      {guest.attends_church && <CeremonyBadge kind="church" label={t("Church")} answer={guest.church_answer} />}
-    </span>
-  );
-}
-
-/** Children coming, and whether this plus-one was named on their guest's RSVP link. */
-function GuestExtras({ guest }: { guest: Guest }) {
-  const children = guest.children_count ?? 0;
-  const tags: Array<[string, string]> = [];
-  if (children > 0)
-    tags.push(["tag-children", `${tn(children, "+{n} child", "+{n} children")} · ${describeChildMenus(guest)}`]);
-  if (guest.added_by_rsvp) tags.push(["", t("Named on the RSVP link")]);
-  if (!tags.length) return null;
-  return (
-    <span className="guest-extras">
-      {tags.map(([className, label]) => (
-        <span key={label} className={`tag ${className}`.trim()}>
-          {label}
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** A saved link, opened in a new tab; nothing for an address that isn't a web page's. */
-function WebLink({ url, className, children }: { url: unknown; className: string; children: string }) {
-  if (typeof url !== "string" || !/^https?:\/\//i.test(url)) return null;
-  return (
-    <a className={className} href={url} target="_blank" rel="noopener noreferrer">
-      {children} ↗
-    </a>
-  );
-}
-
-/** The record's private notes, under its first column (tasks show them in their own column). */
-function NoteLine({ notes }: { notes: unknown }) {
-  if (typeof notes !== "string" || !notes) return null;
-  return (
-    <span className="record-note" title={notes}>
-      <span className="visually-hidden">{t("Private notes")}: </span>
-      {notes}
-    </span>
-  );
-}
-
-/** The message a guest left with their RSVP answer, for the couple to read. */
-function GuestMessage({ message }: { message: unknown }) {
-  if (typeof message !== "string" || !message) return null;
-  return (
-    <span className="guest-message" title={message}>
-      <span className="visually-hidden">{t("Their message")}: </span>
-      <span aria-hidden="true">“</span>
-      {message}
-      <span aria-hidden="true">”</span>
-    </span>
-  );
-}
-
-function Muted({ children }: { children?: string }) {
-  return <span className="cell-muted">{children ?? t("Not set")}</span>;
-}
-
-/** Paid in full, or what was paid and what is left to pay, with the due date. */
-function PaymentCell({ line, option }: { line?: PaymentLine; option?: VenueOption }) {
-  const { formatMoney } = usePlanner();
-  // Not the venue picked for its type: nothing is owed to it, so say what it would cost.
-  if (option && !option.counted) {
-    return (
-      <span className="pay-cell">
-        <span className="pay-badge">{t("Not picked")}</span>
-        {option.cost !== null && (
-          <small className="pay-left">{t("Would cost {amount}", { amount: formatMoney(option.cost) })}</small>
-        )}
-        {line && <small className="pay-left">{t("{amount} paid", { amount: formatMoney(line.paid) })}</small>}
-      </span>
-    );
-  }
-  if (!line) return <Muted />;
-  if (line.status === "paid") return <span className="pay-badge is-paid">{t("Paid")}</span>;
-  const partial = line.status === "partial";
-  const due = line.due_date ? (
-    <small className={daysUntil(line.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small>
-  ) : null;
-  return (
-    <span className="pay-cell">
-      <span className={`pay-badge${partial ? " is-partial" : ""}`}>
-        {partial ? t("{amount} paid", { amount: formatMoney(line.paid) }) : t("Not paid")}
-      </span>
-      {line.remaining != null && line.remaining > 0 && (
-        <small className="pay-left">{t("Left to pay: {amount}", { amount: formatMoney(line.remaining) })}</small>
-      )}
-      {due}
-    </span>
-  );
-}
-
-function DueCell({ record }: { record: Pick<Task, "due_date"> & Partial<Task> }) {
-  if (!record.due_date) return <Muted>{t("No date")}</Muted>;
-  const overdue = !record.done && daysUntil(record.due_date) < 0;
-  return (
-    <span className="due-cell">
-      {formatDate(record.due_date)}
-      {!record.done && <small className={overdue ? "is-overdue" : undefined}>{dueLabel(record.due_date)}</small>}
-    </span>
-  );
-}
-
-function Cell({ record, field }: { record: ApiRecord; field: string }) {
-  const { formatMoney } = usePlanner();
-  const value = record[field];
-  if (field === "ceremonies") return <CeremoniesCell guest={record as Guest} />;
-  if (field === "team_menus") return <TeamMenusCell record={record} />;
-  if (field === "due_date") return <DueCell record={record as Task} />;
-  if (value === null || value === undefined || value === "") return <Muted />;
-  if (field === "table_id") return <>{t("Table {id}", { id: Number(record.table_number ?? value) })}</>;
-  if (field === "notes" || field === "description") return <span className="cell-wrap">{String(value)}</span>;
-  if (field === "price" || field.startsWith("price_")) return <>{formatMoney(Number(value))}</>;
-  if (field === "guest_side" && value === "none") return <span className="type-badge type-none">{t("No side")}</span>;
-  if (BADGE_FIELDS.has(field)) {
-    const label = enumLabel(field, value) ?? humanize(value);
-    const icons: Record<string, Record<string, string>> = {
-      category: OTHER_EXPENSE_ICON,
-      attire_category: ATTIRE_ICON,
-      decoration_type: DECOR_ICON,
-      guest_type: GUEST_ICON,
-      type: SERVICE_ICON,
-    };
-    const icon = icons[field]?.[String(value)];
-    return (
-      <span className={`type-badge type-${String(value)}`}>
-        {icon && <BadgeIcon name={icon} />}
-        {label}
-      </span>
-    );
-  }
-  if (field === "menu_type" && (value === "standard" || value === "vegetarian")) {
-    return (
-      <span className="menu-with-icon">
-        <MenuIcon kind={value} />
-        {enumLabel(field, value)}
-      </span>
-    );
-  }
-  if (field in ENUM_FIELDS) return <>{enumLabel(field, value)}</>;
-  return <>{String(value)}</>;
-}
-
-function VenueCell({
-  venue,
-  field,
-  confirmedGuests,
-  badge,
-}: {
-  venue: VenueChoice;
-  field: string;
-  confirmedGuests: number;
-  badge?: ReactNode;
-}) {
-  const { formatMoney } = usePlanner();
-  const money = (value: unknown) => (value == null ? <em>{t("Not set")}</em> : formatMoney(Number(value)));
-  // Church and City Hall: their fees, never menus or drinks.
-  if (field === "venue_pricing" && (venue.venue_type ?? "restaurant") !== "restaurant") {
-    const fees = Array.isArray(venue.fees) ? (venue.fees as Array<{ name: string; amount: number }>) : [];
-    return fees.length ? (
-      <div className="venue-detail-list">
-        {fees.map((fee, index) => (
-          <span key={index}>
-            <small>{fee.name}</small>
-            {formatMoney(fee.amount)}
-          </span>
-        ))}
-      </div>
-    ) : (
-      <Muted>{t("No fees")}</Muted>
-    );
-  }
-  switch (field) {
-    case "venue_summary":
-      return (
-        <div className="venue-main-cell">
-          <PlaceIcon kind={venue.venue_type ?? "restaurant"} />
-          <div>
-            <strong>{venue.name}</strong>
-            <span className={`type-badge venue-type-badge type-${venue.venue_type ?? "restaurant"}`}>
-              {choiceLabel("venue_type", venue.venue_type ?? "restaurant")}
-            </span>
-            <span>{venue.address || t("Address not set")}</span>
-            <WebLink className="venue-map-link" url={venue.map_url}>
-              {t("Open in maps")}
-            </WebLink>
-            {badge}
-          </div>
-        </div>
-      );
-    case "capacity":
-      return venue.capacity == null ? <Muted /> : <>{tn(venue.capacity, "{n} guest", "{n} guests")}</>;
-    case "venue_pricing": {
-      const drinks = drinksPrice(venue, confirmedGuests);
-      const estimate = drinks.estimated;
-      return (
-        <div className="venue-detail-list">
-          <span>
-            <small>{t("Standard")}</small>
-            {money(venue.price_menu_standard)}
-          </span>
-          <span>
-            <small>{t("Vegetarian")}</small>
-            {venue.price_menu_vegetarian == null && venue.price_menu_standard != null ? (
-              <em>{t("Same as standard")}</em>
-            ) : (
-              money(venue.price_menu_vegetarian)
-            )}
-          </span>
-          {venue.price_menu_child != null && (
-            <span>
-              <small>{t("Children")}</small>
-              {money(venue.price_menu_child)}
-            </span>
-          )}
-          {venue.price_menu_child_vegetarian != null && (
-            <span>
-              <small>{t("Children · vegetarian")}</small>
-              {money(venue.price_menu_child_vegetarian)}
-            </span>
-          )}
-          {venue.price_menu_vendor != null && (
-            <span>
-              <small>{t("Vendor teams")}</small>
-              {money(venue.price_menu_vendor)}
-            </span>
-          )}
-          <span>
-            <small>{t("Drinks")}</small>
-            {money(venue.price_drinks)}
-          </span>
-          <span className={`venue-mode-badge${estimate ? " is-estimate" : ""}`}>
-            {estimate ? t("Estimated average") : t("Fixed open bar")} · {t("per person")}
-          </span>
-          {drinks.final != null && (
-            <span>
-              <small>{t("Drinks, final price")}</small>
-              {formatMoney(drinks.final)}
-            </span>
-          )}
-          {drinks.realPerPerson != null && (
-            <span>
-              <small>{t("Drinks, real price per person")}</small>
-              {formatMoney(drinks.realPerPerson)}
-              <em className="venue-drinks-difference">{drinksDifference(drinks, formatMoney)}</em>
-            </span>
-          )}
-        </div>
-      );
-    }
-    case "contact_summary": {
-      const contacts = (
-        [
-          ["mail", venue.contact_email],
-          ["phone", venue.contact_phone],
-          ["web", venue.contact_website],
-        ] as const
-      ).filter(([, contact]) => contact);
-      return contacts.length ? (
-        <div className="venue-contact-list">
-          {contacts.map(([icon, contact]) => (
-            <span key={icon}>
-              <NavIcon name={icon} />
-              {contact}
-            </span>
-          ))}
-        </div>
-      ) : (
-        <Muted>{t("No contact details")}</Muted>
-      );
-    }
-    default:
-      return <Cell record={venue} field={field} />;
-  }
-}
-
-function RsvpSelector({
-  guest,
-  disabled,
-  readOnly,
-  onChange,
-}: {
-  guest: Guest;
-  disabled: boolean;
-  readOnly: boolean;
-  onChange: (status: string) => void;
-}) {
-  if (readOnly && !isSpecialGuest(guest.guest_type)) {
-    return (
-      <span className={`rsvp-select rsvp-${guest.rsvp_status} is-static`}>
-        {choiceLabel("rsvp_status", guest.rsvp_status)}
-      </span>
-    );
-  }
-  if (isSpecialGuest(guest.guest_type)) {
-    return (
-      <span
-        className="status-pill"
-        aria-label={t("{role}: RSVP is always yes", { role: choiceLabel("guest_type", guest.guest_type) })}
-      >
-        {t("Yes")}
-      </span>
-    );
-  }
-  return (
-    <label className="rsvp-cell">
-      <span className="visually-hidden">{t("RSVP for {name}", { name: guest.name })}</span>
-      <select
-        className={`rsvp-select rsvp-${guest.rsvp_status}`}
-        value={guest.rsvp_status}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-        aria-label={t("RSVP for {name}", { name: guest.name })}
-      >
-        {choices("rsvp_status").map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-/** What a column is sorted by: the words or number it shows, not the stored code. */
-export function sortValue(record: ApiRecord, field: string): unknown {
-  const number = (value: unknown) => (value == null || value === "" ? null : Number(value));
-  switch (field) {
-    case "venue_summary":
-      return record.name;
-    case "table_id":
-      return number(record.table_number ?? record.table_id);
-    case "venue_pricing":
-      return Array.isArray(record.fees) && record.fees.length
-        ? record.fees.reduce((sum: number, fee: { amount: number }) => sum + fee.amount, 0)
-        : number(record.price_menu_standard);
-    case "contact_summary":
-      return record.contact_email || record.contact_phone || record.contact_website;
-    case "payment_status":
-      return Number(record.amount_paid ?? 0);
-    case "ceremonies":
-      return Number(Boolean(record.attends_church)) + Number(Boolean(record.attends_city_hall));
-    case "team_menus":
-      return Number(record.team_menus_standard ?? 0) + Number(record.team_menus_vegetarian ?? 0);
-    case "done":
-      return Boolean(record.done);
-    case "id":
-    case "capacity":
-    case "available_seats":
-    case "quantity":
-      return number(record[field]);
-  }
-  if (field === "price" || field.startsWith("price_")) return number(record[field]);
-  const label = record[field] == null || record[field] === "" ? null : enumLabel(field, record[field]);
-  return label ?? record[field];
-}
 
 export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { canEdit, currency, exchangeRate } = usePlanner();
@@ -933,17 +487,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                             onChange={(status) => updateRsvp(record as Guest, status)}
                           />
                         ) : isGuests && field === "name" ? (
-                          <>
-                            <span className="guest-name">
-                              <NavIcon name="person" />
-                              {String(record.name)}
-                            </span>
-                            {Boolean(record.partner_label) && (
-                              <span className="guest-partner">{String(record.partner_label)}</span>
-                            )}
-                            <GuestExtras guest={record as Guest} />
-                            <GuestMessage message={record.rsvp_message} />
-                          </>
+                          <GuestName guest={record as ShownGuest} />
                         ) : field === "payment_status" ? (
                           <PaymentCell line={payments?.get(record.id)} option={venueOptions.get(record.id)} />
                         ) : isVenues ? (

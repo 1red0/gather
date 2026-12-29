@@ -96,7 +96,7 @@ const childrenFilter = (): ListFilter => ({
     ["none", t("No children")],
   ],
   matches: (record, value) => {
-    const coming = (record.children_count ?? 0) > 0;
+    const coming = record.children_count > 0;
     return value === "coming" ? coming : !coming;
   },
 });

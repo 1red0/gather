@@ -16,7 +16,7 @@ import { countPeople, describePeople } from "@/lib/client/seating";
 import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
-import { aGuest, aTable } from "./records";
+import { aGuest, aPlanner, aTable, aVenue } from "./records";
 
 const fontDir = path.resolve(import.meta.dirname, "../public/fonts");
 const fonts = {
@@ -65,7 +65,7 @@ describe("children count as guests", () => {
   });
 
   it("in the budget's guest count and the cost per guest", () => {
-    const venue = {
+    const venue = aVenue({
       id: 1,
       name: "Hall",
       venue_type: "restaurant",
@@ -74,22 +74,16 @@ describe("children count as guests", () => {
       price_menu_child: 50,
       price_drinks: 0,
       drinks_price_mode: "fixed_per_person",
-    };
-    const data = {
+    });
+    const data = aPlanner({
       guests: family(),
       venues: [venue],
-      attires: [],
-      decorations: [],
-      entertainments: [],
-      "photo-videos": [],
-      tables: [],
-      tasks: [],
-    };
-    const report = buildExpenseReport(data as never, String);
+    });
+    const report = buildExpenseReport(data, String);
     expect([report.confirmedCount, report.childrenCount, report.guestCount]).toEqual([3, 2, 5]);
     // 3 adults + a vegetarian child at 100, one children's menu at 50.
     expect(report.total).toBe(450);
-    expect(buildGiftSummary(data as never, report).costPerGuest).toBe(90);
+    expect(buildGiftSummary(data, report).costPerGuest).toBe(90);
   });
 });
 

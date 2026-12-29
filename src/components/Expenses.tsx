@@ -4,7 +4,7 @@ import type { PlannerData } from "@/lib/domain/records";
 import { useState } from "react";
 
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
-import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees } from "@/lib/client/expenses";
+import { buildExpenseReport, buildGiftSummary, buildPaymentReport } from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
 import { hasBudget } from "@/lib/client/downloads";
 import { choiceLabel, paidTableOf, type ResourceKey } from "@/lib/client/resources";
@@ -162,7 +162,7 @@ function ExpensesContent({
                     {venue.name}
                   </span>
                   <strong>
-                    {type !== "restaurant" && !venueFees(venue).length
+                    {type !== "restaurant" && !venue.fees.length
                       ? t("No fees")
                       : cost == null
                         ? t("Not priced")

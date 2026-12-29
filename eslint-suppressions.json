@@ -299,9 +299,6 @@
     }
   },
   "src/components/Dashboard.tsx": {
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 2
-    },
     "max-lines": {
       "count": 1
     },
@@ -333,7 +330,7 @@
       "count": 1
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 7
+      "count": 1
     },
     "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
@@ -641,7 +638,7 @@
       "count": 1
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 15
+      "count": 14
     },
     "@typescript-eslint/prefer-nullish-coalescing": {
       "count": 2
@@ -662,16 +659,10 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 15
+      "count": 14
     }
   },
   "src/components/ResourcePage.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 1
-    },
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     },
@@ -679,7 +670,7 @@
       "count": 1
     },
     "complexity": {
-      "count": 6
+      "count": 2
     },
     "max-lines": {
       "count": 1
@@ -688,7 +679,7 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 8
+      "count": 6
     }
   },
   "src/components/RoomPlan.tsx": {
@@ -996,9 +987,6 @@
     }
   },
   "src/lib/client/demo.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 4
     },
@@ -1007,9 +995,6 @@
     },
     "@typescript-eslint/require-await": {
       "count": 1
-    },
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 7
     },
     "complexity": {
       "count": 3
@@ -1048,12 +1033,6 @@
     }
   },
   "src/lib/client/expenses.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 3
-    },
     "complexity": {
       "count": 3
     },

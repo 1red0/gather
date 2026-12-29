@@ -28,7 +28,7 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
   const [active, setActive] = useState(0);
 
   // While a guest is picked and the text still shows their name, list everyone.
-  const showingSelection = selected !== undefined && query === selected.name;
+  const showingSelection = query === selected?.name;
   const matches = searchGuests(guests, showingSelection ? "" : query);
   const activeIndex = Math.min(active, matches.length - 1);
   const unpicked = !selected && query.trim() !== "";
@@ -148,7 +148,7 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
                   onClick={() => pick(guest)}
                 >
                   <span className="combobox-name">{guest.name}</span>
-                  {guest.guest_side && guest.guest_side !== "none" && (
+                  {guest.guest_side !== "none" && (
                     <span className="combobox-meta">{choiceLabel("guest_side", guest.guest_side)}</span>
                   )}
                 </li>

@@ -190,7 +190,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
               {tables.map((table) => {
                 const seated = seatsFor(assigned.filter((guest) => guest.table_id === table.id));
                 const capacity = table.capacity || 0;
-                const available = table.available_seats ?? Math.max(0, capacity - seated);
+                const available = table.available_seats;
                 return (
                   <div className="seat-row" key={table.id}>
                     <div className="seat-label">

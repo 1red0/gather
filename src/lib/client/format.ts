@@ -7,6 +7,11 @@ export function humanize(value: unknown): string {
   return words.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
+/** A field of a record as text; empty for one that isn't set or holds more than one value. */
+export function plainText(value: unknown): string {
+  return typeof value === "string" || typeof value === "number" || typeof value === "boolean" ? String(value) : "";
+}
+
 export function capitalize(value: string): string {
   return value ? `${value[0].toUpperCase()}${value.slice(1)}` : value;
 }

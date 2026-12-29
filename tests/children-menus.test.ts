@@ -11,6 +11,7 @@ import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { call as callRoute, cookieJar, signIn, type Routes } from "./helpers";
+import { aGuest, aPlanner, aVenue } from "./records";
 
 let routes: Record<string, Routes>;
 
@@ -104,26 +105,21 @@ describe("children's menus", () => {
     const { buildExpenseReport } = await import("@/lib/client/expenses");
     const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
     setCurrentLang("en");
-    const guest = (fields: Record<string, unknown>) =>
-      ({
-        guest_type: "friend",
-        rsvp_status: "yes",
-        menu_type: "standard",
-        partner_id: null,
-        table_id: null,
-        children_count: 0,
-        children_menus: [],
-        ...fields,
-      }) as unknown as Rec;
-    const ana = guest({ id: 1, name: "Ana", children_count: 3, children_menus: ["child", "standard", "vegetarian"] });
+    const guest = (fields: Parameters<typeof aGuest>[0]) => aGuest({ rsvp_status: "yes", ...fields });
+    const ana = guest({
+      id: 1,
+      name: "Ana",
+      children_count: 3,
+      children_menus: ["child", "standard", "vegetarian"] as never,
+    });
     const dan = guest({ id: 2, name: "Dan", menu_type: "vegetarian" });
     const radu = guest({ id: 3, name: "Radu", rsvp_status: "pending", children_count: 1, children_menus: ["child"] });
 
     // An older answer's "standard" for a child is read as the children's standard menu.
-    expect(menuCounts([ana, dan] as never)).toEqual({ standard: 1, vegetarian: 1, child: 2, childVegetarian: 1 });
-    expect(describeChildMenus(ana as never)).toBe("2 children's standard menus, 1 vegetarian");
+    expect(menuCounts([ana, dan])).toEqual({ standard: 1, vegetarian: 1, child: 2, childVegetarian: 1 });
+    expect(describeChildMenus(ana)).toBe("2 children's standard menus, 1 vegetarian");
 
-    const venue = {
+    const venue = aVenue({
       id: 1,
       name: "Hall",
       venue_type: "restaurant",
@@ -132,18 +128,12 @@ describe("children's menus", () => {
       price_menu_child: 40,
       price_drinks: 50,
       drinks_price_mode: "fixed_per_person",
-    };
-    const data = {
+    });
+    const data = aPlanner({
       guests: [ana, dan, radu],
       venues: [venue],
-      attires: [],
-      decorations: [],
-      entertainments: [],
-      "photo-videos": [],
-      tables: [],
-      tasks: [],
-    };
-    const report = buildExpenseReport(data as never, String);
+    });
+    const report = buildExpenseReport(data, String);
     // The vegetarian child has a row of its own, at the vegetarian rate while it has no price of its own.
     expect(report.rows.map((row) => [row.item, row.amount])).toEqual([
       ["Hall: Standard menus", 100],
@@ -152,15 +142,12 @@ describe("children's menus", () => {
       ["Hall: Children's vegetarian menus", 90],
       ["Hall: Drinks", 100],
     ]);
-    const priced = buildExpenseReport(
-      { ...data, venues: [{ ...venue, price_menu_child_vegetarian: 35 }] } as never,
-      String,
-    );
+    const priced = buildExpenseReport({ ...data, venues: [{ ...venue, price_menu_child_vegetarian: 35 }] }, String);
     expect(priced.rows.find((row) => row.item === "Hall: Children's vegetarian menus")?.amount).toBe(35);
 
     // Empty rates: vegetarian costs the standard menu, and so does the children's vegetarian menu through it.
     const standardOnly = { ...venue, price_menu_vegetarian: null, price_menu_child: null };
-    const fallback = buildExpenseReport({ ...data, venues: [standardOnly] } as never, String);
+    const fallback = buildExpenseReport({ ...data, venues: [standardOnly] }, String);
     expect(fallback.rows.map((row) => [row.item, row.amount])).toEqual([
       ["Hall: Standard menus", 100],
       ["Hall: Vegetarian menus", 100],

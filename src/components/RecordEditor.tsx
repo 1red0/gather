@@ -1,6 +1,7 @@
 "use client";
 
 import type { Guest, SeatingTable } from "@/lib/domain/records";
+import { plainText } from "@/lib/client/format";
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
@@ -83,7 +84,7 @@ function initialValues(fields: FieldConfig[], record: ApiRecord | null): Values 
   const values: Values = {};
   for (const field of fields) {
     const raw = record?.[field.name] ?? field.default ?? (field.kind === "checkbox" ? false : "");
-    values[field.name] = field.kind === "checkbox" ? Boolean(raw) : raw == null ? "" : String(raw);
+    values[field.name] = field.kind === "checkbox" ? Boolean(raw) : plainText(raw);
   }
   return values;
 }
@@ -488,7 +489,7 @@ export function RecordEditor({
   function isDisabled(field: FieldConfig): boolean {
     if (config.key === "tables" && field.name === "table_number") return values.table_type === "wedding_party";
     if (isGuests && field.name === "guest_side") return couple;
-    if (isGuests && field.name === "guest_type") return editing && isCouple(record?.guest_type);
+    if (isGuests && field.name === "guest_type") return editing && isCouple(guest?.guest_type);
     if (isGuests && field.name === "table_id") return special;
     if (isGuests && field.name === "gift_amount") return Boolean(giftHolder);
     if (isGuests && field.name === "plus_one") return couple;
@@ -638,7 +639,7 @@ export function RecordEditor({
             <p className="eyebrow">{config.phrases.details}</p>
             <h2 id="dialog-title">
               {readOnly
-                ? String(record?.name ?? record?.title ?? config.phrases.details)
+                ? plainText(record?.name ?? record?.title) || config.phrases.details
                 : editing
                   ? config.phrases.edit
                   : config.phrases.add}

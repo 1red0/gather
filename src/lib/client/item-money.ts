@@ -82,10 +82,10 @@ export function recordInRon<R extends PaidRecord>(
   const inRon = (value: number | null) => (value === null ? null : value * factor);
   const prices = Object.entries(record)
     .filter(([field]) => isPrice(field))
-    .map(([field, value]) => [field, inRon(value as number | null)]);
+    .map(([field, value]): [string, number | null] => [field, inRon(value as number | null)]);
   return {
     ...record,
-    ...Object.fromEntries(prices),
+    ...Object.fromEntries<number | null>(prices),
     ...("fees" in record && { fees: record.fees.map((fee) => ({ ...fee, amount: fee.amount * factor })) }),
     amount_paid: paidIn(record, currency, ronPerEur) * factor,
     paid_shown: convert(paidIn(record, shown, ronPerEur), shown, "RON", ronPerEur),

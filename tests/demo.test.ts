@@ -20,7 +20,7 @@ import { call, signIn, type Routes } from "./helpers";
 
 let api: ReturnType<typeof demoApi>;
 /** What the demo answers with, read as freely as a browser would. */
-type Row = Record<string, any>;
+type Row = ReturnType<typeof JSON.parse>;
 const get = async <T = Row[]>(path: string) => (await api(`/api/v1/${path}`, "GET", undefined)) as T;
 const send = async (method: string, path: string, body?: unknown) =>
   (await api(`/api/v1/${path}`, method, body)) as Row;

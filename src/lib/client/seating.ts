@@ -21,7 +21,7 @@ export const tableTitleById = (
   return table ? tableTitle(table, name ? name(table) : undefined) : t("Table {id}", { id: String(id) });
 };
 
-export const childrenOf = (guest: Guest): number => guest.children_count ?? 0;
+export const childrenOf = (guest: Guest): number => guest.children_count;
 /** Seats a guest takes: themselves and their children. */
 export const seatsOf = (guest: Guest): number => 1 + childrenOf(guest);
 /** Seats a group of guests takes. */
@@ -32,7 +32,7 @@ export type ChildMenu = "child" | "vegetarian";
 /** Each child's menu (the children's menu when none was chosen). */
 export const childMenusOf = (guest: Guest): ChildMenu[] =>
   Array.from({ length: childrenOf(guest) }, (_, index) =>
-    guest.children_menus?.[index] === "vegetarian" ? "vegetarian" : "child",
+    guest.children_menus[index] === "vegetarian" ? "vegetarian" : "child",
   );
 
 export interface MenuCounts {

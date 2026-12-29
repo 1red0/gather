@@ -235,10 +235,4 @@ describe("other expenses", () => {
       ["Verighete", "paid", 0],
     ]);
   });
-
-  it("works with data that has no other expenses list", () => {
-    const data = plannerData();
-    delete (data as Partial<PlannerData>)["other-expenses"];
-    expect(buildExpenseReport(data, money).total).toBe(2100);
-  });
 });

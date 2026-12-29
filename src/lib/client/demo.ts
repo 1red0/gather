@@ -24,6 +24,7 @@ import { undoSummary } from "@/lib/domain/undo-summary";
 import { currentLang, t } from "@/lib/i18n";
 
 import type { ApiRecord, ApiStandIn } from "./api";
+import { CHOICES, FEATURE, LISTS } from "./demo-lists";
 import {
   BLANK,
   DEMO_RATE,
@@ -34,6 +35,7 @@ import {
   type DemoSeatingTable,
   type DemoTable,
 } from "./demo-wedding";
+import { plainText } from "./format";
 import { shownLettering, shownLook, shownMaterial, shownPalette } from "./theme";
 
 type Values = Record<string, unknown>;
@@ -55,34 +57,6 @@ interface Change {
   after: Snap[];
   undone_at: number | null;
 }
-
-/** The lists that are plain rows, by their part of the address. */
-const LISTS: Record<string, { table: DemoTable; describe: (row: ApiRecord) => string }> = {
-  guests: { table: "guests", describe: (row) => `guest ${row.name}` },
-  tables: { table: "tables", describe: (row) => `table ${row.table_number}${row.name ? ` (${row.name})` : ""}` },
-  venues: { table: "venues", describe: (row) => `venue "${row.name}"` },
-  attires: {
-    table: "attires",
-    describe: (row) => `attire "${row.description || `${row.attire_category} (${row.attire_type})`}"`,
-  },
-  decorations: { table: "decorations", describe: (row) => `decor "${row.name || row.decoration_type}"` },
-  entertainments: { table: "entertainments", describe: (row) => `entertainment "${row.description || row.type}"` },
-  "photo-videos": {
-    table: "photo_videos",
-    describe: (row) => `photo/video "${row.description || String(row.type).replace("_", " ")}"`,
-  },
-  "other-expenses": { table: "other_expenses", describe: (row) => `other expense "${row.name || row.category}"` },
-  tasks: { table: "tasks", describe: (row) => `task "${row.title}"` },
-};
-const FEATURE = (row: ApiRecord) => `room item ${row.kind}${row.label ? ` "${row.label}"` : ""}`;
-
-/** The wedding's settings that are one word each, and what their history entry says. */
-const CHOICES: Record<string, string> = {
-  palette: "Changed the wedding colours to",
-  look: "Changed the app's look to",
-  lettering: "Changed the app's lettering to",
-  material: "Changed the app's material to",
-};
 
 const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
 
@@ -241,7 +215,7 @@ export function demoApi(): ApiStandIn {
     const { partner: plusOne, children_menus: menus, ...values } = body;
     const guest = id === null ? newRow("guests", {}) : get("guests", id);
     if (id === null && isCoupleType(values.guest_type as "bride"))
-      throw new Error(`Only one ${values.guest_type} can be added`);
+      throw new Error(`Only one ${plainText(values.guest_type)} can be added`);
     const partner = plusOne ? newRow("guests", plusOne as Values) : null;
     const children = (menus as unknown[] | undefined)?.length ?? 0;
     if (children > guest.children_count)
@@ -504,7 +478,9 @@ export function demoApi(): ApiStandIn {
       case "PUT budget": {
         const { amount, currency } = body;
         const change_id = setSettings(
-          amount === null ? "Removed the wedding budget" : `Set the wedding budget to ${amount} ${currency}`,
+          amount === null
+            ? "Removed the wedding budget"
+            : `Set the wedding budget to ${plainText(amount)} ${plainText(currency)}`,
           { budget_amount: amount, budget_currency: amount === null ? null : currency },
         );
         return { ...body, change_id };
@@ -525,7 +501,7 @@ export function demoApi(): ApiStandIn {
         if (second === "tables") return placeTables(body.tables as Parameters<typeof placeTables>[0]);
         const change_id = change(
           "update",
-          `Set the room size to ${body.width} × ${body.length} m`,
+          `Set the room size to ${plainText(body.width)} × ${plainText(body.length)} m`,
           [["room_plan", 1]],
           () => Object.assign(rows.room_plan[0], body),
         );
@@ -561,13 +537,13 @@ export function demoApi(): ApiStandIn {
     }
     if (first in CHOICES) {
       if (method === "GET") return { [first]: settings()[first] };
-      return { ...body, change_id: setSettings(`${CHOICES[first]} ${body[first]}`, body) };
+      return { ...body, change_id: setSettings(`${CHOICES[first]} ${plainText(body[first])}`, body) };
     }
     if (list && method === "GET" && !second)
       return first === "tables" ? [...rows.tables].sort(compareTables).map(summarize) : rows[list.table];
     if (first === "guests" && third === "rsvp") {
       const guest = get("guests", id);
-      change("update", `Set RSVP of ${guest.name} to ${body.status}`, pair(guest), () =>
+      change("update", `Set RSVP of ${plainText(guest.name)} to ${plainText(body.status)}`, pair(guest), () =>
         settle(Object.assign(guest, { rsvp_status: body.status })),
       );
       return guest;

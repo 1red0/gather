@@ -22,7 +22,9 @@ const of =
     ({ id: 1, ...structuredClone(BLANK[table]), ...fields }) as unknown as R;
 
 export const aGuest = of<ShownGuest>("guests");
-export const aTable = of<SeatingTable>("tables");
+/** Numbered like its id, unless the test says otherwise. */
+export const aTable = (fields: Partial<SeatingTable> = {}) =>
+  of<SeatingTable>("tables")({ table_number: fields.id ?? 1, ...fields });
 export const aVenue = of<VenueChoice>("venues");
 export const anAttire = of<Priced<Attire>>("attires");
 export const aDecoration = of<Priced<Decoration>>("decorations");

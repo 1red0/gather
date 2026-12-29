@@ -39,11 +39,11 @@ const text = (value: string | number | null | undefined) => (value == null ? "" 
 
 const toForm = (event: PlannerEvent): EventForm => ({
   restaurant: { date: text(event.event_date), time: text(event.event_time), venue_id: text(event.venue_id) },
-  church: { date: text(event.church?.date), time: text(event.church?.time), venue_id: text(event.church?.venue_id) },
+  church: { date: text(event.church.date), time: text(event.church.time), venue_id: text(event.church.venue_id) },
   city_hall: {
-    date: text(event.city_hall?.date),
-    time: text(event.city_hall?.time),
-    venue_id: text(event.city_hall?.venue_id),
+    date: text(event.city_hall.date),
+    time: text(event.city_hall.time),
+    venue_id: text(event.city_hall.venue_id),
   },
 });
 
@@ -88,7 +88,7 @@ const SLOTS: Array<{ slot: Slot; title: string; who: string; choose: string; non
   },
 ];
 
-const typeOf = (venue: VenueChoice) => venue.venue_type ?? "restaurant";
+const typeOf = (venue: VenueChoice) => venue.venue_type;
 
 /**
  * The wedding's places: the restaurant (everyone) and the church and City
