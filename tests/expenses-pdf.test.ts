@@ -11,7 +11,9 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { buildExpenseReport, buildGiftSummary, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { buildExpenseReport } from "@/features/expenses/model/expense-report";
+import { buildGiftSummary } from "@/features/expenses/model/gift-summary";
+import { buildPaymentReport } from "@/features/expenses/model/payment-report";
 import { compareVenues } from "@/features/expenses/model/venue-choice";
 import { buildExpensesPdf, type ExpensesPdfInput } from "@/features/expenses/pdf/expenses-pdf";
 import { dataInRon } from "@/features/expenses/model/item-money";

@@ -12,7 +12,8 @@ import { Migrator } from "kysely/migration";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { dataInRon, paidIn, recordInRon } from "@/features/expenses/model/item-money";
-import { buildExpenseReport, buildPaymentReport, paymentLinesFor } from "@/features/expenses/model/expenses";
+import { buildExpenseReport } from "@/features/expenses/model/expense-report";
+import { buildPaymentReport, paymentLinesFor } from "@/features/expenses/model/payment-report";
 import { shouldAutoMigrate } from "@/server/db";
 import { todayInRomania } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";

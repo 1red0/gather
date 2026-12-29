@@ -14,4 +14,4 @@ The dashboard panel: `surface` card, `line` border, `radius`, `shadow`, 20px 22p
 
 - Rows of a label and a number (`.mix-row`) may start with a 16px icon in `icon-leaf`, or a menu's own drawing; then all the rows of that group do, so the words line up. "Cine vine unde" has each place's drawing, in `icon-leaf` too.
 
-Source: `src/features/dashboard/ui/Dashboard.tsx`, `src/features/settings/ui/`, `src/shared/ui/SettingsRow.tsx`, `src/features/attachments/ui/StorageOverviewPanel.tsx`, `src/features/expenses/ui/WeddingBudget.tsx`, `src/features/expenses/ui/VenueComparison.tsx`, `src/app/globals.css` (Dashboard and budget).
+Source: `src/shared/ui/Panel.tsx` (the heading), `src/features/dashboard/ui/`, `src/features/settings/ui/`, `src/shared/ui/SettingsRow.tsx`, `src/features/attachments/ui/StorageOverviewPanel.tsx`, `src/features/expenses/ui/WeddingBudget.tsx`, `src/features/expenses/ui/VenueComparison.tsx`, `src/app/globals.css` (Dashboard and budget).

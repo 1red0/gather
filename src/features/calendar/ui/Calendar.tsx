@@ -15,7 +15,8 @@ import {
   type CalendarKind,
   type WeddingDates,
 } from "../model/calendar";
-import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { buildExpenseReport } from "@/features/expenses/model/expense-report";
+import { buildPaymentReport } from "@/features/expenses/model/payment-report";
 import { capitalize, formatDate, todayIso } from "@/shared/client/format";
 import { dataInRon, readyToPrice } from "@/features/expenses/model/item-money";
 import { resource } from "@/features/records/model/resources";

@@ -1,5 +1,7 @@
 /** The budget's figures in both currencies, and how an amount is printed in each. */
-import type { ExpenseReport, GiftSummary, PaymentReport } from "../model/expenses";
+import type { ExpenseReport } from "../model/expense-report";
+import type { GiftSummary } from "../model/gift-summary";
+import type { PaymentReport } from "../model/payment-report";
 import type { VenueComparison } from "../model/venue-choice";
 import type { BudgetComparison } from "../model/wedding-budget";
 import { formatRonIn, type Currency } from "@/shared/domain/currency";

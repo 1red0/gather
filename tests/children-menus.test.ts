@@ -102,7 +102,7 @@ describe("children's menus", () => {
 
   it("are counted in the menu totals and the budget", async () => {
     const { menuCounts, describeChildMenus } = await import("@/features/seating/model/seating");
-    const { buildExpenseReport } = await import("@/features/expenses/model/expenses");
+    const { buildExpenseReport } = await import("@/features/expenses/model/expense-report");
     const { setCurrentLang, DEFAULT_LANG } = await import("@/shared/i18n");
     setCurrentLang("en");
     const guest = (fields: Parameters<typeof aGuest>[0]) => aGuest({ rsvp_status: "yes", ...fields });

@@ -6,12 +6,9 @@
 import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 import { describe, expect, it } from "vitest";
 
-import {
-  buildExpenseReport,
-  buildPaymentReport,
-  drinksDifference,
-  drinksPrice,
-} from "@/features/expenses/model/expenses";
+import { buildExpenseReport } from "@/features/expenses/model/expense-report";
+import { buildPaymentReport } from "@/features/expenses/model/payment-report";
+import { drinksDifference, drinksPrice } from "@/features/expenses/model/restaurant-prices";
 import { aGuest, aVenue, anAttire, anOtherExpense } from "./records";
 
 const money = (value: number) => `${value} RON`;

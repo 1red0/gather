@@ -1,5 +1,5 @@
 import { api, listAll, type ApiRecord } from "@/shared/client/api";
-import type { VenueParty } from "@/features/expenses/model/expenses";
+import type { VenueParty } from "@/features/expenses/model/payment-report";
 import { partnerLabel } from "@/features/guests/model/pairs";
 import { type ResourceKey } from "./resource-config";
 import { tableNumber } from "@/features/seating/model/seating";
