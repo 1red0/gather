@@ -107,7 +107,7 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 
 ## Database
 
-- One code path for SQLite and PostgreSQL via Kysely. `DATABASE_URL` picks the dialect (`src/server/db/config.ts`). Use `getDb()` from `src/server/db`; never create another Kysely instance in app code.
+- One code path for SQLite and PostgreSQL via Kysely. `DATABASE_URL` picks the dialect (`src/server/db/config.ts`). Production runs PostgreSQL 18 (Neon), and so do the tests: change the version in `docker-compose.yml` only together with production's. Use `getDb()` from `src/server/db`; never create another Kysely instance in app code.
 - Write SQL that runs on both: no `ilike` (use `lower(...) like ... escape`), no dialect-specific types in queries. Booleans are stored as 0/1 on SQLite: write `0 | 1`, read with `Boolean()`. `count()` returns a string on Postgres: wrap it in `Number()`.
 - Schema changes: add a file of its own in `src/server/db/migrations/`, exporting `up` and `down`, list it in `STEPS` (`index.ts` there), and branch on `dialect` only where the DDL differs. Never edit a migration that has already run.
 - Multi-row changes (guest pairing, deletes) run inside `db.transaction()`; throwing an `HttpError` rolls the change back.
