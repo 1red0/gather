@@ -1,4 +1,5 @@
 import { sql } from "kysely";
+import { headers } from "next/headers";
 
 import { getDb } from "@/lib/db";
 import { resolveDatabaseConfig } from "@/lib/db/config";
@@ -12,8 +13,8 @@ import { respond } from "@/lib/http";
  * @auth none
  * @response 200:health:Done.
  */
-export function GET(request: Request) {
-  request.url; // read the request so the handler is never prerendered
+export async function GET() {
+  await headers(); // read the request so the handler is never prerendered
   return respond(
     async () => {
       const db = await getDb();

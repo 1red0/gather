@@ -20,6 +20,9 @@ type Figures = Record<string, number>;
 type Suppressions = Record<string, Record<string, { count: number }>>;
 
 const SOURCES = ["src", "scripts", "tests", "e2e"];
+/** Whole addresses, so nothing else on the PATH can stand in for them. */
+const GIT = "/usr/bin/git";
+const TAR = "/usr/bin/tar";
 const SUPPRESSIONS = "eslint-suppressions.json";
 const SIZE_CONFIG: Linter.Config[] = [
   // Only the sizes: no types are needed, so this takes seconds.
@@ -82,7 +85,7 @@ function suppressed(root: string): Figures {
   const figures: Figures = {};
   if (!fs.existsSync(file)) return figures;
   const byFile = JSON.parse(fs.readFileSync(file, "utf8")) as Suppressions;
-  for (const [rule, { count }] of Object.values(byFile).flatMap(Object.entries<{ count: number }>))
+  for (const [rule, { count }] of Object.values(byFile).flatMap((rules) => Object.entries(rules)))
     add(figures, `${rule}: places`, count);
   return figures;
 }
@@ -98,8 +101,8 @@ async function withFilesOf<T>(commit: string, run: (root: string) => Promise<T>)
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "gather-quality-"));
   try {
     const archive = path.join(root, "files.tar");
-    execFileSync("git", ["archive", "--output", archive, commit]);
-    execFileSync("tar", ["-xf", archive, "-C", root]);
+    execFileSync(GIT, ["archive", "--output", archive, commit]);
+    execFileSync(TAR, ["-xf", archive, "-C", root]);
     return await run(root);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
