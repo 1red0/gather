@@ -36,7 +36,7 @@ export const server = {
     "Prea multe încercări greșite. Încearcă din nou peste {minutes} minute.",
   "Too many failed attempts. Try again in 1 minute.": "Prea multe încercări greșite. Încearcă din nou peste 1 minut.",
   "The bride and groom can only be paired with each other": "Mirii trebuie să rămână împreună",
-  "At most {most} fees per venue": "O locație poate avea cel mult {most} de taxe",
+  "At most {most} fees per venue": "Prea multe taxe pentru o locație: maximul este {most}",
   "Guest not found": "Invitatul nu a fost găsit",
   "Plus-one guest not found": "Însoțitorul nu a fost găsit",
   "Room item not found": "Elementul din sală nu a fost găsit",
