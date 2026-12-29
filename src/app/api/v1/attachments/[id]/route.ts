@@ -20,7 +20,8 @@ import { deletePermanently, removeAttachment } from "@/lib/services/attachments"
  */
 export function DELETE(request: Request, { params }: RouteParams<"id">) {
   return respond(async () => {
-    const remove = new URL(request.url).searchParams.get("permanently") === "true" ? deletePermanently : removeAttachment;
+    const remove =
+      new URL(request.url).searchParams.get("permanently") === "true" ? deletePermanently : removeAttachment;
     return remove(await getDb(), parseId((await params).id));
   });
 }

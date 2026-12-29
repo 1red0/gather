@@ -33,7 +33,8 @@ const PUBLIC_PREFIXES = ["/demo/", "/rsvp/", "/api/rsvp/", "/invite/", "/api/inv
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   // Whoever is signed in comes for their wedding, not to read about the app.
-  if (pathname === "/" && request.cookies.has(SESSION_COOKIE)) return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (pathname === "/" && request.cookies.has(SESSION_COOKIE))
+    return NextResponse.redirect(new URL("/dashboard", request.url));
   const isPublic = PUBLIC_PATHS.has(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   if (isPublic || request.cookies.has(SESSION_COOKIE)) {
     if (!pathname.startsWith("/api/")) return NextResponse.next();
@@ -56,5 +57,7 @@ export const config = {
   // Everything except build assets, the tab icons, what an installed app needs, what search engines and link
   // previews read, the home page's pictures, the PDFs' fonts, and Vercel's analytics scripts and endpoints (/_vercel/…),
   // which contain no planner data and must load on the login and RSVP pages too.
-  matcher: ["/((?!_next/static|_next/image|_vercel|favicon.ico|icon.svg|apple-icon.png|app-icons/|manifest.webmanifest|sw.js|robots.txt|sitemap.xml|link-preview.jpg|link-preview-en.jpg|link-preview-invitation.jpg|home/|fonts/).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|_vercel|favicon.ico|icon.svg|apple-icon.png|app-icons/|manifest.webmanifest|sw.js|robots.txt|sitemap.xml|link-preview.jpg|link-preview-en.jpg|link-preview-invitation.jpg|home/|fonts/).*)",
+  ],
 };

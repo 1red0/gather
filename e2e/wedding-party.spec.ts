@@ -53,7 +53,9 @@ test("seating: a new wedding party table seats the couple and godparents", async
   await expect(weddingTable.getByRole("button", { name: new RegExp(MOCK_COUPLE.bride) })).toBeDisabled();
 });
 
-test("seating: the wedding party table comes first and the parents' table second, even when added last", async ({ page }) => {
+test("seating: the wedding party table comes first and the parents' table second, even when added last", async ({
+  page,
+}) => {
   const tables = page.locator("article.seat-table");
   await page.goto("/seating");
   await expect(tables.first()).toContainText(ro("Wedding party"));

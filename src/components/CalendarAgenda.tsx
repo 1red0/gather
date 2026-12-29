@@ -34,20 +34,34 @@ export function CalendarAgenda({ items, today, day, canEdit, ticking, onOpen, on
       <li key={item.key} className={itemClass(shown, today)}>
         {item.kind === "task" ? (
           <label className="task-check">
-            <input type="checkbox" checked={isDone(item)} disabled={!canEdit || ticking.has(item.record!.id)} onChange={() => onTick(item)} />
+            <input
+              type="checkbox"
+              checked={isDone(item)}
+              disabled={!canEdit || ticking.has(item.record!.id)}
+              onChange={() => onTick(item)}
+            />
             <span className="visually-hidden">
-              {isDone(item) ? t("Mark \"{title}\" as not done", { title: item.title }) : t("Mark \"{title}\" as done", { title: item.title })}
+              {isDone(item)
+                ? t('Mark "{title}" as not done', { title: item.title })
+                : t('Mark "{title}" as done', { title: item.title })}
             </span>
           </label>
         ) : (
-          <span className="agenda-icon"><CalendarIcon item={item} /></span>
+          <span className="agenda-icon">
+            <CalendarIcon item={item} />
+          </span>
         )}
         <button className="agenda-item" type="button" onClick={() => onOpen(item)}>
           <strong>{item.title}</strong>
           <small>
             {kindName(item)}
             {item.detail && ` · ${item.detail}`}
-            {isOpen && <> · <span className={isLate(shown, today) ? "is-overdue" : undefined}>{dueLabel(item.date)}</span></>}
+            {isOpen && (
+              <>
+                {" "}
+                · <span className={isLate(shown, today) ? "is-overdue" : undefined}>{dueLabel(item.date)}</span>
+              </>
+            )}
           </small>
         </button>
       </li>
@@ -57,7 +71,10 @@ export function CalendarAgenda({ items, today, day, canEdit, ticking, onOpen, on
   if (day) return <ul className="agenda-list">{items.map(row)}</ul>;
   return [...byDay(items)].map(([date, onDay]) => (
     <section className="agenda-day" key={date} aria-label={longDate(date)}>
-      <h3>{capitalize(longDate(date))}{date === today && <span className="agenda-today">{t("Today")}</span>}</h3>
+      <h3>
+        {capitalize(longDate(date))}
+        {date === today && <span className="agenda-today">{t("Today")}</span>}
+      </h3>
       <ul className="agenda-list">{onDay.map(row)}</ul>
     </section>
   ));

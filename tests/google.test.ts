@@ -39,7 +39,8 @@ import { MASTER_USERNAME, TEST_USER, call, cookieJar, signIn, signInAs, type Rou
 beforeEach(setUpGoogle);
 
 const me = async () => (await call((await googleRoutes()).me, "GET")).body;
-const links = async () => (await getDb()).selectFrom("user_identities").select(["user_id", "subject"]).orderBy("id").execute();
+const links = async () =>
+  (await getDb()).selectFrom("user_identities").select(["user_id", "subject"]).orderBy("id").execute();
 
 describe("going to Google", () => {
   it("asks who they are, with a state, a nonce and a code challenge this browser keeps", async () => {
@@ -62,7 +63,9 @@ describe("going to Google", () => {
     await visit(routes.callback, new URLSearchParams({ state: last.get("state")!, code: "a-code" }));
     expect(sent).toHaveLength(1);
     expect(sent[0].get("code")).toBe("a-code");
-    expect(createHash("sha256").update(sent[0].get("code_verifier")!).digest("base64url")).toBe(last.get("code_challenge"));
+    expect(createHash("sha256").update(sent[0].get("code_verifier")!).digest("base64url")).toBe(
+      last.get("code_challenge"),
+    );
   });
 
   it("goes nowhere when the server has no Google client", async () => {
@@ -72,13 +75,22 @@ describe("going to Google", () => {
     expect(await visit(routes.callback, "state=a&code=b")).toBe("/login?google=failed");
     expect((await call(routes.signUp, "GET")).status).toBe(404);
     await signIn();
-    expect((await call(routes.link, "GET")).body).toEqual({ available: false, confirmed: false, email: null, linked: false, has_password: true });
+    expect((await call(routes.link, "GET")).body).toEqual({
+      available: false,
+      confirmed: false,
+      email: null,
+      linked: false,
+      has_password: true,
+    });
   });
 
   it("is open to someone signed out, unlike linking", () => {
-    const status = (path: string) => proxy(new NextRequest(`http://test.local${path}`)).headers.get("x-middleware-next");
-    for (const path of ["/sign-up/google", "/api/auth/google", "/api/auth/google/callback", "/api/auth/google/sign-up"]) expect(status(path), path).toBe("1");
-    for (const path of ["/api/auth/google/link", "/api/auth/google/confirm", "/api/auth/email"]) expect(status(path), path).toBeNull();
+    const status = (path: string) =>
+      proxy(new NextRequest(`http://test.local${path}`)).headers.get("x-middleware-next");
+    for (const path of ["/sign-up/google", "/api/auth/google", "/api/auth/google/callback", "/api/auth/google/sign-up"])
+      expect(status(path), path).toBe("1");
+    for (const path of ["/api/auth/google/link", "/api/auth/google/confirm", "/api/auth/email"])
+      expect(status(path), path).toBeNull();
   });
 });
 
@@ -88,7 +100,9 @@ describe("coming back from Google", () => {
     expect(await linkFromSettings(ANA)).toBe("/settings?google=linked");
     cookieJar.clear();
     // Google's id counts, not the email, which may change.
-    expect(await continueWithGoogle({ ...ANA, email: "new@example.com" }, "/guests?side=bride")).toBe("/guests?side=bride");
+    expect(await continueWithGoogle({ ...ANA, email: "new@example.com" }, "/guests?side=bride")).toBe(
+      "/guests?side=bride",
+    );
     expect(await me()).toMatchObject({ username: TEST_USER.username, role: "admin" });
     cookieJar.clear();
     expect(await continueWithGoogle(ANA, "https://evil.example/")).toBe("/dashboard");
@@ -147,18 +161,31 @@ describe("coming back from Google", () => {
 
   it("says when they cancelled", async () => {
     const asked = await start();
-    expect(await visit((await googleRoutes()).callback, new URLSearchParams({ state: asked.get("state")!, error: "access_denied" }))).toBe("/login?google=cancelled");
+    expect(
+      await visit(
+        (await googleRoutes()).callback,
+        new URLSearchParams({ state: asked.get("state")!, error: "access_denied" }),
+      ),
+    ).toBe("/login?google=cancelled");
   });
 
   it("leads to an invitation however they sign in, also with no wedding or after a failure", async () => {
     const invitation = "/invite/abc";
     const asked = await start(invitation);
-    expect(await visit((await googleRoutes()).callback, new URLSearchParams({ state: asked.get("state")!, error: "access_denied" }))).toBe("/login?google=cancelled&next=%2Finvite%2Fabc");
+    expect(
+      await visit(
+        (await googleRoutes()).callback,
+        new URLSearchParams({ state: asked.get("state")!, error: "access_denied" }),
+      ),
+    ).toBe("/login?google=cancelled&next=%2Finvite%2Fabc");
 
     expect(await continueWithGoogle(ANA, invitation)).toBe("/sign-up/google");
     const { signUp } = await googleRoutes();
     expect((await call(signUp, "GET")).body).toMatchObject({ next: invitation });
-    expect((await call(signUp, "POST", { body: { username: "ana" } })).body).toMatchObject({ username: "ana", next: invitation });
+    expect((await call(signUp, "POST", { body: { username: "ana" } })).body).toMatchObject({
+      username: "ana",
+      next: invitation,
+    });
     // In no wedding yet: only an invitation doesn't wait for one.
     expect(await continueWithGoogle(ANA, invitation)).toBe(invitation);
     expect(await continueWithGoogle(ANA, "/guests")).toBe("/weddings");
@@ -168,8 +195,12 @@ describe("coming back from Google", () => {
     const { callback } = await googleRoutes();
     const attempt = async () => {
       const asked = await start();
-      vi.stubGlobal("fetch", async () => Response.json({ error: "invalid_grant", id_token: "a-token" }, { status: 400 }));
-      return visit(callback, new URLSearchParams({ state: asked.get("state")!, code: "made-up" }), { "x-forwarded-for": "203.0.113.7" });
+      vi.stubGlobal("fetch", async () =>
+        Response.json({ error: "invalid_grant", id_token: "a-token" }, { status: 400 }),
+      );
+      return visit(callback, new URLSearchParams({ state: asked.get("state")!, code: "made-up" }), {
+        "x-forwarded-for": "203.0.113.7",
+      });
     };
     for (let count = 0; count < LOGIN_RULE.max; count++) expect(await attempt()).toBe("/login?google=failed");
     expect(await attempt()).toBe("/login?google=busy");
@@ -183,19 +214,33 @@ describe("a new account through Google", () => {
   it("is in no wedding, belongs to its person, and has no password anyone could guess", async () => {
     const routes = await googleRoutes();
     expect(await continueWithGoogle(ANA)).toBe("/sign-up/google");
-    expect((await call(routes.signUp, "GET")).body).toEqual({ email: ANA.email, username: "ana.pop", has_account: false, next: "/dashboard" });
+    expect((await call(routes.signUp, "GET")).body).toEqual({
+      email: ANA.email,
+      username: "ana.pop",
+      has_account: false,
+      next: "/dashboard",
+    });
     const created = await call(routes.signUp, "POST", { body: { username: " Ana " } });
     expect(created).toEqual({ status: 200, body: { id: expect.any(Number), username: "ana", next: "/weddings" } });
     expect(await me()).toMatchObject({ username: "ana", wedding: null, weddings: 0 });
     expect(await links()).toEqual([{ user_id: created.body.id, subject: ANA.sub }]);
-    const user = await (await getDb()).selectFrom("users").select(["signed_up", "master"]).where("username", "=", "ana").executeTakeFirstOrThrow();
+    const user = await (
+      await getDb()
+    )
+      .selectFrom("users")
+      .select(["signed_up", "master"])
+      .where("username", "=", "ana")
+      .executeTakeFirstOrThrow();
     expect(user).toEqual({ signed_up: 1, master: 0 });
 
     // The Google account is used up: it can't make a second one.
     expect((await call(routes.signUp, "POST", { body: { username: "ana2" } })).status).toBe(410);
     cookieJar.clear();
     for (const password of ["none", "", OWN_PASSWORD]) {
-      expect(await call(routes.login, "POST", { body: { username: "ana", password } })).toEqual({ status: 401, body: { detail: "Incorrect username or password" } });
+      expect(await call(routes.login, "POST", { body: { username: "ana", password } })).toEqual({
+        status: 401,
+        body: { detail: "Incorrect username or password" },
+      });
     }
   });
 
@@ -204,7 +249,10 @@ describe("a new account through Google", () => {
     await createUser(await getDb(), "ana.pop", TEST_USER.password);
     await continueWithGoogle(ANA);
     expect((await call(signUp, "GET")).body.username).toBe("ana.pop2");
-    expect(await call(signUp, "POST", { body: { username: "ana.pop" } })).toEqual({ status: 409, body: { detail: "This username is taken. Choose another one." } });
+    expect(await call(signUp, "POST", { body: { username: "ana.pop" } })).toEqual({
+      status: 409,
+      body: { detail: "This username is taken. Choose another one." },
+    });
     expect((await call(signUp, "POST", { body: { username: "a b" } })).status).toBe(422);
     expect(await links()).toEqual([]);
     expect((await call(signUp, "POST", { body: { username: "ana" } })).status).toBe(200);
@@ -216,7 +264,12 @@ describe("a new account through Google", () => {
     ["a@example.com", ""],
   ])("suggests a username for %s", async (email, username) => {
     await continueWithGoogle({ ...ANA, email });
-    expect((await call((await googleRoutes()).signUp, "GET")).body).toEqual({ email: email.toLowerCase(), username, has_account: false, next: "/dashboard" });
+    expect((await call((await googleRoutes()).signUp, "GET")).body).toEqual({
+      email: email.toLowerCase(),
+      username,
+      has_account: false,
+      next: "/dashboard",
+    });
   });
 
   it("isn't made for a Google account that was linked in the meantime", async () => {
@@ -228,7 +281,9 @@ describe("a new account through Google", () => {
     cookieJar.set(GOOGLE_NEW_COOKIE, waiting);
     expect((await call(signUp, "POST", { body: { username: "ana2" } })).status).toBe(409);
     // Nothing is left of the second one.
-    expect(await (await getDb()).selectFrom("users").select("username").where("username", "!=", MASTER_USERNAME).execute()).toEqual([{ username: "ana" }]);
+    expect(
+      await (await getDb()).selectFrom("users").select("username").where("username", "!=", MASTER_USERNAME).execute(),
+    ).toEqual([{ username: "ana" }]);
   });
 
   it("needs a Google account this server has just seen", async () => {
@@ -236,7 +291,9 @@ describe("a new account through Google", () => {
     const account = { subject: ANA.sub, email: ANA.email, next: "/dashboard" };
     const good = seal(GOOGLE_NEW_COOKIE, account, NEW_ACCOUNT_MS);
     const [payload, signature] = good.split(".");
-    const forged = Buffer.from(JSON.stringify({ value: { ...account, subject: DAN.sub }, until: Date.now() + 60_000 })).toString("base64url");
+    const forged = Buffer.from(
+      JSON.stringify({ value: { ...account, subject: DAN.sub }, until: Date.now() + 60_000 }),
+    ).toString("base64url");
     const refused = {
       missing: undefined,
       expired: seal(GOOGLE_NEW_COOKIE, account, -1),
@@ -247,7 +304,10 @@ describe("a new account through Google", () => {
     for (const [name, cookie] of Object.entries(refused)) {
       cookieJar.clear();
       if (cookie) cookieJar.set(GOOGLE_NEW_COOKIE, cookie);
-      expect(await call(signUp, "POST", { body: { username: "ana" } }), name).toEqual({ status: 410, body: { detail: GOOGLE_EXPIRED } });
+      expect(await call(signUp, "POST", { body: { username: "ana" } }), name).toEqual({
+        status: 410,
+        body: { detail: GOOGLE_EXPIRED },
+      });
     }
     cookieJar.set(GOOGLE_NEW_COOKIE, good);
     expect((await call(signUp, "POST", { body: { username: "ana" } })).status).toBe(200);
@@ -257,14 +317,16 @@ describe("a new account through Google", () => {
     const { signUp } = await googleRoutes();
     await createUser(await getDb(), "taken", TEST_USER.password);
     await continueWithGoogle(ANA);
-    const attempt = async (username: string) => (await call(signUp, "POST", { body: { username }, headers: { "x-forwarded-for": "203.0.113.7" } })).status;
+    const attempt = async (username: string) =>
+      (await call(signUp, "POST", { body: { username }, headers: { "x-forwarded-for": "203.0.113.7" } })).status;
     for (let count = 0; count < SIGN_UP_RULE.max; count++) expect(await attempt("taken")).toBe(409);
     expect(await attempt("ana")).toBe(429);
   });
 });
 
 describe("signing in with the password to link a new Google account", () => {
-  const login = async (password = TEST_USER.password) => call((await googleRoutes()).login, "POST", { body: { username: TEST_USER.username, password, link_google: true } });
+  const login = async (password = TEST_USER.password) =>
+    call((await googleRoutes()).login, "POST", { body: { username: TEST_USER.username, password, link_google: true } });
 
   beforeEach(async () => {
     await createUser(await getDb(), TEST_USER.username, TEST_USER.password);
@@ -283,7 +345,12 @@ describe("signing in with the password to link a new Google account", () => {
   it("refuses a temporary password, which whoever made it knows too", async () => {
     await setPassword(await getDb(), TEST_USER.username, TEST_USER.password, Date.now() + 60_000);
     await continueWithGoogle(ANA);
-    expect(await login()).toEqual({ status: 409, body: { detail: "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings." } });
+    expect(await login()).toEqual({
+      status: 409,
+      body: {
+        detail: "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings.",
+      },
+    });
     expect(await links()).toEqual([]);
     expect(cookieJar.has(SESSION_COOKIE)).toBe(false);
   });
@@ -298,7 +365,10 @@ describe("signing in with the password to link a new Google account", () => {
     await login();
     cookieJar.clear();
     await continueWithGoogle(DAN);
-    expect(await login()).toEqual({ status: 409, body: { detail: "Your account already has another Google account linked. Unlink that one in Settings first." } });
+    expect(await login()).toEqual({
+      status: 409,
+      body: { detail: "Your account already has another Google account linked. Unlink that one in Settings first." },
+    });
     expect(cookieJar.has(SESSION_COOKIE)).toBe(false);
 
     const waiting = cookieJar.get(GOOGLE_NEW_COOKIE)!;
@@ -306,7 +376,10 @@ describe("signing in with the password to link a new Google account", () => {
     await (await getDb()).deleteFrom("user_identities").where("subject", "=", ANA.sub).execute();
     cookieJar.clear();
     cookieJar.set(GOOGLE_NEW_COOKIE, waiting);
-    expect(await login()).toEqual({ status: 409, body: { detail: "This Google account is already linked to another Gather account" } });
+    expect(await login()).toEqual({
+      status: 409,
+      body: { detail: "This Google account is already linked to another Gather account" },
+    });
   });
 });
 
@@ -314,10 +387,19 @@ describe("linking from Settings", () => {
   it("asks for the password first, as changing it does", async () => {
     const { link } = await googleRoutes();
     await signIn();
-    expect(await askToLink("not the password")).toEqual({ status: 422, body: { detail: "Current password is incorrect" } });
+    expect(await askToLink("not the password")).toEqual({
+      status: 422,
+      body: { detail: "Current password is incorrect" },
+    });
     expect(cookieJar.has(GOOGLE_TRIP_COOKIE)).toBe(false);
     expect(await linkFromSettings(ANA)).toBe("/settings?google=linked");
-    expect((await call(link, "GET")).body).toEqual({ available: true, confirmed: false, email: ANA.email, linked: true, has_password: true });
+    expect((await call(link, "GET")).body).toEqual({
+      available: true,
+      confirmed: false,
+      email: ANA.email,
+      linked: true,
+      has_password: true,
+    });
     // Once more changes nothing.
     expect(await linkFromSettings(ANA)).toBe("/settings?google=linked");
     expect(await links()).toHaveLength(1);
@@ -330,8 +412,14 @@ describe("linking from Settings", () => {
     await createUser(db, TEST_USER.username, TEST_USER.password);
     await createUser(db, "nasi", TEST_USER.password, "viewer");
     await createUser(db, "singur", TEST_USER.password, "viewer");
-    await db.deleteFrom("event_members").where("user_id", "in", db.selectFrom("users").select("id").where("username", "=", "singur")).execute();
-    for (const [username, account] of [["nasi", ANA], ["singur", DAN]] as const) {
+    await db
+      .deleteFrom("event_members")
+      .where("user_id", "in", db.selectFrom("users").select("id").where("username", "=", "singur"))
+      .execute();
+    for (const [username, account] of [
+      ["nasi", ANA],
+      ["singur", DAN],
+    ] as const) {
       await signInAs(username);
       expect(await linkFromSettings(account), username).toBe("/settings?google=linked");
       expect((await call((await googleRoutes()).link, "DELETE")).status, username).toBe(200);
@@ -365,7 +453,10 @@ describe("linking from Settings", () => {
     const routes = await googleRoutes();
     await signUpWithGoogle("ana");
     expect((await call(routes.link, "GET")).body).toMatchObject({ has_password: false });
-    expect(await call(routes.link, "DELETE")).toEqual({ status: 409, body: { detail: "Choose a password first, so you can still sign in" } });
+    expect(await call(routes.link, "DELETE")).toEqual({
+      status: 409,
+      body: { detail: "Choose a password first, so you can still sign in" },
+    });
     expect((await askToLink("none")).status).toBe(422);
 
     expect(await confirmWithGoogle(ANA)).toBe("/settings?google=confirmed");
@@ -373,7 +464,13 @@ describe("linking from Settings", () => {
     // From now on it is a password like any other.
     expect((await call(routes.password, "PUT", { body: { new_password: "another password" } })).status).toBe(422);
     expect((await call(routes.link, "DELETE")).status).toBe(200);
-    expect((await call(routes.link, "GET")).body).toEqual({ available: true, confirmed: false, email: ANA.email, linked: false, has_password: true });
+    expect((await call(routes.link, "GET")).body).toEqual({
+      available: true,
+      confirmed: false,
+      email: ANA.email,
+      linked: false,
+      has_password: true,
+    });
     cookieJar.clear();
     expect(await continueWithGoogle(ANA)).toBe("/sign-up/google");
     await signInAs("ana", OWN_PASSWORD);
@@ -465,9 +562,14 @@ describe("a password reset", () => {
   it("of one's own keeps it", async () => {
     const { password } = await googleRoutes();
     await signIn();
-    expect(await googleAfter(async () => {
-      expect((await call(password, "PUT", { body: { current_password: TEST_USER.password, new_password: OWN_PASSWORD } })).status).toBe(200);
-    })).toBe("/dashboard");
+    expect(
+      await googleAfter(async () => {
+        expect(
+          (await call(password, "PUT", { body: { current_password: TEST_USER.password, new_password: OWN_PASSWORD } }))
+            .status,
+        ).toBe(200);
+      }),
+    ).toBe("/dashboard");
   });
 });
 
@@ -514,7 +616,9 @@ describe("the links", () => {
     try {
       await migrateToLatest(backup, "sqlite");
       await copyAllData(await getDb(), backup, "sqlite");
-      expect(await backup.selectFrom("user_identities").select(["user_id", "subject"]).execute()).toEqual(await links());
+      expect(await backup.selectFrom("user_identities").select(["user_id", "subject"]).execute()).toEqual(
+        await links(),
+      );
     } finally {
       await backup.destroy();
       fs.rmSync(folder, { recursive: true, force: true });

@@ -19,9 +19,14 @@ export interface RateDraft {
 
 /** `unset` is what no stored day means: today's rate for an item, the item's own for what is left to pay. */
 export const rateDraft = (stored: unknown, unset: "same" | "today"): RateDraft =>
-  typeof stored !== "string" || !stored ? { mode: unset, day: "" } : stored === "today" ? { mode: "today", day: "" } : { mode: "day", day: stored };
+  typeof stored !== "string" || !stored
+    ? { mode: unset, day: "" }
+    : stored === "today"
+      ? { mode: "today", day: "" }
+      : { mode: "day", day: stored };
 
-export const ratePayload = ({ mode, day }: RateDraft, unset: "same" | "today") => (mode === unset ? null : mode === "day" ? day : mode);
+export const ratePayload = ({ mode, day }: RateDraft, unset: "same" | "today") =>
+  mode === unset ? null : mode === "day" ? day : mode;
 
 /** The BNR rate of a day: undefined while it is looked up, null when it can't be had. */
 function useRateOf(day: string | null): ExchangeRate | null | undefined {
@@ -93,7 +98,11 @@ export function RateEditor({
         )}
       </div>
       <small className="rate-value" aria-live="polite">
-        {shown ? rateNote(shown) : day && shown === null ? t("BNR's rate for that day isn't available yet. Today's rate is used until it is.") : null}
+        {shown
+          ? rateNote(shown)
+          : day && shown === null
+            ? t("BNR's rate for that day isn't available yet. Today's rate is used until it is.")
+            : null}
       </small>
       {hint && <small className="field-hint">{hint}</small>}
     </div>

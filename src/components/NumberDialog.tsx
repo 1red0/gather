@@ -8,7 +8,17 @@ import { SmallDialog } from "./SmallDialog";
 import { useSaving } from "./useSaving";
 
 /** Asks for a whole number from 1. `notes` says what the typed one would mean; with `onEmpty` the field may be left empty. */
-export function NumberDialog({ title, label, hint, before, max, notes, onSave, onEmpty, onClose }: {
+export function NumberDialog({
+  title,
+  label,
+  hint,
+  before,
+  max,
+  notes,
+  onSave,
+  onEmpty,
+  onClose,
+}: {
   title: string;
   label: string;
   hint: ReactNode;
@@ -38,18 +48,50 @@ export function NumberDialog({ title, label, hint, before, max, notes, onSave, o
         <form className="member-form" noValidate onSubmit={submit}>
           <label className={`form-field${error ? " is-invalid" : ""}`}>
             <span>{label}</span>
-            <input ref={inputRef} name="number" type="number" inputMode="numeric" min={1} max={max} step={1} value={typed} aria-invalid={error !== null || undefined} onChange={(event) => setTyped(event.target.value)} />
+            <input
+              ref={inputRef}
+              name="number"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={max}
+              step={1}
+              value={typed}
+              aria-invalid={error !== null || undefined}
+              onChange={(event) => setTyped(event.target.value)}
+            />
             <small className="field-hint">{hint}</small>
           </label>
           {notes && (
             <div className="storage-notes" role="status">
-              {valid && notes(value).map((note) => note && <p className="inline-notice" key={note}>{note}</p>)}
+              {valid &&
+                notes(value).map(
+                  (note) =>
+                    note && (
+                      <p className="inline-notice" key={note}>
+                        {note}
+                      </p>
+                    ),
+                )}
             </div>
           )}
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
-            <button className="button button-primary" type="submit" disabled={saving || typed === start} aria-busy={saving}>{t("Save")}</button>
+            <button className="button button-secondary" type="button" onClick={close}>
+              {t("Cancel")}
+            </button>
+            <button
+              className="button button-primary"
+              type="submit"
+              disabled={saving || typed === start}
+              aria-busy={saving}
+            >
+              {t("Save")}
+            </button>
           </div>
         </form>
       )}

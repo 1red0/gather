@@ -16,5 +16,13 @@ import { setStorageLimit } from "@/lib/services/storage";
  * @add 404:errorAnswer:No such wedding.
  */
 export function PUT(request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => setStorageLimit(await getDb(), parseId((await params).id), (await readJson(request, storageLimitSchema)).limit_mb), { anyWedding: true });
+  return respond(
+    async () =>
+      setStorageLimit(
+        await getDb(),
+        parseId((await params).id),
+        (await readJson(request, storageLimitSchema)).limit_mb,
+      ),
+    { anyWedding: true },
+  );
 }

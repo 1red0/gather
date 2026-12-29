@@ -34,14 +34,24 @@ test("guests: the list and each guest's details show, but nothing can be changed
   await expect(page.locator(".rsvp-link-action")).toHaveCount(0);
   await expect(page.locator("select.rsvp-select")).toHaveCount(0);
 
-  await page.locator("tr").filter({ hasText: guest }).getByRole("button", { name: ro("Details") }).click();
+  await page
+    .locator("tr")
+    .filter({ hasText: guest })
+    .getByRole("button", { name: ro("Details") })
+    .click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("heading", { name: guest })).toBeVisible();
   await expect(dialog.locator('input[name="name"]')).toHaveValue(guest);
   // Text stays selectable (to copy it) but can't be changed; choices are disabled.
   await expect(dialog.locator('input[name="name"]')).toBeEnabled();
   await expect(dialog.locator('input[name="name"]')).not.toBeEditable();
-  await expect(dialog.getByRole("radiogroup", { name: ro("Menu") }).first().getByRole("radio").first()).toBeDisabled();
+  await expect(
+    dialog
+      .getByRole("radiogroup", { name: ro("Menu") })
+      .first()
+      .getByRole("radio")
+      .first(),
+  ).toBeDisabled();
   await expect(dialog.getByRole("button", { name: ro("Save changes") })).toHaveCount(0);
   await expectNoHorizontalScroll(page);
   await dialog.getByRole("button", { name: ro("Close"), exact: true }).click();
@@ -92,7 +102,11 @@ test("history: changes are listed without Undo", async ({ page }) => {
 test("expenses: nothing tells that there are receipts", async ({ page }) => {
   await page.goto("/attires");
   await viewOnly(page);
-  await page.getByRole("row").filter({ hasText: "Rochie exemplu" }).getByRole("button", { name: ro("Details") }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: "Rochie exemplu" })
+    .getByRole("button", { name: ro("Details") })
+    .click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByLabel(ro("Payment {n}: amount", { n: 1 }))).toBeVisible();
   await expect(dialog.getByRole("group", { name: ro("Files"), exact: true })).toHaveCount(0);

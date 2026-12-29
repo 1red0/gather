@@ -24,7 +24,13 @@ export const browserReportSchema = z.strictObject({
   /** A page was opened, from another one or, without `from`, as the first of the visit. */
   view: z.strictObject({ from: z.string().max(2_000).optional() }).optional(),
   vitals: z
-    .array(z.strictObject({ name: z.enum(["TTFB", "FCP", "LCP", "INP", "CLS"]), value: ms, rating: z.enum(["good", "needs-improvement", "poor"]) }))
+    .array(
+      z.strictObject({
+        name: z.enum(["TTFB", "FCP", "LCP", "INP", "CLS"]),
+        value: ms,
+        rating: z.enum(["good", "needs-improvement", "poor"]),
+      }),
+    )
     .max(5)
     .optional(),
   load: z
@@ -40,7 +46,10 @@ export const browserReportSchema = z.strictObject({
       duration: ms,
     })
     .optional(),
-  errors: z.array(z.strictObject({ name: z.string().max(100), message: z.string().max(5_000), stack: z.string().max(20_000) })).max(5).optional(),
+  errors: z
+    .array(z.strictObject({ name: z.string().max(100), message: z.string().max(5_000), stack: z.string().max(20_000) }))
+    .max(5)
+    .optional(),
 });
 export type BrowserReport = z.input<typeof browserReportSchema>;
 
@@ -68,23 +77,42 @@ function frame(line: string) {
   const start = Math.max(line.lastIndexOf(" "), line.lastIndexOf("("), line.lastIndexOf("@")) + 1;
   const place = line.slice(start).replace(")", "").split(":");
   const [lineno, colno] = place.slice(-2).map(Number);
-  if (place.length < 3 || !Number.isInteger(lineno) || !Number.isInteger(colno)) return { function: "?", filename: line, lineno: 0, colno: 0 };
+  if (place.length < 3 || !Number.isInteger(lineno) || !Number.isInteger(colno))
+    return { function: "?", filename: line, lineno: 0, colno: 0 };
   const name = line.slice(0, Math.max(start - 1, 0)).trim();
-  return { function: (name.startsWith("at ") ? name.slice(3) : name === "at" ? "" : name) || "?", filename: place.slice(0, -2).join(":"), lineno, colno };
+  return {
+    function: (name.startsWith("at ") ? name.slice(3) : name === "at" ? "" : name) || "?",
+    filename: place.slice(0, -2).join(":"),
+    lineno,
+    colno,
+  };
 }
 
-const texts = (values: Record<string, string | number>) => Object.fromEntries(Object.entries(values).map(([key, value]) => [key, String(value)]));
+const texts = (values: Record<string, string | number>) =>
+  Object.fromEntries(Object.entries(values).map(([key, value]) => [key, String(value)]));
 
-function faroPayload(request: Request, { visit, page, view, vitals = [], load, errors = [] }: z.output<typeof browserReportSchema>) {
+function faroPayload(
+  request: Request,
+  { visit, page, view, vitals = [], load, errors = [] }: z.output<typeof browserReportSchema>,
+) {
   const timestamp = new Date().toISOString();
   const { origin } = new URL(request.url);
   const address = (path: string) => origin + routePattern(path);
   const { browser, os, device } = userAgent(request);
-  const event = (name: string, attributes: Record<string, string> = {}) => ({ name, domain: "browser", timestamp, attributes });
+  const event = (name: string, attributes: Record<string, string> = {}) => ({
+    name,
+    domain: "browser",
+    timestamp,
+    attributes,
+  });
 
   const events = [];
   if (view) {
-    events.push(view.from === undefined ? event("session_start") : event("faro.navigation", { fromUrl: address(view.from), toUrl: address(page), sameDocument: "true" }));
+    events.push(
+      view.from === undefined
+        ? event("session_start")
+        : event("faro.navigation", { fromUrl: address(view.from), toUrl: address(page), sameDocument: "true" }),
+    );
   }
   if (load) events.push(event("faro.performance.navigation", { name: address(page), ...texts(load) }));
 
@@ -92,14 +120,28 @@ function faroPayload(request: Request, { visit, page, view, vitals = [], load, e
     meta: {
       // Grafana refuses data without it: the SDK version whose format this is.
       sdk: { name: "gather", version: "2.18.0" },
-      app: { name: "gather-web", version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7), environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV },
+      app: {
+        name: "gather-web",
+        version: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7),
+        environment: process.env.VERCEL_ENV ?? process.env.NODE_ENV,
+      },
       session: { id: visit },
       page: { id: routePattern(page), url: address(page) },
       // Only these: the whole user agent says more about a person than is needed.
-      browser: { name: browser.name, version: browser.major, os: os.name, mobile: device.type === "mobile" || device.type === "tablet" },
+      browser: {
+        name: browser.name,
+        version: browser.major,
+        os: os.name,
+        mobile: device.type === "mobile" || device.type === "tablet",
+      },
     },
     events,
-    measurements: vitals.map(({ name, value, rating }) => ({ type: "web-vitals", timestamp, values: { [name.toLowerCase()]: value }, context: { rating } })),
+    measurements: vitals.map(({ name, value, rating }) => ({
+      type: "web-vitals",
+      timestamp,
+      values: { [name.toLowerCase()]: value },
+      context: { rating },
+    })),
     exceptions: errors.map(({ name, message, stack }) => ({
       type: scrubMessage(name),
       value: scrubMessage(message),

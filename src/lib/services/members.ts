@@ -1,8 +1,23 @@
 import { currentActor, currentEventId } from "@/lib/audit";
 import { hashPassword } from "@/lib/auth/password";
-import { giveWedding, insertAccount, setPassword, TEMP_PASSWORD_MS, temporaryPassword, usernameSchema } from "@/lib/auth/users";
+import {
+  giveWedding,
+  insertAccount,
+  setPassword,
+  TEMP_PASSWORD_MS,
+  temporaryPassword,
+  usernameSchema,
+} from "@/lib/auth/users";
 import type { DB } from "@/lib/db";
-import { EXISTING_ACCOUNT_MESSAGE, receiptsOf, type AddedMember, type Member, type MemberChange, type MemberPassword, type NewMember } from "@/lib/domain/members";
+import {
+  EXISTING_ACCOUNT_MESSAGE,
+  receiptsOf,
+  type AddedMember,
+  type Member,
+  type MemberChange,
+  type MemberPassword,
+  type NewMember,
+} from "@/lib/domain/members";
 import { HttpError } from "@/lib/errors";
 
 import { checkMayReceive } from "./wedding-limit";
@@ -19,7 +34,11 @@ import { checkMayReceive } from "./wedding-limit";
  */
 
 type Millis = number | string | null;
-type Row = Omit<Member, "owner" | "last_login_at" | "temp_password_expires_at"> & { created_by: number | null; last_login_at: Millis; temp_password_expires_at: Millis };
+type Row = Omit<Member, "owner" | "last_login_at" | "temp_password_expires_at"> & {
+  created_by: number | null;
+  last_login_at: Millis;
+  temp_password_expires_at: Millis;
+};
 
 const millis = (value: Millis) => (value === null ? null : Number(value));
 
@@ -40,7 +59,8 @@ export function requireAdmin(): void {
 }
 
 function requireMaster(): void {
-  if (!currentActor().master) throw new HttpError(403, "Only the master account can do this. Invite people with a link");
+  if (!currentActor().master)
+    throw new HttpError(403, "Only the master account can do this. Invite people with a link");
 }
 
 export function checkReceipts({ role, receipts }: MemberChange): void {
@@ -52,8 +72,21 @@ const members = (db: DB) =>
   db
     .selectFrom("event_members")
     .innerJoin("users", "users.id", "event_members.user_id")
-    .select(["users.id", "users.username", "event_members.role", "event_members.receipts", "users.last_login_at", "users.temp_password_expires_at"])
-    .select((eb) => eb.selectFrom("events").select("created_by").whereRef("events.id", "=", "event_members.event_id").as("created_by"))
+    .select([
+      "users.id",
+      "users.username",
+      "event_members.role",
+      "event_members.receipts",
+      "users.last_login_at",
+      "users.temp_password_expires_at",
+    ])
+    .select((eb) =>
+      eb
+        .selectFrom("events")
+        .select("created_by")
+        .whereRef("events.id", "=", "event_members.event_id")
+        .as("created_by"),
+    )
     .where("event_members.event_id", "=", currentEventId());
 
 async function findMember(db: DB, id: number): Promise<Row> {
@@ -68,10 +101,18 @@ export async function listMembers(db: DB): Promise<Member[]> {
 }
 
 /** Adds someone who has an account, once the master account says it is the person they mean. */
-async function addExisting(db: DB, account: { id: number }, { role, receipts, existing_account }: NewMember): Promise<AddedMember> {
-  if (await members(db).where("users.id", "=", account.id).executeTakeFirst()) throw new HttpError(409, "They are already a member of this wedding");
+async function addExisting(
+  db: DB,
+  account: { id: number },
+  { role, receipts, existing_account }: NewMember,
+): Promise<AddedMember> {
+  if (await members(db).where("users.id", "=", account.id).executeTakeFirst())
+    throw new HttpError(409, "They are already a member of this wedding");
   if (!existing_account) throw new HttpError(409, EXISTING_ACCOUNT_MESSAGE);
-  await db.insertInto("event_members").values({ event_id: currentEventId(), user_id: account.id, role, receipts, created_at: Date.now() }).execute();
+  await db
+    .insertInto("event_members")
+    .values({ event_id: currentEventId(), user_id: account.id, role, receipts, created_at: Date.now() })
+    .execute();
   return { member: toApi(await findMember(db, account.id)), password: null };
 }
 
@@ -98,11 +139,17 @@ export async function updateMember(db: DB, id: number, change: MemberChange): Pr
   const current = await findMember(db, id);
   const role = change.role ?? current.role;
   // Whoever makes the change stays an admin, so there always is one.
-  if (id === currentActor().userId && role !== current.role) throw new HttpError(409, "You can't change your own access");
+  if (id === currentActor().userId && role !== current.role)
+    throw new HttpError(409, "You can't change your own access");
   if (isOwner(current) && role !== current.role) throw new HttpError(409, OWNER_STAYS);
   checkReceipts({ role, receipts: change.receipts });
   const receipts = change.receipts ?? current.receipts;
-  await db.updateTable("event_members").set({ role, receipts }).where("user_id", "=", id).where("event_id", "=", currentEventId()).execute();
+  await db
+    .updateTable("event_members")
+    .set({ role, receipts })
+    .where("user_id", "=", id)
+    .where("event_id", "=", currentEventId())
+    .execute();
   return toApi({ ...current, role, receipts });
 }
 
@@ -117,9 +164,11 @@ export async function handOver(db: DB, id: number): Promise<Member[]> {
   const { userId, master } = currentActor();
   await db.transaction().execute(async (trx) => {
     const next = await findMember(trx, id);
-    if (!master && next.created_by !== null && next.created_by !== userId) throw new HttpError(403, "Only the wedding's owner can hand it over");
+    if (!master && next.created_by !== null && next.created_by !== userId)
+      throw new HttpError(403, "Only the wedding's owner can hand it over");
     if (id === userId) throw new HttpError(409, "Choose someone else to hand the wedding over to");
-    if (next.temp_password_expires_at !== null) throw new HttpError(409, "They have to sign in and choose their own password first");
+    if (next.temp_password_expires_at !== null)
+      throw new HttpError(409, "They have to sign in and choose their own password first");
     await checkMayReceive(trx, id);
     await giveWedding(trx, currentEventId(), id);
   });

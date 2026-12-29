@@ -2,9 +2,14 @@
 
 import { useState } from "react";
 
-
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
-import { buildExpenseReport, buildGiftSummary, buildPaymentReport, venueFees, type PlannerData } from "@/lib/client/expenses";
+import {
+  buildExpenseReport,
+  buildGiftSummary,
+  buildPaymentReport,
+  venueFees,
+  type PlannerData,
+} from "@/lib/client/expenses";
 import { api } from "@/lib/client/api";
 import { hasBudget } from "@/lib/client/downloads";
 import { choiceLabel, paidTableOf, type ResourceKey } from "@/lib/client/resources";
@@ -53,7 +58,13 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
       const figuresIn = (shown: Currency) => {
         const priced = dataInRon(data, exchangeRate.rate, shown);
         const report = buildExpenseReport(priced, formatMoney);
-        return { report, payments: buildPaymentReport(priced, report), gifts: buildGiftSummary(data, report), venues: compareVenues(priced), budget: budget && compareWithBudget(budget, report.total, exchangeRate.rate) };
+        return {
+          report,
+          payments: buildPaymentReport(priced, report),
+          gifts: buildGiftSummary(data, report),
+          venues: compareVenues(priced),
+          budget: budget && compareWithBudget(budget, report.total, exchangeRate.rate),
+        };
       };
       await downloadExpensesPdf({
         ...figuresIn(currency),
@@ -74,7 +85,14 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
 
   return (
     <div className="heading-actions no-print">
-      <button className="button button-primary" type="button" disabled={!hasData || !exchangeRate || busy} title={nothingToDownload(hasData)} aria-busy={busy} onClick={exportPdf}>
+      <button
+        className="button button-primary"
+        type="button"
+        disabled={!hasData || !exchangeRate || busy}
+        title={nothingToDownload(hasData)}
+        aria-busy={busy}
+        onClick={exportPdf}
+      >
         <NavIcon name="download" />
         {t("Export PDF")}
       </button>
@@ -82,7 +100,12 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
   );
 }
 
-function ExpensesContent({ data, picked, onPicked, budget }: {
+function ExpensesContent({
+  data,
+  picked,
+  onPicked,
+  budget,
+}: {
   data: PlannerData;
   picked: PickedVenues;
   onPicked: () => void;
@@ -98,10 +121,27 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
   const pricedLines = report.rows.filter((row) => row.amount != null).length;
   const paymentSort = useSort();
   const detailSort = useSort();
-  const paymentColumns = [["item", t("Item")], ["due_date", t("Next due")], ["cost", t("Cost")], ["paid", t("Paid")], ["remaining", t("Remaining")]] as const;
-  const detailColumns = [["category", t("Category")], ["item", t("Item")], ["basis", t("Calculation")], ["amount", t("Estimate")]] as const;
+  const paymentColumns = [
+    ["item", t("Item")],
+    ["due_date", t("Next due")],
+    ["cost", t("Cost")],
+    ["paid", t("Paid")],
+    ["remaining", t("Remaining")],
+  ] as const;
+  const detailColumns = [
+    ["category", t("Category")],
+    ["item", t("Item")],
+    ["basis", t("Calculation")],
+    ["amount", t("Estimate")],
+  ] as const;
   const paymentLines = sortItems(payments.lines, paymentSort.sort, (line, field) =>
-    field === "item" ? line.item : field === "due_date" ? (line.status === "paid" ? null : line.due_date) : line[field as "cost" | "paid" | "remaining"],
+    field === "item"
+      ? line.item
+      : field === "due_date"
+        ? line.status === "paid"
+          ? null
+          : line.due_date
+        : line[field as "cost" | "paid" | "remaining"],
   );
   const detailRows = sortItems(report.rows, detailSort.sort, (row, field) =>
     field === "category" ? `${t(row.category)} ${row.subcategory ?? ""}` : row[field as "item" | "basis" | "amount"],
@@ -127,7 +167,11 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
                     {venue.name}
                   </span>
                   <strong>
-                    {type !== "restaurant" && !venueFees(venue).length ? t("No fees") : cost == null ? t("Not priced") : formatMoney(cost)}
+                    {type !== "restaurant" && !venueFees(venue).length
+                      ? t("No fees")
+                      : cost == null
+                        ? t("Not priced")
+                        : formatMoney(cost)}
                   </strong>
                 </li>
               ))}
@@ -139,16 +183,26 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
       </div>
 
       <p className="calculation-note">
-        {t("One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.", {
-          n: report.guestCount,
-          people: describePeople({ adults: report.confirmedCount, children: report.childrenCount, total: report.guestCount }),
-        })}
+        {t(
+          "One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.",
+          {
+            n: report.guestCount,
+            people: describePeople({
+              adults: report.confirmedCount,
+              children: report.childrenCount,
+              total: report.guestCount,
+            }),
+          },
+        )}
         {report.childrenCount > 0 &&
           ` ${tn(report.childrenCount, "{n} child comes with them and is counted at the menu their parents chose (no drinks).", "{n} children come with them and are counted at the menus their parents chose (no drinks).")}`}
         {report.teamMenus.total > 0 &&
           ` ${tn(report.teamMenus.total, "The restaurant also serves {n} menu to the vendors' teams (entertainment, photo + video).", "The restaurant also serves {n} menus to the vendors' teams (entertainment, photo + video).")}`}
       </p>
-      <p className={`exchange-rate-status${exchangeRate?.source === "Fallback" ? " is-fallback" : ""}`} aria-live="polite">
+      <p
+        className={`exchange-rate-status${exchangeRate?.source === "Fallback" ? " is-fallback" : ""}`}
+        aria-live="polite"
+      >
         {exchangeRate && rateNote(exchangeRate)}
       </p>
 
@@ -156,34 +210,50 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
       <VenueComparisonPanel
         comparisons={compareVenues(priced)}
         picked={picked}
-        compare={(total) => budget.budget && compareWithBudget(budget.budget, total, exchangeRate?.rate ?? FALLBACK_RATE.rate)}
+        compare={(total) =>
+          budget.budget && compareWithBudget(budget.budget, total, exchangeRate?.rate ?? FALLBACK_RATE.rate)
+        }
         onPicked={onPicked}
       />
 
       <div className="metric-grid money-grid">
         <article className="metric-card metric-green">
-          <span><NavIcon name="check" />{t("Paid so far")}</span>
+          <span>
+            <NavIcon name="check" />
+            {t("Paid so far")}
+          </span>
           <strong>{formatMoney(payments.totalPaid)}</strong>
           <small>{t("Deposits and payments entered on vendors")}</small>
           <NumberArt kind={0} />
         </article>
         <article className="metric-card metric-coral">
-          <span><NavIcon name="clock" />{t("Still to pay")}</span>
+          <span>
+            <NavIcon name="clock" />
+            {t("Still to pay")}
+          </span>
           <strong>{formatMoney(payments.totalRemaining)}</strong>
           <small>{t("Priced items only")}</small>
           <NumberArt kind={1} />
         </article>
         <article className="metric-card metric-gold">
-          <span><NavIcon name="favors" />{t("Gifts received")}</span>
+          <span>
+            <NavIcon name="favors" />
+            {t("Gifts received")}
+          </span>
           <strong>{formatMoney(gifts.total)}</strong>
           <small>{tn(gifts.givers, "{n} guest with a gift recorded", "{n} guests with a gift recorded")}</small>
           <NumberArt kind={2} />
         </article>
         <article className={`metric-card ${gifts.balance >= 0 ? "metric-green" : ""}`}>
-          <span><NavIcon name="balance" />{t("Gifts minus costs")}</span>
+          <span>
+            <NavIcon name="balance" />
+            {t("Gifts minus costs")}
+          </span>
           <strong>{formatMoney(gifts.balance)}</strong>
           <small>
-            {gifts.costPerGuest == null ? t("No confirmed guests yet") : t("{amount} per confirmed guest", { amount: formatMoney(gifts.costPerGuest) })}
+            {gifts.costPerGuest == null
+              ? t("No confirmed guests yet")
+              : t("{amount} per confirmed guest", { amount: formatMoney(gifts.costPerGuest) })}
           </small>
           <NumberArt kind={3} />
         </article>
@@ -203,7 +273,13 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
             <thead>
               <tr>
                 {paymentColumns.map(([field, label]) => (
-                  <SortHeader key={field} field={field} label={label} sort={paymentSort.sort} onToggle={paymentSort.toggle} />
+                  <SortHeader
+                    key={field}
+                    field={field}
+                    label={label}
+                    sort={paymentSort.sort}
+                    onToggle={paymentSort.toggle}
+                  />
                 ))}
               </tr>
             </thead>
@@ -216,9 +292,16 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
                     <tr key={`${line.resource}-${line.id}`} className={settled ? "is-done" : undefined}>
                       <td data-label={t("Item")}>
                         <PlannerLink className="item-link" href={`/${line.resource}`}>
-                          <small>{t(line.category)}{line.subcategory && ` · ${line.subcategory}`}</small>
+                          <small>
+                            {t(line.category)}
+                            {line.subcategory && ` · ${line.subcategory}`}
+                          </small>
                           {line.item}
-                          {line.rates.map((rate) => <small key={rate} className="rate-value">{rate}</small>)}
+                          {line.rates.map((rate) => (
+                            <small key={rate} className="rate-value">
+                              {rate}
+                            </small>
+                          ))}
                         </PlannerLink>
                         <FilesBadge files={files} table={paidTableOf(line.resource as ResourceKey)!} id={line.id} />
                       </td>
@@ -227,7 +310,9 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
                           <span className="pay-badge is-paid">{t("Paid")}</span>
                         ) : (
                           <span className="due-cell">
-                            {line.status === "partial" && <span className="pay-badge is-partial">{t("Partly paid")}</span>}
+                            {line.status === "partial" && (
+                              <span className="pay-badge is-partial">{t("Partly paid")}</span>
+                            )}
                             {line.due_date ? (
                               <>
                                 {formatDate(line.due_date)}
@@ -239,15 +324,27 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
                           </span>
                         )}
                       </td>
-                      <td data-label={t("Cost")} className="amount-cell">{line.cost == null ? <span className="cell-muted">{t("Not priced")}</span> : formatMoney(line.cost)}</td>
-                      <td data-label={t("Paid")} className="amount-cell">{formatMoney(line.paid)}</td>
-                      <td data-label={t("Remaining")} className="amount-cell">{line.remaining == null ? "—" : formatMoney(line.remaining)}</td>
+                      <td data-label={t("Cost")} className="amount-cell">
+                        {line.cost == null ? (
+                          <span className="cell-muted">{t("Not priced")}</span>
+                        ) : (
+                          formatMoney(line.cost)
+                        )}
+                      </td>
+                      <td data-label={t("Paid")} className="amount-cell">
+                        {formatMoney(line.paid)}
+                      </td>
+                      <td data-label={t("Remaining")} className="amount-cell">
+                        {line.remaining == null ? "—" : formatMoney(line.remaining)}
+                      </td>
                     </tr>
                   );
                 })
               ) : (
                 <tr>
-                  <td colSpan={5} className="empty-table-cell">{t("No vendors or items yet.")}</td>
+                  <td colSpan={5} className="empty-table-cell">
+                    {t("No vendors or items yet.")}
+                  </td>
                 </tr>
               )}
             </tbody>
@@ -266,7 +363,13 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
           <div className="expense-breakdown">
             {report.categories.map((category, index) => (
               <div className="expense-category" key={category.name}>
-                <div className="cost-label"><span><NavIcon name={CATEGORY_ICON[category.name]} />{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
+                <div className="cost-label">
+                  <span>
+                    <NavIcon name={CATEGORY_ICON[category.name]} />
+                    {t(category.name)}
+                  </span>
+                  <strong>{formatMoney(category.amount)}</strong>
+                </div>
                 <CostShare percent={(category.amount / maxAmount) * 100} kind={index} />
               </div>
             ))}
@@ -279,11 +382,29 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
               <PanelTitle icon="calculator">{t("Estimate basis")}</PanelTitle>
             </div>
           </div>
-          <p>{t("Prices are in each item's own currency, and those in EUR are added at today's rate, or at the rate of the day chosen for the item. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.")}</p>
-          <p>{t("The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. Once the final drinks price is entered, it replaces the estimate. The church and City Hall add their fees.")}</p>
-          <p>{t("Team menus entered on entertainment and photo + video vendors are added to the restaurant's bill, at its vendor team menu price or, when that is empty, its standard and vegetarian rates.")}</p>
-          <p>{t("Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.")}</p>
-          <p>{t("A payment counts at the BNR rate of the day it was made. Costs and what is left to pay are shown at today's rate, which is above, or at the rates chosen for the item.")}</p>
+          <p>
+            {t(
+              "Prices are in each item's own currency, and those in EUR are added at today's rate, or at the rate of the day chosen for the item. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.",
+            )}
+          </p>
+          <p>
+            {t(
+              "The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. Once the final drinks price is entered, it replaces the estimate. The church and City Hall add their fees.",
+            )}
+          </p>
+          <p>
+            {t(
+              "Team menus entered on entertainment and photo + video vendors are added to the restaurant's bill, at its vendor team menu price or, when that is empty, its standard and vegetarian rates.",
+            )}
+          </p>
+          <p>
+            {t("Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.")}
+          </p>
+          <p>
+            {t(
+              "A payment counts at the BNR rate of the day it was made. Costs and what is left to pay are shown at today's rate, which is above, or at the rates chosen for the item.",
+            )}
+          </p>
         </section>
       </div>
 
@@ -301,7 +422,13 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
             <thead>
               <tr>
                 {detailColumns.map(([field, label]) => (
-                  <SortHeader key={field} field={field} label={label} sort={detailSort.sort} onToggle={detailSort.toggle} />
+                  <SortHeader
+                    key={field}
+                    field={field}
+                    label={label}
+                    sort={detailSort.sort}
+                    onToggle={detailSort.toggle}
+                  />
                 ))}
               </tr>
             </thead>
@@ -309,11 +436,18 @@ function ExpensesContent({ data, picked, onPicked, budget }: {
               {detailRows.length ? (
                 detailRows.map((row, index) => (
                   <tr key={`${row.category}-${index}`}>
-                    <td data-label={t("Category")}>{t(row.category)}{row.subcategory && <small className="cell-muted"> · {row.subcategory}</small>}</td>
+                    <td data-label={t("Category")}>
+                      {t(row.category)}
+                      {row.subcategory && <small className="cell-muted"> · {row.subcategory}</small>}
+                    </td>
                     <td data-label={t("Item")}>{row.item}</td>
                     <td data-label={t("Calculation")}>{row.basis}</td>
                     <td data-label={t("Estimate")} className="amount-cell">
-                      {row.amount == null ? <span className="cell-muted">{t("Not priced")}</span> : formatMoney(row.amount)}
+                      {row.amount == null ? (
+                        <span className="cell-muted">{t("Not priced")}</span>
+                      ) : (
+                        formatMoney(row.amount)
+                      )}
                     </td>
                   </tr>
                 ))
@@ -336,19 +470,28 @@ export function Expenses() {
   const { data, picked, error, reload } = usePlannerData();
   const { exchangeRate } = usePlanner();
   const budget = useWeddingBudget();
-  const ready = data && readyToPrice(data, exchangeRate) && budget.settled && (exchangeRate || budget.budget?.currency !== "EUR");
+  const ready =
+    data && readyToPrice(data, exchangeRate) && budget.settled && (exchangeRate || budget.budget?.currency !== "EUR");
   return (
     <section className="page-content insight-page" aria-labelledby="expenses-title">
       <div className="page-heading">
         <div>
           <p className="eyebrow">{t("COSTS, PAYMENTS AND GIFTS")}</p>
           <PageTitle id="expenses-title">{t("Budget")}</PageTitle>
-          <p className="page-description">{t("Estimated costs from your vendors and guest menus, what is paid, and what is still owed.")}</p>
+          <p className="page-description">
+            {t("Estimated costs from your vendors and guest menus, what is paid, and what is still owed.")}
+          </p>
         </div>
         <ExportPdfButton data={budget.settled ? data : null} budget={budget.budget} />
       </div>
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : ready && picked ? <ExpensesContent data={data} picked={picked} onPicked={reload} budget={budget} /> : <Loading variant="cards" rows={4} />}
+        {error ? (
+          <div className="report-error">{error}</div>
+        ) : ready && picked ? (
+          <ExpensesContent data={data} picked={picked} onPicked={reload} budget={budget} />
+        ) : (
+          <Loading variant="cards" rows={4} />
+        )}
       </div>
     </section>
   );

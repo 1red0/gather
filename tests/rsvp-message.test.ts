@@ -29,17 +29,21 @@ const call = (route: string, method: keyof Routes, options?: Parameters<typeof c
 type Rec = Record<string, unknown> & { id: number };
 
 async function addGuest(body: Record<string, unknown>): Promise<Rec> {
-  const result = await call("guests", "POST", { body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body } });
+  const result = await call("guests", "POST", {
+    body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body },
+  });
   expect(result.status, JSON.stringify(result.body)).toBe(200);
   return result.body;
 }
 
 const getGuest = async (id: number) => (await call("guest", "GET", { params: { id: String(id) } })).body as Rec;
-const linkFor = async (id: number) => ((await call("rsvpLink", "POST", { params: { id: String(id) } })).body as { token: string }).token;
+const linkFor = async (id: number) =>
+  ((await call("rsvpLink", "POST", { params: { id: String(id) } })).body as { token: string }).token;
 const open = async (token: string) => (await call("publicRsvp", "GET", { params: { token } })).body as Rec;
 const answer = (token: string, body: Record<string, unknown>) =>
   call("publicRsvp", "POST", { params: { token }, body: { menus: {}, children_menus: [], ...body } });
-const lastSummary = async () => ((await call("history", "GET", { query: "limit=1" })).body as Array<{ id: number; summary: string }>)[0];
+const lastSummary = async () =>
+  ((await call("history", "GET", { query: "limit=1" })).body as Array<{ id: number; summary: string }>)[0];
 
 describe("RSVP message", () => {
   it("is saved with a yes, shown back on the link, and readable by the couple", async () => {
@@ -47,7 +51,11 @@ describe("RSVP message", () => {
     const token = await linkFor(ana.id);
     expect(await open(token)).toMatchObject({ message: null });
 
-    const result = await answer(token, { status: "yes", plus_one: null, message: "  Abia așteptăm!\nVenim cu drag.  " });
+    const result = await answer(token, {
+      status: "yes",
+      plus_one: null,
+      message: "  Abia așteptăm!\nVenim cu drag.  ",
+    });
     expect(result.status, JSON.stringify(result.body)).toBe(200);
     expect(result.body).toMatchObject({ message: "Abia așteptăm!\nVenim cu drag." });
     expect(await open(token)).toMatchObject({ message: "Abia așteptăm!\nVenim cu drag." });
@@ -70,7 +78,9 @@ describe("RSVP message", () => {
 
     await answer(token, { status: "no", plus_one: null, message: "  " });
     expect(await getGuest(dan.id)).toMatchObject({ rsvp_message: null });
-    expect((await lastSummary()).summary).toBe("Dan Ion replied through their RSVP link: can't attend; removed their message");
+    expect((await lastSummary()).summary).toBe(
+      "Dan Ion replied through their RSVP link: can't attend; removed their message",
+    );
   });
 
   it("is limited in length and can't be written by the couple", async () => {
@@ -79,7 +89,9 @@ describe("RSVP message", () => {
     expect((await answer(token, { status: "yes", plus_one: null, message: "x".repeat(1001) })).status).toBe(422);
 
     await answer(token, { status: "yes", plus_one: null, message: "Salut" });
-    expect((await call("guest", "PATCH", { params: { id: String(ana.id) }, body: { rsvp_message: "edited" } })).status).toBe(422);
+    expect(
+      (await call("guest", "PATCH", { params: { id: String(ana.id) }, body: { rsvp_message: "edited" } })).status,
+    ).toBe(422);
     // Editing other fields keeps the guest's message.
     await call("guest", "PATCH", { params: { id: String(ana.id) }, body: { name: "Ana Popescu" } });
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_message: "Salut" });
@@ -96,7 +108,11 @@ describe("RSVP message", () => {
   });
 
   it("is removed when the couple changes the answer by hand, and the guest can leave a new one", async () => {
-    const ana = await addGuest({ name: "Ana Pop", plus_one: true, partner: { name: "Dan Pop", menu_type: "standard" } });
+    const ana = await addGuest({
+      name: "Ana Pop",
+      plus_one: true,
+      partner: { name: "Dan Pop", menu_type: "standard" },
+    });
     const token = await linkFor(ana.id);
     await answer(token, { status: "yes", message: "Venim amândoi" });
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_message: "Venim amândoi" });

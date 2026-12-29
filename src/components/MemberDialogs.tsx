@@ -16,7 +16,14 @@ const ROLE_HINT: Record<Member["role"], string> = {
 };
 
 /** What an account may do, as fields of the add form and of each row. */
-export function AccessFields({ role, receipts, roleLocked, roleHint, disabled, onChange }: {
+export function AccessFields({
+  role,
+  receipts,
+  roleLocked,
+  roleHint,
+  disabled,
+  onChange,
+}: {
   role: Member["role"];
   receipts: Member["receipts"];
   /** Your own access, or that of the wedding's owner. */
@@ -32,7 +39,11 @@ export function AccessFields({ role, receipts, roleLocked, roleHint, disabled, o
     <>
       <label className="form-field">
         <span>{t("Role")}</span>
-        <select value={role} disabled={roleLocked || disabled} onChange={(event) => onChange({ role: event.target.value as Member["role"] })}>
+        <select
+          value={role}
+          disabled={roleLocked || disabled}
+          onChange={(event) => onChange({ role: event.target.value as Member["role"] })}
+        >
           <option value="admin">{t("Admin")}</option>
           <option value="editor">{t("Editor")}</option>
           <option value="viewer">{t("Viewer")}</option>
@@ -41,11 +52,21 @@ export function AccessFields({ role, receipts, roleLocked, roleHint, disabled, o
       </label>
       <div className="member-receipts">
         <label className="form-field checkbox-field">
-          <input type="checkbox" checked={allowed !== "none"} disabled={locked} onChange={(event) => onChange({ receipts: event.target.checked ? "see" : "none" })} />
+          <input
+            type="checkbox"
+            checked={allowed !== "none"}
+            disabled={locked}
+            onChange={(event) => onChange({ receipts: event.target.checked ? "see" : "none" })}
+          />
           <span>{t("Can see receipts")}</span>
         </label>
         <label className="form-field checkbox-field">
-          <input type="checkbox" checked={allowed === "manage"} disabled={locked || role === "viewer"} onChange={(event) => onChange({ receipts: event.target.checked ? "manage" : "see" })} />
+          <input
+            type="checkbox"
+            checked={allowed === "manage"}
+            disabled={locked || role === "viewer"}
+            onChange={(event) => onChange({ receipts: event.target.checked ? "manage" : "see" })}
+          />
           <span>{t("Can add and remove receipts")}</span>
         </label>
       </div>
@@ -68,7 +89,12 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
     setSaving(true);
     setError(null);
     try {
-      onAdded(await api<AddedMember>("/api/v1/members", { method: "POST", body: { username, role: access.role, receipts: receiptsOf(access), existing_account: existing } }));
+      onAdded(
+        await api<AddedMember>("/api/v1/members", {
+          method: "POST",
+          body: { username, role: access.role, receipts: receiptsOf(access), existing_account: existing },
+        }),
+      );
     } catch (saveError) {
       const { message } = saveError as Error;
       if (message === EXISTING_ACCOUNT_MESSAGE) setExisting(true);
@@ -83,27 +109,49 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
         <form className="member-form" noValidate onSubmit={save}>
           <label className={`form-field${error ? " is-invalid" : ""}`}>
             <span>{t("Username")}</span>
-            <input name="username" value={username} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-invalid={error !== null || undefined} onChange={(event) => {
-              setUsername(event.target.value);
-              setExisting(false);
-            }} />
-            <small className="field-hint">{t("Lowercase letters, digits, dot, dash or underscore. They sign in with it.")}</small>
+            <input
+              name="username"
+              value={username}
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              aria-invalid={error !== null || undefined}
+              onChange={(event) => {
+                setUsername(event.target.value);
+                setExisting(false);
+              }}
+            />
+            <small className="field-hint">
+              {t("Lowercase letters, digits, dot, dash or underscore. They sign in with it.")}
+            </small>
           </label>
-          <AccessFields
-            {...access}
-            onChange={(change) => setAccess((current) => ({ ...current, ...change }))}
-          />
+          <AccessFields {...access} onChange={(change) => setAccess((current) => ({ ...current, ...change }))} />
           <div role="status">
             {existing ? (
-              <p className="inline-notice">{t("{name} already has an account. If this is the person you mean, add them: they keep their password and find this wedding on their Weddings page.", { name: username.trim().toLowerCase() })}</p>
+              <p className="inline-notice">
+                {t(
+                  "{name} already has an account. If this is the person you mean, add them: they keep their password and find this wedding on their Weddings page.",
+                  { name: username.trim().toLowerCase() },
+                )}
+              </p>
             ) : (
-              <small className="field-hint">{t("They get a temporary password that you send them. They choose their own when they sign in.")}</small>
+              <small className="field-hint">
+                {t("They get a temporary password that you send them. They choose their own when they sign in.")}
+              </small>
             )}
           </div>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
-            <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{existing ? t("Yes, add them") : t("Add member")}</button>
+            <button className="button button-secondary" type="button" onClick={close}>
+              {t("Cancel")}
+            </button>
+            <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
+              {existing ? t("Yes, add them") : t("Add member")}
+            </button>
           </div>
         </form>
       )}
@@ -112,7 +160,15 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
 }
 
 /** The one time a temporary password shows, in a message ready to send. */
-export function PasswordDialog({ username, password, onClose }: { username: string; password: string; onClose: () => void }) {
+export function PasswordDialog({
+  username,
+  password,
+  onClose,
+}: {
+  username: string;
+  password: string;
+  onClose: () => void;
+}) {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
   const canShare = typeof navigator.share === "function";
@@ -137,9 +193,21 @@ export function PasswordDialog({ username, password, onClose }: { username: stri
       {() => (
         <>
           <p>{t("Send this message to them now: the password can't be shown again.")}</p>
-          <textarea ref={textRef} className="link-dialog-url" readOnly rows={7} value={message} aria-label={t("Message to send")} onFocus={(event) => event.currentTarget.select()} />
+          <textarea
+            ref={textRef}
+            className="link-dialog-url"
+            readOnly
+            rows={7}
+            value={message}
+            aria-label={t("Message to send")}
+            onFocus={(event) => event.currentTarget.select()}
+          />
           <div className="link-dialog-actions">
-            {canShare && <button className="button button-secondary" type="button" onClick={share}>{t("Send message")}</button>}
+            {canShare && (
+              <button className="button button-secondary" type="button" onClick={share}>
+                {t("Send message")}
+              </button>
+            )}
             <CopyButton text={message} label={t("Copy message")} source={textRef} onCopied={() => setCopied(true)} />
           </div>
         </>
@@ -154,5 +222,9 @@ export function PasswordNote({ expiresAt }: { expiresAt: number | null }) {
   const [now] = useState(() => Date.now());
   if (expiresAt === null) return null;
   if (expiresAt <= now) return <small className="is-expired">{t("Temporary password expired")}</small>;
-  return <small>{t("Temporary password, works until {date}", { date: new Date(expiresAt).toLocaleDateString(locale()) })}</small>;
+  return (
+    <small>
+      {t("Temporary password, works until {date}", { date: new Date(expiresAt).toLocaleDateString(locale()) })}
+    </small>
+  );
 }

@@ -208,7 +208,12 @@ export interface Placement extends Point {
  * room is scanned for any spot that fits. Tables that find no spot at all go
  * to the room's centre and show as overlapping.
  */
-export function arrangeTables(tables: PlanTable[], room: Room, features: PlanFeature[], fixed: Array<{ table: PlanTable; at: Point }> = []): Placement[] {
+export function arrangeTables(
+  tables: PlanTable[],
+  room: Room,
+  features: PlanFeature[],
+  fixed: Array<{ table: PlanTable; at: Point }> = [],
+): Placement[] {
   const taken: Array<{ table: PlanTable; at: Point }> = [...fixed];
   const out: Placement[] = [];
   const fits = (table: PlanTable, at: Point) =>
@@ -274,7 +279,8 @@ export function arrangeTables(tables: PlanTable[], room: Room, features: PlanFea
     const top = (room.length - rows * cell.y) / 2 + cell.y / 2;
     const cells: Point[] = [];
     for (let row = 0; row < rows; row++) {
-      for (let column = 0; column < columns; column++) cells.push({ x: round(left + column * cell.x), y: round(top + row * cell.y) });
+      for (let column = 0; column < columns; column++)
+        cells.push({ x: round(left + column * cell.x), y: round(top + row * cell.y) });
     }
     // Cells only fill up: a size that found no free cell won't find one later either.
     const noCellFor = new Set<string>();
@@ -305,7 +311,11 @@ function tablesOverlapWithAisle(a: PlanTable, aAt: Point, b: PlanTable, bAt: Poi
  * Where every table stands: its saved spot, or a free spot found for it (not
  * saved until the couple moves it or arranges the room).
  */
-export function layoutTables(tables: PlanTable[], room: Room, features: PlanFeature[]): Map<number, Point & { placed: boolean }> {
+export function layoutTables(
+  tables: PlanTable[],
+  room: Room,
+  features: PlanFeature[],
+): Map<number, Point & { placed: boolean }> {
   const out = new Map<number, Point & { placed: boolean }>();
   const fixed: Array<{ table: PlanTable; at: Point }> = [];
   const loose: PlanTable[] = [];
@@ -316,18 +326,28 @@ export function layoutTables(tables: PlanTable[], room: Room, features: PlanFeat
       fixed.push({ table, at });
     } else loose.push(table);
   }
-  for (const spot of arrangeTables(loose, room, features, fixed)) out.set(spot.id, { x: spot.x, y: spot.y, placed: false });
+  for (const spot of arrangeTables(loose, room, features, fixed))
+    out.set(spot.id, { x: spot.x, y: spot.y, placed: false });
   return out;
 }
 
 /** Which tables touch another table or a room item, or stand partly outside the room. */
-export function findClashes(tables: PlanTable[], positions: Map<number, Point>, room: Room, features: PlanFeature[]): Set<number> {
+export function findClashes(
+  tables: PlanTable[],
+  positions: Map<number, Point>,
+  room: Room,
+  features: PlanFeature[],
+): Set<number> {
   const clashes = new Set<number>();
   for (let i = 0; i < tables.length; i++) {
     const a = tables[i];
     const aAt = positions.get(a.id);
     if (!aAt) continue;
-    if (outsideRoom(boxAt(aAt, tableHalfExtent(a)), room) || features.some((feature) => tableTouchesFeature(a, aAt, feature))) clashes.add(a.id);
+    if (
+      outsideRoom(boxAt(aAt, tableHalfExtent(a)), room) ||
+      features.some((feature) => tableTouchesFeature(a, aAt, feature))
+    )
+      clashes.add(a.id);
     for (let j = i + 1; j < tables.length; j++) {
       const b = tables[j];
       const bAt = positions.get(b.id);
@@ -342,11 +362,20 @@ export function findClashes(tables: PlanTable[], positions: Map<number, Point>, 
 
 /** Room items that stick out of the room (after it was made smaller, or turned near a wall). */
 export function featuresOutside(features: PlanFeature[], room: Room): Set<number> {
-  return new Set(features.filter((feature) => outsideRoom(boxAt(feature, featureHalfExtent(feature)), room)).map((feature) => feature.id));
+  return new Set(
+    features
+      .filter((feature) => outsideRoom(boxAt(feature, featureHalfExtent(feature)), room))
+      .map((feature) => feature.id),
+  );
 }
 
 /** The area everything takes, the room included, so nothing drawn outside the walls is out of sight. */
-export function planBounds(tables: PlanTable[], positions: Map<number, Point>, features: PlanFeature[], room: Room): Box {
+export function planBounds(
+  tables: PlanTable[],
+  positions: Map<number, Point>,
+  features: PlanFeature[],
+  room: Room,
+): Box {
   const bounds: Box = { left: 0, top: 0, right: room.width, bottom: room.length };
   const grow = (box: Box) => {
     bounds.left = Math.min(bounds.left, box.left);
@@ -386,14 +415,26 @@ export const FEATURE_SIZES: Record<string, { width: number; length: number }> = 
 };
 
 /** A free spot for a new item: the first one, scanning from the centre outwards, that touches nothing. */
-export function spotForFeature(size: { width: number; length: number }, room: Room, tables: PlanTable[], positions: Map<number, Point>, features: PlanFeature[], kind = "other"): Point {
+export function spotForFeature(
+  size: { width: number; length: number },
+  room: Room,
+  tables: PlanTable[],
+  positions: Map<number, Point>,
+  features: PlanFeature[],
+  kind = "other",
+): Point {
   const half = { x: size.width / 2, y: size.length / 2 };
   // A door goes on the wall facing the head table, in the middle.
   if (kind === "entrance") return { x: round(room.width / 2), y: round(room.length - half.y) };
   const fits = (at: Point) => {
     const box = boxAt(at, half);
     if (outsideRoom(box, room)) return false;
-    if (features.some((feature) => feature.kind !== "entrance" && overlapBoxes(box, boxAt(feature, featureHalfExtent(feature)), 0.2))) return false;
+    if (
+      features.some(
+        (feature) => feature.kind !== "entrance" && overlapBoxes(box, boxAt(feature, featureHalfExtent(feature)), 0.2),
+      )
+    )
+      return false;
     return tables.every((table) => {
       const at2 = positions.get(table.id);
       return !at2 || !overlapBoxes(box, boxAt(at2, tableHalfExtent(table)), 0.2);
@@ -401,12 +442,18 @@ export function spotForFeature(size: { width: number; length: number }, room: Ro
   };
   const center = clampToRoom({ x: room.width / 2, y: room.length / 2 }, half, room);
   // Somewhere free first; with no room left, below the bottom wall (flagged, to drag in).
-  const below = { x: round(Math.min(room.width, MAX_PLAN) / 2), y: round(Math.min(MAX_PLAN - half.y, room.length + half.y + 0.6)) };
+  const below = {
+    x: round(Math.min(room.width, MAX_PLAN) / 2),
+    y: round(Math.min(MAX_PLAN - half.y, room.length + half.y + 0.6)),
+  };
   for (let ring = 0; ring < 60; ring++) {
     const distance = ring * 0.5;
     for (let k = 0; k < Math.max(1, ring * 8); k++) {
       const angle = (k / Math.max(1, ring * 8)) * 2 * Math.PI;
-      const at = { x: round(snap(center.x + distance * Math.cos(angle))), y: round(snap(center.y + distance * Math.sin(angle))) };
+      const at = {
+        x: round(snap(center.x + distance * Math.cos(angle))),
+        y: round(snap(center.y + distance * Math.sin(angle))),
+      };
       if (fits(at)) return at;
     }
   }
@@ -421,10 +468,11 @@ const DEFAULT_ROOM: Readonly<Room> = Object.freeze({ width: 20, length: 14 });
  * the default 20 × 14 m, grown in both directions when the tables need more.
  */
 export function suggestedRoom(tables: PlanTable[], fallback: Room = DEFAULT_ROOM): Room {
-  const needed = tables.reduce((sum, table) => {
-    const half = tableHalfExtent(table, 0);
-    return sum + (half.x * 2 + AISLE) * (half.y * 2 + AISLE);
-  }, 0) * 1.35;
+  const needed =
+    tables.reduce((sum, table) => {
+      const half = tableHalfExtent(table, 0);
+      return sum + (half.x * 2 + AISLE) * (half.y * 2 + AISLE);
+    }, 0) * 1.35;
   const area = fallback.width * fallback.length;
   if (needed <= area) return { width: fallback.width, length: fallback.length };
   const grow = Math.sqrt(needed / area);
@@ -444,7 +492,21 @@ export function roomFor(data: RoomPlanData, tables: PlanTable[]): Room {
 }
 
 /** Things that can be added to the room, in the order the menu lists them. */
-export const FEATURE_KINDS = ["dance_floor", "stage", "dj", "bar", "buffet", "cake", "candy_bar", "salt_bar", "gentlemens_corner", "photo_corner", "entrance", "wall", "other"] as const;
+export const FEATURE_KINDS = [
+  "dance_floor",
+  "stage",
+  "dj",
+  "bar",
+  "buffet",
+  "cake",
+  "candy_bar",
+  "salt_bar",
+  "gentlemens_corner",
+  "photo_corner",
+  "entrance",
+  "wall",
+  "other",
+] as const;
 
 /** Items drawn without a name on the plan and in the PDF (a wall is just a wall). */
 export const isUnlabelled = (kind: string) => kind === "wall";

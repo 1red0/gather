@@ -4,14 +4,12 @@ export function humanize(value: unknown): string {
   if (value === null || value === undefined || value === "") return t("Not set");
   const words = String(value).replaceAll("_", " ");
   if (t(words) !== words) return t(words);
-  return words
-    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  return words.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 export function capitalize(value: string): string {
   return value ? `${value[0].toUpperCase()}${value.slice(1)}` : value;
 }
-
 
 /** Today's date as YYYY-MM-DD in the browser's time zone. */
 export function todayIso(): string {
@@ -24,7 +22,11 @@ export function todayIso(): string {
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "";
   const [year, month, day] = iso.split("-").map(Number);
-  return new Date(year, month - 1, day).toLocaleDateString(locale(), { day: "numeric", month: "short", year: "numeric" });
+  return new Date(year, month - 1, day).toLocaleDateString(locale(), {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
 }
 
 /** "9 Octombrie 2027": in full and with a capital, as on a printed invitation. */
@@ -57,5 +59,10 @@ export function dueLabel(iso: string): string {
 }
 
 export function formatDateTime(millis: number): string {
-  return new Date(millis).toLocaleString(locale(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return new Date(millis).toLocaleString(locale(), {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }

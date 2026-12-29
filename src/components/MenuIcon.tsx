@@ -15,11 +15,14 @@ export type MenuKind = "standard" | "vegetarian" | "child";
 const MENU_PATH: Record<Exclude<MenuKind, "child">, string> = {
   standard:
     "M9.6 14.4C7.4 12 7.9 7.5 10.8 5.3c3-2.3 7.4-1.6 8.6 1.6 1.3 3.4-1 7.6-4.6 8.4-1.9.4-3.8 0-5.2-.9zM9.6 14.4l-3.3 3.3M6.3 17.7a1.7 1.7 0 1 0-2.3 1.7 1.7 1.7 0 1 0 1.7 2.3M13 8.2c.9-.9 2.4-1 3.4-.3",
-  vegetarian:
-    "M5 19.5C5 11 10 5 19.5 4.5 19.4 14 13.5 19 5 19.5zM5 19.5 14 10M9.5 15H13M10.5 9.6v3.5",
+  vegetarian: "M5 19.5C5 11 10 5 19.5 4.5 19.4 14 13.5 19 5 19.5zM5 19.5 14 10M9.5 15H13M10.5 9.6v3.5",
 };
 
-const MENU_NAME: Record<MenuKind, string> = { standard: "Standard menu", vegetarian: "Vegetarian menu", child: "Children's standard menu" };
+const MENU_NAME: Record<MenuKind, string> = {
+  standard: "Standard menu",
+  vegetarian: "Vegetarian menu",
+  child: "Children's standard menu",
+};
 /** The children's standard menu has the standard drawing (the vegetarian one has the leaves). */
 const drawing = (kind: MenuKind) => (kind === "vegetarian" ? MENU_PATH.vegetarian : MENU_PATH.standard);
 
@@ -70,8 +73,19 @@ export function MenuChoice<Kind extends MenuKind>({
   return (
     <div className="menu-choice" role="radiogroup" aria-label={label}>
       {options.map(([kind, text]) => (
-        <label key={kind} className={[value === kind && "is-checked", locked && "is-disabled"].filter(Boolean).join(" ") || undefined}>
-          <input type="radio" name={group} value={kind} checked={value === kind} required={required} disabled={locked} onChange={() => onChange(kind)} />
+        <label
+          key={kind}
+          className={[value === kind && "is-checked", locked && "is-disabled"].filter(Boolean).join(" ") || undefined}
+        >
+          <input
+            type="radio"
+            name={group}
+            value={kind}
+            checked={value === kind}
+            required={required}
+            disabled={locked}
+            onChange={() => onChange(kind)}
+          />
           <MenuIcon kind={kind} />
           <span>{text}</span>
         </label>

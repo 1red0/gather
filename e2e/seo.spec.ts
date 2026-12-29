@@ -15,20 +15,31 @@ test("search engines get the public pages, with their address and one heading", 
   for (const address of addresses) {
     await page.goto(`${address}?next=%2Fguests`);
     await expect(page.locator("head meta[name=robots]")).toHaveAttribute("content", "index, follow");
-    await expect(page.locator("head link[rel=canonical]")).toHaveAttribute("href", address === "/" ? /^https?:\/\/[^/]+\/?$/ : new RegExp(`${address}$`));
+    await expect(page.locator("head link[rel=canonical]")).toHaveAttribute(
+      "href",
+      address === "/" ? /^https?:\/\/[^/]+\/?$/ : new RegExp(`${address}$`),
+    );
     await expect(page.locator("head meta[name=description]")).toHaveCount(1);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   }
 });
 
-test("an RSVP link shows an invitation in a chat, and no names, and stays out of search engines", async ({ browser, playwright, baseURL }, testInfo) => {
+test("an RSVP link shows an invitation in a chat, and no names, and stays out of search engines", async ({
+  browser,
+  playwright,
+  baseURL,
+}, testInfo) => {
   const couple = await browser.newContext({ storageState: STORAGE_STATE });
   const name = uniqueName(testInfo, "Ilinca");
   const link = await rsvpLink(couple.request, (await addGuest(couple.request, name)).id);
   await couple.close();
 
   // As WhatsApp asks for it.
-  const chat = await playwright.request.newContext({ baseURL, userAgent: "WhatsApp/2.23.20.0", storageState: { cookies: [], origins: [] } });
+  const chat = await playwright.request.newContext({
+    baseURL,
+    userAgent: "WhatsApp/2.23.20.0",
+    storageState: { cookies: [], origins: [] },
+  });
   const answer = await chat.get(link);
   expect(answer.headers()["x-robots-tag"]).toBe("noindex, nofollow");
   const html = await answer.text();

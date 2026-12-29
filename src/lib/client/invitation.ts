@@ -10,7 +10,10 @@ export const hasCats = (design: string): boolean => design.startsWith("cats-");
 const STEPS = 14;
 
 /** A smooth line through hand-placed points: its SVG path, and where it is (and which way it goes) at any share of its length. */
-export function smoothLine(points: readonly Point[]): { d: string; at: (share: number) => { x: number; y: number; angle: number } } {
+export function smoothLine(points: readonly Point[]): {
+  d: string;
+  at: (share: number) => { x: number; y: number; angle: number };
+} {
   const near = (index: number) => points[Math.min(points.length - 1, Math.max(0, index))];
   const samples: Array<{ x: number; y: number; length: number }> = [{ x: points[0][0], y: points[0][1], length: 0 }];
   let d = `M${points[0].join(",")}`;
@@ -33,7 +36,10 @@ export function smoothLine(points: readonly Point[]): { d: string; at: (share: n
     d,
     at(share) {
       const wanted = Math.min(1, Math.max(0, share)) * total;
-      const next = Math.max(1, samples.findIndex((sample) => sample.length >= wanted));
+      const next = Math.max(
+        1,
+        samples.findIndex((sample) => sample.length >= wanted),
+      );
       const [from, to] = [samples[next - 1], samples[next]];
       const part = to.length === from.length ? 0 : (wanted - from.length) / (to.length - from.length);
       return {
@@ -53,13 +59,17 @@ const SCRIPT: Lettering = [0.75, 0.41, 0.27];
 const PEN: Lettering = [0.45, 0.275, 0.18];
 
 const widthOf = (line: string, [capital, small, space]: Lettering): number =>
-  [...line].reduce((sum, letter) => sum + (letter === " " ? space : letter === letter.toUpperCase() ? capital : small), 0);
+  [...line].reduce(
+    (sum, letter) => sum + (letter === " " ? space : letter === letter.toUpperCase() ? capital : small),
+    0,
+  );
 
 const fitted = (lines: readonly string[], lettering: Lettering, max: number, width: number): number =>
   Math.round(Math.min(max, width / Math.max(0.1, ...lines.map((line) => widthOf(line, lettering)))) * 1000) / 1000;
 
 /** The largest size, up to `max`, at which the longest line fits in `width` (same unit). */
-export const fittingSize = (lines: readonly string[], max: number, width: number): number => fitted(lines, SCRIPT, max, width);
+export const fittingSize = (lines: readonly string[], max: number, width: number): number =>
+  fitted(lines, SCRIPT, max, width);
 /** The same for one line written by hand. */
 export const handwrittenSize = (line: string, max: number, width: number): number => fitted([line], PEN, max, width);
 
@@ -73,7 +83,8 @@ export function coupleLines(names: string): [first: string, and: string, second:
 }
 
 /** The guests one under the other: "Maria Pop", "& Ion Pop". */
-export const guestLines = (guests: readonly string[]): string[] => guests.map((guest, index) => (index === 0 ? guest : `& ${guest}`));
+export const guestLines = (guests: readonly string[]): string[] =>
+  guests.map((guest, index) => (index === 0 ? guest : `& ${guest}`));
 
 /** Breaks a handwritten text between words, into lines no wider than `width`. */
 function wrapWords(text: string, size: number, width: number): string[] {
@@ -90,7 +101,12 @@ function wrapWords(text: string, size: number, width: number): string[] {
 const SMALLEST = 0.036;
 
 /** Paragraphs written by hand on a card of this width and height: as large as fits, broken into lines. */
-export function handwriting(paragraphs: readonly string[], width: number, height: number, max: number): { size: number; paragraphs: string[][] } {
+export function handwriting(
+  paragraphs: readonly string[],
+  width: number,
+  height: number,
+  max: number,
+): { size: number; paragraphs: string[][] } {
   for (let size = max; ; size -= 0.003) {
     const wrapped = paragraphs.map((paragraph) => wrapWords(paragraph, size, width));
     const lines = wrapped.flat();

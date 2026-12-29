@@ -40,7 +40,13 @@ export const paymentDrafts = (payments: unknown): PaymentDraft[] =>
     : [];
 
 export const paymentPayload = (payments: PaymentDraft[]) =>
-  payments.map(({ id, paid_on, amount, currency, note }) => ({ id, paid_on, amount: Number(amount), currency, note: note.trim() || null }));
+  payments.map(({ id, paid_on, amount, currency, note }) => ({
+    id,
+    paid_on,
+    amount: Number(amount),
+    currency,
+    note: note.trim() || null,
+  }));
 
 /** The payments made for a venue, vendor or item, one by one: when, how much, in which currency. */
 export function PaymentsEditor({
@@ -66,11 +72,16 @@ export function PaymentsEditor({
   const viewOnly = useViewOnly();
   const { exchangeRate } = usePlanner();
   const today = todayIso();
-  const update = (index: number, change: Partial<PaymentDraft>) => onChange(payments.map((payment, at) => (at === index ? { ...payment, ...change } : payment)));
+  const update = (index: number, change: Partial<PaymentDraft>) =>
+    onChange(payments.map((payment, at) => (at === index ? { ...payment, ...change } : payment)));
 
   /** The rate a payment counts at: its own day's, or today's for one made today; null when only the server knows it. */
   const rateOf = (payment: PaymentDraft) =>
-    payment.saved?.paid_on === payment.paid_on ? payment.saved.rate : payment.paid_on === today && exchangeRate?.source === "BNR" ? exchangeRate.rate : null;
+    payment.saved?.paid_on === payment.paid_on
+      ? payment.saved.rate
+      : payment.paid_on === today && exchangeRate?.source === "BNR"
+        ? exchangeRate.rate
+        : null;
   /** What it is worth in the item's currency; null when that isn't known yet. */
   const worth = (payment: PaymentDraft) => {
     const rate = payment.currency === currency ? 1 : rateOf(payment);
@@ -123,7 +134,11 @@ export function PaymentsEditor({
                   value={payment.currency}
                   onChange={(event) => update(index, { currency: event.target.value as Currency })}
                 >
-                  {CURRENCIES.map((option) => <option key={option} value={option}>{option}</option>)}
+                  {CURRENCIES.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
                 </select>
                 <input
                   type="text"
@@ -149,7 +164,10 @@ export function PaymentsEditor({
                   <small className="payment-worth">
                     {value == null || rate == null
                       ? t("Counted at the BNR rate of that day once you save.")
-                      : t("Counts as {amount} · 1 EUR = {rate} RON", { amount: formatIn(value, currency), rate: rate.toFixed(4) })}
+                      : t("Counts as {amount} · 1 EUR = {rate} RON", {
+                          amount: formatIn(value, currency),
+                          rate: rate.toFixed(4),
+                        })}
                   </small>
                 )}
                 <AttachmentList editing={files} payment={payment} label={t("Payment {n}: receipt", { n })} />
@@ -160,14 +178,26 @@ export function PaymentsEditor({
       )}
       <div className="payment-actions">
         {!viewOnly && (
-          <button type="button" className="button button-secondary" disabled={!priced || payments.length >= MAX_PAYMENTS} aria-describedby={priced ? undefined : "payments-price-needed"} onClick={addPayment}>
+          <button
+            type="button"
+            className="button button-secondary"
+            disabled={!priced || payments.length >= MAX_PAYMENTS}
+            aria-describedby={priced ? undefined : "payments-price-needed"}
+            onClick={addPayment}
+          >
             + {t("Add payment")}
           </button>
         )}
-        {values.length > 0 && values.every((value) => value != null) && <small>{t("Paid so far: {amount}", { amount: formatIn(total, currency) })}</small>}
+        {values.length > 0 && values.every((value) => value != null) && (
+          <small>{t("Paid so far: {amount}", { amount: formatIn(total, currency) })}</small>
+        )}
         {viewOnly && !payments.length && <small>{t("No payments yet")}</small>}
       </div>
-      {!priced && !viewOnly && <small id="payments-price-needed" className="field-hint">{t(PRICE_NEEDED)}</small>}
+      {!priced && !viewOnly && (
+        <small id="payments-price-needed" className="field-hint">
+          {t(PRICE_NEEDED)}
+        </small>
+      )}
       {hint && <small className="field-hint">{hint}</small>}
     </div>
   );

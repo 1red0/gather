@@ -103,7 +103,10 @@ describe("GET /exchange-rate", () => {
 
   it("falls back to the European Central Bank, then to a fixed rate", async () => {
     await signIn();
-    answers["https://api.frankfurter.dev/v1/latest?base=EUR&symbols=RON"] = JSON.stringify({ date: "2026-12-22", rates: { RON: 5.11 } });
+    answers["https://api.frankfurter.dev/v1/latest?base=EUR&symbols=RON"] = JSON.stringify({
+      date: "2026-12-22",
+      rates: { RON: 5.11 },
+    });
     expect((await call(await route(), "GET")).body).toEqual({ rate: 5.11, date: "2026-12-22", source: "ECB" });
 
     answers = {};
@@ -125,8 +128,13 @@ describe("GET /exchange-rate", () => {
   it("stores the day's rate for a view-only account too, and is closed to visitors", async () => {
     expect((await call(await route(), "GET")).status).toBe(401);
     await createUser(await getDb(), "nasii", "godparents password", "viewer");
-    await call((await import("@/app/api/auth/login/route")) as Routes, "POST", { body: { username: "nasii", password: "godparents password" } });
+    await call((await import("@/app/api/auth/login/route")) as Routes, "POST", {
+      body: { username: "nasii", password: "godparents password" },
+    });
     answers[RECENT] = file(cube("2026-12-23", 5.1));
-    expect(await call(await route(), "GET")).toEqual({ status: 200, body: { rate: 5.1, date: "2026-12-23", source: "BNR" } });
+    expect(await call(await route(), "GET")).toEqual({
+      status: 200,
+      body: { rate: 5.1, date: "2026-12-23", source: "BNR" },
+    });
   });
 });

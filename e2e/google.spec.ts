@@ -11,7 +11,13 @@ test.use({ storageState: { cookies: [], origins: [] } });
 
 /** As the server leaves the browser once Google has said who someone is. */
 const backFromGoogle = (context: BrowserContext, url: string, account: { subject: string; email: string }) =>
-  context.addCookies([{ name: GOOGLE_NEW_COOKIE, value: seal(GOOGLE_NEW_COOKIE, { ...account, next: "/dashboard" }, NEW_ACCOUNT_MS), url }]);
+  context.addCookies([
+    {
+      name: GOOGLE_NEW_COOKIE,
+      value: seal(GOOGLE_NEW_COOKIE, { ...account, next: "/dashboard" }, NEW_ACCOUNT_MS),
+      url,
+    },
+  ]);
 
 test("the Google button leaves for Google, and comes back to this app", async ({ page, request }) => {
   await page.goto("/login?next=/guests");
@@ -28,7 +34,11 @@ test("the Google button leaves for Google, and comes back to this app", async ({
   await expect(page.getByText(ro("You left Google before finishing. Nothing changed."))).toBeVisible();
 });
 
-test("someone new signs up with Google, then chooses a password and unlinks it", async ({ page, context, baseURL }, testInfo) => {
+test("someone new signs up with Google, then chooses a password and unlinks it", async ({
+  page,
+  context,
+  baseURL,
+}, testInfo) => {
   const name = `e2e.google.${testInfo.project.name}.${testInfo.retry}`;
   const email = `${name}@example.com`;
   await backFromGoogle(context, baseURL!, { subject: name, email });
@@ -58,9 +68,17 @@ test("someone new signs up with Google, then chooses a password and unlinks it",
   await expect(page.getByRole("button", { name: ro("Confirm with Google") })).toBeVisible();
   await expect(page.locator('input[name="new_password"]')).toHaveCount(0);
   const { id } = (await (await page.request.get("/api/auth/me")).json()) as { id: number };
-  await context.addCookies([{ name: GOOGLE_CONFIRMED_COOKIE, value: seal(GOOGLE_CONFIRMED_COOKIE, { userId: id }, CONFIRMED_MS), url: baseURL! }]);
+  await context.addCookies([
+    {
+      name: GOOGLE_CONFIRMED_COOKIE,
+      value: seal(GOOGLE_CONFIRMED_COOKIE, { userId: id }, CONFIRMED_MS),
+      url: baseURL!,
+    },
+  ]);
   await page.goto("/settings?google=confirmed");
-  await expect(page.getByText(ro("Google confirmed it's you. You can now choose a password or delete your account."))).toBeVisible();
+  await expect(
+    page.getByText(ro("Google confirmed it's you. You can now choose a password or delete your account.")),
+  ).toBeVisible();
   await expect(page.locator('input[name="current_password"]')).toHaveCount(0);
   await page.locator('input[name="new_password"]').fill("a password of my own");
   await page.locator('input[name="repeat_password"]').fill("a password of my own");

@@ -49,16 +49,37 @@ describe("simple resources", () => {
   it("creates, reads, updates and deletes a venue", async () => {
     const created = await call("venues", "POST", { body: { name: "Lake house", price_drinks: 120 } });
     expect(created.status).toBe(200);
-    expect(created.body).toMatchObject({ name: "Lake house", price_drinks: 120, drinks_price_mode: "fixed_per_person" });
+    expect(created.body).toMatchObject({
+      name: "Lake house",
+      price_drinks: 120,
+      drinks_price_mode: "fixed_per_person",
+    });
 
     const id = String(created.body.id);
-    const patched = await call("venue", "PATCH", { params: { id }, body: { price_menu_standard: 350.5, price_menu_child_vegetarian: 120 } });
-    expect(patched.body).toMatchObject({ price_menu_standard: 350.5, price_menu_child_vegetarian: 120, price_drinks: 120, drinks_price_mode: "fixed_per_person" });
+    const patched = await call("venue", "PATCH", {
+      params: { id },
+      body: { price_menu_standard: 350.5, price_menu_child_vegetarian: 120 },
+    });
+    expect(patched.body).toMatchObject({
+      price_menu_standard: 350.5,
+      price_menu_child_vegetarian: 120,
+      price_drinks: 120,
+      drinks_price_mode: "fixed_per_person",
+    });
 
     // The final drinks price can be entered later and cleared again.
     expect(patched.body).toMatchObject({ price_drinks_total: null });
-    expect((await call("venue", "PATCH", { params: { id }, body: { drinks_price_mode: "average_per_person", price_drinks_total: 9500.5 } })).body).toMatchObject({ price_drinks: 120, price_drinks_total: 9500.5 });
-    expect((await call("venue", "PATCH", { params: { id }, body: { price_drinks_total: null } })).body).toMatchObject({ price_drinks_total: null });
+    expect(
+      (
+        await call("venue", "PATCH", {
+          params: { id },
+          body: { drinks_price_mode: "average_per_person", price_drinks_total: 9500.5 },
+        })
+      ).body,
+    ).toMatchObject({ price_drinks: 120, price_drinks_total: 9500.5 });
+    expect((await call("venue", "PATCH", { params: { id }, body: { price_drinks_total: null } })).body).toMatchObject({
+      price_drinks_total: null,
+    });
 
     expect((await call("venue", "PATCH", { params: { id }, body: { name: null } })).status).toBe(422);
     expect((await call("venue", "PATCH", { params: { id }, body: { unknown: 1 } })).status).toBe(422);
@@ -76,9 +97,15 @@ describe("simple resources", () => {
     expect(church.body).not.toHaveProperty("price");
     const churchId = String(church.body.id);
     expect((await call("venue", "GET", { params: { id: churchId } })).body).toMatchObject({ fees });
-    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { address: "Str. Mare 1" } })).body).toMatchObject({ fees });
-    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { fees: [] } })).body).toMatchObject({ fees: [] });
-    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { fees: null } })).body).toMatchObject({ fees: [] });
+    expect(
+      (await call("venue", "PATCH", { params: { id: churchId }, body: { address: "Str. Mare 1" } })).body,
+    ).toMatchObject({ fees });
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { fees: [] } })).body).toMatchObject({
+      fees: [],
+    });
+    expect((await call("venue", "PATCH", { params: { id: churchId }, body: { fees: null } })).body).toMatchObject({
+      fees: [],
+    });
     for (const bad of [
       [{ name: "Slujba", amount: -5 }],
       [{ name: "", amount: 5 }],
@@ -125,22 +152,45 @@ describe("tables", () => {
     expect((await call("tables", "POST", { body: { table_type: "wedding_party" } })).status).toBe(409);
 
     const id = String(created.body.id);
-    expect((await call("table", "PATCH", { params: { id }, body: { capacity: 13 } })).body).toMatchObject({ capacity: 13 });
+    expect((await call("table", "PATCH", { params: { id }, body: { capacity: 13 } })).body).toMatchObject({
+      capacity: 13,
+    });
     // Keeps its seats when only renamed; a new type alone brings that type's usual size.
-    expect((await call("table", "PATCH", { params: { id }, body: { name: "Roses" } })).body).toMatchObject({ capacity: 13 });
-    expect((await call("table", "PATCH", { params: { id }, body: { table_type: "parents" } })).body).toMatchObject({ table_type: "parents", capacity: 4 });
-    expect((await call("table", "PATCH", { params: { id }, body: { table_type: "guests", capacity: 6 } })).body).toMatchObject({ table_type: "guests", capacity: 6 });
+    expect((await call("table", "PATCH", { params: { id }, body: { name: "Roses" } })).body).toMatchObject({
+      capacity: 13,
+    });
+    expect((await call("table", "PATCH", { params: { id }, body: { table_type: "parents" } })).body).toMatchObject({
+      table_type: "parents",
+      capacity: 4,
+    });
+    expect(
+      (await call("table", "PATCH", { params: { id }, body: { table_type: "guests", capacity: 6 } })).body,
+    ).toMatchObject({ table_type: "guests", capacity: 6 });
     expect((await call("table", "PATCH", { params: { id }, body: { capacity: 16 } })).status).toBe(422);
   });
 
   it("seats the couple and godparents at a new wedding party table, and keeps it one while they sit there", async () => {
     const first = await weddingPartyTable();
     const couple = await call("guests", "POST", {
-      body: { name: "Maria", guest_type: "bride", guest_side: "none", menu_type: "standard", plus_one: true, partner: { name: "Ion", menu_type: "standard" } },
+      body: {
+        name: "Maria",
+        guest_type: "bride",
+        guest_side: "none",
+        menu_type: "standard",
+        plus_one: true,
+        partner: { name: "Ion", menu_type: "standard" },
+      },
     });
     expect(couple.status).toBe(200);
-    expect((await call("guests", "POST", { body: { name: "Nașa", guest_type: "godparent", guest_side: "bride", menu_type: "standard" } })).status).toBe(200);
-    const seatsOf = async () => (await listGuests()).filter((guest) => guest.guest_type !== "friend").map((guest) => guest.table_id);
+    expect(
+      (
+        await call("guests", "POST", {
+          body: { name: "Nașa", guest_type: "godparent", guest_side: "bride", menu_type: "standard" },
+        })
+      ).status,
+    ).toBe(200);
+    const seatsOf = async () =>
+      (await listGuests()).filter((guest) => guest.guest_type !== "friend").map((guest) => guest.table_id);
     expect(await seatsOf()).toEqual([first, first, first]);
 
     // Deleted, the couple and godparents have no table; a new one seats them at once.
@@ -149,14 +199,26 @@ describe("tables", () => {
     expect((await call("tables", "POST", { body: { table_type: "wedding_party", capacity: 2 } })).status).toBe(409);
     const second = await weddingPartyTable();
     expect(await seatsOf()).toEqual([second, second, second]);
-    expect((await call("table", "GET", { params: { id: String(second) } })).body).toMatchObject({ occupied: 3, available_seats: 1 });
+    expect((await call("table", "GET", { params: { id: String(second) } })).body).toMatchObject({
+      occupied: 3,
+      available_seats: 1,
+    });
 
     // It can't stop being the wedding party table while they sit there.
-    expect((await call("table", "PATCH", { params: { id: String(second) }, body: { table_type: "guests" } })).status).toBe(409);
+    expect(
+      (await call("table", "PATCH", { params: { id: String(second) }, body: { table_type: "guests" } })).status,
+    ).toBe(409);
     // Turning another table into it moves them there.
     await call("table", "DELETE", { params: { id: String(second) } });
     const other = await call("tables", "POST", { body: { table_type: "guests" } });
-    expect((await call("table", "PATCH", { params: { id: String(other.body.id) }, body: { table_type: "wedding_party", capacity: 5 } })).body).toMatchObject({ occupied: 3 });
+    expect(
+      (
+        await call("table", "PATCH", {
+          params: { id: String(other.body.id) },
+          body: { table_type: "wedding_party", capacity: 5 },
+        })
+      ).body,
+    ).toMatchObject({ occupied: 3 });
     expect(await seatsOf()).toEqual([other.body.id, other.body.id, other.body.id]);
   });
 
@@ -167,7 +229,9 @@ describe("tables", () => {
     const wedding = await weddingPartyTable();
     const order = [wedding, parents, friends, colleagues];
     expect(((await call("tables", "GET")).body as Array<{ id: number }>).map((table) => table.id)).toEqual(order);
-    expect(((await call("availableTables", "GET")).body as Array<{ id: number }>).map((table) => table.id)).toEqual(order);
+    expect(((await call("availableTables", "GET")).body as Array<{ id: number }>).map((table) => table.id)).toEqual(
+      order,
+    );
   });
 
   it("unassigns guests when their table is deleted", async () => {
@@ -186,7 +250,11 @@ describe("guests", () => {
   it("creates the couple as a pair at the wedding party table", async () => {
     const tableId = await weddingPartyTable();
     expect(
-      (await call("guests", "POST", { body: { name: "Maria", guest_type: "bride", guest_side: "none", menu_type: "standard" } })).status,
+      (
+        await call("guests", "POST", {
+          body: { name: "Maria", guest_type: "bride", guest_side: "none", menu_type: "standard" },
+        })
+      ).status,
     ).toBe(422);
 
     const bride = await call("guests", "POST", {
@@ -203,15 +271,30 @@ describe("guests", () => {
     expect(bride.body).toMatchObject({ guest_type: "bride", rsvp_status: "yes", table_id: tableId, plus_one: true });
 
     const groom = (await listGuests()).find((guest) => guest.guest_type === "groom");
-    expect(groom).toMatchObject({ name: "Andrei", partner_id: bride.body.id, plus_one: true, rsvp_status: "yes", table_id: tableId });
+    expect(groom).toMatchObject({
+      name: "Andrei",
+      partner_id: bride.body.id,
+      plus_one: true,
+      rsvp_status: "yes",
+      table_id: tableId,
+    });
 
     const second = await call("guests", "POST", {
-      body: { name: "X", guest_type: "bride", guest_side: "none", menu_type: "standard", plus_one: true, partner: { name: "Y", menu_type: "standard" } },
+      body: {
+        name: "X",
+        guest_type: "bride",
+        guest_side: "none",
+        menu_type: "standard",
+        plus_one: true,
+        partner: { name: "Y", menu_type: "standard" },
+      },
     });
     expect(second.status).toBe(409);
 
     expect((await call("guestPartner", "DELETE", { params: { id: String(bride.body.id) } })).status).toBe(409);
-    expect((await call("guestRsvp", "PATCH", { params: { id: String(bride.body.id) }, body: { status: "no" } })).status).toBe(422);
+    expect(
+      (await call("guestRsvp", "PATCH", { params: { id: String(bride.body.id) }, body: { status: "no" } })).status,
+    ).toBe(422);
   });
 
   it("seats godparents at the wedding party table", async () => {
@@ -241,7 +324,13 @@ describe("guests", () => {
     await call("guest", "PATCH", { params: { id }, body: { table_id: other.body.id, guest_type: "family" } });
     await call("guestRsvp", "PATCH", { params: { id }, body: { status: "no" } });
     const partner = await call("guest", "GET", { params: { id: String(partnerId) } });
-    expect(partner.body).toMatchObject({ table_id: other.body.id, guest_type: "family", guest_side: "groom", rsvp_status: "no", plus_one: false });
+    expect(partner.body).toMatchObject({
+      table_id: other.body.id,
+      guest_type: "family",
+      guest_side: "groom",
+      rsvp_status: "no",
+      plus_one: false,
+    });
 
     await call("guestPartner", "DELETE", { params: { id } });
     expect((await call("guest", "GET", { params: { id } })).body).toMatchObject({ partner_id: null, plus_one: false });

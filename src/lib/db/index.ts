@@ -155,9 +155,7 @@ export function getDb(): Promise<DB> {
   if (!globalForDb.__weddingPlannerDb) {
     const config = resolveDatabaseConfig();
     const db = createDb(config);
-    const ready = shouldAutoMigrate()
-      ? ensureMigrated(db, config).then(() => db)
-      : Promise.resolve(db);
+    const ready = shouldAutoMigrate() ? ensureMigrated(db, config).then(() => db) : Promise.resolve(db);
     ready.catch(() => {
       // Let the next request try again instead of caching the failure.
       delete globalForDb.__weddingPlannerDb;

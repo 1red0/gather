@@ -45,15 +45,28 @@ describe("the manifest", () => {
 });
 
 describe("the service worker", () => {
-  interface Asked { mode?: string; method?: string; url: string }
+  interface Asked {
+    mode?: string;
+    method?: string;
+    url: string;
+  }
   /** Runs the script as a browser would; `ask` gives its answer to a request, or null when it leaves it to the browser. */
   async function worker(fetch: () => Promise<Response>) {
     const handlers = new Map<string, (event: unknown) => void>();
     const script = await getWorker().text();
-    vm.runInNewContext(script, { self: { addEventListener: (type: string, handler: (event: unknown) => void) => handlers.set(type, handler) }, fetch, Response, URL });
+    vm.runInNewContext(script, {
+      self: { addEventListener: (type: string, handler: (event: unknown) => void) => handlers.set(type, handler) },
+      fetch,
+      Response,
+      URL,
+    });
     return async ({ url, mode = "navigate", method = "GET" }: Asked): Promise<Response | null> => {
       let answer: Promise<Response> | null = null;
-      handlers.get("fetch")!({ request: { url: `https://wedding.example.com${url}`, mode, method }, preloadResponse: Promise.resolve(undefined), respondWith: (given: Promise<Response>) => (answer = given) });
+      handlers.get("fetch")!({
+        request: { url: `https://wedding.example.com${url}`, mode, method },
+        preloadResponse: Promise.resolve(undefined),
+        respondWith: (given: Promise<Response>) => (answer = given),
+      });
       return answer;
     };
   }
@@ -74,7 +87,8 @@ describe("the service worker", () => {
 
   it("stays out of guests' and invite links, the API and everything that isn't a page", async () => {
     const ask = await worker(offline);
-    for (const url of ["/rsvp/k3Jx", "/invite/k3Jx", "/api/v1/attachments/1/content"]) expect(await ask({ url }), url).toBeNull();
+    for (const url of ["/rsvp/k3Jx", "/invite/k3Jx", "/api/v1/attachments/1/content"])
+      expect(await ask({ url }), url).toBeNull();
     expect(await ask({ url: "/guests", mode: "cors" })).toBeNull();
     expect(await ask({ url: "/guests", method: "POST" })).toBeNull();
   });
@@ -114,7 +128,13 @@ describe("installing", () => {
 });
 
 describe("files on an iPhone's Home Screen", () => {
-  const iphone = (share: () => Promise<void>, standalone = true) => vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X)", maxTouchPoints: 5, standalone, share });
+  const iphone = (share: () => Promise<void>, standalone = true) =>
+    vi.stubGlobal("navigator", {
+      userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X)",
+      maxTouchPoints: 5,
+      standalone,
+      share,
+    });
   const file = new File(["pdf"], "guests.pdf", { type: "application/pdf" });
 
   it("go through the share sheet only there", () => {
@@ -149,7 +169,13 @@ describe("files on an iPhone's Home Screen", () => {
   });
 
   it("are fetched with their name, and a refusal isn't handed over as a file", async () => {
-    vi.stubGlobal("fetch", async () => new Response("a,b", { headers: { "content-type": "text/csv", "content-disposition": 'attachment; filename="guests.csv"' } }));
+    vi.stubGlobal(
+      "fetch",
+      async () =>
+        new Response("a,b", {
+          headers: { "content-type": "text/csv", "content-disposition": 'attachment; filename="guests.csv"' },
+        }),
+    );
     const list = await fetchFile("/api/v1/export/guests");
     expect([list.name, list.type, await list.text()]).toEqual(["guests.csv", "text/csv", "a,b"]);
     vi.stubGlobal("fetch", async () => new Response("{}", { status: 403 }));

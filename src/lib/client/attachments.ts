@@ -13,7 +13,10 @@ const MAX_PHOTO_SIDE = 2500;
 const SMALL_PHOTO_BYTES = 1.5 * 1024 * 1024;
 
 const EXTENSION_TYPES: Record<string, AttachmentType> = {
-  ...(Object.fromEntries(Object.entries(ATTACHMENT_TYPES).map(([type, extension]) => [extension, type])) as Record<string, AttachmentType>),
+  ...(Object.fromEntries(Object.entries(ATTACHMENT_TYPES).map(([type, extension]) => [extension, type])) as Record<
+    string,
+    AttachmentType
+  >),
   jpeg: "image/jpeg",
 };
 
@@ -82,7 +85,12 @@ async function shrinkPhoto(file: File): Promise<File> {
 export async function prepareFile(file: File): Promise<File> {
   const kind = kindOf(file);
   if (!kind) throw new Error(t("Only photos, PDF and Word documents can be added."));
-  const ready = kind === "photo" ? await shrinkPhoto(file) : file.type === kind ? file : new File([file], file.name, { type: kind });
+  const ready =
+    kind === "photo"
+      ? await shrinkPhoto(file)
+      : file.type === kind
+        ? file
+        : new File([file], file.name, { type: kind });
   if (!ready.size) throw new Error(t("The file is empty"));
   if (ready.size > MAX_ATTACHMENT_BYTES) throw new Error(t("The file is larger than 8 MB"));
   return ready;
@@ -94,7 +102,8 @@ function sendFile(url: string, file: File, onProgress: (percent: number) => void
     const request = new XMLHttpRequest();
     const failed = () => reject(new Error(t("The upload was interrupted. Check your connection and try again.")));
     request.open("PUT", url);
-    request.upload.onprogress = (event) => event.lengthComputable && onProgress(Math.round((event.loaded / event.total) * 100));
+    request.upload.onprogress = (event) =>
+      event.lengthComputable && onProgress(Math.round((event.loaded / event.total) * 100));
     request.onload = () => (request.status >= 200 && request.status < 300 ? resolve() : failed());
     request.onerror = failed;
     request.onabort = failed;
@@ -109,7 +118,11 @@ export interface FileOwner {
 }
 
 /** Uploads a prepared file and attaches it. */
-export async function uploadFile(owner: FileOwner, file: File, onProgress: (percent: number) => void = () => {}): Promise<Attachment> {
+export async function uploadFile(
+  owner: FileOwner,
+  file: File,
+  onProgress: (percent: number) => void = () => {},
+): Promise<Attachment> {
   const started = await api<{ id: number; upload_url: string }>("/api/v1/attachments", {
     method: "POST",
     body: { ...owner, file_name: file.name.slice(-200), content_type: file.type, size: file.size },
@@ -123,13 +136,21 @@ export const fileUrl = (file: Attachment) => `/api/v1/attachments/${file.id}/con
 /** "840 KB", "2,4 MB". */
 export function fileSize(bytes: number, locale: string): string {
   const mb = bytes / (1024 * 1024);
-  return mb < 1 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${mb.toLocaleString(locale, { maximumFractionDigits: 1 })} MB`;
+  return mb < 1
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${mb.toLocaleString(locale, { maximumFractionDigits: 1 })} MB`;
 }
 
 /**
  * The ids the server gave to payments added in a form, in the order they were
  * added there: the answer lists payments by date, but ids grow as rows are added.
  */
-export function newPaymentIds(saved: ReadonlyArray<{ id: number }>, known: ReadonlyArray<number | undefined>): number[] {
-  return saved.map(({ id }) => id).filter((id) => !known.includes(id)).sort((a, b) => a - b);
+export function newPaymentIds(
+  saved: ReadonlyArray<{ id: number }>,
+  known: ReadonlyArray<number | undefined>,
+): number[] {
+  return saved
+    .map(({ id }) => id)
+    .filter((id) => !known.includes(id))
+    .sort((a, b) => a - b);
 }

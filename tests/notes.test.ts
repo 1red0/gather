@@ -41,7 +41,13 @@ async function created(route: string, body: Record<string, unknown>): Promise<Re
 
 describe("private notes", () => {
   it("are saved on guests, kept on unrelated edits, cleared with an empty value and undone", async () => {
-    const ana = await created("guests", { name: "Ana Pop", guest_side: "bride", guest_type: "friend", menu_type: "standard", notes: `  ${NOTE}  ` });
+    const ana = await created("guests", {
+      name: "Ana Pop",
+      guest_side: "bride",
+      guest_type: "friend",
+      menu_type: "standard",
+      notes: `  ${NOTE}  `,
+    });
     expect(ana.notes).toBe(NOTE);
     const patch = (body: Record<string, unknown>) => call("guest", "PATCH", { params: { id: String(ana.id) }, body });
 
@@ -51,7 +57,9 @@ describe("private notes", () => {
 
     const [entry] = (await call("history", "GET", { query: "limit=1" })).body as Rec[];
     expect((await call("undo", "POST", { params: { id: String(entry.id) } })).status).toBe(200);
-    expect((await call("guest", "GET", { params: { id: String(ana.id) } })).body).toMatchObject({ notes: "Call her mother first" });
+    expect((await call("guest", "GET", { params: { id: String(ana.id) } })).body).toMatchObject({
+      notes: "Call her mother first",
+    });
 
     expect((await patch({ notes: "x".repeat(5001) })).status).toBe(422);
   });
@@ -61,14 +69,20 @@ describe("private notes", () => {
     expect(table.notes).toBe("Near the dance floor");
     const renamed = await call("table", "PATCH", { params: { id: String(table.id) }, body: { name: "Roses" } });
     expect(renamed.body).toMatchObject({ name: "Roses", notes: "Near the dance floor" });
-    expect((await call("table", "PATCH", { params: { id: String(table.id) }, body: { notes: null } })).body).toMatchObject({ notes: null });
+    expect(
+      (await call("table", "PATCH", { params: { id: String(table.id) }, body: { notes: null } })).body,
+    ).toMatchObject({ notes: null });
 
     const venue = await created("venues", { name: "Grand Hall", notes: "Ask about the parking" });
     expect(venue.notes).toBe("Ask about the parking");
     const updated = await call("venue", "PATCH", { params: { id: String(venue.id) }, body: { capacity: 200 } });
     expect(updated.body).toMatchObject({ capacity: 200, notes: "Ask about the parking" });
 
-    const flowers = await created("decorations", { name: "Peonies", decoration_type: "flowers", notes: "Florist prefers WhatsApp" });
+    const flowers = await created("decorations", {
+      name: "Peonies",
+      decoration_type: "flowers",
+      notes: "Florist prefers WhatsApp",
+    });
     expect(flowers.notes).toBe("Florist prefers WhatsApp");
   });
 
@@ -108,7 +122,9 @@ describe("private notes", () => {
     expect(answered.status, JSON.stringify(answered.body)).toBe(200);
     expect(JSON.stringify(answered.body)).not.toMatch(/Secret|notes/);
 
-    const csv = await routes.exportGuests.GET!(new Request("http://localhost/api/v1/export/guests"), { params: Promise.resolve({}) });
+    const csv = await routes.exportGuests.GET!(new Request("http://localhost/api/v1/export/guests"), {
+      params: Promise.resolve({}),
+    });
     expect(await csv.text()).toContain("Secret guest note");
   });
 });

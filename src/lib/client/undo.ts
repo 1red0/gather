@@ -14,7 +14,10 @@ interface HistoryEntry {
  */
 export async function findChangeEntry(action: "update" | "delete", entityId: number): Promise<number | null> {
   const entries = await api<HistoryEntry[]>("/api/v1/history?offset=0&limit=10");
-  return entries.find((entry) => entry.action === action && entry.entity_id === entityId && entry.undone_at == null)?.id ?? null;
+  return (
+    entries.find((entry) => entry.action === action && entry.entity_id === entityId && entry.undone_at == null)?.id ??
+    null
+  );
 }
 
 export const findDeleteEntry = (entityId: number) => findChangeEntry("delete", entityId);

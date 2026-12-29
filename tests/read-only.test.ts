@@ -64,7 +64,16 @@ async function ok(routes: Routes, method: keyof Routes, options?: Parameters<typ
 async function everything() {
   const db = await getDb();
   const out: Record<string, unknown[]> = {};
-  for (const table of ["guests", "tables", "venues", "tasks", "attires", "other_expenses", "event_details", "audit_log"] as const) {
+  for (const table of [
+    "guests",
+    "tables",
+    "venues",
+    "tasks",
+    "attires",
+    "other_expenses",
+    "event_details",
+    "audit_log",
+  ] as const) {
     out[table] = await db.selectFrom(table).selectAll().orderBy("id").execute();
   }
   return out;
@@ -79,7 +88,9 @@ async function seedAndSignInViewer() {
   const guest = await ok(routes.guests, "POST", {
     body: { name: "Ana Pop", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.id },
   });
-  const loner = await ok(routes.guests, "POST", { body: { name: "Dan Ionescu", guest_type: "friend", guest_side: "groom", menu_type: "standard" } });
+  const loner = await ok(routes.guests, "POST", {
+    body: { name: "Dan Ionescu", guest_type: "friend", guest_side: "groom", menu_type: "standard" },
+  });
   const task = await ok(routes.tasks, "POST", { body: { title: "Book the band" } });
   await ok(routes.event, "PUT", { body: { ...EVENT, venue_id: venue.id } });
   const history = await ok(routes.history, "GET", { query: "offset=0&limit=1" });
@@ -95,7 +106,15 @@ describe("view-only account", () => {
 
   it("signs in and is reported as a viewer", async () => {
     const { routes } = await seedAndSignInViewer();
-    expect((await call(routes.me, "GET")).body).toEqual({ id: expect.any(Number), username: VIEWER.username, email: null, role: "viewer", receipts: "none", wedding: { id: TEST_EVENT_ID, name: "Nunta" }, weddings: 1 });
+    expect((await call(routes.me, "GET")).body).toEqual({
+      id: expect.any(Number),
+      username: VIEWER.username,
+      email: null,
+      role: "viewer",
+      receipts: "none",
+      wedding: { id: TEST_EVENT_ID, name: "Nunta" },
+      weddings: 1,
+    });
   });
 
   it("sees every page's data and can download every export", async () => {
@@ -132,7 +151,12 @@ describe("view-only account", () => {
     const id = (value: { id: number }) => ({ id: String(value.id) });
 
     const attempts: Array<[string, Routes, keyof Routes, Parameters<typeof call>[2]]> = [
-      ["add guest", routes.guests, "POST", { body: { name: "Mara", guest_type: "friend", guest_side: "bride", menu_type: "standard" } }],
+      [
+        "add guest",
+        routes.guests,
+        "POST",
+        { body: { name: "Mara", guest_type: "friend", guest_side: "bride", menu_type: "standard" } },
+      ],
       ["edit guest", routes.guest, "PATCH", { params: id(guest), body: { name: "Changed" } }],
       ["delete guest", routes.guest, "DELETE", { params: id(guest) }],
       ["change RSVP", routes.guestRsvp, "PATCH", { params: id(guest), body: { status: "no" } }],

@@ -20,14 +20,23 @@ export function ListPages({
 }) {
   const { page, pages, from, to } = list;
   const arrow = (sign: string, label: string, target: number) => (
-    <button className="page-button" type="button" aria-label={label} title={label} disabled={target < 1 || target > pages || target === page} onClick={() => onPick(target)}>
+    <button
+      className="page-button"
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={target < 1 || target > pages || target === page}
+      onClick={() => onPick(target)}
+    >
       <span aria-hidden="true">{sign}</span>
     </button>
   );
   if (pages === 1) {
     return (
       <nav className="list-pages is-all" aria-label={t("List pages")}>
-        <button className="button button-secondary" type="button" onClick={onToggleAll}>{t("Show {n} per page", { n: size })}</button>
+        <button className="button button-secondary" type="button" onClick={onToggleAll}>
+          {t("Show {n} per page", { n: size })}
+        </button>
       </nav>
     );
   }
@@ -41,9 +50,17 @@ export function ListPages({
         {pageNumbers(page, pages).map((number, index) => (
           <li key={index}>
             {number === null ? (
-              <span className="page-gap" aria-hidden="true">…</span>
+              <span className="page-gap" aria-hidden="true">
+                …
+              </span>
             ) : (
-              <button className="page-button" type="button" aria-label={t("Page {n}", { n: number })} aria-current={number === page ? "page" : undefined} onClick={() => onPick(number)}>
+              <button
+                className="page-button"
+                type="button"
+                aria-label={t("Page {n}", { n: number })}
+                aria-current={number === page ? "page" : undefined}
+                onClick={() => onPick(number)}
+              >
                 {number}
               </button>
             )}
@@ -54,7 +71,9 @@ export function ListPages({
         {arrow("›", t("Next page"), page + 1)}
         {arrow("»", t("Last page"), pages)}
       </div>
-      <button className="button button-secondary" type="button" onClick={onToggleAll}>{t("Show all")}</button>
+      <button className="button button-secondary" type="button" onClick={onToggleAll}>
+        {t("Show all")}
+      </button>
       <p aria-live="polite">
         <span className="visually-hidden">{t("Page {n} of {total}", { n: page, total: pages })}, </span>
         {t("{from}–{to} of {total}", { from, to, total })}

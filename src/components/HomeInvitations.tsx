@@ -8,7 +8,14 @@ import { INVITATION_DESIGNS, type InvitationDesign } from "@/lib/domain/enums";
 import { translator, type Lang } from "@/lib/i18n";
 
 import { CardDecor } from "./Look";
-import { INVITATION_NAMES, InvitationPicture, InvitationPreview, SAMPLE_NAMES, type GuestCount, type SampleCard } from "./InvitationPreview";
+import {
+  INVITATION_NAMES,
+  InvitationPicture,
+  InvitationPreview,
+  SAMPLE_NAMES,
+  type GuestCount,
+  type SampleCard,
+} from "./InvitationPreview";
 
 const Invitation = dynamic(() => import("./Invitation").then((module) => module.Invitation), { ssr: false });
 
@@ -27,15 +34,38 @@ function useNear(target: RefObject<Element | null>): boolean {
   return near;
 }
 
-const sample = (design: InvitationDesign): SampleCard => ({ design, names: SAMPLE_NAMES, message: null, date: demoWeddingDay() });
+const sample = (design: InvitationDesign): SampleCard => ({
+  design,
+  names: SAMPLE_NAMES,
+  message: null,
+  date: demoWeddingDay(),
+});
 
 /** An invitation opened from the page, with the way to one's own at the end of the bar. */
-function Opened({ lang, design, startAtForm, onClose }: { lang: Lang; design: InvitationDesign; startAtForm?: boolean; onClose: () => void }) {
+function Opened({
+  lang,
+  design,
+  startAtForm,
+  onClose,
+}: {
+  lang: Lang;
+  design: InvitationDesign;
+  startAtForm?: boolean;
+  onClose: () => void;
+}) {
   const t = translator(lang);
   const [count, setCount] = useState<GuestCount>(1);
   return (
-    <InvitationPreview card={sample(design)} count={count} startAtForm={startAtForm} onCount={setCount} onClose={onClose}>
-      <a className="button button-primary" href="/sign-up">{t("Make an account")}</a>
+    <InvitationPreview
+      card={sample(design)}
+      count={count}
+      startAtForm={startAtForm}
+      onCount={setCount}
+      onClose={onClose}
+    >
+      <a className="button button-primary" href="/sign-up">
+        {t("Make an account")}
+      </a>
     </InvitationPreview>
   );
 }
@@ -51,13 +81,22 @@ export function PlayingInvitation({ lang }: { lang: Lang }) {
     <figure className="home-invitation">
       <div className="home-invitation-card">
         <div className="home-invitation-frame" ref={frame}>
-          {near && <Invitation key={plays} inPage card={{ ...sample(FIRST), guests: ["Maria Popescu"] }} onAnswer={() => setAnswering(true)} />}
+          {near && (
+            <Invitation
+              key={plays}
+              inPage
+              card={{ ...sample(FIRST), guests: ["Maria Popescu"] }}
+              onAnswer={() => setAnswering(true)}
+            />
+          )}
         </div>
         <CardDecor />
       </div>
       <figcaption>
         {t("What Maria, an invented guest, sees when she opens her link.")}{" "}
-        <button type="button" onClick={() => setPlays((count) => count + 1)}>{t("Play again")}</button>
+        <button type="button" onClick={() => setPlays((count) => count + 1)}>
+          {t("Play again")}
+        </button>
       </figcaption>
       {answering && <Opened lang={lang} design={FIRST} startAtForm onClose={() => setAnswering(false)} />}
     </figure>

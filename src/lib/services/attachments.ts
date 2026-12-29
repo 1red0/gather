@@ -79,7 +79,10 @@ async function findRow(db: Executor, id: number): Promise<Row> {
 }
 
 /** The item (and payment) a file belongs to must exist. Returns the item's name for the history. */
-async function describeOwner(db: Executor, owner: { item_table: PaidTable; item_id: number; payment_id?: number | null }): Promise<string> {
+async function describeOwner(
+  db: Executor,
+  owner: { item_table: PaidTable; item_id: number; payment_id?: number | null },
+): Promise<string> {
   const resource = PAID_RESOURCES[owner.item_table];
   const item = await db.selectFrom(owner.item_table).selectAll().where("id", "=", owner.item_id).executeTakeFirst();
   if (!item) throw new HttpError(404, `${resource.label} not found`);
@@ -101,7 +104,11 @@ async function describeOwner(db: Executor, owner: { item_table: PaidTable; item_
  * store refuses, their rows stay, so the next clean-up tries again.
  */
 export async function purgeRemoved(db: Executor, store: FileStore, cutoff: number): Promise<void> {
-  const old = await db.selectFrom("attachments").select(["id", "storage_key"]).where("removed_at", "<", cutoff).execute();
+  const old = await db
+    .selectFrom("attachments")
+    .select(["id", "storage_key"])
+    .where("removed_at", "<", cutoff)
+    .execute();
   if (!old.length) return;
   try {
     await store.remove(everyCopy(old.map((row) => row.storage_key)));
@@ -109,7 +116,14 @@ export async function purgeRemoved(db: Executor, store: FileStore, cutoff: numbe
     reportError("Could not delete old receipt files", error);
     return;
   }
-  await db.deleteFrom("attachments").where("id", "in", old.map((row) => row.id)).execute();
+  await db
+    .deleteFrom("attachments")
+    .where(
+      "id",
+      "in",
+      old.map((row) => row.id),
+    )
+    .execute();
 }
 
 /** Notes a file about to be uploaded and says where to send it. It isn't attached until finishUpload(). */
@@ -125,12 +139,23 @@ export async function startUpload(db: Executor, input: AttachmentInput): Promise
     const problem = await whyFull(db, input.size);
     if (problem) throw new HttpError(409, problem);
   }
-  const wedding = await db.selectFrom("events").select(["id", "created_at"]).where("id", "=", currentEventId()).executeTakeFirstOrThrow();
+  const wedding = await db
+    .selectFrom("events")
+    .select(["id", "created_at"])
+    .where("id", "=", currentEventId())
+    .executeTakeFirstOrThrow();
   const storage_key = `${weddingFolder(wedding)}${randomUUID()}.${ATTACHMENT_TYPES[input.content_type]}`;
   const url = await store.uploadUrl(storage_key, input.content_type, MAX_ATTACHMENT_BYTES);
   const { id } = await db
     .insertInto("attachments")
-    .values({ ...input, payment_id: input.payment_id ?? null, storage_key, uploaded_by: currentActor().userId, created_at: now, removed_at: now })
+    .values({
+      ...input,
+      payment_id: input.payment_id ?? null,
+      storage_key,
+      uploaded_by: currentActor().userId,
+      created_at: now,
+      removed_at: now,
+    })
     .returning("id")
     .executeTakeFirstOrThrow();
   return { id, upload_url: url ?? `/api/v1/attachments/${id}/content` };
@@ -144,7 +169,8 @@ export async function receiveFile(db: Executor, id: number, request: Request): P
   requireReceipts("manage");
   const row = await findRow(db, id);
   const store = getFileStore();
-  if (!isWaiting(row) || (await store.uploadUrl(row.storage_key, row.content_type, MAX_ATTACHMENT_BYTES)) !== null) throw notFound();
+  if (!isWaiting(row) || (await store.uploadUrl(row.storage_key, row.content_type, MAX_ATTACHMENT_BYTES)) !== null)
+    throw notFound();
   const tooLarge = () => new HttpError(413, "The file is larger than 8 MB");
   if (Number(request.headers.get("content-length") ?? 0) > MAX_ATTACHMENT_BYTES) throw tooLarge();
   const bytes = new Uint8Array(await request.arrayBuffer());
@@ -152,7 +178,8 @@ export async function receiveFile(db: Executor, id: number, request: Request): P
   await store.put(row.storage_key, bytes, row.content_type);
 }
 
-const startsWith = (bytes: Uint8Array, signature: number[], at = 0) => signature.every((byte, index) => bytes[at + index] === byte);
+const startsWith = (bytes: Uint8Array, signature: number[], at = 0) =>
+  signature.every((byte, index) => bytes[at + index] === byte);
 const ascii = (text: string) => [...text].map((char) => char.charCodeAt(0));
 
 /** Whether a file's first bytes are those of the type it claims to be. */
@@ -163,7 +190,8 @@ const LOOKS_LIKE: Record<AttachmentType, (bytes: Uint8Array) => boolean> = {
   "application/pdf": (bytes) => startsWith(bytes, ascii("%PDF-")),
   "application/msword": (bytes) => startsWith(bytes, [0xd0, 0xcf, 0x11, 0xe0]),
   // A .docx is a zip file.
-  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (bytes) => startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]),
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": (bytes) =>
+    startsWith(bytes, [0x50, 0x4b, 0x03, 0x04]),
 };
 
 /** Attaches an uploaded file, once what arrived is what was announced. */
@@ -189,7 +217,12 @@ export async function finishUpload(db: Executor, id: number): Promise<Attachment
   return db.transaction().execute(async (trx) => {
     const owner = await describeOwner(trx, row);
     return audited(trx, { action: "create", entity: "attachments", refs: [{ table: "attachments", id }] }, async () => {
-      const attached = await trx.updateTable("attachments").set({ removed_at: null, size: file.size }).where("id", "=", id).returningAll().executeTakeFirstOrThrow();
+      const attached = await trx
+        .updateTable("attachments")
+        .set({ removed_at: null, size: file.size })
+        .where("id", "=", id)
+        .returningAll()
+        .executeTakeFirstOrThrow();
       return { result: toApi(attached), summary: `Added file "${row.file_name}" to ${owner}` };
     });
   });
@@ -205,7 +238,12 @@ export async function removeAttachment(db: Executor, id: number): Promise<{ ok: 
     let change_id: number | null = null;
     await audited(
       trx,
-      { action: "delete", entity: "attachments", refs: [{ table: "attachments", id }], onRecorded: (entry) => (change_id = entry) },
+      {
+        action: "delete",
+        entity: "attachments",
+        refs: [{ table: "attachments", id }],
+        onRecorded: (entry) => (change_id = entry),
+      },
       async () => {
         await trx.updateTable("attachments").set({ removed_at: Date.now() }).where("id", "=", id).execute();
         return { result: null, summary: `Removed file "${row.file_name}" from ${owner}` };
@@ -258,4 +296,3 @@ export async function openAttachment(db: Executor, id: number): Promise<Response
     },
   });
 }
-

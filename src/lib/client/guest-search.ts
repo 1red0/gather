@@ -36,7 +36,11 @@ export function searchGuests<T extends object>(guests: readonly T[], query: stri
     const name = foldText(nameOf(guest));
     if (!words.every((word) => name.includes(word))) continue;
     const parts = name.split(" ");
-    const rank = name.startsWith(folded) ? 0 : words.every((word) => parts.some((part) => part.startsWith(word))) ? 1 : 2;
+    const rank = name.startsWith(folded)
+      ? 0
+      : words.every((word) => parts.some((part) => part.startsWith(word)))
+        ? 1
+        : 2;
     scored.push({ guest, rank });
   }
   return scored.sort((a, b) => a.rank - b.rank || byName(a.guest, b.guest)).map(({ guest }) => guest);

@@ -5,7 +5,14 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
-import { activeFilterCount, applyFilters, guestFilters, LIST_FILTERS, rsvpLinkState, type FilterState } from "@/lib/client/filters";
+import {
+  activeFilterCount,
+  applyFilters,
+  guestFilters,
+  LIST_FILTERS,
+  rsvpLinkState,
+  type FilterState,
+} from "@/lib/client/filters";
 import { setCurrentLang } from "@/lib/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
@@ -36,13 +43,42 @@ const names = (records: ApiRecord[]) => records.map((record) => record.name).sor
 const filter = (records: ApiRecord[], state: FilterState) => names(applyFilters(records, guestFilters(), state));
 
 describe("guest filters (unit)", () => {
-  const ana = guest({ name: "Ana", guest_type: "family", guest_side: "bride", rsvp_status: "yes", table_id: 1, phone: "0712", gift_amount: 500, rsvp_token: "a", rsvp_responded_at: 1 });
-  const dan = guest({ name: "Dan", guest_type: "friend", guest_side: "groom", menu_type: "vegetarian", table_id: 2, rsvp_token: "d" });
-  const ioana = guest({ name: "Ioana", guest_type: "friend", guest_side: "groom", menu_type: "vegetarian", table_id: 2 });
+  const ana = guest({
+    name: "Ana",
+    guest_type: "family",
+    guest_side: "bride",
+    rsvp_status: "yes",
+    table_id: 1,
+    phone: "0712",
+    gift_amount: 500,
+    rsvp_token: "a",
+    rsvp_responded_at: 1,
+  });
+  const dan = guest({
+    name: "Dan",
+    guest_type: "friend",
+    guest_side: "groom",
+    menu_type: "vegetarian",
+    table_id: 2,
+    rsvp_token: "d",
+  });
+  const ioana = guest({
+    name: "Ioana",
+    guest_type: "friend",
+    guest_side: "groom",
+    menu_type: "vegetarian",
+    table_id: 2,
+  });
   dan.partner_id = ioana.id;
   const nas = guest({ name: "Nas", guest_type: "godparent", guest_side: "both", rsvp_status: "yes", gift_amount: 0 });
   const maria = guest({ name: "Maria", guest_type: "bride", guest_side: "none", rsvp_status: "yes" });
-  const andrei = guest({ name: "Andrei", guest_type: "groom", guest_side: "none", rsvp_status: "yes", partner_id: maria.id });
+  const andrei = guest({
+    name: "Andrei",
+    guest_type: "groom",
+    guest_side: "none",
+    rsvp_status: "yes",
+    partner_id: maria.id,
+  });
   const radu = guest({ name: "Radu", rsvp_status: "no", phone: "" });
   for (const couple of [maria, andrei, nas]) Object.assign(couple, { attends_church: true, attends_city_hall: true });
   dan.attends_church = true;
@@ -104,7 +140,15 @@ describe("guest filters (unit)", () => {
     // Ioana is Dan's plus-one and shares the link he holds.
     expect(filter(all, { rsvp_link: "sent" })).toEqual(["Dan", "Ioana"]);
     expect(filter(all, { rsvp_link: "none" })).toEqual(["Andrei", "Maria", "Nas", "Radu"]);
-    expect(all.map((record) => rsvpLinkState(record, all))).toEqual(["replied", "sent", "sent", "none", "none", "none", "none"]);
+    expect(all.map((record) => rsvpLinkState(record, all))).toEqual([
+      "replied",
+      "sent",
+      "sent",
+      "none",
+      "none",
+      "none",
+      "none",
+    ]);
   });
 
   it("filters by the ceremonies a guest comes to", () => {
@@ -145,13 +189,18 @@ describe("guest filter labels", () => {
     const romanian = guestFilters().find((item) => item.key === "company")!;
     expect(romanian.label).toBe("Însoțitor");
     expect(guestFilters().find((item) => item.key === "guest_side")!.allLabel).toBe("Toate părțile");
-    expect(guestFilters().find((item) => item.key === "table_id")!.options([guest({ table_id: 3 })])[0][1]).toBe("Masa 3");
+    expect(
+      guestFilters()
+        .find((item) => item.key === "table_id")!
+        .options([guest({ table_id: 3 })])[0][1],
+    ).toBe("Masa 3");
   });
 });
 
 describe("guest filters on guests from the API", () => {
   let routes: Record<string, Routes>;
-  const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) => callRoute(routes[route], method, options);
+  const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) =>
+    callRoute(routes[route], method, options);
 
   beforeAll(async () => {
     routes = {
@@ -166,12 +215,19 @@ describe("guest filters on guests from the API", () => {
   it("reads the fields the API returns", async () => {
     const table = await call("tables", "POST", { body: { table_type: "guests" } });
     const add = async (body: Record<string, unknown>) => {
-      const result = await call("guests", "POST", { body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body } });
+      const result = await call("guests", "POST", {
+        body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body },
+      });
       expect(result.status).toBe(200);
       return result.body as ApiRecord;
     };
     await add({ name: "Ana", phone: "+40 712 345 678", gift_amount: 300, table_id: table.body.id });
-    const dan = await add({ name: "Dan", guest_side: "groom", plus_one: true, partner: { name: "Ioana", menu_type: "vegetarian" } });
+    const dan = await add({
+      name: "Dan",
+      guest_side: "groom",
+      plus_one: true,
+      partner: { name: "Ioana", menu_type: "vegetarian" },
+    });
     const radu = await add({ name: "Radu", guest_type: "family" });
 
     const { token } = (await call("rsvpLink", "POST", { params: { id: String(radu.id) } })).body as { token: string };

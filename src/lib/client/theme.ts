@@ -16,7 +16,16 @@
  * script can show them before the first paint; the look's holds all three:
  * "vine", or "vine.script.watercolour" when the others were picked too.
  */
-import { DEFAULT_LOOK, LETTERINGS, LOOKS, PALETTES, type Lettering, type Look, type Material, type Palette } from "@/lib/domain/enums";
+import {
+  DEFAULT_LOOK,
+  LETTERINGS,
+  LOOKS,
+  PALETTES,
+  type Lettering,
+  type Look,
+  type Material,
+  type Palette,
+} from "@/lib/domain/enums";
 import { THEME_COLORS } from "@/lib/palette";
 
 export type ThemeChoice = "system" | "light" | "dark";
@@ -28,7 +37,10 @@ const LOOK_COOKIE = "gather.look";
 const THEME_EVENT = "gather:theme";
 
 function savedCookie(cookies: string, name: string): string | undefined {
-  return cookies.split("; ").find((cookie) => cookie.startsWith(`${name}=`))?.slice(name.length + 1);
+  return cookies
+    .split("; ")
+    .find((cookie) => cookie.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
 }
 
 /** Keeps a choice for a year and tells the page's script and the switches. */
@@ -95,10 +107,18 @@ export function showMaterial(material: Material): void {
 
 /** The defaults are left out, so the cookie of a wedding without them stays as it was. */
 const saveLook = (look: Look, lettering: Lettering, material: Material) =>
-  saveCookie(LOOK_COOKIE, [look, ...(lettering === "simple" ? [] : [lettering]), ...(material === "watercolour" ? [material] : [])].join("."));
+  saveCookie(
+    LOOK_COOKIE,
+    [look, ...(lettering === "simple" ? [] : [lettering]), ...(material === "watercolour" ? [material] : [])].join("."),
+  );
 
 /** All at once, for the wedding somebody just signed in to or opened. Somebody new has none yet and sees the defaults. */
-export function showAppearance(palette: Palette = "green", look: Look = DEFAULT_LOOK, lettering: Lettering = "simple", material: Material = "smooth"): void {
+export function showAppearance(
+  palette: Palette = "green",
+  look: Look = DEFAULT_LOOK,
+  lettering: Lettering = "simple",
+  material: Material = "smooth",
+): void {
   showPalette(palette);
   showLook(look);
   showLettering(lettering);
@@ -123,7 +143,8 @@ export function tellFrame(frame: HTMLIFrameElement | null): void {
 }
 
 /** `ending` is what may follow the value, as a pattern. */
-const cookiePattern = (name: string, values: readonly string[], ending = "") => `/(?:^|; )${name.replace(".", "\\.")}=(${values.join("|")})${ending}(?:;|$)/`;
+const cookiePattern = (name: string, values: readonly string[], ending = "") =>
+  `/(?:^|; )${name.replace(".", "\\.")}=(${values.join("|")})${ending}(?:;|$)/`;
 
 /**
  * The script for <head>. Its theme-color goes first in <head>, before the two

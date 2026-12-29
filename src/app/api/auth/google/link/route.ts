@@ -18,7 +18,11 @@ export function GET() {
   return respond(
     async () => {
       const userId = currentActor().userId!;
-      return { available: googleEnabled(), confirmed: await hasConfirmed(userId), ...(await signInMethods(await getDb(), userId)) };
+      return {
+        available: googleEnabled(),
+        confirmed: await hasConfirmed(userId),
+        ...(await signInMethods(await getDb(), userId)),
+      };
     },
     { anyWedding: true },
   );

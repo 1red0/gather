@@ -21,13 +21,29 @@ import { eraseWeddings, hasOtherAdmin } from "./weddings";
 async function weddingsToSettle(db: Kysely<Database>, userId: number): Promise<OwnAccount["weddings"]> {
   const rows = await db
     .selectFrom("events")
-    .leftJoin("event_members", (join) => join.onRef("event_members.event_id", "=", "events.id").on("event_members.user_id", "=", userId))
+    .leftJoin("event_members", (join) =>
+      join.onRef("event_members.event_id", "=", "events.id").on("event_members.user_id", "=", userId),
+    )
     .select(["events.id", "events.name", "events.created_by"])
-    .where((eb) => eb.or([eb("events.created_by", "=", userId), eb.and([eb("events.created_by", "is", null), eb("event_members.role", "=", "admin")])]))
+    .where((eb) =>
+      eb.or([
+        eb("events.created_by", "=", userId),
+        eb.and([eb("events.created_by", "is", null), eb("event_members.role", "=", "admin")]),
+      ]),
+    )
     .orderBy("events.id")
     .execute();
-  const weddings = await Promise.all(rows.map(async ({ id, name, created_by }) => ({ id, name, owned: created_by === userId, can_stay: await hasOtherAdmin(db, id, userId) })));
-  return weddings.filter(({ owned, can_stay }) => owned || !can_stay).map(({ id, name, can_stay }) => ({ id, name, can_stay }));
+  const weddings = await Promise.all(
+    rows.map(async ({ id, name, created_by }) => ({
+      id,
+      name,
+      owned: created_by === userId,
+      can_stay: await hasOtherAdmin(db, id, userId),
+    })),
+  );
+  return weddings
+    .filter(({ owned, can_stay }) => owned || !can_stay)
+    .map(({ id, name, can_stay }) => ({ id, name, can_stay }));
 }
 
 /** `confirmed`: whether they have just shown Google it's them. */
@@ -38,7 +54,14 @@ export async function getOwnAccount(db: DB, confirmed: boolean): Promise<OwnAcco
 }
 
 /** Deletes the signed-in person's account and the weddings with the ids in `deleteWeddings`. Asks for the password, as whoever finds a browser signed in must not be able to. */
-export async function deleteOwnAccount(db: DB, { password, confirmed, deleteWeddings }: { password: string | undefined; confirmed: boolean; deleteWeddings: number[] }): Promise<void> {
+export async function deleteOwnAccount(
+  db: DB,
+  {
+    password,
+    confirmed,
+    deleteWeddings,
+  }: { password: string | undefined; confirmed: boolean; deleteWeddings: number[] },
+): Promise<void> {
   const userId = currentActor().userId!;
   if ((await signInMethods(db, userId)).has_password) await confirmPassword(db, userId, password ?? "");
   else if (!confirmed) throw new HttpError(409, "Confirm with Google that it's you first");

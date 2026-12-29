@@ -64,10 +64,18 @@ describe("managing members", () => {
         await call(routes.reset, "POST", at(target.id)),
         await call(routes.member, "DELETE", at(target.id)),
       ];
-      expect(refused.map(({ status }) => status), role).toEqual([403, 403, 403, 403, 403]);
+      expect(
+        refused.map(({ status }) => status),
+        role,
+      ).toEqual([403, 403, 403, 403, 403]);
       await enterAsAdmin();
     }
-    expect((await ok(routes.members, "GET")).map((member: { username: string }) => member.username)).toEqual(["ana", "some-editor", "some-viewer", "tester"]);
+    expect((await ok(routes.members, "GET")).map((member: { username: string }) => member.username)).toEqual([
+      "ana",
+      "some-editor",
+      "some-viewer",
+      "tester",
+    ]);
   });
 
   it("grants every role, which counts at once", async () => {
@@ -82,7 +90,10 @@ describe("managing members", () => {
     expect((await call(routes.members, "GET")).status).toBe(403);
 
     await enterAsAdmin();
-    expect(await ok(routes.member, "PATCH", at(id, { role: "admin" }))).toMatchObject({ role: "admin", receipts: "manage" });
+    expect(await ok(routes.member, "PATCH", at(id, { role: "admin" }))).toMatchObject({
+      role: "admin",
+      receipts: "manage",
+    });
     await enter("ana", OWN);
     await ok(routes.members, "GET");
   });
@@ -91,7 +102,10 @@ describe("managing members", () => {
     const routes = await r();
     const { id } = await join("ana", "editor");
     await enterAsAdmin();
-    expect(await ok(routes.member, "PATCH", at(id, { receipts: "manage" }))).toMatchObject({ role: "editor", receipts: "manage" });
+    expect(await ok(routes.member, "PATCH", at(id, { receipts: "manage" }))).toMatchObject({
+      role: "editor",
+      receipts: "manage",
+    });
     expect(await ok(routes.member, "PATCH", at(id, { role: "viewer" }))).toMatchObject({ receipts: "see" });
     expect((await call(routes.member, "PATCH", at(id, { receipts: "manage" }))).status).toBe(422);
     await enter("ana", OWN);
@@ -116,7 +130,8 @@ describe("managing members", () => {
     expect((await call(routes.reset, "POST", at(id))).status).toBe(403);
     // The same answer for a free username and a taken one: it doesn't tell who has an account.
     const answers = [];
-    for (const username of ["irina", "nobody"]) answers.push(await call(routes.members, "POST", { body: { username, role: "viewer" } }));
+    for (const username of ["irina", "nobody"])
+      answers.push(await call(routes.members, "POST", { body: { username, role: "viewer" } }));
     expect(answers[0]).toMatchObject({ status: 403 });
     expect(answers[1]).toEqual(answers[0]);
     await ok(routes.member, "DELETE", at(id));
@@ -137,13 +152,17 @@ describe("managing members", () => {
 
   it("refuses a taken or odd username", async () => {
     const routes = await r();
-    expect(await call(routes.members, "POST", { body: { username: "Tester", role: "viewer" } })).toMatchObject({ status: 409, body: { detail: "They are already a member of this wedding" } });
+    expect(await call(routes.members, "POST", { body: { username: "Tester", role: "viewer" } })).toMatchObject({
+      status: 409,
+      body: { detail: "They are already a member of this wedding" },
+    });
     expect((await call(routes.members, "POST", { body: { username: "ana maria", role: "viewer" } })).status).toBe(422);
   });
 });
 
 describe("someone who already has an account", () => {
-  const add = async (username: string, more: object = {}) => call((await r()).members, "POST", { body: { username, role: "editor", receipts: "see", ...more } });
+  const add = async (username: string, more: object = {}) =>
+    call((await r()).members, "POST", { body: { username, role: "editor", receipts: "see", ...more } });
   const EXISTING = { existing_account: true };
 
   it("is added once the master account says so, and keeps their password and their other wedding", async () => {
@@ -152,11 +171,17 @@ describe("someone who already has an account", () => {
 
     expect(await add("Irina")).toMatchObject({ status: 409, body: { detail: "This username already has an account" } });
     expect(await ok(routes.members, "GET")).toHaveLength(1);
-    expect(await add("Irina", EXISTING)).toMatchObject({ status: 200, body: { password: null, member: { username: "irina", role: "editor", receipts: "see", owner: false } } });
+    expect(await add("Irina", EXISTING)).toMatchObject({
+      status: 200,
+      body: { password: null, member: { username: "irina", role: "editor", receipts: "see", owner: false } },
+    });
     expect((await add("irina", EXISTING)).status).toBe(409);
 
     await signInAs("irina");
-    expect(await ok(routes.weddings, "GET")).toMatchObject([{ name: "Irina și Dan", mine: true, role: "admin" }, { mine: false, role: "editor" }]);
+    expect(await ok(routes.weddings, "GET")).toMatchObject([
+      { name: "Irina și Dan", mine: true, role: "admin" },
+      { mine: false, role: "editor" },
+    ]);
   });
 
   it("must exist, when the master account says they do", async () => {
@@ -177,7 +202,10 @@ describe("temporary passwords", () => {
     expect(JSON.stringify([await ok(routes.members, "GET"), await ok(routes.history, "GET")])).not.toContain(password);
 
     expect(await enter("ana", password)).toMatchObject({ must_change_password: true });
-    expect(await call(routes.tasks, "GET")).toMatchObject({ status: 403, body: { detail: "Choose your own password first" } });
+    expect(await call(routes.tasks, "GET")).toMatchObject({
+      status: 403,
+      body: { detail: "Choose your own password first" },
+    });
     expect((await call(routes.password, "PUT", { body: { new_password: password } })).status).toBe(422);
     await ok(routes.password, "PUT", { body: { new_password: OWN } });
     await ok(routes.tasks, "GET");
@@ -233,11 +261,19 @@ it("the oldest account that can edit becomes the admin", async () => {
   await createUser(db, "nasii", OWN, "viewer");
   const migration = buildMigrations(dialect)["2026_12_23_0005_members"];
   // The roles as they were then, one per account.
-  for (const [username, role] of [["tester", "admin"], ["second", "editor"]] as const) await db.updateTable("users").set({ role }).where("username", "=", username).execute();
+  for (const [username, role] of [
+    ["tester", "admin"],
+    ["second", "editor"],
+  ] as const)
+    await db.updateTable("users").set({ role }).where("username", "=", username).execute();
   await migration.down!(db);
   await db.deleteFrom("event_members").execute(); // Accounts weren't members of a wedding yet.
   // A view-only account older than both isn't picked.
-  await db.updateTable("users").set({ id: sql`-1` }).where("username", "=", "nasii").execute();
+  await db
+    .updateTable("users")
+    .set({ id: sql`-1` })
+    .where("username", "=", "nasii")
+    .execute();
   await migration.up(db);
   const roles = await db.selectFrom("users").select(["username", "role"]).orderBy("username").execute();
   expect(roles).toEqual([
@@ -250,5 +286,7 @@ it("the oldest account that can edit becomes the admin", async () => {
   await migration.down!(db);
   await db.updateTable("users").set({ role: "viewer" }).execute();
   await migration.up(db);
-  expect(await db.selectFrom("users").select("username").where("role", "=", "admin").execute()).toEqual([{ username: "nasii" }]);
+  expect(await db.selectFrom("users").select("username").where("role", "=", "admin").execute()).toEqual([
+    { username: "nasii" },
+  ]);
 });

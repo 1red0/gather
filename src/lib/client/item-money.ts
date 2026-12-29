@@ -36,11 +36,15 @@ export function convert(amount: number, from: Currency, to: Currency, rate: numb
 /** What was paid for an item, in one currency, each payment at the rate of its day. */
 export function paidIn(record: ApiRecord, currency: Currency, ronPerEur: number): number {
   const payments = Array.isArray(record.payments) ? (record.payments as PaymentRecord[]) : [];
-  return payments.reduce((sum, payment) => sum + convert(Number(payment.amount), payment.currency, currency, payment.rate ?? ronPerEur), 0);
+  return payments.reduce(
+    (sum, payment) => sum + convert(Number(payment.amount), payment.currency, currency, payment.rate ?? ronPerEur),
+    0,
+  );
 }
 
 /** An amount in its own currency, whatever the RON/EUR switch shows. */
-export const formatIn = (amount: number, currency: Currency) => new Intl.NumberFormat(locale(), { style: "currency", currency }).format(amount);
+export const formatIn = (amount: number, currency: Currency) =>
+  new Intl.NumberFormat(locale(), { style: "currency", currency }).format(amount);
 
 const isPrice = (field: string) => field === "price" || field.startsWith("price_");
 
@@ -50,7 +54,8 @@ const known = (day: unknown, rate: unknown): number | null => (day && Number(rat
 export const ownRate = (record: Record<string, unknown>): number | null => known(record.rate_on, record.rate);
 
 /** The rate for what is left to pay on an item: the item's own unless another was chosen; null for today's. */
-export const restRate = (record: Record<string, unknown>): number | null => (record.rest_rate_on ? known(record.rest_rate_on, record.rest_rate) : ownRate(record));
+export const restRate = (record: Record<string, unknown>): number | null =>
+  record.rest_rate_on ? known(record.rest_rate_on, record.rest_rate) : ownRate(record);
 
 /**
  * What to multiply an amount by to get the RON that formatMoney writes right
@@ -99,7 +104,12 @@ export function dataInRon(data: PlannerData, ronPerEur: number, shown: Currency)
 
 /** True when any of these records is priced or was paid in EUR, so adding it up needs today's rate. */
 export const usesEur = (records: ApiRecord[]) =>
-  records.some((record) => currencyOf(record) === "EUR" || (Array.isArray(record.payments) && record.payments.some((payment: PaymentRecord) => payment.currency === "EUR")));
+  records.some(
+    (record) =>
+      currencyOf(record) === "EUR" ||
+      (Array.isArray(record.payments) && record.payments.some((payment: PaymentRecord) => payment.currency === "EUR")),
+  );
 
 /** True once the planner's amounts can be shown: at once when all is in RON, else when today's rate is here. */
-export const readyToPrice = (data: PlannerData, rate: ExchangeRate | null) => rate !== null || !PRICED.some((key) => usesEur(data[key] ?? []));
+export const readyToPrice = (data: PlannerData, rate: ExchangeRate | null) =>
+  rate !== null || !PRICED.some((key) => usesEur(data[key] ?? []));

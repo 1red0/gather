@@ -35,10 +35,30 @@ export function LoginForm({ google }: { google: boolean }) {
     setError(null);
     if (!linking) setGoogleResult(null);
     try {
-      const { palette, look, lettering, material, weddings, must_change_password: temporary } = await api<{ palette: Palette; look: Look; lettering: Lettering; material: Material; weddings: number; must_change_password?: true }>("/api/auth/login", { method: "POST", body: { username, password, ...(linking && { link_google: true }) }, redirectOn401: false });
+      const {
+        palette,
+        look,
+        lettering,
+        material,
+        weddings,
+        must_change_password: temporary,
+      } = await api<{
+        palette: Palette;
+        look: Look;
+        lettering: Lettering;
+        material: Material;
+        weddings: number;
+        must_change_password?: true;
+      }>("/api/auth/login", {
+        method: "POST",
+        body: { username, password, ...(linking && { link_google: true }) },
+        redirectOn401: false,
+      });
       showAppearance(palette, look, lettering, material);
       // Full navigation so every page starts with the new session.
-      window.location.assign(temporary ? withNext("/new-password", readNext()) : destinationAfterSignIn(readNext(), weddings));
+      window.location.assign(
+        temporary ? withNext("/new-password", readNext()) : destinationAfterSignIn(readNext(), weddings),
+      );
     } catch (loginError) {
       const { message } = loginError as Error;
       setError(tServer(message));
@@ -53,34 +73,32 @@ export function LoginForm({ google }: { google: boolean }) {
     <SignInCard
       eyebrow={linking ? t("ONE LAST STEP") : t("YOUR CELEBRATION")}
       title={linking ? t("Link your Google account") : t("Sign in")}
-      description={linking ? t("Sign in with your password once. From then on, your Google account opens your account too.") : t("Sign in to open your wedding plan.")}
+      description={
+        linking
+          ? t("Sign in with your password once. From then on, your Google account opens your account too.")
+          : t("Sign in to open your wedding plan.")
+      }
       onSubmit={handleSubmit}
       error={error ?? googleProblem(googleResult)}
       busy={busy}
       action={linking ? t("Sign in and link") : t("Sign in")}
       busyAction={t("Signing in...")}
       google={google && !linking}
-      footer={<p className="login-other">{t("No account yet?")} <Link href={linking ? "/sign-up/google" : withNext("/sign-up", next)}>{t("Create an account")}</Link></p>}
+      footer={
+        <p className="login-other">
+          {t("No account yet?")}{" "}
+          <Link href={linking ? "/sign-up/google" : withNext("/sign-up", next)}>{t("Create an account")}</Link>
+        </p>
+      }
     >
       <GoogleResult onRead={setGoogleResult} />
       <label className="form-field">
         <span>{t("Username")}</span>
-        <input
-          name="username"
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-        />
+        <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
       </label>
       <label className="form-field">
         <span>{t("Password")}</span>
-        <input
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          required
-        />
+        <input name="password" type="password" autoComplete="current-password" required />
       </label>
     </SignInCard>
   );

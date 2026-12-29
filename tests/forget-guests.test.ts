@@ -32,7 +32,8 @@ beforeAll(async () => {
 });
 beforeEach(signIn);
 
-const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) => callRoute(routes[route], method, options);
+const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) =>
+  callRoute(routes[route], method, options);
 const at = (id: number, body?: unknown) => ({ params: { id: String(id) }, body });
 
 async function ok(route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) {
@@ -42,10 +43,21 @@ async function ok(route: string, method: keyof Routes, options?: Parameters<type
 }
 
 const addGuest = async (name: string, more: object = {}) =>
-  (await ok("guests", "POST", { body: { name, guest_side: "bride", guest_type: "friend", menu_type: "standard", ...more } })) as Rec;
-const summaries = async () => ((await ok("history", "GET", { query: "limit=100" })) as unknown as Array<Rec & { summary: string }>).map((entry) => entry.summary);
+  (await ok("guests", "POST", {
+    body: { name, guest_side: "bride", guest_type: "friend", menu_type: "standard", ...more },
+  })) as Rec;
+const summaries = async () =>
+  ((await ok("history", "GET", { query: "limit=100" })) as unknown as Array<Rec & { summary: string }>).map(
+    (entry) => entry.summary,
+  );
 /** Everything the history holds, as it is stored. */
-const stored = async () => JSON.stringify(await acrossEvents(await getDb()).selectFrom("audit_log").selectAll().execute());
+const stored = async () =>
+  JSON.stringify(
+    await acrossEvents(await getDb())
+      .selectFrom("audit_log")
+      .selectAll()
+      .execute(),
+  );
 
 describe("deleting a guest", () => {
   it("erases every trace of them, former names, phone and notes included", async () => {
@@ -72,7 +84,11 @@ describe("deleting a guest", () => {
     const [, deletion] = (await ok("history", "GET", { query: "limit=100" })) as unknown as Rec[];
     expect(deletion.summary).toMatch(/^Deleted table .*2 guests unseated$/);
     await ok("undo", "POST", at(deletion.id));
-    expect(await ok("guest", "GET", at(ana.id))).toMatchObject({ table_id: table.id, partner_id: null, plus_one: false });
+    expect(await ok("guest", "GET", at(ana.id))).toMatchObject({
+      table_id: table.id,
+      partner_id: null,
+      plus_one: false,
+    });
   });
 
   it("happens too when the change that added them is reverted", async () => {
@@ -86,7 +102,8 @@ describe("deleting a guest", () => {
   it("happens too to a plus-one who no longer comes, and their guest's answer can still be reverted", async () => {
     const mara = await addGuest("Mara Pop");
     const { token } = (await ok("rsvpLink", "POST", at(mara.id))) as unknown as { token: string };
-    const answer = (body: object) => ok("publicRsvp", "POST", { params: { token }, body: { children: 0, ceremonies: {}, menus: {}, ...body } });
+    const answer = (body: object) =>
+      ok("publicRsvp", "POST", { params: { token }, body: { children: 0, ceremonies: {}, menus: {}, ...body } });
     await answer({ status: "yes", plus_one: { name: "Vlad Ionescu", menu_type: "vegetarian" } });
     await answer({ status: "yes", plus_one: null });
 
@@ -97,21 +114,32 @@ describe("deleting a guest", () => {
     ]);
     const [latest] = (await ok("history", "GET")) as unknown as Rec[];
     await ok("undo", "POST", at(latest.id));
-    expect(await ok("guest", "GET", at(mara.id))).toMatchObject({ partner_id: null, plus_one: false, rsvp_status: "yes" });
+    expect(await ok("guest", "GET", at(mara.id))).toMatchObject({
+      partner_id: null,
+      plus_one: false,
+      rsvp_status: "yes",
+    });
   });
 });
 
 describe("taking names out of a summary", () => {
   const change = (summary: string, rows: Array<[number, string]> = [], id = 1): StoredChange => ({
-    id, action: "update", entity: "guests", entity_id: null, summary,
+    id,
+    action: "update",
+    entity: "guests",
+    entity_id: null,
+    summary,
     before: rows.map(([guest, name]) => ({ table: "guests", id: guest, row: { name, menu_type: "standard" } })),
     after: rows.map(([guest, name]) => ({ table: "guests", id: guest, row: { name, menu_type: "vegetarian" } })),
   });
   const ERASED = change("Edited guest Ana", [[1, "Ana"]], 9);
-  const summaryOf = (one: StoredChange, present: Array<[number, string]>) => forget([ERASED, one], new Map(present)).rewritten.find(({ id }) => id === one.id)?.summary ?? one.summary;
+  const summaryOf = (one: StoredChange, present: Array<[number, string]>) =>
+    forget([ERASED, one], new Map(present)).rewritten.find(({ id }) => id === one.id)?.summary ?? one.summary;
 
   it("leaves alone a longer name that holds the erased one", () => {
-    expect(summaryOf(change("Paired Ana Maria with Ana", [[2, "Ana Maria"]]), [[2, "Ana Maria"]])).toBe("Paired Ana Maria with (deleted guest)");
+    expect(summaryOf(change("Paired Ana Maria with Ana", [[2, "Ana Maria"]]), [[2, "Ana Maria"]])).toBe(
+      "Paired Ana Maria with (deleted guest)",
+    );
     expect(summaryOf(change("Edited guest Anamaria"), [[2, "Anamaria"]])).toBe("Edited guest Anamaria");
   });
 
@@ -139,8 +167,15 @@ describe("taking names out of a summary", () => {
 it("a migration erases the guests who were deleted before the history forgot them", async () => {
   const { createDb } = await import("@/lib/db");
   const { buildMigrations } = await import("@/lib/db/migrations");
-  const db = createDb({ dialect: "sqlite", location: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-")), "old.db") }).withoutPlugins();
-  const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") }, allowUnorderedMigrations: true });
+  const db = createDb({
+    dialect: "sqlite",
+    location: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-")), "old.db"),
+  }).withoutPlugins();
+  const migrator = new Migrator({
+    db,
+    provider: { getMigrations: async () => buildMigrations("sqlite") },
+    allowUnorderedMigrations: true,
+  });
   try {
     expect((await migrator.migrateTo("2026_12_28_app_texts")).error).toBeUndefined();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -149,14 +184,30 @@ it("a migration erases the guests who were deleted before the history forgot the
     const row = { id: 40, name: "Dan Pop", phone: "0712345678" };
     const entry = { event_id: 7, at: 5, user_id: null, actor: "ana", entity: "guests", entity_id: 40 };
     const snap = (value: object | null) => JSON.stringify([{ table: "guests", id: 40, row: value }]);
-    await old.insertInto("audit_log").values([
-      { ...entry, action: "create", summary: "Added guest Dan Pop", before_rows: snap(null), after_rows: snap(row) },
-      { ...entry, action: "delete", summary: "Deleted guest Dan Pop", before_rows: snap(row), after_rows: snap(null) },
-    ]).execute();
+    await old
+      .insertInto("audit_log")
+      .values([
+        { ...entry, action: "create", summary: "Added guest Dan Pop", before_rows: snap(null), after_rows: snap(row) },
+        {
+          ...entry,
+          action: "delete",
+          summary: "Deleted guest Dan Pop",
+          before_rows: snap(row),
+          after_rows: snap(null),
+        },
+      ])
+      .execute();
     expect((await migrator.migrateToLatest()).error).toBeUndefined();
     const left = await old.selectFrom("audit_log").selectAll().execute();
     expect(left).toHaveLength(1);
-    expect(left[0]).toMatchObject({ at: 5, actor: "ana", action: "delete", summary: "Deleted 1 guest", before_rows: "[]", after_rows: "[]" });
+    expect(left[0]).toMatchObject({
+      at: 5,
+      actor: "ana",
+      action: "delete",
+      summary: "Deleted 1 guest",
+      before_rows: "[]",
+      after_rows: "[]",
+    });
   } finally {
     await db.destroy();
   }

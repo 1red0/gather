@@ -37,8 +37,10 @@ export const ro: Record<string, string> = {
   "No account yet?": "Nu ai cont?",
   "Create an account": "Creează un cont",
   "PLAN YOUR OWN WEDDING": "PLANIFICĂ-ȚI NUNTA",
-  "Then you make a wedding of your own, or someone invites you to theirs.": "Apoi îți creezi propria nuntă sau primești o invitație la a altcuiva.",
-  "3-64 characters: letters, digits, dot, dash or underscore.": "3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos.",
+  "Then you make a wedding of your own, or someone invites you to theirs.":
+    "Apoi îți creezi propria nuntă sau primești o invitație la a altcuiva.",
+  "3-64 characters: letters, digits, dot, dash or underscore.":
+    "3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos.",
   "Repeat the password": "Repetă parola",
   "The two passwords are not the same.": "Cele două parole nu sunt la fel.",
   "Create account": "Creează contul",
@@ -62,13 +64,16 @@ export const ro: Record<string, string> = {
   "Open Settings": "Deschide Setările",
   "This Google account can't be linked: it or its email already belongs to another Gather account, or yours has another one linked.":
     "Acest cont Google nu poate fi legat: el sau emailul lui ține deja de alt cont Gather sau contul tău are legat altul.",
-  "That isn't the Google account linked to your account. Choose the linked one.": "Acesta nu este contul Google legat de contul tău. Alege-l pe cel legat.",
+  "That isn't the Google account linked to your account. Choose the linked one.":
+    "Acesta nu este contul Google legat de contul tău. Alege-l pe cel legat.",
   "You already have an account": "Ai deja un cont",
   "There is a Gather account with this email. Sign in to it with its password once, and your Google account opens it from then on.":
     "Există un cont Gather cu acest email. Conectează-te la el o dată cu parola, iar de atunci îl deschizi și cu Google.",
-  "Not your account, or you no longer know its password? Ask whoever runs the app.": "Nu este contul tău sau nu mai știi parola? Scrie-i administratorului aplicației.",
+  "Not your account, or you no longer know its password? Ask whoever runs the app.":
+    "Nu este contul tău sau nu mai știi parola? Scrie-i administratorului aplicației.",
   "Is this your first time here?": "Ești aici pentru prima dată?",
-  "No Gather account is linked to this Google account yet.": "Acest cont Google nu este legat încă de niciun cont Gather.",
+  "No Gather account is linked to this Google account yet.":
+    "Acest cont Google nu este legat încă de niciun cont Gather.",
   "Do you already sign in to Gather with a username? Then don't make a second account, which would be empty: link the one you have.":
     "Te conectezi deja la Gather cu un nume de utilizator? Atunci nu crea al doilea cont, care ar fi gol: leagă-l pe cel pe care îl ai.",
   "or make a new account": "sau creează un cont nou",
@@ -89,7 +94,8 @@ export const ro: Record<string, string> = {
   "Delete your account": "Șterge-ți contul",
   "Delete my account": "Șterge contul meu",
   "Delete your account?": "Îți ștergi contul?",
-  "Your account is deleted for good. You choose what happens to your weddings.": "Contul tău se șterge definitiv. Tu alegi ce se întâmplă cu nunțile tale.",
+  "Your account is deleted for good. You choose what happens to your weddings.":
+    "Contul tău se șterge definitiv. Tu alegi ce se întâmplă cu nunțile tale.",
   "The master account can't be deleted, because the app always needs one. Another account has to become the master one first.":
     "Contul principal nu poate fi șters, pentru că aplicația are mereu nevoie de unul. Mai întâi trebuie ca alt cont să devină cel principal.",
   "You can no longer sign in, and you leave the weddings of others. What you changed there stays. This can't be undone.":
@@ -104,21 +110,25 @@ export const ro: Record<string, string> = {
     "Nu ai parolă: te conectezi cu Google. Confirmă întâi cu Google că ești tu, apoi revino aici.",
   "Type your password.": "Scrie-ți parola.",
   "Confirm with Google that it's you first": "Confirmă întâi cu Google că ești tu",
-  "Your weddings have changed meanwhile. Close this and try again.": "Nunțile tale s-au schimbat între timp. Închide fereastra și încearcă din nou.",
+  "Your weddings have changed meanwhile. Close this and try again.":
+    "Nunțile tale s-au schimbat între timp. Închide fereastra și încearcă din nou.",
   "The master account can't be deleted": "Contul principal nu poate fi șters",
   "You have no password: you sign in with Google. To add one, first confirm with Google that it's you.":
     "Nu ai parolă: te conectezi cu Google. Ca să adaugi una, confirmă întâi cu Google că ești tu.",
   "Confirm with Google": "Confirmă cu Google",
   "Gather keeps your username, your email, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.":
     "Gather păstrează numele de utilizator, emailul, parola într-o formă pe care nu o poate citi nimeni și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
-  "Nothing is sent to it. It makes sure each person has only one account.": "Nu se trimite nimic la el. Are grijă ca fiecare persoană să aibă un singur cont.",
+  "Nothing is sent to it. It makes sure each person has only one account.":
+    "Nu se trimite nimic la el. Are grijă ca fiecare persoană să aibă un singur cont.",
   "At least 10 characters. Keep it somewhere safe: the app can't send you a new one.":
     "Cel puțin 10 caractere. Păstreaz-o la loc sigur: aplicația nu îți poate trimite alta.",
   "Enter a valid email address": "Scrie o adresă de email validă",
   "Email must be at most 254 characters": "Emailul poate avea cel mult 254 de caractere",
-  "There is already an account with this email. Sign in to that one instead.": "Există deja un cont cu acest email. Conectează-te la acela.",
+  "There is already an account with this email. Sign in to that one instead.":
+    "Există deja un cont cu acest email. Conectează-te la acela.",
   "Another account already has this email": "Alt cont are deja acest email",
-  "Another Gather account already has this Google account's email": "Alt cont Gather are deja emailul acestui cont Google",
+  "Another Gather account already has this Google account's email":
+    "Alt cont Gather are deja emailul acestui cont Google",
   "The email is that of the linked Google account": "Emailul este cel al contului Google legat",
   "Confirm with Google that it's you, then choose a password": "Confirmă cu Google că ești tu, apoi alege o parolă",
   "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings.":
@@ -142,10 +152,13 @@ export const ro: Record<string, string> = {
     "Gather păstrează numele de utilizator, adresa de email și numărul contului tău Google și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
   "Go back to the sign-in page to start again.": "Întoarce-te la pagina de autentificare ca să o iei de la capăt.",
   "Back to sign in": "Înapoi la autentificare",
-  "Your Google sign-in has expired. Continue with Google once more.": "Conectarea cu Google a expirat. Continuă cu Google încă o dată.",
+  "Your Google sign-in has expired. Continue with Google once more.":
+    "Conectarea cu Google a expirat. Continuă cu Google încă o dată.",
   "Signing in with Google isn't set up on this server": "Conectarea cu Google nu este activată pe acest server",
-  "This Google account is already linked to another Gather account": "Acest cont Google este legat deja de alt cont Gather",
-  "Your account already has another Google account linked. Unlink that one in Settings first.": "Contul tău are deja legat alt cont Google. Dezleagă-l mai întâi pe acela din Setări.",
+  "This Google account is already linked to another Gather account":
+    "Acest cont Google este legat deja de alt cont Gather",
+  "Your account already has another Google account linked. Unlink that one in Settings first.":
+    "Contul tău are deja legat alt cont Google. Dezleagă-l mai întâi pe acela din Setări.",
   Username: "Utilizator",
   Password: "Parolă",
   "Signing in...": "Se conectează...",
@@ -154,7 +167,8 @@ export const ro: Record<string, string> = {
   Account: "Cont",
   Settings: "Setări",
   ACCOUNT: "CONT",
-  "How the app and the invitations look, and how you sign in.": "Cum arată aplicația și invitațiile și cum te conectezi.",
+  "How the app and the invitations look, and how you sign in.":
+    "Cum arată aplicația și invitațiile și cum te conectezi.",
   "The wedding": "Nunta",
   "The same for everyone in it.": "La fel pentru toată lumea din nuntă.",
   "Your account": "Contul tău",
@@ -167,9 +181,12 @@ export const ro: Record<string, string> = {
     "Leagă-ți contul Google ca să te conectezi fără parolă. Parola funcționează în continuare.",
   "Link Google": "Leagă contul Google",
   "Unlink Google": "Dezleagă contul Google",
-  "You can sign in with this Google account or with your password.": "Te poți conecta cu acest cont Google sau cu parola.",
-  "This is the only way you sign in. To unlink it, choose a password first.": "Te conectezi doar așa. Ca să îl dezlegi, alege mai întâi o parolă.",
-  "Google account linked. You can sign in with it from now on.": "Contul Google a fost legat. De acum te poți conecta cu el.",
+  "You can sign in with this Google account or with your password.":
+    "Te poți conecta cu acest cont Google sau cu parola.",
+  "This is the only way you sign in. To unlink it, choose a password first.":
+    "Te conectezi doar așa. Ca să îl dezlegi, alege mai întâi o parolă.",
+  "Google account linked. You can sign in with it from now on.":
+    "Contul Google a fost legat. De acum te poți conecta cu el.",
   "Google account unlinked.": "Contul Google a fost dezlegat.",
   "Choose a password": "Alege o parolă",
   "Password saved. Other devices were signed out.": "Parola a fost salvată. Celelalte dispozitive au fost deconectate.",
@@ -223,7 +240,8 @@ export const ro: Record<string, string> = {
   "Your names": "Numele voastre",
   "A few words for your guests (optional)": "Câteva cuvinte pentru invitați (opțional)",
   "The date appears once you fill it in on the Event page.": "Data apare după ce o completezi pe pagina Eveniment.",
-  "Write your names, as they should stand on the invitation.": "Scrie numele voastre, așa cum vreți să apară pe invitație.",
+  "Write your names, as they should stand on the invitation.":
+    "Scrie numele voastre, așa cum vreți să apară pe invitație.",
   "An invitation needs the couple's names": "Invitația are nevoie de numele mirilor",
   "Save the words": "Salvează textul",
   "See it as sent to": "Vezi cum arată pentru",
@@ -261,7 +279,8 @@ export const ro: Record<string, string> = {
   "You stay signed in here. Every other device using this account is signed out and needs the new password.":
     "Aici rămâi conectat. Orice alt dispozitiv care folosește acest cont este deconectat și are nevoie de parola nouă.",
   "The two new passwords are not the same.": "Cele două parole noi nu sunt la fel.",
-  "Password changed. Other devices were signed out.": "Parola a fost schimbată. Celelalte dispozitive au fost deconectate.",
+  "Password changed. Other devices were signed out.":
+    "Parola a fost schimbată. Celelalte dispozitive au fost deconectate.",
 
   // ---- Members ---------------------------------------------------------------
   Members: "Membri",
@@ -272,7 +291,8 @@ export const ro: Record<string, string> = {
   "Never signed in": "Nu s-a conectat niciodată",
   "Last signed in: {when}": "Ultima conectare: {when}",
   "Only for admins": "Doar pentru administratori",
-  "Ask an admin to add people or change what they can do.": "Roagă un administrator să adauge oameni sau să schimbe ce pot face.",
+  "Ask an admin to add people or change what they can do.":
+    "Roagă un administrator să adauge oameni sau să schimbe ce pot face.",
   Role: "Rol",
   Admin: "Administrator",
   Editor: "Editor",
@@ -285,7 +305,8 @@ export const ro: Record<string, string> = {
   "Can see receipts": "Vede chitanțele",
   "Can add and remove receipts": "Adaugă și șterge chitanțe",
   "Add member": "Adaugă membru",
-  "Lowercase letters, digits, dot, dash or underscore. They sign in with it.": "Litere mici, cifre, punct, cratimă sau liniuță jos. Cu el se conectează.",
+  "Lowercase letters, digits, dot, dash or underscore. They sign in with it.":
+    "Litere mici, cifre, punct, cratimă sau liniuță jos. Cu el se conectează.",
   "Fill in a username.": "Completează utilizatorul.",
   "They get a temporary password that you send them. They choose their own when they sign in.":
     "Primește o parolă temporară, pe care i-o trimiți tu. Își alege parola lui când se conectează.",
@@ -303,15 +324,17 @@ export const ro: Record<string, string> = {
   "Remove from the wedding": "Scoate din nuntă",
   "{name} was removed.": "{name} nu mai face parte din nuntă.",
   "Password for {name}": "Parola pentru {name}",
-  "Send this message to them now: the password can't be shown again.": "Trimite-i acum mesajul: parola nu mai poate fi afișată.",
+  "Send this message to them now: the password can't be shown again.":
+    "Trimite-i acum mesajul: parola nu mai poate fi afișată.",
   "Message to send": "Mesaj de trimis",
   "Copy message": "Copiază mesajul",
   "Send message": "Trimite mesajul",
   "Your account for our wedding plan: {url}": "Contul tău pentru planul nunții: {url}",
   "Username: {username}": "Utilizator: {username}",
   "Temporary password: {password}": "Parolă temporară: {password}",
-  "You choose your own password when you sign in. This one works for 30 days.": "Îți alegi parola ta când te conectezi. Aceasta merge 30 de zile.",
-  "Owner": "Proprietar",
+  "You choose your own password when you sign in. This one works for 30 days.":
+    "Îți alegi parola ta când te conectezi. Aceasta merge 30 de zile.",
+  Owner: "Proprietar",
   "Hand over the wedding": "Predă nunta",
   "Hand the wedding over to {name}?": "Îi predai nunta lui {name}?",
   "It becomes theirs with everything in it: only they can delete it or hand it over again. You stay an admin, and you can leave it from the Weddings page.":
@@ -325,27 +348,33 @@ export const ro: Record<string, string> = {
   "Whoever opens the link first signs in or makes an account, and joins the wedding. It works once, for 7 days.":
     "Persoana care deschide linkul se conectează sau își face cont și intră în nuntă. Linkul merge o singură dată, timp de 7 zile.",
   "Make the link": "Creează linkul",
-  "Send the link only to the person you invite. It can't be shown again.": "Trimite linkul doar persoanei pe care o inviți. Nu mai poate fi afișat.",
+  "Send the link only to the person you invite. It can't be shown again.":
+    "Trimite linkul doar persoanei pe care o inviți. Nu mai poate fi afișat.",
   "Invite link": "Link de invitație",
   "Invitation to our wedding plan": "Invitație la planul nunții noastre",
   "Invitations not used yet": "Invitații nefolosite încă",
   "Works until {when}": "Merge până la {when}",
   "Cancel the invitation": "Anulează invitația",
   "Cancel the invitation?": "Anulezi invitația?",
-  "The link stops working at once. You can make a new one at any time.": "Linkul nu mai merge din acest moment. Poți crea oricând altul.",
+  "The link stops working at once. You can make a new one at any time.":
+    "Linkul nu mai merge din acest moment. Poți crea oricând altul.",
   "The invitation was cancelled.": "Invitația a fost anulată.",
   "This invitation was already used or cancelled": "Invitația a fost deja folosită sau anulată",
-  "Only the master account can do this. Invite people with a link": "Doar contul principal poate face asta. Invită oamenii cu un link",
+  "Only the master account can do this. Invite people with a link":
+    "Doar contul principal poate face asta. Invită oamenii cu un link",
   "YOU ARE INVITED": "AI PRIMIT O INVITAȚIE",
   "Opening the invitation...": "Se deschide invitația...",
   "This link doesn't work": "Linkul nu merge",
-  "This invitation was already used, was cancelled or has expired. Ask for a new link.": "Invitația a fost deja folosită, a fost anulată sau a expirat. Cere un link nou.",
+  "This invitation was already used, was cancelled or has expired. Ask for a new link.":
+    "Invitația a fost deja folosită, a fost anulată sau a expirat. Cere un link nou.",
   "You were invited to help plan this wedding.": "Cineva te invită să ajuți la planificarea acestei nunți.",
-  "As an admin you can change everything and manage members.": "Ca administrator poți schimba tot și poți gestiona membrii.",
+  "As an admin you can change everything and manage members.":
+    "Ca administrator poți schimba tot și poți gestiona membrii.",
   "As an editor you can change everything in the plan.": "Ca editor poți schimba tot planul.",
   "As a viewer you can see everything, without changing it.": "Ca vizitator poți vedea tot, fără să schimbi ceva.",
   "Open Gather": "Deschide Gather",
-  "You can already open this wedding as {name}. The link still works for someone else.": "Poți deschide deja această nuntă cu contul {name}. Linkul rămâne valabil pentru altcineva.",
+  "You can already open this wedding as {name}. The link still works for someone else.":
+    "Poți deschide deja această nuntă cu contul {name}. Linkul rămâne valabil pentru altcineva.",
   "You can already open this wedding": "Poți deschide deja această nuntă",
   "Go to your weddings": "Mergi la nunțile tale",
   "Join as {name}": "Intră în nuntă ca {name}",
@@ -360,9 +389,12 @@ export const ro: Record<string, string> = {
   "Master account": "Cont principal",
   Master: "Principal",
   "All accounts": "Toate conturile",
-  "Everyone who can sign in, and the weddings they can open.": "Toți cei care se pot conecta și nunțile pe care le pot deschide.",
-  "An account can have at most {n} wedding of its own, unless you give it another limit.": "Un cont poate avea cel mult {n} nuntă a lui, dacă nu îi dai altă limită.",
-  "An account can have at most {n} weddings of its own, unless you give it another limit.": "Un cont poate avea cel mult {n} {de}nunți ale lui, dacă nu îi dai altă limită.",
+  "Everyone who can sign in, and the weddings they can open.":
+    "Toți cei care se pot conecta și nunțile pe care le pot deschide.",
+  "An account can have at most {n} wedding of its own, unless you give it another limit.":
+    "Un cont poate avea cel mult {n} nuntă a lui, dacă nu îi dai altă limită.",
+  "An account can have at most {n} weddings of its own, unless you give it another limit.":
+    "Un cont poate avea cel mult {n} {de}nunți ale lui, dacă nu îi dai altă limită.",
   "Change the usual limit": "Schimbă limita obișnuită",
   "Usual limit of weddings": "Limita obișnuită de nunți",
   "Weddings per account, at most": "Cel mult atâtea nunți pe cont",
@@ -380,12 +412,14 @@ export const ro: Record<string, string> = {
   "Your account has reached its limit of weddings ({n}). To make another, delete one or hand it over to one of its members.":
     "Contul tău a ajuns la limita de nunți ({n}). Ca să creezi alta, șterge una sau predă-o unuia dintre membrii ei.",
   "Need more weddings? Write to": "Ai nevoie de mai multe nunți? Scrie la",
-  "Need more weddings? Ask whoever runs the app.": "Ai nevoie de mai multe nunți? Cere-i celui care administrează aplicația.",
+  "Need more weddings? Ask whoever runs the app.":
+    "Ai nevoie de mai multe nunți? Cere-i celui care administrează aplicația.",
   "More weddings": "Mai multe nunți",
   "They already own as many weddings as their account can have": "Are deja atâtea nunți câte poate avea contul lui",
   "Access to weddings": "Acces la nunți",
   "Access of {name}": "Accesul lui {name}",
-  "Choose what they can do in each wedding. It is saved at once.": "Alege ce poate face în fiecare nuntă. Se salvează imediat.",
+  "Choose what they can do in each wedding. It is saved at once.":
+    "Alege ce poate face în fiecare nuntă. Se salvează imediat.",
   "There are no weddings yet.": "Nu există încă nicio nuntă.",
   "No access": "Fără acces",
   "Receipts are allowed on the wedding's Members page.": "Accesul la chitanțe se dă din pagina Membri a nunții.",
@@ -404,7 +438,7 @@ export const ro: Record<string, string> = {
   "They can no longer sign in and leave every wedding they are in. The weddings stay, also those they own, with what they changed. This can't be undone.":
     "Nu se mai poate conecta și iese din toate nunțile în care este. Nunțile rămân, și cele ale căror proprietar este, cu tot ce a modificat. Acțiunea nu poate fi anulată.",
   "The account {name} was deleted.": "Contul {name} a fost șters.",
-  "Blocked": "Blocat",
+  Blocked: "Blocat",
   "Block the account": "Blochează contul",
   "Unblock the account": "Deblochează contul",
   "Block the account {name}?": "Blochezi contul {name}?",
@@ -430,10 +464,12 @@ export const ro: Record<string, string> = {
   Weddings: "Nunți",
   "Weddings, now open: {name}": "Nunți, acum deschisă: {name}",
   "EVERY PLAN ON ITS OWN": "FIECARE PLAN SEPARAT",
-  "Each wedding has its own guests, budget, colours and members.": "Fiecare nuntă are invitații, bugetul, culorile și membrii ei.",
+  "Each wedding has its own guests, budget, colours and members.":
+    "Fiecare nuntă are invitații, bugetul, culorile și membrii ei.",
   "New wedding": "Nuntă nouă",
   "You aren't part of any wedding": "Nu faci parte din nicio nuntă",
-  "Make a new one, or ask someone to add you to theirs.": "Creează una nouă sau roagă pe cineva să te adauge la nunta lui.",
+  "Make a new one, or ask someone to add you to theirs.":
+    "Creează una nouă sau roagă pe cineva să te adauge la nunta lui.",
   "My events": "Nunțile mele",
   "Shared with me": "Partajate cu mine",
   "Open now": "Deschisă acum",
@@ -456,10 +492,12 @@ export const ro: Record<string, string> = {
   "Given to weddings": "Alocat nunților",
   "Left to give": "De alocat",
   "Storage: {used} of {limit}": "Spațiu: {used} din {limit}",
-  "{size} of it is removed files, kept for a while so they can be brought back.": "Din care {size} sunt fișiere șterse, păstrate o vreme ca să poată fi aduse înapoi.",
+  "{size} of it is removed files, kept for a while so they can be brought back.":
+    "Din care {size} sunt fișiere șterse, păstrate o vreme ca să poată fi aduse înapoi.",
   "Change each wedding's limit on the Weddings page": "Schimbă limita fiecărei nunți pe pagina Nunți",
   "Need more space? Write how much you need to": "Ai nevoie de mai mult spațiu? Scrie cât îți trebuie la",
-  "Need more space? Ask whoever runs the app.": "Ai nevoie de mai mult spațiu? Cere-i celui care administrează aplicația.",
+  "Need more space? Ask whoever runs the app.":
+    "Ai nevoie de mai mult spațiu? Cere-i celui care administrează aplicația.",
   "More storage for {name}": "Mai mult spațiu pentru {name}",
   "The weddings' limits add up to more than the total, so it can fill up before each of them reaches its own.":
     "Limitele nunților adunate depășesc totalul, așa că spațiul se poate umple înainte ca fiecare să ajungă la limita ei.",
@@ -472,11 +510,14 @@ export const ro: Record<string, string> = {
   "Limit, in MB": "Limita, în MB",
   "Total, in MB": "Totalul, în MB",
   "Fill in a whole number from 1 to {n}.": "Completează un număr întreg de la 1 la {n}.",
-  "You can give it up to {most} MB: the total of {total} MB, less what the other weddings have.": "Îi poți da cel mult {most} MB: totalul de {total} MB, minus ce au celelalte nunți.",
+  "You can give it up to {most} MB: the total of {total} MB, less what the other weddings have.":
+    "Îi poți da cel mult {most} MB: totalul de {total} MB, minus ce au celelalte nunți.",
   "The other weddings already have the whole total of {total} MB. Lower one of their limits to make room.":
     "Celelalte nunți au deja tot spațiul de {total} MB. Micșorează limita uneia dintre ele ca să faci loc.",
-  "This is more than is left to give: the storage can fill up before this wedding reaches its limit.": "Este mai mult decât a rămas de alocat: spațiul se poate umple înainte ca nunta să ajungă la limita ei.",
-  "{size} is already used. Nothing is deleted, but no more files can be added.": "Sunt deja ocupați {size}. Nu se șterge nimic, dar nu se mai pot adăuga fișiere.",
+  "This is more than is left to give: the storage can fill up before this wedding reaches its limit.":
+    "Este mai mult decât a rămas de alocat: spațiul se poate umple înainte ca nunta să ajungă la limita ei.",
+  "{size} is already used. Nothing is deleted, but no more files can be added.":
+    "Sunt deja ocupați {size}. Nu se șterge nimic, dar nu se mai pot adăuga fișiere.",
   "Keep it below what your Vercel plan allows (1 GB on the free one). On the free plan, going over blocks every receipt for 30 days.":
     "Păstrează-l sub cât permite planul tău Vercel (1 GB la cel gratuit). La planul gratuit, depășirea blochează toate chitanțele timp de 30 de zile.",
   "Only an admin can see the storage": "Doar un administrator poate vedea spațiul",
@@ -501,26 +542,33 @@ export const ro: Record<string, string> = {
   "You can set or change it later, on the event page.": "O poți pune sau schimba mai târziu, pe pagina evenimentului.",
   Create: "Creează",
   "To confirm, type its name: {name}": "Pentru confirmare, scrie numele ei: {name}",
-  "Another wedding was opened in this browser. Reload the page to continue": "În acest browser s-a deschis altă nuntă. Reîncarcă pagina ca să continui",
+  "Another wedding was opened in this browser. Reload the page to continue":
+    "În acest browser s-a deschis altă nuntă. Reîncarcă pagina ca să continui",
   "Wedding not found": "Nunta nu a fost găsită",
   "Only an admin can rename the wedding": "Doar un administrator poate redenumi nunta",
-  "This wedding is yours: hand it over to another member before you leave it": "Nunta este a ta: predă-o altui membru înainte să ieși din ea",
+  "This wedding is yours: hand it over to another member before you leave it":
+    "Nunta este a ta: predă-o altui membru înainte să ieși din ea",
   "Only the wedding's owner can hand it over": "Doar proprietarul nunții o poate preda",
   "Choose someone else to hand the wedding over to": "Alege pe altcineva căruia să-i predai nunta",
-  "They have to sign in and choose their own password first": "Mai întâi trebuie să se conecteze și să își aleagă parola",
-  "You are the only admin of this wedding, so you can't leave it": "Ești singurul administrator al nunții, așa că nu poți ieși din ea",
+  "They have to sign in and choose their own password first":
+    "Mai întâi trebuie să se conecteze și să își aleagă parola",
+  "You are the only admin of this wedding, so you can't leave it":
+    "Ești singurul administrator al nunții, așa că nu poți ieși din ea",
   "Only the wedding's owner can delete it": "Doar proprietarul nunții o poate șterge",
   "This isn't the wedding's name": "Acesta nu este numele nunții",
-  "The wedding's files could not be deleted from the storage. Try again.": "Fișierele nunții nu au putut fi șterse. Încearcă din nou.",
+  "The wedding's files could not be deleted from the storage. Try again.":
+    "Fișierele nunții nu au putut fi șterse. Încearcă din nou.",
 
   "ONE LAST STEP": "UN ULTIM PAS",
   "Choose your password": "Alege-ți parola",
-  "Replace the temporary password with one only you know.": "Înlocuiește parola temporară cu una pe care o știi doar tu.",
+  "Replace the temporary password with one only you know.":
+    "Înlocuiește parola temporară cu una pe care o știi doar tu.",
   "Save password": "Salvează parola",
   "They are already a member of this wedding": "Este deja membru al acestei nunți",
   "There is no account with this username": "Nu există un cont cu acest utilizator",
   "This account isn't part of any wedding": "Acest cont nu face parte din nicio nuntă",
-  "Username must be 3-64 characters: letters, digits, dot, dash or underscore": "Utilizatorul trebuie să aibă 3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos",
+  "Username must be 3-64 characters: letters, digits, dot, dash or underscore":
+    "Utilizatorul trebuie să aibă 3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos",
   "This username is taken. Choose another one.": "Acest utilizator este deja folosit. Alege altul.",
   "Change your own password in Settings": "Parola ta o schimbi din Setări",
   "You can't remove your own account": "Nu îți poți șterge propriul cont",
@@ -674,8 +722,10 @@ export const ro: Record<string, string> = {
   "As estimated": "Cât estimarea",
   "{amount} more per person than estimated": "Cu {amount} mai mult de persoană decât estimarea",
   "{amount} less per person than estimated": "Cu {amount} mai puțin de persoană decât estimarea",
-  "The final price split between the {n} guest who replied yes, without children.": "Prețul final împărțit la {n} invitat care a confirmat, fără copii.",
-  "The final price split between the {n} guests who replied yes, without children.": "Prețul final împărțit la {n} {de}invitați care au confirmat, fără copii.",
+  "The final price split between the {n} guest who replied yes, without children.":
+    "Prețul final împărțit la {n} invitat care a confirmat, fără copii.",
+  "The final price split between the {n} guests who replied yes, without children.":
+    "Prețul final împărțit la {n} {de}invitați care au confirmat, fără copii.",
   "Final price": "Preț final",
   "estimated {price} each": "estimat {price} fiecare",
   "Address not set": "Adresă necompletată",
@@ -712,7 +762,8 @@ export const ro: Record<string, string> = {
   "All decor types": "Toate tipurile de decor",
   "DECOR DETAILS": "DETALII DECOR",
   "MAKE THE SPACE YOURS": "FACEȚI SPAȚIUL AL VOSTRU",
-  "Keep flowers, lighting, and finishing touches in one place.": "Flori, lumini și ultimele detalii, într-un singur loc.",
+  "Keep flowers, lighting, and finishing touches in one place.":
+    "Flori, lumini și ultimele detalii, într-un singur loc.",
   "Decor type": "Tip decor",
   Category: "Categorie",
   Quantity: "Cantitate",
@@ -758,14 +809,16 @@ export const ro: Record<string, string> = {
   "Add your first task to get things moving.": "Adaugă prima sarcină ca să începi.",
   "TASK DETAILS": "DETALII SARCINĂ",
   "ONE THING AT A TIME": "PE RÂND, LUCRU CU LUCRU",
-  "Everything still to book, send or decide, with its deadline.": "Tot ce mai e de rezervat, trimis sau decis, cu termenul lui.",
+  "Everything still to book, send or decide, with its deadline.":
+    "Tot ce mai e de rezervat, trimis sau decis, cu termenul lui.",
   Done: "Gata",
   Task: "Sarcină",
   Due: "Termen",
   Notes: "Note",
   "Private notes": "Note private",
   "Only you see these.": "Doar tu le vezi.",
-  "Only you see these; never shown on their RSVP link.": "Doar tu le vezi; nu apar niciodată pe linkul de răspuns al invitatului.",
+  "Only you see these; never shown on their RSVP link.":
+    "Doar tu le vezi; nu apar niciodată pe linkul de răspuns al invitatului.",
   "Due date": "Termen",
 
   "RON · lei": "RON · lei",
@@ -781,7 +834,8 @@ export const ro: Record<string, string> = {
   "Today's rate, updated daily": "Cursul de azi, actualizat zilnic",
   "The rate of a chosen day": "Cursul dintr-o zi aleasă",
   "{label}: day": "{label}: ziua",
-  "BNR's rate for that day isn't available yet. Today's rate is used until it is.": "Cursul BNR din ziua aceea nu e disponibil încă. Până atunci se folosește cursul de azi.",
+  "BNR's rate for that day isn't available yet. Today's rate is used until it is.":
+    "Cursul BNR din ziua aceea nu e disponibil încă. Până atunci se folosește cursul de azi.",
   "1 EUR = {rate} RON, from {date}": "1 EUR = {rate} RON, din {date}",
   "Left to pay: today's rate": "Restul de plată: cursul de azi",
   "Left to pay: 1 EUR = {rate} RON, from {date}": "Restul de plată: 1 EUR = {rate} RON, din {date}",
@@ -790,11 +844,12 @@ export const ro: Record<string, string> = {
   "Payment {n}: amount": "Plata {n}: suma",
   "Payment {n}: currency": "Plata {n}: moneda",
   "Payment {n}: note": "Plata {n}: notă",
-  "Amount": "Suma",
+  Amount: "Suma",
   "Note, e.g. deposit": "Notă, de ex. avans",
   "Remove payment {n}": "Șterge plata {n}",
   "Add payment": "Adaugă plată",
-  "Enter the price first: payments can't be added while it is 0": "Completează întâi prețul: nu poți adăuga plăți cât timp este 0",
+  "Enter the price first: payments can't be added while it is 0":
+    "Completează întâi prețul: nu poți adăuga plăți cât timp este 0",
   "No payments yet": "Nicio plată încă",
   "Paid so far: {amount}": "Plătit până acum: {amount}",
   "Counts as {amount} · 1 EUR = {rate} RON": "Se socotește {amount} · 1 EUR = {rate} RON",
@@ -802,7 +857,8 @@ export const ro: Record<string, string> = {
   "Payment of {amount}": "Plata de {amount}",
   "A payment can't be dated in the future": "O plată nu poate avea o dată din viitor",
   "A payment must be more than 0": "O plată trebuie să fie mai mare decât 0",
-  "These payments were changed elsewhere. Reload the page and try again.": "Plățile au fost schimbate în altă parte. Reîncarcă pagina și încearcă din nou.",
+  "These payments were changed elsewhere. Reload the page and try again.":
+    "Plățile au fost schimbate în altă parte. Reîncarcă pagina și încearcă din nou.",
   "Next payment due": "Următoarea plată",
 
   // ---- Lists -----------------------------------------------------------------
@@ -812,12 +868,14 @@ export const ro: Record<string, string> = {
   "RSVP updated for the guest and their plus-one.": "Răspuns actualizat pentru invitat și însoțitor.",
   "Could not update RSVP.": "Răspunsul nu a putut fi actualizat.",
   "Could not update the task.": "Sarcina nu a putut fi actualizată.",
-  "RSVP link for {name} copied. Send it by message or email.": "Linkul de răspuns pentru {name} a fost copiat. Trimite-l prin mesaj sau email.",
+  "RSVP link for {name} copied. Send it by message or email.":
+    "Linkul de răspuns pentru {name} a fost copiat. Trimite-l prin mesaj sau email.",
   "RSVP link for {name}:": "Linkul de răspuns pentru {name}:",
   "Could not create the RSVP link.": "Linkul de răspuns nu a putut fi creat.",
   "Copy link": "Copiază linkul",
-  "Copied": "Copiat",
-  "The browser didn't allow the copy. Press and hold the selected text, then choose Copy.": "Browserul nu a permis copierea. Ține apăsat pe textul selectat, apoi alege Copiază.",
+  Copied: "Copiat",
+  "The browser didn't allow the copy. Press and hold the selected text, then choose Copy.":
+    "Browserul nu a permis copierea. Ține apăsat pe textul selectat, apoi alege Copiază.",
   "Send link": "Trimite linkul",
   "Could not delete this item.": "Nu a putut fi șters.",
   "Search this list": "Caută în listă",
@@ -828,7 +886,8 @@ export const ro: Record<string, string> = {
   'Mark "{title}" as not done': "Marchează „{title}” ca nefăcut",
   'Mark "{title}" as done': "Marchează „{title}” ca făcut",
   "Replied {when}. Click to copy their RSVP link.": "A răspuns {when}. Apasă pentru a copia linkul de răspuns.",
-  "Link created, no reply yet. Click to copy it again.": "Link creat, încă fără răspuns. Apasă pentru a-l copia din nou.",
+  "Link created, no reply yet. Click to copy it again.":
+    "Link creat, încă fără răspuns. Apasă pentru a-l copia din nou.",
   "Copy a private link the guest can use to answer": "Copiază un link privat prin care invitatul poate răspunde",
   "RSVP link": "Link răspuns",
   "No matches found": "Niciun rezultat",
@@ -855,8 +914,10 @@ export const ro: Record<string, string> = {
   "With or without a gift": "Cu sau fără dar",
   "Gift recorded": "Dar înregistrat",
   "No gift recorded": "Fără dar înregistrat",
-  "Changes are saved right away. All but deleting a guest can be reverted from History.": "Modificările se salvează imediat. Din Istoric se poate revoca orice, în afară de ștergerea unui invitat.",
-  "Changes are saved right away. Anything can be reverted from History.": "Modificările se salvează imediat. Orice poate fi revocat din Istoric.",
+  "Changes are saved right away. All but deleting a guest can be reverted from History.":
+    "Modificările se salvează imediat. Din Istoric se poate revoca orice, în afară de ștergerea unui invitat.",
+  "Changes are saved right away. Anything can be reverted from History.":
+    "Modificările se salvează imediat. Orice poate fi revocat din Istoric.",
   "Partner of {name}": "Partener cu {name}",
   "Comes with {name}": "Vine cu {name}",
   "List pages": "Paginile listei",
@@ -880,9 +941,12 @@ export const ro: Record<string, string> = {
   "No table assigned": "Fără masă",
   "Plus-one details": "Detalii însoțitor",
   "They will be added as a guest and seated with you.": "Va fi adăugat ca invitat și așezat la aceeași masă.",
-  "The groom is added together with the bride: fill in his details below.": "Mirele se adaugă împreună cu mireasa: completează mai jos și datele lui.",
-  "The bride is added together with the groom: fill in her details below.": "Mireasa se adaugă împreună cu mirele: completează mai jos și datele ei.",
-  "The bride and groom are added together and sit at the wedding table.": "Mirii se adaugă împreună și stau la masa mirilor.",
+  "The groom is added together with the bride: fill in his details below.":
+    "Mirele se adaugă împreună cu mireasa: completează mai jos și datele lui.",
+  "The bride is added together with the groom: fill in her details below.":
+    "Mireasa se adaugă împreună cu mirele: completează mai jos și datele ei.",
+  "The bride and groom are added together and sit at the wedding table.":
+    "Mirii se adaugă împreună și stau la masa mirilor.",
   "The bride and groom are each other's plus-one.": "Mirii sunt însoțitorii unul altuia.",
   "comes with": "vine cu",
   "They sit together and share the same RSVP.": "Stau la aceeași masă și au același răspuns.",
@@ -899,7 +963,7 @@ export const ro: Record<string, string> = {
   "Find a guest": "Caută un invitat",
   "Find a guest...": "Caută un invitat...",
   "Type a name…": "Scrie un nume…",
-  "Clear": "Golește",
+  Clear: "Golește",
   "Pick a guest from the list to link them.": "Alege un invitat din listă ca să-i asociezi.",
   "No matching guest": "Niciun invitat găsit",
   "Only guests who are not paired yet are listed.": "Apar doar invitații care nu au încă însoțitor.",
@@ -952,7 +1016,8 @@ export const ro: Record<string, string> = {
 
   // ---- Dashboard -------------------------------------------------------------
   "THE WHOLE DAY, AT A GLANCE": "TOATĂ ZIUA, DINTR-O PRIVIRE",
-  "A quick read on your guest list, seating, and estimated costs.": "Invitații, mesele și costurile estimate, pe scurt.",
+  "A quick read on your guest list, seating, and estimated costs.":
+    "Invitații, mesele și costurile estimate, pe scurt.",
   "Guests on list": "Invitați pe listă",
   "Across both sides": "Din ambele părți",
   "RSVP yes": "Au confirmat",
@@ -1025,7 +1090,8 @@ export const ro: Record<string, string> = {
   "{amount} per confirmed guest": "{amount} de invitat confirmat",
   "WHAT IS OWED": "CE MAI E DE PLĂTIT",
   Payments: "Plăți",
-  "Add payments and the next due date when editing a vendor.": "Trece plățile și următorul termen când editezi un furnizor.",
+  "Add payments and the next due date when editing a vendor.":
+    "Trece plățile și următorul termen când editezi un furnizor.",
   Item: "Element",
   "Next due": "Următorul termen",
   Cost: "Cost",
@@ -1070,13 +1136,15 @@ export const ro: Record<string, string> = {
   "{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.":
     "Odată cu invitatul se șterge și {name}. Tot ce ține de amândoi se șterge, și din istoric. Nu se poate reveni.",
   "Delete the guest this added?": "Ștergi invitatul adăugat aici?",
-  "Deleted guests are erased for good and can't be brought back": "Invitații șterși sunt șterși definitiv și nu mai pot fi recuperați",
+  "Deleted guests are erased for good and can't be brought back":
+    "Invitații șterși sunt șterși definitiv și nu mai pot fi recuperați",
   "Deleted {n} guest": "{n} invitat șters",
   "Deleted {n} guests": "{n} {de}invitați șterși",
   "(deleted guest)": "(invitat șters)",
   "Contact in the privacy notice": "Contactul din nota de confidențialitate",
   "Who is responsible for the app": "Cine răspunde de aplicație",
-  "The full name of a person, or a company. The notice has to name someone.": "Numele complet al unei persoane sau o firmă. Nota trebuie să numească pe cineva.",
+  "The full name of a person, or a company. The notice has to name someone.":
+    "Numele complet al unei persoane sau o firmă. Nota trebuie să numească pe cineva.",
   "Anyone can read both in the privacy notice. A wedding's admins also see the email when they need more storage.":
     "Oricine le poate citi pe amândouă în nota de confidențialitate. Administratorii unei nunți văd emailul și când au nevoie de mai mult spațiu.",
   "Save contact": "Salvează contactul",
@@ -1219,7 +1287,8 @@ export const ro: Record<string, string> = {
   "Guest is already another guest's plus-one": "Invitatul este deja însoțitorul altcuiva",
   "Pair the bride and groom before assigning a couple role": "Leagă întâi mireasa de mire",
   "Selected guest is already paired": "Invitatul ales are deja pereche",
-  "Table capacity cannot be less than its assigned guest count": "Capacitatea mesei nu poate fi mai mică decât numărul de invitați așezați",
+  "Table capacity cannot be less than its assigned guest count":
+    "Capacitatea mesei nu poate fi mai mică decât numărul de invitați așezați",
   "The bride and groom must remain paired": "Mirii trebuie să rămână împreună",
   "The bride and groom must remain paired with each other": "Mirii trebuie să rămână împreună",
   "The bride and groom roles cannot be changed after pairing": "Rolurile mirilor nu pot fi schimbate după legare",
@@ -1237,7 +1306,8 @@ export const ro: Record<string, string> = {
   "The bride and groom must be created as a pair": "Mirii se adaugă împreună",
   "Too many attempts from your network. Please wait a few minutes and try again.":
     "Prea multe încercări din rețeaua ta. Așteaptă câteva minute și încearcă din nou.",
-  "Too many failed attempts. Try again in {1} minutes.": "Prea multe încercări greșite. Încearcă din nou peste {1} minute.",
+  "Too many failed attempts. Try again in {1} minutes.":
+    "Prea multe încercări greșite. Încearcă din nou peste {1} minute.",
   "Guest not found": "Invitatul nu a fost găsit",
   "Plus-one guest not found": "Însoțitorul nu a fost găsit",
   "Table not found": "Masa nu a fost găsită",
@@ -1254,7 +1324,8 @@ export const ro: Record<string, string> = {
   "Nothing to change": "Nu e nimic de schimbat",
   "Each table may appear only once": "Fiecare masă poate apărea o singură dată",
   "The budget must be more than 0": "Bugetul trebuie să fie mai mare decât 0",
-  "Bride and groom guests must use the no-side value; other guests require a side": "Mirii nu aparțin niciunei părți; ceilalți invitați au nevoie de una",
+  "Bride and groom guests must use the no-side value; other guests require a side":
+    "Mirii nu aparțin niciunei părți; ceilalți invitați au nevoie de una",
   // ---- When a page can't be shown ---------------------------------------------
   "PAGE NOT FOUND": "PAGINA NU EXISTĂ",
   "This page doesn't exist": "Pagina aceasta nu există",
@@ -1262,7 +1333,8 @@ export const ro: Record<string, string> = {
   "To the home page": "Spre pagina principală",
   "SOMETHING WENT WRONG": "CEVA NU A MERS",
   "This page couldn't be shown": "Pagina nu a putut fi afișată",
-  "What is saved is safe. Try again; if it keeps happening, reload the page.": "Ce este salvat e în siguranță. Încearcă din nou, iar dacă se repetă, reîncarcă pagina.",
+  "What is saved is safe. Try again; if it keeps happening, reload the page.":
+    "Ce este salvat e în siguranță. Încearcă din nou, iar dacă se repetă, reîncarcă pagina.",
   "Must not be empty": "Câmpul nu poate fi gol",
   "Invalid email address": "Adresa de email nu este corectă",
   "Phone number contains unsupported characters": "Numărul de telefon conține caractere nepermise",
@@ -1280,9 +1352,12 @@ export const ro: Record<string, string> = {
   "The wedding party table is always table {1}": "Masa mirilor e mereu masa {1}",
   "A table number is from 1 to {1}": "Numărul mesei e între 1 și {1}",
   "Table number": "Numărul mesei",
-  "Leave empty for the next free number. Table 1 is the wedding party table.": "Lasă gol pentru următorul număr liber. Masa 1 e masa mirilor.",
-  "The wedding party table needs at least {1} seats for the couple and godparents": "Masa mirilor are nevoie de cel puțin {1} locuri pentru miri și nași",
-  "The couple and godparents sit at the wedding party table, so it stays one": "Mirii și nașii stau la masa mirilor, așa că rămâne masa mirilor",
+  "Leave empty for the next free number. Table 1 is the wedding party table.":
+    "Lasă gol pentru următorul număr liber. Masa 1 e masa mirilor.",
+  "The wedding party table needs at least {1} seats for the couple and godparents":
+    "Masa mirilor are nevoie de cel puțin {1} locuri pentru miri și nași",
+  "The couple and godparents sit at the wedding party table, so it stays one":
+    "Mirii și nașii stau la masa mirilor, așa că rămâne masa mirilor",
   "This change conflicts with an existing record": "Modificarea intră în conflict cu o înregistrare existentă",
   "A referenced record does not exist": "O înregistrare legată nu există",
   "Internal server error": "Eroare de server",
@@ -1434,7 +1509,8 @@ export const ro: Record<string, string> = {
   // ---- Budget PDF export ------------------------------------------------------
   "Export PDF": "Exportă PDF",
   "Could not create the PDF. Please try again.": "PDF-ul nu a putut fi creat. Încercați din nou.",
-  "Amounts in {currency}, with the {other} equivalent next to or under each one.": "Sume în {currency}, cu echivalentul în {other} alături sau dedesubt.",
+  "Amounts in {currency}, with the {other} equivalent next to or under each one.":
+    "Sume în {currency}, cu echivalentul în {other} alături sau dedesubt.",
   "Typed in RON, which is {amount} at today's rate.": "Se trece în RON, adică {amount} la cursul de azi.",
   "Wedding budget": "Bugetul nunții",
   "Generated on {date}": "Generat pe {date}",
@@ -1453,7 +1529,8 @@ export const ro: Record<string, string> = {
   "Compare venues": "Compară locațiile",
   "Only one venue of each type is in the total: the one picked here or on the Event page, which is also the one guests see on their RSVP links.":
     "În total intră o singură locație de fiecare fel: cea aleasă aici sau pe pagina Evenimentul, pe care o văd și invitații în linkurile lor de confirmare.",
-  "None is picked yet, so the first one added counts for now.": "Nu e aleasă niciuna încă, așa că deocamdată intră în total prima adăugată.",
+  "None is picked yet, so the first one added counts for now.":
+    "Nu e aleasă niciuna încă, așa că deocamdată intră în total prima adăugată.",
   "Its cost": "Costul ei",
   "Wedding total with it": "Totalul nunții cu ea",
   "In the total": "Inclusă în total",
@@ -1463,7 +1540,7 @@ export const ro: Record<string, string> = {
   "Not known yet": "Nu se știe încă",
   "{amount} more": "{amount} în plus",
   "{amount} less": "{amount} în minus",
-  "Pick": "Alege",
+  Pick: "Alege",
   "Pick {name}": "Alege {name}",
   "{name} is now in the total.": "{name} e acum inclusă în total.",
   "No venues yet.": "Nicio locație încă.",
@@ -1530,8 +1607,10 @@ export const ro: Record<string, string> = {
   "+{n} children": "+{n} {de}copii",
   "{n} seat assigned at tables": "{n} loc ocupat la mese",
   "{n} seats assigned at tables": "{n} {de}locuri ocupate la mese",
-  "{n} child comes with them and is counted at the menu their parents chose (no drinks).": "{n} copil vine cu ei și se socotește la meniul ales de părinți (fără băuturi).",
-  "{n} children come with them and are counted at the menus their parents chose (no drinks).": "{n} {de}copii vin cu ei și se socotesc la meniurile alese de părinți (fără băuturi).",
+  "{n} child comes with them and is counted at the menu their parents chose (no drinks).":
+    "{n} copil vine cu ei și se socotește la meniul ales de părinți (fără băuturi).",
+  "{n} children come with them and are counted at the menus their parents chose (no drinks).":
+    "{n} {de}copii vin cu ei și se socotesc la meniurile alese de părinți (fără băuturi).",
   "One child less": "Un copil mai puțin",
   "One child more": "Încă un copil",
   "Child {n}": "Copilul {n}",
@@ -1555,7 +1634,8 @@ export const ro: Record<string, string> = {
   "vegetarian menu": "meniu vegetarian",
   "That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first.":
     "Numărul de copii ar ajunge la {1}, iar un invitat și însoțitorul lui pot veni împreună cu cel mult {2}. Numărul trebuie micșorat mai întâi.",
-  "At most {max} children for the two of them, and {name} already brings {n}.": "Cel mult {max} copii pentru amândoi, iar la {name} sunt deja trecuți {n}.",
+  "At most {max} children for the two of them, and {name} already brings {n}.":
+    "Cel mult {max} copii pentru amândoi, iar la {name} sunt deja trecuți {n}.",
   "Give one menu for each child": "Alegeți câte un meniu pentru fiecare copil",
   "Children coming": "Copii care vin",
   "Named on the RSVP link": "Adăugat prin link",
@@ -1564,7 +1644,8 @@ export const ro: Record<string, string> = {
   "Yes, I'm bringing someone": "Da, vin cu cineva",
   "No, I'm coming alone": "Nu, vin singur(ă)",
   "Their full name (first and last name)": "Numele complet (prenume și nume)",
-  "Please write the plus-one's full name (first and last name)": "Vă rugăm să scrieți numele complet al însoțitorului (prenume și nume)",
+  "Please write the plus-one's full name (first and last name)":
+    "Vă rugăm să scrieți numele complet al însoțitorului (prenume și nume)",
   "Their menu": "Meniul însoțitorului",
   // Two people on one link: each answers for themselves.
   "Who is coming?": "Cine vine?",
@@ -1587,7 +1668,8 @@ export const ro: Record<string, string> = {
   "Empty: children are counted at the standard menu price": "Gol: copiii se socotesc la prețul meniului standard",
   "Empty: counted at the standard menu price": "Gol: se socotește la prețul meniului standard",
   "Children's vegetarian menu price": "Preț meniu vegetarian copii",
-  "Empty: children who eat vegetarian are counted at the vegetarian menu price": "Gol: copiii cu meniu vegetarian se socotesc la prețul meniului vegetarian",
+  "Empty: children who eat vegetarian are counted at the vegetarian menu price":
+    "Gol: copiii cu meniu vegetarian se socotesc la prețul meniului vegetarian",
   "Children's vegetarian menus": "Meniuri vegetariene copii",
   "With or without children": "Cu sau fără copii",
   "Bringing children": "Vin cu copii",
@@ -1606,7 +1688,8 @@ export const ro: Record<string, string> = {
   "The gift of the couple ({name} included).": "Darul cuplului (inclusiv {name}).",
   "{name}'s gift will be added to this one when you save.": "Darul lui {name} se adaugă la acesta când salvați.",
   "The bride and groom don't give gifts": "Mirii nu dau daruri",
-  "A couple's gift is recorded on the guest who brings the plus-one": "Darul unui cuplu se trece la invitatul care vine cu însoțitorul",
+  "A couple's gift is recorded on the guest who brings the plus-one":
+    "Darul unui cuplu se trece la invitatul care vine cu însoțitorul",
   "Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.":
     "Nu apar pe lista de invitați, dar fiecare ocupă un loc la masa acestui invitat. Apar pe linkul lor de confirmare, unde le pot schimba.",
 
@@ -1643,7 +1726,8 @@ export const ro: Record<string, string> = {
   "Wishes, a question, anything you'd like us to know": "Urări, o întrebare, orice vreți să ne spuneți",
   "Your message": "Mesajul vostru",
   "Their message": "Mesajul invitatului",
-  "Left with their RSVP answer. Only they can change it, on their link.": "Lăsat odată cu răspunsul la invitație. Doar invitatul îl poate schimba, din linkul său.",
+  "Left with their RSVP answer. Only they can change it, on their link.":
+    "Lăsat odată cu răspunsul la invitație. Doar invitatul îl poate schimba, din linkul său.",
   "left a message": "a lăsat un mesaj",
   "removed their message": "și-a șters mesajul",
   // View-only account (the godparents')
@@ -1687,7 +1771,8 @@ export const ro: Record<string, string> = {
   "Such as the shop's page. It opens from the list.": "De exemplu pagina magazinului. Se deschide din listă.",
   "Open link": "Deschide linkul",
   "The link must start with http:// or https://": "Linkul trebuie să înceapă cu http:// sau https://",
-  'Fill in the details of an expense in the "Other" category': "Completează detaliile unei cheltuieli din categoria „Altele”",
+  'Fill in the details of an expense in the "Other" category':
+    "Completează detaliile unei cheltuieli din categoria „Altele”",
   Candles: "Lumânări",
   "Linens & textiles": "Textile și fețe de masă",
   "Arches & backdrops": "Arcade și panouri foto",
@@ -1708,7 +1793,8 @@ export const ro: Record<string, string> = {
   Accessories: "Accesorii",
   Jewelry: "Bijuterii",
   Alterations: "Croitorie și ajustări",
-  "Optional, such as the shop, model or colour. Leave empty if the category says it all.": "Opțional, de exemplu magazinul, modelul sau culoarea. Lasă gol dacă ajunge categoria.",
+  "Optional, such as the shop, model or colour. Leave empty if the category says it all.":
+    "Opțional, de exemplu magazinul, modelul sau culoarea. Lasă gol dacă ajunge categoria.",
 
   // ---- Room plan -----------------------------------------------------------------
   "Show tables as": "Arată mesele ca",
@@ -1738,7 +1824,8 @@ export const ro: Record<string, string> = {
   Zoom: "Mărire",
   "Zoom out": "Micșorează",
   "Zoom in": "Mărește",
-  "The room must be between 3 and 200 metres on each side.": "Sala trebuie să aibă între 3 și 200 de metri pe fiecare latură.",
+  "The room must be between 3 and 200 metres on each side.":
+    "Sala trebuie să aibă între 3 și 200 de metri pe fiecare latură.",
   "Width (m)": "Lățime (m)",
   "Length (m)": "Lungime (m)",
   Save: "Salvează",
@@ -1790,7 +1877,8 @@ export const ro: Record<string, string> = {
   "Drag a table with your finger to move it. Tap a table to see who sits there; to seat someone, tap them under Not seated first, then tap a table here.":
     "Trage o masă cu degetul ca s-o muți. Atinge o masă ca să vezi cine stă la ea; ca să așezi pe cineva, atinge-l întâi la Fără masă, apoi atinge o masă aici.",
   "Tap a table on the plan to seat them.": "Atinge o masă pe plan ca să-i așezi.",
-  "Filled chairs are taken seats. Table numbers match the table cards on the next pages.": "Scaunele pline sunt locuri ocupate. Numerele meselor sunt cele de pe fișele meselor din paginile următoare.",
+  "Filled chairs are taken seats. Table numbers match the table cards on the next pages.":
+    "Scaunele pline sunt locuri ocupate. Numerele meselor sunt cele de pe fișele meselor din paginile următoare.",
   "Sizes go from 0.1 m up to the room's size ({max} m).": "Dimensiunile pot fi între 0,1 m și mărimea sălii ({max} m).",
   "Select a table to see who sits there.": "Alege o masă ca să vezi cine stă la ea.",
   // Receipts and photos of expenses
@@ -1807,26 +1895,34 @@ export const ro: Record<string, string> = {
   "Uploading… {n}%": "Se încarcă… {n}%",
   "Preparing…": "Se pregătește…",
   "No files yet": "Încă nu sunt fișiere",
-  "Contracts, offers and invoices: photos, PDF or Word, up to 8 MB each.": "Contracte, oferte și facturi: poze, PDF sau Word, cel mult 8 MB fiecare.",
-  "Saved, but these files could not be added: {names}. Open it again to add them.": "S-a salvat, dar aceste fișiere nu au putut fi adăugate: {names}. Deschide din nou ca să le adaugi.",
+  "Contracts, offers and invoices: photos, PDF or Word, up to 8 MB each.":
+    "Contracte, oferte și facturi: poze, PDF sau Word, cel mult 8 MB fiecare.",
+  "Saved, but these files could not be added: {names}. Open it again to add them.":
+    "S-a salvat, dar aceste fișiere nu au putut fi adăugate: {names}. Deschide din nou ca să le adaugi.",
   "Could not load the files.": "Fișierele nu au putut fi încărcate.",
   "The file could not be added.": "Fișierul nu a putut fi adăugat.",
   "The file could not be changed.": "Fișierul nu a putut fi modificat.",
-  "This photo could not be opened. Try saving it as JPEG first.": "Poza nu a putut fi deschisă. Încearcă s-o salvezi întâi ca JPEG.",
+  "This photo could not be opened. Try saving it as JPEG first.":
+    "Poza nu a putut fi deschisă. Încearcă s-o salvezi întâi ca JPEG.",
   "Only photos, PDF and Word documents can be added.": "Se pot adăuga doar poze, PDF și documente Word.",
-  "The upload was interrupted. Check your connection and try again.": "Încărcarea s-a întrerupt. Verifică conexiunea și încearcă din nou.",
+  "The upload was interrupted. Check your connection and try again.":
+    "Încărcarea s-a întrerupt. Verifică conexiunea și încearcă din nou.",
   "The file is empty": "Fișierul este gol",
   "The file is larger than 8 MB": "Fișierul are peste 8 MB",
   "The file did not arrive. Try again.": "Fișierul nu a ajuns. Încearcă din nou.",
-  "This isn't a photo, PDF or Word document the app can keep": "Acesta nu este o poză, un PDF sau un document Word pe care aplicația îl poate păstra",
-  "The storage for receipts is full. Remove files you no longer need, then try again.": "Spațiul pentru chitanțe este plin. Șterge fișierele de care nu mai ai nevoie, apoi încearcă din nou.",
+  "This isn't a photo, PDF or Word document the app can keep":
+    "Acesta nu este o poză, un PDF sau un document Word pe care aplicația îl poate păstra",
+  "The storage for receipts is full. Remove files you no longer need, then try again.":
+    "Spațiul pentru chitanțe este plin. Șterge fișierele de care nu mai ai nevoie, apoi încearcă din nou.",
   "File storage is not connected": "Spațiul pentru fișiere nu este conectat",
   "File not found": "Fișierul nu a fost găsit",
   "Payment not found": "Plata nu a fost găsită",
   "This account can't see receipts": "Acest cont nu poate vedea chitanțele",
   "This account can't add or remove receipts": "Acest cont nu poate adăuga sau șterge chitanțe",
-  "This file was deleted for good and can't be brought back": "Fișierul a fost șters definitiv și nu mai poate fi recuperat",
-  "What this file belonged to was deleted. Bring that back first.": "Cheltuiala sau plata acestui fișier a fost ștearsă. Adu-o întâi pe aceea înapoi.",
+  "This file was deleted for good and can't be brought back":
+    "Fișierul a fost șters definitiv și nu mai poate fi recuperat",
+  "What this file belonged to was deleted. Bring that back first.":
+    "Cheltuiala sau plata acestui fișier a fost ștearsă. Adu-o întâi pe aceea înapoi.",
   'Added file "{name}" to {what}': "Fișier adăugat: „{name}” la {what}",
   'Removed file "{name}" from {what}': "Fișier șters: „{name}” de la {what}",
   'Permanently deleted file "{name}" from {what}': "Fișier șters definitiv: „{name}” de la {what}",
@@ -1834,41 +1930,36 @@ export const ro: Record<string, string> = {
   "Delete permanently": "Șterge definitiv",
   "Deleted permanently": "Șters definitiv",
   Irreversible: "Ireversibil",
-  "You can bring it back from the history for 30 days, or less if the storage fills up.": "Îl poți aduce înapoi din istoric timp de 30 de zile, sau mai puțin dacă se umple spațiul.",
-  "It is deleted from the storage too. This is irreversible: nobody can bring it back.": "Se șterge și din spațiul de stocare. Acțiunea este ireversibilă: nimeni nu îl mai poate aduce înapoi.",
-  "The file could not be deleted from the storage. Try again.": "Fișierul nu a putut fi șters din spațiul de stocare. Încearcă din nou.",
+  "You can bring it back from the history for 30 days, or less if the storage fills up.":
+    "Îl poți aduce înapoi din istoric timp de 30 de zile, sau mai puțin dacă se umple spațiul.",
+  "It is deleted from the storage too. This is irreversible: nobody can bring it back.":
+    "Se șterge și din spațiul de stocare. Acțiunea este ireversibilă: nimeni nu îl mai poate aduce înapoi.",
+  "The file could not be deleted from the storage. Try again.":
+    "Fișierul nu a putut fi șters din spațiul de stocare. Încearcă din nou.",
 
   // Privacy notice (AGENTS.md, "Privacy notice": Andrei approves every change)
-  "Your data and privacy (GDPR)":
-    "Datele tale și confidențialitatea (GDPR)",
-  "YOUR DATA":
-    "DATELE TALE",
-  "Data and privacy":
-    "Confidențialitatea datelor",
+  "Your data and privacy (GDPR)": "Datele tale și confidențialitatea (GDPR)",
+  "YOUR DATA": "DATELE TALE",
+  "Data and privacy": "Confidențialitatea datelor",
   "What Gather knows about you, what it is used for and what you can ask for, under the General Data Protection Regulation (GDPR).":
     "Ce știe Gather despre tine, la ce folosește și ce poți cere, conform Regulamentului general privind protecția datelor (GDPR).",
-  "In short":
-    "Pe scurt",
+  "In short": "Pe scurt",
   "Gather is an app for planning weddings. It uses your data only for that, and to keep the app safe and working.":
     "Gather este o aplicație pentru organizarea nunților. Îți folosește datele doar pentru asta și pentru ca aplicația să fie sigură și să funcționeze.",
-  "Your data is never sold and never used for advertising.":
-    "Datele tale nu se vând și nu se folosesc pentru reclame.",
+  "Your data is never sold and never used for advertising.": "Datele tale nu se vând și nu se folosesc pentru reclame.",
   "You can ask to see your data, correct it or have it deleted.":
     "Poți cere să îți vezi datele, să fie corectate sau șterse.",
-  "Who is responsible":
-    "Cine răspunde de date",
+  "Who is responsible": "Cine răspunde de date",
   "Gather is run by {name}, who is responsible for the accounts and for how the app works.":
     "Gather este administrată de {name}, care răspunde de conturi și de felul în care funcționează aplicația.",
   "Whoever runs this app is responsible for the accounts and for how the app works.":
     "Administratorul aplicației răspunde de conturi și de felul în care funcționează aplicația.",
-  "Write to them at:":
-    "Adresa de contact:",
+  "Write to them at:": "Adresa de contact:",
   "If you don't know how to reach them, ask the couple who invited you.":
     "Dacă nu știi cum să dai de administrator, întreabă mirii care te-au invitat.",
   "The couple, and the people who plan the wedding with them, decide which guests and suppliers they write down and what they do with that data. Gather keeps it for them. If you are a guest, it is quickest to ask the couple.":
     "Mirii și cei care organizează nunta împreună cu ei hotărăsc ce invitați și furnizori trec în aplicație și ce fac cu aceste date. Gather le păstrează pentru ei. Dacă ești invitat, cel mai rapid este să îi întrebi pe miri.",
-  "If you have an account":
-    "Dacă ai cont",
+  "If you have an account": "Dacă ai cont",
   "Your username, your email, and your password in a form nobody can read.":
     "Numele de utilizator, emailul și parola, într-o formă pe care nu o poate citi nimeni.",
   "If you use Google to sign in: your Google account's email and its number at Google. Gather asks Google for nothing else.":
@@ -1879,8 +1970,7 @@ export const ro: Record<string, string> = {
     "Ce modifici într-o nuntă: istoricul le arată membrilor ei cine, ce și când a schimbat.",
   "The username, the email and a password or a Google account are needed to give you an account; without them you can't have one. The legal basis is the agreement to give you the service you asked for (GDPR, article 6(1)(b)).":
     "Numele de utilizator, emailul și o parolă sau un cont Google sunt necesare ca să ai cont; fără ele nu se poate crea. Temeiul legal este contractul prin care primești serviciul cerut (GDPR, articolul 6 alineatul (1) litera (b)).",
-  "If you are a guest":
-    "Dacă ești invitat",
+  "If you are a guest": "Dacă ești invitat",
   "The couple writes down your name and, if they want, your phone number, your side of the family, your table, the places you are invited to, a gift and notes. If you answer through your invitation link, Gather also keeps:":
     "Mirii îți trec numele și, dacă vor, numărul de telefon, din partea cui vii, masa, locurile la care ești invitat, darul și notițe. Dacă răspunzi prin linkul invitației, Gather mai păstrează:",
   "whether you come, and to which places, the religious ceremony included;":
@@ -1889,18 +1979,15 @@ export const ro: Record<string, string> = {
     "meniul tău, precum și numele și meniul persoanei care vine cu tine;",
   "how many children come with you and their menus, without their names;":
     "câți copii vin cu tine și meniurile lor, fără nume;",
-  "your message to the couple, and when you answered.":
-    "mesajul tău pentru miri și momentul în care ai răspuns.",
+  "your message to the couple, and when you answered.": "mesajul tău pentru miri și momentul în care ai răspuns.",
   "You don't have to use the link: you can tell the couple your answer directly. If you name someone who comes with you, please let them know. Write about health, such as an allergy, only if you want the couple to know it.":
     "Nu ești obligat să folosești linkul: le poți spune mirilor direct răspunsul. Dacă treci numele cuiva care vine cu tine, te rugăm să îi spui. Scrie despre sănătate, de exemplu o alergie, doar dacă vrei ca mirii să știe.",
   "The legal basis is the legitimate interest of the couple in organising their wedding and knowing who comes (GDPR, article 6(1)(f)).":
     "Temeiul legal este interesul legitim al mirilor de a-și organiza nunta și de a ști cine vine (GDPR, articolul 6 alineatul (1) litera (f)).",
-  "If you are a supplier":
-    "Dacă ești furnizor",
+  "If you are a supplier": "Dacă ești furnizor",
   "The couple can keep the contact details, prices, payments, receipts and photos of the places and suppliers they work with, for the same legitimate interest.":
     "Mirii pot păstra datele de contact, prețurile, plățile, bonurile și pozele legate de locațiile și furnizorii cu care lucrează, pentru același interes legitim.",
-  "To keep the app safe and working":
-    "Pentru ca aplicația să fie sigură și să funcționeze",
+  "To keep the app safe and working": "Pentru ca aplicația să fie sigură și să funcționeze",
   "Your network (IP) address, when a sign-in or a link fails or when you make an account or change its email or username, so that nobody can keep guessing passwords and links. It is deleted once it is more than a day old, the next time such an attempt is recorded.":
     "Adresa ta de rețea (IP), când o conectare sau un link nu merge ori când creezi un cont sau îi schimbi emailul sau numele de utilizator, ca nimeni să nu poată ghici la nesfârșit parole și linkuri. Se șterge după ce trece o zi, la următoarea încercare de acest fel înregistrată.",
   "Visits and page speed: the page, the country or city, the browser and the type of device, without cookies. The code in invitation links is taken out.":
@@ -1909,28 +1996,24 @@ export const ro: Record<string, string> = {
     "Erorile, viteza paginilor și durata cererilor: tipul paginii, browserul, sistemul de operare, tipul de dispozitiv, ora, numărul nunții și un număr aleatoriu al vizitei, uitat când pagina se închide sau se reîncarcă. Numele, emailurile, numerele de telefon și codurile din linkuri sunt scoase.",
   "The legal basis is the legitimate interest in a safe app that works well (GDPR, article 6(1)(f)).":
     "Temeiul legal este interesul legitim de a avea o aplicație sigură, care funcționează bine (GDPR, articolul 6 alineatul (1) litera (f)).",
-  "Who can see the data":
-    "Cine poate vedea datele",
+  "Who can see the data": "Cine poate vedea datele",
   "The members of a wedding see its plan, its guests included. Receipts are seen only by those the couple allows. Members can download lists and give a supplier what it needs, such as the number of menus.":
     "Membrii unei nunți îi văd planul, inclusiv invitații. Bonurile le văd doar cei cărora mirii le permit. Membrii pot descărca liste și pot da unui furnizor ce îi trebuie, de exemplu numărul de meniuri.",
   "Whoever runs the app can open any wedding and account, for example to help or to fix a problem. Nobody can read passwords.":
     "Administratorul aplicației poate deschide orice nuntă și orice cont, de exemplu ca să ajute sau să rezolve o problemă. Parolele nu le poate citi nimeni.",
   "Whoever has an invitation link sees the names and answers on that invitation, the couple's names, and what the couple wrote for their guests, so don't pass yours on.":
     "Oricine are un link de invitație vede numele și răspunsurile de pe acea invitație, numele mirilor și ce au scris mirii pentru invitați, așa că nu îl da mai departe pe al tău.",
-  "These companies process data for the app:":
-    "Aceste companii prelucrează date pentru aplicație:",
+  "These companies process data for the app:": "Aceste companii prelucrează date pentru aplicație:",
   "Vercel: runs the app, keeps receipts and photos, and measures visits and page speed;":
     "Vercel: găzduiește aplicația, păstrează bonurile și pozele și măsoară vizitele și viteza paginilor;",
-  "Neon: keeps the database, in Frankfurt, Germany;":
-    "Neon: păstrează baza de date, în Frankfurt, Germania;",
+  "Neon: keeps the database, in Frankfurt, Germany;": "Neon: păstrează baza de date, în Frankfurt, Germania;",
   "Grafana Labs: receives the errors and the speed measurements, in the United States.":
     "Grafana Labs: primește erorile și măsurătorile de viteză, în Statele Unite.",
   "If you sign in with Google, Google learns that you use Gather and handles that under its own privacy policy.":
     "Dacă te conectezi cu Google, Google află că folosești Gather și tratează această informație după propria politică de confidențialitate.",
   "These are American companies, so some data can reach the United States. It is then protected by the EU-U.S. Data Privacy Framework or by the European Commission's standard contractual clauses.":
     "Sunt companii americane, așa că unele date pot ajunge în Statele Unite. Acolo sunt protejate prin Cadrul UE-SUA privind confidențialitatea datelor sau prin clauzele contractuale standard ale Comisiei Europene.",
-  "How long it is kept":
-    "Cât timp se păstrează",
+  "How long it is kept": "Cât timp se păstrează",
   "An account: until you delete it in Settings, or until whoever runs the app deletes it. Your username stays in the history of the weddings you worked on.":
     "Un cont: până îl ștergi din Setări sau până îl șterge cel care administrează aplicația. Numele de utilizator rămâne în istoricul nunților la care ai lucrat.",
   "A wedding, with its guests, suppliers and receipts: until its owner deletes it, by itself or together with their account, or until whoever runs the app deletes it.":
@@ -1943,10 +2026,8 @@ export const ro: Record<string, string> = {
     "Un bon sau o poză ștearsă: cel puțin 30 de zile, sau mai puțin dacă se umple spațiul, dacă nu este ștearsă definitiv. Dispare la următorul fișier adăugat după acest termen.",
   "Errors and speed measurements at Grafana Labs: 14 days.":
     "Erorile și măsurătorile de viteză de la Grafana Labs: 14 zile.",
-  "Backup copies can hold deleted data for a while longer.":
-    "Copiile de rezervă pot conține date șterse încă o vreme.",
-  "What is kept in your browser":
-    "Ce se păstrează în browserul tău",
+  "Backup copies can hold deleted data for a while longer.": "Copiile de rezervă pot conține date șterse încă o vreme.",
+  "What is kept in your browser": "Ce se păstrează în browserul tău",
   "Only what the app needs or what you chose, so there is nothing to accept or refuse:":
     "Doar ce îi trebuie aplicației sau ce ai ales tu, așa că nu ai nimic de acceptat sau de refuzat:",
   "the cookie that keeps you signed in, for 30 days (gather_session);":
@@ -1959,155 +2040,114 @@ export const ro: Record<string, string> = {
     "cum ai văzut ultima dată mesele, până ștergi datele din browser (gather.tablesView), și invitația pe care o accepți, până închizi fila (gather.joining).",
   "once you have signed in, a small program that says so when there is no internet, until you clear the browser's data. It keeps nothing about you or the wedding.":
     "după ce te conectezi, un mic program care te anunță când nu e internet, până ștergi datele din browser. Nu păstrează nimic despre tine sau despre nuntă.",
-  "What you can ask for":
-    "Ce poți cere",
-  "You have the right to:":
-    "Ai dreptul:",
+  "What you can ask for": "Ce poți cere",
+  "You have the right to:": "Ai dreptul:",
   "see your data and get a copy of it, also in a form you can take to another service;":
     "să îți vezi datele și să primești o copie a lor, inclusiv într-o formă pe care o poți duce la alt serviciu;",
-  "have it corrected or deleted;":
-    "să ceri corectarea sau ștergerea lor;",
-  "limit how it is used, or object to it;":
-    "să ceri restricționarea folosirii lor sau să te opui ei;",
-  "complain to the authority.":
-    "să depui o plângere la autoritate.",
+  "have it corrected or deleted;": "să ceri corectarea sau ștergerea lor;",
+  "limit how it is used, or object to it;": "să ceri restricționarea folosirii lor sau să te opui ei;",
+  "complain to the authority.": "să depui o plângere la autoritate.",
   "Write to the address above, or to the couple if you are a guest. You get an answer within a month.":
     "Scrie la adresa de mai sus sau mirilor, dacă ești invitat. Primești un răspuns în cel mult o lună.",
   "Ask whoever runs the app, or the couple if you are a guest. You get an answer within a month.":
     "Întreabă administratorul aplicației sau pe miri, dacă ești invitat. Primești un răspuns în cel mult o lună.",
   "In Romania the authority is the National Supervisory Authority for Personal Data Processing (ANSPDCP), B-dul G-ral. Gheorghe Magheru 28-30, Bucharest:":
     "În România, autoritatea este Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP), B-dul G-ral. Gheorghe Magheru 28-30, București:",
-  "Gather makes no decisions about you by automated means.":
-    "Gather nu ia decizii automate despre tine.",
-  "Last changed on {date}.":
-    "Modificată ultima dată pe {date}.",
+  "Gather makes no decisions about you by automated means.": "Gather nu ia decizii automate despre tine.",
+  "Last changed on {date}.": "Modificată ultima dată pe {date}.",
 
   // The home page and the demo
   "This is a demo with an invented wedding. Change anything: nothing is saved, and it starts over when you reload the page.":
     "Acesta e un demo cu o nuntă inventată. Poți schimba orice: nimic nu se salvează, iar la reîncărcarea paginii totul o ia de la capăt.",
-  "Make an account":
-    "Creează un cont",
-  "Leave the demo":
-    "Ieși din demo",
-  "Church, City Hall, restaurant":
-    "Biserică, primărie, restaurant",
+  "Make an account": "Creează un cont",
+  "Leave the demo": "Ieși din demo",
+  "Church, City Hall, restaurant": "Biserică, primărie, restaurant",
   "Each place has its own date, time and guests. Everyone sees on their invitation only where they are invited.":
     "Fiecare loc are data, ora și invitații lui. Fiecare vede pe invitație doar unde este invitat.",
-  "Children and plus-ones":
-    "Copii și însoțitori",
+  "Children and plus-ones": "Copii și însoțitori",
   "Your guests say how many children come, what they eat, and who they bring.":
     "Invitații spun câți copii vin, ce mănâncă și cu cine vin.",
   "Venues, attire, decor, music, photo and video: prices, contact details, payments and the next due date.":
     "Locații, ținute, decor, muzică, foto și video: prețuri, date de contact, plăți și următoarea scadență.",
-  "RON and EUR":
-    "Lei și euro",
+  "RON and EUR": "Lei și euro",
   "Write each price in the currency you owe it in and see everything in either, at the National Bank of Romania's rate.":
     "Scrii fiecare preț în moneda în care îl plătești și vezi totul în lei sau în euro, la cursul BNR.",
-  "Receipts":
-    "Chitanțe",
+  Receipts: "Chitanțe",
   "Keep the photo or the PDF of a receipt next to the payment it is for.":
     "Păstrezi poza sau PDF-ul chitanței lângă plata pe care o dovedește.",
-  "PDFs to print or send":
-    "PDF-uri de tipărit sau de trimis",
+  "PDFs to print or send": "PDF-uri de tipărit sau de trimis",
   "The guest list, the seating with the room plan, and the budget.":
     "Lista de invitați, așezarea la mese cu planul sălii și bugetul.",
-  "Together, each with their own account":
-    "Împreună, fiecare cu contul lui",
+  "Together, each with their own account": "Împreună, fiecare cu contul lui",
   "Invite your partner, your parents or your godparents with a link. You choose who can change things and who only looks.":
     "Îți inviți partenerul, părinții sau nașii printr-un link. Tu alegi cine poate modifica și cine doar se uită.",
-  "See who changed what, and take a change back.":
-    "Vezi cine ce a schimbat și poți anula o modificare.",
-  "The look you like":
-    "Aspectul care vă place",
+  "See who changed what, and take a change back.": "Vezi cine ce a schimbat și poți anula o modificare.",
+  "The look you like": "Aspectul care vă place",
   "Four sets of colours, vines, flowers or plain pages, calligraphic letters, light or dark.":
     "Patru palete de culori, viță, flori sau pagini simple, scris caligrafic, temă deschisă sau închisă.",
-  "Do guests need an account?":
-    "Au nevoie invitații de cont?",
+  "Do guests need an account?": "Au nevoie invitații de cont?",
   "No. Each guest gets a link from you, opens the invitation and answers there.":
     "Nu. Fiecare invitat primește de la tine un link, deschide invitația și răspunde acolo.",
-  "Does it work on a phone?":
-    "Merge pe telefon?",
+  "Does it work on a phone?": "Merge pe telefon?",
   "Yes. Gather opens in the browser, on a phone, a tablet or a computer, with nothing to install.":
     "Da. Gather se deschide în browser, pe telefon, tabletă sau calculator, fără să instalezi nimic.",
-  "What happens to what I change in the demo?":
-    "Ce se întâmplă cu ce schimb în demo?",
+  "What happens to what I change in the demo?": "Ce se întâmplă cu ce schimb în demo?",
   "It stays in the open page and disappears when you reload or close it. The demo's wedding is invented, and every visitor gets a fresh one.":
     "Rămâne doar în pagina deschisă și dispare când o reîncarci sau o închizi. Nunta din demo e inventată și fiecare vizitator o primește de la zero.",
-  "Who sees our data?":
-    "Cine ne vede datele?",
+  "Who sees our data?": "Cine ne vede datele?",
   "Only the people you invite to your wedding, and whoever runs the app when something needs fixing. Each guest sees just their own invitation.":
     "Doar oamenii pe care îi inviți să planifice nunta cu tine și administratorul aplicației, când e ceva de reparat. Fiecare invitat își vede doar propria invitație.",
-  "Try the demo":
-    "Încearcă demo-ul",
+  "Try the demo": "Încearcă demo-ul",
   "Plan your wedding in one place, from the guest list to the last table":
     "Toată nunta la un loc, de la primul invitat la ultima masă",
   "Gather keeps your guests, invitations, tables, vendors and costs together. Your guests answer online, and you always know who is coming, where they sit and what is left to pay.":
     "Gather ține la un loc invitații, mesele, furnizorii și cheltuielile. Invitații răspund online, iar tu știi mereu cine vine, unde stă și ce mai ai de plătit.",
   "The demo needs no account: it is the whole app, with an invented wedding.":
     "Demo-ul nu cere cont: e aplicația întreagă, cu o nuntă inventată.",
-  "An invitation your guests will want to open":
-    "O invitație pe care o deschizi cu drag",
+  "An invitation your guests will want to open": "O invitație pe care o deschizi cu drag",
   "Pick a drawing, write your names and a few words, and send each guest their link. They watch the invitation, then say whether they come, with whom and what they eat. Tap one to open it as a guest would; nothing you answer here is sent.":
     "Alegi un desen, scrii numele voastre și câteva cuvinte, apoi trimiți fiecărui invitat linkul lui. Invitatul vede invitația, apoi spune dacă vine, cu cine și ce mănâncă. Atinge una ca să o deschizi ca un invitat; răspunsurile de aici nu se trimit nicăieri.",
   "Light or dark": "Luminos sau întunecat",
   "Pick what you like: this page and the pictures below change at once, and the demo opens the same way.":
     "Alege ce îți place: pagina și imaginile de mai jos se schimbă pe loc, iar demo-ul se deschide la fel.",
-  "Walk through a wedding that is already planned":
-    "Vezi o nuntă aproape gata",
+  "Walk through a wedding that is already planned": "Vezi o nuntă aproape gata",
   "Ana and Mihai don't exist, but their wedding is almost ready. Open any screen and change what you like.":
     "Ana și Mihai nu există, dar nunta lor e aproape gata. Deschide orice ecran și schimbă ce vrei.",
-  "The guest list fills itself in":
-    "Lista de invitați se completează singură",
-  "Open the guest list":
-    "Deschide lista de invitați",
+  "The guest list fills itself in": "Lista de invitați se completează singură",
+  "Open the guest list": "Deschide lista de invitați",
   "The guest list, with each guest's answer, menu and table":
     "Lista de invitați, cu răspunsul, meniul și masa fiecăruia",
   "Answers arrive in the list as your guests send them: who comes, the menu, the children and the plus-one. Look for a name, filter by answer or side, and see at once who hasn't replied.":
     "Răspunsurile apar în listă pe măsură ce invitații le trimit: cine vine, ce meniu vrea, copiii și însoțitorul. Cauți un nume, filtrezi după răspuns sau după partea mirelui și a miresei și vezi imediat cine nu a răspuns.",
-  "Everyone gets a seat":
-    "Fiecare are un loc la masă",
-  "Seat a few guests":
-    "Așază câțiva invitați",
+  "Everyone gets a seat": "Fiecare are un loc la masă",
+  "Seat a few guests": "Așază câțiva invitați",
   "The tables, with who sits at each one and who has no seat yet":
     "Mesele, cu cine stă la fiecare și cine nu are încă loc",
   "Drag a guest onto a table, or tap one and choose. You see how many seats each one has left. On the room plan you place the tables, the dance floor and the bar to scale.":
     "Tragi un invitat la o masă sau îl atingi și alegi masa. Vezi câte locuri au rămas la fiecare. Pe planul sălii pui la scară mesele, ringul de dans și barul.",
-  "The budget follows the guests":
-    "Bugetul ține pasul cu invitații",
-  "Open the budget":
-    "Deschide bugetul",
+  "The budget follows the guests": "Bugetul ține pasul cu invitații",
+  "Open the budget": "Deschide bugetul",
   "The budget, with the total, what was paid and what is left to pay":
     "Bugetul, cu totalul, ce s-a plătit și ce a rămas de plată",
   "Menus and drinks are counted for those who said yes, so the total changes with every answer. You see what you paid, what is left and when the next payment is due.":
     "Meniurile și băuturile se calculează pentru cei care vin, așa că totalul se schimbă cu fiecare răspuns. Vezi ce ai plătit, ce a rămas și când e următoarea scadență.",
-  "What comes next, at a glance":
-    "Ce urmează, dintr-o privire",
-  "Open the dashboard":
-    "Deschide panoul principal",
-  "The dashboard, with the next tasks and payments":
-    "Panoul principal, cu următoarele sarcini și plăți",
+  "What comes next, at a glance": "Ce urmează, dintr-o privire",
+  "Open the dashboard": "Deschide panoul principal",
+  "The dashboard, with the next tasks and payments": "Panoul principal, cu următoarele sarcini și plăți",
   "Tasks and payments stand together, in the order they are due, next to how many guests have answered and how many still need a table.":
     "Sarcinile și plățile stau împreună, în ordinea datei, lângă câți invitați au răspuns și câți nu au încă masă.",
-  "And the rest of the work":
-    "Și restul pregătirilor",
-  "Questions":
-    "Întrebări",
-  "Start with the first name on the list":
-    "Începe cu primul nume de pe listă",
+  "And the rest of the work": "Și restul pregătirilor",
+  Questions: "Întrebări",
+  "Start with the first name on the list": "Începe cu primul nume de pe listă",
   "Make an account, name your wedding and add your first guest. You can invite your partner right after.":
     "Creează un cont, dă-i un nume nunții și adaugă primul invitat. Apoi îți poți invita partenerul.",
-  "Demo":
-    "Demo",
+  Demo: "Demo",
   "What Maria, an invented guest, sees when she opens her link.":
     "Ce vede Maria, o invitată inventată, când își deschide linkul.",
-  "1 EUR = {rate} RON, a made-up rate for the demo.":
-    "1 EUR = {rate} RON, un curs inventat pentru demo.",
-  "This device":
-    "Acest dispozitiv",
-  "What you pick here is only yours.":
-    "Ce alegi aici e doar pentru tine.",
-  "Ana & Mihai (demo)":
-    "Ana & Mihai (demo)",
+  "1 EUR = {rate} RON, a made-up rate for the demo.": "1 EUR = {rate} RON, un curs inventat pentru demo.",
+  "This device": "Acest dispozitiv",
+  "What you pick here is only yours.": "Ce alegi aici e doar pentru tine.",
+  "Ana & Mihai (demo)": "Ana & Mihai (demo)",
   "The demo has no links to send. In a wedding of your own, each guest gets one.":
     "Demo-ul nu are linkuri de trimis. La nunta ta, fiecare invitat primește unul.",
   "This works in a wedding of your own. Make an account to try it.":

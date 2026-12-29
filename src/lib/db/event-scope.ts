@@ -50,7 +50,9 @@ type EventTable = (typeof EVENT_TABLES)[number];
 
 /** The tables as they really are: the services' types leave `event_id` out, as they never get to see it. */
 type AcrossEvents = {
-  [Table in keyof Database]: Table extends EventTable ? Database[Table] & { event_id: Generated<number> } : Database[Table];
+  [Table in keyof Database]: Table extends EventTable
+    ? Database[Table] & { event_id: Generated<number> }
+    : Database[Table];
 };
 
 /**
@@ -62,7 +64,8 @@ export const acrossEvents = (db: Kysely<Database>) => db.withoutPlugins() as unk
 
 const EVENT_COLUMN = "event_id";
 const eventTables = new Set<string>(EVENT_TABLES);
-const notSupported = (what: string) => new Error(`${what} is not supported on a table that belongs to a wedding (src/lib/db/event-scope.ts)`);
+const notSupported = (what: string) =>
+  new Error(`${what} is not supported on a table that belongs to a wedding (src/lib/db/event-scope.ts)`);
 
 /** What a query calls a table it reads (its name or alias), when it is one of EVENT_TABLES. */
 function eventTableIn(node: OperationNode | undefined): string | null {
@@ -96,19 +99,28 @@ class EventScoper extends OperationNodeTransformer {
     return { ...query, where };
   }
 
-  protected override transformSelectQuery(node: SelectQueryNode, queryId: PluginTransformQueryArgs["queryId"]): SelectQueryNode {
+  protected override transformSelectQuery(
+    node: SelectQueryNode,
+    queryId: PluginTransformQueryArgs["queryId"],
+  ): SelectQueryNode {
     const query = super.transformSelectQuery(node, queryId);
     return this.#limit(query, query.from?.froms ?? []);
   }
 
-  protected override transformUpdateQuery(node: UpdateQueryNode, queryId: PluginTransformQueryArgs["queryId"]): UpdateQueryNode {
+  protected override transformUpdateQuery(
+    node: UpdateQueryNode,
+    queryId: PluginTransformQueryArgs["queryId"],
+  ): UpdateQueryNode {
     const query = super.transformUpdateQuery(node, queryId);
     const movesRow = query.updates?.some(({ column }) => ColumnNode.is(column) && column.column.name === EVENT_COLUMN);
     if (eventTableIn(query.table) && movesRow) throw notSupported("Moving a row to another wedding");
     return this.#limit(query, [...(query.table ? [query.table] : []), ...(query.from?.froms ?? [])]);
   }
 
-  protected override transformDeleteQuery(node: DeleteQueryNode, queryId: PluginTransformQueryArgs["queryId"]): DeleteQueryNode {
+  protected override transformDeleteQuery(
+    node: DeleteQueryNode,
+    queryId: PluginTransformQueryArgs["queryId"],
+  ): DeleteQueryNode {
     const query = super.transformDeleteQuery(node, queryId);
     return this.#limit(query, [...query.from.froms, ...(query.using?.tables ?? [])]);
   }
@@ -121,21 +133,28 @@ class EventScoper extends OperationNodeTransformer {
     return { ...join, on: OnNode.create(both(ofEvent(table), join.on?.on)) };
   }
 
-  protected override transformInsertQuery(node: InsertQueryNode, queryId: PluginTransformQueryArgs["queryId"]): InsertQueryNode {
+  protected override transformInsertQuery(
+    node: InsertQueryNode,
+    queryId: PluginTransformQueryArgs["queryId"],
+  ): InsertQueryNode {
     const query = super.transformInsertQuery(node, queryId);
     if (!eventTableIn(query.into)) return query;
     this.used = true;
     const { columns, values } = query;
     if (!columns || !values || !ValuesNode.is(values)) throw notSupported("An insert without a list of values");
-    if (query.onConflict || query.onDuplicateKey || query.replace || query.orAction) throw notSupported("An insert that may change an existing row");
-    if (columns.some((column) => column.column.name === EVENT_COLUMN)) throw notSupported("Choosing the wedding of a new row");
+    if (query.onConflict || query.onDuplicateKey || query.replace || query.orAction)
+      throw notSupported("An insert that may change an existing row");
+    if (columns.some((column) => column.column.name === EVENT_COLUMN))
+      throw notSupported("Choosing the wedding of a new row");
     const id = currentEventId();
     return {
       ...query,
       columns: [...columns, ColumnNode.create(EVENT_COLUMN)],
       values: ValuesNode.create(
         values.values.map((row) =>
-          PrimitiveValueListNode.is(row) ? PrimitiveValueListNode.create([...row.values, id]) : ValueListNode.create([...row.values, ValueNode.create(id)]),
+          PrimitiveValueListNode.is(row)
+            ? PrimitiveValueListNode.create([...row.values, id])
+            : ValueListNode.create([...row.values, ValueNode.create(id)]),
         ),
       ),
     };

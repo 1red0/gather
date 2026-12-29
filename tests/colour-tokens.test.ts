@@ -30,13 +30,17 @@ const rules = (css.slice(0, rootStart) + css.slice(darkEnd)).replace(/@media pri
 const plants = withoutComments(read("src/components/plants.css"));
 
 /** The RSVP invitations' own stylesheet; its #000 and #fff are masks (what shows and what doesn't), not colours. */
-const invitation = withoutComments(read("src/components/invitation.css")).replace(/(?:\bmask: |stroke: #fff)[^;]*;/g, "");
+const invitation = withoutComments(read("src/components/invitation.css")).replace(
+  /(?:\bmask: |stroke: #fff)[^;]*;/g,
+  "",
+);
 
 const HEX = /#[0-9a-f]{3,8}\b/gi;
 const FUNCTION = /\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(/gi;
 const NAMED = /(?<=[:\s,(])(?:white|black|red|green|blue|gr[ae]y|orange|yellow|purple|pink|brown)(?=[\s;,)])/gi;
 
-const colours = (block: string) => new Map([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]+);/gi)].map((match) => [match[1], match[2].toLowerCase()]));
+const colours = (block: string) =>
+  new Map([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]+);/gi)].map((match) => [match[1], match[2].toLowerCase()]));
 type Mode = "light" | "dark";
 /** The colours of the token block with exactly this selector. */
 function tokenBlock(selector: string): Map<string, string> {
@@ -49,13 +53,15 @@ function tokenBlock(selector: string): Map<string, string> {
 function shown(palette: Palette, mode: Mode): Map<string, string> {
   const picked = palette === "green" ? [] : [tokenBlock(`:root[data-palette="${palette}"]`)];
   const dark = mode === "light" ? [] : [tokenBlock(':root[data-theme="dark"]')];
-  const both = palette === "green" || mode === "light" ? [] : [tokenBlock(`:root[data-palette="${palette}"][data-theme="dark"]`)];
+  const both =
+    palette === "green" || mode === "light" ? [] : [tokenBlock(`:root[data-palette="${palette}"][data-theme="dark"]`)];
   return new Map([colours(rootBlock), ...picked, ...dark, ...both].flatMap((block) => [...block]));
 }
 
 const THEMES = PALETTES.flatMap((palette) => (["light", "dark"] as const).map((mode) => ({ palette, mode })));
 /** A theme's id in tokens.json: "light" and "dark" are green's. */
-const themeId = (palette: Palette, mode: Mode) => (palette === "green" ? mode : mode === "light" ? palette : `${palette}-dark`);
+const themeId = (palette: Palette, mode: Mode) =>
+  palette === "green" ? mode : mode === "light" ? palette : `${palette}-dark`;
 
 type Token = { name: string; value: Record<string, string> & { light: string } };
 const tokens = JSON.parse(read("docs/design-system/tokens.json")).color.tokens as Token[];
@@ -90,7 +96,11 @@ describe("colour tokens", () => {
   it("are the only colours in the components and the PDFs", () => {
     const found = sourceFiles("src")
       .filter((file) => file !== "src/lib/palette.ts")
-      .flatMap((file) => (read(file).match(/(["'`])(?:#(?:[0-9a-f]{6}|[0-9a-f]{3})|rgba?\([^)]*\))\1/gi) ?? []).map((colour) => `${file}: ${colour}`));
+      .flatMap((file) =>
+        (read(file).match(/(["'`])(?:#(?:[0-9a-f]{6}|[0-9a-f]{3})|rgba?\([^)]*\))\1/gi) ?? []).map(
+          (colour) => `${file}: ${colour}`,
+        ),
+      );
     expect(found, "use a class with a token, or PALETTE in src/lib/palette.ts").toEqual([]);
   });
 
@@ -99,29 +109,44 @@ describe("colour tokens", () => {
     // Set by the components on the bars themselves.
     defined.add("bar-width");
     // Set by the invitation's drawings on each piece, or by its own stylesheet.
-    for (const name of ["d", "t", "r", "in", "hat", "sway", "size", "wash-art", "font-script", "font-pen"]) defined.add(name);
+    for (const name of ["d", "t", "r", "in", "hat", "sway", "size", "wash-art", "font-script", "font-pen"])
+      defined.add(name);
     for (const match of invitation.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
     // Set by the plants on each leaf, or by their own stylesheet.
     defined.add("h");
     for (const match of plants.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
-    const missing = [...`${css}${invitation}${plants}`.matchAll(/var\(--([\w-]+)/g)].map((match) => match[1]).filter((name) => !defined.has(name));
+    const missing = [...`${css}${invitation}${plants}`.matchAll(/var\(--([\w-]+)/g)]
+      .map((match) => match[1])
+      .filter((name) => !defined.has(name));
     expect(missing).toEqual([]);
   });
 
-  it.each(THEMES)("have the same values in the stylesheet, the design system and the PDFs ($palette, $mode)", ({ palette, mode }) => {
-    const page = shown(palette, mode);
-    // A value the design system leaves out is the light green theme's.
-    expect(Object.fromEntries(tokens.map((token) => [token.name, token.value[themeId(palette, mode)] ?? token.value.light]))).toEqual(Object.fromEntries(page));
-    expect(THEME_COLORS[palette][mode]).toBe(page.get("sidebar"));
-    if (mode === "light") for (const [name, value] of Object.entries(paletteColors(palette))) expect(value, name).toBe(page.get(name));
-  });
+  it.each(THEMES)(
+    "have the same values in the stylesheet, the design system and the PDFs ($palette, $mode)",
+    ({ palette, mode }) => {
+      const page = shown(palette, mode);
+      // A value the design system leaves out is the light green theme's.
+      expect(
+        Object.fromEntries(
+          tokens.map((token) => [token.name, token.value[themeId(palette, mode)] ?? token.value.light]),
+        ),
+      ).toEqual(Object.fromEntries(page));
+      expect(THEME_COLORS[palette][mode]).toBe(page.get("sidebar"));
+      if (mode === "light")
+        for (const [name, value] of Object.entries(paletteColors(palette))) expect(value, name).toBe(page.get(name));
+    },
+  );
 
   it("that carry a meaning stay the same in every palette", () => {
-    const fixed = /^(?:danger|over-line|warning|tint|sent|replied|menu|table-(?:red|blue)|coral|gold|invite|plum|room-(?:clash|can-seat|drop))/;
+    const fixed =
+      /^(?:danger|over-line|warning|tint|sent|replied|menu|table-(?:red|blue)|coral|gold|invite|plum|room-(?:clash|can-seat|drop))/;
     for (const { palette, mode } of THEMES) {
       const page = shown(palette, mode);
       const green = shown("green", mode);
-      expect([...page].filter(([name, value]) => fixed.test(name) && value !== green.get(name)), `${palette}, ${mode}`).toEqual([]);
+      expect(
+        [...page].filter(([name, value]) => fixed.test(name) && value !== green.get(name)),
+        `${palette}, ${mode}`,
+      ).toEqual([]);
     }
   });
 
@@ -131,10 +156,17 @@ describe("colour tokens", () => {
     // The mark in the empty-state disc is a drawing, not text.
     const inks = tokens.filter((token) => token.name !== "wash" && values.has(`${token.name}-ink`));
     const pairs: Array<[text: string, ground: string]> = [
-      ...["ink", "text", "muted", "faint", "eyebrow"].flatMap((text) => ["paper", "surface", "surface-hover", "soft"].map((ground): [string, string] => [text, ground])),
-      ...["link", "forest-ink", "danger", "danger-muted", "warning-ink"].map((text): [string, string] => [text, "surface"]),
+      ...["ink", "text", "muted", "faint", "eyebrow"].flatMap((text) =>
+        ["paper", "surface", "surface-hover", "soft"].map((ground): [string, string] => [text, ground]),
+      ),
+      ...["link", "forest-ink", "danger", "danger-muted", "warning-ink"].map((text): [string, string] => [
+        text,
+        "surface",
+      ]),
       // forest-ink is forest itself in light, which is a ground only.
-      ...inks.filter((token) => token.name !== "forest").map((token): [string, string] => [`${token.name}-ink`, token.name]),
+      ...inks
+        .filter((token) => token.name !== "forest")
+        .map((token): [string, string] => [`${token.name}-ink`, token.name]),
       ["danger", "danger-soft"],
       ["danger-muted", "tint-red"],
       ["muted", "soft-strong"],
@@ -159,7 +191,9 @@ describe("colour tokens", () => {
       ["invite-pen", "invite-card"],
     ];
     const ratio = (one: string, other: string) => contrast(values.get(one)!, values.get(other)!);
-    const low = pairs.map(([text, ground]) => ({ text, ground, ratio: ratio(text, ground) })).filter((pair) => pair.ratio < 4.5);
+    const low = pairs
+      .map(([text, ground]) => ({ text, ground, ratio: ratio(text, ground) }))
+      .filter((pair) => pair.ratio < 4.5);
     expect(low).toEqual([]);
 
     // Bars and taken seats are shapes: 3:1 against the card, the page and the track they fill.
@@ -168,7 +202,11 @@ describe("colour tokens", () => {
 
   it("never use a fill colour for text", () => {
     const fills = [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-      .filter(([, selector, body]) => /(?:^|[;\s])color:\s*var\(--(?:leaf|coral)\)/.test(body) || (/-(?:count|number)\b/.test(selector) && /fill:\s*var\(--(?:leaf|coral)\)/.test(body)))
+      .filter(
+        ([, selector, body]) =>
+          /(?:^|[;\s])color:\s*var\(--(?:leaf|coral)\)/.test(body) ||
+          (/-(?:count|number)\b/.test(selector) && /fill:\s*var\(--(?:leaf|coral)\)/.test(body)),
+      )
       .map(([, selector]) => selector.trim());
     expect(fills).toEqual([]);
   });

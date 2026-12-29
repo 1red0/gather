@@ -63,7 +63,13 @@ export function ChildrenPicker({
         <span>{label}</span>
       </label>
       <div className={`stepper${viewOnly ? " is-locked" : ""}`} role="group" aria-label={label}>
-        <button type="button" className="stepper-button" aria-label={t("One child less")} disabled={viewOnly || count <= min} onClick={() => step(-1)}>
+        <button
+          type="button"
+          className="stepper-button"
+          aria-label={t("One child less")}
+          disabled={viewOnly || count <= min}
+          onClick={() => step(-1)}
+        >
           −
         </button>
         <input
@@ -83,7 +89,13 @@ export function ChildrenPicker({
           }}
           onBlur={() => setDraft(null)}
         />
-        <button type="button" className="stepper-button" aria-label={t("One child more")} disabled={viewOnly || count >= max} onClick={() => step(1)}>
+        <button
+          type="button"
+          className="stepper-button"
+          aria-label={t("One child more")}
+          disabled={viewOnly || count >= max}
+          onClick={() => step(1)}
+        >
           +
         </button>
       </div>
@@ -96,7 +108,9 @@ export function ChildrenPicker({
                 name={`${idPrefix}-menu-${index + 1}`}
                 label={t("Child {n}", { n: index + 1 })}
                 value={menu}
-                options={(Object.keys(MENU_LABEL) as ChildMenu[]).map((value) => [value, t(MENU_LABEL[value])] as const)}
+                options={(Object.keys(MENU_LABEL) as ChildMenu[]).map(
+                  (value) => [value, t(MENU_LABEL[value])] as const,
+                )}
                 onChange={(value) => onChange(menus.map((item, at) => (at === index ? value : item)))}
               />
             </div>

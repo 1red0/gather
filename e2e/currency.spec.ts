@@ -15,7 +15,9 @@ async function pick(page: Page, currency: "RON" | "EUR") {
 
 test("the currency picked in the menu holds on every page and after a reload", async ({ page }) => {
   // A round rate, so the amounts don't depend on the day.
-  await page.route("**/api/v1/exchange-rate", (route) => route.fulfill({ json: { rate: 5, date: "2026-12-22", source: "BNR" } }));
+  await page.route("**/api/v1/exchange-rate", (route) =>
+    route.fulfill({ json: { rate: 5, date: "2026-12-22", source: "BNR" } }),
+  );
 
   const total = page.locator(".expense-total-copy > strong");
   await page.goto("/expenses");

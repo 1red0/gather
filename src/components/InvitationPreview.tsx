@@ -56,7 +56,13 @@ export function GuestCountSwitch({ count, onPick }: { count: GuestCount; onPick:
 
 /** What a link would answer with, for the preview. */
 const sampleOf = ({ date, ...card }: SampleCard, count: GuestCount): RsvpInvitation => ({
-  guests: SAMPLE_GUESTS[count].map((name, index) => ({ id: index + 1, name, menu_type: "standard", rsvp_status: "pending", always_attending: false })),
+  guests: SAMPLE_GUESTS[count].map((name, index) => ({
+    id: index + 1,
+    name,
+    menu_type: "standard",
+    rsvp_status: "pending",
+    always_attending: false,
+  })),
   responded_at: null,
   answered: false,
   change_deadline: null,
@@ -69,11 +75,20 @@ const sampleOf = ({ date, ...card }: SampleCard, count: GuestCount): RsvpInvitat
 
 /** The small picture of a drawing, in the pickers. */
 export const InvitationPicture = ({ card, count }: { card: SampleCard; count: GuestCount }) => (
-  <span className="invitation-picture" aria-hidden="true"><Invitation still card={{ ...card, guests: [...SAMPLE_GUESTS[count]] }} /></span>
+  <span className="invitation-picture" aria-hidden="true">
+    <Invitation still card={{ ...card, guests: [...SAMPLE_GUESTS[count]] }} />
+  </span>
 );
 
 /** The whole invitation and the form after it, playing as a guest sees it. `children` is what to do next. */
-export function InvitationPreview({ card: { design, names, message, date }, count, startAtForm = false, onCount, onClose, children }: {
+export function InvitationPreview({
+  card: { design, names, message, date },
+  count,
+  startAtForm = false,
+  onCount,
+  onClose,
+  children,
+}: {
   card: SampleCard;
   count: GuestCount;
   /** Opens at the form, past the invitation. */
@@ -87,17 +102,34 @@ export function InvitationPreview({ card: { design, names, message, date }, coun
   // Each press starts it over, from the invitation or at the form.
   const [start, setStart] = useState({ plays: 0, atForm: startAtForm });
   const begin = (atForm: boolean) => setStart(({ plays }) => ({ plays: plays + 1, atForm }));
-  const sample = useMemo(() => sampleOf({ design, names, message, date }, count), [design, names, message, date, count]);
+  const sample = useMemo(
+    () => sampleOf({ design, names, message, date }, count),
+    [design, names, message, date, count],
+  );
   return (
-    <dialog ref={dialogRef} className="invitation-preview" aria-label={t(INVITATION_NAMES[design])} onClose={onClose} {...dialogProps}>
+    <dialog
+      ref={dialogRef}
+      className="invitation-preview"
+      aria-label={t(INVITATION_NAMES[design])}
+      onClose={onClose}
+      {...dialogProps}
+    >
       <div className="invitation-preview-page">
-        <div className="rsvp-page"><RsvpForm key={`${count}-${start.plays}`} sample={sample} atForm={start.atForm} /></div>
+        <div className="rsvp-page">
+          <RsvpForm key={`${count}-${start.plays}`} sample={sample} atForm={start.atForm} />
+        </div>
       </div>
       <div className="invitation-preview-bar">
         <GuestCountSwitch count={count} onPick={onCount} />
-        <button className="button button-quiet" type="button" onClick={() => begin(false)}>{t("Play again")}</button>
-        <button className="button button-quiet" type="button" onClick={() => begin(true)}>{t("See the form")}</button>
-        <button className="button button-secondary" type="button" onClick={close}>{t("Close")}</button>
+        <button className="button button-quiet" type="button" onClick={() => begin(false)}>
+          {t("Play again")}
+        </button>
+        <button className="button button-quiet" type="button" onClick={() => begin(true)}>
+          {t("See the form")}
+        </button>
+        <button className="button button-secondary" type="button" onClick={close}>
+          {t("Close")}
+        </button>
         {children}
       </div>
     </dialog>

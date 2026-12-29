@@ -34,7 +34,9 @@ export async function rsvpLink(request: APIRequestContext, guestId: number): Pro
 /** Fails when the page is wider than the screen (the iPhone layout bugs). */
 export async function expectNoHorizontalScroll(page: Page) {
   // clientWidth is the screen's width; on a phone, innerWidth grows with the page.
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow, "the page scrolls sideways").toBeLessThanOrEqual(1);
 }
 
@@ -83,10 +85,15 @@ export async function expectDownload(page: Page, click: () => Promise<unknown>, 
   const file = await download.path();
   const bytes = fs.readFileSync(file);
   if (kind === "pdf") expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
-  else expect(bytes.toString("utf8").replace(/^\uFEFF/, "").split("\r\n")[0].length).toBeGreaterThan(0);
+  else
+    expect(
+      bytes
+        .toString("utf8")
+        .replace(/^\uFEFF/, "")
+        .split("\r\n")[0].length,
+    ).toBeGreaterThan(0);
   return bytes;
 }
-
 
 /** The password of the accounts tests make for themselves. */
 export const OWN_PASSWORD = "a password of my own";
@@ -95,7 +102,15 @@ export const OWN_PASSWORD = "a password of my own";
 export async function otherBrowser(browser: Browser, testInfo: TestInfo) {
   const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
   const address = `e2e-${testInfo.testId}-${testInfo.project.name}-${testInfo.retry}-${Math.random()}`;
-  return browser.newContext({ viewport, userAgent, hasTouch, isMobile, baseURL, storageState: { cookies: [], origins: [] }, extraHTTPHeaders: { "x-forwarded-for": address } });
+  return browser.newContext({
+    viewport,
+    userAgent,
+    hasTouch,
+    isMobile,
+    baseURL,
+    storageState: { cookies: [], origins: [] },
+    extraHTTPHeaders: { "x-forwarded-for": address },
+  });
 }
 
 /** An invite link to the wedding that is open for `request`, as its admin would send it. */
@@ -106,9 +121,17 @@ export async function inviteLink(request: APIRequestContext, role = "viewer"): P
 }
 
 /** Someone with a new account and a browser of their own, who joined the wedding open for `request`. */
-export async function joinWedding(browser: Browser, testInfo: TestInfo, request: APIRequestContext, username: string, role = "viewer") {
+export async function joinWedding(
+  browser: Browser,
+  testInfo: TestInfo,
+  request: APIRequestContext,
+  username: string,
+  role = "viewer",
+) {
   const context = await otherBrowser(browser, testInfo);
-  const made = await context.request.post("/api/auth/sign-up", { data: { username, email: `${username}@example.com`, password: OWN_PASSWORD } });
+  const made = await context.request.post("/api/auth/sign-up", {
+    data: { username, email: `${username}@example.com`, password: OWN_PASSWORD },
+  });
   expect(made.ok(), await made.text()).toBeTruthy();
   const { id } = (await made.json()) as { id: number };
   const joined = await context.request.post(`/api${await inviteLink(request, role)}`);

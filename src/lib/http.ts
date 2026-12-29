@@ -45,7 +45,8 @@ export function errorResponse(error: unknown): Response {
 }
 
 /** Sends the browser on to another page; a path stays on whatever address the browser used. */
-export const redirectTo = (location: string): Response => new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
+export const redirectTo = (location: string): Response =>
+  new Response(null, { status: 303, headers: { Location: location, "Cache-Control": "no-store" } });
 
 interface RespondOptions {
   /** Works signed out. */
@@ -76,10 +77,7 @@ async function signedInActor(anyWedding = false): Promise<Actor> {
  * Runs a handler and serializes its result (or error) as JSON. Every API
  * route requires a signed-in user unless it passes `{ public: true }`.
  */
-export async function respond(
-  work: () => Promise<unknown>,
-  options: RespondOptions = {},
-): Promise<Response> {
+export async function respond(work: () => Promise<unknown>, options: RespondOptions = {}): Promise<Response> {
   return respondWith(async () => Response.json(await work()), options);
 }
 

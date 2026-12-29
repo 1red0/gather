@@ -13,8 +13,14 @@ const src = path.resolve(import.meta.dirname, "../src");
 const NOTICE = "PrivacyNotice.tsx";
 
 it("names every cookie and browser storage key in the privacy notice, in both languages", () => {
-  const files = fs.readdirSync(src, { recursive: true, encoding: "utf8" }).filter((name) => /\.tsx?$/.test(name) && !name.endsWith("ro.ts") && !name.endsWith(NOTICE));
-  const keys = new Set(files.flatMap((name) => [...fs.readFileSync(path.join(src, name), "utf8").matchAll(/"(gather[._]\w+)"/g)].map((match) => match[1])));
+  const files = fs
+    .readdirSync(src, { recursive: true, encoding: "utf8" })
+    .filter((name) => /\.tsx?$/.test(name) && !name.endsWith("ro.ts") && !name.endsWith(NOTICE));
+  const keys = new Set(
+    files.flatMap((name) =>
+      [...fs.readFileSync(path.join(src, name), "utf8").matchAll(/"(gather[._]\w+)"/g)].map((match) => match[1]),
+    ),
+  );
   expect(keys).toContain("gather_session");
   expect(keys).toContain("gather.lang");
 

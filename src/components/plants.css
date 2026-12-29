@@ -6,126 +6,450 @@
  * without motion they are simply there.
  */
 /* The server's HTML holds every look's decoration; only the wedding's own is shown. */
-.decor-vine, .decor-leaves, .decor-sprouts, .decor-flowers { display: none; }
-:root[data-look^="vine"] .decor-vine, :root[data-look="leaves"] .decor-leaves, :root[data-look="numbers"] .decor-sprouts, :root[data-look="save-the-date"] .decor-flowers { display: contents; }
-.main-content, .login-card, .metric-card { position: relative; }
+.decor-vine,
+.decor-leaves,
+.decor-sprouts,
+.decor-flowers {
+  display: none;
+}
+:root[data-look^="vine"] .decor-vine,
+:root[data-look="leaves"] .decor-leaves,
+:root[data-look="numbers"] .decor-sprouts,
+:root[data-look="save-the-date"] .decor-flowers {
+  display: contents;
+}
+.main-content,
+.login-card,
+.metric-card {
+  position: relative;
+}
 /* The page is written over what grows behind its title. */
-.main-content > .page-content { position: relative; }
+.main-content > .page-content {
+  position: relative;
+}
 
-.plant { position: relative; pointer-events: none; }
-.plant > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.plant-stem { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.plant {
+  position: relative;
+  pointer-events: none;
+}
+.plant > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plant-stem {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
 
-.leaf-0 { --art: url("./invitation-art/leaf-0.webp"); --ratio: 121 / 256; }
-.leaf-1 { --art: url("./invitation-art/leaf-1.webp"); --ratio: 103 / 276; }
-.leaf-2 { --art: url("./invitation-art/leaf-2.webp"); --ratio: 113 / 216; }
-.leaf-3 { --art: url("./invitation-art/leaf-3.webp"); --ratio: 77 / 237; }
-.leaf-4 { --art: url("./invitation-art/leaf-4.webp"); --ratio: 82 / 176; }
-.plant-leaf, .plant-bloom, .seat-leaves > span { background: var(--art) center / contain no-repeat; }
+.leaf-0 {
+  --art: url("./invitation-art/leaf-0.webp");
+  --ratio: 121 / 256;
+}
+.leaf-1 {
+  --art: url("./invitation-art/leaf-1.webp");
+  --ratio: 103 / 276;
+}
+.leaf-2 {
+  --art: url("./invitation-art/leaf-2.webp");
+  --ratio: 113 / 216;
+}
+.leaf-3 {
+  --art: url("./invitation-art/leaf-3.webp");
+  --ratio: 77 / 237;
+}
+.leaf-4 {
+  --art: url("./invitation-art/leaf-4.webp");
+  --ratio: 82 / 176;
+}
+.plant-leaf,
+.plant-bloom,
+.seat-leaves > span {
+  background: var(--art) center / contain no-repeat;
+}
 /* A leaf stands on its foot and turns around it; hearts and flowers are placed by their middle. */
-.plant-leaf { position: absolute; height: var(--h); aspect-ratio: var(--ratio); transform: translate(-50%, -100%) rotate(var(--r)); transform-origin: 50% 100%; }
-.plant-bloom { position: absolute; width: var(--h); height: var(--h); transform: translate(-50%, -50%) rotate(var(--r)); }
+.plant-leaf {
+  position: absolute;
+  height: var(--h);
+  aspect-ratio: var(--ratio);
+  transform: translate(-50%, -100%) rotate(var(--r));
+  transform-origin: 50% 100%;
+}
+.plant-bloom {
+  position: absolute;
+  width: var(--h);
+  height: var(--h);
+  transform: translate(-50%, -50%) rotate(var(--r));
+}
 
 /* The vine beside the menu stays while the page scrolls; its top branch scrolls away with the page. */
-.menu-vine { position: fixed; z-index: 1; top: 0; bottom: 0; left: 233px; width: 40px; display: flex; flex-direction: column-reverse; justify-content: flex-start; pointer-events: none; }
-.menu-vine > .plant { flex: none; }
-.menu-branch.plant { position: absolute; z-index: 1; top: 0; left: 241px; }
-.corner-branch.plant { position: absolute; top: 0; right: 0; display: none; overflow: hidden; }
+.menu-vine {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 233px;
+  width: 40px;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+.menu-vine > .plant {
+  flex: none;
+}
+.menu-branch.plant {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 241px;
+}
+.corner-branch.plant {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: none;
+  overflow: hidden;
+}
 /* Flowers and hearts */
-.bloom-heart { --art: url("./invitation-art/heart.webp"); }
-.bloom-4 { --art: url("./invitation-art/bloom-4.webp"); }
-.bloom-5 { --art: url("./invitation-art/bloom-5.webp"); }
-.bloom-6 { --art: url("./invitation-art/bloom-6.webp"); }
-.bloom-7 { --art: url("./invitation-art/bloom-7.webp"); }
-.bloom-8 { --art: url("./invitation-art/bloom-8.webp"); }
-.bloom-9 { --art: url("./invitation-art/bloom-9.webp"); }
-.bloom-10 { --art: url("./invitation-art/bloom-10.webp"); }
-.bloom-12 { --art: url("./invitation-art/bloom-12.webp"); }
-.bloom-13 { --art: url("./invitation-art/bloom-13.webp"); }
-.bloom-14 { --art: url("./invitation-art/bloom-14.webp"); }
+.bloom-heart {
+  --art: url("./invitation-art/heart.webp");
+}
+.bloom-4 {
+  --art: url("./invitation-art/bloom-4.webp");
+}
+.bloom-5 {
+  --art: url("./invitation-art/bloom-5.webp");
+}
+.bloom-6 {
+  --art: url("./invitation-art/bloom-6.webp");
+}
+.bloom-7 {
+  --art: url("./invitation-art/bloom-7.webp");
+}
+.bloom-8 {
+  --art: url("./invitation-art/bloom-8.webp");
+}
+.bloom-9 {
+  --art: url("./invitation-art/bloom-9.webp");
+}
+.bloom-10 {
+  --art: url("./invitation-art/bloom-10.webp");
+}
+.bloom-12 {
+  --art: url("./invitation-art/bloom-12.webp");
+}
+.bloom-13 {
+  --art: url("./invitation-art/bloom-13.webp");
+}
+.bloom-14 {
+  --art: url("./invitation-art/bloom-14.webp");
+}
 
-:root[data-look^="vine"] .primary-nav a.active::after { content: ""; width: 18px; height: 18px; margin-left: auto; margin-right: 12px; rotate: -8deg; background: url("./invitation-art/heart.webp") center / contain no-repeat; }
+:root[data-look^="vine"] .primary-nav a.active::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  margin-right: 12px;
+  rotate: -8deg;
+  background: url("./invitation-art/heart.webp") center / contain no-repeat;
+}
 @media (min-width: 1181px) {
-  :root[data-look^="vine"] .page-content { padding-left: 64px; }
+  :root[data-look^="vine"] .page-content {
+    padding-left: 64px;
+  }
 }
 @media (max-width: 1180px) {
-  .menu-vine, .menu-branch.plant { display: none; }
-  .corner-branch.plant { display: block; }
+  .menu-vine,
+  .menu-branch.plant {
+    display: none;
+  }
+  .corner-branch.plant {
+    display: block;
+  }
 }
 @media (max-width: 380px) {
-  .corner-branch.plant { transform: scale(.8); transform-origin: 100% 0; }
+  .corner-branch.plant {
+    transform: scale(0.8);
+    transform-origin: 100% 0;
+  }
 }
 
 /* Around the sign-in card */
-.card-side.plant { position: absolute; top: 14px; bottom: 14px; left: -25px; width: 24px; }
-.card-top.plant { position: absolute; top: -46px; left: -25px; }
-.card-foot.plant { position: absolute; bottom: -26px; left: -25px; }
+.card-side.plant {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: -25px;
+  width: 24px;
+}
+.card-top.plant {
+  position: absolute;
+  top: -46px;
+  left: -25px;
+}
+.card-foot.plant {
+  position: absolute;
+  bottom: -26px;
+  left: -25px;
+}
 @media (max-width: 640px) {
   /* No room beside the card: only its corner. */
-  .card-side.plant { bottom: auto; left: -13px; height: 200px; }
-  :root[data-look^="vine"] .login-page:has(.login-card) { padding-top: 56px; }
-  .card-side > :nth-child(n+8) { display: none; }
-  .card-side > svg { height: 44%; }
-  .card-top.plant { left: -13px; }
-  .card-foot.plant { display: none; }
+  .card-side.plant {
+    bottom: auto;
+    left: -13px;
+    height: 200px;
+  }
+  :root[data-look^="vine"] .login-page:has(.login-card) {
+    padding-top: 56px;
+  }
+  .card-side > :nth-child(n + 8) {
+    display: none;
+  }
+  .card-side > svg {
+    height: 44%;
+  }
+  .card-top.plant {
+    left: -13px;
+  }
+  .card-foot.plant {
+    display: none;
+  }
 }
 
-.empty-art.plant { max-width: 100%; }
+.empty-art.plant {
+  max-width: 100%;
+}
 
 /* Seats and costs */
-.plant-line { position: absolute; top: calc(50% - 5px) !important; left: 0; width: 100%; height: 10px !important; overflow: visible; }
-.seat-stem { height: 36px; }
-.cost-stem { height: 24px; }
-.cost-stem::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--line); }
-.cost-stem-grown { position: absolute; inset: 0; }
-.plant-outline { overflow: visible; }
-.plant-outline path { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 2.5 2.5; }
-.plant-outline.is-over path { fill: var(--coral); stroke: var(--text); stroke-dasharray: none; }
-.seat-stem > .plant-outline { position: absolute; inset: auto; width: 14px; height: 28px; transform: translate(-50%, -100%) rotate(var(--r)); transform-origin: 50% 100%; }
-.seat-leaves { display: flex; flex-wrap: wrap; gap: 4px 5px; }
-.seat-leaves > * { width: 12px; height: 21px; rotate: 10deg; }
+.plant-line {
+  position: absolute;
+  top: calc(50% - 5px) !important;
+  left: 0;
+  width: 100%;
+  height: 10px !important;
+  overflow: visible;
+}
+.seat-stem {
+  height: 36px;
+}
+.cost-stem {
+  height: 24px;
+}
+.cost-stem::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--line);
+}
+.cost-stem-grown {
+  position: absolute;
+  inset: 0;
+}
+.plant-outline {
+  overflow: visible;
+}
+.plant-outline path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 2.5 2.5;
+}
+.plant-outline.is-over path {
+  fill: var(--coral);
+  stroke: var(--text);
+  stroke-dasharray: none;
+}
+.seat-stem > .plant-outline {
+  position: absolute;
+  inset: auto;
+  width: 14px;
+  height: 28px;
+  transform: translate(-50%, -100%) rotate(var(--r));
+  transform-origin: 50% 100%;
+}
+.seat-leaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+}
+.seat-leaves > * {
+  width: 12px;
+  height: 21px;
+  rotate: 10deg;
+}
 
 /* The wreath of yes answers */
-.answer-wreath { width: 184px; height: 184px; margin: 0 auto 14px; }
-.answer-wreath circle { fill: none; stroke: var(--line-strong); stroke-width: 1.3; stroke-dasharray: 3 4; }
-.answer-wreath p { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; margin: 0; }
-.answer-wreath strong { color: var(--ink); font: 34px/1.1 var(--figures); font-variant-numeric: tabular-nums; }
-.answer-wreath p span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.answer-wreath {
+  width: 184px;
+  height: 184px;
+  margin: 0 auto 14px;
+}
+.answer-wreath circle {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.3;
+  stroke-dasharray: 3 4;
+}
+.answer-wreath p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  margin: 0;
+}
+.answer-wreath strong {
+  color: var(--ink);
+  font: 34px/1.1 var(--figures);
+  font-variant-numeric: tabular-nums;
+}
+.answer-wreath p span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
 
 /* Growing numbers: sprigs on the cards, flowers on the sign-in card */
-:root:is([data-look="leaves"], [data-look="numbers"], [data-look="save-the-date"]) .metric-card::before { display: none; }
-:root:is([data-look="leaves"], [data-look="numbers"], [data-look="save-the-date"]) .metric-card > span:first-child { padding-right: 40px; }
-.number-sprig.plant { position: absolute; top: 14px; right: 12px; }
-.plant-pot { fill: var(--tint-peach); stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; }
-.card-flowers { position: absolute; inset: 0; pointer-events: none; }
-.card-flowers > div { position: absolute; bottom: 100%; }
+:root:is([data-look="leaves"], [data-look="numbers"], [data-look="save-the-date"]) .metric-card::before {
+  display: none;
+}
+:root:is([data-look="leaves"], [data-look="numbers"], [data-look="save-the-date"]) .metric-card > span:first-child {
+  padding-right: 40px;
+}
+.number-sprig.plant {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+}
+.plant-pot {
+  fill: var(--tint-peach);
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.card-flowers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.card-flowers > div {
+  position: absolute;
+  bottom: 100%;
+}
 /* Room above the card for the tallest flower */
-:root[data-look="numbers"] .login-page:has(.login-card) { padding-top: 140px; }
+:root[data-look="numbers"] .login-page:has(.login-card) {
+  padding-top: 140px;
+}
 
 /* Heart leaves: one ink, from the wedding's own green, blue, red or orange */
-.heart-leaves { --line-ink: color-mix(in srgb, var(--leaf) 42%, var(--paper)); --leaf-fill: color-mix(in srgb, var(--leaf) 11%, var(--paper)); overflow: visible; pointer-events: none; }
-:where(:root[data-theme="dark"]) .heart-leaves { --line-ink: color-mix(in srgb, var(--leaf) 34%, var(--paper)); }
-.heart-leaf-edge, .heart-leaf-veins { stroke: var(--line-ink); stroke-linecap: round; stroke-linejoin: round; }
-.heart-leaf-edge { fill: var(--leaf-fill); }
-.heart-leaf-veins { fill: none; }
-.page-leaves { position: absolute; top: 0; right: 0; max-width: 100%; overflow: hidden; }
+.heart-leaves {
+  --line-ink: color-mix(in srgb, var(--leaf) 42%, var(--paper));
+  --leaf-fill: color-mix(in srgb, var(--leaf) 11%, var(--paper));
+  overflow: visible;
+  pointer-events: none;
+}
+:where(:root[data-theme="dark"]) .heart-leaves {
+  --line-ink: color-mix(in srgb, var(--leaf) 34%, var(--paper));
+}
+.heart-leaf-edge,
+.heart-leaf-veins {
+  stroke: var(--line-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.heart-leaf-edge {
+  fill: var(--leaf-fill);
+}
+.heart-leaf-veins {
+  fill: none;
+}
+.page-leaves {
+  position: absolute;
+  top: 0;
+  right: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
 /* Art drawn once for a wide screen and once for a phone. Not .is-wide: form fields use that name. */
-.art-narrow { display: none; }
-.menu-leaves { position: fixed; top: 0; bottom: 0; left: 0; width: 252px; display: flex; flex-direction: column-reverse; overflow: hidden; background: var(--sidebar); pointer-events: none; }
-.menu-leaves > .heart-leaves { --line-ink: color-mix(in srgb, var(--on-forest) 15%, var(--sidebar)); --leaf-fill: color-mix(in srgb, var(--on-forest) 3%, var(--sidebar)); flex: none; }
-:root[data-look="leaves"] .brand-mark { border-radius: 0; font-size: 0; rotate: -14deg; mask: url("./invitation-art/heart-leaf.svg") center / contain no-repeat; }
-.number-leaf { --leaf-accent: var(--metric-neutral); position: absolute; top: 14px; right: 14px; }
-.metric-green .number-leaf { --leaf-accent: var(--leaf); }
-.metric-gold .number-leaf { --leaf-accent: var(--gold); }
-.metric-coral .number-leaf { --leaf-accent: var(--coral); }
-.heart-leaves.number-leaf { --line-ink: var(--leaf-accent); --leaf-fill: color-mix(in srgb, var(--leaf-accent) 22%, var(--surface)); }
-.heart-leaves.empty-leaves { --line-ink: var(--leaf); --leaf-fill: color-mix(in srgb, var(--leaf) 14%, var(--surface)); }
-:root[data-look="leaves"] .login-page { position: relative; }
-:root[data-look="leaves"] .login-page > * { position: relative; }
-.login-page .corner-leaves { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.corner-leaves > * { position: absolute; }
-.corner-leaves > .at-top { top: 0; left: 0; }
-.corner-leaves > .at-foot { right: 0; bottom: 0; }
+.art-narrow {
+  display: none;
+}
+.menu-leaves {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 252px;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  background: var(--sidebar);
+  pointer-events: none;
+}
+.menu-leaves > .heart-leaves {
+  --line-ink: color-mix(in srgb, var(--on-forest) 15%, var(--sidebar));
+  --leaf-fill: color-mix(in srgb, var(--on-forest) 3%, var(--sidebar));
+  flex: none;
+}
+:root[data-look="leaves"] .brand-mark {
+  border-radius: 0;
+  font-size: 0;
+  rotate: -14deg;
+  mask: url("./invitation-art/heart-leaf.svg") center / contain no-repeat;
+}
+.number-leaf {
+  --leaf-accent: var(--metric-neutral);
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.metric-green .number-leaf {
+  --leaf-accent: var(--leaf);
+}
+.metric-gold .number-leaf {
+  --leaf-accent: var(--gold);
+}
+.metric-coral .number-leaf {
+  --leaf-accent: var(--coral);
+}
+.heart-leaves.number-leaf {
+  --line-ink: var(--leaf-accent);
+  --leaf-fill: color-mix(in srgb, var(--leaf-accent) 22%, var(--surface));
+}
+.heart-leaves.empty-leaves {
+  --line-ink: var(--leaf);
+  --leaf-fill: color-mix(in srgb, var(--leaf) 14%, var(--surface));
+}
+:root[data-look="leaves"] .login-page {
+  position: relative;
+}
+:root[data-look="leaves"] .login-page > * {
+  position: relative;
+}
+.login-page .corner-leaves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.corner-leaves > * {
+  position: absolute;
+}
+.corner-leaves > .at-top {
+  top: 0;
+  left: 0;
+}
+.corner-leaves > .at-foot {
+  right: 0;
+  bottom: 0;
+}
 
 /*
  * Watercolour, the painted material, picked apart from the look (data-material):
@@ -134,21 +458,68 @@
  * breath of colour in two corners, faint enough for text to keep its contrast.
  * The menu stays plain: its small headings have none to spare.
  */
-.material-watercolour, :root[data-material="watercolour"] {
+.material-watercolour,
+:root[data-material="watercolour"] {
   --grain-art: url("./material-art/grain.webp");
   --paint: color-mix(in srgb, var(--leaf) 9%, transparent);
   --paint-light: color-mix(in srgb, var(--lime) 16%, transparent);
-  --painted: var(--grain-art) 0 0 / 200px, radial-gradient(70% 90% at 100% 0, var(--paint), transparent), radial-gradient(60% 80% at 0 100%, var(--paint-light), transparent);
+  --painted:
+    var(--grain-art) 0 0 / 200px, radial-gradient(70% 90% at 100% 0, var(--paint), transparent),
+    radial-gradient(60% 80% at 0 100%, var(--paint-light), transparent);
 }
-.look-preview.material-watercolour { position: relative; isolation: isolate; overflow: hidden; background: var(--painted), var(--paper); }
-.look-preview.material-watercolour::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf)); mask: url("./material-art/wash.webp") center / 100% 100%; }
+.look-preview.material-watercolour {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--painted), var(--paper);
+}
+.look-preview.material-watercolour::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf));
+  mask: url("./material-art/wash.webp") center / 100% 100%;
+}
 @media screen {
-  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page) { position: relative; z-index: 0; }
-  :root[data-material="watercolour"] .login-page { background: var(--paper); }
-  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::before, :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::after { content: ""; position: fixed; z-index: -1; inset: 0; pointer-events: none; }
-  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::before { background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf)); mask: url("./material-art/wash.webp") center / 100% 100%; opacity: .5; }
-  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::after { background: var(--grain-art) 0 0 / 200px; }
-  :root[data-material="watercolour"] :is(.metric-card, .insight-panel:not(.expense-total-panel), .seat-table, .list-frame, .unseated-panel, .wedding-card, .room-plan, .history-list, .login-card, .home-box) { background: var(--painted), var(--surface); }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page) {
+    position: relative;
+    z-index: 0;
+  }
+  :root[data-material="watercolour"] .login-page {
+    background: var(--paper);
+  }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::before,
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+  }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::before {
+    background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf));
+    mask: url("./material-art/wash.webp") center / 100% 100%;
+    opacity: 0.5;
+  }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::after {
+    background: var(--grain-art) 0 0 / 200px;
+  }
+  :root[data-material="watercolour"]
+    :is(
+      .metric-card,
+      .insight-panel:not(.expense-total-panel),
+      .seat-table,
+      .list-frame,
+      .unseated-panel,
+      .wedding-card,
+      .room-plan,
+      .history-list,
+      .login-card,
+      .home-box
+    ) {
+    background: var(--painted), var(--surface);
+  }
 }
 
 /*
@@ -156,81 +527,278 @@
  * the titles, "script-more" on the headings, names and lines under titles too,
  * "script-all" on everything. The last two are in lettering.css.
  */
-@font-face { font-family: "Gather Script"; src: url("./invitation-art/pinyon-script.woff2") format("woff2"); font-display: swap; }
-:root[data-lettering^="script"] :is(.page-heading h1, .login-card h1, .empty-state h2) { padding: 0 .1em; color: var(--plum); font-family: "Gather Script", cursive; font-size: 58px; line-height: 1.1; letter-spacing: 0; }
-:root[data-lettering^="script"] .empty-state h2 { font-size: 46px; }
-:root[data-lettering^="script"] .page-heading .page-title { padding-left: 0; }
-:root[data-lettering^="script"] .page-title .nav-icon { --size: .6em; color: inherit; }
-:root[data-lettering^="script"] .panel-title .nav-icon { color: inherit; }
-:root[data-lettering^="script"] :is(.page-heading, .panel-heading, .login-card) .eyebrow { display: none; }
-:root[data-lettering^="script"] :is(.panel-heading h2, .metric-card strong) { color: var(--plum); }
+@font-face {
+  font-family: "Gather Script";
+  src: url("./invitation-art/pinyon-script.woff2") format("woff2");
+  font-display: swap;
+}
+:root[data-lettering^="script"] :is(.page-heading h1, .login-card h1, .empty-state h2) {
+  padding: 0 0.1em;
+  color: var(--plum);
+  font-family: "Gather Script", cursive;
+  font-size: 58px;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+:root[data-lettering^="script"] .empty-state h2 {
+  font-size: 46px;
+}
+:root[data-lettering^="script"] .page-heading .page-title {
+  padding-left: 0;
+}
+:root[data-lettering^="script"] .page-title .nav-icon {
+  --size: 0.6em;
+  color: inherit;
+}
+:root[data-lettering^="script"] .panel-title .nav-icon {
+  color: inherit;
+}
+:root[data-lettering^="script"] :is(.page-heading, .panel-heading, .login-card) .eyebrow {
+  display: none;
+}
+:root[data-lettering^="script"] :is(.panel-heading h2, .metric-card strong) {
+  color: var(--plum);
+}
 
 /* Save the Date: the flowers of the couple's own card */
-:root[data-look="save-the-date"] .login-page:has(.login-card) { position: relative; overflow: clip; }
-:root[data-look="save-the-date"] .card-switches { margin-top: 10px; margin-right: 26px; }
-.page-flowers.plant { position: absolute; top: 0; right: 40px; width: 330px; height: 110px; }
-.number-flower.plant { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; }
-.empty-flowers { width: 170px; height: 70px; }
-.card-corner.plant { position: absolute; }
-.card-corner.is-foot { left: -36px; bottom: -28px; width: 124px; height: 140px; }
-.card-corner.is-top { top: -20px; right: -14px; width: 130px; height: 160px; }
+:root[data-look="save-the-date"] .login-page:has(.login-card) {
+  position: relative;
+  overflow: clip;
+}
+:root[data-look="save-the-date"] .card-switches {
+  margin-top: 10px;
+  margin-right: 26px;
+}
+.page-flowers.plant {
+  position: absolute;
+  top: 0;
+  right: 40px;
+  width: 330px;
+  height: 110px;
+}
+.number-flower.plant {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+}
+.empty-flowers {
+  width: 170px;
+  height: 70px;
+}
+.card-corner.plant {
+  position: absolute;
+}
+.card-corner.is-foot {
+  left: -36px;
+  bottom: -28px;
+  width: 124px;
+  height: 140px;
+}
+.card-corner.is-top {
+  top: -20px;
+  right: -14px;
+  width: 130px;
+  height: 160px;
+}
 
 @media (max-width: 1180px) {
-  .menu-leaves { display: none; }
+  .menu-leaves {
+    display: none;
+  }
 }
 @media (min-width: 1181px) {
   /* The menu's leaves are its ground. */
-  :root[data-look="leaves"] .sidebar { z-index: 1; background: none; }
+  :root[data-look="leaves"] .sidebar {
+    z-index: 1;
+    background: none;
+  }
 }
 @media (max-width: 860px) {
-  .art-wide { display: none; }
-  .art-narrow { display: block; }
+  .art-wide {
+    display: none;
+  }
+  .art-narrow {
+    display: block;
+  }
   /* Cut off by the edge of the screen, which must not get wider for it. */
-  .page-flowers.plant { right: 0; width: 126px; overflow: hidden; }
-  .number-sprig.plant { top: 10px; right: 6px; scale: .85; transform-origin: 100% 0; }
-  .number-flower.plant { top: 8px; right: 8px; scale: .85; }
-  .number-leaf { top: 10px; right: 10px; }
-  :root[data-lettering^="script"] :is(.page-heading h1, .login-card h1) { font-size: 46px; }
-  :root[data-lettering^="script"] .empty-state h2 { font-size: 40px; }
-  .card-corner.is-foot { left: -22px; scale: .8; transform-origin: 0 100%; }
+  .page-flowers.plant {
+    right: 0;
+    width: 126px;
+    overflow: hidden;
+  }
+  .number-sprig.plant {
+    top: 10px;
+    right: 6px;
+    scale: 0.85;
+    transform-origin: 100% 0;
+  }
+  .number-flower.plant {
+    top: 8px;
+    right: 8px;
+    scale: 0.85;
+  }
+  .number-leaf {
+    top: 10px;
+    right: 10px;
+  }
+  :root[data-lettering^="script"] :is(.page-heading h1, .login-card h1) {
+    font-size: 46px;
+  }
+  :root[data-lettering^="script"] .empty-state h2 {
+    font-size: 40px;
+  }
+  .card-corner.is-foot {
+    left: -22px;
+    scale: 0.8;
+    transform-origin: 0 100%;
+  }
   /* Clear of the link under the card */
-  .card-corner.is-foot > :nth-child(3) { display: none; }
+  .card-corner.is-foot > :nth-child(3) {
+    display: none;
+  }
 }
 
 @media (max-width: 380px) {
   /* Long titles come close to the flowers. */
-  :root[data-lettering^="script"] .page-heading h1 { font-size: 40px; }
-  .page-flowers.art-narrow > :is(.bloom-heart, .bloom-4, .bloom-9) { display: none; }
+  :root[data-lettering^="script"] .page-heading h1 {
+    font-size: 40px;
+  }
+  .page-flowers.art-narrow > :is(.bloom-heart, .bloom-4, .bloom-9) {
+    display: none;
+  }
   /* The switches need the card's whole width: under fewer flowers. */
-  :root[data-look="save-the-date"] .card-switches { margin-top: 28px; margin-right: -12px; }
-  .card-corner.is-top > :is(:nth-child(3), :nth-child(n+5)) { display: none; }
+  :root[data-look="save-the-date"] .card-switches {
+    margin-top: 28px;
+    margin-right: -12px;
+  }
+  .card-corner.is-top > :is(:nth-child(3), :nth-child(n + 5)) {
+    display: none;
+  }
 }
 
 /* The pictures in Settings */
-.look-preview { position: relative; height: 104px; display: grid; place-items: center; place-content: center; overflow: hidden; border-radius: var(--radius-sm); background: var(--paper); }
-.look-preview > .empty-art { max-width: none; margin: 0 -40px; scale: .66; }
-.look-preview > .answer-wreath { margin: -46px; scale: .5; }
-.look-preview.is-vine-numbers > .empty-art { margin: -14px -40px -18px; scale: .58; }
-.look-preview.is-vine-numbers > .seat-stem { width: 124px; }
-.look-preview[class*="lettering-"] { height: auto; min-height: 124px; gap: 6px; padding: 10px 6px; color: var(--ink); text-align: center; font: 400 14px/1.3 var(--plain-body); -webkit-text-stroke: 0; }
-.look-preview[class*="lettering-"] > b { font: 400 28px/1.1 var(--plain-display); }
-.look-preview[class*="lettering-"] > i { font: 400 18px/1.2 var(--plain-display); }
-.look-preview[class*="lettering-script"] > b { color: var(--plum); font: 400 38px/1.1 "Gather Script", cursive; }
-.look-preview:is(.lettering-script-more, .lettering-script-all) > i { color: var(--plum); font-family: "Gather Script Text", cursive; }
-.look-preview.lettering-script-all > span { font-family: "Gather Script Text", cursive; }
-:root .look-preview[class*="lettering-"] > * { -webkit-text-stroke-width: 0 !important; }
-:root .look-preview.lettering-script-all > span { -webkit-text-stroke-width: .3px !important; }
-.material-card { width: 104px; display: grid; gap: 8px; padding: 14px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: color-mix(in srgb, var(--surface) 75%, transparent); box-shadow: var(--shadow); }
-.material-card > span { height: 6px; border-radius: 6px; background: var(--leaf); }
-.material-card > span:last-child { width: 62%; background: var(--line-dark); }
-.look-bar { width: 100px; height: 7px; overflow: hidden; border-radius: 10px; background: var(--soft-strong); }
-.look-bar > span { width: 64%; height: 100%; display: block; border-radius: inherit; background: var(--leaf); }
+.look-preview {
+  position: relative;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  place-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.look-preview > .empty-art {
+  max-width: none;
+  margin: 0 -40px;
+  scale: 0.66;
+}
+.look-preview > .answer-wreath {
+  margin: -46px;
+  scale: 0.5;
+}
+.look-preview.is-vine-numbers > .empty-art {
+  margin: -14px -40px -18px;
+  scale: 0.58;
+}
+.look-preview.is-vine-numbers > .seat-stem {
+  width: 124px;
+}
+.look-preview[class*="lettering-"] {
+  height: auto;
+  min-height: 124px;
+  gap: 6px;
+  padding: 10px 6px;
+  color: var(--ink);
+  text-align: center;
+  font: 400 14px/1.3 var(--plain-body);
+  -webkit-text-stroke: 0;
+}
+.look-preview[class*="lettering-"] > b {
+  font: 400 28px/1.1 var(--plain-display);
+}
+.look-preview[class*="lettering-"] > i {
+  font: 400 18px/1.2 var(--plain-display);
+}
+.look-preview[class*="lettering-script"] > b {
+  color: var(--plum);
+  font:
+    400 38px/1.1 "Gather Script",
+    cursive;
+}
+.look-preview:is(.lettering-script-more, .lettering-script-all) > i {
+  color: var(--plum);
+  font-family: "Gather Script Text", cursive;
+}
+.look-preview.lettering-script-all > span {
+  font-family: "Gather Script Text", cursive;
+}
+:root .look-preview[class*="lettering-"] > * {
+  -webkit-text-stroke-width: 0 !important;
+}
+:root .look-preview.lettering-script-all > span {
+  -webkit-text-stroke-width: 0.3px !important;
+}
+.material-card {
+  width: 104px;
+  display: grid;
+  gap: 8px;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  box-shadow: var(--shadow);
+}
+.material-card > span {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--leaf);
+}
+.material-card > span:last-child {
+  width: 62%;
+  background: var(--line-dark);
+}
+.look-bar {
+  width: 100px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--soft-strong);
+}
+.look-bar > span {
+  width: 64%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--leaf);
+}
 
 /* The numbers grow when they appear; the vine is already there. */
-@keyframes plant-grow { from { opacity: 0; scale: .2; } to { opacity: 1; scale: 1; } }
-:is(.seat-stem, .cost-stem, .answer-wreath) :is(.plant-leaf, .plant-bloom) { animation: plant-grow 420ms var(--ease-spring) var(--d) backwards; }
-.seat-leaves > span { animation: pop 300ms var(--ease) both; }
+@keyframes plant-grow {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+:is(.seat-stem, .cost-stem, .answer-wreath) :is(.plant-leaf, .plant-bloom) {
+  animation: plant-grow 420ms var(--ease-spring) var(--d) backwards;
+}
+.seat-leaves > span {
+  animation: pop 300ms var(--ease) both;
+}
 
 @media print {
-  .menu-vine, .menu-branch.plant, .corner-branch.plant, .menu-leaves, .page-leaves, .page-flowers.plant { display: none; }
+  .menu-vine,
+  .menu-branch.plant,
+  .corner-branch.plant,
+  .menu-leaves,
+  .page-leaves,
+  .page-flowers.plant {
+    display: none;
+  }
 }

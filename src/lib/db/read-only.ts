@@ -1,11 +1,23 @@
-import type { KyselyPlugin, PluginTransformQueryArgs, PluginTransformResultArgs, QueryResult, RootOperationNode, UnknownRow } from "kysely";
+import type {
+  KyselyPlugin,
+  PluginTransformQueryArgs,
+  PluginTransformResultArgs,
+  QueryResult,
+  RootOperationNode,
+  UnknownRow,
+} from "kysely";
 
 import { currentActor } from "@/lib/audit";
 import { HttpError } from "@/lib/errors";
 
 export const READ_ONLY_MESSAGE = "This account can only view the plan";
 
-const WRITES = new Set<RootOperationNode["kind"]>(["InsertQueryNode", "UpdateQueryNode", "DeleteQueryNode", "MergeQueryNode"]);
+const WRITES = new Set<RootOperationNode["kind"]>([
+  "InsertQueryNode",
+  "UpdateQueryNode",
+  "DeleteQueryNode",
+  "MergeQueryNode",
+]);
 
 /**
  * Refuses every insert, update and delete made on behalf of a view-only

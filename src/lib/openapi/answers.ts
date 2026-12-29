@@ -89,7 +89,12 @@ export const csvFile = z.string();
 const publicUser = {
   id,
   username: z.string(),
-  must_change_password: z.literal(true).optional().describe("Present while they still use a temporary password: everything else is refused until they choose their own."),
+  must_change_password: z
+    .literal(true)
+    .optional()
+    .describe(
+      "Present while they still use a temporary password: everything else is refused until they choose their own.",
+    ),
 };
 
 export const signedUp = z.strictObject(publicUser) satisfies z.ZodType<PublicUser>;
@@ -109,7 +114,10 @@ export const me = z.strictObject({
   email: text.describe("Null until they add one."),
   role: role.describe("In the open wedding."),
   receipts,
-  wedding: z.strictObject({ id, name: z.string() }).nullable().describe("The one that is open; null when they are in none."),
+  wedding: z
+    .strictObject({ id, name: z.string() })
+    .nullable()
+    .describe("The one that is open; null when they are in none."),
   weddings: z.int().describe("How many weddings they can open."),
   master: z.literal(true).optional().describe("Present for the master account only."),
 }) satisfies z.ZodType<PublicUser>;
@@ -121,7 +129,11 @@ export const ownAccount = z.strictObject({
   master: z.boolean().describe("The master account can't be deleted."),
   has_password: z.boolean(),
   confirmed: z.boolean().describe("Whether they have just confirmed with Google that it's them."),
-  weddings: z.array(z.strictObject({ id, name: z.string(), can_stay: z.boolean().describe("Whether another admin could keep it.") })).describe("Those that are theirs to delete."),
+  weddings: z
+    .array(
+      z.strictObject({ id, name: z.string(), can_stay: z.boolean().describe("Whether another admin could keep it.") }),
+    )
+    .describe("Those that are theirs to delete."),
 }) satisfies z.ZodType<OwnAccount>;
 
 export const googleLink = z.strictObject({
@@ -152,7 +164,10 @@ export const account = z.strictObject({
   blocked_at: millis.nullable(),
   weddings: z.array(z.strictObject({ id, name: z.string(), role, owner: z.boolean() })),
 }) satisfies z.ZodType<Account>;
-export const accountPassword = z.strictObject({ account, password: temporaryPassword }) satisfies z.ZodType<AccountPassword>;
+export const accountPassword = z.strictObject({
+  account,
+  password: temporaryPassword,
+}) satisfies z.ZodType<AccountPassword>;
 export const usualLimit = z.strictObject({ limit: z.int() }) satisfies z.ZodType<UsualWeddingLimit>;
 export const contact = z.strictObject({ name: text, email: text }) satisfies z.ZodType<Contact>;
 
@@ -171,8 +186,17 @@ export const wedding = z.strictObject({
   owner: text,
   can_delete: z.boolean(),
 }) satisfies z.ZodType<Wedding>;
-export const openedWedding = z.strictObject({ id, palette, look, lettering, material }) satisfies z.ZodType<OpenedWedding>;
-export const ownLimit = z.strictObject({ limit: count.describe("Null for the master account, which has none."), contact_email: text }) satisfies z.ZodType<OwnWeddingLimit>;
+export const openedWedding = z.strictObject({
+  id,
+  palette,
+  look,
+  lettering,
+  material,
+}) satisfies z.ZodType<OpenedWedding>;
+export const ownLimit = z.strictObject({
+  limit: count.describe("Null for the master account, which has none."),
+  contact_email: text,
+}) satisfies z.ZodType<OwnWeddingLimit>;
 
 const bytes = z.int().describe("In bytes.");
 export const weddingStorage = z.strictObject({
@@ -181,7 +205,11 @@ export const weddingStorage = z.strictObject({
   limit: bytes,
   contact_email: text,
 }) satisfies z.ZodType<WeddingStorage>;
-export const storageOverview = z.strictObject({ total: bytes, used: bytes, weddings: z.array(z.strictObject({ id, used: bytes, limit: bytes })) }) satisfies z.ZodType<StorageOverview>;
+export const storageOverview = z.strictObject({
+  total: bytes,
+  used: bytes,
+  weddings: z.array(z.strictObject({ id, used: bytes, limit: bytes })),
+}) satisfies z.ZodType<StorageOverview>;
 
 export const member = z.strictObject({
   id,
@@ -192,11 +220,22 @@ export const member = z.strictObject({
   last_login_at: millis.nullable(),
   temp_password_expires_at: millis.nullable(),
 }) satisfies z.ZodType<Member>;
-export const memberPassword = z.strictObject({ member, password: temporaryPassword }) satisfies z.ZodType<MemberPassword>;
-export const addedMember = z.strictObject({ member, password: temporaryPassword.nullable().describe("Temporary, and shown only this once; null for someone who had an account.") }) satisfies z.ZodType<AddedMember>;
+export const memberPassword = z.strictObject({
+  member,
+  password: temporaryPassword,
+}) satisfies z.ZodType<MemberPassword>;
+export const addedMember = z.strictObject({
+  member,
+  password: temporaryPassword
+    .nullable()
+    .describe("Temporary, and shown only this once; null for someone who had an account."),
+}) satisfies z.ZodType<AddedMember>;
 
 export const invite = z.strictObject({ id, role, receipts, expires_at: millis }) satisfies z.ZodType<Invite>;
-export const newInvite = z.strictObject({ invite, token: z.string().describe("The last part of the link, /invite/{token}. Shown only this once.") }) satisfies z.ZodType<NewInvite>;
+export const newInvite = z.strictObject({
+  invite,
+  token: z.string().describe("The last part of the link, /invite/{token}. Shown only this once."),
+}) satisfies z.ZodType<NewInvite>;
 export const invitePreview = z.strictObject({
   wedding: z.string(),
   role,
@@ -235,7 +274,9 @@ export const guest = z.strictObject({
   added_by_rsvp: z.boolean().describe("A plus-one their guest named on the RSVP link."),
   notes: text,
   rsvp_message: text.describe("What they wrote to the couple with their answer."),
-  rsvp_group_id: count.describe("The guest whose RSVP link this one answers on, after one of the pair came and the other didn't."),
+  rsvp_group_id: count.describe(
+    "The guest whose RSVP link this one answers on, after one of the pair came and the other didn't.",
+  ),
 }) satisfies z.ZodType<Guest>;
 export const rsvpToken = z.strictObject({ token: z.string().describe("The last part of the link, /rsvp/{token}.") });
 
@@ -295,7 +336,10 @@ const paidShape = {
   currency: z.enum(CURRENCIES).describe("What its prices are in."),
   rate_on: day.nullable().describe("The day whose rate converts it; null for today's."),
   rate,
-  rest_rate_on: z.union([z.literal("today"), day]).nullable().describe("The same for what is left to pay; null for the rate above."),
+  rest_rate_on: z
+    .union([z.literal("today"), day])
+    .nullable()
+    .describe("The same for what is left to pay; null for the rate above."),
   rest_rate: rate,
   due_date: day.nullable(),
   notes: text,
@@ -378,7 +422,13 @@ export const otherExpense = z.strictObject({
   ...paidShape,
 }) satisfies z.ZodType<Paid<Db.OtherExpensesTable>>;
 
-export const task = z.strictObject({ id, title: z.string(), due_date: day.nullable(), done: z.boolean(), notes: text }) satisfies z.ZodType<Selectable<Db.TasksTable>>;
+export const task = z.strictObject({
+  id,
+  title: z.string(),
+  due_date: day.nullable(),
+  done: z.boolean(),
+  notes: text,
+}) satisfies z.ZodType<Selectable<Db.TasksTable>>;
 
 export const overview = z.strictObject({
   guests: z.array(guest),
@@ -402,7 +452,12 @@ export const attachment = z.strictObject({
   size: bytes,
   created_at: millis,
 }) satisfies z.ZodType<Attachment>;
-export const startedUpload = z.strictObject({ id, upload_url: z.string().describe("Where to `PUT` the file: the file store, or a path of this API on a server without one.") });
+export const startedUpload = z.strictObject({
+  id,
+  upload_url: z
+    .string()
+    .describe("Where to `PUT` the file: the file store, or a path of this API on a server without one."),
+});
 
 export const exchangeRate = z.strictObject({
   rate: z.number().describe("RON for 1 EUR."),
@@ -416,7 +471,12 @@ export const foundExchangeRate = exchangeRate.nullable().describe("Null when BNR
 // ---------------------------------------------------------------------------
 
 const placeShape = { location_name: text, location_address: text, location_url: text.describe("A map link.") };
-export const ceremony = z.strictObject({ venue_id: count, date: day.nullable().describe("Null for the event's date."), time, ...placeShape }) satisfies z.ZodType<CeremonyDetails>;
+export const ceremony = z.strictObject({
+  venue_id: count,
+  date: day.nullable().describe("Null for the event's date."),
+  time,
+  ...placeShape,
+}) satisfies z.ZodType<CeremonyDetails>;
 export const eventDetails = z.strictObject({
   event_date: day.nullable(),
   event_time: time,
@@ -435,12 +495,23 @@ export const savedLettering = z.strictObject({ lettering, change_id: changeId })
 export const chosenMaterial = z.strictObject({ material });
 export const savedMaterial = z.strictObject({ material, change_id: changeId });
 
-const budgetShape = { amount: z.number().nullable().describe("The most to spend in all; null without a budget."), currency: z.enum(CURRENCIES) };
+const budgetShape = {
+  amount: z.number().nullable().describe("The most to spend in all; null without a budget."),
+  currency: z.enum(CURRENCIES),
+};
 export const weddingBudget = z.strictObject(budgetShape) satisfies z.ZodType<WeddingBudget>;
 export const savedWeddingBudget = z.strictObject({ ...budgetShape, change_id: changeId });
 
-const invitationShape = { design: z.enum(INVITATION_DESIGNS).nullable().describe("Null while links open the form directly."), names: text, message: text };
-export const invitationSettings = z.strictObject({ ...invitationShape, suggested_names: text.describe("The bride's and groom's, from the guest list."), event_date: day.nullable() });
+const invitationShape = {
+  design: z.enum(INVITATION_DESIGNS).nullable().describe("Null while links open the form directly."),
+  names: text,
+  message: text,
+};
+export const invitationSettings = z.strictObject({
+  ...invitationShape,
+  suggested_names: text.describe("The bride's and groom's, from the guest list."),
+  event_date: day.nullable(),
+});
 export const savedInvitation = z.strictObject({ ...invitationShape, change_id: changeId });
 
 export const rsvpInvitation = z.strictObject({
@@ -452,7 +523,9 @@ export const rsvpInvitation = z.strictObject({
         menu_type: z.enum(MENU_TYPES),
         rsvp_status: z.enum(RSVP_STATUSES),
         always_attending: z.boolean(),
-        coming: z.boolean().describe("They come to the party or to a ceremony; true for everyone before the first answer."),
+        coming: z
+          .boolean()
+          .describe("They come to the party or to a ceremony; true for everyone before the first answer."),
       }),
     )
     .describe("The people invited on this link."),
@@ -461,14 +534,24 @@ export const rsvpInvitation = z.strictObject({
   change_deadline: day.nullable().describe("The last day the link takes an answer."),
   can_change: z.boolean(),
   palette,
-  card: z.strictObject({ design: z.enum(INVITATION_DESIGNS), names: z.string(), message: text }).nullable().describe("What the link opens with; null opens the form."),
+  card: z
+    .strictObject({ design: z.enum(INVITATION_DESIGNS), names: z.string(), message: text })
+    .nullable()
+    .describe("What the link opens with; null opens the form."),
   event: z.strictObject({ event_date: day.nullable(), event_time: time, ...placeShape }),
-  places: z.array(z.strictObject({ kind: z.enum(["restaurant", ...CEREMONIES]), date: day.nullable(), time, ...placeShape })).describe("In the order of the day."),
-  ceremony_answers: z.strictObject({ church: ceremonyAnswer.optional(), city_hall: ceremonyAnswer.optional() }).describe("Holds only the ceremonies on this invitation."),
+  places: z
+    .array(z.strictObject({ kind: z.enum(["restaurant", ...CEREMONIES]), date: day.nullable(), time, ...placeShape }))
+    .describe("In the order of the day."),
+  ceremony_answers: z
+    .strictObject({ church: ceremonyAnswer.optional(), city_hall: ceremonyAnswer.optional() })
+    .describe("Holds only the ceremonies on this invitation."),
   children_count: z.int(),
   children_menus: childrenMenus,
   plus_one_allowed: z.boolean(),
-  plus_one: z.strictObject({ id, name: z.string(), menu_type: z.enum(MENU_TYPES), with_guest_id: id }).nullable().describe("The plus-one named on this link, and the guest who brings them."),
+  plus_one: z
+    .strictObject({ id, name: z.string(), menu_type: z.enum(MENU_TYPES), with_guest_id: id })
+    .nullable()
+    .describe("The plus-one named on this link, and the guest who brings them."),
   message: text,
 }) satisfies z.ZodType<Invitation>;
 
@@ -476,7 +559,13 @@ export const rsvpInvitation = z.strictObject({
 // History
 // ---------------------------------------------------------------------------
 
-const snapshots = z.array(z.strictObject({ table: z.string(), id, row: z.record(z.string(), z.unknown()).nullable().describe("The stored row; null when it didn't exist.") }));
+const snapshots = z.array(
+  z.strictObject({
+    table: z.string(),
+    id,
+    row: z.record(z.string(), z.unknown()).nullable().describe("The stored row; null when it didn't exist."),
+  }),
+);
 export const historyEntry = z.strictObject({
   id,
   at: millis,

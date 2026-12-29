@@ -32,7 +32,15 @@ async function main() {
     await createUser(db, E2E_USER.username, E2E_USER.password);
     await createUser(db, E2E_VIEWER.username, E2E_VIEWER.password, "viewer");
     for (const user of E2E_SETTINGS_USERS) await createUser(db, user.username, user.password, "viewer");
-    await db.insertInto("users").values({ username: E2E_MASTER.username, password_hash: await hashPassword(E2E_MASTER.password), created_at: Date.now(), master: 1 }).execute();
+    await db
+      .insertInto("users")
+      .values({
+        username: E2E_MASTER.username,
+        password_hash: await hashPassword(E2E_MASTER.password),
+        created_at: Date.now(),
+        master: 1,
+      })
+      .execute();
     await runAs({ userId: null, name: "system", eventId: FIRST_EVENT_ID }, async () => {
       for (const guest of MOCK_GUESTS) await createGuest(db, guestCreateSchema.parse(guest));
     });

@@ -31,7 +31,9 @@ export default class SummaryReporter implements Reporter {
       else {
         counts.failed++;
         const message = (last.error?.message ?? "").split("\n")[0].replace(/\u001b\[[0-9;]*m/g, "");
-        failures.push(`| ${project} | ${test.titlePath().slice(3).join(" › ")} | ${message.replace(/[\\|]/g, "\\$&")} |`);
+        failures.push(
+          `| ${project} | ${test.titlePath().slice(3).join(" › ")} | ${message.replace(/[\\|]/g, "\\$&")} |`,
+        );
       }
       byProject.set(project, counts);
     }
@@ -45,7 +47,8 @@ export default class SummaryReporter implements Reporter {
       ...[...byProject].map(([project, c]) => `| ${project} | ${c.passed} | ${c.failed} | ${c.flaky} | ${c.skipped} |`),
       "",
     ];
-    if (failures.length) lines.push("### Failed", "", "| Browser | Test | Error |", "| --- | --- | --- |", ...failures, "");
+    if (failures.length)
+      lines.push("### Failed", "", "| Browser | Test | Error |", "| --- | --- | --- |", ...failures, "");
     lines.push("The full report, with screenshots and traces of failures, is in the run's `e2e-report` artifact.", "");
     fs.appendFileSync(file, lines.join("\n"));
   }

@@ -35,14 +35,30 @@ function asFolder(folder: string): string {
 const blobStore: FileStore = {
   async uploadUrl(pathname, contentType, maximumSizeInBytes) {
     const { issueSignedToken, presignUrl } = await import("@vercel/blob");
-    const limits = { pathname, allowedContentTypes: [contentType], maximumSizeInBytes, validUntil: Date.now() + UPLOAD_WINDOW_MS };
+    const limits = {
+      pathname,
+      allowedContentTypes: [contentType],
+      maximumSizeInBytes,
+      validUntil: Date.now() + UPLOAD_WINDOW_MS,
+    };
     const token = await issueSignedToken({ ...limits, operations: ["put"] });
-    const { presignedUrl } = await presignUrl(token, { ...limits, operation: "put", access: "private", allowOverwrite: false, addRandomSuffix: false });
+    const { presignedUrl } = await presignUrl(token, {
+      ...limits,
+      operation: "put",
+      access: "private",
+      allowOverwrite: false,
+      addRandomSuffix: false,
+    });
     return presignedUrl;
   },
   async put(key, bytes, contentType) {
     const { put } = await import("@vercel/blob");
-    await put(key, Buffer.from(bytes), { access: "private", contentType, allowOverwrite: true, addRandomSuffix: false });
+    await put(key, Buffer.from(bytes), {
+      access: "private",
+      contentType,
+      allowOverwrite: true,
+      addRandomSuffix: false,
+    });
   },
   async read(key) {
     const { get } = await import("@vercel/blob");
@@ -128,7 +144,8 @@ function folderStore(folder: string): FileStore {
 /** A folder used as a store, e.g. the files next to a backup. */
 export const openFolder = folderStore;
 
-const hasBlobStore = (env: NodeJS.ProcessEnv) => Boolean(env.BLOB_STORE_ID?.trim() || env.BLOB_READ_WRITE_TOKEN?.trim());
+const hasBlobStore = (env: NodeJS.ProcessEnv) =>
+  Boolean(env.BLOB_STORE_ID?.trim() || env.BLOB_READ_WRITE_TOKEN?.trim());
 
 /** False on a Vercel deployment without a Blob store, e.g. a preview. */
 export const hasFileStore = (env: NodeJS.ProcessEnv = process.env): boolean => hasBlobStore(env) || !env.VERCEL;

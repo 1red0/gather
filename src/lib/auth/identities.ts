@@ -2,7 +2,16 @@ import type { DB } from "@/lib/db";
 import { HttpError } from "@/lib/errors";
 
 import type { GoogleAccount } from "./google";
-import { NO_PASSWORD, emailTaken, hasPassword, insertSignedUp, mustChange, refuseBlocked, usernameSchema, type PublicUser } from "./users";
+import {
+  NO_PASSWORD,
+  emailTaken,
+  hasPassword,
+  insertSignedUp,
+  mustChange,
+  refuseBlocked,
+  usernameSchema,
+  type PublicUser,
+} from "./users";
 
 /*
  * Which Google account opens which of ours. An account is found by Google's id
@@ -48,37 +57,71 @@ async function linkWithin(db: DB, userId: number, { subject, email }: GoogleAcco
     .returning("id")
     .executeTakeFirst();
   if (created) {
-    if (await emailTaken(db, email, userId)) throw new HttpError(409, "Another Gather account already has this Google account's email");
+    if (await emailTaken(db, email, userId))
+      throw new HttpError(409, "Another Gather account already has this Google account's email");
     await db.updateTable("users").set({ email }).where("id", "=", userId).execute();
     return;
   }
-  const owner = await db.selectFrom("user_identities").select("user_id").where("provider", "=", provider).where("subject", "=", subject).executeTakeFirst();
+  const owner = await db
+    .selectFrom("user_identities")
+    .select("user_id")
+    .where("provider", "=", provider)
+    .where("subject", "=", subject)
+    .executeTakeFirst();
   if (owner?.user_id === userId) return;
-  throw new HttpError(409, owner ? "This Google account is already linked to another Gather account" : "Your account already has another Google account linked. Unlink that one in Settings first.");
+  throw new HttpError(
+    409,
+    owner
+      ? "This Google account is already linked to another Gather account"
+      : "Your account already has another Google account linked. Unlink that one in Settings first.",
+  );
 }
 
 /** What Settings shows: the email, whether it is that of a linked Google account, and whether there is a password. */
-export async function signInMethods(db: DB, userId: number): Promise<{ email: string | null; linked: boolean; has_password: boolean }> {
-  const user = await db.selectFrom("users").select(["password_hash", "email"]).where("id", "=", userId).executeTakeFirstOrThrow();
-  const google = await db.selectFrom("user_identities").select("id").where("provider", "=", provider).where("user_id", "=", userId).executeTakeFirst();
+export async function signInMethods(
+  db: DB,
+  userId: number,
+): Promise<{ email: string | null; linked: boolean; has_password: boolean }> {
+  const user = await db
+    .selectFrom("users")
+    .select(["password_hash", "email"])
+    .where("id", "=", userId)
+    .executeTakeFirstOrThrow();
+  const google = await db
+    .selectFrom("user_identities")
+    .select("id")
+    .where("provider", "=", provider)
+    .where("user_id", "=", userId)
+    .executeTakeFirst();
   return { email: user.email, linked: Boolean(google), has_password: hasPassword(user) };
 }
 
 /** Whether this Google account is the one that opens this account. */
 export async function isLinkedTo(db: DB, userId: number, { subject }: GoogleAccount): Promise<boolean> {
-  return Boolean(await db.selectFrom("user_identities").select("id").where("provider", "=", provider).where("subject", "=", subject).where("user_id", "=", userId).executeTakeFirst());
+  return Boolean(
+    await db
+      .selectFrom("user_identities")
+      .select("id")
+      .where("provider", "=", provider)
+      .where("subject", "=", subject)
+      .where("user_id", "=", userId)
+      .executeTakeFirst(),
+  );
 }
 
 /** Changes the email of an account; with Google linked it is the Google account's. */
 export async function setEmail(db: DB, userId: number, email: string | null): Promise<void> {
-  if ((await signInMethods(db, userId)).linked) throw new HttpError(409, "The email is that of the linked Google account");
-  if (email !== null && (await emailTaken(db, email, userId))) throw new HttpError(409, "Another account already has this email");
+  if ((await signInMethods(db, userId)).linked)
+    throw new HttpError(409, "The email is that of the linked Google account");
+  if (email !== null && (await emailTaken(db, email, userId)))
+    throw new HttpError(409, "Another account already has this email");
   await db.updateTable("users").set({ email }).where("id", "=", userId).execute();
 }
 
 /** Stops the linked Google account from signing in; only for someone who can still sign in with a password. */
 export async function unlinkGoogle(db: DB, userId: number): Promise<void> {
-  if (!(await signInMethods(db, userId)).has_password) throw new HttpError(409, "Choose a password first, so you can still sign in");
+  if (!(await signInMethods(db, userId)).has_password)
+    throw new HttpError(409, "Choose a password first, so you can still sign in");
   await db.deleteFrom("user_identities").where("provider", "=", provider).where("user_id", "=", userId).execute();
 }
 
@@ -102,8 +145,14 @@ export async function suggestUsername(db: DB, email: string): Promise<string> {
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, ".")
     .slice(0, 60);
-  const choices = [base, ...[2, 3, 4, 5].map((number) => `${base}${number}`)].filter((name) => usernameSchema.safeParse(name).success);
+  const choices = [base, ...[2, 3, 4, 5].map((number) => `${base}${number}`)].filter(
+    (name) => usernameSchema.safeParse(name).success,
+  );
   if (!choices.length) return "";
-  const taken = new Set((await db.selectFrom("users").select("username").where("username", "in", choices).execute()).map((user) => user.username));
+  const taken = new Set(
+    (await db.selectFrom("users").select("username").where("username", "in", choices).execute()).map(
+      (user) => user.username,
+    ),
+  );
   return choices.find((name) => !taken.has(name)) ?? "";
 }

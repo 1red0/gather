@@ -21,7 +21,9 @@ export function GoogleMark() {
 export function GoogleButton() {
   return (
     <>
-      <p className="login-or"><span>{t("or")}</span></p>
+      <p className="login-or">
+        <span>{t("or")}</span>
+      </p>
       <a
         className="button button-secondary login-google"
         href={GOOGLE_URL}
@@ -55,7 +57,13 @@ export function ConfirmWithGoogleButton({ disabled = false }: { disabled?: boole
   }
 
   return (
-    <button className="button button-secondary" type="button" onClick={confirm} disabled={busy || disabled} aria-busy={busy}>
+    <button
+      className="button button-secondary"
+      type="button"
+      onClick={confirm}
+      disabled={busy || disabled}
+      aria-busy={busy}
+    >
       <GoogleMark />
       {t("Confirm with Google")}
     </button>
@@ -70,7 +78,9 @@ export function googleProblem(result: string | null): string | null {
     case "unverified":
       return t("Google hasn't verified this account's email address yet. Verify it with Google, then try again.");
     case "taken":
-      return t("This Google account can't be linked: it or its email already belongs to another Gather account, or yours has another one linked.");
+      return t(
+        "This Google account can't be linked: it or its email already belongs to another Gather account, or yours has another one linked.",
+      );
     case "other":
       return t("That isn't the Google account linked to your account. Choose the linked one.");
     case "blocked":
@@ -87,7 +97,11 @@ export function googleProblem(result: string | null): string | null {
 /** Tells the page the `?google=` in its address (null when there is none), once it runs in the browser. */
 export function GoogleResult({ onRead }: { onRead: (result: string | null) => void }) {
   // The address isn't known while the page is prerendered: only this part waits for it.
-  return <Suspense fallback={null}><ReadResult onRead={onRead} /></Suspense>;
+  return (
+    <Suspense fallback={null}>
+      <ReadResult onRead={onRead} />
+    </Suspense>
+  );
 }
 
 function ReadResult({ onRead }: { onRead: (result: string | null) => void }) {

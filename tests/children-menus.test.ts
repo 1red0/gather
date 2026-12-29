@@ -31,16 +31,21 @@ const call = (route: string, method: keyof Routes, options?: Parameters<typeof c
 type Rec = Record<string, unknown> & { id: number };
 
 async function addGuest(body: Record<string, unknown>): Promise<Rec> {
-  const result = await call("guests", "POST", { body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body } });
+  const result = await call("guests", "POST", {
+    body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body },
+  });
   expect(result.status, JSON.stringify(result.body)).toBe(200);
   return result.body;
 }
 
 const getGuest = async (id: number) => (await call("guest", "GET", { params: { id: String(id) } })).body as Rec;
-const patchGuest = (id: number, body: Record<string, unknown>) => call("guest", "PATCH", { params: { id: String(id) }, body });
-const linkFor = async (id: number) => ((await call("rsvpLink", "POST", { params: { id: String(id) } })).body as { token: string }).token;
+const patchGuest = (id: number, body: Record<string, unknown>) =>
+  call("guest", "PATCH", { params: { id: String(id) }, body });
+const linkFor = async (id: number) =>
+  ((await call("rsvpLink", "POST", { params: { id: String(id) } })).body as { token: string }).token;
 const open = async (token: string) => (await call("publicRsvp", "GET", { params: { token } })).body as Rec;
-const answer = (token: string, body: Record<string, unknown>) => call("publicRsvp", "POST", { params: { token }, body: { menus: {}, ...body } });
+const answer = (token: string, body: Record<string, unknown>) =>
+  call("publicRsvp", "POST", { params: { token }, body: { menus: {}, ...body } });
 
 describe("children's menus", () => {
   it("are kept one per child in the guest editor", async () => {
@@ -49,7 +54,10 @@ describe("children's menus", () => {
 
     // A count alone keeps the menus chosen so far and gives new children the children's menu.
     await patchGuest(ana.id, { children_count: 3 });
-    expect(await getGuest(ana.id)).toMatchObject({ children_count: 3, children_menus: ["child", "vegetarian", "child"] });
+    expect(await getGuest(ana.id)).toMatchObject({
+      children_count: 3,
+      children_menus: ["child", "vegetarian", "child"],
+    });
     await patchGuest(ana.id, { children_count: 1 });
     expect(await getGuest(ana.id)).toMatchObject({ children_count: 1, children_menus: ["child"] });
 
@@ -97,7 +105,16 @@ describe("children's menus", () => {
     const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
     setCurrentLang("en");
     const guest = (fields: Record<string, unknown>) =>
-      ({ guest_type: "friend", rsvp_status: "yes", menu_type: "standard", partner_id: null, table_id: null, children_count: 0, children_menus: [], ...fields }) as unknown as Rec;
+      ({
+        guest_type: "friend",
+        rsvp_status: "yes",
+        menu_type: "standard",
+        partner_id: null,
+        table_id: null,
+        children_count: 0,
+        children_menus: [],
+        ...fields,
+      }) as unknown as Rec;
     const ana = guest({ id: 1, name: "Ana", children_count: 3, children_menus: ["child", "standard", "vegetarian"] });
     const dan = guest({ id: 2, name: "Dan", menu_type: "vegetarian" });
     const radu = guest({ id: 3, name: "Radu", rsvp_status: "pending", children_count: 1, children_menus: ["child"] });
@@ -106,8 +123,26 @@ describe("children's menus", () => {
     expect(menuCounts([ana, dan] as never)).toEqual({ standard: 1, vegetarian: 1, child: 2, childVegetarian: 1 });
     expect(describeChildMenus(ana as never)).toBe("2 children's standard menus, 1 vegetarian");
 
-    const venue = { id: 1, name: "Hall", venue_type: "restaurant", price_menu_standard: 100, price_menu_vegetarian: 90, price_menu_child: 40, price_drinks: 50, drinks_price_mode: "fixed_per_person" };
-    const data = { guests: [ana, dan, radu], venues: [venue], attires: [], decorations: [], entertainments: [], "photo-videos": [], tables: [], tasks: [] };
+    const venue = {
+      id: 1,
+      name: "Hall",
+      venue_type: "restaurant",
+      price_menu_standard: 100,
+      price_menu_vegetarian: 90,
+      price_menu_child: 40,
+      price_drinks: 50,
+      drinks_price_mode: "fixed_per_person",
+    };
+    const data = {
+      guests: [ana, dan, radu],
+      venues: [venue],
+      attires: [],
+      decorations: [],
+      entertainments: [],
+      "photo-videos": [],
+      tables: [],
+      tasks: [],
+    };
     const report = buildExpenseReport(data as never, String);
     // The vegetarian child has a row of its own, at the vegetarian rate while it has no price of its own.
     expect(report.rows.map((row) => [row.item, row.amount])).toEqual([
@@ -117,7 +152,10 @@ describe("children's menus", () => {
       ["Hall: Children's vegetarian menus", 90],
       ["Hall: Drinks", 100],
     ]);
-    const priced = buildExpenseReport({ ...data, venues: [{ ...venue, price_menu_child_vegetarian: 35 }] } as never, String);
+    const priced = buildExpenseReport(
+      { ...data, venues: [{ ...venue, price_menu_child_vegetarian: 35 }] } as never,
+      String,
+    );
     expect(priced.rows.find((row) => row.item === "Hall: Children's vegetarian menus")?.amount).toBe(35);
 
     // Empty rates: vegetarian costs the standard menu, and so does the children's vegetarian menu through it.
@@ -157,7 +195,9 @@ describe("migration", () => {
   it("gives the children already counted the children's menu", async () => {
     if (process.env.TEST_DATABASE_URL) return;
     const rows = await migratedMenus("2026_12_17_0011_one_gift_per_pair", (db) =>
-      sql`INSERT INTO guests (name, guest_type, guest_side, menu_type, children_count) VALUES ('Ana', 'friend', 'bride', 'standard', 2), ('Dan', 'friend', 'bride', 'standard', 0)`.execute(db),
+      sql`INSERT INTO guests (name, guest_type, guest_side, menu_type, children_count) VALUES ('Ana', 'friend', 'bride', 'standard', 2), ('Dan', 'friend', 'bride', 'standard', 0)`.execute(
+        db,
+      ),
     );
     expect(rows).toEqual([
       ["Ana", JSON.stringify(["child", "child"])],

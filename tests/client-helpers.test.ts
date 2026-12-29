@@ -161,7 +161,10 @@ describe("undo from a message", () => {
     expect(await findDeleteEntry(4)).toBe(7);
     expect(await findChangeEntry("update", 4)).toBe(9);
     expect(await findDeleteEntry(99)).toBeNull();
-    expect(fetchMock).toHaveBeenCalledWith("/api/v1/history?offset=0&limit=10", expect.objectContaining({ method: "GET" }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/history?offset=0&limit=10",
+      expect.objectContaining({ method: "GET" }),
+    );
   });
 
   it("undoes it through the history endpoint", async () => {
@@ -204,7 +207,9 @@ describe("history summaries", () => {
     expect(translateSummary("Set RSVP of Ana to pending")).toBe("Set RSVP of Ana to Awaiting reply");
     expect(translateSummary("Added table 3")).toBe("Added Table 3");
     expect(translateSummary("Edited table 3 (Family)")).toBe("Edited Table 3 (Family)");
-    expect(translateSummary("Deleted table 3 (Family); 1 guest unseated")).toBe("Deleted Table 3 (Family); 1 guest unseated");
+    expect(translateSummary("Deleted table 3 (Family); 1 guest unseated")).toBe(
+      "Deleted Table 3 (Family); 1 guest unseated",
+    );
   });
 
   it("don't hang on a long RSVP summary that matches no pattern", () => {
@@ -218,9 +223,15 @@ describe("history summaries", () => {
   it("are translated to Romanian", () => {
     setCurrentLang("ro");
     expect(translateSummary("Set RSVP of Ana to pending")).toBe("Răspunsul lui Ana: În așteptare");
-    expect(translateSummary("Invited 1 guest to the church ceremony")).not.toBe("Invited 1 guest to the church ceremony");
-    expect(translateSummary("Invited 2 guests to the City Hall ceremony")).not.toBe("Invited 2 guests to the City Hall ceremony");
-    expect(translateSummary("Ana replied through their RSVP link: can't attend; 2 children")).toMatch(/^Ana .*; 2 copii$/);
+    expect(translateSummary("Invited 1 guest to the church ceremony")).not.toBe(
+      "Invited 1 guest to the church ceremony",
+    );
+    expect(translateSummary("Invited 2 guests to the City Hall ceremony")).not.toBe(
+      "Invited 2 guests to the City Hall ceremony",
+    );
+    expect(translateSummary("Ana replied through their RSVP link: can't attend; 2 children")).toMatch(
+      /^Ana .*; 2 copii$/,
+    );
     expect(translateSummary("Added table 3")).not.toBe("Added table 3");
     expect(translateSummary('Added photo/video "Studio"')).toMatch(/„Studio”$/);
     expect(translateSummary("Undid: Undid: Added guest Ana")).toMatch(/^Revocat: Revocat: .*Ana/);
@@ -278,7 +289,9 @@ describe("resource screens", () => {
 
 describe("the guest list's order and pages", () => {
   it("puts the bride, the groom and the godparents first and keeps the others' order", () => {
-    const guests = ["friend", "godparent", "groom", "family", "godparent", "bride", "friend"].map((guest_type, index) => ({ id: index + 1, guest_type }));
+    const guests = ["friend", "godparent", "groom", "family", "godparent", "bride", "friend"].map(
+      (guest_type, index) => ({ id: index + 1, guest_type }),
+    );
     expect(weddingPartyFirst(guests).map(({ id }) => id)).toEqual([6, 3, 2, 5, 1, 4, 7]);
   });
 

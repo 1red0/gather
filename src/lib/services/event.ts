@@ -3,7 +3,17 @@ import type { Insertable, Kysely } from "kysely";
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { EventDetailsTable } from "@/lib/db/types";
-import { DEFAULT_LOOK, MAX_COUPLE_NAMES, type Ceremony, type InvitationDesign, type Lettering, type Look, type Material, type Palette, type VenueType } from "@/lib/domain/enums";
+import {
+  DEFAULT_LOOK,
+  MAX_COUPLE_NAMES,
+  type Ceremony,
+  type InvitationDesign,
+  type Lettering,
+  type Look,
+  type Material,
+  type Palette,
+  type VenueType,
+} from "@/lib/domain/enums";
 import type { EventDetailsInput, EventVenuesInput, InvitationInput, WeddingBudget } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/http";
 
@@ -60,13 +70,30 @@ async function findRow(db: Executor) {
 async function loadPlaces(db: Executor, ids: Array<number | null>): Promise<Map<number, Place>> {
   const wanted = ids.filter((id): id is number => id != null);
   if (!wanted.length) return new Map();
-  const rows = await db.selectFrom("venues").select(["id", "name", "address", "map_url"]).where("id", "in", wanted).execute();
-  return new Map(rows.map((row) => [row.id, { location_name: row.name, location_address: row.address, location_url: row.map_url ?? null }]));
+  const rows = await db
+    .selectFrom("venues")
+    .select(["id", "name", "address", "map_url"])
+    .where("id", "in", wanted)
+    .execute();
+  return new Map(
+    rows.map((row) => [
+      row.id,
+      { location_name: row.name, location_address: row.address, location_url: row.map_url ?? null },
+    ]),
+  );
 }
 
 export async function getEventDetails(db: Executor): Promise<EventDetails> {
   const row = await findRow(db);
-  if (!row) return { event_date: null, event_time: null, venue_id: null, ...NO_PLACE, church: { ...EMPTY_CEREMONY }, city_hall: { ...EMPTY_CEREMONY } };
+  if (!row)
+    return {
+      event_date: null,
+      event_time: null,
+      venue_id: null,
+      ...NO_PLACE,
+      church: { ...EMPTY_CEREMONY },
+      city_hall: { ...EMPTY_CEREMONY },
+    };
   const places = await loadPlaces(db, [row.venue_id, row.church_venue_id, row.city_hall_venue_id]);
   const ceremony = (venueId: number | null, date: string | null, time: string | null): CeremonyDetails => {
     const place = venueId == null ? undefined : places.get(venueId);
@@ -95,7 +122,10 @@ async function checkVenues(db: Executor, input: EventVenuesInput): Promise<void>
 }
 
 /** Writes the given event details, inside the caller's transaction; recorded in the history like any other change. */
-export async function writeEventDetails(trx: Executor, input: Partial<Insertable<EventDetailsTable>>): Promise<EventDetails> {
+export async function writeEventDetails(
+  trx: Executor,
+  input: Partial<Insertable<EventDetailsTable>>,
+): Promise<EventDetails> {
   const existing = await findRow(trx);
   if (existing) {
     const ref = { table: "event_details" as const, id: existing.id };
@@ -105,7 +135,11 @@ export async function writeEventDetails(trx: Executor, input: Partial<Insertable
     });
   }
   return audited(trx, { action: "create", entity: "event_details", refs: [] }, async () => {
-    const row = await trx.insertInto("event_details").values({ event_date: null, event_time: null, venue_id: null, ...input }).returning("id").executeTakeFirstOrThrow();
+    const row = await trx
+      .insertInto("event_details")
+      .values({ event_date: null, event_time: null, venue_id: null, ...input })
+      .returning("id")
+      .executeTakeFirstOrThrow();
     return {
       result: await getEventDetails(trx),
       summary: "Edited the event details",
@@ -136,7 +170,11 @@ export async function getPalette(db: Executor): Promise<Palette> {
 }
 
 /** Changes some of the event row, in the history; answers with the entry, so the screen can offer Undo (null when nothing changed). */
-async function changeRow(trx: Executor, values: Partial<Insertable<EventDetailsTable>>, summary: string): Promise<number | null> {
+async function changeRow(
+  trx: Executor,
+  values: Partial<Insertable<EventDetailsTable>>,
+  summary: string,
+): Promise<number | null> {
   const existing = await findRow(trx);
   let changeId: number | null = null;
   await audited(
@@ -152,7 +190,11 @@ async function changeRow(trx: Executor, values: Partial<Insertable<EventDetailsT
         await trx.updateTable("event_details").set(values).where("id", "=", existing.id).execute();
         return { result: null, summary };
       }
-      const row = await trx.insertInto("event_details").values({ event_date: null, event_time: null, venue_id: null, ...values }).returning("id").executeTakeFirstOrThrow();
+      const row = await trx
+        .insertInto("event_details")
+        .values({ event_date: null, event_time: null, venue_id: null, ...values })
+        .returning("id")
+        .executeTakeFirstOrThrow();
       return { result: null, summary, created: [{ table: "event_details", id: row.id }] };
     },
   );
@@ -161,7 +203,9 @@ async function changeRow(trx: Executor, values: Partial<Insertable<EventDetailsT
 
 /** Changes the wedding's colours. */
 export async function savePalette(db: DB, palette: Palette): Promise<{ palette: Palette; change_id: number | null }> {
-  const change_id = await db.transaction().execute((trx) => changeRow(trx, { palette }, `Changed the wedding colours to ${palette}`));
+  const change_id = await db
+    .transaction()
+    .execute((trx) => changeRow(trx, { palette }, `Changed the wedding colours to ${palette}`));
   return { palette, change_id };
 }
 
@@ -171,13 +215,22 @@ export async function getLook(db: Executor): Promise<Look> {
 }
 
 /** What a page needs to look like this wedding's from its first paint. */
-export async function getAppearance(db: Executor): Promise<{ palette: Palette; look: Look; lettering: Lettering; material: Material }> {
+export async function getAppearance(
+  db: Executor,
+): Promise<{ palette: Palette; look: Look; lettering: Lettering; material: Material }> {
   const row = await findRow(db);
-  return { palette: row?.palette ?? "green", look: row?.look ?? DEFAULT_LOOK, lettering: row?.lettering ?? "simple", material: row?.material ?? "smooth" };
+  return {
+    palette: row?.palette ?? "green",
+    look: row?.look ?? DEFAULT_LOOK,
+    lettering: row?.lettering ?? "simple",
+    material: row?.material ?? "smooth",
+  };
 }
 
 export async function saveLook(db: DB, look: Look): Promise<{ look: Look; change_id: number | null }> {
-  const change_id = await db.transaction().execute((trx) => changeRow(trx, { look }, `Changed the app's look to ${look}`));
+  const change_id = await db
+    .transaction()
+    .execute((trx) => changeRow(trx, { look }, `Changed the app's look to ${look}`));
   return { look, change_id };
 }
 
@@ -186,8 +239,13 @@ export async function getLettering(db: Executor): Promise<Lettering> {
   return (await findRow(db))?.lettering ?? "simple";
 }
 
-export async function saveLettering(db: DB, lettering: Lettering): Promise<{ lettering: Lettering; change_id: number | null }> {
-  const change_id = await db.transaction().execute((trx) => changeRow(trx, { lettering }, `Changed the app's lettering to ${lettering}`));
+export async function saveLettering(
+  db: DB,
+  lettering: Lettering,
+): Promise<{ lettering: Lettering; change_id: number | null }> {
+  const change_id = await db
+    .transaction()
+    .execute((trx) => changeRow(trx, { lettering }, `Changed the app's lettering to ${lettering}`));
   return { lettering, change_id };
 }
 
@@ -196,8 +254,13 @@ export async function getMaterial(db: Executor): Promise<Material> {
   return (await findRow(db))?.material ?? "smooth";
 }
 
-export async function saveMaterial(db: DB, material: Material): Promise<{ material: Material; change_id: number | null }> {
-  const change_id = await db.transaction().execute((trx) => changeRow(trx, { material }, `Changed the app's material to ${material}`));
+export async function saveMaterial(
+  db: DB,
+  material: Material,
+): Promise<{ material: Material; change_id: number | null }> {
+  const change_id = await db
+    .transaction()
+    .execute((trx) => changeRow(trx, { material }, `Changed the app's material to ${material}`));
   return { material, change_id };
 }
 
@@ -207,7 +270,10 @@ export async function getWeddingBudget(db: Executor): Promise<WeddingBudget> {
   return { amount: row?.budget_amount ?? null, currency: row?.budget_currency ?? "RON" };
 }
 
-export async function saveWeddingBudget(db: DB, { amount, currency }: WeddingBudget): Promise<WeddingBudget & { change_id: number | null }> {
+export async function saveWeddingBudget(
+  db: DB,
+  { amount, currency }: WeddingBudget,
+): Promise<WeddingBudget & { change_id: number | null }> {
   const values = { budget_amount: amount, budget_currency: amount === null ? null : currency };
   const summary = amount === null ? "Removed the wedding budget" : `Set the wedding budget to ${amount} ${currency}`;
   const change_id = await db.transaction().execute((trx) => changeRow(trx, values, summary));
@@ -222,9 +288,17 @@ export interface InvitationCard {
 }
 
 /** The invitation as set up; `design` is null while links open the form directly. */
-export async function getInvitationSettings(db: Executor): Promise<InvitationInput & { suggested_names: string | null; event_date: string | null }> {
+export async function getInvitationSettings(
+  db: Executor,
+): Promise<InvitationInput & { suggested_names: string | null; event_date: string | null }> {
   const row = await findRow(db);
-  const couple = await db.selectFrom("guests").select(["name", "guest_type"]).where("guest_type", "in", ["bride", "groom"]).orderBy("guest_type").orderBy("id").execute();
+  const couple = await db
+    .selectFrom("guests")
+    .select(["name", "guest_type"])
+    .where("guest_type", "in", ["bride", "groom"])
+    .orderBy("guest_type")
+    .orderBy("id")
+    .execute();
   const names = couple.map((guest) => guest.name).join(" & ");
   return {
     design: row?.invitation_design ?? null,
@@ -243,7 +317,10 @@ export async function getInvitationCard(db: Executor): Promise<InvitationCard | 
   return { design: row.invitation_design, names: row.invitation_names, message: row.invitation_message };
 }
 
-export async function saveInvitationSettings(db: DB, input: InvitationInput): Promise<InvitationInput & { change_id: number | null }> {
+export async function saveInvitationSettings(
+  db: DB,
+  input: InvitationInput,
+): Promise<InvitationInput & { change_id: number | null }> {
   const values = { invitation_design: input.design, invitation_names: input.names, invitation_message: input.message };
   const change_id = await db.transaction().execute((trx) => changeRow(trx, values, "Changed the guests' invitation"));
   return { ...input, change_id };

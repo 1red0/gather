@@ -16,7 +16,8 @@ type SearchablePage = (typeof SEARCHABLE_PAGES)[number];
 /** The home page has an address in each language; the rest are only in Romanian for search engines. */
 const HOME_LANGUAGES = { ro: "/", en: "/en", "x-default": "/" } as const;
 /** The other languages of a page, itself included, as search engines want them. */
-export const languagesOf = (path: SearchablePage): Record<string, string> | undefined => (path === "/" || path === "/en" ? HOME_LANGUAGES : undefined);
+export const languagesOf = (path: SearchablePage): Record<string, string> | undefined =>
+  path === "/" || path === "/en" ? HOME_LANGUAGES : undefined;
 
 /**
  * The pictures of link previews (1200x630, under 300 KB or WhatsApp may leave
@@ -35,7 +36,10 @@ const PICTURES = {
  * planner, which would be the wrong thing for a guest who keeps their
  * invitation on the Home Screen, or for the demo.
  */
-export const INSTALLABLE: Metadata = { manifest: "/manifest.webmanifest", appleWebApp: { title: "Gather", statusBarStyle: "default" } };
+export const INSTALLABLE: Metadata = {
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { title: "Gather", statusBarStyle: "default" },
+};
 
 interface PageText {
   title: string;
@@ -43,11 +47,27 @@ interface PageText {
 }
 
 /** What WhatsApp, Messenger and the like show for a link. In the page's language, and never a name: they read it without knowing who asks. */
-export function linkPreview({ title, description }: PageText, picture: keyof typeof PICTURES = "app"): NonNullable<Metadata["openGraph"]> {
-  return { type: "website", siteName: "Gather", locale: picture === "appEn" ? "en_GB" : "ro_RO", title, description, images: [PICTURES[picture]] };
+export function linkPreview(
+  { title, description }: PageText,
+  picture: keyof typeof PICTURES = "app",
+): NonNullable<Metadata["openGraph"]> {
+  return {
+    type: "website",
+    siteName: "Gather",
+    locale: picture === "appEn" ? "en_GB" : "ro_RO",
+    title,
+    description,
+    images: [PICTURES[picture]],
+  };
 }
 
 /** The metadata of a page search engines may list. Its canonical address leaves out `?next=…`. */
 export function searchablePage(path: SearchablePage, text: PageText): Metadata {
-  return { ...text, ...INSTALLABLE, robots: { index: true, follow: true }, alternates: { canonical: path, languages: languagesOf(path) }, openGraph: { ...linkPreview(text, path === "/en" ? "appEn" : "app"), url: path } };
+  return {
+    ...text,
+    ...INSTALLABLE,
+    robots: { index: true, follow: true },
+    alternates: { canonical: path, languages: languagesOf(path) },
+    openGraph: { ...linkPreview(text, path === "/en" ? "appEn" : "app"), url: path },
+  };
 }

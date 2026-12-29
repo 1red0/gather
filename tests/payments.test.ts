@@ -42,10 +42,12 @@ beforeEach(async () => {
   await signIn();
 });
 
-const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) => callRoute(routes[route], method, options);
+const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) =>
+  callRoute(routes[route], method, options);
 const add = async (body: Record<string, unknown>) =>
   (await call("attires", "POST", { body: { attire_type: "bride", description: "Rochie", ...body } })).body as ApiRecord;
-const edit = (id: number, body: Record<string, unknown>) => call("attire", "PATCH", { params: { id: String(id) }, body });
+const edit = (id: number, body: Record<string, unknown>) =>
+  call("attire", "PATCH", { params: { id: String(id) }, body });
 const read = async (id: number) => (await call("attire", "GET", { params: { id: String(id) } })).body as ApiRecord;
 const undoLatest = async () => {
   const [entry] = (await call("history", "GET")).body as Array<{ id: number }>;
@@ -54,8 +56,15 @@ const undoLatest = async () => {
 
 describe("payments on an item", () => {
   it("get the rate of their day, and keep it when something else is edited", async () => {
-    const dress = await add({ price: 500, currency: "EUR", payments: [{ paid_on: "2026-12-01", amount: 1250, currency: "RON", note: "Avans" }] });
-    expect(dress).toMatchObject({ currency: "EUR", payments: [{ paid_on: "2026-12-01", amount: 1250, currency: "RON", rate: 5, note: "Avans" }] });
+    const dress = await add({
+      price: 500,
+      currency: "EUR",
+      payments: [{ paid_on: "2026-12-01", amount: 1250, currency: "RON", note: "Avans" }],
+    });
+    expect(dress).toMatchObject({
+      currency: "EUR",
+      payments: [{ paid_on: "2026-12-01", amount: 1250, currency: "RON", rate: 5, note: "Avans" }],
+    });
     expect(dress).not.toHaveProperty("amount_paid");
 
     // BNR's figure for that day reads differently now: the payment's doesn't move.
@@ -92,7 +101,10 @@ describe("payments on an item", () => {
 
     const [{ id }] = paid.payments;
     expect((await edit(dress.id, { price: 0, payments: [{ ...payment, id }, payment] })).status).toBe(422);
-    expect((await edit(dress.id, { price: 0, payments: [{ ...payment, id, amount: 5 }] })).body).toMatchObject({ price: 0, payments: [{ amount: 5 }] });
+    expect((await edit(dress.id, { price: 0, payments: [{ ...payment, id, amount: 5 }] })).body).toMatchObject({
+      price: 0,
+      payments: [{ amount: 5 }],
+    });
     expect((await edit(dress.id, { payments: [] })).body.payments).toEqual([]);
   });
 
@@ -110,7 +122,9 @@ describe("payments on an item", () => {
     // A church or City Hall costs its fees, as sent or as stored.
     expect(hasPrice("venues", { venue_type: "church", price_menu_standard: 90, fees: [] })).toBe(false);
     expect(hasPrice("venues", { venue_type: "church", fees: [{ name: "Slujba", amount: 0 }] })).toBe(false);
-    expect(hasPrice("venues", { venue_type: "city_hall", fees: JSON.stringify([{ name: "Taxa", amount: 100 }]) })).toBe(true);
+    expect(hasPrice("venues", { venue_type: "city_hall", fees: JSON.stringify([{ name: "Taxa", amount: 100 }]) })).toBe(
+      true,
+    );
   });
 
   it("come back with Undo, after an edit and after the item was deleted", async () => {
@@ -139,17 +153,35 @@ describe("payments on an item", () => {
   it("restore what an item had paid when it was deleted before payments had rows of their own", async () => {
     const { getDb } = await import("@/lib/db");
     const db = await getDb();
-    const row = { id: 77, attire_type: "bride", attire_category: "dress", description: "Rochie veche", price: 900, amount_paid: 400, due_date: null, notes: null };
+    const row = {
+      id: 77,
+      attire_type: "bride",
+      attire_category: "dress",
+      description: "Rochie veche",
+      price: 900,
+      amount_paid: 400,
+      due_date: null,
+      notes: null,
+    };
     await db
       .insertInto("audit_log")
       .values({
-        at: Date.now(), user_id: null, actor: "tester", action: "delete", entity: "attires", entity_id: 77, summary: "Deleted attire",
+        at: Date.now(),
+        user_id: null,
+        actor: "tester",
+        action: "delete",
+        entity: "attires",
+        entity_id: 77,
+        summary: "Deleted attire",
         before_rows: JSON.stringify([{ table: "attires", id: 77, row }]),
         after_rows: JSON.stringify([{ table: "attires", id: 77, row: null }]),
       })
       .execute();
     expect((await undoLatest()).status).toBe(200);
-    expect(await read(77)).toMatchObject({ currency: "RON", payments: [{ amount: 400, currency: "RON", paid_on: todayInRomania() }] });
+    expect(await read(77)).toMatchObject({
+      currency: "RON",
+      payments: [{ amount: 400, currency: "RON", paid_on: todayInRomania() }],
+    });
     // And undoing that takes the payment away with the item.
     expect((await undoLatest()).status).toBe(200);
     expect(await db.selectFrom("payments").select("id").execute()).toEqual([]);
@@ -165,9 +197,21 @@ describe("the exchange rate chosen for an item", () => {
     expect((await edit(photo.id, { price: 1100, rate_on: "2026-12-01" })).body).toMatchObject({ price: 1100, rate: 5 });
     expect((await edit(photo.id, { price: 1200 })).body).toMatchObject({ rate_on: "2026-12-01", rate: 5 });
     // What is left to pay can have another day's rate, or today's.
-    expect((await edit(photo.id, { rest_rate_on: "2026-12-02" })).body).toMatchObject({ rate: 5, rest_rate_on: "2026-12-02", rest_rate: 5.1 });
-    expect((await edit(photo.id, { rest_rate_on: "today" })).body).toMatchObject({ rate: 5, rest_rate_on: "today", rest_rate: null });
-    expect((await edit(photo.id, { rate_on: null, rest_rate_on: null })).body).toMatchObject({ rate_on: null, rate: null, rest_rate_on: null });
+    expect((await edit(photo.id, { rest_rate_on: "2026-12-02" })).body).toMatchObject({
+      rate: 5,
+      rest_rate_on: "2026-12-02",
+      rest_rate: 5.1,
+    });
+    expect((await edit(photo.id, { rest_rate_on: "today" })).body).toMatchObject({
+      rate: 5,
+      rest_rate_on: "today",
+      rest_rate: null,
+    });
+    expect((await edit(photo.id, { rate_on: null, rest_rate_on: null })).body).toMatchObject({
+      rate_on: null,
+      rate: null,
+      rest_rate_on: null,
+    });
 
     expect((await undoLatest()).status).toBe(200);
     expect(await read(photo.id)).toMatchObject({ rate_on: "2026-12-01", rate: 5, rest_rate_on: "today" });
@@ -175,7 +219,13 @@ describe("the exchange rate chosen for an item", () => {
 
   it("refuses a future day, something that isn't a day, and a rate of one's own making", async () => {
     const photo = await add({ price: 1000 });
-    for (const body of [{ rate_on: "2999-01-01" }, { rest_rate_on: "2999-01-01" }, { rate_on: "today" }, { rest_rate_on: "tomorrow" }, { rate: 4 }]) {
+    for (const body of [
+      { rate_on: "2999-01-01" },
+      { rest_rate_on: "2999-01-01" },
+      { rate_on: "today" },
+      { rest_rate_on: "tomorrow" },
+      { rate: 4 },
+    ]) {
       expect((await edit(photo.id, body)).status, JSON.stringify(body)).toBe(422);
     }
   });
@@ -198,8 +248,16 @@ describe("the exchange rate chosen for an item", () => {
     const db = await getDb();
     const entry = await db.selectFrom("audit_log").selectAll().orderBy("id", "desc").executeTakeFirstOrThrow();
     const asBefore = (rows: string) =>
-      JSON.stringify(JSON.parse(rows, (key, value) => (["rate_on", "rate", "rest_rate_on", "rest_rate"].includes(key) ? undefined : value)));
-    await db.updateTable("audit_log").set({ before_rows: asBefore(entry.before_rows), after_rows: asBefore(entry.after_rows) }).where("id", "=", entry.id).execute();
+      JSON.stringify(
+        JSON.parse(rows, (key, value) =>
+          ["rate_on", "rate", "rest_rate_on", "rest_rate"].includes(key) ? undefined : value,
+        ),
+      );
+    await db
+      .updateTable("audit_log")
+      .set({ before_rows: asBefore(entry.before_rows), after_rows: asBefore(entry.after_rows) })
+      .where("id", "=", entry.id)
+      .execute();
     expect((await undoLatest()).status).toBe(200);
     expect((await read(photo.id)).price).toBe(1000);
   });
@@ -209,15 +267,33 @@ describe("paid and left to pay", () => {
   beforeAll(() => setCurrentLang("en"));
   afterAll(() => setCurrentLang(DEFAULT_LANG));
 
-  const paid = (amount: number, currency: "RON" | "EUR", rate: number | null) => ({ paid_on: "2026-12-01", amount, currency, rate, note: null });
+  const paid = (amount: number, currency: "RON" | "EUR", rate: number | null) => ({
+    paid_on: "2026-12-01",
+    amount,
+    currency,
+    rate,
+    note: null,
+  });
   const planner = (records: Partial<PlannerData>) =>
-    ({ guests: [], tables: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [], "other-expenses": [], tasks: [], ...records }) as PlannerData;
+    ({
+      guests: [],
+      tables: [],
+      venues: [],
+      attires: [],
+      decorations: [],
+      entertainments: [],
+      "photo-videos": [],
+      "other-expenses": [],
+      tasks: [],
+      ...records,
+    }) as PlannerData;
   const reports = (records: Partial<PlannerData>, today: number, shown: Currency = "RON") => {
     const data = dataInRon(planner(records), today, shown);
     const report = buildExpenseReport(data, (value) => value.toFixed(2));
     return { report, payments: buildPaymentReport(data, report) };
   };
-  const dress = (fields: Record<string, unknown>) => ({ id: 1, attire_type: "bride", description: "Dress", ...fields }) as ApiRecord;
+  const dress = (fields: Record<string, unknown>) =>
+    ({ id: 1, attire_type: "bride", description: "Dress", ...fields }) as ApiRecord;
 
   it("Andrei's example: 500 EUR, half paid in RON, still leaves 250 EUR after the rate moves", () => {
     const item = dress({ price: 500, currency: "EUR", payments: [paid(1250, "RON", 5)] });
@@ -238,7 +314,16 @@ describe("paid and left to pay", () => {
     const { report, payments } = reports(
       {
         attires: [dress({ price: 1000, currency: "RON", payments: [paid(400, "RON", 5)] })],
-        venues: [{ id: 1, name: "Church", venue_type: "church", currency: "EUR", fees: [{ name: "Service", amount: 100 }], payments: [paid(20, "EUR", 4.9)] } as unknown as ApiRecord],
+        venues: [
+          {
+            id: 1,
+            name: "Church",
+            venue_type: "church",
+            currency: "EUR",
+            fees: [{ name: "Service", amount: 100 }],
+            payments: [paid(20, "EUR", 4.9)],
+          } as unknown as ApiRecord,
+        ],
       },
       5.2,
     );
@@ -251,8 +336,27 @@ describe("paid and left to pay", () => {
     const { report } = reports(
       {
         guests: [{ id: 1, rsvp_status: "yes", menu_type: "standard" } as unknown as ApiRecord],
-        venues: [{ id: 1, name: "Lac", venue_type: "restaurant", currency: "EUR", price_menu_standard: 60, price_drinks: 20, price_menu_vendor: 30 } as unknown as ApiRecord],
-        entertainments: [{ id: 1, type: "music", description: "Band", currency: "RON", price: 8000, team_menus_standard: 2 } as unknown as ApiRecord],
+        venues: [
+          {
+            id: 1,
+            name: "Lac",
+            venue_type: "restaurant",
+            currency: "EUR",
+            price_menu_standard: 60,
+            price_drinks: 20,
+            price_menu_vendor: 30,
+          } as unknown as ApiRecord,
+        ],
+        entertainments: [
+          {
+            id: 1,
+            type: "music",
+            description: "Band",
+            currency: "RON",
+            price: 8000,
+            team_menus_standard: 2,
+          } as unknown as ApiRecord,
+        ],
       },
       5,
     );
@@ -276,8 +380,18 @@ describe("paid and left to pay", () => {
     { name: "today's", rest: { rest_rate_on: "today" }, ron: 2650, eur: 500 },
     { name: "another day's", rest: { rest_rate_on: "2026-12-02", rest_rate: 5.2 }, ron: 2600, eur: 500 },
   ])("an item in EUR with a rate of its own; the rest at $name", ({ rest, ron, eur }) => {
-    const item = dress({ price: 1000, currency: "EUR", rate_on: "2026-12-01", rate: 5, ...rest, payments: [paid(2550, "RON", 5.1)] });
-    for (const [shown, cost, paidSoFar, left] of [["RON", 5000, 2550, ron], ["EUR", 1000, 500, eur]] as const) {
+    const item = dress({
+      price: 1000,
+      currency: "EUR",
+      rate_on: "2026-12-01",
+      rate: 5,
+      ...rest,
+      payments: [paid(2550, "RON", 5.1)],
+    });
+    for (const [shown, cost, paidSoFar, left] of [
+      ["RON", 5000, 2550, ron],
+      ["EUR", 1000, 500, eur],
+    ] as const) {
       const { report, payments } = reports({ attires: [item] }, 5.3, shown);
       expect(written(report.total, 5.3, shown)).toBeCloseTo(cost, 6);
       expect(written(payments.totalPaid, 5.3, shown)).toBeCloseTo(paidSoFar, 6);
@@ -286,8 +400,17 @@ describe("paid and left to pay", () => {
   });
 
   it("an item in RON with a rate of its own changes only its euros", () => {
-    const item = dress({ price: 5000, currency: "RON", rate_on: "2026-12-01", rate: 5, payments: [paid(1000, "RON", 5.1)] });
-    for (const [shown, cost, left] of [["RON", 5000, 4000], ["EUR", 1000, 800]] as const) {
+    const item = dress({
+      price: 5000,
+      currency: "RON",
+      rate_on: "2026-12-01",
+      rate: 5,
+      payments: [paid(1000, "RON", 5.1)],
+    });
+    for (const [shown, cost, left] of [
+      ["RON", 5000, 4000],
+      ["EUR", 1000, 800],
+    ] as const) {
       const { report, payments } = reports({ attires: [item] }, 5.3, shown);
       expect(written(report.total, 5.3, shown)).toBeCloseTo(cost, 6);
       expect(written(payments.totalRemaining, 5.3, shown)).toBeCloseTo(left, 6);
@@ -302,11 +425,30 @@ describe("paid and left to pay", () => {
   });
 
   it("gives each page's records the same left to pay as the budget", () => {
-    const decor = { id: 4, name: "Vases", price: 100, quantity: 5, payments: [paid(200, "RON", 5)] } as unknown as ApiRecord;
-    expect(paymentLinesFor("decorations", [recordInRon(decor, 5, "RON")]).get(4)).toMatchObject({ paid: 200, remaining: 300, status: "partial" });
+    const decor = {
+      id: 4,
+      name: "Vases",
+      price: 100,
+      quantity: 5,
+      payments: [paid(200, "RON", 5)],
+    } as unknown as ApiRecord;
+    expect(paymentLinesFor("decorations", [recordInRon(decor, 5, "RON")]).get(4)).toMatchObject({
+      paid: 200,
+      remaining: 300,
+      status: "partial",
+    });
 
     // A restaurant's bill: its guests' menus, the final drinks price and the band's menus.
-    const venue = { id: 1, name: "Lac", venue_type: "restaurant", price_menu_standard: 300, price_drinks: 100, drinks_price_mode: "average_per_person", price_drinks_total: 150, payments: [paid(400, "RON", 5)] };
+    const venue = {
+      id: 1,
+      name: "Lac",
+      venue_type: "restaurant",
+      price_menu_standard: 300,
+      price_drinks: 100,
+      drinks_price_mode: "average_per_person",
+      price_drinks_total: 150,
+      payments: [paid(400, "RON", 5)],
+    };
     const party = {
       guests: [1, 2].map((id) => ({ id, rsvp_status: "yes", menu_type: "standard" }) as unknown as ApiRecord),
       entertainments: [{ id: 1, type: "music", team_menus_standard: 1 } as unknown as ApiRecord],
@@ -330,25 +472,46 @@ describe("payments migration", () => {
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     // Only what came before it, so this keeps testing the same step when later migrations land.
     const names = Object.keys(buildMigrations("sqlite")).filter((name) => name <= "2026_12_23_0002_payments");
-    const provider = { getMigrations: async () => Object.fromEntries(Object.entries(buildMigrations("sqlite")).filter(([name]) => names.includes(name))) };
+    const provider = {
+      getMigrations: async () =>
+        Object.fromEntries(Object.entries(buildMigrations("sqlite")).filter(([name]) => names.includes(name))),
+    };
     const migrator = new Migrator({ db, provider, allowUnorderedMigrations: true });
     try {
       expect((await migrator.migrateTo("2026_12_19_0005_guest_rsvp_group_id")).error).toBeUndefined();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const old = db as any;
-      await old.insertInto("attires").values([
-        { attire_type: "bride", description: "Paid in part", price: 4000, amount_paid: 1000 },
-        { attire_type: "groom", description: "Nothing paid", price: 900, amount_paid: 0 },
-        { attire_type: "groom", description: "Never filled in", price: 900, amount_paid: null },
-      ]).execute();
+      await old
+        .insertInto("attires")
+        .values([
+          { attire_type: "bride", description: "Paid in part", price: 4000, amount_paid: 1000 },
+          { attire_type: "groom", description: "Nothing paid", price: 900, amount_paid: 0 },
+          { attire_type: "groom", description: "Never filled in", price: 900, amount_paid: null },
+        ])
+        .execute();
       await old.insertInto("other_expenses").values({ name: "Rings", price: 2500, amount_paid: 2500 }).execute();
 
       expect((await migrator.migrateToLatest()).error).toBeUndefined();
-      expect(await old.selectFrom("payments").select(["item_table", "item_id", "paid_on", "amount", "currency", "rate"]).orderBy("id").execute()).toEqual([
+      expect(
+        await old
+          .selectFrom("payments")
+          .select(["item_table", "item_id", "paid_on", "amount", "currency", "rate"])
+          .orderBy("id")
+          .execute(),
+      ).toEqual([
         { item_table: "attires", item_id: 1, paid_on: todayInRomania(), amount: 1000, currency: "RON", rate: null },
-        { item_table: "other_expenses", item_id: 1, paid_on: todayInRomania(), amount: 2500, currency: "RON", rate: null },
+        {
+          item_table: "other_expenses",
+          item_id: 1,
+          paid_on: todayInRomania(),
+          amount: 2500,
+          currency: "RON",
+          rate: null,
+        },
       ]);
-      expect((await old.selectFrom("attires").select("currency").execute()).map((row: { currency: string }) => row.currency)).toEqual(["RON", "RON", "RON"]);
+      expect(
+        (await old.selectFrom("attires").select("currency").execute()).map((row: { currency: string }) => row.currency),
+      ).toEqual(["RON", "RON", "RON"]);
 
       expect((await migrator.migrateDown()).error).toBeUndefined();
       expect((await old.selectFrom("attires").select("amount_paid").orderBy("id").execute())[0].amount_paid).toBe(1000);

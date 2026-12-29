@@ -9,7 +9,10 @@ test("without internet the planner says so, and comes back by itself", async ({ 
   await page.evaluate(async () => {
     const { active, installing, waiting } = await navigator.serviceWorker.ready;
     const worker = active ?? waiting ?? installing!;
-    if (worker.state !== "activated") await new Promise<void>((resolve) => worker.addEventListener("statechange", () => worker.state === "activated" && resolve()));
+    if (worker.state !== "activated")
+      await new Promise<void>((resolve) =>
+        worker.addEventListener("statechange", () => worker.state === "activated" && resolve()),
+      );
   });
   await context.setOffline(true);
   await page.goto("/seating");
@@ -25,11 +28,15 @@ test("without internet the planner says so, and comes back by itself", async ({ 
 test("Settings says how to install the app, the way this browser does it", async ({ page }, testInfo) => {
   await page.goto("/settings");
   const row = page.getByRole("region", { name: ro("Gather as an app") });
-  await expect(row).toContainText(testInfo.project.name === "iphone-safari" ? "Adăugați la ecranul principal" : /Instalează/);
+  await expect(row).toContainText(
+    testInfo.project.name === "iphone-safari" ? "Adăugați la ecranul principal" : /Instalează/,
+  );
   await expectNoHorizontalScroll(page);
 });
 
-test("in the iPhone's Home Screen app a list goes to the share sheet, and the app stays open", async ({ page }, testInfo) => {
+test("in the iPhone's Home Screen app a list goes to the share sheet, and the app stays open", async ({
+  page,
+}, testInfo) => {
   test.skip(testInfo.project.name !== "iphone-safari", "only iPhones open files over the whole app");
   // As iOS has it on the Home Screen, with a share sheet that first wants a tap of its own.
   await page.addInitScript(() => {

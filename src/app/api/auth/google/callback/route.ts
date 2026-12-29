@@ -1,4 +1,12 @@
-import { clearNewGoogleAccount, endTrip, isAnswerTo, readGoogleAccount, rememberConfirmed, rememberNewGoogleAccount, type GoogleAccount } from "@/lib/auth/google";
+import {
+  clearNewGoogleAccount,
+  endTrip,
+  isAnswerTo,
+  readGoogleAccount,
+  rememberConfirmed,
+  rememberNewGoogleAccount,
+  type GoogleAccount,
+} from "@/lib/auth/google";
 import { authenticateWithGoogle, isLinkedTo, linkGoogle } from "@/lib/auth/identities";
 import { createSession, getSessionUser, requireUser, setSessionCookie } from "@/lib/auth/session";
 import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
@@ -30,7 +38,8 @@ async function destination(request: Request): Promise<string> {
   const answer = new URL(request.url).searchParams;
   const trip = await endTrip();
   /** Back where they started, which says what went wrong; signing in another way still leads where they were going. */
-  const back = (result: string) => (trip && trip.purpose !== "sign-in" ? `/settings?google=${result}` : withNext(`/login?google=${result}`, trip?.next));
+  const back = (result: string) =>
+    trip && trip.purpose !== "sign-in" ? `/settings?google=${result}` : withNext(`/login?google=${result}`, trip?.next);
   if (!trip || !isAnswerTo(trip, answer.get("state"))) return back("failed");
   if (answer.get("error") === "access_denied") return back("cancelled");
 

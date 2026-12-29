@@ -21,8 +21,16 @@ const VENUES = [
 
 function wedding(picked: Partial<PickedVenues> = {}, venues = VENUES): PlannerData {
   return {
-    guests: [record({ id: 1, rsvp_status: "yes", menu_type: "standard" }), record({ id: 2, rsvp_status: "yes", menu_type: "standard" })],
-    tables: [], attires: [], decorations: [], "photo-videos": [], "other-expenses": [], tasks: [],
+    guests: [
+      record({ id: 1, rsvp_status: "yes", menu_type: "standard" }),
+      record({ id: 2, rsvp_status: "yes", menu_type: "standard" }),
+    ],
+    tables: [],
+    attires: [],
+    decorations: [],
+    "photo-videos": [],
+    "other-expenses": [],
+    tasks: [],
     entertainments: [record({ id: 1, type: "band", description: "Trupa", price: 1000, team_menus_standard: 2 })],
     venues: markOptions(venues, { ...NONE, ...picked }),
   };
@@ -51,15 +59,34 @@ describe("the venue that counts", () => {
 describe("comparing venues", () => {
   it("prices each venue of a type that has several, with the wedding's total", () => {
     const compared = compareVenues(wedding({ restaurant: 2 }));
-    expect(compared.map(({ type, options }) => [type, options.map(({ venue, counted, cost, total }) => [venue.name, counted, cost, total])])).toEqual([
-      ["restaurant", [["Lac", false, 800, 2450], ["Deal", true, 500, 2150]]],
-      ["church", [["Sf. Ana", true, 500, 2150], ["Sf. Ion", false, 900, 2550]]],
+    expect(
+      compared.map(({ type, options }) => [
+        type,
+        options.map(({ venue, counted, cost, total }) => [venue.name, counted, cost, total]),
+      ]),
+    ).toEqual([
+      [
+        "restaurant",
+        [
+          ["Lac", false, 800, 2450],
+          ["Deal", true, 500, 2150],
+        ],
+      ],
+      [
+        "church",
+        [
+          ["Sf. Ana", true, 500, 2150],
+          ["Sf. Ion", false, 900, 2550],
+        ],
+      ],
     ]);
   });
 
   it("has nothing to compare with one venue of each type, and says when a price is missing", () => {
     expect(compareVenues(wedding({}, [VENUES[0], VENUES[2], VENUES[4]]))).toEqual([]);
-    const unpriced = compareVenues(wedding({}, [VENUES[0], record({ id: 6, name: "Fără preț", venue_type: "restaurant" })]));
+    const unpriced = compareVenues(
+      wedding({}, [VENUES[0], record({ id: 6, name: "Fără preț", venue_type: "restaurant" })]),
+    );
     expect(unpriced[0].options.map(({ cost }) => cost)).toEqual([800, null]);
   });
 
@@ -70,7 +97,10 @@ describe("comparing venues", () => {
     const line = buildPaymentReport(data, report(data)).lines.find(({ item }) => item === "Lac");
     expect(line).toMatchObject({ cost: 250, paid: 250, remaining: 0, status: "paid" });
     // Back at the first restaurant, the deposit is part of its cost again.
-    expect(compareVenues(data)[0].options.map(({ total, paidElsewhere }) => [total, paidElsewhere])).toEqual([[2450, 0], [2400, 250]]);
+    expect(compareVenues(data)[0].options.map(({ total, paidElsewhere }) => [total, paidElsewhere])).toEqual([
+      [2450, 0],
+      [2400, 250],
+    ]);
   });
 });
 
@@ -83,5 +113,8 @@ it("picking a venue sends only that venue, so nobody else's change is written ov
   await pickVenue("church", 4);
   await pickVenue("restaurant", null);
   vi.unstubAllGlobals();
-  expect(sent).toEqual([["PATCH", "/api/v1/event", { church_venue_id: 4 }], ["PATCH", "/api/v1/event", { venue_id: null }]]);
+  expect(sent).toEqual([
+    ["PATCH", "/api/v1/event", { church_venue_id: 4 }],
+    ["PATCH", "/api/v1/event", { venue_id: null }],
+  ]);
 });

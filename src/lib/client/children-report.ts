@@ -60,15 +60,28 @@ export function buildChildrenReport(guests: ApiRecord[]): ChildrenReport {
       menus: withChildren.flatMap(childMenusOf),
     });
   }
-  families.sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || String(a.parents[0].name).localeCompare(String(b.parents[0].name)));
+  families.sort(
+    (a, b) =>
+      STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+      String(a.parents[0].name).localeCompare(String(b.parents[0].name)),
+  );
 
-  const sum = (status: RsvpStatus) => families.filter((family) => family.status === status).reduce((total, family) => total + family.children, 0);
+  const sum = (status: RsvpStatus) =>
+    families.filter((family) => family.status === status).reduce((total, family) => total + family.children, 0);
   const menusFor = (status: RsvpStatus) => {
     const counts: Record<ChildMenu, number> = { child: 0, vegetarian: 0 };
     for (const family of families) if (family.status === status) for (const menu of family.menus) counts[menu]++;
     return counts;
   };
-  return { families, coming: sum("yes") + sum("ceremony"), ceremonyOnly: sum("ceremony"), awaiting: sum("pending"), notComing: sum("no"), menus: menusFor("yes"), awaitingMenus: menusFor("pending") };
+  return {
+    families,
+    coming: sum("yes") + sum("ceremony"),
+    ceremonyOnly: sum("ceremony"),
+    awaiting: sum("pending"),
+    notComing: sum("no"),
+    menus: menusFor("yes"),
+    awaitingMenus: menusFor("pending"),
+  };
 }
 
 /** Parents' names, "Ana Pop & Dan Pop". */

@@ -6,7 +6,15 @@ import type { Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
 /** The real drinks price per person next to the estimated one, once the final price is entered. */
-export function DrinksComparison({ drinks, guests, currency }: { drinks: DrinksPrice; guests: number; currency: Currency }) {
+export function DrinksComparison({
+  drinks,
+  guests,
+  currency,
+}: {
+  drinks: DrinksPrice;
+  guests: number;
+  currency: Currency;
+}) {
   if (drinks.final == null) return null;
   const money = (value: number) => formatIn(value, currency);
   const difference = drinksDifference(drinks, money);
@@ -25,7 +33,11 @@ export function DrinksComparison({ drinks, guests, currency }: { drinks: DrinksP
       {difference && <strong>{difference}</strong>}
       <small className="field-hint">
         {guests > 0
-          ? tn(guests, "The final price split between the {n} guest who replied yes, without children.", "The final price split between the {n} guests who replied yes, without children.")
+          ? tn(
+              guests,
+              "The final price split between the {n} guest who replied yes, without children.",
+              "The final price split between the {n} guests who replied yes, without children.",
+            )
           : t("No confirmed guests yet")}
       </small>
     </div>

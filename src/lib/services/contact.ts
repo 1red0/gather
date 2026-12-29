@@ -21,7 +21,11 @@ export interface Contact {
 export const serverContact = (): Contact => ({ name: null, email: process.env.SUPPORT_EMAIL?.trim() || null });
 
 export async function readContact(db: Executor): Promise<Contact> {
-  const rows = await db.selectFrom("app_texts").select(["name", "value"]).where("name", "in", ["contact_name", "contact_email"]).execute();
+  const rows = await db
+    .selectFrom("app_texts")
+    .select(["name", "value"])
+    .where("name", "in", ["contact_name", "contact_email"])
+    .execute();
   const chosen = new Map(rows.map(({ name, value }) => [name, value]));
   return { name: chosen.get("contact_name") ?? null, email: chosen.get("contact_email") ?? serverContact().email };
 }
@@ -42,7 +46,10 @@ export async function setContact(db: Kysely<Database>, { name, email }: ContactI
     await trx.deleteFrom("app_texts").where("name", "in", ["contact_name", "contact_email"]).execute();
     await trx
       .insertInto("app_texts")
-      .values([{ name: "contact_email", value: email }, ...(name ? [{ name: "contact_name" as const, value: name }] : [])])
+      .values([
+        { name: "contact_email", value: email },
+        ...(name ? [{ name: "contact_name" as const, value: name }] : []),
+      ])
       .execute();
     return readContact(trx);
   });

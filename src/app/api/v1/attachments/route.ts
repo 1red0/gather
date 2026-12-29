@@ -23,7 +23,10 @@ export function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const table = params.get("item_table");
     const id = params.get("item_id");
-    const item = table === null && id === null ? undefined : { table: parseEnum(table ?? "", PAID_TABLES, "item_table"), id: parseId(id ?? "", "item_id") };
+    const item =
+      table === null && id === null
+        ? undefined
+        : { table: parseEnum(table ?? "", PAID_TABLES, "item_table"), id: parseId(id ?? "", "item_id") };
     const db = await getDb();
     const files = await listAttachments(db, item);
     moveOldFilesOnce(db);

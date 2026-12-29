@@ -7,7 +7,17 @@ import { createUser, setMaster, setPassword } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { proxy } from "@/proxy";
 
-import { MASTER_USERNAME, TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
+import {
+  MASTER_USERNAME,
+  TEST_EVENT_ID,
+  TEST_USER,
+  addWedding,
+  call,
+  cookieJar,
+  signIn,
+  signInAs,
+  type Routes,
+} from "./helpers";
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -31,13 +41,18 @@ async function ok(routes: Routes, method: keyof Routes, options?: Parameters<typ
 }
 
 const at = (id: number, body?: object) => ({ params: { id: String(id) }, body });
-const idOf = async (username: string) => (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow()).id;
-const invite = async (role = "viewer", receipts = "none") => (await ok((await r()).invites, "POST", { body: { role, receipts } })) as { token: string; invite: { id: number } };
+const idOf = async (username: string) =>
+  (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow())
+    .id;
+const invite = async (role = "viewer", receipts = "none") =>
+  (await ok((await r()).invites, "POST", { body: { role, receipts } })) as { token: string; invite: { id: number } };
 const look = async (token: string) => call((await r()).link, "GET", { params: { token } });
 const accept = async (token: string) => call((await r()).link, "POST", { params: { token } });
 const signUp = async (username: string) => {
   cookieJar.clear();
-  return ok((await r()).signUp, "POST", { body: { username, email: `${username}@example.com`, password: TEST_USER.password } });
+  return ok((await r()).signUp, "POST", {
+    body: { username, email: `${username}@example.com`, password: TEST_USER.password },
+  });
 };
 
 beforeEach(signIn);
@@ -48,13 +63,20 @@ describe("an invite link", () => {
     const routes = await r();
     const { token } = await invite("editor", "see");
     cookieJar.clear();
-    expect(await look(token)).toMatchObject({ status: 200, body: { wedding: "Nunta", role: "editor", username: null, joined: false } });
+    expect(await look(token)).toMatchObject({
+      status: 200,
+      body: { wedding: "Nunta", role: "editor", username: null, joined: false },
+    });
     expect((await accept(token)).status).toBe(401);
 
     await signUp("ana");
     expect((await look(token)).body).toMatchObject({ username: "ana", joined: false });
     expect(await accept(token)).toMatchObject({ status: 200, body: { id: TEST_EVENT_ID, palette: "green" } });
-    expect(await ok(routes.me, "GET")).toMatchObject({ role: "editor", receipts: "see", wedding: { id: TEST_EVENT_ID } });
+    expect(await ok(routes.me, "GET")).toMatchObject({
+      role: "editor",
+      receipts: "see",
+      wedding: { id: TEST_EVENT_ID },
+    });
     await ok(routes.tasks, "POST", { body: { title: "Book the band" } });
 
     await signUp("mihai");
@@ -83,7 +105,13 @@ describe("an invite link", () => {
     ana.forEach((value, name) => cookieJar.set(name, value));
     const statuses = (await Promise.all([first, accept(token)])).map(({ status }) => status);
     expect(statuses.filter((status) => status === 200)).toHaveLength(1);
-    const members = await (await getDb()).selectFrom("event_members").select("id").where("event_id", "=", TEST_EVENT_ID).execute();
+    const members = await (
+      await getDb()
+    )
+      .selectFrom("event_members")
+      .select("id")
+      .where("event_id", "=", TEST_EVENT_ID)
+      .execute();
     expect(members).toHaveLength(2);
   });
 
@@ -174,8 +202,15 @@ describe("making invite links", () => {
     for (const role of ["editor", "viewer"] as const) {
       await createUser(db, `some-${role}`, TEST_USER.password, role);
       await signInAs(`some-${role}`);
-      const refused = [await call(routes.invites, "GET"), await call(routes.invites, "POST", { body: { role: "viewer" } }), await call(routes.invite, "DELETE", at(made.id))];
-      expect(refused.map(({ status }) => status), role).toEqual([403, 403, 403]);
+      const refused = [
+        await call(routes.invites, "GET"),
+        await call(routes.invites, "POST", { body: { role: "viewer" } }),
+        await call(routes.invite, "DELETE", at(made.id)),
+      ];
+      expect(
+        refused.map(({ status }) => status),
+        role,
+      ).toEqual([403, 403, 403]);
     }
     await addWedding("Nunta Irinei", "irina");
     await signInAs("irina");
@@ -203,14 +238,20 @@ describe("making invite links", () => {
   });
 
   it("refuses a viewer who manages receipts", async () => {
-    expect((await call((await r()).invites, "POST", { body: { role: "viewer", receipts: "manage" } })).status).toBe(422);
+    expect((await call((await r()).invites, "POST", { body: { role: "viewer", receipts: "manage" } })).status).toBe(
+      422,
+    );
   });
 });
 
 it("nobody but the master account sees people they share no wedding with", async () => {
   const routes = await r();
   await addWedding("Nunta Irinei", "irina");
-  const answers = [await call(routes.members, "GET"), await call(routes.invites, "GET"), await call(routes.members, "POST", { body: { username: "irina", role: "viewer" } })];
+  const answers = [
+    await call(routes.members, "GET"),
+    await call(routes.invites, "GET"),
+    await call(routes.members, "POST", { body: { username: "irina", role: "viewer" } }),
+  ];
   const { token } = await invite();
   cookieJar.clear();
   answers.push(await look(token));

@@ -20,7 +20,13 @@ export function PalettePicker({ labelledBy, onPick }: { labelledBy: string; onPi
       {PALETTES.map((palette) => {
         const colours = paletteColors(palette);
         return (
-          <button key={palette} type="button" role="radio" aria-checked={chosen === palette} onClick={() => onPick(palette)}>
+          <button
+            key={palette}
+            type="button"
+            role="radio"
+            aria-checked={chosen === palette}
+            onClick={() => onPick(palette)}
+          >
             <span className="palette-swatch" aria-hidden="true">
               <span style={{ background: colours.forest }} />
               <span style={{ background: colours.leaf }} />

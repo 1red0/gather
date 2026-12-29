@@ -23,7 +23,14 @@ describe("foldText", () => {
 describe("searchGuests", () => {
   it("lists everyone by name for an empty query", () => {
     // Romanian collation: punctuation is ignored and Ș sorts after S.
-    expect(names("")).toEqual(["ana popa", "Ana-Maria Ionescu", "Andrei Țurcanu", "Ioana Stan", "Mihai Andreescu", "Ștefan Popescu"]);
+    expect(names("")).toEqual([
+      "ana popa",
+      "Ana-Maria Ionescu",
+      "Andrei Țurcanu",
+      "Ioana Stan",
+      "Mihai Andreescu",
+      "Ștefan Popescu",
+    ]);
     expect(names("   ")).toHaveLength(guests.length);
   });
 

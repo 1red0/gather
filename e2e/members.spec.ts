@@ -1,12 +1,23 @@
 import { expect, type Page, test } from "@playwright/test";
 
-import { expectNoHorizontalScroll, inviteLink, joinWedding, otherBrowser, OWN_PASSWORD, pickAction, ro } from "./helpers";
+import {
+  expectNoHorizontalScroll,
+  inviteLink,
+  joinWedding,
+  otherBrowser,
+  OWN_PASSWORD,
+  pickAction,
+  ro,
+} from "./helpers";
 
 /** Removes someone from the wedding on the Members page. */
 async function removeMember(page: Page, username: string) {
   const row = page.getByRole("listitem", { name: username });
   await row.getByRole("button", { name: ro("Remove from the wedding") }).click();
-  await page.getByRole("dialog").getByRole("button", { name: ro("Remove from the wedding") }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Remove from the wedding") })
+    .click();
   await expect(row).toHaveCount(0);
 }
 
@@ -33,7 +44,10 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   // By way of the sign-in page: the invitation isn't lost between the two.
   await other.getByRole("link", { name: ro("I already have an account") }).click();
   await expect(other).toHaveURL(/\/login\?next=/);
-  await other.getByRole("link", { name: ro("Create an account") }).filter({ visible: true }).click();
+  await other
+    .getByRole("link", { name: ro("Create an account") })
+    .filter({ visible: true })
+    .click();
   await expect(other).toHaveURL(/\/sign-up\?next=/);
   const form = other.locator("form").filter({ visible: true });
   await form.getByLabel(ro("Username")).fill(username);
@@ -61,7 +75,13 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
 test("members: someone who has an account joins by signing in", async ({ page, browser }, testInfo) => {
   const username = `e2e-revine-${testInfo.project.name}-${testInfo.retry}`;
   const theirs = await otherBrowser(browser, testInfo);
-  expect((await theirs.request.post("/api/auth/sign-up", { data: { username, email: `${username}@example.com`, password: OWN_PASSWORD } })).ok()).toBeTruthy();
+  expect(
+    (
+      await theirs.request.post("/api/auth/sign-up", {
+        data: { username, email: `${username}@example.com`, password: OWN_PASSWORD },
+      })
+    ).ok(),
+  ).toBeTruthy();
   await theirs.clearCookies();
   const other = await theirs.newPage();
   await other.goto(await inviteLink(page.request));
@@ -78,8 +98,15 @@ test("members: someone who has an account joins by signing in", async ({ page, b
 
 test("members: an invitation nobody used is cancelled", async ({ page, browser }, testInfo) => {
   // In a wedding of its own, so its list holds this one only.
-  const { context } = await joinWedding(browser, testInfo, page.request, `e2e-anulat-${testInfo.project.name}-${testInfo.retry}`);
-  expect((await context.request.post("/api/v1/weddings", { data: { name: "Nunta anulată", date: null } })).ok()).toBeTruthy();
+  const { context } = await joinWedding(
+    browser,
+    testInfo,
+    page.request,
+    `e2e-anulat-${testInfo.project.name}-${testInfo.retry}`,
+  );
+  expect(
+    (await context.request.post("/api/v1/weddings", { data: { name: "Nunta anulată", date: null } })).ok(),
+  ).toBeTruthy();
   const link = await inviteLink(context.request, "admin");
   const theirs = await context.newPage();
   // Opening your own link doesn't use it up.
@@ -91,7 +118,10 @@ test("members: an invitation nobody used is cancelled", async ({ page, browser }
   await expect(waiting.getByRole("listitem")).toHaveCount(1);
   await expectNoHorizontalScroll(theirs);
   await waiting.getByRole("button", { name: ro("Cancel the invitation") }).click();
-  await theirs.getByRole("dialog").getByRole("button", { name: ro("Cancel the invitation") }).click();
+  await theirs
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Cancel the invitation") })
+    .click();
   await expect(waiting).toHaveCount(0);
   await theirs.goto(link);
   await expect(theirs.getByRole("heading", { name: ro("This link doesn't work") })).toBeVisible();
@@ -103,7 +133,9 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
   const suffix = `${testInfo.project.name}-${testInfo.retry}`;
   const before = await joinWedding(browser, testInfo, page.request, `e2e-veche-${suffix}`);
   const name = `Nunta ${suffix}`;
-  const { id } = (await (await before.context.request.post("/api/v1/weddings", { data: { name, date: null } })).json()) as { id: number };
+  const { id } = (await (
+    await before.context.request.post("/api/v1/weddings", { data: { name, date: null } })
+  ).json()) as { id: number };
   // Making the wedding opened it, so this link is to it.
   const next = await joinWedding(browser, testInfo, before.context.request, `e2e-noua-${suffix}`);
 
@@ -112,14 +144,20 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
   const row = theirs.getByRole("listitem", { name: next.username });
   await row.getByRole("button", { name: ro("Hand over the wedding") }).click();
   await expectNoHorizontalScroll(theirs);
-  await theirs.getByRole("dialog").getByRole("button", { name: ro("Hand over"), exact: true }).click();
+  await theirs
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Hand over"), exact: true })
+    .click();
   await expect(row.getByText(ro("Owner"), { exact: true })).toBeVisible();
   await expect(theirs.getByRole("button", { name: ro("Hand over the wedding") })).toHaveCount(0);
 
   await theirs.goto("/weddings");
   const wedding = theirs.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem", { name });
   await pickAction(wedding, name, ro("Leave"));
-  await theirs.getByRole("dialog").getByRole("button", { name: ro("Leave") }).click();
+  await theirs
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Leave") })
+    .click();
   await expect(wedding).toHaveCount(0);
 
   expect((await next.context.request.delete(`/api/v1/weddings/${id}`, { data: { name } })).ok()).toBeTruthy();

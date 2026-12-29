@@ -83,39 +83,69 @@ export function InviteCard() {
       <CardDecor />
       <QuickSwitches className="card-switches" />
       <div className="brand login-brand">
-        <span className="brand-mark" aria-hidden="true">G</span>
-        <span className="brand-name">gather<span>.</span></span>
+        <span className="brand-mark" aria-hidden="true">
+          G
+        </span>
+        <span className="brand-name">
+          gather<span>.</span>
+        </span>
       </div>
       <p className="eyebrow">{t("YOU ARE INVITED")}</p>
-      <h1 id="invite-title">{invitation ? invitation.wedding : error ? t("This link doesn't work") : t("Opening the invitation...")}</h1>
+      <h1 id="invite-title">
+        {invitation ? invitation.wedding : error ? t("This link doesn't work") : t("Opening the invitation...")}
+      </h1>
       {invitation && (
         <p className="page-description">
           {t("You were invited to help plan this wedding.")} {t(WHAT_THEY_MAY[invitation.role])}
         </p>
       )}
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       {!invitation ? (
-        error && <Link className="button button-secondary login-submit" href="/dashboard">{t("Open Gather")}</Link>
+        error && (
+          <Link className="button button-secondary login-submit" href="/dashboard">
+            {t("Open Gather")}
+          </Link>
+        )
       ) : invitation.joined ? (
         <>
-          <p className="inline-notice">{t("You can already open this wedding as {name}. The link still works for someone else.", { name: invitation.username! })}</p>
-          <Link className="button button-primary login-submit" href="/weddings">{t("Go to your weddings")}</Link>
+          <p className="inline-notice">
+            {t("You can already open this wedding as {name}. The link still works for someone else.", {
+              name: invitation.username!,
+            })}
+          </p>
+          <Link className="button button-primary login-submit" href="/weddings">
+            {t("Go to your weddings")}
+          </Link>
         </>
       ) : invitation.username ? (
         <>
           <button className="button button-primary login-submit" type="button" disabled={busy} onClick={join}>
             {busy ? t("Joining...") : t("Join as {name}", { name: invitation.username })}
           </button>
-          <button className="button button-secondary" type="button" disabled={busy} onClick={switchAccount}>{t("Use another account")}</button>
+          <button className="button button-secondary" type="button" disabled={busy} onClick={switchAccount}>
+            {t("Use another account")}
+          </button>
         </>
       ) : (
         <>
-          <Link className="button button-primary login-submit" href={`/sign-up${next}`} onClick={remember}>{t("Create an account")}</Link>
-          <Link className="button button-secondary" href={`/login${next}`} onClick={remember}>{t("I already have an account")}</Link>
+          <Link className="button button-primary login-submit" href={`/sign-up${next}`} onClick={remember}>
+            {t("Create an account")}
+          </Link>
+          <Link className="button button-secondary" href={`/login${next}`} onClick={remember}>
+            {t("I already have an account")}
+          </Link>
         </>
       )}
       {invitation && !invitation.joined && (
-        <p className="login-note">{t("The link works once, until {date}.", { date: new Date(invitation.expires_at).toLocaleDateString(locale()) })}</p>
+        <p className="login-note">
+          {t("The link works once, until {date}.", {
+            date: new Date(invitation.expires_at).toLocaleDateString(locale()),
+          })}
+        </p>
       )}
     </section>
   );

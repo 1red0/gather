@@ -27,15 +27,27 @@ export function SortHeader({
 }) {
   const dir = sort?.field === field ? sort.dir : null;
   return (
-    <th scope="col" className={className} aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}>
+    <th
+      scope="col"
+      className={className}
+      aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}
+    >
       <button
         type="button"
         className={`sort-header${dir ? " is-sorted" : ""}`}
         onClick={() => onToggle(field)}
-        title={dir === "asc" ? t("Sorted ascending; click to sort descending") : dir === "desc" ? t("Sorted descending; click for the usual order") : t("Sort by this column")}
+        title={
+          dir === "asc"
+            ? t("Sorted ascending; click to sort descending")
+            : dir === "desc"
+              ? t("Sorted descending; click for the usual order")
+              : t("Sort by this column")
+        }
       >
         {label}
-        <span className="sort-arrow" aria-hidden="true">{dir === "asc" ? "▲" : dir === "desc" ? "▼" : "↕"}</span>
+        <span className="sort-arrow" aria-hidden="true">
+          {dir === "asc" ? "▲" : dir === "desc" ? "▼" : "↕"}
+        </span>
       </button>
     </th>
   );
@@ -64,8 +76,12 @@ export function PhoneSort({
       >
         <option value="">{t("Default sort")}</option>
         {columns.flatMap(([field, label]) => [
-          <option key={`${field}:asc`} value={`${field}:asc`}>{t("{column}, ascending", { column: label })}</option>,
-          <option key={`${field}:desc`} value={`${field}:desc`}>{t("{column}, descending", { column: label })}</option>,
+          <option key={`${field}:asc`} value={`${field}:asc`}>
+            {t("{column}, ascending", { column: label })}
+          </option>,
+          <option key={`${field}:desc`} value={`${field}:desc`}>
+            {t("{column}, descending", { column: label })}
+          </option>,
         ])}
       </select>
     </label>

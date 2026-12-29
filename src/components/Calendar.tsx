@@ -4,7 +4,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { api, type ApiRecord } from "@/lib/client/api";
-import { addMonths, CALENDAR_KINDS, calendarItems, monthOf, nearestDay, type CalendarItem, type CalendarKind, type WeddingDates } from "@/lib/client/calendar";
+import {
+  addMonths,
+  CALENDAR_KINDS,
+  calendarItems,
+  monthOf,
+  nearestDay,
+  type CalendarItem,
+  type CalendarKind,
+  type WeddingDates,
+} from "@/lib/client/calendar";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { capitalize, formatDate, todayIso } from "@/lib/client/format";
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
@@ -28,7 +37,8 @@ import { usePlannerData } from "./usePlannerData";
 
 const KIND_ICON: Record<CalendarKind, string> = { event: "rings", task: "tasks", due: "clock", paid: "check" };
 
-const monthName = (month: string) => capitalize(new Date(`${month}-01T12:00:00`).toLocaleDateString(locale(), { month: "long", year: "numeric" }));
+const monthName = (month: string) =>
+  capitalize(new Date(`${month}-01T12:00:00`).toLocaleDateString(locale(), { month: "long", year: "numeric" }));
 
 /** The wedding's own dates; null until they are here, and an error's text when they can't be. */
 function useWeddingDates() {
@@ -38,7 +48,10 @@ function useWeddingDates() {
     let cancelled = false;
     api<WeddingDates>("/api/v1/event")
       .then((loaded) => !cancelled && setEvent(loaded))
-      .catch((loadError) => !cancelled && setError(tServer((loadError as Error).message) || t("Could not load the planning data.")));
+      .catch(
+        (loadError) =>
+          !cancelled && setError(tServer((loadError as Error).message) || t("Could not load the planning data.")),
+      );
     return () => {
       cancelled = true;
     };
@@ -67,7 +80,9 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
   const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
   const priced = dataInRon(data, rate, currency);
   const payments = buildPaymentReport(priced, buildExpenseReport(priced, formatMoney));
-  const items = calendarItems(data, payments, event, { currency, rate, format: formatMoney }).filter((item) => !hidden.has(item.kind));
+  const items = calendarItems(data, payments, event, { currency, rate, format: formatMoney }).filter(
+    (item) => !hidden.has(item.kind),
+  );
   const listed = items.filter((item) => (selected ? item.date === selected : monthOf(item.date) === month));
   const undated = data.tasks.filter((task) => !task.due_date && !task.done).length;
   const nearest = nearestDay(items, month);
@@ -117,7 +132,11 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
       await api(`${resource(key).endpoint}/${id}`, { method: "PATCH", body: { due_date: day } });
       reload();
       const entryId = await findChangeEntry("update", id).catch(() => null);
-      showToast(t("Moved to {date}.", { date: formatDate(day) }), false, entryId === null ? undefined : { label: t("Undo"), onClick: () => undoMove(entryId) });
+      showToast(
+        t("Moved to {date}.", { date: formatDate(day) }),
+        false,
+        entryId === null ? undefined : { label: t("Undo"), onClick: () => undoMove(entryId) },
+      );
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not move this item."), true);
     }
@@ -137,24 +156,62 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
   const settled = [...ticking].filter(([id, done]) => data.tasks.find((task) => task.id === id)?.done === done);
   if (settled.length) setTicking(new Map([...ticking].filter(([id]) => !settled.some(([other]) => other === id))));
 
-  const kindLabel: Record<CalendarKind, string> = { event: t("Wedding"), task: t("To-do"), due: t("Payments due"), paid: t("Payments made") };
+  const kindLabel: Record<CalendarKind, string> = {
+    event: t("Wedding"),
+    task: t("To-do"),
+    due: t("Payments due"),
+    paid: t("Payments made"),
+  };
   const config = editing && resource(editing.key);
   // A new task is for the day that is picked, or else today.
   const newTask = editing && !editing.record;
-  const fields = config?.fields.map((field) => (newTask && field.name === "due_date" ? { ...field, default: selected ?? today } : field));
+  const fields = config?.fields.map((field) =>
+    newTask && field.name === "due_date" ? { ...field, default: selected ?? today } : field,
+  );
 
   return (
     <>
       <div className="calendar-bar">
         <div className="calendar-months">
-          <button className="icon-button" type="button" aria-label={t("Previous month")} title={t("Previous month")} onClick={() => showMonth(addMonths(month, -1))}>‹</button>
+          <button
+            className="icon-button"
+            type="button"
+            aria-label={t("Previous month")}
+            title={t("Previous month")}
+            onClick={() => showMonth(addMonths(month, -1))}
+          >
+            ‹
+          </button>
           <h2 aria-live="polite">{monthName(month)}</h2>
-          <button className="icon-button" type="button" aria-label={t("Next month")} title={t("Next month")} onClick={() => showMonth(addMonths(month, 1))}>›</button>
-          <button className="button button-secondary" type="button" onClick={() => { setMonth(monthOf(today)); setSelected(today); }}>{t("Today")}</button>
+          <button
+            className="icon-button"
+            type="button"
+            aria-label={t("Next month")}
+            title={t("Next month")}
+            onClick={() => showMonth(addMonths(month, 1))}
+          >
+            ›
+          </button>
+          <button
+            className="button button-secondary"
+            type="button"
+            onClick={() => {
+              setMonth(monthOf(today));
+              setSelected(today);
+            }}
+          >
+            {t("Today")}
+          </button>
         </div>
         <div className="calendar-kinds" role="group" aria-label={t("Show in the calendar")}>
           {CALENDAR_KINDS.map((kind) => (
-            <button key={kind} type="button" className={`is-${kind}`} aria-pressed={!hidden.has(kind)} onClick={() => toggleKind(kind)}>
+            <button
+              key={kind}
+              type="button"
+              className={`is-${kind}`}
+              aria-pressed={!hidden.has(kind)}
+              onClick={() => toggleKind(kind)}
+            >
               <NavIcon name={KIND_ICON[kind]} />
               {kindLabel[kind]}
             </button>
@@ -162,32 +219,63 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
         </div>
       </div>
       <div className="calendar-layout">
-        <CalendarMonth month={month} items={items} today={today} selected={selected} canEdit={canEdit} onSelect={select} onMonth={showMonth} onOpen={open} onMove={move} />
+        <CalendarMonth
+          month={month}
+          items={items}
+          today={today}
+          selected={selected}
+          canEdit={canEdit}
+          onSelect={select}
+          onMonth={showMonth}
+          onOpen={open}
+          onMove={move}
+        />
         <section className="insight-panel calendar-agenda" aria-labelledby="agenda-title">
           <div className="panel-heading">
             <div>
-              <PanelTitle icon={selected ? "calendar" : "list"} id="agenda-title">{selected ? capitalize(longDate(selected)) : t("The whole month")}</PanelTitle>
-              {selected && <button className="link-button" type="button" onClick={() => setSelected(null)}>{t("Show the whole month")}</button>}
+              <PanelTitle icon={selected ? "calendar" : "list"} id="agenda-title">
+                {selected ? capitalize(longDate(selected)) : t("The whole month")}
+              </PanelTitle>
+              {selected && (
+                <button className="link-button" type="button" onClick={() => setSelected(null)}>
+                  {t("Show the whole month")}
+                </button>
+              )}
             </div>
             {canEdit && (
-              <button className="button button-primary" type="button" onClick={() => setEditing({ key: "tasks", record: null })}>
+              <button
+                className="button button-primary"
+                type="button"
+                onClick={() => setEditing({ key: "tasks", record: null })}
+              >
                 <span aria-hidden="true">+</span> {t("Add task")}
               </button>
             )}
           </div>
-          <CalendarAgenda items={listed} today={today} day={selected} canEdit={canEdit} ticking={ticking} onOpen={open} onTick={tick}>
+          <CalendarAgenda
+            items={listed}
+            today={today}
+            day={selected}
+            canEdit={canEdit}
+            ticking={ticking}
+            onOpen={open}
+            onTick={tick}
+          >
             <p className="panel-empty">
               {selected ? t("Nothing on this day.") : t("Nothing this month.")}{" "}
               {!selected && nearest && (
                 <button className="link-button" type="button" onClick={() => select(nearest)}>
-                  {nearest > today ? t("Next: {date}", { date: formatDate(nearest) }) : t("Latest: {date}", { date: formatDate(nearest) })}
+                  {nearest > today
+                    ? t("Next: {date}", { date: formatDate(nearest) })
+                    : t("Latest: {date}", { date: formatDate(nearest) })}
                 </button>
               )}
             </p>
           </CalendarAgenda>
           {!selected && undated > 0 && (
             <p className="panel-note">
-              {tn(undated, "{n} to-do has no date, so it isn't here.", "{n} to-dos have no date, so they aren't here.")} <PlannerLink href="/tasks">{t("All tasks")}</PlannerLink>
+              {tn(undated, "{n} to-do has no date, so it isn't here.", "{n} to-dos have no date, so they aren't here.")}{" "}
+              <PlannerLink href="/tasks">{t("All tasks")}</PlannerLink>
             </p>
           )}
         </section>
@@ -225,7 +313,9 @@ export function Calendar() {
         <div>
           <p className="eyebrow">{t("DAY BY DAY")}</p>
           <PageTitle id="calendar-title">{t("Calendar")}</PageTitle>
-          <p className="page-description">{t("What is coming up and what has passed: the wedding, to-dos and payments. Pick a day to see it.")}</p>
+          <p className="page-description">
+            {t("What is coming up and what has passed: the wedding, to-dos and payments. Pick a day to see it.")}
+          </p>
         </div>
       </div>
       {data && event && readyToPrice(data, exchangeRate) ? (

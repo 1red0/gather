@@ -49,6 +49,9 @@ export async function assertNotThrottled(db: DB, rule: ThrottleRule, key: string
 
 export async function noteFailure(db: DB, rule: ThrottleRule, key: string): Promise<void> {
   const now = Date.now();
-  await db.deleteFrom("throttle_events").where("at", "<", now - KEEP_MS).execute();
+  await db
+    .deleteFrom("throttle_events")
+    .where("at", "<", now - KEEP_MS)
+    .execute();
   await db.insertInto("throttle_events").values({ kind: rule.kind, key, at: now }).execute();
 }

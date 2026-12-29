@@ -30,5 +30,7 @@ export function GET() {
  * @add 409:errorAnswer:You own as many weddings as you may.
  */
 export function POST(request: Request) {
-  return respond(async () => createWedding(await getDb(), await readJson(request, weddingCreateSchema)), { anyWedding: true });
+  return respond(async () => createWedding(await getDb(), await readJson(request, weddingCreateSchema)), {
+    anyWedding: true,
+  });
 }

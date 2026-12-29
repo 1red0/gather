@@ -19,7 +19,12 @@ function extraText(record: ApiRecord): string[] {
   const fees: Array<{ name: string }> = Array.isArray(record.fees) ? record.fees : [];
   const payments: Array<{ note: string | null }> = Array.isArray(record.payments) ? record.payments : [];
   const table = record.table_id == null ? "" : t("Table {id}", { id: record.table_number ?? record.table_id });
-  return [record.partner_label ?? "", table, ...fees.map((fee) => fee.name), ...payments.map((payment) => payment.note ?? "")];
+  return [
+    record.partner_label ?? "",
+    table,
+    ...fees.map((fee) => fee.name),
+    ...payments.map((payment) => payment.note ?? ""),
+  ];
 }
 
 /** Whether a list's record has what was typed in the search box, among the words people see and not in the stored codes. */

@@ -50,7 +50,9 @@ async function ok(route: string, method: keyof Routes, options?: Parameters<type
 }
 
 async function addGuest(name: string, extra: Record<string, unknown> = {}) {
-  return ok("guests", "POST", { body: { name, guest_type: "friend", guest_side: "bride", menu_type: "standard", ...extra } });
+  return ok("guests", "POST", {
+    body: { name, guest_type: "friend", guest_side: "bride", menu_type: "standard", ...extra },
+  });
 }
 
 describe("guest lookups", () => {
@@ -58,8 +60,12 @@ describe("guest lookups", () => {
     await addGuest("Ana Pop");
     await addGuest("Dan Ionescu", { guest_side: "groom", menu_type: "vegetarian" });
 
-    expect((await ok("bySide", "GET", { params: { side: "groom" } })).map((g: { name: string }) => g.name)).toEqual(["Dan Ionescu"]);
-    expect((await ok("byMenu", "GET", { params: { menuType: "standard" } })).map((g: { name: string }) => g.name)).toEqual(["Ana Pop"]);
+    expect((await ok("bySide", "GET", { params: { side: "groom" } })).map((g: { name: string }) => g.name)).toEqual([
+      "Dan Ionescu",
+    ]);
+    expect(
+      (await ok("byMenu", "GET", { params: { menuType: "standard" } })).map((g: { name: string }) => g.name),
+    ).toEqual(["Ana Pop"]);
     expect(await ok("byExactName", "GET", { params: { name: "Dan Ionescu" } })).toMatchObject({ name: "Dan Ionescu" });
 
     expect((await call("bySide", "GET", { params: { side: "left" } })).status).toBe(422);
@@ -84,8 +90,13 @@ describe("one table", () => {
     expect((await call("table", "PATCH", { params: { id }, body: { capacity: 9 } })).status).toBe(409);
     expect((await call("table", "PATCH", { params: { id }, body: { table_type: null } })).status).toBe(422);
     expect((await call("table", "PATCH", { params: { id }, body: { capacity: 16 } })).status).toBe(422);
-    expect(await ok("table", "PATCH", { params: { id }, body: { name: "", notes: "Near the stage" } })).toMatchObject({ name: null, notes: "Near the stage" });
-    expect(await ok("table", "PATCH", { params: { id }, body: { table_type: "guests", capacity: 10 } })).toMatchObject({ capacity: 10 });
+    expect(await ok("table", "PATCH", { params: { id }, body: { name: "", notes: "Near the stage" } })).toMatchObject({
+      name: null,
+      notes: "Near the stage",
+    });
+    expect(await ok("table", "PATCH", { params: { id }, body: { table_type: "guests", capacity: 10 } })).toMatchObject({
+      capacity: 10,
+    });
 
     expect(await ok("table", "DELETE", { params: { id } })).toEqual({ ok: true });
     for (const route of ["table", "tableAvailable", "tableGuests", "tableOccupancy"]) {
@@ -97,9 +108,27 @@ describe("one table", () => {
 
 describe("vendor resources", () => {
   const cases: Array<[list: string, one: string, byType: string, body: Record<string, unknown>, otherType: string]> = [
-    ["entertainments", "entertainment", "entertainmentsByType", { type: "music", description: "Band", price: 5000 }, "objects"],
-    ["photoVideos", "photoVideo", "photoVideosByType", { type: "photography", description: "Studio", price: 3000, contact_email: "foto@example.com" }, "videography"],
-    ["decorations", "decoration", "decorationsByType", { name: "Roses", decoration_type: "flowers", quantity: 20, price: 800 }, "lighting"],
+    [
+      "entertainments",
+      "entertainment",
+      "entertainmentsByType",
+      { type: "music", description: "Band", price: 5000 },
+      "objects",
+    ],
+    [
+      "photoVideos",
+      "photoVideo",
+      "photoVideosByType",
+      { type: "photography", description: "Studio", price: 3000, contact_email: "foto@example.com" },
+      "videography",
+    ],
+    [
+      "decorations",
+      "decoration",
+      "decorationsByType",
+      { name: "Roses", decoration_type: "flowers", quantity: 20, price: 800 },
+      "lighting",
+    ],
   ];
 
   for (const [list, one, byType, body, otherType] of cases) {
@@ -112,7 +141,12 @@ describe("vendor resources", () => {
       expect(await ok(byType, "GET", { params: { type: otherType } })).toHaveLength(0);
       expect((await call(byType, "GET", { params: { type: "nonsense" } })).status).toBe(422);
 
-      expect(await ok(one, "PATCH", { params: { id }, body: { price: 100, payments: [{ paid_on: "2026-12-01", amount: 50, currency: "RON" }] } })).toMatchObject({ price: 100, payments: [{ amount: 50 }] });
+      expect(
+        await ok(one, "PATCH", {
+          params: { id },
+          body: { price: 100, payments: [{ paid_on: "2026-12-01", amount: 50, currency: "RON" }] },
+        }),
+      ).toMatchObject({ price: 100, payments: [{ amount: 50 }] });
       expect((await call(one, "PATCH", { params: { id }, body: { unknown: 1 } })).status).toBe(422);
       expect(await ok(one, "DELETE", { params: { id } })).toEqual({ ok: true });
       expect((await call(one, "GET", { params: { id } })).status).toBe(404);
@@ -129,7 +163,9 @@ describe("vendor resources", () => {
       const created = await ok(list, "POST", { body });
       const id = String(created.id);
       expect(await ok(one, "GET", { params: { id } })).toMatchObject(body);
-      expect(await ok(one, "PATCH", { params: { id }, body: { notes: "Checked" } })).toMatchObject({ notes: "Checked" });
+      expect(await ok(one, "PATCH", { params: { id }, body: { notes: "Checked" } })).toMatchObject({
+        notes: "Checked",
+      });
       expect(await ok(one, "DELETE", { params: { id } })).toEqual({ ok: true });
       expect((await call(one, "GET", { params: { id } })).status, list).toBe(404);
     }

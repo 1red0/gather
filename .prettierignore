@@ -1,0 +1,15 @@
+# Written by tools, or by people for people. Prettier formats the code only.
+*.md
+*.html
+*.yml
+*.yaml
+.next/
+.openapi-gen/
+data/
+docs/
+e2e-results/
+test-results/
+public/
+next-env.d.ts
+.release-please-manifest.json
+release-please-config.json

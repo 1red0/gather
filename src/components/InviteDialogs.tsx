@@ -26,7 +26,10 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
     setSaving(true);
     setError(null);
     try {
-      const { invite, token } = await api<NewInvite>("/api/v1/invites", { method: "POST", body: { role: access.role, receipts: receiptsOf(access) } });
+      const { invite, token } = await api<NewInvite>("/api/v1/invites", {
+        method: "POST",
+        body: { role: access.role, receipts: receiptsOf(access) },
+      });
       onMade(invite);
       setUrl(`${window.location.origin}/invite/${token}`);
     } catch (failure) {
@@ -52,19 +55,43 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
         url === null ? (
           <form className="member-form" noValidate onSubmit={make}>
             <AccessFields {...access} onChange={(change) => setAccess((current) => ({ ...current, ...change }))} />
-            <small className="field-hint">{t("Whoever opens the link first signs in or makes an account, and joins the wedding. It works once, for 7 days.")}</small>
-            {error && <p className="form-error" role="alert">{error}</p>}
+            <small className="field-hint">
+              {t(
+                "Whoever opens the link first signs in or makes an account, and joins the wedding. It works once, for 7 days.",
+              )}
+            </small>
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
             <div className="link-dialog-actions">
-              <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
-              <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{t("Make the link")}</button>
+              <button className="button button-secondary" type="button" onClick={close}>
+                {t("Cancel")}
+              </button>
+              <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
+                {t("Make the link")}
+              </button>
             </div>
           </form>
         ) : (
           <>
             <p>{t("Send the link only to the person you invite. It can't be shown again.")}</p>
-            <input ref={inputRef} className="link-dialog-url" type="text" readOnly value={url} aria-label={t("Invite link")} onFocus={(event) => event.currentTarget.select()} />
+            <input
+              ref={inputRef}
+              className="link-dialog-url"
+              type="text"
+              readOnly
+              value={url}
+              aria-label={t("Invite link")}
+              onFocus={(event) => event.currentTarget.select()}
+            />
             <div className="link-dialog-actions">
-              {canShare && <button className="button button-secondary" type="button" onClick={share}>{t("Send link")}</button>}
+              {canShare && (
+                <button className="button button-secondary" type="button" onClick={share}>
+                  {t("Send link")}
+                </button>
+              )}
               <CopyButton text={url} label={t("Copy link")} source={inputRef} onCopied={() => setCopied(true)} />
             </div>
           </>
@@ -82,16 +109,29 @@ export function OpenInvites({ invites, onCancelled }: { invites: Invite[]; onCan
   if (!invites.length) return null;
   return (
     <section className="open-invites" aria-labelledby="open-invites-title">
-      <h2 id="open-invites-title" className="wedding-list-title">{t("Invitations not used yet")}</h2>
+      <h2 id="open-invites-title" className="wedding-list-title">
+        {t("Invitations not used yet")}
+      </h2>
       <ul className="invite-list list-frame">
         {invites.map((invite) => (
           <li className="invite" key={invite.id}>
             <div className="account-name">
               <strong>{t(ROLE_NAME[invite.role])}</strong>
-              <small>{t("Works until {when}", { when: new Date(invite.expires_at).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" }) })}</small>
-              {invite.role !== "admin" && invite.receipts !== "none" && <small>{t(invite.receipts === "manage" ? "Can add and remove receipts" : "Can see receipts")}</small>}
+              <small>
+                {t("Works until {when}", {
+                  when: new Date(invite.expires_at).toLocaleString(locale(), {
+                    dateStyle: "medium",
+                    timeStyle: "short",
+                  }),
+                })}
+              </small>
+              {invite.role !== "admin" && invite.receipts !== "none" && (
+                <small>{t(invite.receipts === "manage" ? "Can add and remove receipts" : "Can see receipts")}</small>
+              )}
             </div>
-            <button className="action-button delete" type="button" onClick={() => setAsking(invite)}>{t("Cancel the invitation")}</button>
+            <button className="action-button delete" type="button" onClick={() => setAsking(invite)}>
+              {t("Cancel the invitation")}
+            </button>
           </li>
         ))}
       </ul>

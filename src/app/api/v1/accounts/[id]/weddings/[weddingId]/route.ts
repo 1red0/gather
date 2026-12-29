@@ -24,7 +24,10 @@ const ids = async ({ params }: Params) => {
  * @add 409:errorAnswer:The wedding's owner stays its admin.
  */
 export function PUT(request: Request, context: Params) {
-  return respond(async () => giveAccess(await getDb(), ...(await ids(context)), (await readJson(request, accountAccessSchema)).role), { anyWedding: true });
+  return respond(
+    async () => giveAccess(await getDb(), ...(await ids(context)), (await readJson(request, accountAccessSchema)).role),
+    { anyWedding: true },
+  );
 }
 
 /**

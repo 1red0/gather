@@ -27,7 +27,11 @@ const ICONS: Record<ThemeChoice, ReactNode> = {
 };
 
 function useThemeChoice() {
-  return useSyncExternalStore(onThemeChoice, () => themeChoice(document.cookie), () => null);
+  return useSyncExternalStore(
+    onThemeChoice,
+    () => themeChoice(document.cookie),
+    () => null,
+  );
 }
 
 /** In the language of the page around it: the home page is written on the server in both. */
@@ -40,7 +44,13 @@ export function ThemeSwitch({ labelledBy }: { labelledBy: string }) {
   return (
     <div className="segmented theme-switch" role="radiogroup" aria-labelledby={labelledBy}>
       {THEME_CHOICES.map((choice) => (
-        <button key={choice} type="button" role="radio" aria-checked={chosen === choice} onClick={() => saveThemeChoice(choice)}>
+        <button
+          key={choice}
+          type="button"
+          role="radio"
+          aria-checked={chosen === choice}
+          onClick={() => saveThemeChoice(choice)}
+        >
           {t(NAMES[choice])}
         </button>
       ))}

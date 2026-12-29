@@ -25,10 +25,14 @@ beforeAll(async () => {
 });
 beforeEach(signIn);
 
-const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) => callRoute(routes[route], method, options);
-const add = async (body: Record<string, unknown>) => (await call("tables", "POST", { body })).body as { id: number; table_number: number };
-const edit = (id: number, body: Record<string, unknown>) => call("table", "PATCH", { params: { id: String(id) }, body });
-const numbers = async () => ((await call("tables", "GET")).body as Array<{ table_number: number }>).map((table) => table.table_number);
+const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) =>
+  callRoute(routes[route], method, options);
+const add = async (body: Record<string, unknown>) =>
+  (await call("tables", "POST", { body })).body as { id: number; table_number: number };
+const edit = (id: number, body: Record<string, unknown>) =>
+  call("table", "PATCH", { params: { id: String(id) }, body });
+const numbers = async () =>
+  ((await call("tables", "GET")).body as Array<{ table_number: number }>).map((table) => table.table_number);
 
 describe("table numbers", () => {
   it("give the wedding party table 1 and the others the lowest free number, whenever they are added", async () => {
@@ -67,11 +71,17 @@ describe("table numbers", () => {
   it("name the table in the seating CSV and in the history", async () => {
     await add({ table_type: "wedding_party" });
     const table = await add({ name: "Trandafiri", table_number: 9 });
-    const guest = (await call("guests", "POST", { body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", rsvp_status: "yes" } })).body as { id: number };
+    const guest = (
+      await call("guests", "POST", {
+        body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", rsvp_status: "yes" },
+      })
+    ).body as { id: number };
     await call("guest", "PATCH", { params: { id: String(guest.id) }, body: { table_id: table.id } });
     expect((await call("exportSeating", "GET")).body as string).toContain("\r\n9,Trandafiri,guests,Ana,");
     const history = (await call("history", "GET")).body as Array<{ summary: string }>;
-    expect(history.map((entry) => entry.summary)).toEqual(expect.arrayContaining(["Seated Ana at table 9", "Added table 9 (Trandafiri)"]));
+    expect(history.map((entry) => entry.summary)).toEqual(
+      expect.arrayContaining(["Seated Ana at table 9", "Added table 9 (Trandafiri)"]),
+    );
   });
 });
 
@@ -81,17 +91,24 @@ describe("table number migration", () => {
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
-    const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") }, allowUnorderedMigrations: true });
+    const migrator = new Migrator({
+      db,
+      provider: { getMigrations: async () => buildMigrations("sqlite") },
+      allowUnorderedMigrations: true,
+    });
     try {
       expect((await migrator.migrateTo("2026_12_19_0003_room_plan")).error).toBeUndefined();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const old = db as any;
-      await old.insertInto("tables").values([
-        { table_type: "guests", capacity: 10 },
-        { table_type: "guests", capacity: 8 },
-        { table_type: "parents", capacity: 4 },
-        { table_type: "wedding_party", capacity: 4 },
-      ]).execute();
+      await old
+        .insertInto("tables")
+        .values([
+          { table_type: "guests", capacity: 10 },
+          { table_type: "guests", capacity: 8 },
+          { table_type: "parents", capacity: 4 },
+          { table_type: "wedding_party", capacity: 4 },
+        ])
+        .execute();
       expect((await migrator.migrateTo("2026_12_19_0004_table_numbers")).error).toBeUndefined();
       expect(await old.selectFrom("tables").select(["id", "table_number"]).orderBy("id").execute()).toEqual([
         { id: 1, table_number: 3 },

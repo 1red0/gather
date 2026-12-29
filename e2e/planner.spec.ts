@@ -29,11 +29,15 @@ async function dragALittle(page: Page, table: Locator) {
 test("seating: a confirmed guest is seated at a table and taken off again", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Sorin");
   const guest = await addGuest(request, name, { rsvp_status: "yes" });
-  const tableOf = async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { table_id: number | null }).table_id;
+  const tableOf = async () =>
+    ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { table_id: number | null }).table_id;
 
   await page.goto("/seating");
   await page.getByRole("searchbox").fill(name);
-  await page.getByRole("button", { name: new RegExp(name) }).first().click();
+  await page
+    .getByRole("button", { name: new RegExp(name) })
+    .first()
+    .click();
   const bar = page.getByRole("region", { name: ro("Seat the selected guest") });
   const picker = bar.getByLabel(ro("Table"));
   const option = picker.locator("option").filter({ hasText: MOCK_TABLE });
@@ -46,8 +50,14 @@ test("seating: a confirmed guest is seated at a table and taken off again", asyn
   await page.goto("/seating");
   await showTables(page);
   await openTable(page, new RegExp(MOCK_TABLE));
-  await page.getByRole("button", { name: new RegExp(name) }).first().click();
-  await page.getByRole("region", { name: ro("Seat the selected guest") }).getByRole("button", { name: ro("Unseat") }).click();
+  await page
+    .getByRole("button", { name: new RegExp(name) })
+    .first()
+    .click();
+  await page
+    .getByRole("region", { name: ro("Seat the selected guest") })
+    .getByRole("button", { name: ro("Unseat") })
+    .click();
   await expect.poll(tableOf).toBeNull();
 });
 
@@ -80,14 +90,16 @@ test("seating: a table is added, edited, deleted and brought back", async ({ pag
   // Edit its notes and its number: 1 is the wedding party table's
   const notes = `${name} lângă fereastră`;
   // A number no other test (or browser) picks, from the unique name.
-  const number = 100 + ([...name].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 800, 0));
+  const number = 100 + [...name].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 800, 0);
   await card.getByRole("button", { name: new RegExp(`^${ro("Edit")}: `) }).click();
   const editDialog = page.getByRole("dialog", { name: ro("Edit table") });
   await editDialog.getByLabel(new RegExp(`^${ro("Private notes")}`)).fill(notes);
   const numberField = editDialog.getByLabel(new RegExp(`^${ro("Table number")}`));
   await numberField.fill("1");
   await editDialog.getByRole("button", { name: ro("Save changes") }).click();
-  await expect(editDialog.getByRole("alert")).toContainText(ro("Table {1} is kept for the wedding party table").replace("{1}", "1"));
+  await expect(editDialog.getByRole("alert")).toContainText(
+    ro("Table {1} is kept for the wedding party table").replace("{1}", "1"),
+  );
   await numberField.fill(String(number));
   await editDialog.getByRole("button", { name: ro("Save changes") }).click();
   await expect(editDialog).toBeHidden();
@@ -102,7 +114,11 @@ test("seating: a table is added, edited, deleted and brought back", async ({ pag
 
   // Undo from History
   await page.goto("/history");
-  const entry = page.locator(".history-item").filter({ hasText: name }).filter({ hasText: ro("Deleted") }).first();
+  const entry = page
+    .locator(".history-item")
+    .filter({ hasText: name })
+    .filter({ hasText: ro("Deleted") })
+    .first();
   await entry.getByRole("button", { name: ro("Revert") }).click();
   await expect(page.getByRole("status")).toContainText(ro("Change reverted."));
   await page.goto("/seating");
@@ -133,7 +149,8 @@ test("seating: the page buttons keep their size while the PDF is made", async ({
   await page.goto("/seating");
   await showTables(page);
   const buttons = page.locator(".seating-actions > *");
-  const sizes = () => buttons.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
+  const sizes = () =>
+    buttons.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().width)));
   const exportButton = page.getByRole("button", { name: ro("Export PDF") });
   await expect(exportButton).toBeEnabled();
   const before = await sizes();
@@ -148,12 +165,16 @@ test("seating: the page buttons keep their size while the PDF is made", async ({
   expect((await download).suggestedFilename()).toMatch(/\.pdf$/);
 });
 
-test("room plan: a table is dragged to a new spot, a room item is added and labelled, and the plan exports", async ({ page, request }, testInfo) => {
+test("room plan: a table is dragged to a new spot, a room item is added and labelled, and the plan exports", async ({
+  page,
+  request,
+}, testInfo) => {
   const name = uniqueName(testInfo, "Plan");
   const created = await request.post("/api/v1/tables", { data: { table_type: "guests", capacity: 8, name } });
   expect(created.ok(), await created.text()).toBeTruthy();
   const { id } = (await created.json()) as { id: number };
-  const tableRow = async () => (await (await request.get(`/api/v1/tables/${id}`)).json()) as { plan_x: number | null; plan_y: number | null };
+  const tableRow = async () =>
+    (await (await request.get(`/api/v1/tables/${id}`)).json()) as { plan_x: number | null; plan_y: number | null };
 
   await page.goto("/seating");
   await showTables(page);
@@ -172,7 +193,10 @@ test("room plan: a table is dragged to a new spot, a room item is added and labe
   // A tap opens it: who sits there.
   await table.click();
   await expect(page.getByRole("region", { name: new RegExp(name) })).toContainText(ro("Empty table"));
-  await page.getByRole("region", { name: new RegExp(name) }).getByRole("button", { name: ro("Close") }).click();
+  await page
+    .getByRole("region", { name: new RegExp(name) })
+    .getByRole("button", { name: ro("Close") })
+    .click();
 
   // A bar, with its own label.
   const label = uniqueName(testInfo, "Bar");
@@ -182,17 +206,27 @@ test("room plan: a table is dragged to a new spot, a room item is added and labe
   await panel.getByLabel(ro("Label")).press("Enter");
   await expect(plan.getByRole("button", { name: new RegExp(label) })).toBeVisible();
   await expect
-    .poll(async () => ((await (await request.get("/api/v1/room")).json()) as { features: Array<{ label: string | null }> }).features.some((item) => item.label === label))
+    .poll(async () =>
+      (
+        (await (await request.get("/api/v1/room")).json()) as { features: Array<{ label: string | null }> }
+      ).features.some((item) => item.label === label),
+    )
     .toBe(true);
 
   await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
 
   // Removed again, from its panel.
-  await page.getByRole("region", { name: label }).getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) }).click();
+  await page
+    .getByRole("region", { name: label })
+    .getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) })
+    .click();
   await expect(plan.getByRole("button", { name: new RegExp(label) })).toHaveCount(0);
 });
 
-test("room plan: a table can be dragged after someone else deleted another one", async ({ page, request }, testInfo) => {
+test("room plan: a table can be dragged after someone else deleted another one", async ({
+  page,
+  request,
+}, testInfo) => {
   const add = async (label: string) => {
     const name = uniqueName(testInfo, label);
     const created = await request.post("/api/v1/tables", { data: { table_type: "guests", capacity: 8, name } });
@@ -214,7 +248,9 @@ test("room plan: a table can be dragged after someone else deleted another one",
   await dragALittle(page, onPlan(kept.name));
   await expect(page.getByRole("status").filter({ hasText: kept.name })).toBeVisible();
   await expect(onPlan(gone.name)).toHaveCount(0);
-  expect(((await (await request.get(`/api/v1/tables/${kept.id}`)).json()) as { plan_x: number | null }).plan_x).not.toBeNull();
+  expect(
+    ((await (await request.get(`/api/v1/tables/${kept.id}`)).json()) as { plan_x: number | null }).plan_x,
+  ).not.toBeNull();
 
   // The dragged table itself is gone: the page says so and takes it off the plan.
   expect((await request.delete(`/api/v1/tables/${kept.id}`)).ok()).toBe(true);
@@ -244,7 +280,11 @@ test("dashboard: counts everyone and exports the children report", async ({ page
   await addGuest(request, uniqueName(testInfo, "Irina"), { children_count: 1, children_menus: ["child"] });
   await page.goto("/dashboard");
   // At least the 7 mock guests (other tests add more while this runs).
-  const guests = page.getByRole("article").filter({ hasText: ro("Guests") }).first().locator("strong");
+  const guests = page
+    .getByRole("article")
+    .filter({ hasText: ro("Guests") })
+    .first()
+    .locator("strong");
   await expect.poll(async () => Number(await guests.textContent())).toBeGreaterThanOrEqual(7);
   await expect(page.getByRole("rowheader", { name: ro("Restaurant") })).toBeVisible();
   await expectNoHorizontalScroll(page);
@@ -277,7 +317,11 @@ test("event: guests are invited to the church ceremony", async ({ page, request 
   await church.getByRole("checkbox", { name }).check();
   await church.getByRole("button", { name: ro("Save list") }).click();
   await expect
-    .poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { attends_church: boolean }).attends_church)
+    .poll(
+      async () =>
+        ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { attends_church: boolean })
+          .attends_church,
+    )
     .toBe(true);
 });
 
@@ -301,7 +345,10 @@ test("signing out ends the session", async ({ browser }, testInfo) => {
   await context.close();
 });
 
-test("venues: the final drinks price shows the real price per person next to the estimate", async ({ page, request }, testInfo) => {
+test("venues: the final drinks price shows the real price per person next to the estimate", async ({
+  page,
+  request,
+}, testInfo) => {
   const name = uniqueName(testInfo, "Restaurant");
   const created = await request.post("/api/v1/venues", { data: { name, price_drinks: 100 } });
   expect(created.ok(), await created.text()).toBeTruthy();

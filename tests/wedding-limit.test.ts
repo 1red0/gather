@@ -17,16 +17,24 @@ const r = async () => ({
   owner: (await import("@/app/api/v1/members/[id]/owner/route")) as Routes,
 });
 const at = (id: number, body?: object) => ({ params: { id: String(id) }, body });
-const idOf = async (username: string) => (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow()).id;
+const idOf = async (username: string) =>
+  (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow())
+    .id;
 
 const make = async (name = "Another") => call((await r()).weddings, "POST", { body: { name } });
 const setUsual = async (limit: unknown) => call((await r()).usual, "PUT", { body: { limit } });
-const setLimit = async (username: string, wedding_limit: unknown) => call((await r()).account, "PATCH", at(await idOf(username), { wedding_limit }));
+const setLimit = async (username: string, wedding_limit: unknown) =>
+  call((await r()).account, "PATCH", at(await idOf(username), { wedding_limit }));
 
 /** Weddings `username` owns, without going through the limit. */
 async function own(username: string, count: number) {
   const created_by = await idOf(username);
-  await (await getDb()).insertInto("events").values(Array.from({ length: count }, (_, n) => ({ name: `Own ${n}`, created_by, created_at: 1 }))).execute();
+  await (
+    await getDb()
+  )
+    .insertInto("events")
+    .values(Array.from({ length: count }, (_, n) => ({ name: `Own ${n}`, created_by, created_at: 1 })))
+    .execute();
 }
 
 beforeEach(async () => {
@@ -63,7 +71,12 @@ describe("an account", () => {
     const user_id = await idOf(TEST_USER.username);
     for (const name of ["irina", "dan", "radu"]) {
       const event_id = await addWedding(`Nunta ${name}`, name);
-      await (await getDb()).insertInto("event_members").values({ event_id, user_id, role: "admin", created_at: 1 }).execute();
+      await (
+        await getDb()
+      )
+        .insertInto("event_members")
+        .values({ event_id, user_id, role: "admin", created_at: 1 })
+        .execute();
     }
     expect((await make()).status).toBe(200);
   });
@@ -75,7 +88,9 @@ describe("an account", () => {
     await own("ana", 3);
     const ana = await idOf("ana");
     expect((await call(routes.owner, "POST", at(ana))).status).toBe(409);
-    expect(await db.selectFrom("events").select("created_by").where("id", "=", TEST_EVENT_ID).executeTakeFirst()).toEqual({ created_by: await idOf(TEST_USER.username) });
+    expect(
+      await db.selectFrom("events").select("created_by").where("id", "=", TEST_EVENT_ID).executeTakeFirst(),
+    ).toEqual({ created_by: await idOf(TEST_USER.username) });
     await setMaster(db, TEST_USER.username);
     await signInAs(TEST_USER.username);
     expect((await call(routes.owner, "POST", at(ana))).status).toBe(200);
@@ -117,7 +132,15 @@ describe("the master account", () => {
     await setLimit("irina", 1);
     await signInAs("irina");
     expect((await call(routes.weddings, "GET")).body).toMatchObject([{ mine: true }]);
-    expect(await (await getDb()).selectFrom("events").select("id").where("created_by", "=", await idOf("irina")).execute()).toHaveLength(4);
+    expect(
+      await (
+        await getDb()
+      )
+        .selectFrom("events")
+        .select("id")
+        .where("created_by", "=", await idOf("irina"))
+        .execute(),
+    ).toHaveLength(4);
   });
 
   it("types a whole number from 1", async () => {

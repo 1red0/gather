@@ -2,7 +2,17 @@
 
 import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 
-import { addDays, addMonths, byDay, canMove, isLate, monthOf, sameDayIn, weeksOf, type CalendarItem } from "@/lib/client/calendar";
+import {
+  addDays,
+  addMonths,
+  byDay,
+  canMove,
+  isLate,
+  monthOf,
+  sameDayIn,
+  weeksOf,
+  type CalendarItem,
+} from "@/lib/client/calendar";
 import { formatDate } from "@/lib/client/format";
 import { locale, t, tn } from "@/lib/i18n";
 
@@ -16,7 +26,11 @@ const KIND_ICON = { task: "tasks", due: "clock", paid: "check" } as const;
 /** The drawing for what an item is; the wedding's places have their own. */
 export function CalendarIcon({ item }: { item: CalendarItem }) {
   if (item.kind !== "event") return <NavIcon name={KIND_ICON[item.kind]} />;
-  return item.moment && item.moment !== "deadline" ? <PlaceIcon kind={item.moment} bare /> : <NavIcon name="invitations" />;
+  return item.moment && item.moment !== "deadline" ? (
+    <PlaceIcon kind={item.moment} bare />
+  ) : (
+    <NavIcon name="invitations" />
+  );
 }
 
 /** Its colour and state, as classes. */
@@ -45,7 +59,17 @@ interface CalendarMonthProps {
 }
 
 /** A month as a grid of days, each with what is on it (dots on phones). */
-export function CalendarMonth({ month, items, today, selected, canEdit, onSelect, onMonth, onOpen, onMove }: CalendarMonthProps) {
+export function CalendarMonth({
+  month,
+  items,
+  today,
+  selected,
+  canEdit,
+  onSelect,
+  onMonth,
+  onOpen,
+  onMove,
+}: CalendarMonthProps) {
   const days = byDay(items);
   const weeks = weeksOf(month);
   const table = useRef<HTMLTableElement>(null);
@@ -89,14 +113,17 @@ export function CalendarMonth({ month, items, today, selected, canEdit, onSelect
       },
     };
 
-  const weekday = (day: string, width: "short" | "long") => new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: width });
+  const weekday = (day: string, width: "short" | "long") =>
+    new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: width });
 
   return (
     <table className="calendar-grid" ref={table}>
       <thead>
         <tr>
           {weeks[0].map((day) => (
-            <th key={day} scope="col" abbr={weekday(day, "long")}>{weekday(day, "short")}</th>
+            <th key={day} scope="col" abbr={weekday(day, "long")}>
+              {weekday(day, "short")}
+            </th>
           ))}
         </tr>
       </thead>
@@ -105,7 +132,13 @@ export function CalendarMonth({ month, items, today, selected, canEdit, onSelect
           <tr key={week[0]}>
             {week.map((day) => {
               const onDay = days.get(day) ?? [];
-              const classes = [day === today && "is-today", day === selected && "is-selected", monthOf(day) !== month && "is-outside", day < today && "is-past", day === over && "is-over"];
+              const classes = [
+                day === today && "is-today",
+                day === selected && "is-selected",
+                monthOf(day) !== month && "is-outside",
+                day < today && "is-past",
+                day === over && "is-over",
+              ];
               return (
                 <td key={day} className={classes.filter(Boolean).join(" ") || undefined} {...dropTarget(day)}>
                   <button
@@ -123,7 +156,11 @@ export function CalendarMonth({ month, items, today, selected, canEdit, onSelect
                     onKeyDown={(event) => onKeyDown(event, day)}
                   >
                     <span className="calendar-number">{Number(day.slice(8))}</span>
-                    <span className="calendar-dots">{onDay.slice(0, 4).map((item) => <span key={item.key} className={itemClass(item, today)} />)}</span>
+                    <span className="calendar-dots">
+                      {onDay.slice(0, 4).map((item) => (
+                        <span key={item.key} className={itemClass(item, today)} />
+                      ))}
+                    </span>
                   </button>
                   {onDay.length > 0 && (
                     <div className="calendar-items">
@@ -148,7 +185,9 @@ export function CalendarMonth({ month, items, today, selected, canEdit, onSelect
                           <span>{item.title}</span>
                         </button>
                       ))}
-                      {onDay.length > SHOWN && <span className="calendar-more">{t("+{n} more", { n: onDay.length - SHOWN + 1 })}</span>}
+                      {onDay.length > SHOWN && (
+                        <span className="calendar-more">{t("+{n} more", { n: onDay.length - SHOWN + 1 })}</span>
+                      )}
                     </div>
                   )}
                 </td>

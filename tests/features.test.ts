@@ -47,7 +47,9 @@ async function history() {
 }
 
 async function addGuest(body: Record<string, unknown>) {
-  const result = await call("guests", "POST", { body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body } });
+  const result = await call("guests", "POST", {
+    body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body },
+  });
   expect(result.status).toBe(200);
   return result.body as Record<string, unknown> & { id: number };
 }
@@ -55,7 +57,9 @@ async function addGuest(body: Record<string, unknown>) {
 describe("payments, tasks and gifts", () => {
   it("stores what was paid and when the rest is due", async () => {
     const payment = (amount: number) => ({ paid_on: "2026-12-01", amount, currency: "RON" });
-    const created = await call("venues", "POST", { body: { name: "Hall", price_menu_standard: 90, payments: [payment(5000)], due_date: "2027-05-01" } });
+    const created = await call("venues", "POST", {
+      body: { name: "Hall", price_menu_standard: 90, payments: [payment(5000)], due_date: "2027-05-01" },
+    });
     expect(created.body).toMatchObject({ payments: [payment(5000)], due_date: "2027-05-01" });
     const id = String(created.body.id);
     expect((await call("venue", "PATCH", { params: { id }, body: { due_date: "1 May" } })).status).toBe(422);
@@ -77,14 +81,16 @@ describe("payments, tasks and gifts", () => {
   it("accepts a combined photo + video package", async () => {
     const photoVideos = await import("@/app/api/v1/photo-videos/route");
     const byType = await import("@/app/api/v1/photo-videos/by-type/[type]/route");
-    const created = await callRoute(photoVideos as Routes, "POST", { body: { type: "photo_video", description: "Shared package", price: 14000 } });
+    const created = await callRoute(photoVideos as Routes, "POST", {
+      body: { type: "photo_video", description: "Shared package", price: 14000 },
+    });
     expect(created.status).toBe(200);
     expect(created.body).toMatchObject({ type: "photo_video", price: 14000 });
     const listed = await callRoute(byType as Routes, "GET", { params: { type: "photo_video" } });
     expect(listed.body).toHaveLength(1);
   });
 
-    it("records a gift on a guest", async () => {
+  it("records a gift on a guest", async () => {
     const guest = await addGuest({ name: "Ana", gift_amount: 500 });
     expect(guest.gift_amount).toBe(500);
     const updated = await call("guest", "PATCH", { params: { id: String(guest.id) }, body: { gift_amount: 750 } });
@@ -96,7 +102,9 @@ describe("payments, tasks and gifts", () => {
 
 describe("change history", () => {
   it("records who changed what, and undoes a delete", async () => {
-    const created = await call("attires", "POST", { body: { attire_type: "bride", description: "Dress", price: 3000 } });
+    const created = await call("attires", "POST", {
+      body: { attire_type: "bride", description: "Dress", price: 3000 },
+    });
     const id = String(created.body.id);
     await call("attire", "PATCH", { params: { id }, body: { price: 3500 } });
     await call("attire", "DELETE", { params: { id } });
@@ -223,7 +231,14 @@ describe("RSVP links", () => {
   });
 
   it("shows the event's date, time and venue on the link, before and after answering", async () => {
-    const noCeremony = { venue_id: null, date: null, time: null, location_name: null, location_address: null, location_url: null };
+    const noCeremony = {
+      venue_id: null,
+      date: null,
+      time: null,
+      location_name: null,
+      location_address: null,
+      location_url: null,
+    };
     expect((await call("event", "GET")).body).toEqual({
       event_date: null,
       event_time: null,
@@ -260,7 +275,10 @@ describe("RSVP links", () => {
     // Saving again updates the same single row.
     const moved = await call("event", "PUT", { body: { ...details, event_time: "18:30" } });
     expect(moved.body.event_time).toBe("18:30");
-    expect((await history()).slice(0, 2).map((entry) => entry.summary)).toEqual(["Edited the event details", "Edited the event details"]);
+    expect((await history()).slice(0, 2).map((entry) => entry.summary)).toEqual([
+      "Edited the event details",
+      "Edited the event details",
+    ]);
 
     // Editing the venue changes what guests see.
     await call("venue", "PATCH", { params: { id: String(venueId) }, body: { address: "Str. Lalelelor 2, Brașov" } });
@@ -283,7 +301,11 @@ describe("RSVP links", () => {
     // Deleting the venue leaves the date and time, without a place.
     await call("login", "POST", { body: TEST_USER });
     expect((await call("venue", "DELETE", { params: { id: String(venueId) } })).status).toBe(200);
-    expect((await call("event", "GET")).body).toMatchObject({ event_time: "18:30", venue_id: null, location_name: null });
+    expect((await call("event", "GET")).body).toMatchObject({
+      event_time: "18:30",
+      venue_id: null,
+      location_name: null,
+    });
   });
 
   it("takes answers on the link until 30 days before the event", async () => {
@@ -300,7 +322,10 @@ describe("RSVP links", () => {
     expect((await answer("yes")).status).toBe(200);
     const answered = await open();
     expect(answered).toMatchObject({ answered: true, can_change: true, change_deadline: inDays(30) });
-    expect((await answer("no")).body).toMatchObject({ answered: true, guests: [{ rsvp_status: "no" }, { rsvp_status: "no" }] });
+    expect((await answer("no")).body).toMatchObject({
+      answered: true,
+      guests: [{ rsvp_status: "no" }, { rsvp_status: "no" }],
+    });
 
     // Within 30 days of the event the answer is kept.
     await call("event", "PUT", { body: { event_date: inDays(10), event_time: null, venue_id: null } });
@@ -312,13 +337,26 @@ describe("RSVP links", () => {
     // Someone who never answered can't answer late either; the couple still can.
     const other = await addGuest({ name: "Late Larry" });
     const otherToken = (await call("rsvpLink", "POST", { params: { id: String(other.id) } })).body.token as string;
-    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body).toMatchObject({ answered: false, can_change: false });
-    const tooLate = await call("publicRsvp", "POST", { params: { token: otherToken }, body: { status: "yes", menus: {} } });
+    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body).toMatchObject({
+      answered: false,
+      can_change: false,
+    });
+    const tooLate = await call("publicRsvp", "POST", {
+      params: { token: otherToken },
+      body: { status: "yes", menus: {} },
+    });
     expect(tooLate.status).toBe(409);
     expect(tooLate.body.detail).toMatch(/date to answer here has passed/);
-    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body.guests[0].rsvp_status).toBe("pending");
-    expect((await call("rsvp", "PATCH", { params: { id: String(other.id) }, body: { status: "yes" } })).status).toBe(200);
-    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body).toMatchObject({ answered: true, can_change: false });
+    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body.guests[0].rsvp_status).toBe(
+      "pending",
+    );
+    expect((await call("rsvp", "PATCH", { params: { id: String(other.id) }, body: { status: "yes" } })).status).toBe(
+      200,
+    );
+    expect((await call("publicRsvp", "GET", { params: { token: otherToken } })).body).toMatchObject({
+      answered: true,
+      can_change: false,
+    });
   });
 
   it("gives no RSVP link to the bride, groom or godparents", async () => {
@@ -345,7 +383,9 @@ describe("RSVP links", () => {
     const friend = await addGuest({ name: "Vlad" });
     const { token } = (await call("rsvpLink", "POST", { params: { id: String(friend.id) } })).body as { token: string };
     expect((await call("publicRsvp", "GET", { params: { token } })).status).toBe(200);
-    const withLink = ((await call("guests", "GET")).body as Array<{ name: string; rsvp_token?: string | null }>).filter((guest) => guest.rsvp_token);
+    const withLink = ((await call("guests", "GET")).body as Array<{ name: string; rsvp_token?: string | null }>).filter(
+      (guest) => guest.rsvp_token,
+    );
     expect(withLink.map((guest) => guest.name)).toEqual(["Vlad"]);
     const promoted = await call("guest", "PATCH", {
       params: { id: String(friend.id) },
@@ -353,7 +393,9 @@ describe("RSVP links", () => {
     });
     expect(promoted.status).toBe(200);
     expect((await call("publicRsvp", "GET", { params: { token } })).status).toBe(404);
-    expect((await call("publicRsvp", "POST", { params: { token }, body: { status: "no", menus: {} } })).status).toBe(404);
+    expect((await call("publicRsvp", "POST", { params: { token }, body: { status: "no", menus: {} } })).status).toBe(
+      404,
+    );
     expect((await call("guest", "GET", { params: { id: String(friend.id) } })).body.rsvp_status).toBe("yes");
   });
 
@@ -367,7 +409,14 @@ describe("RSVP links", () => {
     const blocked = await call("publicRsvp", "GET", { params: { token: "A".repeat(22) }, headers });
     expect(blocked.status).toBe(429);
     // Another network is not affected.
-    expect((await call("publicRsvp", "GET", { params: { token: "A".repeat(22) }, headers: { "x-forwarded-for": "198.51.100.1" } })).status).toBe(404);
+    expect(
+      (
+        await call("publicRsvp", "GET", {
+          params: { token: "A".repeat(22) },
+          headers: { "x-forwarded-for": "198.51.100.1" },
+        })
+      ).status,
+    ).toBe(404);
   });
 });
 
@@ -376,30 +425,50 @@ describe("login throttling per network", () => {
     cookieJar.clear();
     const headers = { "x-forwarded-for": "203.0.113.9" };
     for (let attempt = 0; attempt < 20; attempt++) {
-      const result = await call("login", "POST", { body: { username: `nobody${attempt}`, password: "wrong" }, headers });
+      const result = await call("login", "POST", {
+        body: { username: `nobody${attempt}`, password: "wrong" },
+        headers,
+      });
       expect(result.status).toBe(401);
     }
     expect((await call("login", "POST", { body: TEST_USER, headers })).status).toBe(429);
-    expect((await call("login", "POST", { body: TEST_USER, headers: { "x-forwarded-for": "198.51.100.2" } })).status).toBe(200);
+    expect(
+      (await call("login", "POST", { body: TEST_USER, headers: { "x-forwarded-for": "198.51.100.2" } })).status,
+    ).toBe(200);
   });
 });
 
 describe("exports", () => {
   it("downloads the guest list and seating plan as CSV, with formulas defused", async () => {
     const table = await call("tables", "POST", { body: { table_type: "guests", name: "Roses" } });
-    await addGuest({ name: "=HYPERLINK(\"x\")", table_id: table.body.id, gift_amount: 200 });
+    await addGuest({ name: '=HYPERLINK("x")', table_id: table.body.id, gift_amount: 200 });
     await addGuest({ name: "Șerban, Jr.", rsvp_status: "yes", table_id: table.body.id });
 
     const guests = await call("exportGuests", "GET");
     expect(guests.status).toBe(200);
-    const lines = (guests.body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
-    expect(lines[0]).toBe("Name,Type,Side,RSVP,Menu,Table,Church,City Hall,Plus-one / partner,Children,Children's menus,Phone,Gift (RON),Notes,Guest's message");
-    expect(lines).toContain(`"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,,,,,200,,`.replace("1 · Roses", `${table.body.table_number} · Roses`));
+    const lines = (guests.body as string)
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split("\r\n");
+    expect(lines[0]).toBe(
+      "Name,Type,Side,RSVP,Menu,Table,Church,City Hall,Plus-one / partner,Children,Children's menus,Phone,Gift (RON),Notes,Guest's message",
+    );
+    expect(lines).toContain(
+      `"'=HYPERLINK(""x"")",friend,bride,Awaiting reply,standard,1 · Roses,,,,,,,200,,`.replace(
+        "1 · Roses",
+        `${table.body.table_number} · Roses`,
+      ),
+    );
     expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.table_number} · Roses,,,,,,,,,`);
 
     // The gift follows the currency chosen in the app (at the last known rate: nothing is fetched).
     const { getDb } = await import("@/lib/db");
-    await (await getDb()).insertInto("exchange_rates").values({ date: new Date(Date.now() - 4 * 86_400_000).toISOString().slice(0, 10), rate: 5 }).execute();
+    await (
+      await getDb()
+    )
+      .insertInto("exchange_rates")
+      .values({ date: new Date(Date.now() - 4 * 86_400_000).toISOString().slice(0, 10), rate: 5 })
+      .execute();
     vi.stubGlobal("fetch", async () => Promise.reject(new Error("offline")));
     const inEuros = ((await call("exportGuests", "GET", { query: "currency=EUR" })).body as string).split("\r\n");
     vi.unstubAllGlobals();

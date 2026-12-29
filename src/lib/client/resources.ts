@@ -4,12 +4,37 @@ import { t } from "@/lib/i18n";
 export type Choice = readonly [value: string, label: string];
 
 export const enumChoices = {
-  guest_type: [["family", "Family"], ["friend", "Friend"], ["godparent", "Godparent"], ["bride", "Bride"], ["groom", "Groom"]],
-  guest_side: [["bride", "Bride's side"], ["groom", "Groom's side"], ["both", "Both sides"], ["none", "No side"]],
-  menu_type: [["standard", "Standard"], ["vegetarian", "Vegetarian"]],
-  rsvp_status: [["yes", "Yes"], ["no", "No"], ["pending", "Awaiting reply"]],
-  drinks_price_mode: [["fixed_per_person", "Fixed per person · open bar"], ["average_per_person", "Estimated average per person"]],
-  table_type: [["guests", "Guests"], ["parents", "Parents"], ["wedding_party", "Wedding party"]],
+  guest_type: [
+    ["family", "Family"],
+    ["friend", "Friend"],
+    ["godparent", "Godparent"],
+    ["bride", "Bride"],
+    ["groom", "Groom"],
+  ],
+  guest_side: [
+    ["bride", "Bride's side"],
+    ["groom", "Groom's side"],
+    ["both", "Both sides"],
+    ["none", "No side"],
+  ],
+  menu_type: [
+    ["standard", "Standard"],
+    ["vegetarian", "Vegetarian"],
+  ],
+  rsvp_status: [
+    ["yes", "Yes"],
+    ["no", "No"],
+    ["pending", "Awaiting reply"],
+  ],
+  drinks_price_mode: [
+    ["fixed_per_person", "Fixed per person · open bar"],
+    ["average_per_person", "Estimated average per person"],
+  ],
+  table_type: [
+    ["guests", "Guests"],
+    ["parents", "Parents"],
+    ["wedding_party", "Wedding party"],
+  ],
   attire_category: [
     ["dress", "Dress"],
     ["suit", "Suit"],
@@ -20,7 +45,11 @@ export const enumChoices = {
     ["alterations", "Alterations"],
     ["other", "Other"],
   ],
-  attire_type: [["bride", "Bride"], ["groom", "Groom"], ["common", "Shared"]],
+  attire_type: [
+    ["bride", "Bride"],
+    ["groom", "Groom"],
+    ["common", "Shared"],
+  ],
   decoration_type: [
     ["flowers", "Flowers"],
     ["lighting", "Lighting"],
@@ -32,9 +61,20 @@ export const enumChoices = {
     ["signage", "Signs & table numbers"],
     ["other", "Other"],
   ],
-  entertainment_type: [["music", "Music"], ["objects", "Objects"], ["other", "Other"]],
-  currency: [["RON", "RON · lei"], ["EUR", "EUR · euro"]],
-  venue_type: [["restaurant", "Restaurant"], ["church", "Church"], ["city_hall", "City Hall"]],
+  entertainment_type: [
+    ["music", "Music"],
+    ["objects", "Objects"],
+    ["other", "Other"],
+  ],
+  currency: [
+    ["RON", "RON · lei"],
+    ["EUR", "EUR · euro"],
+  ],
+  venue_type: [
+    ["restaurant", "Restaurant"],
+    ["church", "Church"],
+    ["city_hall", "City Hall"],
+  ],
   other_expense_category: [
     ["rings", "Rings"],
     ["invitations", "Invitations & stationery"],
@@ -44,7 +84,12 @@ export const enumChoices = {
     ["documents", "Documents & fees"],
     ["other", "Other"],
   ],
-  photo_video_type: [["photography", "Photography"], ["videography", "Videography"], ["photo_video", "Photo + video package"], ["other", "Other"]],
+  photo_video_type: [
+    ["photography", "Photography"],
+    ["videography", "Videography"],
+    ["photo_video", "Photo + video package"],
+    ["other", "Other"],
+  ],
 } satisfies Record<string, Choice[]>;
 
 export interface FieldConfig {
@@ -92,7 +137,12 @@ const rateField: FieldConfig = {
 
 /** What has been paid to a vendor, and when the rest is due. */
 const paymentFields: FieldConfig[] = [
-  { name: "payments", label: "Payments", wide: true, hint: "Each payment counts at the BNR rate of its day, so what is left to pay doesn't move with the rate." },
+  {
+    name: "payments",
+    label: "Payments",
+    wide: true,
+    hint: "Each payment counts at the BNR rate of its day, so what is left to pay doesn't move with the rate.",
+  },
   { name: "rest_rate_on", label: "Exchange rate for what is left to pay" },
   { name: "due_date", label: "Next payment due", kind: "date" },
 ];
@@ -107,11 +157,23 @@ const teamMenuFields: FieldConfig[] = [
     menuIcon: "standard",
     hint: "Meals the restaurant serves their team. Added to the restaurant's bill in the budget.",
   },
-  { name: "team_menus_vegetarian", label: "Team menus · vegetarian", kind: "number", integer: true, menuIcon: "vegetarian" },
+  {
+    name: "team_menus_vegetarian",
+    label: "Team menus · vegetarian",
+    kind: "number",
+    integer: true,
+    menuIcon: "vegetarian",
+  },
 ];
 
 /** Private notes: only the couple sees them, never a guest. */
-const notesField: FieldConfig = { name: "notes", label: "Private notes", kind: "textarea", wide: true, hint: "Only you see these." };
+const notesField: FieldConfig = {
+  name: "notes",
+  label: "Private notes",
+  kind: "textarea",
+  wide: true,
+  hint: "Only you see these.",
+};
 
 export type ResourceKey =
   | "guests"
@@ -174,7 +236,15 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     endpoint: "/api/v1/guests",
     eyebrow: "THE PEOPLE WHO MAKE IT YOURS",
     description: "Keep your favorite people close and the details in order.",
-    columns: [["name", "Name"], ["guest_type", "Type"], ["guest_side", "Side"], ["rsvp_status", "RSVP"], ["menu_type", "Menu"], ["table_id", "Table"], ["ceremonies", "Ceremonies"]],
+    columns: [
+      ["name", "Name"],
+      ["guest_type", "Type"],
+      ["guest_side", "Side"],
+      ["rsvp_status", "RSVP"],
+      ["menu_type", "Menu"],
+      ["table_id", "Table"],
+      ["ceremonies", "Ceremonies"],
+    ],
     fields: [
       { name: "name", label: "Full name", required: true },
       { name: "guest_type", label: "Guest type", kind: "select", choices: enumChoices.guest_type, required: true },
@@ -213,7 +283,13 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     endpoint: "/api/v1/tables",
     eyebrow: "A PLACE FOR EVERYONE",
     description: "Keep the seating plan comfortable and easy to scan.",
-    columns: [["id", "Table"], ["name", "Name"], ["table_type", "Type"], ["capacity", "Seats"], ["available_seats", "Available seats"]],
+    columns: [
+      ["id", "Table"],
+      ["name", "Name"],
+      ["table_type", "Type"],
+      ["capacity", "Seats"],
+      ["available_seats", "Available seats"],
+    ],
     fields: [
       {
         name: "table_number",
@@ -225,8 +301,25 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
         hint: "Leave empty for the next free number. Table 1 is the wedding party table.",
       },
       { name: "name", label: "Optional name" },
-      { name: "table_type", label: "Table type", kind: "select", choices: enumChoices.table_type, default: "guests", required: true },
-      { name: "capacity", label: "Seat capacity", kind: "number", integer: true, min: 2, max: 15, default: 10, required: true, hint: "From 2 to 15 seats" },
+      {
+        name: "table_type",
+        label: "Table type",
+        kind: "select",
+        choices: enumChoices.table_type,
+        default: "guests",
+        required: true,
+      },
+      {
+        name: "capacity",
+        label: "Seat capacity",
+        kind: "number",
+        integer: true,
+        min: 2,
+        max: 15,
+        default: 10,
+        required: true,
+        hint: "From 2 to 15 seats",
+      },
       notesField,
     ],
   },
@@ -252,7 +345,13 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "venue_type",
     filterLabel: "Venue type",
     filterOptions: enumChoices.venue_type,
-    columns: [["venue_summary", "Venue"], ["capacity", "Capacity"], ["venue_pricing", "Prices"], ["contact_summary", "Contact"], ["payment_status", "Payment"]],
+    columns: [
+      ["venue_summary", "Venue"],
+      ["capacity", "Capacity"],
+      ["venue_pricing", "Prices"],
+      ["contact_summary", "Contact"],
+      ["payment_status", "Payment"],
+    ],
     fields: [
       { name: "name", label: "Venue name", required: true },
       {
@@ -279,8 +378,22 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       currencyField,
       rateField,
       { name: "price_menu_standard", label: "Standard menu price", kind: "number", step: "0.01", money: true },
-      { name: "price_menu_vegetarian", label: "Vegetarian menu price", kind: "number", step: "0.01", money: true, hint: "Empty: counted at the standard menu price" },
-      { name: "price_menu_child", label: "Children's menu price", kind: "number", step: "0.01", money: true, hint: "Empty: children are counted at the standard menu price" },
+      {
+        name: "price_menu_vegetarian",
+        label: "Vegetarian menu price",
+        kind: "number",
+        step: "0.01",
+        money: true,
+        hint: "Empty: counted at the standard menu price",
+      },
+      {
+        name: "price_menu_child",
+        label: "Children's menu price",
+        kind: "number",
+        step: "0.01",
+        money: true,
+        hint: "Empty: children are counted at the standard menu price",
+      },
       {
         name: "price_menu_child_vegetarian",
         label: "Children's vegetarian menu price",
@@ -298,7 +411,13 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
         hint: "Many restaurants charge less for the band's or photographers' meals. Empty: counted at the standard or vegetarian menu price",
       },
       { name: "price_drinks", label: "Drinks price per person", kind: "number", step: "0.01", money: true },
-      { name: "drinks_price_mode", label: "Drinks pricing", kind: "select", choices: enumChoices.drinks_price_mode, required: true },
+      {
+        name: "drinks_price_mode",
+        label: "Drinks pricing",
+        kind: "select",
+        choices: enumChoices.drinks_price_mode,
+        required: true,
+      },
       {
         name: "price_drinks_total",
         label: "Final drinks price, in total",
@@ -307,7 +426,12 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
         money: true,
         hint: "What the drinks cost in the end, for all guests together. It replaces the estimate in the budget.",
       },
-      { name: "fees", label: "Fees", wide: true, hint: "Add each fee the church or City Hall charges, if any. They are added to the budget." },
+      {
+        name: "fees",
+        label: "Fees",
+        wide: true,
+        hint: "Add each fee the church or City Hall charges, if any. They are added to the budget.",
+      },
       ...paymentFields,
       notesField,
     ],
@@ -334,11 +458,29 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "attire_type",
     filterLabel: "Attire type",
     filterOptions: enumChoices.attire_type,
-    columns: [["attire_category", "Category"], ["attire_type", "For"], ["description", "Details"], ["price", "Price"], ["payment_status", "Payment"]],
+    columns: [
+      ["attire_category", "Category"],
+      ["attire_type", "For"],
+      ["description", "Details"],
+      ["price", "Price"],
+      ["payment_status", "Payment"],
+    ],
     fields: [
-      { name: "attire_category", label: "Category", kind: "select", choices: enumChoices.attire_category, default: "other", required: true },
+      {
+        name: "attire_category",
+        label: "Category",
+        kind: "select",
+        choices: enumChoices.attire_category,
+        default: "other",
+        required: true,
+      },
       { name: "attire_type", label: "For", kind: "select", choices: enumChoices.attire_type, required: true },
-      { name: "description", label: "Details", wide: true, hint: "Optional, such as the shop, model or colour. Leave empty if the category says it all." },
+      {
+        name: "description",
+        label: "Details",
+        wide: true,
+        hint: "Optional, such as the shop, model or colour. Leave empty if the category says it all.",
+      },
       currencyField,
       rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
@@ -368,10 +510,27 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "decoration_type",
     filterLabel: "Decor type",
     filterOptions: enumChoices.decoration_type,
-    columns: [["decoration_type", "Category"], ["name", "Details"], ["quantity", "Quantity"], ["price", "Unit price"], ["payment_status", "Payment"]],
+    columns: [
+      ["decoration_type", "Category"],
+      ["name", "Details"],
+      ["quantity", "Quantity"],
+      ["price", "Unit price"],
+      ["payment_status", "Payment"],
+    ],
     fields: [
-      { name: "decoration_type", label: "Category", kind: "select", choices: enumChoices.decoration_type, default: "other", required: true },
-      { name: "name", label: "Details", hint: "Optional, such as the model, colour or supplier. Leave empty if the category says it all." },
+      {
+        name: "decoration_type",
+        label: "Category",
+        kind: "select",
+        choices: enumChoices.decoration_type,
+        default: "other",
+        required: true,
+      },
+      {
+        name: "name",
+        label: "Details",
+        hint: "Optional, such as the model, colour or supplier. Leave empty if the category says it all.",
+      },
       { name: "description", label: "Description", kind: "textarea", wide: true },
       { name: "quantity", label: "Quantity", kind: "number", integer: true },
       currencyField,
@@ -403,7 +562,13 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "type",
     filterLabel: "Entertainment type",
     filterOptions: enumChoices.entertainment_type,
-    columns: [["type", "Category"], ["description", "Description"], ["price", "Price"], ["team_menus", "Team menus"], ["payment_status", "Payment"]],
+    columns: [
+      ["type", "Category"],
+      ["description", "Description"],
+      ["price", "Price"],
+      ["team_menus", "Team menus"],
+      ["payment_status", "Payment"],
+    ],
     fields: [
       { name: "type", label: "Category", kind: "select", choices: enumChoices.entertainment_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
@@ -437,7 +602,14 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "type",
     filterLabel: "Service type",
     filterOptions: enumChoices.photo_video_type,
-    columns: [["type", "Service"], ["description", "Description"], ["contact_email", "Email"], ["price", "Price"], ["team_menus", "Team menus"], ["payment_status", "Payment"]],
+    columns: [
+      ["type", "Service"],
+      ["description", "Description"],
+      ["contact_email", "Email"],
+      ["price", "Price"],
+      ["team_menus", "Team menus"],
+      ["payment_status", "Payment"],
+    ],
     fields: [
       { name: "type", label: "Service type", kind: "select", choices: enumChoices.photo_video_type, required: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
@@ -474,9 +646,22 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     filter: "category",
     filterLabel: "Category",
     filterOptions: enumChoices.other_expense_category,
-    columns: [["category", "Category"], ["name", "Details"], ["description", "Description"], ["price", "Price"], ["payment_status", "Payment"]],
+    columns: [
+      ["category", "Category"],
+      ["name", "Details"],
+      ["description", "Description"],
+      ["price", "Price"],
+      ["payment_status", "Payment"],
+    ],
     fields: [
-      { name: "category", label: "Category", kind: "select", choices: enumChoices.other_expense_category, default: "other", required: true },
+      {
+        name: "category",
+        label: "Category",
+        kind: "select",
+        choices: enumChoices.other_expense_category,
+        default: "other",
+        required: true,
+      },
       {
         name: "name",
         label: "Details",
@@ -487,7 +672,13 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
       rateField,
       { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
       { name: "description", label: "Description", kind: "textarea", wide: true },
-      { name: "link", label: "Link", kind: "url", wide: true, hint: "Such as the shop's page. It opens from the list." },
+      {
+        name: "link",
+        label: "Link",
+        kind: "url",
+        wide: true,
+        hint: "Such as the shop's page. It opens from the list.",
+      },
       ...paymentFields,
       notesField,
     ],
@@ -510,7 +701,12 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
     endpoint: "/api/v1/tasks",
     eyebrow: "ONE THING AT A TIME",
     description: "Everything still to book, send or decide, with its deadline.",
-    columns: [["done", "Done"], ["title", "Task"], ["due_date", "Due"], ["notes", "Notes"]],
+    columns: [
+      ["done", "Done"],
+      ["title", "Task"],
+      ["due_date", "Due"],
+      ["notes", "Notes"],
+    ],
     fields: [
       { name: "title", label: "Task", required: true, wide: true },
       { name: "due_date", label: "Due date", kind: "date" },
@@ -522,7 +718,8 @@ const definitions: Record<ResourceKey, ResourceConfig> = {
 
 export const resourceKeys = Object.keys(definitions) as ResourceKey[];
 
-const translateChoices = (list: readonly Choice[]): Choice[] => list.map(([value, label]) => [value, t(label)] as const);
+const translateChoices = (list: readonly Choice[]): Choice[] =>
+  list.map(([value, label]) => [value, t(label)] as const);
 
 const translateField = (field: FieldConfig): FieldConfig => ({
   ...field,
@@ -534,7 +731,8 @@ const translateField = (field: FieldConfig): FieldConfig => ({
 
 /** A resource's screen configuration, in the current language. */
 /** The database table of a screen whose records cost money (and can have receipts); null for the others. */
-export const paidTableOf = (key: ResourceKey): PaidTable | null => PAID_TABLES.find((table) => table === key.replaceAll("-", "_")) ?? null;
+export const paidTableOf = (key: ResourceKey): PaidTable | null =>
+  PAID_TABLES.find((table) => table === key.replaceAll("-", "_")) ?? null;
 
 export function resource(key: ResourceKey): ResourceConfig {
   const config = definitions[key];
@@ -549,7 +747,9 @@ export function resource(key: ResourceKey): ResourceConfig {
     columns: config.columns.map(([field, label]) => [field, t(label)] as const),
     fields: config.fields.map(translateField),
     partnerFields: config.partnerFields?.map(translateField),
-    phrases: Object.fromEntries(Object.entries(config.phrases).map(([name, text]) => [name, t(text)])) as unknown as ResourcePhrases,
+    phrases: Object.fromEntries(
+      Object.entries(config.phrases).map(([name, text]) => [name, t(text)]),
+    ) as unknown as ResourcePhrases,
   };
 }
 
@@ -565,7 +765,13 @@ export function choiceLabel(name: keyof typeof enumChoices, value: unknown): str
 }
 
 /** Resources that are vendors or items with a price, i.e. something to pay. */
-export const VENDOR_KEYS = ["venues", "attires", "decorations", "entertainments", "photo-videos"] as const satisfies readonly ResourceKey[];
+export const VENDOR_KEYS = [
+  "venues",
+  "attires",
+  "decorations",
+  "entertainments",
+  "photo-videos",
+] as const satisfies readonly ResourceKey[];
 
 /** Seats a table gets when its type is picked. */
 export const DEFAULT_TABLE_CAPACITY: Record<string, number> = { guests: 10, parents: 4, wedding_party: 4 };
@@ -599,6 +805,7 @@ const WEDDING_PARTY = ["bride", "groom", "godparent"];
 
 /** The bride, the groom and the godparents first, then everyone else in the order they were. */
 export function weddingPartyFirst<T extends ApiRecordLike>(guests: readonly T[]): T[] {
-  const rank = (guest: T) => (isSpecialGuest(guest.guest_type) ? WEDDING_PARTY.indexOf(guest.guest_type) : WEDDING_PARTY.length);
+  const rank = (guest: T) =>
+    isSpecialGuest(guest.guest_type) ? WEDDING_PARTY.indexOf(guest.guest_type) : WEDDING_PARTY.length;
   return [...guests].sort((a, b) => rank(a) - rank(b));
 }

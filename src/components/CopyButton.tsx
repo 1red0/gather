@@ -6,7 +6,12 @@ import { copyText } from "@/lib/client/clipboard";
 import { t } from "@/lib/i18n";
 
 /** Copies `text` on the tap and says "Copied"; when the browser refuses, selects it in `source` and says how to copy it by hand. */
-export function CopyButton({ text, label, source, onCopied }: {
+export function CopyButton({
+  text,
+  label,
+  source,
+  onCopied,
+}: {
   text: string;
   label: string;
   /** The field that shows the text. */
@@ -28,7 +33,11 @@ export function CopyButton({ text, label, source, onCopied }: {
       <button className="button button-primary" type="button" onClick={copy}>
         {state === "copied" ? t("Copied") : label}
       </button>
-      {state === "refused" && <p className="form-error" role="alert">{t("The browser didn't allow the copy. Press and hold the selected text, then choose Copy.")}</p>}
+      {state === "refused" && (
+        <p className="form-error" role="alert">
+          {t("The browser didn't allow the copy. Press and hold the selected text, then choose Copy.")}
+        </p>
+      )}
     </>
   );
 }

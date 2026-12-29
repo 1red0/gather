@@ -45,21 +45,46 @@ export const paletteColor = (name: PaletteColor): RGB => hex(paletteColors(shown
 
 /** The app's colours for PDFs; read when drawing, since the couple can change the palette. */
 export const COLORS = {
-  get ink() { return paletteColor("ink"); },
-  get muted() { return paletteColor("muted"); },
-  get forest() { return paletteColor("forest"); },
-  get line() { return paletteColor("line-dark"); },
-  get soft() { return paletteColor("soft"); },
-  get leaf() { return paletteColor("leaf"); },
-  get lime() { return paletteColor("lime"); },
-  get clay() { return paletteColor("eyebrow"); },
-  get coral() { return paletteColor("coral"); },
-  get plum() { return paletteColor("plum"); },
-  get white() { return paletteColor("surface"); },
+  get ink() {
+    return paletteColor("ink");
+  },
+  get muted() {
+    return paletteColor("muted");
+  },
+  get forest() {
+    return paletteColor("forest");
+  },
+  get line() {
+    return paletteColor("line-dark");
+  },
+  get soft() {
+    return paletteColor("soft");
+  },
+  get leaf() {
+    return paletteColor("leaf");
+  },
+  get lime() {
+    return paletteColor("lime");
+  },
+  get clay() {
+    return paletteColor("eyebrow");
+  },
+  get coral() {
+    return paletteColor("coral");
+  },
+  get plum() {
+    return paletteColor("plum");
+  },
+  get white() {
+    return paletteColor("surface");
+  },
 };
 
 /** User text on one line: PDF text has no line breaks or tabs. */
-export const clean = (value: unknown) => String(value ?? "").replace(/\s+/g, " ").trim();
+export const clean = (value: unknown) =>
+  String(value ?? "")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /** Splits text into lines no wider than `width`; very long words are cut. */
 export function wrapText(value: string, font: PDFFont, size: number, width: number): string[] {
@@ -149,7 +174,13 @@ export class PdfWriter {
     const { script } = this.look ?? {};
     if (!script) return this.text(value, MARGIN, size, { font: this.bold, color: COLORS.forest });
     // A little higher, so its tails stay clear of the line below.
-    this.page.drawText(value, { x: MARGIN, y: this.y - size * 0.8, size: size * 1.4, font: script, color: COLORS.plum });
+    this.page.drawText(value, {
+      x: MARGIN,
+      y: this.y - size * 0.8,
+      size: size * 1.4,
+      font: script,
+      color: COLORS.plum,
+    });
   }
 
   /** The small capitalised label above a title; a title in script stands alone, and needs its room. */
@@ -246,7 +277,8 @@ export class PdfWriter {
     this.text("GATHER", MARGIN, 8, { font: this.bold, color: COLORS.leaf });
     const made = t("Generated on {date}", { date: formatDate(generatedOn) });
     // The corner is the drawing's when there is one.
-    if (this.look?.decorated) this.text(made, MARGIN + this.bold.widthOfTextAtSize("GATHER", 8) + 10, 8, { color: COLORS.muted });
+    if (this.look?.decorated)
+      this.text(made, MARGIN + this.bold.widthOfTextAtSize("GATHER", 8) + 10, 8, { color: COLORS.muted });
     else this.textRight(made, PAGE_WIDTH - MARGIN, 8, { color: COLORS.muted });
     this.y -= 16;
     this.title(title, 24);
@@ -261,7 +293,12 @@ export class PdfWriter {
   }
 
   rule(thickness = 0.5, color = COLORS.line) {
-    this.page.drawLine({ start: { x: MARGIN, y: this.y }, end: { x: PAGE_WIDTH - MARGIN, y: this.y }, thickness, color });
+    this.page.drawLine({
+      start: { x: MARGIN, y: this.y },
+      end: { x: PAGE_WIDTH - MARGIN, y: this.y },
+      thickness,
+      color,
+    });
   }
 
   /** Label/value boxes in one row, in the app's soft colour. */
@@ -272,13 +309,25 @@ export class PdfWriter {
     this.ensure(height + gap);
     items.forEach((item, index) => {
       const x = MARGIN + index * (width + gap);
-      this.page.drawRectangle({ x, y: this.y - height, width, height, color: COLORS.soft, borderColor: COLORS.line, borderWidth: 0.5 });
+      this.page.drawRectangle({
+        x,
+        y: this.y - height,
+        width,
+        height,
+        color: COLORS.soft,
+        borderColor: COLORS.line,
+        borderWidth: 0.5,
+      });
       const label = this.wrap(item.label, this.regular, 8, width - 20)[0];
       const value = this.wrap(item.value, this.bold, 15, width - 20)[0];
       this.numberArt(index, x + width, width, this.bold.widthOfTextAtSize(value, 15));
       this.text(label, x + 10, 8, { color: COLORS.muted, top: this.y - 8 });
       this.text(value, x + 10, 15, { font: this.bold, top: this.y - 21 });
-      if (item.note) this.text(this.wrap(item.note, this.regular, 7, width - 20)[0], x + 10, 7, { color: COLORS.muted, top: this.y - 39 });
+      if (item.note)
+        this.text(this.wrap(item.note, this.regular, 7, width - 20)[0], x + 10, 7, {
+          color: COLORS.muted,
+          top: this.y - 39,
+        });
     });
     this.y -= height + gap;
   }
@@ -288,10 +337,21 @@ export class PdfWriter {
     const pages = this.doc.getPages();
     pages.forEach((page, index) => {
       const label = t("Page {n} of {total}", { n: index + 1, total: pages.length });
-      page.drawLine({ start: { x: MARGIN, y: MARGIN + 14 }, end: { x: PAGE_WIDTH - MARGIN, y: MARGIN + 14 }, thickness: 0.5, color: COLORS.line });
+      page.drawLine({
+        start: { x: MARGIN, y: MARGIN + 14 },
+        end: { x: PAGE_WIDTH - MARGIN, y: MARGIN + 14 },
+        thickness: 0.5,
+        color: COLORS.line,
+      });
       page.drawText(title, { x: MARGIN, y: MARGIN, size: 7.5, font: this.regular, color: COLORS.muted });
       const width = this.regular.widthOfTextAtSize(label, 7.5);
-      page.drawText(label, { x: PAGE_WIDTH - MARGIN - width, y: MARGIN, size: 7.5, font: this.regular, color: COLORS.muted });
+      page.drawText(label, {
+        x: PAGE_WIDTH - MARGIN - width,
+        y: MARGIN,
+        size: 7.5,
+        font: this.regular,
+        color: COLORS.muted,
+      });
     });
   }
 }
@@ -318,7 +378,10 @@ function loadFonts(): Promise<PdfAssets> {
 export async function loadPdfAssets(): Promise<PdfAssets> {
   const { loadPdfArt } = await import("./pdf-art");
   // Without the drawings (a lost connection, say) a plain PDF is still better than none.
-  const [fonts, art] = await Promise.all([loadFonts(), loadPdfArt(shownLook(), shownLettering()).catch(() => undefined)]);
+  const [fonts, art] = await Promise.all([
+    loadFonts(),
+    loadPdfArt(shownLook(), shownLettering()).catch(() => undefined),
+  ]);
   return { ...fonts, art };
 }
 

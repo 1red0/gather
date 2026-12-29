@@ -13,6 +13,13 @@ import type { Kysely } from "kysely";
 export async function chooseMaster(db: Kysely<any>): Promise<void> {
   const admin =
     (await db.selectFrom("users").select("id").where("role", "=", "admin").orderBy("id").limit(1).executeTakeFirst()) ??
-    (await db.selectFrom("event_members").select("user_id as id").where("role", "=", "admin").orderBy("event_id").orderBy("id").limit(1).executeTakeFirst());
+    (await db
+      .selectFrom("event_members")
+      .select("user_id as id")
+      .where("role", "=", "admin")
+      .orderBy("event_id")
+      .orderBy("id")
+      .limit(1)
+      .executeTakeFirst());
   if (admin) await db.updateTable("users").set({ master: 1 }).where("id", "=", admin.id).execute();
 }

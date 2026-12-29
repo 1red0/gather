@@ -15,7 +15,14 @@ interface PickerProps<T extends string> {
 }
 
 /** Large cards, two in a row, each with a sample of its choice whatever the page shows now. */
-function SamplePicker<T extends string>({ labelledBy, onPick, choices, names, shown, sample }: PickerProps<T> & {
+function SamplePicker<T extends string>({
+  labelledBy,
+  onPick,
+  choices,
+  names,
+  shown,
+  sample,
+}: PickerProps<T> & {
   choices: readonly T[];
   names: Record<T, string>;
   shown: () => T;
@@ -44,7 +51,13 @@ export function LetteringPicker(props: PickerProps<Lettering>) {
       choices={LETTERINGS}
       names={LETTERING_NAMES}
       shown={shownLettering}
-      sample={(lettering) => <span className={`look-preview lettering-${lettering}`} aria-hidden="true"><b>{t("Our wedding")}</b><i>{t("Coming up")}</i><span>{t("The guests answered.")}</span></span>}
+      sample={(lettering) => (
+        <span className={`look-preview lettering-${lettering}`} aria-hidden="true">
+          <b>{t("Our wedding")}</b>
+          <i>{t("Coming up")}</i>
+          <span>{t("The guests answered.")}</span>
+        </span>
+      )}
     />
   );
 }
@@ -57,7 +70,14 @@ export function MaterialPicker(props: PickerProps<Material>) {
       choices={MATERIALS}
       names={MATERIAL_NAMES}
       shown={shownMaterial}
-      sample={(material) => <span className={`look-preview material-${material}`} aria-hidden="true"><span className="material-card"><span /><span /></span></span>}
+      sample={(material) => (
+        <span className={`look-preview material-${material}`} aria-hidden="true">
+          <span className="material-card">
+            <span />
+            <span />
+          </span>
+        </span>
+      )}
     />
   );
 }

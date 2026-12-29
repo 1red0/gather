@@ -32,7 +32,9 @@ export function useWeddingBudget() {
         setBudget(loaded);
         setError(null);
       })
-      .catch((failure) => !cancelled && setError(tServer((failure as Error).message) || t("Could not load the budget.")));
+      .catch(
+        (failure) => !cancelled && setError(tServer((failure as Error).message) || t("Could not load the budget.")),
+      );
     return () => {
       cancelled = true;
     };
@@ -42,7 +44,12 @@ export function useWeddingBudget() {
 }
 
 /** The budget page's panel: the budget, the costs, and what is left or how far over they are. */
-export function WeddingBudgetPanel({ budget, error, reload, total }: Omit<ReturnType<typeof useWeddingBudget>, "settled"> & { total: number }) {
+export function WeddingBudgetPanel({
+  budget,
+  error,
+  reload,
+  total,
+}: Omit<ReturnType<typeof useWeddingBudget>, "settled"> & { total: number }) {
   const { canEdit, exchangeRate, formatMoney } = usePlanner();
   const showToast = useToast();
   const [editing, setEditing] = useState(false);
@@ -62,7 +69,11 @@ export function WeddingBudgetPanel({ budget, error, reload, total }: Omit<Return
         showToast(tServer((failure as Error).message), true);
       }
     };
-    showToast(next.amount === null ? t("Budget removed.") : t("Budget saved."), false, change_id === null ? undefined : { label: t("Undo"), onClick: undo });
+    showToast(
+      next.amount === null ? t("Budget removed.") : t("Budget saved."),
+      false,
+      change_id === null ? undefined : { label: t("Undo"), onClick: undo },
+    );
   }
 
   return (
@@ -78,31 +89,53 @@ export function WeddingBudgetPanel({ budget, error, reload, total }: Omit<Return
           </button>
         )}
       </div>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       {compared && (
         <>
           <div className={`cost-track${compared.over > 0 ? " is-over" : ""}`} aria-hidden="true">
             <span style={{ "--bar-width": `${compared.percent}%` } as CSSProperties} />
           </div>
           <dl className="storage-figures">
-            <div><dt>{t("Budget")}</dt><dd>{formatMoney(compared.limit)}</dd></div>
-            <div><dt>{t("Estimated total")}</dt><dd>{formatMoney(total)}</dd></div>
+            <div>
+              <dt>{t("Budget")}</dt>
+              <dd>{formatMoney(compared.limit)}</dd>
+            </div>
+            <div>
+              <dt>{t("Estimated total")}</dt>
+              <dd>{formatMoney(total)}</dd>
+            </div>
             <div>
               <dt>{compared.over > 0 ? t("Over budget") : t("Left in the budget")}</dt>
-              <dd className={compared.over > 0 ? "is-over" : undefined}>{formatMoney(compared.over || compared.left)}</dd>
+              <dd className={compared.over > 0 ? "is-over" : undefined}>
+                {formatMoney(compared.over || compared.left)}
+              </dd>
             </div>
           </dl>
         </>
       )}
       {budget && !compared && (
-        <p className="panel-empty">{t("Set how much you want to spend in all. You will see here how much is left, or how far over you are.")}</p>
+        <p className="panel-empty">
+          {t("Set how much you want to spend in all. You will see here how much is left, or how far over you are.")}
+        </p>
       )}
       {editing && budget && <BudgetDialog budget={budget} onSave={save} onClose={() => setEditing(false)} />}
     </section>
   );
 }
 
-function BudgetDialog({ budget, onSave, onClose }: { budget: WeddingBudget; onSave: (budget: WeddingBudget) => Promise<void>; onClose: () => void }) {
+function BudgetDialog({
+  budget,
+  onSave,
+  onClose,
+}: {
+  budget: WeddingBudget;
+  onSave: (budget: WeddingBudget) => Promise<void>;
+  onClose: () => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
   const start = budget.amount === null ? "" : String(budget.amount);
   const [typed, setTyped] = useState(start);
@@ -122,20 +155,48 @@ function BudgetDialog({ budget, onSave, onClose }: { budget: WeddingBudget; onSa
           <div className="budget-fields">
             <label className={`form-field${error ? " is-invalid" : ""}`}>
               <span>{t("Amount")}</span>
-              <input ref={inputRef} name="amount" type="number" inputMode="decimal" min={0.01} step="0.01" value={typed} aria-invalid={error !== null || undefined} onChange={(event) => setTyped(event.target.value)} />
+              <input
+                ref={inputRef}
+                name="amount"
+                type="number"
+                inputMode="decimal"
+                min={0.01}
+                step="0.01"
+                value={typed}
+                aria-invalid={error !== null || undefined}
+                onChange={(event) => setTyped(event.target.value)}
+              />
             </label>
             <label className="form-field">
               <span>{t("Currency")}</span>
-              <select name="currency" value={currency} onChange={(event) => setCurrency(event.target.value as Currency)}>
-                {CURRENCIES.map((option) => <option key={option} value={option}>{option}</option>)}
+              <select
+                name="currency"
+                value={currency}
+                onChange={(event) => setCurrency(event.target.value as Currency)}
+              >
+                {CURRENCIES.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
+                  </option>
+                ))}
               </select>
             </label>
           </div>
-          <p className="field-hint">{t("The most you want to spend on the whole wedding. Leave it empty to have no budget.")}</p>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          <p className="field-hint">
+            {t("The most you want to spend on the whole wedding. Leave it empty to have no budget.")}
+          </p>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
-            <button className="button button-primary" type="submit" disabled={saving || !changed} aria-busy={saving}>{t("Save")}</button>
+            <button className="button button-secondary" type="button" onClick={close}>
+              {t("Cancel")}
+            </button>
+            <button className="button button-primary" type="submit" disabled={saving || !changed} aria-busy={saving}>
+              {t("Save")}
+            </button>
           </div>
         </form>
       )}

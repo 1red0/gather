@@ -45,9 +45,14 @@ async function ok(routes: Routes, method: keyof Routes, options?: Parameters<typ
   return result.body;
 }
 
-const idOf = async (username: string) => (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow()).id;
+const idOf = async (username: string) =>
+  (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow())
+    .id;
 const join = async (username: string, eventId: number, role: "admin" | "editor" | "viewer") =>
-  (await getDb()).insertInto("event_members").values({ event_id: eventId, user_id: await idOf(username), role, created_at: Date.now() }).execute();
+  (await getDb())
+    .insertInto("event_members")
+    .values({ event_id: eventId, user_id: await idOf(username), role, created_at: Date.now() })
+    .execute();
 const names = (weddings: Array<{ name: string }>) => weddings.map(({ name }) => name);
 
 beforeEach(signIn);
@@ -60,10 +65,16 @@ describe("a new wedding", () => {
   it("opens empty, with its maker as admin and its date set, and leaves the first as it was", async () => {
     const routes = await r();
     await ok(routes.tasks, "POST", { body: { title: "Book the band" } });
-    const { id, palette } = await ok(routes.weddings, "POST", { body: { name: "  Ana și Mihai ", date: "2099-06-12" } });
+    const { id, palette } = await ok(routes.weddings, "POST", {
+      body: { name: "  Ana și Mihai ", date: "2099-06-12" },
+    });
     expect(palette).toBe("green");
 
-    expect(await ok(routes.me, "GET")).toMatchObject({ role: "admin", wedding: { id, name: "Ana și Mihai" }, weddings: 2 });
+    expect(await ok(routes.me, "GET")).toMatchObject({
+      role: "admin",
+      wedding: { id, name: "Ana și Mihai" },
+      weddings: 2,
+    });
     expect(await ok(routes.tasks, "GET")).toEqual([]);
     expect(await ok(routes.event, "GET")).toMatchObject({ event_date: "2099-06-12" });
     expect(await ok(routes.history, "GET")).toMatchObject([{ entity: "event_details" }, { entity: "tables" }]);
@@ -84,10 +95,19 @@ describe("a new wedding", () => {
     const [table, ...others] = await ok(routes.tables, "GET");
     expect(others).toEqual([]);
     expect(table).toMatchObject({ table_type: "wedding_party", table_number: 1, capacity: 4, occupied: 0, name: null });
-    expect(await ok(routes.history, "GET")).toMatchObject([{ action: "create", entity: "tables", summary: "Added table 1", actor: TEST_USER.username }]);
+    expect(await ok(routes.history, "GET")).toMatchObject([
+      { action: "create", entity: "tables", summary: "Added table 1", actor: TEST_USER.username },
+    ]);
 
     await ok(routes.guests, "POST", {
-      body: { name: "Ana", guest_type: "bride", guest_side: "none", menu_type: "standard", plus_one: true, partner: { name: "Mihai", menu_type: "standard" } },
+      body: {
+        name: "Ana",
+        guest_type: "bride",
+        guest_side: "none",
+        menu_type: "standard",
+        plus_one: true,
+        partner: { name: "Mihai", menu_type: "standard" },
+      },
     });
     expect(await ok(routes.table, "PATCH", at(table.id, { capacity: 6 }))).toMatchObject({ capacity: 6, occupied: 2 });
 
@@ -127,7 +147,8 @@ describe("someone else's wedding", () => {
       [routes.leave, "POST"],
       [routes.wedding, "PATCH", { name: "Mine" }],
       [routes.wedding, "DELETE", { name: "Nunta Irinei" }],
-    ] as const) expect((await call(route, method, at(other, body))).status).toBe(404);
+    ] as const)
+      expect((await call(route, method, at(other, body))).status).toBe(404);
     expect(names(await ok(routes.weddings, "GET"))).toEqual(["Nunta"]);
     await signInAs("irina");
     expect(names(await ok(routes.weddings, "GET"))).toEqual(["Nunta Irinei"]);
@@ -139,7 +160,9 @@ describe("someone else's wedding", () => {
     await join(TEST_USER.username, other, "editor");
     expect((await call(routes.wedding, "PATCH", at(other, { name: "Mine" }))).status).toBe(403);
     await (await getDb()).updateTable("event_members").set({ role: "admin" }).where("event_id", "=", other).execute();
-    expect(await ok(routes.wedding, "PATCH", at(other, { name: "Irina și Dan" }))).toMatchObject({ name: "Irina și Dan" });
+    expect(await ok(routes.wedding, "PATCH", at(other, { name: "Irina și Dan" }))).toMatchObject({
+      name: "Irina și Dan",
+    });
     expect((await call(routes.wedding, "DELETE", at(other, { name: "Irina și Dan" }))).status).toBe(403);
   });
 
@@ -165,7 +188,10 @@ describe("the owner of a wedding", () => {
     expect((await call(routes.leave, "POST", at(TEST_EVENT_ID))).status).toBe(409);
     await createUser(await getDb(), "ana", TEST_USER.password, "admin");
     await signInAs("ana");
-    expect(await ok(routes.members, "GET")).toMatchObject([{ username: "ana", owner: false }, { username: TEST_USER.username, owner: true }]);
+    expect(await ok(routes.members, "GET")).toMatchObject([
+      { username: "ana", owner: false },
+      { username: TEST_USER.username, owner: true },
+    ]);
     expect((await call(routes.member, "PATCH", at(tester, { role: "viewer" }))).status).toBe(409);
     expect((await call(routes.member, "DELETE", at(tester))).status).toBe(409);
   });
@@ -236,32 +262,79 @@ const PDF = Buffer.from("%PDF-1.7 a contract");
 
 describe("deleting a wedding", () => {
   const storedFiles = () =>
-    fs.existsSync(process.env.ATTACHMENTS_DIR!) ? fs.readdirSync(process.env.ATTACHMENTS_DIR!, { recursive: true, withFileTypes: true }).filter((entry) => entry.isFile()).map((entry) => path.join(entry.parentPath, entry.name)) : [];
+    fs.existsSync(process.env.ATTACHMENTS_DIR!)
+      ? fs
+          .readdirSync(process.env.ATTACHMENTS_DIR!, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => path.join(entry.parentPath, entry.name))
+      : [];
 
   async function plan() {
     const routes = await r();
     const table = await ok(routes.tables, "POST", { body: { table_type: "guests" } });
     await ok(routes.guests, "POST", {
-      body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.id, plus_one: true, partner: { name: "Dan", menu_type: "standard" } },
+      body: {
+        name: "Ana",
+        guest_type: "friend",
+        guest_side: "bride",
+        menu_type: "standard",
+        table_id: table.id,
+        plus_one: true,
+        partner: { name: "Dan", menu_type: "standard" },
+      },
     });
-    const venue = await ok(routes.venues, "POST", { body: { name: "Lac", venue_type: "restaurant", price_menu_standard: 90, payments: [{ paid_on: "2026-12-01", amount: 100, currency: "RON", note: null }] } });
+    const venue = await ok(routes.venues, "POST", {
+      body: {
+        name: "Lac",
+        venue_type: "restaurant",
+        price_menu_standard: 90,
+        payments: [{ paid_on: "2026-12-01", amount: 100, currency: "RON", note: null }],
+      },
+    });
     await ok(routes.event, "PUT", {
-      body: { event_date: "2099-09-11", event_time: null, venue_id: venue.id, church_venue_id: null, church_date: null, church_time: null, city_hall_venue_id: null, city_hall_date: null, city_hall_time: null },
+      body: {
+        event_date: "2099-09-11",
+        event_time: null,
+        venue_id: venue.id,
+        church_venue_id: null,
+        church_date: null,
+        church_time: null,
+        city_hall_venue_id: null,
+        city_hall_date: null,
+        city_hall_time: null,
+      },
     });
-    const { id } = await ok(routes.files, "POST", { body: { item_table: "venues", item_id: venue.id, file_name: "a.pdf", content_type: "application/pdf", size: PDF.length } });
+    const { id } = await ok(routes.files, "POST", {
+      body: {
+        item_table: "venues",
+        item_id: venue.id,
+        file_name: "a.pdf",
+        content_type: "application/pdf",
+        size: PDF.length,
+      },
+    });
     const { PUT } = await import("@/app/api/v1/attachments/[id]/content/route");
-    await PUT(new Request("http://test.local/", { method: "PUT", body: PDF }), { params: Promise.resolve({ id: String(id) }) });
+    await PUT(new Request("http://test.local/", { method: "PUT", body: PDF }), {
+      params: Promise.resolve({ id: String(id) }),
+    });
     await ok(routes.complete, "POST", at(id));
   }
   const count = async (eventId: number) => {
     const db = acrossEvents(await getDb());
     let total = 0;
-    for (const table of EVENT_TABLES) total += (await db.selectFrom(table).select("id").where("event_id", "=", eventId).execute()).length;
+    for (const table of EVENT_TABLES)
+      total += (await db.selectFrom(table).select("id").where("event_id", "=", eventId).execute()).length;
     return total;
   };
 
   const keyIn = async (eventId: number) =>
-    (await acrossEvents(await getDb()).selectFrom("attachments").select("storage_key").where("event_id", "=", eventId).executeTakeFirstOrThrow()).storage_key;
+    (
+      await acrossEvents(await getDb())
+        .selectFrom("attachments")
+        .select("storage_key")
+        .where("event_id", "=", eventId)
+        .executeTakeFirstOrThrow()
+    ).storage_key;
 
   it("takes its plan and files, needs its name, and touches no other wedding", async () => {
     const routes = await r();
@@ -331,12 +404,32 @@ describe("the folders of the weddings' files", () => {
     await getFileStore().put(storage_key, Buffer.from(`%PDF-${name}`), "application/pdf");
     const { id } = await acrossEvents(await getDb())
       .insertInto("attachments")
-      .values({ event_id: eventId, item_table: "venues", item_id: 1, payment_id: null, storage_key, file_name: name, content_type: "application/pdf", size: 9, uploaded_by: null, created_at: 1, removed_at: null, ...row })
+      .values({
+        event_id: eventId,
+        item_table: "venues",
+        item_id: 1,
+        payment_id: null,
+        storage_key,
+        file_name: name,
+        content_type: "application/pdf",
+        size: 9,
+        uploaded_by: null,
+        created_at: 1,
+        removed_at: null,
+        ...row,
+      })
       .returning("id")
       .executeTakeFirstOrThrow();
     return id;
   }
-  const keyOf = async (id: number) => (await acrossEvents(await getDb()).selectFrom("attachments").select("storage_key").where("id", "=", id).executeTakeFirstOrThrow()).storage_key;
+  const keyOf = async (id: number) =>
+    (
+      await acrossEvents(await getDb())
+        .selectFrom("attachments")
+        .select("storage_key")
+        .where("id", "=", id)
+        .executeTakeFirstOrThrow()
+    ).storage_key;
   const textAt = async (key: string) => {
     const file = await getFileStore().read(key);
     return file && new Response(file.stream).text();
@@ -353,8 +446,16 @@ describe("the folders of the weddings' files", () => {
     const db = await getDb();
     await moveOldFiles(db, getFileStore());
     expect(await keyOf(first)).toMatch(new RegExp(`^weddings/${TEST_EVENT_ID}-\\d+/a\\.pdf$`));
-    for (const [id, name] of [[other, "b.pdf"], [removed, "c.pdf"]] as const) expect(await keyOf(id)).toMatch(new RegExp(`^weddings/${second}-\\d+/${name}$`));
-    for (const [id, name] of [[first, "a.pdf"], [other, "b.pdf"], [removed, "c.pdf"]] as const) {
+    for (const [id, name] of [
+      [other, "b.pdf"],
+      [removed, "c.pdf"],
+    ] as const)
+      expect(await keyOf(id)).toMatch(new RegExp(`^weddings/${second}-\\d+/${name}$`));
+    for (const [id, name] of [
+      [first, "a.pdf"],
+      [other, "b.pdf"],
+      [removed, "c.pdf"],
+    ] as const) {
       expect(await textAt(await keyOf(id))).toBe(`%PDF-${name}`);
       expect(await textAt(`receipts/${name}`)).toBeNull();
     }

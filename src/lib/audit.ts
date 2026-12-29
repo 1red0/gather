@@ -99,7 +99,8 @@ function normalizeRow(row: Row): Row {
   for (const [key, value] of Object.entries(row)) {
     if (UNTRACKED_COLUMNS.has(key)) continue;
     if (typeof value === "boolean") out[key] = value ? 1 : 0;
-    else if (typeof value === "string" && (key.endsWith("_at") || key === "at") && /^\d+$/.test(value)) out[key] = Number(value);
+    else if (typeof value === "string" && (key.endsWith("_at") || key === "at") && /^\d+$/.test(value))
+      out[key] = Number(value);
     else out[key] = value ?? null;
   }
   return out;
@@ -248,7 +249,12 @@ function toEntry(row: NonNullable<AuditRow>): HistoryEntry {
 }
 
 /** The latest changes. Without `receipts`, nothing in them tells that an expense has files. */
-export async function listHistory(db: Executor, offset: number, limit: number, receipts: boolean): Promise<HistoryEntry[]> {
+export async function listHistory(
+  db: Executor,
+  offset: number,
+  limit: number,
+  receipts: boolean,
+): Promise<HistoryEntry[]> {
   let query = db.selectFrom("audit_log").selectAll();
   if (!receipts) query = query.where("entity", "!=", "attachments");
   const rows = await query.orderBy("id", "desc").offset(offset).limit(limit).execute();
@@ -275,14 +281,33 @@ async function settleFiles(db: Executor, removed: RowRef[], restored: RowRef[]):
   const gone = new Set(removed.map(refKey));
   const orphans: RowRef[] = [];
   if (gone.size) {
-    const files = await db.selectFrom("attachments").select(["id", "item_table", "item_id", "payment_id"]).where("removed_at", "is", null).execute();
-    for (const file of files) if (ownersOf(file).some((owner) => gone.has(refKey(owner)))) orphans.push({ table: "attachments", id: file.id });
+    const files = await db
+      .selectFrom("attachments")
+      .select(["id", "item_table", "item_id", "payment_id"])
+      .where("removed_at", "is", null)
+      .execute();
+    for (const file of files)
+      if (ownersOf(file).some((owner) => gone.has(refKey(owner)))) orphans.push({ table: "attachments", id: file.id });
   }
   const before = await snapshot(db, orphans);
-  if (orphans.length) await db.updateTable("attachments").set({ removed_at: Date.now() }).where("id", "in", orphans.map(({ id }) => id)).execute();
+  if (orphans.length)
+    await db
+      .updateTable("attachments")
+      .set({ removed_at: Date.now() })
+      .where(
+        "id",
+        "in",
+        orphans.map(({ id }) => id),
+      )
+      .execute();
 
   for (const { id } of restored) {
-    const file = await db.selectFrom("attachments").selectAll().where("id", "=", id).where("removed_at", "is", null).executeTakeFirst();
+    const file = await db
+      .selectFrom("attachments")
+      .selectAll()
+      .where("id", "=", id)
+      .where("removed_at", "is", null)
+      .executeTakeFirst();
     if (file && (await snapshot(db, ownersOf(file))).some((owner) => !owner.row)) {
       throw new HttpError(409, "What this file belonged to was deleted. Bring that back first.");
     }
@@ -322,10 +347,13 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
 
   // 1. Detach guest pairs so rows can be removed or rewritten in any order.
   for (const snap of current) {
-    if (snap.table === "guests" && snap.row) await q.updateTable("guests").set({ partner_id: null }).where("id", "=", snap.id).execute();
+    if (snap.table === "guests" && snap.row)
+      await q.updateTable("guests").set({ partner_id: null }).where("id", "=", snap.id).execute();
   }
   // 2. Remove rows the change created (guests first).
-  for (const snap of [...current].reverse().sort((a, b) => RESTORE_ORDER.indexOf(b.table) - RESTORE_ORDER.indexOf(a.table))) {
+  for (const snap of [...current]
+    .reverse()
+    .sort((a, b) => RESTORE_ORDER.indexOf(b.table) - RESTORE_ORDER.indexOf(a.table))) {
     if (snap.row && !target.get(refKey(snap))?.row) await q.deleteFrom(snap.table).where("id", "=", snap.id).execute();
   }
   // 3. Rewrite or re-create rows as they were, with guest pairs still detached.
@@ -348,10 +376,25 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
   const restored: RowRef[] = [];
   for (const snap of ordered) {
     const item_table = PAID_TABLES.find((table) => table === snap.table);
-    if (!item_table || !snap.row || !inserted.has(snap.table) || "currency" in snap.row || !(Number(snap.row.amount_paid) > 0)) continue;
+    if (
+      !item_table ||
+      !snap.row ||
+      !inserted.has(snap.table) ||
+      "currency" in snap.row ||
+      !(Number(snap.row.amount_paid) > 0)
+    )
+      continue;
     const payment = await db
       .insertInto("payments")
-      .values({ item_table, item_id: snap.id, paid_on: todayInRomania(), amount: Number(snap.row.amount_paid), currency: "RON", rate: null, note: null })
+      .values({
+        item_table,
+        item_id: snap.id,
+        paid_on: todayInRomania(),
+        amount: Number(snap.row.amount_paid),
+        currency: "RON",
+        rate: null,
+        note: null,
+      })
       .returning("id")
       .executeTakeFirstOrThrow();
     restored.push({ table: "payments", id: payment.id });
@@ -364,7 +407,9 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
   }
   if (dialect === "postgres") {
     for (const table of inserted) {
-      await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(db);
+      await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(
+        db,
+      );
     }
   }
 
@@ -387,6 +432,7 @@ export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "
   await db.updateTable("audit_log").set({ undone_at: Date.now() }).where("id", "=", id).execute();
   const undone = toEntry((await loadEntry(db, id))!);
   // Undoing that a guest was added deletes them, so they are erased like any deleted guest.
-  if (current.some((snap) => snap.table === "guests" && snap.row && !target.get(refKey(snap))?.row)) await forgetGoneGuests(db, currentEventId());
+  if (current.some((snap) => snap.table === "guests" && snap.row && !target.get(refKey(snap))?.row))
+    await forgetGoneGuests(db, currentEventId());
   return undone;
 }

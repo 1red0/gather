@@ -54,7 +54,15 @@ export function ActionsMenu({ label, actions }: { label: string; actions: MenuAc
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(null);
       }}
     >
-      <button ref={buttonRef} className="icon-button" type="button" aria-label={label} title={label} aria-expanded={open !== null} onClick={toggle}>
+      <button
+        ref={buttonRef}
+        className="icon-button"
+        type="button"
+        aria-label={label}
+        title={label}
+        aria-expanded={open !== null}
+        onClick={toggle}
+      >
         <NavIcon name="more" />
       </button>
       {open && (

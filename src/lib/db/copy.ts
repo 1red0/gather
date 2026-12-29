@@ -50,10 +50,16 @@ function normalize(row: Row): Row {
   return out;
 }
 
-export async function countRows(db: DB, tables: readonly BackupTable[] = BACKUP_TABLES): Promise<Record<string, number>> {
+export async function countRows(
+  db: DB,
+  tables: readonly BackupTable[] = BACKUP_TABLES,
+): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
   for (const table of tables) {
-    const row = await acrossEvents(db).selectFrom(table).select((eb) => eb.fn.countAll().as("count")).executeTakeFirstOrThrow();
+    const row = await acrossEvents(db)
+      .selectFrom(table)
+      .select((eb) => eb.fn.countAll().as("count"))
+      .executeTakeFirstOrThrow();
     counts[table] = Number(row.count);
   }
   return counts;
@@ -76,7 +82,9 @@ export async function copyAllData(
   const present = new Set((await source.introspection.getTables()).map((table) => table.name));
   const data = new Map<BackupTable, Row[]>();
   for (const table of BACKUP_TABLES) {
-    const rows = present.has(table) ? ((await source.selectFrom(table).selectAll().orderBy("id").execute()) as Row[]) : [];
+    const rows = present.has(table)
+      ? ((await source.selectFrom(table).selectAll().orderBy("id").execute()) as Row[])
+      : [];
     data.set(table, rows.map(normalize));
   }
 
@@ -92,7 +100,8 @@ export async function copyAllData(
       const insertRows = table === "guests" ? rows.map((row) => ({ ...row, partner_id: null })) : rows;
       for (let index = 0; index < insertRows.length; index += 200) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await trx.insertInto(table).values(insertRows.slice(index, index + 200) as any).execute();
+        const chunk = insertRows.slice(index, index + 200) as any;
+        await trx.insertInto(table).values(chunk).execute();
       }
       // A source from before there were several weddings: all of it is the first one's.
       if (table === "event_members" && !present.has("events")) await createFirstEvent(trx);
@@ -113,7 +122,9 @@ export async function copyAllData(
     if (targetDialect === "postgres") {
       // IDs were inserted explicitly; move each identity sequence past them.
       for (const table of BACKUP_TABLES) {
-        await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(trx);
+        await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(
+          trx,
+        );
       }
     }
   });

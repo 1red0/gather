@@ -49,7 +49,15 @@ describe("sessions", () => {
     await signIn();
     const token = cookieJar.get(SESSION_COOKIE);
     expect(token).toBeTruthy();
-    expect((await call(r.me, "GET")).body).toEqual({ id: expect.any(Number), username: TEST_USER.username, email: null, role: "admin", receipts: "manage", wedding: { id: TEST_EVENT_ID, name: "Nunta" }, weddings: 1 });
+    expect((await call(r.me, "GET")).body).toEqual({
+      id: expect.any(Number),
+      username: TEST_USER.username,
+      email: null,
+      role: "admin",
+      receipts: "manage",
+      wedding: { id: TEST_EVENT_ID, name: "Nunta" },
+      weddings: 1,
+    });
     expect((await call(r.guests, "GET")).status).toBe(200);
 
     // Only a hash of the token is stored.
@@ -76,7 +84,9 @@ describe("sessions", () => {
     await setPassword(await getDb(), TEST_USER.username, "a brand new password");
     expect((await call(r.guests, "GET")).status).toBe(401);
     expect((await call(r.login, "POST", { body: TEST_USER })).status).toBe(401);
-    expect((await call(r.login, "POST", { body: { ...TEST_USER, password: "a brand new password" } })).status).toBe(200);
+    expect((await call(r.login, "POST", { body: { ...TEST_USER, password: "a brand new password" } })).status).toBe(
+      200,
+    );
   });
 });
 
@@ -159,7 +169,10 @@ describe("changing your own password", () => {
     const r = await routes();
     await signIn();
     for (let attempt = 0; attempt < MAX_FAILED_LOGINS; attempt++) {
-      expect(await change("wrong password", NEW_PASSWORD)).toEqual({ status: 422, body: { detail: "Current password is incorrect" } });
+      expect(await change("wrong password", NEW_PASSWORD)).toEqual({
+        status: 422,
+        body: { detail: "Current password is incorrect" },
+      });
     }
     expect((await change(TEST_USER.password, NEW_PASSWORD)).status).toBe(429);
     expect((await call(r.me, "GET")).status).toBe(200);
@@ -172,13 +185,18 @@ describe("changing your own password", () => {
     await call(r.login, "POST", { body: { username: "nasii", password: "godparents password" } });
     expect((await change("godparents password", NEW_PASSWORD)).status).toBe(200);
     expect((await call(r.me, "GET")).body).toMatchObject({ username: "nasii", role: "viewer" });
-    expect((await call(r.login, "POST", { body: { username: "anna", password: "the password of anna" } })).status).toBe(200);
+    expect((await call(r.login, "POST", { body: { username: "anna", password: "the password of anna" } })).status).toBe(
+      200,
+    );
   });
 });
 
 describe("proxy", () => {
   const request = (path: string, withCookie = false) =>
-    new NextRequest(`http://test.local${path}`, withCookie ? { headers: { cookie: `${SESSION_COOKIE}=x` } } : undefined);
+    new NextRequest(
+      `http://test.local${path}`,
+      withCookie ? { headers: { cookie: `${SESSION_COOKIE}=x` } } : undefined,
+    );
 
   it("sends signed-out visitors to the login page", () => {
     const page = proxy(request("/guests?x=1"));
@@ -202,7 +220,21 @@ describe("proxy", () => {
 
   it("skips the browser tab icons, and what search engines and link previews read", () => {
     const matcher = new RegExp(`^${proxyConfig.matcher[0]}$`);
-    for (const path of ["/favicon.ico", "/icon.svg", "/apple-icon.png", "/app-icons/icon-192.png", "/manifest.webmanifest", "/sw.js", "/robots.txt", "/sitemap.xml", "/link-preview.jpg", "/link-preview-en.jpg", "/home/guests-ro-green-light-wide.webp", "/link-preview-invitation.jpg"]) expect(matcher.test(path)).toBe(false);
+    for (const path of [
+      "/favicon.ico",
+      "/icon.svg",
+      "/apple-icon.png",
+      "/app-icons/icon-192.png",
+      "/manifest.webmanifest",
+      "/sw.js",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/link-preview.jpg",
+      "/link-preview-en.jpg",
+      "/home/guests-ro-green-light-wide.webp",
+      "/link-preview-invitation.jpg",
+    ])
+      expect(matcher.test(path)).toBe(false);
     for (const path of ["/", "/guests", "/rsvp/abc", "/api/v1/guests"]) expect(matcher.test(path)).toBe(true);
   });
 });

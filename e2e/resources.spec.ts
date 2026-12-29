@@ -75,7 +75,9 @@ for (const [key, path] of SCREENS) {
 
     // Edit
     const edited = `${marker} edited`;
-    await rowWith(page, marker).getByRole("button", { name: ro("Edit") }).click();
+    await rowWith(page, marker)
+      .getByRole("button", { name: ro("Edit") })
+      .click();
     const editDialog = page.getByRole("dialog", { name: config.phrases.edit });
     const notes = config.fields.find((spec) => spec.name === "notes")!;
     await field(editDialog, notes).fill(edited);
@@ -86,13 +88,19 @@ for (const [key, path] of SCREENS) {
     await expect(rowWith(page, marker)).toHaveCount(1);
 
     // Delete: no confirmation box, the message offers Undo instead
-    await rowWith(page, marker).getByRole("button", { name: ro("Delete") }).click();
+    await rowWith(page, marker)
+      .getByRole("button", { name: ro("Delete") })
+      .click();
     await expect(page.getByRole("status")).toContainText(config.phrases.deleted);
     await expect(rowWith(page, marker)).toHaveCount(0);
 
     // Undo from History
     await page.goto("/history");
-    const entry = page.locator(".history-item").filter({ hasText: marker }).filter({ hasText: ro("Deleted") }).first();
+    const entry = page
+      .locator(".history-item")
+      .filter({ hasText: marker })
+      .filter({ hasText: ro("Deleted") })
+      .first();
     await expect(entry).toBeVisible();
     await entry.getByRole("button", { name: ro("Revert") }).click();
     await expect(page.getByRole("status")).toContainText(ro("Change reverted."));
@@ -111,18 +119,29 @@ test("tasks are ticked off and back", async ({ page, request }, testInfo) => {
   await expect(done).not.toBeChecked();
   await done.check();
   await expect(done).toBeChecked();
-  await expect.poll(async () => {
-    const tasks = (await (await request.get("/api/v1/tasks?limit=1000")).json()) as Array<{ title: string; done: boolean }>;
-    return tasks.find((task) => task.title === title)?.done;
-  }).toBe(true);
+  await expect
+    .poll(async () => {
+      const tasks = (await (await request.get("/api/v1/tasks?limit=1000")).json()) as Array<{
+        title: string;
+        done: boolean;
+      }>;
+      return tasks.find((task) => task.title === title)?.done;
+    })
+    .toBe(true);
   await done.uncheck();
   await expect(done).not.toBeChecked();
 });
 
 test("a list sorts by one column at a time", async ({ page, request }, testInfo) => {
   const marker = uniqueName(testInfo, "Sortare");
-  for (const [name, price] of [["B", 300], ["A", 100], ["C", 200]] as const) {
-    expect((await request.post("/api/v1/other-expenses", { data: { name: `${marker} ${name}`, price } })).ok()).toBeTruthy();
+  for (const [name, price] of [
+    ["B", 300],
+    ["A", 100],
+    ["C", 200],
+  ] as const) {
+    expect(
+      (await request.post("/api/v1/other-expenses", { data: { name: `${marker} ${name}`, price } })).ok(),
+    ).toBeTruthy();
   }
   await page.goto("/other-expenses");
   const rows = page.locator("tbody tr");
@@ -203,7 +222,9 @@ test("an expense's link opens from the list", async ({ page }, testInfo) => {
 test("an item keeps the exchange rate of a chosen day, and the rest can follow today's", async ({ page }, testInfo) => {
   const marker = uniqueName(testInfo, "Curs");
   // BNR can't be asked from a test: the form shows this rate, the server stores none.
-  await page.route("**/api/v1/exchange-rate?date=*", (route) => route.fulfill({ json: { rate: 4.9, date: "2026-06-10", source: "BNR" } }));
+  await page.route("**/api/v1/exchange-rate?date=*", (route) =>
+    route.fulfill({ json: { rate: 4.9, date: "2026-06-10", source: "BNR" } }),
+  );
   await page.goto("/photo-videos");
   const phrases = resource("photo-videos").phrases;
   const add = page.getByRole("dialog", { name: phrases.add });
@@ -224,7 +245,9 @@ test("an item keeps the exchange rate of a chosen day, and the rest can follow t
   await expect(add).toBeHidden();
 
   await page.getByRole("searchbox").fill(marker);
-  await rowWith(page, marker).getByRole("button", { name: ro("Edit") }).click();
+  await rowWith(page, marker)
+    .getByRole("button", { name: ro("Edit") })
+    .click();
   const edit = page.getByRole("dialog", { name: phrases.edit });
   await expect(edit.getByLabel(ro("{label}: day", { label: rate }), { exact: true })).toHaveValue("2026-06-10");
   await expect(edit.getByRole("combobox", { name: rest, exact: true })).toHaveValue("today");
@@ -250,7 +273,9 @@ test("an item in EUR takes payments one by one, and keeps them when edited", asy
   await expect(add).toBeHidden();
 
   await page.getByRole("searchbox").fill(marker);
-  await rowWith(page, marker).getByRole("button", { name: ro("Edit") }).click();
+  await rowWith(page, marker)
+    .getByRole("button", { name: ro("Edit") })
+    .click();
   const edit = page.getByRole("dialog", { name: resource("other-expenses").phrases.edit });
   await expect(edit.getByLabel(ro("Payment {n}: amount", { n: 1 }))).toHaveValue("200");
   await edit.getByRole("button", { name: ro("Remove payment {n}", { n: 1 }) }).click();

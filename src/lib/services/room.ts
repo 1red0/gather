@@ -34,7 +34,10 @@ export type WithChange<T> = T & { change_id: number | null };
  * Runs a change in a transaction and reports the history entry it recorded:
  * `work` passes `change.record` to audited() as its onRecorded.
  */
-async function tracked<T>(db: DB, work: (trx: Executor, change: { record: (id: number | null) => void }) => Promise<T>): Promise<WithChange<T>> {
+async function tracked<T>(
+  db: DB,
+  work: (trx: Executor, change: { record: (id: number | null) => void }) => Promise<T>,
+): Promise<WithChange<T>> {
   return db.transaction().execute(async (trx) => {
     let changeId: number | null = null;
     const result = await work(trx, { record: (id) => (changeId = id ?? changeId) });
@@ -69,13 +72,24 @@ const toFeature = (row: RoomFeatureRow): RoomFeatureRow => ({
 const metres = (value: number) => `${Number(value.toFixed(2))}`;
 
 /** Saves the room's size (inside the caller's audited change); returns the row it touched or created. */
-async function writeRoomSize(trx: Executor, size: RoomSize): Promise<{ ref: { table: "room_plan"; id: number }; created: boolean }> {
+async function writeRoomSize(
+  trx: Executor,
+  size: RoomSize,
+): Promise<{ ref: { table: "room_plan"; id: number }; created: boolean }> {
   const room = await findRoom(trx);
   if (room) {
-    await trx.updateTable("room_plan").set({ width: size.width, length: size.length }).where("id", "=", room.id).execute();
+    await trx
+      .updateTable("room_plan")
+      .set({ width: size.width, length: size.length })
+      .where("id", "=", room.id)
+      .execute();
     return { ref: { table: "room_plan", id: room.id }, created: false };
   }
-  const row = await trx.insertInto("room_plan").values({ width: size.width, length: size.length }).returning("id").executeTakeFirstOrThrow();
+  const row = await trx
+    .insertInto("room_plan")
+    .values({ width: size.width, length: size.length })
+    .returning("id")
+    .executeTakeFirstOrThrow();
   return { ref: { table: "room_plan", id: row.id }, created: true };
 }
 
@@ -83,18 +97,21 @@ export async function saveRoomSize(db: DB, size: RoomSize): Promise<WithChange<R
   return tracked(db, async (trx, change) => {
     const room = await findRoom(trx);
     const refs = room ? [{ table: "room_plan" as const, id: room.id }] : [];
-    await audited(trx, { action: room ? "update" : "create", entity: "room_plan", refs, onRecorded: change.record }, async () => {
-      const written = await writeRoomSize(trx, size);
-      return {
-        result: undefined,
-        summary: `Set the room size to ${metres(size.width)} × ${metres(size.length)} m`,
-        created: written.created ? [written.ref] : [],
-      };
-    });
+    await audited(
+      trx,
+      { action: room ? "update" : "create", entity: "room_plan", refs, onRecorded: change.record },
+      async () => {
+        const written = await writeRoomSize(trx, size);
+        return {
+          result: undefined,
+          summary: `Set the room size to ${metres(size.width)} × ${metres(size.length)} m`,
+          created: written.created ? [written.ref] : [],
+        };
+      },
+    );
     return getRoomPlan(trx);
   });
 }
-
 
 /**
  * Moves, turns or reshapes tables on the plan, as one change. Tables deleted
@@ -116,12 +133,18 @@ export async function placeTables(db: DB, input: TablePlacement): Promise<WithCh
       ? `Arranged ${items.length} tables on the room plan`
       : only.shape !== undefined && only.shape !== first.plan_shape
         ? `Changed the shape of ${tableLabel(first)}`
-        : only.rotation !== undefined && only.rotation !== (first.plan_rotation ?? 0) && only.x === first.plan_x && only.y === first.plan_y
+        : only.rotation !== undefined &&
+            only.rotation !== (first.plan_rotation ?? 0) &&
+            only.x === first.plan_x &&
+            only.y === first.plan_y
           ? `Turned ${tableLabel(first)} on the room plan`
           : `Moved ${tableLabel(first)} on the room plan`;
 
     const room = input.room ? await findRoom(trx) : undefined;
-    const refs = [...ids.map((id) => ({ table: "tables" as const, id })), ...(room ? [{ table: "room_plan" as const, id: room.id }] : [])];
+    const refs = [
+      ...ids.map((id) => ({ table: "tables" as const, id })),
+      ...(room ? [{ table: "room_plan" as const, id: room.id }] : []),
+    ];
     await audited(trx, { action: "update", entity: "tables", refs, onRecorded: change.record }, async () => {
       // The room's size the tables were laid out in, saved with them.
       const written = input.room ? await writeRoomSize(trx, input.room) : null;
@@ -145,7 +168,11 @@ export async function clearTablePlacements(db: DB): Promise<WithChange<{ ok: tru
     if (placed.length === 0) return { ok: true as const };
     const refs = placed.map((table) => ({ table: "tables" as const, id: table.id }));
     await audited(trx, { action: "update", entity: "tables", refs, onRecorded: change.record }, async () => {
-      await trx.updateTable("tables").set({ plan_x: null, plan_y: null, plan_rotation: null }).where("plan_x", "is not", null).execute();
+      await trx
+        .updateTable("tables")
+        .set({ plan_x: null, plan_y: null, plan_rotation: null })
+        .where("plan_x", "is not", null)
+        .execute();
       return { result: undefined, summary: "Cleared the table positions on the room plan" };
     });
     return { ok: true as const };
@@ -161,26 +188,40 @@ async function getFeature(db: Executor, id: number): Promise<RoomFeatureRow> {
   return toFeature(row);
 }
 
-export async function addRoomFeature(db: DB, input: RoomFeatureCreate): Promise<WithChange<{ feature: RoomFeatureRow }>> {
+export async function addRoomFeature(
+  db: DB,
+  input: RoomFeatureCreate,
+): Promise<WithChange<{ feature: RoomFeatureRow }>> {
   return tracked(db, async (trx, change) => {
-    const count = await trx.selectFrom("room_features").select((eb) => eb.fn.countAll().as("n")).executeTakeFirstOrThrow();
+    const count = await trx
+      .selectFrom("room_features")
+      .select((eb) => eb.fn.countAll().as("n"))
+      .executeTakeFirstOrThrow();
     if (Number(count.n) >= 200) throw new HttpError(409, "The room plan holds at most 200 items");
-    return audited(trx, { action: "create", entity: "room_features", refs: [], onRecorded: change.record }, async () => {
-      const row = await trx
-        .insertInto("room_features")
-        .values({ ...input, rotation: input.rotation ?? 0 })
-        .returningAll()
-        .executeTakeFirstOrThrow();
-      return {
-        result: { feature: toFeature(row) },
-        summary: `Added ${featureLabel(row)}`,
-        created: [{ table: "room_features", id: row.id }],
-      };
-    });
+    return audited(
+      trx,
+      { action: "create", entity: "room_features", refs: [], onRecorded: change.record },
+      async () => {
+        const row = await trx
+          .insertInto("room_features")
+          .values({ ...input, rotation: input.rotation ?? 0 })
+          .returningAll()
+          .executeTakeFirstOrThrow();
+        return {
+          result: { feature: toFeature(row) },
+          summary: `Added ${featureLabel(row)}`,
+          created: [{ table: "room_features", id: row.id }],
+        };
+      },
+    );
   });
 }
 
-export async function updateRoomFeature(db: DB, id: number, changes: RoomFeatureUpdate): Promise<WithChange<{ feature: RoomFeatureRow }>> {
+export async function updateRoomFeature(
+  db: DB,
+  id: number,
+  changes: RoomFeatureUpdate,
+): Promise<WithChange<{ feature: RoomFeatureRow }>> {
   return tracked(db, async (trx, change) => {
     const current = await getFeature(trx, id);
     const patch: Partial<RoomFeatureRow> = {};
@@ -188,20 +229,28 @@ export async function updateRoomFeature(db: DB, id: number, changes: RoomFeature
       if (changes[key] !== undefined) Object.assign(patch, { [key]: changes[key] });
     }
     const movedOnly = Object.keys(patch).every((key) => key === "x" || key === "y");
-    return audited(trx, { action: "update", entity: "room_features", refs: [{ table: "room_features", id }], onRecorded: change.record }, async () => {
-      if (Object.keys(patch).length) await trx.updateTable("room_features").set(patch).where("id", "=", id).execute();
-      const feature = await getFeature(trx, id);
-      return { result: { feature }, summary: `${movedOnly ? "Moved" : "Edited"} ${featureLabel(current)}` };
-    });
+    return audited(
+      trx,
+      { action: "update", entity: "room_features", refs: [{ table: "room_features", id }], onRecorded: change.record },
+      async () => {
+        if (Object.keys(patch).length) await trx.updateTable("room_features").set(patch).where("id", "=", id).execute();
+        const feature = await getFeature(trx, id);
+        return { result: { feature }, summary: `${movedOnly ? "Moved" : "Edited"} ${featureLabel(current)}` };
+      },
+    );
   });
 }
 
 export async function deleteRoomFeature(db: DB, id: number): Promise<WithChange<{ ok: true }>> {
   return tracked(db, async (trx, change) => {
     const current = await getFeature(trx, id);
-    return audited(trx, { action: "delete", entity: "room_features", refs: [{ table: "room_features", id }], onRecorded: change.record }, async () => {
-      await trx.deleteFrom("room_features").where("id", "=", id).execute();
-      return { result: { ok: true as const }, summary: `Deleted ${featureLabel(current)}`, entityId: id };
-    });
+    return audited(
+      trx,
+      { action: "delete", entity: "room_features", refs: [{ table: "room_features", id }], onRecorded: change.record },
+      async () => {
+        await trx.deleteFrom("room_features").where("id", "=", id).execute();
+        return { result: { ok: true as const }, summary: `Deleted ${featureLabel(current)}`, entityId: id };
+      },
+    );
   });
 }

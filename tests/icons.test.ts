@@ -3,11 +3,22 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ATTIRE_ICON, CATEGORY_ICON, DECOR_ICON, GUEST_ICON, OTHER_EXPENSE_ICON, SERVICE_ICON } from "@/components/Icons";
+import {
+  ATTIRE_ICON,
+  CATEGORY_ICON,
+  DECOR_ICON,
+  GUEST_ICON,
+  OTHER_EXPENSE_ICON,
+  SERVICE_ICON,
+} from "@/components/Icons";
 import { enumChoices } from "@/lib/client/resources";
 
 const COMPONENTS = path.join(__dirname, "../src/components");
-const drawn = new Set([...readFileSync(path.join(COMPONENTS, "Icons.tsx"), "utf8").matchAll(/<symbol id="icon-([\w-]+)"/g)].map(([, name]) => name));
+const drawn = new Set(
+  [...readFileSync(path.join(COMPONENTS, "Icons.tsx"), "utf8").matchAll(/<symbol id="icon-([\w-]+)"/g)].map(
+    ([, name]) => name,
+  ),
+);
 
 /** An icon that isn't drawn shows as an empty gap, with no error anywhere. */
 describe("icons", () => {
@@ -15,7 +26,11 @@ describe("icons", () => {
     const missing = readdirSync(COMPONENTS)
       .filter((file) => file.endsWith(".tsx"))
       .flatMap((file) =>
-        [...readFileSync(path.join(COMPONENTS, file), "utf8").matchAll(/<(?:NavIcon|BadgeIcon) name="([^"]+)"|\bicon[=:] ?"([^"]+)"/g)]
+        [
+          ...readFileSync(path.join(COMPONENTS, file), "utf8").matchAll(
+            /<(?:NavIcon|BadgeIcon) name="([^"]+)"|\bicon[=:] ?"([^"]+)"/g,
+          ),
+        ]
           .map((match) => match[1] ?? match[2])
           .filter((name) => !drawn.has(name))
           .map((name) => `${file}: ${name}`),
@@ -32,6 +47,7 @@ describe("icons", () => {
       [OTHER_EXPENSE_ICON, enumChoices.other_expense_category],
     ];
     for (const [icons, choices] of kinds) for (const [kind] of choices) expect(icons, kind).toHaveProperty(kind);
-    for (const icons of [CATEGORY_ICON, ...kinds.map(([map]) => map)]) for (const name of Object.values(icons)) expect(drawn, name).toContain(name);
+    for (const icons of [CATEGORY_ICON, ...kinds.map(([map]) => map)])
+      for (const name of Object.values(icons)) expect(drawn, name).toContain(name);
   });
 });

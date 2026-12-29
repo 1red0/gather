@@ -31,7 +31,14 @@ export interface Payment {
   note: string | null;
 }
 
-const toApi = ({ id, paid_on, amount, currency, rate, note }: PaymentRow): Payment => ({ id, paid_on, amount, currency, rate, note });
+const toApi = ({ id, paid_on, amount, currency, rate, note }: PaymentRow): Payment => ({
+  id,
+  paid_on,
+  amount,
+  currency,
+  rate,
+  note,
+});
 
 const paymentsOf = (db: Executor, table: PaidTable, itemId: number) =>
   db.selectFrom("payments").where("item_table", "=", table).where("item_id", "=", itemId);
@@ -55,7 +62,10 @@ async function fillMissingRates(db: Executor, rows: PaymentRow[]): Promise<Payme
   const missing = rows.filter((row) => row.rate == null);
   // Never inside a transaction: finding a rate may have to ask BNR.
   if (!missing.length || db.isTransaction) return rows;
-  const rates = await ratesFor(db, missing.map((row) => row.paid_on));
+  const rates = await ratesFor(
+    db,
+    missing.map((row) => row.paid_on),
+  );
   if (!currentActor().readOnly) {
     for (const [day, rate] of rates) {
       await db.updateTable("payments").set({ rate }).where("paid_on", "=", day).where("rate", "is", null).execute();
@@ -81,9 +91,12 @@ const isDay = (value: unknown): value is string => typeof value === "string" && 
 export async function ratesForItem(db: Executor, chosen: ChosenDays): Promise<ItemRates> {
   const days = rateDays.filter((column) => chosen[column] !== undefined);
   const today = todayInRomania();
-  if (days.some((column) => isDay(chosen[column]) && chosen[column] > today)) throw new HttpError(422, "The exchange rate can't be from a future day");
+  if (days.some((column) => isDay(chosen[column]) && chosen[column] > today))
+    throw new HttpError(422, "The exchange rate can't be from a future day");
   const rates = await ratesFor(db, days.map((column) => chosen[column]).filter(isDay));
-  return Object.fromEntries(days.map((column) => [column, { day: chosen[column] ?? null, rate: rates.get(chosen[column] ?? "") ?? null }]));
+  return Object.fromEntries(
+    days.map((column) => [column, { day: chosen[column] ?? null, rate: rates.get(chosen[column] ?? "") ?? null }]),
+  );
 }
 
 /** The rate columns to store: a day that didn't change keeps the rate it was saved with. */
@@ -91,7 +104,8 @@ export function rateChanges(chosen: ItemRates, existing: Record<string, unknown>
   const changes: Record<string, unknown> = {};
   for (const column of rateDays) {
     const next = chosen[column];
-    if (!next || (existing[column] === next.day && (existing[RATE_COLUMNS[column]] != null || next.rate == null))) continue;
+    if (!next || (existing[column] === next.day && (existing[RATE_COLUMNS[column]] != null || next.rate == null)))
+      continue;
     changes[column] = next.day;
     changes[RATE_COLUMNS[column]] = next.rate;
   }
@@ -99,20 +113,34 @@ export function rateChanges(chosen: ItemRates, existing: Record<string, unknown>
 }
 
 /** Like fillMissingRates, for items whose chosen day had no known rate when they were saved. */
-export async function fillItemRates<T extends Record<string, unknown>>(db: Executor, table: PaidTable, rows: T[]): Promise<T[]> {
+export async function fillItemRates<T extends Record<string, unknown>>(
+  db: Executor,
+  table: PaidTable,
+  rows: T[],
+): Promise<T[]> {
   let filled = rows;
   for (const column of rateDays) {
     const rateColumn = RATE_COLUMNS[column];
     const isMissing = (row: T) => isDay(row[column]) && row[rateColumn] == null;
     const missing = filled.filter(isMissing);
     if (!missing.length || db.isTransaction) continue;
-    const rates = await ratesFor(db, missing.map((row) => String(row[column])));
+    const rates = await ratesFor(
+      db,
+      missing.map((row) => String(row[column])),
+    );
     if (!currentActor().readOnly) {
       for (const [day, rate] of rates) {
-        await db.updateTable(table).set({ [rateColumn]: rate }).where(column, "=", day).where(rateColumn, "is", null).execute();
+        await db
+          .updateTable(table)
+          .set({ [rateColumn]: rate })
+          .where(column, "=", day)
+          .where(rateColumn, "is", null)
+          .execute();
       }
     }
-    filled = filled.map((row) => (isMissing(row) ? { ...row, [rateColumn]: rates.get(String(row[column])) ?? null } : row));
+    filled = filled.map((row) =>
+      isMissing(row) ? { ...row, [rateColumn]: rates.get(String(row[column])) ?? null } : row,
+    );
   }
   return filled;
 }
@@ -141,8 +169,12 @@ export async function paymentRefs(db: Executor, table: PaidTable, itemId: number
  */
 export async function ratesForPayments(db: Executor, payments: PaymentInput[]): Promise<Map<string, number>> {
   const today = todayInRomania();
-  if (payments.some((payment) => payment.paid_on > today)) throw new HttpError(422, "A payment can't be dated in the future");
-  return ratesFor(db, payments.map((payment) => payment.paid_on));
+  if (payments.some((payment) => payment.paid_on > today))
+    throw new HttpError(422, "A payment can't be dated in the future");
+  return ratesFor(
+    db,
+    payments.map((payment) => payment.paid_on),
+  );
 }
 
 /**
@@ -172,10 +204,15 @@ export async function replacePayments(
       continue;
     }
     const existing = stored.get(id);
-    if (!existing || kept.has(id)) throw new HttpError(409, "These payments were changed elsewhere. Reload the page and try again.");
+    if (!existing || kept.has(id))
+      throw new HttpError(409, "These payments were changed elsewhere. Reload the page and try again.");
     kept.add(id);
     const sameDay = existing.paid_on === values.paid_on && existing.rate != null;
-    await db.updateTable("payments").set({ ...values, rate: sameDay ? existing.rate : rate }).where("id", "=", id).execute();
+    await db
+      .updateTable("payments")
+      .set({ ...values, rate: sameDay ? existing.rate : rate })
+      .where("id", "=", id)
+      .execute();
   }
   const removed = [...stored.keys()].filter((id) => !kept.has(id));
   if (removed.length) {

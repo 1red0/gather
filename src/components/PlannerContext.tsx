@@ -44,13 +44,35 @@ export function rateNote({ rate, date, source }: ExchangeRate): string {
   if (source === "Demo") return t("1 EUR = {rate} RON, a made-up rate for the demo.", { rate: rate.toFixed(2) });
   return source === "Fallback"
     ? t("Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.", { rate: rate.toFixed(2) })
-    : t("EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}", { rate: rate.toFixed(4), source: t(source), date: String(date) });
+    : t("EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}", {
+        rate: rate.toFixed(4),
+        source: t(source),
+        date: String(date),
+      });
 }
 
-type Account = Pick<PlannerPreferences, "canEdit" | "isAdmin" | "isMaster" | "receipts" | "username" | "email" | "wedding" | "demo" | "reloadAccount">;
+type Account = Pick<
+  PlannerPreferences,
+  "canEdit" | "isAdmin" | "isMaster" | "receipts" | "username" | "email" | "wedding" | "demo" | "reloadAccount"
+>;
 
-export function PlannerProvider({ children, canEdit, isAdmin, isMaster, receipts, username, email, wedding, demo = false, reloadAccount }: Account & { children: ReactNode }) {
-  const currency = useSyncExternalStore(onCurrencyChoice, () => currencyChoice(document.cookie), () => DEFAULT_CURRENCY);
+export function PlannerProvider({
+  children,
+  canEdit,
+  isAdmin,
+  isMaster,
+  receipts,
+  username,
+  email,
+  wedding,
+  demo = false,
+  reloadAccount,
+}: Account & { children: ReactNode }) {
+  const currency = useSyncExternalStore(
+    onCurrencyChoice,
+    () => currencyChoice(document.cookie),
+    () => DEFAULT_CURRENCY,
+  );
   const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null);
 
   useEffect(() => {

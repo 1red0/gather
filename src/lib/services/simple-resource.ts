@@ -44,9 +44,20 @@ import {
 } from "@/lib/http";
 
 import { attachmentRefs, detachFiles } from "./attachment-rows";
-import { fillItemRates, loadPayments, paymentRefs, rateChanges, ratesForItem, ratesForPayments, replacePayments, type ChosenDays, type PaymentLookup } from "./payments";
+import {
+  fillItemRates,
+  loadPayments,
+  paymentRefs,
+  rateChanges,
+  ratesForItem,
+  ratesForPayments,
+  replacePayments,
+  type ChosenDays,
+  type PaymentLookup,
+} from "./payments";
 
-type SimpleTable = "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "other_expenses" | "tasks";
+type SimpleTable =
+  "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "other_expenses" | "tasks";
 
 /**
  * A resource with plain create/read/update/delete behavior and no
@@ -65,7 +76,11 @@ export interface SimpleResource<T extends SimpleTable = SimpleTable> {
   /** A short name for one record, used in the change history. */
   describe: (row: Record<string, unknown>) => string;
   /** Rejects an update (by throwing an HttpError) that would break this record or another. */
-  checkUpdate?: (db: import("kysely").Kysely<Database>, existing: Record<string, unknown>, changes: Record<string, unknown>) => Promise<void>;
+  checkUpdate?: (
+    db: import("kysely").Kysely<Database>,
+    existing: Record<string, unknown>,
+    changes: Record<string, unknown>,
+  ) => Promise<void>;
 }
 
 /** A venue's fees as the API returns them: always a list. */
@@ -73,7 +88,9 @@ function parseFees(value: unknown): Array<{ name: string; amount: number }> {
   if (typeof value !== "string" || !value) return [];
   try {
     const fees = JSON.parse(value);
-    return Array.isArray(fees) ? fees.map((fee) => ({ name: String(fee?.name ?? ""), amount: Number(fee?.amount ?? 0) })) : [];
+    return Array.isArray(fees)
+      ? fees.map((fee) => ({ name: String(fee?.name ?? ""), amount: Number(fee?.amount ?? 0) }))
+      : [];
   } catch {
     return [];
   }
@@ -96,9 +113,15 @@ export const venuesResource: SimpleResource<"venues"> = {
     const used = await db
       .selectFrom("event_details")
       .select("id")
-      .where((eb) => eb.or([eb("venue_id", "=", id), eb("church_venue_id", "=", id), eb("city_hall_venue_id", "=", id)]))
+      .where((eb) =>
+        eb.or([eb("venue_id", "=", id), eb("church_venue_id", "=", id), eb("city_hall_venue_id", "=", id)]),
+      )
       .executeTakeFirst();
-    if (used) throw new HttpError(409, "This venue is chosen on the Event page. Choose another venue there before changing its type.");
+    if (used)
+      throw new HttpError(
+        409,
+        "This venue is chosen on the Event page. Choose another venue there before changing its type.",
+      );
   },
 };
 
@@ -108,7 +131,8 @@ export const attiresResource: SimpleResource<"attires"> = {
   createSchema: attireCreateSchema,
   updateSchema: attireUpdateSchema,
   filter: { column: "attire_type", values: ATTIRE_TYPES, label: "attire_type" },
-  describe: (row) => `attire "${text(row.description, `${humanType(row.attire_category ?? "other")} (${humanType(row.attire_type)})`)}"`,
+  describe: (row) =>
+    `attire "${text(row.description, `${humanType(row.attire_category ?? "other")} (${humanType(row.attire_type)})`)}"`,
 };
 
 export const decorationsResource: SimpleResource<"decorations"> = {
@@ -180,10 +204,15 @@ const tableOf = (resource: { table: SimpleTable }) => resource.table as string;
 const typed = (db: AnyDb) => db as unknown as import("kysely").Kysely<Database>;
 
 /** The resource's table when its rows cost money and list payments; null for the rest (tasks). */
-const paidTable = (resource: { table: SimpleTable }): PaidTable | null => PAID_TABLES.find((table) => table === resource.table) ?? null;
+const paidTable = (resource: { table: SimpleTable }): PaidTable | null =>
+  PAID_TABLES.find((table) => table === resource.table) ?? null;
 
 /** A row as the API returns it, with its payments when it can have any. */
-function shapeRow(resource: Pick<SimpleResource, "table" | "toApi">, row: Record<string, unknown>, payments: PaymentLookup | null) {
+function shapeRow(
+  resource: Pick<SimpleResource, "table" | "toApi">,
+  row: Record<string, unknown>,
+  payments: PaymentLookup | null,
+) {
   const shaped: Record<string, unknown> = resource.toApi ? resource.toApi(row) : { ...row };
   const table = paidTable(resource);
   if (table && payments) {
@@ -194,7 +223,11 @@ function shapeRow(resource: Pick<SimpleResource, "table" | "toApi">, row: Record
 }
 
 /** One row as the API returns it. */
-async function shape(db: Kysely<Database>, resource: Pick<SimpleResource, "table" | "toApi">, row: Record<string, unknown>) {
+async function shape(
+  db: Kysely<Database>,
+  resource: Pick<SimpleResource, "table" | "toApi">,
+  row: Record<string, unknown>,
+) {
   const table = paidTable(resource);
   if (!table) return shapeRow(resource, row, null);
   const [filled] = await fillItemRates(db, table, [row]);
@@ -212,9 +245,17 @@ function checkPriced(table: PaidTable | null, item: Record<string, unknown>, pay
 }
 
 /** Splits a request body into the row's own columns, its payments (undefined: left as they are) and the days of its rates. */
-function splitBody(body: Record<string, unknown>): { values: Record<string, unknown>; payments?: PaymentInput[]; rateDays: ChosenDays } {
+function splitBody(body: Record<string, unknown>): {
+  values: Record<string, unknown>;
+  payments?: PaymentInput[];
+  rateDays: ChosenDays;
+} {
   const { payments, rate_on, rest_rate_on, ...values } = body;
-  return { values, payments: payments as PaymentInput[] | undefined, rateDays: { rate_on, rest_rate_on } as ChosenDays };
+  return {
+    values,
+    payments: payments as PaymentInput[] | undefined,
+    rateDays: { rate_on, rest_rate_on } as ChosenDays,
+  };
 }
 
 async function findById<T extends SimpleTable>(db: AnyDb, resource: SimpleResource<T>, id: number) {
@@ -235,7 +276,13 @@ export async function listResource<T extends SimpleTable>(
   payments: Promise<PaymentLookup> | null = paidTable(resource) && loadPayments(db),
 ) {
   const [stored, lookup] = await Promise.all([
-    (db as unknown as AnyDb).selectFrom(tableOf(resource)).selectAll().orderBy("id").offset(offset).limit(limit).execute(),
+    (db as unknown as AnyDb)
+      .selectFrom(tableOf(resource))
+      .selectAll()
+      .orderBy("id")
+      .offset(offset)
+      .limit(limit)
+      .execute(),
     payments,
   ]);
   const table = paidTable(resource);
@@ -253,7 +300,11 @@ export function collectionRoutes<T extends SimpleTable>(resource: SimpleResource
       }),
     POST: (request: Request) =>
       respond(async () => {
-        const { values: entered, payments = [], rateDays } = splitBody(definedFields(await readJson(request, resource.createSchema)));
+        const {
+          values: entered,
+          payments = [],
+          rateDays,
+        } = splitBody(definedFields(await readJson(request, resource.createSchema)));
         const table = paidTable(resource);
         checkPriced(table, entered, payments);
         const db = await anyDb();
@@ -287,7 +338,11 @@ export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
     PATCH: (request: Request, { params }: RouteParams<"id">) =>
       respond(async () => {
         const id = parseId((await params).id);
-        const { values: entered, payments, rateDays } = splitBody(definedFields(await readJson(request, resource.updateSchema)));
+        const {
+          values: entered,
+          payments,
+          rateDays,
+        } = splitBody(definedFields(await readJson(request, resource.updateSchema)));
         const db = await anyDb();
         const rates = await ratesForPayments(typed(db), payments ?? []);
         const chosenRates = await ratesForItem(typed(db), rateDays);
@@ -299,13 +354,25 @@ export function itemRoutes<T extends SimpleTable>(resource: SimpleResource<T>) {
           if (!changed && !payments) return shape(typed(trx), resource, existing);
           await resource.checkUpdate?.(typed(trx), existing, changes);
           checkPriced(table, { ...existing, ...changes }, payments ?? []);
-          const refs = [{ table: resource.table, id }, ...(table && payments ? await paidRefs(typed(trx), table, id) : [])];
+          const refs = [
+            { table: resource.table, id },
+            ...(table && payments ? await paidRefs(typed(trx), table, id) : []),
+          ];
           return audited(typed(trx), { action: "update", entity: resource.table, refs }, async () => {
             const row = changed
-              ? await trx.updateTable(tableOf(resource)).set(changes).where("id", "=", id).returningAll().executeTakeFirstOrThrow()
+              ? await trx
+                  .updateTable(tableOf(resource))
+                  .set(changes)
+                  .where("id", "=", id)
+                  .returningAll()
+                  .executeTakeFirstOrThrow()
               : existing;
             const created = table && payments ? await replacePayments(typed(trx), table, id, payments, rates) : [];
-            return { result: await shape(typed(trx), resource, row), summary: `Edited ${resource.describe(row)}`, created };
+            return {
+              result: await shape(typed(trx), resource, row),
+              summary: `Edited ${resource.describe(row)}`,
+              created,
+            };
           });
         });
       }),

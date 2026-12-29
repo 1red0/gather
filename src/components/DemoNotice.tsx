@@ -12,7 +12,11 @@ export function DemoNotice() {
   return (
     <div className="page-content demo-top no-print">
       <p className="demo-notice">
-        <span>{t("This is a demo with an invented wedding. Change anything: nothing is saved, and it starts over when you reload the page.")}</span>
+        <span>
+          {t(
+            "This is a demo with an invented wedding. Change anything: nothing is saved, and it starts over when you reload the page.",
+          )}
+        </span>
         <a href="/sign-up">{t("Make an account")}</a>
       </p>
     </div>
@@ -23,8 +27,12 @@ export function DemoNotice() {
 export function DemoExit() {
   return (
     <div className="sidebar-user demo-exit">
-      <a className="sign-out" href="/sign-up">{t("Make an account")}</a>
-      <a className="sign-out" href={currentLang() === "en" ? "/en" : "/"}>{t("Leave the demo")}</a>
+      <a className="sign-out" href="/sign-up">
+        {t("Make an account")}
+      </a>
+      <a className="sign-out" href={currentLang() === "en" ? "/en" : "/"}>
+        {t("Leave the demo")}
+      </a>
     </div>
   );
 }

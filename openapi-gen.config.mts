@@ -6,7 +6,10 @@ import { defineConfig } from "next-openapi-gen";
  * serve the file, so there is no documentation page and nothing in public/.
  */
 
-const refused = (description: string) => ({ description, content: { "application/json": { schema: { $ref: "#/components/schemas/errorAnswer" } } } });
+const refused = (description: string) => ({
+  description,
+  content: { "application/json": { schema: { $ref: "#/components/schemas/errorAnswer" } } },
+});
 
 export default defineConfig({
   openapi: "3.1.0",
@@ -15,9 +18,15 @@ export default defineConfig({
     // The API's version, as in its paths. The app's changes with every release.
     version: "1",
     description:
-      "The API of the Gather wedding planner. Sign in with `POST /api/auth/login`; the session cookie it sets goes with every other request. Planning data is always that of the wedding open in the session: an operation on it also answers 403 to someone who is in no wedding or, for a change, may only view this one, and 409 when another wedding is open than the one the request names. Everything but signing in answers 403 until a temporary password is replaced. Errors answer with `{ \"detail\": \"…\" }`, in English.\n\nWritten from the code by `pnpm api:definition`: don't edit it by hand.",
+      'The API of the Gather wedding planner. Sign in with `POST /api/auth/login`; the session cookie it sets goes with every other request. Planning data is always that of the wedding open in the session: an operation on it also answers 403 to someone who is in no wedding or, for a change, may only view this one, and 409 when another wedding is open than the one the request names. Everything but signing in answers 403 until a temporary password is replaced. Errors answer with `{ "detail": "…" }`, in English.\n\nWritten from the code by `pnpm api:definition`: don\'t edit it by hand.',
   },
-  servers: [{ url: "{address}", description: "Where the app runs.", variables: { address: { default: "http://localhost:3000" } } }],
+  servers: [
+    {
+      url: "{address}",
+      description: "Where the app runs.",
+      variables: { address: { default: "http://localhost:3000" } },
+    },
+  ],
   security: [{ session: [] }],
   components: {
     securitySchemes: {
@@ -31,7 +40,9 @@ export default defineConfig({
     // Named by `@responseSet`; a reason of the operation's own (`@add`) takes the place of one.
     responses: {
       401: refused("Nobody is signed in."),
-      403: refused("They still have a temporary password. On a wedding's data also: they are in no wedding, or may only view this one."),
+      403: refused(
+        "They still have a temporary password. On a wedding's data also: they are in no wedding, or may only view this one.",
+      ),
       409: refused("Another wedding is open than the one the request names."),
       422: refused("The request isn't valid: `detail` says what is wrong."),
     },

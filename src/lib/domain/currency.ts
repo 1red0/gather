@@ -20,7 +20,9 @@ const FORMATS: Record<Currency, Intl.NumberFormat> = {
 };
 
 /** A RON amount in another currency. */
-export const convertRon = (ron: number, currency: Currency, ronPerEur: number) => (currency === "EUR" ? ron / ronPerEur : ron);
+export const convertRon = (ron: number, currency: Currency, ronPerEur: number) =>
+  currency === "EUR" ? ron / ronPerEur : ron;
 
 /** Writes a RON amount in a currency: "5.000,00 RON", "1.000,00 €". */
-export const formatRonIn = (ron: number, currency: Currency, ronPerEur: number) => FORMATS[currency].format(convertRon(ron, currency, ronPerEur));
+export const formatRonIn = (ron: number, currency: Currency, ronPerEur: number) =>
+  FORMATS[currency].format(convertRon(ron, currency, ronPerEur));

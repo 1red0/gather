@@ -16,7 +16,10 @@ const root = path.resolve(import.meta.dirname, "..");
 const LITERAL = String.raw`"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'`;
 
 function sourceFiles(dir: string): string[] {
-  return fs.readdirSync(path.join(root, dir)).filter((name) => /\.tsx?$/.test(name)).map((name) => path.join(root, dir, name));
+  return fs
+    .readdirSync(path.join(root, dir))
+    .filter((name) => /\.tsx?$/.test(name))
+    .map((name) => path.join(root, dir, name));
 }
 
 function unescape(text: string): string {
@@ -29,16 +32,24 @@ function usedKeys(): Set<string> {
   const literal = (match: RegExpExecArray, index: number) => unescape(match[index] ?? match[index + 1]);
   for (const file of [...sourceFiles("src/components"), ...sourceFiles("src/lib/client")]) {
     const source = fs.readFileSync(file, "utf8");
-    for (const match of source.matchAll(new RegExp(String.raw`\bt\(\s*(?:${LITERAL})`, "g"))) keys.add(literal(match, 1));
-    for (const match of source.matchAll(new RegExp(String.raw`\btn\(\s*[^,]+,\s*(?:${LITERAL})\s*,\s*(?:${LITERAL})`, "g"))) {
+    for (const match of source.matchAll(new RegExp(String.raw`\bt\(\s*(?:${LITERAL})`, "g")))
+      keys.add(literal(match, 1));
+    for (const match of source.matchAll(
+      new RegExp(String.raw`\btn\(\s*[^,]+,\s*(?:${LITERAL})\s*,\s*(?:${LITERAL})`, "g"),
+    )) {
       keys.add(literal(match, 1));
       keys.add(literal(match, 3));
     }
   }
   // Labels in the screen configuration are translated when it is read.
   const config = fs.readFileSync(path.join(root, "src/lib/client/resources.ts"), "utf8");
-  const configPart = config.slice(config.indexOf("export const enumChoices"), config.indexOf("export const resourceKeys"));
-  for (const match of configPart.matchAll(/(?:label|title|navLabel|eyebrow|description|filterLabel|hint|add|edit|added|updated|deleted|empty|emptyHint|allFilter|details): "([^"]+)"/g)) {
+  const configPart = config.slice(
+    config.indexOf("export const enumChoices"),
+    config.indexOf("export const resourceKeys"),
+  );
+  for (const match of configPart.matchAll(
+    /(?:label|title|navLabel|eyebrow|description|filterLabel|hint|add|edit|added|updated|deleted|empty|emptyHint|allFilter|details): "([^"]+)"/g,
+  )) {
     keys.add(match[1]);
   }
   for (const match of configPart.matchAll(/\["[a-z_0-9]+", "([^"]+)"\]/g)) keys.add(match[1]);
@@ -58,8 +69,14 @@ describe("translations", () => {
   });
 
   it("keeps the same placeholders in both languages", () => {
-    const names = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).filter((name) => name !== "de").sort();
-    const mismatched = Object.entries(ro).filter(([english, romanian]) => names(english).join() !== names(romanian).join());
+    const names = (text: string) =>
+      [...text.matchAll(/\{(\w+)\}/g)]
+        .map((match) => match[1])
+        .filter((name) => name !== "de")
+        .sort();
+    const mismatched = Object.entries(ro).filter(
+      ([english, romanian]) => names(english).join() !== names(romanian).join(),
+    );
     expect(mismatched).toEqual([]);
   });
 
@@ -78,19 +95,29 @@ describe("translations", () => {
   it("translates messages from the API and history summaries", () => {
     setCurrentLang("ro");
     expect(tServer("Selected table does not exist")).toBe("Masa aleasă nu există");
-    expect(tServer("Too many failed attempts. Try again in 12 minutes.")).toBe("Prea multe încercări greșite. Încearcă din nou peste 12 minute.");
+    expect(tServer("Too many failed attempts. Try again in 12 minutes.")).toBe(
+      "Prea multe încercări greșite. Încearcă din nou peste 12 minute.",
+    );
     expect(tServer(tooManyChildren(20))).toMatch(/^Numărul de copii ar ajunge la 20, .* cel mult 10\./);
     expect(tServer("Something unexpected")).toBe("Something unexpected");
     expect(translateSummary("Seated Ana and Mihai at table 4")).toBe("Ana și Mihai așezați la masa 4");
-    expect(translateSummary("Undid: Edited venue \"Hall\"")).toBe("Revocat: Modificat: locația „Hall”");
-    expect(translateSummary("Deleted table 2 (Family); 3 guests unseated")).toBe("Șters: Masa 2 (Family); 3 invitați scoși de la masă");
+    expect(translateSummary('Undid: Edited venue "Hall"')).toBe("Revocat: Modificat: locația „Hall”");
+    expect(translateSummary("Deleted table 2 (Family); 3 guests unseated")).toBe(
+      "Șters: Masa 2 (Family); 3 invitați scoși de la masă",
+    );
     setCurrentLang("en");
     expect(translateSummary("Seated Ana at table 4")).toBe("Seated Ana at table 4");
   });
 });
 
 it("shows a receipt's history entry in Romanian, quotes in names included", () => {
-  expect(translateSummary('Added file "bon.pdf" to venue "Casa "Lac""')).toBe('Fișier adăugat: „bon.pdf” la locația „Casa "Lac"”');
-  expect(translateSummary('Permanently deleted file "bon.pdf" from venue "Lac"')).toBe("Fișier șters definitiv: „bon.pdf” de la locația „Lac”");
-  expect(translateSummary('Undid: Removed file "bon.pdf" from other expense "Verighete"')).toContain("Fișier șters: „bon.pdf” de la");
+  expect(translateSummary('Added file "bon.pdf" to venue "Casa "Lac""')).toBe(
+    'Fișier adăugat: „bon.pdf” la locația „Casa "Lac"”',
+  );
+  expect(translateSummary('Permanently deleted file "bon.pdf" from venue "Lac"')).toBe(
+    "Fișier șters definitiv: „bon.pdf” de la locația „Lac”",
+  );
+  expect(translateSummary('Undid: Removed file "bon.pdf" from other expense "Verighete"')).toContain(
+    "Fișier șters: „bon.pdf” de la",
+  );
 });

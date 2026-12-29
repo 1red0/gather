@@ -22,7 +22,8 @@ export const pickedVenues = (event: EventVenues): PickedVenues => ({
   city_hall: event.city_hall.venue_id,
 });
 
-const ofType = (venues: ApiRecord[], type: VenueType) => venues.filter((venue) => venueType(venue) === type).sort((left, right) => left.id - right.id);
+const ofType = (venues: ApiRecord[], type: VenueType) =>
+  venues.filter((venue) => venueType(venue) === type).sort((left, right) => left.id - right.id);
 
 /** The venues, with `is_option` on those that don't count. */
 export function markOptions(venues: ApiRecord[], picked: PickedVenues): ApiRecord[] {
@@ -59,7 +60,9 @@ export function compareVenues(data: PlannerData): VenueComparison[] {
     .map(({ type, venues }) => ({
       type,
       options: venues.map((venue) => {
-        const instead = data.venues.map((other) => (venueType(other) === type ? { ...other, is_option: other.id !== venue.id } : other));
+        const instead = data.venues.map((other) =>
+          venueType(other) === type ? { ...other, is_option: other.id !== venue.id } : other,
+        );
         const report = buildExpenseReport({ ...data, venues: instead }, String);
         return {
           venue,
@@ -72,7 +75,11 @@ export function compareVenues(data: PlannerData): VenueComparison[] {
     }));
 }
 
-const EVENT_FIELD: Record<VenueType, string> = { restaurant: "venue_id", church: "church_venue_id", city_hall: "city_hall_venue_id" };
+const EVENT_FIELD: Record<VenueType, string> = {
+  restaurant: "venue_id",
+  church: "church_venue_id",
+  city_hall: "city_hall_venue_id",
+};
 
 /** Picks the venue of a type, as the Event page does (null: none). The dates and the other venues stay as they are. */
 export async function pickVenue(type: VenueType, id: number | null): Promise<void> {

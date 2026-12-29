@@ -7,7 +7,19 @@ import { QuickSwitches } from "./QuickSwitches";
 import { useHydrated } from "./useHydrated";
 
 /** The card of the pages outside the planner: sign in, sign up and choose a password. */
-export function SignInCard({ eyebrow, title, description, onSubmit, error, busy, action, busyAction, google = false, footer, children }: {
+export function SignInCard({
+  eyebrow,
+  title,
+  description,
+  onSubmit,
+  error,
+  busy,
+  action,
+  busyAction,
+  google = false,
+  footer,
+  children,
+}: {
   eyebrow: string;
   title: string;
   description: string;
@@ -35,16 +47,29 @@ export function SignInCard({ eyebrow, title, description, onSubmit, error, busy,
         <CardDecor />
         <QuickSwitches className="card-switches" />
         <div className="brand login-brand">
-          <span className="brand-mark" aria-hidden="true">G</span>
-          <span className="brand-name">gather<span>.</span></span>
+          <span className="brand-mark" aria-hidden="true">
+            G
+          </span>
+          <span className="brand-name">
+            gather<span>.</span>
+          </span>
         </div>
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="page-description">{description}</p>
         {children}
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
         {action && (
-          <button className="button button-primary login-submit" type="submit" disabled={busy || !hydrated} aria-busy={busy}>
+          <button
+            className="button button-primary login-submit"
+            type="submit"
+            disabled={busy || !hydrated}
+            aria-busy={busy}
+          >
             {busy ? busyAction : action}
           </button>
         )}

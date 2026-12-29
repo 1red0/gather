@@ -41,6 +41,9 @@ describe("table sorting", () => {
 
   it("orders numbers inside text naturally", () => {
     const tables = [{ name: "Masa 10" }, { name: "Masa 2" }];
-    expect(sortItems(tables, { field: "name", dir: "asc" }, (row) => row.name).map((row) => row.name)).toEqual(["Masa 2", "Masa 10"]);
+    expect(sortItems(tables, { field: "name", dir: "asc" }, (row) => row.name).map((row) => row.name)).toEqual([
+      "Masa 2",
+      "Masa 10",
+    ]);
   });
 });
