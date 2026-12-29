@@ -4,7 +4,7 @@ export const ROUTE_HEADER = "x-gather-route";
 /**
  * Every fixed part of an address in src/app. An address can hold a guest's
  * name, an RSVP token or an invite, so only the parts listed here are ever
- * sent to the monitoring; tests/monitoring.test.ts compares it with src/app.
+ * sent to the monitoring; tests/server/monitoring.test.ts compares it with src/app.
  */
 const FIXED = new Set([
   "account",

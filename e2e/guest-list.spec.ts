@@ -1,0 +1,117 @@
+/** The guest list: its pages, renaming and deleting, and its downloads. */
+import { expect, test } from "@playwright/test";
+import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+
+test("the guest list shows the mock guests", async ({ page }) => {
+  await page.goto("/guests");
+  for (const name of ["Ioana Exemplu", "Mihai Exemplu", "Elena Fictiv"]) {
+    await expect(page.getByText(name, { exact: true }).first()).toBeVisible();
+  }
+  await expectNoHorizontalScroll(page);
+});
+
+test("the guest list shows 25 at a time, the wedding party first", async ({ page }) => {
+  // Its own list, so the other tests' guests don't change what is on each page.
+  const guest = (id: number, name: string, guest_type = "friend", partner_id: number | null = null) => ({
+    id,
+    name,
+    guest_type,
+    partner_id,
+    guest_side: "bride",
+    menu_type: "standard",
+    rsvp_status: "pending",
+    children_count: 0,
+    children_menus: [],
+  });
+  const others = Array.from({ length: 26 }, (_, index) =>
+    guest(index + 1, `Invitat ${String(index + 1).padStart(2, "0")}`, "friend", index === 0 ? 2 : null),
+  );
+  const party = [
+    guest(40, "Nașul Test", "godparent"),
+    guest(41, "Mirele Test", "groom", 42),
+    guest(42, "Mireasa Test", "bride"),
+  ];
+  await page.route("**/api/v1/guests?*", (route) => route.fulfill({ json: [...others, ...party] }));
+  await page.goto("/guests");
+
+  const names = page.locator(".guest-name");
+  await expect(names).toHaveCount(25);
+  expect((await names.allTextContents()).slice(0, 4)).toEqual([
+    "Mireasa Test",
+    "Mirele Test",
+    "Nașul Test",
+    "Invitat 01",
+  ]);
+  // Both of a pair say who they come with.
+  await expect(page.getByText(ro("Comes with {name}", { name: "Invitat 02" }))).toBeVisible();
+  await expect(page.getByText(ro("Comes with {name}", { name: "Invitat 01" }))).toBeVisible();
+
+  const pages = page.getByRole("navigation", { name: ro("List pages") });
+  await expect(pages.getByRole("button", { name: ro("Previous page") })).toBeDisabled();
+  await pages.getByRole("button", { name: ro("Next page") }).click();
+  await expect(names).toHaveText(["Invitat 23", "Invitat 24", "Invitat 25", "Invitat 26"]);
+  await expect(pages.getByRole("button", { name: ro("Page {n}", { n: 2 }) })).toHaveAttribute("aria-current", "page");
+  await expect(pages.getByRole("button", { name: ro("Next page") })).toBeDisabled();
+  await expectNoHorizontalScroll(page);
+
+  await pages.getByRole("button", { name: ro("First page") }).click();
+  await expect(names).toHaveCount(25);
+  await expect(pages.getByRole("button", { name: ro("First page") })).toBeDisabled();
+  await pages.getByRole("button", { name: ro("Page {n}", { n: 2 }) }).click();
+  await expect(names).toHaveCount(4);
+
+  await pages.getByRole("button", { name: ro("Show all") }).click();
+  await expect(names).toHaveCount(29);
+  await pages.getByRole("button", { name: ro("Show {n} per page", { n: 25 }) }).click();
+  await expect(names).toHaveCount(25);
+
+  // A search looks through every page and keeps the list's own order.
+  await page.getByRole("searchbox").fill("test");
+  await expect(names).toHaveText(["Nașul Test", "Mirele Test", "Mireasa Test"]);
+  await expect(pages).toHaveCount(0);
+});
+
+test("the couple renames a guest and then deletes them", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Gelu");
+  const guest = await addGuest(request, name);
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const row = page.getByRole("row").filter({ hasText: name });
+  await row.getByRole("button", { name: ro("Edit") }).click();
+  const dialog = page.getByRole("dialog");
+  const renamed = `${name} Pop`;
+  await dialog.getByLabel(ro("Full name")).first().fill(renamed);
+  await dialog.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(dialog).toBeHidden();
+  await expect
+    .poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { name: string }).name)
+    .toBe(renamed);
+
+  await page
+    .getByRole("row")
+    .filter({ hasText: renamed })
+    .getByRole("button", { name: ro("Delete") })
+    .click();
+  // It can't be undone, so it asks first.
+  const question = page.getByRole("dialog", { name: ro("Delete {name}?", { name: renamed }) });
+  await expect(question).toContainText(
+    ro("Everything about them is erased, from the history too. This can't be undone."),
+  );
+  await expectNoHorizontalScroll(page);
+  await question.getByRole("button", { name: ro("Delete permanently") }).click();
+  await expect(page.getByRole("status")).toContainText(ro("Guest deleted."));
+  await expect(page.getByRole("status").getByRole("button", { name: ro("Undo") })).toHaveCount(0);
+  expect((await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(404);
+  expect(await (await request.get("/api/v1/history?limit=100")).text()).not.toContain(name);
+});
+
+test("the guest list downloads as a CSV", async ({ page }) => {
+  await page.goto("/guests");
+  const csv = await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+  expect(csv.toString("utf8")).toContain("Ioana Exemplu");
+});
+
+test("the guest list downloads as a PDF", async ({ page }) => {
+  await page.goto("/guests");
+  await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
+});

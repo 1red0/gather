@@ -7,7 +7,7 @@ import { LETTERINGS, LOOKS, MATERIALS, PALETTES, RECEIPT_ACCESS, USER_ROLES } fr
  * What the API answers with, for its OpenAPI definition: the `@response` in the
  * comments of the routes names these. Nothing in the app reads them.
  * `satisfies` ties each to the type its service returns, and the tests check
- * every answer they get against them (tests/helpers.ts), where a field that
+ * every answer they get against them (tests/support/api.ts), where a field that
  * isn't listed fails too. next-openapi-gen loads this file without knowing the
  * `@/` alias: only types are imported through it.
  */

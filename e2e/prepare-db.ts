@@ -28,7 +28,7 @@ async function main() {
   const db = createDb(config);
   try {
     const { error } = await migrateToLatest(db, config.dialect);
-    if (error) throw error;
+    if (error) throw new Error("The migrations failed", { cause: error });
     await createUser(db, E2E_USER.username, E2E_USER.password);
     await createUser(db, E2E_VIEWER.username, E2E_VIEWER.password, { role: "viewer" });
     for (const user of E2E_SETTINGS_USERS) await createUser(db, user.username, user.password, { role: "viewer" });
@@ -50,7 +50,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+main().catch((error: unknown) => {
   console.error(error);
   process.exit(1);
 });
