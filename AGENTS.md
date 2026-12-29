@@ -29,7 +29,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - The UI is client components in each feature's `ui` folder, fed by the API; the pieces they share are in `src/shared/ui`. Resource screens are driven by the config in `src/features/records/model/resources/`, one file per list (read it through `resource(key)` / `choices(name)`, which translate it).
 - A PDF is drawn by functions that take the document being written first (`Pdf`, `src/shared/pdf/pdf.ts`): blocks from `src/shared/pdf/blocks.ts` and `draw.ts`, and what only one PDF has in its feature's `pdf` folder.
 - Interface text is translated (`src/shared/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/shared/i18n/ro.ts`; `tests/i18n.test.ts` fails on a missing one. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
-- Monitoring (`src/server/monitoring.ts`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/shared/domain/route-pattern.ts` (`tests/monitoring.test.ts` checks it). What happens in browsers goes through `/api/monitoring` (`src/shared/monitoring/browser-reports.ts`); store nothing in the visitor's browser for it.
+- Monitoring (`src/server/monitoring.ts`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/shared/domain/route-pattern.ts` (`tests/server/monitoring.test.ts` checks it). What happens in browsers goes through `/api/monitoring` (`src/shared/monitoring/browser-reports.ts`); store nothing in the visitor's browser for it.
 
 ## Code style
 
@@ -54,7 +54,7 @@ There is one way to do each, and ESLint refuses the others.
 
 ## API comments
 
-Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment that `next-openapi-gen` turns into its entry in `docs/openapi.json`. When you add or change a route, write or correct its comment, run `pnpm api:definition` and commit the file it writes. `tests/openapi.test.ts` fails on a missing or outdated one, and every answer a test gets through `call()` is checked against it.
+Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment that `next-openapi-gen` turns into its entry in `docs/openapi.json`. When you add or change a route, write or correct its comment, run `pnpm api:definition` and commit the file it writes. `tests/app/openapi.test.ts` fails on a missing or outdated one, and every answer a test gets through `call()` is checked against it.
 
 ```ts
 /**
@@ -89,7 +89,7 @@ Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment t
 The app's look is defined by the "Gather" design system, kept in Claude as a Design System artifact (https://claude.ai/artifact/Xec5scvW7Ye6WGXc4Qj9mT) and mirrored file for file in `docs/design-system/`. The two must stay in sync; `docs/design-system-sync.md` says how.
 
 - Read `docs/design-system/README.md` before any UI work (screens, components, styles, icons, PDFs that copy the screen look), then the README of each component you touch in `docs/design-system/components/`. Follow it: colours, type, radii, shadows and spacing come from its tokens (`tokens.json`, named like the CSS custom properties in `src/app/globals.css`), statuses use the fixed `tint-*` meanings, text follows its content rules, motion stops under `prefers-reduced-motion`.
-- Never write a colour outside the token block at the top of `globals.css` (PDFs and the theme colour read `src/shared/appearance/palette.ts`). A new colour token needs its light and dark values both there (two blocks: `:root` and `:root[data-theme="dark"]`) and in `tokens.json`; `tests/colour-tokens.test.ts` checks this. `forest`, `sidebar` and `danger-fill` are grounds only: for text, lines and icons on cards use `forest-ink`, `link` or `danger`.
+- Never write a colour outside the token block at the top of `globals.css` (PDFs and the theme colour read `src/shared/appearance/palette.ts`). A new colour token needs its light and dark values both there (two blocks: `:root` and `:root[data-theme="dark"]`) and in `tokens.json`; `tests/app/colour-tokens.test.ts` checks this. `forest`, `sidebar` and `danger-fill` are grounds only: for text, lines and icons on cards use `forest-ink`, `link` or `danger`.
 - Don't invent a new colour, size or pattern when the system has one. When the work truly needs something new (a token, a status tint, a component, an icon) or changes an existing one, add or change it in the design system in the same PR: update `docs/design-system/` (the README, `tokens.json`, the component's README and `preview.html`, `components/bundle.css`) so it describes the app as it will be after the merge.
 - Then bring the Claude artifact level with the repo, as `docs/design-system-sync.md` describes. If you can't reach the artifact from your session, say so in the PR description and list the files Andrei has to bring over.
 - If the artifact has changed and the repo hasn't (someone edited it in Claude), sync the artifact into the repo first, in its own PR or as the first commit of yours, before building on it.
@@ -102,7 +102,7 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 - Passwords: `src/server/auth/password.ts` (scrypt). Never log, return or store plain passwords or session tokens; the `sessions.id` column holds the token's SHA-256.
 - Anyone can sign up (`/sign-up`). Such an account has `users.signed_up = 1` and is its person's alone: a wedding's admin may never replace its password or delete it, since anyone can make a wedding and add others to it.
 - People get into a wedding through one-time invite links (`src/features/weddings/server/invites.ts`). Only the master account adds anyone by username, replaces a password or lists accounts. Nobody else may learn of an account they share no wedding with, from a list, a name in the history or an error message.
-- Tests sign in through `tests/helpers.ts`; `tests/setup.ts` mocks `next/headers` cookies with an in-memory jar.
+- Tests sign in through `tests/support/accounts.ts`; `tests/support/setup.ts` mocks `next/headers` cookies with an in-memory jar.
 
 ## Database
 
@@ -112,7 +112,7 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 - Multi-row changes (guest pairing, deletes) run inside `db.transaction()`; throwing an `HttpError` rolls the change back.
 - Update schemas must not use `.default()`. A default would overwrite stored values on PATCH.
 - Every write must be recorded in the change history (`src/server/audit/`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. Guests are the exception: whoever leaves the guest list is erased from the history in the same transaction (`forgetGoneGuests()` in `src/server/db/forget-guests.ts`), so call it wherever a guest is deleted. A new table that holds planning data goes into `AUDITED_TABLES` (`src/server/audit/snapshots.ts`) and `BACKUP_TABLES` (`src/server/db/copy.ts`).
-- Several weddings ("events") share the database. Every table in `AUDITED_TABLES`, and `audit_log`, has an `event_id`, and the Kysely plugin in `src/server/db/event-scope.ts` adds it to every query and new row from the signed-in user's open wedding (`Actor.eventId`). So services never mention it, and a query without a wedding throws. A new planning table gets the column in its migration (not null, references `events`, indexed; unique rules per `event_id`); `tests/events.test.ts` checks that. Add the new resource to that file's `planWedding()` too.
+- Several weddings ("events") share the database. Every table in `AUDITED_TABLES`, and `audit_log`, has an `event_id`, and the Kysely plugin in `src/server/db/event-scope.ts` adds it to every query and new row from the signed-in user's open wedding (`Actor.eventId`). So services never mention it, and a query without a wedding throws. A new planning table gets the column in its migration (not null, references `events`, indexed; unique rules per `event_id`); `tests/weddings/database-guard.test.ts` checks that. Add the new resource to that file's `planWedding()` too.
 - The plugin can't see into raw SQL: never name a planning table inside `` sql`…` ``. `acrossEvents(db)` skips the plugin; use it only for what is about no wedding in particular (finding an RSVP link's wedding, the storage cap, backups), never to answer a request about one.
 - Roles and the receipts permission belong to a membership (`event_members`), not to the account: read them from `currentActor()`. `users.role` and `users.receipts` are no longer used.
 - One account is the master (`users.master`): admin of every wedding, member or not, and the only one that manages all accounts (`src/features/accounts/server/accounts.ts`). Read it from `currentActor().master`, set for every signed-in route. Rules that limit what an admin may do to others' weddings or accounts let it through; nobody else may replace its password or delete it. When there is none, the next person to sign in becomes it (`claimMaster()`), so nothing in the app may leave the server without one.
@@ -121,7 +121,7 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 
 ## Search engines and link previews (SEO)
 
-Strict rules, for every task that adds, moves or changes a page, a public text or a picture. `src/shared/site.ts` holds what they need, README.md ("Search engines and link previews") says how it works, and `tests/seo.test.ts` and `e2e/seo.spec.ts` enforce what can be checked. Never loosen those tests to get a page through.
+Strict rules, for every task that adds, moves or changes a page, a public text or a picture. `src/shared/site.ts` holds what they need, README.md ("Search engines and link previews") says how it works, and `tests/app/seo.test.ts` and `e2e/seo.spec.ts` enforce what can be checked. Never loosen those tests to get a page through.
 
 **Private stays private.** This comes before being found.
 
@@ -142,7 +142,7 @@ Strict rules, for every task that adds, moves or changes a page, a public text o
 
 **The home page and the demo** (`/`, `/en`, `/demo`) show invented data only: never a real couple, guest, vendor or picture of one, Andrei's own wedding included. The demo is the app's real screens with `src/features/demo/model/demo.ts` answering for the API in the visitor's browser.
 
-- A new or changed API call that a planner page makes needs its answer there, and a new planner page a folder in `src/app/demo/`; `tests/demo.test.ts` compares the fields with the server's. What can't work without an account says so.
+- A new or changed API call that a planner page makes needs its answer there, and a new planner page a folder in `src/app/demo/`; `tests/demo/answers.test.ts` compares the fields with the server's. What can't work without an account says so.
 - Link between planner pages with `PlannerLink`, which stays inside the demo.
 - When a screen shown on the home page changes its look, take its pictures again with `pnpm home:pictures`. When a feature is added or dropped, check what the home page says about it.
 
@@ -162,7 +162,7 @@ The page at `/privacy` (`src/features/privacy/ui/PrivacyNotice.tsx`, Romanian te
   - stores, shows, exports or shares something new about a person (guests, members, suppliers), or stops doing so;
   - changes who can see data, how long it is kept, or how it is deleted, corrected or exported;
   - adds, drops or moves a service that receives data (hosting, database, file storage, analytics, monitoring, sign-in, email), or changes what is sent to it;
-  - adds or changes a cookie or anything else kept in the browser (`tests/privacy.test.ts` fails on one the notice doesn't name), or needs the visitor's consent;
+  - adds or changes a cookie or anything else kept in the browser (`tests/app/privacy.test.ts` fails on one the notice doesn't name), or needs the visitor's consent;
   - uses data for a new purpose.
 - Update the notice in the same PR, in both languages, and the `UPDATED` date in the component. Say only what the code does; don't promise what isn't built.
 - Andrei must read and approve every change to its text before it goes live. Start the PR description with "Privacy notice changed: Andrei has to approve the text", quote the old and new sentences in Romanian and English, and tell him when you hand the PR over. Never merge such a PR, or turn on auto-merge, without his approval of that text.
@@ -205,6 +205,7 @@ Work is tracked on the GitHub project board linked to this repository (the repo'
 - A new feature comes with the tests it needs: a Vitest test in `tests/` for rules, calculations and API behaviour, a Playwright test in `e2e/` only for a flow a user clicks through that a unit test can't cover. Test what could break, not every line; a feature with no logic of its own (a label, a style, a link) needs none.
 - A bug fix gets a test that fails without the fix, when one can be written in reasonable effort.
 - When a change alters behaviour that a test checks, update that test to the new behaviour. Don't touch tests the change doesn't affect, and don't rewrite or reorganise passing tests for style.
+- A test sits in `tests/<feature>/`, named like the folder in `src/features` (`app`, `server`, `shared` and `ci` for the rest), one subject per file. What several features' tests need is in `tests/support/`: `call()` and `ok()` name a route by its short name there (`routes.ts`; add a new route to it), `accounts.ts` signs people in, `databases.ts` makes an old database to migrate. What one feature's tests share is a plain `.ts` file next to them.
 - No tests for the framework or libraries themselves, no duplicates of an existing test with other data, no snapshot tests of whole pages.
 - Never delete, skip or loosen a test to make it pass; fix the code, or, when the old behaviour was intended to change, update the test and say so in the PR.
 

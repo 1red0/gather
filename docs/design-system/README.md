@@ -2,7 +2,7 @@
 
 Gather is a private web app for planning a wedding (or several, each kept apart): guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm palette (green, unless the couple picks another), readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
 
-This system is extracted from the app's code (`src/app/globals.css`, the components in `src/features/*/ui/` and `src/shared/ui/`, the icons in `src/shared/ui/icons/`, `PlaceIcon.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
+This system is extracted from the app's code (`src/app/globals.css`, the components in `src/features/*/ui/` and `src/shared/ui/`, the icons in `src/shared/ui/icons/`, `PlaceIcon.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/app/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
 
 ## Content fundamentals
 
@@ -73,7 +73,7 @@ The app icon is a forest rounded square with two interlocking rings, the left on
 
 ## Accessibility notes
 
-Every text and status pair reaches WCAG AA (4.5:1) in every palette, light and dark; `tests/colour-tokens.test.ts` checks them. In dark the lowest are `faint` on `soft` (4.6:1), `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1).
+Every text and status pair reaches WCAG AA (4.5:1) in every palette, light and dark; `tests/app/colour-tokens.test.ts` checks them. In dark the lowest are `faint` on `soft` (4.6:1), `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1).
 
 In light (green's values; the other palettes match them to within a tenth or so, except orange's brand, which is lighter):
 

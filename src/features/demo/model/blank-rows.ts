@@ -40,7 +40,7 @@ const PAID = {
   payments: [],
 };
 
-/** Every field of a new row, before the form's own: what the API answers with (tests/demo.test.ts compares them). */
+/** Every field of a new row, before the form's own: what the API answers with (tests/demo/answers.test.ts compares them). */
 export const BLANK: Record<DemoTable, Record<string, unknown>> = {
   guests: {
     name: "",

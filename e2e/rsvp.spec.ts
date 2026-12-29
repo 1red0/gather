@@ -128,7 +128,7 @@ test("a guest invited to the church brings a plus-one and two children, then cha
   await page.getByRole("button", { name: ro("Send my answer") }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
 
-  const saved = (await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as Record<string, unknown>;
+  const saved = (await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { partner_id: number };
   expect(saved).toMatchObject({
     rsvp_status: "yes",
     attends_church: true,
