@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [3.4.0](https://github.com/1red0/gather/compare/v3.3.0...v3.4.0) (2026-12-29)
+
+
+### Features
+
+* show the API reference to the master account ([#316](https://github.com/1red0/gather/issues/316)) ([182b759](https://github.com/1red0/gather/commit/182b759248f437e0d0b121b790c8a012a9ff5c9707077328af27c020eb22bbf5))
+
 ## [3.3.0](https://github.com/1red0/gather/compare/v3.2.0...v3.3.0) (2026-12-29)
 
 
