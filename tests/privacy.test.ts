@@ -7,7 +7,7 @@ import path from "node:path";
 
 import { expect, it } from "vitest";
 
-import { ro } from "@/lib/i18n/ro";
+import { ro } from "@/shared/i18n/ro";
 
 const src = path.resolve(import.meta.dirname, "../src");
 const NOTICE = "PrivacyNotice.tsx";
@@ -24,7 +24,7 @@ it("names every cookie and browser storage key in the privacy notice, in both la
   expect(keys).toContain("gather_session");
   expect(keys).toContain("gather.lang");
 
-  const notice = fs.readFileSync(path.join(src, "components", NOTICE), "utf8");
+  const notice = fs.readFileSync(path.join(src, "features/privacy/ui", NOTICE), "utf8");
   const romanian = Object.values(ro).join("\n");
   expect([...keys].filter((key) => !notice.includes(key) || !romanian.includes(key))).toEqual([]);
 });

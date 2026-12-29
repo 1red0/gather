@@ -1,12 +1,12 @@
 /**
- * The looks of the app (src/components/Look.tsx) in the PDFs: the same vines,
+ * The looks of the app (src/shared/appearance/Look.tsx) in the PDFs: the same vines,
  * leaves and flowers beside a document's title, in the top corner of its other
  * pages and on its number boxes. Only in room the content leaves free, so every
  * look has the page breaks of the plain one, and never behind a table or a list.
  */
 import type { PDFPage } from "pdf-lib";
 
-import type { Look } from "@/lib/domain/enums";
+import type { Look } from "@/shared/domain/enums";
 
 import { PAGE_HEIGHT, PAGE_WIDTH } from "../page";
 import type { EmbeddedArt } from "./pieces";

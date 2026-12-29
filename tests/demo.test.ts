@@ -10,11 +10,11 @@ import * as eventRoute from "@/app/api/v1/event/route";
 import * as invitationRoute from "@/app/api/v1/invitation/route";
 import * as overviewRoute from "@/app/api/v1/overview/route";
 import * as roomRoute from "@/app/api/v1/room/route";
-import { answerWith, api as fetchApi } from "@/lib/client/api";
-import { demoApi } from "@/lib/client/demo";
-import { PRICE_NEEDED } from "@/lib/domain/price";
-import { LANGS, setCurrentLang, translator } from "@/lib/i18n";
-import { translateSummary } from "@/lib/client/history-text";
+import { answerWith, api as fetchApi } from "@/shared/client/api";
+import { demoApi } from "@/features/demo/model/demo";
+import { PRICE_NEEDED } from "@/shared/domain/price";
+import { LANGS, setCurrentLang, translator } from "@/shared/i18n";
+import { translateSummary } from "@/features/history/model/history-text";
 
 import { call, signIn, type Routes } from "./helpers";
 

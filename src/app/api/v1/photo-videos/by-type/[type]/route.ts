@@ -1,4 +1,4 @@
-import { byTypeRoute, photoVideosResource } from "@/lib/services/simple-resource";
+import { byTypeRoute, photoVideosResource } from "@/features/records/server/simple-resource";
 
 const routes = byTypeRoute(photoVideosResource);
 

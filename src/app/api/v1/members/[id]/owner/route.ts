@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { parseId, respond, type RouteParams } from "@/lib/http";
-import { handOver } from "@/lib/services/members";
+import { getDb } from "@/server/db";
+import { parseId, respond, type RouteParams } from "@/server/http";
+import { handOver } from "@/features/weddings/server/members";
 
 /**
  * Hand the wedding over to a member

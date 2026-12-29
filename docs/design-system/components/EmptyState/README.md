@@ -4,4 +4,4 @@ What a list shows with nothing in it: a 40px pale-green disc with a mark, a 24px
 
 In every look but "Simplu" a drawing of that look takes the disc's place (see Looks). A search without results keeps the disc with the magnifier.
 
-Source: `src/components/ResourcePage.tsx`.
+Source: `src/features/records/ui/ResourcePage.tsx`.

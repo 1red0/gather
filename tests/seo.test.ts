@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import nextConfig from "../next.config";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
-import { SEARCHABLE_PAGES, SITE_URL } from "@/lib/site";
+import { SEARCHABLE_PAGES, SITE_URL } from "@/shared/site";
 import { config as proxyConfig, proxy } from "@/proxy";
 
 const root = path.resolve(import.meta.dirname, "..");

@@ -12,8 +12,8 @@ import { describe, expect, it } from "vitest";
 
 describe("guest table type migration", () => {
   it("turns 8 and 10 seat tables into guest tables with the same seats, history included, and undoes it", async () => {
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     const migrator = new Migrator({
@@ -76,8 +76,8 @@ describe("guest table type migration", () => {
 
 describe("wedding party seating migration", () => {
   it("seats the couple and godparents left without a table at the wedding party table", async () => {
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     const migrator = new Migrator({

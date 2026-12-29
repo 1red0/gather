@@ -1,7 +1,7 @@
 /**
  * Every colour comes from a token, so the dark theme and other palettes only
  * have to change token values. The tokens live in three places that must
- * agree: globals.css (light, then dark), src/lib/palette.ts (PDFs, theme
+ * agree: globals.css (light, then dark), src/shared/appearance/palette.ts (PDFs, theme
  * colour) and the design system's tokens.json. Each palette has a light and a
  * dark set of its own.
  */
@@ -10,8 +10,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { PALETTES, type Palette } from "@/lib/domain/enums";
-import { paletteColors, THEME_COLORS } from "@/lib/palette";
+import { PALETTES, type Palette } from "@/shared/domain/enums";
+import { paletteColors, THEME_COLORS } from "@/shared/appearance/palette";
 
 const root = path.resolve(import.meta.dirname, "..");
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
@@ -27,10 +27,10 @@ const darkEnd = css.indexOf("\n}", darkStart);
 const rules = (css.slice(0, rootStart) + css.slice(darkEnd)).replace(/@media print \{[\s\S]*?\n\}/, "");
 
 /** The app's plants: vines, and numbers that grow. */
-const plants = withoutComments(read("src/components/plants.css"));
+const plants = withoutComments(read("src/shared/appearance/plants.css"));
 
 /** The RSVP invitations' own stylesheet; its #000 and #fff are masks (what shows and what doesn't), not colours. */
-const invitation = withoutComments(read("src/components/invitation.css")).replace(
+const invitation = withoutComments(read("src/features/rsvp/ui/invitation.css")).replace(
   /(?:\bmask: |stroke: #fff)[^;]*;/g,
   "",
 );
@@ -98,13 +98,13 @@ describe("colour tokens", () => {
 
   it("are the only colours in the components and the PDFs", () => {
     const found = sourceFiles("src")
-      .filter((file) => file !== "src/lib/palette.ts")
+      .filter((file) => file !== "src/shared/appearance/palette.ts")
       .flatMap((file) =>
         (read(file).match(/(["'`])(?:#(?:[0-9a-f]{6}|[0-9a-f]{3})|rgba?\([^)]*\))\1/gi) ?? []).map(
           (colour) => `${file}: ${colour}`,
         ),
       );
-    expect(found, "use a class with a token, or PALETTE in src/lib/palette.ts").toEqual([]);
+    expect(found, "use a class with a token, or PALETTE in src/shared/appearance/palette.ts").toEqual([]);
   });
 
   it("all exist when a rule uses them", () => {

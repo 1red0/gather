@@ -1,10 +1,10 @@
 /** The search box of the lists: it looks at the words people see, not at how a record is stored. */
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
-import { recordMatches } from "@/lib/client/list-search";
-import { resource, type ResourceKey } from "@/lib/client/resources";
-import { setCurrentLang } from "@/lib/i18n";
+import type { ApiRecord } from "@/shared/client/api";
+import { recordMatches } from "@/features/records/model/list-search";
+import { resource, type ResourceKey } from "@/features/records/model/resources";
+import { setCurrentLang } from "@/shared/i18n";
 
 const guest: ApiRecord = {
   id: 4711,

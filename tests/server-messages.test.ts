@@ -4,15 +4,13 @@ import path from "node:path";
 
 import { afterEach, beforeEach, expect, it } from "vitest";
 
-import { setCurrentLang, tServer } from "@/lib/i18n";
+import { setCurrentLang, tServer } from "@/shared/i18n";
 
-const lib = path.resolve(import.meta.dirname, "../src/lib");
-const read = (folder: string) =>
-  fs
-    .readdirSync(path.join(lib, folder), { recursive: true, encoding: "utf8" })
-    .filter((file) => file.endsWith(".ts"))
-    .map((file) => fs.readFileSync(path.join(lib, folder, file), "utf8"));
-const sources = ["services", "auth", "domain", "db"].flatMap(read);
+const src = path.resolve(import.meta.dirname, "../src");
+const sources = fs
+  .readdirSync(src, { recursive: true, encoding: "utf8" })
+  .filter((file) => /^(server|shared\/domain|features\/[^/]+\/server)\/.*\.ts$/.test(file))
+  .map((file) => fs.readFileSync(path.join(src, file), "utf8"));
 
 /** For whoever calls the API or runs a script: no screen can cause them. */
 const NEVER_ON_SCREEN = new Set([

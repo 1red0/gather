@@ -6,15 +6,15 @@ import {
   rememberConfirmed,
   rememberNewGoogleAccount,
   type GoogleAccount,
-} from "@/lib/auth/google";
-import { authenticateWithGoogle, isLinkedTo, linkGoogle } from "@/lib/auth/identities";
-import { createSession, getSessionUser, requireUser, setSessionCookie } from "@/lib/auth/session";
-import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { countEvents } from "@/lib/auth/users";
-import { getDb, type DB } from "@/lib/db";
-import { destinationAfterSignIn, withNext } from "@/lib/domain/paths";
-import { HttpError, redirectTo, respondWith } from "@/lib/http";
-import { reportError } from "@/lib/monitoring";
+} from "@/server/auth/google";
+import { authenticateWithGoogle, isLinkedTo, linkGoogle } from "@/server/auth/identities";
+import { createSession, getSessionUser, requireUser, setSessionCookie } from "@/server/auth/session";
+import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
+import { countEvents } from "@/server/auth/users";
+import { getDb, type DB } from "@/server/db";
+import { destinationAfterSignIn, withNext } from "@/shared/domain/paths";
+import { HttpError, redirectTo, respondWith } from "@/server/http";
+import { reportError } from "@/server/monitoring";
 
 /**
  * Where Google sends the browser back

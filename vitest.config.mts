@@ -26,12 +26,12 @@ export default defineConfig({
       : ["default"],
     // Which server and helper code the tests run (`pnpm test --coverage`,
     // always on CI): an HTML report in test-results/coverage. The screens
-    // (src/components) are covered by the end-to-end tests in e2e/ instead.
+    // (src/features/*/ui) are covered by the end-to-end tests in e2e/ instead.
     coverage: {
       enabled: !!process.env.CI,
       provider: "v8",
       include: [
-        "src/lib/**",
+        "src/server/**",
         "src/shared/**/*.ts",
         "src/features/*/{model,pdf,server}/**",
         "src/app/api/**",

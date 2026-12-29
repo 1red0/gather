@@ -4,12 +4,12 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
+import { createUser } from "@/server/auth/users";
+import { getDb } from "@/server/db";
 
 import { call, signIn, type Routes } from "./helpers";
 
-type Service = typeof import("@/lib/services/exchange-rates");
+type Service = typeof import("@/features/expenses/server/exchange-rates");
 
 const cube = (date: string, eur: number) =>
   `<Cube date="${date}"><Rate currency="AED">1.2032</Rate><Rate currency="EUR">${eur}</Rate><Rate currency="HUF" multiplier="100">1.3270</Rate></Cube>`;
@@ -35,7 +35,7 @@ beforeEach(async () => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-23T12:00:00Z") }); // a Wednesday
   // A fresh copy, so no test sees what another one read.
   vi.resetModules();
-  service = await import("@/lib/services/exchange-rates");
+  service = await import("@/features/expenses/server/exchange-rates");
 });
 
 afterEach(() => {

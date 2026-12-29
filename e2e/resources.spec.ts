@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { resource, type FieldConfig, type ResourceKey } from "../src/lib/client/resources";
-import { setCurrentLang } from "../src/lib/i18n";
+import { resource, type FieldConfig, type ResourceKey } from "../src/features/records/model/resources";
+import { setCurrentLang } from "../src/shared/i18n";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 
 // The labels the screens show, in Romanian (the default language).

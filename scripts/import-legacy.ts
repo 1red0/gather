@@ -14,10 +14,10 @@ import path from "node:path";
 
 import BetterSqlite3 from "better-sqlite3";
 
-import { runAs } from "@/lib/audit";
-import { firstEventId } from "@/lib/auth/users";
-import { createDb, migrateToLatest } from "@/lib/db";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
+import { runAs } from "@/server/audit";
+import { firstEventId } from "@/server/auth/users";
+import { createDb, migrateToLatest } from "@/server/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 
 import { convert } from "./legacy/convert";
 import { writeLegacy } from "./legacy/write";

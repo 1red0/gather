@@ -8,4 +8,4 @@ A table card on the seating page: serif name and seat count (`tint-green-ink` wh
 - A drop target gets a `leaf` border and glow.
 - On phones tables collapse to a heading that opens on tap.
 
-Source: `src/components/Seating.tsx`.
+Source: `src/features/seating/ui/Seating.tsx`.

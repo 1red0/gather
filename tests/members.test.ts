@@ -2,8 +2,8 @@
 import { sql } from "kysely";
 import { beforeEach, describe, expect, it, vi, afterEach } from "vitest";
 
-import { createUser, setMaster, TEMP_PASSWORD_MS, temporaryPassword } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
+import { createUser, setMaster, TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/users";
+import { getDb } from "@/server/db";
 
 import { MASTER_USERNAME, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
 
@@ -253,7 +253,7 @@ it("the first account is always an admin, the next ones only when asked for", as
 });
 
 it("the oldest account that can edit becomes the admin", async () => {
-  const { buildMigrations } = await import("@/lib/db/migrations");
+  const { buildMigrations } = await import("@/server/db/migrations");
   const dialect = process.env.TEST_DATABASE_URL ? "postgres" : "sqlite";
   const db = await getDb();
   await db.deleteFrom("users").where("username", "=", MASTER_USERNAME).execute();

@@ -7,10 +7,10 @@
  * Built in the browser with pdf-lib from the same guests and tables the
  * Seating page shows, in the chosen language.
  */
-import type { RoomPlanData } from "@/lib/client/room-plan";
-import { menuCounts } from "@/lib/client/seating";
-import type { Guest, SeatingTable } from "@/lib/domain/records";
-import { t, tn } from "@/lib/i18n";
+import type { RoomPlanData } from "../model/room-plan";
+import { menuCounts } from "../model/seating";
+import type { Guest, SeatingTable } from "@/shared/domain/records";
+import { t, tn } from "@/shared/i18n";
 import { eventTitleLine, finish, numberBoxes, paragraph, section, sectionHere, titleBlock } from "@/shared/pdf/blocks";
 import { COLORS } from "@/shared/pdf/colors";
 import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";

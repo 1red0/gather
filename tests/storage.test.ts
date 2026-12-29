@@ -1,11 +1,11 @@
 /** The space for receipts: each wedding's limit, the total, and who may see and change them. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setMaster } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { acrossEvents } from "@/lib/db/event-scope";
-import { MB, givenAway, mostToGive, type StorageOverview } from "@/lib/domain/storage";
-import { setCurrentLang, tServer } from "@/lib/i18n";
+import { createUser, setMaster } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { acrossEvents } from "@/server/db/event-scope";
+import { MB, givenAway, mostToGive, type StorageOverview } from "@/shared/domain/storage";
+import { setCurrentLang, tServer } from "@/shared/i18n";
 
 import { TEST_EVENT_ID, TEST_USER, addWedding, call, signIn, signInAs, type Routes } from "./helpers";
 

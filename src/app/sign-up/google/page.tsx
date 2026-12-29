@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { GoogleSignUp } from "@/components/GoogleSignUp";
+import { GoogleSignUp } from "@/features/accounts/ui/GoogleSignUp";
 
 export const metadata: Metadata = {
   title: "Cont nou | Gather",

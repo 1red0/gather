@@ -6,11 +6,11 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { translateSummary } from "@/lib/client/history-text";
-import { getDb } from "@/lib/db";
-import { acrossEvents } from "@/lib/db/event-scope";
-import { SUMMARY_LENGTH, forget, type StoredChange } from "@/lib/db/forget-guests";
-import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
+import { translateSummary } from "@/features/history/model/history-text";
+import { getDb } from "@/server/db";
+import { acrossEvents } from "@/server/db/event-scope";
+import { SUMMARY_LENGTH, forget, type StoredChange } from "@/server/db/forget-guests";
+import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
 
@@ -165,8 +165,8 @@ describe("taking names out of a summary", () => {
 });
 
 it("a migration erases the guests who were deleted before the history forgot them", async () => {
-  const { createDb } = await import("@/lib/db");
-  const { buildMigrations } = await import("@/lib/db/migrations");
+  const { createDb } = await import("@/server/db");
+  const { buildMigrations } = await import("@/server/db/migrations");
   const db = createDb({
     dialect: "sqlite",
     location: path.join(fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-")), "old.db"),

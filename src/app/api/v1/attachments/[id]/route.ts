@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { parseId, respond, type RouteParams } from "@/lib/http";
-import { deletePermanently, removeAttachment } from "@/lib/services/attachments";
+import { getDb } from "@/server/db";
+import { parseId, respond, type RouteParams } from "@/server/http";
+import { deletePermanently, removeAttachment } from "@/features/attachments/server/attachments";
 
 /**
  * Remove a file

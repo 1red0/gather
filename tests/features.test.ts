@@ -9,7 +9,7 @@ import path from "node:path";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { call as callRoute, cookieJar, signIn, TEST_USER, type Routes } from "./helpers";
-import { undoSummary } from "@/lib/domain/undo-summary";
+import { undoSummary } from "@/shared/domain/undo-summary";
 
 let routes: Record<string, Routes>;
 
@@ -462,7 +462,7 @@ describe("exports", () => {
     expect(lines).toContain(`"Șerban, Jr.",friend,bride,Yes,standard,${table.body.table_number} · Roses,,,,,,,,,`);
 
     // The gift follows the currency chosen in the app (at the last known rate: nothing is fetched).
-    const { getDb } = await import("@/lib/db");
+    const { getDb } = await import("@/server/db");
     await (
       await getDb()
     )
@@ -486,8 +486,8 @@ describe("exports", () => {
 
 describe("backups", () => {
   it("copies every row into a fresh SQLite file and back", async () => {
-    const { getDb, createDb, migrateToLatest } = await import("@/lib/db");
-    const { copyAllData, countRows } = await import("@/lib/db/copy");
+    const { getDb, createDb, migrateToLatest } = await import("@/server/db");
+    const { copyAllData, countRows } = await import("@/server/db/copy");
     await addGuest({ name: "Vlad", plus_one: true, partner: { name: "Irina", menu_type: "standard" } });
     await call("tasks", "POST", { body: { title: "Send invitations", done: true } });
 
@@ -505,7 +505,7 @@ describe("backups", () => {
 
       // Restore over changed data.
       await call("tasks", "POST", { body: { title: "Extra" } });
-      const { getDialect } = await import("@/lib/db");
+      const { getDialect } = await import("@/server/db");
       await copyAllData(backup, db, getDialect());
       // Accounts come from the backup, so sessions are gone: sign in again.
       expect((await call("login", "POST", { body: TEST_USER })).status).toBe(200);

@@ -1,7 +1,7 @@
 import { expect, test, type BrowserContext } from "@playwright/test";
 
-import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE } from "../src/lib/auth/cookie";
-import { CONFIRMED_MS, NEW_ACCOUNT_MS, seal } from "../src/lib/auth/google";
+import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE } from "../src/server/auth/cookie";
+import { CONFIRMED_MS, NEW_ACCOUNT_MS, seal } from "../src/server/auth/google";
 import { expectNoHorizontalScroll, ro } from "./helpers";
 
 // These tests start signed out. Google itself is never reached: the first

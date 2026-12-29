@@ -5,10 +5,10 @@
  * Sections follow one another on the same page, so the short ones don't leave
  * pages mostly empty.
  */
-import { buildChildrenReport } from "@/lib/client/children-report";
-import { countPeople, type ChildMenu } from "@/lib/client/seating";
-import type { Guest, SeatingTable } from "@/lib/domain/records";
-import { t, tn } from "@/lib/i18n";
+import { buildChildrenReport } from "../model/children-report";
+import { countPeople, type ChildMenu } from "@/features/seating/model/seating";
+import type { Guest, SeatingTable } from "@/shared/domain/records";
+import { t, tn } from "@/shared/i18n";
 import { eventTitleLine, finish, followingSection, numberBoxes, paragraph, titleBlock } from "@/shared/pdf/blocks";
 import { COLORS } from "@/shared/pdf/colors";
 import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";

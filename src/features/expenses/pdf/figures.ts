@@ -1,8 +1,8 @@
 /** The budget's figures in both currencies, and how an amount is printed in each. */
-import type { ExpenseReport, GiftSummary, PaymentReport } from "@/lib/client/expenses";
-import type { VenueComparison } from "@/lib/client/venue-choice";
-import type { BudgetComparison } from "@/lib/client/wedding-budget";
-import { formatRonIn, type Currency } from "@/lib/domain/currency";
+import type { ExpenseReport, GiftSummary, PaymentReport } from "../model/expenses";
+import type { VenueComparison } from "../model/venue-choice";
+import type { BudgetComparison } from "../model/wedding-budget";
+import { formatRonIn, type Currency } from "@/shared/domain/currency";
 
 /** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
 export interface Figures {

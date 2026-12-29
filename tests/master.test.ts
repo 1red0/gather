@@ -4,11 +4,11 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createSession, getSessionUser } from "@/lib/auth/session";
-import { BLOCKED_MESSAGE, createUser, deleteUser, setMaster } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { chooseMaster } from "@/lib/db/master";
-import { getInvitation } from "@/lib/services/invites";
+import { createSession, getSessionUser } from "@/server/auth/session";
+import { BLOCKED_MESSAGE, createUser, deleteUser, setMaster } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { chooseMaster } from "@/server/db/master";
+import { getInvitation } from "@/features/weddings/server/invites";
 
 import {
   MASTER_USERNAME,

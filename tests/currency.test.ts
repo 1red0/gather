@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { currencyChoice, onCurrencyChoice, saveCurrencyChoice } from "@/lib/client/currency";
+import { currencyChoice, onCurrencyChoice, saveCurrencyChoice } from "@/shared/client/currency";
 
 afterEach(() => vi.unstubAllGlobals());
 

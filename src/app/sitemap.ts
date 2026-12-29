@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { languagesOf, SEARCHABLE_PAGES, SITE_URL } from "@/lib/site";
+import { languagesOf, SEARCHABLE_PAGES, SITE_URL } from "@/shared/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return SEARCHABLE_PAGES.map((path) => {

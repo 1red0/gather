@@ -1,10 +1,10 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { SESSION_COOKIE } from "@/lib/auth/cookie";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
-import { MAX_FAILED_LOGINS, createUser, setPassword } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
+import { SESSION_COOKIE } from "@/server/auth/cookie";
+import { hashPassword, verifyPassword } from "@/server/auth/password";
+import { MAX_FAILED_LOGINS, createUser, setPassword } from "@/server/auth/users";
+import { getDb } from "@/server/db";
 import { config as proxyConfig, proxy } from "@/proxy";
 
 import { TEST_EVENT_ID, TEST_USER, call, cookieJar, signIn, type Routes } from "./helpers";

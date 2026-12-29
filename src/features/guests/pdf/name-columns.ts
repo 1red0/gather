@@ -1,5 +1,5 @@
 /** One part of the guest list: a small heading over two columns of names with their tables. */
-import { t } from "@/lib/i18n";
+import { t } from "@/shared/i18n";
 import { COLORS } from "@/shared/pdf/colors";
 import { line, text, textRight } from "@/shared/pdf/draw";
 import { CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN } from "@/shared/pdf/page";

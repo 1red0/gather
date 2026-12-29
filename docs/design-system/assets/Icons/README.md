@@ -1,6 +1,6 @@
 # Icons
 
-80 line icons from the app (`src/components/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx`, `ThemeSwitch.tsx`): 24×24 viewBox, stroke 1.7, round caps and joins, no fill. In the app they are drawn in `currentColor`; these files are stroked in `forest` (#203a2f) so they show as images. Recolour by replacing the stroke, or use the paths inline with `stroke="currentColor"`.
+80 line icons from the app (`src/shared/ui/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx`, `ThemeSwitch.tsx`): 24×24 viewBox, stroke 1.7, round caps and joins, no fill. In the app they are drawn in `currentColor`; these files are stroked in `forest` (#203a2f) so they show as images. Recolour by replacing the stroke, or use the paths inline with `stroke="currentColor"`.
 
 - Navigation: dashboard, event, calendar, guests, tables, seating, venues, expenses, tasks, history, members, settings, menu, switch (the open wedding), accounts (all accounts).
 - Budget categories: venues, attire, decor, entertainment, photo, other.

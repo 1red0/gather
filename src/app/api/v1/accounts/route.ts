@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { accountCreateSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { createAccount, listAccounts } from "@/lib/services/accounts";
+import { getDb } from "@/server/db";
+import { accountCreateSchema } from "@/shared/domain/schemas";
+import { readJson, respond } from "@/server/http";
+import { createAccount, listAccounts } from "@/features/accounts/server/accounts";
 
 /**
  * List every account

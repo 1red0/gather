@@ -1,8 +1,8 @@
 /** What the PDFs are put together from: the title, sections, paragraphs, number boxes and footers. */
 import type { PDFFont, RGB } from "pdf-lib";
 
-import { formatDate } from "@/lib/client/format";
-import { locale, t } from "@/lib/i18n";
+import { formatDate } from "@/shared/client/format";
+import { locale, t } from "@/shared/i18n";
 
 import { decorateNumber } from "./art/decorate";
 import { COLORS } from "./colors";

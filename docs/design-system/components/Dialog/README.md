@@ -5,4 +5,4 @@ The editor: a native `<dialog>` up to 640px, 14px corners, `shadow-dialog`, over
 - The page behind never scrolls while a dialog is open, and doesn't shift when its scrollbar goes. The same holds for the phone's slide-in menu.
 - A tap outside with unsaved typing shakes it and asks "Pleci fără să salvezi modificările?" in an amber bar instead of closing.
 
-Source: `src/components/RecordEditor.tsx`, `src/components/useModalDialog.ts`.
+Source: `src/features/records/ui/RecordEditor.tsx`, `src/shared/hooks/useModalDialog.ts`.

@@ -9,8 +9,8 @@
  * Sections follow one another on the same page, so the short tables don't
  * leave pages mostly empty (the seating plan starts each section on a new page).
  */
-import { describePeople } from "@/lib/client/seating";
-import { t, tn } from "@/lib/i18n";
+import { describePeople } from "@/features/seating/model/seating";
+import { t, tn } from "@/shared/i18n";
 import { eventTitleLine, finish, titleBlock } from "@/shared/pdf/blocks";
 import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
 import { createPdf, type PdfAssets } from "@/shared/pdf/pdf";

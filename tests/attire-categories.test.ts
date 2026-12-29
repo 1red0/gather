@@ -9,8 +9,8 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
-import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
+import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 import { call, signIn, type Routes } from "./helpers";
 import { anAttire } from "./records";
@@ -78,8 +78,8 @@ describe("attire categories", () => {
 
 describe("attire category migration", () => {
   it("sorts existing items by the words in their description", async () => {
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     const migrator = new Migrator({

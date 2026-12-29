@@ -12,7 +12,7 @@ const TESTS = ["tests/**", "e2e/**"];
 /** What a file may not contain, so that the whole app is written one way: with functions. */
 const FUNCTIONAL = [
   { selector: "ClassDeclaration, ClassExpression", message: "Write functions, not classes (AGENTS.md, Code style)." },
-  { selector: "TSEnumDeclaration", message: "Use a list `as const` (src/lib/domain/enums.ts) instead of an enum." },
+  { selector: "TSEnumDeclaration", message: "Use a list `as const` (src/shared/domain/enums.ts) instead of an enum." },
 ];
 
 /** How a screen loads and what it says when something fails (AGENTS.md, Screens). */
@@ -20,31 +20,42 @@ const SCREENS = [
   {
     selector: "TSAsExpression[typeAnnotation.typeName.name='Error']",
     message:
-      "Say why it failed with errorText(), or tell refusals apart with failedWith() (src/lib/client/error-text.ts).",
+      "Say why it failed with errorText(), or tell refusals apart with failedWith() (src/shared/client/error-text.ts).",
   },
   {
     selector: "CallExpression[callee.name=/^use(Layout)?Effect$/] CallExpression[callee.name=/^(api|listAll|fetch)$/]",
-    message: "Load with useLoaded() (src/components/useLoaded.ts), not in an effect.",
+    message: "Load with useLoaded() (src/shared/hooks/useLoaded.ts), not in an effect.",
   },
   {
     selector:
       "CallExpression[callee.object.object.name='window'][callee.object.property.name='location'][callee.property.name='assign']",
-    message: "Go to another page with leaveFor() (src/lib/client/leave.ts).",
+    message: "Go to another page with leaveFor() (src/shared/client/leave.ts).",
   },
 ];
 
-/** What runs in the browser. */
-const BROWSER = ["src/components/**", "src/lib/client/**", "src/shared/**", "src/features/*/{ui,hooks,model,pdf}/**"];
-const SERVER_ONLY = {
-  group: ["@/lib/services/*", "@/lib/db", "@/lib/db/*", "@/lib/http", "@/lib/audit", "@/lib/pdf/*"],
-  message: "This runs in the browser: call the API (src/lib/client/api.ts) instead of the server's code.",
+/**
+ * Who may import whom: src/app (the addresses) uses features, features use
+ * src/shared and, in their own server folder, src/server. Nothing goes back up.
+ */
+const TO_SERVER = {
+  group: ["@/server/**", "@/features/*/server/**", "../server/**"],
+  message: "This runs in the browser: call the API (src/shared/client/api.ts) instead of the server's code.",
   allowTypeImports: true,
 };
-/** What features share knows none of them. */
-const ABOVE_SHARED = {
-  group: ["@/features/*", "@/components/*", "@/app/*"],
-  message: "src/shared is what features are built from: it can't use one.",
+const TO_FEATURES = {
+  group: ["@/features/**"],
+  message: "Features are built from src/shared and src/server, which can't use one.",
+  allowTypeImports: true,
 };
+const TO_ADDRESSES = { group: ["@/app/**"], message: "src/app holds the addresses: it uses the features." };
+const TO_SCREENS = {
+  // These patterns know no {a,b}.
+  group: ["ui", "hooks"].flatMap((folder) => [`@/features/*/${folder}/**`, `../${folder}/**`, `@/shared/${folder}/**`]),
+  message: "Rules and the server know nothing of screens.",
+};
+const mayNotImport = (...patterns) => ({
+  "@typescript-eslint/no-restricted-imports": ["error", { patterns }],
+});
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -85,18 +96,16 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    // What runs in the browser asks the API; it never reaches into the server.
-    files: BROWSER,
-    ignores: ["src/lib/client/leave.ts"],
-    rules: {
-      "no-restricted-syntax": ["error", ...FUNCTIONAL, ...SCREENS],
-      "@typescript-eslint/no-restricted-imports": ["error", { patterns: [SERVER_ONLY] }],
-    },
+    // Everything but the server's code runs in the browser too.
+    files: ["src/shared/**", "src/features/*/{ui,hooks,model,pdf}/**"],
+    ignores: ["src/shared/client/leave.ts"],
+    rules: { "no-restricted-syntax": ["error", ...FUNCTIONAL, ...SCREENS] },
   },
-  {
-    files: ["src/shared/**"],
-    rules: { "@typescript-eslint/no-restricted-imports": ["error", { patterns: [SERVER_ONLY, ABOVE_SHARED] }] },
-  },
+  { files: ["src/features/*/{ui,hooks}/**"], rules: mayNotImport(TO_SERVER, TO_ADDRESSES) },
+  { files: ["src/features/*/{model,pdf}/**"], rules: mayNotImport(TO_SERVER, TO_ADDRESSES, TO_SCREENS) },
+  { files: ["src/features/*/server/**"], rules: mayNotImport(TO_ADDRESSES, TO_SCREENS) },
+  { files: ["src/shared/**"], rules: mayNotImport(TO_SERVER, TO_ADDRESSES, TO_FEATURES) },
+  { files: ["src/server/**"], rules: mayNotImport(TO_ADDRESSES, TO_SCREENS, TO_FEATURES) },
   ...SIZE_RULES,
   {
     files: TESTS,

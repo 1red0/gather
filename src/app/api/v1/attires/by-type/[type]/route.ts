@@ -1,4 +1,4 @@
-import { byTypeRoute, attiresResource } from "@/lib/services/simple-resource";
+import { byTypeRoute, attiresResource } from "@/features/records/server/simple-resource";
 
 const routes = byTypeRoute(attiresResource);
 

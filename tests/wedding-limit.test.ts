@@ -1,9 +1,9 @@
 /** How many weddings an account may own, and who changes that. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setMaster } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { setCurrentLang, tServer } from "@/lib/i18n";
+import { createUser, setMaster } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { setCurrentLang, tServer } from "@/shared/i18n";
 
 import { TEST_EVENT_ID, TEST_USER, addWedding, call, signIn, signInAs, type Routes } from "./helpers";
 

@@ -336,7 +336,7 @@ describe("guests who answered apart from their pair", () => {
       })
     ).body as Rec;
     // Even if the group were left behind (an older pairing), Radu is not on Dan's link.
-    const { getDb } = await import("@/lib/db");
+    const { getDb } = await import("@/server/db");
     await (
       await getDb()
     )
@@ -368,7 +368,7 @@ describe("guests who answered apart from their pair", () => {
   });
 
   it("count as having an RSVP link in the guest list filter", async () => {
-    const { rsvpLinkState } = await import("@/lib/client/filters");
+    const { rsvpLinkState } = await import("@/features/records/model/filters");
     const separated = aGuest({ id: 2, rsvp_group_id: 1 });
     const theirPlusOne = aGuest({ id: 3 });
     const records = [{ ...separated, partner_id: 3 }, theirPlusOne];
@@ -377,8 +377,8 @@ describe("guests who answered apart from their pair", () => {
   });
 
   it("show the new notes in the history in Romanian", async () => {
-    const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
-    const { translateSummary } = await import("@/lib/client/history-text");
+    const { setCurrentLang, DEFAULT_LANG } = await import("@/shared/i18n");
+    const { translateSummary } = await import("@/features/history/model/history-text");
     setCurrentLang("ro");
     try {
       expect(

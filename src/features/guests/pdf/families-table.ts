@@ -1,8 +1,8 @@
 /** The children report's table of families: parents, answer, table and each child's menu. */
-import { parentNames, type ChildrenFamily } from "@/lib/client/children-report";
-import { tableTitleById, type ChildMenu } from "@/lib/client/seating";
-import type { SeatingTable } from "@/lib/domain/records";
-import { t } from "@/lib/i18n";
+import { parentNames, type ChildrenFamily } from "../model/children-report";
+import { tableTitleById, type ChildMenu } from "@/features/seating/model/seating";
+import type { SeatingTable } from "@/shared/domain/records";
+import { t } from "@/shared/i18n";
 import { followingSection, paragraph } from "@/shared/pdf/blocks";
 import { COLORS } from "@/shared/pdf/colors";
 import { rule, text } from "@/shared/pdf/draw";

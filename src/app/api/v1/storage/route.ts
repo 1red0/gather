@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { respond } from "@/lib/http";
-import { getWeddingStorage } from "@/lib/services/storage";
+import { getDb } from "@/server/db";
+import { respond } from "@/server/http";
+import { getWeddingStorage } from "@/features/attachments/server/storage";
 
 /**
  * Get the space the wedding's receipts take

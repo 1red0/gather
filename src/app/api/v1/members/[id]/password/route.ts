@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { parseId, respond, type RouteParams } from "@/lib/http";
-import { resetMemberPassword } from "@/lib/services/members";
+import { getDb } from "@/server/db";
+import { parseId, respond, type RouteParams } from "@/server/http";
+import { resetMemberPassword } from "@/features/weddings/server/members";
 
 /**
  * Give a member a new temporary password

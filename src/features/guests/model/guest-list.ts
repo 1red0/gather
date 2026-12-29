@@ -1,9 +1,9 @@
 /** Who the guest list names, and in what order. */
-import { statusOf } from "@/lib/client/children-report";
-import { choiceLabel, isCouple, isSpecialGuest } from "@/lib/client/resources";
-import { buildParties, childrenOf } from "@/lib/client/seating";
-import type { Guest, ShownGuest } from "@/lib/domain/records";
-import { locale, tn } from "@/lib/i18n";
+import { statusOf } from "./children-report";
+import { choiceLabel, isCouple, isSpecialGuest } from "@/features/records/model/resources";
+import { buildParties, childrenOf } from "@/features/seating/model/seating";
+import type { Guest, ShownGuest } from "@/shared/domain/records";
+import { locale, tn } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
 
 export interface ListedGuest {

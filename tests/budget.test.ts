@@ -3,10 +3,15 @@
  * City Hall a flat fee; see venue-choice.test.ts for the others), and a vendor only counts as paid when its whole
  * known cost is covered.
  */
-import type { PlannerData, VenueChoice } from "@/lib/domain/records";
+import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 import { describe, expect, it } from "vitest";
 
-import { buildExpenseReport, buildPaymentReport, drinksDifference, drinksPrice } from "@/lib/client/expenses";
+import {
+  buildExpenseReport,
+  buildPaymentReport,
+  drinksDifference,
+  drinksPrice,
+} from "@/features/expenses/model/expenses";
 import { aGuest, aVenue, anAttire, anOtherExpense } from "./records";
 
 const money = (value: number) => `${value} RON`;

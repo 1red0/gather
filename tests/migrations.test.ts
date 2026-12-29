@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { getDb, getDialect, migrateToLatest } from "@/lib/db";
+import { getDb, getDialect, migrateToLatest } from "@/server/db";
 
 it("migrates a database that another branch's preview has already changed", async () => {
   const db = await getDb();

@@ -8,12 +8,12 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setOwner, setPassword } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { EVENT_TABLES, acrossEvents } from "@/lib/db/event-scope";
-import { WEDDING_HEADER } from "@/lib/domain/weddings";
-import { getFileStore } from "@/lib/file-store";
-import { moveOldFiles } from "@/lib/services/wedding-files";
+import { createUser, setOwner, setPassword } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { EVENT_TABLES, acrossEvents } from "@/server/db/event-scope";
+import { WEDDING_HEADER } from "@/shared/domain/weddings";
+import { getFileStore } from "@/server/file-store";
+import { moveOldFiles } from "@/features/attachments/server/wedding-files";
 
 import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
 

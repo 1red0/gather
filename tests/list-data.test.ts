@@ -1,8 +1,8 @@
 /** What a list's page gets to show, put together from the API's answers. */
 import { afterEach, describe, expect, it } from "vitest";
 
-import { answerWith } from "@/lib/client/api";
-import { byUrgency, loadList } from "@/lib/client/list-data";
+import { answerWith } from "@/shared/client/api";
+import { byUrgency, loadList } from "@/features/records/model/list-data";
 
 import { aGuest, aTable, aTask, aVenue } from "./records";
 

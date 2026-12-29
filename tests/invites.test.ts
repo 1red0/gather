@@ -2,9 +2,9 @@
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { INVITE_RULE } from "@/lib/auth/throttle";
-import { createUser, setMaster, setPassword } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
+import { INVITE_RULE } from "@/server/auth/throttle";
+import { createUser, setMaster, setPassword } from "@/server/auth/users";
+import { getDb } from "@/server/db";
 import { proxy } from "@/proxy";
 
 import {

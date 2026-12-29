@@ -1,6 +1,6 @@
-import { currentActor } from "@/lib/audit";
-import { startTrip } from "@/lib/auth/google";
-import { respond } from "@/lib/http";
+import { currentActor } from "@/server/audit";
+import { startTrip } from "@/server/auth/google";
+import { respond } from "@/server/http";
 
 /**
  * Start confirming with Google that it's them

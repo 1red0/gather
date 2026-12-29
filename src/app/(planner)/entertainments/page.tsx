@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ResourcePage } from "@/components/ResourcePage";
+import { ResourcePage } from "@/features/records/ui/ResourcePage";
 
 export const metadata: Metadata = { title: "Entertainment | Gather" };
 

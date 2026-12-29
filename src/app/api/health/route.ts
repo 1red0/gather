@@ -1,9 +1,9 @@
 import { sql } from "kysely";
 import { headers } from "next/headers";
 
-import { getDb } from "@/lib/db";
-import { resolveDatabaseConfig } from "@/lib/db/config";
-import { respond } from "@/lib/http";
+import { getDb } from "@/server/db";
+import { resolveDatabaseConfig } from "@/server/db/config";
+import { respond } from "@/server/http";
 
 /**
  * Check that the app and its database answer

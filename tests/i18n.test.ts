@@ -7,17 +7,17 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { tooManyChildren } from "@/lib/domain/enums";
-import { setCurrentLang, t, tn, tServer } from "@/lib/i18n";
-import { ro } from "@/lib/i18n/ro";
-import { translateSummary } from "@/lib/client/history-text";
+import { tooManyChildren } from "@/shared/domain/enums";
+import { setCurrentLang, t, tn, tServer } from "@/shared/i18n";
+import { ro } from "@/shared/i18n/ro";
+import { translateSummary } from "@/features/history/model/history-text";
 
 const root = path.resolve(import.meta.dirname, "..");
 const LITERAL = String.raw`"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'`;
 
 function sourceFiles(dir: string): string[] {
   return fs
-    .readdirSync(path.join(root, dir))
+    .readdirSync(path.join(root, dir), { recursive: true, encoding: "utf8" })
     .filter((name) => /\.tsx?$/.test(name))
     .map((name) => path.join(root, dir, name));
 }
@@ -30,7 +30,7 @@ function unescape(text: string): string {
 function usedKeys(): Set<string> {
   const keys = new Set<string>();
   const literal = (match: RegExpExecArray, index: number) => unescape(match[index] ?? match[index + 1]);
-  for (const file of [...sourceFiles("src/components"), ...sourceFiles("src/lib/client")]) {
+  for (const file of [...sourceFiles("src/features"), ...sourceFiles("src/shared")]) {
     const source = fs.readFileSync(file, "utf8");
     for (const match of source.matchAll(new RegExp(String.raw`\bt\(\s*(?:${LITERAL})`, "g")))
       keys.add(literal(match, 1));
@@ -42,7 +42,7 @@ function usedKeys(): Set<string> {
     }
   }
   // Labels in the screen configuration are translated when it is read.
-  const config = fs.readFileSync(path.join(root, "src/lib/client/resources.ts"), "utf8");
+  const config = fs.readFileSync(path.join(root, "src/features/records/model/resources.ts"), "utf8");
   const configPart = config.slice(
     config.indexOf("export const enumChoices"),
     config.indexOf("export const resourceKeys"),

@@ -4,8 +4,8 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { createUser, listUsers, setRole } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
+import { createUser, listUsers, setRole } from "@/server/auth/users";
+import { getDb } from "@/server/db";
 
 import { TEST_EVENT_ID, call, cookieJar, signIn, type Routes } from "./helpers";
 

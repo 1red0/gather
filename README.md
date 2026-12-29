@@ -42,7 +42,7 @@ another look, letters or material, the demo's real screens load over them in fra
 to their wedding.
 
 `/demo` is the whole planner with an invented wedding, for trying it without an
-account. `src/lib/client/demo.ts` answers for the API in the visitor's browser, so
+account. `src/features/demo/model/demo.ts` answers for the API in the visitor's browser, so
 nothing is sent or stored and a reload starts over. RSVP links, receipts, members and
 the CSV downloads need an account.
 
@@ -56,10 +56,10 @@ an iPhone or iPad with the browser's Share button and **Add to Home Screen**, on
 with Safari's **Add to Dock**. It then opens from its own icon, without the browser's
 bars, at the dashboard. On an iPhone the Home Screen app has a sign-in of its own, so
 people sign in once more there. Guests' invitations, invite links and the demo don't
-offer it (`INSTALLABLE` in `src/lib/site.ts`; the manifest is `/manifest.webmanifest`).
+offer it (`INSTALLABLE` in `src/shared/site.ts`; the manifest is `/manifest.webmanifest`).
 
 It needs the internet. Without it, a small service worker (`/sw.js`, from
-`src/lib/service-worker.ts`) shows a page that says so and opens the planner again when
+`src/features/planner/server/service-worker.ts`) shows a page that says so and opens the planner again when
 the connection is back. It saves no pages, no data and no old version of the app on the
 device, and leaves RSVP links, invite links and the API alone. The installed app loads
 again when it is opened after more than 30 minutes, unless something is being typed.
@@ -602,7 +602,7 @@ that search engines may not open can't tell them to leave it out.
 
 A link sent in WhatsApp or Messenger shows a picture and a line of text: the app's,
 or, for an RSVP link, an invitation. Neither has a name in it. Both, and the
-addresses given to search engines, are in `src/lib/site.ts`; they use the project's
+addresses given to search engines, are in `src/shared/site.ts`; they use the project's
 production domain on Vercel, so a custom domain needs no change in the code.
 
 After the first production build with a custom domain, pages opened on the project's
@@ -641,7 +641,7 @@ account or wedding is named, and there is no session replay.
 
 What identifies people stays out: addresses are sent as patterns
 (`/rsvp/:id`), queries without their values, a wedding as its id, and quoted text, emails,
-phone numbers and tokens are cut from error messages (`src/lib/monitoring/scrub.ts`).
+phone numbers and tokens are cut from error messages (`src/shared/monitoring/scrub.ts`).
 Request bodies, usernames and network addresses are never sent. If Grafana
 can't be reached, the app works as usual.
 
@@ -779,14 +779,20 @@ otherwise. Errors look like
 ```text
 src/app/(planner)/…      pages: dashboard, expenses, one per resource
 src/app/api/v1/…         route handlers (thin: parse input, call a service)
-src/components/          React UI (client components)
-src/lib/db/              Kysely setup, SQLite/Postgres selection, migrations, table types,
+src/features/<name>/     one folder per feature (guests, seating, expenses, rsvp, …):
+  ui/                    its React components
+  hooks/                 what its components share
+  model/                 its rules and calculations, without React
+  pdf/                   its PDF
+  server/                its business rules on the server
+src/shared/              what several features use; it knows none of them:
+                         ui, hooks, client (API client, formats), domain (enums and zod schemas),
+                         appearance (looks, colours, plants), i18n, pdf, monitoring
+src/server/              what every request needs: HTTP answers, change history, files, monitoring,
+  auth/                  password hashing, users, sessions
+  db/                    Kysely setup, SQLite/Postgres selection, migrations, table types,
                          keeping each wedding's data apart (event-scope.ts)
-src/lib/domain/          enums and zod validation schemas
-src/lib/services/        business rules (guests, tables, generic CRUD)
-src/lib/openapi/         the API's OpenAPI definition: its operations and answers
-src/lib/auth/            password hashing, users, sessions
-src/lib/client/          browser-side helpers: API client, resource config, expense maths
+  openapi/               the API's OpenAPI definition: its operations and answers
 src/proxy.ts             sends signed-out visitors to /login
 scripts/                 migrate, backup/restore and user-management CLIs
 tests/                   API tests (Vitest)

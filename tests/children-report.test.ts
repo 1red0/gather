@@ -8,12 +8,12 @@ import path from "node:path";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { ShownGuest } from "@/lib/domain/records";
+import type { ShownGuest } from "@/shared/domain/records";
 import { buildChildrenPdf } from "@/features/guests/pdf/children-pdf";
-import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
-import { buildExpenseReport, buildGiftSummary } from "@/lib/client/expenses";
-import { countPeople, describePeople } from "@/lib/client/seating";
-import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
+import { buildChildrenReport, parentNames } from "@/features/guests/model/children-report";
+import { buildExpenseReport, buildGiftSummary } from "@/features/expenses/model/expenses";
+import { countPeople, describePeople } from "@/features/seating/model/seating";
+import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
 import { aGuest, aPlanner, aTable, aVenue } from "./records";

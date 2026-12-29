@@ -1,5 +1,5 @@
-import { PlannerShell } from "@/components/PlannerShell";
-import { INSTALLABLE } from "@/lib/site";
+import { PlannerShell } from "@/features/planner/ui/PlannerShell";
+import { INSTALLABLE } from "@/shared/site";
 
 export const metadata = INSTALLABLE;
 

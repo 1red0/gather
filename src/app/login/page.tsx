@@ -1,6 +1,6 @@
-import { LoginForm } from "@/components/LoginForm";
-import { googleEnabled } from "@/lib/auth/google";
-import { searchablePage } from "@/lib/site";
+import { LoginForm } from "@/features/accounts/ui/LoginForm";
+import { googleEnabled } from "@/server/auth/google";
+import { searchablePage } from "@/shared/site";
 
 export const metadata = searchablePage("/login", {
   title: "Autentificare | Gather, planificator de nuntă",

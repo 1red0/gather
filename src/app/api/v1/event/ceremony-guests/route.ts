@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { ceremonyGuestsSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { setCeremonyGuests } from "@/lib/services/guests";
+import { getDb } from "@/server/db";
+import { ceremonyGuestsSchema } from "@/shared/domain/schemas";
+import { readJson, respond } from "@/server/http";
+import { setCeremonyGuests } from "@/features/guests/server/guests";
 
 /**
  * Set exactly who is invited to a ceremony

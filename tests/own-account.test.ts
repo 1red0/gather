@@ -1,10 +1,10 @@
 /** Deleting one's own account: what it asks for, which weddings go with it, and who can't. */
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
 
-import { SESSION_COOKIE } from "@/lib/auth/cookie";
-import { WRONG_CURRENT_PASSWORD, createUser, setMaster } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { acrossEvents } from "@/lib/db/event-scope";
+import { SESSION_COOKIE } from "@/server/auth/cookie";
+import { WRONG_CURRENT_PASSWORD, createUser, setMaster } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { acrossEvents } from "@/server/db/event-scope";
 
 import { ANA, confirmWithGoogle, setUpGoogle, signUpWithGoogle } from "./google-helpers";
 import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";

@@ -8,8 +8,8 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 
 import * as healthRoute from "@/app/api/health/route";
-import { SESSION_COOKIE } from "@/lib/auth/cookie";
-import { accountDeletionSchema } from "@/lib/auth/schemas";
+import { SESSION_COOKIE } from "@/server/auth/cookie";
+import { accountDeletionSchema } from "@/server/auth/schemas";
 
 import config from "../openapi-gen.config.mjs";
 import { allRoutes, checkAnswer, definition } from "./api-definition";

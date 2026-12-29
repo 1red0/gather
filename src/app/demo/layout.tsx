@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
-import { DemoShell } from "@/components/Demo";
-import { linkPreview } from "@/lib/site";
+import { DemoShell } from "@/features/demo/ui/Demo";
+import { linkPreview } from "@/shared/site";
 
 const ABOUT = {
   title: "Demo Gather, cu o nuntă inventată",

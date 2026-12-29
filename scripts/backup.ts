@@ -15,11 +15,11 @@ import "./load-env";
 import fs from "node:fs";
 import path from "node:path";
 
-import { copyFiles, filesFolder } from "@/lib/backup-files";
-import { createDb, migrateToLatest } from "@/lib/db";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
-import { copyAllData } from "@/lib/db/copy";
-import { getFileStore, openFolder } from "@/lib/file-store";
+import { copyFiles, filesFolder } from "@/server/backup-files";
+import { createDb, migrateToLatest } from "@/server/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
+import { copyAllData } from "@/server/db/copy";
+import { getFileStore, openFolder } from "@/server/file-store";
 
 function defaultTarget(): string {
   const now = new Date();

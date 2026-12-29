@@ -7,11 +7,11 @@ import { sql } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { COLORS, hex } from "@/shared/pdf/colors";
-import { shownPalette } from "@/lib/client/theme";
-import { loadPalette, pickPalette } from "@/lib/client/wedding-appearance";
-import { createDb, migrateToLatest } from "@/lib/db";
-import { paletteColors } from "@/lib/palette";
-import { getPalette, savePalette } from "@/lib/services/event";
+import { shownPalette } from "@/shared/appearance/theme";
+import { loadPalette, pickPalette } from "@/shared/appearance/wedding-appearance";
+import { createDb, migrateToLatest } from "@/server/db";
+import { paletteColors } from "@/shared/appearance/palette";
+import { getPalette, savePalette } from "@/features/event/server/event";
 
 import { call, cookieJar, signIn, TEST_USER, type Routes } from "./helpers";
 

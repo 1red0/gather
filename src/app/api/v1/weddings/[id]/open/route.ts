@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { parseId, respond, type RouteParams } from "@/lib/http";
-import { openWedding } from "@/lib/services/weddings";
+import { getDb } from "@/server/db";
+import { parseId, respond, type RouteParams } from "@/server/http";
+import { openWedding } from "@/features/weddings/server/weddings";
 
 /**
  * Open a wedding in this session

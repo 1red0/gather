@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { parseId, respond, type RouteParams } from "@/lib/http";
-import { cancelInvite } from "@/lib/services/invites";
+import { getDb } from "@/server/db";
+import { parseId, respond, type RouteParams } from "@/server/http";
+import { cancelInvite } from "@/features/weddings/server/invites";
 
 /**
  * Cancel an invite link

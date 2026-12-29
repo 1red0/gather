@@ -2,9 +2,9 @@ import path from "node:path";
 
 import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 
-import { resource } from "../src/lib/client/resources";
-import { PRICE_NEEDED } from "../src/lib/domain/price";
-import { setCurrentLang } from "../src/lib/i18n";
+import { resource } from "../src/features/records/model/resources";
+import { PRICE_NEEDED } from "../src/shared/domain/price";
+import { setCurrentLang } from "../src/shared/i18n";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 
 setCurrentLang("ro");

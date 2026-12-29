@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { roomFeatureCreateSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { addRoomFeature } from "@/lib/services/room";
+import { getDb } from "@/server/db";
+import { roomFeatureCreateSchema } from "@/shared/domain/schemas";
+import { readJson, respond } from "@/server/http";
+import { addRoomFeature } from "@/features/seating/server/room";
 
 /**
  * Add something to the room

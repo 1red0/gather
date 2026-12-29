@@ -1,9 +1,9 @@
-import { clearConfirmed, hasConfirmed } from "@/lib/auth/google";
-import { passwordChangeSchema } from "@/lib/auth/schemas";
-import { requireUser, setSessionCookie } from "@/lib/auth/session";
-import { changeOwnPassword } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { readJson, respond } from "@/lib/http";
+import { clearConfirmed, hasConfirmed } from "@/server/auth/google";
+import { passwordChangeSchema } from "@/server/auth/schemas";
+import { requireUser, setSessionCookie } from "@/server/auth/session";
+import { changeOwnPassword } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { readJson, respond } from "@/server/http";
 
 /**
  * Change your own password

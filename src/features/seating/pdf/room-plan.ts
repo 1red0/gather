@@ -3,17 +3,10 @@
  * grid, the dance floor and other items, and every table with its chairs
  * (taken chairs filled) and its number, matching the table cards.
  */
-import {
-  layoutTables,
-  roomFor,
-  type PlanTable,
-  type Point,
-  type Room,
-  type RoomPlanData,
-} from "@/lib/client/room-plan";
-import { seatsFor } from "@/lib/client/seating";
-import type { Guest, SeatingTable } from "@/lib/domain/records";
-import { locale, t } from "@/lib/i18n";
+import { layoutTables, roomFor, type PlanTable, type Point, type Room, type RoomPlanData } from "../model/room-plan";
+import { seatsFor } from "../model/seating";
+import type { Guest, SeatingTable } from "@/shared/domain/records";
+import { locale, t } from "@/shared/i18n";
 import { COLORS, paletteColor } from "@/shared/pdf/colors";
 import { text, textRight } from "@/shared/pdf/draw";
 import { CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN } from "@/shared/pdf/page";

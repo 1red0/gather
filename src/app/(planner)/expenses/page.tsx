@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Expenses } from "@/components/Expenses";
+import { Expenses } from "@/features/expenses/ui/Expenses";
 
 export const metadata: Metadata = { title: "Expenses | Gather" };
 

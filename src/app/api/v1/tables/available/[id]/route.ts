@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { parseId, respond, type RouteParams } from "@/lib/http";
-import { countSeated, getTable } from "@/lib/services/tables";
+import { getDb } from "@/server/db";
+import { parseId, respond, type RouteParams } from "@/server/http";
+import { countSeated, getTable } from "@/features/seating/server/tables";
 
 /**
  * Get whether a table has a free seat

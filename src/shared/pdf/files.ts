@@ -1,6 +1,6 @@
 /** The files a PDF needs before it can be made, and the one that comes out of it. */
-import { handOver, inIphoneApp } from "@/lib/client/installed";
-import { shownLettering, shownLook } from "@/lib/client/theme";
+import { handOver, inIphoneApp } from "@/shared/client/installed";
+import { shownLettering, shownLook } from "@/shared/appearance/theme";
 
 import type { PdfAssets } from "./pdf";
 

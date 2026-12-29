@@ -2,11 +2,11 @@
  * One venue of each type counts in the budget: the one picked for the event,
  * or the first added. The others are compared with it.
  */
-import type { PlannerData } from "@/lib/domain/records";
+import type { PlannerData } from "@/shared/domain/records";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
-import { compareVenues, markOptions, pickVenue, type PickedVenues } from "@/lib/client/venue-choice";
+import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { compareVenues, markOptions, pickVenue, type PickedVenues } from "@/features/expenses/model/venue-choice";
 import { aGuest, aVenue, anEntertainment } from "./records";
 
 const NONE: PickedVenues = { restaurant: null, church: null, city_hall: null };

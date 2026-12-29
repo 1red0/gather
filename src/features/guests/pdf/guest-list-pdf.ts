@@ -4,10 +4,10 @@
  * top. Guests who declined are left out. Built in the browser from the guests
  * the Guests page shows.
  */
-import { statusOf } from "@/lib/client/children-report";
-import { countPeople, describePeople } from "@/lib/client/seating";
-import type { Guest } from "@/lib/domain/records";
-import { t, tn } from "@/lib/i18n";
+import { statusOf } from "../model/children-report";
+import { countPeople, describePeople } from "@/features/seating/model/seating";
+import type { Guest } from "@/shared/domain/records";
+import { t, tn } from "@/shared/i18n";
 import { eventTitleLine, finish, paragraph, titleBlock, type TitleLine } from "@/shared/pdf/blocks";
 import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
 import { createPdf, type PdfAssets } from "@/shared/pdf/pdf";
