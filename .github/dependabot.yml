@@ -16,8 +16,8 @@ updates:
     open-pull-requests-limit: 10
     ignore:
       # Node's type definitions should match the Node version the app runs on
-      # (engines: 26.x, also used by CI), not the newest Node release. Bump
-      # this by hand together with engines and CI when the runtime moves up.
+      # (engines: 26.x, which CI reads too), not the newest Node release. Bump
+      # this by hand together with engines when the runtime moves up.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
       # TypeScript runs side by side until typescript-eslint accepts TS 7 as
@@ -36,9 +36,9 @@ updates:
       prefix: fix
       include: scope
 
-  # Versions of the actions used in .github/workflows.
+  # Versions of the actions used in .github/workflows and .github/actions.
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /.github/actions/*]
     schedule:
       interval: daily
       time: "06:00"
@@ -51,6 +51,32 @@ updates:
       actions:
         patterns: ["*"]
     # "ci(deps): ..." titles: action updates don't change the app, no release.
+    commit-message:
+      prefix: ci
+      include: scope
+
+  # The checkers of the workflows (.github/requirements.txt).
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: Europe/Bucharest
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
+
+  # The PostgreSQL that the tests and local development use, pinned to one build.
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: daily
+      time: "06:00"
+      timezone: Europe/Bucharest
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: ci
       include: scope

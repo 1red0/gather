@@ -31,6 +31,7 @@ jobs:
   scope:
     name: Scope
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
       actions: read # the markers of tested code
@@ -99,23 +100,42 @@ jobs:
           echo "quiet/ branch ($branch): skipping checks and tests."
           echo "quiet=true" >> "$GITHUB_OUTPUT"
 
-  check:
-    name: Lint, typecheck, build
-    needs: scope
-    if: needs.scope.outputs.quiet != 'true'
+  # Checks the workflows themselves, on every PR and quiet ones too: their mistakes
+  # (actionlint, with shellcheck for the scripts in them) and unsafe habits (zizmor).
+  workflows:
+    name: Workflows
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Install the checkers
+        run: |
+          python3 -m venv "$RUNNER_TEMP/checkers"
+          "$RUNNER_TEMP/checkers/bin/pip" install --quiet --require-hashes --requirement .github/requirements.txt
+          echo "$RUNNER_TEMP/checkers/bin" >> "$GITHUB_PATH"
+      - run: actionlint
+      - run: shellcheck .github/scripts/*.sh
+      - run: zizmor --persona=pedantic .github
+        env:
+          GH_TOKEN: ${{ github.token }} # looks up the actions it checks
+
+  check:
+    name: Lint, typecheck, build
+    needs: scope
+    if: needs.scope.outputs.quiet != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          persist-credentials: false
+      - uses: ./.github/actions/setup
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm unused
@@ -135,18 +155,14 @@ jobs:
     needs: scope
     if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - run: pnpm test
       - name: Add coverage to the summary
         if: ${{ !cancelled() && hashFiles('test-results/coverage/coverage-summary.json') != '' }}
@@ -172,53 +188,27 @@ jobs:
     needs: scope
     if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
-      # A throwaway database with a password made up for this run, so none is
-      # written here or needed as a secret (Dependabot and fork PRs get no
-      # Actions secrets). The container lives only as long as the runner.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The one from docker-compose.yml, with a password made up for this run, so
+      # none is written here or needed as a secret (Dependabot and fork PRs get
+      # no Actions secrets). It lives only as long as the runner.
       - name: Start PostgreSQL
+        env:
+          POSTGRES_USER: wedding
+          POSTGRES_DB: wedding_planner_test
         run: |
           POSTGRES_PASSWORD=$(openssl rand -hex 24)
           echo "::add-mask::$POSTGRES_PASSWORD"
           export POSTGRES_PASSWORD
-          {
-            echo "POSTGRES_PASSWORD=$POSTGRES_PASSWORD"
-            echo "TEST_DATABASE_URL=postgres://wedding:$POSTGRES_PASSWORD@localhost:5432/wedding_planner_test"
-          } >> "$GITHUB_ENV"
-
-          docker run -d --name postgres \
-            -p 127.0.0.1:5432:5432 \
-            -e POSTGRES_USER=wedding \
-            -e POSTGRES_PASSWORD \
-            -e POSTGRES_DB=wedding_planner_test \
-            --health-cmd "pg_isready -h 127.0.0.1 -U wedding -d wedding_planner_test" \
-            --health-interval 2s \
-            --health-timeout 3s \
-            --health-retries 15 \
-            postgres:17-alpine
-
-          for _ in $(seq 1 60); do
-            status=$(docker inspect --format '{{.State.Health.Status}}' postgres)
-            if [[ "$status" == healthy ]]; then
-              echo "PostgreSQL is ready."
-              exit 0
-            fi
-            sleep 2
-          done
-          docker logs postgres
-          echo "::error::PostgreSQL didn't become healthy within 2 minutes (last status: $status)."
-          exit 1
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          docker compose up --detach --wait --wait-timeout 120 postgres
+          echo "TEST_DATABASE_URL=postgres://$POSTGRES_USER:$POSTGRES_PASSWORD@localhost:5432/$POSTGRES_DB" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup
       # Coverage is measured, and its minimum checked, in the SQLite run.
       - run: pnpm test --coverage.enabled=false
       - name: Upload test report
@@ -244,6 +234,7 @@ jobs:
       ${{ !cancelled() && needs.scope.outputs.quiet != 'true'
       && github.event.pull_request.user.login != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
@@ -273,12 +264,12 @@ jobs:
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 
-  # The browser tests run in three parts (shards) on three machines at once. Each
+  # The browser tests run in five parts (shards) on five machines at once. Each
   # machine builds the app and starts it on its own fresh SQLite database
   # filled with made-up guests (e2e/prepare-db.ts), so they share nothing; no
   # real data is used. The e2e job below merges their results.
   e2e-shard:
-    name: End-to-end tests (shard ${{ matrix.shard }} of 3)
+    name: End-to-end tests (shard ${{ matrix.shard }} of 5)
     needs: scope
     if: needs.scope.outputs.quiet != 'true'
     runs-on: ubuntu-latest
@@ -288,22 +279,18 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4, 5]
     env:
       E2E_SHARD: ${{ matrix.shard }}
+      E2E_SHARDS: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/setup
         with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      # Desktop Chrome, and WebKit for the iPhone Safari tests.
-      - run: pnpm exec playwright install --with-deps chromium webkit
-      - run: pnpm test:e2e --shard=${{ matrix.shard }}/3
+          browsers: chromium webkit # desktop Chrome, and iPhone Safari
+      - run: pnpm test:e2e --shard="$E2E_SHARD/$E2E_SHARDS"
       - name: Upload this shard's results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -327,12 +314,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 26
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
       - name: Download the shards' results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -372,6 +354,7 @@ jobs:
       && needs.e2e.result == 'success'
       && (needs.sonarqube.result == 'success' || needs.sonarqube.result == 'skipped') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
     steps:
