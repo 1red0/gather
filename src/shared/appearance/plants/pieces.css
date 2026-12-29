@@ -1,0 +1,112 @@
+/* The pieces every look is made of, and which look shows what. */
+/* The server's HTML holds every look's decoration; only the wedding's own is shown. */
+.decor-vine,
+.decor-leaves,
+.decor-sprouts,
+.decor-flowers {
+  display: none;
+}
+:root[data-look^="vine"] .decor-vine,
+:root[data-look="leaves"] .decor-leaves,
+:root[data-look="numbers"] .decor-sprouts,
+:root[data-look="save-the-date"] .decor-flowers {
+  display: contents;
+}
+.main-content,
+.login-card,
+.metric-card {
+  position: relative;
+}
+/* The page is written over what grows behind its title. */
+.main-content > .page-content {
+  position: relative;
+}
+
+.plant {
+  position: relative;
+  pointer-events: none;
+}
+.plant > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.plant-stem {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.leaf-0 {
+  --art: url("../invitation-art/leaf-0.webp");
+  --ratio: 121 / 256;
+}
+.leaf-1 {
+  --art: url("../invitation-art/leaf-1.webp");
+  --ratio: 103 / 276;
+}
+.leaf-2 {
+  --art: url("../invitation-art/leaf-2.webp");
+  --ratio: 113 / 216;
+}
+.leaf-3 {
+  --art: url("../invitation-art/leaf-3.webp");
+  --ratio: 77 / 237;
+}
+.leaf-4 {
+  --art: url("../invitation-art/leaf-4.webp");
+  --ratio: 82 / 176;
+}
+.plant-leaf,
+.plant-bloom,
+.seat-leaves > span {
+  background: var(--art) center / contain no-repeat;
+}
+/* A leaf stands on its foot and turns around it; hearts and flowers are placed by their middle. */
+.plant-leaf {
+  position: absolute;
+  height: var(--h);
+  aspect-ratio: var(--ratio);
+  transform: translate(-50%, -100%) rotate(var(--r));
+  transform-origin: 50% 100%;
+}
+.plant-bloom {
+  position: absolute;
+  width: var(--h);
+  height: var(--h);
+  transform: translate(-50%, -50%) rotate(var(--r));
+}
+
+/* The vine beside the menu stays while the page scrolls; its top branch scrolls away with the page. */
+.menu-vine {
+  position: fixed;
+  z-index: 1;
+  top: 0;
+  bottom: 0;
+  left: 233px;
+  width: 40px;
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-start;
+  pointer-events: none;
+}
+.menu-vine > .plant {
+  flex: none;
+}
+.menu-branch.plant {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 241px;
+}
+.corner-branch.plant {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: none;
+  overflow: hidden;
+}

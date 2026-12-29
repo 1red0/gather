@@ -7,7 +7,7 @@
  *
  * Pages are prerendered, so the theme is only known in the browser: a script
  * in <head> puts data-theme on <html> before the first paint, and again when
- * the device's setting or the choice changes. globals.css does the rest.
+ * the device's setting or the choice changes. styles/dark.css does the rest.
  *
  * The colours (data-palette) and the look, i.e. the plants the app is
  * decorated with (data-look), are the wedding's, saved on the server. So is

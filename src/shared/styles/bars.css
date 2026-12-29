@@ -1,0 +1,152 @@
+/* Bars and rows of dots that show how much is taken or paid. */
+/* Storage: how full it is, on the Weddings page (all of it) and in Settings (a wedding's). */
+.cost-track.is-full > span {
+  background: var(--coral);
+}
+.storage-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin: 14px 0 0;
+}
+.storage-figures dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+.storage-figures dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.storage-overview > .field-hint,
+.settings-control > .storage-figures + .field-hint {
+  display: block;
+  margin: 12px 0 0;
+}
+/* The wedding's budget, against the estimated total. */
+.cost-track.is-over > span {
+  background: var(--coral);
+}
+.storage-figures .is-over {
+  color: var(--danger);
+}
+.storage-more {
+  margin: 14px 0 0;
+  color: var(--text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.storage-more a {
+  color: var(--link);
+  font-weight: 650;
+}
+.storage-notes {
+  display: grid;
+  gap: 10px;
+}
+.storage-notes:empty {
+  display: none;
+}
+.seat-row,
+.cost-row,
+.expense-category {
+  display: grid;
+  gap: 7px;
+}
+.seat-label,
+.cost-label,
+.mix-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.seat-label span,
+.cost-label {
+  color: var(--muted);
+  font-size: 13px;
+}
+.seat-track,
+.cost-track,
+.mix-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--soft-strong);
+}
+.seat-track > span,
+.cost-track > span,
+.mix-track > span {
+  width: var(--bar-width);
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--leaf);
+  transition: width 180ms ease;
+}
+.mix-track > span {
+  background: var(--leaf);
+}
+.mix-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.mix-summary strong {
+  color: var(--forest-ink);
+  font: 26px var(--figures);
+}
+.mix-track {
+  margin-bottom: 18px;
+}
+.seat-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.seat-dots span {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--line-dark);
+  border-radius: 50%;
+}
+.seat-dots span.is-taken {
+  border-color: var(--leaf);
+  background: var(--leaf);
+}
+.seat-dots span.is-over {
+  border-color: var(--coral);
+  background: var(--coral);
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+/* Bars fill from the left when they appear. */
+.seat-track > span,
+.cost-track > span,
+.mix-track > span {
+  transform-origin: left center;
+  animation: grow-x 700ms var(--ease) both;
+  animation-delay: 150ms;
+  transition: width 300ms var(--ease);
+}
+.seat-dots span {
+  transition:
+    background-color var(--medium) var(--ease),
+    border-color var(--medium) var(--ease),
+    transform var(--fast) var(--ease);
+}
+.seat-dots span.is-taken,
+.seat-dots span.is-over {
+  animation: pop 300ms var(--ease) both;
+}

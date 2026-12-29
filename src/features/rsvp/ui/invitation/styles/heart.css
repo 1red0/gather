@@ -1,0 +1,65 @@
+/* The ink heart */
+.inv-drawing {
+  position: relative;
+  flex: none;
+  width: calc(var(--W) * 0.94);
+  aspect-ratio: 1680 / 1550;
+}
+.inv-drawing > *,
+.inv-cats > * {
+  position: absolute;
+}
+.inv-drawing > svg,
+.inv-cats,
+.inv-cats > * {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.inv-drawing > svg {
+  overflow: visible;
+}
+.inv-pen path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 46;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: inv-draw 1.7s cubic-bezier(0.5, 0.1, 0.4, 1) var(--d, 0s) backwards;
+}
+.inv-stem {
+  fill: none;
+  stroke: var(--invite-ink);
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: inv-draw var(--t, 3s) cubic-bezier(0.35, 0.1, 0.6, 1) var(--d) backwards;
+}
+.inv-bloom {
+  position: absolute;
+  translate: -50% -50%;
+  animation: inv-bloom 0.55s var(--ease-spring) var(--d, 0s) backwards;
+}
+.inv-leaf {
+  position: absolute;
+  transform: translate(-50%, -100%) rotate(var(--r));
+  transform-origin: 50% 100%;
+  animation: inv-unfold 0.8s var(--ease) var(--d) backwards;
+}
+.inv-in-heart {
+  left: 12%;
+  right: 10%;
+  top: 19%;
+  height: 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.inv-in-heart.is-roomy {
+  left: 13%;
+  right: 11%;
+  top: 24%;
+  height: 36%;
+}

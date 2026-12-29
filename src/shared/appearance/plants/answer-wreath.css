@@ -1,0 +1,30 @@
+/* The wreath of yes answers */
+.answer-wreath {
+  width: 184px;
+  height: 184px;
+  margin: 0 auto 14px;
+}
+.answer-wreath circle {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.3;
+  stroke-dasharray: 3 4;
+}
+.answer-wreath p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  margin: 0;
+}
+.answer-wreath strong {
+  color: var(--ink);
+  font: 34px/1.1 var(--figures);
+  font-variant-numeric: tabular-nums;
+}
+.answer-wreath p span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}

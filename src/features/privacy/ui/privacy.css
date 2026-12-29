@@ -1,0 +1,38 @@
+/* The privacy notice. */
+.privacy-link {
+  margin: 0;
+  font-size: 13px;
+}
+.settings-group + .privacy-link {
+  margin-top: 18px;
+}
+.privacy-link a,
+.privacy-card a {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.privacy-card {
+  width: min(720px, 100%);
+}
+.privacy-card section {
+  display: grid;
+  gap: 10px;
+  margin-top: 8px;
+}
+.privacy-card h2 {
+  font-size: 22px;
+}
+.privacy-card section p,
+.privacy-card ul {
+  margin: 0;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.privacy-card ul {
+  display: grid;
+  gap: 6px;
+  padding-left: 20px;
+}

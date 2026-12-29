@@ -1,0 +1,88 @@
+/* The accounts page. */
+.own-weddings {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.own-weddings legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+.own-weddings .checkbox-field > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* All accounts: who, their weddings, and what the master account can do. */
+.accounts-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-bottom: 18px;
+}
+.accounts-limit p {
+  flex: 1 1 260px;
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+}
+.accounts-count {
+  color: var(--muted);
+  font-size: 13px;
+}
+.account-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* So the frame doesn't cut off a menu that opens past it. */
+.account-list.list-frame {
+  overflow: visible;
+}
+.account-email {
+  overflow-wrap: anywhere;
+}
+.account-weddings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 13px;
+  list-style: none;
+}
+.account-weddings li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--soft);
+  overflow-wrap: anywhere;
+}
+.account-weddings small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tag-blocked {
+  color: var(--tint-clay-ink);
+  background: var(--tint-clay);
+}
+
+@media (max-width: 640px) {
+  .account-weddings {
+    grid-column: 2 / -1;
+  }
+}

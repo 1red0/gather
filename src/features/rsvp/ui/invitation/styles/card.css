@@ -1,0 +1,129 @@
+/* The card the cats hold shut */
+.inv-doors {
+  display: block;
+  cursor: pointer;
+}
+.inv-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.05%;
+  transform: perspective(1500px) rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 1.4s cubic-bezier(0.4, 0.05, 0.4, 1) 0.72s;
+}
+.inv-door.is-left {
+  left: 0;
+  transform-origin: 0 50%;
+}
+.inv-door.is-right {
+  right: 0;
+  transform-origin: 100% 50%;
+}
+.is-open .inv-door.is-left {
+  transform: perspective(1500px) rotateY(-112deg);
+}
+.is-open .inv-door.is-right {
+  transform: perspective(1500px) rotateY(112deg);
+}
+.is-open .inv-door {
+  box-shadow: 0 0 36px color-mix(in srgb, var(--shade) 35%, transparent);
+}
+.inv-door-face,
+.inv-door-back {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.inv-door-face {
+  background: var(--forest);
+}
+.is-left > .inv-door-face {
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--shade) 45%, transparent);
+}
+.is-right > .inv-door-face {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, var(--on-forest) 14%, transparent);
+}
+.inv-door-back {
+  background: var(--invite-fold);
+  transform: rotateY(180deg);
+}
+.inv-cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 200%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 20cqh;
+  color: var(--on-forest);
+}
+.is-left .inv-cover {
+  left: 0;
+}
+.is-right .inv-cover {
+  right: 0;
+}
+.inv-door-seal {
+  position: absolute;
+  left: 50%;
+  top: 49cqh;
+  width: calc(var(--W) * 0.15);
+  margin-left: calc(var(--W) * -0.075);
+  transition:
+    transform 0.8s cubic-bezier(0.5, -0.4, 0.9, 0.6) 0.5s,
+    opacity 0.2s ease 1.15s;
+}
+.is-open .inv-door-seal {
+  transform: translateY(60cqh) rotate(50deg);
+  opacity: 0;
+}
+.inv-hint {
+  font: 15px / 1.4 var(--display);
+  transition: opacity 0.2s;
+}
+.inv-doors .inv-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(49cqh + var(--W) * 0.19);
+  color: var(--on-forest-muted);
+}
+.is-open .inv-hint {
+  opacity: 0;
+}
+.inv-still .inv-hint {
+  display: none;
+}
+.inv-paw {
+  position: absolute;
+  bottom: 0;
+  width: calc(var(--W) * 0.46);
+  transform: translateY(36%);
+  pointer-events: none;
+}
+.inv-paw.is-left {
+  left: 0;
+  animation: inv-peek 0.7s var(--ease-spring) 0.7s backwards;
+}
+.inv-paw.is-right {
+  right: 0;
+  animation: inv-peek 0.7s var(--ease-spring) 0.95s backwards;
+}
+.is-open .inv-paw.is-left {
+  --off: -104%;
+  --tilt: -14deg;
+  animation: inv-grab 2.1s cubic-bezier(0.4, 0.1, 0.3, 1) forwards;
+}
+.is-open .inv-paw.is-right {
+  --off: 104%;
+  --tilt: 14deg;
+  animation: inv-grab 2.1s cubic-bezier(0.4, 0.1, 0.3, 1) forwards;
+}
+.inv-doors.is-open,
+.inv-desk.is-open {
+  pointer-events: none;
+}

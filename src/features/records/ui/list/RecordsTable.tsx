@@ -5,7 +5,7 @@ import { SortHeader } from "@/shared/ui/Sortable";
 import type { ListView } from "../../hooks/useListView";
 import { RecordRow, type RowsProps } from "./RecordRow";
 
-/** The records on this page of the list; cards on a phone (globals.css). */
+/** The records on this page of the list; cards on a phone (tables.css). */
 export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) {
   const { config } = rows;
   const { sort } = view.choice;

@@ -11,7 +11,7 @@ import {
 } from "react";
 
 /**
- * Notes how wide the page's scrollbar is, for globals.css to keep its room
+ * Notes how wide the page's scrollbar is, for styles/base.css to keep its room
  * free while a dialog hides it. A dialog opened over another finds it gone
  * already, so what the first one noted stays.
  */
@@ -26,7 +26,7 @@ const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: r
 /**
  * Opens a native <dialog> as a modal when it mounts and closes it with a
  * short exit animation. The page behind doesn't scroll meanwhile
- * (globals.css). A click on the backdrop or Escape closes it too,
+ * (styles/dialogs.css). A click on the backdrop or Escape closes it too,
  * unless `isDirty()` says the form holds unsaved typing: then the dialog
  * gives a small shake and `askedToDiscard` turns true, so the dialog can say
  * why and offer Discard. The Cancel and × buttons always close.

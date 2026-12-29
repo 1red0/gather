@@ -1,4 +1,4 @@
-/* Gather components: the app's own classes from src/app/globals.css, with
+/* Gather components: the app's own classes from the app's style sheets, with
    the same tokens, so both themes work here too. Static: there is
    no JS bundle; previews are plain markup styled by this sheet. */
 * { box-sizing: border-box; }

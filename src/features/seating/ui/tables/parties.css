@@ -1,0 +1,156 @@
+/* Guests without a table, by party. */
+.unseated-panel {
+  position: sticky;
+  top: 18px;
+  max-height: calc(100vh - 36px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.unseated-panel .search-box {
+  width: 100%;
+}
+.unseated-panel .party-list {
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 0 4px 4px;
+}
+.unseated-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.unseated-heading h2 {
+  font-size: 22px;
+}
+.count-pill {
+  min-width: 30px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: var(--forest);
+  background: var(--lime);
+  font-weight: 700;
+  text-align: center;
+}
+.party-list {
+  display: grid;
+  gap: 6px;
+}
+.party-chip {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-hover);
+  text-align: left;
+  cursor: grab;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+.party-chip:hover:not(:disabled):not(.is-static) {
+  border-color: var(--line-dark);
+  background: var(--surface);
+}
+.party-chip.is-selected {
+  border-color: var(--forest-ink);
+  background: var(--selected);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--forest-ink) 12%, transparent);
+}
+.party-chip.is-locked {
+  cursor: not-allowed;
+  opacity: 1;
+  background: var(--soft);
+}
+.party-chip.is-declined {
+  opacity: 0.6;
+}
+.party-chip:disabled {
+  color: inherit;
+}
+.party-chip.is-static {
+  cursor: default;
+}
+.party-name {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.party-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.party-meta:empty {
+  display: none;
+}
+.tag-veg {
+  color: var(--tint-success-ink);
+  background: var(--tint-success);
+}
+.tag-pending {
+  color: var(--tint-amber-ink);
+  background: var(--tint-amber);
+}
+@media (max-width: 860px) {
+  .unseated-panel {
+    position: static;
+    max-height: none;
+    padding: 14px;
+  }
+  .unseated-panel .party-list {
+    overflow: visible;
+  }
+  .unseated-heading {
+    display: none;
+  }
+}
+.party-chip:focus-visible,
+.seat-table-heading:focus-visible {
+  outline-offset: 1px;
+}
+@media (hover: hover) {
+  .party-chip:hover:not(:disabled):not(.is-static):not(.is-locked) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--shade) 7%, transparent);
+  }
+}
+.party-chip:active:not(:disabled):not(.is-static) {
+  cursor: grabbing;
+  transform: scale(0.98);
+}
+/* The guest you picked on the seating page stands out clearly. */
+.party-chip.is-selected {
+  position: relative;
+  border-color: var(--forest-ink);
+  background: var(--selected-strong);
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, var(--forest-ink) 18%, transparent),
+    0 6px 16px color-mix(in srgb, var(--shade) 8%, transparent);
+}
+.party-chip.is-selected::after {
+  content: "✓";
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--lime);
+  background: var(--forest);
+  font-size: 12px;
+  font-weight: 800;
+  animation: pop 240ms var(--ease-spring) both;
+}

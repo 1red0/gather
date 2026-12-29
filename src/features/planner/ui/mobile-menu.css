@@ -1,0 +1,143 @@
+/* The bar on top of a phone's screen, and the menu that slides in. */
+.app-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+}
+.mobile-bar,
+.nav-backdrop {
+  display: none;
+}
+.main-content {
+  min-width: 0;
+}
+@media (max-width: 1180px) {
+  .app-shell {
+    display: block;
+  }
+  .mobile-bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    color: var(--on-forest-soft);
+    background: var(--sidebar);
+  }
+  .mobile-bar .brand {
+    padding: 0;
+  }
+  .mobile-bar .brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
+  }
+  .mobile-bar .brand-name {
+    font-size: 22px;
+  }
+  .mobile-title {
+    margin-left: auto;
+    overflow: hidden;
+    color: var(--sidebar-text);
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mobile-title {
+    text-align: right;
+  }
+  .mobile-title small {
+    display: block;
+    overflow: hidden;
+    color: var(--on-forest-muted);
+    font-size: 12px;
+    text-overflow: ellipsis;
+  }
+  .menu-button {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--on-forest);
+    background: color-mix(in srgb, var(--on-forest) 8%, transparent);
+  }
+  .menu-button .nav-icon {
+    width: 22px;
+    height: 22px;
+    color: var(--on-forest);
+  }
+  .menu-open .sidebar {
+    transform: translateX(0);
+    overscroll-behavior: contain;
+  }
+  :root:has(.menu-open) {
+    overflow: hidden;
+  }
+  .nav-backdrop {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+    background: var(--overlay);
+    transition: opacity 200ms ease;
+  }
+  .menu-open .nav-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+@media print {
+  .app-shell {
+    display: block;
+  }
+}
+
+/* Pages ease in when opened; cards and rows follow one after another. */
+.main-content > * {
+  animation: rise var(--medium) var(--ease) backwards;
+}
+@media (max-width: 860px) {
+  .main-content {
+    padding-bottom: var(--tab-bar);
+  }
+}
+.skip-link {
+  position: fixed;
+  z-index: 60;
+  top: 10px;
+  left: 10px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  color: var(--forest);
+  background: var(--lime);
+  font-weight: 700;
+  transform: translateY(-160%);
+  transition: transform var(--fast) var(--ease);
+}
+.skip-link:focus {
+  transform: none;
+}
+.main-content:focus {
+  outline: 0;
+}
+@media (max-width: 1180px) {
+  .menu-open .sidebar {
+    visibility: visible;
+    transition:
+      transform 240ms var(--ease),
+      visibility 0s;
+  }
+}
+@media print {
+  .main-content > *,
+  .main-content * {
+    animation: none !important;
+  }
+}
