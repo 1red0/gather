@@ -612,8 +612,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-29T12:10:00Z",
-  "via": "GitHub · 1red0/gather (branch bugfix/receipt-storage-usage)",
-  "note": "A cost or storage bar shows a dot at least, however little it stands for"
+  "at": "2026-12-29T12:06:54Z",
+  "via": "GitHub · 1red0/gather (branch feature/sign-in-home-link)",
+  "note": "The sign-in card has a link to the home page"
  }
 }

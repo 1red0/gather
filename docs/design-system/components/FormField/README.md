@@ -15,7 +15,7 @@ A page whose data can't be loaded shows the same `.form-error` box where the dat
 
 Where Google is set up, signing in and signing up offer it too, under the primary button: a 12px `muted` "sau" between two `line` rules (`.login-or`), then the Google button (see Button). Someone whose Google account is new here gets the same card. First comes a `soft` box (`.link-existing`) for people who already have an account, with a secondary "Conectează-te și leagă-l"; then "sau creează un cont nou" between the two rules, the Google email in a locked field and the username. When an account already has that email, the card only offers signing in to link it, as the primary button. Someone linking signs in on the usual card, without the Google button.
 
-Under the card, centred on `paper`, a 13px `link` line opens the privacy notice in a new tab (`.privacy-link`: "Datele tale și confidențialitatea (GDPR)"), also under the RSVP and invitation cards and at the end of Settings.
+Under the card, centred on `paper`, a 13px `link` line opens the privacy notice in a new tab (`.privacy-link`: "Datele tale și confidențialitatea (GDPR)"), also under the RSVP and invitation cards and at the end of Settings. On the pages for people who are signed out (signing in, signing up) a line like it above that one (`.login-home`: "Spre pagina principală") goes to the home page in the page's language, and so does the logo on the card.
 
 ## Long text page
 

@@ -5,11 +5,21 @@
   font-size: 14px;
   text-align: center;
 }
+.login-card > a.login-brand {
+  justify-self: start;
+}
+.login-home {
+  margin: 0;
+  font-size: 13px;
+}
+.login-home a,
 .login-other a {
   color: var(--link);
-  font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.login-other a {
+  font-weight: 600;
 }
 .login-or {
   display: flex;

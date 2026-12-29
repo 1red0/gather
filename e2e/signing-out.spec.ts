@@ -17,6 +17,12 @@ test("signing out ends the session", async ({ browser }, testInfo) => {
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("button", { name: ro("Sign out") }).click();
   await expect(page).toHaveURL(/\/login/);
+
+  // From there the public home page is one tap away.
+  await page.getByRole("link", { name: ro("To the home page") }).click();
+  await expect(page).toHaveURL(/:\d+\/$/);
+  await expect(page.getByRole("link", { name: ro("Make an account") }).first()).toBeVisible();
+
   await page.goto("/guests");
   await expect(page).toHaveURL(/\/login\?next=%2Fguests$/);
   await context.close();
