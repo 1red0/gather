@@ -1,7 +1,7 @@
 import { getDb } from "@/lib/db";
-import { eventDetailsSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getEventDetails, saveEventDetails } from "@/lib/services/event";
+import { eventDetailsSchema, eventVenuesSchema } from "@/lib/domain/schemas";
+import { definedFields, readJson, respond } from "@/lib/http";
+import { getEventDetails, pickEventVenues, saveEventDetails } from "@/lib/services/event";
 
 /**
  * Get when and where the wedding is
@@ -30,4 +30,20 @@ export function GET() {
  */
 export function PUT(request: Request) {
   return respond(async () => saveEventDetails(await getDb(), await readJson(request, eventDetailsSchema)));
+}
+
+/**
+ * Pick the event's venues
+ *
+ * Changes only the venues given, null for none. The dates stay as they are.
+ *
+ * @operationId pickEventVenues
+ * @tag Event
+ * @header openWeddingHeader
+ * @body eventVenuesSchema required
+ * @response 200:eventDetails:Done.
+ * @responseSet wedding,invalid
+ */
+export function PATCH(request: Request) {
+  return respond(async () => pickEventVenues(await getDb(), definedFields(await readJson(request, eventVenuesSchema))));
 }

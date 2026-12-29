@@ -9,6 +9,7 @@ import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type Filt
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
 import { choiceLabel, choices, findPartner, isSpecialGuest, paidTableOf, partnerLabel, resource, weddingPartyFirst, type ResourceKey } from "@/lib/client/resources";
+import { recordMatches } from "@/lib/client/list-search";
 import { sortItems } from "@/lib/client/sort";
 import { pageOf } from "@/lib/client/pages";
 import { recordInRon, usesEur } from "@/lib/client/item-money";
@@ -431,9 +432,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const activeFilters = activeFilterCount(listFilters, filterState);
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = search.trim();
     const matching = listed.filter((record) => {
-      const matchesQuery = !query || JSON.stringify(record).toLowerCase().includes(query);
+      const matchesQuery = !query || recordMatches(record, resource(resourceKey), query);
       const matchesCategory = !category || !config.filter || record[config.filter] === category;
       return matchesQuery && matchesCategory;
     });

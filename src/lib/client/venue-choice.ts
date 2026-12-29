@@ -9,19 +9,11 @@ import { buildExpenseReport, paidShown, VENUE_ORDER, venueType, type PlannerData
 /** The venue picked for each type on the Event page; null while there is none. */
 export type PickedVenues = Record<VenueType, number | null>;
 
-interface CeremonySlot {
-  venue_id: number | null;
-  date: string | null;
-  time: string | null;
-}
-
-/** The part of `/api/v1/event` that says which venues were picked, and what goes back with them. */
+/** The part of `/api/v1/event` that says which venues were picked. */
 export interface EventVenues {
-  event_date: string | null;
-  event_time: string | null;
   venue_id: number | null;
-  church: CeremonySlot;
-  city_hall: CeremonySlot;
+  church: { venue_id: number | null };
+  city_hall: { venue_id: number | null };
 }
 
 export const pickedVenues = (event: EventVenues): PickedVenues => ({
@@ -84,20 +76,5 @@ const EVENT_FIELD: Record<VenueType, string> = { restaurant: "venue_id", church:
 
 /** Picks the venue of a type, as the Event page does (null: none). The dates and the other venues stay as they are. */
 export async function pickVenue(type: VenueType, id: number | null): Promise<void> {
-  const { event_date, event_time, venue_id, church, city_hall } = await api<EventVenues>("/api/v1/event");
-  await api("/api/v1/event", {
-    method: "PUT",
-    body: {
-      event_date,
-      event_time,
-      venue_id,
-      church_date: church.date,
-      church_time: church.time,
-      church_venue_id: church.venue_id,
-      city_hall_date: city_hall.date,
-      city_hall_time: city_hall.time,
-      city_hall_venue_id: city_hall.venue_id,
-      [EVENT_FIELD[type]]: id,
-    },
-  });
+  await api("/api/v1/event", { method: "PATCH", body: { [EVENT_FIELD[type]]: id } });
 }

@@ -17,6 +17,8 @@ Under the card, centred on `paper`, a 13px `link` line opens the privacy notice 
 
 ## Long text page
 
+A page that can't be shown (an address nothing is at, or a page that failed) uses the same card without the switches and the logo: eyebrow ("PAGINA NU EXISTĂ", "CEVA NU A MERS"), title, one line that says what to do, and one primary button.
+
 The privacy notice is a page to read, so its card is wider (`.privacy-card`, 720px, on top of `.login-card`): the switches, the logo, eyebrow, title and one line of text as on the sign-in card, then sections with a 22px display title and 15px `text` at 1.6 line height, lists with 6px between items, `link` links underlined, and a `.login-note` with the date of the last change.
 
 ## Exchange rate

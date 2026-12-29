@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
 import { hasSeatedGuests } from "@/lib/client/downloads";
+import { matchesSearch } from "@/lib/client/guest-search";
 import { choiceLabel, resource } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
 import { buildParties, menuCounts, seatsFor, tableTitle, type Party } from "@/lib/client/seating";
@@ -128,8 +129,8 @@ export function Seating() {
   }, [reloadCount, showToast]);
 
   const parties = useMemo(() => buildParties(guests), [guests]);
-  const query = search.trim().toLowerCase();
-  const matches = (party: Party) => !query || party.members.some((member) => member.name.toLowerCase().includes(query));
+  const query = search.trim();
+  const matches = (party: Party) => party.members.some((member) => matchesSearch(member.name, query));
   const matchesRsvp = (party: Party) =>
     rsvpFilter === "all" || party.members.some((member) => member.rsvp_status === rsvpFilter);
   const unseatedAll = parties.filter((party) => party.tableId == null && !party.declined);
@@ -437,7 +438,7 @@ export function Seating() {
                     const free = freeSeats(table);
                     return (
                       <option key={table.id} value={table.id} disabled={free < selected.seats}>
-                        {tableTitle(table)} · {free > 0 ? t("{n} free", { n: free }) : t("full")}
+                        {tableTitle(table)} · {free > 0 ? tn(free, "{n} free seat", "{n} free seats") : t("full")}
                       </option>
                     );
                   })}

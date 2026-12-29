@@ -43,6 +43,15 @@ test("the old tables page leads to tables & seating", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Tables & seating"));
 });
 
+test("an address nothing is at says so in Romanian and leads home", async ({ page }) => {
+  const response = await page.goto("/dashboard/nothing-here");
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("This page doesn't exist"));
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
+  await expectNoHorizontalScroll(page);
+  await expect(page.getByRole("link", { name: ro("To the home page") })).toHaveAttribute("href", "/");
+});
+
 /** On a phone the navigation sits behind the menu button. */
 async function openMenu(page: Page) {
   // In either language: the test switches it.

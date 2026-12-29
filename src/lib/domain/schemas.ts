@@ -578,6 +578,13 @@ export const eventDetailsSchema = z.strictObject({
 });
 export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
 
+const pickedVenue = z.number().int().positive().nullable().optional();
+/** Only the venues, each on its own: what is left out stays as it is. */
+export const eventVenuesSchema = z
+  .strictObject({ venue_id: pickedVenue, church_venue_id: pickedVenue, city_hall_venue_id: pickedVenue })
+  .refine((picked) => Object.values(picked).some((id) => id !== undefined), "Nothing to change");
+export type EventVenuesInput = z.infer<typeof eventVenuesSchema>;
+
 export const paletteSchema = z.strictObject({ palette: z.enum(PALETTES) });
 
 export const lookSchema = z.strictObject({ look: z.enum(LOOKS) });
