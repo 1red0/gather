@@ -6,6 +6,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
+import { aGuest } from "./records";
 
 let routes: Record<string, Routes>;
 
@@ -368,8 +369,8 @@ describe("guests who answered apart from their pair", () => {
 
   it("count as having an RSVP link in the guest list filter", async () => {
     const { rsvpLinkState } = await import("@/lib/client/filters");
-    const separated = { id: 2, partner_id: null, rsvp_token: null, rsvp_group_id: 1, rsvp_responded_at: null };
-    const theirPlusOne = { id: 3, partner_id: null, rsvp_token: null, rsvp_group_id: null, rsvp_responded_at: null };
+    const separated = aGuest({ id: 2, rsvp_group_id: 1 });
+    const theirPlusOne = aGuest({ id: 3 });
     const records = [{ ...separated, partner_id: 3 }, theirPlusOne];
     expect(rsvpLinkState(separated, [separated])).toBe("sent");
     expect(rsvpLinkState(theirPlusOne, records)).toBe("sent");

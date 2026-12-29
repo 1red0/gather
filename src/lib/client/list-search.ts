@@ -1,3 +1,4 @@
+import type { ShownGuest, Venue } from "@/lib/domain/records";
 import { t } from "@/lib/i18n";
 
 import type { ApiRecord } from "./api";
@@ -16,15 +17,10 @@ function shownValue(field: FieldConfig, value: unknown): string {
 
 /** What a record has besides its own fields: who a guest comes with and their table, a venue's fees, notes on payments. */
 function extraText(record: ApiRecord): string[] {
-  const fees: Array<{ name: string }> = Array.isArray(record.fees) ? record.fees : [];
-  const payments: Array<{ note: string | null }> = Array.isArray(record.payments) ? record.payments : [];
-  const table = record.table_id == null ? "" : t("Table {id}", { id: record.table_number ?? record.table_id });
-  return [
-    record.partner_label ?? "",
-    table,
-    ...fees.map((fee) => fee.name),
-    ...payments.map((payment) => payment.note ?? ""),
-  ];
+  const { fees = [], payments = [] } = record as Partial<Venue>;
+  const { partner_label, table_id, table_number } = record as Partial<ShownGuest>;
+  const table = table_id == null ? "" : t("Table {id}", { id: table_number ?? table_id });
+  return [partner_label ?? "", table, ...fees.map((fee) => fee.name), ...payments.map((payment) => payment.note ?? "")];
 }
 
 /** Whether a list's record has what was typed in the search box, among the words people see and not in the stored codes. */

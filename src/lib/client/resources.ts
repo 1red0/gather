@@ -1,3 +1,4 @@
+import type { Guest } from "@/lib/domain/records";
 import { PAID_TABLES, type PaidTable } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
 
@@ -768,21 +769,18 @@ export function choiceLabel(name: keyof typeof enumChoices, value: unknown): str
 export const DEFAULT_TABLE_CAPACITY: Record<string, number> = { guests: 10, parents: 4, wedding_party: 4 };
 
 /** The guest linked to this one, in either direction. */
-export function findPartner(guest: ApiRecordLike, guests: ApiRecordLike[]): ApiRecordLike | undefined {
+export function findPartner(guest: Guest, guests: Guest[]): Guest | undefined {
   if (guest.partner_id != null) return guests.find((other) => other.id === guest.partner_id);
   return guests.find((other) => other.partner_id === guest.id);
 }
 
 /** "Comes with X" on both guests of a pair, or for the couple "Partner of X". */
-export function partnerLabel(guest: ApiRecordLike, guests: ApiRecordLike[]): string | null {
+export function partnerLabel(guest: Guest, guests: Guest[]): string | null {
   const partner = findPartner(guest, guests);
   if (!partner) return null;
-  const name = String(partner.name);
+  const name = partner.name;
   return isCouple(guest.guest_type) ? t("Partner of {name}", { name }) : t("Comes with {name}", { name });
 }
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type ApiRecordLike = Record<string, any> & { id: number };
 
 export function isCouple(type: unknown): boolean {
   return type === "bride" || type === "groom";
@@ -795,7 +793,7 @@ export function isSpecialGuest(type: unknown): boolean {
 const WEDDING_PARTY = ["bride", "groom", "godparent"];
 
 /** The bride, the groom and the godparents first, then everyone else in the order they were. */
-export function weddingPartyFirst<T extends ApiRecordLike>(guests: readonly T[]): T[] {
+export function weddingPartyFirst<T extends Pick<Guest, "guest_type">>(guests: readonly T[]): T[] {
   const rank = (guest: T) =>
     isSpecialGuest(guest.guest_type) ? WEDDING_PARTY.indexOf(guest.guest_type) : WEDDING_PARTY.length;
   return [...guests].sort((a, b) => rank(a) - rank(b));

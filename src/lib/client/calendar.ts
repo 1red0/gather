@@ -1,9 +1,10 @@
+import type { PaidRecord, PlannerData } from "@/lib/domain/records";
 import { answerChangeDeadline } from "@/lib/domain/dates";
 import type { Currency } from "@/lib/domain/currency";
 import { t } from "@/lib/i18n";
 
-import type { PaymentReport, PlannerData } from "./expenses";
-import { recordInRon, type PaymentRecord } from "./item-money";
+import type { PaymentReport } from "./expenses";
+import { recordInRon } from "./item-money";
 import type { ResourceKey } from "./resources";
 
 /** What the calendar shows, each of which can be hidden. */
@@ -97,16 +98,17 @@ function paymentItems(data: PlannerData, report: PaymentReport, { currency, rate
         record,
       });
     }
-    const source = data[resource].find(({ id }) => id === line.id);
-    for (const [index, payment] of ((source?.payments ?? []) as PaymentRecord[]).entries()) {
+    const source = (data[resource] as PaidRecord[]).find(({ id }) => id === line.id);
+    if (!source) return items;
+    for (const payment of source.payments) {
       // Worked out like the budget's "paid", so the two never differ.
-      const { paid_shown } = recordInRon({ ...source!, payments: [payment] }, rate, currency);
+      const { paid_shown } = recordInRon({ ...source, payments: [payment] }, rate, currency);
       items.push({
-        key: `paid-${key}-${payment.id ?? index}`,
+        key: `paid-${key}-${payment.id}`,
         kind: "paid",
         date: payment.paid_on,
         title: line.item,
-        detail: format(Number(paid_shown)),
+        detail: format(paid_shown),
         record,
       });
     }
@@ -122,15 +124,15 @@ export function calendarItems(
   money: Money,
 ): CalendarItem[] {
   const tasks = data.tasks
-    .filter((task) => task.due_date)
+    .flatMap((task) => (task.due_date === null ? [] : [{ ...task, due_date: task.due_date }]))
     .map((task): CalendarItem => ({
       key: `task-${task.id}`,
       kind: "task",
       date: task.due_date,
-      title: String(task.title),
+      title: task.title,
       detail: null,
       record: { resource: "tasks", id: task.id },
-      done: Boolean(task.done),
+      done: task.done,
     }));
   // Sorting keeps the order of items on the same day.
   return [...weddingItems(event), ...tasks, ...paymentItems(data, report, money)].sort(

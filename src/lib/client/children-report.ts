@@ -3,7 +3,7 @@
  * what each child eats and where they sit. Shared by the dashboard and the
  * children report (PDF).
  */
-import type { ApiRecord } from "@/lib/client/api";
+import type { Guest } from "@/lib/domain/records";
 import { answerFor, buildParties, childMenusOf, childrenOf, type ChildMenu } from "@/lib/client/seating";
 
 /** "ceremony": not at the party, but at a ceremony (no menus needed). */
@@ -12,7 +12,7 @@ export type RsvpStatus = "yes" | "ceremony" | "no" | "pending";
 export interface ChildrenFamily {
   key: number;
   /** The guest the children are recorded on, then their partner. */
-  parents: ApiRecord[];
+  parents: Guest[];
   /** The invitation's answer: the guest holding the children's. */
   status: RsvpStatus;
   tableId: number | null;
@@ -37,14 +37,14 @@ export interface ChildrenReport {
 
 const STATUS_ORDER: Record<RsvpStatus, number> = { yes: 0, ceremony: 1, pending: 2, no: 3 };
 
-export const statusOf = (guest: ApiRecord): RsvpStatus => {
+export const statusOf = (guest: Guest): RsvpStatus => {
   if (guest.rsvp_status === "yes") return "yes";
   if (answerFor(guest, "church") === "yes" || answerFor(guest, "city_hall") === "yes") return "ceremony";
   return guest.rsvp_status === "no" ? "no" : "pending";
 };
 
 /** Every invitation with children: coming first, then awaiting a reply, then not coming; by name within each. */
-export function buildChildrenReport(guests: ApiRecord[]): ChildrenReport {
+export function buildChildrenReport(guests: Guest[]): ChildrenReport {
   const families: ChildrenFamily[] = [];
   for (const party of buildParties(guests)) {
     // Children are recorded on one guest of the pair; that guest's answer counts.
@@ -61,9 +61,7 @@ export function buildChildrenReport(guests: ApiRecord[]): ChildrenReport {
     });
   }
   families.sort(
-    (a, b) =>
-      STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
-      String(a.parents[0].name).localeCompare(String(b.parents[0].name)),
+    (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.parents[0].name.localeCompare(b.parents[0].name),
   );
 
   const sum = (status: RsvpStatus) =>
@@ -85,4 +83,4 @@ export function buildChildrenReport(guests: ApiRecord[]): ChildrenReport {
 }
 
 /** Parents' names, "Ana Pop & Dan Pop". */
-export const parentNames = (family: ChildrenFamily) => family.parents.map((parent) => String(parent.name)).join(" & ");
+export const parentNames = (family: ChildrenFamily) => family.parents.map((parent) => parent.name).join(" & ");

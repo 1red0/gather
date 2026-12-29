@@ -1,3 +1,4 @@
+import type { PlannerData } from "@/lib/domain/records";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -11,10 +12,12 @@ import {
   type CalendarItem,
   type WeddingDates,
 } from "@/lib/client/calendar";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
 import { dataInRon } from "@/lib/client/item-money";
 import { setCurrentLang } from "@/lib/i18n";
 import type { Currency } from "@/lib/domain/currency";
+
+import { anAttire, aTask, aVenue } from "./records";
 
 const NOTHING = { date: null, time: null, location_name: null };
 const NO_WEDDING: WeddingDates = {
@@ -73,15 +76,13 @@ describe("what is on the calendar", () => {
 
   it("leaves out ceremonies nothing is known about, and everything without a date", () => {
     expect(
-      items({ tasks: [{ id: 1, title: "Cândva", due_date: null, done: false }] }, { event_date: "2027-06-12" }).map(
-        ({ moment }) => moment,
-      ),
+      items({ tasks: [aTask({ title: "Cândva" })] }, { event_date: "2027-06-12" }).map(({ moment }) => moment),
     ).toEqual(["deadline", "restaurant"]);
     expect(items({})).toEqual([]);
   });
 
   it("has what is left to pay until it is paid, and each payment on its own day", () => {
-    const suit = {
+    const suit = anAttire({
       id: 7,
       attire_type: "groom",
       attire_category: "suit",
@@ -89,8 +90,8 @@ describe("what is on the calendar", () => {
       price: 1000,
       currency: "RON",
       due_date: "2027-03-01",
-      payments: [{ id: 1, paid_on: "2027-01-05", amount: 100, currency: "EUR", rate: 4 }],
-    };
+      payments: [{ id: 1, paid_on: "2027-01-05", amount: 100, currency: "EUR", rate: 4, note: null }],
+    });
     const shown = (list: CalendarItem[]) => list.map(({ kind, date, detail }) => [kind, date, detail]);
     expect(shown(items({ attires: [suit] }))).toEqual([
       ["paid", "2027-01-05", "400 RON"],
@@ -102,15 +103,15 @@ describe("what is on the calendar", () => {
   });
 
   it("asks no more money for a venue that isn't the one picked, and keeps what it was paid", () => {
-    const church = {
+    const church = aVenue({
       id: 3,
       name: "Biserica",
       venue_type: "church",
       currency: "RON",
       due_date: "2027-03-01",
       fees: [{ name: "Cununia", amount: 500 }],
-      payments: [{ id: 1, paid_on: "2027-01-05", amount: 100, currency: "RON", rate: null }],
-    };
+      payments: [{ id: 1, paid_on: "2027-01-05", amount: 100, currency: "RON", rate: null, note: null }],
+    });
     const kinds = (is_option: boolean) => items({ venues: [{ ...church, is_option }] }).map(({ kind }) => kind);
     expect([kinds(false), kinds(true)]).toEqual([["paid", "due"], ["paid"]]);
   });
@@ -118,8 +119,8 @@ describe("what is on the calendar", () => {
   it("is late only when still to be done or paid, and only due dates can be moved", () => {
     const [done, open] = items({
       tasks: [
-        { id: 1, title: "A", due_date: "2027-01-01", done: true },
-        { id: 2, title: "B", due_date: "2027-01-01", done: false },
+        aTask({ id: 1, title: "A", due_date: "2027-01-01", done: true }),
+        aTask({ id: 2, title: "B", due_date: "2027-01-01", done: false }),
       ],
     });
     expect([done, open].map((item) => isLate(item, "2027-01-02"))).toEqual([false, true]);
@@ -150,7 +151,7 @@ describe("months", () => {
   });
 
   it("without anything lead to the next day that has something, or else the last", () => {
-    const tasks = ["2027-01-10", "2027-03-05"].map((due_date, id) => ({ id, title: "A", due_date, done: false }));
+    const tasks = ["2027-01-10", "2027-03-05"].map((due_date, id) => aTask({ id, title: "A", due_date }));
     expect([
       nearestDay(items({ tasks }), "2027-02"),
       nearestDay(items({ tasks }), "2027-06"),

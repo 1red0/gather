@@ -9,11 +9,11 @@ import path from "node:path";
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
 import { loadPdfArt } from "@/lib/client/pdf-art";
 import { PDF_PIECES, type PdfArt } from "@/lib/client/pdf-look";
 import { buildSeatingPdf } from "@/lib/client/seating-pdf";
 import { LOOKS, type Lettering, type Look } from "@/lib/domain/enums";
+import { aGuest, aTable } from "./records";
 
 const fontFile = (name: string) => fs.readFileSync(path.resolve(import.meta.dirname, "../public/fonts", name));
 const fonts = { regular: fontFile("DejaVuSans.ttf"), bold: fontFile("DejaVuSans-Bold.ttf") };
@@ -30,17 +30,16 @@ const art = (look: Look, lettering: Lettering = "simple"): PdfArt => ({
   script: lettering === "script" ? fontFile("PinyonScript.ttf") : undefined,
 });
 
-const record = (fields: Record<string, unknown>) => fields as ApiRecord;
 /** Three tables of ten, one guest in three with two children who eat differently. */
 const input = {
-  tables: [1, 2, 3].map((id) => record({ id, name: null, table_type: "guests", capacity: 14 })),
+  tables: [1, 2, 3].map((id) => aTable({ id, name: null, table_type: "guests", capacity: 14 })),
   guests: Array.from({ length: 30 }, (_, index) =>
-    record({
+    aGuest({
       id: index + 1,
       name: `Invitat ${index + 1}`,
       rsvp_status: "yes",
       menu_type: "standard",
-      guest_type: "guest",
+      guest_type: "friend",
       table_id: 1 + (index % 3),
       partner_id: null,
       children_count: index % 9 ? 0 : 2,

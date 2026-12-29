@@ -3,8 +3,10 @@
  * one picked on the Event page, or, before one is picked, the first added. The
  * others of that type are options, to compare with it.
  */
-import { api, type ApiRecord } from "./api";
-import { buildExpenseReport, paidShown, VENUE_ORDER, venueType, type PlannerData, type VenueType } from "./expenses";
+import type { PlannerData, VenueChoice } from "@/lib/domain/records";
+
+import { api } from "./api";
+import { buildExpenseReport, paidShown, VENUE_ORDER, venueType, type VenueType } from "./expenses";
 
 /** The venue picked for each type on the Event page; null while there is none. */
 export type PickedVenues = Record<VenueType, number | null>;
@@ -22,11 +24,11 @@ export const pickedVenues = (event: EventVenues): PickedVenues => ({
   city_hall: event.city_hall.venue_id,
 });
 
-const ofType = (venues: ApiRecord[], type: VenueType) =>
+const ofType = <T extends VenueChoice>(venues: T[], type: VenueType): T[] =>
   venues.filter((venue) => venueType(venue) === type).sort((left, right) => left.id - right.id);
 
 /** The venues, with `is_option` on those that don't count. */
-export function markOptions(venues: ApiRecord[], picked: PickedVenues): ApiRecord[] {
+export function markOptions(venues: VenueChoice[], picked: PickedVenues): VenueChoice[] {
   const counted = new Set(
     VENUE_ORDER.map((type) => {
       const all = ofType(venues, type);
@@ -37,7 +39,7 @@ export function markOptions(venues: ApiRecord[], picked: PickedVenues): ApiRecor
 }
 
 export interface VenueOption {
-  venue: ApiRecord;
+  venue: VenueChoice;
   /** True for the one in the budget's total. */
   counted: boolean;
   /** What it would cost if picked; null when it isn't priced yet. */

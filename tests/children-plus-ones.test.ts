@@ -6,6 +6,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { call as callRoute, cookieJar, signIn, type Routes } from "./helpers";
+import { aGuest } from "./records";
 
 let routes: Record<string, Routes>;
 
@@ -431,16 +432,7 @@ describe("client totals", () => {
     const { buildExpenseReport } = await import("@/lib/client/expenses");
     const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
     setCurrentLang("en");
-    const guest = (fields: Record<string, unknown>) =>
-      ({
-        guest_type: "friend",
-        rsvp_status: "yes",
-        menu_type: "standard",
-        partner_id: null,
-        table_id: null,
-        children_count: 0,
-        ...fields,
-      }) as unknown as Rec;
+    const guest = (fields: Parameters<typeof aGuest>[0]) => aGuest({ rsvp_status: "yes", ...fields });
     const ana = guest({ id: 1, name: "Ana", children_count: 2 });
     const dan = guest({ id: 2, name: "Dan", partner_id: 3 });
     const ioana = guest({ id: 3, name: "Ioana", menu_type: "vegetarian" });

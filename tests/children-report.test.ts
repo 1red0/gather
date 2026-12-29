@@ -8,7 +8,7 @@ import path from "node:path";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
+import type { ShownGuest } from "@/lib/domain/records";
 import { buildChildrenPdf } from "@/lib/client/children-pdf";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
 import { buildExpenseReport, buildGiftSummary } from "@/lib/client/expenses";
@@ -16,6 +16,7 @@ import { countPeople, describePeople } from "@/lib/client/seating";
 import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
+import { aGuest, aTable } from "./records";
 
 const fontDir = path.resolve(import.meta.dirname, "../public/fonts");
 const fonts = {
@@ -23,19 +24,8 @@ const fonts = {
   bold: fs.readFileSync(path.join(fontDir, "DejaVuSans-Bold.ttf")),
 };
 
-const guest = (id: number, name: string, fields: Record<string, unknown> = {}) =>
-  ({
-    id,
-    name,
-    guest_type: "friend",
-    rsvp_status: "yes",
-    menu_type: "standard",
-    partner_id: null,
-    table_id: null,
-    children_count: 0,
-    children_menus: [],
-    ...fields,
-  }) as unknown as ApiRecord;
+const guest = (id: number, name: string, fields: Partial<ShownGuest> = {}) =>
+  aGuest({ id, name, rsvp_status: "yes", ...fields });
 
 function family() {
   return [
@@ -128,7 +118,7 @@ describe("children report", () => {
 
   it("is a PDF with the totals and every family, in Romanian", async () => {
     setCurrentLang("ro");
-    const tables = [{ id: 3, name: "Trandafiri", table_type: "guests", capacity: 10 }] as unknown as ApiRecord[];
+    const tables = [aTable({ id: 3, name: "Trandafiri" })];
     const bytes = await buildChildrenPdf(
       { guests: family(), tables, eventLine: null, generatedOn: "2026-12-17" },
       fonts,

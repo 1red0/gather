@@ -5,6 +5,8 @@
  */
 import type { Lang } from "@/lib/i18n";
 
+import type { Guest, SeatingTable } from "@/lib/domain/records";
+
 import type { ApiRecord } from "./api";
 
 export const DEMO_RATE = 5.2;
@@ -38,7 +40,13 @@ export type DemoTable =
   | "event_details"
   | "room_plan"
   | "room_features";
-export type DemoRows = Record<DemoTable, ApiRecord[]>;
+/** Rows the demo changes by the name of their fields, as the server does. */
+export type DemoGuest = Guest & ApiRecord;
+export type DemoSeatingTable = SeatingTable & ApiRecord;
+export type DemoRows = Record<Exclude<DemoTable, "guests" | "tables">, ApiRecord[]> & {
+  guests: DemoGuest[];
+  tables: DemoSeatingTable[];
+};
 
 const PAID = {
   currency: "RON",
@@ -154,9 +162,9 @@ interface Extra {
 export function demoWedding(lang: Lang): DemoRows {
   const say = (ro: string, en: string) => (lang === "ro" ? ro : en);
   const rows = Object.fromEntries(Object.keys(BLANK).map((table) => [table, []])) as unknown as DemoRows;
-  const add = (table: DemoTable, values: Record<string, unknown>): ApiRecord => {
-    const row = { id: rows[table].length + 1, ...structuredClone(BLANK[table]), ...values };
-    rows[table].push(row);
+  const add = <Name extends DemoTable>(table: Name, values: Record<string, unknown>): DemoRows[Name][number] => {
+    const row = { id: rows[table].length + 1, ...structuredClone(BLANK[table]), ...values } as DemoRows[Name][number];
+    (rows[table] as ApiRecord[]).push(row);
     return row;
   };
   let payments = 0;

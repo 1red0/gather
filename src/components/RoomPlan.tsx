@@ -1,5 +1,6 @@
 "use client";
 
+import type { Guest, SeatingTable } from "@/lib/domain/records";
 import {
   useCallback,
   useEffect,
@@ -17,7 +18,7 @@ import {
   type SetStateAction,
 } from "react";
 
-import { api, type ApiRecord } from "@/lib/client/api";
+import { api } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import {
   FEATURE_KINDS,
@@ -95,16 +96,16 @@ interface KeyMove {
 }
 
 interface RoomPlanProps {
-  tables: ApiRecord[];
-  guests: ApiRecord[];
+  tables: SeatingTable[];
+  guests: Guest[];
   parties: Party[];
   canEdit: boolean;
   selectedParty: Party | null;
   busy: boolean;
   reloadKey: number;
   onSeat: (holderId: number, tableId: number) => void;
-  setTables: Dispatch<SetStateAction<ApiRecord[] | null>>;
-  onEditTable: (table: ApiRecord) => void;
+  setTables: Dispatch<SetStateAction<SeatingTable[] | null>>;
+  onEditTable: (table: SeatingTable) => void;
   onReload: () => void;
 }
 
@@ -283,7 +284,7 @@ function RoomPlanView({
   const selectedFeature =
     selection?.type === "feature" ? (data.features.find((feature) => feature.id === selection.id) ?? null) : null;
   const seatsTaken = (tableId: number) => seatsFor(guests.filter((guest) => guest.table_id === tableId));
-  const freeSeats = (table: ApiRecord) => Number(table.capacity) - seatsTaken(table.id);
+  const freeSeats = (table: SeatingTable) => table.capacity - seatsTaken(table.id);
 
   /**
    * Saves table spots, shown at once. Tables not placed yet are saved where
@@ -299,7 +300,7 @@ function RoomPlanView({
     const body = [...changes, ...loose];
     const touched = new Map(body.map((change) => [change.id, change]));
     const previous = new Map(tables.filter((table) => touched.has(table.id)).map((table) => [table.id, table]));
-    const patch = (table: ApiRecord, change: TableChange): ApiRecord => ({
+    const patch = (table: SeatingTable, change: TableChange): SeatingTable => ({
       ...table,
       plan_x: change.x,
       plan_y: change.y,
@@ -312,7 +313,7 @@ function RoomPlanView({
     );
     const saveRoom = data.saved ? undefined : { width: room.width, length: room.length };
     try {
-      const result = await api<{ tables: ApiRecord[]; change_id: number | null }>("/api/v1/room/tables", {
+      const result = await api<{ tables: SeatingTable[]; change_id: number | null }>("/api/v1/room/tables", {
         method: "PUT",
         body: { tables: body, ...(saveRoom ? { room: saveRoom } : {}) },
       });
@@ -604,7 +605,7 @@ function RoomPlanView({
   };
 
   // Guests dragged from the list onto a table in the plan.
-  const tableDropProps = (table: ApiRecord) =>
+  const tableDropProps = (table: SeatingTable) =>
     canEdit
       ? {
           onDragOver: (event: DragEvent) => {
@@ -621,18 +622,18 @@ function RoomPlanView({
         }
       : {};
 
-  const turnTable = (table: ApiRecord, by: number) => {
+  const turnTable = (table: SeatingTable, by: number) => {
     const at = positions.get(table.id);
     if (!at) return;
-    const rotation = (((Number(table.plan_rotation ?? 0) + by) % 360) + 360) % 360;
-    const fitted = clampToRoom(at, tableHalfExtent(table as unknown as PlanTable, rotation), room);
+    const rotation = ((((table.plan_rotation ?? 0) + by) % 360) + 360) % 360;
+    const fitted = clampToRoom(at, tableHalfExtent(table, rotation), room);
     void saveTables(
       [{ id: table.id, x: fitted.x, y: fitted.y, rotation }],
       t("{table} turned.", { table: tableTitle(table) }),
     );
   };
 
-  const reshapeTable = (table: ApiRecord, shape: TableShape) => {
+  const reshapeTable = (table: SeatingTable, shape: TableShape) => {
     const at = positions.get(table.id);
     if (!at) return;
     const fitted = clampToRoom(at, tableHalfExtent({ ...(table as unknown as PlanTable), plan_shape: shape }), room);
@@ -890,17 +891,17 @@ function RoomPlanView({
               const plan = table as unknown as PlanTable;
               const at = positions.get(table.id);
               if (!at) return null;
-              const rotation = Number(table.plan_rotation ?? 0);
+              const rotation = table.plan_rotation ?? 0;
               const { shape, width, depth } = tableSize(plan);
               const taken = seatsTaken(table.id);
-              const capacity = Number(table.capacity);
+              const capacity = table.capacity;
               const selected = selection?.type === "table" && selection.id === table.id;
               const placed = layout.get(table.id)?.placed ?? false;
               const fits =
                 selectedParty && selectedParty.tableId !== table.id && freeSeats(table) >= selectedParty.seats;
               const classes = [
                 "room-table",
-                `type-${String(table.table_type)}`,
+                `type-${table.table_type}`,
                 selected && "is-selected",
                 !placed && "is-unplaced",
                 clashes.has(table.id) && "is-clash",
@@ -1129,7 +1130,7 @@ function TablePanel({
 }: {
   left: boolean;
   panelRef: RefObject<HTMLElement | null>;
-  table: ApiRecord;
+  table: SeatingTable;
   parties: Party[];
   taken: number;
   canEdit: boolean;
@@ -1141,8 +1142,8 @@ function TablePanel({
   onEdit: () => void;
   onClose: () => void;
 }) {
-  const capacity = Number(table.capacity);
-  const shape = tableShape(table as unknown as PlanTable);
+  const capacity = table.capacity;
+  const shape = tableShape(table);
   const free = capacity - taken;
   const canPlace = canEdit && selectedParty && selectedParty.tableId !== table.id;
   return (

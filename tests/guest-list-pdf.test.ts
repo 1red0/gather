@@ -9,24 +9,17 @@ import path from "node:path";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
+import type { ShownGuest } from "@/lib/domain/records";
 import { buildGuestList, buildGuestListPdf } from "@/lib/client/guest-list-pdf";
 import { setCurrentLang } from "@/lib/i18n";
+
+import { aGuest } from "./records";
 
 const font = (name: string) => fs.readFileSync(path.resolve(import.meta.dirname, "../public/fonts", name));
 const fonts = { regular: font("DejaVuSans.ttf"), bold: font("DejaVuSans-Bold.ttf") };
 
-const guest = (id: number, name: string, fields: Partial<ApiRecord> = {}): ApiRecord =>
-  ({
-    id,
-    name,
-    rsvp_status: "yes",
-    guest_type: "friend",
-    table_id: null,
-    partner_id: null,
-    children_count: 0,
-    ...fields,
-  }) as ApiRecord;
+const guest = (id: number, name: string, fields: Partial<ShownGuest> = {}) =>
+  aGuest({ id, name, rsvp_status: "yes", ...fields });
 
 const wedding = () => [
   guest(1, "Zoe Albu"),

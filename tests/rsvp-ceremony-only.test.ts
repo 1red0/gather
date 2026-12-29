@@ -5,10 +5,10 @@
  */
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
 import { placeHeadcounts } from "@/lib/client/seating";
 
 import { call as callRoute, cookieJar, signIn, type Routes } from "./helpers";
+import { aGuest } from "./records";
 
 let routes: Record<string, Routes>;
 
@@ -115,23 +115,12 @@ describe("coming to the ceremony only", () => {
 
 describe("head count per place", () => {
   it("counts guests and their children where they said yes", () => {
-    const guest = (fields: Record<string, unknown>) =>
-      ({
-        guest_type: "friend",
-        rsvp_status: "pending",
-        children_count: 0,
-        attends_church: false,
-        church_answer: null,
-        attends_city_hall: false,
-        city_hall_answer: null,
-        ...fields,
-      }) as unknown as ApiRecord;
     const counts = placeHeadcounts([
-      guest({ id: 1, rsvp_status: "no", attends_church: true, church_answer: "yes", children_count: 2 }),
-      guest({ id: 2, rsvp_status: "yes", attends_church: true, church_answer: "no", children_count: 1 }),
-      guest({ id: 3, rsvp_status: "yes" }),
-      guest({ id: 4, guest_type: "bride", rsvp_status: "yes", attends_church: true }),
-      guest({ id: 5, attends_church: true }),
+      aGuest({ id: 1, rsvp_status: "no", attends_church: true, church_answer: "yes", children_count: 2 }),
+      aGuest({ id: 2, rsvp_status: "yes", attends_church: true, church_answer: "no", children_count: 1 }),
+      aGuest({ id: 3, rsvp_status: "yes" }),
+      aGuest({ id: 4, guest_type: "bride", rsvp_status: "yes", attends_church: true }),
+      aGuest({ id: 5, attends_church: true }),
     ]);
     const simple = counts.map((count) => [
       count.place,
@@ -152,21 +141,8 @@ describe("head count per place", () => {
 describe("children report with ceremonies", () => {
   it("lists children who come to a ceremony only as coming, without menus", async () => {
     const { buildChildrenReport } = await import("@/lib/client/children-report");
-    const guest = (fields: Record<string, unknown>) =>
-      ({
-        guest_type: "friend",
-        rsvp_status: "pending",
-        partner_id: null,
-        children_count: 0,
-        children_menus: [],
-        attends_church: false,
-        church_answer: null,
-        attends_city_hall: false,
-        city_hall_answer: null,
-        ...fields,
-      }) as unknown as ApiRecord;
     const report = buildChildrenReport([
-      guest({
+      aGuest({
         id: 1,
         name: "Mara",
         rsvp_status: "no",
@@ -175,7 +151,7 @@ describe("children report with ceremonies", () => {
         children_count: 2,
         children_menus: ["child", "child"],
       }),
-      guest({ id: 2, name: "Radu", rsvp_status: "yes", children_count: 1, children_menus: ["vegetarian"] }),
+      aGuest({ id: 2, name: "Radu", rsvp_status: "yes", children_count: 1, children_menus: ["vegetarian"] }),
     ]);
     expect(report.families.map((family) => [family.parents[0].name, family.status])).toEqual([
       ["Radu", "yes"],

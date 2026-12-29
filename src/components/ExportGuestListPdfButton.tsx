@@ -1,8 +1,9 @@
 "use client";
 
+import type { Guest } from "@/lib/domain/records";
 import { useState } from "react";
 
-import { api, type ApiRecord } from "@/lib/client/api";
+import { api } from "@/lib/client/api";
 import { hasGuestsToList } from "@/lib/client/downloads";
 import { todayIso } from "@/lib/client/format";
 import { t } from "@/lib/i18n";
@@ -13,7 +14,7 @@ import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
 
 /** Downloads the whole guest list from A to Z, whatever the page is filtered or sorted by, as a PDF. */
-export function ExportGuestListPdfButton({ guests }: { guests: ApiRecord[] | null }) {
+export function ExportGuestListPdfButton({ guests }: { guests: Guest[] | null }) {
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
   const hasData = guests && hasGuestsToList(guests);

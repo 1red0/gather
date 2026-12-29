@@ -10,7 +10,7 @@ import * as eventRoute from "@/app/api/v1/event/route";
 import * as invitationRoute from "@/app/api/v1/invitation/route";
 import * as overviewRoute from "@/app/api/v1/overview/route";
 import * as roomRoute from "@/app/api/v1/room/route";
-import { answerWith, api as fetchApi, type ApiRecord } from "@/lib/client/api";
+import { answerWith, api as fetchApi } from "@/lib/client/api";
 import { demoApi } from "@/lib/client/demo";
 import { PRICE_NEEDED } from "@/lib/domain/price";
 import { LANGS, setCurrentLang, translator } from "@/lib/i18n";
@@ -19,9 +19,11 @@ import { translateSummary } from "@/lib/client/history-text";
 import { call, signIn, type Routes } from "./helpers";
 
 let api: ReturnType<typeof demoApi>;
-const get = async <T = ApiRecord[]>(path: string) => (await api(`/api/v1/${path}`, "GET", undefined)) as T;
+/** What the demo answers with, read as freely as a browser would. */
+type Row = Record<string, any>;
+const get = async <T = Row[]>(path: string) => (await api(`/api/v1/${path}`, "GET", undefined)) as T;
 const send = async (method: string, path: string, body?: unknown) =>
-  (await api(`/api/v1/${path}`, method, body)) as ApiRecord;
+  (await api(`/api/v1/${path}`, method, body)) as Row;
 const guest = async (name: string) => (await get("guests")).find((one) => one.name === name)!;
 
 beforeEach(() => {
@@ -70,7 +72,7 @@ describe("the demo's answers", () => {
     const [ro, en] = await Promise.all(
       LANGS.map(async (lang) => {
         setCurrentLang(lang);
-        return (await demoApi()("/api/v1/overview", "GET", undefined)) as Record<string, ApiRecord[]>;
+        return (await demoApi()("/api/v1/overview", "GET", undefined)) as Record<string, Row[]>;
       }),
     );
     for (const list of Object.keys(ro))
@@ -135,7 +137,7 @@ describe("changes in the demo", () => {
 
   it("belong to one visitor: another demo starts from the beginning", async () => {
     await send("DELETE", `guests/${(await guest("Cosmin Albu")).id}`);
-    const other = (await demoApi()("/api/v1/guests", "GET", undefined)) as ApiRecord[];
+    const other = (await demoApi()("/api/v1/guests", "GET", undefined)) as Row[];
     expect(other.some(({ name }) => name === "Cosmin Albu")).toBe(true);
   });
 
@@ -256,7 +258,7 @@ describe("changes in the demo", () => {
     const invited = (await send("PUT", "event/ceremony-guests", {
       ceremony: "church",
       guest_ids: [],
-    })) as unknown as ApiRecord[];
+    })) as unknown as Row[];
     expect(new Set(invited.map(({ guest_type }) => guest_type))).toEqual(new Set(["bride", "groom", "godparent"]));
   });
 
