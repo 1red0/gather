@@ -9,7 +9,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { tooManyChildren } from "@/shared/domain/enums";
 import { setCurrentLang, t, tn, tServer } from "@/shared/i18n";
-import { ro } from "@/shared/i18n/ro";
+import { ro, RO_FILES } from "@/shared/i18n/ro";
+import { history } from "@/shared/i18n/ro/history";
 import { translateSummary } from "@/features/history/model/history-text";
 
 const root = path.resolve(import.meta.dirname, "../..");
@@ -64,6 +65,19 @@ describe("translations", () => {
     expect(keys).toContain("Guest deleted.");
     const missing = [...keys].filter((key) => !(key in ro));
     expect(missing).toEqual([]);
+  });
+
+  it("has no text that nothing shows any more, and none twice", () => {
+    const code = [...sourceFiles("src")]
+      .filter((file) => !file.includes(path.join("i18n", "ro")))
+      .map((file) => fs.readFileSync(file, "utf8"))
+      .join("\n");
+    // Put together in the code: "Venue not found", zod's own message, and a database column's name in the history.
+    const composed = (key: string) => key.endsWith(" not found") || key === "Invalid email address" || key in history;
+    const shown = (key: string) => [JSON.stringify(key), `'${key}'`, `\`${key}\``].some((text) => code.includes(text));
+    expect(Object.keys(ro).filter((key) => !composed(key) && !shown(key))).toEqual([]);
+    const keys = Object.values(RO_FILES).flatMap(Object.keys);
+    expect(keys.filter((key, index) => keys.indexOf(key) !== index)).toEqual([]);
   });
 
   it("keeps the same placeholders in both languages", () => {

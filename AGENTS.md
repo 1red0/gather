@@ -28,7 +28,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - The API is described in `docs/openapi.json` (OpenAPI), which `pnpm api:definition` writes with `next-openapi-gen` from the comment above each handler in `src/app/api` (see "API comments" below). Never edit it by hand. The app doesn't serve it: opening it to the public is Andrei's decision.
 - The UI is client components in each feature's `ui` folder, fed by the API; the pieces they share are in `src/shared/ui`. Resource screens are driven by the config in `src/features/records/model/resources/`, one file per list (read it through `resource(key)` / `choices(name)`, which translate it).
 - A PDF is drawn by functions that take the document being written first (`Pdf`, `src/shared/pdf/pdf.ts`): blocks from `src/shared/pdf/blocks.ts` and `draw.ts`, and what only one PDF has in its feature's `pdf` folder.
+<<<<<<< HEAD
+- Interface text is translated (`src/shared/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/shared/i18n/ro/`, in the file of the feature that shows it (`common.ts` when several do); `tests/app/i18n.test.ts` fails on a missing one, and on one nothing shows any more. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
+=======
 - Interface text is translated (`src/shared/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/shared/i18n/ro.ts`; `tests/i18n.test.ts` fails on a missing one. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
+>>>>>>> origin/main
 - Monitoring (`src/server/monitoring.ts`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/shared/domain/route-pattern.ts` (`tests/server/monitoring.test.ts` checks it). What happens in browsers goes through `/api/monitoring` (`src/shared/monitoring/browser-reports.ts`); store nothing in the visitor's browser for it.
 
 ## Code style
@@ -156,7 +160,7 @@ Strict rules, for every task that adds, moves or changes a page, a public text o
 
 ## Privacy notice
 
-The page at `/privacy` (`src/features/privacy/ui/PrivacyNotice.tsx`, Romanian text in `src/shared/i18n/ro.ts`) tells people, as GDPR requires, what the app does with their data. It must always match what the app really does.
+The page at `/privacy` (`src/features/privacy/ui/PrivacyNotice.tsx`, Romanian text in `src/shared/i18n/ro/privacy.ts`) tells people, as GDPR requires, what the app does with their data. It must always match what the app really does.
 
 - In every task, check whether your change makes it wrong or incomplete. Review the whole notice when a change:
   - stores, shows, exports or shares something new about a person (guests, members, suppliers), or stops doing so;
