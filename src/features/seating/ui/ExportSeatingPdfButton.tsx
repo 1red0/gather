@@ -3,7 +3,7 @@
 import { api } from "@/shared/client/api";
 import { hasSeatingPlan } from "@/features/records/model/downloads";
 import { todayIso } from "@/shared/client/format";
-import type { RoomPlanData } from "../model/room-plan";
+import type { RoomPlanData } from "../model/room/types";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 
 import { PdfButton, pdfEventLine } from "@/shared/ui/PdfButton";
