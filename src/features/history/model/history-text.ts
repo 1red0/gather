@@ -5,7 +5,7 @@ import { t, tn } from "@/shared/i18n";
 
 import { formatIn } from "@/features/expenses/model/item-money";
 import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "@/shared/appearance/look-names";
-import { featureName } from "@/features/seating/model/room-plan";
+import { featureName } from "@/features/seating/model/room/features";
 
 /**
  * History summaries are stored in English by the server (see the services);

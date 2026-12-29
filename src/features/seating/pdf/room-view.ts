@@ -1,7 +1,8 @@
 /** From metres in the room to points on the page. */
 import type { RGB } from "pdf-lib";
 
-import { placePoint, type Point } from "../model/room-plan";
+import { placePoint } from "../model/room/geometry";
+import { type Point } from "../model/room/types";
 import type { Pdf } from "@/shared/pdf/pdf";
 
 /** The plan on its page: where the room's top left corner stands, and how many points a metre takes. */

@@ -1,7 +1,8 @@
 /** The dance floor, the bar and whatever else stands in the room, each with its name. */
 import { degrees } from "pdf-lib";
 
-import { featureName, isUnlabelled, type PlanFeature, type Point } from "../model/room-plan";
+import { featureName, isUnlabelled } from "../model/room/features";
+import { type PlanFeature, type Point } from "../model/room/types";
 import type { PaletteColor } from "@/shared/appearance/palette";
 import { COLORS, paletteColor } from "@/shared/pdf/colors";
 import { textCentered } from "@/shared/pdf/draw";

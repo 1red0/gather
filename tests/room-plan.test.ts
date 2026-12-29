@@ -6,21 +6,12 @@
  */
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import {
-  arrangeTables,
-  chairOffsets,
-  clampToRoom,
-  featuresOutside,
-  findClashes,
-  layoutTables,
-  roomFor,
-  suggestedRoom,
-  tableHalfExtent,
-  tableSize,
-  tablesOverlap,
-  type PlanFeature,
-  type PlanTable,
-} from "@/features/seating/model/room-plan";
+import { arrangeTables, layoutTables } from "@/features/seating/model/room/arrange";
+import { chairOffsets, tableHalfExtent, tableSize } from "@/features/seating/model/room/table-size";
+import { clampToRoom } from "@/features/seating/model/room/geometry";
+import { featuresOutside, findClashes, tablesOverlap } from "@/features/seating/model/room/overlaps";
+import { roomFor, suggestedRoom } from "@/features/seating/model/room/room-size";
+import { type PlanFeature, type PlanTable } from "@/features/seating/model/room/types";
 import { translateSummary } from "@/features/history/model/history-text";
 import { setCurrentLang } from "@/shared/i18n";
 
@@ -371,8 +362,8 @@ describe("room plan geometry", () => {
   it("finds tables that touch, stick out or stand on the dance floor", () => {
     const a = table(1, 10);
     const b = table(2, 10);
-    expect(tablesOverlap(a, { x: 5, y: 5 }, b, { x: 6, y: 5 })).toBe(true);
-    expect(tablesOverlap(a, { x: 5, y: 5 }, b, { x: 9, y: 5 })).toBe(false);
+    expect(tablesOverlap({ table: a, at: { x: 5, y: 5 } }, { table: b, at: { x: 6, y: 5 } })).toBe(true);
+    expect(tablesOverlap({ table: a, at: { x: 5, y: 5 } }, { table: b, at: { x: 9, y: 5 } })).toBe(false);
     const floor: PlanFeature = {
       id: 1,
       kind: "dance_floor",
