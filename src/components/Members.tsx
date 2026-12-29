@@ -22,6 +22,9 @@ import { useUndoToast } from "./useUndo";
 
 const byName = (a: Member, b: Member) => a.username.localeCompare(b.username);
 
+/** What is asked before it is done to a member. */
+type Question = "password" | "owner" | "remove";
+
 /** Everyone with an account and what they may do; each choice is saved at once. Only for admins. */
 export function Members() {
   const showToast = useToast();
@@ -37,7 +40,7 @@ export function Members() {
   const sayUndo = useUndoToast();
   const [adding, setAdding] = useState(false);
   const [inviting, setInviting] = useState(false);
-  const [asking, setAsking] = useState<{ about: "password" | "owner" | "remove"; member: Member } | null>(null);
+  const [asking, setAsking] = useState<{ about: Question; member: Member } | null>(null);
   const [made, setMade] = useState<MemberPassword | null>(null);
 
   const put = (saved: Member) =>
@@ -123,67 +126,18 @@ export function Members() {
         <Loading error={error} onRetry={reload} />
       ) : (
         <ul className="member-list list-frame">
-          {members.map((member) => {
-            const own = member.username === username;
-            return (
-              <li className="member" key={member.id} aria-label={member.username}>
-                <div className="member-name">
-                  <strong>{member.username}</strong>
-                  {own && <span className="tag">{t("You")}</span>}
-                  {member.owner && <span className="tag">{t("Owner")}</span>}
-                  <small>
-                    {member.last_login_at === null
-                      ? t("Never signed in")
-                      : t("Last signed in: {when}", { when: formatDateTime(member.last_login_at) })}
-                  </small>
-                  <PasswordNote expiresAt={member.temp_password_expires_at} />
-                </div>
-                <AccessFields
-                  role={member.role}
-                  receipts={member.receipts}
-                  roleLocked={member.owner || own}
-                  roleHint={
-                    member.owner
-                      ? t("The wedding's owner stays its admin")
-                      : t("Only another admin can change your role.")
-                  }
-                  disabled={busy}
-                  onChange={(change) => save(member, change)}
-                />
-                {!own && (
-                  <div className="member-actions">
-                    {isMaster && (
-                      <button
-                        className="action-button"
-                        type="button"
-                        onClick={() => setAsking({ about: "password", member })}
-                      >
-                        {t("Make a new password")}
-                      </button>
-                    )}
-                    {canHandOver && !member.owner && (
-                      <button
-                        className="action-button"
-                        type="button"
-                        onClick={() => setAsking({ about: "owner", member })}
-                      >
-                        {t("Hand over the wedding")}
-                      </button>
-                    )}
-                    {!member.owner && (
-                      <button
-                        className="action-button delete"
-                        type="button"
-                        onClick={() => setAsking({ about: "remove", member })}
-                      >
-                        {t("Remove from the wedding")}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </li>
-            );
-          })}
+          {members.map((member) => (
+            <MemberItem
+              key={member.id}
+              member={member}
+              own={member.username === username}
+              busy={busy}
+              canHandOver={canHandOver}
+              isMaster={isMaster}
+              onChange={(change) => save(member, change)}
+              onAsk={(about) => setAsking({ about, member })}
+            />
+          ))}
         </ul>
       )}
       <OpenInvites
@@ -245,5 +199,84 @@ export function Members() {
         <PasswordDialog username={made.member.username} password={made.password} onClose={() => setMade(null)} />
       )}
     </section>
+  );
+}
+
+/** One member: who they are, what they may do, and what else an admin can do about them. */
+function MemberItem({
+  member,
+  own,
+  busy,
+  canHandOver,
+  isMaster,
+  onChange,
+  onAsk,
+}: {
+  member: Member;
+  /** The person looking at the page. */
+  own: boolean;
+  busy: boolean;
+  canHandOver: boolean;
+  isMaster: boolean;
+  onChange: (change: MemberChange) => void;
+  onAsk: (about: Question) => void;
+}) {
+  return (
+    <li className="member" aria-label={member.username}>
+      <div className="member-name">
+        <strong>{member.username}</strong>
+        {own && <span className="tag">{t("You")}</span>}
+        {member.owner && <span className="tag">{t("Owner")}</span>}
+        <small>
+          {member.last_login_at === null
+            ? t("Never signed in")
+            : t("Last signed in: {when}", { when: formatDateTime(member.last_login_at) })}
+        </small>
+        <PasswordNote expiresAt={member.temp_password_expires_at} />
+      </div>
+      <AccessFields
+        role={member.role}
+        receipts={member.receipts}
+        roleLocked={member.owner || own}
+        roleHint={
+          member.owner ? t("The wedding's owner stays its admin") : t("Only another admin can change your role.")
+        }
+        disabled={busy}
+        onChange={onChange}
+      />
+      {!own && <MemberActions owner={member.owner} canHandOver={canHandOver} isMaster={isMaster} onAsk={onAsk} />}
+    </li>
+  );
+}
+
+function MemberActions({
+  owner,
+  canHandOver,
+  isMaster,
+  onAsk,
+}: {
+  owner: boolean;
+  canHandOver: boolean;
+  isMaster: boolean;
+  onAsk: (about: Question) => void;
+}) {
+  return (
+    <div className="member-actions">
+      {isMaster && (
+        <button className="action-button" type="button" onClick={() => onAsk("password")}>
+          {t("Make a new password")}
+        </button>
+      )}
+      {canHandOver && !owner && (
+        <button className="action-button" type="button" onClick={() => onAsk("owner")}>
+          {t("Hand over the wedding")}
+        </button>
+      )}
+      {!owner && (
+        <button className="action-button delete" type="button" onClick={() => onAsk("remove")}>
+          {t("Remove from the wedding")}
+        </button>
+      )}
+    </div>
   );
 }

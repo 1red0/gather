@@ -32,7 +32,7 @@ import { compareVenues } from "@/lib/client/venue-choice";
 import { findDeleteEntry } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
-import { loadList } from "@/lib/client/list-data";
+import { loadList, type ListData } from "@/lib/client/list-data";
 
 import { FilesBadge } from "./Attachments";
 import { Cell, NoteLine, PaymentCell, WebLink } from "./ListCells";
@@ -59,7 +59,7 @@ import { useToastAction } from "./useAction";
 import { useLoaded } from "./useLoaded";
 import { useUndoChange } from "./useUndo";
 
-const NO_RECORDS: ApiRecord[] = [];
+const NOT_YET: ListData = { records: [] };
 /** Guests shown at a time; the other lists are short and show everything. */
 const GUESTS_PER_PAGE = 25;
 /** Columns that render something meaningful even without a value. */
@@ -76,8 +76,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { files, reload: reloadFiles } = useAttachments(table !== null);
   const load = useCallback(() => loadList(resourceKey), [resourceKey]);
   const { data, setData, error, reload } = useLoaded(load, t("Could not load this list."));
-  const records = data?.records ?? NO_RECORDS;
-  const party = data?.party;
+  const { records, party } = data ?? NOT_YET;
   const confirmedGuests = useMemo(
     () => (party?.guests ?? []).filter((guest) => guest.rsvp_status === "yes").length,
     [party],

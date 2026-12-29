@@ -92,7 +92,7 @@ function PartyChip({
   );
 }
 
-const NO_GUESTS: Guest[] = [];
+const NOT_YET: { tables: SeatingTable[] | null; guests: Guest[] } = { tables: null, guests: [] };
 
 async function loadSeating() {
   const [tables, guests] = await Promise.all([listAll("tables"), listAll("guests")]);
@@ -103,8 +103,7 @@ export function Seating() {
   const showToast = useToast();
   const canEdit = useCanEdit();
   const { data, setData, error, reload, loads } = useLoaded(loadSeating, t("Could not load the seating plan."));
-  const tables = data?.tables ?? null;
-  const guests = data?.guests ?? NO_GUESTS;
+  const { tables, guests } = data ?? NOT_YET;
   const setTables = useCallback(
     (change: (tables: SeatingTable[]) => SeatingTable[]) =>
       setData((current) => current && { ...current, tables: change(current.tables) }),
