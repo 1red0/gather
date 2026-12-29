@@ -74,13 +74,14 @@ const OFFLINE_PAGE = ${JSON.stringify(OFFLINE_PAGE)};
 // A new release's worker takes over at once.
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
-  // Pages are asked for while the worker is still starting, so it slows nothing down.
-  if (self.registration.navigationPreload) event.waitUntil(self.registration.navigationPreload.enable());
+  // With preloading on, the browser asks twice for what this worker leaves to it, and Google's sign-in code works only
+  // once. Workers before this one turned it on, and a browser keeps that until it is turned off.
+  if (self.registration.navigationPreload) event.waitUntil(self.registration.navigationPreload.disable());
 });
 
-async function page(event) {
+async function page(request) {
   try {
-    return (await event.preloadResponse) || (await fetch(event.request));
+    return await fetch(request);
   } catch {
     return new Response(OFFLINE_PAGE, {
       status: 503,
@@ -93,6 +94,6 @@ self.addEventListener("fetch", (event) => {
   // Only whole pages. Never files and data from the API, nor guests' and invite links.
   if (event.request.mode !== "navigate" || event.request.method !== "GET") return;
   if (/^\\/(?:api|rsvp|invite)\\//.test(new URL(event.request.url).pathname)) return;
-  event.respondWith(page(event));
+  event.respondWith(page(event.request));
 });
 `;
