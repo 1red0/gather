@@ -684,23 +684,6 @@
       "count": 2
     }
   },
-  "src/features/settings/ui/Settings.tsx": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 4
-    },
-    "@typescript-eslint/no-deprecated": {
-      "count": 4
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/features/weddings/ui/InviteCard.tsx": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
