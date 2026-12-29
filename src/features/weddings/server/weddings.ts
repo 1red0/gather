@@ -1,17 +1,18 @@
 import type { Kysely } from "kysely";
 
-import { currentActor, runAs } from "@/server/audit";
+import { currentActor, runAs } from "@/server/actor";
 import { openInSession } from "@/server/auth/session";
 import type { DB } from "@/server/db";
 import { EVENT_TABLES, acrossEvents } from "@/server/db/event-scope";
 import type { Database } from "@/server/db/types";
-import type { WeddingInput } from "@/shared/domain/schemas";
+import type { WeddingInput } from "@/shared/domain/schemas/weddings";
 import type { OpenedWedding, Wedding } from "@/shared/domain/weddings";
 import { HttpError } from "@/shared/errors";
 import { getFileStore, hasFileStore } from "@/server/file-store";
 import { reportError } from "@/server/monitoring";
 
-import { getAppearance, writeEventDetails } from "@/features/event/server/event";
+import { getAppearance } from "@/features/event/server/appearance";
+import { writeEventDetails } from "@/features/event/server/event";
 import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import { everyCopy, weddingFolder } from "@/features/attachments/server/wedding-files";
 import { checkMayMake } from "./wedding-limit";
@@ -22,7 +23,7 @@ import { checkMayMake } from "./wedding-limit";
  * here checks the membership itself instead of relying on db/event-scope.ts.
  *
  * Whoever makes a wedding owns it (`events.created_by`) until they hand it over:
- * the owner is always one of its admins (services/members.ts keeps it so), and
+ * the owner is always one of its admins (features/weddings/server/members.ts keeps it so), and
  * only they can delete it. The master account can do all of this in every
  * wedding, without being part of it.
  */

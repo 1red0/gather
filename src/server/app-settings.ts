@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 
-import type { AppSettingsTable, Database } from "./db/types";
+import type { AppSettingsTable } from "./db/tables/accounts";
+import type { Database } from "./db/types";
 
 /** Numbers the master account chose for the whole app. */
 type Name = AppSettingsTable["name"];

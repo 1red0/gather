@@ -252,14 +252,6 @@
       "count": 1
     }
   },
-  "src/features/attachments/server/attachments.ts": {
-    "@typescript-eslint/no-misused-spread": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/features/attachments/server/wedding-files.ts": {
     "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
@@ -326,14 +318,6 @@
       "count": 3
     }
   },
-  "src/features/event/server/event.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
   "src/features/event/ui/CeremonyGuests.tsx": {
     "complexity": {
       "count": 1
@@ -369,11 +353,6 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/expenses/server/payments.ts": {
-    "max-params": {
       "count": 1
     }
   },
@@ -538,32 +517,6 @@
       "count": 2
     }
   },
-  "src/features/records/server/simple-resource.ts": {
-    "@typescript-eslint/consistent-type-imports": {
-      "count": 3
-    },
-    "@typescript-eslint/no-base-to-string": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 2
-    },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
   "src/features/rsvp/ui/Invitation.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -635,43 +588,12 @@
       "count": 1
     }
   },
-  "src/server/audit.ts": {
-    "@typescript-eslint/no-dynamic-delete": {
-      "count": 1
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/server/auth/session.ts": {
     "complexity": {
       "count": 1
     },
-    "import/no-cycle": {
-      "count": 1
-    },
     "max-lines-per-function": {
       "count": 1
-    }
-  },
-  "src/server/auth/users.ts": {
-    "import/no-cycle": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 3
     }
   },
   "src/server/db/copy.ts": {
@@ -753,11 +675,6 @@
       "count": 1
     }
   },
-  "src/server/db/types.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
   "src/server/file-store.ts": {
     "@typescript-eslint/no-empty-function": {
       "count": 1
@@ -779,11 +696,6 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/server/openapi/answers.ts": {
-    "max-lines": {
       "count": 1
     }
   },
@@ -856,17 +768,6 @@
   },
   "src/shared/domain/enums.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/shared/domain/schemas.ts": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 10
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "max-lines": {
       "count": 1
     }
   },
@@ -951,7 +852,7 @@
   },
   "tests/api-definition.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 3
+      "count": 2
     },
     "complexity": {
       "count": 1

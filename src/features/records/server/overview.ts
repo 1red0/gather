@@ -6,13 +6,13 @@ import {
   attiresResource,
   decorationsResource,
   entertainmentsResource,
-  listResource,
   otherExpensesResource,
   photoVideosResource,
   tasksResource,
   venuesResource,
-} from "./simple-resource";
-import { listTables } from "@/features/seating/server/tables";
+} from "./resources";
+import { listResource } from "./resource-rows";
+import { listTables } from "@/features/seating/server/table-summary";
 
 /** More rows than a wedding will ever have: the overview is never paged. */
 const ALL = { offset: 0, limit: 100_000 };
@@ -29,13 +29,13 @@ export async function getOverview(db: DB) {
     await Promise.all([
       listGuests(db, ALL),
       listTables(db, ALL.offset, ALL.limit),
-      listResource(db, venuesResource, ALL.offset, ALL.limit, payments),
-      listResource(db, attiresResource, ALL.offset, ALL.limit, payments),
-      listResource(db, decorationsResource, ALL.offset, ALL.limit, payments),
-      listResource(db, entertainmentsResource, ALL.offset, ALL.limit, payments),
-      listResource(db, photoVideosResource, ALL.offset, ALL.limit, payments),
-      listResource(db, otherExpensesResource, ALL.offset, ALL.limit, payments),
-      listResource(db, tasksResource, ALL.offset, ALL.limit),
+      listResource(db, venuesResource, ALL, payments),
+      listResource(db, attiresResource, ALL, payments),
+      listResource(db, decorationsResource, ALL, payments),
+      listResource(db, entertainmentsResource, ALL, payments),
+      listResource(db, photoVideosResource, ALL, payments),
+      listResource(db, otherExpensesResource, ALL, payments),
+      listResource(db, tasksResource, ALL),
     ]);
   return {
     guests,

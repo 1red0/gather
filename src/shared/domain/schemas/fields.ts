@@ -1,0 +1,108 @@
+/** The rules a field follows, shared by the schemas of every record. */
+import { z } from "zod";
+
+// ---------------------------------------------------------------------------
+// Shared field rules
+// ---------------------------------------------------------------------------
+
+/** Common phone formatting is allowed; 7-15 digits are required. */
+export const phoneSchema = z
+  .string()
+  .trim()
+  .refine((value) => /^\+?[0-9().\s-]+$/.test(value), "Phone number contains unsupported characters")
+  .refine((value) => {
+    const digits = value.replace(/\D/g, "").length;
+    return digits >= 7 && digits <= 15;
+  }, "Phone number must contain between 7 and 15 digits");
+
+export const requiredText = z.string().trim().min(1, "Must not be empty");
+
+export const optionalText = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((value) => value || null);
+
+/** Private notes for the couple; never shown to guests. */
+export const MAX_NOTES_LENGTH = 5000;
+
+export const optionalNotes = z
+  .string()
+  .trim()
+  .max(MAX_NOTES_LENGTH)
+  .nullish()
+  .transform((value) => value || null);
+
+export const optionalPhone = phoneSchema.nullish().transform((value) => value ?? null);
+
+export const optionalEmail = z
+  .email()
+  .nullish()
+  .transform((value) => value ?? null);
+
+export const optionalMoney = z
+  .number()
+
+  .min(0)
+  .nullish()
+  .transform((value) => value ?? null);
+
+export const optionalCount = z
+  .number()
+  .int()
+  .min(0)
+  .nullish()
+  .transform((value) => value ?? null);
+
+export const optionalId = z
+  .number()
+  .int()
+  .positive()
+  .nullish()
+  .transform((value) => value ?? null);
+
+/** A calendar date as YYYY-MM-DD. */
+export const optionalDate = z.iso
+  .date()
+  .nullish()
+  .transform((value) => value ?? null);
+
+/** The page of a list, from the query string. */
+export const paginationSchema = z.object({
+  offset: z.coerce.number().int().min(0).default(0),
+  limit: z.coerce.number().int().min(1).max(1000).default(25),
+});
+
+/**
+ * Turns a create schema's shape into an update shape: every field becomes
+ * optional, and only fields present in the request body are returned.
+ * Shapes passed here must not contain `.default(...)`: a default would be
+ * applied to absent fields and overwrite stored values on PATCH.
+ */
+export function updateShape<T extends z.ZodRawShape>(shape: T) {
+  return Object.fromEntries(
+    Object.entries(shape).map(([key, schema]) => [key, (schema as z.ZodType).optional()]),
+  ) as unknown as { [K in keyof T]: z.ZodOptional<T[K]> };
+}
+
+// ---------------------------------------------------------------------------
+// Vendors and items
+// ---------------------------------------------------------------------------
+
+/** A web link people open from the app: only http(s), so it can't run script. */
+export const optionalWebLink = (error: string) =>
+  z
+    .url({ protocol: /^https?$/, error })
+    .max(2000)
+    .nullish()
+    .transform((value) => value ?? null);
+
+// ---------------------------------------------------------------------------
+// Event details: replaced as a whole (PUT), so no field is left unset.
+// ---------------------------------------------------------------------------
+
+export const optionalTime = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must look like 16:30")
+  .nullish()
+  .transform((value) => value ?? null);

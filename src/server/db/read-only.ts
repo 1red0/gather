@@ -1,6 +1,6 @@
 import type { KyselyPlugin, RootOperationNode } from "kysely";
 
-import { currentActor } from "../audit";
+import { currentActor } from "../actor";
 import { HttpError } from "@/shared/errors";
 
 export const READ_ONLY_MESSAGE = "This account can only view the plan";

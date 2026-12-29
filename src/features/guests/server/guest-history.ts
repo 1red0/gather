@@ -1,4 +1,5 @@
-import { recordChange, snapshot, type ChangeInput, type Snapshot } from "@/server/audit";
+import { recordChange, type ChangeInput } from "@/server/audit/record";
+import { snapshot, type Snapshot } from "@/server/audit/snapshots";
 
 import { findGuest, findLinkedGuest, type Executor } from "./guest-store";
 

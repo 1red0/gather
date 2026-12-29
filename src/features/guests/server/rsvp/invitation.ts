@@ -1,12 +1,11 @@
+import { getEventDetails, type EventDetails } from "@/features/event/server/event";
 import {
-  getEventDetails,
   getInvitationCard,
-  getPalette,
   invitationPlaces,
-  type EventDetails,
   type InvitationCard,
   type InvitationPlace,
-} from "@/features/event/server/event";
+} from "@/features/event/server/invitation-settings";
+import { getPalette } from "@/features/event/server/appearance";
 import type { DB } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 import { answerChangeDeadline } from "@/shared/domain/dates";

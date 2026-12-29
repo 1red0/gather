@@ -28,7 +28,8 @@ import {
   type UpdateQueryNode,
 } from "kysely";
 
-import { AUDITED_TABLES, currentEventId } from "../audit";
+import { AUDITED_TABLES } from "../audit/snapshots";
+import { currentEventId } from "../actor";
 
 import type { Database } from "./types";
 

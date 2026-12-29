@@ -4,7 +4,7 @@ import { hasBudget } from "@/features/records/model/downloads";
 import { todayIso } from "@/shared/client/format";
 import type { Currency } from "@/shared/domain/currency";
 import type { PlannerData } from "@/shared/domain/records";
-import type { WeddingBudget } from "@/shared/domain/schemas";
+import type { WeddingBudget } from "@/shared/domain/schemas/event";
 import { PdfButton, pdfEventLine } from "@/shared/ui/PdfButton";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 

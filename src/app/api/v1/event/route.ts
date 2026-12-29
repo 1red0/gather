@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { eventDetailsSchema, eventVenuesSchema } from "@/shared/domain/schemas";
+import { eventDetailsSchema, eventVenuesSchema } from "@/shared/domain/schemas/event";
 import { definedFields, readJson, respond } from "@/server/http";
 import { getEventDetails, pickEventVenues, saveEventDetails } from "@/features/event/server/event";
 

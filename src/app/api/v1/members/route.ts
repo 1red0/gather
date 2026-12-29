@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { memberCreateSchema } from "@/shared/domain/schemas";
+import { memberCreateSchema } from "@/shared/domain/schemas/weddings";
 import { readJson, respond } from "@/server/http";
 import { addMember, listMembers } from "@/features/weddings/server/members";
 

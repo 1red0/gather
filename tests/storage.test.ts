@@ -1,7 +1,8 @@
 /** The space for receipts: each wedding's limit, the total, and who may see and change them. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setMaster } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 import { MB, givenAway, mostToGive, type StorageOverview } from "@/shared/domain/storage";
@@ -86,7 +87,7 @@ describe("a wedding's space", () => {
   });
 
   it("is for its admins only", async () => {
-    await createUser(await getDb(), "ana", TEST_USER.password, "editor");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "editor" });
     await signInAs("ana");
     expect((await call((await r()).storage, "GET")).status).toBe(403);
   });

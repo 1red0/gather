@@ -3,7 +3,7 @@
 import { useRef, useState, type Ref } from "react";
 
 import { CURRENCIES, type Currency } from "@/shared/domain/currency";
-import type { WeddingBudget } from "@/shared/domain/schemas";
+import type { WeddingBudget } from "@/shared/domain/schemas/event";
 import { useSaving } from "@/shared/hooks/useSaving";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";

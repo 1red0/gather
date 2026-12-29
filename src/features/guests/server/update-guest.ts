@@ -1,8 +1,9 @@
-import { ensureWeddingPartyTable, getTable, tableExists } from "@/features/seating/server/tables";
+import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
+import { getTable, tableExists } from "@/features/seating/server/table-summary";
 import type { DB } from "@/server/db";
 import { HttpError } from "@/server/http";
 import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp } from "@/shared/domain/enums";
-import type { GuestUpdate } from "@/shared/domain/schemas";
+import type { GuestUpdate } from "@/shared/domain/schemas/guests";
 
 import { changedChildMenus, ensureChildrenFit } from "./guest-children";
 import { recordGuestChange, snapshotPair } from "./guest-history";

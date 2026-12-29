@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
 import { getDb } from "@/server/db";
 
 import { call, signIn, type Routes } from "./helpers";
@@ -127,7 +127,7 @@ describe("GET /exchange-rate", () => {
 
   it("stores the day's rate for a view-only account too, and is closed to visitors", async () => {
     expect((await call(await route(), "GET")).status).toBe(401);
-    await createUser(await getDb(), "nasii", "godparents password", "viewer");
+    await createUser(await getDb(), "nasii", "godparents password", { role: "viewer" });
     await call(await import("@/app/api/auth/login/route"), "POST", {
       body: { username: "nasii", password: "godparents password" },
     });

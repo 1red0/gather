@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { weddingLimitSchema } from "@/shared/domain/schemas";
+import { weddingLimitSchema } from "@/shared/domain/schemas/accounts";
 import { readJson, respond } from "@/server/http";
 import { getUsualLimit, setUsualLimit } from "@/features/weddings/server/wedding-limit";
 

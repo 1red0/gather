@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { ceremonyGuestsSchema } from "@/shared/domain/schemas";
+import { ceremonyGuestsSchema } from "@/shared/domain/schemas/guests";
 import { readJson, respond } from "@/server/http";
 import { setCeremonyGuests } from "@/features/guests/server/ceremony-guests";
 

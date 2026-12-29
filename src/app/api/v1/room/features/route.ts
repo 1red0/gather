@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { roomFeatureCreateSchema } from "@/shared/domain/schemas";
+import { roomFeatureCreateSchema } from "@/shared/domain/schemas/room";
 import { readJson, respond } from "@/server/http";
 import { addRoomFeature } from "@/features/seating/server/room";
 

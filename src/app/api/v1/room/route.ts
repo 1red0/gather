@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { roomSizeSchema } from "@/shared/domain/schemas";
+import { roomSizeSchema } from "@/shared/domain/schemas/room";
 import { readJson, respond } from "@/server/http";
 import { getRoomPlan, saveRoomSize } from "@/features/seating/server/room";
 

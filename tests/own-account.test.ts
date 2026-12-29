@@ -2,7 +2,9 @@
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
 
 import { SESSION_COOKIE } from "@/server/auth/cookie";
-import { WRONG_CURRENT_PASSWORD, createUser, setMaster } from "@/server/auth/users";
+import { WRONG_CURRENT_PASSWORD } from "@/server/auth/check-password";
+import { createUser } from "@/server/auth/new-accounts";
+import { setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 
@@ -28,7 +30,7 @@ describe("deleting one's own account", () => {
   it("takes the weddings nobody else manages along, with their plan, and leaves everyone else's", async () => {
     const other = await addWedding("Nunta Irinei", "irina");
     const db = await getDb();
-    await createUser(db, "nasi", TEST_USER.password, "viewer");
+    await createUser(db, "nasi", TEST_USER.password, { role: "viewer" });
     const { id } = await db
       .selectFrom("users")
       .select("id")
@@ -63,7 +65,7 @@ describe("deleting one's own account", () => {
   });
 
   it("leaves a wedding to its other admins, or deletes it, as they choose", async () => {
-    await createUser(await getDb(), "ana", TEST_USER.password, "admin");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "admin" });
     const { body: second } = await call(await import("@/app/api/v1/weddings/route"), "POST", {
       body: { name: "A doua" },
     });
@@ -81,13 +83,13 @@ describe("deleting one's own account", () => {
 
   it("doesn't count on an admin who is blocked", async () => {
     const db = await getDb();
-    await createUser(db, "ana", TEST_USER.password, "admin");
+    await createUser(db, "ana", TEST_USER.password, { role: "admin" });
     await db.updateTable("users").set({ blocked_at: 1 }).where("username", "=", "ana").execute();
     expect((await look()).weddings).toMatchObject([{ can_stay: false }]);
   });
 
   it("is open to view-only members, whose wedding stays", async () => {
-    await createUser(await getDb(), "nasi", TEST_USER.password, "viewer");
+    await createUser(await getDb(), "nasi", TEST_USER.password, { role: "viewer" });
     await signInAs("nasi");
     expect((await look()).weddings).toEqual([]);
     expect((await remove([])).status).toBe(200);

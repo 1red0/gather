@@ -1,7 +1,7 @@
 import type { Kysely, Updateable } from "kysely";
 
 import type { Database } from "@/server/db";
-import type { GuestsTable } from "@/server/db/types";
+import type { GuestsTable } from "@/server/db/tables/guests";
 import { HttpError, notFound } from "@/server/http";
 import {
   childMenusFor,

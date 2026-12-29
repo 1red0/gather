@@ -8,7 +8,9 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setOwner, setPassword } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { setOwner } from "@/server/auth/memberships";
+import { setPassword } from "@/server/auth/change-password";
 import { getDb } from "@/server/db";
 import { EVENT_TABLES, acrossEvents } from "@/server/db/event-scope";
 import { WEDDING_HEADER } from "@/shared/domain/weddings";
@@ -119,7 +121,7 @@ describe("a new wedding", () => {
 
   it("can be made by someone who only views another one", async () => {
     const routes = await r();
-    await createUser(await getDb(), "nasa", TEST_USER.password, "viewer");
+    await createUser(await getDb(), "nasa", TEST_USER.password, { role: "viewer" });
     await signInAs("nasa");
     await ok(routes.weddings, "POST", { body: { name: "Nunta mea" } });
     await ok(routes.tasks, "POST", { body: { title: "Mine to change" } });
@@ -186,7 +188,7 @@ describe("the owner of a wedding", () => {
     const routes = await r();
     const tester = await idOf(TEST_USER.username);
     expect((await call(routes.leave, "POST", at(TEST_EVENT_ID))).status).toBe(409);
-    await createUser(await getDb(), "ana", TEST_USER.password, "admin");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "admin" });
     await signInAs("ana");
     expect(await ok(routes.members, "GET")).toMatchObject([
       { username: "ana", owner: false },
@@ -198,7 +200,7 @@ describe("the owner of a wedding", () => {
 
   it("leaves it to its admins when their account is gone: the last of them can delete it, not leave it", async () => {
     const routes = await r();
-    await createUser(await getDb(), "ana", TEST_USER.password, "admin");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "admin" });
     await (await getDb()).deleteFrom("users").where("username", "=", TEST_USER.username).execute();
     await signInAs("ana");
     expect(await ok(routes.weddings, "GET")).toMatchObject([{ mine: false, owner: null, can_delete: true }]);
@@ -211,7 +213,7 @@ describe("handing a wedding over", () => {
   it("makes a member its owner and admin, keeps the plan, and lets the one before leave", async () => {
     const routes = await r();
     await ok(routes.tasks, "POST", { body: { title: "Book the band" } });
-    await createUser(await getDb(), "ana", TEST_USER.password, "viewer");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "viewer" });
     const ana = await idOf("ana");
     expect(await ok(routes.owner, "POST", at(ana))).toMatchObject([
       { username: "ana", owner: true, role: "admin", receipts: "manage" },
@@ -231,11 +233,11 @@ describe("handing a wedding over", () => {
   it("is for its owner alone, and goes to another member who uses their account", async () => {
     const routes = await r();
     const db = await getDb();
-    await createUser(db, "ana", TEST_USER.password, "admin");
-    await createUser(db, "dan", TEST_USER.password, "admin");
+    await createUser(db, "ana", TEST_USER.password, { role: "admin" });
+    await createUser(db, "dan", TEST_USER.password, { role: "admin" });
     await addWedding("Irina și Dan", "irina");
-    await createUser(db, "nasii", TEST_USER.password, "viewer");
-    await setPassword(db, "nasii", TEST_USER.password, Date.now() + 60_000);
+    await createUser(db, "nasii", TEST_USER.password, { role: "viewer" });
+    await setPassword(db, "nasii", TEST_USER.password, { expiresAt: Date.now() + 60_000 });
     expect((await call(routes.owner, "POST", at(await idOf(TEST_USER.username)))).status).toBe(409);
     expect((await call(routes.owner, "POST", at(await idOf("irina")))).status).toBe(404);
     // Whoever has the temporary password would own the wedding.
@@ -250,7 +252,7 @@ describe("handing a wedding over", () => {
 
   it("works from the command line, for an owner who can't sign in", async () => {
     const db = await getDb();
-    await createUser(db, "ana", TEST_USER.password, "viewer");
+    await createUser(db, "ana", TEST_USER.password, { role: "viewer" });
     await setOwner(db, "Ana");
     await expect(setOwner(db, "nobody")).rejects.toThrow('User "nobody" not found');
     await signInAs("ana");
@@ -391,7 +393,7 @@ describe("deleting a wedding", () => {
   it("leaves the server usable without any: the first account made from the command line gets a new one", async () => {
     const routes = await r();
     await ok(routes.wedding, "DELETE", at(TEST_EVENT_ID, { name: "Nunta" }));
-    await createUser(await getDb(), "ana", TEST_USER.password, "viewer");
+    await createUser(await getDb(), "ana", TEST_USER.password, { role: "viewer" });
     await signInAs("ana");
     expect(await ok(routes.weddings, "GET")).toMatchObject([{ mine: true, role: "admin" }]);
   });
@@ -514,7 +516,7 @@ it("needs a signed-in person who chose their own password", async () => {
   const routes = await r();
   const db = await getDb();
   await createUser(db, "ana", TEST_USER.password);
-  await setPassword(db, "ana", TEST_USER.password, Date.now() + 60_000);
+  await setPassword(db, "ana", TEST_USER.password, { expiresAt: Date.now() + 60_000 });
   await signInAs("ana");
   expect((await call(routes.weddings, "GET")).status).toBe(403);
   cookieJar.clear();

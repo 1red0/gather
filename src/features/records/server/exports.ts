@@ -3,7 +3,7 @@ import { convertRon, FALLBACK_RATE, type Currency } from "@/shared/domain/curren
 
 import { currentRate } from "@/features/expenses/server/exchange-rates";
 import { toGuest, type Guest } from "@/features/guests/server/guest-model";
-import { tableTypeOrder } from "@/features/seating/server/tables";
+import { tableTypeOrder } from "@/features/seating/server/table-summary";
 
 /*
  * CSV downloads for vendors and spreadsheets. Cells that a spreadsheet would

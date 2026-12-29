@@ -1,0 +1,112 @@
+import type { ColumnType, Generated } from "kysely";
+
+import type { Currency } from "@/shared/domain/currency";
+import type {
+  InvitationDesign,
+  Lettering,
+  Look,
+  Material,
+  Palette,
+  ReceiptAccess,
+  UserRole,
+} from "@/shared/domain/enums";
+
+import type { DbBoolean, Millis } from "./columns";
+
+/** A wedding, with planning data and members of its own. Its date and places are in event_details. */
+export interface EventsTable {
+  id: Generated<number>;
+  name: string;
+  /** Its owner: whoever made it or was handed it. Null once that account is deleted. */
+  created_by: number | null;
+  created_at: Millis;
+  /** How much its receipts may take; null for the usual limit (domain/storage.ts). */
+  storage_limit_mb: ColumnType<number | null, number | null | undefined, number | null>;
+}
+
+/** Who may open a wedding, and what they may do in it. */
+export interface EventMembersTable {
+  id: Generated<number>;
+  event_id: number;
+  user_id: number;
+  /** See USER_ROLES. */
+  role: UserRole;
+  /** What they may do with receipts; nothing unless it is given. */
+  receipts: ColumnType<ReceiptAccess, ReceiptAccess | undefined, ReceiptAccess>;
+  created_at: Millis;
+}
+
+/** A link that makes whoever signs in through it first a member of a wedding. The row is deleted once it is used. */
+export interface EventInvitesTable {
+  id: Generated<number>;
+  event_id: number;
+  /** SHA-256 (hex) of the token in the link. */
+  token_hash: string;
+  role: UserRole;
+  receipts: ReceiptAccess;
+  /** The link works only while they manage the wedding (features/weddings/server/invites.ts). */
+  created_by: number;
+  created_at: Millis;
+  expires_at: Millis;
+}
+
+/** The wedding's date, time and venue (a single row per wedding). */
+export interface EventDetailsTable {
+  id: Generated<number>;
+  /** ISO date (YYYY-MM-DD). */
+  event_date: string | null;
+  /** 24-hour time (HH:MM). */
+  event_time: string | null;
+  /** Where it takes place; name, address and map link come from the venue. */
+  venue_id: number | null;
+  /** Religious ceremony; its date defaults to the event date when empty. */
+  church_venue_id: ColumnType<number | null, number | null | undefined, number | null>;
+  church_date: ColumnType<string | null, string | null | undefined, string | null>;
+  church_time: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Civil ceremony; its date defaults to the event date when empty. */
+  city_hall_venue_id: ColumnType<number | null, number | null | undefined, number | null>;
+  city_hall_date: ColumnType<string | null, string | null | undefined, string | null>;
+  city_hall_time: ColumnType<string | null, string | null | undefined, string | null>;
+  /** The wedding's colours, in the app, on RSVP pages and in PDFs. */
+  palette: Generated<Palette>;
+  /** How the app is decorated. */
+  look: Generated<Look>;
+  /** What titles are written in. */
+  lettering: Generated<Lettering>;
+  /** What pages and cards look made of. */
+  material: Generated<Material>;
+  /** What guests' RSVP links open with; null opens the form. */
+  invitation_design: ColumnType<InvitationDesign | null, InvitationDesign | null | undefined, InvitationDesign | null>;
+  /** The couple's names as they stand on it. */
+  invitation_names: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Their own words on it; null shows the usual ones. */
+  invitation_message: ColumnType<string | null, string | null | undefined, string | null>;
+  /** The most they want to spend in all; null until they set it. */
+  budget_amount: ColumnType<number | null, number | null | undefined, number | null>;
+  /** What it was typed in; null without a budget. */
+  budget_currency: ColumnType<Currency | null, Currency | null | undefined, Currency | null>;
+}
+
+export interface TasksTable {
+  id: Generated<number>;
+  title: string;
+  /** ISO date (YYYY-MM-DD). */
+  due_date: string | null;
+  done: DbBoolean;
+  notes: string | null;
+}
+
+export interface AuditLogTable {
+  id: Generated<number>;
+  at: Millis;
+  user_id: number | null;
+  /** Username, or a label such as "RSVP link" for public changes. */
+  actor: string;
+  action: string;
+  entity: string;
+  entity_id: number | null;
+  summary: string;
+  before_rows: string;
+  after_rows: string;
+  undone_at: Millis | null;
+}

@@ -1,8 +1,8 @@
 import type { Kysely } from "kysely";
 
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import type { Database } from "@/server/db/types";
-import type { ContactInput } from "@/shared/domain/schemas";
+import type { ContactInput } from "@/shared/domain/schemas/accounts";
 import { HttpError } from "@/shared/errors";
 
 /*

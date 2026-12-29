@@ -1,8 +1,8 @@
-import { snapshot } from "@/server/audit";
+import { snapshot } from "@/server/audit/snapshots";
 import type { DB } from "@/server/db";
 import { HttpError } from "@/server/http";
 import { CEREMONY_ANSWER_COLUMN, CEREMONY_COLUMN, requiresConfirmedRsvp, type Ceremony } from "@/shared/domain/enums";
-import type { CeremonyGuests } from "@/shared/domain/schemas";
+import type { CeremonyGuests } from "@/shared/domain/schemas/guests";
 
 import { guestRefs, recordGuestChange } from "./guest-history";
 import { attends, toGuest, type Guest } from "./guest-model";

@@ -1,4 +1,4 @@
-import type { InvitationResponse } from "@/shared/domain/schemas";
+import type { InvitationResponse } from "@/shared/domain/schemas/rsvp";
 
 import { insertPlusOne, linkGuests } from "../create-guest";
 import type { Guest } from "../guest-model";

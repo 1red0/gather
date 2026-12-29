@@ -1,4 +1,4 @@
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import { clearConfirmed, clearNewGoogleAccount, hasConfirmed } from "@/server/auth/google";
 import { accountDeletionSchema } from "@/server/auth/schemas";
 import { clearSessionCookie } from "@/server/auth/session";
