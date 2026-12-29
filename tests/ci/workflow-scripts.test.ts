@@ -124,17 +124,39 @@ describe("installing the browsers", () => {
     vi.restoreAllMocks();
   });
 
-  it("starts again after a try that failed or hung", () => {
-    const run = vi.fn().mockReturnValueOnce(false).mockReturnValueOnce(true);
+  /** The commands that were run, without their time limit; the first `failures` of those that match fail. */
+  const commandsOf = (failing: RegExp, failures: number) => {
+    const commands: string[] = [];
+    let left = failures;
+    const run = (command: string, args: string[]) => {
+      const line = [command, ...args].join(" ").replace(/ ?timeout --kill-after=10 180 \S+ \S+cli.js/, "");
+      commands.push(line.trim());
+      return !(failing.test(line) && left-- > 0);
+    };
+    return { commands, run };
+  };
+
+  it("installs the system packages as root, then the browsers", () => {
+    const { commands, run } = commandsOf(/never/, 0);
     installBrowsers(["chromium", "webkit"], run);
-    expect(run).toHaveBeenCalledTimes(2);
-    expect(run.mock.lastCall?.[1].join(" ")).toMatch(/^--kill-after=10 180 pnpm .* chromium webkit$/);
+    expect(commands).toEqual(["sudo install-deps chromium webkit", "install chromium webkit"]);
   });
 
-  it("fails the step after the third", () => {
-    const run = vi.fn().mockReturnValue(false);
-    expect(() => installBrowsers(["chromium"], run)).toThrow("in 3 tries");
-    expect(run).toHaveBeenCalledTimes(3);
+  it("starts again after a try that failed or hung, once the packages are put right", () => {
+    const { commands, run } = commandsOf(/install-deps/, 1);
+    installBrowsers(["webkit"], run);
+    expect(commands).toEqual([
+      "sudo install-deps webkit",
+      "sudo dpkg --configure -a",
+      "sudo install-deps webkit",
+      "install webkit",
+    ]);
+  });
+
+  it("fails the step after the last try", () => {
+    const { commands, run } = commandsOf(/install chromium/, 9);
+    expect(() => installBrowsers(["chromium"], run)).toThrow("in 4 tries");
+    expect(commands).toHaveLength(5);
   });
 });
 

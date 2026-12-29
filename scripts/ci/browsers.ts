@@ -2,9 +2,12 @@ import { spawnSync } from "node:child_process";
 
 import { tell } from "./actions.ts";
 
-/** An install takes half a minute; one that takes this long hangs on a download. */
+/** Each half takes well under a minute; one that takes this long hangs, or has a slow mirror. */
 const MOST_SECONDS = 180;
-const TRIES = 3;
+const TRIES = 4;
+
+const PLAYWRIGHT = [process.execPath, "node_modules/@playwright/test/cli.js"];
+const LIMIT = ["timeout", "--kill-after=10", String(MOST_SECONDS)];
 
 /** Runs a command and tells whether it went well. */
 type Run = (command: string, args: string[]) => boolean;
@@ -12,13 +15,27 @@ type Run = (command: string, args: string[]) => boolean;
 // Its output goes to the log, not into the step's result.
 const runInLog: Run = (command, args) => spawnSync(command, args, { stdio: ["ignore", 2, 2] }).status === 0;
 
-/** Installs Playwright's browsers, and starts again when a try fails or hangs. */
-export function installBrowsers(browsers: string[], run: Run = runInLog): void {
-  for (let attempt = 1; attempt <= TRIES; attempt++) {
-    // `timeout` stops everything the install started, the package manager it waits for included.
-    const install = ["pnpm", "exec", "playwright", "install", "--with-deps", ...browsers];
-    if (run("timeout", ["--kill-after=10", String(MOST_SECONDS), ...install])) return;
-    tell(`Installing the browsers failed or took over ${MOST_SECONDS} seconds (try ${attempt} of ${TRIES}).`);
+/** Does a part of the install, and starts again when a try fails or hangs. What was downloaded is kept. */
+function insist(what: string, attempt: () => boolean, beforeNext: () => void = () => undefined): void {
+  for (let count = 1; count <= TRIES; count++) {
+    if (attempt()) return;
+    tell(`Installing ${what} failed or took over ${MOST_SECONDS} seconds (try ${count} of ${TRIES}).`);
+    beforeNext();
   }
-  throw new Error(`The browsers could not be installed in ${TRIES} tries.`);
+  throw new Error(`${what} could not be installed in ${TRIES} tries.`);
+}
+
+/** Installs Playwright's browsers and the system packages they need. */
+export function installBrowsers(browsers: string[], run: Run = runInLog): void {
+  insist(
+    "the browsers' system packages",
+    // The limit runs as root too: from outside, it can't stop the package manager, whose lock then fails the next try.
+    () => run("sudo", [...LIMIT, ...PLAYWRIGHT, "install-deps", ...browsers]),
+    // Finishes what a stopped try had started to set up.
+    () => run("sudo", ["dpkg", "--configure", "-a"]),
+  );
+  insist("the browsers", () => {
+    const [command, ...args] = [...LIMIT, ...PLAYWRIGHT, "install", ...browsers];
+    return run(command, args);
+  });
 }
