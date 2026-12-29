@@ -1,5 +1,5 @@
 /*
- * The invitations a guest's RSVP link opens with (Invitation.tsx, InvitationArt.tsx).
+ * The invitations a guest's RSVP link opens with (Invitation.tsx, art/).
  * Everything is sized from --W, the width of the drawing, so the same rules
  * draw the full screen and the small pictures in Settings. It is a card on
  * white paper: its --invite-* colours don't follow the dark theme. Each

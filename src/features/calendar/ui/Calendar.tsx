@@ -25,7 +25,7 @@ import { locale, t, tn } from "@/shared/i18n";
 
 import { CalendarAgenda } from "./CalendarAgenda";
 import { CalendarMonth } from "./CalendarMonth";
-import { longDate } from "@/shared/ui/EventInfo";
+import { longDate } from "@/shared/client/event-details";
 import { NavIcon } from "@/shared/ui/Icons";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle, PanelTitle } from "@/shared/ui/PageTitle";

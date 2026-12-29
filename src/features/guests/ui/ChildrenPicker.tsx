@@ -2,24 +2,16 @@
 
 import { useState } from "react";
 
-import { MAX_CHILDREN } from "@/shared/domain/enums";
+import { MAX_CHILDREN, childMenusFor, type ChildMenu } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 
 import { MenuChoice } from "@/shared/ui/MenuIcon";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
-/** A child's menu: the children's standard ("child") or vegetarian menu. */
-export type ChildMenu = "child" | "vegetarian";
-
 const MENU_LABEL: Record<ChildMenu, string> = {
   child: "Children's standard menu",
   vegetarian: "Children's vegetarian menu",
 };
-
-/** One menu per child; new children get the children's menu. */
-export function resizeMenus(menus: ChildMenu[], count: number): ChildMenu[] {
-  return Array.from({ length: count }, (_, index) => menus[index] ?? "child");
-}
 
 /**
  * How many children come (− / + buttons, or typed: digits only) and what
@@ -51,7 +43,8 @@ export function ChildrenPicker({
   const [draft, setDraft] = useState<string | null>(null);
 
   // A count already over the limit can only go down, one at a time.
-  const setCount = (next: number) => onChange(resizeMenus(menus, Math.min(Math.max(max, count), Math.max(min, next))));
+  const setCount = (next: number) =>
+    onChange(childMenusFor(Math.min(Math.max(max, count), Math.max(min, next)), menus));
   const step = (delta: number) => {
     setDraft(null);
     setCount(count + delta);

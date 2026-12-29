@@ -9,7 +9,7 @@ import { choiceLabel, findPartner, isCouple, isSpecialGuest, partnerLabel } from
 import { countPeople, describePeople } from "@/features/seating/model/seating";
 import { t, tn } from "@/shared/i18n";
 
-import { PlaceIcon } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { BadgeIcon, GUEST_ICON } from "@/shared/ui/Icons";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { useToast } from "@/shared/ui/Toast";

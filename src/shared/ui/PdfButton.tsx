@@ -6,7 +6,7 @@ import { api } from "@/shared/client/api";
 import { t } from "@/shared/i18n";
 
 import { nothingToDownload } from "./DownloadCsvLink";
-import { eventLine, type EventDetails } from "./EventInfo";
+import { eventLine, type EventDetails } from "@/shared/client/event-details";
 import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
 

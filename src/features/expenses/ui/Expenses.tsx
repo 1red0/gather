@@ -15,7 +15,7 @@ import { FALLBACK_RATE, type Currency } from "@/shared/domain/currency";
 import type { WeddingBudget } from "@/shared/domain/schemas";
 import { t, tn } from "@/shared/i18n";
 
-import { PlaceIcon } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { CATEGORY_ICON, NavIcon } from "@/shared/ui/Icons";
 import { CostShare, NumberArt } from "@/shared/appearance/Look";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";

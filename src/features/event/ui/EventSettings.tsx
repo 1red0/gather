@@ -7,7 +7,9 @@ import { api, listAll } from "@/shared/client/api";
 import { t } from "@/shared/i18n";
 
 import { CeremonyGuests } from "./CeremonyGuests";
-import { InvitationPlaces, PlaceIcon, type EventDetails, type InvitationPlace } from "@/shared/ui/EventInfo";
+import { InvitationPlaces } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
+import { type EventDetails, type InvitationPlace } from "@/shared/client/event-details";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { useToast } from "@/shared/ui/Toast";

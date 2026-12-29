@@ -7,7 +7,7 @@ import { capitalize, dueLabel } from "@/shared/client/format";
 import { t } from "@/shared/i18n";
 
 import { CalendarIcon, itemClass } from "./CalendarMonth";
-import { longDate } from "@/shared/ui/EventInfo";
+import { longDate } from "@/shared/client/event-details";
 
 interface AgendaProps {
   items: CalendarItem[];
