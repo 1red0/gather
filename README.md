@@ -445,7 +445,7 @@ cp .env.example .env.local
 # in .env.local (generate the password with `openssl rand -hex 24`):
 # POSTGRES_PASSWORD=<your-password>
 # DATABASE_URL=postgres://wedding:<your-password>@localhost:5432/wedding_planner
-pnpm db:postgres            # starts PostgreSQL 17 in Docker (docker-compose.yml)
+pnpm db:postgres            # starts PostgreSQL 18, production's version, in Docker
 pnpm dev
 ```
 
