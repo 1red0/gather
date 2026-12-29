@@ -11,6 +11,23 @@ export interface EventDetails {
   location_url: string | null;
 }
 
+/** When and where one ceremony is. */
+export interface CeremonyMoment {
+  date: string | null;
+  time: string | null;
+  venue_id?: number | null;
+  location_name: string | null;
+}
+
+/** The wedding's own dates, as /api/v1/event answers. */
+export interface WeddingDates {
+  event_date: string | null;
+  event_time: string | null;
+  location_name: string | null;
+  church: CeremonyMoment;
+  city_hall: CeremonyMoment;
+}
+
 export const EMPTY_EVENT: EventDetails = {
   event_date: null,
   event_time: null,

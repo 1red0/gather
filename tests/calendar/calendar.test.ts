@@ -1,3 +1,4 @@
+import type { WeddingDates } from "@/shared/client/event-details";
 import type { PlannerData } from "@/shared/domain/records";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -10,7 +11,6 @@ import {
   sameDayIn,
   weeksOf,
   type CalendarItem,
-  type WeddingDates,
 } from "@/features/calendar/model/calendar";
 import { buildExpenseReport } from "@/features/expenses/model/expense-report";
 import { buildPaymentReport } from "@/features/expenses/model/payment-report";

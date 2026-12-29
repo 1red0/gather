@@ -29,6 +29,7 @@ const ADDRESSES = {
   fileContent: "v1/attachments/[id]/content",
   file: "v1/attachments/[id]",
   files: "v1/attachments",
+  appearance: "v1/appearance",
   attire: "v1/attires/[id]",
   attiresByType: "v1/attires/by-type/[type]",
   attires: "v1/attires",

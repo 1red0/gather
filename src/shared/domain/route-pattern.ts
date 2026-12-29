@@ -10,6 +10,7 @@ const FIXED = new Set([
   "account",
   "accounts",
   "api",
+  "appearance",
   "attachments",
   "attires",
   "auth",

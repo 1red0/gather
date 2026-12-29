@@ -1,3 +1,4 @@
+import type { CeremonyMoment, WeddingDates } from "@/shared/client/event-details";
 import type { PaidRecord, PlannerData } from "@/shared/domain/records";
 import { answerChangeDeadline } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
@@ -27,31 +28,19 @@ export interface CalendarItem {
   done?: boolean;
 }
 
-interface Moment {
-  date: string | null;
-  time: string | null;
-  venue_id?: number | null;
-  location_name: string | null;
-}
-
-/** The wedding's own dates, as /api/v1/event answers. */
-export interface WeddingDates {
-  event_date: string | null;
-  event_time: string | null;
-  location_name: string | null;
-  church: Moment;
-  city_hall: Moment;
-}
-
 function weddingItems(event: WeddingDates): CalendarItem[] {
   const items: CalendarItem[] = [];
-  const add = (moment: "restaurant" | "church" | "city_hall", title: string, { date, time, location_name }: Moment) => {
+  const add = (
+    moment: "restaurant" | "church" | "city_hall",
+    title: string,
+    { date, time, location_name }: CeremonyMoment,
+  ) => {
     if (!date) return;
     const detail = [time && t("at {time}", { time }), location_name].filter(Boolean).join(" · ") || null;
     items.push({ key: `event-${moment}`, kind: "event", date, title, detail, moment });
   };
   // A ceremony without a date of its own is on the wedding day, once anything about it is known.
-  const ceremony = (one: Moment): Moment => ({
+  const ceremony = (one: CeremonyMoment): CeremonyMoment => ({
     ...one,
     date: one.date ?? (one.time || one.location_name ? event.event_date : null),
   });

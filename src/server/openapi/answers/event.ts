@@ -28,6 +28,8 @@ export const eventDetails = z.strictObject({
   city_hall: ceremony,
 }) satisfies z.ZodType<EventDetails>;
 
+export const chosenAppearance = z.strictObject({ palette, look, lettering, material });
+
 export const chosenPalette = z.strictObject({ palette });
 
 export const savedPalette = z.strictObject({ palette, change_id: changeId });
