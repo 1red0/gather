@@ -4,7 +4,7 @@ export interface PublicUser {
   id: number;
   username: string;
   /** Present while they still use a temporary password: they must choose their own first. */
-  must_change_password?: true;
+  must_change_password?: true | undefined;
 }
 
 /** How long a temporary password works, if it isn't changed sooner. */

@@ -8,6 +8,7 @@ import path from "node:path";
 import { expect, it } from "vitest";
 
 import { ro } from "@/shared/i18n/ro";
+import { itemAt } from "@/shared/item-at";
 
 const src = path.resolve(import.meta.dirname, "../../src");
 const NOTICE = "PrivacyNotice.tsx";
@@ -18,7 +19,9 @@ it("names every cookie and browser storage key in the privacy notice, in both la
     .filter((name) => /\.tsx?$/.test(name) && !name.endsWith("ro.ts") && !name.endsWith(NOTICE));
   const keys = new Set(
     files.flatMap((name) =>
-      [...fs.readFileSync(path.join(src, name), "utf8").matchAll(/"(gather[._]\w+)"/g)].map((match) => match[1]),
+      [...fs.readFileSync(path.join(src, name), "utf8").matchAll(/"(gather[._]\w+)"/g)].map((match) =>
+        itemAt(match, 1),
+      ),
     ),
   );
   expect(keys).toContain("gather_session");

@@ -26,7 +26,7 @@ test("the Google button leaves for Google, and comes back to this app", async ({
 
   const answer = await request.get("/api/auth/google?next=/guests", { maxRedirects: 0 });
   expect(answer.status()).toBe(303);
-  const google = new URL(answer.headers().location);
+  const google = new URL(answer.headers().location ?? "");
   expect(google.origin).toBe("https://accounts.google.com");
   expect(google.searchParams.get("redirect_uri")).toMatch(/^http:\/\/localhost:\d+\/api\/auth\/google\/callback$/);
 

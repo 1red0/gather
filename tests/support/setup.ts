@@ -8,13 +8,14 @@
  *   headers() with those of the last call(), since the route handlers run
  *   outside a real Next.js request.
  * - Gives every test one empty wedding to work in, and a master account.
+ * - Checks after each test that the history can show what it changed in Romanian.
  * - Makes fetch() fail unless a test stubs it, so no test needs the network.
  */
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import { afterAll, beforeEach, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, expect, vi } from "vitest";
 
 import { MASTER_USERNAME, TEST_EVENT_ID } from "./accounts";
 import { cookieJar, sentHeaders } from "./api";
@@ -97,6 +98,23 @@ beforeEach(async () => {
     .insertInto("users")
     .values({ username: MASTER_USERNAME, password_hash: "none", created_at: Date.now(), master: 1 })
     .execute();
+});
+
+/** Every change a test makes is one the history page can say in Romanian. */
+afterEach(async () => {
+  const { getDb } = await import("@/server/db");
+  const { acrossEvents } = await import("@/server/db/event-scope");
+  const { translateSummary } = await import("@/features/history/model/history-text");
+  const { currentLang, setCurrentLang } = await import("@/shared/i18n");
+  const written = await acrossEvents(await getDb())
+    .selectFrom("audit_log")
+    .select("summary")
+    .execute();
+  const lang = currentLang();
+  setCurrentLang("ro");
+  const english = written.map(({ summary }) => summary).filter((summary) => translateSummary(summary) === summary);
+  setCurrentLang(lang);
+  expect(english, "summaries without a pattern in history-text.ts").toEqual([]);
 });
 
 afterAll(async () => {

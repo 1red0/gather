@@ -21,7 +21,7 @@ type Open =
   | { dialog: "question"; about: AccountQuestion; account: Account }
   | { dialog: "password"; made: AccountPassword };
 
-function AccountsHeading({ onAdd }: { onAdd?: () => void }) {
+function AccountsHeading({ onAdd }: { onAdd?: (() => void) | undefined }) {
   return (
     <div className="page-heading">
       <div>

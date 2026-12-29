@@ -50,14 +50,15 @@ export async function api<T = unknown>(
   init?: { method?: string; body?: unknown; redirectOn401?: boolean },
 ): Promise<T> {
   if (standIn) return (await standIn(path, init?.method ?? "GET", init?.body)) as T;
+  const sent = init?.body === undefined ? {} : { body: JSON.stringify(init.body) };
   const headers = {
-    ...(init?.body !== undefined && { "Content-Type": "application/json" }),
+    ...("body" in sent && { "Content-Type": "application/json" }),
     ...(shownWedding !== null && { [WEDDING_HEADER]: String(shownWedding) }),
   };
   const response = await fetch(path, {
     method: init?.method ?? "GET",
-    headers: Object.keys(headers).length ? headers : undefined,
-    body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+    ...(Object.keys(headers).length > 0 && { headers }),
+    ...sent,
     cache: "no-store",
   });
   let data: unknown = null;

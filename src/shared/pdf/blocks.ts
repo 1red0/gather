@@ -3,6 +3,7 @@ import type { PDFFont, RGB } from "pdf-lib";
 
 import { formatDate } from "@/shared/client/format";
 import { locale, t } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import { decorateNumber } from "./art/decorate";
 import { COLORS } from "./colors";
@@ -115,11 +116,11 @@ export function titleBlock(pdf: Pdf, name: string, generatedOn: string, lines: T
 export const BOX = { gap: 10, height: 50, pad: 10 };
 
 /** Label/value boxes in one row, in the app's soft colour. */
-export function numberBoxes(pdf: Pdf, items: Array<{ label: string; value: string; note?: string }>): void {
+export function numberBoxes(pdf: Pdf, items: Array<{ label: string; value: string; note?: string | undefined }>): void {
   const { gap, height, pad } = BOX;
   const width = (CONTENT_WIDTH - gap * (items.length - 1)) / items.length;
   /** One line of it, cut to the box. */
-  const inBox = (value: string, font: PDFFont, size: number) => wrapText(value, font, size, width - pad * 2)[0];
+  const inBox = (value: string, font: PDFFont, size: number) => itemAt(wrapText(value, font, size, width - pad * 2), 0);
   ensure(pdf, height + gap);
   const top = pdf.y;
   items.forEach((item, index) => {

@@ -4,9 +4,10 @@
  * wreath of yes answers, a stem per cost.
  */
 import { smoothLine, type Point } from "./vine-lines";
+import { itemAt } from "@/shared/item-at";
 
 /** A drawn leaf, 0 to 4; neighbours differ. */
-export const leafArt = (index: number): number => [0, 3, 1, 4, 2][index % 5];
+export const leafArt = (index: number): number => itemAt([0, 3, 1, 4, 2], index % 5);
 
 /** A bloom of the invitations by its number (bloom-13.webp is 13), or a heart. */
 export type Bloom = "heart" | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 12 | 13 | 14;

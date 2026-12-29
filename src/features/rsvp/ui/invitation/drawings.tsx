@@ -16,7 +16,7 @@ interface Drawing {
   drawing: ReactNode;
   /** When its words are done, in seconds. */
   done: number;
-  className?: string;
+  className?: string | undefined;
 }
 type Draw = (card: GuestCard, start: number) => Drawing;
 

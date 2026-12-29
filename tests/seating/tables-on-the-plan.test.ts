@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { call } from "../support/api";
 import { signIn } from "../support/accounts";
 import { history, undo } from "../support/history";
+import { itemAt } from "@/shared/item-at";
 
 beforeEach(signIn);
 
@@ -35,9 +36,9 @@ describe("tables on the room plan", () => {
     });
 
     await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3, rotation: -45 }] } });
-    expect((await history())[0].summary).toBe(`Turned table ${table.table_number} (Familia) on the room plan`);
+    expect(itemAt(await history(), 0).summary).toBe(`Turned table ${table.table_number} (Familia) on the room plan`);
     await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3, shape: "long" }] } });
-    expect((await history())[0].summary).toBe(`Changed the shape of table ${table.table_number} (Familia)`);
+    expect(itemAt(await history(), 0).summary).toBe(`Changed the shape of table ${table.table_number} (Familia)`);
     expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({
       plan_rotation: 315,
       plan_shape: "long",
@@ -54,7 +55,7 @@ describe("tables on the room plan", () => {
     const move = entries.find((entry) => entry.summary.startsWith("Moved table"));
     // Undo goes back one step at a time: the shape first.
     const shape = entries.find((entry) => entry.summary.startsWith("Changed the shape"));
-    expect((await undo(entries[0].id)).status).toBe(200); // the name
+    expect((await undo(itemAt(entries, 0).id)).status).toBe(200); // the name
     expect((await undo(shape!.id)).status).toBe(200);
     expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({
       plan_shape: null,
@@ -78,7 +79,7 @@ describe("tables on the room plan", () => {
     });
     expect(result.status).toBe(200);
     expect(result.body.tables.map((row: { id: number }) => row.id)).toEqual([a.id, b.id, c.id]);
-    const entry = (await history())[0];
+    const entry = itemAt(await history(), 0);
     expect(entry.summary).toBe("Arranged 3 tables on the room plan");
     expect(result.body.change_id).toBe(entry.id);
 
@@ -103,7 +104,7 @@ describe("tables on the room plan", () => {
     });
     expect(result.status, JSON.stringify(result.body)).toBe(200);
     expect(result.body.tables).toEqual([expect.objectContaining({ id: kept.id, plan_x: 7, plan_y: 3 })]);
-    expect((await history())[0].summary).toBe(`Moved table ${kept.table_number} (Kept) on the room plan`);
+    expect(itemAt(await history(), 0).summary).toBe(`Moved table ${kept.table_number} (Kept) on the room plan`);
     expect((await undo(result.body.change_id)).status).toBe(200);
 
     // None left: nothing to save, the room's size included.
@@ -122,7 +123,7 @@ describe("tables on the room plan", () => {
     expect(moved.status).toBe(200);
     expect((await call("room", "GET")).body).toMatchObject({ width: 22, length: 15, saved: true });
     const entries = await history();
-    expect(entries[0].id).toBe(moved.body.change_id);
+    expect(itemAt(entries, 0).id).toBe(moved.body.change_id);
     // One Undo takes back both.
     expect((await undo(moved.body.change_id)).status).toBe(200);
     expect((await call("room", "GET")).body).toMatchObject({ width: 20, length: 14, saved: false });
@@ -140,7 +141,7 @@ describe("tables on the room plan", () => {
   it("answers with the history entry of the change, and none when nothing changed", async () => {
     const table = await addTable();
     const first = await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4, y: 4 }] } });
-    expect(first.body.change_id).toBe((await history())[0].id);
+    expect(first.body.change_id).toBe(itemAt(await history(), 0).id);
     // Another change in between doesn't confuse it.
     await addTable({ name: "Altă masă" });
     expect(
@@ -154,7 +155,7 @@ describe("tables on the room plan", () => {
     await call("roomTables", "PUT", { body: { tables: [{ id: a.id, x: 3, y: 3 }] } });
     const cleared = await call("roomTables", "DELETE");
     expect(cleared.body).toMatchObject({ ok: true, change_id: expect.any(Number) });
-    expect((await history())[0].summary).toBe("Cleared the table positions on the room plan");
+    expect(itemAt(await history(), 0).summary).toBe("Cleared the table positions on the room plan");
     expect(
       ((await call("tables", "GET")).body as Array<{ plan_x: number | null }>).every((table) => table.plan_x === null),
     ).toBe(true);

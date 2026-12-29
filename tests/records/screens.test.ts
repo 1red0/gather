@@ -4,6 +4,7 @@ import { choiceLabel, choices } from "@/features/records/model/choices";
 import { findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/features/guests/model/pairs";
 import { resource, resourceKeys } from "@/features/records/model/resources";
 import { setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 import { aGuest } from "../support/records";
 
 afterEach(() => {
@@ -46,12 +47,12 @@ describe("resource screens", () => {
       aGuest({ id: 4, name: "Ion", guest_type: "groom", partner_id: null }),
       aGuest({ id: 5, name: "Dan", guest_type: "family", partner_id: null }),
     ];
-    expect(findPartner(guests[0], guests)?.name).toBe("Mihai");
-    expect(findPartner(guests[1], guests)?.name).toBe("Ana");
-    expect(partnerLabel(guests[0], guests)).toBe("Comes with Mihai");
-    expect(partnerLabel(guests[1], guests)).toBe("Comes with Ana");
-    expect(partnerLabel(guests[2], guests)).toBe("Partner of Ion");
-    expect(partnerLabel(guests[4], guests)).toBeNull();
+    expect(findPartner(itemAt(guests, 0), guests)?.name).toBe("Mihai");
+    expect(findPartner(itemAt(guests, 1), guests)?.name).toBe("Ana");
+    expect(partnerLabel(itemAt(guests, 0), guests)).toBe("Comes with Mihai");
+    expect(partnerLabel(itemAt(guests, 1), guests)).toBe("Comes with Ana");
+    expect(partnerLabel(itemAt(guests, 2), guests)).toBe("Partner of Ion");
+    expect(partnerLabel(itemAt(guests, 4), guests)).toBeNull();
     expect(isCouple("bride")).toBe(true);
     expect(isCouple("godparent")).toBe(false);
     expect(isSpecialGuest("godparent")).toBe(true);

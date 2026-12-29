@@ -4,6 +4,7 @@ import { shouldAutoMigrate } from "@/server/db";
 import { todayInRomania } from "@/shared/domain/dates";
 import { signIn } from "../support/accounts";
 import { buildMigrations } from "@/server/db/migrations";
+import { itemAt } from "@/shared/item-at";
 import { withOldDatabase, type OldDatabase } from "../support/databases";
 
 /** BNR as the tests know it: rates by day; a missing day has none. */
@@ -58,7 +59,9 @@ describe("payments migration", () => {
       ).toEqual(["RON", "RON", "RON"]);
 
       await undoLast();
-      expect((await db.selectFrom("attires").select("amount_paid").orderBy("id").execute())[0].amount_paid).toBe(1000);
+      expect(itemAt(await db.selectFrom("attires").select("amount_paid").orderBy("id").execute(), 0).amount_paid).toBe(
+        1000,
+      );
     };
     await withOldDatabase("2026_12_19_0005_guest_rsvp_group_id", check, upToPayments);
   });

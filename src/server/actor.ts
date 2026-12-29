@@ -25,7 +25,7 @@ export interface Actor {
   /** What they may do with the wedding's receipts; nothing when left out. */
   receipts?: ReceiptAccess;
   /** The wedding this is about: the only one whose data the database gives or changes (db/event-scope.ts). */
-  eventId?: number;
+  eventId?: number | undefined;
 }
 
 const actorStorage = shared("actor", () => new AsyncLocalStorage<Actor>());

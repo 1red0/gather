@@ -44,7 +44,7 @@ const filesOf = (root: string): string[] =>
 
 /** "File has too many lines (420). Maximum allowed is 300." is 120 over. */
 function overBy(message: string): number {
-  const [found, allowed] = [...message.matchAll(/\d+/g)].slice(-2).map(Number);
+  const [found = 0, allowed = 0] = [...message.matchAll(/\d+/g)].slice(-2).map(Number);
   return found - allowed;
 }
 

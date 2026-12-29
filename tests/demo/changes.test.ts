@@ -133,7 +133,7 @@ describe("changes in the demo", () => {
       ["look", "leaves"],
       ["lettering", "script"],
       ["material", "watercolour"],
-    ]) {
+    ] as const) {
       await send("PUT", setting, { [setting]: value });
       expect(await get(setting)).toEqual({ [setting]: value });
     }

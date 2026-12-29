@@ -8,6 +8,7 @@ import { createUser } from "@/server/auth/new-accounts";
 import { setPassword } from "@/server/auth/change-password";
 import { getDb } from "@/server/db";
 import { config as proxyConfig, proxy } from "@/proxy";
+import { itemAt } from "@/shared/item-at";
 
 import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, TEST_EVENT_ID, signIn } from "../support/accounts";
@@ -56,7 +57,7 @@ describe("sessions", () => {
     // Only a hash of the token is stored.
     const stored = await (await getDb()).selectFrom("sessions").select("id").execute();
     expect(stored).toHaveLength(1);
-    expect(stored[0].id).not.toBe(token);
+    expect(itemAt(stored, 0).id).not.toBe(token);
   });
 
   it("signs out and invalidates the session server-side", async () => {

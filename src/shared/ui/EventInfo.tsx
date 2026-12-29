@@ -8,6 +8,7 @@ import {
   PLACE_NAME,
 } from "@/shared/client/event-details";
 import { t } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import { PlaceIcon } from "./PlaceIcon";
 
@@ -18,7 +19,8 @@ import { PlaceIcon } from "./PlaceIcon";
 export function InvitationPlaces({ places }: { places: InvitationPlace[] }) {
   const shown = places.filter((place) => hasEventDetails(asEvent(place)));
   if (!shown.length) return null;
-  if (shown.length === 1 && shown[0].kind === "restaurant") return <EventInfo event={asEvent(shown[0])} />;
+  if (shown.length === 1 && itemAt(shown, 0).kind === "restaurant")
+    return <EventInfo event={asEvent(itemAt(shown, 0))} />;
   return (
     <div className="invitation-places">
       {shown.map((place) => (

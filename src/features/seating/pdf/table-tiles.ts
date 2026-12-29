@@ -9,6 +9,7 @@ import { softBox, text } from "@/shared/pdf/draw";
 import { CONTENT_WIDTH, MARGIN } from "@/shared/pdf/page";
 import { ensure, type Pdf } from "@/shared/pdf/pdf";
 import { wrapText } from "@/shared/pdf/words";
+import { itemAt } from "@/shared/item-at";
 
 import { titleOf, type SeatedTable } from "../model/seated";
 
@@ -23,7 +24,7 @@ function drawTile(pdf: Pdf, table: SeatingTable, taken: number, x: number): void
   softBox(pdf, { x, top: pdf.y, width: WIDTH, height: HEIGHT });
   const color = special ? hex(special.stroke) : COLORS.forest;
   pdf.page.drawRectangle({ x, y: pdf.y - HEIGHT, width: 3, height: HEIGHT, color });
-  const title = wrapText(titleOf(table), pdf.bold, 8.5, WIDTH - 16)[0];
+  const title = itemAt(wrapText(titleOf(table), pdf.bold, 8.5, WIDTH - 16), 0);
   text(pdf, title, x + 9, { size: 8.5, font: pdf.bold, top: pdf.y - 7 });
   text(pdf, t("{taken}/{capacity} seats taken", { taken, capacity }), x + 9, {
     size: 7.5,

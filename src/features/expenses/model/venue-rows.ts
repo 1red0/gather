@@ -1,6 +1,7 @@
 import type { menuCounts } from "@/features/seating/model/seating";
 import type { VenueChoice } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import type { ExpenseRow } from "./expense-report";
 import { drinksPrice, menuRates, type DrinksPrice, type MenuRates } from "./restaurant-prices";
@@ -84,7 +85,7 @@ function teamLine(team: VendorTeam, rates: MenuRates, formatMoney: FormatMoney):
     menuLine(label, team.vegetarian, rates.vendorVegetarian, (rate) =>
       t("{n} vegetarian × {price} each", { n: team.vegetarian, price: formatMoney(rate) }),
     ),
-  ].filter((_line, index) => [team.standard, team.vegetarian][index] > 0);
+  ].filter((_line, index) => itemAt([team.standard, team.vegetarian], index) > 0);
   if (lines.some((line) => line.amount == null)) return { label, basis: t("Rate not entered"), amount: null };
   return {
     label,

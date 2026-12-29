@@ -17,7 +17,7 @@ export function PersonFields({
 }: {
   /** Before the fields' names, so that two people in a form don't share them. */
   prefix?: string;
-  nameLabel?: string;
+  nameLabel?: string | undefined;
   required?: boolean;
   values: PersonValues;
   onChange: (values: PersonValues) => void;

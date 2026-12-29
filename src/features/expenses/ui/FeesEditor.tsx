@@ -19,7 +19,7 @@ export function FeesEditor({
   onChange: (fees: FeeDraft[]) => void;
   currency: Currency;
   label: string;
-  hint?: string;
+  hint?: string | undefined;
 }) {
   const update = (index: number, change: Partial<FeeDraft>) =>
     onChange(fees.map((fee, at) => (at === index ? { ...fee, ...change } : fee)));

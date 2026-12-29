@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 
 import { useAction } from "./useAction";
+import { itemAt } from "@/shared/item-at";
 
 /**
  * A form that marks the fields that are wrong in red, moves to the first one
@@ -15,7 +16,7 @@ export function useMarkedForm<Field extends string>() {
 
   function mark(...fields: Field[]) {
     setInvalid(fields);
-    const first = form.current?.elements.namedItem(fields[0]);
+    const first = form.current?.elements.namedItem(itemAt(fields, 0));
     if (first instanceof HTMLElement) first.focus();
   }
 

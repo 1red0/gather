@@ -6,6 +6,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { placeHeadcounts } from "@/features/seating/model/seating";
+import { itemAt } from "@/shared/item-at";
 import { aGuest } from "../support/records";
 import { call, cookieJar } from "../support/api";
 import { signIn } from "../support/accounts";
@@ -125,7 +126,7 @@ describe("children report with ceremonies", () => {
       }),
       aGuest({ id: 2, name: "Radu", rsvp_status: "yes", children_count: 1, children_menus: ["vegetarian"] }),
     ]);
-    expect(report.families.map((family) => [family.parents[0].name, family.status])).toEqual([
+    expect(report.families.map((family) => [itemAt(family.parents, 0).name, family.status])).toEqual([
       ["Radu", "yes"],
       ["Mara", "ceremony"],
     ]);

@@ -102,7 +102,7 @@ it("the history of every wedding shows the new name, and only on that person's c
     action: "update",
     entity: "tasks",
     entity_id: null,
-    summary: "",
+    summary: "Edited the event details",
     before_rows: "[]",
     after_rows: "[]",
     event_id: other,

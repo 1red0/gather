@@ -10,7 +10,7 @@ export interface DemoList {
 }
 
 /** The lists that are plain rows, by their part of the address. */
-export const LISTS: Record<string, DemoList> = {
+export const LISTS = {
   guests: { table: "guests", describe: (row) => `guest ${plainText(row.name)}` },
   tables: {
     table: "tables",
@@ -36,7 +36,10 @@ export const LISTS: Record<string, DemoList> = {
     describe: (row) => `other expense "${plainText(row.name || row.category)}"`,
   },
   tasks: { table: "tasks", describe: (row) => `task "${plainText(row.title)}"` },
-};
+} satisfies Record<string, DemoList>;
+
+/** The list an address names; undefined for one that is no plain list. */
+export const listNamed = (name: string): DemoList | undefined => (LISTS as Record<string, DemoList>)[name];
 
 export const describeFeature = (row: ApiRecord) =>
   `room item ${plainText(row.kind)}${row.label ? ` "${plainText(row.label)}"` : ""}`;

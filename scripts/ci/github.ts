@@ -13,7 +13,7 @@ export async function github<Answer>(path: string, { method = "GET", body }: Opt
   const response = await fetch(`https://api.github.com/repos/${fromEnv("REPO")}/${path}`, {
     method,
     headers: { accept: "application/vnd.github+json", authorization: `Bearer ${fromEnv("GH_TOKEN")}` },
-    body: body && JSON.stringify(body),
+    ...(body && { body: JSON.stringify(body) }),
   });
   if (!response.ok) throw new Error(`GitHub answered ${response.status} to ${method} ${path}`);
   return (await response.json()) as Answer;

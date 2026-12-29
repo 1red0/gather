@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { translateSummary } from "@/features/history/model/history-text";
 import { setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 import { call } from "../support/api";
 import { signIn } from "../support/accounts";
 import { history, undo } from "../support/history";
@@ -15,7 +16,7 @@ describe("room plan API", () => {
     const saved = await call("room", "PUT", { body: { width: 24.5, length: 16 } });
     expect(saved.status).toBe(200);
     expect(saved.body).toMatchObject({ width: 24.5, length: 16, saved: true, change_id: expect.any(Number) });
-    expect((await history())[0].summary).toBe("Set the room size to 24.5 × 16 m");
+    expect(itemAt(await history(), 0).summary).toBe("Set the room size to 24.5 × 16 m");
 
     // Saving the same size again records nothing.
     expect((await call("room", "PUT", { body: { width: 24.5, length: 16 } })).body.change_id).toBeNull();
@@ -46,21 +47,21 @@ describe("room plan API", () => {
     expect(added.status).toBe(200);
     const feature = added.body.feature;
     expect(feature).toMatchObject({ kind: "dance_floor", label: null, x: 10, y: 7, width: 6, length: 5, rotation: 0 });
-    expect((await history())[0].summary).toBe("Added room item dance_floor");
+    expect(itemAt(await history(), 0).summary).toBe("Added room item dance_floor");
     expect((await call("room", "GET")).body.features).toEqual([feature]);
 
     const id = String(feature.id);
     await call("roomFeature", "PATCH", { params: { id }, body: { x: 12, y: 8 } });
-    expect((await history())[0].summary).toBe("Moved room item dance_floor");
+    expect(itemAt(await history(), 0).summary).toBe("Moved room item dance_floor");
     const edited = await call("roomFeature", "PATCH", {
       params: { id },
       body: { label: "  Ring  ", rotation: 450, kind: "stage" },
     });
     expect(edited.body.feature).toMatchObject({ label: "Ring", rotation: 90, kind: "stage", x: 12 });
-    expect((await history())[0].summary).toBe("Edited room item dance_floor");
+    expect(itemAt(await history(), 0).summary).toBe("Edited room item dance_floor");
 
     const removed = await call("roomFeature", "DELETE", { params: { id } });
-    expect((await history())[0].summary).toBe('Deleted room item stage "Ring"');
+    expect(itemAt(await history(), 0).summary).toBe('Deleted room item stage "Ring"');
     expect((await call("room", "GET")).body.features).toEqual([]);
     expect((await undo(removed.body.change_id)).status).toBe(200);
     expect((await call("room", "GET")).body.features).toEqual([

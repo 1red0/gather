@@ -89,7 +89,7 @@ const blobStore: FileStore = {
     const { del, list } = await import("@vercel/blob");
     let cursor: string | undefined;
     do {
-      const page = await list({ prefix: asFolder(folder), cursor });
+      const page = await list({ prefix: asFolder(folder), ...(cursor !== undefined && { cursor }) });
       if (page.blobs.length) await del(page.blobs.map((blob) => blob.pathname));
       cursor = page.hasMore ? page.cursor : undefined;
     } while (cursor);

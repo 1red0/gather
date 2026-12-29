@@ -12,6 +12,7 @@ import { useLoaded } from "@/shared/hooks/useLoaded";
 import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t, tn } from "@/shared/i18n";
 import { useToast } from "@/shared/ui/Toast";
+import { itemAt } from "@/shared/item-at";
 
 import { buildParties, freeSeats, partyNames, tableTitle, type Party } from "../model/seating";
 
@@ -58,7 +59,7 @@ export function useSeating() {
       await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } });
       const message = table
         ? `${partyNames(party)} → ${tableTitle(table)}`
-        : t("{name} is no longer seated.", { name: party.members[0].name });
+        : t("{name} is no longer seated.", { name: itemAt(party.members, 0).name });
       sayUndo(message, await findChangeEntry("update", holderId));
       setSelected(null);
       reload();

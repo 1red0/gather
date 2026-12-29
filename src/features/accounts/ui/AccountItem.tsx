@@ -101,7 +101,7 @@ export function AccountItem({
   return (
     <li className="account" aria-label={username}>
       <span className="user-avatar" aria-hidden="true">
-        {username[0].toUpperCase()}
+        {username.charAt(0).toUpperCase()}
       </span>
       <AccountFacts account={account} usualLimit={usualLimit} />
       <AccountWeddings {...account} />

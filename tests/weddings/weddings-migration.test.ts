@@ -6,9 +6,10 @@ import { getDb, getDialect } from "@/server/db";
 import { copyAllData } from "@/server/db/copy";
 import { acrossEvents } from "@/server/db/event-scope";
 import { buildMigrations } from "@/server/db/migrations";
+import { itemAt } from "@/shared/item-at";
 import { ok, at } from "../support/api";
 import { TEST_USER, TEST_EVENT_ID, signIn, signInAs, addWedding } from "../support/accounts";
-import { migratorOf, withBackup, withDatabaseFile } from "../support/databases";
+import { migrationNamed, migratorOf, withBackup, withDatabaseFile } from "../support/databases";
 import { OTHER, planWedding, rowsOf } from "./planned-wedding";
 
 const MIGRATION = "2026_12_26_0001_events";
@@ -18,18 +19,16 @@ describe("the events migration", () => {
 
   it("moves an existing wedding and its accounts into one event, and can be taken back", async () => {
     const db = await plain();
-    const {
-      [MIGRATION]: migration,
-      "2026_12_27_invites": invites,
-      "2026_12_27_storage_limits": limits,
-    } = buildMigrations(getDialect());
+    const migration = migrationNamed(MIGRATION);
+    const invites = migrationNamed("2026_12_27_invites");
+    const limits = migrationNamed("2026_12_27_storage_limits");
     await signIn();
     await planWedding();
     const before = await rowsOf(TEST_EVENT_ID);
     // They build on what this one makes, so they go first and come back last.
-    await invites.down!(db);
-    await limits.down!(db);
-    await migration.down!(db);
+    await invites.down(db);
+    await limits.down(db);
+    await migration.down(db);
     try {
       await db.deleteFrom("users").execute();
       for (const [username, role, receipts] of [
@@ -46,8 +45,9 @@ describe("the events migration", () => {
     }
 
     expect(await rowsOf(TEST_EVENT_ID)).toEqual(before);
-    const [event, ...rest] = await db.selectFrom("events").selectAll().execute();
-    expect(rest).toEqual([]);
+    const events = await db.selectFrom("events").selectAll().execute();
+    expect(events).toHaveLength(1);
+    const event = itemAt(events, 0);
     expect(event).toMatchObject({ id: TEST_EVENT_ID, name: "Nunta" });
     const members = await db
       .selectFrom("event_members")
@@ -60,7 +60,7 @@ describe("the events migration", () => {
       expect.objectContaining({ username: "andrei", event_id: TEST_EVENT_ID, role: "admin", receipts: "none" }),
       expect.objectContaining({ username: "nasii", event_id: TEST_EVENT_ID, role: "viewer", receipts: "none" }),
     ]);
-    expect(event.created_by).toBe(members[1].id);
+    expect(event.created_by).toBe(itemAt(members, 1).id);
     // The next wedding gets a free id.
     expect(await addWedding("Nunta Irinei", OTHER)).toBeGreaterThan(TEST_EVENT_ID);
   });

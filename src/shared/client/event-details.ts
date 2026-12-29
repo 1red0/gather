@@ -1,4 +1,5 @@
 import { locale, t } from "@/shared/i18n";
+import { dateParts } from "@/shared/domain/dates";
 
 /** When and where the wedding is, as the API returns it. */
 export interface EventDetails {
@@ -38,7 +39,7 @@ export const EMPTY_EVENT: EventDetails = {
 
 /** "sâmbătă, 12 septembrie 2027" / "Saturday, 12 September 2027". */
 export function longDate(iso: string): string {
-  const [year, month, day] = iso.split("-").map(Number);
+  const [year, month, day] = dateParts(iso);
   return new Date(year, month - 1, day).toLocaleDateString(locale(), {
     weekday: "long",
     day: "numeric",

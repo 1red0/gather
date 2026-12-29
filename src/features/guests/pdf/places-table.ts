@@ -8,6 +8,7 @@ import { rule, text } from "@/shared/pdf/draw";
 import { CONTENT_WIDTH, MARGIN } from "@/shared/pdf/page";
 import { ensure, type Pdf } from "@/shared/pdf/pdf";
 import { wrapText } from "@/shared/pdf/words";
+import { itemAt } from "@/shared/item-at";
 
 const PLACE_LABEL: Record<Place, string> = { city_hall: "City Hall", church: "Church", restaurant: "Restaurant" };
 /** Column widths; the last one takes the rest. */
@@ -28,13 +29,13 @@ const ROW = {
 function drawRow(pdf: Pdf, cells: string[], kind: keyof typeof ROW): void {
   const { size, below, color, rule: lineStyle } = ROW[kind];
   const fontOf = (index: number) => (kind === "header" || index === 0 ? pdf.bold : pdf.regular);
-  const wrapped = cells.map((words, index) => wrapText(words, fontOf(index), size, WIDTHS[index] - 6));
+  const wrapped = cells.map((words, index) => wrapText(words, fontOf(index), size, itemAt(WIDTHS, index) - 6));
   const height = (Math.max(...wrapped.map((lines) => lines.length)) - 1) * LINE + below;
   ensure(pdf, height);
   let x = MARGIN;
   wrapped.forEach((lines, column) => {
     lines.forEach((words, row) => text(pdf, words, x, { size, color, font: fontOf(column), top: pdf.y - row * LINE }));
-    x += WIDTHS[column];
+    x += itemAt(WIDTHS, column);
   });
   pdf.y -= height;
   rule(pdf, lineStyle);

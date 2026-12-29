@@ -142,7 +142,7 @@ export async function childrenCsv(db: DB): Promise<string> {
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
   const partnerOf = (guest: Guest) =>
     guest.partner_id !== null ? byId.get(guest.partner_id) : guests.find((other) => other.partner_id === guest.id);
-  const order: Record<string, number> = { yes: 0, pending: 1, no: 2 };
+  const order = { yes: 0, pending: 1, no: 2 };
   const rows: Cell[][] = guests
     .filter((guest) => guest.children_count > 0)
     .sort((a, b) => order[a.rsvp_status] - order[b.rsvp_status] || a.name.localeCompare(b.name))

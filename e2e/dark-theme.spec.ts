@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
+import { deviceOf, addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
 
 /** 0 is black, 255 is white. */
 async function backgroundBrightness(page: Page, selector: string): Promise<number> {
@@ -8,7 +8,7 @@ async function backgroundBrightness(page: Page, selector: string): Promise<numbe
     .locator(selector)
     .first()
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  const [r, g, b] = colour.match(/[\d.]+/g)!.map(Number);
+  const [r = 0, g = 0, b = 0] = colour.match(/[\d.]+/g)!.map(Number);
   return (r + g + b) / 3;
 }
 
@@ -43,7 +43,7 @@ test("a guest's invitation is dark on a dark phone, until they pick light", asyn
 
   // The guest's own phone: not signed in.
   const context = await browser.newContext({
-    ...testInfo.project.use,
+    ...deviceOf(testInfo),
     storageState: { cookies: [], origins: [] },
     colorScheme: "dark",
   });

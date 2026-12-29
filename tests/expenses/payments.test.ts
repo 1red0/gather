@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { todayInRomania } from "@/shared/domain/dates";
 import { hasPrice } from "@/shared/domain/price";
 import { REFUSALS } from "@/shared/domain/refusals";
+import { itemAt } from "@/shared/item-at";
 import { call } from "../support/api";
 import { signIn } from "../support/accounts";
 import { add, edit, read, undoLatest } from "./payments";
@@ -34,7 +35,7 @@ describe("payments on an item", () => {
 
     // BNR's figure for that day reads differently now: the payment's doesn't move.
     bnr.rates["2026-12-01"] = 9;
-    const [first] = dress.payments;
+    const first = itemAt(dress.payments, 0);
     const saved = { id: first.id, paid_on: first.paid_on, amount: 1300, currency: "RON", note: null };
     expect((await edit(dress.id, { payments: [saved] })).body.payments).toEqual([{ ...saved, rate: 5 }]);
     // A new day is a new rate.
@@ -107,12 +108,12 @@ describe("payments on an item", () => {
 
   it("saved while BNR can't be reached get their rate later", async () => {
     const dress = await add({ price: 500, payments: [{ paid_on: "2026-12-03", amount: 100, currency: "EUR" }] });
-    expect(dress.payments[0].rate).toBeNull();
+    expect(itemAt(dress.payments, 0).rate).toBeNull();
     bnr.rates["2026-12-03"] = 5.2;
     expect((await call("overview", "GET")).body.attires[0].payments[0].rate).toBe(5.2);
     // Stored now: the same figure stays even if BNR is gone again.
     bnr.rates = {};
-    expect((await read(dress.id)).payments[0].rate).toBe(5.2);
+    expect(itemAt((await read(dress.id)).payments, 0).rate).toBe(5.2);
   });
 
   it("restore what an item had paid when it was deleted before payments had rows of their own", async () => {
@@ -137,7 +138,7 @@ describe("payments on an item", () => {
         action: "delete",
         entity: "attires",
         entity_id: 77,
-        summary: "Deleted attire",
+        summary: 'Deleted attire "Dress"',
         before_rows: JSON.stringify([{ table: "attires", id: 77, row }]),
         after_rows: JSON.stringify([{ table: "attires", id: 77, row: null }]),
       })

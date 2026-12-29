@@ -7,6 +7,7 @@ import { softBox, text } from "@/shared/pdf/draw";
 import { CONTENT_WIDTH, MARGIN } from "@/shared/pdf/page";
 import { ensure, type Pdf } from "@/shared/pdf/pdf";
 import { clean, wrapText } from "@/shared/pdf/words";
+import { itemAt } from "@/shared/item-at";
 
 import {
   bothAmounts,
@@ -96,7 +97,11 @@ function drawTotal(pdf: Pdf, { label, amount, note }: Total, printed: Printed, t
   decorateNumber(pdf, { turn, right: x + WIDTH, width: WIDTH, used });
   // The other currency sits on the same baseline.
   text(pdf, other, left + otherLeft, { size: 9.5, color: COLORS.clay, top: top - 22.5 });
-  text(pdf, wrapText(note, pdf.regular, 7, WIDTH - PAD * 2)[0], left, { size: 7, color: COLORS.muted, top: top - 37 });
+  text(pdf, itemAt(wrapText(note, pdf.regular, 7, WIDTH - PAD * 2), 0), left, {
+    size: 7,
+    color: COLORS.muted,
+    top: top - 37,
+  });
 }
 
 export function drawTotals(pdf: Pdf, input: ExpensesPdfInput): void {

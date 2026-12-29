@@ -10,6 +10,7 @@ import type { ShownGuest } from "@/shared/domain/records";
 import { buildGuestList } from "@/features/guests/model/guest-list";
 import { buildGuestListPdf } from "@/features/guests/pdf/guest-list-pdf";
 import { setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import { aGuest } from "../support/records";
 import { FONTS, readPages, placedText } from "../support/pdf";
@@ -68,13 +69,14 @@ describe("guest list PDF", () => {
 
   it("puts both parts on the same page, under one title", async () => {
     setCurrentLang("ro");
-    const [page, ...more] = await pages(
+    const all = await pages(
       await buildGuestListPdf(
         { guests: wedding(), eventLine: "sâmbătă, 12 septembrie 2027", generatedOn: "2026-12-28" },
         FONTS,
       ),
     );
-    expect(more).toHaveLength(0);
+    expect(all).toHaveLength(1);
+    const page = itemAt(all, 0);
     const y = (text: string) => page.find((item) => item.text === text)!.y;
     const order = [
       "Lista de invitați",
@@ -113,7 +115,7 @@ describe("guest list PDF", () => {
 
   it("is a PDF even without guests", async () => {
     setCurrentLang("en");
-    const [page] = await pages(await buildGuestListPdf({ guests: [], generatedOn: "2026-12-28" }, FONTS));
+    const page = itemAt(await pages(await buildGuestListPdf({ guests: [], generatedOn: "2026-12-28" }, FONTS)), 0);
     expect(page.map(({ text }) => text)).toContain("No guests yet");
   });
 });

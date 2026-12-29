@@ -9,6 +9,7 @@ import { respond } from "@/server/http";
 import { reportError } from "@/server/monitoring";
 import { scrubMessage, scrubStack } from "@/shared/monitoring/scrub";
 import { proxy } from "@/proxy";
+import { itemAt } from "@/shared/item-at";
 import { call } from "../support/api";
 import { TEST_EVENT_ID, signIn } from "../support/accounts";
 import { received, sent, reportToMadeUpGrafana } from "../support/grafana";
@@ -93,7 +94,7 @@ describe("requests", () => {
       "https://otlp.test/otlp/v1/logs",
       "https://otlp.test/otlp/v1/traces",
     ]);
-    expect(new Headers(sent[0].init.headers).get("authorization")).toBe(`Basic ${btoa("42:secret")}`);
+    expect(new Headers(itemAt(sent, 0).init.headers).get("authorization")).toBe(`Basic ${btoa("42:secret")}`);
     const { lines, spans, raw } = received();
     expect(lines).toHaveLength(1);
     expect(lines[0].attributes).toMatchObject({

@@ -22,8 +22,10 @@ const SIZES = [
 
 async function main() {
   fs.mkdirSync(folder, { recursive: true });
-  const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM_PATH });
-  for (const [lang, palette] of ["ro", "en"].flatMap((one) => PALETTES.map((colours) => [one, colours]))) {
+  const browser = await chromium.launch(
+    process.env.E2E_CHROMIUM_PATH ? { executablePath: process.env.E2E_CHROMIUM_PATH } : {},
+  );
+  for (const [lang, palette] of ["ro", "en"].flatMap((one) => PALETTES.map((colours) => [one, colours] as const))) {
     for (const theme of ["light", "dark"]) {
       for (const { name, ...size } of SIZES) {
         const context = await browser.newContext({ ...size, reducedMotion: "reduce", timezoneId: "Europe/Bucharest" });
@@ -51,7 +53,7 @@ async function main() {
             canvas.width = image.width;
             canvas.height = image.height;
             canvas.getContext("2d")!.drawImage(image, 0, 0);
-            return canvas.toDataURL("image/webp", 0.82).split(",")[1];
+            return canvas.toDataURL("image/webp", 0.82).split(",")[1] ?? "";
           }, png);
           fs.writeFileSync(
             path.join(folder, `${screen}-${lang}-${palette}-${theme}-${name}.webp`),

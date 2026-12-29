@@ -1,5 +1,6 @@
 /** The demo's room plan: what is in it and where the tables stand. */
 import type { WeddingWriter } from "./writer";
+import { itemAt } from "@/shared/item-at";
 
 export function addRoom({ rows, add }: WeddingWriter): void {
   add("room_plan", { width: 22, length: 16 });
@@ -18,6 +19,6 @@ export function addRoom({ rows, add }: WeddingWriter): void {
     [7, 6.4, 13],
     [8, 15.8, 13],
   ] as const) {
-    Object.assign(rows.tables[id - 1], { plan_x: x, plan_y: y, plan_rotation: 0 });
+    Object.assign(itemAt(rows.tables, id - 1), { plan_x: x, plan_y: y, plan_rotation: 0 });
   }
 }

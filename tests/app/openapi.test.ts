@@ -10,6 +10,7 @@ import { z } from "zod";
 import * as healthRoute from "@/app/api/health/route";
 import { SESSION_COOKIE } from "@/server/auth/cookie";
 import { accountDeletionSchema } from "@/server/auth/schemas";
+import { itemAt } from "@/shared/item-at";
 
 import config from "../../openapi-gen.config.mjs";
 import { allRoutes, checkAnswer, definition } from "../support/api-definition";
@@ -48,7 +49,7 @@ describe("the OpenAPI definition", () => {
   });
 
   it("points only at what it holds", () => {
-    const pointers = [...JSON.stringify(definition).matchAll(/"\$ref":"#\/([^"]+)"/g)].map(([, pointer]) => pointer);
+    const pointers = [...JSON.stringify(definition).matchAll(/"\$ref":"#\/([^"]+)"/g)].map((match) => itemAt(match, 1));
     const missing = pointers.filter(
       (pointer) =>
         pointer
@@ -69,7 +70,7 @@ describe("the OpenAPI definition", () => {
   it("describes the body that deletes an account, written out as the generator reads no @body on DELETE", () => {
     const { $schema, ...schema } = z.toJSONSchema(accountDeletionSchema, { io: "input" });
     expect($schema).toBeDefined();
-    expect(definition.paths["/api/auth/account"].delete.requestBody?.content["application/json"].schema).toEqual(
+    expect(definition.paths["/api/auth/account"]?.delete?.requestBody?.content["application/json"]?.schema).toEqual(
       schema,
     );
   });

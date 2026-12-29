@@ -10,10 +10,10 @@ export interface ControlProps {
   field: FieldConfig;
   value: string | boolean;
   onChange: (value: string | boolean) => void;
-  choices?: readonly Choice[];
+  choices?: readonly Choice[] | undefined;
   disabled?: boolean;
   /** The empty option, when it can be picked (e.g. "No table assigned"). */
-  emptyLabel?: string;
+  emptyLabel?: string | undefined;
 }
 
 const className = (field: FieldConfig, more = "") => `form-field${more}${field.wide ? " is-wide" : ""}`;

@@ -115,7 +115,7 @@ export function Muted({ children }: { children?: string }) {
 }
 
 /** A venue that isn't the one picked for its type: nothing is owed to it, so it says what it would cost. */
-function NotPickedCell({ line, option }: { line?: PaymentLine; option: VenueOption }) {
+function NotPickedCell({ line, option }: { line?: PaymentLine | undefined; option: VenueOption }) {
   const { formatMoney } = usePlanner();
   return (
     <span className="pay-cell">
@@ -148,7 +148,7 @@ function LeftToPayCell({ line }: { line: PaymentLine }) {
 }
 
 /** Where the paying of something stands. */
-export function PaymentCell({ line, option }: { line?: PaymentLine; option?: VenueOption }) {
+export function PaymentCell({ line, option }: { line?: PaymentLine | undefined; option?: VenueOption | undefined }) {
   if (option && !option.counted) return <NotPickedCell line={line} option={option} />;
   if (!line) return <Muted />;
   if (line.status === "paid") return <span className="pay-badge is-paid">{t("Paid")}</span>;

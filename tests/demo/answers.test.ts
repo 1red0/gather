@@ -11,7 +11,8 @@ import * as overviewRoute from "@/app/api/v1/overview/route";
 import * as roomRoute from "@/app/api/v1/room/route";
 import { answerWith, api as fetchApi } from "@/shared/client/api";
 import { demoApi } from "@/features/demo/model/demo";
-import { LANGS, setCurrentLang, translator } from "@/shared/i18n";
+import { setCurrentLang, translator, type Lang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 import { call } from "../support/api";
 import type { Routes } from "../support/routes";
 import { signIn } from "../support/accounts";
@@ -47,14 +48,15 @@ describe("the demo's answers", () => {
       tasks: { title: "Call" },
     };
     for (const [list, body] of Object.entries(bodies)) {
-      const saved = await call(await sources[`../../src/app/api/v1/${list}/route.ts`](), "POST", { body });
+      const saved = await call(await sources[`../../src/app/api/v1/${list}/route.ts`]!(), "POST", { body });
       expect(saved.status, `${list}: ${JSON.stringify(saved.body)}`).toBeLessThan(300);
     }
     const real = (await call(overviewRoute, "GET")).body as Record<string, object[]>;
     const demo = await get<Record<string, object[]>>("overview");
     expect(Object.keys(demo).sort()).toEqual(Object.keys(real).sort());
     for (const [list, rows] of Object.entries(real)) {
-      for (const row of demo[list]) expect(Object.keys(row).sort(), list).toEqual(Object.keys(rows[0]).sort());
+      for (const row of demo[list] ?? [])
+        expect(Object.keys(row).sort(), list).toEqual(Object.keys(itemAt(rows, 0)).sort());
     }
     for (const [path, route] of [
       ["appearance", appearanceRoute],
@@ -70,18 +72,14 @@ describe("the demo's answers", () => {
   });
 
   it("tell of the same wedding in both languages", async () => {
-    const [ro, en] = await Promise.all(
-      LANGS.map(async (lang) => {
-        setCurrentLang(lang);
-        return (await demoApi()("/api/v1/overview", "GET", undefined)) as Record<string, Row[]>;
-      }),
-    );
-    for (const list of Object.keys(ro))
-      expect(
-        en[list].map(({ id }) => id),
-        list,
-      ).toEqual(ro[list].map(({ id }) => id));
-    expect(en.tasks[0].title).not.toBe(ro.tasks[0].title);
+    const overviewIn = async (lang: Lang) => {
+      setCurrentLang(lang);
+      return (await demoApi()("/api/v1/overview", "GET", undefined)) as Record<string, Row[]>;
+    };
+    const [ro, en] = [await overviewIn("ro"), await overviewIn("en")];
+    const ids = (rows: Row[] = []) => rows.map(({ id }) => id);
+    for (const [list, rows] of Object.entries(ro)) expect(ids(en[list]), list).toEqual(ids(rows));
+    expect(en.tasks?.[0]?.title).not.toBe(ro.tasks?.[0]?.title);
   });
 
   it("take at most 10 children for two linked guests together, as the app does", async () => {

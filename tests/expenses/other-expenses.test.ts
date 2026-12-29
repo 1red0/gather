@@ -10,6 +10,7 @@ import { call } from "../support/api";
 import { signIn } from "../support/accounts";
 import { withBackup, withOldDatabase } from "../support/databases";
 import { history } from "../support/history";
+import { itemAt } from "@/shared/item-at";
 
 beforeEach(signIn);
 
@@ -120,8 +121,8 @@ describe("other expenses", () => {
       'Deleted other expense "Invitații"',
       'Added other expense "Invitații"',
     ]);
-    expect(entries[0].entity).toBe("other_expenses");
-    expect((await call("undo", "POST", { params: { id: String(entries[0].id) } })).status).toBe(200);
+    expect(itemAt(entries, 0).entity).toBe("other_expenses");
+    expect((await call("undo", "POST", { params: { id: String(itemAt(entries, 0).id) } })).status).toBe(200);
     expect((await call("otherExpense", "GET", { params: { id } })).body).toMatchObject({
       name: "Invitații",
       price: 600,
@@ -166,8 +167,8 @@ describe("venue fees", () => {
       },
     });
     const entries = await history();
-    expect(entries[0].summary).toBe('Edited venue "Primăria"');
-    expect((await call("undo", "POST", { params: { id: String(entries[0].id) } })).status).toBe(200);
+    expect(itemAt(entries, 0).summary).toBe('Edited venue "Primăria"');
+    expect((await call("undo", "POST", { params: { id: String(itemAt(entries, 0).id) } })).status).toBe(200);
     expect((await call("venue", "GET", { params: { id } })).body).toMatchObject({
       fees: [{ name: "Taxă oficiere", amount: 150 }],
     });

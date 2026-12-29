@@ -12,6 +12,7 @@ import { featureLabel, tableDrawing } from "@/features/seating/model/room/labels
 import { featureChanges, itemSizeIn, roomSizeIn } from "@/features/seating/model/room/sizes";
 import type { PlanFeature, PlanTable } from "@/features/seating/model/room/types";
 import { planView } from "@/features/seating/model/room/view";
+import { itemAt } from "@/shared/item-at";
 
 const room = { width: 20, length: 14 };
 const walls = { left: 0, top: 0, right: 20, bottom: 14 };
@@ -45,7 +46,7 @@ describe("the room plan on the screen", () => {
     const far = tableDrawing(table(), texts, { ...view, minLabel: 2, pxPerMetre: 5 });
     expect(far.width).toBeGreaterThan(1.8);
     expect(far.showsCount).toBe(false);
-    expect(Math.hypot(far.chairs[0].x, far.chairs[0].y)).toBeGreaterThan(far.width / 2);
+    expect(Math.hypot(itemAt(far.chairs, 0).x, itemAt(far.chairs, 0).y)).toBeGreaterThan(far.width / 2);
     // A turned long table leaves only its depth for upright text.
     const long = table({ plan_shape: "long" });
     expect(tableDrawing(long, texts, view).showsCount).toBe(true);

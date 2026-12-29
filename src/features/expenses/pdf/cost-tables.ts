@@ -2,6 +2,7 @@
 import { formatDate } from "@/shared/client/format";
 import { t } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
+import { itemAt } from "@/shared/item-at";
 
 import { inBoth, money, moneyOr, type ExpensesPdfInput, type Figures } from "./figures";
 import type { MoneyTable, TableRow } from "./money-table";
@@ -9,8 +10,13 @@ import type { MoneyTable, TableRow } from "./money-table";
 type PaymentLine = Figures["payments"]["lines"][number];
 
 /** "Entertainment · Band" */
-const categoryOf = ({ category, subcategory }: { category: string; subcategory?: string | null }): string =>
-  subcategory ? `${t(category)} · ${clean(subcategory)}` : t(category);
+const categoryOf = ({
+  category,
+  subcategory,
+}: {
+  category: string;
+  subcategory?: string | null | undefined;
+}): string => (subcategory ? `${t(category)} · ${clean(subcategory)}` : t(category));
 
 export function categoriesTable(input: ExpensesPdfInput): MoneyTable {
   const { total, categories } = input.report;
@@ -25,7 +31,7 @@ export function categoriesTable(input: ExpensesPdfInput): MoneyTable {
     ],
     rows: [
       ...categories.map(({ name, amount }, index) => ({
-        cells: [t(name), share(amount), money(amount, input.inOther.report.categories[index].amount)],
+        cells: [t(name), share(amount), money(amount, itemAt(input.inOther.report.categories, index).amount)],
       })),
       { cells: [t("Total"), share(total), inBoth(input, ({ report }) => report.total)], bold: true },
     ],
@@ -93,7 +99,7 @@ function detailRows(input: ExpensesPdfInput): TableRow[] {
         categoryOf(row),
         clean(row.item),
         clean(row.basis),
-        moneyOr(row.amount, input.inOther.report.rows[index].amount, t("Not priced")),
+        moneyOr(row.amount, itemAt(input.inOther.report.rows, index).amount, t("Not priced")),
       ],
       muted: row.amount == null,
     })),

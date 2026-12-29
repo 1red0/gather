@@ -33,7 +33,7 @@ function checkPriced(table: PaidTable | null, item: Values, payments: PaymentInp
 }
 
 /** Splits a request body into the row's own columns, its payments (undefined: left as they are) and the days of its rates. */
-function splitBody(body: Values): { entered: Values; payments?: PaymentInput[]; rateDays: ChosenDays } {
+function splitBody(body: Values): { entered: Values; payments?: PaymentInput[] | undefined; rateDays: ChosenDays } {
   const { payments, rate_on, rest_rate_on, ...entered } = body;
   return {
     entered,

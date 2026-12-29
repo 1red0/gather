@@ -108,11 +108,13 @@ async function checkVenues(db: Executor, input: EventVenuesInput): Promise<void>
   }
 }
 
+/** The event's fields to write; one that is undefined stays as it is. */
+type EventChange = {
+  [Field in keyof Insertable<EventDetailsTable>]?: Insertable<EventDetailsTable>[Field] | undefined;
+};
+
 /** Writes the given event details, inside the caller's transaction; recorded in the history like any other change. */
-export async function writeEventDetails(
-  trx: Executor,
-  input: Partial<Insertable<EventDetailsTable>>,
-): Promise<EventDetails> {
+export async function writeEventDetails(trx: Executor, input: EventChange): Promise<EventDetails> {
   const existing = await findRow(trx);
   if (existing) {
     const ref = { table: "event_details" as const, id: existing.id };

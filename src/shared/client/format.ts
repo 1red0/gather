@@ -1,4 +1,5 @@
 import { locale, t, tn } from "@/shared/i18n";
+import { dateParts } from "@/shared/domain/dates";
 
 export function humanize(value: unknown): string {
   if (value === null || value === undefined || value === "") return t("Not set");
@@ -13,7 +14,7 @@ export function plainText(value: unknown): string {
 }
 
 export function capitalize(value: string): string {
-  return value ? `${value[0].toUpperCase()}${value.slice(1)}` : value;
+  return value ? `${value.charAt(0).toUpperCase()}${value.slice(1)}` : value;
 }
 
 /** Today's date as YYYY-MM-DD in the browser's time zone. */
@@ -26,7 +27,7 @@ export function todayIso(): string {
 /** "15 Jan 2027" for a YYYY-MM-DD date. */
 export function formatDate(iso: string | null | undefined): string {
   if (!iso) return "";
-  const [year, month, day] = iso.split("-").map(Number);
+  const [year, month, day] = dateParts(iso);
   return new Date(year, month - 1, day).toLocaleDateString(locale(), {
     day: "numeric",
     month: "short",
@@ -36,21 +37,21 @@ export function formatDate(iso: string | null | undefined): string {
 
 /** "9 Octombrie 2027": in full and with a capital, as on a printed invitation. */
 export function formatInvitationDate(iso: string): string {
-  const [year, month, day] = iso.split("-").map(Number);
+  const [year, month, day] = dateParts(iso);
   return `${day} ${capitalize(new Date(year, month - 1, day).toLocaleDateString(locale(), { month: "long" }))} ${year}`;
 }
 
 /** The two lines of a postmark: "9 OCT" and "2027". */
 export function formatPostmark(iso: string): [day: string, year: string] {
-  const [year, month, day] = iso.split("-").map(Number);
+  const [year, month, day] = dateParts(iso);
   const name = new Date(year, month - 1, day).toLocaleDateString(locale(), { month: "short" });
   return [`${day} ${name.replace(".", "").toUpperCase()}`, String(year)];
 }
 
 /** Whole days from today until a YYYY-MM-DD date (negative when past). */
 export function daysUntil(iso: string): number {
-  const [year, month, day] = iso.split("-").map(Number);
-  const [ty, tm, td] = todayIso().split("-").map(Number);
+  const [year, month, day] = dateParts(iso);
+  const [ty, tm, td] = dateParts(todayIso());
   return Math.round((Date.UTC(year, month - 1, day) - Date.UTC(ty, tm - 1, td)) / 86_400_000);
 }
 

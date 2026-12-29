@@ -3,6 +3,7 @@
 import type { ReactNode } from "react";
 
 import { type Point, smoothLine } from "@/shared/appearance/vine-lines";
+import { itemAt } from "@/shared/item-at";
 
 import { Blooms, type Leaf, LeavesAlong, Stem } from "./growth";
 
@@ -22,12 +23,12 @@ const WREATH_RIGHT = arc(1, [6, -8, 8, -4, 10, -8, 4, -6, 6]);
 
 const around = (first: 0 | 1, count: number): Leaf[] =>
   Array.from({ length: count }, (_, index) => {
-    const leaf = [0, 3, 1, 4, 2][(index * 2 + first) % 5];
+    const leaf = itemAt([0, 3, 1, 4, 2], (index * 2 + first) % 5);
     return [
       0.05 + (index / (count - 1)) * 0.93,
       (index + first) % 2 ? 1 : -1,
       leaf,
-      [104, 86, 96, 74, 90][(index * 3 + first) % 5],
+      itemAt([104, 86, 96, 74, 90], (index * 3 + first) % 5),
     ];
   });
 

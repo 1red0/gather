@@ -7,6 +7,7 @@ import { rule } from "@/shared/pdf/draw";
 import { CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE } from "@/shared/pdf/page";
 import { newPage, type Pdf } from "@/shared/pdf/pdf";
 import { wrapText } from "@/shared/pdf/words";
+import { itemAt } from "@/shared/item-at";
 
 import { mainAmount, otherAmount, type Money, type Printed } from "./figures";
 
@@ -65,7 +66,7 @@ interface MeasuredRow {
   font: PDFFont;
   height: number;
   color: RGB;
-  ground?: RGB;
+  ground?: RGB | undefined;
   /** The headings have no line under them. */
   ruled: boolean;
 }
@@ -73,7 +74,7 @@ interface MeasuredRow {
 function gridOf({ bold }: Pdf, { columns, rows }: MoneyTable, printed: Printed): Grid {
   // One-line amounts: the widest amount sets where the other currency ends, so both line up down the table.
   const amounts = rows.flatMap(({ cells }) =>
-    cells.filter((cell, index): cell is Money => typeof cell !== "string" && Boolean(columns[index].oneLine)),
+    cells.filter((cell, index): cell is Money => typeof cell !== "string" && Boolean(itemAt(columns, index).oneLine)),
   );
   const widths = amounts.map((amount) => bold.widthOfTextAtSize(mainAmount(amount, printed), SIZE));
   const points = columns.map(({ width }) => width * CONTENT_WIDTH);
@@ -81,7 +82,7 @@ function gridOf({ bold }: Pdf, { columns, rows }: MoneyTable, printed: Printed):
     printed,
     columns: columns.map((column, index) => ({
       ...column,
-      points: points[index],
+      points: itemAt(points, index),
       x: MARGIN + sum(points.slice(0, index)),
     })),
     beside: Math.max(0, ...widths) + 10,
@@ -91,10 +92,10 @@ function gridOf({ bold }: Pdf, { columns, rows }: MoneyTable, printed: Printed):
 function wrapCells({ printed, columns }: Grid, cells: Cell[], font: PDFFont) {
   const lines = cells.map((cell, index) =>
     typeof cell === "string"
-      ? wrapText(cell, font, SIZE, columns[index].points - PAD * 2)
+      ? wrapText(cell, font, SIZE, itemAt(columns, index).points - PAD * 2)
       : [mainAmount(cell, printed)],
   );
-  const twoLines = cells.some((cell, index) => typeof cell !== "string" && !columns[index].oneLine);
+  const twoLines = cells.some((cell, index) => typeof cell !== "string" && !itemAt(columns, index).oneLine);
   const textHeight = Math.max(...lines.map((cell) => cell.length)) * LINE;
   return { lines, height: Math.max(textHeight, twoLines ? LINE + SUB_SIZE + 2 : 0) + PAD * 2 - 3 };
 }
@@ -129,9 +130,9 @@ function textLeft({ align, x, points }: Grid["columns"][number], textWidth: numb
 }
 
 function drawCell(pdf: Pdf, grid: Grid, { cells, lines, font, color }: MeasuredRow, index: number): void {
-  const column = grid.columns[index];
+  const column = itemAt(grid.columns, index);
   const y = pdf.y - PAD - SIZE + 1;
-  lines[index].forEach((words, row) =>
+  itemAt(lines, index).forEach((words, row) =>
     pdf.page.drawText(words, {
       x: textLeft(column, font.widthOfTextAtSize(words, SIZE)),
       y: y - row * LINE,
@@ -140,7 +141,7 @@ function drawCell(pdf: Pdf, grid: Grid, { cells, lines, font, color }: MeasuredR
       color,
     }),
   );
-  const cell = cells[index];
+  const cell = itemAt(cells, index);
   if (typeof cell === "string") return;
   // The other currency, smaller and lighter, under the main amount or to its left.
   const other = otherAmount(cell, grid.printed);
@@ -168,7 +169,7 @@ function drawRows(pdf: Pdf, grid: Grid, header: MeasuredRow, rows: MeasuredRow[]
   drawRowHere(pdf, grid, header);
   rows.forEach((row, index) => {
     // The total never stands alone at the top of a page: the row before it moves along.
-    const room = row.height + (index === rows.length - 2 ? rows[index + 1].height : 0);
+    const room = row.height + (index === rows.length - 2 ? itemAt(rows, index + 1).height : 0);
     if (pdf.y - room < CONTENT_BOTTOM) {
       newPage(pdf);
       drawRowHere(pdf, grid, header);

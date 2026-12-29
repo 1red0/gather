@@ -4,6 +4,7 @@ import { call, cookieJar } from "../support/api";
 import { signIn } from "../support/accounts";
 import { type Rec, addGuest, getGuest, patchGuest } from "../support/guests";
 import { addVenue, setCeremony, EVENT } from "./ceremonies";
+import { itemAt } from "@/shared/item-at";
 
 beforeEach(signIn);
 
@@ -191,24 +192,24 @@ describe("who attends which ceremony", () => {
     expect(await getGuest(a.id)).toMatchObject({ attends_church: true, attends_city_hall: false });
 
     const entries = (await call("history", "GET", { query: "limit=5" })).body as Array<{ id: number; summary: string }>;
-    expect(entries[0].summary).toBe("Invited 4 guests to the church ceremony");
+    expect(itemAt(entries, 0).summary).toBe("Invited 4 guests to the church ceremony");
 
     // Nothing changes: no history entry.
     await setCeremony("church", [a.id, c.id]);
-    expect(((await call("history", "GET", { query: "limit=5" })).body as Array<{ id: number }>)[0].id).toBe(
-      entries[0].id,
+    expect(itemAt((await call("history", "GET", { query: "limit=5" })).body as Array<{ id: number }>, 0).id).toBe(
+      itemAt(entries, 0).id,
     );
 
     // Undo brings back the previous list.
-    expect((await call("undo", "POST", { params: { id: String(entries[0].id) } })).status).toBe(200);
+    expect((await call("undo", "POST", { params: { id: String(itemAt(entries, 0).id) } })).status).toBe(200);
     expect(await getGuest(b.id)).toMatchObject({ attends_church: true });
     expect(await getGuest(a.id)).toMatchObject({ attends_church: false });
 
     await setCeremony("city_hall", [b.id]);
     expect(await getGuest(b.id)).toMatchObject({ attends_church: true, attends_city_hall: true });
-    expect(((await call("history", "GET", { query: "limit=1" })).body as Array<{ summary: string }>)[0].summary).toBe(
-      "Invited 3 guests to the City Hall ceremony",
-    );
+    expect(
+      itemAt((await call("history", "GET", { query: "limit=1" })).body as Array<{ summary: string }>, 0).summary,
+    ).toBe("Invited 3 guests to the City Hall ceremony");
 
     // Listing either half of a pair brings the other along.
     const dan = await addGuest({ name: "Dan", plus_one: true, partner: { name: "Ana", menu_type: "standard" } });

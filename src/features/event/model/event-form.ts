@@ -44,7 +44,11 @@ const fromSlot = ({ date, time, venue_id }: SlotForm): Ceremony => ({
 
 /** The form as the API takes it. */
 export function toPayload(form: EventForm) {
-  const [party, church, cityHall] = [form.restaurant, form.church, form.city_hall].map(fromSlot);
+  const [party, church, cityHall] = [
+    fromSlot(form.restaurant),
+    fromSlot(form.church),
+    fromSlot(form.city_hall),
+  ] as const;
   return {
     event_date: party.date,
     event_time: party.time,

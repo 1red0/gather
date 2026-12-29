@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareFile, uploadFile } from "@/features/attachments/model/attachments";
 import { getFileStore } from "@/server/file-store";
 import { setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 const blob = vi.hoisted(() => ({
   issueSignedToken: vi.fn(),
@@ -38,7 +39,7 @@ describe("the Blob store", () => {
       "signed",
       expect.objectContaining({ ...limits, access: "private", allowOverwrite: false }),
     );
-    expect(blob.presignUrl.mock.calls[0][1].validUntil - Date.now()).toBeLessThanOrEqual(15 * 60 * 1000);
+    expect(itemAt(blob.presignUrl.mock.calls, 0)[1].validUntil - Date.now()).toBeLessThanOrEqual(15 * 60 * 1000);
   });
 
   it("writes and reads privately, and tells when a file is missing", async () => {

@@ -5,6 +5,7 @@
 import { refuse } from "@/shared/errors";
 import type { ApiRecord } from "@/shared/client/api";
 import { undoSummary } from "@/shared/domain/undo-summary";
+import { itemAt } from "@/shared/item-at";
 
 import { BLANK, type DemoRow, type DemoRows, type DemoTable } from "./blank-rows";
 
@@ -100,8 +101,8 @@ export function change(store: DemoStore, { action, summary, refs, work, by }: Ch
     id: ++store.lastChange,
     ...(by ?? { actor: DEMO_USERNAME, at: Date.now() }),
     action,
-    entity: refs[0][0],
-    entity_id: refs[0][1],
+    entity: itemAt(refs, 0)[0],
+    entity_id: itemAt(refs, 0)[1],
     summary: typeof summary === "string" ? summary : summary(),
     before,
     after,

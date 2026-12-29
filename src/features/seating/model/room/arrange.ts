@@ -95,7 +95,11 @@ function spillOver({ spill }: Progress, table: PlanTable, room: Room): { at: Poi
 }
 
 /** The best free spot for a table, and the grid's cell it is, if it is one. */
-function findSpot(progress: Progress, table: PlanTable, search: Search): { spot?: Point; cell?: Point } {
+function findSpot(
+  progress: Progress,
+  table: PlanTable,
+  search: Search,
+): { spot?: Point | undefined; cell?: Point | undefined } {
   const { standing, cells, noCellFor, noRoomFor } = progress;
   const free = (at: Point) => isFree(search, standing, { table, at });
   const size = sizeOf(table);

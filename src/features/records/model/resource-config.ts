@@ -4,10 +4,10 @@ export interface FieldConfig {
   name: string;
   label: string;
   kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "tel" | "email" | "url" | "date";
-  choices?: readonly Choice[];
+  choices?: readonly Choice[] | undefined;
   required?: boolean;
   /** Required only while another field holds this value, with a hint of its own for then. */
-  requiredWhen?: { field: string; value: string; hint: string };
+  requiredWhen?: { field: string; value: string; hint: string } | undefined;
   wide?: boolean;
   integer?: boolean;
   step?: string;
@@ -18,7 +18,7 @@ export interface FieldConfig {
   /** Only shown when adding a record. */
   createOnly?: boolean;
   /** Shown under the field. */
-  hint?: string;
+  hint?: string | undefined;
   /** A price in the record's currency, which the label then names: "Price (EUR)". */
   money?: boolean;
   /** A menu's icon next to the label. */
@@ -59,8 +59,8 @@ export interface ResourceConfig {
   icon: string;
   navLabel: string;
   filter?: string;
-  filterLabel?: string;
-  filterOptions?: readonly Choice[];
+  filterLabel?: string | undefined;
+  filterOptions?: readonly Choice[] | undefined;
   columns: ReadonlyArray<readonly [field: string, label: string]>;
   fields: FieldConfig[];
 }

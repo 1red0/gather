@@ -6,6 +6,7 @@ import { createUser } from "@/server/auth/new-accounts";
 import { setMaster } from "@/server/auth/master";
 import { TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/temporary-password";
 import { getDb } from "@/server/db";
+import { migrationNamed } from "../support/databases";
 
 import { call, ok, at, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, MASTER_USERNAME, signIn, signInAs, addWedding } from "../support/accounts";
@@ -225,20 +226,18 @@ it("the first account is always an admin, the next ones only when asked for", as
 });
 
 it("the oldest account that can edit becomes the admin", async () => {
-  const { buildMigrations } = await import("@/server/db/migrations");
-  const dialect = process.env.TEST_DATABASE_URL ? "postgres" : "sqlite";
   const db = await getDb();
   await db.deleteFrom("users").where("username", "=", MASTER_USERNAME).execute();
   await createUser(db, "second", OWN);
   await createUser(db, "nasii", OWN, { role: "viewer" });
-  const migration = buildMigrations(dialect)["2026_12_23_0005_members"];
+  const migration = migrationNamed("2026_12_23_0005_members");
   // The roles as they were then, one per account.
   for (const [username, role] of [
     ["tester", "admin"],
     ["second", "editor"],
   ] as const)
     await db.updateTable("users").set({ role }).where("username", "=", username).execute();
-  await migration.down!(db);
+  await migration.down(db);
   await db.deleteFrom("event_members").execute(); // Accounts weren't members of a wedding yet.
   // A view-only account older than both isn't picked.
   await db
@@ -255,7 +254,7 @@ it("the oldest account that can edit becomes the admin", async () => {
   ]);
 
   // With only view-only accounts, the oldest of them does: someone has to manage the rest.
-  await migration.down!(db);
+  await migration.down(db);
   await db.updateTable("users").set({ role: "viewer" }).execute();
   await migration.up(db);
   expect(await db.selectFrom("users").select("username").where("role", "=", "admin").execute()).toEqual([

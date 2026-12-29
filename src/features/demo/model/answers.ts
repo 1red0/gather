@@ -5,7 +5,7 @@ import { t } from "@/shared/i18n";
 import { DEMO_RATE } from "./blank-rows";
 import { setCeremony } from "./ceremonies";
 import { dayFromNow } from "./dates";
-import { CHOICES, LISTS, type DemoList } from "./demo-lists";
+import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, unpairGuests } from "./guests";
 import { deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
@@ -111,7 +111,8 @@ function answerFor({ method, list, part }: Request): Answer | undefined {
   if (page in PAGES) return PAGES[page];
   if (list in CHOICES) return answerChoice;
   if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
-  return list in LISTS ? (store, request) => answerList(store, LISTS[list], request) : undefined;
+  const plain = listNamed(list);
+  return plain && ((store, request) => answerList(store, plain, request));
 }
 
 /** Whatever isn't here says that it needs a wedding of one's own. */

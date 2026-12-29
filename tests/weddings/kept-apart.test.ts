@@ -24,7 +24,7 @@ describe("two weddings", () => {
 
   it("puts everything that is planned in the wedding of whoever plans it", async () => {
     const mine = await rowsOf(TEST_EVENT_ID);
-    for (const table of EVENT_TABLES) expect(mine[table].length, table).toBeGreaterThan(0);
+    for (const table of EVENT_TABLES) expect(mine[table], table).not.toHaveLength(0);
     expect(Object.values(await rowsOf(otherEvent)).flat()).toEqual([]);
   });
 

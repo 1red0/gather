@@ -7,6 +7,7 @@
 import { shownLettering, shownLook, shownMaterial, shownPalette } from "@/shared/appearance/theme";
 import type { ApiStandIn } from "@/shared/client/api";
 import { currentLang, t } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import { answer } from "./answers";
 import { demoWedding } from "./demo-wedding";
@@ -33,7 +34,7 @@ const pickedLook = () => ({
 
 function startDemo(): DemoStore {
   const store = newStore(demoWedding(currentLang()));
-  Object.assign(store.rows.event_details[0], pickedLook());
+  Object.assign(itemAt(store.rows.event_details, 0), pickedLook());
   makeFirstChanges(store);
   return store;
 }
@@ -42,9 +43,9 @@ function startDemo(): DemoStore {
 export function demoApi(): ApiStandIn {
   const store = startDemo();
   return async (path, method, body) => {
-    const [part, ...rest] = path.split("?")[0].split("/").slice(2);
+    const [part, ...rest] = itemAt(path.split("?"), 0).split("/").slice(2);
     if (part === "auth") return rest[0] === "me" ? demoAccount() : null;
-    const [list, key, detail] = rest;
+    const [list = "", key, detail] = rest;
     // A copy, as from a server: a screen may change what it was given.
     return structuredClone(answer(store, { method, list, key, part: detail, body: (body ?? {}) as Values }));
   };

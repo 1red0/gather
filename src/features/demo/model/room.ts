@@ -1,13 +1,14 @@
 /** The demo's room plan: the room, what is in it, and where the tables stand. */
 import { plainText } from "@/shared/client/format";
+import { itemAt } from "@/shared/item-at";
 
 import { describeFeature, LISTS } from "./demo-lists";
 import { change, get, newRow, put, type DemoStore, type Values } from "./store";
 import { summarize } from "./tables";
 
 export const room = ({ rows }: DemoStore) => ({
-  width: rows.room_plan[0].width,
-  length: rows.room_plan[0].length,
+  width: itemAt(rows.room_plan, 0).width,
+  length: itemAt(rows.room_plan, 0).length,
   saved: true,
   features: rows.room_features,
 });
@@ -17,7 +18,7 @@ export function saveRoom(store: DemoStore, body: Values) {
     action: "update",
     summary: `Set the room size to ${plainText(body.width)} × ${plainText(body.length)} m`,
     refs: [["room_plan", 1]],
-    work: () => Object.assign(store.rows.room_plan[0], body),
+    work: () => Object.assign(itemAt(store.rows.room_plan, 0), body),
   });
   return { ...room(store), change_id };
 }
@@ -42,7 +43,7 @@ export function placeTables(store: DemoStore, places: TablePlace[]) {
     action: "update",
     summary:
       places.length === 1
-        ? `Moved ${LISTS.tables.describe(get(store, "tables", places[0].id))} on the room plan`
+        ? `Moved ${LISTS.tables.describe(get(store, "tables", itemAt(places, 0).id))} on the room plan`
         : `Arranged ${places.length} tables on the room plan`,
     refs: places.map(({ id }) => ["tables", id]),
     work: () => places.forEach((one) => Object.assign(get(store, "tables", one.id), placed(one))),

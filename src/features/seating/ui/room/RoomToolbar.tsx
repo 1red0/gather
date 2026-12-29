@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { ROOM_FEATURE_KINDS } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import type { RoomChanges } from "../../hooks/useRoomChanges";
 import { kindName } from "../../model/room/features";
@@ -57,7 +58,7 @@ const ZoomButtons = ({ zoom, onZoom }: ZoomProps) => (
       disabled={zoom === 0}
       onClick={() => onZoom(0)}
     >
-      {Math.round(ZOOMS[zoom] * 100)}%
+      {Math.round(itemAt(ZOOMS, zoom) * 100)}%
     </button>
     <button
       type="button"

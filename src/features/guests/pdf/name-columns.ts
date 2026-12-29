@@ -5,6 +5,7 @@ import { line, text, textRight } from "@/shared/pdf/draw";
 import { CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN } from "@/shared/pdf/page";
 import { ensure, newPage, type Pdf } from "@/shared/pdf/pdf";
 import { wrapText } from "@/shared/pdf/words";
+import { itemAt } from "@/shared/item-at";
 
 import type { ListedGuest } from "../model/guest-list";
 
@@ -23,7 +24,7 @@ function measureRow({ regular, bold }: Pdf, guest: ListedGuest) {
   const width = COLUMN_WIDTH - (table ? bold.widthOfTextAtSize(table, SIZE) + 12 : 0);
   const lines = wrapText(guest.name, regular, SIZE, width);
   // After the name when there is room, below it otherwise.
-  const after = regular.widthOfTextAtSize(lines[lines.length - 1], SIZE) + 6;
+  const after = regular.widthOfTextAtSize(itemAt(lines, lines.length - 1), SIZE) + 6;
   const below = guest.note !== null && after + regular.widthOfTextAtSize(guest.note, NOTE_SIZE) > width;
   return { ...guest, table, lines, after, below, height: (lines.length + (below ? 1 : 0)) * LINE + 6 };
 }

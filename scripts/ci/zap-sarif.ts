@@ -115,7 +115,7 @@ function result(alert: Alert, instance: Instance, known: Route[]) {
 
 /** The first of the items that share a key. */
 const firstOfEach = <Item>(items: Item[], key: (item: Item) => string): Item[] =>
-  [...Map.groupBy(items, key).values()].map(([first]) => first);
+  [...Map.groupBy(items, key).values()].flatMap((alike) => alike.slice(0, 1));
 
 export function toSarif(report: ZapReport, known: Route[]) {
   // Confidence 0 is a false positive (the plan's alertFilter sets it).

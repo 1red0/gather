@@ -13,7 +13,7 @@ export interface PaymentLine {
   id: number;
   category: ExpenseCategory;
   /** For other expenses: their own category ("Rings"). */
-  subcategory?: string;
+  subcategory?: string | undefined;
   item: string;
   /** Estimated cost, or null when not priced. */
   cost: number | null;

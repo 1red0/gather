@@ -14,12 +14,13 @@ import { DownloadCsvLink } from "@/shared/ui/DownloadCsvLink";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 import { PanelHeading } from "@/shared/ui/Panel";
 import { PdfButton, pdfEventLine } from "@/shared/ui/PdfButton";
+import { itemAt } from "@/shared/item-at";
 
 import { MixRow } from "./MixRow";
 
 const STATUS_LABEL = { yes: "Coming", ceremony: "Ceremony only", pending: "Awaiting reply", no: "Not coming" } as const;
 
-function Stat({ label, value, note }: { label: string; value: number; note?: string }) {
+function Stat({ label, value, note }: { label: string; value: number; note?: string | undefined }) {
   return (
     <div>
       <span>{label}</span>
@@ -48,7 +49,7 @@ function ChildrenStats({ report }: { report: ChildrenReport }) {
 function FamilyRow({ family, tables }: { family: ChildrenFamily; tables: SeatingTable[] }) {
   const { children, menus, parents, status, tableId } = family;
   const table = tableId === null ? t("No table") : tableTitleById(tables, tableId);
-  const eaten = describeChildMenus({ ...parents[0], children_count: children, children_menus: menus });
+  const eaten = describeChildMenus({ ...itemAt(parents, 0), children_count: children, children_menus: menus });
   return (
     <MixRow value={children}>
       {parentNames(family)}

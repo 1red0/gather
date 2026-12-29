@@ -6,8 +6,7 @@ import type { RsvpLink } from "../model/rsvp-link";
 export async function linkRequest(token: string, body?: RsvpBody): Promise<RsvpLink> {
   const response = await fetch(`/api/rsvp/${encodeURIComponent(token)}`, {
     method: body ? "POST" : "GET",
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    ...(body && { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
     cache: "no-store",
   });
   const data = (await response.json().catch(() => null)) as RsvpLink | null;

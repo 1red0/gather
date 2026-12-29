@@ -92,7 +92,7 @@ export function InvitationPreview({
   card: SampleCard;
   count: GuestCount;
   /** Opens at the form, past the invitation. */
-  startAtForm?: boolean;
+  startAtForm?: boolean | undefined;
   onCount: (count: GuestCount) => void;
   onClose: () => void;
   children: ReactNode;

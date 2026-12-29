@@ -25,7 +25,7 @@ const EXTENSION_TYPES: Record<string, AttachmentType> = {
   jpeg: "image/jpeg",
 };
 
-const extensionOf = (name: string) => /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase() ?? "";
+const extensionOf = (name: string) => /\.([a-z0-9]+)$/i.exec(name)?.[1]?.toLowerCase() ?? "";
 
 /**
  * What to do with a picked file: keep it as a document, treat it as a photo,

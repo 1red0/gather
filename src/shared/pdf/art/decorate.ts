@@ -7,6 +7,7 @@
 import type { PDFPage } from "pdf-lib";
 
 import type { Look } from "@/shared/domain/enums";
+import { itemAt } from "@/shared/item-at";
 
 import { PAGE_HEIGHT, PAGE_WIDTH } from "../page";
 import type { EmbeddedArt } from "./pieces";
@@ -67,7 +68,7 @@ export function decoratePage({ look, pieces }: EmbeddedArt, page: PDFPage, first
 const NUMBER_ART: Partial<Record<Look, (place: Place, turn: number) => void>> = {
   leaves: (place, turn) =>
     drawHeartLeaf(place, { x: 13, y: 26, height: 26, turn: turn % 2 ? 14 : -14 }, LEAF_INK.strong),
-  "save-the-date": (place, turn) => drawFlowers(place, [NUMBER_FLOWERS[turn % NUMBER_FLOWERS.length]]),
+  "save-the-date": (place, turn) => drawFlowers(place, [itemAt(NUMBER_FLOWERS, turn % NUMBER_FLOWERS.length)]),
   numbers: (place, turn) => drawVine({ ...place, scale: 0.42 }, numberSprig(turn)),
 };
 
@@ -86,7 +87,7 @@ interface NumberBox {
  * above its note, unless the number needs the room. `y` is the top of the box.
  */
 export function decorateNumber(
-  { art, page, y }: { art?: EmbeddedArt; page: PDFPage; y: number },
+  { art, page, y }: { art?: EmbeddedArt | undefined; page: PDFPage; y: number },
   { turn, right, width, used }: NumberBox,
 ): void {
   if (!art || used + 46 > width) return;

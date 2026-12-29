@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { copyText, settleWithin, startClipboardWrite } from "@/shared/client/clipboard";
+import { itemAt } from "@/shared/item-at";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -31,7 +32,7 @@ describe("startClipboardWrite", () => {
     type Items = Record<string, Promise<Blob>>;
     let written: Blob | undefined;
     const write = vi.fn(async (clipboardItems: Array<{ items: Items }>) => {
-      written = await clipboardItems[0].items["text/plain"];
+      written = await itemAt(clipboardItems, 0).items["text/plain"];
     });
     vi.stubGlobal("ClipboardItem", function ClipboardItem(items: Items) {
       return { items };

@@ -1,6 +1,7 @@
 /** The change history, and undoing what is in it. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { undoSummary } from "@/shared/domain/undo-summary";
+import { itemAt } from "@/shared/item-at";
 import { call } from "../support/api";
 import { TEST_USER, signIn } from "../support/accounts";
 import { addGuest } from "../support/guests";
@@ -25,17 +26,17 @@ describe("change history", () => {
     ]);
     expect(entries[0]).toMatchObject({ actor: TEST_USER.username, action: "delete", entity: "attires" });
 
-    const undone = await call("undo", "POST", { params: { id: String(entries[0].id) } });
+    const undone = await call("undo", "POST", { params: { id: String(itemAt(entries, 0).id) } });
     expect(undone.status).toBe(200);
     expect(undone.body.undone_at).toEqual(expect.any(Number));
     const restored = await call("attire", "GET", { params: { id } });
     expect(restored.body).toMatchObject({ description: "Dress", price: 3500 });
-    expect((await history())[0].summary).toBe('Undid: Deleted attire "Dress"');
+    expect(itemAt(await history(), 0).summary).toBe('Undid: Deleted attire "Dress"');
 
     // Already undone.
-    expect((await call("undo", "POST", { params: { id: String(entries[0].id) } })).status).toBe(409);
+    expect((await call("undo", "POST", { params: { id: String(itemAt(entries, 0).id) } })).status).toBe(409);
     // The edit can be undone too, back to the first price.
-    expect((await call("undo", "POST", { params: { id: String(entries[1].id) } })).status).toBe(200);
+    expect((await call("undo", "POST", { params: { id: String(itemAt(entries, 1).id) } })).status).toBe(200);
     expect((await call("attire", "GET", { params: { id } })).body.price).toBe(3000);
     // A new attire created after the restore gets a fresh ID.
     const next = await call("attires", "POST", { body: { attire_type: "groom" } });
@@ -48,7 +49,8 @@ describe("change history", () => {
     const id = String(created.body.id);
     await call("attire", "PATCH", { params: { id }, body: { price: 20 } });
     await call("attire", "PATCH", { params: { id }, body: { price: 30 } });
-    const [latest, earlier] = await history();
+    const entries = await history();
+    const [latest, earlier] = [itemAt(entries, 0), itemAt(entries, 1)];
     expect((await call("undo", "POST", { params: { id: String(earlier.id) } })).status).toBe(409);
     expect((await call("undo", "POST", { params: { id: String(latest.id) } })).status).toBe(200);
     expect((await call("undo", "POST", { params: { id: String(earlier.id) } })).status).toBe(200);
@@ -63,7 +65,7 @@ describe("change history", () => {
     const entries = await history();
     expect(entries.map((entry) => entry.summary)).toEqual(["Deleted 2 guests"]);
     expect(JSON.stringify(entries)).not.toMatch(/Dan|Ioana/);
-    expect((await call("undo", "POST", { params: { id: String(entries[0].id) } })).status).toBe(409);
+    expect((await call("undo", "POST", { params: { id: String(itemAt(entries, 0).id) } })).status).toBe(409);
   });
 
   it("re-seats guests when a deleted table is restored", async () => {
@@ -72,7 +74,7 @@ describe("change history", () => {
     await call("table", "DELETE", { params: { id: String(table.body.id) } });
     expect((await call("guest", "GET", { params: { id: String(guest.id) } })).body.table_id).toBeNull();
 
-    const [deletion] = await history();
+    const deletion = itemAt(await history(), 0);
     expect(deletion.summary).toContain("1 guest unseated");
     expect((await call("undo", "POST", { params: { id: String(deletion.id) } })).status).toBe(200);
     expect((await call("guest", "GET", { params: { id: String(guest.id) } })).body.table_id).toBe(table.body.id);

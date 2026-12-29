@@ -5,6 +5,7 @@ import { useState } from "react";
 import { errorText } from "@/shared/client/error-text";
 import type { PaidTable } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import { newPaymentIds, prepareFile, uploadFile, type FileOwner } from "../model/attachments";
 import type { PaymentSlot, Slot, Upload } from "../model/uploads";
@@ -27,7 +28,7 @@ function ownersAfterSaving(saved: { id: number; payments?: Array<{ id: number }>
   return (slot: Slot): Omit<FileOwner, "item_table"> | null => {
     if (slot === "item") return { item_id: saved.id, payment_id: null };
     const index = added.findIndex((payment) => payment.key === slot);
-    return index < 0 ? null : { item_id: saved.id, payment_id: ids[index] };
+    return index < 0 ? null : { item_id: saved.id, payment_id: itemAt(ids, index) };
   };
 }
 

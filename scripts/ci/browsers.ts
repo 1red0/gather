@@ -42,7 +42,7 @@ export function installBrowsers(browsers: string[], run: Run = runInLog): void {
     },
   );
   insist("the browsers", () => {
-    const [command, ...args] = [...LIMIT, ...PLAYWRIGHT, "install", ...browsers];
+    const [command = "", ...args] = [...LIMIT, ...PLAYWRIGHT, "install", ...browsers];
     return run(command, args);
   });
 }

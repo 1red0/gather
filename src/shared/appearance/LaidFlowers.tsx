@@ -1,6 +1,7 @@
 /** Flowers laid out by hand, without a stem. */
 import { Flower } from "./PlantPieces";
 import type { Bloom } from "./plant-shapes";
+import { itemAt } from "@/shared/item-at";
 
 /** Flowers laid out by hand, each by its middle: [flower, left, top, size]; a negative place counts from the other side. */
 type Laid = readonly [kind: Bloom, left: number, top: number, size: number];
@@ -94,6 +95,6 @@ const NUMBER_FLOWERS: ReadonlyArray<readonly [Bloom, number]> = [
 ];
 
 export const NumberFlower = ({ kind }: { kind: number }) => {
-  const [bloom, size] = NUMBER_FLOWERS[kind % NUMBER_FLOWERS.length];
+  const [bloom, size] = itemAt(NUMBER_FLOWERS, kind % NUMBER_FLOWERS.length);
   return <Flowers className="number-flower" flowers={[[bloom, 17, 17, size]]} />;
 };

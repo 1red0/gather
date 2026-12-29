@@ -21,6 +21,7 @@ import {
   TABLE_TYPES,
   WEDDING_PARTY_TABLE_NUMBER,
 } from "@/shared/domain/enums";
+import { itemAt } from "@/shared/item-at";
 
 type Row = Record<string, unknown>;
 type Value = string | number | null | undefined;
@@ -52,7 +53,7 @@ function enumReader(table: string, { problems }: Findings) {
     const value = raw.toLowerCase();
     const found = aliases[value] ?? allowed.find((name) => name === value);
     if (!found) problems.push(`${table} #${Number(row.id)}: unknown ${column} "${raw}"`);
-    return found ?? allowed[0];
+    return found ?? itemAt(allowed, 0);
   };
 }
 

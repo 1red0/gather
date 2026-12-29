@@ -1,5 +1,6 @@
 /** Where each look's leaves and flowers go, in pixels of their own drawing. */
 import type { VineShape } from "@/shared/appearance/plant-shapes";
+import { itemAt } from "@/shared/item-at";
 
 /** A flower by its middle. */
 export type Laid = readonly [kind: "heart" | 4 | 6 | 8 | 9 | 10 | 12 | 13, x: number, y: number, size: number];
@@ -86,7 +87,7 @@ export const numberSprig = (turn: number): VineShape => ({
   count: 5,
   from: 17,
   to: 21,
-  blooms: [[1, 20, SPRIG_FLOWERS[turn % SPRIG_FLOWERS.length]]],
+  blooms: [[1, 20, itemAt(SPRIG_FLOWERS, turn % SPRIG_FLOWERS.length)]],
 });
 
 /** How far below the drawing's top the pots stand: level with the foot of the title. */

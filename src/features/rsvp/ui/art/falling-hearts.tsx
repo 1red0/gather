@@ -1,6 +1,7 @@
 "use client";
 
 import { HEARTS } from "@/shared/appearance/invitation-art";
+import { itemAt } from "@/shared/item-at";
 
 import { Piece, vars } from "./growth";
 
@@ -44,7 +45,7 @@ export const FallingHearts = ({ start }: { start: number }) => (
     {FALLEN.map(([x, y, size, turn], index) => (
       <Piece
         key={index}
-        art={HEARTS[index % HEARTS.length]}
+        art={itemAt(HEARTS, index % HEARTS.length)}
         className="inv-falling"
         style={vars({
           left: `${x}%`,

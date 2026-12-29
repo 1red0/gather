@@ -46,7 +46,7 @@ describe("a demo screen shown on the home page", () => {
       const headers = Object.fromEntries(
         rules.find((rule) => rule.source === source)!.headers.map(({ key, value }) => [key, value]),
       );
-      return [headers["X-Frame-Options"], /frame-ancestors [^;]*/.exec(headers["Content-Security-Policy"])![0]];
+      return [headers["X-Frame-Options"], /frame-ancestors [^;]*/.exec(headers["Content-Security-Policy"] ?? "")?.[0]];
     };
     expect(framing("/(.*)")).toEqual(["DENY", "frame-ancestors 'none'"]);
     expect(framing("/demo/:path*")).toEqual(["SAMEORIGIN", "frame-ancestors 'self'"]);

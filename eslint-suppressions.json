@@ -196,9 +196,6 @@
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "no-nested-ternary": {
       "count": 1
     }
@@ -290,7 +287,7 @@
   },
   "src/features/history/model/history-text.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 4
+      "count": 3
     },
     "no-nested-ternary": {
       "count": 1
@@ -316,7 +313,7 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/home/ui/Home.tsx": {

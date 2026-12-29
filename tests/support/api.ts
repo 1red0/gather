@@ -16,7 +16,7 @@ export interface CallOptions {
   body?: unknown;
   params?: Record<string, string>;
   query?: string;
-  headers?: Record<string, string>;
+  headers?: Record<string, string> | undefined;
 }
 
 /** Calls a route and returns its status and JSON body. The answer must be one the OpenAPI definition describes. */
@@ -26,7 +26,7 @@ export async function call(route: RouteName | Routes, method: Method, options: C
   const request = new Request(`http://test.local/api${options.query ? `?${options.query}` : ""}`, {
     method,
     headers: { "content-type": "application/json", ...options.headers },
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    ...(options.body !== undefined && { body: JSON.stringify(options.body) }),
   });
   sentHeaders.current = request.headers;
   const response = await handler(request, { params: Promise.resolve(options.params ?? {}) });

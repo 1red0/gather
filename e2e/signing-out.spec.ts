@@ -1,10 +1,10 @@
 /** Signing out ends the session. */
 import { expect, test } from "@playwright/test";
-import { ro } from "./helpers";
+import { deviceOf, ro } from "./helpers";
 
 test("signing out ends the session", async ({ browser }, testInfo) => {
   // Its own session, so the other tests stay signed in.
-  const context = await browser.newContext({ ...testInfo.project.use, storageState: { cookies: [], origins: [] } });
+  const context = await browser.newContext({ ...deviceOf(testInfo), storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   const { E2E_USER } = await import("./user");
   await page.goto("/login");

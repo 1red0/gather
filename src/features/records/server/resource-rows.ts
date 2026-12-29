@@ -45,7 +45,7 @@ export async function shape(
 ) {
   const table = paidTable(resource);
   if (!table) return shapeRow(resource, row, null);
-  const [filled] = await fillItemRates(db, table, [row]);
+  const [filled = row] = await fillItemRates(db, table, [row]);
   return shapeRow(resource, filled, await loadPayments(db, { table, id: Number(row.id) }));
 }
 

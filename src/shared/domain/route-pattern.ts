@@ -1,4 +1,6 @@
 /** The request header in which proxy.ts tells a route which one it is, as "GET /api/v1/guests/:id". */
+import { itemAt } from "@/shared/item-at";
+
 export const ROUTE_HEADER = "x-gather-route";
 
 /**
@@ -89,7 +91,7 @@ const FIXED = new Set([
 
 /** An address without what is particular to one visit: `/rsvp/k3J…` becomes `/rsvp/:id`. */
 export function routePattern(pathname: string): string {
-  const parts = pathname.split(/[?#]/, 1)[0].split("/").filter(Boolean);
+  const parts = itemAt(pathname.split(/[?#]/, 1), 0).split("/").filter(Boolean);
   return `/${parts
     .slice(0, 8)
     .map((part) => (FIXED.has(part) ? part : ":id"))

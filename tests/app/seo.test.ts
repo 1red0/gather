@@ -15,6 +15,7 @@ import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { SEARCHABLE_PAGES, SITE_URL } from "@/shared/site";
 import { config as proxyConfig, proxy } from "@/proxy";
+import { itemAt } from "@/shared/item-at";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const app = path.join(root, "src/app");
@@ -137,7 +138,7 @@ describe("link previews", () => {
 
   it("have a picture of the size and weight chat apps take, open to them", () => {
     const matcher = new RegExp(`^${proxyConfig.matcher[0]}$`);
-    const pictures = pages.map((one) => preview(one).images[0]);
+    const pictures = pages.map((one) => itemAt(preview(one).images, 0));
     for (const { url, width, height, alt } of new Map(pictures.map((picture) => [picture.url, picture])).values()) {
       const file = fs.readFileSync(path.join(root, "public", url));
       expect(file.length, url).toBeLessThan(300_000);
@@ -164,11 +165,12 @@ describe("the vercel.app address, once the app has its own domain", () => {
   }
 
   it("sends pages to the new one, but keeps RSVP links, the API and files", async () => {
-    const [rule, ...others] = await redirects("production", "wedding.example.com");
-    expect(others).toEqual([]);
+    const rules = await redirects("production", "wedding.example.com");
+    expect(rules).toHaveLength(1);
+    const rule = itemAt(rules, 0);
     expect(rule).toMatchObject({ destination: "https://wedding.example.com/:path", permanent: true });
 
-    const host = new RegExp(`^${rule.has![0].value}$`);
+    const host = new RegExp(`^${itemAt(rule.has!, 0).value}$`);
     expect(host.test("my-app.vercel.app")).toBe(true);
     expect(host.test("wedding.example.com")).toBe(false);
 

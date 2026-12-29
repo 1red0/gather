@@ -30,7 +30,7 @@ export function PaymentsEditor({
   /** Whether the item has a price above 0: without one, no payment can be added. */
   priced: boolean;
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   /** Each payment's receipts. */
   files: FileEditing;
 }) {

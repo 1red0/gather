@@ -8,7 +8,8 @@ const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -
 
 /** The day an arrow or page key leads to from another; null for any other key. */
 function dayFor(key: string, day: string): string | null {
-  if (key in STEPS) return addDays(day, STEPS[key]);
+  const step = STEPS[key];
+  if (step !== undefined) return addDays(day, step);
   if (key === "PageUp" || key === "PageDown") return sameDayIn(addMonths(monthOf(day), key === "PageUp" ? -1 : 1), day);
   return null;
 }

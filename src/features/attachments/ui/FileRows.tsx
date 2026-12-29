@@ -18,7 +18,15 @@ const RemoveButton = ({ name, disabled, onClick }: { name: string; disabled?: bo
 );
 
 /** A file that is attached: opens in another tab. */
-export const FileRow = ({ file, busy, onRemove }: { file: Attachment; busy: boolean; onRemove?: () => void }) => (
+export const FileRow = ({
+  file,
+  busy,
+  onRemove,
+}: {
+  file: Attachment;
+  busy: boolean;
+  onRemove?: (() => void) | undefined;
+}) => (
   <li className="attachment">
     <NavIcon name={file.content_type.startsWith("image/") ? "photo" : "documents"} />
     <a href={fileUrl(file)} target="_blank" rel="noopener">
@@ -42,7 +50,7 @@ export const RemovedRow = ({
   file: Attachment;
   busy: boolean;
   permanently: boolean;
-  onUndo?: () => void;
+  onUndo?: (() => void) | undefined;
   onDelete: () => void;
 }) => (
   <li className="attachment is-removed">
