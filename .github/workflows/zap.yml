@@ -6,9 +6,9 @@ name: ZAP
 # made-up data of the browser tests. Never point ZAP at production or at a
 # Vercel preview (they share a database): it writes thousands of rows.
 #
-# Runs on the release PR, whose merge is what production deploys, each time a
-# merge updates it, and once a day. On other PRs it runs only when the scan
-# itself changes, to show that it works; nothing is reported there.
+# Runs once a day on main, never on a PR: it takes too long to wait for. After
+# changing the scan itself, start it by hand on your branch (Actions -> ZAP ->
+# Run workflow) to show that it works; nothing is reported from there.
 #
 # The repository is public, so what ZAP finds is kept out of the log, the
 # summary, artifacts and PR annotations. It goes to Security -> Code scanning
@@ -20,17 +20,11 @@ name: ZAP
 on:
   schedule:
     - cron: "17 4 * * *"
-  pull_request:
-    paths:
-      - .release-please-manifest.json # holds the version: only release PRs change it
-      - .github/workflows/zap.yml
-      - .github/zap/**
-      - .github/scripts/zap-sarif.py
   workflow_dispatch:
 
 concurrency:
   group: zap-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: false
 
 permissions: {}
 
@@ -45,9 +39,7 @@ jobs:
     outputs:
       report: ${{ env.REPORT }}
     env:
-      REPORT: >-
-        ${{ github.ref == 'refs/heads/main' || (startsWith(github.head_ref, 'release-please--')
-        && github.event.pull_request.head.repo.full_name == github.repository) }}
+      REPORT: ${{ github.ref == 'refs/heads/main' }}
       GATHER_PLAIN_HTTP: "1"
       DATABASE_URL: file:./data/e2e/e2e.db
       ATTACHMENTS_DIR: data/e2e/attachments
@@ -89,14 +81,12 @@ jobs:
           python3 -I .github/scripts/zap-sarif.py .github/zap/work/report.json zap.sarif
           echo "ZAP scanned the app." | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # As findings of main, also from the release PR (its code is main's): on a
-      # PR they would become annotations, which everyone can read.
       - name: Send the findings to code scanning
         if: env.REPORT == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.event.pull_request.base.sha || github.sha }}
+          SHA: ${{ github.sha }}
         run: |
           gzip -c zap.sarif | base64 -w0 > zap.b64
           id=$(jq -n --arg sha "$SHA" --rawfile sarif zap.b64 \
