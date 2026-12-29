@@ -6,9 +6,9 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { InvitationDesign } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 
-import { EMPTY_EVENT } from "@/shared/ui/EventInfo";
-import type { InvitationCard } from "./Invitation";
-import type { Invitation as RsvpInvitation } from "./RsvpForm";
+import { EMPTY_EVENT } from "@/shared/client/event-details";
+import type { InvitationCard } from "../model/invitation-card";
+import type { RsvpLink } from "../model/rsvp-link";
 import { useModalDialog } from "@/shared/hooks/useModalDialog";
 
 /*
@@ -39,7 +39,7 @@ export type GuestCount = keyof typeof SAMPLE_GUESTS;
 /** The words on an invitation, and the wedding's day. */
 export type SampleCard = InvitationCard & { date: string | null };
 
-/** Shown until the couple writes their own. */
+/** GuestCard until the couple writes their own. */
 export const SAMPLE_NAMES = "Ana & Mihai";
 
 export function GuestCountSwitch({ count, onPick }: { count: GuestCount; onPick: (count: GuestCount) => void }) {
@@ -55,7 +55,7 @@ export function GuestCountSwitch({ count, onPick }: { count: GuestCount; onPick:
 }
 
 /** What a link would answer with, for the preview. */
-const sampleOf = ({ date, ...card }: SampleCard, count: GuestCount): RsvpInvitation => ({
+const sampleOf = ({ date, ...card }: SampleCard, count: GuestCount): RsvpLink => ({
   guests: SAMPLE_GUESTS[count].map((name, index) => ({
     id: index + 1,
     name,

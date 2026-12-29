@@ -16,7 +16,7 @@ import {
 import { formatDate } from "@/shared/client/format";
 import { locale, t, tn } from "@/shared/i18n";
 
-import { PlaceIcon } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { NavIcon } from "@/shared/ui/Icons";
 
 /** Items written out in a day; the rest are counted. */

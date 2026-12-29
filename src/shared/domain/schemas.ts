@@ -14,6 +14,7 @@ import {
   MAX_CHILDREN,
   MAX_COUPLE_NAMES,
   MAX_INVITATION_MESSAGE,
+  MAX_RSVP_MESSAGE_LENGTH,
   RECEIPT_ACCESS,
   USER_ROLES,
   CEREMONY_ANSWERS,
@@ -63,8 +64,6 @@ const optionalText = z
   .transform((value) => value || null);
 /** Private notes for the couple; never shown to guests. */
 export const MAX_NOTES_LENGTH = 5000;
-/** Longest message a guest can leave with their RSVP answer. */
-export const MAX_RSVP_MESSAGE_LENGTH = 1000;
 const optionalNotes = z
   .string()
   .trim()

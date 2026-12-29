@@ -9,7 +9,7 @@ import { enumLabel, isEmpty, isPriceField } from "../model/record-text";
 import type { Guest, Task } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
-import { PlaceIcon } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, GUEST_ICON, OTHER_EXPENSE_ICON, SERVICE_ICON } from "@/shared/ui/Icons";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 import { usePlanner } from "@/shared/ui/PlannerContext";

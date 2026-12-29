@@ -22,7 +22,7 @@ import { FALLBACK_RATE } from "@/shared/domain/currency";
 import { t, tn } from "@/shared/i18n";
 
 import { DownloadCsvLink } from "@/shared/ui/DownloadCsvLink";
-import { PlaceIcon } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { CATEGORY_ICON, NavIcon } from "@/shared/ui/Icons";
 import { CostShare, NumberArt, TableFill, YesShare } from "@/shared/appearance/Look";
 import { MenuIcon } from "@/shared/ui/MenuIcon";

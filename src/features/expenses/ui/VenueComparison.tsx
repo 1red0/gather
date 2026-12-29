@@ -5,7 +5,7 @@ import { pickVenue, type PickedVenues, type VenueComparison, type VenueOption } 
 import type { BudgetComparison } from "../model/wedding-budget";
 import { t } from "@/shared/i18n";
 
-import { PlaceIcon } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { PanelTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { useToastAction } from "@/shared/hooks/useAction";

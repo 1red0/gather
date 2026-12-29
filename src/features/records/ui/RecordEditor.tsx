@@ -20,15 +20,15 @@ import {
 } from "../model/resources";
 import { childrenOf, tableTitle } from "@/features/seating/model/seating";
 import type { Attachment } from "@/shared/domain/attachments";
-import { MAX_CHILDREN, tooManyChildren } from "@/shared/domain/enums";
+import { childMenusFor, MAX_CHILDREN, tooManyChildren, type ChildMenu } from "@/shared/domain/enums";
 import { hasPrice } from "@/shared/domain/price";
 import { t, tServer } from "@/shared/i18n";
 
 import { AttachmentList, useFileEditing } from "@/features/attachments/ui/Attachments";
-import { ChildrenPicker, resizeMenus, type ChildMenu } from "@/features/guests/ui/ChildrenPicker";
+import { ChildrenPicker } from "@/features/guests/ui/ChildrenPicker";
 import { MenuChoice, MenuIcon } from "@/shared/ui/MenuIcon";
 import { DrinksComparison } from "@/features/expenses/ui/DrinksComparison";
-import { PlaceIcon } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "@/features/expenses/ui/FeesEditor";
 import { GuestCombobox } from "@/features/guests/ui/GuestCombobox";
 import {
@@ -297,7 +297,7 @@ export function RecordEditor({
 
   const [values, setValues] = useState<Values>(() => initialValues(fields, record));
   const [childMenus, setChildMenus] = useState<ChildMenu[]>(() =>
-    resizeMenus((record?.children_menus as ChildMenu[] | undefined) ?? [], Number(record?.children_count ?? 0)),
+    childMenusFor(Number(record?.children_count ?? 0), record?.children_menus as ChildMenu[] | undefined),
   );
   const [fees, setFees] = useState<FeeDraft[]>(() => feeDrafts(record?.fees));
   const [payments, setPayments] = useState<PaymentDraft[]>(() => paymentDrafts(record?.payments));

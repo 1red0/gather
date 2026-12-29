@@ -6,7 +6,7 @@ import { choiceLabel } from "@/features/records/model/resources";
 import type { VenueChoice } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 
-import { PlaceIcon } from "@/shared/ui/EventInfo";
+import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { NavIcon } from "@/shared/ui/Icons";
 import { Cell, Muted, WebLink } from "@/features/records/ui/ListCells";
 import { usePlanner } from "@/shared/ui/PlannerContext";

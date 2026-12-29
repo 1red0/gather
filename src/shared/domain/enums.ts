@@ -87,6 +87,8 @@ export const MAX_INVITATION_MESSAGE = 160;
 export const CHILD_MENU_TYPES = ["child", "vegetarian"] as const;
 /** Children one invitation may bring: a guest and their plus-one together. */
 export const MAX_CHILDREN = 10;
+/** Longest message a guest can leave with their RSVP answer. */
+export const MAX_RSVP_MESSAGE_LENGTH = 1000;
 /** Why two guests who bring this many children between them can't be saved, or linked, as they are. */
 export const tooManyChildren = (total: number) =>
   `That makes ${total} children, and a guest and their plus-one can bring at most ${MAX_CHILDREN} together. Lower the number of children first.`;
