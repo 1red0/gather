@@ -384,7 +384,7 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
 
   function giftHint(): string | undefined {
     if (giftHolder) return t("A couple gives one gift: it is recorded on {name}, who brings them. Unlink them to record a separate gift.", { name: giftHolder.name });
-    if (partner && !isCouple(record?.guest_type)) return t("The gift of the couple ({name} included).", { name: partner.name });
+    if (partner) return t("The gift of the couple ({name} included).", { name: partner.name });
     if (pickedPartner?.gift_amount != null) return t("{name}'s gift will be added to this one when you save.", { name: pickedPartner.name });
     return undefined;
   }
@@ -405,9 +405,11 @@ export function RecordEditor({ config, record, records, confirmedGuests = 0, rea
 
   const priced = paidTable !== null && hasPrice(paidTable, { ...values, fees: feePayload(fees) });
 
-  // Church and City Hall venues list fees instead of menus and drinks.
   const isHidden = (field: FieldConfig) => {
+    // The bride and groom don't give gifts.
+    if (field.name === "gift_amount") return couple;
     if (config.key !== "venues") return false;
+    // Church and City Hall venues list fees instead of menus and drinks.
     const restaurant = (values.venue_type || "restaurant") === "restaurant";
     // A fixed price per person has no other final price.
     if (field.name === "price_drinks_total" && values.drinks_price_mode !== "average_per_person") return true;

@@ -175,7 +175,11 @@ for (const { type, other } of [{ type: "bride", other: "Groom" }, { type: "groom
     const dialog = page.getByRole("dialog", { name: ro("Add guest") });
     await openDialog(page.getByRole("button", { name: ro("Add guest") }), dialog);
     await dialog.getByLabel(ro("Full name")).fill("Prima Test");
+    // They give no gift: the field goes away, and an amount already typed isn't sent.
+    const gift = dialog.getByLabel(ro("Gift received (RON)"));
+    await gift.fill("100");
     await dialog.getByLabel(ro("Guest type")).selectOption(type);
+    await expect(gift).toHaveCount(0);
     await dialog.getByRole("radiogroup", { name: ro("Menu") }).first().getByLabel(ro("Standard")).check();
 
     const partner = dialog.locator(".partner-details");
@@ -192,8 +196,22 @@ for (const { type, other } of [{ type: "bride", other: "Groom" }, { type: "groom
     await dialog.getByRole("button", { name: ro("Save details") }).click();
     await expect(dialog).toBeHidden();
     expect(sent).toMatchObject([{ name: "Prima Test", guest_type: type, guest_side: "none", plus_one: true, partner: { name: "A Doua Test", menu_type: "vegetarian" } }]);
+    expect(sent[0]).not.toHaveProperty("gift_amount");
   });
 }
+
+test("the bride's details have no gift, a guest's do", async ({ page }) => {
+  await page.goto("/guests");
+  const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
+  for (const { name, gifts } of [{ name: MOCK_COUPLE.bride, gifts: 0 }, { name: "Mihai Exemplu", gifts: 1 }]) {
+    await page.getByRole("searchbox").fill(name);
+    await openDialog(page.getByRole("row").filter({ hasText: name }).first().getByRole("button", { name: ro("Edit") }), dialog);
+    await expect(dialog.getByLabel(ro("Phone")).first()).toBeVisible();
+    await expect(dialog.getByLabel(ro("Gift received (RON)"))).toHaveCount(gifts);
+    await dialog.getByRole("button", { name: ro("Cancel") }).click();
+    await expect(dialog).toBeHidden();
+  }
+});
 
 test("a guest on the list can't be made a bride or groom alone", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Sorin");

@@ -1573,6 +1573,7 @@ export const ro: Record<string, string> = {
     "Un cuplu dă un singur dar: se trece la {name}, care îl aduce. Despărțiți-i pentru a trece un dar separat.",
   "The gift of the couple ({name} included).": "Darul cuplului (inclusiv {name}).",
   "{name}'s gift will be added to this one when you save.": "Darul lui {name} se adaugă la acesta când salvați.",
+  "The bride and groom don't give gifts": "Mirii nu dau daruri",
   "A couple's gift is recorded on the guest who brings the plus-one": "Darul unui cuplu se trece la invitatul care vine cu însoțitorul",
   "Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.":
     "Nu apar pe lista de invitați, dar fiecare ocupă un loc la masa acestui invitat. Apar pe linkul lor de confirmare, unde le pot schimba.",
