@@ -10,6 +10,7 @@
 import fs from "node:fs";
 
 import { fail, fromEnv } from "./actions.ts";
+import { installBrowsers } from "./browsers.ts";
 import { coverageSummary, releaseReport, withReport, type Gate } from "./markdown-report.ts";
 import { prTitle } from "./pr-title.ts";
 import { findRelease } from "./release.ts";
@@ -25,6 +26,7 @@ const readGate = (file: string): Gate | null =>
   fs.existsSync(file) ? (JSON.parse(fs.readFileSync(file, "utf8")) as Gate) : null;
 
 const COMMANDS = new Map<string | undefined, Command>([
+  ["install-browsers", (...browsers) => installBrowsers(browsers)],
   ["scope", scope],
   ["tested-marker", testedMarker],
   ["pr-title", prTitle],
