@@ -38,7 +38,7 @@ export function Home({ lang }: { lang: Lang }) {
         <MenuDecor />
         <SignInDecor />
         <header className="home-top">
-          <a className="brand login-brand" href={lang === "ro" ? "/" : "/en"} aria-label="Gather">
+          <a className="brand login-brand" href={lang === "ro" ? "/" : "/en"}>
             <BrandName />
           </a>
           <nav aria-label={t("Language")} className="lang-switch home-languages">

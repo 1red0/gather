@@ -3,6 +3,7 @@ import { useState } from "react";
 import type { ShownGuest } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
+import { Options } from "@/shared/ui/Options";
 import { SearchBox } from "@/shared/ui/SearchBox";
 import { PhoneSort } from "@/shared/ui/Sortable";
 
@@ -17,11 +18,7 @@ function CategorySelect({ config, view }: { config: ResourceConfig; view: ListVi
       <span className="visually-hidden">{t("Filter list")}</span>
       <select value={view.choice.category} onChange={(event) => view.change({ category: event.target.value })}>
         <option value="">{config.phrases.allFilter}</option>
-        {config.filterOptions.map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
+        <Options choices={config.filterOptions} />
       </select>
     </label>
   );

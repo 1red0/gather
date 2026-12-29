@@ -34,3 +34,8 @@ Many people use the app on an iPhone, in Safari or in Chrome. Check every change
 - Text in an SVG smaller than one unit is drawn badly by Safari: the room plan writes through `PlanText`. A drag on an SVG needs a `touchstart` listener with `passive: false`.
 - A busy button keeps its size: the spinner takes the icon's place.
 - Every table sorts by one column with `useSort()` and `SortHeader`, and with `PhoneSort` on phones.
+
+## Accessible
+
+- `e2e/accessibility.spec.ts` checks every page against WCAG 2.1 AA with axe, on a computer and on a phone. Add a new page to its list.
+- What someone sees written on a link or button is in its name too: add words with `visually-hidden` instead of replacing them with an `aria-label`.

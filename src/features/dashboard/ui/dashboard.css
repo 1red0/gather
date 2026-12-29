@@ -161,15 +161,6 @@
   }
 }
 @media (max-width: 640px) {
-  .cost-overview-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-  .cost-total {
-    padding: 0 0 14px;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
-  }
   .cost-list {
     grid-template-columns: 1fr;
   }

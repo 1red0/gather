@@ -1,4 +1,7 @@
+import type { Selectable } from "kysely";
+
 import type { DB } from "@/server/db";
+import type { TablesTable } from "@/server/db/tables/seating";
 import { convertRon, FALLBACK_RATE, type Currency } from "@/shared/domain/currency";
 
 import { currentRate } from "@/features/expenses/server/exchange-rates";
@@ -54,21 +57,23 @@ async function loadAll(db: DB) {
   return { guests: guestRows.map(toGuest), tables };
 }
 
+/** Each table's number and name, by its id. */
+const tableNames = (tables: Array<Pick<Selectable<TablesTable>, "id" | "name" | "table_number">>) =>
+  new Map(tables.map(({ id, name, table_number }) => [id, name ? `${table_number} · ${name}` : String(table_number)]));
+
+/** Gives a guest's other half, whichever of the two the link is kept on. */
+function partners(guests: Guest[]): (guest: Guest) => Guest | undefined {
+  const byId = new Map(guests.map((guest) => [guest.id, guest]));
+  return (guest) =>
+    guest.partner_id !== null ? byId.get(guest.partner_id) : guests.find((other) => other.partner_id === guest.id);
+}
+
 /** The guest list, with gifts in the given currency at today's rate. */
 export async function guestListCsv(db: DB, currency: Currency): Promise<string> {
   const { rate } = currency === "EUR" ? await currentRate(db) : FALLBACK_RATE;
   const { guests, tables } = await loadAll(db);
-  const tableName = new Map(
-    tables.map((table) => [
-      table.id,
-      table.name ? `${table.table_number} · ${table.name}` : String(table.table_number),
-    ]),
-  );
-  const byId = new Map(guests.map((guest) => [guest.id, guest]));
-  const partnerOf = (guest: Guest) => {
-    if (guest.partner_id !== null) return byId.get(guest.partner_id)?.name;
-    return guests.find((other) => other.partner_id === guest.id)?.name;
-  };
+  const tableName = tableNames(tables);
+  const partnerOf = partners(guests);
   return toCsv(
     [
       "Name",
@@ -96,7 +101,7 @@ export async function guestListCsv(db: DB, currency: Currency): Promise<string> 
       guest.table_id === null ? "" : tableName.get(guest.table_id),
       ceremonyCell(guest.attends_church, guest.church_answer),
       ceremonyCell(guest.attends_city_hall, guest.city_hall_answer),
-      partnerOf(guest),
+      partnerOf(guest)?.name,
       guest.children_count || "",
       childMenusCell(guest),
       guest.phone,
@@ -136,15 +141,8 @@ const CHILD_MENU_LABEL: Record<string, string> = {
 /** One row per child: their parents, the parents' answer, the table and the child's menu. */
 export async function childrenCsv(db: DB): Promise<string> {
   const { guests, tables } = await loadAll(db);
-  const tableName = new Map(
-    tables.map((table) => [
-      table.id,
-      table.name ? `${table.table_number} · ${table.name}` : String(table.table_number),
-    ]),
-  );
-  const byId = new Map(guests.map((guest) => [guest.id, guest]));
-  const partnerOf = (guest: Guest) =>
-    guest.partner_id !== null ? byId.get(guest.partner_id) : guests.find((other) => other.partner_id === guest.id);
+  const tableName = tableNames(tables);
+  const partnerOf = partners(guests);
   const order = { yes: 0, pending: 1, no: 2 };
   const rows: Cell[][] = guests
     .filter((guest) => guest.children_count > 0)

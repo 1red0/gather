@@ -6,6 +6,7 @@ import { CURRENCIES, type Currency } from "@/shared/domain/currency";
 import type { WeddingBudget } from "@/shared/domain/schemas/event";
 import { useSaving } from "@/shared/hooks/useSaving";
 import { t } from "@/shared/i18n";
+import { DialogActions } from "@/shared/ui/DialogActions";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { SmallDialog } from "@/shared/ui/SmallDialog";
 
@@ -90,14 +91,7 @@ export function BudgetDialog({
             {t("The most you want to spend on the whole wedding. Leave it empty to have no budget.")}
           </p>
           <ErrorMessage error={error} />
-          <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>
-              {t("Cancel")}
-            </button>
-            <button className="button button-primary" type="submit" disabled={saving || !changed} aria-busy={saving}>
-              {t("Save")}
-            </button>
-          </div>
+          <DialogActions action={t("Save")} saving={saving} disabled={!changed} onCancel={close} />
         </form>
       )}
     </SmallDialog>
