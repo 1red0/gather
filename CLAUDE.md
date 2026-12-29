@@ -28,7 +28,7 @@ Claude Code session needs on top; don't copy rules from AGENTS.md into here.
 | `pnpm quality` | Fails when any figure (long files, long functions, listed problems) is worse than on `origin/main` |
 | `pnpm format` / `pnpm format:check` | Prettier writes the code's layout / only checks it (CI does) |
 | `pnpm test` | Vitest on a throwaway SQLite database (`tests/**/*.test.ts`) |
-| `TEST_DATABASE_URL=postgres://…/<name>_test pnpm test` | Same tests on PostgreSQL; **that database is wiped** |
+| `TEST_DATABASE_URL=postgres://…/<name>_test pnpm test` | Same tests on PostgreSQL. Each worker makes a database of its own there, `<name>_test_1` and so on, and **drops any that has that name** |
 | `pnpm test --coverage` | Coverage report in `test-results/coverage`; CI fails under 80% |
 | `pnpm test:e2e` | Playwright (builds the app; `E2E_SKIP_BUILD=1` reuses the last build). Run `pnpm exec playwright install chromium webkit` once first |
 | `pnpm build` | Production build |
@@ -104,7 +104,7 @@ Workflows in `.github/workflows/`:
   Security -> Code scanning, and an issue links to them without details.
   Never print one in a log or describe an unfixed one in a PR, issue or commit.
 - `release.yml` (release-please) and `release-report.yml` (adds test reports
-  to a release).
+  to a release, `scripts/ci/release-report.ts`).
 
 Vercel CI runs the `turbo.json` tasks tagged `ci` (lint, typecheck, SQLite
 tests) alongside these; it is not a required check. Tag a new script there
@@ -127,7 +127,8 @@ When editing workflows:
   `pip install --require-hashes -r .github/requirements.txt` in a virtual
   environment.
 - Start a job that needs the packages with `./.github/actions/setup` after the
-  checkout, never with steps of its own. Every job has a `timeout-minutes`, a
+  checkout, and one that only runs `scripts/ci` with `./.github/actions/scripts`,
+  never with steps of its own. Every job has a `timeout-minutes`, a
   `name`, and its own `permissions:`, each with a comment that says what for.
 - A renamed job changes the name of a required check: tell the user to
   update branch protection.
