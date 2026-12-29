@@ -11,6 +11,13 @@ export function useSort() {
   return { sort, setSort, toggle: (field: string) => setSort((current) => nextSort(current, field)) };
 }
 
+/** What a header shows for each way its column can be sorted. */
+const DIRECTIONS = {
+  asc: { said: "ascending", arrow: "▲", hint: "Sorted ascending; click to sort descending" },
+  desc: { said: "descending", arrow: "▼", hint: "Sorted descending; click for the usual order" },
+  none: { said: "none", arrow: "↕", hint: "Sort by this column" },
+} as const;
+
 /** A column header that sorts its table: ascending, descending, then the usual order. */
 export function SortHeader({
   field,
@@ -25,28 +32,19 @@ export function SortHeader({
   onToggle: (field: string) => void;
   className?: string;
 }) {
-  const dir = sort?.field === field ? sort.dir : null;
+  const dir = sort?.field === field ? sort.dir : "none";
+  const { said, arrow, hint } = DIRECTIONS[dir];
   return (
-    <th
-      scope="col"
-      className={className}
-      aria-sort={dir === "asc" ? "ascending" : dir === "desc" ? "descending" : "none"}
-    >
+    <th scope="col" className={className} aria-sort={said}>
       <button
         type="button"
-        className={`sort-header${dir ? " is-sorted" : ""}`}
+        className={`sort-header${dir === "none" ? "" : " is-sorted"}`}
         onClick={() => onToggle(field)}
-        title={
-          dir === "asc"
-            ? t("Sorted ascending; click to sort descending")
-            : dir === "desc"
-              ? t("Sorted descending; click for the usual order")
-              : t("Sort by this column")
-        }
+        title={t(hint)}
       >
         {label}
         <span className="sort-arrow" aria-hidden="true">
-          {dir === "asc" ? "▲" : dir === "desc" ? "▼" : "↕"}
+          {arrow}
         </span>
       </button>
     </th>

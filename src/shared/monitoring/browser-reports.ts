@@ -79,9 +79,12 @@ function frame(line: string) {
   const [lineno, colno] = place.slice(-2).map(Number);
   if (place.length < 3 || !Number.isInteger(lineno) || !Number.isInteger(colno))
     return { function: "?", filename: line, lineno: 0, colno: 0 };
-  const name = line.slice(0, Math.max(start - 1, 0)).trim();
   return {
-    function: (name.startsWith("at ") ? name.slice(3) : name === "at" ? "" : name) || "?",
+    function:
+      line
+        .slice(0, Math.max(start - 1, 0))
+        .trim()
+        .replace(/^at(\s+|$)/, "") || "?",
     filename: place.slice(0, -2).join(":"),
     lineno,
     colno,

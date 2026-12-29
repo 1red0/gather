@@ -40,34 +40,45 @@ export function answerWith(answer: ApiStandIn): () => void {
   };
 }
 
+interface ApiInit {
+  method?: string;
+  body?: unknown;
+  redirectOn401?: boolean;
+}
+
+/** What goes along with a request: the body as JSON, and which wedding the page shows. */
+function requestOf({ method = "GET", body }: ApiInit): RequestInit {
+  const headers = {
+    ...(body !== undefined && { "Content-Type": "application/json" }),
+    ...(shownWedding !== null && { [WEDDING_HEADER]: String(shownWedding) }),
+  };
+  return {
+    method,
+    ...(Object.keys(headers).length > 0 && { headers }),
+    ...(body !== undefined && { body: JSON.stringify(body) }),
+    cache: "no-store",
+  };
+}
+
+/** The answer's JSON; null for any other (e.g. a proxy's error page). */
+async function jsonOf(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Fetches JSON from the API; throws an Error with the server's message on
  * failure. A 401 (session expired or signed out elsewhere) goes to the login
  * page unless `redirectOn401` is false.
  */
-export async function api<T = unknown>(
-  path: string,
-  init?: { method?: string; body?: unknown; redirectOn401?: boolean },
-): Promise<T> {
-  if (standIn) return (await standIn(path, init?.method ?? "GET", init?.body)) as T;
-  const sent = init?.body === undefined ? {} : { body: JSON.stringify(init.body) };
-  const headers = {
-    ...("body" in sent && { "Content-Type": "application/json" }),
-    ...(shownWedding !== null && { [WEDDING_HEADER]: String(shownWedding) }),
-  };
-  const response = await fetch(path, {
-    method: init?.method ?? "GET",
-    ...(Object.keys(headers).length > 0 && { headers }),
-    ...sent,
-    cache: "no-store",
-  });
-  let data: unknown = null;
-  try {
-    data = await response.json();
-  } catch {
-    // Non-JSON responses (e.g. a proxy error page) fall through to the status check.
-  }
-  if (response.status === 401 && init?.redirectOn401 !== false) redirectToLogin();
+export async function api<T = unknown>(path: string, init: ApiInit = {}): Promise<T> {
+  if (standIn) return (await standIn(path, init.method ?? "GET", init.body)) as T;
+  const response = await fetch(path, requestOf(init));
+  const data = await jsonOf(response);
+  if (response.status === 401 && init.redirectOn401 !== false) redirectToLogin();
   if (response.ok) return data as T;
   const refused = refusedAnswer(response.status, data);
   // Like the login page: nothing works until they choose a password.

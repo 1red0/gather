@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import type { AnyDb } from "./any-db";
 
 /** The wedding the app was made for, when there was only one. */
 export const FIRST_EVENT_ID = 1;
@@ -9,8 +9,7 @@ export const FIRST_EVENT_ID = 1;
  * step, when a copy of an older database is brought in (copy.ts), so it must
  * keep giving the same result.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function createFirstEvent(db: Kysely<any>): Promise<void> {
+export async function createFirstEvent(db: AnyDb): Promise<void> {
   const users = await db.selectFrom("users").select(["id", "role", "receipts"]).orderBy("id").execute();
   const owner = users.find((user) => user.role === "admin") ?? null;
   const created_at = Date.now();

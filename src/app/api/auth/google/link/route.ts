@@ -1,4 +1,4 @@
-import { currentActor } from "@/server/actor";
+import { signedInId } from "@/server/actor";
 import { googleEnabled, hasConfirmed, startTrip } from "@/server/auth/google";
 import { signInMethods, unlinkGoogle } from "@/server/auth/identities";
 import { passwordConfirmationSchema } from "@/server/auth/schemas";
@@ -17,7 +17,7 @@ import { readJson, respond } from "@/server/http";
 export function GET() {
   return respond(
     async () => {
-      const userId = currentActor().userId!;
+      const userId = signedInId();
       return {
         available: googleEnabled(),
         confirmed: await hasConfirmed(userId),
@@ -45,7 +45,7 @@ export function POST(request: Request) {
   return respond(
     async () => {
       const { current_password } = await readJson(request, passwordConfirmationSchema);
-      const userId = currentActor().userId!;
+      const userId = signedInId();
       await confirmPassword(await getDb(), userId, current_password);
       return { url: await startTrip(request, { next: "/settings", purpose: "link", userId }) };
     },
@@ -65,7 +65,7 @@ export function POST(request: Request) {
 export function DELETE() {
   return respond(
     async () => {
-      await unlinkGoogle(await getDb(), currentActor().userId!);
+      await unlinkGoogle(await getDb(), signedInId());
       return { ok: true };
     },
     { anyWedding: true },

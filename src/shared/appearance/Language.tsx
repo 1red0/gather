@@ -14,6 +14,7 @@ import {
 import { previewFrame } from "@/shared/client/preview";
 import { currentLang, DEFAULT_LANG, isLang, LANG_COOKIE, LANGS, setCurrentLang, t, type Lang } from "@/shared/i18n";
 import { itemAt } from "@/shared/item-at";
+import { doNothing } from "@/shared/nothing";
 
 const LanguageContext = createContext<{ lang: Lang; setLang: (lang: Lang) => void } | null>(null);
 
@@ -66,8 +67,6 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 }
 
-const stay = () => {};
-
 /**
  * A page whose address says its language ("/en"), whatever this browser was
  * set to. The server writes such a page through translator(): t() is Romanian
@@ -90,7 +89,7 @@ export function PageLanguage({ lang, children }: { lang: Lang; children: ReactNo
   }
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang: stay }}>
+    <LanguageContext.Provider value={{ lang, setLang: doNothing }}>
       <div lang={lang} onClickCapture={keepLanguage}>
         {children}
       </div>

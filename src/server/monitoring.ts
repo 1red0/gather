@@ -86,6 +86,11 @@ function errorLine(what: string, error: unknown): Line {
   };
 }
 
+/** Logs that a service the app can do without didn't answer. Not an error of ours, so it isn't sent to Grafana. */
+export function reportOutage(what: string, error: unknown): void {
+  console.warn(`${what}: ${String(error)}`);
+}
+
 /** Logs an error nobody expected, here and in Grafana. Use it on the server instead of console.error(). */
 export function reportError(what: string, error: unknown): void {
   console.error(`${what}:`, error);
@@ -123,6 +128,11 @@ export async function watched(answer: () => Promise<Response>): Promise<Response
 
 const round = (ms: number) => Math.round(ms * 10) / 10;
 
+function levelOf(status: number): Line["level"] {
+  if (status >= 500) return "ERROR";
+  return status >= 400 ? "WARN" : "INFO";
+}
+
 function summary(watch: Watch, name: string, status: number, ms: number): [Line[], Span[]] {
   const { traceId, spanId, eventId, start } = watch;
   const [method, route = name] = name.split(" ");
@@ -130,7 +140,7 @@ function summary(watch: Watch, name: string, status: number, ms: number): [Line[
   firstRequest = false;
   const line: Line = {
     at: start + ms,
-    level: status >= 500 ? "ERROR" : status >= 400 ? "WARN" : "INFO",
+    level: levelOf(status),
     text: `${name} ${status} in ${Math.round(ms)} ms`,
     attributes: {
       kind: "request",

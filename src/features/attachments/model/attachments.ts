@@ -8,6 +8,8 @@ import type { PaidTable } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 
 import { api } from "@/shared/client/api";
+import { doNothing } from "@/shared/nothing";
+import { drawingOn } from "@/shared/client/canvas";
 
 /** What the file picker offers: any photo (phones add the camera), PDF and Word. */
 export const FILE_ACCEPT = "image/*,.heic,.heif,.pdf,.doc,.docx";
@@ -73,7 +75,7 @@ async function shrinkPhoto(file: File): Promise<File> {
     if (kept) return file;
     const canvas = document.createElement("canvas");
     Object.assign(canvas, size);
-    const context = canvas.getContext("2d")!;
+    const context = drawingOn(canvas);
     // JPEG has no transparency: without this a see-through PNG turns black.
     context.fillStyle = "white";
     context.fillRect(0, 0, size.width, size.height);
@@ -86,16 +88,15 @@ async function shrinkPhoto(file: File): Promise<File> {
   }
 }
 
+/** Some systems don't say what a document is: then its name did. */
+const withType = (file: File, type: string): File =>
+  file.type === type ? file : new File([file], file.name, { type });
+
 /** Makes a picked file ready to upload: photos converted and shrunk, everything else checked. Throws with the reason to show. */
 export async function prepareFile(file: File): Promise<File> {
   const kind = kindOf(file);
   if (!kind) throw new Error(t("Only photos, PDF and Word documents can be added."));
-  const ready =
-    kind === "photo"
-      ? await shrinkPhoto(file)
-      : file.type === kind
-        ? file
-        : new File([file], file.name, { type: kind });
+  const ready = kind === "photo" ? await shrinkPhoto(file) : withType(file, kind);
   if (!ready.size) throw new Error(t("The file is empty"));
   if (ready.size > MAX_ATTACHMENT_BYTES) throw new Error(t("The file is larger than 8 MB"));
   return ready;
@@ -126,7 +127,7 @@ export interface FileOwner {
 export async function uploadFile(
   owner: FileOwner,
   file: File,
-  onProgress: (percent: number) => void = () => {},
+  onProgress: (percent: number) => void = doNothing,
 ): Promise<Attachment> {
   const started = await api<{ id: number; upload_url: string }>("/api/v1/attachments", {
     method: "POST",

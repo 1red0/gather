@@ -38,11 +38,12 @@ const picturesShowIt = () =>
 function LiveScreen({ page, lang }: { page: Shown; lang: Lang }) {
   const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
-    const element = frame.current!;
-    const fit = () =>
-      element.style.setProperty("--fit", String(element.parentElement!.clientWidth / element.offsetWidth));
+    const element = frame.current;
+    const place = element?.parentElement;
+    if (!element || !place) return;
+    const fit = () => element.style.setProperty("--fit", String(place.clientWidth / element.offsetWidth));
     const resized = new ResizeObserver(fit);
-    resized.observe(element.parentElement!);
+    resized.observe(place);
     // The frame's own width changes too, between the phone's screen and the wide one.
     resized.observe(element);
     const quiet = onThemeChoice(() => tellFrame(element));
@@ -58,7 +59,7 @@ function LiveScreen({ page, lang }: { page: Shown; lang: Lang }) {
       className="home-live"
       src={`/demo/${page}`}
       lang={lang}
-      title=""
+      title="Gather"
       loading="lazy"
       tabIndex={-1}
       aria-hidden="true"

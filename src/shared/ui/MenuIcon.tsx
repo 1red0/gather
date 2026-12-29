@@ -28,7 +28,7 @@ const drawing = (kind: MenuKind) => (kind === "vegetarian" ? MENU_PATH.vegetaria
 
 /** The menu's drawing; `label` makes it readable on its own (otherwise it decorates a text). */
 export function MenuIcon({ kind, label = false }: { kind: MenuKind; label?: boolean }) {
-  const name = t(MENU_NAME[kind] ?? MENU_NAME.standard);
+  const name = t(MENU_NAME[kind]);
   return (
     <svg
       viewBox="0 0 24 24"

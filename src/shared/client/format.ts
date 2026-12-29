@@ -3,7 +3,7 @@ import { dateParts } from "@/shared/domain/dates";
 
 export function humanize(value: unknown): string {
   if (value === null || value === undefined || value === "") return t("Not set");
-  const words = String(value).replaceAll("_", " ");
+  const words = plainText(value).replaceAll("_", " ");
   if (t(words) !== words) return t(words);
   return words.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }

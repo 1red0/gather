@@ -25,6 +25,16 @@ function useRateOf(day: string | null): ExchangeRate | null | undefined {
   return found?.day === day ? found.rate : undefined;
 }
 
+/** The rate itself, or that the chosen day has none yet. */
+function RateValue({ shown, missing }: { shown: ExchangeRate | null | undefined; missing: boolean }) {
+  if (shown) return rateNote(shown);
+  return missing ? t("BNR's rate for that day isn't available yet. Today's rate is used until it is.") : null;
+}
+
+/** The chosen day, once it is one that can have a rate. */
+const pastDay = ({ mode, day }: RateDraft, today: string): string | null =>
+  mode === "day" && day && day <= today ? day : null;
+
 /** Which day's BNR rate converts an amount between RON and EUR: today's, whatever the day, or that of a day the couple picks. */
 export function RateEditor({
   name,
@@ -45,9 +55,9 @@ export function RateEditor({
   const viewOnly = useViewOnly();
   const { exchangeRate } = usePlanner();
   const today = todayIso();
-  const day = rate.mode === "day" && rate.day && rate.day <= today ? rate.day : null;
+  const day = pastDay(rate, today);
   const ofDay = useRateOf(day);
-  const shown = rate.mode === "day" ? ofDay : rate.mode === "today" ? exchangeRate : undefined;
+  const todays = rate.mode === "today" ? exchangeRate : undefined;
 
   return (
     <div className="form-field is-wide" role="group" aria-labelledby={`${name}-label`}>
@@ -78,11 +88,7 @@ export function RateEditor({
         )}
       </div>
       <small className="rate-value" aria-live="polite">
-        {shown
-          ? rateNote(shown)
-          : day && shown === null
-            ? t("BNR's rate for that day isn't available yet. Today's rate is used until it is.")
-            : null}
+        <RateValue shown={rate.mode === "day" ? ofDay : todays} missing={day !== null && ofDay === null} />
       </small>
       {hint && <small className="field-hint">{hint}</small>}
     </div>

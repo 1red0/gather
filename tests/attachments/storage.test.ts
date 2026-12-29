@@ -29,8 +29,7 @@ async function keep(eventId: number, mb: number, removed_at: number | null = nul
       uploaded_by: null,
       created_at: 1,
       removed_at,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } as any)
+    } as never)
     .execute();
 }
 

@@ -53,7 +53,7 @@ export function resource(key: ResourceKey): ResourceConfig {
     columns: config.columns.map(([field, label]) => [field, t(label)] as const),
     fields: config.fields.map(translateField),
     phrases: Object.fromEntries(
-      Object.entries(config.phrases).map(([name, text]) => [name, t(text)]),
+      Object.entries<string>({ ...config.phrases }).map(([name, text]) => [name, t(text)]),
     ) as unknown as ResourcePhrases,
   };
 }

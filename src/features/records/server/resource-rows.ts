@@ -2,16 +2,13 @@ import type { Kysely } from "kysely";
 
 import { fillItemRates, loadPayments, type PaymentLookup } from "@/features/expenses/server/payments";
 import { type Database, getDb } from "@/server/db";
+import type { AnyDb } from "@/server/db/any-db";
 import { PAID_TABLES, type PaidTable } from "@/shared/domain/enums";
 import { refuse } from "@/shared/errors";
 
 import type { SimpleResource, SimpleTable } from "./resources";
 
-// Kysely cannot type queries over a table chosen at runtime, so the shared
-// handlers below use an untyped view of the database.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnyDb = Kysely<any>;
-
+// The table is chosen at runtime, so the shared handlers use an untyped view of the database.
 export const anyDb = async () => (await getDb()) as unknown as AnyDb;
 
 export const tableOf = (resource: { table: SimpleTable }) => resource.table as string;

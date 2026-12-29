@@ -16,10 +16,13 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { copyFiles, filesFolder } from "@/server/backup-files";
-import { createDb, migrateToLatest } from "@/server/db";
+import { createDb, migrateToLatest, throwIfFailed } from "@/server/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 import { copyAllData } from "@/server/db/copy";
 import { getFileStore, openFolder } from "@/server/file-store";
+import { doNothing } from "@/shared/nothing";
+
+import { runScript } from "./run-script";
 
 function defaultTarget(): string {
   const now = new Date();
@@ -42,7 +45,7 @@ async function main() {
   const backup = createDb({ dialect: "sqlite", location: target });
   try {
     const { error } = await migrateToLatest(backup, "sqlite");
-    if (error) throw error;
+    throwIfFailed(error);
     await copyAllData(source, backup, "sqlite", console.log);
     const { copied, missing } = await copyFiles(backup, getFileStore(), openFolder(filesFolder(target)));
     console.log(`  ${"receipt files".padEnd(15)} ${copied}`);
@@ -66,11 +69,8 @@ async function main() {
     throw error;
   } finally {
     await source.destroy();
-    await backup.destroy().catch(() => {});
+    await backup.destroy().catch(doNothing);
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+runScript(main);

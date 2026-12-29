@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { refuse } from "@/shared/errors";
+import { doNothing } from "@/shared/nothing";
 
 /*
  * Where receipt files are kept: a private Vercel Blob store when the app is
@@ -74,7 +75,7 @@ const blobStore: FileStore = {
       // Copying a missing file fails with a general error ("The specified key does not exist"), so ask for the file itself.
       const missing = await head(from).then(
         () => false,
-        (reason) => reason instanceof BlobNotFoundError,
+        (reason: unknown) => reason instanceof BlobNotFoundError,
       );
       if (missing) return false;
       throw error;
@@ -106,7 +107,7 @@ function folderStore(folder: string): FileStore {
     return file;
   };
   return {
-    uploadUrl: async () => null,
+    uploadUrl: () => Promise.resolve(null),
     async put(key, bytes) {
       const file = locate(key);
       await fs.mkdir(path.dirname(file), { recursive: true });
@@ -169,6 +170,6 @@ export async function firstBytes(stream: ReadableStream<Uint8Array>, count: numb
     if (done) break;
     out.push(...value.subarray(0, count - out.length));
   }
-  await reader.cancel().catch(() => {});
+  await reader.cancel().catch(doNothing);
   return Uint8Array.from(out);
 }

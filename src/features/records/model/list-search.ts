@@ -2,7 +2,7 @@ import type { ShownGuest, Venue } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
 import type { ApiRecord } from "@/shared/client/api";
-import { formatDate } from "@/shared/client/format";
+import { formatDate, plainText } from "@/shared/client/format";
 import { matchesSearch } from "@/features/guests/model/guest-search";
 import type { FieldConfig, ResourceConfig } from "./resource-config";
 
@@ -11,8 +11,8 @@ function shownValue(field: FieldConfig, value: unknown): string {
   if (value == null || value === "" || field.kind === "checkbox" || field.name.endsWith("_id")) return "";
   const choice = field.choices?.find(([stored]) => stored === value);
   if (choice) return choice[1];
-  if (field.kind === "date") return formatDate(String(value));
-  return typeof value === "object" ? "" : String(value);
+  const text = plainText(value);
+  return field.kind === "date" ? formatDate(text) : text;
 }
 
 /** What a record has besides its own fields: who a guest comes with and their table, a venue's fees, notes on payments. */

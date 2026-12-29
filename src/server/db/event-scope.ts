@@ -47,7 +47,7 @@ export const EVENT_TABLES = [...AUDITED_TABLES, "audit_log"] as const;
 type EventTable = (typeof EVENT_TABLES)[number];
 
 /** The tables as they really are: the services' types leave `event_id` out, as they never get to see it. */
-type AcrossEvents = {
+export type AcrossEvents = {
   [Table in keyof Database]: Table extends EventTable
     ? Database[Table] & { event_id: Generated<number> }
     : Database[Table];
@@ -164,11 +164,8 @@ class EventScoper extends OperationNodeTransformer {
 }
 
 /** Takes the column off a row again: neither the services nor the API know it. */
-function withoutEvent(row: UnknownRow): UnknownRow {
-  const rest = { ...row };
-  delete rest[EVENT_COLUMN];
-  return rest;
-}
+const withoutEvent = (row: UnknownRow): UnknownRow =>
+  Object.fromEntries(Object.entries(row).filter(([column]) => column !== EVENT_COLUMN));
 
 export function eventScope(): KyselyPlugin {
   /** The queries that read or wrote one of EVENT_TABLES. */

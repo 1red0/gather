@@ -1,6 +1,5 @@
 import { ERASED_NAME } from "@/shared/domain/erased-guest";
 import type { Currency } from "@/shared/domain/currency";
-import type { Lettering, Look, Material } from "@/shared/domain/enums";
 import { t, tn } from "@/shared/i18n";
 
 import { formatIn } from "@/features/expenses/model/item-money";
@@ -49,6 +48,15 @@ function rsvpNote(note: string): string {
   return note;
 }
 
+function rsvpReply(a: string, answer: string): string {
+  if (answer === "will attend") return t("{a} replied through their RSVP link: will attend", { a });
+  if (answer === "can't attend") return t("{a} replied through their RSVP link: can't attend", { a });
+  return t("{a} replied through their RSVP link: will attend the ceremony only", { a });
+}
+
+/** What a look, a lettering or a material is called; one that no longer exists is shown as stored. */
+const nameIn = (names: Record<string, string>, value: string) => t(names[value] ?? value);
+
 const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Edited the event details$/, () => t("Edited the event details")],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
@@ -66,16 +74,15 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   ],
   [
     /^Changed the app's material to (\w+)$/,
-    (m) => t("Changed the app's material to {material}", { material: t(MATERIAL_NAMES[m[1] as Material] ?? m[1]) }),
+    (m) => t("Changed the app's material to {material}", { material: nameIn(MATERIAL_NAMES, itemAt(m, 1)) }),
   ],
   [
     /^Changed the (?:title|app's) lettering to ([\w-]+)$/,
-    (m) =>
-      t("Changed the app's lettering to {lettering}", { lettering: t(LETTERING_NAMES[m[1] as Lettering] ?? m[1]) }),
+    (m) => t("Changed the app's lettering to {lettering}", { lettering: nameIn(LETTERING_NAMES, itemAt(m, 1)) }),
   ],
   [
     /^Changed the app's look to ([\w-]+)$/,
-    (m) => t("Changed the app's look to {look}", { look: t(LOOK_NAMES[m[1] as Look] ?? m[1]) }),
+    (m) => t("Changed the app's look to {look}", { look: nameIn(LOOK_NAMES, itemAt(m, 1)) }),
   ],
   [
     /^Invited (\d+) guests? to the (church|City Hall) ceremony$/,
@@ -120,14 +127,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [
     /^(.+?) replied through their RSVP link: (will attend the ceremony only|will attend|can't attend)((?:; .*)?)$/,
     (m) =>
-      t(
-        m[2] === "will attend"
-          ? "{a} replied through their RSVP link: will attend"
-          : m[2] === "will attend the ceremony only"
-            ? "{a} replied through their RSVP link: will attend the ceremony only"
-            : "{a} replied through their RSVP link: can't attend",
-        { a: itemAt(m, 1) },
-      ) +
+      rsvpReply(itemAt(m, 1), itemAt(m, 2)) +
       itemAt(m, 3)
         .split("; ")
         .slice(1)

@@ -71,6 +71,8 @@ export function moveOldFilesOnce(db: DB): void {
   if (moved || !hasFileStore()) return;
   moved = true;
   waitUntil(
-    moveOldFiles(db, getFileStore()).catch((error) => reportError("Could not look for receipt files to move", error)),
+    moveOldFiles(db, getFileStore()).catch((error: unknown) =>
+      reportError("Could not look for receipt files to move", error),
+    ),
   );
 }

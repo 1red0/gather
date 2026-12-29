@@ -15,10 +15,12 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { copyFiles, filesFolder, storedFiles } from "@/server/backup-files";
-import { createDb, migrateToLatest } from "@/server/db";
+import { createDb, migrateToLatest, throwIfFailed } from "@/server/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 import { copyAllData, countRows } from "@/server/db/copy";
 import { getFileStore, openFolder } from "@/server/file-store";
+
+import { runScript } from "./run-script";
 
 async function main() {
   const args = process.argv.slice(2);
@@ -37,7 +39,7 @@ async function main() {
       [target, targetConfig.dialect],
     ] as const) {
       const { error } = await migrateToLatest(db, dialect);
-      if (error) throw error;
+      throwIfFailed(error);
     }
     const counts = await countRows(source);
     console.log(`Backup ${sourcePath}`);
@@ -78,7 +80,4 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(error instanceof Error ? error.message : error);
-  process.exit(1);
-});
+runScript(main);

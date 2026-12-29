@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 
 import type { Database } from "../db/types";
+import type { AnyDb } from "@/server/db/any-db";
 
 export const AUDITED_TABLES = [
   "tables",
@@ -35,9 +36,8 @@ export interface Snapshot extends RowRef {
 
 export type Executor = Kysely<Database>;
 
-// Kysely cannot type queries over a table chosen at runtime.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const untyped = (db: Executor) => db as unknown as Kysely<any>;
+/** For a table chosen at runtime. */
+export const untyped = (db: Executor) => db as unknown as AnyDb;
 
 /**
  * Columns left out of history: RSVP link tokens are access keys, not planning

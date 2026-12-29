@@ -2,6 +2,7 @@
 import type { Lettering, Look, Material, Palette } from "@/shared/domain/enums";
 
 import { api } from "@/shared/client/api";
+import { doNothing } from "@/shared/nothing";
 import {
   showLettering,
   showLook,
@@ -47,7 +48,7 @@ function weddingSetting<T extends string>(name: string, shown: () => T, show: (v
     const save = lastSave.then(() =>
       api<{ change_id: number | null }>(path, { method: "PUT", body: { [name]: value } }),
     );
-    lastSave = save.catch(() => {});
+    lastSave = save.catch(doNothing);
     try {
       return (await save).change_id;
     } catch (error) {

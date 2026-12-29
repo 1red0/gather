@@ -54,7 +54,8 @@ export function POST(request: Request) {
       // Not left behind for the next person at this browser.
       await clearNewGoogleAccount();
       const { token, expiresAt } = await createSession(db, user.id);
-      const member = (await getSessionUser(db, token))!;
+      const member = await getSessionUser(db, token);
+      if (!member) throw refuse(401, "signInFirst");
       await setSessionCookie(token, expiresAt);
       // The wedding's colours, look, lettering and material come along, so the first page after signing in already has them.
       const appearance = member.event

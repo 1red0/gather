@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import type { AnyDb } from "./any-db";
 
 /**
  * Makes the admin of the first wedding the master account, on a database that
@@ -9,8 +9,7 @@ import type { Kysely } from "kysely";
  * weddings (newer accounts all have "viewer" there), so handing the wedding
  * over since doesn't change who is chosen.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function chooseMaster(db: Kysely<any>): Promise<void> {
+export async function chooseMaster(db: AnyDb): Promise<void> {
   const admin =
     (await db.selectFrom("users").select("id").where("role", "=", "admin").orderBy("id").limit(1).executeTakeFirst()) ??
     (await db

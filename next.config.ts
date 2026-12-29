@@ -60,23 +60,21 @@ const securityHeaders = [
  */
 const leavesVercelAddress = process.env.VERCEL_ENV === "production" && !SITE_URL.endsWith(".vercel.app");
 
+/** Every page, but no private link, no API call and no file. */
+const toNewAddress: Awaited<ReturnType<NonNullable<NextConfig["redirects"]>>>[number] = {
+  source: "/:path((?!(?:api|rsvp|_next|_vercel)/|.*\\.).*)",
+  has: [{ type: "host", value: ".+\\.vercel\\.app" }],
+  destination: `${SITE_URL}/:path`,
+  permanent: true,
+};
+
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
-  async redirects() {
-    if (!leavesVercelAddress) return [];
-    return [
-      {
-        source: "/:path((?!(?:api|rsvp|_next|_vercel)/|.*\\.).*)",
-        has: [{ type: "host", value: ".+\\.vercel\\.app" }],
-        destination: `${SITE_URL}/:path`,
-        permanent: true,
-      },
-    ];
-  },
-  async headers() {
-    return [
+  redirects: () => Promise.resolve(leavesVercelAddress ? [toNewAddress] : []),
+  headers: () =>
+    Promise.resolve([
       { source: "/(.*)", headers: securityHeaders },
       // The app's service worker: always the one of the last release.
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
@@ -87,8 +85,7 @@ const nextConfig: NextConfig = {
         source,
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
       })),
-    ];
-  },
+    ]),
 };
 
 export default nextConfig;

@@ -1,17 +1,25 @@
 "use client";
 
 import type { FileEditing } from "@/features/attachments/hooks/useFileEditing";
-import { AttachmentList } from "@/features/attachments/ui/AttachmentList";
 import { todayIso } from "@/shared/client/format";
-import { CURRENCIES, type Currency } from "@/shared/domain/currency";
+import type { Currency } from "@/shared/domain/currency";
 import { MAX_PAYMENTS } from "@/shared/domain/price";
 import { refusalText } from "@/shared/client/error-text";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
-import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
+import { useViewOnly } from "@/shared/ui/ViewOnly";
 
 import { convert, formatIn } from "../model/item-money";
-import type { PaymentDraft } from "../model/payment-drafts";
+import { rateOfPayment, type PaymentDraft } from "../model/payment-drafts";
+import { PaymentRow } from "./PaymentRow";
+
+/** What the payments add up to, once it is known for all of them. */
+function PaidSoFar({ worth, currency }: { worth: Array<number | null>; currency: Currency }) {
+  const known = worth.filter((value) => value !== null);
+  if (known.length === 0 || known.length < worth.length) return null;
+  const total = known.reduce((sum, value) => sum + value, 0);
+  return <small>{t("Paid so far: {amount}", { amount: formatIn(total, currency) })}</small>;
+}
 
 /** The payments made for a venue, vendor or item, one by one: when, how much, in which currency. */
 export function PaymentsEditor({
@@ -40,20 +48,12 @@ export function PaymentsEditor({
   const update = (index: number, change: Partial<PaymentDraft>) =>
     onChange(payments.map((payment, at) => (at === index ? { ...payment, ...change } : payment)));
 
-  /** The rate a payment counts at: its own day's, or today's for one made today; null when only the server knows it. */
-  const rateOf = (payment: PaymentDraft) =>
-    payment.saved?.paid_on === payment.paid_on
-      ? payment.saved.rate
-      : payment.paid_on === today && exchangeRate?.source === "BNR"
-        ? exchangeRate.rate
-        : null;
+  const rateOf = (payment: PaymentDraft) => rateOfPayment(payment, today, exchangeRate);
   /** What it is worth in the item's currency; null when that isn't known yet. */
-  const worth = (payment: PaymentDraft) => {
+  const worthOf = (payment: PaymentDraft) => {
     const rate = payment.currency === currency ? 1 : rateOf(payment);
-    return rate == null ? null : convert(Number(payment.amount) || 0, payment.currency, currency, rate);
+    return rate === null ? null : convert(Number(payment.amount) || 0, payment.currency, currency, rate);
   };
-  const values = payments.map(worth);
-  const total = values.reduce<number>((sum, value) => sum + (value ?? 0), 0);
 
   const addPayment = () =>
     onChange([...payments, { key: crypto.randomUUID(), paid_on: today, amount: "", currency, note: "", saved: null }]);
@@ -63,82 +63,18 @@ export function PaymentsEditor({
       <span id="payments-label">{label}</span>
       {payments.length > 0 && (
         <ol className="payment-rows">
-          {payments.map((payment, index) => {
-            const n = index + 1;
-            const rate = rateOf(payment);
-            const value = values[index];
-            return (
-              <li key={payment.key} className={`payment-row${viewOnly ? " is-locked" : ""}`}>
-                <input
-                  type="date"
-                  className="payment-date"
-                  aria-label={t("Payment {n}: date", { n })}
-                  required
-                  max={today}
-                  {...lockProps(viewOnly, viewOnly)}
-                  value={payment.paid_on}
-                  onChange={(event) => update(index, { paid_on: event.target.value })}
-                />
-                <input
-                  type="number"
-                  className="payment-amount"
-                  aria-label={t("Payment {n}: amount", { n })}
-                  placeholder={t("Amount")}
-                  required
-                  min={0.01}
-                  step="0.01"
-                  inputMode="decimal"
-                  {...lockProps(viewOnly)}
-                  value={payment.amount}
-                  onChange={(event) => update(index, { amount: event.target.value })}
-                />
-                <select
-                  className="payment-currency"
-                  aria-label={t("Payment {n}: currency", { n })}
-                  disabled={viewOnly}
-                  value={payment.currency}
-                  onChange={(event) => update(index, { currency: event.target.value as Currency })}
-                >
-                  {CURRENCIES.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  className="payment-note"
-                  aria-label={t("Payment {n}: note", { n })}
-                  placeholder={t("Note, e.g. deposit")}
-                  maxLength={200}
-                  {...lockProps(viewOnly)}
-                  value={payment.note}
-                  onChange={(event) => update(index, { note: event.target.value })}
-                />
-                {!viewOnly && (
-                  <button
-                    type="button"
-                    className="icon-button payment-remove"
-                    aria-label={t("Remove payment {n}", { n })}
-                    onClick={() => onChange(payments.filter((_, at) => at !== index))}
-                  >
-                    ×
-                  </button>
-                )}
-                {payment.currency !== currency && (
-                  <small className="payment-worth">
-                    {value == null || rate == null
-                      ? t("Counted at the BNR rate of that day once you save.")
-                      : t("Counts as {amount} · 1 EUR = {rate} RON", {
-                          amount: formatIn(value, currency),
-                          rate: rate.toFixed(4),
-                        })}
-                  </small>
-                )}
-                <AttachmentList editing={files} payment={payment} label={t("Payment {n}: receipt", { n })} />
-              </li>
-            );
-          })}
+          {payments.map((payment, index) => (
+            <PaymentRow
+              key={payment.key}
+              payment={payment}
+              n={index + 1}
+              today={today}
+              counted={{ currency, rate: rateOf(payment), worth: worthOf(payment) }}
+              files={files}
+              onChange={(change) => update(index, change)}
+              onRemove={() => onChange(payments.filter((_, at) => at !== index))}
+            />
+          ))}
         </ol>
       )}
       <div className="payment-actions">
@@ -153,9 +89,7 @@ export function PaymentsEditor({
             + {t("Add payment")}
           </button>
         )}
-        {values.length > 0 && values.every((value) => value != null) && (
-          <small>{t("Paid so far: {amount}", { amount: formatIn(total, currency) })}</small>
-        )}
+        <PaidSoFar worth={payments.map(worthOf)} currency={currency} />
         {viewOnly && !payments.length && <small>{t("No payments yet")}</small>}
       </div>
       {!priced && !viewOnly && (

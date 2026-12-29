@@ -42,6 +42,13 @@ export function currentActor(): Actor {
   return actorStorage.getStore() ?? OUTSIDE_REQUEST;
 }
 
+/** The account that is signed in; throws when nobody is. */
+export function signedInId(): number {
+  const { userId } = currentActor();
+  if (userId === null) throw new Error("Something about the signed-in account was asked for with nobody signed in");
+  return userId;
+}
+
 /** The wedding the current request is about; throws when there is none. */
 export function currentEventId(): number {
   const { eventId } = currentActor();

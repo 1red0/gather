@@ -1,5 +1,3 @@
-import { defineConfig } from "next-openapi-gen";
-
 /*
  * How `pnpm api:definition` writes docs/openapi.json: from the comments above
  * the handlers in src/app/api and the zod schemas they name. The app doesn't
@@ -11,7 +9,7 @@ const refused = (description: string) => ({
   content: { "application/json": { schema: { $ref: "#/components/schemas/errorAnswer" } } },
 });
 
-export default defineConfig({
+const config = {
   openapi: "3.1.0",
   info: {
     title: "Gather API",
@@ -60,4 +58,6 @@ export default defineConfig({
   ignoreRoutes: ["/api/monitoring", "/manifest.webmanifest", "/sw.js"],
   outputDir: "./docs",
   outputFile: "openapi.json",
-});
+};
+
+export default config;

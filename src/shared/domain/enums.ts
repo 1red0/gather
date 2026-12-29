@@ -189,7 +189,8 @@ export function compareTables(
   a: { id: number; table_type?: unknown; table_number?: unknown },
   b: { id: number; table_type?: unknown; table_number?: unknown },
 ): number {
-  const rank = (type: unknown) => TABLE_TYPE_ORDER[type as TableType] ?? TABLE_TYPE_ORDER.guests;
+  const rank = (type: unknown) =>
+    type === "wedding_party" || type === "parents" ? TABLE_TYPE_ORDER[type] : TABLE_TYPE_ORDER.guests;
   const number = (table: { id: number; table_number?: unknown }) => Number(table.table_number ?? table.id);
   return rank(a.table_type) - rank(b.table_type) || number(a) - number(b) || a.id - b.id;
 }

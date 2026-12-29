@@ -8,6 +8,7 @@ import { t } from "@/shared/i18n";
 
 import { SmallDialog } from "@/shared/ui/SmallDialog";
 import { useToast } from "@/shared/ui/Toast";
+import { doNothing } from "@/shared/nothing";
 
 /** Away this long, an installed app starts over: it has no reload button, so it would go on showing old data. */
 const STALE_AFTER = 30 * 60 * 1000;
@@ -23,7 +24,8 @@ export function InstalledApp() {
 function useServiceWorker() {
   useEffect(() => {
     // Missing outside https, and refused in some private windows: the app works the same without it.
-    navigator.serviceWorker?.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+    if (!("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(doNothing);
   }, []);
 }
 
@@ -68,7 +70,8 @@ function IphoneFiles() {
   useEffect(() => {
     if (!inIphoneApp()) return;
     const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element).closest?.<HTMLAnchorElement>('a[href^="/api/v1/"]');
+      if (!(event.target instanceof Element)) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href^="/api/v1/"]');
       if (!link) return;
       event.preventDefault();
       fetchFile(link.href)

@@ -1,6 +1,6 @@
 import type { Kysely } from "kysely";
 
-import { currentActor } from "@/server/actor";
+import { currentActor, signedInId } from "@/server/actor";
 import { signInMethods } from "@/server/auth/identities";
 import { confirmPassword } from "@/server/auth/check-password";
 import type { DB } from "@/server/db";
@@ -48,9 +48,10 @@ async function weddingsToSettle(db: Kysely<Database>, userId: number): Promise<O
 
 /** `confirmed`: whether they have just shown Google it's them. */
 export async function getOwnAccount(db: DB, confirmed: boolean): Promise<OwnAccount> {
-  const { userId, master = false } = currentActor();
-  const { has_password } = await signInMethods(db, userId!);
-  return { master, has_password, confirmed, weddings: await weddingsToSettle(db, userId!) };
+  const { master = false } = currentActor();
+  const userId = signedInId();
+  const { has_password } = await signInMethods(db, userId);
+  return { master, has_password, confirmed, weddings: await weddingsToSettle(db, userId) };
 }
 
 /** Deletes the signed-in person's account and the weddings with the ids in `deleteWeddings`. Asks for the password, as whoever finds a browser signed in must not be able to. */
@@ -62,7 +63,7 @@ export async function deleteOwnAccount(
     deleteWeddings,
   }: { password: string | undefined; confirmed: boolean; deleteWeddings: number[] },
 ): Promise<void> {
-  const userId = currentActor().userId!;
+  const userId = signedInId();
   if ((await signInMethods(db, userId)).has_password) await confirmPassword(db, userId, password ?? "");
   else if (!confirmed) throw refuse(409, "confirmWithGoogle");
 

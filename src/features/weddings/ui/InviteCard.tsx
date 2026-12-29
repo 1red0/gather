@@ -26,6 +26,63 @@ const WHAT_THEY_MAY: Record<Invitation["role"], string> = {
 /** The invitation someone went to sign in or up for from this tab: coming back, they join without another tap. */
 const JOINING = "gather.joining";
 
+function titleOf(invitation: Invitation | null, error: string | null): string {
+  if (invitation) return invitation.wedding;
+  return error ? t("This link doesn't work") : t("Opening the invitation...");
+}
+
+/** What they can do with the invitation: join, or first sign in or up; nothing more for one who is in already. */
+function NextSteps({
+  invitation: { username, joined },
+  next,
+  busy,
+  onJoin,
+  onSwitch,
+  onLeave,
+}: {
+  invitation: Invitation;
+  /** Brings them back here after signing in. */
+  next: string;
+  busy: boolean;
+  onJoin: () => void;
+  onSwitch: () => void;
+  /** They go to sign in or up. */
+  onLeave: () => void;
+}) {
+  if (!username)
+    return (
+      <>
+        <Link className="button button-primary login-submit" href={`/sign-up${next}`} onClick={onLeave}>
+          {t("Create an account")}
+        </Link>
+        <Link className="button button-secondary" href={`/login${next}`} onClick={onLeave}>
+          {t("I already have an account")}
+        </Link>
+      </>
+    );
+  if (joined)
+    return (
+      <>
+        <p className="inline-notice">
+          {t("You can already open this wedding as {name}. The link still works for someone else.", { name: username })}
+        </p>
+        <Link className="button button-primary login-submit" href="/weddings">
+          {t("Go to your weddings")}
+        </Link>
+      </>
+    );
+  return (
+    <>
+      <button className="button button-primary login-submit" type="button" disabled={busy} onClick={onJoin}>
+        {busy ? t("Joining...") : t("Join as {name}", { name: username })}
+      </button>
+      <button className="button button-secondary" type="button" disabled={busy} onClick={onSwitch}>
+        {t("Use another account")}
+      </button>
+    </>
+  );
+}
+
 /** What an invite link opens: which wedding, and signing in, signing up or joining it. */
 export function InviteCard() {
   const { token } = useParams<{ token: string }>();
@@ -74,50 +131,27 @@ export function InviteCard() {
         </span>
       </div>
       <p className="eyebrow">{t("YOU ARE INVITED")}</p>
-      <h1 id="invite-title">
-        {invitation ? invitation.wedding : error ? t("This link doesn't work") : t("Opening the invitation...")}
-      </h1>
+      <h1 id="invite-title">{titleOf(invitation, error)}</h1>
       {invitation && (
         <p className="page-description">
           {t("You were invited to help plan this wedding.")} {t(WHAT_THEY_MAY[invitation.role])}
         </p>
       )}
       <ErrorMessage error={error} />
-      {!invitation ? (
-        error && (
-          <Link className="button button-secondary login-submit" href="/dashboard">
-            {t("Open Gather")}
-          </Link>
-        )
-      ) : invitation.joined ? (
-        <>
-          <p className="inline-notice">
-            {t("You can already open this wedding as {name}. The link still works for someone else.", {
-              name: invitation.username!,
-            })}
-          </p>
-          <Link className="button button-primary login-submit" href="/weddings">
-            {t("Go to your weddings")}
-          </Link>
-        </>
-      ) : invitation.username ? (
-        <>
-          <button className="button button-primary login-submit" type="button" disabled={busy} onClick={join}>
-            {busy ? t("Joining...") : t("Join as {name}", { name: invitation.username })}
-          </button>
-          <button className="button button-secondary" type="button" disabled={busy} onClick={switchAccount}>
-            {t("Use another account")}
-          </button>
-        </>
-      ) : (
-        <>
-          <Link className="button button-primary login-submit" href={`/sign-up${next}`} onClick={remember}>
-            {t("Create an account")}
-          </Link>
-          <Link className="button button-secondary" href={`/login${next}`} onClick={remember}>
-            {t("I already have an account")}
-          </Link>
-        </>
+      {error && !invitation && (
+        <Link className="button button-secondary login-submit" href="/dashboard">
+          {t("Open Gather")}
+        </Link>
+      )}
+      {invitation && (
+        <NextSteps
+          invitation={invitation}
+          next={next}
+          busy={busy}
+          onJoin={join}
+          onSwitch={switchAccount}
+          onLeave={remember}
+        />
       )}
       {invitation && !invitation.joined && (
         <p className="login-note">

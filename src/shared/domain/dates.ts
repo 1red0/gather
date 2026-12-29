@@ -6,14 +6,8 @@ export function dateParts(iso: string): [year: number, month: number, day: numbe
 
 /** Today's date in Romania as YYYY-MM-DD, wherever the server runs (Vercel's clock is UTC). */
 export function todayInRomania(now: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Europe/Bucharest",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(now);
-  const part = (type: string) => parts.find((item) => item.type === type)!.value;
-  return `${part("year")}-${part("month")}-${part("day")}`;
+  // Sweden writes its dates this way.
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Bucharest" }).format(now);
 }
 
 /** The link takes answers (first ones and changes) until this many days before the event. */

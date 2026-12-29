@@ -29,9 +29,9 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
   });
   const canShare = typeof navigator.share === "function";
 
-  async function share() {
+  async function share(url: string) {
     try {
-      await navigator.share({ title: t("Invitation to our wedding plan"), url: url! });
+      await navigator.share({ title: t("Invitation to our wedding plan"), url });
       setCopied(true);
     } catch {
       // Closed the share sheet: nothing to do.
@@ -74,7 +74,7 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
             />
             <div className="link-dialog-actions">
               {canShare && (
-                <button className="button button-secondary" type="button" onClick={share}>
+                <button className="button button-secondary" type="button" onClick={() => share(url)}>
                   {t("Send link")}
                 </button>
               )}

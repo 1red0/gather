@@ -6,6 +6,7 @@ import {
   rememberConfirmed,
   rememberNewGoogleAccount,
   type GoogleAccount,
+  type GoogleTrip,
 } from "@/server/auth/google";
 import { authenticateWithGoogle, isLinkedTo, linkGoogle } from "@/server/auth/identities";
 import { createSession, getSessionUser, requireUser, setSessionCookie } from "@/server/auth/session";
@@ -34,36 +35,48 @@ export function GET(request: Request) {
   return respondWith(async () => redirectTo(await destination(request)), { public: true });
 }
 
+/** Where they started, which says what went wrong; signing in another way still leads where they were going. */
+function backTo(trip: GoogleTrip | null, result: string): string {
+  if (trip && trip.purpose !== "sign-in") return `/settings?google=${result}`;
+  return withNext(`/login?google=${result}`, trip?.next);
+}
+
 async function destination(request: Request): Promise<string> {
   const answer = new URL(request.url).searchParams;
   const trip = await endTrip();
-  /** Back where they started, which says what went wrong; signing in another way still leads where they were going. */
-  const back = (result: string) =>
-    trip && trip.purpose !== "sign-in" ? `/settings?google=${result}` : withNext(`/login?google=${result}`, trip?.next);
+  const back = (result: string) => backTo(trip, result);
   if (!trip || !isAnswerTo(trip, answer.get("state"))) return back("failed");
   if (answer.get("error") === "access_denied") return back("cancelled");
 
   try {
     const db = await getDb();
-    const address = clientAddress(request);
-    await assertNotThrottled(db, LOGIN_RULE, address);
-    let google: GoogleAccount | null;
-    try {
-      google = await readGoogleAccount(request, trip, answer.get("code") ?? "");
-    } catch (error) {
-      await noteFailure(db, LOGIN_RULE, address);
-      throw error;
-    }
-    if (!google) return back("unverified");
-    if (trip.purpose === "sign-in") return await signIn(db, google, trip.next);
-    // Whoever started this in Settings must still be the one signed in here.
-    const { id } = await requireUser();
-    if (id !== trip.userId) return back("failed");
-    return trip.purpose === "link" ? await link(db, google, id) : await confirm(db, google, id);
+    const google = await accountOf(db, request, trip, answer.get("code") ?? "");
+    return google ? await follow(db, trip, google) : back("unverified");
   } catch (error) {
     if (error instanceof HttpError && error.status === 429) return back("busy");
     reportError("Sign in with Google failed", error);
     return back("failed");
+  }
+}
+
+/** Does what they went to Google for; says where that leads. */
+async function follow(db: DB, trip: GoogleTrip, google: GoogleAccount): Promise<string> {
+  if (trip.purpose === "sign-in") return signIn(db, google, trip.next);
+  // Whoever started this in Settings must still be the one signed in here.
+  const { id } = await requireUser();
+  if (id !== trip.userId) return backTo(trip, "failed");
+  return trip.purpose === "link" ? link(db, google, id) : confirm(db, google, id);
+}
+
+/** The Google account the answer is about; each wrong answer counts against the address it came from. */
+async function accountOf(db: DB, request: Request, trip: GoogleTrip, code: string): Promise<GoogleAccount | null> {
+  const address = clientAddress(request);
+  await assertNotThrottled(db, LOGIN_RULE, address);
+  try {
+    return await readGoogleAccount(request, trip, code);
+  } catch (error) {
+    await noteFailure(db, LOGIN_RULE, address);
+    throw error;
   }
 }
 

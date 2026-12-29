@@ -23,7 +23,7 @@ function formatZodError(error: z.ZodError): string {
 }
 
 function isForeignKeyViolation(error: unknown): boolean {
-  const code = (error as { code?: unknown })?.code;
+  const code = (error as { code?: unknown } | null | undefined)?.code;
   return code === "23503" || code === "SQLITE_CONSTRAINT_FOREIGNKEY";
 }
 

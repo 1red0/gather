@@ -25,6 +25,26 @@ async function ensureSingleTableType(db: Executor, type: TableType, excludeId?: 
   }
 }
 
+/** The numbers of the other tables, and the one kept for the wedding party. */
+async function takenNumbers(db: Executor, current: TableRow | null): Promise<Set<number>> {
+  let query = db.selectFrom("tables").select("table_number");
+  if (current) query = query.where("id", "!=", current.id);
+  const rows = await query.execute();
+  return new Set([WEDDING_PARTY_TABLE_NUMBER, ...rows.map((row) => row.table_number)]);
+}
+
+function lowestFree(taken: ReadonlySet<number>): number {
+  let free = WEDDING_PARTY_TABLE_NUMBER + 1;
+  while (taken.has(free)) free++;
+  return free;
+}
+
+function weddingPartyNumber(wanted: number | null | undefined): number {
+  const number = wanted ?? WEDDING_PARTY_TABLE_NUMBER;
+  if (number === WEDDING_PARTY_TABLE_NUMBER) return number;
+  throw refuse(422, "weddingPartyNumber", { number: WEDDING_PARTY_TABLE_NUMBER });
+}
+
 /**
  * The number a table gets: always 1 for the wedding party table; otherwise
  * the one asked for, which must be free and not 1, or else the lowest free one.
@@ -35,26 +55,11 @@ async function pickTableNumber(
   wanted: number | null | undefined,
   current: TableRow | null,
 ): Promise<number> {
-  if (type === "wedding_party") {
-    if (wanted != null && wanted !== WEDDING_PARTY_TABLE_NUMBER) {
-      throw refuse(422, "weddingPartyNumber", { number: WEDDING_PARTY_TABLE_NUMBER });
-    }
-    return WEDDING_PARTY_TABLE_NUMBER;
-  }
-  let query = db.selectFrom("tables").select("table_number");
-  if (current) query = query.where("id", "!=", current.id);
-  const taken = new Set((await query.execute()).map((row) => Number(row.table_number)));
-  taken.add(WEDDING_PARTY_TABLE_NUMBER);
-  const keep = current && current.table_type !== "wedding_party" ? current.table_number : null;
-  const number = wanted ?? keep;
-  if (number == null) {
-    let free = WEDDING_PARTY_TABLE_NUMBER + 1;
-    while (taken.has(free)) free++;
-    return free;
-  }
-  if (number === WEDDING_PARTY_TABLE_NUMBER) {
-    throw refuse(409, "numberKept", { number: WEDDING_PARTY_TABLE_NUMBER });
-  }
+  if (type === "wedding_party") return weddingPartyNumber(wanted);
+  const taken = await takenNumbers(db, current);
+  const kept = current?.table_type === "wedding_party" ? null : current?.table_number;
+  const number = wanted ?? kept ?? lowestFree(taken);
+  if (number === WEDDING_PARTY_TABLE_NUMBER) throw refuse(409, "numberKept", { number });
   if (taken.has(number)) throw refuse(409, "numberTaken", { number });
   return number;
 }
@@ -104,6 +109,23 @@ export async function ensureWeddingPartyTable(trx: Executor, newSeats = 0): Prom
 export const createTable = (db: DB, input: TableCreate): Promise<TableSummary> =>
   db.transaction().execute((trx) => addTable(trx, input));
 
+/** The seats a changed table gets; a new type without a seat count brings that type's usual number. */
+async function newCapacity(
+  trx: Executor,
+  table: TableRow,
+  type: TableType,
+  wanted: number | null | undefined,
+): Promise<number> {
+  const capacity = wanted ?? (type === table.table_type ? table.capacity : DEFAULT_TABLE_CAPACITY[type]);
+  if (capacity < (await countSeated(trx, table.id))) throw refuse(409, "tableTooSmall");
+  return capacity;
+}
+
+/** The couple and godparents need their table for as long as they are on the list. */
+async function ensurePartyIsGone(trx: Executor): Promise<void> {
+  if ((await weddingPartyGuests(trx, null)).refs.length > 0) throw refuse(409, "weddingPartyStays");
+}
+
 export async function updateTable(db: DB, id: number, changes: TableUpdate): Promise<TableSummary> {
   return db.transaction().execute(async (trx) => {
     const table = await getTable(trx, id);
@@ -111,19 +133,8 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
     const targetType = changes.table_type ?? table.table_type;
     await ensureSingleTableType(trx, targetType, id);
 
-    // A new type without a seat count brings that type's usual number of seats.
-    const capacity =
-      changes.capacity ?? (targetType === table.table_type ? table.capacity : DEFAULT_TABLE_CAPACITY[targetType]);
-    if (capacity < (await countSeated(trx, id))) {
-      throw refuse(409, "tableTooSmall");
-    }
-    if (
-      table.table_type === "wedding_party" &&
-      targetType !== "wedding_party" &&
-      (await weddingPartyGuests(trx, null)).refs.length > 0
-    ) {
-      throw refuse(409, "weddingPartyStays");
-    }
+    const capacity = await newCapacity(trx, table, targetType, changes.capacity);
+    if (table.table_type === "wedding_party" && targetType !== "wedding_party") await ensurePartyIsGone(trx);
     // Becoming the wedding party table seats the couple and godparents there.
     const party = targetType === "wedding_party" ? await weddingPartyGuests(trx, id) : { refs: [], seats: 0 };
 

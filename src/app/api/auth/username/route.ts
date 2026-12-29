@@ -1,4 +1,4 @@
-import { currentActor } from "@/server/actor";
+import { signedInId } from "@/server/actor";
 import { usernameChangeSchema } from "@/server/auth/schemas";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
 import { changeUsername, usernameSchema } from "@/server/auth/identity-fields";
@@ -25,7 +25,7 @@ export function PUT(request: Request) {
       const address = clientAddress(request);
       await assertNotThrottled(db, SIGN_UP_RULE, address);
       try {
-        await changeUsername(db, currentActor().userId!, username);
+        await changeUsername(db, signedInId(), username);
       } catch (error) {
         // It tells which usernames exist, as signing up does: not for trying many.
         if (error instanceof HttpError && error.status === 409) await noteFailure(db, SIGN_UP_RULE, address);

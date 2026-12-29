@@ -1,4 +1,4 @@
-import { currentActor } from "@/server/actor";
+import { signedInId } from "@/server/actor";
 import { clearConfirmed, clearNewGoogleAccount, hasConfirmed } from "@/server/auth/google";
 import { accountDeletionSchema } from "@/server/auth/schemas";
 import { clearSessionCookie } from "@/server/auth/session";
@@ -15,7 +15,7 @@ import { deleteOwnAccount, getOwnAccount } from "@/features/accounts/server/own-
  * @responseSet account
  */
 export function GET() {
-  return respond(async () => getOwnAccount(await getDb(), await hasConfirmed(currentActor().userId!)), {
+  return respond(async () => getOwnAccount(await getDb(), await hasConfirmed(signedInId())), {
     anyWedding: true,
   });
 }
@@ -40,7 +40,7 @@ export function DELETE(request: Request) {
       const { current_password, delete_weddings } = await readJson(request, accountDeletionSchema);
       await deleteOwnAccount(await getDb(), {
         password: current_password,
-        confirmed: await hasConfirmed(currentActor().userId!),
+        confirmed: await hasConfirmed(signedInId()),
         deleteWeddings: delete_weddings,
       });
       await clearSessionCookie();

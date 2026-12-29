@@ -21,8 +21,10 @@ const scrubUrls = (text: string) => text.replace(/\bhttps?:\/\/[^\s)"'<>]+/g, sc
  */
 export function scrubMessage(message: string): string {
   return scrubUrls(message)
-    .replace(/(?<!\w)(["'])([\s\S]*?)\1(?!\w)/g, (quoted, quote: string, _inside, at: number, all: string) =>
-      NAMES_CODE.test(all.slice(0, at)) ? quoted : `${quote}…${quote}`,
+    .replace(
+      /(?<!\w)(["'])([\s\S]*?)\1(?!\w)/g,
+      (quoted, quote: string, ...[, at, all]: [inside: string, at: number, all: string]) =>
+        NAMES_CODE.test(all.slice(0, at)) ? quoted : `${quote}…${quote}`,
     )
     .replace(/\S+/g, (word) => (word.includes("@") ? "<email>" : word))
     .replace(/\+?\d[\d .-]{6,}\d/g, "<number>")

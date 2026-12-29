@@ -94,13 +94,18 @@ export function TableFill({ capacity, taken }: { capacity: number; taken: number
   );
 }
 
+function seatClass(index: number, capacity: number, taken: number): string | undefined {
+  if (index >= taken) return undefined;
+  return index >= capacity ? "is-over" : "is-taken";
+}
+
 /** Each seat of a table, on the seating cards. */
 export function TableSeats({ capacity, taken }: { capacity: number; taken: number }) {
   if (useGrowing()) return <SeatLeaves capacity={capacity} taken={taken} />;
   return (
     <div className="seat-dots" aria-hidden="true">
       {Array.from({ length: Math.max(capacity, taken) }, (_, index) => (
-        <span key={index} className={index < taken ? (index >= capacity ? "is-over" : "is-taken") : undefined} />
+        <span key={index} className={seatClass(index, capacity, taken)} />
       ))}
     </div>
   );

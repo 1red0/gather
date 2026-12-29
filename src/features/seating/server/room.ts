@@ -54,21 +54,12 @@ export async function getRoomPlan(db: Executor): Promise<RoomPlan> {
   const room = await findRoom(db);
   const features = await db.selectFrom("room_features").selectAll().orderBy("id").execute();
   return {
-    width: room ? Number(room.width) : DEFAULT_ROOM.width,
-    length: room ? Number(room.length) : DEFAULT_ROOM.length,
+    width: room?.width ?? DEFAULT_ROOM.width,
+    length: room?.length ?? DEFAULT_ROOM.length,
     saved: Boolean(room),
-    features: features.map(toFeature),
+    features,
   };
 }
-
-const toFeature = (row: RoomFeatureRow): RoomFeatureRow => ({
-  ...row,
-  x: Number(row.x),
-  y: Number(row.y),
-  width: Number(row.width),
-  length: Number(row.length),
-  rotation: Number(row.rotation),
-});
 
 const metres = (value: number) => `${Number(value.toFixed(2))}`;
 
@@ -114,6 +105,21 @@ export async function saveRoomSize(db: DB, size: RoomSize): Promise<WithChange<R
   });
 }
 
+type Placement = TablePlacement["tables"][number];
+
+/** What happened to one table, in the words of the history. */
+function placedOne(item: Placement, table: TableRow): string {
+  if (item.shape !== undefined && item.shape !== table.plan_shape) return `Changed the shape of ${tableLabel(table)}`;
+  const isTurned = item.rotation !== undefined && item.rotation !== (table.plan_rotation ?? 0);
+  const isMoved = item.x !== table.plan_x || item.y !== table.plan_y;
+  return `${isTurned && !isMoved ? "Turned" : "Moved"} ${tableLabel(table)} on the room plan`;
+}
+
+const placementSummary = (items: Placement[], tables: TableRow[]): string =>
+  items.length === 1
+    ? placedOne(itemAt(items, 0), itemAt(tables, 0))
+    : `Arranged ${items.length} tables on the room plan`;
+
 /**
  * Moves, turns or reshapes tables on the plan, as one change. Tables deleted
  * meanwhile (by someone else, while the plan was open) are left out; the
@@ -123,24 +129,11 @@ export async function placeTables(db: DB, input: TablePlacement): Promise<WithCh
   return tracked(db, async (trx, change) => {
     const asked = input.tables.map((item) => item.id);
     const existing = await trx.selectFrom("tables").selectAll().where("id", "in", asked).execute();
-    const byId = new Map(existing.map((table) => [table.id, table]));
-    const items = input.tables.filter((item) => byId.has(item.id));
+    const known = new Set(existing.map((table) => table.id));
+    const items = input.tables.filter((item) => known.has(item.id));
     if (items.length === 0) throw refuse(404, "tableNotFound");
 
     const ids = items.map((item) => item.id);
-    const first = byId.get(itemAt(ids, 0)) as TableRow;
-    const only = items.length === 1 ? items[0] : null;
-    const summary = !only
-      ? `Arranged ${items.length} tables on the room plan`
-      : only.shape !== undefined && only.shape !== first.plan_shape
-        ? `Changed the shape of ${tableLabel(first)}`
-        : only.rotation !== undefined &&
-            only.rotation !== (first.plan_rotation ?? 0) &&
-            only.x === first.plan_x &&
-            only.y === first.plan_y
-          ? `Turned ${tableLabel(first)} on the room plan`
-          : `Moved ${tableLabel(first)} on the room plan`;
-
     const room = input.room ? await findRoom(trx) : undefined;
     const refs = [
       ...ids.map((id) => ({ table: "tables" as const, id })),
@@ -155,6 +148,7 @@ export async function placeTables(db: DB, input: TablePlacement): Promise<WithCh
         if (item.shape !== undefined) patch.plan_shape = item.shape;
         await trx.updateTable("tables").set(patch).where("id", "=", item.id).execute();
       }
+      const summary = placementSummary(items, existing);
       return { result: undefined, summary, created: written?.created ? [written.ref] : [] };
     });
     const updated = await trx.selectFrom("tables").selectAll().where("id", "in", ids).orderBy("id").execute();
@@ -186,7 +180,7 @@ const featureLabel = (feature: { kind: string; label: string | null }) =>
 async function getFeature(db: Executor, id: number): Promise<RoomFeatureRow> {
   const row = await db.selectFrom("room_features").selectAll().where("id", "=", id).executeTakeFirst();
   if (!row) throw refuse(404, "roomItemNotFound");
-  return toFeature(row);
+  return row;
 }
 
 export async function addRoomFeature(
@@ -209,7 +203,7 @@ export async function addRoomFeature(
           .returningAll()
           .executeTakeFirstOrThrow();
         return {
-          result: { feature: toFeature(row) },
+          result: { feature: row },
           summary: `Added ${featureLabel(row)}`,
           created: [{ table: "room_features", id: row.id }],
         };
