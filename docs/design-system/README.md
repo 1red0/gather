@@ -2,7 +2,7 @@
 
 Gather is a private web app for planning a wedding (or several, each kept apart): guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm palette (green, unless the couple picks another), readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
 
-This system is extracted from the app's code (`src/app/globals.css`, the components in `src/features/*/ui/` and `src/shared/ui/`, the icons in `src/shared/ui/icons/`, `PlaceIcon.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/app/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
+This system is extracted from the app's code (`src/shared/styles/tokens.css` and the other style sheets listed in `src/app/globals.css`, the components in `src/features/*/ui/` and `src/shared/ui/`, the icons in `src/shared/ui/icons/`, `PlaceIcon.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/app/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
 
 ## Content fundamentals
 
@@ -88,10 +88,10 @@ In light (green's values; the other palettes match them to within a tenth or so,
 
 - Load the compiled tokens, then `components/bundle.css`. The components are **static renditions**: plain HTML using the app's own class names (`.button-primary`, `.metric-card`, `.records-table` …), styled by `bundle.css`. There is no JS bundle; the app's React components are tied to its API and data, so build behaviour yourself.
 - Font families are `var(--font-display)` and `var(--font-body)` (the app calls them `--display` and `--body`). Both are system fonts; nothing to load.
-- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better, with a light and a dark value, here and in both green token blocks of `globals.css`; statuses are the same in every palette.
+- Every colour on a screen should come from a token; if you need a new status, add a `tint-*` and `tint-*-ink` pair at 4.5:1 or better, with a light and a dark value, here and in `tokens.css` and `dark.css` (`src/shared/styles/`); statuses are the same in every palette.
 
 ## Not synced
 
 - **Fonts:** none to copy. The UI uses system fonts; Pinyon Script and Square Peg (`src/shared/appearance/invitation-art/`, SIL Open Font License) are only for the guests' invitations and, the first, for titles in calligraphic letters, in the app and in the PDFs (`public/fonts/PinyonScript.ttf`); the DejaVu Sans files in `public/fonts/` are only embedded in the PDF exports and are not part of the screen design.
 - **Values not tokenised:** the motion values (durations, easings, keyframes), which this format has no family for; they are described above and kept literally in `bundle.css`.
-- **Components:** hand-written static previews from `src/app/globals.css` and the components named in each README; not built from the React code. Not included: the room plan (SVG editor), combobox, history list, RSVP page, filter panel, skeleton loaders, tab bar and mobile bar (described under Sidebar).
+- **Components:** hand-written static previews from the app's style sheets and the components named in each README; not built from the React code. Not included: the room plan (SVG editor), combobox, history list, RSVP page, filter panel, skeleton loaders, tab bar and mobile bar (described under Sidebar).

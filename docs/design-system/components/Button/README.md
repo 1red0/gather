@@ -12,4 +12,4 @@ The main action control: primary (`forest` ground, `on-forest` text), secondary 
 - Labels: verb first, sentence case, Romanian by default (English via the RO/EN switch).
 - Phones: page buttons stretch to share the row in equal columns (`minmax(0, 1fr)`, so one label can't widen the row); under 380px they stack.
 
-Classes: `.button` + `.button-primary | .button-secondary | .button-quiet`. Source: `src/app/globals.css` (Buttons).
+Classes: `.button` + `.button-primary | .button-secondary | .button-quiet`. Source: `src/shared/styles/buttons.css`.

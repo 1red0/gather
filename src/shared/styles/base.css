@@ -1,0 +1,153 @@
+/* The page itself: text, headings, links and what is the same everywhere. */
+* {
+  box-sizing: border-box;
+}
+html {
+  --scrollbar-width: 0px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.45;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+::placeholder {
+  color: var(--faint);
+  opacity: 1;
+}
+button,
+a,
+select,
+input {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+/* Phones wait after a tap to see if a second one zooms, and quick taps in a row are lost to it. Pinching still zooms. */
+button,
+a,
+select,
+input,
+label,
+summary {
+  touch-action: manipulation;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+h1 {
+  font-size: 38px;
+  line-height: 1.1;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.icon-library {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+/* The demo has no server to download from, and its places are on no map. */
+.is-demo a[href^="/api/"],
+.is-demo :is(.event-map-link, .venue-map-link) {
+  display: none;
+}
+/* A screen shown on the home page (lib/client/preview.ts), as in its pictures (scripts/home-pictures.ts). */
+:root[data-preview] {
+  overflow: hidden;
+}
+:root[data-preview] :is(*, *::before, *::after) {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+}
+/* The page behind an open dialog stays where it is. Without its scrollbar the
+   page would grow wider and jump, so useModalDialog notes how wide that was. */
+:root:has(dialog[open]) {
+  overflow: hidden;
+}
+:root:has(dialog[open]) body {
+  padding-right: var(--scrollbar-width);
+}
+/* What an item is, by colour; each has its drawing or words too. */
+.is-event,
+.is-restaurant {
+  --item: var(--tint-green);
+  --item-ink: var(--tint-green-ink);
+}
+.is-church {
+  --item: var(--tint-purple);
+  --item-ink: var(--tint-purple-ink);
+}
+.is-city_hall,
+.is-task {
+  --item: var(--tint-blue);
+  --item-ink: var(--tint-blue-ink);
+}
+.is-deadline,
+.is-due {
+  --item: var(--tint-amber);
+  --item-ink: var(--tint-amber-ink);
+}
+.is-paid {
+  --item: var(--tint-success);
+  --item-ink: var(--tint-success-ink);
+}
+.is-late {
+  --item: var(--danger-soft);
+  --item-ink: var(--danger);
+}
+@media (max-width: 640px) {
+  body {
+    font-size: 15px;
+  }
+  h1 {
+    font-size: 30px;
+  }
+}
+@media print {
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+}
+@media (max-width: 860px) {
+  :root {
+    --tab-bar: calc(62px + env(safe-area-inset-bottom));
+  }
+}

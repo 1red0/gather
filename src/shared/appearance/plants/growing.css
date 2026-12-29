@@ -1,0 +1,28 @@
+/* The numbers grow when they appear; the vine is already there. */
+@keyframes plant-grow {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+:is(.seat-stem, .cost-stem, .answer-wreath) :is(.plant-leaf, .plant-bloom) {
+  animation: plant-grow 420ms var(--ease-spring) var(--d) backwards;
+}
+.seat-leaves > span {
+  animation: pop 300ms var(--ease) both;
+}
+
+@media print {
+  .menu-vine,
+  .menu-branch.plant,
+  .corner-branch.plant,
+  .menu-leaves,
+  .page-leaves,
+  .page-flowers.plant {
+    display: none;
+  }
+}

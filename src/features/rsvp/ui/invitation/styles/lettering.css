@@ -1,0 +1,57 @@
+/* Lettering */
+.inv-script {
+  margin: 0;
+  color: var(--invite-plum);
+  font-family: var(--font-script), cursive;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.inv-script > span:not(.inv-written) {
+  display: block;
+}
+.inv-stacked {
+  line-height: 0.98;
+}
+.inv-names {
+  margin-top: calc(var(--W) * 0.02);
+}
+.inv-date {
+  margin-top: calc(var(--W) * 0.014);
+}
+.inv-stacked + .inv-date {
+  margin-top: calc(var(--W) * 0.055);
+}
+.inv-gap {
+  height: calc(var(--W) * 0.06);
+}
+.inv-written {
+  display: inline-block;
+  padding: 0.12em 0.3em;
+  margin: -0.12em -0.3em;
+  mask: linear-gradient(100deg, #000 46%, transparent 54%) 0 0 / 230% 100%;
+  animation: inv-write var(--t, 1s) cubic-bezier(0.4, 0.1, 0.6, 1) var(--d, 0s) backwards;
+}
+.inv-say {
+  max-width: 21em;
+  margin: calc(var(--W) * 0.035) 16px calc(var(--W) * 0.045);
+  font: calc(max(15px, var(--W) * 0.042)) / 1.45 var(--display);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.is-narrow .inv-say {
+  max-width: min(15.5em, calc(var(--W) * 0.66));
+}
+.inv-fade {
+  animation: inv-fade 0.6s ease var(--d, 0s) backwards;
+}
+.inv-answer,
+.inv-answer-space {
+  flex: none;
+  min-height: 46px;
+}
+span.inv-answer {
+  cursor: default;
+}

@@ -1,0 +1,52 @@
+/* Signing in and signing up. */
+.login-other {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+}
+.login-other a {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.login-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.login-or::before,
+.login-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.login-google {
+  width: 100%;
+  min-height: 48px;
+  font-size: 15px;
+}
+.link-existing {
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--soft);
+  font-size: 14px;
+}
+.link-existing p {
+  margin: 0;
+}
+.google-mark {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.button[aria-busy="true"] > :is(.nav-icon, .google-mark) {
+  display: none;
+}

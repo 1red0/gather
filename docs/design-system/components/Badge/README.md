@@ -21,4 +21,4 @@ Each tint pairs with its `-ink` token (all 5:1 or better except `tint-neutral`, 
 - `.count-pill` is forest on lime for counts.
 - Colour is never the only cue: the word always says the state.
 
-Source: `src/app/globals.css` (Badges and small status labels).
+Source: `src/shared/styles/badges.css`.

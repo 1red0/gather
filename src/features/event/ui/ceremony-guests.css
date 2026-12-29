@@ -1,0 +1,117 @@
+/* Who comes to each ceremony. */
+.ceremony-guests-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ceremony-guests-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+  align-items: start;
+}
+.ceremony-guests-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.ceremony-guests-heading h2 {
+  margin: 0;
+  font-size: 21px;
+}
+.ceremony-guests-heading .field-hint {
+  margin: 2px 0 0;
+}
+.ceremony-guests-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.ceremony-guests-tools .search-box {
+  flex: 1 1 200px;
+}
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.ceremony-guest-list {
+  max-height: 420px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  list-style: none;
+}
+.ceremony-guest-list li + li {
+  border-top: 1px solid var(--line);
+}
+.ceremony-guest-list li.panel-empty {
+  padding: 12px;
+}
+.ceremony-guest-list label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.ceremony-guest-list label.is-checked {
+  background: var(--soft);
+}
+.ceremony-guest-list input {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  accent-color: var(--forest-ink);
+}
+.ceremony-guest-name {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.ceremony-guest-name small {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-width: 860px) {
+  .ceremony-guests-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.answer-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--tint-success-ink);
+  background: var(--tint-success);
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.answer-tag.is-declined {
+  color: var(--tint-clay-ink);
+  background: var(--tint-clay);
+}
+:is(.checkbox-field, .ceremony-guest-list, .task-check) input:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+@media (max-width: 640px) {
+  .ceremony-guests-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ceremony-guests-heading .button {
+    width: 100%;
+  }
+}
+.ceremony-guest-list label:hover:not(:has(input:disabled)) {
+  background: var(--surface-hover);
+}

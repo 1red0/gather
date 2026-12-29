@@ -1,0 +1,57 @@
+/* Seats and costs */
+.plant-line {
+  position: absolute;
+  top: calc(50% - 5px) !important;
+  left: 0;
+  width: 100%;
+  height: 10px !important;
+  overflow: visible;
+}
+.seat-stem {
+  height: 36px;
+}
+.cost-stem {
+  height: 24px;
+}
+.cost-stem::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  border-top: 1px solid var(--line);
+}
+.cost-stem-grown {
+  position: absolute;
+  inset: 0;
+}
+.plant-outline {
+  overflow: visible;
+}
+.plant-outline path {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  stroke-dasharray: 2.5 2.5;
+}
+.plant-outline.is-over path {
+  fill: var(--coral);
+  stroke: var(--text);
+  stroke-dasharray: none;
+}
+.seat-stem > .plant-outline {
+  position: absolute;
+  inset: auto;
+  width: 14px;
+  height: 28px;
+  transform: translate(-50%, -100%) rotate(var(--r));
+  transform-origin: 50% 100%;
+}
+.seat-leaves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 5px;
+}
+.seat-leaves > * {
+  width: 12px;
+  height: 21px;
+  rotate: 10deg;
+}

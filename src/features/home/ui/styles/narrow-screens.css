@@ -1,0 +1,48 @@
+/* Narrower screens. */
+@media (max-width: 860px) {
+  .home-hero,
+  .home-feature,
+  .home-appearance {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-hero {
+    gap: 72px;
+  }
+  :root[data-look="numbers"] .home-invitation-card {
+    margin-top: 50px;
+  }
+  .home-texts dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-invitation {
+    width: min(340px, 100%);
+  }
+}
+@media (max-width: 640px) {
+  .home .home-texts dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .home-top {
+    gap: 8px;
+  }
+  .home-top .button {
+    padding: 0 12px;
+  }
+  .home-ways .button {
+    flex: 1 1 100%;
+  }
+  .home-languages a {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .home-foot .brand-name {
+    flex: 1 0 100%;
+  }
+}
+@media (max-width: 359px) {
+  .home-top .brand-name {
+    display: none;
+  }
+}

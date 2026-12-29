@@ -1,0 +1,202 @@
+/*
+ * Every colour, size and speed of the app is a token here, named and explained in docs/design-system/tokens.json.
+ * No other rule writes a colour of its own (tests/app/colour-tokens.test.ts checks it). For a lighter or
+ * see-through shade, mix a token: color-mix(in srgb, var(--shade) 5%, transparent).
+ */
+/*
+ * Gather: one calm palette (green unless the couple picks another), readable type (nothing under 12px),
+ * soft cards, and layouts that turn into single columns, cards and a
+ * slide-in menu on phones.
+ *
+ * Every colour is a token in the block below, named and explained in
+ * docs/design-system/tokens.json; the dark theme's values follow in a block of
+ * their own. Nothing else in this file or in the components writes a colour of its own:
+ * tests/app/colour-tokens.test.ts checks it. For a lighter or see-through shade,
+ * mix a token: color-mix(in srgb, var(--shade) 5%, transparent).
+ */
+:root {
+  color-scheme: light;
+  /* Text */
+  --ink: #1d2b24;
+  --text: #3e4d44;
+  --muted: #5d6a61;
+  --faint: #667369;
+  --eyebrow: #816a55;
+  /* Grounds and lines */
+  --paper: #f6f6f0;
+  --surface: #ffffff;
+  --surface-hover: #fbfcf8;
+  --table-head: #fafbf7;
+  --soft: #f3f5ee;
+  --soft-strong: #eef1ea;
+  --segment: #e3e7dc;
+  --segment-tabs: #e9ece3;
+  --line: #e4e8de;
+  --line-dark: #d2dacd;
+  --line-hover: #b9c6b8;
+  --line-strong: #9fb39c;
+  --line-focus: #7f9583;
+  --icon-muted: #7a887e;
+  --icon-leaf: #7f9a76;
+  --metric-neutral: #9aab9d;
+  /* Brand */
+  --forest: #203a2f;
+  --forest-light: #2d5041;
+  --forest-ink: #203a2f;
+  --link: #2d5041;
+  --focus-ring: #2d5041;
+  --focus-soft: #6b8c71;
+  --lime: #d5e785;
+  --lime-light: #e2f09c;
+  --leaf: #70935b;
+  --coral: #d2654f;
+  --gold: #e2c35a;
+  --wash: #eef3e1;
+  --wash-ink: #6b8056;
+  --selected: #f1f6e4;
+  --selected-strong: #eef5d6;
+  /* On the brand ground (sidebar, primary buttons, toasts, total panel, action bar) */
+  --sidebar: #203a2f;
+  --sidebar-text: #d4ddd5;
+  --sidebar-heading: #93a99b;
+  --sidebar-icon: #9cb2a4;
+  --on-forest: #ffffff;
+  --on-forest-soft: #eef1e6;
+  --on-forest-muted: #c6d2c6;
+  --on-forest-accent: #c3d4a5;
+  --avatar: #e9efd9;
+  /* Errors and warnings */
+  --danger: #a8402f;
+  --danger-fill: #a8402f;
+  --danger-soft: #fff3ef;
+  --danger-muted: #96524a;
+  --danger-line: #efd4ce;
+  --danger-line-strong: #d98b7a;
+  --over-line: #efc7bd;
+  --warning-ink: #9b5c36;
+  --warning-soft: #fffaf0;
+  /* Status tints: a soft fill and its ink */
+  --tint-green: #ecf4e7;
+  --tint-green-ink: #4f6b51;
+  --tint-green-strong: #e3efdb;
+  --tint-green-line: #b9d3ab;
+  --tint-success: #e4f1dc;
+  --tint-success-ink: #3f6b3f;
+  --tint-amber: #faf0d7;
+  --tint-amber-ink: #7a5b1f;
+  --tint-blue: #ebf0fa;
+  --tint-blue-ink: #45598a;
+  --tint-blue-soft: #f1f4fb;
+  --tint-blue-strong: #e2e9f7;
+  --tint-blue-line: #b3c3e6;
+  --tint-purple: #f1ebf8;
+  --tint-purple-ink: #6b4f86;
+  --tint-purple-soft: #f6f2fa;
+  --tint-purple-strong: #ece3f6;
+  --tint-purple-line: #cdb8e3;
+  --tint-rose: #fbeaea;
+  --tint-rose-ink: #964f58;
+  --tint-teal: #e6f2f2;
+  --tint-teal-ink: #2f5e69;
+  --tint-sand: #f8f1df;
+  --tint-sand-ink: #765f31;
+  --tint-peach: #f9ede5;
+  --tint-peach-ink: #7c584b;
+  --tint-clay: #f6e3dc;
+  --tint-clay-ink: #7a4a3f;
+  --tint-red: #f8e9e4;
+  --tint-olive: #f4f2e6;
+  --tint-olive-ink: #6c694a;
+  --tint-neutral: #f2f1ee;
+  --tint-neutral-ink: #6f6c68;
+  /* RSVP link button: sent (amber) and answered (green) */
+  --sent: #fdf5e1;
+  --sent-ink: #8a6414;
+  --sent-line: #e0c27a;
+  --sent-hover: #f9ebc6;
+  --sent-line-hover: #c9a554;
+  --replied: #eaf5e7;
+  --replied-ink: #2f6a35;
+  --replied-line: #a9cba5;
+  --replied-hover: #d9edd4;
+  --replied-line-hover: #85b281;
+  /* Menus */
+  --menu-standard: #a4553a;
+  --menu-vegetarian: #4f7a2c;
+  /* Room plan */
+  --table-red: #b83d2d;
+  --table-red-soft: #fbe4e1;
+  --table-blue: #2f69b0;
+  --table-blue-soft: #e3edf9;
+  --room-floor: #fbfcf8;
+  --room-chair-line: #aab6a6;
+  --room-clash: #fbe9e4;
+  --room-can-seat: #f3f8dc;
+  --room-drop: #d5e785;
+  --room-item: #eef0e7;
+  --room-item-line: #b9c2b1;
+  --room-dance: #f6efd2;
+  --room-stage: #dfe8de;
+  --room-stage-line: #2d5041;
+  --room-bar: #efe6dc;
+  --room-bar-line: #b89d84;
+  --room-cake: #f8e4e0;
+  --room-cake-line: #dba497;
+  --room-photo: #eef5d2;
+  --room-candy: #fbe6ef;
+  --room-candy-line: #d48aa8;
+  --room-salt: #eaeef0;
+  --room-salt-line: #8f9ea6;
+  --room-gents: #ece3d6;
+  --room-gents-line: #8b735c;
+  /* The guests' invitations: white paper in every palette and theme (src/features/rsvp/ui/invitation.css) */
+  --invite-paper: #fefefe;
+  --invite-plum: #5c1238;
+  --invite-text: #3e4d44;
+  --invite-ink: #232823;
+  --invite-cat: #fdf0a0;
+  --invite-desk: #f6f6f0;
+  --invite-card: #fdfcf8;
+  --invite-pen: #27356b;
+  --invite-stamp: #e6def3;
+  --invite-mark: #3a3f63;
+  --invite-rule: #b9c0b4;
+  --invite-fold: #f3efe9;
+  --invite-envelope: #f1dedd;
+  --invite-envelope-flap: #ecd3d2;
+  --invite-envelope-inside: #e2c4c4;
+  --invite-envelope-line: #d3aeb0;
+  /* Titles and headings in calligraphic letters (src/shared/appearance/plants.css, lettering.css) */
+  --plum: #5c1238;
+  /* Shade: shadows and the veil behind dialogs mix these */
+  --shade: #1d2b24;
+  --shade-deep: #112318;
+  --overlay: #13241b73;
+  /* Depth */
+  --shadow:
+    0 1px 2px color-mix(in srgb, var(--shade) 4%, transparent),
+    0 6px 20px color-mix(in srgb, var(--shade) 5%, transparent);
+  --shadow-lift:
+    0 2px 4px color-mix(in srgb, var(--shade) 5%, transparent),
+    0 14px 32px color-mix(in srgb, var(--shade) 9%, transparent);
+  --shadow-popover: 0 10px 28px color-mix(in srgb, var(--shade-deep) 14%, transparent);
+  --shadow-toast: 0 10px 30px color-mix(in srgb, var(--shade-deep) 22%, transparent);
+  --shadow-bar: 0 12px 34px color-mix(in srgb, var(--shade-deep) 30%, transparent);
+  --shadow-dialog: 0 24px 80px color-mix(in srgb, var(--shade-deep) 25%, transparent);
+  --shadow-card: 0 24px 70px color-mix(in srgb, var(--shade-deep) 9%, transparent);
+  --focus-glow: 0 0 0 3px color-mix(in srgb, var(--forest-ink) 8%, transparent);
+  /* Shape, motion, type */
+  --radius: 10px;
+  --radius-sm: 7px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --fast: 140ms;
+  --medium: 240ms;
+  --tab-bar: 0px;
+  --plain-display: Georgia, "Times New Roman", serif;
+  --plain-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --display: var(--plain-display);
+  --body: var(--plain-body);
+  /* Counts and amounts */
+  --figures: var(--display);
+}

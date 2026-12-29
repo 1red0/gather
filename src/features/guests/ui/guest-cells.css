@@ -1,0 +1,106 @@
+/* A guest's row in the list. */
+/* Icon and name in one line of text; what is said under the name starts below the name, not the icon. */
+.guest-name {
+  display: block;
+  position: relative;
+  padding-left: 22px;
+}
+.guest-name .nav-icon {
+  position: absolute;
+  left: 0;
+  top: calc((1lh - 16px) / 2);
+  width: 16px;
+  height: 16px;
+  color: var(--icon-leaf);
+}
+@media (min-width: 901px) {
+  .guest-name ~ * {
+    margin-left: 22px;
+  }
+}
+.rsvp-link-action .replied {
+  font-weight: 700;
+}
+/* RSVP link state: none (plain), created but no reply (amber), replied (green). */
+.rsvp-link-action.is-sent {
+  border-color: var(--sent-line);
+  color: var(--sent-ink);
+  background: var(--sent);
+}
+.rsvp-link-action.is-replied {
+  border-color: var(--replied-line);
+  color: var(--replied-ink);
+  background: var(--replied);
+}
+.rsvp-link-action.is-sent:hover {
+  border-color: var(--sent-line-hover);
+  background: var(--sent-hover);
+}
+.rsvp-link-action.is-replied:hover {
+  border-color: var(--replied-line-hover);
+  background: var(--replied-hover);
+}
+.rsvp-cell {
+  display: flex;
+  min-width: 128px;
+}
+.rsvp-select {
+  width: 100%;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--tint-success-ink);
+  background: var(--tint-success);
+  font-size: 13px;
+  font-weight: 650;
+}
+.rsvp-select.rsvp-no {
+  color: var(--danger-muted);
+  background: var(--tint-red);
+}
+.rsvp-select.rsvp-pending {
+  color: var(--tint-olive-ink);
+  background: var(--tint-olive);
+}
+.rsvp-select:disabled {
+  opacity: 0.6;
+}
+.rsvp-select.is-static {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+}
+.guest-message {
+  display: -webkit-box;
+  max-width: 320px;
+  margin-top: 6px;
+  padding-left: 8px;
+  overflow: hidden;
+  border-left: 2px solid var(--leaf);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.guest-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+/* Long with the menus of a few children: it wraps instead of pushing the list's buttons off a laptop's screen. */
+.guest-extras .tag {
+  white-space: normal;
+  border-radius: var(--radius);
+}
+@media (max-width: 900px) {
+  .rsvp-cell {
+    min-width: 150px;
+  }
+}
+.rsvp-select:hover:not(:disabled) {
+  filter: brightness(0.97);
+}

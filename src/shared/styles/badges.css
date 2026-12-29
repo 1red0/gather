@@ -1,0 +1,92 @@
+/* Badges: the small coloured words that say a kind or a state. */
+/* Badges and small status labels */
+.type-badge,
+.pay-badge,
+.status-pill,
+.tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.type-badge {
+  color: var(--tint-green-ink);
+  background: var(--tint-green);
+}
+.type-bride {
+  color: var(--tint-rose-ink);
+  background: var(--tint-rose);
+}
+.type-groom {
+  color: var(--tint-teal-ink);
+  background: var(--tint-teal);
+}
+.type-family,
+.type-guests {
+  color: var(--tint-green-ink);
+  background: var(--tint-green);
+}
+.type-friend,
+.type-godparent {
+  color: var(--tint-sand-ink);
+  background: var(--tint-sand);
+}
+.type-parents {
+  color: var(--tint-peach-ink);
+  background: var(--tint-peach);
+}
+.type-wedding_party {
+  color: var(--tint-blue-ink);
+  background: var(--tint-blue);
+}
+.type-badge.is-declined {
+  color: var(--tint-clay-ink);
+  background: var(--tint-clay);
+  text-decoration: line-through;
+}
+.type-photography,
+.type-videography {
+  color: var(--tint-blue-ink);
+  background: var(--tint-blue);
+}
+.type-photo_video {
+  color: var(--tint-purple-ink);
+  background: var(--tint-purple);
+}
+.pay-badge {
+  color: var(--tint-neutral-ink);
+  background: var(--tint-neutral);
+}
+.pay-badge.is-partial {
+  color: var(--tint-amber-ink);
+  background: var(--tint-amber);
+}
+.pay-badge.is-paid {
+  color: var(--tint-success-ink);
+  background: var(--tint-success);
+}
+.pay-cell,
+.due-cell {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pay-cell small,
+.due-cell small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.tag {
+  padding: 1px 7px;
+  color: var(--muted);
+  background: var(--soft-strong);
+  font-size: 11.5px;
+}
+.tag-children {
+  color: var(--tint-purple-ink);
+  background: var(--tint-purple-strong);
+}

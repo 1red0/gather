@@ -1,0 +1,188 @@
+/* Form fields, their hints and errors. */
+.settings-form > .form-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.member-form .form-error,
+.link-dialog > p {
+  margin: 0;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 14px;
+  padding: 20px 0;
+}
+.form-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-field.is-wide {
+  grid-column: 1 / -1;
+}
+.form-field > span {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 650;
+}
+.form-field input:not([type="checkbox"]):not([type="radio"]),
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  outline: 0;
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 15px;
+}
+.form-field textarea {
+  min-height: 84px;
+  resize: vertical;
+}
+/* iOS Safari gives native date/time inputs a fixed intrinsic width that
+   ignores width: 100%, so they spill out of narrow cards; it also centres
+   the value and collapses an empty field. Drop the native box and keep the
+   value left-aligned like the other fields. */
+.form-field input[type="date"],
+.form-field input[type="time"],
+.form-field input[type="datetime-local"] {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+.form-field input::-webkit-date-and-time-value {
+  min-height: 1.4em;
+  text-align: left;
+}
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--line-focus);
+  box-shadow: var(--focus-glow);
+}
+/* Locked fields: a value fixed by a rule (disabled) or shown to a view-only
+   account (read-only, so it can still be selected and copied). Both get the
+   same grey, flat look: no focus ring, no caret, no spinner or select arrow.
+   iOS fades disabled fields on its own; keep the text readable. */
+.form-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):is(:disabled, [readonly]) {
+  border-color: var(--line);
+  color: var(--muted);
+  -webkit-text-fill-color: var(--muted);
+  background-color: var(--soft);
+  opacity: 1;
+  caret-color: transparent;
+  cursor: not-allowed;
+}
+.form-field :is(input, textarea)[readonly] {
+  cursor: default;
+}
+.form-field :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):is(:disabled, [readonly]):focus {
+  border-color: var(--line);
+  box-shadow: none;
+}
+.form-field textarea[readonly] {
+  resize: none;
+}
+.form-field select:disabled {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.form-field input[type="number"]:is(:disabled, [readonly]) {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+.form-field input[type="number"]:is(:disabled, [readonly])::-webkit-inner-spin-button,
+.form-field input[type="number"]:is(:disabled, [readonly])::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.checkbox-field:has(input:disabled),
+.checkbox-inline:has(input:disabled),
+.ceremony-guest-list label:has(input:disabled),
+.task-check:has(input:disabled) {
+  cursor: not-allowed;
+}
+.checkbox-field:has(input:disabled),
+.ceremony-choice .checkbox-field.is-checked:has(input:disabled) {
+  border-color: var(--line);
+  color: var(--muted);
+  background: var(--soft);
+}
+.field-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.checkbox-field {
+  min-height: 44px;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  cursor: pointer;
+}
+.checkbox-field input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--forest-ink);
+}
+.checkbox-field > span {
+  font-size: 14px;
+  font-weight: 500;
+}
+.partner-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.form-error {
+  margin: 0 0 14px;
+  padding: 11px 13px;
+  border-radius: var(--radius-sm);
+  color: var(--danger);
+  background: var(--danger-soft);
+  font-size: 14px;
+}
+.link-dialog-actions .form-error {
+  flex: 1 0 100%;
+}
+.toast.visible {
+  transform: translateY(0);
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+    padding: 16px 0;
+  }
+  .partner-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+.form-field input:hover:not(:disabled):not([readonly]):not(:focus),
+.form-field select:hover:not(:disabled):not(:focus),
+.form-field textarea:hover:not(:disabled):not([readonly]):not(:focus) {
+  border-color: var(--line-hover);
+}
+.form-error {
+  animation: rise 200ms var(--ease) backwards;
+}
+.toast.visible {
+  transform: none;
+  pointer-events: auto;
+}
+/* A required field left empty: only the field itself, not the rest of its group (a payment's note). */
+.form-field.is-invalid:not([role="group"]) > span {
+  color: var(--danger);
+}

@@ -1,0 +1,56 @@
+/* The members page. */
+/* Members: one row per account, its choices saved at once */
+.member-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.member-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+.member-name strong {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.member-name small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 12px;
+}
+.member-receipts {
+  display: grid;
+  gap: 8px;
+}
+.member-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.open-invites {
+  margin-top: 32px;
+}
+.invite-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (max-width: 900px) {
+  .member-actions {
+    justify-content: flex-start;
+  }
+}
+@media (min-width: 1600px) {
+  .member > .member-receipts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
