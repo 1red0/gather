@@ -42,8 +42,9 @@ export default defineConfig({
       // lcov.info is what SonarQube Cloud reads (the SonarQube job in ci.yml).
       reporter: ["text-summary", "html", "json-summary", "lcov"],
       reportsDirectory: "test-results/coverage",
-      // Below 80% on any of these, the test run fails (and CI with it).
-      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+      // Below any of these the test run fails (and CI with it). They sit just under what the tests
+      // reach today: raise them when that grows, never lower them.
+      thresholds: { lines: 93, statements: 92, functions: 91, branches: 85 },
     },
   },
 });
