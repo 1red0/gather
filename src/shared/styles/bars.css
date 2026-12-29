@@ -86,6 +86,10 @@
   background: var(--leaf);
   transition: width 180ms ease;
 }
+/* However little it is, it can be seen: a dot at least. Of nothing (0%), nothing. */
+.cost-track > span {
+  min-width: min(7px, calc(var(--bar-width) * 1000000));
+}
 .mix-track > span {
   background: var(--leaf);
 }
