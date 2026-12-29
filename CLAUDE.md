@@ -30,7 +30,7 @@ copy rules from them into here.
 | `pnpm format` / `pnpm format:check` | Prettier writes the code's layout / only checks it (CI does) |
 | `pnpm test` | Vitest on a throwaway SQLite database (`tests/**/*.test.ts`) |
 | `TEST_DATABASE_URL=postgres://…/<name>_test pnpm test` | Same tests on PostgreSQL. Each worker makes a database of its own there, `<name>_test_1` and so on, and **drops any that has that name** |
-| `pnpm test --coverage` | Coverage report in `test-results/coverage`; CI fails under 80% |
+| `pnpm test --coverage` | Coverage report in `test-results/coverage`; CI fails under the floor in `vitest.config.mts` |
 | `pnpm test:e2e` | Playwright (builds the app; `E2E_SKIP_BUILD=1` reuses the last build). Run `pnpm exec playwright install chromium webkit` once first |
 | `pnpm build` | Production build |
 | `pnpm api:definition` | Write `docs/openapi.json` from the comments above the routes (docs/guides/api.md), after changing the API |
