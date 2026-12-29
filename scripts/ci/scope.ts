@@ -6,10 +6,13 @@
  * - Release PRs, which only change the version and CHANGELOG.md: their code is
  *   main's, already tested. Their merge runs everything, since the release
  *   report, SonarQube and the report site read that run.
- * - Any other merge whose files are exactly those its PR's run tested (the
- *   "tested" job leaves a marker). If main had moved on, the mix is new and
- *   everything runs.
+ * - Any PR or merge whose files are exactly those an earlier PR run tested (the
+ *   "tested" job leaves a marker), texts apart: so neither a merge nor bringing
+ *   a PR up to date with new texts on main repeats a run. If anything else
+ *   moved on, the mix is new and everything runs.
  */
+import { createHash } from "node:crypto";
+
 import { fail, fromEnv, printOutput, tell } from "./actions.ts";
 import { github, githubList, mergedBranch } from "./github.ts";
 
@@ -39,16 +42,29 @@ export const testedRun = (artifacts: Artifact[]): number | undefined =>
   artifacts.find(({ expired, workflow_run: run }) => !expired && run.head_repository_id === run.repository_id)
     ?.workflow_run.id;
 
-/** The id of the exact contents of all files of a commit. */
-export async function treeOf(sha: string): Promise<string> {
-  const commit = await github<{ tree: { sha: string } }>(`git/commits/${sha}`);
-  return commit.tree.sha;
+interface Tree {
+  truncated: boolean;
+  tree: Array<{ path: string; type: string; mode: string; sha: string }>;
+}
+
+/** No check or test reads these. (Other files a quiet/ branch may change, some do: docs/openapi.json, the workflows.) */
+const isText = (path: string): boolean => /\.(?:md|txt)$/.test(path) || path === "LICENSE";
+
+/** An id for the exact contents of a commit's files, texts left out. */
+export async function contentsOf(sha: string): Promise<string> {
+  const { tree, truncated } = await github<Tree>(`git/trees/${sha}?recursive=1`);
+  if (truncated) throw new Error("GitHub didn't list every file");
+  const files = tree.filter(({ path, type }) => type !== "tree" && !isText(path));
+  const lines = files.map(({ mode, sha: contents, path }) => `${mode} ${contents} ${path}\n`);
+  return createHash("sha256").update(lines.join("")).digest("hex");
 }
 
 /** The run that tested a commit's files, if any. When GitHub can't say, the tests run. */
 async function findTestedRun(sha: string): Promise<number | undefined> {
   try {
-    const { artifacts } = await github<{ artifacts: Artifact[] }>(`actions/artifacts?name=tested-${await treeOf(sha)}`);
+    const { artifacts } = await github<{ artifacts: Artifact[] }>(
+      `actions/artifacts?name=tested-${await contentsOf(sha)}`,
+    );
     return testedRun(artifacts);
   } catch (error) {
     console.error(`Couldn't look up what was tested: ${String(error)}`);
@@ -56,10 +72,16 @@ async function findTestedRun(sha: string): Promise<number | undefined> {
   }
 }
 
+/** Why a commit's files need no checks any more, or null when nothing tested them yet. */
+async function testedBefore(sha: string): Promise<string | null> {
+  const run = await findTestedRun(sha);
+  return run === undefined ? null : `An earlier run tested exactly this code: ${fromEnv("RUNS_URL")}/${run}`;
+}
+
 /** Why a PR needs no checks, or null when it does. */
 async function skipPullRequest(branch: string): Promise<string | null> {
   if (isRelease(branch)) return `Release PR (${branch}): only the version and changelog change.`;
-  if (!isQuiet(branch)) return null;
+  if (!isQuiet(branch)) return testedBefore(fromEnv("GITHUB_SHA"));
   const files = await githubList<{ filename: string }>(`pulls/${fromEnv("PR")}/files`);
   const others = appFiles(files.map(({ filename }) => filename));
   if (others.length > 0)
@@ -74,8 +96,7 @@ async function skipMerge(sha: string): Promise<string | null> {
   const branch = await mergedBranch(sha);
   if (isQuiet(branch)) return `Merge of a quiet/ branch (${branch}): the app doesn't change.`;
   if (isRelease(branch)) return null;
-  const run = await findTestedRun(sha);
-  return run === undefined ? null : `The PR's CI run tested exactly this code: ${fromEnv("RUNS_URL")}/${run}`;
+  return testedBefore(sha);
 }
 
 export async function scope(): Promise<void> {
@@ -91,5 +112,5 @@ export async function scope(): Promise<void> {
 
 /** The name of the marker a tested commit leaves (the "tested" job), for scope() on its merge. */
 export async function testedMarker(): Promise<void> {
-  printOutput("name", `tested-${await treeOf(fromEnv("GITHUB_SHA"))}`);
+  printOutput("name", `tested-${await contentsOf(fromEnv("GITHUB_SHA"))}`);
 }

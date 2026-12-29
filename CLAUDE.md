@@ -90,7 +90,7 @@ assuming it passes. For changes only under `.github/`, see "CI" below.
 Workflows in `.github/workflows/`:
 
 - `ci.yml`: Workflows (checks the workflows themselves, on every PR); Scope (skips the rest for `quiet/` and release PRs, and for a
-  merge whose exact code its PR already tested), Lint, typecheck, build;
+  merge or an updated PR whose exact code, texts apart, a PR run already tested), Lint, typecheck, build;
   Tests (SQLite); Tests (PostgreSQL); SonarQube (quality gate, coverage from
   the SQLite run; skipped on Dependabot's PRs); End-to-end tests
   (Playwright). Not required checks: on PRs, Mark the code as tested; on
