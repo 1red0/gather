@@ -1,5 +1,5 @@
 /** Finds the release a CI run belongs to (.github/workflows/release-report.yml). */
-import { fromEnv, setOutput, wait } from "./actions.ts";
+import { fromEnv, printOutput, wait } from "./actions.ts";
 import { github, mergedBranch } from "./github.ts";
 import { isRelease } from "./scope.ts";
 
@@ -47,10 +47,10 @@ export async function findRelease(): Promise<void> {
   const tag = fromEnv("TAG");
   const release = tag ? await releaseOfTag(tag) : await releaseOfRun(fromEnv("SHA"), fromEnv("RUN_ID"));
   if (!release) {
-    console.log("This commit isn't a release: nothing to do.");
+    console.error("This commit isn't a release: nothing to do.");
     return;
   }
-  console.log(`Release ${release.tag}, CI run ${release.runId}.`);
-  setOutput("tag", release.tag);
-  setOutput("run_id", release.runId);
+  console.error(`Release ${release.tag}, CI run ${release.runId}.`);
+  printOutput("tag", release.tag);
+  printOutput("run_id", release.runId);
 }

@@ -57,17 +57,18 @@ describe("a PR's title", () => {
 describe("the scope of a CI run", () => {
   /** Runs the job's script for an event, with GitHub answering from these addresses. */
   async function quiet(env: Record<string, string>, answers: Record<string, unknown> = {}) {
-    write("output", "");
-    write("summary", "");
-    const files = { GITHUB_OUTPUT: path.join(folder, "output"), GITHUB_STEP_SUMMARY: path.join(folder, "summary") };
-    const settings = { REPO: "o/r", GH_TOKEN: "t", RUNS_URL: "runs", PR: "7", GITHUB_SHA: "abc", ...files, ...env };
+    const printed = vi.spyOn(console, "log").mockReturnValue();
+    vi.spyOn(console, "error").mockReturnValue();
+    const settings = { REPO: "o/r", GH_TOKEN: "t", RUNS_URL: "runs", PR: "7", GITHUB_SHA: "abc", ...env };
     for (const [name, value] of Object.entries(settings)) vi.stubEnv(name, value);
     vi.stubGlobal("fetch", async (url: string) => {
       const known = Object.entries(answers).find(([address]) => url.includes(address));
       return known ? Response.json(known[1]) : new Response("", { status: 500 });
     });
     await scope();
-    return fs.readFileSync(files.GITHUB_OUTPUT, "utf8").trim();
+    const output = printed.mock.calls.join("\n");
+    vi.restoreAllMocks();
+    return output;
   }
   const pull = (branch: string) => ({ GITHUB_EVENT_NAME: "pull_request", GITHUB_HEAD_REF: branch });
   const merged = (branch: string) => ({ "commits/abc/pulls": [{ merged_at: "now", head: { ref: branch } }] });

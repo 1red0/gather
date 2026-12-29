@@ -1,5 +1,8 @@
-/** How a script talks to the GitHub Actions run it is part of. */
-import fs from "node:fs";
+/**
+ * How a script talks to the GitHub Actions run it is part of. What it prints
+ * is its result, which the workflow sends on (`>> "$GITHUB_OUTPUT"`); messages
+ * for people go to the error stream, which only the log shows.
+ */
 
 /** A value the workflow passes in `env:`; the step fails without it. */
 export function fromEnv(name: string): string {
@@ -8,24 +11,20 @@ export function fromEnv(name: string): string {
   return value;
 }
 
-const append = (variable: string, line: string): void => {
-  fs.appendFileSync(fromEnv(variable), `${line}\n`);
-};
-
 /** An output of the step, for the steps and jobs after it. */
-export const setOutput = (name: string, value: string): void => {
-  append("GITHUB_OUTPUT", `${name}=${value}`);
-};
+export function printOutput(name: string, value: string): void {
+  if (/[\r\n]/.test(value)) throw new Error(`The output ${name} has more than one line.`);
+  console.log(`${name}=${value}`);
+}
 
 /** Says something in the log and on the run's page. */
-export function tell(markdown: string): void {
-  console.log(markdown);
-  append("GITHUB_STEP_SUMMARY", markdown);
+export function tell(message: string): void {
+  console.error(`::notice::${message}`);
 }
 
 /** Fails the step, with the reason on the run's page. */
 export function fail(reason: string): void {
-  console.log(`::error::${reason}`);
+  console.error(`::error::${reason}`);
   process.exitCode = 1;
 }
 

@@ -10,7 +10,7 @@
  *   "tested" job leaves a marker). If main had moved on, the mix is new and
  *   everything runs.
  */
-import { fail, fromEnv, setOutput, tell } from "./actions.ts";
+import { fail, fromEnv, printOutput, tell } from "./actions.ts";
 import { github, githubList, mergedBranch } from "./github.ts";
 
 const QUIET_PATHS = [
@@ -51,7 +51,7 @@ async function findTestedRun(sha: string): Promise<number | undefined> {
     const { artifacts } = await github<{ artifacts: Artifact[] }>(`actions/artifacts?name=tested-${await treeOf(sha)}`);
     return testedRun(artifacts);
   } catch (error) {
-    console.log(`Couldn't look up what was tested: ${String(error)}`);
+    console.error(`Couldn't look up what was tested: ${String(error)}`);
     return undefined;
   }
 }
@@ -86,10 +86,10 @@ export async function scope(): Promise<void> {
   ]);
   const reason = (await reasons.get(event)?.()) ?? null;
   if (reason) tell(`${reason} Skipping checks and tests.`);
-  setOutput("quiet", String(reason !== null));
+  printOutput("quiet", String(reason !== null));
 }
 
 /** The name of the marker a tested commit leaves (the "tested" job), for scope() on its merge. */
 export async function testedMarker(): Promise<void> {
-  setOutput("name", `tested-${await treeOf(fromEnv("GITHUB_SHA"))}`);
+  printOutput("name", `tested-${await treeOf(fromEnv("GITHUB_SHA"))}`);
 }

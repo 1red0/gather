@@ -57,7 +57,7 @@ jobs:
 
       - name: Find the release and its CI run
         id: find
-        run: node scripts/ci/main.ts find-release
+        run: node scripts/ci/main.ts find-release >> "$GITHUB_OUTPUT"
 
       - name: Download the CI run's reports
         if: steps.find.outputs.tag

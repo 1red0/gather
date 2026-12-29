@@ -1,7 +1,6 @@
 /** The test report in a release's notes, and the coverage on a CI run's page. */
 import fs from "node:fs";
 
-import { tell } from "./actions.ts";
 import { COVERAGE_TITLE, readCoverage, readSuite, SQLITE_COVERAGE, SUITE_HEADINGS, SUITES } from "./reports.ts";
 
 /** Where the report starts in a release's notes; a new one replaces everything from here on. */
@@ -99,9 +98,9 @@ export const releaseReport = (reports: string, runUrl: string, gate: Gate | null
 export const withReport = (notes: string, report: string): string =>
   `${notes.split(MARKER)[0].trimEnd()}\n\n${report}\n`;
 
-/** Puts the unit tests' coverage on the run's page. */
+/** Prints the unit tests' coverage, for the run's page. */
 export function coverageSummary(folder: string): void {
   if (!fs.existsSync(folder)) return;
   const where = "The full report is in the run's test-report-sqlite artifact, under coverage/.";
-  tell([`## ${COVERAGE_TITLE}`, "", ...coverageSection(folder), "", where].join("\n"));
+  console.log([`## ${COVERAGE_TITLE}`, "", ...coverageSection(folder), "", where].join("\n"));
 }

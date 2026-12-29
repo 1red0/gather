@@ -73,11 +73,10 @@ function routes(): Route[] {
 }
 
 /** ZAP's descriptions are paragraphs of HTML. */
-const plain = (html: string): string =>
-  html
-    .replaceAll("</p>", "\n\n")
-    .replaceAll(/<[^<>]+>/g, "")
-    .trim();
+const plain = (html: string): string => {
+  const [start, ...tags] = html.replaceAll("</p>", "\n\n").split("<");
+  return [start, ...tags.map((tag) => tag.slice(tag.indexOf(">") + 1))].join("").trim();
+};
 
 const ruleId = (alert: Alert): string => `zap/${alert.alertRef}`;
 
