@@ -1,7 +1,7 @@
 import { getDb } from "@/server/db";
 import { MENU_TYPES } from "@/shared/domain/enums";
 import { parseEnum, parsePagination, respond, type RouteParams } from "@/server/http";
-import { listGuests } from "@/features/guests/server/guests";
+import { listGuests } from "@/features/guests/server/guest-queries";
 
 /**
  * List guests with one menu

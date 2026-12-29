@@ -1,7 +1,7 @@
 import { getDb } from "@/server/db";
 import { GUEST_SIDES } from "@/shared/domain/enums";
 import { parseEnum, parsePagination, respond, type RouteParams } from "@/server/http";
-import { listGuests } from "@/features/guests/server/guests";
+import { listGuests } from "@/features/guests/server/guest-queries";
 
 /**
  * List guests of one side

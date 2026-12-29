@@ -15,7 +15,7 @@ import type { Contact } from "../../features/privacy/server/contact";
 import type { WeddingBudget } from "../../shared/domain/schemas";
 import type { CeremonyDetails, EventDetails } from "../../features/event/server/event";
 import type { Guest } from "../../features/guests/server/guest-model";
-import type { Invitation } from "../../features/guests/server/guests";
+import type { Invitation } from "../../features/guests/server/rsvp/invitation";
 import type { Payment } from "../../features/expenses/server/payments";
 import type { RoomPlan } from "../../features/seating/server/room";
 import type { TableSummary } from "../../features/seating/server/tables";

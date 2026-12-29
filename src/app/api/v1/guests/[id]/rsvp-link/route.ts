@@ -1,6 +1,6 @@
 import { getDb } from "@/server/db";
 import { parseId, respond, type RouteParams } from "@/server/http";
-import { ensureRsvpToken } from "@/features/guests/server/guests";
+import { ensureRsvpToken } from "@/features/guests/server/rsvp/token";
 
 /**
  * Get a guest's RSVP link, made on first use

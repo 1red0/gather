@@ -1,7 +1,8 @@
 import { getDb } from "@/server/db";
 import { guestCreateSchema } from "@/shared/domain/schemas";
 import { parsePagination, readJson, respond } from "@/server/http";
-import { createGuest, listGuests } from "@/features/guests/server/guests";
+import { createGuest } from "@/features/guests/server/create-guest";
+import { listGuests } from "@/features/guests/server/guest-queries";
 
 /**
  * List guests
