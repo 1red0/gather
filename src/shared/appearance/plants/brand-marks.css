@@ -1,0 +1,28 @@
+/* The brand's mark, drawn in each look's own plant instead of the disc with a G, which "plain" keeps. */
+:root[data-look="vine-numbers"] {
+  --brand-mark: url("../look-marks/wreath.svg");
+}
+:root[data-look="vine"] {
+  --brand-mark: url("../look-marks/vine.svg");
+}
+:root[data-look="leaves"] {
+  --brand-mark: url("../invitation-art/heart-leaf.svg");
+}
+:root[data-look="numbers"] {
+  --brand-mark: url("../look-marks/seedling.svg");
+}
+:root[data-look="save-the-date"] {
+  --brand-mark: url("../look-marks/flower.svg");
+}
+:root[data-look]:not([data-look="plain"]) .brand-mark {
+  border-radius: 0;
+  font-size: 0;
+  mask: var(--brand-mark) center / contain no-repeat;
+}
+:root[data-look="leaves"] .brand-mark {
+  rotate: -14deg;
+}
+/* On a light page the accent is too pale for a drawing without a disc. */
+:root[data-look]:not([data-look="plain"]) .login-brand .brand-mark {
+  background: var(--forest-ink);
+}

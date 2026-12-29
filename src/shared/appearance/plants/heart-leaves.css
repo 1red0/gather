@@ -48,12 +48,6 @@
   --leaf-fill: color-mix(in srgb, var(--on-forest) 3%, var(--sidebar));
   flex: none;
 }
-:root[data-look="leaves"] .brand-mark {
-  border-radius: 0;
-  font-size: 0;
-  rotate: -14deg;
-  mask: url("../invitation-art/heart-leaf.svg") center / contain no-repeat;
-}
 .number-leaf {
   --leaf-accent: var(--metric-neutral);
   position: absolute;
