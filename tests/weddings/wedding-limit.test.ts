@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createUser } from "@/server/auth/new-accounts";
 import { setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
-import { setCurrentLang, tServer } from "@/shared/i18n";
+import { refusalText } from "@/shared/client/error-text";
+import { setCurrentLang } from "@/shared/i18n";
 
 import { call, at } from "../support/api";
 import { TEST_USER, TEST_EVENT_ID, signIn, signInAs, addWedding, idOf } from "../support/accounts";
@@ -43,7 +44,7 @@ describe("an account", () => {
     const refused = await make();
     expect(refused.status).toBe(409);
     setCurrentLang("ro");
-    expect(tServer(refused.body.detail)).toBe("Contul tău a ajuns la limita de nunți (3)");
+    expect(refused.body.refusals.map(refusalText).join()).toBe("Contul tău a ajuns la limita de nunți (3)");
     expect((await call("wedding", "DELETE", at(third.body.id, { name: "Third" }))).status).toBe(200);
     expect((await make()).status).toBe(200);
   });

@@ -2,6 +2,7 @@
  * What the demo keeps while the page is open: the rows of the invented wedding
  * and the history of what a visitor changed. Every function takes it first.
  */
+import { refuse } from "@/shared/errors";
 import type { ApiRecord } from "@/shared/client/api";
 import { undoSummary } from "@/shared/domain/undo-summary";
 
@@ -111,10 +112,10 @@ export function change(store: DemoStore, { action, summary, refs, work, by }: Ch
 
 export function undo(store: DemoStore, id: number): Change {
   const entry = store.history.find((one) => one.id === id);
-  if (!entry) throw new Error("History entry not found");
-  if (entry.undone_at !== null) throw new Error("This change has already been reverted");
+  if (!entry) throw refuse(404, "changeNotFound");
+  if (entry.undone_at !== null) throw refuse(409, "alreadyUndone");
   if (entry.after.some((then) => !same(then.row, find(store, then.table, then.id) ?? null)))
-    throw new Error("These records were changed again afterwards. Revert the later changes first.");
+    throw refuse(409, "changedSince");
   change(store, {
     action: "undo",
     summary: undoSummary(entry.summary),

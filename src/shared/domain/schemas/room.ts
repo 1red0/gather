@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { REFUSALS } from "../refusals";
 import { ROOM_FEATURE_KINDS, TABLE_SHAPES } from "../enums";
 
 // ---------------------------------------------------------------------------
@@ -40,7 +41,7 @@ export const tablePlacementSchema = z.strictObject({
     )
     .min(1)
     .max(500)
-    .refine((list) => new Set(list.map((item) => item.id)).size === list.length, "Each table may appear only once"),
+    .refine((list) => new Set(list.map((item) => item.id)).size === list.length, REFUSALS.tableTwice),
   /** The room's size, saved in the same change (the plan shows a suggested size until one is saved). */
   room: z.strictObject({ width: roomSize, length: roomSize }).optional(),
 });

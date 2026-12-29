@@ -1,9 +1,9 @@
 /** What a visitor changes in the demo: the rules they can run into, and undo. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { demoApi } from "@/features/demo/model/demo";
-import { PRICE_NEEDED } from "@/shared/domain/price";
 import { setCurrentLang } from "@/shared/i18n";
 import { translateSummary } from "@/features/history/model/history-text";
+import { REFUSALS } from "@/shared/domain/refusals";
 
 /** What the demo answers with, read as freely as a browser would. */
 type Row = ReturnType<typeof JSON.parse>;
@@ -116,7 +116,8 @@ describe("changes in the demo", () => {
     for (const [list, body] of Object.entries(vendors)) {
       const { id } = await send("POST", list, body);
       const payments = [{ amount: 100, currency: "EUR", paid_on: "2026-12-01" }];
-      if (list !== "tasks") await expect(send("PATCH", `${list}/${id}`, { payments })).rejects.toThrow(PRICE_NEEDED);
+      if (list !== "tasks")
+        await expect(send("PATCH", `${list}/${id}`, { payments })).rejects.toThrow(REFUSALS.priceNeeded);
       const price = list === "venues" ? { price_menu_standard: 90 } : { price: 90 };
       const paid = await send(
         "PATCH",

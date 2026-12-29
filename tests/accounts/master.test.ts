@@ -5,14 +5,13 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { createSession, getSessionUser } from "@/server/auth/session";
-import { BLOCKED_MESSAGE } from "@/server/auth/check-password";
 import { createUser } from "@/server/auth/new-accounts";
 import { deleteUser, setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
 import { chooseMaster } from "@/server/db/master";
 import { getInvitation } from "@/features/weddings/server/invites";
 
-import { call, ok, at, cookieJar } from "../support/api";
+import { at, call, cookieJar, ok, refusedWith } from "../support/api";
 import {
   TEST_USER,
   MASTER_USERNAME,
@@ -227,7 +226,7 @@ describe("every account", () => {
     cookieJar.clear();
     expect(await call("login", "POST", { body: { username: "irina", password: TEST_USER.password } })).toMatchObject({
       status: 403,
-      body: { detail: BLOCKED_MESSAGE },
+      body: refusedWith("accountBlocked"),
     });
     // Whoever doesn't know the password isn't told.
     expect((await call("login", "POST", { body: { username: "irina", password: "not her password" } })).status).toBe(

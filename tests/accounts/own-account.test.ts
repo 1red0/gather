@@ -2,14 +2,13 @@
 import { beforeEach, describe, expect, it, onTestFinished } from "vitest";
 
 import { SESSION_COOKIE } from "@/server/auth/cookie";
-import { WRONG_CURRENT_PASSWORD } from "@/server/auth/check-password";
 import { createUser } from "@/server/auth/new-accounts";
 import { setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 
 import { ANA, confirmWithGoogle, setUpGoogle, signUpWithGoogle } from "../support/google";
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, TEST_EVENT_ID, signIn, signInAs, addWedding } from "../support/accounts";
 const look = async () => (await call("ownAccount", "GET")).body;
 const remove = async (delete_weddings: number[], current_password: string | undefined = TEST_USER.password) =>
@@ -52,7 +51,7 @@ describe("deleting one's own account", () => {
     expect((await remove([TEST_EVENT_ID, other])).status).toBe(409);
     expect(await remove([TEST_EVENT_ID], "not my password")).toMatchObject({
       status: 422,
-      body: { detail: WRONG_CURRENT_PASSWORD },
+      body: refusedWith("wrongPassword"),
     });
     expect(await usernames()).toContain(TEST_USER.username);
 

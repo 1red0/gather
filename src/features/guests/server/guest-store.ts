@@ -2,7 +2,6 @@ import type { Kysely, Updateable } from "kysely";
 
 import type { Database } from "@/server/db";
 import type { GuestsTable } from "@/server/db/tables/guests";
-import { HttpError, notFound } from "@/server/http";
 import {
   childMenusFor,
   isCoupleType,
@@ -10,6 +9,8 @@ import {
   type ChildMenu,
   type GuestType,
 } from "@/shared/domain/enums";
+import type { RefusalCode } from "@/shared/domain/refusals";
+import { refuse } from "@/shared/errors";
 
 import { toGuest, type Guest } from "./guest-model";
 
@@ -21,9 +22,9 @@ export async function findGuest(db: Executor, id: number): Promise<Guest | null>
   return row ? toGuest(row) : null;
 }
 
-export async function getGuest(db: Executor, id: number, label = "Guest"): Promise<Guest> {
+export async function getGuest(db: Executor, id: number, missing: RefusalCode = "guestNotFound"): Promise<Guest> {
   const guest = await findGuest(db, id);
-  if (!guest) throw notFound(label);
+  if (!guest) throw refuse(404, missing);
   return guest;
 }
 
@@ -117,7 +118,7 @@ export async function leaveRsvpGroups(db: Executor, ids: number[]): Promise<void
 export async function ensureUniqueCoupleType(db: Executor, type: GuestType, exceptId?: number): Promise<void> {
   if (!isCoupleType(type)) return;
   const others = await db.selectFrom("guests").select("id").where("guest_type", "=", type).execute();
-  if (others.some(({ id }) => id !== exceptId)) throw new HttpError(409, `Only one ${type} can be added`);
+  if (others.some(({ id }) => id !== exceptId)) throw refuse(409, "onlyOneOfType", { type });
 }
 
 /** The wedding party table, which ensureWeddingPartyTable() has made sure there is. */

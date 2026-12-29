@@ -7,7 +7,7 @@ import { setMaster } from "@/server/auth/master";
 import { TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/temporary-password";
 import { getDb } from "@/server/db";
 
-import { call, ok, at, cookieJar } from "../support/api";
+import { call, ok, at, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, MASTER_USERNAME, signIn, signInAs, addWedding } from "../support/accounts";
 
 const OWN = "a password of my own";
@@ -130,7 +130,7 @@ describe("managing members", () => {
   it("refuses a taken or odd username", async () => {
     expect(await call("members", "POST", { body: { username: "Tester", role: "viewer" } })).toMatchObject({
       status: 409,
-      body: { detail: "They are already a member of this wedding" },
+      body: refusedWith("alreadyMember"),
     });
     expect((await call("members", "POST", { body: { username: "ana maria", role: "viewer" } })).status).toBe(422);
   });
@@ -144,7 +144,7 @@ describe("someone who already has an account", () => {
   it("is added once the master account says so, and keeps their password and their other wedding", async () => {
     await addWedding("Irina și Dan", "irina");
 
-    expect(await add("Irina")).toMatchObject({ status: 409, body: { detail: "This username already has an account" } });
+    expect(await add("Irina")).toMatchObject({ status: 409, body: refusedWith("usernameHasAccount") });
     expect(await ok("members", "GET")).toHaveLength(1);
     expect(await add("Irina", EXISTING)).toMatchObject({
       status: 200,
@@ -178,7 +178,7 @@ describe("temporary passwords", () => {
     expect(await enter("ana", password)).toMatchObject({ must_change_password: true });
     expect(await call("tasks", "GET")).toMatchObject({
       status: 403,
-      body: { detail: "Choose your own password first" },
+      body: refusedWith("chooseOwnPassword"),
     });
     expect((await call("password", "PUT", { body: { new_password: password } })).status).toBe(422);
     await ok("password", "PUT", { body: { new_password: OWN } });

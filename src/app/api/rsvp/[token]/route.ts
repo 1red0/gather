@@ -1,8 +1,9 @@
+import { refuse } from "@/shared/errors";
 import { runAs } from "@/server/actor";
 import { RSVP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
 import { getDb } from "@/server/db";
 import { invitationResponseSchema } from "@/shared/domain/schemas/rsvp";
-import { HttpError, readJson, respond, type RouteParams } from "@/server/http";
+import { readJson, respond, type RouteParams } from "@/server/http";
 import { getInvitation, invitationEventId } from "@/features/guests/server/rsvp/invitation";
 import { respondToInvitation } from "@/features/guests/server/rsvp/respond";
 
@@ -12,8 +13,6 @@ import { respondToInvitation } from "@/features/guests/server/rsvp/respond";
  */
 
 const PUBLIC = { public: true, actor: { userId: null, name: "RSVP link" } } as const;
-const NOT_FOUND = "This RSVP link is not valid. Please ask the couple for a new one.";
-
 async function guarded<T>(request: Request, token: string, work: () => Promise<T | null>): Promise<T> {
   const db = await getDb();
   const address = clientAddress(request);
@@ -22,7 +21,7 @@ async function guarded<T>(request: Request, token: string, work: () => Promise<T
   const result = eventId === null ? null : await runAs({ ...PUBLIC.actor, eventId }, work);
   if (result === null) {
     await noteFailure(db, RSVP_RULE, address);
-    throw new HttpError(404, NOT_FOUND);
+    throw refuse(404, "rsvpLinkNotValid");
   }
   return result;
 }

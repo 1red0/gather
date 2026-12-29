@@ -1,3 +1,4 @@
+import { refusedAnswer } from "@/shared/client/api";
 import type { RsvpBody } from "../model/rsvp-answers";
 import type { RsvpLink } from "../model/rsvp-link";
 
@@ -9,7 +10,7 @@ export async function linkRequest(token: string, body?: RsvpBody): Promise<RsvpL
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store",
   });
-  const data = (await response.json().catch(() => null)) as (RsvpLink & { detail?: string }) | null;
-  if (!response.ok || !data) throw new Error(data?.detail ?? "");
+  const data = (await response.json().catch(() => null)) as RsvpLink | null;
+  if (!response.ok || !data) throw refusedAnswer(response.status, data);
   return data;
 }

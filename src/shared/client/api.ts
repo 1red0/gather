@@ -1,20 +1,17 @@
+import { HttpError } from "@/shared/errors";
+import { failedWith } from "./error-text";
 import { leaveFor } from "./leave";
 import type { RecordsByKey } from "@/shared/domain/records";
-import { CHOOSE_PASSWORD_MESSAGE } from "@/shared/domain/members";
+import type { Refusal } from "@/shared/domain/refusals";
 import { WEDDING_HEADER } from "@/shared/domain/weddings";
 
 /** A record of any list, for what works on all of them: each field has to be checked before it is used. */
 export type ApiRecord = Record<string, unknown> & { id: number };
 
-function readError(data: unknown): string {
-  const detail = (data as { detail?: unknown } | null)?.detail;
-  if (typeof detail === "string") return detail;
-  if (Array.isArray(detail))
-    return detail
-      .map((item) => item?.msg)
-      .filter(Boolean)
-      .join("; ");
-  return "The request could not be completed.";
+/** The error for an answer that refuses the request: the server's sentence, and its codes for the screens. */
+export function refusedAnswer(status: number, data: unknown): HttpError {
+  const { detail, refusals } = (data ?? {}) as { detail?: string; refusals?: Refusal[] };
+  return new HttpError(status, detail ?? "", refusals);
 }
 
 /** Sends the browser to the login page, returning here afterwards. */
@@ -70,10 +67,11 @@ export async function api<T = unknown>(
     // Non-JSON responses (e.g. a proxy error page) fall through to the status check.
   }
   if (response.status === 401 && init?.redirectOn401 !== false) redirectToLogin();
+  if (response.ok) return data as T;
+  const refused = refusedAnswer(response.status, data);
   // Like the login page: nothing works until they choose a password.
-  if (response.status === 403 && readError(data) === CHOOSE_PASSWORD_MESSAGE) void leaveFor("/new-password");
-  if (!response.ok) throw new Error(readError(data));
-  return data as T;
+  if (failedWith(refused, "chooseOwnPassword")) void leaveFor("/new-password");
+  throw refused;
 }
 
 /** All records of a list. */

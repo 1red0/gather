@@ -1,7 +1,7 @@
+import { refuse } from "@/shared/errors";
 import { audited } from "@/server/audit/record";
 import type { DB } from "@/server/db";
 import type { TableRow } from "@/server/db/tables/seating";
-import { HttpError } from "@/server/http";
 import {
   DEFAULT_TABLE_CAPACITY,
   MAX_TABLE_SEATS,
@@ -20,7 +20,7 @@ async function ensureSingleTableType(db: Executor, type: TableType, excludeId?: 
   if (excludeId !== undefined) query = query.where("id", "!=", excludeId);
   if (await query.executeTakeFirst()) {
     const label = type === "parents" ? "parents" : "wedding party";
-    throw new HttpError(409, `Only one ${label} table is allowed`);
+    throw refuse(409, "onlyOneTable", { type: label });
   }
 }
 
@@ -36,7 +36,7 @@ async function pickTableNumber(
 ): Promise<number> {
   if (type === "wedding_party") {
     if (wanted != null && wanted !== WEDDING_PARTY_TABLE_NUMBER) {
-      throw new HttpError(422, `The wedding party table is always table ${WEDDING_PARTY_TABLE_NUMBER}`);
+      throw refuse(422, "weddingPartyNumber", { number: WEDDING_PARTY_TABLE_NUMBER });
     }
     return WEDDING_PARTY_TABLE_NUMBER;
   }
@@ -52,9 +52,9 @@ async function pickTableNumber(
     return free;
   }
   if (number === WEDDING_PARTY_TABLE_NUMBER) {
-    throw new HttpError(409, `Table ${WEDDING_PARTY_TABLE_NUMBER} is kept for the wedding party table`);
+    throw refuse(409, "numberKept", { number: WEDDING_PARTY_TABLE_NUMBER });
   }
-  if (taken.has(number)) throw new HttpError(409, `Table ${number} already exists`);
+  if (taken.has(number)) throw refuse(409, "numberTaken", { number });
   return number;
 }
 
@@ -106,7 +106,7 @@ export const createTable = (db: DB, input: TableCreate): Promise<TableSummary> =
 export async function updateTable(db: DB, id: number, changes: TableUpdate): Promise<TableSummary> {
   return db.transaction().execute(async (trx) => {
     const table = await getTable(trx, id);
-    if (changes.table_type === null) throw new HttpError(422, "Table type cannot be null");
+    if (changes.table_type === null) throw refuse(422, "tableTypeNeeded");
     const targetType = changes.table_type ?? table.table_type;
     await ensureSingleTableType(trx, targetType, id);
 
@@ -114,14 +114,14 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
     const capacity =
       changes.capacity ?? (targetType === table.table_type ? table.capacity : DEFAULT_TABLE_CAPACITY[targetType]);
     if (capacity < (await countSeated(trx, id))) {
-      throw new HttpError(409, "Table capacity cannot be less than its assigned guest count");
+      throw refuse(409, "tableTooSmall");
     }
     if (
       table.table_type === "wedding_party" &&
       targetType !== "wedding_party" &&
       (await weddingPartyGuests(trx, null)).refs.length > 0
     ) {
-      throw new HttpError(409, "The couple and godparents sit at the wedding party table, so it stays one");
+      throw refuse(409, "weddingPartyStays");
     }
     // Becoming the wedding party table seats the couple and godparents there.
     const party = targetType === "wedding_party" ? await weddingPartyGuests(trx, id) : { refs: [], seats: 0 };

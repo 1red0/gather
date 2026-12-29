@@ -1,6 +1,6 @@
 import type { Selectable } from "kysely";
 
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
 import type { AuditLogTable } from "../db/tables/weddings";
 import { type Executor, normalizeRow, type Snapshot } from "./snapshots";
@@ -39,7 +39,7 @@ function toEntry(row: Selectable<AuditLogTable>): HistoryEntry {
 
 export async function loadEntry(db: Executor, id: number): Promise<HistoryEntry> {
   const row = await db.selectFrom("audit_log").selectAll().where("id", "=", id).executeTakeFirst();
-  if (!row) throw new HttpError(404, "History entry not found");
+  if (!row) throw refuse(404, "changeNotFound");
   return toEntry(row);
 }
 

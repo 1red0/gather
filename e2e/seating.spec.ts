@@ -2,6 +2,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addGuest, expectDownload, expectNoHorizontalScroll, ro, showTables, uniqueName } from "./helpers";
 import { MOCK_COUPLE, MOCK_TABLE } from "./mock-data";
+import { REFUSALS } from "../src/shared/domain/refusals";
 
 /** Opens a table's card when it is folded (on a phone). */
 async function openTable(page: Page, title: RegExp) {
@@ -80,9 +81,7 @@ test("seating: a table is added, edited, deleted and brought back", async ({ pag
   const numberField = editDialog.getByLabel(new RegExp(`^${ro("Table number")}`));
   await numberField.fill("1");
   await editDialog.getByRole("button", { name: ro("Save changes") }).click();
-  await expect(editDialog.getByRole("alert")).toContainText(
-    ro("Table {1} is kept for the wedding party table").replace("{1}", "1"),
-  );
+  await expect(editDialog.getByRole("alert")).toContainText(ro(REFUSALS.numberKept, { number: 1 }));
   await numberField.fill(String(number));
   await editDialog.getByRole("button", { name: ro("Save changes") }).click();
   await expect(editDialog).toBeHidden();

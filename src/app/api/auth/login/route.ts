@@ -1,3 +1,4 @@
+import { refuse } from "@/shared/errors";
 import { clearNewGoogleAccount, newGoogleAccount } from "@/server/auth/google";
 import { linkGoogle } from "@/server/auth/identities";
 import { loginSchema } from "@/server/auth/schemas";
@@ -47,11 +48,7 @@ export function POST(request: Request) {
       }
       if (link_google) {
         // Whoever made the temporary password knows it too: only a password of their own shows who they are.
-        if (user.must_change_password)
-          throw new HttpError(
-            409,
-            "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings.",
-          );
+        if (user.must_change_password) throw refuse(409, "ownPasswordBeforeGoogle");
         await linkGoogle(db, user.id, await newGoogleAccount());
       }
       // Not left behind for the next person at this browser.

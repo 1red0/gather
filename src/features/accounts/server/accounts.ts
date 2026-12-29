@@ -1,3 +1,4 @@
+import { refuse } from "@/shared/errors";
 import { currentActor } from "@/server/actor";
 import { hashPassword } from "@/server/auth/password";
 import { setEmail } from "@/server/auth/identities";
@@ -7,9 +8,6 @@ import { usernameSchema } from "@/server/auth/identity-fields";
 import type { DB } from "@/server/db";
 import type { Account, AccountPassword } from "@/shared/domain/accounts";
 import type { UserRole } from "@/shared/domain/enums";
-import { HttpError } from "@/shared/errors";
-
-import { OWNER_STAYS } from "@/features/weddings/server/members";
 
 /*
  * Every account there is, whichever weddings it is in, for the master account
@@ -18,7 +16,7 @@ import { OWNER_STAYS } from "@/features/weddings/server/members";
  */
 
 function requireMaster(): void {
-  if (!currentActor().master) throw new HttpError(403, "Only the master account can manage all accounts");
+  if (!currentActor().master) throw refuse(403, "masterOnlyAccounts");
 }
 
 const millis = (value: number | string | null) => (value === null ? null : Number(value));
@@ -72,7 +70,7 @@ export async function listAccounts(db: DB): Promise<Account[]> {
 
 async function findAccount(db: DB, id: number): Promise<Account> {
   const account = (await listAccounts(db)).find((other) => other.id === id);
-  if (!account) throw new HttpError(404, "Account not found");
+  if (!account) throw refuse(404, "accountNotFound");
   return account;
 }
 
@@ -94,7 +92,7 @@ export async function createAccount(db: DB, input: string): Promise<AccountPassw
     .onConflict((conflict) => conflict.doNothing())
     .returning("id")
     .executeTakeFirst();
-  if (!created) throw new HttpError(409, "This username already has an account");
+  if (!created) throw refuse(409, "usernameHasAccount");
   return { account: await findAccount(db, created.id), password };
 }
 
@@ -109,7 +107,7 @@ export async function changeAccountEmail(db: DB, id: number, email: string | nul
 /** Lets an account own more or fewer weddings than usual; null for the usual limit. Those it has stay. */
 export async function changeWeddingLimit(db: DB, id: number, wedding_limit: number | null): Promise<Account> {
   requireMaster();
-  if ((await findAccount(db, id)).master) throw new HttpError(409, "The master account has no limit of weddings");
+  if ((await findAccount(db, id)).master) throw refuse(409, "masterHasNoLimit");
   await db.updateTable("users").set({ wedding_limit }).where("id", "=", id).execute();
   return findAccount(db, id);
 }
@@ -117,7 +115,7 @@ export async function changeWeddingLimit(db: DB, id: number, wedding_limit: numb
 /** Replaces anyone's password with a temporary one signs them out everywhere and unlinks their Google account. */
 export async function resetAccountPassword(db: DB, id: number): Promise<AccountPassword> {
   requireMaster();
-  if (id === currentActor().userId) throw new HttpError(409, "Change your own password in Settings");
+  if (id === currentActor().userId) throw refuse(409, "ownPasswordInSettings");
   const { username } = await findAccount(db, id);
   const password = temporaryPassword();
   await setPassword(db, username, password, { expiresAt: Date.now() + TEMP_PASSWORD_MS });
@@ -131,7 +129,7 @@ export async function resetAccountPassword(db: DB, id: number): Promise<AccountP
  */
 export async function setBlocked(db: DB, id: number, blocked: boolean): Promise<Account> {
   requireMaster();
-  if ((await findAccount(db, id)).master) throw new HttpError(409, "The master account can't be blocked");
+  if ((await findAccount(db, id)).master) throw refuse(409, "masterNotBlocked");
   await db.transaction().execute(async (trx) => {
     await trx
       .updateTable("users")
@@ -148,9 +146,9 @@ export async function setBlocked(db: DB, id: number, blocked: boolean): Promise<
 /** Deletes an account. Its weddings stay, with their other members; one it owned has no owner until it is handed to someone. */
 export async function deleteAccount(db: DB, id: number): Promise<{ ok: true }> {
   requireMaster();
-  if (id === currentActor().userId) throw new HttpError(409, "You can't remove your own account");
+  if (id === currentActor().userId) throw refuse(409, "ownAccountStays");
   const result = await db.deleteFrom("users").where("id", "=", id).executeTakeFirst();
-  if (!Number(result.numDeletedRows)) throw new HttpError(404, "Account not found");
+  if (!Number(result.numDeletedRows)) throw refuse(404, "accountNotFound");
   return { ok: true };
 }
 
@@ -159,9 +157,8 @@ async function forAccess(db: DB, id: number, eventId: number): Promise<Account> 
   requireMaster();
   const account = await findAccount(db, id);
   if (!(await db.selectFrom("events").select("id").where("id", "=", eventId).executeTakeFirst()))
-    throw new HttpError(404, "Wedding not found");
-  if (account.weddings.some((wedding) => wedding.id === eventId && wedding.owner))
-    throw new HttpError(409, OWNER_STAYS);
+    throw refuse(404, "weddingNotFound");
+  if (account.weddings.some((wedding) => wedding.id === eventId && wedding.owner)) throw refuse(409, "ownerStaysAdmin");
   return account;
 }
 

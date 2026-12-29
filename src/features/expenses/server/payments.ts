@@ -8,9 +8,9 @@ import { todayInRomania } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import type { PaidTable } from "@/shared/domain/enums";
 import type { PaymentInput } from "@/shared/domain/schemas/payments";
-import { HttpError } from "@/shared/errors";
 
 import { detachFiles } from "@/features/attachments/server/attachment-rows";
+import { refuse } from "@/shared/errors";
 import { rateOn } from "./exchange-rates";
 
 /*
@@ -93,8 +93,7 @@ const isDay = (value: unknown): value is string => typeof value === "string" && 
 export async function ratesForItem(db: Executor, chosen: ChosenDays): Promise<ItemRates> {
   const days = rateDays.filter((column) => chosen[column] !== undefined);
   const today = todayInRomania();
-  if (days.some((column) => isDay(chosen[column]) && chosen[column] > today))
-    throw new HttpError(422, "The exchange rate can't be from a future day");
+  if (days.some((column) => isDay(chosen[column]) && chosen[column] > today)) throw refuse(422, "rateInFuture");
   const rates = await ratesFor(db, days.map((column) => chosen[column]).filter(isDay));
   return Object.fromEntries(
     days.map((column) => [column, { day: chosen[column] ?? null, rate: rates.get(chosen[column] ?? "") ?? null }]),
@@ -171,8 +170,7 @@ export async function paymentRefs(db: Executor, table: PaidTable, itemId: number
  */
 export async function ratesForPayments(db: Executor, payments: PaymentInput[]): Promise<Map<string, number>> {
   const today = todayInRomania();
-  if (payments.some((payment) => payment.paid_on > today))
-    throw new HttpError(422, "A payment can't be dated in the future");
+  if (payments.some((payment) => payment.paid_on > today)) throw refuse(422, "paymentInFuture");
   return ratesFor(
     db,
     payments.map((payment) => payment.paid_on),
@@ -205,8 +203,7 @@ export async function replacePayments(
       continue;
     }
     const existing = stored.get(id);
-    if (!existing || kept.has(id))
-      throw new HttpError(409, "These payments were changed elsewhere. Reload the page and try again.");
+    if (!existing || kept.has(id)) throw refuse(409, "paymentsChanged");
     kept.add(id);
     const sameDay = existing.paid_on === values.paid_on && existing.rate != null;
     await db

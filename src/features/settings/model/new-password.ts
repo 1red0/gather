@@ -1,4 +1,5 @@
-import { t, tServer } from "@/shared/i18n";
+import { refusalText } from "@/shared/client/error-text";
+import { t } from "@/shared/i18n";
 
 const MIN_PASSWORD = 10;
 
@@ -15,7 +16,7 @@ export function passwordProblem(
   const empty = needed.filter((field) => !typed[field]);
   if (empty.length) return { fields: empty, message: t("Fill in the fields marked in red.") };
   if (typed.new_password.length < MIN_PASSWORD)
-    return { fields: ["new_password"], message: tServer("Password must be at least 10 characters") };
+    return { fields: ["new_password"], message: refusalText({ code: "passwordTooShort" }) };
   if (typed.new_password !== typed.repeat_password)
     return { fields: ["repeat_password"], message: t("The two new passwords are not the same.") };
   return null;

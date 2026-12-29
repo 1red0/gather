@@ -1,7 +1,8 @@
 /** Payments (#134): each keeps its own day, currency and that day's BNR rate. */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { todayInRomania } from "@/shared/domain/dates";
-import { hasPrice, PRICE_NEEDED } from "@/shared/domain/price";
+import { hasPrice } from "@/shared/domain/price";
+import { REFUSALS } from "@/shared/domain/refusals";
 import { call } from "../support/api";
 import { signIn } from "../support/accounts";
 import { add, edit, read, undoLatest } from "./payments";
@@ -56,7 +57,7 @@ describe("payments on an item", () => {
   it("can't be added while there is no price, but saved ones can still be corrected or removed", async () => {
     const payment = { paid_on: "2026-12-01", amount: 10, currency: "RON", note: null };
     const refused = await call("attires", "POST", { body: { attire_type: "bride", price: 0, payments: [payment] } });
-    expect(refused).toMatchObject({ status: 422, body: { detail: PRICE_NEEDED } });
+    expect(refused).toMatchObject({ status: 422, body: { detail: REFUSALS.priceNeeded } });
     const dress = await add({});
     expect((await edit(dress.id, { payments: [payment] })).status).toBe(422);
     // The price may come in the same save.

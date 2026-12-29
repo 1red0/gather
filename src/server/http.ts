@@ -3,16 +3,14 @@ import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
 import { runAs, type Actor } from "./actor";
-import { HttpError, isUniqueViolation } from "@/shared/errors";
+import { HttpError, isUniqueViolation, refuse } from "@/shared/errors";
 import { actorFor, requireUser } from "./auth/session";
-import { CHOOSE_PASSWORD_MESSAGE } from "@/shared/domain/members";
 import { paginationSchema } from "@/shared/domain/schemas/fields";
-import { OTHER_WEDDING_MESSAGE, WEDDING_HEADER } from "@/shared/domain/weddings";
+import { WEDDING_HEADER } from "@/shared/domain/weddings";
 import { reportError, watched } from "./monitoring";
+import { refusedFields } from "./refused-fields";
 
 export { HttpError };
-
-export const notFound = (what: string) => new HttpError(404, `${what} not found`);
 
 export interface RouteParams<K extends string> {
   params: Promise<Record<K, string>>;
@@ -29,21 +27,18 @@ function isForeignKeyViolation(error: unknown): boolean {
   return code === "23503" || code === "SQLITE_CONSTRAINT_FOREIGNKEY";
 }
 
+const refusedInput = (error: z.ZodError) => new HttpError(422, formatZodError(error), refusedFields(error));
+
+const refusal = ({ status, detail, refusals }: HttpError): Response =>
+  Response.json({ detail, ...(refusals.length > 0 && { refusals }) }, { status });
+
 export function errorResponse(error: unknown): Response {
-  if (error instanceof HttpError) {
-    return Response.json({ detail: error.detail }, { status: error.status });
-  }
-  if (error instanceof z.ZodError) {
-    return Response.json({ detail: formatZodError(error) }, { status: 422 });
-  }
-  if (isUniqueViolation(error)) {
-    return Response.json({ detail: "This change conflicts with an existing record" }, { status: 409 });
-  }
-  if (isForeignKeyViolation(error)) {
-    return Response.json({ detail: "A referenced record does not exist" }, { status: 422 });
-  }
+  if (error instanceof HttpError) return refusal(error);
+  if (error instanceof z.ZodError) return refusal(refusedInput(error));
+  if (isUniqueViolation(error)) return refusal(refuse(409, "conflict"));
+  if (isForeignKeyViolation(error)) return refusal(refuse(422, "goneReference"));
   reportError("Request failed", error);
-  return Response.json({ detail: "Internal server error" }, { status: 500 });
+  return refusal(refuse(500, "serverError"));
 }
 
 /** Sends the browser on to another page; a path stays on whatever address the browser used. */
@@ -67,11 +62,11 @@ interface RespondOptions {
 /** The signed-in user, as the actor of what the route does. */
 async function signedInActor(anyWedding = false): Promise<Actor> {
   const user = await requireUser();
-  if (user.must_change_password) throw new HttpError(403, CHOOSE_PASSWORD_MESSAGE);
+  if (user.must_change_password) throw refuse(403, "chooseOwnPassword");
   if (anyWedding) return { userId: user.id, name: user.username, ...(user.master && { master: true }) };
   const actor = actorFor(user);
   const shown = (await headers()).get(WEDDING_HEADER);
-  if (shown !== null && shown !== String(actor.eventId)) throw new HttpError(409, OTHER_WEDDING_MESSAGE);
+  if (shown !== null && shown !== String(actor.eventId)) throw refuse(409, "otherWeddingOpen");
   return actor;
 }
 
@@ -128,7 +123,7 @@ export async function readJson<T extends z.ZodType>(request: Request, schema: T)
   try {
     body = await request.json();
   } catch {
-    throw new HttpError(422, "Request body must be valid JSON");
+    throw refuse(422, "notJson");
   }
   return schema.parse(body);
 }
@@ -152,7 +147,7 @@ export function parsePagination(request: Request): { offset: number; limit: numb
     offset: params.get("offset") ?? undefined,
     limit: params.get("limit") ?? undefined,
   });
-  if (!result.success) throw new HttpError(422, formatZodError(result.error));
+  if (!result.success) throw refusedInput(result.error);
   return result.data;
 }
 

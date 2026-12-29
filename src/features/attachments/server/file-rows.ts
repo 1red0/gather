@@ -5,7 +5,7 @@ import type { AttachmentsTable } from "@/server/db/tables/expenses";
 import type { Database } from "@/server/db/types";
 import type { Attachment, AttachmentType } from "@/shared/domain/attachments";
 import type { PaidTable } from "@/shared/domain/enums";
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
 /*
  * Receipts, contracts and photos kept with an expense or one of its payments.
@@ -33,7 +33,7 @@ export const toApi = (row: Row): Attachment => ({
   created_at: Number(row.created_at),
 });
 
-export const notFound = () => new HttpError(404, "File not found");
+export const notFound = () => refuse(404, "fileNotFound");
 
 export async function findRow(db: Executor, id: number): Promise<Row> {
   const row = await db.selectFrom("attachments").selectAll().where("id", "=", id).executeTakeFirst();
@@ -48,7 +48,7 @@ export async function describeOwner(
 ): Promise<string> {
   const resource = PAID_RESOURCES[owner.item_table];
   const item = await db.selectFrom(owner.item_table).selectAll().where("id", "=", owner.item_id).executeTakeFirst();
-  if (!item) throw new HttpError(404, `${resource.label} not found`);
+  if (!item) throw refuse(404, resource.missing);
   if (owner.payment_id != null) {
     const payment = await db
       .selectFrom("payments")
@@ -57,7 +57,7 @@ export async function describeOwner(
       .where("item_table", "=", owner.item_table)
       .where("item_id", "=", owner.item_id)
       .executeTakeFirst();
-    if (!payment) throw new HttpError(404, "Payment not found");
+    if (!payment) throw refuse(404, "paymentNotFound");
   }
   return resource.describe(item);
 }

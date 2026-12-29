@@ -1,7 +1,6 @@
 /** Linking a Google account to one that exists, and taking it off. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SESSION_COOKIE } from "@/server/auth/cookie";
-import { GOOGLE_EXPIRED } from "@/server/auth/google";
 import { createUser } from "@/server/auth/new-accounts";
 import { setPassword } from "@/server/auth/change-password";
 import { getDb } from "@/server/db";
@@ -17,7 +16,7 @@ import {
   setUpGoogle,
   signUpWithGoogle,
 } from "../support/google";
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, signIn, signInAs } from "../support/accounts";
 import { links } from "./google";
 
@@ -46,16 +45,14 @@ describe("signing in with the password to link a new Google account", () => {
     await continueWithGoogle(ANA);
     expect(await login()).toEqual({
       status: 409,
-      body: {
-        detail: "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings.",
-      },
+      body: refusedWith("ownPasswordBeforeGoogle"),
     });
     expect(await links()).toEqual([]);
     expect(cookieJar.has(SESSION_COOKIE)).toBe(false);
   });
 
   it("signs nobody in when there is no Google account to link", async () => {
-    expect(await login()).toEqual({ status: 410, body: { detail: GOOGLE_EXPIRED } });
+    expect(await login()).toEqual({ status: 410, body: refusedWith("googleExpired") });
     expect(cookieJar.size).toBe(0);
   });
 
@@ -66,7 +63,7 @@ describe("signing in with the password to link a new Google account", () => {
     await continueWithGoogle(DAN);
     expect(await login()).toEqual({
       status: 409,
-      body: { detail: "Your account already has another Google account linked. Unlink that one in Settings first." },
+      body: refusedWith("otherGoogleLinked"),
     });
     expect(cookieJar.has(SESSION_COOKIE)).toBe(false);
 
@@ -77,7 +74,7 @@ describe("signing in with the password to link a new Google account", () => {
     cookieJar.set(GOOGLE_NEW_COOKIE, waiting);
     expect(await login()).toEqual({
       status: 409,
-      body: { detail: "This Google account is already linked to another Gather account" },
+      body: refusedWith("googleLinkedElsewhere"),
     });
   });
 });
@@ -87,7 +84,7 @@ describe("linking from Settings", () => {
     await signIn();
     expect(await askToLink("not the password")).toEqual({
       status: 422,
-      body: { detail: "Current password is incorrect" },
+      body: refusedWith("wrongPassword"),
     });
     expect(cookieJar.has(GOOGLE_TRIP_COOKIE)).toBe(false);
     expect(await linkFromSettings(ANA)).toBe("/settings?google=linked");
@@ -152,7 +149,7 @@ describe("linking from Settings", () => {
     expect((await call("googleLink", "GET")).body).toMatchObject({ has_password: false });
     expect(await call("googleLink", "DELETE")).toEqual({
       status: 409,
-      body: { detail: "Choose a password first, so you can still sign in" },
+      body: refusedWith("passwordBeforeUnlinking"),
     });
     expect((await askToLink("none")).status).toBe(422);
 

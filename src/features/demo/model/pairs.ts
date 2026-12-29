@@ -1,5 +1,6 @@
 /** Who comes with whom in the demo, and what always holds for a guest. */
-import { isCoupleType, MAX_CHILDREN, requiresConfirmedRsvp, tooManyChildren } from "@/shared/domain/enums";
+import { refuse } from "@/shared/errors";
+import { isCoupleType, MAX_CHILDREN, requiresConfirmedRsvp } from "@/shared/domain/enums";
 
 import type { DemoGuest } from "./blank-rows";
 import { find, put, type DemoStore, type Ref } from "./store";
@@ -22,7 +23,7 @@ export const partyTable = ({ rows }: DemoStore) =>
 export const seatsOf = (guests: DemoGuest[]) => guests.reduce((sum, guest) => sum + 1 + guest.children_count, 0);
 
 export function ensureChildrenFit(total: number): void {
-  if (total > MAX_CHILDREN) throw new Error(tooManyChildren(total));
+  if (total > MAX_CHILDREN) throw refuse(422, "tooManyChildren", { total, most: MAX_CHILDREN });
 }
 
 const CEREMONY_ANSWERS = [

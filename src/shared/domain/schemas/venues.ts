@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { said } from "../refusals";
 import { DRINKS_PRICE_MODES, VENUE_TYPES } from "../enums";
 import {
   optionalCount,
@@ -24,7 +25,7 @@ const venueFeeSchema = z.strictObject({
 /** Stored as a JSON list in the venues.fees column; an empty list is stored as null. */
 const venueFeesSchema = z
   .array(venueFeeSchema)
-  .max(MAX_VENUE_FEES, `At most ${MAX_VENUE_FEES} fees per venue`)
+  .max(MAX_VENUE_FEES, said("tooManyFees", { most: MAX_VENUE_FEES }))
   .nullish()
   .transform((fees) => (fees?.length ? JSON.stringify(fees) : null));
 
@@ -32,7 +33,7 @@ const venueShape = {
   name: requiredText,
   venue_type: z.enum(VENUE_TYPES),
   address: optionalText,
-  map_url: optionalWebLink("The map link must start with http:// or https://"),
+  map_url: optionalWebLink("mapLink"),
   contact_email: optionalEmail,
   contact_phone: optionalText,
   contact_website: optionalText,

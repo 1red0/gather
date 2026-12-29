@@ -1,7 +1,7 @@
-import { HttpError } from "@/shared/errors";
+import { HttpError, refuse } from "@/shared/errors";
 
 import type { DB } from "../db";
-import { checkPassword, hasPassword, WRONG_CURRENT_PASSWORD } from "./check-password";
+import { checkPassword, hasPassword } from "./check-password";
 import { usernameSchema } from "./identity-fields";
 import { hashPassword, verifyPassword } from "./password";
 import { passwordSchema } from "./schemas";
@@ -51,15 +51,15 @@ export async function changeOwnPassword(
 ): Promise<{ token: string; expiresAt: number }> {
   passwordSchema.parse(next);
   const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirst();
-  if (!user) throw new HttpError(401, "Authentication required");
+  if (!user) throw refuse(401, "signInFirst");
   // Not a 401: the session is fine, and a 401 would send the browser to the login page.
   if (!hasPassword(user)) {
-    if (!confirmed) throw new HttpError(409, "Confirm with Google that it's you, then choose a password");
+    if (!confirmed) throw refuse(409, "confirmBeforePassword");
   } else if (user.temp_password_expires_at == null || current !== undefined) {
-    await checkPassword(db, user, current ?? "", new HttpError(422, WRONG_CURRENT_PASSWORD));
+    await checkPassword(db, user, current ?? "", refuse(422, "wrongPassword"));
   }
   if (await verifyPassword(next, user.password_hash)) {
-    throw new HttpError(422, "The new password must be different from the current one");
+    throw refuse(422, "samePassword");
   }
   await setPassword(db, user.username, next, { keepGoogle: true });
   return createSession(db, user.id, eventId);

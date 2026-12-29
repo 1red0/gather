@@ -7,7 +7,6 @@ import { EVENT_TABLES, acrossEvents } from "@/server/db/event-scope";
 import type { Database } from "@/server/db/types";
 import type { WeddingInput } from "@/shared/domain/schemas/weddings";
 import type { OpenedWedding, Wedding } from "@/shared/domain/weddings";
-import { HttpError } from "@/shared/errors";
 import { getFileStore, hasFileStore } from "@/server/file-store";
 import { reportError } from "@/server/monitoring";
 
@@ -15,6 +14,7 @@ import { getAppearance } from "@/features/event/server/appearance";
 import { writeEventDetails } from "@/features/event/server/event";
 import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import { everyCopy, weddingFolder } from "@/features/attachments/server/wedding-files";
+import { refuse } from "@/shared/errors";
 import { checkMayMake } from "./wedding-limit";
 
 /*
@@ -32,7 +32,7 @@ type Executor = Kysely<Database>;
 
 function me(): number {
   const { userId } = currentActor();
-  if (userId === null) throw new HttpError(401, "Authentication required");
+  if (userId === null) throw refuse(401, "signInFirst");
   return userId;
 }
 
@@ -92,7 +92,7 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
 /** One of listWeddings(); "not found" for anybody else's. */
 async function findWedding(db: Executor, id: number): Promise<Wedding> {
   const wedding = (await listWeddings(db)).find((other) => other.id === id);
-  if (!wedding) throw new HttpError(404, "Wedding not found");
+  if (!wedding) throw refuse(404, "weddingNotFound");
   return wedding;
 }
 
@@ -138,7 +138,7 @@ export async function createWedding(db: DB, { name, date }: WeddingInput): Promi
 
 export async function renameWedding(db: DB, id: number, name: string): Promise<Wedding> {
   const wedding = await findWedding(db, id);
-  if (wedding.role !== "admin") throw new HttpError(403, "Only an admin can rename the wedding");
+  if (wedding.role !== "admin") throw refuse(403, "adminOnlyRename");
   await db.updateTable("events").set({ name }).where("id", "=", id).execute();
   return { ...wedding, name };
 }
@@ -162,12 +162,10 @@ export async function leaveWedding(db: DB, id: number): Promise<{ ok: true }> {
   const userId = me();
   await db.transaction().execute(async (trx) => {
     const wedding = await findWedding(trx, id);
-    if (!wedding.member) throw new HttpError(409, "You aren't a member of this wedding");
-    if (wedding.mine)
-      throw new HttpError(409, "This wedding is yours: hand it over to another member before you leave it");
+    if (!wedding.member) throw refuse(409, "notAMember");
+    if (wedding.mine) throw refuse(409, "handOverFirst");
     if (wedding.role === "admin") {
-      if (!(await hasOtherAdmin(trx, id, userId)))
-        throw new HttpError(409, "You are the only admin of this wedding, so you can't leave it");
+      if (!(await hasOtherAdmin(trx, id, userId))) throw refuse(409, "onlyAdmin");
     }
     await trx.deleteFrom("event_members").where("event_id", "=", id).where("user_id", "=", userId).execute();
   });
@@ -181,8 +179,8 @@ export async function leaveWedding(db: DB, id: number): Promise<{ ok: true }> {
 export async function deleteWedding(db: DB, id: number, typedName: string): Promise<{ ok: true }> {
   await db.transaction().execute(async (trx) => {
     const wedding = await findWedding(trx, id);
-    if (!wedding.can_delete) throw new HttpError(403, "Only the wedding's owner can delete it");
-    if (typedName !== wedding.name) throw new HttpError(422, "This isn't the wedding's name");
+    if (!wedding.can_delete) throw refuse(403, "ownerOnlyDelete");
+    if (typedName !== wedding.name) throw refuse(422, "wrongWeddingName");
     await eraseWeddings(trx, [id]);
   });
   return { ok: true };
@@ -210,6 +208,6 @@ export async function eraseWeddings(trx: Executor, ids: number[]): Promise<void>
     for (const event of events) await store.removeFolder(weddingFolder(event));
   } catch (error) {
     reportError("Could not delete the files of a wedding", error);
-    throw new HttpError(502, "The wedding's files could not be deleted from the storage. Try again.");
+    throw refuse(502, "weddingFilesStay");
   }
 }

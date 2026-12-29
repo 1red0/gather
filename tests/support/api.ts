@@ -1,6 +1,8 @@
 /** Calls the API as a browser would, without a server in between. */
 import { expect } from "vitest";
 
+import { type RefusalCode, type RefusalValues, said } from "@/shared/domain/refusals";
+
 import { routeNamed, type RouteName, type Routes } from "./routes";
 
 /** Cookies "held by the browser" during a test; see the next/headers mock in setup.ts. */
@@ -43,6 +45,12 @@ export async function ok(route: RouteName, method: Method, options?: CallOptions
   expect(status, `${method} ${route}: ${JSON.stringify(body)}`).toBe(200);
   return body;
 }
+
+/** The body of an answer that refuses for one reason. */
+export const refusedWith = (code: RefusalCode, values?: RefusalValues) => ({
+  detail: said(code, values),
+  refusals: [{ code, ...(values && { values }) }],
+});
 
 /** What call() needs for a route about one row. */
 export const at = (id: number, body?: unknown): CallOptions => ({ params: { id: String(id) }, body });

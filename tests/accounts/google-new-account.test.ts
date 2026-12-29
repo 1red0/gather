@@ -1,12 +1,12 @@
 /** Making an account through Google. */
 import { beforeEach, describe, expect, it } from "vitest";
 import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE } from "@/server/auth/cookie";
-import { GOOGLE_EXPIRED, NEW_ACCOUNT_MS, seal } from "@/server/auth/google";
+import { NEW_ACCOUNT_MS, seal } from "@/server/auth/google";
 import { SIGN_UP_RULE } from "@/server/auth/throttle";
 import { createUser } from "@/server/auth/new-accounts";
 import { getDb } from "@/server/db";
 import { ANA, DAN, OWN_PASSWORD, continueWithGoogle, linkFromSettings, setUpGoogle } from "../support/google";
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, MASTER_USERNAME, signIn } from "../support/accounts";
 import { me, links } from "./google";
 
@@ -40,7 +40,7 @@ describe("a new account through Google", () => {
     for (const password of ["none", "", OWN_PASSWORD]) {
       expect(await call("login", "POST", { body: { username: "ana", password } })).toEqual({
         status: 401,
-        body: { detail: "Incorrect username or password" },
+        body: refusedWith("wrongSignIn"),
       });
     }
   });
@@ -51,7 +51,7 @@ describe("a new account through Google", () => {
     expect((await call("googleSignUp", "GET")).body.username).toBe("ana.pop2");
     expect(await call("googleSignUp", "POST", { body: { username: "ana.pop" } })).toEqual({
       status: 409,
-      body: { detail: "This username is taken. Choose another one." },
+      body: refusedWith("usernameTaken"),
     });
     expect((await call("googleSignUp", "POST", { body: { username: "a b" } })).status).toBe(422);
     expect(await links()).toEqual([]);
@@ -104,7 +104,7 @@ describe("a new account through Google", () => {
       if (cookie) cookieJar.set(GOOGLE_NEW_COOKIE, cookie);
       expect(await call("googleSignUp", "POST", { body: { username: "ana" } }), name).toEqual({
         status: 410,
-        body: { detail: GOOGLE_EXPIRED },
+        body: refusedWith("googleExpired"),
       });
     }
     cookieJar.set(GOOGLE_NEW_COOKIE, good);

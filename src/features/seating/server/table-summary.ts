@@ -3,8 +3,8 @@ import { type Kysely, sql } from "kysely";
 import { toGuest } from "@/features/guests/server/guest-model";
 import type { Database, DB } from "@/server/db";
 import type { TableRow } from "@/server/db/tables/seating";
-import { notFound } from "@/server/http";
 import { TABLE_TYPE_ORDER, type TableType } from "@/shared/domain/enums";
+import { refuse } from "@/shared/errors";
 
 export interface TableSummary {
   id: number;
@@ -21,7 +21,7 @@ export type Executor = Kysely<Database>;
 
 export async function getTable(db: Executor, id: number): Promise<TableRow> {
   const table = await db.selectFrom("tables").selectAll().where("id", "=", id).executeTakeFirst();
-  if (!table) throw notFound("Table");
+  if (!table) throw refuse(404, "tableNotFound");
   return table;
 }
 

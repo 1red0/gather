@@ -17,7 +17,7 @@ import {
   setUpGoogle,
   signUpWithGoogle,
 } from "../support/google";
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, signIn, signInAs } from "../support/accounts";
 import { links } from "./google";
 
@@ -25,7 +25,7 @@ beforeEach(setUpGoogle);
 
 describe("choosing the first password of an account made with Google", () => {
   const choose = async () => call("password", "PUT", { body: { new_password: OWN_PASSWORD } });
-  const REFUSED = { status: 409, body: { detail: "Confirm with Google that it's you, then choose a password" } };
+  const REFUSED = { status: 409, body: refusedWith("confirmBeforePassword") };
 
   it("takes more than a browser left signed in", async () => {
     await signUpWithGoogle("ana");

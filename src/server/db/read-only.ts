@@ -1,9 +1,8 @@
 import type { KyselyPlugin, RootOperationNode } from "kysely";
 
-import { currentActor } from "../actor";
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
-export const READ_ONLY_MESSAGE = "This account can only view the plan";
+import { currentActor } from "../actor";
 
 const WRITES = new Set<RootOperationNode["kind"]>([
   "InsertQueryNode",
@@ -20,7 +19,7 @@ const WRITES = new Set<RootOperationNode["kind"]>([
  */
 export const readOnlyGuard = (): KyselyPlugin => ({
   transformQuery({ node }) {
-    if (WRITES.has(node.kind) && currentActor().readOnly) throw new HttpError(403, READ_ONLY_MESSAGE);
+    if (WRITES.has(node.kind) && currentActor().readOnly) throw refuse(403, "viewOnly");
     return node;
   },
 

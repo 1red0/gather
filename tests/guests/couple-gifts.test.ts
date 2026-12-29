@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 
-import { call } from "../support/api";
+import { call, refusedWith } from "../support/api";
 import { signIn } from "../support/accounts";
 import { type Rec, addGuest, getGuest, patchGuest } from "../support/guests";
 import { withOldDatabase } from "../support/databases";
@@ -90,13 +90,13 @@ describe("one gift per couple", () => {
       partner: { name: "Andrei", menu_type: "standard" },
     };
     const refused = await call("guests", "POST", { body: { ...couple, gift_amount: 20 } });
-    expect(refused).toMatchObject({ status: 422, body: { detail: "The bride and groom don't give gifts" } });
+    expect(refused).toMatchObject({ status: 422, body: refusedWith("coupleGivesNoGift") });
 
     const bride = await addGuest(couple);
     for (const id of [bride.id, bride.partner_id as number]) {
       expect(await patchGuest(id, { gift_amount: 10 })).toMatchObject({
         status: 422,
-        body: { detail: "The bride and groom don't give gifts" },
+        body: refusedWith("coupleGivesNoGift"),
       });
       expect((await patchGuest(id, { phone: "0712345678", gift_amount: null })).status).toBe(200);
     }

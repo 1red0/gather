@@ -1,6 +1,6 @@
+import { refuse } from "@/shared/errors";
 import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import type { DB } from "@/server/db";
-import { HttpError } from "@/server/http";
 import {
   CEREMONIES,
   CEREMONY_ANSWER_COLUMN,
@@ -43,7 +43,7 @@ export async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus)
   const linked = await findLinkedGuest(trx, guest);
   const pair = linked ? [guest, linked] : [guest];
   if (requiresConfirmedRsvp(guest.guest_type)) {
-    if (status !== "yes") throw new HttpError(422, "Bride, groom, and godparent RSVP is always yes");
+    if (status !== "yes") throw refuse(422, "alwaysComes");
     const table_id = await getWeddingPartyTableId(trx);
     for (const one of pair) await saveGuest(trx, { ...one, rsvp_status: "yes", table_id });
     return;

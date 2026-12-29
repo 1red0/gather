@@ -5,7 +5,8 @@ import { createUser } from "@/server/auth/new-accounts";
 import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 import { MB, givenAway, mostToGive, type StorageOverview } from "@/shared/domain/storage";
-import { setCurrentLang, tServer } from "@/shared/i18n";
+import { refusalText } from "@/shared/client/error-text";
+import { setCurrentLang } from "@/shared/i18n";
 
 import { call, ok } from "../support/api";
 import { TEST_USER, TEST_EVENT_ID, signIn, signInAs, addWedding, enterAsMaster } from "../support/accounts";
@@ -81,7 +82,7 @@ describe("a wedding's space", () => {
     expect(refused.status).toBe(409);
     expect(refused.body.detail).toContain("help@example.com");
     setCurrentLang("ro");
-    expect(tServer(refused.body.detail)).toMatch(/^Spațiul nunții .* la help@example\.com\.$/);
+    expect(refused.body.refusals.map(refusalText).join()).toMatch(/^Spațiul nunții .* la help@example\.com\.$/);
     await signInAs(OTHER);
     expect((await upload()).status).toBe(200);
   });

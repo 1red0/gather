@@ -15,9 +15,9 @@ export const server = {
   "Your account already has another Google account linked. Unlink that one in Settings first.":
     "Contul tău are deja legat alt cont Google. Dezleagă-l mai întâi pe acela din Setări.",
   "Choose a password first, so you can still sign in": "Alege mai întâi o parolă, ca să te poți conecta în continuare",
-  "Your account has reached its limit of weddings ({1})": "Contul tău a ajuns la limita de nunți ({1})",
-  "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at {1}.":
-    "Spațiul nunții pentru chitanțe este plin. Șterge definitiv fișierele de care nu mai ai nevoie sau cere mai mult spațiu la {1}.",
+  "Your account has reached its limit of weddings ({limit})": "Contul tău a ajuns la limita de nunți ({limit})",
+  "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at {email}.":
+    "Spațiul nunții pentru chitanțe este plin. Șterge definitiv fișierele de care nu mai ai nevoie sau cere mai mult spațiu la {email}.",
   "This account isn't part of any wedding": "Acest cont nu face parte din nicio nuntă",
   "Username must be 3-64 characters: letters, digits, dot, dash or underscore":
     "Numele de utilizator trebuie să aibă 3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos",
@@ -32,8 +32,11 @@ export const server = {
   "These records were changed again afterwards. Revert the later changes first.":
     "Înregistrările au fost modificate între timp. Revocă întâi modificările mai noi.",
   "This change has already been reverted": "Modificarea a fost deja revocată",
-  "Too many failed attempts. Try again in {1} minutes.":
-    "Prea multe încercări greșite. Încearcă din nou peste {1} minute.",
+  "Too many failed attempts. Try again in {minutes} minutes.":
+    "Prea multe încercări greșite. Încearcă din nou peste {minutes} minute.",
+  "Too many failed attempts. Try again in 1 minute.": "Prea multe încercări greșite. Încearcă din nou peste 1 minut.",
+  "The bride and groom can only be paired with each other": "Mirii trebuie să rămână împreună",
+  "At most {most} fees per venue": "O locație poate avea cel mult {most} taxe",
   "Guest not found": "Invitatul nu a fost găsit",
   "Plus-one guest not found": "Însoțitorul nu a fost găsit",
   "Room item not found": "Elementul din sală nu a fost găsit",
@@ -45,26 +48,26 @@ export const server = {
   "Expense not found": "Cheltuiala nu a fost găsită",
   "Task not found": "Sarcina nu a fost găsită",
   "Invalid email address": "Adresa de email nu este corectă",
-  "The number must be at least {1}": "Numărul trebuie să fie cel puțin {1}",
-  "The number must be more than {1}": "Numărul trebuie să fie mai mare decât {1}",
-  "The number must be at most {1}": "Numărul poate fi cel mult {1}",
-  "The text can have at most {1} characters": "Textul poate avea cel mult {1} caractere",
+  "The number must be at least {least}": "Numărul trebuie să fie cel puțin {least}",
+  "The number must be more than {least}": "Numărul trebuie să fie mai mare decât {least}",
+  "The number must be at most {most}": "Numărul poate fi cel mult {most}",
+  "The text can have at most {most} characters": "Textul poate avea cel mult {most} caractere",
   "A value is not valid": "O valoare nu este corectă",
-  "Only one {1} can be added": "Se poate adăuga o singură dată: {1}",
-  "Only one {1} table is allowed": "Este permisă o singură masă de tip {1}",
-  "A table has {1} to {2} seats": "O masă are între {1} și {2} locuri",
-  "Table {1} already exists": "Masa {1} există deja",
-  "Table {1} is kept for the wedding party table": "Masa {1} e păstrată pentru masa mirilor",
-  "The wedding party table is always table {1}": "Masa mirilor e mereu masa {1}",
-  "A table number is from 1 to {1}": "Numărul mesei e între 1 și {1}",
-  "The wedding party table needs at least {1} seats for the couple and godparents":
-    "Masa mirilor are nevoie de cel puțin {1} locuri pentru miri și nași",
+  "Only one {type} can be added": "Se poate adăuga o singură dată: {type}",
+  "Only one {type} table is allowed": "Este permisă o singură masă de tip {type}",
+  "A table has {least} to {most} seats": "O masă are între {least} și {most} locuri",
+  "Table {number} already exists": "Masa {number} există deja",
+  "Table {number} is kept for the wedding party table": "Masa {number} e păstrată pentru masa mirilor",
+  "The wedding party table is always table {number}": "Masa mirilor e mereu masa {number}",
+  "A table number is from 1 to {most}": "Numărul mesei e între 1 și {most}",
+  "The wedding party table needs at least {seats} seats for the couple and godparents":
+    "Masa mirilor are nevoie de cel puțin {seats} locuri pentru miri și nași",
   "This change conflicts with an existing record": "Există deja ceva cu aceleași date",
   "A referenced record does not exist": "Ceva la care se face referire nu mai există",
   "Internal server error": "Eroare de server",
   "Request body must be valid JSON": "Cererea nu este validă",
-  "That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first.":
-    "Numărul de copii ar ajunge la {1}, iar un invitat și însoțitorul lui pot veni împreună cu cel mult {2}. Numărul trebuie micșorat mai întâi.",
+  "That makes {total} children, and a guest and their plus-one can bring at most {most} together. Lower the number of children first.":
+    "Numărul de copii ar ajunge la {total}, iar un invitat și însoțitorul lui pot veni împreună cu cel mult {most}. Numărul trebuie micșorat mai întâi.",
   "This account can only view the plan": "Acest cont poate doar să vadă planul, fără să-l modifice",
   "File storage is not connected": "Spațiul pentru fișiere nu este conectat",
   "This file was deleted for good and can't be brought back":

@@ -4,10 +4,10 @@ import { currentActor, currentEventId } from "@/server/actor";
 import { acrossEvents } from "@/server/db/event-scope";
 import type { Database } from "@/server/db/types";
 import { DEFAULT_WEDDING_LIMIT_MB, MB, type StorageOverview, type WeddingStorage } from "@/shared/domain/storage";
-import { HttpError } from "@/shared/errors";
 
 import { readSetting, saveSetting } from "@/server/app-settings";
 import { readContact } from "@/features/privacy/server/contact";
+import { refuse, type HttpError } from "@/shared/errors";
 
 /*
  * How much space receipts may take: every wedding has a limit of its own, which
@@ -58,26 +58,23 @@ async function openWedding(db: Executor): Promise<Omit<WeddingStorage, "contact_
 
 /** The open wedding's space, for its admins. */
 export async function getWeddingStorage(db: Executor): Promise<WeddingStorage> {
-  if (!currentActor().admin) throw new HttpError(403, "Only an admin can see the storage");
+  if (!currentActor().admin) throw refuse(403, "adminOnlyStorage");
   return { ...(await openWedding(db)), contact_email: (await readContact(db)).email };
 }
 
 /** Why a file of this size can't be added to the open wedding; null when it fits. */
-export async function whyFull(db: Executor, size: number): Promise<string | null> {
+export async function whyFull(db: Executor, size: number): Promise<HttpError | null> {
   const { used, limit } = await openWedding(db);
   if (used + size > limit) {
     const { email } = await readContact(db);
-    return email
-      ? `This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at ${email}.`
-      : "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask whoever runs the app for more space.";
+    return email ? refuse(409, "storageFullAsk", { email }) : refuse(409, "storageFull");
   }
-  if ((await usedByAll(db)) + size > (await totalBytes(db)))
-    return "The storage for receipts is full. Remove files you no longer need, then try again.";
+  if ((await usedByAll(db)) + size > (await totalBytes(db))) return refuse(409, "appStorageFull");
   return null;
 }
 
 function requireMaster(): void {
-  if (!currentActor().master) throw new HttpError(403, "Only the master account can manage the storage");
+  if (!currentActor().master) throw refuse(403, "masterOnlyStorage");
 }
 
 /** The space of the whole app, and each wedding's part. */
@@ -101,14 +98,13 @@ export async function getStorageOverview(db: Executor): Promise<StorageOverview>
 /** Gives a wedding another limit. Below what it already keeps, nothing is deleted: it only can't add more. */
 export async function setStorageLimit(db: Executor, id: number, limitMb: number): Promise<StorageOverview> {
   requireMaster();
-  if (limitMb * MB > (await totalBytes(db)))
-    throw new HttpError(422, "A wedding can't have more storage than the whole app");
+  if (limitMb * MB > (await totalBytes(db))) throw refuse(422, "moreThanTheApp");
   const { numUpdatedRows } = await db
     .updateTable("events")
     .set({ storage_limit_mb: limitMb })
     .where("id", "=", id)
     .executeTakeFirst();
-  if (!Number(numUpdatedRows)) throw new HttpError(404, "Wedding not found");
+  if (!Number(numUpdatedRows)) throw refuse(404, "weddingNotFound");
   return getStorageOverview(db);
 }
 

@@ -1,5 +1,5 @@
+import { refuse } from "@/shared/errors";
 import type { DB } from "../db";
-import { HttpError } from "@/shared/errors";
 
 /*
  * Slows down guessing from one network address: failed logins (on top of the
@@ -43,7 +43,7 @@ export async function assertNotThrottled(db: DB, rule: ThrottleRule, key: string
     .where("at", ">", Date.now() - rule.windowMs)
     .executeTakeFirstOrThrow();
   if (Number(row.count) >= rule.max) {
-    throw new HttpError(429, "Too many attempts from your network. Please wait a few minutes and try again.");
+    throw refuse(429, "tooManyTriesFromNetwork");
   }
 }
 

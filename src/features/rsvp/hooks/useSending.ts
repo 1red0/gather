@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 
-import { MAX_CHILDREN, tooManyChildren } from "@/shared/domain/enums";
+import { MAX_CHILDREN } from "@/shared/domain/enums";
 import { useAction } from "@/shared/hooks/useAction";
-import { t, tServer } from "@/shared/i18n";
+import { refusalText } from "@/shared/client/error-text";
+import { t } from "@/shared/i18n";
 
 import { bodyOf, startingAnswers, type RsvpAnswers, type RsvpBody } from "../model/rsvp-answers";
 import type { RsvpLink } from "../model/rsvp-link";
@@ -24,7 +25,8 @@ export function useSending(
     if (!body) return;
     const children = body.children_menus.length;
     // The numbers entered for each of the two, added up: they lower them, nobody is dropped for them.
-    if (children > MAX_CHILDREN) return setError(tServer(tooManyChildren(children)));
+    if (children > MAX_CHILDREN)
+      return setError(refusalText({ code: "tooManyChildren", values: { total: children, most: MAX_CHILDREN } }));
     await run(async () => {
       const sent = await send(body);
       change({ party: body.status });

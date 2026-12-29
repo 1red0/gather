@@ -2,7 +2,6 @@ import type { Kysely } from "kysely";
 import { z } from "zod";
 
 import type { Database } from "@/server/db";
-import { HttpError } from "@/server/http";
 import {
   ATTIRE_TYPES,
   DECORATION_TYPES,
@@ -17,7 +16,6 @@ import {
   decorationUpdateSchema,
   entertainmentCreateSchema,
   entertainmentUpdateSchema,
-  EXPENSE_DETAILS_NEEDED,
   lacksExpenseDetails,
   otherExpenseCreateSchema,
   otherExpenseUpdateSchema,
@@ -26,6 +24,8 @@ import {
 } from "@/shared/domain/schemas/expenses";
 import { taskCreateSchema, taskUpdateSchema } from "@/shared/domain/schemas/tasks";
 import { venueCreateSchema, venueUpdateSchema } from "@/shared/domain/schemas/venues";
+import { type RefusalCode, said } from "@/shared/domain/refusals";
+import { HttpError, refuse } from "@/shared/errors";
 
 export type SimpleTable =
   "venues" | "attires" | "decorations" | "entertainments" | "photo_videos" | "other_expenses" | "tasks";
@@ -37,7 +37,7 @@ export type SimpleTable =
 export interface SimpleResource {
   table: SimpleTable;
   /** Used in "… not found" messages. */
-  label: string;
+  missing: RefusalCode;
   createSchema: z.ZodType<Record<string, unknown>>;
   updateSchema: z.ZodType<Record<string, unknown>>;
   /** Optional `/by-type/{value}` filter. */
@@ -71,7 +71,7 @@ const humanType = (value: unknown) => text(value, "").replaceAll("_", " ");
 
 export const venuesResource: SimpleResource = {
   table: "venues",
-  label: "Venue",
+  missing: "venueNotFound",
   createSchema: venueCreateSchema,
   updateSchema: venueUpdateSchema,
   toApi: (row) => ({ ...row, fees: parseFees(row.fees) }),
@@ -87,17 +87,13 @@ export const venuesResource: SimpleResource = {
         eb.or([eb("venue_id", "=", id), eb("church_venue_id", "=", id), eb("city_hall_venue_id", "=", id)]),
       )
       .executeTakeFirst();
-    if (used)
-      throw new HttpError(
-        409,
-        "This venue is chosen on the Event page. Choose another venue there before changing its type.",
-      );
+    if (used) throw refuse(409, "venueInUse");
   },
 };
 
 export const attiresResource: SimpleResource = {
   table: "attires",
-  label: "Attire",
+  missing: "attireNotFound",
   createSchema: attireCreateSchema,
   updateSchema: attireUpdateSchema,
   filter: { column: "attire_type", values: ATTIRE_TYPES, label: "attire_type" },
@@ -107,7 +103,7 @@ export const attiresResource: SimpleResource = {
 
 export const decorationsResource: SimpleResource = {
   table: "decorations",
-  label: "Decoration",
+  missing: "decorationNotFound",
   createSchema: decorationCreateSchema,
   updateSchema: decorationUpdateSchema,
   filter: { column: "decoration_type", values: DECORATION_TYPES, label: "decoration_type" },
@@ -116,7 +112,7 @@ export const decorationsResource: SimpleResource = {
 
 export const entertainmentsResource: SimpleResource = {
   table: "entertainments",
-  label: "Entertainment",
+  missing: "entertainmentNotFound",
   createSchema: entertainmentCreateSchema,
   updateSchema: entertainmentUpdateSchema,
   filter: { column: "type", values: ENTERTAINMENT_TYPES, label: "entertainment_type" },
@@ -125,7 +121,7 @@ export const entertainmentsResource: SimpleResource = {
 
 export const photoVideosResource: SimpleResource = {
   table: "photo_videos",
-  label: "Photo/video service",
+  missing: "photoVideoNotFound",
   createSchema: photoVideoCreateSchema,
   updateSchema: photoVideoUpdateSchema,
   filter: { column: "type", values: PHOTO_VIDEO_TYPES, label: "photo_video_type" },
@@ -134,19 +130,20 @@ export const photoVideosResource: SimpleResource = {
 
 export const otherExpensesResource: SimpleResource = {
   table: "other_expenses",
-  label: "Expense",
+  missing: "expenseNotFound",
   createSchema: otherExpenseCreateSchema,
   updateSchema: otherExpenseUpdateSchema,
   describe: (row) => `other expense "${text(row.name, humanType(row.category ?? "other"))}"`,
   // One saved before details were asked for can still be paid or priced without them.
   checkUpdate: (_db, existing, changes) => {
     if (changes.name === undefined && changes.category === undefined) return;
-    if (lacksExpenseDetails({ ...existing, ...changes })) throw new HttpError(422, `name: ${EXPENSE_DETAILS_NEEDED}`);
+    if (lacksExpenseDetails({ ...existing, ...changes }))
+      throw new HttpError(422, `name: ${said("detailsNeeded")}`, [{ code: "detailsNeeded", field: "name" }]);
   },
 };
 
 /** The resource of each table whose rows cost money. */
-export const PAID_RESOURCES: Record<PaidTable, Pick<SimpleResource, "label" | "describe">> = {
+export const PAID_RESOURCES: Record<PaidTable, Pick<SimpleResource, "missing" | "describe">> = {
   venues: venuesResource,
   attires: attiresResource,
   decorations: decorationsResource,
@@ -157,7 +154,7 @@ export const PAID_RESOURCES: Record<PaidTable, Pick<SimpleResource, "label" | "d
 
 export const tasksResource: SimpleResource = {
   table: "tasks",
-  label: "Task",
+  missing: "taskNotFound",
   createSchema: taskCreateSchema,
   updateSchema: taskUpdateSchema,
   toApi: (row) => ({ ...row, done: Boolean(row.done) }),

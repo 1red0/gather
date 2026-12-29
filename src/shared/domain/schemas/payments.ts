@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { REFUSALS } from "../refusals";
 import { ATTACHMENT_TYPE_LIST, MAX_ATTACHMENT_BYTES } from "../attachments";
 import { CURRENCIES } from "../currency";
 import { PAID_TABLES } from "../enums";
@@ -11,7 +12,7 @@ export const paymentSchema = z.strictObject({
   /** An existing payment of this item; left out for a new one. */
   id: z.number().int().positive().optional(),
   paid_on: z.iso.date(),
-  amount: z.number().positive("A payment must be more than 0"),
+  amount: z.number().positive(REFUSALS.paymentAboveZero),
   currency: z.enum(CURRENCIES),
   note: z
     .string()
@@ -29,8 +30,8 @@ export const attachmentSchema = z.strictObject({
   item_id: z.number().int().positive(),
   payment_id: z.number().int().positive().nullable().optional(),
   file_name: z.string().trim().min(1).max(200),
-  content_type: z.enum(ATTACHMENT_TYPE_LIST, "This isn't a photo, PDF or Word document the app can keep"),
-  size: z.number().int().positive("The file is empty").max(MAX_ATTACHMENT_BYTES, "The file is larger than 8 MB"),
+  content_type: z.enum(ATTACHMENT_TYPE_LIST, REFUSALS.fileKindNotKept),
+  size: z.number().int().positive(REFUSALS.fileEmpty).max(MAX_ATTACHMENT_BYTES, REFUSALS.fileTooLarge),
 });
 
 export type AttachmentInput = z.infer<typeof attachmentSchema>;

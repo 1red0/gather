@@ -2,13 +2,26 @@ import { z } from "zod";
 
 import type { Contact } from "../../../features/privacy/server/contact";
 import type { HistoryEntry } from "../../audit/history";
+import { REFUSALS, type RefusalCode } from "../../../shared/domain/refusals";
 import { changeId, count, id, millis, text } from "./fields";
 
 export const ok = z.strictObject({ ok: z.literal(true) });
 
 export const okWithChange = z.strictObject({ ok: z.literal(true), change_id: changeId });
 
-export const errorAnswer = z.strictObject({ detail: z.string().describe("What went wrong, in English.") });
+const refusal = z.strictObject({
+  code: z.enum(Object.keys(REFUSALS) as RefusalCode[]).describe("Why, as a code that stays the same."),
+  values: z
+    .record(z.string(), z.union([z.string(), z.number()]))
+    .optional()
+    .describe("What the reason is about, such as a limit."),
+  field: z.string().optional().describe("The field of the request it is about."),
+});
+
+export const errorAnswer = z.strictObject({
+  detail: z.string().describe("What went wrong, in English."),
+  refusals: z.array(refusal).optional().describe("The same as codes, when the app has one for it."),
+});
 
 export const health = z.strictObject({ ok: z.literal(true), database: z.enum(["sqlite", "postgres"]) });
 

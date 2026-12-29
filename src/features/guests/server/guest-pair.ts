@@ -1,4 +1,4 @@
-import { HttpError } from "@/server/http";
+import { refuse } from "@/shared/errors";
 import { isCoupleType } from "@/shared/domain/enums";
 
 import type { Guest } from "./guest-model";
@@ -17,10 +17,6 @@ import type { Guest } from "./guest-model";
  *   while linked the plus-one has none. Once unlinked, each can have one.
  *   The bride and groom don't give gifts, so none can be recorded on them.
  */
-
-export const COUPLE_PAIR_ONLY = "The bride and groom can only be paired with each other";
-export const COUPLE_GIFT = "The bride and groom don't give gifts";
-export const PLUS_ONE_GIFT = "A couple's gift is recorded on the guest who brings the plus-one";
 
 /** The gift of both, on the guest who brings the plus-one. */
 const giftsOf = (holder: Guest, plusOne: Guest) =>
@@ -43,7 +39,7 @@ export function asPair(guest: Guest, partner: Guest, weddingPartyTableId: number
       { ...partner, ...couple, partner_id: guest.id, table_id: weddingPartyTableId },
     ];
   }
-  if (types.some(isCoupleType)) throw new HttpError(422, COUPLE_PAIR_ONLY);
+  if (types.some(isCoupleType)) throw refuse(422, "couplePairOnly");
 
   const shared = types.includes("godparent")
     ? ({

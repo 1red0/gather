@@ -11,8 +11,6 @@ import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { MarkedField } from "@/shared/ui/MarkedField";
 
-import { WRONG_PASSWORD } from "../../model/sign-in-methods";
-
 /** Asks for the password, then goes to Google to pick the account to link. */
 export function LinkGoogle({ available }: { available: boolean }) {
   const { form, busy, error, run, mark, refuse, clear, stateOf } = useMarkedForm<"google_password">();
@@ -27,7 +25,7 @@ export function LinkGoogle({ available }: { available: boolean }) {
         method: "POST",
         body: { current_password: password },
       }).catch((refused: unknown) => {
-        if (failedWith(refused, WRONG_PASSWORD)) mark("google_password");
+        if (failedWith(refused, "wrongPassword")) mark("google_password");
         throw refused;
       });
       await leaveFor(url);

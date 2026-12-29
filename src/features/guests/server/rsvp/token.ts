@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 
 import type { DB } from "@/server/db";
-import { HttpError } from "@/server/http";
 import { requiresConfirmedRsvp } from "@/shared/domain/enums";
+import { refuse } from "@/shared/errors";
 
 import type { Guest } from "../guest-model";
 import { findGuest, findLinkedGuest, getGuest, setOnGuests, type Executor } from "../guest-store";
@@ -22,8 +22,7 @@ export async function ensureRsvpToken(db: DB, guestId: number): Promise<{ token:
   return db.transaction().execute(async (trx) => {
     const guest = await getGuest(trx, guestId);
     // They always attend and know the plan; a link would only ask them again.
-    if (requiresConfirmedRsvp(guest.guest_type))
-      throw new HttpError(422, "The bride, groom and godparents don't need an RSVP link");
+    if (requiresConfirmedRsvp(guest.guest_type)) throw refuse(422, "noRsvpLink");
     const linked = await findLinkedGuest(trx, guest);
     const known =
       guest.rsvp_token ?? linked?.rsvp_token ?? (await tokenOfGroup(trx, linked ? [guest, linked] : [guest]));

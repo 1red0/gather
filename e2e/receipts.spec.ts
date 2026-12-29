@@ -3,9 +3,9 @@ import path from "node:path";
 import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 
 import { resource } from "@/features/records/model/resources";
-import { PRICE_NEEDED } from "../src/shared/domain/price";
 import { setCurrentLang } from "../src/shared/i18n";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
+import { REFUSALS } from "../src/shared/domain/refusals";
 
 setCurrentLang("ro");
 const { phrases } = resource("other-expenses");
@@ -46,9 +46,9 @@ test("receipts: added with a new expense and its payment", async ({ page }, test
   // Payments wait for a price.
   const addPayment = add.getByRole("button", { name: ro("Add payment") });
   await expect(addPayment).toBeDisabled();
-  await expect(add.getByText(ro(PRICE_NEEDED))).toBeVisible();
+  await expect(add.getByText(ro(REFUSALS.priceNeeded))).toBeVisible();
   await add.getByLabel(`${ro("Price")} (RON)`).fill("300");
-  await expect(add.getByText(ro(PRICE_NEEDED))).toBeHidden();
+  await expect(add.getByText(ro(REFUSALS.priceNeeded))).toBeHidden();
 
   // Files of something not saved yet wait for Save. The second payment is
   // older, so the saved list shows it first: its receipt must stay with it.

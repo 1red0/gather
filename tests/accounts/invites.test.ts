@@ -9,7 +9,7 @@ import { setPassword } from "@/server/auth/change-password";
 import { getDb } from "@/server/db";
 import { proxy } from "@/proxy";
 
-import { call, ok, at, cookieJar } from "../support/api";
+import { call, ok, at, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, MASTER_USERNAME, TEST_EVENT_ID, signIn, signInAs, addWedding, idOf } from "../support/accounts";
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -133,7 +133,7 @@ describe("an invite link", () => {
     await signUp("ana");
     await setPassword(db, "ana", TEST_USER.password, { expiresAt: Date.now() + DAY });
     await signInAs("ana");
-    expect(await accept(token)).toMatchObject({ status: 403, body: { detail: "Choose your own password first" } });
+    expect(await accept(token)).toMatchObject({ status: 403, body: refusedWith("chooseOwnPassword") });
     await setPassword(db, "ana", TEST_USER.password);
     await signInAs("ana");
     expect((await accept(token)).status).toBe(200);

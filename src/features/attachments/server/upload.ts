@@ -11,7 +11,8 @@ import {
   MAX_ATTACHMENT_BYTES,
 } from "@/shared/domain/attachments";
 import type { AttachmentInput } from "@/shared/domain/schemas/payments";
-import { HttpError } from "@/shared/errors";
+import type { RefusalCode } from "@/shared/domain/refusals";
+import { refuse } from "@/shared/errors";
 
 import { describeOwner, type Executor, findRow, notFound, type Row, toApi } from "./file-rows";
 import { LOOKS_LIKE } from "./file-types";
@@ -31,7 +32,7 @@ export async function startUpload(db: Executor, input: AttachmentInput): Promise
     // Only this wedding's: another one's keep their 30 days.
     await purgeRemoved(db, store, now - KEEP_REMOVED_WHEN_FULL_MS);
     const problem = await whyFull(db, input.size);
-    if (problem) throw new HttpError(409, problem);
+    if (problem) throw problem;
   }
   const wedding = await db
     .selectFrom("events")
@@ -65,7 +66,7 @@ export async function receiveFile(db: Executor, id: number, request: Request): P
   const store = getFileStore();
   if (!isWaiting(row) || (await store.uploadUrl(row.storage_key, row.content_type, MAX_ATTACHMENT_BYTES)) !== null)
     throw notFound();
-  const tooLarge = () => new HttpError(413, "The file is larger than 8 MB");
+  const tooLarge = () => refuse(413, "fileTooLarge");
   if (Number(request.headers.get("content-length") ?? 0) > MAX_ATTACHMENT_BYTES) throw tooLarge();
   const bytes = new Uint8Array(await request.arrayBuffer());
   if (bytes.length > MAX_ATTACHMENT_BYTES) throw tooLarge();
@@ -73,10 +74,9 @@ export async function receiveFile(db: Executor, id: number, request: Request): P
 }
 
 /** Why a file that arrived can't be kept; null when it can. */
-function problemWith(row: Row, size: number, start: Uint8Array): string | null {
-  if (!LOOKS_LIKE[row.content_type as AttachmentType](start))
-    return "This isn't a photo, PDF or Word document the app can keep";
-  return size > MAX_ATTACHMENT_BYTES ? "The file is larger than 8 MB" : null;
+function problemWith(row: Row, size: number, start: Uint8Array): RefusalCode | null {
+  if (!LOOKS_LIKE[row.content_type as AttachmentType](start)) return "fileKindNotKept";
+  return size > MAX_ATTACHMENT_BYTES ? "fileTooLarge" : null;
 }
 
 /** Attaches an uploaded file, once what arrived is what was announced. */
@@ -87,12 +87,12 @@ export async function finishUpload(db: Executor, id: number): Promise<Attachment
   if (!isWaiting(row)) throw notFound();
   const store = getFileStore();
   const file = await store.read(row.storage_key);
-  if (!file) throw new HttpError(409, "The file did not arrive. Try again.");
+  if (!file) throw refuse(409, "fileNotArrived");
   const problem = problemWith(row, file.size, await firstBytes(file.stream, 16));
   if (problem) {
     await db.deleteFrom("attachments").where("id", "=", id).execute();
     await store.remove([row.storage_key]);
-    throw new HttpError(422, problem);
+    throw refuse(422, problem);
   }
   return db.transaction().execute(async (trx) => {
     const owner = await describeOwner(trx, row);

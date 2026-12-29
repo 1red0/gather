@@ -1,6 +1,6 @@
+import { refuse } from "@/shared/errors";
 import { snapshot } from "@/server/audit/snapshots";
 import type { DB } from "@/server/db";
-import { HttpError } from "@/server/http";
 import { CEREMONY_ANSWER_COLUMN, CEREMONY_COLUMN, requiresConfirmedRsvp, type Ceremony } from "@/shared/domain/enums";
 import type { CeremonyGuests } from "@/shared/domain/schemas/guests";
 
@@ -32,8 +32,7 @@ export async function setCeremonyGuests(db: DB, { ceremony, guest_ids }: Ceremon
     const column = CEREMONY_COLUMN[ceremony];
     const guests = await allGuests(trx);
     const listed = new Set(guest_ids);
-    if (guests.filter(({ id }) => listed.has(id)).length < listed.size)
-      throw new HttpError(422, "Some of the selected guests do not exist");
+    if (guests.filter(({ id }) => listed.has(id)).length < listed.size) throw refuse(422, "guestsNotFound");
 
     const invited = whoAttends(guests, listed);
     const added = invited.filter((guest) => !attends(guest, ceremony)).map(({ id }) => id);

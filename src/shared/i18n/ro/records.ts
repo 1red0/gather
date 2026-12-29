@@ -92,7 +92,6 @@ export const records = {
   "{name}'s gift will be added to this one when you save.": "Darul lui {name} se adaugă la acesta când salvezi.",
   "Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.":
     "Nu apar pe lista de invitați, dar fiecare ocupă un loc la masa acestui invitat. Apar pe linkul lor de răspuns, unde le pot schimba.",
-  Expense: "Cheltuială",
   "Left with their RSVP answer. Only they can change it, on their link.":
     "Lăsat odată cu răspunsul la invitație. Doar invitatul îl poate schimba, din linkul său.",
   None: "Niciunul",

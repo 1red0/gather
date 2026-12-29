@@ -4,7 +4,8 @@ import type { FileEditing } from "@/features/attachments/hooks/useFileEditing";
 import { AttachmentList } from "@/features/attachments/ui/AttachmentList";
 import { todayIso } from "@/shared/client/format";
 import { CURRENCIES, type Currency } from "@/shared/domain/currency";
-import { MAX_PAYMENTS, PRICE_NEEDED } from "@/shared/domain/price";
+import { MAX_PAYMENTS } from "@/shared/domain/price";
+import { refusalText } from "@/shared/client/error-text";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
@@ -159,7 +160,7 @@ export function PaymentsEditor({
       </div>
       {!priced && !viewOnly && (
         <small id="payments-price-needed" className="field-hint">
-          {t(PRICE_NEEDED)}
+          {refusalText({ code: "priceNeeded" })}
         </small>
       )}
       {hint && <small className="field-hint">{hint}</small>}

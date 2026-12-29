@@ -1,9 +1,9 @@
+import { refuse } from "@/shared/errors";
 import { audited } from "@/server/audit/record";
 import { getFileStore } from "@/server/file-store";
 import { reportError } from "@/server/monitoring";
 import type { Attachment } from "@/shared/domain/attachments";
 import type { PaidTable } from "@/shared/domain/enums";
-import { HttpError } from "@/shared/errors";
 
 import { describeOwner, type Executor, findRow, notFound, toApi } from "./file-rows";
 import { requireReceipts } from "./receipts-access";
@@ -58,7 +58,7 @@ export async function deletePermanently(db: Executor, id: number): Promise<{ ok:
     await getFileStore().remove(everyCopy([row.storage_key]));
   } catch (error) {
     reportError("Could not delete a receipt file", error);
-    throw new HttpError(502, "The file could not be deleted from the storage. Try again.");
+    throw refuse(502, "fileStays");
   }
   await db.transaction().execute((trx) =>
     audited(trx, { action: "delete", entity: "attachments", refs: [{ table: "attachments", id }] }, async () => {

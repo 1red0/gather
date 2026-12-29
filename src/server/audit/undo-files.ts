@@ -1,4 +1,4 @@
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
 import { type AuditedTable, type Executor, refKey, type RowRef, snapshot, type Snapshot } from "./snapshots";
 
@@ -42,7 +42,6 @@ export async function refuseHomelessFiles(db: Executor, restored: RowRef[]): Pro
       .where("removed_at", "is", null)
       .executeTakeFirst();
     const owners = file ? await snapshot(db, ownersOf(file)) : [];
-    if (owners.some((owner) => !owner.row))
-      throw new HttpError(409, "What this file belonged to was deleted. Bring that back first.");
+    if (owners.some((owner) => !owner.row)) throw refuse(409, "fileOwnerDeleted");
   }
 }

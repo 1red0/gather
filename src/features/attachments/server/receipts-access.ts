@@ -1,17 +1,13 @@
+import { refuse } from "@/shared/errors";
 import { currentActor } from "@/server/actor";
-import { HttpError } from "@/shared/errors";
 
 import type { Executor } from "./file-rows";
-
-export const NO_RECEIPT_ACCESS = "This account can't see receipts";
-
-export const NO_RECEIPT_CHANGES = "This account can't add or remove receipts";
 
 /** Throws 403 unless the signed-in member has this permission in the open wedding. The one place receipts are guarded. */
 export function requireReceipts(need: "see" | "manage"): void {
   const { receipts = "none" } = currentActor();
-  if (receipts === "none") throw new HttpError(403, NO_RECEIPT_ACCESS);
-  if (need === "manage" && receipts !== "manage") throw new HttpError(403, NO_RECEIPT_CHANGES);
+  if (receipts === "none") throw refuse(403, "noReceiptAccess");
+  if (need === "manage" && receipts !== "manage") throw refuse(403, "noReceiptChanges");
 }
 
 /** Undoing that a receipt was added or removed takes the same permission as doing it. */

@@ -1,4 +1,5 @@
 /** The demo's tables, with the server's rules (src/features/seating/server). */
+import { refuse } from "@/shared/errors";
 import {
   compareTables,
   DEFAULT_TABLE_CAPACITY,
@@ -26,9 +27,8 @@ export const allTables = (store: DemoStore) =>
 
 function ensureTypeAllowed(table: DemoSeatingTable, type: TableType, others: DemoSeatingTable[]): void {
   if (SINGLE_TABLE_TYPES.includes(type) && others.some((other) => other.table_type === type))
-    throw new Error(`Only one ${type === "parents" ? "parents" : "wedding party"} table is allowed`);
-  if (table.table_type === "wedding_party" && type !== "wedding_party")
-    throw new Error("The couple and godparents sit at the wedding party table, so it stays one");
+    throw refuse(409, "onlyOneTable", { type: type === "parents" ? "parents" : "wedding party" });
+  if (table.table_type === "wedding_party" && type !== "wedding_party") throw refuse(409, "weddingPartyStays");
 }
 
 function firstFreeNumber(others: DemoSeatingTable[]): number {
@@ -41,17 +41,15 @@ function firstFreeNumber(others: DemoSeatingTable[]): number {
 function numberFor(type: TableType, chosen: number, others: DemoSeatingTable[]): number {
   const isParty = type === "wedding_party";
   const number = isParty ? WEDDING_PARTY_TABLE_NUMBER : chosen || firstFreeNumber(others);
-  if (!isParty && number === WEDDING_PARTY_TABLE_NUMBER)
-    throw new Error(`Table ${number} is kept for the wedding party table`);
-  if (others.some((other) => other.table_number === number)) throw new Error(`Table ${number} already exists`);
+  if (!isParty && number === WEDDING_PARTY_TABLE_NUMBER) throw refuse(409, "numberKept", { number });
+  if (others.some((other) => other.table_number === number)) throw refuse(409, "numberTaken", { number });
   return number;
 }
 
 function capacityFor(store: DemoStore, table: DemoSeatingTable, type: TableType, chosen: unknown): number {
   const usual = type === table.table_type ? table.capacity : DEFAULT_TABLE_CAPACITY[type];
   const capacity = Number(chosen ?? usual);
-  if (capacity < seatsOf(seatedAt(store, table.id)))
-    throw new Error("Table capacity cannot be less than its assigned guest count");
+  if (capacity < seatsOf(seatedAt(store, table.id))) throw refuse(422, "tableTooSmall");
   return capacity;
 }
 
@@ -65,8 +63,7 @@ export function saveTable(store: DemoStore, id: number | null, body: Values) {
   const capacity = capacityFor(store, table, type, body.capacity);
   const table_number = numberFor(type, Number(body.table_number ?? table.table_number), others);
   const party = type === "wedding_party" ? partyGuests(store) : [];
-  if (seatsOf(party) > capacity)
-    throw new Error(`The wedding party table needs at least ${seatsOf(party)} seats for the couple and godparents`);
+  if (seatsOf(party) > capacity) throw refuse(422, "weddingPartySeats", { seats: seatsOf(party) });
   change(store, {
     action: isNew ? "create" : "update",
     summary: () => `${isNew ? "Added" : "Edited"} ${LISTS.tables.describe(table)}`,

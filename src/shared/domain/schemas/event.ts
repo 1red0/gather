@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { REFUSALS } from "../refusals";
 import { CURRENCIES } from "../currency";
 import { optionalDate, optionalId, optionalTime } from "./fields";
 
@@ -23,13 +24,13 @@ const pickedVenue = z.number().int().positive().nullable().optional();
 /** Only the venues, each on its own: what is left out stays as it is. */
 export const eventVenuesSchema = z
   .strictObject({ venue_id: pickedVenue, church_venue_id: pickedVenue, city_hall_venue_id: pickedVenue })
-  .refine((picked) => Object.keys(picked).length > 0, "Nothing to change");
+  .refine((picked) => Object.keys(picked).length > 0, REFUSALS.nothingToChange);
 
 export type EventVenuesInput = z.infer<typeof eventVenuesSchema>;
 
 /** The most the couple wants to spend in all; an amount of null takes the budget away. */
 export const weddingBudgetSchema = z.strictObject({
-  amount: z.number().positive("The budget must be more than 0").nullable(),
+  amount: z.number().positive(REFUSALS.budgetAboveZero).nullable(),
   currency: z.enum(CURRENCIES),
 });
 

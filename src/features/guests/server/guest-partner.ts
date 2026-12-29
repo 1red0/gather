@@ -1,6 +1,6 @@
+import { refuse } from "@/shared/errors";
 import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import type { DB } from "@/server/db";
-import { HttpError } from "@/server/http";
 import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp } from "@/shared/domain/enums";
 import type { GuestPartnerAssignment } from "@/shared/domain/schemas/guests";
 
@@ -8,7 +8,6 @@ import { insertPlusOne, linkGuests } from "./create-guest";
 import { ensureChildrenFit } from "./guest-children";
 import { recordGuestChange, snapshotPair } from "./guest-history";
 import type { Guest } from "./guest-model";
-import { COUPLE_PAIR_ONLY } from "./guest-pair";
 import {
   ensureUniqueCoupleType,
   findGuest,
@@ -31,17 +30,17 @@ async function ensureTableFor(trx: Executor, ids: Array<number | null>): Promise
 
 /** Refuses a pair when either is in one already, or the bride or groom would get anyone else. */
 async function checkPair(trx: Executor, guest: Guest, partner: Guest): Promise<void> {
-  if (guest.partner_id !== null) throw new HttpError(409, "Guest already has a plus-one");
-  if (await findPartnerOwner(trx, guest.id)) throw new HttpError(409, "Guest is already another guest's plus-one");
+  if (guest.partner_id !== null) throw refuse(409, "hasPlusOne");
+  if (await findPartnerOwner(trx, guest.id)) throw refuse(409, "isPlusOne");
   if (partner.partner_id !== null || partner.plus_one || (await findPartnerOwner(trx, partner.id)))
-    throw new HttpError(409, "Selected guest is already paired");
+    throw refuse(409, "alreadyPaired");
 
   if (isCoupleType(guest.guest_type)) {
     const expected = oppositeCoupleType(guest.guest_type);
-    if (partner.guest_type !== expected) throw new HttpError(422, COUPLE_PAIR_ONLY);
+    if (partner.guest_type !== expected) throw refuse(422, "couplePairOnly");
     await ensureUniqueCoupleType(trx, guest.guest_type, guest.id);
     await ensureUniqueCoupleType(trx, expected, partner.id);
-  } else if (isCoupleType(partner.guest_type)) throw new HttpError(422, COUPLE_PAIR_ONLY);
+  } else if (isCoupleType(partner.guest_type)) throw refuse(422, "couplePairOnly");
   ensureChildrenFit(guest.children_count + partner.children_count);
 }
 
@@ -60,9 +59,9 @@ export async function assignGuestPartner(
     const guest = await atPartyTable(found);
     const partner = newPartner
       ? await insertPlusOne(trx, guest, newPartner)
-      : await getGuest(trx, partnerId ?? guestId, "Plus-one guest");
+      : await getGuest(trx, partnerId ?? guestId, "plusOneNotFound");
 
-    if (guest.id === partner.id) throw new HttpError(422, "A guest cannot be their own plus-one");
+    if (guest.id === partner.id) throw refuse(422, "notOwnPlusOne");
     if (guest.partner_id === partner.id && partner.partner_id === guest.id) return guest;
     await checkPair(trx, guest, partner);
 
@@ -80,7 +79,7 @@ export async function removeGuestPartner(db: DB, guestId: number): Promise<{ ok:
   await db.transaction().execute(async (trx) => {
     const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
-    if (isCoupleType(guest.guest_type)) throw new HttpError(409, "The bride and groom must remain paired");
+    if (isCoupleType(guest.guest_type)) throw refuse(409, "coupleStaysPaired");
     const holder = guest.partner_id === null ? ((await findPartnerOwner(trx, guest.id)) ?? guest) : guest;
     await saveGuest(trx, { ...holder, partner_id: null, plus_one: false });
     // Once unlinked, a plus-one named on an RSVP link is an ordinary guest.

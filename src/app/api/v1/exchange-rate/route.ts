@@ -5,6 +5,7 @@ import type { ExchangeRate } from "@/shared/domain/currency";
 import { todayInRomania } from "@/shared/domain/dates";
 import { HttpError, respond } from "@/server/http";
 import { currentRate, rateOn } from "@/features/expenses/server/exchange-rates";
+import { refuse } from "@/shared/errors";
 
 /**
  * Get the RON to EUR exchange rate
@@ -23,7 +24,7 @@ export function GET(request: Request) {
     const date = new URL(request.url).searchParams.get("date");
     if (date === null) return currentRate(await getDb());
     if (!z.iso.date().safeParse(date).success) throw new HttpError(422, "date must be a day like 2026-12-31");
-    if (date > todayInRomania()) throw new HttpError(422, "The exchange rate can't be from a future day");
+    if (date > todayInRomania()) throw refuse(422, "rateInFuture");
     const found = await rateOn(await getDb(), date);
     return found && { ...found, source: "BNR" };
   });

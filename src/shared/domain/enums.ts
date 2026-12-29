@@ -89,9 +89,6 @@ export const CHILD_MENU_TYPES = ["child", "vegetarian"] as const;
 export const MAX_CHILDREN = 10;
 /** Longest message a guest can leave with their RSVP answer. */
 export const MAX_RSVP_MESSAGE_LENGTH = 1000;
-/** Why two guests who bring this many children between them can't be saved, or linked, as they are. */
-export const tooManyChildren = (total: number) =>
-  `That makes ${total} children, and a guest and their plus-one can bring at most ${MAX_CHILDREN} together. Lower the number of children first.`;
 
 /** Tables whose rows cost money and list their payments. */
 export const PAID_TABLES = [

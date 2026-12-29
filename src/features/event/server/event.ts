@@ -3,9 +3,10 @@ import type { Insertable } from "kysely";
 import { audited } from "@/server/audit/record";
 import type { DB } from "@/server/db";
 import type { EventDetailsTable } from "@/server/db/tables/weddings";
-import { HttpError } from "@/server/http";
 import type { VenueType } from "@/shared/domain/enums";
 import type { EventDetailsInput, EventVenuesInput } from "@/shared/domain/schemas/event";
+import type { RefusalCode } from "@/shared/domain/refusals";
+import { refuse } from "@/shared/errors";
 
 import { type Executor, findRow } from "./event-row";
 
@@ -47,10 +48,10 @@ const SLOT_TYPE: Record<"venue_id" | "church_venue_id" | "city_hall_venue_id", V
   city_hall_venue_id: "city_hall",
 };
 
-const SLOT_MESSAGE: Record<VenueType, string> = {
-  restaurant: "The event venue must be a restaurant",
-  church: "The church ceremony needs a church venue",
-  city_hall: "The civil ceremony needs a City Hall venue",
+const WRONG_VENUE: Record<VenueType, RefusalCode> = {
+  restaurant: "restaurantNeeded",
+  church: "churchNeeded",
+  city_hall: "cityHallNeeded",
 };
 
 async function loadPlaces(db: Executor, ids: Array<number | null>): Promise<Map<number, Place>> {
@@ -102,8 +103,8 @@ async function checkVenues(db: Executor, input: EventVenuesInput): Promise<void>
     const id = input[slot];
     if (id == null) continue;
     const venue = await db.selectFrom("venues").select(["id", "venue_type"]).where("id", "=", id).executeTakeFirst();
-    if (!venue) throw new HttpError(422, "Selected venue does not exist");
-    if (venue.venue_type !== SLOT_TYPE[slot]) throw new HttpError(422, SLOT_MESSAGE[SLOT_TYPE[slot]]);
+    if (!venue) throw refuse(422, "noSuchVenue");
+    if (venue.venue_type !== SLOT_TYPE[slot]) throw refuse(422, WRONG_VENUE[SLOT_TYPE[slot]]);
   }
 }
 

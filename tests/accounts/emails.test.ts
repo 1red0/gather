@@ -17,7 +17,7 @@ import {
   setUpGoogle,
   signUpWithGoogle,
 } from "../support/google";
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, MASTER_USERNAME, signIn, signInAs } from "../support/accounts";
 import { withOldDatabase } from "../support/databases";
 
@@ -46,7 +46,7 @@ const people = async () =>
 
 const HAS_ACCOUNT = {
   status: 409,
-  body: { detail: "There is already an account with this email. Sign in to that one instead." },
+  body: refusedWith("emailHasAccount"),
 };
 const SHOUTED = { ...ANA, email: ANA.email.toUpperCase() };
 
@@ -109,7 +109,7 @@ describe("linking Google", () => {
     expect(await emailOf(TEST_USER.username)).toBe(ANA.email);
     expect(await typeEmail("typed@example.com")).toEqual({
       status: 409,
-      body: { detail: "The email is that of the linked Google account" },
+      body: refusedWith("emailOfGoogle"),
     });
 
     await call("googleLink", "DELETE");
@@ -126,7 +126,7 @@ describe("linking Google", () => {
     await continueWithGoogle(ANA);
     expect(await call("login", "POST", { body: { ...TEST_USER, link_google: true } })).toEqual({
       status: 409,
-      body: { detail: "Another Gather account already has this Google account's email" },
+      body: refusedWith("googleEmailTaken"),
     });
     // Nothing is left of the link.
     expect(await (await getDb()).selectFrom("user_identities").selectAll().execute()).toEqual([]);
@@ -142,9 +142,9 @@ describe("one's own email", () => {
     expect((await typeEmail("me@example.com")).status).toBe(200);
     expect(await typeEmail(SHOUTED.email)).toEqual({
       status: 409,
-      body: { detail: "Another account already has this email" },
+      body: refusedWith("emailTaken"),
     });
-    expect(await typeEmail("not an email")).toEqual({ status: 422, body: { detail: "Enter a valid email address" } });
+    expect(await typeEmail("not an email")).toEqual({ status: 422, body: refusedWith("emailNotValid") });
     expect(await emailOf(TEST_USER.username)).toBe("me@example.com");
     cookieJar.clear();
     expect((await typeEmail("me@example.com")).status).toBe(401);

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { REFUSALS } from "../refusals";
 import {
   CEREMONIES,
   CHILD_MENU_TYPES,
@@ -26,7 +27,7 @@ export const fullNameSchema = z
   .string()
   .trim()
   .max(120)
-  .refine((value) => /^\S+(\s+\S+)+$/.test(value), "Please write the plus-one's full name (first and last name)");
+  .refine((value) => /^\S+(\s+\S+)+$/.test(value), REFUSALS.fullNameNeeded);
 
 export const guestPartnerCreateSchema = z.strictObject({
   name: requiredText,
@@ -61,7 +62,7 @@ export const guestCreateSchema = z
     if (isCoupleType(guest.guest_type) !== (guest.guest_side === "none")) {
       ctx.addIssue({
         code: "custom",
-        message: "Bride and groom guests must use the no-side value; other guests require a side",
+        message: REFUSALS.sideRequired,
       });
     }
   });

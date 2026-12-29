@@ -10,7 +10,7 @@ import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
 import { INVITE_DAYS, type Invitation, type Invite, type NewInvite } from "@/shared/domain/invites";
 import { receiptsOf, type Member } from "@/shared/domain/members";
 import type { OpenedWedding } from "@/shared/domain/weddings";
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
 import { checkReceipts, requireAdmin } from "./members";
 import { opened } from "./weddings";
@@ -75,7 +75,7 @@ export async function createInvite(db: DB, access: Pick<Member, "role" | "receip
   requireAdmin();
   checkReceipts(access);
   const { userId } = currentActor();
-  if (userId === null) throw new HttpError(401, "Authentication required");
+  if (userId === null) throw refuse(401, "signInFirst");
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   await db.deleteFrom("event_invites").where("expires_at", "<=", now).execute();
@@ -102,7 +102,7 @@ export async function cancelInvite(db: DB, id: number): Promise<{ ok: true }> {
     .where("id", "=", id)
     .where("event_id", "=", currentEventId())
     .executeTakeFirst();
-  if (!Number(result.numDeletedRows)) throw new HttpError(404, "This invitation was already used or cancelled");
+  if (!Number(result.numDeletedRows)) throw refuse(404, "invitationGone");
   return { ok: true };
 }
 
@@ -135,13 +135,12 @@ export async function getInvitation(db: DB, token: string, user: SessionUser | n
 /** Uses a link up: the signed-in person becomes a member and the wedding opens. Null when the link doesn't work (any more). */
 export async function acceptInvite(db: DB, token: string): Promise<OpenedWedding | null> {
   const { userId, master } = currentActor();
-  if (userId === null) throw new HttpError(401, "Authentication required");
+  if (userId === null) throw refuse(401, "signInFirst");
   const eventId = await db.transaction().execute(async (trx) => {
     const invite = await findInvite(trx, token);
     if (!invite) return null;
     // Opening their own link to see what it looks like must not use it up.
-    if (master || (await isMember(trx, userId, invite.event_id)))
-      throw new HttpError(409, "You can already open this wedding");
+    if (master || (await isMember(trx, userId, invite.event_id))) throw refuse(409, "weddingAlreadyOpen");
     // Of two people at once, only the one who deletes it gets in.
     const used = await trx.deleteFrom("event_invites").where("id", "=", invite.id).executeTakeFirst();
     if (!Number(used.numDeletedRows)) return null;
