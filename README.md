@@ -11,7 +11,7 @@ out of that line with a regex. -->
 [![Release](https://github.com/1red0/gather/actions/workflows/release.yml/badge.svg)](https://github.com/1red0/gather/actions/workflows/release.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=1red0_gather)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=coverage)](https://sonarcloud.io/component_measures?id=1red0_gather&metric=coverage)
-[![Latest release](https://img.shields.io/static/v1?label=release&message=v3.2.0&color=blue)](https://github.com/1red0/gather/releases/latest) <!-- x-release-please-version -->
+[![Latest release](https://img.shields.io/static/v1?label=release&message=v3.3.0&color=blue)](https://github.com/1red0/gather/releases/latest) <!-- x-release-please-version -->
 [![Deployed on Vercel](https://img.shields.io/badge/Deployed-Vercel-black?logo=vercel)](https://gather-wp.mrred.net)
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/1red0/gather?utm_source=readme&utm_medium=badge)
 
