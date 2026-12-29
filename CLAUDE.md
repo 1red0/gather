@@ -89,7 +89,7 @@ assuming it passes. For changes only under `.github/`, see "CI" below.
 
 Workflows in `.github/workflows/`:
 
-- `ci.yml`: Scope (skips the rest for `quiet/` and release PRs, and for a
+- `ci.yml`: Workflows (checks the workflows themselves, on every PR); Scope (skips the rest for `quiet/` and release PRs, and for a
   merge whose exact code its PR already tested), Lint, typecheck, build;
   Tests (SQLite); Tests (PostgreSQL); SonarQube (quality gate, coverage from
   the SQLite run; skipped on Dependabot's PRs); End-to-end tests
@@ -118,7 +118,12 @@ When editing workflows:
 - Keep `permissions:` minimal, pass `${{ … }}` values to `run:` steps
   through `env:` rather than inline, and keep `persist-credentials: false`
   on checkouts that don't push.
-- The workflows must pass `actionlint` and `zizmor`; run both when they are
-  installed, and say so when they aren't.
+- The workflows must pass `actionlint` and `zizmor --persona=pedantic .github`:
+  the Workflows job in `ci.yml` runs both. Run them yourself first:
+  `pip install --require-hashes -r .github/requirements.txt` in a virtual
+  environment.
+- Start a job that needs the packages with `./.github/actions/setup` after the
+  checkout, never with steps of its own. Every job has a `timeout-minutes`, a
+  `name`, and its own `permissions:`, each with a comment that says what for.
 - A renamed job changes the name of a required check: tell the user to
   update branch protection.
