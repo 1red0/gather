@@ -1,3 +1,4 @@
+import { refuse } from "@/shared/errors";
 import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import { tableExists } from "@/features/seating/server/table-summary";
 import type { DB } from "@/server/db";
@@ -8,7 +9,7 @@ import type { GuestCreate, GuestPartnerCreate } from "@/shared/domain/schemas/gu
 import { changedChildMenus } from "./guest-children";
 import { recordGuestChange } from "./guest-history";
 import type { Guest } from "./guest-model";
-import { asPair, COUPLE_GIFT } from "./guest-pair";
+import { asPair } from "./guest-pair";
 import {
   ensureUniqueCoupleType,
   getGuest,
@@ -22,8 +23,8 @@ import {
 function checkNewGuest({ partner_id, guest_type, plus_one, partner, gift_amount }: GuestCreate): void {
   if (partner_id !== null) throw new HttpError(422, "partner_id is assigned automatically");
   if (!isCoupleType(guest_type)) return;
-  if (!plus_one || partner === null) throw new HttpError(422, "The bride and groom must be created as a pair");
-  if (gift_amount !== null) throw new HttpError(422, COUPLE_GIFT);
+  if (!plus_one || partner === null) throw refuse(422, "coupleCreatedTogether");
+  if (gift_amount !== null) throw refuse(422, "coupleGivesNoGift");
 }
 
 /** The table a new guest sits at. The couple and godparents get the wedding party's, made for them when there is none. */
@@ -32,8 +33,7 @@ async function tableForNew(trx: Executor, input: GuestCreate, seats: number): Pr
     await ensureWeddingPartyTable(trx, seats);
     return getWeddingPartyTableId(trx);
   }
-  if (input.table_id !== null && !(await tableExists(trx, input.table_id)))
-    throw new HttpError(422, "Selected table does not exist");
+  if (input.table_id !== null && !(await tableExists(trx, input.table_id))) throw refuse(422, "noSuchTable");
   return input.table_id;
 }
 

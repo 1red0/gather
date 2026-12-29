@@ -38,9 +38,3 @@ export interface AddedMember {
   member: Member;
   password: string | null;
 }
-
-/** The answer when a new member's username belongs to someone: the admin has to say it is the person they mean. */
-export const EXISTING_ACCOUNT_MESSAGE = "This username already has an account";
-
-/** The answer to everything else until someone replaces their temporary password. */
-export const CHOOSE_PASSWORD_MESSAGE = "Choose your own password first";

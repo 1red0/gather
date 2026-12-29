@@ -1,3 +1,5 @@
+import { type Refusal, type RefusalCode, type RefusalValues, said } from "./domain/refusals";
+
 /**
  * An error with an HTTP status. Responses use FastAPI's `{ "detail": … }`
  * shape so API clients written for the Python version keep working.
@@ -13,10 +15,16 @@ export class HttpError extends Error {
   constructor(
     readonly status: number,
     readonly detail: string,
+    /** The same as codes, for the screens; empty when only a program can cause it. */
+    readonly refusals: readonly Refusal[] = [],
   ) {
     super(detail);
   }
 }
+
+/** The error to throw when a request is refused: the status, and why as a code of the catalogue (refusals.ts). */
+export const refuse = (status: number, code: RefusalCode, values?: RefusalValues): HttpError =>
+  new HttpError(status, said(code, values), [{ code, ...(values && { values }) }]);
 
 /** Whether the database refused a duplicate of something unique, on both SQLite and Postgres. */
 export function isUniqueViolation(error: unknown): boolean {

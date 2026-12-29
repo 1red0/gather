@@ -1,6 +1,8 @@
 /** The rules a field follows, shared by the schemas of every record. */
 import { z } from "zod";
 
+import { REFUSALS, type RefusalCode } from "../refusals";
+
 // ---------------------------------------------------------------------------
 // Shared field rules
 // ---------------------------------------------------------------------------
@@ -9,13 +11,13 @@ import { z } from "zod";
 export const phoneSchema = z
   .string()
   .trim()
-  .refine((value) => /^\+?[0-9().\s-]+$/.test(value), "Phone number contains unsupported characters")
+  .refine((value) => /^\+?[0-9().\s-]+$/.test(value), REFUSALS.phoneCharacters)
   .refine((value) => {
     const digits = value.replace(/\D/g, "").length;
     return digits >= 7 && digits <= 15;
-  }, "Phone number must contain between 7 and 15 digits");
+  }, REFUSALS.phoneDigits);
 
-export const requiredText = z.string().trim().min(1, "Must not be empty");
+export const requiredText = z.string().trim().min(1, REFUSALS.empty);
 
 export const optionalText = z
   .string()
@@ -36,7 +38,7 @@ export const optionalNotes = z
 export const optionalPhone = phoneSchema.nullish().transform((value) => value ?? null);
 
 export const optionalEmail = z
-  .email()
+  .email(REFUSALS.notAnEmail)
   .nullish()
   .transform((value) => value ?? null);
 
@@ -90,9 +92,9 @@ export function updateShape<T extends z.ZodRawShape>(shape: T) {
 // ---------------------------------------------------------------------------
 
 /** A web link people open from the app: only http(s), so it can't run script. */
-export const optionalWebLink = (error: string) =>
+export const optionalWebLink = (refusal: RefusalCode) =>
   z
-    .url({ protocol: /^https?$/, error })
+    .url({ protocol: /^https?$/, error: REFUSALS[refusal] })
     .max(2000)
     .nullish()
     .transform((value) => value ?? null);
@@ -103,6 +105,6 @@ export const optionalWebLink = (error: string) =>
 
 export const optionalTime = z
   .string()
-  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Time must look like 16:30")
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, REFUSALS.timeFormat)
   .nullish()
   .transform((value) => value ?? null);

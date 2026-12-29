@@ -9,6 +9,3 @@ export interface SignInMethods {
   /** Whether they have just shown Google it's them, to choose a first password. */
   confirmed: boolean;
 }
-
-/** What the server says to a wrong current password. */
-export const WRONG_PASSWORD = "Current password is incorrect";

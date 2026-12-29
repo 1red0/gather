@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { HttpError, isUniqueViolation } from "@/shared/errors";
+import { REFUSALS } from "@/shared/domain/refusals";
+import { isUniqueViolation, refuse } from "@/shared/errors";
 
 import type { DB } from "../db";
 import { acrossEvents } from "../db/event-scope";
@@ -9,19 +10,15 @@ export const usernameSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .regex(/^[a-z0-9._-]{3,64}$/, "Username must be 3-64 characters: letters, digits, dot, dash or underscore");
+  .regex(/^[a-z0-9._-]{3,64}$/, REFUSALS.usernameNotValid);
 
 /** Kept in lower case, so one address can't have two accounts. */
 export const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .max(254, "Email must be at most 254 characters")
-  .pipe(z.email("Enter a valid email address"));
-
-export const USERNAME_TAKEN = "This username is taken. Choose another one.";
-
-export const EMAIL_TAKEN = "There is already an account with this email. Sign in to that one instead.";
+  .max(254, REFUSALS.emailTooLong)
+  .pipe(z.email(REFUSALS.emailNotValid));
 
 /** Whether another account than this one has an email. */
 export async function emailTaken(db: DB, email: string, userId = 0): Promise<boolean> {
@@ -51,7 +48,7 @@ export async function changeUsername(db: DB, userId: number, username: string): 
     });
   } catch (error) {
     // The database decides, so two people can't get the same one at once.
-    if (isUniqueViolation(error)) throw new HttpError(409, USERNAME_TAKEN);
+    if (isUniqueViolation(error)) throw refuse(409, "usernameTaken");
     throw error;
   }
 }

@@ -7,10 +7,10 @@ import {
   type OwnWeddingLimit,
   type UsualWeddingLimit,
 } from "@/shared/domain/wedding-limit";
-import { HttpError } from "@/shared/errors";
 
 import { readSetting, saveSetting } from "@/server/app-settings";
 import { readContact } from "@/features/privacy/server/contact";
+import { refuse } from "@/shared/errors";
 
 /*
  * How many weddings an account may own, since each brings storage of its own.
@@ -47,19 +47,18 @@ async function limitReached(trx: Executor, userId: number): Promise<number | nul
 /** Refuses a new wedding to someone who owns as many as they may. */
 export async function checkMayMake(trx: Executor, userId: number): Promise<void> {
   const limit = await limitReached(trx, userId);
-  if (limit !== null) throw new HttpError(409, `Your account has reached its limit of weddings (${limit})`);
+  if (limit !== null) throw refuse(409, "weddingLimit", { limit });
 }
 
 /** Refuses to hand a wedding to someone who owns as many as they may, or the limit could be passed that way. The master account decides for itself. */
 export async function checkMayReceive(trx: Executor, userId: number): Promise<void> {
   if (currentActor().master) return;
-  if ((await limitReached(trx, userId)) !== null)
-    throw new HttpError(409, "They already own as many weddings as their account can have");
+  if ((await limitReached(trx, userId)) !== null) throw refuse(409, "theirWeddingLimit");
 }
 
 export async function getOwnLimit(db: Executor): Promise<OwnWeddingLimit> {
   const { userId, master } = currentActor();
-  if (userId === null) throw new HttpError(401, "Authentication required");
+  if (userId === null) throw refuse(401, "signInFirst");
   const { email: contact_email } = await readContact(db);
   if (master) return { limit: null, contact_email };
   const { wedding_limit } = await db
@@ -71,7 +70,7 @@ export async function getOwnLimit(db: Executor): Promise<OwnWeddingLimit> {
 }
 
 function requireMaster(): void {
-  if (!currentActor().master) throw new HttpError(403, "Only the master account can manage all accounts");
+  if (!currentActor().master) throw refuse(403, "masterOnlyAccounts");
 }
 
 export async function getUsualLimit(db: Executor): Promise<UsualWeddingLimit> {

@@ -13,7 +13,7 @@ import { createDb, migrateToLatest } from "@/server/db";
 import { paletteColors } from "@/shared/appearance/palette";
 import { getPalette, savePalette } from "@/features/event/server/appearance";
 
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, signIn } from "../support/accounts";
 
 const NO_DETAILS = { event_date: "2027-09-11", event_time: "17:00", venue_id: null };
@@ -125,7 +125,7 @@ describe("the wedding's colours in the browser", () => {
   it("go back when the save fails", async () => {
     browser(
       "gather.palette=blue",
-      { status: 500, body: { detail: "Internal server error" } },
+      { status: 500, body: refusedWith("serverError") },
       { status: 200, body: { palette: "blue" } },
     );
     await expect(pickPalette("orange")).rejects.toThrow("Internal server error");

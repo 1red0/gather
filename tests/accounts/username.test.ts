@@ -6,7 +6,7 @@ import { createUser } from "@/server/auth/new-accounts";
 import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, TEST_EVENT_ID, signIn, signInAs, addWedding } from "../support/accounts";
 
 const rename = async (username: string, headers?: Record<string, string>) =>
@@ -26,7 +26,7 @@ const authors = async () =>
       .execute()
   ).map(({ actor }) => actor);
 
-const TAKEN = { status: 409, body: { detail: "This username is taken. Choose another one." } };
+const TAKEN = { status: 409, body: refusedWith("usernameTaken") };
 
 beforeEach(signIn);
 

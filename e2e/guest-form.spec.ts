@@ -2,12 +2,9 @@
 import { expect, test } from "@playwright/test";
 import { addGuest, expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
+import { REFUSALS } from "../src/shared/domain/refusals";
 
-const tooMany = (total: number) =>
-  ro(
-    "That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first.",
-    { 1: total, 2: 10 },
-  );
+const tooMany = (total: number) => ro(REFUSALS.tooManyChildren, { total, most: 10 });
 
 test("the couple adds a guest and sets their answer", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Andreea");

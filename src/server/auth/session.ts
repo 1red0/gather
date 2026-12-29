@@ -6,7 +6,7 @@ import type { Actor } from "../actor";
 import { getDb, type DB } from "../db";
 import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
 import { receiptsOf } from "@/shared/domain/members";
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
 import { SECURE_COOKIES, SESSION_COOKIE } from "./cookie";
 import { claimMaster } from "./master";
@@ -25,8 +25,6 @@ export { SESSION_COOKIE };
 
 /** Who the history names for what the master account does in a wedding it isn't a member of. */
 const MASTER_LABEL = "Master account";
-
-export const NO_EVENT_MESSAGE = "This account isn't part of any wedding";
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -183,7 +181,7 @@ export async function readSessionToken(): Promise<string | undefined> {
 export async function requireUser(): Promise<SessionUser> {
   const token = await readSessionToken();
   const user = token ? await getSessionUser(await getDb(), token) : null;
-  if (!user) throw new HttpError(401, "Authentication required");
+  if (!user) throw refuse(401, "signInFirst");
   if (token && user.renewed) await setSessionCookie(token, user.expiresAt);
   const { id, username, email, event, master } = user;
   return {
@@ -198,7 +196,7 @@ export async function requireUser(): Promise<SessionUser> {
 
 /** Who the database and the history see for a signed-in user (see runAs()), in the wedding they have open. Throws 403 when there is none. */
 export function actorFor({ id, username, event, master }: SessionUser): Actor {
-  if (!event) throw new HttpError(403, NO_EVENT_MESSAGE);
+  if (!event) throw refuse(403, "noWedding");
   return {
     userId: id,
     name: event.visiting ? MASTER_LABEL : username,

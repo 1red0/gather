@@ -2,8 +2,8 @@ import type { Kysely } from "kysely";
 
 import { fillItemRates, loadPayments, type PaymentLookup } from "@/features/expenses/server/payments";
 import { type Database, getDb } from "@/server/db";
-import { notFound } from "@/server/http";
 import { PAID_TABLES, type PaidTable } from "@/shared/domain/enums";
+import { refuse } from "@/shared/errors";
 
 import type { SimpleResource, SimpleTable } from "./resources";
 
@@ -51,7 +51,7 @@ export async function shape(
 
 export async function findById(db: AnyDb, resource: SimpleResource, id: number) {
   const row = await db.selectFrom(tableOf(resource)).selectAll().where("id", "=", id).executeTakeFirst();
-  if (!row) throw notFound(resource.label);
+  if (!row) throw refuse(404, resource.missing);
   return row as Record<string, unknown>;
 }
 

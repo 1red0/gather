@@ -6,7 +6,7 @@ import { SIGN_UP_RULE } from "@/server/auth/throttle";
 import { getDb } from "@/server/db";
 import { proxy } from "@/proxy";
 
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { MASTER_USERNAME, TEST_EVENT_ID, signIn, signInAs } from "../support/accounts";
 
 const ANA = { username: "ana", email: "ana@example.com", password: "a password of my own" };
@@ -44,7 +44,7 @@ describe("signing up", () => {
     cookieJar.clear();
     expect(
       await signUp({ username: "ANA", email: "another@example.com", password: "somebody else's password" }),
-    ).toEqual({ status: 409, body: { detail: "This username is taken. Choose another one." } });
+    ).toEqual({ status: 409, body: refusedWith("usernameTaken") });
     expect(cookieJar.size).toBe(0);
     await signInAs(ANA.username, ANA.password);
   });
@@ -52,11 +52,11 @@ describe("signing up", () => {
   it("refuses odd usernames, short passwords and unknown fields", async () => {
     expect(await signUp({ username: "ana maria", email: "ana", password: "short" })).toEqual({
       status: 422,
-      body: { detail: "Username must be 3-64 characters: letters, digits, dot, dash or underscore" },
+      body: refusedWith("usernameNotValid"),
     });
     expect(await signUp({ ...ANA, email: "ana@", password: "short" })).toEqual({
       status: 422,
-      body: { detail: "Enter a valid email address" },
+      body: refusedWith("emailNotValid"),
     });
     expect((await signUp({ username: ANA.username, password: ANA.password })).status).toBe(422);
     expect((await signUp({ ...ANA, password: "short" })).status).toBe(422);

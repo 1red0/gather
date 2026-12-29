@@ -4,7 +4,7 @@
  */
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { call, ok } from "../support/api";
+import { call, ok, refusedWith } from "../support/api";
 import { routeNamed, type RouteName } from "../support/routes";
 import { signIn } from "../support/accounts";
 
@@ -147,6 +147,6 @@ describe("guest edits that are refused", () => {
       params: Promise.resolve({}),
     });
     expect(response.status).toBe(422);
-    expect(await response.json()).toEqual({ detail: "Request body must be valid JSON" });
+    expect(await response.json()).toEqual(refusedWith("notJson"));
   });
 });

@@ -29,7 +29,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - The UI is client components in each feature's `ui` folder, fed by the API; the pieces they share are in `src/shared/ui`. Resource screens are driven by the config in `src/features/records/model/resources/`, one file per list (read it through `resource(key)` / `choices(name)`, which translate it).
 - Styles are plain CSS, listed in order in `src/app/globals.css`: tokens, then what several screens share (`src/shared/styles/`, one file for each thing), then each feature's own beside its components (`src/features/<name>/ui/`), then what wins over them (`motion.css`, `overrides.css`). A style sheet has at most 300 lines. Of two rules that weigh the same the later file wins, so add a file to the group it belongs to, and never repeat a rule to win.
 - A PDF is drawn by functions that take the document being written first (`Pdf`, `src/shared/pdf/pdf.ts`): blocks from `src/shared/pdf/blocks.ts` and `draw.ts`, and what only one PDF has in its feature's `pdf` folder.
-- Interface text is translated (`src/shared/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/shared/i18n/ro/`, in the file of the feature that shows it (`common.ts` when several do); `tests/app/i18n.test.ts` fails on a missing one, and on one nothing shows any more. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
+- Interface text is translated (`src/shared/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/shared/i18n/ro/`, in the file of the feature that shows it (`common.ts` when several do); `tests/app/i18n.test.ts` fails on a missing one, and on one nothing shows any more. Romanian is the default. The API stays in English: a refusal carries a code, which the screens translate (see "Refusals"), and history summaries are shown through `translateSummary()` (add a pattern there for a new summary).
 - Monitoring (`src/server/monitoring.ts`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/shared/domain/route-pattern.ts` (`tests/server/monitoring.test.ts` checks it). What happens in browsers goes through `/api/monitoring` (`src/shared/monitoring/browser-reports.ts`); store nothing in the visitor's browser for it.
 
 ## Code style
@@ -49,9 +49,16 @@ There is one way to do each, and ESLint refuses the others.
 - **Load** with `useLoaded(address or function)`: it gives `data`, `error` and `reload`. While `data` is null show `<Loading error={error} onRetry={reload} />`, which is the grey shapes or why it failed with "Try again". Something the page works without goes through `useErrorToast(error)`. A function given to it stays the same between renders.
 - **Do** what a form or dialog does with `useAction()` (`busy`, `error` for `<ErrorMessage>`, `run(work, otherwise)`), and what a button on a page does with `useToastAction()`, which says the failure in a toast. A dialog with one form uses `useSaving()`. No `try`/`catch` around an API call just to show its error.
 - **Undo** with `useUndoChange(reload)` for a change in the history (`change_id`, or `findChangeEntry()`), or `useUndoToast()` when putting it back takes something else.
-- **Say why** something failed with `errorText(error, otherwise)`; tell one refusal from the others with `failedWith(error, message)`.
+- **Say why** something failed with `errorText(error, otherwise)`; tell one refusal from the others with `failedWith(error, code)`.
 - **Leave** for a page that starts afresh (another session or wedding) with `await leaveFor(path)`; the button stays busy until the browser has gone.
 - **A PDF** is a `<PdfButton make={…}>`.
+
+## Refusals
+
+- What the app refuses is in one catalogue, `src/shared/domain/refusals.ts`: a code, and its English text with `{names}` for the values. The server throws `refuse(status, "code", { values })`, a schema says `REFUSALS.code` or `said("code", { values })`, and the answer holds both the text (`detail`) and the code (`refusals`).
+- A new reason gets a code there and its Romanian text in `src/shared/i18n/ro/`. Never write a sentence into `new HttpError(…)` when a screen can cause it: `tests/app/server-messages.test.ts` fails on it.
+- Screens show it with `errorText(error)`, or `refusalText({ code, values })` when they find the problem themselves. Never compare sentences: use `failedWith(error, "code")`.
+- A code is part of the API: don't rename one.
 
 ## API comments
 

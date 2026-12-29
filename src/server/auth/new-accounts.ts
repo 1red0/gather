@@ -1,8 +1,8 @@
 import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
-import { HttpError } from "@/shared/errors";
+import { HttpError, refuse } from "@/shared/errors";
 
 import type { DB } from "../db";
-import { EMAIL_TAKEN, emailSchema, emailTaken, USERNAME_TAKEN, usernameSchema } from "./identity-fields";
+import { emailSchema, emailTaken, usernameSchema } from "./identity-fields";
 import { oldestEvent, parseRole } from "./memberships";
 import { hashPassword } from "./password";
 import { passwordSchema } from "./schemas";
@@ -112,6 +112,6 @@ export async function insertSignedUp(
     .onConflict((conflict) => conflict.doNothing())
     .returning("id")
     .executeTakeFirst();
-  if (!created) throw new HttpError(409, (await emailTaken(db, account.email)) ? EMAIL_TAKEN : USERNAME_TAKEN);
+  if (!created) throw refuse(409, (await emailTaken(db, account.email)) ? "emailHasAccount" : "usernameTaken");
   return { id: created.id, username: account.username };
 }

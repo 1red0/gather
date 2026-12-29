@@ -16,8 +16,6 @@ import { GoogleResult, googleProblem } from "./GoogleSignIn";
 import { SignInCard } from "./SignInCard";
 import { useAction } from "@/shared/hooks/useAction";
 
-const EXPIRED = "Your Google sign-in has expired. Continue with Google once more.";
-
 export function LoginForm({ google }: { google: boolean }) {
   const next = useNext();
   /** What came of signing in with Google, or "link": they just did, and this password says whose account it opens. */
@@ -55,7 +53,7 @@ export function LoginForm({ google }: { google: boolean }) {
         redirectOn401: false,
       }).catch((refused: unknown) => {
         // Nothing left to link: back to the usual form, which has the Google button.
-        if (failedWith(refused, EXPIRED)) setGoogleResult(null);
+        if (failedWith(refused, "googleExpired")) setGoogleResult(null);
         (form.elements.namedItem("password") as HTMLInputElement).value = "";
         throw refused;
       });

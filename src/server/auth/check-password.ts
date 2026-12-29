@@ -1,6 +1,6 @@
 import type { Selectable } from "kysely";
 
-import { HttpError } from "@/shared/errors";
+import { type HttpError, refuse } from "@/shared/errors";
 
 import type { DB } from "../db";
 import type { UsersTable } from "../db/tables/accounts";
@@ -12,19 +12,15 @@ export const MAX_FAILED_LOGINS = 5;
 
 export const LOCKOUT_MS = 15 * 60 * 1000;
 
-export const BLOCKED_MESSAGE = "This account is blocked. Ask whoever runs the app.";
-
 /** Throws 403 for an account the master account blocked. Only for someone who has shown that it is theirs. */
 export function refuseBlocked(user: { blocked_at?: number | string | null }): void {
-  if (user.blocked_at != null) throw new HttpError(403, BLOCKED_MESSAGE);
+  if (user.blocked_at != null) throw refuse(403, "accountBlocked");
 }
 
 /** Kept in place of a hash for an account that only signs in with Google: no password matches it. */
 export const NO_PASSWORD = "none";
 
 export const hasPassword = (user: { password_hash: string }): boolean => user.password_hash !== NO_PASSWORD;
-
-const INVALID = "Incorrect username or password";
 
 /**
  * Checks a known user's password. After MAX_FAILED_LOGINS wrong ones in a
@@ -40,7 +36,7 @@ export async function checkPassword(
   const now = Date.now();
   if (user.locked_until != null && Number(user.locked_until) > now) {
     const minutes = Math.ceil((Number(user.locked_until) - now) / 60_000);
-    throw new HttpError(429, `Too many failed attempts. Try again in ${minutes} minute${minutes === 1 ? "" : "s"}.`);
+    throw minutes === 1 ? refuse(429, "tooManyTriesOneMinute") : refuse(429, "tooManyTries", { minutes });
   }
   // Without a password it takes as long as a wrong one, so it can't be told apart.
   if (await verifyPassword(password, hasPassword(user) ? user.password_hash : await getDummyHash())) return;
@@ -68,14 +64,14 @@ export async function authenticate(db: DB, username: string, password: string): 
 
   if (!user) {
     await verifyPassword(password, await getDummyHash());
-    throw new HttpError(401, INVALID);
+    throw refuse(401, "wrongSignIn");
   }
 
-  await checkPassword(db, user, password, new HttpError(401, INVALID));
+  await checkPassword(db, user, password, refuse(401, "wrongSignIn"));
   // Both only said to someone who knows the password.
   refuseBlocked(user);
   if (user.temp_password_expires_at != null && Number(user.temp_password_expires_at) <= Date.now()) {
-    throw new HttpError(403, "This temporary password has expired. Ask for a new one.");
+    throw refuse(403, "temporaryPasswordExpired");
   }
 
   await db
@@ -92,11 +88,9 @@ export async function authenticate(db: DB, username: string, password: string): 
   return { id: user.id, username: user.username, ...mustChange(user) };
 }
 
-export const WRONG_CURRENT_PASSWORD = "Current password is incorrect";
-
 /** Asks a signed-in user for their password again, before something that would let another person in. */
 export async function confirmPassword(db: DB, userId: number, password: string): Promise<void> {
   const user = await db.selectFrom("users").selectAll().where("id", "=", userId).executeTakeFirstOrThrow();
   // Not a 401: the session is fine, and a 401 would send the browser to the login page.
-  await checkPassword(db, user, password, new HttpError(422, WRONG_CURRENT_PASSWORD));
+  await checkPassword(db, user, password, refuse(422, "wrongPassword"));
 }

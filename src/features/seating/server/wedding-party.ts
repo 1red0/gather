@@ -1,5 +1,5 @@
+import { refuse } from "@/shared/errors";
 import type { TableRow } from "@/server/db/tables/seating";
-import { HttpError } from "@/server/http";
 
 import { countSeated, type Executor } from "./table-summary";
 
@@ -30,7 +30,7 @@ export async function seatWeddingParty(
   if (guestIds.length === 0) return;
   const needed = seats + (await countSeated(db, table.id));
   if (needed > table.capacity) {
-    throw new HttpError(409, `The wedding party table needs at least ${needed} seats for the couple and godparents`);
+    throw refuse(409, "weddingPartySeats", { seats: needed });
   }
   await db.updateTable("guests").set({ table_id: table.id }).where("id", "in", guestIds).execute();
 }

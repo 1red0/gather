@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { said } from "../refusals";
 import { DEFAULT_TABLE_CAPACITY, MAX_TABLE_NUMBER, MAX_TABLE_SEATS, MIN_TABLE_SEATS, TABLE_TYPES } from "../enums";
 import { optionalNotes, optionalText } from "./fields";
 
@@ -10,14 +11,14 @@ import { optionalNotes, optionalText } from "./fields";
 const tableSeats = z
   .number()
   .int()
-  .min(MIN_TABLE_SEATS, `A table has ${MIN_TABLE_SEATS} to ${MAX_TABLE_SEATS} seats`)
-  .max(MAX_TABLE_SEATS, `A table has ${MIN_TABLE_SEATS} to ${MAX_TABLE_SEATS} seats`);
+  .min(MIN_TABLE_SEATS, said("seatsRange", { least: MIN_TABLE_SEATS, most: MAX_TABLE_SEATS }))
+  .max(MAX_TABLE_SEATS, said("seatsRange", { least: MIN_TABLE_SEATS, most: MAX_TABLE_SEATS }));
 
 const tableNumber = z
   .number()
   .int()
-  .min(1, `A table number is from 1 to ${MAX_TABLE_NUMBER}`)
-  .max(MAX_TABLE_NUMBER, `A table number is from 1 to ${MAX_TABLE_NUMBER}`);
+  .min(1, said("tableNumberRange", { most: MAX_TABLE_NUMBER }))
+  .max(MAX_TABLE_NUMBER, said("tableNumberRange", { most: MAX_TABLE_NUMBER }));
 
 export const tableCreateSchema = z
   .strictObject({

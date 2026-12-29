@@ -7,7 +7,6 @@ import { failedWith } from "@/shared/client/error-text";
 import { useMarkedForm } from "@/shared/hooks/useMarkedForm";
 
 import { PASSWORD_FIELDS, passwordProblem, type PasswordField, type TypedPasswords } from "../model/new-password";
-import { WRONG_PASSWORD } from "../model/sign-in-methods";
 
 function typedIn(form: HTMLFormElement): TypedPasswords {
   const values = new FormData(form);
@@ -35,7 +34,7 @@ export function usePasswordForm(hasPassword: boolean, onSaved: () => void) {
         method: "PUT",
         body: { ...(hasPassword && { current_password }), new_password },
       }).catch((refused: unknown) => {
-        if (failedWith(refused, WRONG_PASSWORD)) mark("current_password");
+        if (failedWith(refused, "wrongPassword")) mark("current_password");
         throw refused;
       });
       target.reset();

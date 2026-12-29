@@ -4,7 +4,7 @@ import { audited } from "@/server/audit/record";
 import type { Database, DB } from "@/server/db";
 import type { RoomFeatureRow, TableRow } from "@/server/db/tables/seating";
 import type { RoomFeatureCreate, RoomFeatureUpdate, RoomSize, TablePlacement } from "@/shared/domain/schemas/room";
-import { HttpError, notFound } from "@/server/http";
+import { refuse } from "@/shared/errors";
 
 import { summarizeTables, tableLabel, type TableSummary } from "./table-summary";
 
@@ -124,7 +124,7 @@ export async function placeTables(db: DB, input: TablePlacement): Promise<WithCh
     const existing = await trx.selectFrom("tables").selectAll().where("id", "in", asked).execute();
     const byId = new Map(existing.map((table) => [table.id, table]));
     const items = input.tables.filter((item) => byId.has(item.id));
-    if (items.length === 0) throw notFound("Table");
+    if (items.length === 0) throw refuse(404, "tableNotFound");
 
     const ids = items.map((item) => item.id);
     const first = byId.get(ids[0]) as TableRow;
@@ -184,7 +184,7 @@ const featureLabel = (feature: { kind: string; label: string | null }) =>
 
 async function getFeature(db: Executor, id: number): Promise<RoomFeatureRow> {
   const row = await db.selectFrom("room_features").selectAll().where("id", "=", id).executeTakeFirst();
-  if (!row) throw notFound("Room item");
+  if (!row) throw refuse(404, "roomItemNotFound");
   return toFeature(row);
 }
 
@@ -197,7 +197,7 @@ export async function addRoomFeature(
       .selectFrom("room_features")
       .select((eb) => eb.fn.countAll().as("n"))
       .executeTakeFirstOrThrow();
-    if (Number(count.n) >= 200) throw new HttpError(409, "The room plan holds at most 200 items");
+    if (Number(count.n) >= 200) throw refuse(409, "roomFull");
     return audited(
       trx,
       { action: "create", entity: "room_features", refs: [], onRecorded: change.record },

@@ -12,10 +12,10 @@ import {
 import { audited } from "@/server/audit/record";
 import type { RowRef } from "@/server/audit/snapshots";
 import type { Database } from "@/server/db";
-import { HttpError } from "@/server/http";
 import type { PaidTable } from "@/shared/domain/enums";
-import { addsUnpricedPayment, PRICE_NEEDED } from "@/shared/domain/price";
+import { addsUnpricedPayment } from "@/shared/domain/price";
 import type { PaymentInput } from "@/shared/domain/schemas/payments";
+import { refuse } from "@/shared/errors";
 
 import { anyDb, type AnyDb, findById, paidTable, shape, tableOf, typed } from "./resource-rows";
 import type { SimpleResource } from "./resources";
@@ -29,7 +29,7 @@ async function paidRefs(db: Kysely<Database>, table: PaidTable, id: number): Pro
 
 /** Refuses new payments for an item that has no price. */
 function checkPriced(table: PaidTable | null, item: Values, payments: PaymentInput[]): void {
-  if (table && addsUnpricedPayment(table, item, payments)) throw new HttpError(422, PRICE_NEEDED);
+  if (table && addsUnpricedPayment(table, item, payments)) throw refuse(422, "priceNeeded");
 }
 
 /** Splits a request body into the row's own columns, its payments (undefined: left as they are) and the days of its rates. */

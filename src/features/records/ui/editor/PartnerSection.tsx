@@ -3,9 +3,10 @@ import type { ReactNode } from "react";
 import { GuestCombobox } from "@/features/guests/ui/GuestCombobox";
 import { isCouple, pairingCandidates } from "@/features/guests/model/pairs";
 import { childrenOf } from "@/features/seating/model/seating";
-import { MAX_CHILDREN, tooManyChildren } from "@/shared/domain/enums";
+import { MAX_CHILDREN } from "@/shared/domain/enums";
 import type { Guest } from "@/shared/domain/records";
-import { t, tServer } from "@/shared/i18n";
+import { refusalText } from "@/shared/client/error-text";
+import { t } from "@/shared/i18n";
 import { useViewOnly } from "@/shared/ui/ViewOnly";
 
 import type { RecordForm } from "../../hooks/useRecordForm";
@@ -133,7 +134,7 @@ function ExistingPartner({ guest, subject, form, facts, change }: RecordForm & {
       onChange={(partnerGuestId) => change({ partnerGuestId })}
       hint={
         facts.picked && children > MAX_CHILDREN
-          ? tServer(tooManyChildren(children))
+          ? refusalText({ code: "tooManyChildren", values: { total: children, most: MAX_CHILDREN } })
           : t("Only guests who are not paired yet are listed.")
       }
     />

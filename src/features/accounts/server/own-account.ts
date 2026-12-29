@@ -6,9 +6,9 @@ import { confirmPassword } from "@/server/auth/check-password";
 import type { DB } from "@/server/db";
 import type { Database } from "@/server/db/types";
 import type { OwnAccount } from "@/shared/domain/own-account";
-import { HttpError } from "@/shared/errors";
 
 import { eraseWeddings, hasOtherAdmin } from "@/features/weddings/server/weddings";
+import { refuse } from "@/shared/errors";
 
 /*
  * Deleting one's own account, for good. Weddings that are the person's go with
@@ -64,7 +64,7 @@ export async function deleteOwnAccount(
 ): Promise<void> {
   const userId = currentActor().userId!;
   if ((await signInMethods(db, userId)).has_password) await confirmPassword(db, userId, password ?? "");
-  else if (!confirmed) throw new HttpError(409, "Confirm with Google that it's you first");
+  else if (!confirmed) throw refuse(409, "confirmWithGoogle");
 
   await db.transaction().execute(async (trx) => {
     const weddings = await weddingsToSettle(trx, userId);
@@ -72,11 +72,11 @@ export async function deleteOwnAccount(
     // What they agreed to is what happens, also when someone joined or left a wedding meanwhile.
     const agreed = weddings.filter(({ id }) => chosen.has(id));
     if (agreed.length !== chosen.size || weddings.some(({ id, can_stay }) => !can_stay && !chosen.has(id))) {
-      throw new HttpError(409, "Your weddings have changed meanwhile. Close this and try again.");
+      throw refuse(409, "weddingsChanged");
     }
     // Not by currentActor(): it may have become the master account since. Without one, the next person to sign in would be.
     const gone = await trx.deleteFrom("users").where("id", "=", userId).where("master", "=", 0).executeTakeFirst();
-    if (!Number(gone.numDeletedRows)) throw new HttpError(409, "The master account can't be deleted");
+    if (!Number(gone.numDeletedRows)) throw refuse(409, "masterNotDeleted");
     await eraseWeddings(trx, [...chosen]);
   });
 }

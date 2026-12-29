@@ -3,7 +3,7 @@ import type { Kysely } from "kysely";
 import { currentActor } from "@/server/actor";
 import type { Database } from "@/server/db/types";
 import type { ContactInput } from "@/shared/domain/schemas/accounts";
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
 /*
  * Who runs the app and where to write to them: shown in the privacy notice,
@@ -31,7 +31,7 @@ export async function readContact(db: Executor): Promise<Contact> {
 }
 
 function requireMaster(): void {
-  if (!currentActor().master) throw new HttpError(403, "Only the master account can change the contact");
+  if (!currentActor().master) throw refuse(403, "masterOnlyContact");
 }
 
 /** The contact as the master account edits it. */

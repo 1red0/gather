@@ -3,7 +3,7 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypt
 import { cookies } from "next/headers";
 import { z } from "zod";
 
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
 import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SECURE_COOKIES } from "./cookie";
 
@@ -30,8 +30,6 @@ export const TRIP_MS = 10 * 60 * 1000;
 export const NEW_ACCOUNT_MS = 30 * 60 * 1000;
 export const CONFIRMED_MS = 10 * 60 * 1000;
 
-export const GOOGLE_EXPIRED = "Your Google sign-in has expired. Continue with Google once more.";
-
 /** The app's client at Google; null while it isn't set up, and then nothing about Google shows. */
 function googleClient(): { id: string; secret: string } | null {
   const id = process.env.GOOGLE_CLIENT_ID?.trim();
@@ -43,7 +41,7 @@ export const googleEnabled = (): boolean => googleClient() !== null;
 
 function requireClient() {
   const client = googleClient();
-  if (!client) throw new HttpError(404, "Signing in with Google isn't set up on this server");
+  if (!client) throw refuse(404, "googleOff");
   return client;
 }
 
@@ -125,7 +123,7 @@ export const clearNewGoogleAccount = () => clear(GOOGLE_NEW_COOKIE);
 export async function newGoogleAccount(): Promise<z.output<typeof newAccountSchema>> {
   requireClient();
   const account = unseal(GOOGLE_NEW_COOKIE, (await cookies()).get(GOOGLE_NEW_COOKIE)?.value, newAccountSchema);
-  if (!account) throw new HttpError(410, GOOGLE_EXPIRED);
+  if (!account) throw refuse(410, "googleExpired");
   return account;
 }
 

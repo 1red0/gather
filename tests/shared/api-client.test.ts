@@ -1,5 +1,6 @@
 /** The browser's calls to the API. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { errorText } from "@/shared/client/error-text";
 import { api, listAll } from "@/shared/client/api";
 import { setCurrentLang } from "@/shared/i18n";
 
@@ -52,10 +53,9 @@ describe("API client", () => {
   it("throws the server's message", async () => {
     respond(422, { detail: "Selected table does not exist" });
     await expect(api("/x")).rejects.toThrow("Selected table does not exist");
-    respond(422, { detail: [{ msg: "name: Required" }, {}, { msg: "menu_type: Invalid" }] });
-    await expect(api("/x")).rejects.toThrow("name: Required; menu_type: Invalid");
     respond(500, "<html>Bad gateway</html>", false);
-    await expect(api("/x")).rejects.toThrow("The request could not be completed.");
+    const failure = await api("/x").catch((error: unknown) => error);
+    expect(errorText(failure)).toBe("Cererea nu a putut fi finalizată.");
   });
 
   it("sends a signed-out user to the login page and back", async () => {

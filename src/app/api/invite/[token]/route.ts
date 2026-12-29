@@ -1,10 +1,9 @@
+import { refuse } from "@/shared/errors";
 import { INVITE_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
 import { getSessionUser, readSessionToken } from "@/server/auth/session";
 import { getDb, type DB } from "@/server/db";
-import { HttpError, respond, type RouteParams } from "@/server/http";
+import { respond, type RouteParams } from "@/server/http";
 import { acceptInvite, getInvitation } from "@/features/weddings/server/invites";
-
-const NOT_FOUND = "This invitation was already used, was cancelled or has expired. Ask for a new link.";
 
 /** Links that don't work count against the caller's network address. */
 async function guarded<T>(request: Request, work: (db: DB) => Promise<T | null>): Promise<T> {
@@ -14,7 +13,7 @@ async function guarded<T>(request: Request, work: (db: DB) => Promise<T | null>)
   const result = await work(db);
   if (result === null) {
     await noteFailure(db, INVITE_RULE, address);
-    throw new HttpError(404, NOT_FOUND);
+    throw refuse(404, "invitationNotValid");
   }
   return result;
 }

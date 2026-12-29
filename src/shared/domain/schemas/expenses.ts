@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { REFUSALS } from "../refusals";
 import {
   ATTIRE_CATEGORIES,
   ATTIRE_TYPES,
@@ -106,13 +107,11 @@ const otherExpenseShape = {
   category: z.enum(OTHER_EXPENSE_CATEGORIES),
   description: optionalText,
   /** A page about it, such as the shop's. */
-  link: optionalWebLink("The link must start with http:// or https://"),
+  link: optionalWebLink("webLink"),
   price: optionalMoney,
   notes: optionalNotes,
   ...paymentShape,
 };
-
-export const EXPENSE_DETAILS_NEEDED = 'Fill in the details of an expense in the "Other" category';
 
 /** "Other" doesn't say what the money is for, so its details can't be empty. */
 export const lacksExpenseDetails = (expense: { category?: unknown; name?: unknown }) =>
@@ -120,7 +119,7 @@ export const lacksExpenseDetails = (expense: { category?: unknown; name?: unknow
 
 export const otherExpenseCreateSchema = z
   .strictObject({ ...otherExpenseShape, category: otherExpenseShape.category.default("other") })
-  .refine((expense) => !lacksExpenseDetails(expense), { path: ["name"], error: EXPENSE_DETAILS_NEEDED });
+  .refine((expense) => !lacksExpenseDetails(expense), { path: ["name"], error: REFUSALS.detailsNeeded });
 
 /** The service checks the details of "other": they may be stored already. */
 export const otherExpenseUpdateSchema = z.strictObject(updateShape(otherExpenseShape));

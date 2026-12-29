@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import { HttpError } from "@/shared/errors";
+import { refuse } from "@/shared/errors";
 
 /*
  * Where receipt files are kept: a private Vercel Blob store when the app is
@@ -156,7 +156,7 @@ export const hasFileStore = (env: NodeJS.ProcessEnv = process.env): boolean => h
  */
 export function getFileStore(env: NodeJS.ProcessEnv = process.env): FileStore {
   if (hasBlobStore(env)) return blobStore;
-  if (!hasFileStore(env)) throw new HttpError(503, "File storage is not connected");
+  if (!hasFileStore(env)) throw refuse(503, "storageOff");
   return folderStore(env.ATTACHMENTS_DIR?.trim() || DEFAULT_FOLDER);
 }
 

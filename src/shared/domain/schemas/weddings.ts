@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { REFUSALS } from "../refusals";
 import { RECEIPT_ACCESS, USER_ROLES } from "../enums";
 import { MAX_STORAGE_MB } from "../storage";
 import { optionalDate, requiredText } from "./fields";
@@ -7,7 +8,7 @@ import { optionalDate, requiredText } from "./fields";
 /** What an account may do (Members page). */
 export const memberUpdateSchema = z
   .strictObject({ role: z.enum(USER_ROLES).optional(), receipts: z.enum(RECEIPT_ACCESS).optional() })
-  .refine((change) => change.role !== undefined || change.receipts !== undefined, "Nothing to change");
+  .refine((change) => change.role !== undefined || change.receipts !== undefined, REFUSALS.nothingToChange);
 
 /** Someone new, whose first password the server makes, or someone who has an account. */
 export const memberCreateSchema = z.strictObject({

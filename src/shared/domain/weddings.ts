@@ -29,9 +29,6 @@ export interface OpenedWedding {
   material: Material;
 }
 
-/** The answer when a page still shows the wedding that was open before (see WEDDING_HEADER). */
-export const OTHER_WEDDING_MESSAGE = "Another wedding was opened in this browser. Reload the page to continue";
-
 /**
  * Which wedding the page that asks is showing. All the tabs of a browser share
  * one session, so without it a tab left open on one wedding would add its

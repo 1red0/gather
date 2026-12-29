@@ -1,5 +1,5 @@
+import { refuse } from "@/shared/errors";
 import type { DB } from "../db";
-import { HttpError } from "@/shared/errors";
 
 import type { GoogleAccount } from "./google";
 import { NO_PASSWORD, hasPassword, refuseBlocked } from "./check-password";
@@ -51,8 +51,7 @@ async function linkWithin(db: DB, userId: number, { subject, email }: GoogleAcco
     .returning("id")
     .executeTakeFirst();
   if (created) {
-    if (await emailTaken(db, email, userId))
-      throw new HttpError(409, "Another Gather account already has this Google account's email");
+    if (await emailTaken(db, email, userId)) throw refuse(409, "googleEmailTaken");
     await db.updateTable("users").set({ email }).where("id", "=", userId).execute();
     return;
   }
@@ -63,12 +62,7 @@ async function linkWithin(db: DB, userId: number, { subject, email }: GoogleAcco
     .where("subject", "=", subject)
     .executeTakeFirst();
   if (owner?.user_id === userId) return;
-  throw new HttpError(
-    409,
-    owner
-      ? "This Google account is already linked to another Gather account"
-      : "Your account already has another Google account linked. Unlink that one in Settings first.",
-  );
+  throw refuse(409, owner ? "googleLinkedElsewhere" : "otherGoogleLinked");
 }
 
 /** What Settings shows: the email, whether it is that of a linked Google account, and whether there is a password. */
@@ -105,17 +99,14 @@ export async function isLinkedTo(db: DB, userId: number, { subject }: GoogleAcco
 
 /** Changes the email of an account; with Google linked it is the Google account's. */
 export async function setEmail(db: DB, userId: number, email: string | null): Promise<void> {
-  if ((await signInMethods(db, userId)).linked)
-    throw new HttpError(409, "The email is that of the linked Google account");
-  if (email !== null && (await emailTaken(db, email, userId)))
-    throw new HttpError(409, "Another account already has this email");
+  if ((await signInMethods(db, userId)).linked) throw refuse(409, "emailOfGoogle");
+  if (email !== null && (await emailTaken(db, email, userId))) throw refuse(409, "emailTaken");
   await db.updateTable("users").set({ email }).where("id", "=", userId).execute();
 }
 
 /** Stops the linked Google account from signing in; only for someone who can still sign in with a password. */
 export async function unlinkGoogle(db: DB, userId: number): Promise<void> {
-  if (!(await signInMethods(db, userId)).has_password)
-    throw new HttpError(409, "Choose a password first, so you can still sign in");
+  if (!(await signInMethods(db, userId)).has_password) throw refuse(409, "passwordBeforeUnlinking");
   await db.deleteFrom("user_identities").where("provider", "=", provider).where("user_id", "=", userId).execute();
 }
 

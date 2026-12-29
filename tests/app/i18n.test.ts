@@ -7,8 +7,7 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
-import { tooManyChildren } from "@/shared/domain/enums";
-import { setCurrentLang, t, tn, tServer } from "@/shared/i18n";
+import { setCurrentLang, t, tn } from "@/shared/i18n";
 import { ro, RO_FILES } from "@/shared/i18n/ro";
 import { history } from "@/shared/i18n/ro/history";
 import { translateSummary } from "@/features/history/model/history-text";
@@ -72,8 +71,8 @@ describe("translations", () => {
       .filter((file) => !file.includes(path.join("i18n", "ro")))
       .map((file) => fs.readFileSync(file, "utf8"))
       .join("\n");
-    // Put together in the code: "Venue not found", zod's own message, and a database column's name in the history.
-    const composed = (key: string) => key.endsWith(" not found") || key === "Invalid email address" || key in history;
+    // Put together in the code: a database column's name in the history.
+    const composed = (key: string) => key in history;
     const shown = (key: string) => [JSON.stringify(key), `'${key}'`, `\`${key}\``].some((text) => code.includes(text));
     expect(Object.keys(ro).filter((key) => !composed(key) && !shown(key))).toEqual([]);
     const keys = Object.values(RO_FILES).flatMap(Object.keys);
@@ -104,14 +103,8 @@ describe("translations", () => {
     expect(t("Not in the dictionary")).toBe("Not in the dictionary");
   });
 
-  it("translates messages from the API and history summaries", () => {
+  it("translates history summaries", () => {
     setCurrentLang("ro");
-    expect(tServer("Selected table does not exist")).toBe("Masa aleasă nu există");
-    expect(tServer("Too many failed attempts. Try again in 12 minutes.")).toBe(
-      "Prea multe încercări greșite. Încearcă din nou peste 12 minute.",
-    );
-    expect(tServer(tooManyChildren(20))).toMatch(/^Numărul de copii ar ajunge la 20, .* cel mult 10\./);
-    expect(tServer("Something unexpected")).toBe("Something unexpected");
     expect(translateSummary("Seated Ana and Mihai at table 4")).toBe("Ana și Mihai așezați la masa 4");
     expect(translateSummary('Undid: Edited venue "Hall"')).toBe("Revocat: Modificat: locația „Hall”");
     expect(translateSummary("Deleted table 2 (Family); 3 guests unseated")).toBe(

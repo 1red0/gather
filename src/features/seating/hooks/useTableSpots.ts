@@ -1,10 +1,9 @@
 "use client";
 
 import { api } from "@/shared/client/api";
-import { failedWith } from "@/shared/client/error-text";
+import { failedWith, refusalText } from "@/shared/client/error-text";
 import type { SeatingTable } from "@/shared/domain/records";
 import { useUndoChange } from "@/shared/hooks/useUndo";
-import { tServer } from "@/shared/i18n";
 import { useToast } from "@/shared/ui/Toast";
 
 import { withTableChange, type TableChange } from "../model/room/items";
@@ -13,7 +12,6 @@ import type { LoadedSeating } from "./useSeating";
 import type { RoomLayout } from "./useRoomLayout";
 
 /** The server's answer when the table was deleted meanwhile. */
-const TABLE_GONE = "Table not found";
 
 export type ChangeRoom = (change: (data: RoomPlanData) => RoomPlanData) => void;
 
@@ -59,14 +57,14 @@ export function useTableSpots(
       body: { tables: body, ...(room && { room }) },
     }).catch((failure: unknown) => {
       show(before);
-      if (failedWith(failure, TABLE_GONE)) reload();
+      if (failedWith(failure, "tableNotFound")) reload();
       throw failure;
     });
     show(result.tables);
     if (room) changeRoom((data) => ({ ...data, ...room, saved: true }));
     const isSaved = ({ id }: TableChange) => result.tables.some((table) => table.id === id);
     if (changes.some(isSaved)) sayUndo(message, result.change_id);
-    else showToast(tServer(TABLE_GONE), true);
+    else showToast(refusalText({ code: "tableNotFound" }), true);
     if (!body.every(isSaved)) reload();
   };
 }

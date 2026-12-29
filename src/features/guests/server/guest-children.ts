@@ -1,5 +1,6 @@
+import { refuse } from "@/shared/errors";
 import { HttpError } from "@/server/http";
-import { childMenusFor, MAX_CHILDREN, tooManyChildren, type ChildMenu } from "@/shared/domain/enums";
+import { childMenusFor, MAX_CHILDREN, type ChildMenu } from "@/shared/domain/enums";
 
 const CHILDREN_MISMATCH = "Give one menu for each child";
 
@@ -20,5 +21,5 @@ export function changedChildMenus(
 
 /** Refuses more children than a guest and their plus-one may bring together; none is ever dropped to make them fit. */
 export function ensureChildrenFit(total: number): void {
-  if (total > MAX_CHILDREN) throw new HttpError(422, tooManyChildren(total));
+  if (total > MAX_CHILDREN) throw refuse(422, "tooManyChildren", { total, most: MAX_CHILDREN });
 }

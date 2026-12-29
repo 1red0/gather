@@ -9,7 +9,7 @@ import { setPassword } from "@/server/auth/change-password";
 import { getDb } from "@/server/db";
 import { config as proxyConfig, proxy } from "@/proxy";
 
-import { call, cookieJar } from "../support/api";
+import { call, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, TEST_EVENT_ID, signIn } from "../support/accounts";
 
 describe("password hashing", () => {
@@ -86,7 +86,7 @@ describe("login", () => {
     await createUser(await getDb(), TEST_USER.username, TEST_USER.password);
     const wrongPassword = await call("login", "POST", { body: { ...TEST_USER, password: "nope nope nope" } });
     const unknownUser = await call("login", "POST", { body: { username: "nobody", password: "nope nope nope" } });
-    expect(wrongPassword).toEqual({ status: 401, body: { detail: "Incorrect username or password" } });
+    expect(wrongPassword).toEqual({ status: 401, body: refusedWith("wrongSignIn") });
     expect(unknownUser).toEqual(wrongPassword);
     expect(cookieJar.size).toBe(0);
   });
@@ -146,7 +146,7 @@ describe("changing your own password", () => {
     expect((await change(TEST_USER.password, "short")).status).toBe(422);
     expect(await change(TEST_USER.password, TEST_USER.password)).toEqual({
       status: 422,
-      body: { detail: "The new password must be different from the current one" },
+      body: refusedWith("samePassword"),
     });
     expect((await call("login", "POST", { body: TEST_USER })).status).toBe(200);
   });
@@ -156,7 +156,7 @@ describe("changing your own password", () => {
     for (let attempt = 0; attempt < MAX_FAILED_LOGINS; attempt++) {
       expect(await change("wrong password", NEW_PASSWORD)).toEqual({
         status: 422,
-        body: { detail: "Current password is incorrect" },
+        body: refusedWith("wrongPassword"),
       });
     }
     expect((await change(TEST_USER.password, NEW_PASSWORD)).status).toBe(429);

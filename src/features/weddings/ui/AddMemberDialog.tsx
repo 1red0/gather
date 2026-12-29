@@ -4,7 +4,7 @@ import { type SubmitEvent, useState } from "react";
 
 import { api } from "@/shared/client/api";
 import { failedWith } from "@/shared/client/error-text";
-import { type AddedMember, EXISTING_ACCOUNT_MESSAGE, type Member, receiptsOf } from "@/shared/domain/members";
+import { type AddedMember, type Member, receiptsOf } from "@/shared/domain/members";
 import { useAction } from "@/shared/hooks/useAction";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
@@ -34,7 +34,7 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
           }),
         );
       } catch (refused) {
-        if (!failedWith(refused, EXISTING_ACCOUNT_MESSAGE)) throw refused;
+        if (!failedWith(refused, "usernameHasAccount")) throw refused;
         setExisting(true);
       }
     });

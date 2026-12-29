@@ -1,14 +1,13 @@
+import { refuse } from "@/shared/errors";
 import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import { getTable, tableExists } from "@/features/seating/server/table-summary";
 import type { DB } from "@/server/db";
-import { HttpError } from "@/server/http";
 import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp } from "@/shared/domain/enums";
 import type { GuestUpdate } from "@/shared/domain/schemas/guests";
 
 import { changedChildMenus, ensureChildrenFit } from "./guest-children";
 import { recordGuestChange, snapshotPair } from "./guest-history";
 import type { Guest } from "./guest-model";
-import { COUPLE_GIFT, PLUS_ONE_GIFT } from "./guest-pair";
 import {
   ensureUniqueCoupleType,
   findLinkedGuest,
@@ -33,17 +32,15 @@ const NEVER_NULL = ["name", "guest_type", "guest_side", "menu_type"] as const;
 /** Only the bride and groom have no side; they stay a pair, and stay who they are. */
 async function checkRole(trx: Executor, { guest, linked, target }: Change): Promise<void> {
   const { guest_type: type, guest_side: side } = target;
-  if (isCoupleType(guest.guest_type) && type !== guest.guest_type)
-    throw new HttpError(409, "The bride and groom roles cannot be changed after pairing");
+  if (isCoupleType(guest.guest_type) && type !== guest.guest_type) throw refuse(409, "coupleRolesStay");
   if (!isCoupleType(type)) {
-    if (side === "none") throw new HttpError(422, "No side is reserved for bride and groom guests");
+    if (side === "none") throw refuse(422, "noSideForCouple");
     return;
   }
-  if (side !== "none") throw new HttpError(422, "Bride and groom guests must have no side");
-  if (!linked) throw new HttpError(409, "Pair the bride and groom before assigning a couple role");
+  if (side !== "none") throw refuse(422, "coupleHasNoSide");
+  if (!linked) throw refuse(409, "pairCoupleFirst");
   const expected = oppositeCoupleType(type);
-  if (linked.guest_type !== expected)
-    throw new HttpError(409, "The bride and groom must remain paired with each other");
+  if (linked.guest_type !== expected) throw refuse(409, "coupleStaysTogether");
   await ensureUniqueCoupleType(trx, type, guest.id);
   await ensureUniqueCoupleType(trx, expected, linked.id);
 }
@@ -55,16 +52,16 @@ async function tableAfter(trx: Executor, { guest, update, target }: Change, made
   const partyTable = await getWeddingPartyTableId(trx);
   // The form sends no table when there was none to show.
   const isAllowed = [undefined, partyTable, ...(madeTable ? [null] : [])].includes(update.table_id);
-  if (!isAllowed) throw new HttpError(422, "Bride, groom, and godparents must use the Wedding Party table");
+  if (!isAllowed) throw refuse(422, "weddingPartyOnly");
   return partyTable;
 }
 
 function giftAfter({ guest, linked, update }: Change): number | null {
   const gift = update.gift_amount;
   if (gift === undefined || gift === guest.gift_amount) return guest.gift_amount;
-  if (isCoupleType(guest.guest_type)) throw new HttpError(422, COUPLE_GIFT);
+  if (isCoupleType(guest.guest_type)) throw refuse(422, "coupleGivesNoGift");
   const isPlusOne = linked !== null && guest.partner_id === null;
-  if (gift !== null && isPlusOne) throw new HttpError(422, PLUS_ONE_GIFT);
+  if (gift !== null && isPlusOne) throw refuse(422, "giftOnWhoInvites");
   return gift;
 }
 
@@ -131,9 +128,8 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     const { guest_type } = await getGuest(trx, guestId);
     const madeTable = requiresConfirmedRsvp(update.guest_type ?? guest_type) && (await ensureWeddingPartyTable(trx));
     const before = await snapshotPair(trx, guestId);
-    if (NEVER_NULL.some((field) => update[field] === null)) throw new HttpError(422, "Guest fields cannot be null");
-    if (update.table_id != null && !(await tableExists(trx, update.table_id)))
-      throw new HttpError(422, "Selected table does not exist");
+    if (NEVER_NULL.some((field) => update[field] === null)) throw refuse(422, "guestFieldsNeeded");
+    if (update.table_id != null && !(await tableExists(trx, update.table_id))) throw refuse(422, "noSuchTable");
 
     const guest = await getGuest(trx, guestId);
     const change: Change = {

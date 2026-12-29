@@ -3,9 +3,6 @@ import type { PaidTable } from "./enums";
 /** Most payments one item can list. */
 export const MAX_PAYMENTS = 60;
 
-/** Said when a payment is added to something that costs nothing yet. */
-export const PRICE_NEEDED = "Enter the price first: payments can't be added while it is 0";
-
 const MENU_AND_DRINKS_PRICES = [
   "price_menu_standard",
   "price_menu_vegetarian",

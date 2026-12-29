@@ -1,8 +1,8 @@
 import { sql } from "kysely";
 
 import type { DB } from "@/server/db";
-import { notFound } from "@/server/http";
 import type { GuestSide, GuestType, MenuType } from "@/shared/domain/enums";
+import { refuse } from "@/shared/errors";
 
 import { toGuest, type Guest } from "./guest-model";
 
@@ -46,6 +46,6 @@ export async function searchGuestsByName(db: DB, term: string): Promise<Guest[]>
 
 export async function findGuestByExactName(db: DB, name: string): Promise<Guest> {
   const row = await db.selectFrom("guests").selectAll().where("name", "=", name).orderBy("id").executeTakeFirst();
-  if (!row) throw notFound("Guest");
+  if (!row) throw refuse(404, "guestNotFound");
   return toGuest(row);
 }

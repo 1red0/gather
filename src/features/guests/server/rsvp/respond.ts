@@ -1,8 +1,8 @@
+import { refuse } from "@/shared/errors";
 import { currentEventId } from "@/server/actor";
 import { snapshot } from "@/server/audit/snapshots";
 import type { DB } from "@/server/db";
 import { forgetGoneGuests } from "@/server/db/forget-guests";
-import { HttpError, notFound } from "@/server/http";
 import type { InvitationResponse } from "@/shared/domain/schemas/rsvp";
 
 import { changedChildMenus, ensureChildrenFit } from "../guest-children";
@@ -18,12 +18,7 @@ const ids = (guests: Guest[]) => guests.map(({ id }) => id);
 
 function ensureInTime({ can_change, answered }: Invitation): void {
   if (can_change) return;
-  throw new HttpError(
-    409,
-    answered
-      ? "Your answer can no longer be changed here. If something has changed, please let the couple know."
-      : "The date to answer here has passed. Please let the couple know whether you can come.",
-  );
+  throw refuse(409, answered ? "rsvpClosed" : "rsvpTooLate");
 }
 
 /**
@@ -34,19 +29,18 @@ function ensureInTime({ can_change, answered }: Invitation): void {
 function whoComes(found: FoundInvitation, invitation: Invitation, response: InvitationResponse): WhoComes {
   const { status, ceremonies, coming: listed, plus_one } = response;
   const invited = invitedMembers(found);
-  if (listed?.some((id) => !ids(invited).includes(id)))
-    throw new HttpError(422, "Some of these guests are not on this invitation");
+  if (listed?.some((id) => !ids(invited).includes(id))) throw refuse(422, "notOnInvitation");
   const isComing =
     status === "yes" || ceremoniesIn(invitation.places).some((ceremony) => ceremonies[ceremony] === "yes");
   const coming = isComing ? invited.filter(({ id }) => listed?.includes(id) ?? true) : [];
-  if (plus_one && coming.length > 1) throw new HttpError(422, "Only a guest who comes alone can bring a plus-one");
+  if (plus_one && coming.length > 1) throw refuse(422, "plusOneOnlyAlone");
   return { coming, away: invited.filter((guest) => !coming.includes(guest)) };
 }
 
 /** Opens the link again inside the change, once its guests may be others. */
 async function reopen(trx: Executor, token: string): Promise<FoundInvitation> {
   const found = await findInvitation(trx, token);
-  if (!found) throw notFound("Guest");
+  if (!found) throw refuse(404, "guestNotFound");
   return found;
 }
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { REFUSALS } from "../refusals";
 import {
   INVITATION_DESIGNS,
   LETTERINGS,
@@ -28,7 +29,7 @@ export const invitationSchema = z
   })
   .refine((value) => value.design === null || value.names !== null, {
     path: ["names"],
-    error: "An invitation needs the couple's names",
+    error: REFUSALS.namesNeeded,
   });
 
 export type InvitationInput = z.infer<typeof invitationSchema>;

@@ -1,5 +1,5 @@
+import { refuse } from "@/shared/errors";
 import { undoSummary } from "@/shared/domain/undo-summary";
-import { HttpError } from "@/shared/errors";
 
 import { currentEventId } from "../actor";
 import { forgetGoneGuests } from "../db/forget-guests";
@@ -12,8 +12,8 @@ import { refuseHomelessFiles, removeFilesOf } from "./undo-files";
 /** The entry to undo; throws when it can't be, or not any more. */
 async function findUndoable(db: Executor, id: number): Promise<HistoryEntry> {
   const entry = await loadEntry(db, id);
-  if (entry.undone_at !== null) throw new HttpError(409, "This change has already been reverted");
-  if (!entry.after.length) throw new HttpError(409, "Deleted guests are erased for good and can't be brought back");
+  if (entry.undone_at !== null) throw refuse(409, "alreadyUndone");
+  if (!entry.after.length) throw refuse(409, "guestsErased");
   return entry;
 }
 
@@ -28,7 +28,7 @@ async function withoutLostFiles(
   const current = await snapshot(db, entry.after);
   const lost = new Set(current.filter((snap) => snap.table === "attachments" && !snap.row).map(refKey));
   const kept = (snaps: Snapshot[]) => snaps.filter((snap) => !lost.has(refKey(snap)));
-  if (!kept(current).length) throw new HttpError(409, "This file was deleted for good and can't be brought back");
+  if (!kept(current).length) throw refuse(409, "fileErased");
   return { entry: { ...entry, before: kept(entry.before), after: kept(entry.after) }, current: kept(current) };
 }
 
@@ -36,7 +36,7 @@ async function withoutLostFiles(
 function refuseChangedAgain(entry: HistoryEntry, current: Snapshot[]): void {
   const expected = new Map(entry.after.map((snap) => [refKey(snap), snap.row]));
   if (current.some((snap) => !unchangedSince(snap.row, expected.get(refKey(snap)) ?? null)))
-    throw new HttpError(409, "These records were changed again afterwards. Revert the later changes first.");
+    throw refuse(409, "changedSince");
 }
 
 /** The rows that the change created, which undoing it takes away. */
