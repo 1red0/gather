@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 import { expectNoHorizontalScroll, ro } from "./helpers";
-import { itemAt } from "../src/shared/item-at";
 
 test("without internet the planner says so, and comes back by itself", async ({ page, context, browserName }) => {
   // Playwright's WebKit doesn't take a service worker offline with its page.
@@ -49,7 +48,7 @@ test("in the iPhone's Home Screen app a list goes to the share sheet, and the ap
       value: async ({ files }: { files: File[] }) => {
         asked += 1;
         if (asked === 1) throw new DOMException("Needs a tap", "NotAllowedError");
-        shared.push(itemAt(files, 0).name);
+        shared.push(...files.map((file) => file.name));
       },
     });
   });
