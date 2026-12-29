@@ -1,16 +1,15 @@
 "use client";
 
-import { useState } from "react";
-
 import { choiceLabel } from "@/lib/client/resources";
 import { pickVenue, type PickedVenues, type VenueComparison, type VenueOption } from "@/lib/client/venue-choice";
 import type { BudgetComparison } from "@/lib/client/wedding-budget";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
 import { PlaceIcon } from "./EventInfo";
 import { PanelTitle } from "./PageTitle";
 import { usePlanner } from "./PlannerContext";
-import { useToast } from "./Toast";
+import { useToastAction } from "./useAction";
+import { useUndoToast } from "./useUndo";
 
 /** The budget page's panel for weddings with several venues of a type: what each would cost, and which one counts. */
 export function VenueComparisonPanel({
@@ -26,26 +25,20 @@ export function VenueComparisonPanel({
   onPicked: () => void;
 }) {
   const { canEdit, formatMoney } = usePlanner();
-  const showToast = useToast();
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, run } = useToastAction();
+  const sayUndo = useUndoToast();
   if (!comparisons.length) return null;
 
-  async function pick(type: VenueComparison["type"], id: number | null, message: string, before?: number | null) {
-    setSaving(true);
-    try {
-      await pickVenue(type, id);
-      onPicked();
-      showToast(
-        message,
-        false,
-        before === undefined ? undefined : { label: t("Undo"), onClick: () => pick(type, before, t("Change undone.")) },
-      );
-    } catch (failure) {
-      showToast(tServer((failure as Error).message), true);
-    } finally {
-      setSaving(false);
-    }
+  async function choose(type: VenueComparison["type"], id: number | null) {
+    await pickVenue(type, id);
+    onPicked();
   }
+
+  const pick = (type: VenueComparison["type"], id: number | null, message: string, before: number | null) =>
+    run(async () => {
+      await choose(type, id);
+      sayUndo(message, () => choose(type, before));
+    });
 
   const difference = (option: VenueOption, counted: VenueOption) => {
     const amount = option.total - counted.total;

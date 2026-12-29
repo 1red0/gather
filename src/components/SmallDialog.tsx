@@ -1,10 +1,12 @@
 "use client";
 
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, type ReactNode } from "react";
 
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
 import { useModalDialog } from "./useModalDialog";
+import { ErrorMessage } from "./ErrorMessage";
+import { useAction } from "./useAction";
 
 /** A small dialog with a title and ×: a question, or a few fields. It can open over the editor. */
 export function SmallDialog({
@@ -60,30 +62,14 @@ export function ConfirmDialog({
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function confirm() {
-    setBusy(true);
-    setError(null);
-    try {
-      await onConfirm();
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-      setBusy(false);
-    }
-  }
+  const { busy, error, run } = useAction();
 
   return (
     <SmallDialog title={title} onClose={onClose}>
       {(close) => (
         <div className="member-form">
           <p className="page-description">{text}</p>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}
@@ -93,7 +79,7 @@ export function ConfirmDialog({
               type="button"
               disabled={busy}
               aria-busy={busy}
-              onClick={confirm}
+              onClick={() => run(onConfirm)}
             >
               {action}
             </button>

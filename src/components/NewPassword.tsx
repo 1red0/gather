@@ -1,30 +1,27 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { readNext } from "@/lib/client/next-param";
 import { pathAfterSignIn } from "@/lib/domain/paths";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { leaveFor } from "@/lib/client/leave";
 
 import { SignInCard } from "./SignInCard";
+import { useAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
 
 /** Where someone who signed in with a temporary password chooses their own; until then the rest of the app is closed to them. */
 export function NewPassword() {
-  const [username, setUsername] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  // Without an answer a 401 already went to the login page.
+  const { data: user } = useLoaded<{ username: string; must_change_password?: true }>("/api/auth/me");
+  const username = user?.username ?? "";
+  const { busy, error, setError, run } = useAction();
 
   useEffect(() => {
-    api<{ username: string; must_change_password?: true }>("/api/auth/me")
-      .then((user) => {
-        setUsername(user.username);
-        if (!user.must_change_password) window.location.replace(pathAfterSignIn(readNext()));
-      })
-      .catch(() => {
-        // A 401 already redirected to the login page.
-      });
-  }, []);
+    if (user && !user.must_change_password) window.location.replace(pathAfterSignIn(readNext()));
+  }, [user]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,16 +29,10 @@ export function NewPassword() {
     const password = String(fields.get("new_password") ?? "");
     if (password !== String(fields.get("repeat_password") ?? ""))
       return setError(t("The two new passwords are not the same."));
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       await api("/api/auth/password", { method: "PUT", body: { new_password: password } });
-      // A full page load, so every page starts with the new session.
-      window.location.assign(pathAfterSignIn(readNext()));
-    } catch (saveError) {
-      setError(tServer((saveError as Error).message));
-      setBusy(false);
-    }
+      await leaveFor(pathAfterSignIn(readNext()));
+    });
   }
 
   return (

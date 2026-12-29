@@ -1,12 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNode } from "react";
 
 import { api } from "@/lib/client/api";
 import { currencyChoice, DEFAULT_CURRENCY, onCurrencyChoice } from "@/lib/client/currency";
 import { FALLBACK_RATE, formatRonIn, type Currency, type ExchangeRate } from "@/lib/domain/currency";
 import type { ReceiptAccess } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
+import { useLoaded } from "./useLoaded";
 
 interface PlannerPreferences {
   currency: Currency;
@@ -56,6 +57,9 @@ type Account = Pick<
   "canEdit" | "isAdmin" | "isMaster" | "receipts" | "username" | "email" | "wedding" | "demo" | "reloadAccount"
 >;
 
+/** Today's BNR rate, or an old one when it can't be had. */
+const loadRate = () => api<ExchangeRate>("/api/v1/exchange-rate").catch(() => FALLBACK_RATE);
+
 export function PlannerProvider({
   children,
   canEdit,
@@ -73,17 +77,7 @@ export function PlannerProvider({
     () => currencyChoice(document.cookie),
     () => DEFAULT_CURRENCY,
   );
-  const [exchangeRate, setExchangeRate] = useState<ExchangeRate | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    api<ExchangeRate>("/api/v1/exchange-rate")
-      .then((rate) => !cancelled && setExchangeRate(rate))
-      .catch(() => !cancelled && setExchangeRate(FALLBACK_RATE));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data: exchangeRate } = useLoaded(loadRate);
 
   const value = useMemo<PlannerPreferences>(
     () => ({

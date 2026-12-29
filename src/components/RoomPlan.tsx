@@ -2,7 +2,6 @@
 
 import type { Guest, SeatingTable } from "@/lib/domain/records";
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -48,11 +47,14 @@ import {
   type TableShape,
 } from "@/lib/client/room-plan";
 import { seatsFor, tableNumber, tableTitle, type Party } from "@/lib/client/seating";
-import { undoChange } from "@/lib/client/undo";
 import { locale, t, tn, tServer } from "@/lib/i18n";
+import { errorText, failedWith } from "@/lib/client/error-text";
 
 import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
+import { ErrorMessage } from "./ErrorMessage";
+import { useLoaded } from "./useLoaded";
+import { useUndoChange } from "./useUndo";
 
 const kindName = (kind: string) => featureName({ kind, label: null });
 
@@ -104,30 +106,25 @@ interface RoomPlanProps {
   busy: boolean;
   reloadKey: number;
   onSeat: (holderId: number, tableId: number) => void;
-  setTables: Dispatch<SetStateAction<SeatingTable[] | null>>;
+  setTables: (change: (tables: SeatingTable[]) => SeatingTable[]) => void;
   onEditTable: (table: SeatingTable) => void;
   onReload: () => void;
 }
 
 /** Loads the room, then shows the plan. */
 export function RoomPlan(props: RoomPlanProps) {
-  const showToast = useToast();
-  const [data, setData] = useState<RoomPlanData | null>(null);
+  const { data, setData, error, reload } = useLoaded<RoomPlanData>("/api/v1/room", t("Could not load the room plan."));
   const { reloadKey } = props;
 
+  // Loads again with the tables, but not twice when the plan opens.
+  const loadedFor = useRef(reloadKey);
   useEffect(() => {
-    let cancelled = false;
-    api<RoomPlanData>("/api/v1/room")
-      .then((loaded) => !cancelled && setData(loaded))
-      .catch(
-        (error) =>
-          !cancelled && showToast(tServer((error as Error).message) || t("Could not load the room plan."), true),
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadKey, showToast]);
+    if (loadedFor.current === reloadKey) return;
+    loadedFor.current = reloadKey;
+    reload();
+  }, [reloadKey, reload]);
 
+  if (!data && error) return <ErrorMessage error={error} onRetry={reload} />;
   if (!data) return <div className="room-plan is-loading" aria-busy="true" />;
   return <RoomPlanView {...props} data={data} setData={setData} />;
 }
@@ -255,29 +252,7 @@ function RoomPlanView({
   const outside = useMemo(() => featuresOutside(features, room), [features, room]);
   const unplaced = [...layout.values()].filter((spot) => !spot.placed).length;
 
-  const offerUndo = useCallback(
-    (message: string, changeId: number | null) => {
-      showToast(
-        message,
-        false,
-        changeId == null
-          ? undefined
-          : {
-              label: t("Undo"),
-              onClick: async () => {
-                try {
-                  await undoChange(changeId);
-                  showToast(t("Change undone."));
-                  onReload();
-                } catch (error) {
-                  showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
-                }
-              },
-            },
-      );
-    },
-    [onReload, showToast],
-  );
+  const offerUndo = useUndoChange(onReload);
 
   const selectedTable =
     selection?.type === "table" ? (tables.find((table) => table.id === selection.id) ?? null) : null;
@@ -307,9 +282,8 @@ function RoomPlanView({
       ...(change.rotation !== undefined ? { plan_rotation: change.rotation } : {}),
       ...(change.shape !== undefined ? { plan_shape: change.shape } : {}),
     });
-    setTables(
-      (current) =>
-        current && current.map((table) => (touched.has(table.id) ? patch(table, touched.get(table.id)!) : table)),
+    setTables((current) =>
+      current.map((table) => (touched.has(table.id) ? patch(table, touched.get(table.id)!) : table)),
     );
     const saveRoom = data.saved ? undefined : { width: room.width, length: room.length };
     try {
@@ -318,19 +292,17 @@ function RoomPlanView({
         body: { tables: body, ...(saveRoom ? { room: saveRoom } : {}) },
       });
       const saved = new Map(result.tables.map((row) => [row.id, row]));
-      setTables(
-        (current) =>
-          current && current.map((table) => (saved.has(table.id) ? { ...table, ...saved.get(table.id) } : table)),
+      setTables((current) =>
+        current.map((table) => (saved.has(table.id) ? { ...table, ...saved.get(table.id) } : table)),
       );
       if (saveRoom) setData((current) => current && { ...current, ...saveRoom, saved: true });
       if (changes.some((change) => saved.has(change.id))) offerUndo(message, result.change_id);
       else showToast(tServer(TABLE_GONE), true);
       if (body.some((change) => !saved.has(change.id))) onReload();
     } catch (error) {
-      const reason = (error as Error).message;
-      setTables((current) => current && current.map((table) => previous.get(table.id) ?? table));
-      showToast(tServer(reason) || t("Could not save the room plan."), true);
-      if (reason === TABLE_GONE) onReload();
+      setTables((current) => current.map((table) => previous.get(table.id) ?? table));
+      showToast(errorText(error, t("Could not save the room plan.")), true);
+      if (failedWith(error, TABLE_GONE)) onReload();
     }
   }
 
@@ -354,7 +326,7 @@ function RoomPlanView({
       offerUndo(message, result.change_id);
     } catch (error) {
       if (previous) update(() => previous);
-      showToast(tServer((error as Error).message) || t("Could not save the room plan."), true);
+      showToast(errorText(error, t("Could not save the room plan.")), true);
     }
   }
 
@@ -372,7 +344,7 @@ function RoomPlanView({
       setSelection({ type: "feature", id: result.feature.id });
       offerUndo(t("{item} added to the room.", { item: kindName(kind) }), result.change_id);
     } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not save the room plan."), true);
+      showToast(errorText(error, t("Could not save the room plan.")), true);
     } finally {
       setSaving(false);
     }
@@ -389,7 +361,7 @@ function RoomPlanView({
       setSelection(null);
       offerUndo(t("{item} removed from the room.", { item: featureName(feature) }), result.change_id);
     } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not save the room plan."), true);
+      showToast(errorText(error, t("Could not save the room plan.")), true);
     }
   }
 
@@ -404,7 +376,7 @@ function RoomPlanView({
       setSizing(null);
       offerUndo(t("Room size saved."), result.change_id);
     } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not save the room plan."), true);
+      showToast(errorText(error, t("Could not save the room plan.")), true);
     } finally {
       setSaving(false);
     }

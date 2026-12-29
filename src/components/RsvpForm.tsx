@@ -8,12 +8,14 @@ import { formatDate } from "@/lib/client/format";
 import { showPalette } from "@/lib/client/theme";
 import { MAX_CHILDREN, tooManyChildren, type Palette } from "@/lib/domain/enums";
 import { t, tn, tServer } from "@/lib/i18n";
+import { errorText } from "@/lib/client/error-text";
 
 import { EventInfo, InvitationPlaces, hasEventDetails, type EventDetails, type InvitationPlace } from "./EventInfo";
 import type { InvitationCard } from "./Invitation";
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { MenuChoice, MenuIcon } from "./MenuIcon";
 import { QuickSwitches } from "./QuickSwitches";
+import { ErrorMessage } from "./ErrorMessage";
 
 /** Loaded only for a wedding that has an invitation; white like its paper meanwhile. */
 const Invitation = dynamic(() => import("./Invitation").then((module) => module.Invitation), { ssr: false });
@@ -118,7 +120,7 @@ async function request(token: string, body?: unknown): Promise<Invitation> {
     cache: "no-store",
   });
   const data = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(data?.detail ? tServer(data.detail) : t("Something went wrong. Please try again."));
+  if (!response.ok) throw new Error(data?.detail ?? "");
   return data as Invitation;
 }
 
@@ -235,7 +237,7 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
         setEditing(!loaded.answered && loaded.can_change);
         setAtInvitation(!!loaded.card && !loaded.answered && loaded.can_change && !atForm);
       })
-      .catch((loadError) => setError((loadError as Error).message));
+      .catch((loadError) => setError(errorText(loadError, t("Something went wrong. Please try again."))));
   }, [token, sample, atForm]);
 
   /** "Yes" starts at one child (or what was there); "No" brings none. */
@@ -301,7 +303,7 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
       if (sample) page.current?.scrollIntoView({ behavior: "smooth" });
       else window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (saveError) {
-      setError((saveError as Error).message);
+      setError(errorText(saveError, t("Something went wrong. Please try again.")));
     } finally {
       setSaving(false);
     }
@@ -721,11 +723,7 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
         />
       </label>
 
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage error={error} />
       <button
         className="button button-primary rsvp-submit"
         type="submit"

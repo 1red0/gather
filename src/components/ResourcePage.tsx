@@ -1,10 +1,10 @@
 "use client";
 
-import type { Guest, PaidRecord, PlannerData, ShownGuest, Task, Venue, VenueChoice } from "@/lib/domain/records";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { Guest, PaidRecord, PlannerData, ShownGuest, Task, VenueChoice } from "@/lib/domain/records";
+import { useCallback, useMemo, useRef, useState } from "react";
 
-import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { pageData, paymentLinesFor, type VenueParty } from "@/lib/client/expenses";
+import { api, type ApiRecord } from "@/lib/client/api";
+import { pageData, paymentLinesFor } from "@/lib/client/expenses";
 import { CLIPBOARD_WAIT_MS, copyNow, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
 import {
   activeFilterCount,
@@ -15,12 +15,10 @@ import {
   type ListFilter,
 } from "@/lib/client/filters";
 import { formatDateTime } from "@/lib/client/format";
-import { tableNumber } from "@/lib/client/seating";
 import {
   findPartner,
   isSpecialGuest,
   paidTableOf,
-  partnerLabel,
   resource,
   weddingPartyFirst,
   type ResourceKey,
@@ -30,10 +28,11 @@ import { sortValue } from "@/lib/client/record-text";
 import { sortItems } from "@/lib/client/sort";
 import { pageOf } from "@/lib/client/pages";
 import { recordInRon, usesEur } from "@/lib/client/item-money";
-import { compareVenues, markOptions, pickedVenues, type EventVenues } from "@/lib/client/venue-choice";
-import { findDeleteEntry, undoChange } from "@/lib/client/undo";
+import { compareVenues } from "@/lib/client/venue-choice";
+import { findDeleteEntry } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
-import { t, tn, tServer } from "@/lib/i18n";
+import { t, tn } from "@/lib/i18n";
+import { loadList, type ListData } from "@/lib/client/list-data";
 
 import { FilesBadge } from "./Attachments";
 import { Cell, NoteLine, PaymentCell, WebLink } from "./ListCells";
@@ -56,7 +55,11 @@ import { useToast } from "./Toast";
 import { useAttachments } from "./useAttachments";
 import { Loading } from "./Loading";
 import { PageTitle } from "./PageTitle";
+import { useToastAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
+import { useUndoChange } from "./useUndo";
 
+const NOT_YET: ListData = { records: [] };
 /** Guests shown at a time; the other lists are short and show everything. */
 const GUESTS_PER_PAGE = 25;
 /** Columns that render something meaningful even without a value. */
@@ -66,20 +69,20 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { canEdit, currency, exchangeRate } = usePlanner();
   const config = resource(resourceKey);
   const showToast = useToast();
+  const { run } = useToastAction();
   const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
   const hasPayments = config.fields.some((field) => field.name === "payments");
   const table = paidTableOf(resourceKey);
   const { files, reload: reloadFiles } = useAttachments(table !== null);
-  const [records, setRecords] = useState<ApiRecord[]>([]);
-  /** What a restaurant's bill depends on, loaded for the venues page only. */
-  const [party, setParty] = useState<VenueParty>();
+  const load = useCallback(() => loadList(resourceKey), [resourceKey]);
+  const { data, setData, error, reload } = useLoaded(load, t("Could not load this list."));
+  const { records, party } = data ?? NOT_YET;
   const confirmedGuests = useMemo(
     () => (party?.guests ?? []).filter((guest) => guest.rsvp_status === "yes").length,
     [party],
   );
-  const [fetching, setLoading] = useState(true);
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
-  const loading = fetching || (hasPayments && !exchangeRate && usesEur(records as PaidRecord[]));
+  const loading = data === null || (hasPayments && !exchangeRate && usesEur(records as PaidRecord[]));
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [filterState, setFilterState] = useState<FilterState>({});
@@ -93,61 +96,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [savingTask, setSavingTask] = useState<number | null>(null);
 
   const { sort, setSort, toggle: toggleSort } = useSort();
-  const [reloadCount, setReloadCount] = useState(0);
-  const reload = useCallback(() => setReloadCount((count) => count + 1), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    // Guests show their table by its number, which the tables list holds;
-    // a restaurant's bill depends on who comes and on the vendor teams it feeds.
-    Promise.all([
-      listAll(resourceKey),
-      resourceKey === "guests" ? listAll("tables") : Promise.resolve([]),
-      resourceKey === "venues"
-        ? Promise.all([
-            listAll("guests"),
-            listAll("entertainments"),
-            listAll("photo-videos"),
-            api<EventVenues>("/api/v1/event"),
-          ])
-        : Promise.resolve(null),
-    ])
-      .then(([loaded, tables, bill]) => {
-        if (cancelled) return;
-        if (bill) setParty({ guests: bill[0], entertainments: bill[1], "photo-videos": bill[2] });
-        if (resourceKey === "tasks") {
-          // Open tasks first, soonest deadline first; undated tasks after dated ones.
-          (loaded as Task[]).sort(
-            (a, b) =>
-              Number(a.done) - Number(b.done) ||
-              (a.due_date ?? "9999").localeCompare(b.due_date ?? "9999") ||
-              a.id - b.id,
-          );
-        }
-        // Show (and search by) who each guest's plus-one is.
-        const tableNumbers = new Map(tables.map((table) => [table.id, tableNumber(table)]));
-        setRecords(
-          resourceKey === "guests"
-            ? (loaded as Guest[]).map((guest) => ({
-                ...guest,
-                partner_label: partnerLabel(guest, loaded as Guest[]),
-                table_number: guest.table_id === null ? null : (tableNumbers.get(guest.table_id) ?? guest.table_id),
-              }))
-            : bill
-              ? markOptions(loaded as Venue[], pickedVenues(bill[3]))
-              : loaded,
-        );
-      })
-      .catch((error) => {
-        if (cancelled) return;
-        setRecords([]);
-        showToast(tServer((error as Error).message) || t("Could not load this list."), true);
-      })
-      .finally(() => !cancelled && setLoading(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [config.endpoint, reloadCount, showToast, resourceKey]);
+  const reloadAll = useCallback(() => {
+    reload();
+    reloadFiles();
+  }, [reload, reloadFiles]);
+  const sayUndo = useUndoChange(reloadAll);
 
   // Prices and payments in RON, at today's rate or the item's own, so items in EUR list, sort and
   // read like the rest; the editor gets the record as stored.
@@ -205,33 +158,34 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
 
   async function updateRsvp(guest: Guest, status: string) {
     setSavingRsvp(guest.id);
-    try {
+    await run(async () => {
       await api(`/api/v1/guests/${guest.id}/rsvp`, { method: "PATCH", body: { status } });
       showToast(t("RSVP updated for the guest and their plus-one."));
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not update RSVP."), true);
-    } finally {
-      setSavingRsvp(null);
-      reload();
-    }
+    }, t("Could not update RSVP."));
+    setSavingRsvp(null);
+    reload();
   }
 
   async function toggleTask(task: Task) {
     const done = !task.done;
     // Tick the box right away; undo the tick if saving fails.
     const setDone = (value: boolean) =>
-      setRecords((current) => current.map((record) => (record.id === task.id ? { ...record, done: value } : record)));
+      setData(
+        (current) =>
+          current && {
+            ...current,
+            records: current.records.map((record) => (record.id === task.id ? { ...record, done: value } : record)),
+          },
+      );
     setDone(done);
     setSavingTask(task.id);
-    try {
-      await api(`${config.endpoint}/${task.id}`, { method: "PATCH", body: { done } });
-      reload();
-    } catch (error) {
-      setDone(!done);
-      showToast(tServer((error as Error).message) || t("Could not update the task."), true);
-    } finally {
-      setSavingTask(null);
-    }
+    const saved = await run(
+      () => api(`${config.endpoint}/${task.id}`, { method: "PATCH", body: { done } }),
+      t("Could not update the task."),
+    );
+    if (saved) reload();
+    else setDone(!done);
+    setSavingTask(null);
   }
 
   async function copyRsvpLink(guest: Guest) {
@@ -246,7 +200,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     if (known && copyNow(rsvpUrl(known))) return sayCopied();
 
     setCopyingLink(guest.id);
-    try {
+    await run(async () => {
       // Handing the clipboard a promise of the link starts the copy now, inside
       // the tap, and fills it in once the link arrives. Some browsers refuse
       // that or leave it pending for good, so it is never awaited without a limit.
@@ -260,11 +214,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       if (copyNow(url) || (await settleWithin(written, CLIPBOARD_WAIT_MS))) sayCopied();
       // Show the link with its own Copy and Share buttons, which work from a fresh tap.
       else setLinkShown({ name: guest.name, url });
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not create the RSVP link."), true);
-    } finally {
-      setCopyingLink(null);
-    }
+    }, t("Could not create the RSVP link."));
+    setCopyingLink(null);
   }
 
   /** Everyone a guest's deletion takes along: whoever is linked to them, in either direction. */
@@ -282,30 +233,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   async function deleteRecord(id: number) {
     // No "are you sure?" box: the delete happens at once and the message
     // offers Undo, which restores it (the same as Undo on the History page).
-    try {
+    await run(async () => {
       await api(`${config.endpoint}/${id}`, { method: "DELETE" });
-      reload();
-      reloadFiles();
-      const entryId = await findDeleteEntry(id).catch(() => null);
-      showToast(
-        config.phrases.deleted,
-        false,
-        entryId === null ? undefined : { label: t("Undo"), onClick: () => undoDelete(entryId) },
-      );
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not delete this item."), true);
-    }
-  }
-
-  async function undoDelete(entryId: number) {
-    try {
-      await undoChange(entryId);
-      showToast(t("Change undone."));
-      reload();
-      reloadFiles();
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
-    }
+      reloadAll();
+      sayUndo(config.phrases.deleted, await findDeleteEntry(id));
+    }, t("Could not delete this item."));
   }
 
   const isVenues = resourceKey === "venues";
@@ -440,7 +372,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       )}
 
       <div className="list-frame" ref={list}>
-        {loading && <Loading />}
+        {loading && <Loading error={error} onRetry={reload} />}
         {!loading && !isEmpty && (
           <div className="table-scroll">
             <table className={`records-table records-${resourceKey}${isVenues ? " venue-table" : ""}`}>
@@ -657,8 +589,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           onSaved={(message, isError) => {
             setEditing(null);
             showToast(message, isError);
-            reloadFiles();
-            reload();
+            reloadAll();
           }}
         />
       )}

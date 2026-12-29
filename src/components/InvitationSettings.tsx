@@ -1,16 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { api } from "@/lib/client/api";
-import { undoChange } from "@/lib/client/undo";
 import {
   INVITATION_DESIGNS,
   MAX_COUPLE_NAMES,
   MAX_INVITATION_MESSAGE,
   type InvitationDesign,
 } from "@/lib/domain/enums";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
 import {
   GuestCountSwitch,
@@ -21,7 +20,10 @@ import {
   type GuestCount,
 } from "./InvitationPreview";
 import { SettingsRow } from "./SettingsRow";
-import { useToast } from "./Toast";
+import { ErrorMessage } from "./ErrorMessage";
+import { useToastAction } from "./useAction";
+import { useErrorToast, useLoaded } from "./useLoaded";
+import { useUndoChange } from "./useUndo";
 
 /** What is saved (GET /api/v1/invitation). */
 interface Saved {
@@ -32,34 +34,28 @@ interface Saved {
   event_date: string | null;
 }
 
-const readSaved = () => api<Saved>("/api/v1/invitation");
-
 /** What RSVP links open with: the couple's words, and a drawing picked from small pictures of all of them. */
 export function InvitationSettings() {
-  const showToast = useToast();
-  const [saved, setSaved] = useState<Saved | null>(null);
-  const [names, setNames] = useState("");
-  const [message, setMessage] = useState("");
+  const { data: saved, setData: setSaved, error: loadError, reload } = useLoaded<Saved>("/api/v1/invitation");
+  useErrorToast(loadError);
+  /** What was typed; nothing as long as it is what was saved. */
+  const [typed, setTyped] = useState<{ names?: string; message?: string }>({});
   const [count, setCount] = useState<GuestCount>(1);
   const [shown, setShown] = useState<InvitationDesign | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, run } = useToastAction();
   const namesField = useRef<HTMLInputElement>(null);
 
-  const show = useCallback((loaded: Saved) => {
-    setSaved(loaded);
-    setNames(loaded.names ?? loaded.suggested_names ?? "");
-    setMessage(loaded.message ?? "");
-  }, []);
-
-  useEffect(() => {
-    readSaved()
-      .then(show)
-      .catch((failure) => showToast(tServer((failure as Error).message), true));
-  }, [show, showToast]);
+  const showSaved = useCallback(() => {
+    setTyped({});
+    reload();
+  }, [reload]);
+  const sayUndo = useUndoChange(showSaved);
 
   if (!saved) return null;
   const { design, event_date: date } = saved;
+  const names = typed.names ?? saved.names ?? saved.suggested_names ?? "";
+  const message = typed.message ?? saved.message ?? "";
   const words = { names: names.trim() || null, message: message.trim() || null };
   const changedWords = design !== null && (words.names !== saved.names || words.message !== saved.message);
 
@@ -70,31 +66,15 @@ export function InvitationSettings() {
       namesField.current?.focus();
       return;
     }
-    setSaving(true);
     setError(null);
-    try {
+    await run(async () => {
       const { change_id: changeId, ...stored } = await api<
         Pick<Saved, "design" | "names" | "message"> & { change_id: number | null }
       >("/api/v1/invitation", { method: "PUT", body: { design: picked, ...words } });
       setSaved((current) => current && { ...current, ...stored });
       setShown(null);
-      if (changeId !== null)
-        showToast(t("Invitation changed."), false, { label: t("Undo"), onClick: () => undo(changeId) });
-    } catch (failure) {
-      showToast(tServer((failure as Error).message), true);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  async function undo(changeId: number) {
-    try {
-      await undoChange(changeId);
-      show(await readSaved());
-      showToast(t("Change undone."));
-    } catch (failure) {
-      showToast(tServer((failure as Error).message), true);
-    }
+      if (changeId !== null) sayUndo(t("Invitation changed."), changeId);
+    });
   }
 
   const isUsed = design === shown && !changedWords;
@@ -123,7 +103,7 @@ export function InvitationSettings() {
             placeholder={SAMPLE_NAMES}
             value={names}
             aria-invalid={error ? true : undefined}
-            onChange={(event) => setNames(event.target.value)}
+            onChange={(event) => setTyped({ ...typed, names: event.target.value })}
           />
         </label>
         <label className="form-field">
@@ -134,7 +114,7 @@ export function InvitationSettings() {
             maxLength={MAX_INVITATION_MESSAGE}
             placeholder={t("We're getting married and we'd love to have you with us.")}
             value={message}
-            onChange={(event) => setMessage(event.target.value)}
+            onChange={(event) => setTyped({ ...typed, message: event.target.value })}
           />
         </label>
         {changedWords && (
@@ -143,11 +123,7 @@ export function InvitationSettings() {
           </button>
         )}
         {!date && <small className="field-hint">{t("The date appears once you fill it in on the Event page.")}</small>}
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
+        <ErrorMessage error={error} />
       </form>
       <GuestCountSwitch count={count} onPick={setCount} />
       <ul className="invitation-picker">

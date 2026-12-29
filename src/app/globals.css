@@ -4036,12 +4036,6 @@ textarea.link-dialog-url {
   text-align: center !important;
   white-space: normal !important;
 }
-.report-error {
-  padding: 16px;
-  border-radius: var(--radius-sm);
-  color: var(--danger);
-  background: var(--danger-soft);
-}
 
 /* Pages fill the screen whatever its size: on wide ones, more goes side by side
    instead of everything stretching. */

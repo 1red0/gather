@@ -4,10 +4,13 @@ import { useRef, useState, type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { EXISTING_ACCOUNT_MESSAGE, receiptsOf, type AddedMember, type Member } from "@/lib/domain/members";
-import { locale, t, tServer } from "@/lib/i18n";
+import { locale, t } from "@/lib/i18n";
+import { failedWith } from "@/lib/client/error-text";
 
 import { CopyButton } from "./CopyButton";
 import { SmallDialog } from "./SmallDialog";
+import { ErrorMessage } from "./ErrorMessage";
+import { useAction } from "./useAction";
 
 const ROLE_HINT: Record<Member["role"], string> = {
   admin: "Edits everything and manages members.",
@@ -78,29 +81,26 @@ export function AccessFields({
 export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMember) => void; onClose: () => void }) {
   const [username, setUsername] = useState("");
   const [access, setAccess] = useState<Pick<Member, "role" | "receipts">>({ role: "viewer", receipts: "none" });
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, error, setError, run } = useAction();
   /** The username typed belongs to someone. */
   const [existing, setExisting] = useState(false);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!username.trim()) return setError(t("Fill in a username."));
-    setSaving(true);
-    setError(null);
-    try {
-      onAdded(
-        await api<AddedMember>("/api/v1/members", {
-          method: "POST",
-          body: { username, role: access.role, receipts: receiptsOf(access), existing_account: existing },
-        }),
-      );
-    } catch (saveError) {
-      const { message } = saveError as Error;
-      if (message === EXISTING_ACCOUNT_MESSAGE) setExisting(true);
-      else setError(tServer(message));
-      setSaving(false);
-    }
+    await run(async () => {
+      try {
+        onAdded(
+          await api<AddedMember>("/api/v1/members", {
+            method: "POST",
+            body: { username, role: access.role, receipts: receiptsOf(access), existing_account: existing },
+          }),
+        );
+      } catch (refused) {
+        if (!failedWith(refused, EXISTING_ACCOUNT_MESSAGE)) throw refused;
+        setExisting(true);
+      }
+    });
   }
 
   return (
@@ -140,11 +140,7 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
               </small>
             )}
           </div>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}

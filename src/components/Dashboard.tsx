@@ -1,11 +1,9 @@
 "use client";
 
 import type { Guest, SeatingTable, PlannerData } from "@/lib/domain/records";
-import { useState } from "react";
 
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
-import { api } from "@/lib/client/api";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
 import {
   countPeople,
@@ -23,18 +21,18 @@ import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
-import { DownloadCsvLink, nothingToDownload } from "./DownloadCsvLink";
-import { eventLine, PlaceIcon, type EventDetails } from "./EventInfo";
+import { DownloadCsvLink } from "./DownloadCsvLink";
+import { PlaceIcon } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { CostShare, NumberArt, TableFill, YesShare } from "./Look";
 import { MenuIcon } from "./MenuIcon";
 import { usePlanner } from "./PlannerContext";
 import { PlannerLink } from "./PlannerLink";
-import { useToast } from "./Toast";
 import { usePlannerData } from "./usePlannerData";
 import { BudgetLine } from "./WeddingBudget";
 import { Loading } from "./Loading";
 import { PageTitle, PanelTitle } from "./PageTitle";
+import { PdfButton, pdfEventLine } from "./PdfButton";
 
 function Metric({
   icon,
@@ -532,37 +530,12 @@ function ExportChildrenPdfButton({
   tables: SeatingTable[];
   hasData: boolean;
 }) {
-  const showToast = useToast();
-  const [busy, setBusy] = useState(false);
-  const exportPdf = async () => {
-    setBusy(true);
-    try {
-      // Loaded on demand: the PDF library is only needed for this button.
-      const [{ downloadChildrenPdf }, event] = await Promise.all([
-        import("@/lib/client/children-pdf"),
-        api<EventDetails>("/api/v1/event").catch(() => null),
-      ]);
-      await downloadChildrenPdf({ guests, tables, eventLine: eventLine(event), generatedOn: todayIso() });
-    } catch (error) {
-      console.error("PDF export failed:", error);
-      showToast(t("Could not create the PDF. Please try again."), true);
-    } finally {
-      setBusy(false);
-    }
-  };
-  return (
-    <button
-      className="button button-primary"
-      type="button"
-      disabled={!hasData || busy}
-      title={nothingToDownload(hasData)}
-      aria-busy={busy}
-      onClick={exportPdf}
-    >
-      <NavIcon name="download" />
-      {t("Export PDF")}
-    </button>
-  );
+  async function make() {
+    // Loaded on demand: the PDF library is only needed for this button.
+    const [{ downloadChildrenPdf }, line] = await Promise.all([import("@/lib/client/children-pdf"), pdfEventLine()]);
+    await downloadChildrenPdf({ guests, tables, eventLine: line, generatedOn: todayIso() });
+  }
+  return <PdfButton hasData={hasData} make={make} />;
 }
 
 /** For accounts from before there were emails; it goes away once theirs has one. */
@@ -579,7 +552,7 @@ function AddEmailNotice() {
 }
 
 export function Dashboard() {
-  const { data, error } = usePlannerData();
+  const { data, error, reload } = usePlannerData();
   const { exchangeRate } = usePlanner();
   return (
     <section className="page-content insight-page" aria-labelledby="dashboard-title">
@@ -596,12 +569,10 @@ export function Dashboard() {
       </div>
       <AddEmailNotice />
       <div className="insight-content">
-        {error ? (
-          <div className="report-error">{error}</div>
-        ) : data && readyToPrice(data, exchangeRate) ? (
+        {data && readyToPrice(data, exchangeRate) ? (
           <DashboardContent data={data} />
         ) : (
-          <Loading variant="cards" rows={4} />
+          <Loading variant="cards" rows={4} error={error} onRetry={reload} />
         )}
       </div>
     </section>

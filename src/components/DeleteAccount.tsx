@@ -5,6 +5,7 @@ import { useState } from "react";
 import { api } from "@/lib/client/api";
 import type { OwnAccount } from "@/lib/domain/own-account";
 import { t } from "@/lib/i18n";
+import { leaveFor } from "@/lib/client/leave";
 
 import { ConfirmWithGoogleButton } from "./GoogleSignIn";
 import { Loading } from "./Loading";
@@ -13,6 +14,7 @@ import { SettingsRow } from "./SettingsRow";
 import { SmallDialog } from "./SmallDialog";
 import { useLoaded } from "./useLoaded";
 import { useSaving } from "./useSaving";
+import { ErrorMessage } from "./ErrorMessage";
 
 /** The last of the account's settings: leaving the app for good. */
 export function DeleteAccount() {
@@ -42,7 +44,7 @@ export function DeleteAccount() {
 }
 
 function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
-  const [account] = useLoaded<OwnAccount>("/api/auth/account");
+  const { data: account, error: loadError, reload } = useLoaded<OwnAccount>("/api/auth/account");
   /** Of the weddings that can stay, those to delete too. */
   const [chosen, setChosen] = useState<readonly number[]>([]);
   const [password, setPassword] = useState("");
@@ -56,9 +58,7 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
       method: "DELETE",
       body: { ...(account.has_password && { current_password: password }), delete_weddings },
     });
-    // A full page load: nothing of the account stays on the page.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign("/login");
+    await leaveFor("/login");
   });
 
   const weddings = account?.weddings ?? [];
@@ -73,7 +73,7 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
     >
       {(close) =>
         account === null ? (
-          <Loading />
+          <Loading error={loadError} onRetry={reload} />
         ) : (
           <form className="member-form" method="post" noValidate onSubmit={submit}>
             <p className="page-description">
@@ -136,11 +136,7 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
                 </>
               )
             )}
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
+            <ErrorMessage error={error} />
             <div className="link-dialog-actions">
               <button className="button button-secondary" type="button" onClick={close}>
                 {t("Cancel")}

@@ -10,8 +10,9 @@ import { showAppearance } from "@/lib/client/theme";
 import { MB, type StorageOverview } from "@/lib/domain/storage";
 import type { OwnWeddingLimit } from "@/lib/domain/wedding-limit";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
-import { t, tn, tServer } from "@/lib/i18n";
+import { t, tn } from "@/lib/i18n";
 import { paletteColors } from "@/lib/palette";
+import { leaveFor } from "@/lib/client/leave";
 
 import { ActionsMenu, type MenuAction } from "./ActionsMenu";
 import { NavIcon } from "./Icons";
@@ -30,8 +31,11 @@ import {
   storageSize,
 } from "./Storage";
 import { useToast } from "./Toast";
-import { useLoaded, useUndoToast } from "./useLoaded";
+import { useToastAction } from "./useAction";
+import { useErrorToast, useLoaded } from "./useLoaded";
+import { useUndoToast } from "./useUndo";
 import { useSaving } from "./useSaving";
+import { ErrorMessage } from "./ErrorMessage";
 
 const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };
 
@@ -41,8 +45,7 @@ const SEARCH_FROM = 8;
 /** Full page loads, so nothing of the wedding that was open stays on the screen. */
 function enter({ palette, look, lettering, material }: OpenedWedding) {
   showAppearance(palette, look, lettering, material);
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign("/dashboard");
+  return leaveFor("/dashboard");
 }
 
 /** The person's weddings: the ones they made and the ones shared with them, and for the master account all the others; one of them is open. */
@@ -50,15 +53,17 @@ export function Weddings() {
   const showToast = useToast();
   const { username, isMaster, wedding: open, reloadAccount } = usePlanner();
   const sayUndo = useUndoToast();
-  const [weddings, setWeddings] = useLoaded<Wedding[]>("/api/v1/weddings");
-  // Again whenever the list changes: a deleted wedding gives its space back.
-  const [storage, setStorage] = useLoaded<StorageOverview>(
-    isMaster ? "/api/v1/storage/overview" : null,
-    weddings?.length,
-  );
-  const [ownLimit] = useLoaded<OwnWeddingLimit>("/api/v1/weddings/limit");
+  const { data: weddings, setData: setWeddings, error, reload } = useLoaded<Wedding[]>("/api/v1/weddings");
+  const {
+    data: storage,
+    setData: setStorage,
+    error: storageError,
+    reload: reloadStorage,
+  } = useLoaded<StorageOverview>(isMaster ? "/api/v1/storage/overview" : null);
+  const { data: ownLimit, error: limitError } = useLoaded<OwnWeddingLimit>("/api/v1/weddings/limit");
+  useErrorToast(storageError ?? limitError);
   const [search, setSearch] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useToastAction();
   const [asking, setAsking] = useState<
     { about: "new" | "total" } | { about: "rename" | "storage" | "leave" | "delete"; wedding: Wedding } | null
   >(null);
@@ -83,25 +88,19 @@ export function Weddings() {
     sayUndo(message, async () => setStorage(await save(before)));
   }
 
-  async function openIt(wedding: Wedding) {
-    setBusy(true);
-    try {
-      enter(await api<OpenedWedding>(`/api/v1/weddings/${wedding.id}/open`, { method: "POST" }));
-    } catch (error) {
-      showToast(tServer((error as Error).message), true);
-      setBusy(false);
-    }
+  const openIt = (wedding: Wedding) =>
+    run(async () => enter(await api<OpenedWedding>(`/api/v1/weddings/${wedding.id}/open`, { method: "POST" })));
+
+  async function saveName(id: number, name: string) {
+    const saved = await api<Wedding>(`/api/v1/weddings/${id}`, { method: "PATCH", body: { name } });
+    setWeddings((current) => current && current.map((other) => (other.id === saved.id ? saved : other)));
+    if (saved.id === open?.id) reloadAccount();
   }
 
-  async function rename(wedding: Wedding, name: string, undoing = false) {
-    const saved = await api<Wedding>(`/api/v1/weddings/${wedding.id}`, { method: "PATCH", body: { name } });
-    setWeddings((current) => current && current.map((other) => (other.id === saved.id ? saved : other)));
+  async function rename(wedding: Wedding, name: string) {
+    await saveName(wedding.id, name);
     setAsking(null);
-    if (saved.id === open?.id) reloadAccount();
-    if (undoing) return showToast(t("Change undone."));
-    const undo = () =>
-      rename(saved, wedding.name, true).catch((error) => showToast(tServer((error as Error).message), true));
-    showToast(t("Wedding renamed."), false, { label: t("Undo"), onClick: undo });
+    sayUndo(t("Wedding renamed."), () => saveName(wedding.id, wedding.name));
   }
 
   /** After leaving or deleting one: the open one is gone, so another opens. */
@@ -111,6 +110,8 @@ export function Weddings() {
     setAsking(null);
     showToast(message);
     reloadAccount();
+    // It gives its space back.
+    reloadStorage();
   }
 
   async function leave(wedding: Wedding) {
@@ -183,7 +184,7 @@ export function Weddings() {
         </div>
       </div>
       {weddings === null || username === null ? (
-        <Loading />
+        <Loading error={error} onRetry={reload} />
       ) : weddings.length === 0 ? (
         <div className="empty-state list-frame">
           <EmptyArt />
@@ -412,7 +413,7 @@ function NewWeddingDialog({ onClose }: { onClose: () => void }) {
   const [date, setDate] = useState("");
   const { error, saving, submit } = useSaving(async () => {
     if (!name.trim()) throw new Error(t("Give the wedding a name."));
-    enter(await api<OpenedWedding>("/api/v1/weddings", { method: "POST", body: { name, date: date || null } }));
+    await enter(await api<OpenedWedding>("/api/v1/weddings", { method: "POST", body: { name, date: date || null } }));
   });
   return (
     <SmallDialog title={t("New wedding")} isDirty={() => saving || name.trim() !== "" || date !== ""} onClose={onClose}>
@@ -435,11 +436,7 @@ function NewWeddingDialog({ onClose }: { onClose: () => void }) {
             <input name="date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
             <small className="field-hint">{t("You can set or change it later, on the event page.")}</small>
           </label>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}
@@ -492,11 +489,7 @@ function NameDialog({
               onChange={(event) => setName(event.target.value)}
             />
           </label>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}

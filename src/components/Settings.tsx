@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
+import { useRef, useState, type FormEvent, type InputHTMLAttributes } from "react";
 
 import { api } from "@/lib/client/api";
 import { askToInstall, useWayToInstall } from "@/lib/client/installed";
 import { shownLettering, shownLook, shownMaterial, shownPalette } from "@/lib/client/theme";
-import { undoChange } from "@/lib/client/undo";
 import {
   loadLettering,
   loadLook,
@@ -17,6 +16,8 @@ import {
   pickPalette,
 } from "@/lib/client/wedding-appearance";
 import { t, tServer } from "@/lib/i18n";
+import { leaveFor } from "@/lib/client/leave";
+import { failedWith } from "@/lib/client/error-text";
 
 import { DeleteAccount } from "./DeleteAccount";
 import { ConfirmWithGoogleButton, GoogleMark, GoogleResult, googleProblem } from "./GoogleSignIn";
@@ -32,6 +33,10 @@ import { LetteringPicker, MaterialPicker } from "./StylePickers";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { useToast } from "./Toast";
 import { useHydrated } from "./useHydrated";
+import { ErrorMessage } from "./ErrorMessage";
+import { useAction, useToastAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
+import { useUndoChange } from "./useUndo";
 
 /** How this person can sign in (GET /api/auth/google/link). */
 interface SignInMethods {
@@ -49,15 +54,8 @@ interface SignInMethods {
 export function Settings() {
   const canEdit = useCanEdit();
   const { demo, isAdmin, isMaster, username, wedding } = usePlanner();
-  const [methods, setMethods] = useState<SignInMethods | null>(null);
-
-  useEffect(() => {
-    if (demo) return;
-    api<SignInMethods>("/api/auth/google/link")
-      .then(setMethods)
-      // Without an answer the page still offers what everyone has: a password to change.
-      .catch(() => {});
-  }, [demo]);
+  // Without an answer the page still offers what everyone has: a password to change.
+  const { data: methods, setData: setMethods } = useLoaded<SignInMethods>(demo ? null : "/api/auth/google/link");
 
   return (
     <section className="page-content" aria-labelledby="settings-title">
@@ -183,28 +181,15 @@ function useSharedPick<T>(
   reload: () => Promise<void>,
   changed: string,
 ) {
-  const showToast = useToast();
+  const { run } = useToastAction();
+  const sayUndo = useUndoChange(reload);
 
-  async function pick(choice: T) {
-    if (choice === shown()) return;
-    try {
+  const pick = (choice: T) =>
+    run(async () => {
+      if (choice === shown()) return;
       const changeId = await save(choice);
-      if (changeId === null) return;
-      showToast(changed, false, { label: t("Undo"), onClick: () => undo(changeId) });
-    } catch (error) {
-      showToast(tServer((error as Error).message), true);
-    }
-  }
-
-  async function undo(changeId: number) {
-    try {
-      await undoChange(changeId);
-      await reload();
-      showToast(t("Change undone."));
-    } catch (error) {
-      showToast(tServer((error as Error).message), true);
-    }
-  }
+      if (changeId !== null) sayUndo(changed, changeId);
+    });
 
   return pick;
 }
@@ -287,32 +272,30 @@ function AccountField({
   onSave: (typed: string) => Promise<string>;
 } & Pick<InputHTMLAttributes<HTMLInputElement>, "type" | "autoComplete" | "maxLength" | "readOnly">) {
   const [invalid, setInvalid] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, error, setError, run } = useAction();
   const field = useRef<HTMLInputElement>(null);
 
-  function refuse(message: string) {
+  function mark() {
     setInvalid(true);
-    setError(message);
     field.current?.focus();
+  }
+
+  function refuse(message: string) {
+    setError(message);
+    mark();
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const typed = field.current?.value.trim();
     if (!typed) return refuse(t("Fill in the fields marked in red."));
-    setSaving(true);
     setInvalid(false);
-    setError(null);
-    try {
+    const stored = await run(async () => {
       const saved = await onSave(typed);
       // As it was stored: in lower case.
       if (field.current) field.current.value = saved;
-    } catch (saveError) {
-      refuse(tServer((saveError as Error).message));
-    } finally {
-      setSaving(false);
-    }
+    });
+    if (!stored) mark();
   }
 
   return (
@@ -339,11 +322,7 @@ function AccountField({
             {saving ? t("Saving...") : saveLabel}
           </button>
         )}
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
+        <ErrorMessage error={error} />
       </form>
     </SettingsRow>
   );
@@ -430,26 +409,19 @@ interface Contact {
 /** Who runs the app, as everyone reads it in the privacy notice. Only for the master account. */
 function AppContact() {
   const showToast = useToast();
-  const [contact, setContact] = useState<Contact | null>(null);
+  const { data: contact, setData: setContact, error: loadError, reload } = useLoaded<Contact>("/api/v1/contact");
   const [invalid, setInvalid] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, error, setError, run } = useAction();
   const emailField = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    api<Contact>("/api/v1/contact")
-      .then((loaded) => !cancelled && setContact(loaded))
-      .catch((failure) => !cancelled && setError(tServer((failure as Error).message)));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  function mark() {
+    setInvalid(true);
+    emailField.current?.focus();
+  }
 
   function refuse(message: string) {
-    setInvalid(true);
     setError(message);
-    emailField.current?.focus();
+    mark();
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -457,22 +429,13 @@ function AppContact() {
     const typed = new FormData(event.currentTarget);
     const email = String(typed.get("contact_email") ?? "").trim();
     if (!email) return refuse(t("Fill in the fields marked in red."));
-    setSaving(true);
     setInvalid(false);
-    setError(null);
-    try {
-      setContact(
-        await api<Contact>("/api/v1/contact", {
-          method: "PUT",
-          body: { name: String(typed.get("contact_name") ?? ""), email },
-        }),
-      );
+    const stored = await run(async () => {
+      const body = { name: String(typed.get("contact_name") ?? ""), email };
+      setContact(await api<Contact>("/api/v1/contact", { method: "PUT", body }));
       showToast(t("Contact saved."));
-    } catch (saveError) {
-      refuse(tServer((saveError as Error).message));
-    } finally {
-      setSaving(false);
-    }
+    });
+    if (!stored) mark();
   }
 
   return (
@@ -483,11 +446,7 @@ function AppContact() {
         "Anyone can read both in the privacy notice. A wedding's admins also see the email when they need more storage.",
       )}
     >
-      {!contact && error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage error={loadError} onRetry={reload} />
       {contact && (
         <form className="settings-form" method="post" noValidate onSubmit={save}>
           <label className="form-field">
@@ -515,11 +474,7 @@ function AppContact() {
           <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
             {saving ? t("Saving...") : t("Save contact")}
           </button>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
         </form>
       )}
     </SettingsRow>
@@ -536,8 +491,9 @@ function GoogleAccount({
 }) {
   const showToast = useToast();
   const [invalid, setInvalid] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy: linking, error, setError, run } = useAction();
+  const { busy: unlinking, run: runOrSay } = useToastAction();
+  const busy = linking || unlinking;
   const passwordField = useRef<HTMLInputElement>(null);
 
   /** Back from Google: says how it went, once. */
@@ -551,45 +507,37 @@ function GoogleAccount({
     window.history.replaceState(null, "", window.location.pathname);
   }
 
-  function refuse(message: string) {
+  function mark() {
     setInvalid(true);
-    setError(message);
     passwordField.current?.focus();
   }
 
   async function link(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const password = String(new FormData(event.currentTarget).get("google_password") ?? "");
-    if (!password) return refuse(t("Fill in the fields marked in red."));
-    setBusy(true);
+    if (!password) {
+      setError(t("Fill in the fields marked in red."));
+      return mark();
+    }
     setInvalid(false);
-    setError(null);
-    try {
+    await run(async () => {
       const { url } = await api<{ url: string }>("/api/auth/google/link", {
         method: "POST",
         body: { current_password: password },
+      }).catch((refused: unknown) => {
+        if (failedWith(refused, WRONG_PASSWORD)) mark();
+        throw refused;
       });
-      window.location.assign(url);
-    } catch (linkError) {
-      const message = (linkError as Error).message;
-      if (message === "Current password is incorrect") refuse(tServer(message));
-      else setError(tServer(message));
-      setBusy(false);
-    }
+      await leaveFor(url);
+    });
   }
 
-  async function unlink() {
-    setBusy(true);
-    try {
+  const unlink = () =>
+    runOrSay(async () => {
       await api("/api/auth/google/link", { method: "DELETE" });
       onUnlinked();
       showToast(t("Google account unlinked."));
-    } catch (unlinkError) {
-      showToast(tServer((unlinkError as Error).message), true);
-    } finally {
-      setBusy(false);
-    }
-  }
+    });
 
   return (
     <SettingsRow
@@ -621,11 +569,7 @@ function GoogleAccount({
             <GoogleMark />
             {t("Link Google")}
           </button>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
         </form>
       ) : (
         <div className="settings-form">
@@ -649,6 +593,7 @@ function GoogleAccount({
 }
 
 const MIN_PASSWORD = 10;
+const WRONG_PASSWORD = "Current password is incorrect";
 
 type Field = "current_password" | "new_password" | "repeat_password";
 
@@ -672,14 +617,17 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
   const { username } = usePlanner();
   const form = useRef<HTMLFormElement>(null);
   const [invalid, setInvalid] = useState<readonly Field[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { busy: saving, error, setError, run } = useAction();
 
-  /** Marks fields in red, says why, and moves to the first one. */
-  function refuse(fields: readonly Field[], message: string) {
+  /** Marks fields in red and moves to the first one. */
+  function mark(fields: readonly Field[]) {
     setInvalid(fields);
-    setError(message);
     (form.current?.elements.namedItem(fields[0]) as HTMLInputElement | null)?.focus();
+  }
+
+  function refuse(fields: readonly Field[], message: string) {
+    setError(message);
+    mark(fields);
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -697,16 +645,17 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
     if (value("new_password") !== value("repeat_password"))
       return refuse(["repeat_password"], t("The two new passwords are not the same."));
 
-    setSaving(true);
     setInvalid([]);
-    setError(null);
-    try {
+    await run(async () => {
       await api("/api/auth/password", {
         method: "PUT",
         body: {
           ...(hasPassword && { current_password: value("current_password") }),
           new_password: value("new_password"),
         },
+      }).catch((refused: unknown) => {
+        if (failedWith(refused, WRONG_PASSWORD)) mark(["current_password"]);
+        throw refused;
       });
       target.reset();
       showToast(
@@ -715,13 +664,7 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
           : t("Password saved. Other devices were signed out."),
       );
       onSaved();
-    } catch (saveError) {
-      const message = (saveError as Error).message;
-      if (message === "Current password is incorrect") refuse(["current_password"], tServer(message));
-      else setError(tServer(message));
-    } finally {
-      setSaving(false);
-    }
+    });
   }
 
   const field = (name: Field, label: string, autoComplete: string, hint?: string) => (
@@ -766,11 +709,7 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
         <button className="button button-primary" type="submit" disabled={saving || !hydrated} aria-busy={saving}>
           {saving ? t("Saving...") : hasPassword ? t("Change password") : t("Save password")}
         </button>
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
+        <ErrorMessage error={error} />
       </form>
     </SettingsRow>
   );

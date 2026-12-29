@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 
 import { SmallDialog } from "./SmallDialog";
 import { useSaving } from "./useSaving";
+import { ErrorMessage } from "./ErrorMessage";
 
 /** Asks for a whole number from 1. `notes` says what the typed one would mean; with `onEmpty` the field may be left empty. */
 export function NumberDialog({
@@ -75,11 +76,7 @@ export function NumberDialog({
                 )}
             </div>
           )}
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}

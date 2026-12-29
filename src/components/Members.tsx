@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
 import type { Invite } from "@/lib/domain/invites";
 import type { AddedMember, Member, MemberChange, MemberPassword } from "@/lib/domain/members";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
 import { NavIcon } from "./Icons";
 import { InviteDialog, OpenInvites } from "./InviteDialogs";
@@ -16,58 +16,49 @@ import { PageTitle } from "./PageTitle";
 import { usePlanner } from "./PlannerContext";
 import { ConfirmDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
+import { useToastAction } from "./useAction";
+import { useErrorToast, useLoaded } from "./useLoaded";
+import { useUndoToast } from "./useUndo";
 
 const byName = (a: Member, b: Member) => a.username.localeCompare(b.username);
+
+/** What is asked before it is done to a member. */
+type Question = "password" | "owner" | "remove";
 
 /** Everyone with an account and what they may do; each choice is saved at once. Only for admins. */
 export function Members() {
   const showToast = useToast();
   const { isAdmin, isMaster, username, reloadAccount } = usePlanner();
-  const [members, setMembers] = useState<Member[] | null>(null);
-  const [invites, setInvites] = useState<Invite[]>([]);
-  const [busy, setBusy] = useState(false);
+  const { data: members, setData: setMembers, error, reload } = useLoaded<Member[]>(isAdmin ? "/api/v1/members" : null);
+  const {
+    data: invites,
+    setData: setInvites,
+    error: invitesError,
+  } = useLoaded<Invite[]>(isAdmin ? "/api/v1/invites" : null);
+  useErrorToast(invitesError);
+  const { busy, run } = useToastAction();
+  const sayUndo = useUndoToast();
   const [adding, setAdding] = useState(false);
   const [inviting, setInviting] = useState(false);
-  const [asking, setAsking] = useState<{ about: "password" | "owner" | "remove"; member: Member } | null>(null);
+  const [asking, setAsking] = useState<{ about: Question; member: Member } | null>(null);
   const [made, setMade] = useState<MemberPassword | null>(null);
-
-  useEffect(() => {
-    if (!isAdmin) return;
-    let cancelled = false;
-    Promise.all([api<Member[]>("/api/v1/members"), api<Invite[]>("/api/v1/invites")])
-      .then(([loaded, open]) => {
-        if (cancelled) return;
-        setMembers(loaded);
-        setInvites(open);
-      })
-      .catch((error) => !cancelled && showToast(tServer((error as Error).message), true));
-    return () => {
-      cancelled = true;
-    };
-  }, [isAdmin, showToast]);
 
   const put = (saved: Member) =>
     setMembers((current) => [...(current ?? []).filter((other) => other.id !== saved.id), saved].sort(byName));
 
-  async function save(member: Member, change: MemberChange, undoing = false) {
-    setBusy(true);
-    try {
-      const saved = await api<Member>(`/api/v1/members/${member.id}`, { method: "PATCH", body: change });
-      put(saved);
-      // Your own receipts permission shows or hides files on the other pages.
-      if (saved.username === username) reloadAccount();
-      if (undoing) return showToast(t("Change undone."));
-      const before: MemberChange = { receipts: member.receipts, ...(change.role && { role: member.role }) };
-      showToast(t("Permissions of {name} changed.", { name: member.username }), false, {
-        label: t("Undo"),
-        onClick: () => save(saved, before, true),
-      });
-    } catch (error) {
-      showToast(tServer((error as Error).message), true);
-    } finally {
-      setBusy(false);
-    }
+  async function change({ id }: Member, permissions: MemberChange) {
+    const saved = await api<Member>(`/api/v1/members/${id}`, { method: "PATCH", body: permissions });
+    put(saved);
+    // Your own receipts permission shows or hides files on the other pages.
+    if (saved.username === username) reloadAccount();
   }
+
+  const save = (member: Member, permissions: MemberChange) =>
+    run(async () => {
+      await change(member, permissions);
+      const before: MemberChange = { receipts: member.receipts, ...(permissions.role && { role: member.role }) };
+      sayUndo(t("Permissions of {name} changed.", { name: member.username }), () => change(member, before));
+    });
 
   /** Shows the password in place of the dialog that made it. */
   function showPassword(result: MemberPassword) {
@@ -92,7 +83,7 @@ export function Members() {
 
   async function remove(member: Member) {
     await api(`/api/v1/members/${member.id}`, { method: "DELETE" });
-    setMembers((current) => current && current.filter((other) => other.id !== member.id));
+    setMembers((current) => (current ?? []).filter((other) => other.id !== member.id));
     setAsking(null);
     showToast(t("{name} was removed.", { name: member.username }));
   }
@@ -132,82 +123,33 @@ export function Members() {
           <p>{t("Ask an admin to add people or change what they can do.")}</p>
         </div>
       ) : members === null ? (
-        <Loading />
+        <Loading error={error} onRetry={reload} />
       ) : (
         <ul className="member-list list-frame">
-          {members.map((member) => {
-            const own = member.username === username;
-            return (
-              <li className="member" key={member.id} aria-label={member.username}>
-                <div className="member-name">
-                  <strong>{member.username}</strong>
-                  {own && <span className="tag">{t("You")}</span>}
-                  {member.owner && <span className="tag">{t("Owner")}</span>}
-                  <small>
-                    {member.last_login_at === null
-                      ? t("Never signed in")
-                      : t("Last signed in: {when}", { when: formatDateTime(member.last_login_at) })}
-                  </small>
-                  <PasswordNote expiresAt={member.temp_password_expires_at} />
-                </div>
-                <AccessFields
-                  role={member.role}
-                  receipts={member.receipts}
-                  roleLocked={member.owner || own}
-                  roleHint={
-                    member.owner
-                      ? t("The wedding's owner stays its admin")
-                      : t("Only another admin can change your role.")
-                  }
-                  disabled={busy}
-                  onChange={(change) => save(member, change)}
-                />
-                {!own && (
-                  <div className="member-actions">
-                    {isMaster && (
-                      <button
-                        className="action-button"
-                        type="button"
-                        onClick={() => setAsking({ about: "password", member })}
-                      >
-                        {t("Make a new password")}
-                      </button>
-                    )}
-                    {canHandOver && !member.owner && (
-                      <button
-                        className="action-button"
-                        type="button"
-                        onClick={() => setAsking({ about: "owner", member })}
-                      >
-                        {t("Hand over the wedding")}
-                      </button>
-                    )}
-                    {!member.owner && (
-                      <button
-                        className="action-button delete"
-                        type="button"
-                        onClick={() => setAsking({ about: "remove", member })}
-                      >
-                        {t("Remove from the wedding")}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </li>
-            );
-          })}
+          {members.map((member) => (
+            <MemberItem
+              key={member.id}
+              member={member}
+              own={member.username === username}
+              busy={busy}
+              canHandOver={canHandOver}
+              isMaster={isMaster}
+              onChange={(change) => save(member, change)}
+              onAsk={(about) => setAsking({ about, member })}
+            />
+          ))}
         </ul>
       )}
       <OpenInvites
-        invites={invites}
+        invites={invites ?? []}
         onCancelled={(id) => {
-          setInvites((current) => current.filter((invite) => invite.id !== id));
+          setInvites((current) => (current ?? []).filter((invite) => invite.id !== id));
           showToast(t("The invitation was cancelled."));
         }}
       />
       {inviting && (
         <InviteDialog
-          onMade={(invite) => setInvites((current) => [invite, ...current])}
+          onMade={(invite) => setInvites((current) => [invite, ...(current ?? [])])}
           onClose={() => setInviting(false)}
         />
       )}
@@ -257,5 +199,84 @@ export function Members() {
         <PasswordDialog username={made.member.username} password={made.password} onClose={() => setMade(null)} />
       )}
     </section>
+  );
+}
+
+/** One member: who they are, what they may do, and what else an admin can do about them. */
+function MemberItem({
+  member,
+  own,
+  busy,
+  canHandOver,
+  isMaster,
+  onChange,
+  onAsk,
+}: {
+  member: Member;
+  /** The person looking at the page. */
+  own: boolean;
+  busy: boolean;
+  canHandOver: boolean;
+  isMaster: boolean;
+  onChange: (change: MemberChange) => void;
+  onAsk: (about: Question) => void;
+}) {
+  return (
+    <li className="member" aria-label={member.username}>
+      <div className="member-name">
+        <strong>{member.username}</strong>
+        {own && <span className="tag">{t("You")}</span>}
+        {member.owner && <span className="tag">{t("Owner")}</span>}
+        <small>
+          {member.last_login_at === null
+            ? t("Never signed in")
+            : t("Last signed in: {when}", { when: formatDateTime(member.last_login_at) })}
+        </small>
+        <PasswordNote expiresAt={member.temp_password_expires_at} />
+      </div>
+      <AccessFields
+        role={member.role}
+        receipts={member.receipts}
+        roleLocked={member.owner || own}
+        roleHint={
+          member.owner ? t("The wedding's owner stays its admin") : t("Only another admin can change your role.")
+        }
+        disabled={busy}
+        onChange={onChange}
+      />
+      {!own && <MemberActions owner={member.owner} canHandOver={canHandOver} isMaster={isMaster} onAsk={onAsk} />}
+    </li>
+  );
+}
+
+function MemberActions({
+  owner,
+  canHandOver,
+  isMaster,
+  onAsk,
+}: {
+  owner: boolean;
+  canHandOver: boolean;
+  isMaster: boolean;
+  onAsk: (about: Question) => void;
+}) {
+  return (
+    <div className="member-actions">
+      {isMaster && (
+        <button className="action-button" type="button" onClick={() => onAsk("password")}>
+          {t("Make a new password")}
+        </button>
+      )}
+      {canHandOver && !owner && (
+        <button className="action-button" type="button" onClick={() => onAsk("owner")}>
+          {t("Hand over the wedding")}
+        </button>
+      )}
+      {!owner && (
+        <button className="action-button delete" type="button" onClick={() => onAsk("remove")}>
+          {t("Remove from the wedding")}
+        </button>
+      )}
+    </div>
   );
 }

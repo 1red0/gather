@@ -7,12 +7,14 @@ import { api } from "@/lib/client/api";
 import { matchesSearch } from "@/lib/client/guest-search";
 import { choiceLabel, findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/lib/client/resources";
 import { countPeople, describePeople } from "@/lib/client/seating";
-import { t, tn, tServer } from "@/lib/i18n";
+import { t, tn } from "@/lib/i18n";
 
 import { PlaceIcon } from "./EventInfo";
 import { BadgeIcon, GUEST_ICON } from "./Icons";
 import { useCanEdit } from "./PlannerContext";
 import { useToast } from "./Toast";
+import { ErrorMessage } from "./ErrorMessage";
+import { useAction } from "./useAction";
 
 export type Ceremony = "church" | "city_hall";
 
@@ -46,6 +48,7 @@ export function CeremonyGuests({
   onSaved: (saved: Guest[]) => void;
 }) {
   const showToast = useToast();
+  const { busy: saving, error, run } = useAction();
   const canEdit = useCanEdit();
   const column = COLUMN[ceremony];
   const stored = useMemo(
@@ -55,8 +58,6 @@ export function CeremonyGuests({
   const [picked, setPicked] = useState<Set<number>>(stored);
   const [search, setSearch] = useState("");
   const [onlyPicked, setOnlyPicked] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   // Start over from the stored list when it changes (after saving, or an edit elsewhere).
   const [storedKey, setStoredKey] = useState(() => idsKey(stored));
@@ -98,22 +99,15 @@ export function CeremonyGuests({
     });
   }
 
-  async function save() {
-    setSaving(true);
-    setError(null);
-    try {
+  const save = () =>
+    run(async () => {
       const saved = await api<Guest[]>("/api/v1/event/ceremony-guests", {
         method: "PUT",
         body: { ceremony, guest_ids: [...picked] },
       });
       onSaved(saved);
       showToast(ceremony === "church" ? t("Church guest list saved.") : t("City Hall guest list saved."));
-    } catch (saveError) {
-      setError(tServer((saveError as Error).message) || t("Could not save these details."));
-    } finally {
-      setSaving(false);
-    }
-  }
+    }, t("Could not save these details."));
 
   const title = ceremony === "church" ? t("Coming to the church") : t("Coming to City Hall");
   return (
@@ -198,11 +192,7 @@ export function CeremonyGuests({
         </ul>
       )}
       {changed && <p className="field-hint">{t("Not saved yet.")}</p>}
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage error={error} />
     </section>
   );
 }

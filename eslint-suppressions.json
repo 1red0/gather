@@ -203,9 +203,6 @@
     }
   },
   "src/components/AccountAccess.tsx": {
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "no-nested-ternary": {
       "count": 1
     }
@@ -213,9 +210,6 @@
   "src/components/Accounts.tsx": {
     "@typescript-eslint/prefer-optional-chain": {
       "count": 2
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
     },
     "complexity": {
       "count": 2
@@ -256,19 +250,10 @@
     "@typescript-eslint/no-non-null-assertion": {
       "count": 3
     },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     },
-    "max-lines": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -284,9 +269,6 @@
   },
   "src/components/CeremonyGuests.tsx": {
     "complexity": {
-      "count": 2
-    },
-    "max-lines-per-function": {
       "count": 1
     },
     "no-nested-ternary": {
@@ -303,12 +285,6 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 1
-    },
-    "no-console": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -332,16 +308,7 @@
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -361,21 +328,8 @@
     "max-lines-per-function": {
       "count": 1
     },
-    "no-console": {
-      "count": 1
-    },
     "no-nested-ternary": {
-      "count": 4
-    }
-  },
-  "src/components/ExportGuestListPdfButton.tsx": {
-    "no-console": {
-      "count": 1
-    }
-  },
-  "src/components/ExportSeatingPdfButton.tsx": {
-    "no-console": {
-      "count": 1
+      "count": 3
     }
   },
   "src/components/FeesEditor.tsx": {
@@ -397,9 +351,6 @@
     },
     "@typescript-eslint/no-deprecated": {
       "count": 2
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
     }
   },
   "src/components/GuestCombobox.tsx": {
@@ -424,9 +375,6 @@
       "count": 1
     },
     "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
     },
     "complexity": {
@@ -491,21 +439,12 @@
     }
   },
   "src/components/InvitationSettings.tsx": {
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
       "count": 1
     }
   },
   "src/components/InviteCard.tsx": {
     "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
     },
     "complexity": {
@@ -516,9 +455,6 @@
     }
   },
   "src/components/InviteDialogs.tsx": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     }
@@ -550,14 +486,8 @@
     }
   },
   "src/components/Members.tsx": {
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 1
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "complexity": {
-      "count": 2
+      "count": 1
     },
     "max-lines-per-function": {
       "count": 1
@@ -646,9 +576,6 @@
     "@typescript-eslint/prefer-optional-chain": {
       "count": 1
     },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "complexity": {
       "count": 7
     },
@@ -666,9 +593,6 @@
     "@typescript-eslint/restrict-template-expressions": {
       "count": 1
     },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "complexity": {
       "count": 2
     },
@@ -679,7 +603,7 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 6
+      "count": 5
     }
   },
   "src/components/RoomPlan.tsx": {
@@ -693,9 +617,6 @@
       "count": 3
     },
     "@typescript-eslint/prefer-optional-chain": {
-      "count": 4
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
     },
     "complexity": {
@@ -731,7 +652,7 @@
       "count": 1
     },
     "@typescript-eslint/no-unsafe-member-access": {
-      "count": 2
+      "count": 1
     },
     "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
@@ -753,11 +674,8 @@
     }
   },
   "src/components/Seating.tsx": {
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "complexity": {
-      "count": 4
+      "count": 3
     },
     "max-lines": {
       "count": 1
@@ -775,12 +693,6 @@
     },
     "@typescript-eslint/no-deprecated": {
       "count": 4
-    },
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
     },
     "complexity": {
       "count": 1
@@ -811,9 +723,6 @@
     }
   },
   "src/components/Storage.tsx": {
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "no-nested-ternary": {
       "count": 1
     }
@@ -829,18 +738,9 @@
     },
     "complexity": {
       "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "src/components/WeddingBudget.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     }
@@ -848,9 +748,6 @@
   "src/components/Weddings.tsx": {
     "@typescript-eslint/prefer-optional-chain": {
       "count": 3
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
     },
     "complexity": {
       "count": 1
@@ -865,28 +762,13 @@
       "count": 1
     }
   },
-  "src/components/useAttachments.ts": {
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    }
-  },
   "src/components/useHydrated.ts": {
     "@typescript-eslint/no-empty-function": {
       "count": 1
     }
   },
-  "src/components/useLoaded.ts": {
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    }
-  },
   "src/components/useModalDialog.ts": {
     "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/usePlannerData.ts": {
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
     }
   },
