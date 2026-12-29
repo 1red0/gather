@@ -31,7 +31,7 @@ export function searchGuests<T extends object>(guests: readonly T[], query: stri
   if (!words.length) return [...guests].sort(byName);
 
   const folded = foldText(query);
-  const scored: { guest: T; rank: number }[] = [];
+  const scored: Array<{ guest: T; rank: number }> = [];
   for (const guest of guests) {
     const name = foldText(nameOf(guest));
     if (!words.every((word) => name.includes(word))) continue;

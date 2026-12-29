@@ -128,7 +128,7 @@ describe("GET /exchange-rate", () => {
   it("stores the day's rate for a view-only account too, and is closed to visitors", async () => {
     expect((await call(await route(), "GET")).status).toBe(401);
     await createUser(await getDb(), "nasii", "godparents password", "viewer");
-    await call((await import("@/app/api/auth/login/route")) as Routes, "POST", {
+    await call(await import("@/app/api/auth/login/route"), "POST", {
       body: { username: "nasii", password: "godparents password" },
     });
     answers[RECENT] = file(cube("2026-12-23", 5.1));

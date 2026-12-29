@@ -21,7 +21,7 @@ beforeAll(async () => {
     guests: await import("@/app/api/v1/guests/route"),
     guest: await import("@/app/api/v1/guests/[id]/route"),
     history: await import("@/app/api/v1/history/route"),
-  } as Record<string, Routes>;
+  };
 });
 beforeEach(signIn);
 

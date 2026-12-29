@@ -13,3 +13,6 @@ public/
 next-env.d.ts
 .release-please-manifest.json
 release-please-config.json
+
+# Written by ESLint.
+eslint-suppressions.json

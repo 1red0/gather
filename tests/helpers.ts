@@ -23,8 +23,8 @@ export async function call(
   sentHeaders.current = request.headers;
   const response = await handler(request, { params: Promise.resolve(options.params ?? {}) });
   const isJson = response.headers.get("content-type")?.includes("json") ?? true;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const body = (isJson ? await response.json() : await response.text()) as any;
+
+  const body = isJson ? await response.json() : await response.text();
   // Not at the top: it loads the app, which needs the mocks setup.ts makes with this file.
   const { checkAnswer } = await import("./api-definition");
   await checkAnswer(handler, response.status, body);
@@ -39,7 +39,7 @@ export async function signIn() {
   const { createUser } = await import("@/lib/auth/users");
   await createUser(await getDb(), TEST_USER.username, TEST_USER.password);
   const login = await import("@/app/api/auth/login/route");
-  const result = await call(login as Routes, "POST", { body: TEST_USER });
+  const result = await call(login, "POST", { body: TEST_USER });
   if (result.status !== 200) throw new Error(`Sign-in failed: ${JSON.stringify(result.body)}`);
 }
 
@@ -67,7 +67,7 @@ export async function addWedding(name: string, username: string): Promise<number
 export async function signInAs(username: string, password = TEST_USER.password) {
   cookieJar.clear();
   const login = await import("@/app/api/auth/login/route");
-  const result = await call(login as Routes, "POST", { body: { username, password } });
+  const result = await call(login, "POST", { body: { username, password } });
   if (result.status !== 200) throw new Error(`Sign-in failed: ${JSON.stringify(result.body)}`);
   return result.body;
 }

@@ -1,4 +1,4 @@
-import type { ColumnType, Generated, Insertable, Selectable, Updateable } from "kysely";
+import type { ColumnType, Generated, Selectable } from "kysely";
 
 import type {
   AttireCategory,
@@ -468,8 +468,5 @@ export interface Database {
 }
 
 export type GuestRow = Selectable<GuestsTable>;
-export type NewGuest = Insertable<GuestsTable>;
-export type GuestPatch = Updateable<GuestsTable>;
 export type TableRow = Selectable<TablesTable>;
 export type RoomFeatureRow = Selectable<RoomFeaturesTable>;
-export type UserRow = Selectable<UsersTable>;

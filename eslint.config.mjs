@@ -1,10 +1,93 @@
-import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import jsxA11y from "eslint-plugin-jsx-a11y";
+import { defineConfig, globalIgnores } from "eslint/config";
+import tseslint from "typescript-eslint";
+
+import { SIZE_RULES } from "./quality.config.mjs";
+
+/** Everything is an error: a rule worth having is one that stops the merge. */
+const TESTS = ["tests/**", "e2e/**"];
+
+/** What a file may not contain, so that the whole app is written one way: with functions. */
+const FUNCTIONAL = [
+  { selector: "ClassDeclaration, ClassExpression", message: "Write functions, not classes (AGENTS.md, Code style)." },
+  { selector: "TSEnumDeclaration", message: "Use a list `as const` (src/lib/domain/enums.ts) instead of an enum." },
+];
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["**/*.{ts,tsx,mts}"],
+    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+    rules: {
+      ...jsxA11y.flatConfigs.strict.rules,
+      "no-nested-ternary": "error",
+      // ---- One way of writing: functions, values that don't change, no surprises.
+      "no-restricted-syntax": ["error", ...FUNCTIONAL],
+      "no-param-reassign": ["error", { props: false }],
+      "no-var": "error",
+      "prefer-const": "error",
+      eqeqeq: ["error", "always", { null: "ignore" }],
+      "no-console": "error",
+      "no-else-return": "error",
+      "@typescript-eslint/consistent-type-imports": ["error", { fixStyle: "inline-type-imports" }],
+      "@typescript-eslint/array-type": ["error", { default: "array-simple" }],
+      // React takes async functions as event handlers.
+      "@typescript-eslint/no-misused-promises": ["error", { checksVoidReturn: { attributes: false } }],
+      "@typescript-eslint/switch-exhaustiveness-check": "error",
+      "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_", ignoreRestSiblings: true }],
+      // "" often means "nothing given" here, and falls back like null does.
+      "@typescript-eslint/prefer-nullish-coalescing": ["error", { ignorePrimitives: { string: true } }],
+      // Numbers read the same in a text however they are written.
+      "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+      // `return refuse("…")` stops a form early, in one line.
+      "@typescript-eslint/no-confusing-void-expression": "off",
+      // ---- Imports: features don't go round in circles.
+      "import/no-cycle": "error",
+      "import/no-self-import": "error",
+      "import/no-duplicates": "error",
+      "import/first": "error",
+    },
+  },
+  {
+    // What runs in the browser asks the API; it never reaches into the server.
+    files: ["src/components/**", "src/lib/client/**"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@/lib/services/*", "@/lib/db", "@/lib/db/*", "@/lib/http", "@/lib/audit", "@/lib/pdf/*"],
+              message: "This runs in the browser: call the API (src/lib/client/api.ts) instead of the server's code.",
+              allowTypeImports: true,
+            },
+          ],
+        },
+      ],
+    },
+  },
+  ...SIZE_RULES,
+  {
+    files: TESTS,
+    rules: {
+      // Tests read the API's answers as they come: a field that isn't there fails the test itself.
+      "@typescript-eslint/no-unsafe-argument": "off",
+      "@typescript-eslint/no-unsafe-assignment": "off",
+      "@typescript-eslint/no-unsafe-call": "off",
+      "@typescript-eslint/no-unsafe-member-access": "off",
+      "@typescript-eslint/no-unsafe-return": "off",
+      "@typescript-eslint/no-non-null-assertion": "off",
+      // Stand-ins for functions that wait, or do something.
+      "@typescript-eslint/require-await": "off",
+      "@typescript-eslint/no-empty-function": "off",
+    },
+  },
+  { files: ["scripts/**"], rules: { "no-console": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

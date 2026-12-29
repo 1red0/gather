@@ -24,6 +24,8 @@ Claude Code session needs on top; don't copy rules from AGENTS.md into here.
 | --- | --- |
 | `pnpm dev` | Dev server (SQLite at `data/wedding-planner.db` unless `DATABASE_URL` is set) |
 | `pnpm lint` / `pnpm typecheck` | ESLint / `tsc --noEmit` |
+| `pnpm unused` | Knip: files, exports and packages nothing uses |
+| `pnpm quality` | Fails when any figure (long files, long functions, listed problems) is worse than on `origin/main` |
 | `pnpm format` / `pnpm format:check` | Prettier writes the code's layout / only checks it (CI does) |
 | `pnpm test` | Vitest on a throwaway SQLite database (`tests/**/*.test.ts`) |
 | `TEST_DATABASE_URL=postgres://…/<name>_test pnpm test` | Same tests on PostgreSQL; **that database is wiped** |
@@ -42,7 +44,7 @@ variables already set in the shell win (`scripts/load-env.ts`).
 
 Run these, in order, and read the output before saying the work is finished:
 
-1. `pnpm format`, then `pnpm lint`
+1. `pnpm format`, then `pnpm lint`, `pnpm unused` and `pnpm quality`
 2. `pnpm typecheck`
 3. `pnpm test` (and the PostgreSQL run when the change touches queries,
    migrations or services)

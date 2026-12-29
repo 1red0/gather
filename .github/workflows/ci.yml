@@ -118,6 +118,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint
+      - run: pnpm unused
+      # Fails when the PR makes any figure worse than on the branch it goes into (scripts/quality.ts).
+      - name: Compare the code's quality
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --quiet --no-tags --depth=1 origin "$BASE_REF"
+          pnpm quality FETCH_HEAD
       - run: pnpm typecheck
       - run: pnpm build
 

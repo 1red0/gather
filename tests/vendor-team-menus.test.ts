@@ -50,7 +50,7 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
     "other-expenses": [],
     tasks: [],
     ...overrides,
-  } as PlannerData;
+  };
 }
 
 // The report's texts are checked in English.
@@ -148,7 +148,7 @@ beforeAll(async () => {
     venues: await import("@/app/api/v1/venues/route"),
     expenses: await import("@/app/api/v1/other-expenses/route"),
     expense: await import("@/app/api/v1/other-expenses/[id]/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);

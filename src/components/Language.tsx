@@ -23,7 +23,7 @@ function savedLang(): Lang {
 }
 
 function readCookie(): Lang {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${LANG_COOKIE.replace(".", "\\.")}=([^;]*)`));
+  const match = new RegExp(`(?:^|; )${LANG_COOKIE.replace(".", "\\.")}=([^;]*)`).exec(document.cookie);
   const value = match ? decodeURIComponent(match[1]) : null;
   return isLang(value) ? value : DEFAULT_LANG;
 }

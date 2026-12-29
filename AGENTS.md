@@ -28,6 +28,16 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Interface text is translated (`src/lib/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/lib/i18n/ro.ts`; `tests/i18n.test.ts` fails on a missing one. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
 - Monitoring (`src/lib/monitoring`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/lib/domain/route-pattern.ts` (`tests/monitoring.test.ts` checks it). What happens in browsers goes through `/api/monitoring` (`src/lib/monitoring/browser-reports.ts`); store nothing in the visitor's browser for it.
 
+## Code style
+
+The rules are in `eslint.config.mjs` and `quality.config.mjs`, all of them errors. CI fails on any of them.
+
+- **Functions only.** No classes, except where a library asks for one (Kysely's plugins, `HttpError`). Pass what a function needs as arguments, and return a new value instead of changing the one you got.
+- **Small pieces.** A file has at most 300 lines, a function 60, a component 150, with a complexity of at most 10. Split by what a piece does, and give it a name that says it.
+- **Never worse.** `eslint-suppressions.json` lists the problems that were there before the rules. It only shrinks: never add to it, run `pnpm lint --prune-suppressions` after fixing one. `pnpm quality` compares the sizes and the list with `main`, and fails when any of them grew.
+- **No way around.** Don't write `eslint-disable` or `@ts-expect-error` to get through: `pnpm quality` counts them too.
+- `pnpm format` lays the code out, and `pnpm unused` finds what nothing uses: delete it.
+
 ## API comments
 
 Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment that `next-openapi-gen` turns into its entry in `docs/openapi.json`. When you add or change a route, write or correct its comment, run `pnpm api:definition` and commit the file it writes. `tests/openapi.test.ts` fails on a missing or outdated one, and every answer a test gets through `call()` is checked against it.

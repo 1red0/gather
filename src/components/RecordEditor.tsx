@@ -25,8 +25,6 @@ import { t, tServer } from "@/lib/i18n";
 import { AttachmentList, useFileEditing } from "./Attachments";
 import { ChildrenPicker, resizeMenus, type ChildMenu } from "./ChildrenPicker";
 import { MenuChoice, MenuIcon } from "./MenuIcon";
-
-type MenuType = "standard" | "vegetarian";
 import { DrinksComparison } from "./DrinksComparison";
 import { PlaceIcon } from "./EventInfo";
 import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "./FeesEditor";
@@ -37,6 +35,8 @@ import { RateEditor, rateDraft, ratePayload, type RateDraft } from "./RateEditor
 import { useToast } from "./Toast";
 import { useModalDialog } from "./useModalDialog";
 import { lockProps, useViewOnly, ViewOnlyFields } from "./ViewOnly";
+
+type MenuType = "standard" | "vegetarian";
 
 type Values = Record<string, string | boolean>;
 
@@ -614,7 +614,7 @@ export function RecordEditor({
         }}
         onChange={(event) => {
           dirty.current = true;
-          unmark(event.target as HTMLElement);
+          unmark(event.target);
         }}
         // A required field left empty: mark it in red and say so in the
         // app's own words, instead of the browser's bubble in English.

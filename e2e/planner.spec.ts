@@ -41,7 +41,7 @@ test("seating: a confirmed guest is seated at a table and taken off again", asyn
   const bar = page.getByRole("region", { name: ro("Seat the selected guest") });
   const picker = bar.getByLabel(ro("Table"));
   const option = picker.locator("option").filter({ hasText: MOCK_TABLE });
-  await picker.selectOption((await option.getAttribute("value"))!);
+  await picker.selectOption(await option.getAttribute("value"));
   await bar.getByRole("button", { name: ro("Seat"), exact: true }).click();
   await expect.poll(tableOf).not.toBeNull();
   await expectNoHorizontalScroll(page);

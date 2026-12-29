@@ -13,7 +13,7 @@ import { respond } from "@/lib/http";
  * @response 200:health:Done.
  */
 export function GET(request: Request) {
-  void request.url; // read the request so the handler is never prerendered
+  request.url; // read the request so the handler is never prerendered
   return respond(
     async () => {
       const db = await getDb();

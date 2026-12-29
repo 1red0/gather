@@ -20,7 +20,7 @@ beforeAll(async () => {
     guest: await import("@/app/api/v1/guests/[id]/route"),
     rsvpLink: await import("@/app/api/v1/guests/[id]/rsvp-link/route"),
     publicRsvp: await import("@/app/api/rsvp/[token]/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);

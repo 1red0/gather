@@ -18,7 +18,7 @@ import { call, signIn, type Routes } from "./helpers";
 
 let decorations: Routes;
 beforeAll(async () => {
-  decorations = (await import("@/app/api/v1/decorations/route")) as Routes;
+  decorations = await import("@/app/api/v1/decorations/route");
 });
 beforeEach(signIn);
 

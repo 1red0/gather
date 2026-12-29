@@ -174,7 +174,7 @@ function convert(source: BetterSqlite3.Database) {
       guest_side: c.enumValue("guests", row, "guest_side", GUEST_SIDES),
       phone: text(row.phone),
       partner_id: partnerId,
-      plus_one: (Number(row.plus_one) ? 1 : 0) as 0 | 1,
+      plus_one: Number(row.plus_one) ? 1 : 0,
       rsvp_status: c.enumValue("guests", row, "rsvp_status", RSVP_STATUSES),
       table_id: tableId,
       menu_type: c.enumValue("guests", row, "menu_type", MENU_TYPES),

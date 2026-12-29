@@ -27,7 +27,7 @@ beforeAll(async () => {
     venue: await import("@/app/api/v1/venues/[id]/route"),
     attires: await import("@/app/api/v1/attires/route"),
     attiresByType: await import("@/app/api/v1/attires/by-type/[type]/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);

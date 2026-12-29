@@ -21,7 +21,7 @@ beforeAll(async () => {
     event: await import("@/app/api/v1/event/route"),
     history: await import("@/app/api/v1/history/route"),
     undo: await import("@/app/api/v1/history/[id]/undo/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);
@@ -351,7 +351,7 @@ describe("guests who answered apart from their pair", () => {
   it("leave the link when it is unpaired by hand", async () => {
     const { dan, ioana, token } = await setUp();
     const result = await answer(token, { status: "yes", coming: [ioana], plus_one: plusOne("Mihai Radu") });
-    const mihai = (result.body.plus_one as Rec).id as number;
+    const mihai = (result.body.plus_one as Rec).id;
     expect((await call("partner", "DELETE", { params: { id: String(ioana) } })).status).toBe(200);
     expect(await getGuest(ioana)).toMatchObject({ partner_id: null, rsvp_group_id: null });
     expect(await getGuest(mihai)).toMatchObject({ added_by_rsvp: false });

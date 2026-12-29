@@ -73,7 +73,7 @@ export const vars = (values: Record<string, string | number>): CSSProperties =>
       name,
       name.startsWith("--") && typeof value === "number" ? `${Math.round(value * 100) / 100}s` : value,
     ]),
-  ) as CSSProperties;
+  );
 
 /** The pieces are already small and must all be there when the drawing starts, so no lazy loading. */
 export const Piece = ({
@@ -844,7 +844,7 @@ const edgeLeaves = (count: number): Leaf[] =>
 const onEdge = (
   from: number,
   seed: number,
-  hearts: readonly (readonly [heart: number, x: number, up: number, width: number])[],
+  hearts: ReadonlyArray<readonly [heart: number, x: number, up: number, width: number]>,
 ): Bloom[] =>
   hearts.map(([heart, x, up, width], index) => [
     heart,

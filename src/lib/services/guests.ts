@@ -30,7 +30,6 @@ import type {
   CeremonyGuests,
   GuestCreate,
   GuestPartnerAssignment,
-  GuestPartnerCreate,
   GuestUpdate,
   InvitationResponse,
 } from "@/lib/domain/schemas";
@@ -191,7 +190,7 @@ const childrenValues = (menus: ChildMenu[]) => ({ children_count: menus.length, 
 
 export const CHILDREN_MISMATCH = "Give one menu for each child";
 
-const bit = (value: boolean) => (value ? 1 : 0) as 0 | 1;
+const bit = (value: boolean) => (value ? 1 : 0);
 
 async function insertGuest(db: Executor, values: NewGuestValues): Promise<Guest> {
   const row = await db
@@ -223,7 +222,7 @@ async function leaveRsvpGroups(db: Executor, ids: number[]): Promise<void> {
 
 async function saveGuest(db: Executor, guest: Guest): Promise<void> {
   // The RSVP link fields are managed by their own functions below.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
   const { id, rsvp_token, rsvp_responded_at, rsvp_message, rsvp_group_id, ...values } = guest;
   await db
     .updateTable("guests")
@@ -458,7 +457,7 @@ export async function assignGuestPartner(db: DB, guestId: number, assignment: Gu
     if (assignment.partner_guest_id !== null) {
       partner = await getGuest(trx, assignment.partner_guest_id, "Plus-one guest");
     } else {
-      const newPartner = assignment.new_partner as GuestPartnerCreate;
+      const newPartner = assignment.new_partner!;
       const couple = isCoupleType(guest.guest_type);
       const partnerType = couple ? oppositeCoupleType(guest.guest_type) : guest.guest_type;
       if (couple) await ensureUniqueCoupleType(trx, partnerType);

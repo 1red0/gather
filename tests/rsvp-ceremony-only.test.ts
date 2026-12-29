@@ -21,7 +21,7 @@ beforeAll(async () => {
     publicRsvp: await import("@/app/api/rsvp/[token]/route"),
     venues: await import("@/app/api/v1/venues/route"),
     history: await import("@/app/api/v1/history/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);

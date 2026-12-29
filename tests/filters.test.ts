@@ -208,7 +208,7 @@ describe("guest filters on guests from the API", () => {
       rsvpLink: await import("@/app/api/v1/guests/[id]/rsvp-link/route"),
       publicRsvp: await import("@/app/api/rsvp/[token]/route"),
       tables: await import("@/app/api/v1/tables/route"),
-    } as Record<string, Routes>;
+    };
   });
   beforeEach(signIn);
 

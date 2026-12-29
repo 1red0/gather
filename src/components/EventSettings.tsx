@@ -27,7 +27,11 @@ interface PlannerEvent extends EventDetails {
 }
 
 type Slot = "restaurant" | "church" | "city_hall";
-type SlotForm = { date: string; time: string; venue_id: string };
+interface SlotForm {
+  date: string;
+  time: string;
+  venue_id: string;
+}
 type EventForm = Record<Slot, SlotForm>;
 
 const text = (value: string | number | null | undefined) => (value == null ? "" : String(value));

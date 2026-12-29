@@ -14,7 +14,7 @@ export function DemoShell({ children }: { children: ReactNode }) {
   useLayoutEffect(() => answerWith(demoApi()), []);
   useEffect(() => {
     const frame = previewFrame();
-    if (frame) return markWhenReady(frame);
+    return frame ? markWhenReady(frame) : undefined;
   }, []);
   return <PlannerShell demo>{children}</PlannerShell>;
 }

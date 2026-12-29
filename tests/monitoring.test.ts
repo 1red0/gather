@@ -15,11 +15,11 @@ import { proxy } from "@/proxy";
 import { TEST_EVENT_ID, call, signIn } from "./helpers";
 
 type Json = Record<string, unknown>;
-let sent: { url: string; init: RequestInit }[];
+let sent: Array<{ url: string; init: RequestInit }>;
 
 /** Everything sent so far, as plain log lines and spans. */
 function received() {
-  const plain = (list: { key: string; value: Json }[]) =>
+  const plain = (list: Array<{ key: string; value: Json }>) =>
     Object.fromEntries(list.map(({ key, value }) => [key, Object.values(value)[0]]));
   const bodies = sent.map(({ init }) => JSON.parse(String(init.body)));
   return {

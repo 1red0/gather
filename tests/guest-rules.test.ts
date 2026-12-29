@@ -19,7 +19,7 @@ beforeAll(async () => {
     history: await import("@/app/api/v1/history/route"),
     undo: await import("@/app/api/v1/history/[id]/undo/route"),
     byName: await import("@/app/api/v1/guests/by-name/[name]/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);
@@ -65,7 +65,7 @@ async function couple() {
     plus_one: true,
     partner: { name: "Ion Pop", menu_type: "standard" },
   });
-  return { table, bride, groom: await get(bride.partner_id as number) };
+  return { table, bride, groom: await get(bride.partner_id!) };
 }
 
 describe("adding guests", () => {
@@ -185,7 +185,7 @@ describe("pairing a plus-one", () => {
 
   it("unpairs from either side, and from a guest without a plus-one", async () => {
     const ana = await add("Ana Pop", { plus_one: true, partner: { name: "Dan Pop", menu_type: "standard" } });
-    expect((await unpair(ana.partner_id as number)).status).toBe(200);
+    expect((await unpair(ana.partner_id!)).status).toBe(200);
     expect(await get(ana.id)).toMatchObject({ partner_id: null, plus_one: false });
 
     const eva = await add("Eva Pop");
@@ -349,7 +349,7 @@ describe("editing guests", () => {
     const ana = await add("Ana Pop", { plus_one: true, partner: { name: "Dan Pop", menu_type: "standard" } });
     const result = await edit(ana.id, { guest_type: "godparent", guest_side: "groom" });
     expect(result.status, JSON.stringify(result.body)).toBe(200);
-    expect(await get(ana.partner_id as number)).toMatchObject({
+    expect(await get(ana.partner_id!)).toMatchObject({
       guest_type: "godparent",
       guest_side: "groom",
       rsvp_status: "yes",
@@ -360,6 +360,6 @@ describe("editing guests", () => {
   it("moves a plus-one along when their guest changes side or type", async () => {
     const ana = await add("Ana Pop", { plus_one: true, partner: { name: "Dan Pop", menu_type: "standard" } });
     expect((await edit(ana.id, { guest_side: "groom", guest_type: "family" })).status).toBe(200);
-    expect(await get(ana.partner_id as number)).toMatchObject({ guest_side: "groom", guest_type: "family" });
+    expect(await get(ana.partner_id!)).toMatchObject({ guest_side: "groom", guest_type: "family" });
   });
 });

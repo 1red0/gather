@@ -14,7 +14,9 @@ export { HttpError };
 
 export const notFound = (what: string) => new HttpError(404, `${what} not found`);
 
-export type RouteParams<K extends string> = { params: Promise<Record<K, string>> };
+export interface RouteParams<K extends string> {
+  params: Promise<Record<K, string>>;
+}
 
 function formatZodError(error: z.ZodError): string {
   return error.issues

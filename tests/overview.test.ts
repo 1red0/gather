@@ -10,11 +10,11 @@ let venues: Routes;
 let tasks: Routes;
 
 beforeAll(async () => {
-  overview = (await import("@/app/api/v1/overview/route")) as Routes;
-  tables = (await import("@/app/api/v1/tables/route")) as Routes;
-  guests = (await import("@/app/api/v1/guests/route")) as Routes;
-  venues = (await import("@/app/api/v1/venues/route")) as Routes;
-  tasks = (await import("@/app/api/v1/tasks/route")) as Routes;
+  overview = await import("@/app/api/v1/overview/route");
+  tables = await import("@/app/api/v1/tables/route");
+  guests = await import("@/app/api/v1/guests/route");
+  venues = await import("@/app/api/v1/venues/route");
+  tasks = await import("@/app/api/v1/tasks/route");
 });
 
 beforeEach(signIn);

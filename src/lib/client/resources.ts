@@ -764,15 +764,6 @@ export function choiceLabel(name: keyof typeof enumChoices, value: unknown): str
   return label ? t(label) : String(value ?? "");
 }
 
-/** Resources that are vendors or items with a price, i.e. something to pay. */
-export const VENDOR_KEYS = [
-  "venues",
-  "attires",
-  "decorations",
-  "entertainments",
-  "photo-videos",
-] as const satisfies readonly ResourceKey[];
-
 /** Seats a table gets when its type is picked. */
 export const DEFAULT_TABLE_CAPACITY: Record<string, number> = { guests: 10, parents: 4, wedding_party: 4 };
 
