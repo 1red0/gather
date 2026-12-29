@@ -3,7 +3,7 @@ import type { Venue } from "@/shared/domain/records";
 
 import type { ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
-import { choiceLabel } from "./resources";
+import { choiceLabel } from "./choices";
 
 /** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
 const ENUM_FIELDS = {

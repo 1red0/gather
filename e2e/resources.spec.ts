@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { resource, type FieldConfig, type ResourceKey } from "../src/features/records/model/resources";
+import { resource } from "@/features/records/model/resources";
+import { type FieldConfig, type ResourceKey } from "@/features/records/model/resource-config";
 import { setCurrentLang } from "../src/shared/i18n";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 

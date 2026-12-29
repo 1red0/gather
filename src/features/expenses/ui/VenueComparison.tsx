@@ -1,6 +1,6 @@
 "use client";
 
-import { choiceLabel } from "@/features/records/model/resources";
+import { choiceLabel } from "@/features/records/model/choices";
 import { pickVenue, type PickedVenues, type VenueComparison, type VenueOption } from "../model/venue-choice";
 import type { BudgetComparison } from "../model/wedding-budget";
 import { t } from "@/shared/i18n";

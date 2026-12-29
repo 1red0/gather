@@ -1,5 +1,5 @@
 /** The venues that count in the total, and what each would cost where there are several of a type. */
-import { choiceLabel } from "@/features/records/model/resources";
+import { choiceLabel } from "@/features/records/model/choices";
 import type { VenueComparison } from "../model/venue-choice";
 import { t, tn } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";

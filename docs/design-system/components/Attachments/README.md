@@ -12,4 +12,4 @@ The receipts, contracts and photos of an expense, and the receipt of each of its
 - An account that may see but not change them gets the lines without × and without the buttons.
 - In the history a permanent deletion says "Ireversibil" (`.history-final`, 13px `danger`) where the "Revocă" button would be.
 
-Source: `src/features/attachments/ui/Attachments.tsx`, `SmallDialog.tsx`, `History.tsx`, `src/app/globals.css` (Dialogs and forms).
+Source: `src/features/attachments/ui/AttachmentList.tsx`, `FileRows.tsx`, `AddFiles.tsx`, `SmallDialog.tsx`, `History.tsx`, `src/app/globals.css` (Dialogs and forms).

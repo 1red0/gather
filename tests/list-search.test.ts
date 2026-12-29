@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import type { ApiRecord } from "@/shared/client/api";
 import { recordMatches } from "@/features/records/model/list-search";
-import { resource, type ResourceKey } from "@/features/records/model/resources";
+import { resource } from "@/features/records/model/resources";
+import { type ResourceKey } from "@/features/records/model/resource-config";
 import { setCurrentLang } from "@/shared/i18n";
 
 const guest: ApiRecord = {

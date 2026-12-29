@@ -13,9 +13,9 @@ import { t, tn } from "@/shared/i18n";
 
 import { formatDate } from "@/shared/client/format";
 import { ownRate, restRate, ROUNDING_RON } from "./item-money";
-import { choiceLabel } from "@/features/records/model/resources";
+import { choiceLabel } from "@/features/records/model/choices";
 import { menuCounts } from "@/features/seating/model/seating";
-import type { ResourceKey } from "@/features/records/model/resources";
+import type { ResourceKey } from "@/features/records/model/resource-config";
 
 export interface ExpenseRow {
   category: string;

@@ -18,7 +18,7 @@ import {
 } from "react";
 
 import { api } from "@/shared/client/api";
-import { choiceLabel } from "@/features/records/model/resources";
+import { choiceLabel } from "@/features/records/model/choices";
 import {
   FEATURE_KINDS,
   FEATURE_SIZES,

@@ -1,0 +1,60 @@
+"use client";
+
+import { useState } from "react";
+
+import { api } from "@/shared/client/api";
+import { findDeleteEntry } from "@/shared/client/undo";
+import type { Guest, Task } from "@/shared/domain/records";
+import { useToastAction } from "@/shared/hooks/useAction";
+import { useUndoChange } from "@/shared/hooks/useUndo";
+import { t } from "@/shared/i18n";
+import { useToast } from "@/shared/ui/Toast";
+
+import type { ResourceConfig } from "../model/resource-config";
+import type { ResourceList } from "./useResourceList";
+
+/** What can be done to a record from its row, without opening it. */
+export function useRowActions(config: ResourceConfig, { reload, reloadAll, showChange }: ResourceList) {
+  const showToast = useToast();
+  const { run } = useToastAction();
+  const sayUndo = useUndoChange(reloadAll);
+  /** The record whose answer or tick is being saved. */
+  const [savingId, setSavingId] = useState<number | null>(null);
+
+  async function updateRsvp(guest: Guest, status: string) {
+    setSavingId(guest.id);
+    await run(async () => {
+      await api(`/api/v1/guests/${guest.id}/rsvp`, { method: "PATCH", body: { status } });
+      showToast(t("RSVP updated for the guest and their plus-one."));
+    }, t("Could not update RSVP."));
+    setSavingId(null);
+    reload();
+  }
+
+  async function toggleTask({ id, done }: Task) {
+    // Tick the box right away; undo the tick if saving fails.
+    showChange(id, { done: !done });
+    setSavingId(id);
+    const saved = await run(
+      () => api(`${config.endpoint}/${id}`, { method: "PATCH", body: { done: !done } }),
+      t("Could not update the task."),
+    );
+    if (saved) reload();
+    else showChange(id, { done });
+    setSavingId(null);
+  }
+
+  async function deleteRecord(id: number) {
+    // No "are you sure?" box: the delete happens at once and the message
+    // offers Undo, which restores it (the same as Undo on the History page).
+    await run(async () => {
+      await api(`${config.endpoint}/${id}`, { method: "DELETE" });
+      reloadAll();
+      sayUndo(config.phrases.deleted, await findDeleteEntry(id));
+    }, t("Could not delete this item."));
+  }
+
+  return { savingId, updateRsvp, toggleTask, deleteRecord };
+}
+
+export type RowActions = ReturnType<typeof useRowActions>;

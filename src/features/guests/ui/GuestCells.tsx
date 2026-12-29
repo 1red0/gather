@@ -1,5 +1,6 @@
 /** A guest's columns in the guest list. */
-import { choiceLabel, choices, isSpecialGuest } from "@/features/records/model/resources";
+import { choiceLabel, choices } from "@/features/records/model/choices";
+import { isSpecialGuest } from "../model/pairs";
 import { describeChildMenus } from "@/features/seating/model/seating";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";

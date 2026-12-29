@@ -282,20 +282,6 @@
       "count": 1
     }
   },
-  "src/features/attachments/ui/Attachments.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
   "src/features/attachments/ui/Storage.tsx": {
     "no-nested-ternary": {
       "count": 1
@@ -458,15 +444,7 @@
       "count": 3
     }
   },
-  "src/features/expenses/ui/FeesEditor.tsx": {
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 3
-    }
-  },
   "src/features/expenses/ui/PaymentsEditor.tsx": {
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 1
-    },
     "complexity": {
       "count": 1
     },
@@ -479,7 +457,7 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 4
+      "count": 2
     }
   },
   "src/features/expenses/ui/VenueComparison.tsx": {
@@ -649,13 +627,7 @@
     }
   },
   "src/features/records/model/resources.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    },
     "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
-    "max-lines": {
       "count": 1
     }
   },
@@ -691,52 +663,6 @@
     },
     "max-params": {
       "count": 1
-    }
-  },
-  "src/features/records/ui/RecordEditor.tsx": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 14
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 2
-    },
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 7
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 14
-    }
-  },
-  "src/features/records/ui/ResourcePage.tsx": {
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 5
     }
   },
   "src/features/rsvp/ui/Invitation.tsx": {

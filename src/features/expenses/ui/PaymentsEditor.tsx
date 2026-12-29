@@ -1,52 +1,16 @@
 "use client";
 
-import { convert, formatIn, type PaymentRecord } from "../model/item-money";
+import type { FileEditing } from "@/features/attachments/hooks/useFileEditing";
+import { AttachmentList } from "@/features/attachments/ui/AttachmentList";
 import { todayIso } from "@/shared/client/format";
 import { CURRENCIES, type Currency } from "@/shared/domain/currency";
-import { PRICE_NEEDED } from "@/shared/domain/price";
+import { MAX_PAYMENTS, PRICE_NEEDED } from "@/shared/domain/price";
 import { t } from "@/shared/i18n";
-
-import { AttachmentList, type FileEditing } from "@/features/attachments/ui/Attachments";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
-/** One payment as edited: the amount stays text until the form is saved. */
-export interface PaymentDraft {
-  /** Unique in the form, so removing a row never moves another row's typing. */
-  key: string;
-  id?: number;
-  paid_on: string;
-  amount: string;
-  currency: Currency;
-  note: string;
-  /** The rate it was saved with, and the day that rate belongs to. */
-  saved: { rate: number; paid_on: string } | null;
-}
-
-/** Most payments one item can list (the server's limit too). */
-export const MAX_PAYMENTS = 60;
-
-export const paymentDrafts = (payments: unknown): PaymentDraft[] =>
-  Array.isArray(payments)
-    ? (payments as PaymentRecord[]).map((payment) => ({
-        key: `saved-${payment.id}`,
-        id: payment.id,
-        paid_on: payment.paid_on,
-        amount: String(payment.amount),
-        currency: payment.currency,
-        note: payment.note ?? "",
-        saved: payment.rate == null ? null : { rate: Number(payment.rate), paid_on: payment.paid_on },
-      }))
-    : [];
-
-export const paymentPayload = (payments: PaymentDraft[]) =>
-  payments.map(({ id, paid_on, amount, currency, note }) => ({
-    id,
-    paid_on,
-    amount: Number(amount),
-    currency,
-    note: note.trim() || null,
-  }));
+import { convert, formatIn } from "../model/item-money";
+import type { PaymentDraft } from "../model/payment-drafts";
 
 /** The payments made for a venue, vendor or item, one by one: when, how much, in which currency. */
 export function PaymentsEditor({

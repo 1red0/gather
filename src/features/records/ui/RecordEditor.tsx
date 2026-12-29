@@ -1,53 +1,27 @@
 "use client";
 
-import type { Guest } from "@/shared/domain/records";
+import { useRef, type SubmitEvent } from "react";
+
+import { useFileEditing } from "@/features/attachments/hooks/useFileEditing";
+import { AttachmentList } from "@/features/attachments/ui/AttachmentList";
+import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
-import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-
-import { api, listAll, type ApiRecord } from "@/shared/client/api";
-import { drinksPrice } from "@/features/expenses/model/expenses";
-import { currencyOf } from "@/features/expenses/model/item-money";
-import {
-  DEFAULT_TABLE_CAPACITY,
-  choices,
-  findPartner,
-  isCouple,
-  isSpecialGuest,
-  type Choice,
-  paidTableOf,
-  type FieldConfig,
-  type ResourceConfig,
-} from "../model/resources";
-import { childrenOf, tableTitle } from "@/features/seating/model/seating";
 import type { Attachment } from "@/shared/domain/attachments";
-import { childMenusFor, MAX_CHILDREN, tooManyChildren, type ChildMenu } from "@/shared/domain/enums";
-import { hasPrice } from "@/shared/domain/price";
-import { t, tServer } from "@/shared/i18n";
-
-import { AttachmentList, useFileEditing } from "@/features/attachments/ui/Attachments";
-import { ChildrenPicker } from "@/features/guests/ui/ChildrenPicker";
-import { MenuChoice, MenuIcon } from "@/shared/ui/MenuIcon";
-import { DrinksComparison } from "@/features/expenses/ui/DrinksComparison";
-import { PlaceIcon } from "@/shared/ui/PlaceIcon";
-import { FeesEditor, feeDrafts, feePayload, type FeeDraft } from "@/features/expenses/ui/FeesEditor";
-import { GuestCombobox } from "@/features/guests/ui/GuestCombobox";
-import {
-  PaymentsEditor,
-  paymentDrafts,
-  paymentPayload,
-  type PaymentDraft,
-} from "@/features/expenses/ui/PaymentsEditor";
-import { usePlanner } from "@/shared/ui/PlannerContext";
-import { RateEditor, rateDraft, ratePayload, type RateDraft } from "@/features/expenses/ui/RateEditor";
-import { useModalDialog } from "@/shared/hooks/useModalDialog";
-import { lockProps, useViewOnly, ViewOnlyFields } from "@/shared/ui/ViewOnly";
-import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { useAction } from "@/shared/hooks/useAction";
-import { useErrorToast, useLoaded } from "@/shared/hooks/useLoaded";
+import { t } from "@/shared/i18n";
+import { ViewOnlyFields } from "@/shared/ui/ViewOnly";
 
-type MenuType = "standard" | "vegetarian";
-
-type Values = Record<string, string | boolean>;
+import { saveRecord } from "../hooks/save-record";
+import { useEditorDialog } from "../hooks/useEditorDialog";
+import { useRecordForm } from "../hooks/useRecordForm";
+import { shownField } from "../model/editor/form-rules";
+import { fieldsOf } from "../model/editor/form-state";
+import type { GuestFacts } from "../model/editor/pairing";
+import type { ResourceConfig } from "../model/resource-config";
+import { paidTableOf } from "../model/resources";
+import { EditorActions } from "./editor/EditorActions";
+import { EditorField } from "./editor/EditorField";
+import { PartnerSection } from "./editor/PartnerSection";
 
 interface RecordEditorProps {
   config: ResourceConfig;
@@ -65,587 +39,92 @@ interface RecordEditorProps {
   onFilesChanged?: () => void;
 }
 
-/** Venue fields that only matter for the restaurant (menus and drinks). */
-const PARTY_ONLY_FIELDS = new Set([
-  "price_menu_standard",
-  "price_menu_vegetarian",
-  "price_menu_child",
-  "price_menu_child_vegetarian",
-  "price_menu_vendor",
-  "price_drinks",
-  "drinks_price_mode",
-  "price_drinks_total",
-]);
-/** Venue fields that only matter for the church and City Hall (their fees). */
-const CEREMONY_ONLY_FIELDS = new Set(["fees"]);
-/** Fields with an editor and state of their own, added to the payload apart. */
-const OWN_EDITOR_FIELDS = new Set(["fees", "payments", "rate_on", "rest_rate_on"]);
-const CEREMONY_FIELDS = new Set(["attends_church", "attends_city_hall"]);
-const DATE_KINDS = new Set(["date", "time", "datetime-local"]);
-
-function editorFields(config: ResourceConfig, editing: boolean): FieldConfig[] {
-  return config.fields.filter((field) => !field.createOnly || !editing);
+function titleOf({ config: { phrases }, record, readOnly }: RecordEditorProps): string {
+  if (readOnly) return plainText(record?.name ?? record?.title) || phrases.details;
+  return record ? phrases.edit : phrases.add;
 }
 
-function initialValues(fields: FieldConfig[], record: ApiRecord | null): Values {
-  const values: Values = {};
-  for (const field of fields) {
-    const raw = record?.[field.name] ?? field.default ?? (field.kind === "checkbox" ? false : "");
-    values[field.name] = field.kind === "checkbox" ? Boolean(raw) : plainText(raw);
-  }
-  return values;
-}
-
-function toPayloadValue(field: FieldConfig, value: string | boolean): unknown {
-  if (field.kind === "checkbox") return Boolean(value);
-  const raw = String(value).trim();
-  if (!raw) return null;
-  if (field.name === "table_id") return Number.parseInt(raw, 10);
-  if (field.kind === "number") return field.integer ? Number.parseInt(raw, 10) : Number(raw);
-  return raw;
-}
-
-function FormField({
-  field,
-  wideOverride,
-  children,
-}: {
-  field: FieldConfig;
-  wideOverride?: boolean;
-  children: ReactNode;
-}) {
-  const wide = wideOverride ?? field.wide;
+/** The message a guest left. It is kept on the one who holds the link; their plus-one sees it too. */
+function GuestMessage({ guest, partner }: GuestFacts) {
+  const message = guest?.rsvp_message ?? partner?.rsvp_message;
+  if (!message) return null;
   return (
-    <label className={`form-field${wide ? " is-wide" : ""}`}>
-      <span className={field.menuIcon ? "menu-with-icon" : undefined}>
-        {field.menuIcon && <MenuIcon kind={field.menuIcon} />}
-        {field.label}
-        {field.required ? " *" : ""}
-      </span>
-      {children}
-      {field.hint && <small className="field-hint">{field.hint}</small>}
-    </label>
-  );
-}
-
-interface ControlProps {
-  field: FieldConfig;
-  value: string | boolean;
-  onChange: (value: string | boolean) => void;
-  choices?: readonly Choice[];
-  disabled?: boolean;
-  emptyLabel?: string;
-  /** The empty option can be picked (e.g. "No table assigned"). */
-  allowEmpty?: boolean;
-}
-
-function Control({ field, value, onChange, choices, disabled, emptyLabel, allowEmpty }: ControlProps) {
-  const viewOnly = useViewOnly();
-  // Choices can't be read-only, so they are disabled for view-only accounts.
-  const choiceDisabled = disabled || viewOnly;
-  if (field.kind === "checkbox") {
-    return (
-      <label className={`form-field checkbox-field${field.wide ? " is-wide" : ""}`}>
-        <input
-          type="checkbox"
-          name={field.name}
-          checked={Boolean(value)}
-          disabled={choiceDisabled}
-          onChange={(event) => onChange(event.target.checked)}
-        />
-        <span>{field.label}</span>
-      </label>
-    );
-  }
-  // Menus: a button per menu with its icon, like on the RSVP link.
-  if (field.kind === "select" && field.name.endsWith("menu_type")) {
-    const options = (choices ?? field.choices ?? []).filter(([kind]) => kind === "standard" || kind === "vegetarian");
-    return (
-      <div className={`form-field${field.wide ? " is-wide" : ""}`}>
-        <span>
-          {field.label}
-          {field.required ? " *" : ""}
-        </span>
-        <MenuChoice
-          name={field.name}
-          label={field.label}
-          value={value === "standard" || value === "vegetarian" ? value : ""}
-          options={options as Array<[MenuType, string]>}
-          onChange={onChange}
-          required={field.required}
-          disabled={choiceDisabled}
-        />
-        {field.hint && <small className="field-hint">{field.hint}</small>}
-      </div>
-    );
-  }
-  let control: ReactNode;
-  if (field.kind === "select") {
-    const options = choices ?? field.choices ?? [];
-    control = (
-      <select
-        name={field.name}
-        required={field.required}
-        disabled={choiceDisabled}
-        value={String(value)}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        <option value="" disabled={field.required && !allowEmpty}>
-          {emptyLabel ?? t("Choose {label}", { label: field.label.toLowerCase() })}
-        </option>
-        {options.map(([optionValue, label]) => (
-          <option key={optionValue} value={optionValue}>
-            {label}
-          </option>
-        ))}
-      </select>
-    );
-  } else if (field.kind === "textarea") {
-    control = (
-      <textarea
-        name={field.name}
-        rows={3}
-        required={field.required}
-        {...lockProps(viewOnly, disabled)}
-        value={String(value)}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    );
-  } else {
-    control = (
-      <input
-        type={field.kind ?? "text"}
-        name={field.name}
-        required={field.required}
-        // Date and time pickers can still open on a read-only field (iOS), so lock them fully.
-        {...lockProps(viewOnly, disabled || (viewOnly && DATE_KINDS.has(field.kind ?? "")))}
-        step={field.integer ? "1" : field.step}
-        min={field.kind === "number" ? (field.min ?? 0) : undefined}
-        max={field.max}
-        inputMode={field.kind === "number" ? (field.integer ? "numeric" : "decimal") : undefined}
-        value={String(value)}
-        onChange={(event) => onChange(event.target.value)}
-      />
-    );
-  }
-  return <FormField field={field}>{control}</FormField>;
-}
-
-/** Fields for a new person (plus-one, partner): name, menu and phone. */
-function PersonFields({
-  nameLabel = t("Full name"),
-  values,
-  onChange,
-}: {
-  nameLabel?: string;
-  values: Values;
-  onChange: (name: string, value: string) => void;
-}) {
-  return (
-    <div className="partner-field-grid">
-      <Control
-        field={{ name: "name", label: nameLabel, required: true }}
-        value={values.name ?? ""}
-        onChange={(value) => onChange("name", String(value))}
-      />
-      <Control
-        field={{ name: "menu_type", label: t("Menu"), kind: "select", choices: choices("menu_type"), required: true }}
-        value={values.menu_type ?? ""}
-        onChange={(value) => onChange("menu_type", String(value))}
-      />
-      <Control
-        field={{ name: "phone", label: t("Phone"), kind: "tel" }}
-        value={values.phone ?? ""}
-        onChange={(value) => onChange("phone", String(value))}
-      />
+    <div className="form-field is-wide">
+      <span>{t("Their message")}</span>
+      <blockquote className="guest-message-full">{message}</blockquote>
+      <small className="field-hint">{t("Left with their RSVP answer. Only they can change it, on their link.")}</small>
     </div>
   );
 }
 
-const personPayload = (values: Values) => ({
-  name: String(values.name ?? "").trim(),
-  menu_type: String(values.menu_type ?? ""),
-  phone: String(values.phone ?? "").trim() || null,
-});
+const confirmUnlink = (a: string, b: string) =>
+  window.confirm(t("Unlink {a} and {b}? Both stay on the guest list as separate guests.", { a, b }));
 
-/** Takes the red mark off a field; its group (a list of payments) keeps its own while another field in it is marked. */
-function unmark(field: Element) {
-  field.removeAttribute("aria-invalid");
-  const marked = field.closest(".is-invalid");
-  if (!marked?.querySelector("[aria-invalid]")) marked?.classList.remove("is-invalid");
-}
-
-const loadTables = () => listAll("tables");
-
-export function RecordEditor({
-  config,
-  record,
-  records,
-  confirmedGuests = 0,
-  readOnly = false,
-  onClose,
-  onSaved,
-  files = [],
-  onFilesChanged = () => {},
-}: RecordEditorProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const { currency: shownCurrency, formatMoney } = usePlanner();
-  const editing = record !== null;
-  const isGuests = config.key === "guests";
-  const paidTable = paidTableOf(config.key);
-  const fields = editorFields(config, editing);
-
-  const [values, setValues] = useState<Values>(() => initialValues(fields, record));
-  const [childMenus, setChildMenus] = useState<ChildMenu[]>(() =>
-    childMenusFor(Number(record?.children_count ?? 0), record?.children_menus as ChildMenu[] | undefined),
-  );
-  const [fees, setFees] = useState<FeeDraft[]>(() => feeDrafts(record?.fees));
-  const [payments, setPayments] = useState<PaymentDraft[]>(() => paymentDrafts(record?.payments));
-  const [rate, setRate] = useState<RateDraft>(() => rateDraft(record?.rate_on, "today"));
-  const [restRate, setRestRate] = useState<RateDraft>(() => rateDraft(record?.rest_rate_on, "same"));
-  const { data: tableList, error: tablesError } = useLoaded(
-    isGuests ? loadTables : null,
-    t("Could not load existing tables."),
-  );
-  useErrorToast(tablesError);
-  const tables = tableList ?? [];
+/** The dialog that adds, changes or shows one record of a list. */
+export function RecordEditor(props: RecordEditorProps) {
+  const { config, record, records, confirmedGuests = 0, readOnly = false, onClose, onSaved } = props;
   const { busy: saving, error, setError, run } = useAction();
-  // New guest's plus-one.
-  const [plusOne, setPlusOne] = useState<Values>({});
-  // Existing guest without a partner: pick one or add one.
-  const [partnerGuestId, setPartnerGuestId] = useState("");
-  const [newPartner, setNewPartner] = useState<Values>({});
-  // Existing couple: edit the other half alongside.
-  const guest = isGuests ? (record as Guest | null) : null;
-  const guests = isGuests ? (records as Guest[]) : [];
-  const partner = guest ? findPartner(guest, guests) : undefined;
-  const [coupleValues, setCoupleValues] = useState<Values>(() => ({
-    name: partner?.name ?? "",
-    menu_type: partner?.menu_type ?? "standard",
-    phone: partner?.phone ?? "",
-  }));
-
-  const candidates = guest && !partner ? pairingCandidates(guest, guests) : [];
-  const [partnerMode, setPartnerMode] = useState<"existing" | "new">(candidates.length ? "existing" : "new");
-
-  // Typing in the form: a stray tap outside or Escape then shakes the dialog
-  // instead of closing it and losing the typing.
-  const dirty = useRef(false);
-  const { close, dismiss, dialogProps, askedToDiscard, keepEditing } = useModalDialog(dialogRef, () => dirty.current);
-
-  const fileEditing = useFileEditing({
-    table: paidTable,
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const dialog = useEditorDialog(dialogRef, () => setError(t("Fill in the fields marked in red.")));
+  const editor = useRecordForm({ config, record, records });
+  const { form, rules, subject, facts } = editor;
+  const files = useFileEditing({
+    table: paidTableOf(config.key),
     itemId: record?.id ?? null,
-    files,
-    onChanged: onFilesChanged,
-    onWaiting: () => {
-      dirty.current = true;
-    },
+    files: props.files ?? [],
+    onChanged: () => props.onFilesChanged?.(),
+    onWaiting: dialog.markDirty,
   });
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    // With a mouse, start typing in the first field. On a phone, focusing a
-    // field pops up the keyboard or, for a select, the iOS picker, so leave
-    // focus on the dialog's close button instead.
-    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      dialog.querySelector<HTMLElement>(".form-grid input, .form-grid select, .form-grid textarea")?.focus();
-    }
-  }, []);
-
-  // One field can lock or fill in another (the bride and groom have no side):
-  // after every change, take the red mark off fields that no longer miss anything.
-  useEffect(() => {
-    dialogRef.current?.querySelectorAll(".is-invalid [aria-invalid]").forEach((field) => {
-      if (!field.matches(":invalid")) unmark(field);
-    });
-  });
-
-  // ---- Derived guest rules -------------------------------------------------
-  const guestType = values.guest_type;
-  // The message is kept on the guest who holds the link; their plus-one sees it too.
-  const guestMessage = guest?.rsvp_message ?? partner?.rsvp_message;
-  const couple = isGuests && isCouple(guestType);
-  const special = isGuests && isSpecialGuest(guestType);
-  const weddingPartyTable = tables.find((table) => table.table_type === "wedding_party");
-  const sideChoices = choices("guest_side").filter(([value]) => (couple ? value === "none" : value !== "none"));
-  const tableValue = special ? String(weddingPartyTable?.id ?? "") : String(values.table_id ?? "");
-  const bringsPlusOne = !editing && isGuests && (couple || Boolean(values.plus_one));
-  // The bride and groom are added in one go: the form asks for both.
-  const addingCouple = !editing && couple;
-  const otherIsBride = guestType === "groom";
-  // Only a single guest names a plus-one on their link (or one who already did).
-  // A pair gives one gift, recorded on the guest who brings the plus-one.
-  const giftHolder = guest && partner && !isCouple(guest.guest_type) && guest.partner_id === null ? partner : undefined;
-  const pairingNow =
-    editing &&
-    isGuests &&
-    !partner &&
-    ((partnerMode === "existing" && Boolean(partnerGuestId)) ||
-      (partnerMode === "new" && Boolean(String(newPartner.name ?? "").trim())));
-  const pickedPartner =
-    partnerMode === "existing" && partnerGuestId
-      ? guests.find((item) => String(item.id) === partnerGuestId)
-      : undefined;
-  // The children limit is for the two of them together.
-  const companion = partner ?? pickedPartner;
-  const companionChildren = companion ? childrenOf(companion) : 0;
-
-  // ---- Derived table rules ------------------------------------------------
-  const tableTypeChoices = choices("table_type").filter(([value]) => {
-    if (value !== "parents" && value !== "wedding_party") return true;
-    if (record?.table_type === value) return true;
-    return !records.some((table) => table.table_type === value && table.id !== record?.id);
-  });
-
-  function setValue(name: string, value: string | boolean) {
-    setValues((current) => {
-      const next = { ...current, [name]: value };
-      // Picking a table type suggests its usual number of seats; the wedding
-      // party table is always table 1, and leaving it frees that number.
-      if (config.key === "tables" && name === "table_type") {
-        next.capacity = String(DEFAULT_TABLE_CAPACITY[String(value)] ?? current.capacity);
-        if (value === "wedding_party") next.table_number = "1";
-        else if (current.table_type === "wedding_party") next.table_number = "";
-      }
-      if (isGuests && name === "guest_type") {
-        const nowCouple = isCouple(value);
-        if (nowCouple) next.guest_side = "none";
-        else if (next.guest_side === "none") next.guest_side = "";
-        // The couple and godparents always come to both ceremonies.
-        if (isSpecialGuest(value)) {
-          next.attends_church = true;
-          next.attends_city_hall = true;
-        }
-      }
-      return next;
-    });
+  async function save() {
+    const saved = await saveRecord(subject, form, rules);
+    const failed = await files.sendWaiting(saved, form.payments);
+    if (failed.length === 0) return onSaved(record ? config.phrases.updated : config.phrases.added);
+    // The record itself is saved: saving again would add it twice, so close and say what is missing.
+    const names = failed.join(", ");
+    return onSaved(
+      t("Saved, but these files could not be added: {names}. Open it again to add them.", { names }),
+      true,
+    );
   }
 
-  function choicesFor(field: FieldConfig): readonly Choice[] | undefined {
-    if (field.name === "table_id") {
-      return tables.map((table) => [
-        String(table.id),
-        `${tableTitle(table)} · ${t("{n} available", { n: table.available_seats })}`,
-      ]);
-    }
-    if (field.name === "guest_side" && isGuests) return sideChoices;
-    // The bride and groom are only ever added together, so nobody on the list can become one of them alone.
-    if (field.name === "guest_type" && isGuests && editing && !isCouple(record.guest_type))
-      return field.choices?.filter(([value]) => !isCouple(value));
-    if (field.name === "table_type") return tableTypeChoices;
-    return undefined;
-  }
-
-  /** The field as the rest of the form makes it: some are required only for one choice of another. */
-  function asRequired(field: FieldConfig): FieldConfig {
-    const { requiredWhen } = field;
-    return requiredWhen && values[requiredWhen.field] === requiredWhen.value
-      ? { ...field, required: true, hint: requiredWhen.hint }
-      : field;
-  }
-
-  function effectiveValue(field: FieldConfig): string | boolean {
-    if (isGuests && field.name === "table_id") return tableValue;
-    if (isGuests && field.name === "guest_side" && couple) return "none";
-    if (isGuests && field.name === "plus_one") return bringsPlusOne;
-    if (isGuests && CEREMONY_FIELDS.has(field.name) && special) return true;
-    if (isGuests && field.name === "gift_amount" && giftHolder) return "";
-    return values[field.name] ?? "";
-  }
-
-  function fieldWithHint(field: FieldConfig): FieldConfig {
-    if (isGuests && field.name === "gift_amount")
-      return { ...field, hint: [giftInEuros(), giftHint()].filter(Boolean).join(" ") || undefined };
-    if (addingCouple && field.name === "guest_type") {
-      return {
-        ...field,
-        hint: otherIsBride
-          ? t("The bride is added together with the groom: fill in her details below.")
-          : t("The groom is added together with the bride: fill in his details below."),
-      };
-    }
-    return field.money ? { ...field, label: `${field.label} (${currency})` } : field;
-  }
-
-  /** Gifts are kept in RON: when the app shows euros, say so and what the amount comes to. */
-  function giftInEuros(): string | undefined {
-    const amount = Number(effectiveValue({ name: "gift_amount", label: "" }));
-    return shownCurrency === "EUR" && amount > 0
-      ? t("Typed in RON, which is {amount} at today's rate.", { amount: formatMoney(amount) })
-      : undefined;
-  }
-
-  function giftHint(): string | undefined {
-    if (giftHolder)
-      return t(
-        "A couple gives one gift: it is recorded on {name}, who brings them. Unlink them to record a separate gift.",
-        { name: giftHolder.name },
-      );
-    if (partner) return t("The gift of the couple ({name} included).", { name: partner.name });
-    if (pickedPartner?.gift_amount != null)
-      return t("{name}'s gift will be added to this one when you save.", { name: pickedPartner.name });
-    return undefined;
-  }
-
-  function isDisabled(field: FieldConfig): boolean {
-    if (config.key === "tables" && field.name === "table_number") return values.table_type === "wedding_party";
-    if (isGuests && field.name === "guest_side") return couple;
-    if (isGuests && field.name === "guest_type") return editing && isCouple(guest?.guest_type);
-    if (isGuests && field.name === "table_id") return special;
-    if (isGuests && field.name === "gift_amount") return Boolean(giftHolder);
-    if (isGuests && field.name === "plus_one") return couple;
-    if (isGuests && CEREMONY_FIELDS.has(field.name)) return special;
-    return false;
-  }
-
-  /** What this record is priced in, as picked in the form. */
-  const currency = currencyOf(values);
-
-  const priced = paidTable !== null && hasPrice(paidTable, { ...values, fees: feePayload(fees) });
-
-  const isHidden = (field: FieldConfig) => {
-    // The bride and groom don't give gifts.
-    if (field.name === "gift_amount") return couple;
-    if (config.key !== "venues") return false;
-    // Church and City Hall venues list fees instead of menus and drinks.
-    const restaurant = (values.venue_type || "restaurant") === "restaurant";
-    // A fixed price per person has no other final price.
-    if (field.name === "price_drinks_total" && values.drinks_price_mode !== "average_per_person") return true;
-    return restaurant ? CEREMONY_ONLY_FIELDS.has(field.name) : PARTY_ONLY_FIELDS.has(field.name);
-  };
-
-  function buildPayload(): Record<string, unknown> {
-    const payload: Record<string, unknown> = {};
-    for (const field of fields) {
-      if (!isHidden(field) && !OWN_EDITOR_FIELDS.has(field.name))
-        payload[field.name] = toPayloadValue(field, effectiveValue(field));
-    }
-    if (config.key === "venues" && !isHidden({ name: "fees", label: "" })) payload.fees = feePayload(fees);
-    if (fields.some((field) => field.name === "payments")) {
-      payload.payments = paymentPayload(payments);
-      payload.rate_on = ratePayload(rate, "today");
-      payload.rest_rate_on = ratePayload(restRate, "same");
-    }
-    if (bringsPlusOne) {
-      payload.partner = personPayload(plusOne);
-    }
-    // The plus-one's gift is the pair's, kept on their guest.
-    if (giftHolder) delete payload.gift_amount;
-    if (isGuests) {
-      delete payload.children_count;
-      payload.children_menus = childMenus;
-    }
-    return payload;
-  }
-
-  async function handleSubmit(event: FormEvent) {
+  async function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (readOnly) return;
-    await run(async () => {
-      const payload = buildPayload();
-      if (guest && pairingNow) {
-        // Pairing adds the plus-one's gift to this guest's: save a changed amount first, then leave it alone.
-        const gift = payload.gift_amount ?? null;
-        const first: Record<string, unknown> = {};
-        if (gift !== guest.gift_amount) first.gift_amount = gift;
-        // Fewer children may be what lets the two be paired.
-        if (childMenus.length < childrenOf(guest)) first.children_menus = childMenus;
-        if (Object.keys(first).length) await api(`${config.endpoint}/${record.id}`, { method: "PATCH", body: first });
-        delete payload.gift_amount;
-      }
-      if (editing && isGuests && !partner) {
-        if (partnerMode === "existing" && partnerGuestId) {
-          await api(`/api/v1/guests/${record.id}/partner`, {
-            method: "PATCH",
-            body: { partner_guest_id: Number(partnerGuestId) },
-          });
-        } else if (partnerMode === "new" && String(newPartner.name ?? "").trim()) {
-          await api(`/api/v1/guests/${record.id}/partner`, {
-            method: "PATCH",
-            body: { new_partner: personPayload(newPartner) },
-          });
-        }
-      }
-      const saved = await api<ApiRecord>(editing ? `${config.endpoint}/${record.id}` : config.endpoint, {
-        method: editing ? "PATCH" : "POST",
-        body: payload,
-      });
-      if (editing && partner && isCouple(record.guest_type)) {
-        await api(`/api/v1/guests/${partner.id}`, { method: "PATCH", body: personPayload(coupleValues) });
-      }
-      const failed = await fileEditing.sendWaiting(saved, payments);
-      // The record itself is saved: saving again would add it twice, so close and say what is missing.
-      if (failed.length)
-        await onSaved(
-          t("Saved, but these files could not be added: {names}. Open it again to add them.", {
-            names: failed.join(", "),
-          }),
-          true,
-        );
-      else await onSaved(editing ? config.phrases.updated : config.phrases.added);
-    }, t("Could not save these details."));
+    if (!readOnly) await run(save, t("Could not save these details."));
   }
 
   async function unlinkPartner() {
-    if (!guest || !partner) return;
-    if (
-      !window.confirm(
-        t("Unlink {a} and {b}? Both stay on the guest list as separate guests.", { a: guest.name, b: partner.name }),
-      )
-    )
-      return;
+    const { guest, partner } = facts;
+    if (!guest || !partner || !confirmUnlink(guest.name, partner.name)) return;
     await run(async () => {
       await api(`/api/v1/guests/${guest.id}/partner`, { method: "DELETE" });
       await onSaved(t("Guest pairing removed."));
     }, t("Could not unlink these guests."));
   }
 
+  const fields = fieldsOf(subject)
+    .filter((field) => !rules.hidden.includes(field.name))
+    .map((field) => shownField(field, form.values, rules));
   return (
-    <dialog ref={dialogRef} className="editor-dialog" aria-labelledby="dialog-title" onClose={onClose} {...dialogProps}>
-      <form
-        onSubmit={handleSubmit}
-        onInput={() => {
-          dirty.current = true;
-        }}
-        onChange={(event) => {
-          dirty.current = true;
-          unmark(event.target);
-        }}
-        // A required field left empty: mark it in red and say so in the
-        // app's own words, instead of the browser's bubble in English.
-        onInvalidCapture={(event) => {
-          event.preventDefault();
-          const field = event.target as HTMLElement;
-          field.setAttribute("aria-invalid", "true");
-          field.closest(".form-field")?.classList.add("is-invalid");
-          const form = event.currentTarget;
-          // The first empty field (a fieldset around it counts as invalid too, so skip those).
-          if (form.querySelector("input:invalid, select:invalid, textarea:invalid") === field) {
-            field.focus({ preventScroll: true });
-            field.scrollIntoView({ block: "center", behavior: "smooth" });
-            setError(t("Fill in the fields marked in red."));
-          }
-        }}
-      >
+    <dialog
+      ref={dialogRef}
+      className="editor-dialog"
+      aria-labelledby="dialog-title"
+      onClose={onClose}
+      {...dialog.dialogProps}
+    >
+      <form onSubmit={submit} {...dialog.formProps}>
         <div className="dialog-heading">
           <div>
             <p className="eyebrow">{config.phrases.details}</p>
-            <h2 id="dialog-title">
-              {readOnly
-                ? plainText(record?.name ?? record?.title) || config.phrases.details
-                : editing
-                  ? config.phrases.edit
-                  : config.phrases.add}
-            </h2>
+            <h2 id="dialog-title">{titleOf(props)}</h2>
           </div>
           <button
             className="icon-button"
             type="button"
             aria-label={t("Close dialog")}
             title={t("Close")}
-            onClick={dismiss}
+            onClick={dialog.dismiss}
           >
             ×
           </button>
@@ -654,355 +133,33 @@ export function RecordEditor({
         {/* View-only accounts see every field, locked but still copyable. */}
         <ViewOnlyFields viewOnly={readOnly}>
           <div className="form-grid">
-            {guestMessage && (
-              <div className="form-field is-wide">
-                <span>{t("Their message")}</span>
-                <blockquote className="guest-message-full">{guestMessage}</blockquote>
-                <small className="field-hint">
-                  {t("Left with their RSVP answer. Only they can change it, on their link.")}
-                </small>
-              </div>
-            )}
-            {fields
-              .filter((field) => !isHidden(field))
-              .map(asRequired)
-              .map((field) =>
-                isGuests && CEREMONY_FIELDS.has(field.name) ? (
-                  field.name === "attends_church" && (
-                    <div
-                      key="ceremonies"
-                      className="form-field is-wide"
-                      role="group"
-                      aria-labelledby="ceremonies-label"
-                    >
-                      <span id="ceremonies-label">{t("Ceremonies")}</span>
-                      <div className="ceremony-choice">
-                        {fields
-                          .filter((item) => CEREMONY_FIELDS.has(item.name))
-                          .map((item) => (
-                            <label
-                              key={item.name}
-                              className={`checkbox-field${effectiveValue(item) ? " is-checked" : ""}`}
-                            >
-                              <input
-                                type="checkbox"
-                                name={item.name}
-                                checked={Boolean(effectiveValue(item))}
-                                disabled={readOnly || isDisabled(item)}
-                                onChange={(event) => setValue(item.name, event.target.checked)}
-                              />
-                              <PlaceIcon kind={item.name === "attends_church" ? "church" : "city_hall"} bare />
-                              <span>{item.label}</span>
-                            </label>
-                          ))}
-                      </div>
-                      <small className="field-hint">
-                        {special
-                          ? t("The bride, groom and godparents are at both ceremonies.")
-                          : t("Everyone comes to the restaurant. A plus-one comes along to the ceremonies.")}
-                      </small>
-                    </div>
-                  )
-                ) : config.key === "venues" && field.name === "fees" ? (
-                  <FeesEditor
-                    key="fees"
-                    fees={fees}
-                    onChange={setFees}
-                    currency={currency}
-                    label={field.label}
-                    hint={field.hint}
-                  />
-                ) : field.name === "rate_on" ? (
-                  <RateEditor
-                    key="rate"
-                    name="rate_on"
-                    rate={rate}
-                    onChange={setRate}
-                    label={field.label}
-                    hint={field.hint}
-                  />
-                ) : field.name === "rest_rate_on" ? (
-                  <RateEditor
-                    key="rest-rate"
-                    name="rest_rate_on"
-                    rate={restRate}
-                    onChange={setRestRate}
-                    label={field.label}
-                    hint={field.hint}
-                    canFollowItem
-                  />
-                ) : field.name === "payments" ? (
-                  <PaymentsEditor
-                    key="payments"
-                    files={fileEditing}
-                    payments={payments}
-                    onChange={setPayments}
-                    currency={currency}
-                    priced={priced}
-                    label={field.label}
-                    hint={field.hint}
-                  />
-                ) : isGuests && field.name === "children_count" ? (
-                  <div key="children" className="form-field is-wide">
-                    <ChildrenPicker
-                      menus={childMenus}
-                      onChange={setChildMenus}
-                      min={0}
-                      max={Math.max(0, MAX_CHILDREN - companionChildren)}
-                      label={t("Children coming")}
-                      idPrefix="editor-children"
-                    />
-                    <small className="field-hint">
-                      {t(
-                        "Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.",
-                      )}
-                      {companion &&
-                        companionChildren > 0 &&
-                        ` ${t("At most {max} children for the two of them, and {name} already brings {n}.", { max: MAX_CHILDREN, name: companion.name, n: companionChildren })}`}
-                    </small>
-                  </div>
-                ) : field.name === "price_drinks_total" ? (
-                  <Fragment key={field.name}>
-                    <Control
-                      field={{ ...field, label: `${field.label} (${currency})` }}
-                      value={effectiveValue(field)}
-                      onChange={(value) => setValue(field.name, value)}
-                    />
-                    <DrinksComparison
-                      drinks={drinksPrice(values, confirmedGuests)}
-                      guests={confirmedGuests}
-                      currency={currency}
-                    />
-                  </Fragment>
-                ) : (
-                  <Control
-                    // Made anew when it stops being required, so it doesn't stay marked in red.
-                    key={`${field.name}${field.required ? " *" : ""}`}
-                    field={fieldWithHint(field)}
-                    value={effectiveValue(field)}
-                    onChange={(value) => setValue(field.name, value)}
-                    choices={choicesFor(field)}
-                    disabled={isDisabled(field)}
-                    emptyLabel={field.name === "table_id" ? t("No table assigned") : undefined}
-                    allowEmpty={field.name === "table_id"}
-                  />
-                ),
-              )}
-
-            <AttachmentList editing={fileEditing} label={t("Files")} />
-
-            {bringsPlusOne && (
-              <section className="partner-details">
-                <div className="partner-heading">
-                  <h3>{!addingCouple ? t("Plus-one details") : otherIsBride ? t("Bride") : t("Groom")}</h3>
-                  <p>
-                    {addingCouple
-                      ? t("The bride and groom are added together and sit at the wedding table.")
-                      : t("They will be added as a guest and seated with you.")}
-                  </p>
-                </div>
-                <PersonFields
-                  nameLabel={!addingCouple ? undefined : otherIsBride ? t("Bride's name") : t("Groom's name")}
-                  values={plusOne}
-                  onChange={(name, value) => setPlusOne((current) => ({ ...current, [name]: value }))}
-                />
-              </section>
-            )}
-
-            {guest && partner && (
-              <section className="partner-details">
-                <div className="partner-heading">
-                  <h3>{t("Plus-one")}</h3>
-                  {isCouple(guest.guest_type) ? (
-                    <p>{t("The bride and groom are each other's plus-one.")}</p>
-                  ) : (
-                    <div className="pair-card">
-                      <p className="pair-names">
-                        <strong>{guest.name}</strong> {t("comes with")} <strong>{partner.name}</strong>
-                      </p>
-                      <p>{t("They sit together and share the same RSVP.")}</p>
-                    </div>
-                  )}
-                </div>
-                {isCouple(guest.guest_type) ? (
-                  <div className="couple-edit-grid">
-                    <Control
-                      field={{
-                        name: "couple_partner_name",
-                        label: partner.guest_type === "bride" ? t("Bride's name") : t("Groom's name"),
-                        required: true,
-                      }}
-                      value={coupleValues.name}
-                      onChange={(value) => setCoupleValues((current) => ({ ...current, name: value }))}
-                    />
-                    <Control
-                      field={{
-                        name: "couple_partner_menu_type",
-                        label: t("Menu"),
-                        kind: "select",
-                        choices: choices("menu_type"),
-                        required: true,
-                      }}
-                      value={coupleValues.menu_type}
-                      onChange={(value) => setCoupleValues((current) => ({ ...current, menu_type: value }))}
-                    />
-                    <Control
-                      field={{ name: "couple_partner_phone", label: t("Phone"), kind: "tel" }}
-                      value={coupleValues.phone}
-                      onChange={(value) => setCoupleValues((current) => ({ ...current, phone: value }))}
-                    />
-                    <p className="couple-rsvp-fixed">
-                      <span>RSVP</span>
-                      <strong>{t("Yes")}</strong>
-                    </p>
-                  </div>
-                ) : readOnly ? null : (
-                  <button className="button button-secondary unlink-button" type="button" onClick={unlinkPartner}>
-                    {t("Unlink {name}", { name: partner.name })}
-                  </button>
-                )}
-              </section>
-            )}
-
-            {guest && !partner && !readOnly && (
-              <section className="partner-details">
-                <div className="partner-heading">
-                  <h3>{t("Plus-one")}</h3>
-                  <p>
-                    {isCouple(guest.guest_type)
-                      ? guest.guest_type === "bride"
-                        ? t("Add the groom or select the existing one.")
-                        : t("Add the bride or select the existing one.")
-                      : t("Add a new guest or select someone already on the list.")}{" "}
-                    {t("Type and side will stay aligned with this guest.")}
-                  </p>
-                </div>
-                <div className="partner-mode-toggle" role="radiogroup" aria-label={t("Plus-one entry method")}>
-                  {(["existing", "new"] as const).map((mode) => (
-                    <label key={mode}>
-                      <input
-                        type="radio"
-                        name="partner_mode"
-                        value={mode}
-                        checked={partnerMode === mode}
-                        onChange={() => setPartnerMode(mode)}
-                      />
-                      <span>{mode === "existing" ? t("Existing guest") : t("New guest")}</span>
-                    </label>
-                  ))}
-                </div>
-                {partnerMode === "existing" ? (
-                  <GuestCombobox
-                    label={t("Plus-one")}
-                    guests={candidates}
-                    value={partnerGuestId}
-                    onChange={setPartnerGuestId}
-                    hint={
-                      pickedPartner && childMenus.length + companionChildren > MAX_CHILDREN
-                        ? tServer(tooManyChildren(childMenus.length + companionChildren))
-                        : t("Only guests who are not paired yet are listed.")
-                    }
-                  />
-                ) : (
-                  <NewPartnerFields
-                    values={newPartner}
-                    onChange={(name, value) => setNewPartner((current) => ({ ...current, [name]: value }))}
-                  />
-                )}
-              </section>
-            )}
+            <GuestMessage {...facts} />
+            {fields.map((field) => (
+              <EditorField
+                // Made anew when it stops being required, so it doesn't stay marked in red.
+                key={`${field.name}${field.required ? " *" : ""}`}
+                {...editor}
+                field={field}
+                files={files}
+                confirmedGuests={confirmedGuests}
+              />
+            ))}
+            <AttachmentList editing={files} label={t("Files")} />
+            <PartnerSection {...editor} onUnlink={unlinkPartner} />
           </div>
         </ViewOnlyFields>
 
-        <div className={`dialog-actions${askedToDiscard ? " is-asking" : ""}`}>
-          {/* In the sticky footer, beside Save, so it is seen wherever the form is scrolled. */}
-          {!askedToDiscard && <ErrorMessage error={error} />}
-          {askedToDiscard && !readOnly ? (
-            <>
-              <p className="discard-question" role="alert">
-                {t("You have unsaved changes.")}
-              </p>
-              <button className="button button-quiet discard-button" type="button" onClick={close}>
-                {t("Discard")}
-              </button>
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={() => {
-                  keepEditing();
-                  // The bar goes away with this button: put focus back in the form.
-                  dialogRef.current
-                    ?.querySelector<HTMLElement>(".form-grid :is(input, select, textarea):not(:disabled)")
-                    ?.focus({ preventScroll: true });
-                }}
-              >
-                {t("Keep editing")}
-              </button>
-            </>
-          ) : readOnly ? (
-            <button className="button button-primary" type="button" onClick={close}>
-              {t("Close")}
-            </button>
-          ) : (
-            <>
-              <button className="button button-quiet" type="button" onClick={close}>
-                {t("Cancel")}
-              </button>
-              <button
-                className="button button-primary"
-                type="submit"
-                disabled={saving || fileEditing.preparing}
-                aria-busy={saving}
-              >
-                {saving ? t("Saving...") : editing ? t("Save changes") : t("Save details")}
-              </button>
-            </>
-          )}
-        </div>
+        <EditorActions
+          readOnly={readOnly}
+          asking={dialog.askedToDiscard}
+          error={error}
+          saving={saving}
+          notYet={files.preparing}
+          saveLabel={record ? t("Save changes") : t("Save details")}
+          onClose={dialog.close}
+          onKeepEditing={dialog.keepEditing}
+        />
       </form>
     </dialog>
   );
-}
-
-/**
- * Optional plus-one for an existing guest: leaving the name empty saves the
- * guest without adding anyone, so the fields are only required once started.
- */
-function NewPartnerFields({ values, onChange }: { values: Values; onChange: (name: string, value: string) => void }) {
-  const started = Boolean(String(values.name ?? "").trim() || values.menu_type || String(values.phone ?? "").trim());
-  return (
-    <div className="partner-field-grid">
-      <Control
-        field={{ name: "new_partner_name", label: t("Full name"), required: started }}
-        value={values.name ?? ""}
-        onChange={(value) => onChange("name", String(value))}
-      />
-      <Control
-        field={{
-          name: "new_partner_menu_type",
-          label: t("Menu"),
-          kind: "select",
-          choices: choices("menu_type"),
-          required: started,
-        }}
-        value={values.menu_type ?? ""}
-        onChange={(value) => onChange("menu_type", String(value))}
-      />
-      <Control
-        field={{ name: "new_partner_phone", label: t("Phone"), kind: "tel" }}
-        value={values.phone ?? ""}
-        onChange={(value) => onChange("phone", String(value))}
-      />
-    </div>
-  );
-}
-
-function pairingCandidates(guest: Guest, guests: Guest[]): Guest[] {
-  const opposite = guest.guest_type === "bride" ? "groom" : "bride";
-  return guests.filter((other) => {
-    const owned = guests.some((owner) => owner.partner_id === other.id);
-    const available = other.id !== guest.id && other.partner_id == null && !other.plus_one && !owned;
-    if (!available) return false;
-    return isCouple(guest.guest_type) ? other.guest_type === opposite : !isCouple(other.guest_type);
-  });
 }

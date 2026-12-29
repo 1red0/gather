@@ -39,6 +39,7 @@ import {
   VENUE_TYPES,
   isCoupleType,
 } from "./enums";
+import { MAX_PAYMENTS } from "./price";
 import { MAX_STORAGE_MB } from "./storage";
 import { MAX_WEDDINGS_PER_ACCOUNT } from "./wedding-limit";
 
@@ -105,8 +106,6 @@ export const paginationSchema = z.object({
   limit: z.coerce.number().int().min(1).max(1000).default(25),
 });
 
-/** Most payments one item can list. */
-export const MAX_PAYMENTS = 60;
 /** One payment as the couple enters it; the server adds that day's rate. */
 export const paymentSchema = z.strictObject({
   /** An existing payment of this item; left out for a new one. */

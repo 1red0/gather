@@ -1,30 +1,11 @@
 "use client";
 
-import { formatIn } from "../model/item-money";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
-
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
-/** One fee as edited: the amount stays text until the form is saved. */
-export interface FeeDraft {
-  name: string;
-  amount: string;
-}
-
-/** Most fees one venue can list (the server's limit too). */
-export const MAX_FEES = 30;
-
-export const feeDrafts = (fees: unknown): FeeDraft[] =>
-  Array.isArray(fees)
-    ? fees.map((fee) => ({ name: String(fee?.name ?? ""), amount: fee?.amount == null ? "" : String(fee.amount) }))
-    : [];
-
-/** Rows with a name or an amount; a row left fully empty is dropped. */
-export const feePayload = (fees: FeeDraft[]) =>
-  fees
-    .filter((fee) => fee.name.trim() || fee.amount.trim())
-    .map((fee) => ({ name: fee.name.trim(), amount: Number(fee.amount || 0) }));
+import { type FeeDraft, feePayload, MAX_FEES } from "../model/fee-drafts";
+import { formatIn } from "../model/item-money";
 
 /** The fees of a church or City Hall, added one by one: what it is and how much. */
 export function FeesEditor({

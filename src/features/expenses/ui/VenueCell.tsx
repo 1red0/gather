@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 import { drinksDifference, drinksPrice } from "../model/expenses";
-import { choiceLabel } from "@/features/records/model/resources";
+import { choiceLabel } from "@/features/records/model/choices";
 import type { VenueChoice } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 

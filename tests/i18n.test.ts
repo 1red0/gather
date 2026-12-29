@@ -42,11 +42,9 @@ function usedKeys(): Set<string> {
     }
   }
   // Labels in the screen configuration are translated when it is read.
-  const config = fs.readFileSync(path.join(root, "src/features/records/model/resources.ts"), "utf8");
-  const configPart = config.slice(
-    config.indexOf("export const enumChoices"),
-    config.indexOf("export const resourceKeys"),
-  );
+  const model = path.join(root, "src/features/records/model");
+  const lists = fs.readdirSync(path.join(model, "resources")).map((name) => path.join("resources", name));
+  const configPart = ["choices.ts", ...lists].map((name) => fs.readFileSync(path.join(model, name), "utf8")).join("\n");
   for (const match of configPart.matchAll(
     /(?:label|title|navLabel|eyebrow|description|filterLabel|hint|add|edit|added|updated|deleted|empty|emptyHint|allFilter|details): "([^"]+)"/g,
   )) {

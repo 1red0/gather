@@ -1,0 +1,40 @@
+"use client";
+
+import { useState } from "react";
+
+import { listAll } from "@/shared/client/api";
+import { useErrorToast, useLoaded } from "@/shared/hooks/useLoaded";
+import { t } from "@/shared/i18n";
+import { usePlanner } from "@/shared/ui/PlannerContext";
+
+import { changed, isPriced, rulesOf } from "../model/editor/form-rules";
+import { initialState, type FormState, type Subject } from "../model/editor/form-state";
+import { guestFacts } from "../model/editor/pairing";
+
+const loadTables = () => listAll("tables");
+
+/** What is typed in a record's form, and what follows from it. */
+export function useRecordForm(about: Omit<Subject, "tables">) {
+  const { currency, formatMoney } = usePlanner();
+  const { data: tables, error } = useLoaded(
+    about.config.key === "guests" ? loadTables : null,
+    t("Could not load existing tables."),
+  );
+  useErrorToast(error);
+  const subject: Subject = { ...about, tables: tables ?? [] };
+  const [form, setForm] = useState<FormState>(() => initialState(subject));
+  return {
+    subject,
+    form,
+    /** Changes some of the form. */
+    change: (some: Partial<FormState>) => setForm((current) => ({ ...current, ...some })),
+    /** Types in a field of the record. */
+    setValue: (name: string, value: string | boolean) =>
+      setForm((current) => ({ ...current, values: changed(subject, current.values, name, value) })),
+    rules: rulesOf(subject, form, { currency, format: formatMoney }),
+    facts: guestFacts(subject, form),
+    priced: isPriced(subject, form),
+  };
+}
+
+export type RecordForm = ReturnType<typeof useRecordForm>;

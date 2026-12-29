@@ -1,6 +1,7 @@
 /** Who the guest list names, and in what order. */
 import { statusOf } from "./children-report";
-import { choiceLabel, isCouple, isSpecialGuest } from "@/features/records/model/resources";
+import { choiceLabel } from "@/features/records/model/choices";
+import { isCouple, isSpecialGuest } from "./pairs";
 import { buildParties, childrenOf } from "@/features/seating/model/seating";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
 import { locale, tn } from "@/shared/i18n";
