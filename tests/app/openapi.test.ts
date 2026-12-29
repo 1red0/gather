@@ -23,6 +23,8 @@ interface Generator {
 }
 /** Left out on purpose (`ignoreRoutes`). */
 const UNDOCUMENTED = ["POST /api/monitoring"];
+/** Writing the definition reads every route: seconds of work, and more on a busy machine that counts coverage. */
+const WRITING_TIME = 30_000;
 
 describe("the OpenAPI definition", () => {
   it("has every route of the API, and no other", async () => {
@@ -36,17 +38,21 @@ describe("the OpenAPI definition", () => {
     expect([...described, ...UNDOCUMENTED].sort()).toEqual(real.sort());
   });
 
-  it("is up to date in docs/openapi.json (`pnpm api:definition` writes it), and every comment could be read", () => {
-    const generator = new OpenApiGenerator({ config }) as unknown as Generator;
-    expect(definition).toEqual(JSON.parse(JSON.stringify(generator.generate())));
-    // What a request turns into (its "output") can't always be described, and isn't used.
-    const problems = generator
-      .getDiagnostics()
-      .filter(
-        ({ code, metadata }) => !(code === "standard-schema-conversion-failed" && metadata?.direction === "output"),
-      );
-    expect(problems).toEqual([]);
-  });
+  it(
+    "is up to date in docs/openapi.json (`pnpm api:definition` writes it), and every comment could be read",
+    () => {
+      const generator = new OpenApiGenerator({ config }) as unknown as Generator;
+      expect(definition).toEqual(JSON.parse(JSON.stringify(generator.generate())));
+      // What a request turns into (its "output") can't always be described, and isn't used.
+      const problems = generator
+        .getDiagnostics()
+        .filter(
+          ({ code, metadata }) => !(code === "standard-schema-conversion-failed" && metadata?.direction === "output"),
+        );
+      expect(problems).toEqual([]);
+    },
+    WRITING_TIME,
+  );
 
   it("points only at what it holds", () => {
     const pointers = [...JSON.stringify(definition).matchAll(/"\$ref":"#\/([^"]+)"/g)].map((match) => itemAt(match, 1));
