@@ -529,6 +529,14 @@
         ],
         "additionalProperties": false
       },
+      "apiDefinition": {
+        "type": "object",
+        "propertyNames": {
+          "type": "string"
+        },
+        "additionalProperties": {},
+        "description": "An OpenAPI 3.1 document."
+      },
       "attachment": {
         "type": "object",
         "properties": {
@@ -2502,6 +2510,7 @@
                     "invitationNotValid",
                     "weddingAlreadyOpen",
                     "masterOnlyContact",
+                    "masterOnlyDefinition",
                     "guestNotFound",
                     "plusOneNotFound",
                     "onlyOneOfType",
@@ -16106,6 +16115,42 @@
           },
           "422": {
             "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/definition": {
+      "get": {
+        "operationId": "getDefinition",
+        "summary": "Get this definition",
+        "description": "The OpenAPI document that describes the API.",
+        "tags": [
+          "Overview and exports"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/apiDefinition"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the master account.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           }
         }
       }

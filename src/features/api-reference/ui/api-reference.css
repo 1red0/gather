@@ -1,0 +1,64 @@
+/* The API reference (/api-reference): Scalar draws it, with the app's own colours and type. */
+.api-reference-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.api-reference-bar a {
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 600;
+}
+.api-reference-waiting {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+/* Scalar puts one of these classes on <body>; its colours are variables. */
+:root .light-mode,
+:root .dark-mode {
+  --scalar-custom-header-height: 48px;
+  --scalar-font: var(--body);
+  --scalar-radius: var(--radius-sm);
+  --scalar-radius-lg: var(--radius);
+  --scalar-background-1: var(--surface);
+  --scalar-background-2: var(--soft);
+  --scalar-background-3: var(--soft-strong);
+  --scalar-background-accent: var(--selected);
+  --scalar-border-color: var(--line);
+  --scalar-color-1: var(--ink);
+  --scalar-color-2: var(--text);
+  --scalar-color-3: var(--muted);
+  --scalar-color-accent: var(--link);
+  --scalar-color-green: var(--tint-success-ink);
+  --scalar-color-red: var(--danger);
+  --scalar-color-yellow: var(--tint-amber-ink);
+  --scalar-color-orange: var(--warning-ink);
+  --scalar-color-blue: var(--tint-blue-ink);
+  --scalar-color-purple: var(--tint-purple-ink);
+  /* Scalar would make these brighter, for the dark cards it draws on a light page. */
+  --scalar-code-keyword: var(--tint-purple-ink);
+  --scalar-code-string: var(--tint-blue-ink);
+  --scalar-code-number: var(--warning-ink);
+  --scalar-code-function: var(--warning-ink);
+  --scalar-code-builtin: var(--tint-blue-ink);
+  --scalar-code-type: var(--ink);
+  --scalar-code-parameter: var(--danger);
+  --scalar-code-property: var(--tint-success-ink);
+  --scalar-code-addition: var(--tint-success-ink);
+  --scalar-code-deletion: var(--danger);
+  --scalar-sidebar-background-1: var(--paper);
+  --scalar-sidebar-color-1: var(--ink);
+  --scalar-sidebar-color-2: var(--text);
+  --scalar-sidebar-color-active: var(--link);
+  --scalar-sidebar-border-color: var(--line);
+  --scalar-sidebar-item-hover-background: var(--soft-strong);
+  --scalar-sidebar-item-active-background: var(--selected-strong);
+}

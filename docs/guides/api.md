@@ -3,7 +3,7 @@
 Read this before adding or changing an API route, or something the server refuses.
 
 - `src/app/api/v1/**/route.ts` are thin: parse params/body, call a service, wrap with `respond()` from `src/server/http.ts`. Keep URL paths stable; they are the public API contract (shared with the old FastAPI version).
-- The API is described in `docs/openapi.json` (OpenAPI), which `pnpm api:definition` writes with `next-openapi-gen` from the comment above each handler in `src/app/api` (see "API comments" below). Never edit it by hand. The app doesn't serve it: opening it to the public is Andrei's decision.
+- The API is described in `docs/openapi.json` (OpenAPI), which `pnpm api:definition` writes with `next-openapi-gen` from the comment above each handler in `src/app/api` (see "API comments" below). Never edit it by hand. The app shows it to the master account at `/api-reference`, drawn by Scalar (`src/features/api-reference/`): opening it to anyone else is Andrei's decision. Scalar's own services (telemetry, AI, sending requests) and all it would keep in the browser stay off; `e2e/api-reference.spec.ts` checks it, so read its result when you update the package.
 
 ## Refusals
 
