@@ -164,6 +164,15 @@ test("receipts: a file can be deleted permanently, after a warning", async ({ pa
   await expect(entries.getByText(ro("Irreversible"), { exact: true })).toHaveCount(2);
 });
 
+test("receipts: even the smallest file shows on the bar of the storage", async ({ page, request }, testInfo) => {
+  const { edit } = await savedExpense(page, request, testInfo, "Spatiu");
+  await picker(files(edit)).setInputFiles(pdf("mic.pdf"));
+  await expect(files(edit).getByRole("link", { name: "mic.pdf" })).toBeVisible();
+  await page.goto("/settings");
+  const filled = page.getByRole("region", { name: ro("Storage for receipts") }).locator(".cost-track > span");
+  await expect.poll(async () => (await filled.boundingBox())?.width ?? 0).toBeGreaterThanOrEqual(6);
+});
+
 test("receipts: a file of another kind is refused with the reason", async ({ page, request }, testInfo) => {
   const { edit } = await savedExpense(page, request, testInfo, "Refuz");
   await picker(files(edit)).setInputFiles({ name: "lista.txt", mimeType: "text/plain", buffer: Buffer.from("text") });

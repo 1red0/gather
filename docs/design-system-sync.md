@@ -19,7 +19,7 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 | Artifact version | `1798546020-db24` |
 | Synced on | 2026-12-29 |
 | Direction | repo → artifact (the sign-in card has a link to the home page) |
-| App code it describes | branch `feature/sign-in-home-link`, from `main@c048cb9` |
+| App code it describes | branch `feature/sign-in-home-link`, from `main@8b01ca0` |
 
 Update this table every time you sync, in either direction.
 
