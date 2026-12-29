@@ -24,6 +24,7 @@ These rules are for every agent and every task. The guides hold the rest: **read
 
 | Before you… | Read |
 | --- | --- |
+| look for where something is | [README.md, Project structure](README.md#project-structure) |
 | write any code | [code-style.md](docs/guides/code-style.md) |
 | add, move or split a file | [structure.md](docs/guides/structure.md) |
 | work on a screen or its styles | [screens.md](docs/guides/screens.md) |
