@@ -5,6 +5,18 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [3.1.0](https://github.com/1red0/gather/compare/v3.0.0...v3.1.0) (2026-12-29)
+
+
+### Features
+
+* give every look its own logo beside the app's name ([#307](https://github.com/1red0/gather/issues/307)) ([b7054d8](https://github.com/1red0/gather/commit/b7054d882f4935527f9c0d0f808c4d846fb0e1a342b63e603b1bcc04401c25e5))
+
+
+### Bug fixes
+
+* **i18n:** correct the Romanian text about the most fees of a venue ([#305](https://github.com/1red0/gather/issues/305)) ([ddfc00e](https://github.com/1red0/gather/commit/ddfc00ec25981bf18f020616ca24abb39977e79c0b9be52135d3ba25023f9c21))
+
 ## [3.0.0](https://github.com/1red0/gather/compare/v2.12.0...v3.0.0) (2026-12-29)
 
 
