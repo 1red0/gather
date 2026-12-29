@@ -108,7 +108,7 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 
 - One code path for SQLite and PostgreSQL via Kysely. `DATABASE_URL` picks the dialect (`src/server/db/config.ts`). Use `getDb()` from `src/server/db`; never create another Kysely instance in app code.
 - Write SQL that runs on both: no `ilike` (use `lower(...) like ... escape`), no dialect-specific types in queries. Booleans are stored as 0/1 on SQLite: write `0 | 1`, read with `Boolean()`. `count()` returns a string on Postgres: wrap it in `Number()`.
-- Schema changes: add a new entry to `buildMigrations()` in `src/server/db/migrations.ts` and branch on `dialect` only where the DDL differs. Never edit a migration that has already run.
+- Schema changes: add a file of its own in `src/server/db/migrations/`, exporting `up` and `down`, list it in `STEPS` (`index.ts` there), and branch on `dialect` only where the DDL differs. Never edit a migration that has already run.
 - Multi-row changes (guest pairing, deletes) run inside `db.transaction()`; throwing an `HttpError` rolls the change back.
 - Update schemas must not use `.default()`. A default would overwrite stored values on PATCH.
 - Every write must be recorded in the change history (`src/server/audit/`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. Guests are the exception: whoever leaves the guest list is erased from the history in the same transaction (`forgetGoneGuests()` in `src/server/db/forget-guests.ts`), so call it wherever a guest is deleted. A new table that holds planning data goes into `AUDITED_TABLES` (`src/server/audit/snapshots.ts`) and `BACKUP_TABLES` (`src/server/db/copy.ts`).

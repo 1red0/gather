@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 
 import { getDb, getDialect, migrateToLatest } from "@/server/db";
+import { buildMigrations } from "@/server/db/migrations";
 
 it("migrates a database that another branch's preview has already changed", async () => {
   const db = await getDb();
@@ -14,4 +15,10 @@ it("migrates a database that another branch's preview has already changed", asyn
   } finally {
     await names.deleteFrom("kysely_migration").where("name", "=", "2099_01_01_0001_other_branch").execute();
   }
+});
+
+it("runs every migration in the folder, under its file's name", () => {
+  const files = Object.keys(import.meta.glob("../src/server/db/migrations/2*.ts"));
+  const names = files.map((file) => file.replace(/^.*\/|\.ts$/g, ""));
+  expect(Object.keys(buildMigrations("sqlite")).sort()).toEqual(names.sort());
 });

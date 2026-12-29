@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState, type RefObject } from "react";
 
-import { demoWeddingDay } from "@/features/demo/model/demo-wedding";
+import { demoWeddingDay } from "@/features/demo/model/dates";
 import { INVITATION_DESIGNS, type InvitationDesign } from "@/shared/domain/enums";
 import { translator, type Lang } from "@/shared/i18n";
 

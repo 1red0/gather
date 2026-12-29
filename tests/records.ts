@@ -1,5 +1,5 @@
 /** Records as the API answers them, whole, for tests of what the screens and PDFs make of them. */
-import { BLANK } from "@/features/demo/model/demo-wedding";
+import { BLANK } from "@/features/demo/model/blank-rows";
 import type {
   Attire,
   Decoration,
