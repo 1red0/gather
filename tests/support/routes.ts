@@ -42,6 +42,7 @@ const ADDRESSES = {
   entertainmentsByType: "v1/entertainments/by-type/[type]",
   entertainments: "v1/entertainments",
   ceremonyGuests: "v1/event/ceremony-guests",
+  definition: "v1/definition",
   event: "v1/event",
   exchangeRate: "v1/exchange-rate",
   exportChildren: "v1/export/children",

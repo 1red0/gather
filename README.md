@@ -409,6 +409,7 @@ themselves, view-only accounts included, and last what only the master account s
 - **Contact in the privacy notice** (the master account only): the name of who is
   responsible for the app and the email to write to. Everyone can read them in the
   [privacy notice](#privacy-notice); a change shows at once.
+- **The app's API** (the master account only): opens the [API reference](#api).
 
 ### Privacy notice
 
@@ -694,8 +695,13 @@ endpoint with what it takes, answers and refuses, for tools such as Swagger Edit
 Postman or a client generator. `pnpm api:definition` writes it with
 [next-openapi-gen](https://github.com/tazo90/next-openapi-gen) (settings in
 `openapi-gen.config.mts`) from the comments above the routes and the zod schemas they
-name, and the tests fail when the two differ. The app doesn't serve it.
-What follows says the same in words.
+name, and the tests fail when the two differ.
+
+`/api-reference` shows it as pages to read and search, drawn by
+[Scalar](https://github.com/scalar/scalar), with a button to download it. Only the
+master account can open it (from Settings), and it is only for reading: sending requests
+from it is off, as they would change a real wedding. It sends nothing to Scalar and keeps nothing in
+the browser. What follows says the same in words.
 
 All endpoints are under `/api/v1` and exchange JSON. They require the session
 cookie from `POST /api/auth/login` (`{ "username", "password" }`); without it
@@ -867,6 +873,7 @@ The features:
 | `dashboard` | The summary people land on |
 | `history` | The list of changes, in words. Recording and undoing them is in `src/server/audit/` |
 | `weddings` | Several weddings for each account, their members and roles, invite links |
+| `api-reference` | The API's definition as pages to read, for the master account |
 | `accounts` | The sign-in and sign-up screens, the master account's list of accounts, deleting one's own |
 | `settings` | The Settings page: password, username, email, Google, colours and look |
 | `planner` | The frame around every page: menu, phone bars, the installed app |

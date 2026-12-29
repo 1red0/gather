@@ -75,6 +75,7 @@ export const REFUSALS = {
   invitationNotValid: "This invitation was already used, was cancelled or has expired. Ask for a new link.",
   weddingAlreadyOpen: "You can already open this wedding",
   masterOnlyContact: "Only the master account can change the contact",
+  masterOnlyDefinition: "Only the master account can read the API reference",
 
   // Guests
   guestNotFound: "Guest not found",

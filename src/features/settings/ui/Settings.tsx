@@ -72,6 +72,16 @@ export function Settings() {
           description={t("Only the master account sees this.")}
         >
           <AppContact />
+          <SettingsRow
+            id="api-reference"
+            title={t("The app's API")}
+            hint={t("Every request the app can answer, for programmers. In English.")}
+          >
+            {/* A full page load: the page has styles of its own. */}
+            <a className="button button-secondary" href="/api-reference">
+              {t("Open the API reference")}
+            </a>
+          </SettingsRow>
         </SettingsGroup>
       )}
       <PrivacyLink />

@@ -32,6 +32,7 @@
   },
   "dependencies": {
     "@pdf-lib/fontkit": "^1.1.1",
+    "@scalar/api-reference-react": "^0.9.107",
     "@vercel/analytics": "^2.0.1",
     "@vercel/blob": "^3.0.1",
     "@vercel/functions": "^4.0.7",

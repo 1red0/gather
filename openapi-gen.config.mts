@@ -1,7 +1,7 @@
 /*
  * How `pnpm api:definition` writes docs/openapi.json: from the comments above
- * the handlers in src/app/api and the zod schemas they name. The app doesn't
- * serve the file, so there is no documentation page and nothing in public/.
+ * the handlers in src/app/api and the zod schemas they name. The app
+ * shows the file only to the master account (src/features/api-reference), so nothing goes in public/.
  */
 
 const refused = (description: string) => ({

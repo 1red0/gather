@@ -67,6 +67,12 @@ export const settings = {
     "Oricine le poate citi pe amândouă în nota de confidențialitate. Administratorii unei nunți văd emailul și când au nevoie de mai mult spațiu.",
   "Save contact": "Salvează contactul",
   "Contact saved.": "Contactul a fost salvat.",
+  "The app's API": "API-ul aplicației",
+  "Every request the app can answer, for programmers. In English.":
+    "Toate cererile la care răspunde aplicația, pentru programatori. În engleză.",
+  "Open the API reference": "Deschide documentația API",
+  "Only the master account can read the API reference": "Doar contul principal poate citi documentația API",
+  "Back to the app": "Înapoi în aplicație",
   "Current password is incorrect": "Parola actuală este greșită",
   "Password must be at least 10 characters": "Parola trebuie să aibă cel puțin 10 caractere",
   "This device": "Acest dispozitiv",
