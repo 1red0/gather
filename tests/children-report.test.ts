@@ -203,7 +203,7 @@ describe("children CSV", () => {
       guests: await import("@/app/api/v1/guests/route"),
       tables: await import("@/app/api/v1/tables/route"),
       exportChildren: await import("@/app/api/v1/export/children/route"),
-    } as Record<string, Routes>;
+    };
   });
   beforeEach(signIn);
   const call = (route: string, method: keyof Routes, options?: Parameters<typeof callRoute>[2]) =>

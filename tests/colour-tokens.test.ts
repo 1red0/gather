@@ -63,7 +63,10 @@ const THEMES = PALETTES.flatMap((palette) => (["light", "dark"] as const).map((m
 const themeId = (palette: Palette, mode: Mode) =>
   palette === "green" ? mode : mode === "light" ? palette : `${palette}-dark`;
 
-type Token = { name: string; value: Record<string, string> & { light: string } };
+interface Token {
+  name: string;
+  value: Record<string, string> & { light: string };
+}
 const tokens = JSON.parse(read("docs/design-system/tokens.json")).color.tokens as Token[];
 
 function sourceFiles(dir: string): string[] {

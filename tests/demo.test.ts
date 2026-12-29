@@ -48,7 +48,7 @@ describe("the demo's answers", () => {
       const saved = await call(await sources[`../src/app/api/v1/${list}/route.ts`](), "POST", { body });
       expect(saved.status, `${list}: ${JSON.stringify(saved.body)}`).toBeLessThan(300);
     }
-    const real = (await call(overviewRoute as Routes, "GET")).body as Record<string, object[]>;
+    const real = (await call(overviewRoute, "GET")).body as Record<string, object[]>;
     const demo = await get<Record<string, object[]>>("overview");
     expect(Object.keys(demo).sort()).toEqual(Object.keys(real).sort());
     for (const [list, rows] of Object.entries(real)) {
@@ -61,7 +61,7 @@ describe("the demo's answers", () => {
       ["room", roomRoute],
     ] as const) {
       expect(Object.keys(await get<object>(path)).sort(), path).toEqual(
-        Object.keys((await call(route as Routes, "GET")).body).sort(),
+        Object.keys((await call(route, "GET")).body).sort(),
       );
     }
   });

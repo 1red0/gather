@@ -22,7 +22,7 @@ import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
 import { call as callRoute, signIn, type Routes } from "./helpers";
 
 /** BNR as the tests know it: rates by day; a missing day has none. */
-const bnr = vi.hoisted(() => ({ rates: {} as Record<string, number> }));
+const bnr = vi.hoisted((): { rates: Record<string, number | undefined> } => ({ rates: {} }));
 vi.mock("@/lib/services/exchange-rates", () => ({
   rateOn: async (_db: unknown, day: string) => (bnr.rates[day] ? { date: day, rate: bnr.rates[day] } : null),
 }));
@@ -35,7 +35,7 @@ beforeAll(async () => {
     overview: await import("@/app/api/v1/overview/route"),
     history: await import("@/app/api/v1/history/route"),
     undo: await import("@/app/api/v1/history/[id]/undo/route"),
-  } as Record<string, Routes>;
+  };
 });
 beforeEach(async () => {
   bnr.rates = { "2026-12-01": 5, "2026-12-02": 5.1 };
@@ -274,19 +274,18 @@ describe("paid and left to pay", () => {
     rate,
     note: null,
   });
-  const planner = (records: Partial<PlannerData>) =>
-    ({
-      guests: [],
-      tables: [],
-      venues: [],
-      attires: [],
-      decorations: [],
-      entertainments: [],
-      "photo-videos": [],
-      "other-expenses": [],
-      tasks: [],
-      ...records,
-    }) as PlannerData;
+  const planner = (records: Partial<PlannerData>) => ({
+    guests: [],
+    tables: [],
+    venues: [],
+    attires: [],
+    decorations: [],
+    entertainments: [],
+    "photo-videos": [],
+    "other-expenses": [],
+    tasks: [],
+    ...records,
+  });
   const reports = (records: Partial<PlannerData>, today: number, shown: Currency = "RON") => {
     const data = dataInRon(planner(records), today, shown);
     const report = buildExpenseReport(data, (value) => value.toFixed(2));
@@ -322,7 +321,7 @@ describe("paid and left to pay", () => {
             currency: "EUR",
             fees: [{ name: "Service", amount: 100 }],
             payments: [paid(20, "EUR", 4.9)],
-          } as unknown as ApiRecord,
+          },
         ],
       },
       5.2,
@@ -335,7 +334,7 @@ describe("paid and left to pay", () => {
   it("prices a restaurant in EUR, its vendor team menus included", () => {
     const { report } = reports(
       {
-        guests: [{ id: 1, rsvp_status: "yes", menu_type: "standard" } as unknown as ApiRecord],
+        guests: [{ id: 1, rsvp_status: "yes", menu_type: "standard" }],
         venues: [
           {
             id: 1,
@@ -345,7 +344,7 @@ describe("paid and left to pay", () => {
             price_menu_standard: 60,
             price_drinks: 20,
             price_menu_vendor: 30,
-          } as unknown as ApiRecord,
+          },
         ],
         entertainments: [
           {
@@ -355,7 +354,7 @@ describe("paid and left to pay", () => {
             currency: "RON",
             price: 8000,
             team_menus_standard: 2,
-          } as unknown as ApiRecord,
+          },
         ],
       },
       5,
@@ -450,11 +449,11 @@ describe("paid and left to pay", () => {
       payments: [paid(400, "RON", 5)],
     };
     const party = {
-      guests: [1, 2].map((id) => ({ id, rsvp_status: "yes", menu_type: "standard" }) as unknown as ApiRecord),
+      guests: [1, 2].map((id) => ({ id, rsvp_status: "yes", menu_type: "standard" })),
       entertainments: [{ id: 1, type: "music", team_menus_standard: 1 } as unknown as ApiRecord],
       "photo-videos": [],
     };
-    const lines = paymentLinesFor("venues", [recordInRon(venue as unknown as ApiRecord, 5, "RON")], party);
+    const lines = paymentLinesFor("venues", [recordInRon(venue, 5, "RON")], party);
     expect(lines.get(1)).toMatchObject({ cost: 3 * 300 + 150, remaining: 650 });
     expect(lines.size).toBe(1);
   });

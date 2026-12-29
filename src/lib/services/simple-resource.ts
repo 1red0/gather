@@ -410,7 +410,7 @@ export function byTypeRoute<T extends SimpleTable>(resource: SimpleResource<T>) 
         const stored = await db
           .selectFrom(tableOf(resource))
           .selectAll()
-          .where(filter.column as string, "=", value)
+          .where(db.dynamic.ref(filter.column), "=", value)
           .orderBy("id")
           .offset(offset)
           .limit(limit)

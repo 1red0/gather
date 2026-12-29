@@ -17,7 +17,7 @@ import { call, signIn, type Routes } from "./helpers";
 
 let attires: Routes;
 beforeAll(async () => {
-  attires = (await import("@/app/api/v1/attires/route")) as Routes;
+  attires = await import("@/app/api/v1/attires/route");
 });
 beforeEach(signIn);
 

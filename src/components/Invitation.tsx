@@ -93,7 +93,7 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
 /** Ends every movement under an element, with its style worked out again. */
 function settle(element: Element) {
   for (const animation of element.getAnimations({ subtree: true })) animation.finish();
-  void getComputedStyle(element).opacity;
+  getComputedStyle(element).getPropertyValue("opacity");
 }
 const share = (size: number) => `calc(var(--W) * ${size})`;
 

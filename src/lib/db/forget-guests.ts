@@ -147,10 +147,11 @@ export async function forgetGoneGuests(db: Kysely<any>, eventId: number): Promis
       ]),
     )
     .execute();
-  const changes = rows.map(
-    ({ before_rows, after_rows, ...row }) =>
-      ({ ...row, before: JSON.parse(before_rows), after: JSON.parse(after_rows) }) as StoredChange,
-  );
+  const changes = rows.map(({ before_rows, after_rows, ...row }) => ({
+    ...row,
+    before: JSON.parse(before_rows),
+    after: JSON.parse(after_rows),
+  }));
   const { rewritten, removed } = forget(changes, new Map(guests.map(({ id, name }) => [id, name])));
 
   for (const { id, entity_id, summary, before, after } of rewritten) {

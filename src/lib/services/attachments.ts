@@ -132,7 +132,7 @@ export async function startUpload(db: Executor, input: AttachmentInput): Promise
   await describeOwner(db, input);
   const store = getFileStore();
   const now = Date.now();
-  await purgeRemoved(acrossEvents(db) as unknown as Executor, store, now - KEEP_REMOVED_MS);
+  await purgeRemoved(acrossEvents(db), store, now - KEEP_REMOVED_MS);
   if (await whyFull(db, input.size)) {
     // Only this wedding's: another one's keep their 30 days.
     await purgeRemoved(db, store, now - KEEP_REMOVED_WHEN_FULL_MS);

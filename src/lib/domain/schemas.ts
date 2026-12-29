@@ -479,7 +479,7 @@ const venueFeesSchema = z
   .array(venueFeeSchema)
   .max(MAX_VENUE_FEES, `At most ${MAX_VENUE_FEES} fees per venue`)
   .nullish()
-  .transform((fees) => (fees && fees.length ? JSON.stringify(fees) : null));
+  .transform((fees) => (fees?.length ? JSON.stringify(fees) : null));
 
 const venueShape = {
   name: requiredText,
@@ -618,7 +618,7 @@ export const otherExpenseUpdateSchema = z.strictObject(updateShape(otherExpenseS
 const taskShape = {
   title: requiredText,
   due_date: optionalDate,
-  done: z.boolean().transform((value) => (value ? 1 : 0) as 0 | 1),
+  done: z.boolean().transform((value) => (value ? 1 : 0)),
   notes: optionalNotes,
 };
 export const taskCreateSchema = z.strictObject({
@@ -626,7 +626,7 @@ export const taskCreateSchema = z.strictObject({
   done: z
     .boolean()
     .default(false)
-    .transform((value) => (value ? 1 : 0) as 0 | 1),
+    .transform((value) => (value ? 1 : 0)),
 });
 export const taskUpdateSchema = z.strictObject(updateShape(taskShape));
 

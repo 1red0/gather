@@ -27,7 +27,7 @@ beforeAll(async () => {
     undo: await import("@/app/api/v1/history/[id]/undo/route"),
     exportGuests: await import("@/app/api/v1/export/guests/route"),
     exportSeating: await import("@/app/api/v1/export/seating/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);

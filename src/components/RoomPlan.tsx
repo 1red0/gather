@@ -67,7 +67,13 @@ const fmt = (value: number) => new Intl.NumberFormat(locale(), { maximumFraction
 
 type ItemType = "table" | "feature";
 type Selection = { type: ItemType; id: number } | null;
-type TableChange = { id: number; x: number; y: number; rotation?: number; shape?: TableShape | null };
+interface TableChange {
+  id: number;
+  x: number;
+  y: number;
+  rotation?: number;
+  shape?: TableShape | null;
+}
 
 interface Drag {
   type: ItemType;
@@ -489,7 +495,7 @@ function RoomPlanView({
     if (!canEdit || event.button !== 0) return;
     event.stopPropagation();
     flushKeyMove.current();
-    (event.currentTarget as Element).setPointerCapture?.(event.pointerId);
+    event.currentTarget.setPointerCapture?.(event.pointerId);
     drag.current = {
       type,
       id,

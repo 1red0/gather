@@ -1,6 +1,15 @@
 import type { GuestRow } from "@/lib/db/types";
-import { CHILD_MENU_TYPES, childMenusFor, isCoupleType, type ChildMenu } from "@/lib/domain/enums";
-import type { CeremonyAnswer, GuestSide, GuestType, MenuType, RsvpStatus } from "@/lib/domain/enums";
+import {
+  CHILD_MENU_TYPES,
+  childMenusFor,
+  isCoupleType,
+  type ChildMenu,
+  type CeremonyAnswer,
+  type GuestSide,
+  type GuestType,
+  type MenuType,
+  type RsvpStatus,
+} from "@/lib/domain/enums";
 
 /** A guest as returned by the API. */
 export interface Guest {
@@ -53,9 +62,6 @@ function parseChildMenus(value: string | null | undefined): ChildMenu[] {
     return [];
   }
 }
-
-/** Seats a guest takes: themselves and any children they bring. */
-export const guestSeats = (guest: { children_count?: number | null }) => 1 + Number(guest.children_count ?? 0);
 
 export function toGuest(row: GuestRow): Guest {
   return {

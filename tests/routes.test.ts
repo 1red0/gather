@@ -35,7 +35,7 @@ beforeAll(async () => {
     task: await import("@/app/api/v1/tasks/[id]/route"),
     otherExpenses: await import("@/app/api/v1/other-expenses/route"),
     otherExpense: await import("@/app/api/v1/other-expenses/[id]/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);
@@ -176,7 +176,7 @@ describe("guest edits that are refused", () => {
   it("rejects bad ids, missing guests and invalid JSON", async () => {
     expect((await call("guest", "GET", { params: { id: "-1" } })).status).toBe(422);
     expect((await call("guest", "GET", { params: { id: "999999" } })).status).toBe(404);
-    const response = await (routes.guests.POST as NonNullable<Routes["POST"]>)(
+    const response = await routes.guests.POST!(
       new Request("http://test.local/api", { method: "POST", body: "{not json" }),
       { params: Promise.resolve({}) },
     );

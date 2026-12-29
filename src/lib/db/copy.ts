@@ -35,7 +35,7 @@ export const BACKUP_TABLES = [
   "app_settings",
   "app_texts",
   "audit_log",
-] as const satisfies readonly (keyof Database)[];
+] as const satisfies ReadonlyArray<keyof Database>;
 
 export type BackupTable = (typeof BACKUP_TABLES)[number];
 

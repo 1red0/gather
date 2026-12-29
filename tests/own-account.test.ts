@@ -38,7 +38,7 @@ describe("deleting one's own account", () => {
       .insertInto("event_members")
       .values({ event_id: other, user_id: id, role: "admin", created_at: 1 })
       .execute();
-    await call((await import("@/app/api/v1/tasks/route")) as Routes, "POST", { body: { title: "Flori" } });
+    await call(await import("@/app/api/v1/tasks/route"), "POST", { body: { title: "Flori" } });
 
     expect(await look()).toEqual({
       master: false,
@@ -64,7 +64,7 @@ describe("deleting one's own account", () => {
 
   it("leaves a wedding to its other admins, or deletes it, as they choose", async () => {
     await createUser(await getDb(), "ana", TEST_USER.password, "admin");
-    const { body: second } = await call((await import("@/app/api/v1/weddings/route")) as Routes, "POST", {
+    const { body: second } = await call(await import("@/app/api/v1/weddings/route"), "POST", {
       body: { name: "A doua" },
     });
     expect((await look()).weddings).toEqual([

@@ -6,17 +6,16 @@ import { createUser } from "@/lib/auth/users";
 import { getDb } from "@/lib/db";
 import { acrossEvents } from "@/lib/db/event-scope";
 
-import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
+import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs } from "./helpers";
 
 const rename = async (username: string, headers?: Record<string, string>) =>
-  call((await import("@/app/api/auth/username/route")) as Routes, "PUT", { body: { username }, headers });
-const me = async () => (await call((await import("@/app/api/auth/me/route")) as Routes, "GET")).body;
+  call(await import("@/app/api/auth/username/route"), "PUT", { body: { username }, headers });
+const me = async () => (await call(await import("@/app/api/auth/me/route"), "GET")).body;
 const login = async (username: string) =>
-  call((await import("@/app/api/auth/login/route")) as Routes, "POST", {
+  call(await import("@/app/api/auth/login/route"), "POST", {
     body: { username, password: TEST_USER.password },
   });
-const addTask = async (title: string) =>
-  call((await import("@/app/api/v1/tasks/route")) as Routes, "POST", { body: { title } });
+const addTask = async (title: string) => call(await import("@/app/api/v1/tasks/route"), "POST", { body: { title } });
 const authors = async () =>
   (
     await acrossEvents(await getDb())

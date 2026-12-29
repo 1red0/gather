@@ -42,19 +42,18 @@ describe("the seating PDF", () => {
 });
 
 describe("the budget PDF", () => {
-  const planner = (fields: Partial<PlannerData> = {}) =>
-    ({
-      guests: [],
-      tables: [],
-      tasks: [],
-      venues: [],
-      attires: [],
-      decorations: [],
-      entertainments: [],
-      "photo-videos": [],
-      "other-expenses": [],
-      ...fields,
-    }) as PlannerData;
+  const planner = (fields: Partial<PlannerData> = {}) => ({
+    guests: [],
+    tables: [],
+    tasks: [],
+    venues: [],
+    attires: [],
+    decorations: [],
+    entertainments: [],
+    "photo-videos": [],
+    "other-expenses": [],
+    ...fields,
+  });
 
   const unset = { amount: null, currency: "RON" } as const;
 

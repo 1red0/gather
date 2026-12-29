@@ -208,9 +208,7 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
         if (loaded.answered) setStatus(loaded.guests.some((guest) => guest.rsvp_status === "yes") ? "yes" : "no");
         setCeremonyAnswers(
           loaded.answered
-            ? (Object.fromEntries(
-                Object.entries(loaded.ceremony_answers ?? {}).filter(([, answer]) => answer),
-              ) as Partial<Record<Ceremony, Answer>>)
+            ? Object.fromEntries(Object.entries(loaded.ceremony_answers ?? {}).filter(([, answer]) => answer))
             : {},
         );
         // Who comes: everyone on a new invitation (they untick whoever can't), else everyone who comes somewhere.

@@ -23,7 +23,7 @@ beforeAll(async () => {
     history: await import("@/app/api/v1/history/route"),
     undo: await import("@/app/api/v1/history/[id]/undo/route"),
     overview: await import("@/app/api/v1/overview/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);

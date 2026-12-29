@@ -71,7 +71,7 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
     if (!dialog) return;
     dialog.classList.remove("is-nudged");
     // Restart the animation when it is already running.
-    void dialog.offsetWidth;
+    dialog.getBoundingClientRect();
     dialog.classList.add("is-nudged");
     setTimeout(() => dialog.classList.remove("is-nudged"), 400);
   }, [ref]);

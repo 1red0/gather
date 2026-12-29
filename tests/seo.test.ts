@@ -44,7 +44,7 @@ const preview = ({ metadata }: { metadata: Metadata }) =>
     title: string;
     description: string;
     url?: string;
-    images: { url: string; width: number; height: number; alt: string }[];
+    images: Array<{ url: string; width: number; height: number; alt: string }>;
   };
 
 describe("private pages", () => {

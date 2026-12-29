@@ -38,7 +38,7 @@ beforeAll(async () => {
     table: await import("@/app/api/v1/tables/[id]/route"),
     history: await import("@/app/api/v1/history/route"),
     undo: await import("@/app/api/v1/history/[id]/undo/route"),
-  } as Record<string, Routes>;
+  };
 });
 
 beforeEach(signIn);
