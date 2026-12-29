@@ -21,4 +21,4 @@ The public home page (`/` in Romanian, `/en` in English), for people who don't h
 
 `.demo-notice`, above every page of the demo, inside the content column: `tint-blue` ground, `tint-blue-ink` text, one sentence and the link "Creează un cont". The menu ends in "Creează un cont" and "Ieși din demo" where the account is in the app.
 
-Source: `src/components/Home.tsx`, `HomeAppearance.tsx`, `HomeInvitations.tsx`, `home.css`, `DemoNotice.tsx`, `src/app/globals.css`.
+Source: `src/features/home/ui/Home.tsx`, `HomeAppearance.tsx`, `HomeInvitations.tsx`, `home.css`, `DemoNotice.tsx`, `src/app/globals.css`.

@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { accountAccessSchema } from "@/lib/domain/schemas";
-import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
-import { giveAccess, takeAccess } from "@/lib/services/accounts";
+import { getDb } from "@/server/db";
+import { accountAccessSchema } from "@/shared/domain/schemas";
+import { parseId, readJson, respond, type RouteParams } from "@/server/http";
+import { giveAccess, takeAccess } from "@/features/accounts/server/accounts";
 
 type Params = RouteParams<"id" | "weddingId">;
 

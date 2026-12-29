@@ -7,14 +7,14 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { runAs } from "@/lib/audit";
-import { hashPassword } from "@/lib/auth/password";
-import { createUser } from "@/lib/auth/users";
-import { createDb, migrateToLatest } from "@/lib/db";
-import { guestCreateSchema } from "@/lib/domain/schemas";
-import { createGuest } from "@/lib/services/guests";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
-import { FIRST_EVENT_ID } from "@/lib/db/first-event";
+import { runAs } from "@/server/audit";
+import { hashPassword } from "@/server/auth/password";
+import { createUser } from "@/server/auth/users";
+import { createDb, migrateToLatest } from "@/server/db";
+import { guestCreateSchema } from "@/shared/domain/schemas";
+import { createGuest } from "@/features/guests/server/guests";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
+import { FIRST_EVENT_ID } from "@/server/db/first-event";
 
 import { MOCK_GUESTS } from "./mock-data";
 import { E2E_MASTER, E2E_SETTINGS_USERS, E2E_USER, E2E_VIEWER } from "./user";

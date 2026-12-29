@@ -28,11 +28,11 @@ import "./load-env";
 
 import readline from "node:readline";
 
-import { createDb, migrateToLatest } from "@/lib/db";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
-import type { ReceiptAccess } from "@/lib/domain/enums";
-import { HttpError } from "@/lib/errors";
-import { passwordSchema } from "@/lib/auth/schemas";
+import { createDb, migrateToLatest } from "@/server/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
+import type { ReceiptAccess } from "@/shared/domain/enums";
+import { HttpError } from "@/shared/errors";
+import { passwordSchema } from "@/server/auth/schemas";
 import {
   createUser,
   deleteUser,
@@ -43,7 +43,7 @@ import {
   setPassword,
   setReceiptAccess,
   setRole,
-} from "@/lib/auth/users";
+} from "@/server/auth/users";
 
 function usage(): never {
   console.error(

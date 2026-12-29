@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { markWhenReady, previewFrame } from "@/lib/client/preview";
+import { markWhenReady, previewFrame } from "@/shared/client/preview";
 import nextConfig from "../next.config";
 
 afterEach(() => vi.unstubAllGlobals());

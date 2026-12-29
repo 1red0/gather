@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { PrivacyLink } from "@/components/PrivacyLink";
-import { RsvpForm } from "@/components/RsvpForm";
-import { linkPreview } from "@/lib/site";
+import { PrivacyLink } from "@/features/privacy/ui/PrivacyLink";
+import { RsvpForm } from "@/features/rsvp/ui/RsvpForm";
+import { linkPreview } from "@/shared/site";
 
 export const metadata: Metadata = {
   title: "RSVP | Gather",

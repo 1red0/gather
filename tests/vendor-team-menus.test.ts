@@ -2,7 +2,7 @@
  * Vendor teams (band, photographers) eat at the restaurant: their menus go
  * on the restaurant's bill in the budget. Other expenses have a category.
  */
-import type { PlannerData, VenueChoice } from "@/lib/domain/records";
+import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -10,8 +10,8 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
-import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
+import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
 import { aGuest, aPhotoVideo, aVenue, anEntertainment, anOtherExpense } from "./records";
@@ -190,8 +190,8 @@ describe("API", () => {
 
 describe("migration", () => {
   it("puts existing other expenses in the 'other' category and can be rolled back", async () => {
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
@@ -216,8 +216,8 @@ describe("migration renamed after a preview build ran it", () => {
   // Preview builds share the database: one ran the vendor migration as
   // 0003_vendor_…, before it was renamed 0004_… and another 0003 landed.
   async function migrateFrom(applied: (name: string) => boolean) {
-    const { createDb, migrateToLatest } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb, migrateToLatest } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {

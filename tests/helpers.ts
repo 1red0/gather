@@ -35,8 +35,8 @@ export const TEST_USER = { username: "tester", password: "a long test password" 
 
 /** Creates the test user and signs in, so the cookie jar holds a session. */
 export async function signIn() {
-  const { getDb } = await import("@/lib/db");
-  const { createUser } = await import("@/lib/auth/users");
+  const { getDb } = await import("@/server/db");
+  const { createUser } = await import("@/server/auth/users");
   await createUser(await getDb(), TEST_USER.username, TEST_USER.password);
   const login = await import("@/app/api/auth/login/route");
   const result = await call(login, "POST", { body: TEST_USER });
@@ -51,8 +51,8 @@ export const TEST_EVENT_ID = 1;
 
 /** A second wedding, with an account of its own that is its admin; returns the wedding's id. */
 export async function addWedding(name: string, username: string): Promise<number> {
-  const { getDb } = await import("@/lib/db");
-  const { createUser } = await import("@/lib/auth/users");
+  const { getDb } = await import("@/server/db");
+  const { createUser } = await import("@/server/auth/users");
   const db = await getDb();
   const { id } = await db
     .insertInto("events")

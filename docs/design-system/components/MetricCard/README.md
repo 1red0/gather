@@ -6,4 +6,4 @@ Icons: guests, check (yes, paid), furniture (seats), seating (needs a table), cl
 
 In the looks "Frunze în formă de inimă", "Numere care cresc" and "Save the Date" a small drawing in the top right corner takes the tick's place (see Looks).
 
-Source: `src/components/Dashboard.tsx`.
+Source: `src/features/dashboard/ui/Dashboard.tsx`.

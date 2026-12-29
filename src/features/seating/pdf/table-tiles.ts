@@ -1,9 +1,9 @@
 /** Every table as a small tile (its colour, title and seats taken), four to a row, for the first page. */
-import { TABLE_TYPE_COLORS } from "@/lib/client/room-plan";
-import { seatsFor } from "@/lib/client/seating";
-import { compareTables } from "@/lib/domain/enums";
-import type { SeatingTable } from "@/lib/domain/records";
-import { t } from "@/lib/i18n";
+import { TABLE_TYPE_COLORS } from "../model/room-plan";
+import { seatsFor } from "../model/seating";
+import { compareTables } from "@/shared/domain/enums";
+import type { SeatingTable } from "@/shared/domain/records";
+import { t } from "@/shared/i18n";
 import { COLORS, hex } from "@/shared/pdf/colors";
 import { softBox, text } from "@/shared/pdf/draw";
 import { CONTENT_WIDTH, MARGIN } from "@/shared/pdf/page";

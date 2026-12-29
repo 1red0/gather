@@ -133,8 +133,8 @@ describe("children", () => {
   });
 
   it("of a couple with more than 10 from before the limit was shared can still be lowered", async () => {
-    const { getDb } = await import("@/lib/db");
-    const { acrossEvents } = await import("@/lib/db/event-scope");
+    const { getDb } = await import("@/server/db");
+    const { acrossEvents } = await import("@/server/db/event-scope");
     const dan = await addGuest({
       name: "Dan Ion",
       children_count: 8,
@@ -428,9 +428,9 @@ describe("plus-ones named on the RSVP link", () => {
 
 describe("client totals", () => {
   it("count children in the seating parties, the dashboard and the budget", async () => {
-    const { buildParties, seatsFor } = await import("@/lib/client/seating");
-    const { buildExpenseReport } = await import("@/lib/client/expenses");
-    const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
+    const { buildParties, seatsFor } = await import("@/features/seating/model/seating");
+    const { buildExpenseReport } = await import("@/features/expenses/model/expenses");
+    const { setCurrentLang, DEFAULT_LANG } = await import("@/shared/i18n");
     setCurrentLang("en");
     const guest = (fields: Parameters<typeof aGuest>[0]) => aGuest({ rsvp_status: "yes", ...fields });
     const ana = guest({ id: 1, name: "Ana", children_count: 2 });
@@ -480,8 +480,8 @@ describe("client totals", () => {
   });
 
   it("shows the RSVP notes in the history in Romanian", async () => {
-    const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
-    const { translateSummary } = await import("@/lib/client/history-text");
+    const { setCurrentLang, DEFAULT_LANG } = await import("@/shared/i18n");
+    const { translateSummary } = await import("@/features/history/model/history-text");
     setCurrentLang("ro");
     try {
       expect(

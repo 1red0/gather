@@ -7,7 +7,7 @@
 import fontkit from "@pdf-lib/fontkit";
 import { PDFDocument, type PDFFont, type PDFPage } from "pdf-lib";
 
-import { currentLang } from "@/lib/i18n";
+import { currentLang } from "@/shared/i18n";
 
 import { decoratePage } from "./art/decorate";
 import { embedArt, type EmbeddedArt, type PdfArt } from "./art/pieces";

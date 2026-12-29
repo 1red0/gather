@@ -10,13 +10,13 @@ import { sql, type Kysely } from "kysely";
 import { Migrator } from "kysely/migration";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AUDITED_TABLES, OUTSIDE_REQUEST, runAs } from "@/lib/audit";
-import { createUser, setReceiptAccess, setRole } from "@/lib/auth/users";
-import { createDb, getDb, getDialect, migrateToLatest } from "@/lib/db";
-import { copyAllData } from "@/lib/db/copy";
-import { EVENT_TABLES, acrossEvents } from "@/lib/db/event-scope";
-import { buildMigrations } from "@/lib/db/migrations";
-import { KEEP_REMOVED_MS } from "@/lib/services/attachments";
+import { AUDITED_TABLES, OUTSIDE_REQUEST, runAs } from "@/server/audit";
+import { createUser, setReceiptAccess, setRole } from "@/server/auth/users";
+import { createDb, getDb, getDialect, migrateToLatest } from "@/server/db";
+import { copyAllData } from "@/server/db/copy";
+import { EVENT_TABLES, acrossEvents } from "@/server/db/event-scope";
+import { buildMigrations } from "@/server/db/migrations";
+import { KEEP_REMOVED_MS } from "@/features/attachments/server/attachments";
 
 import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
 
@@ -786,7 +786,7 @@ describe("backups", () => {
       });
       expect((await migrator.migrateTo("2026_12_24_0001_drinks_final_price")).error).toBeUndefined();
       const source = old.withoutPlugins() as unknown as Kysely<Record<string, Record<string, unknown>>>;
-      const { hashPassword } = await import("@/lib/auth/password");
+      const { hashPassword } = await import("@/server/auth/password");
       await source
         .insertInto("users")
         .values({

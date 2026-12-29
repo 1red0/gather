@@ -1,6 +1,6 @@
-import { currentActor, listHistory } from "@/lib/audit";
-import { getDb } from "@/lib/db";
-import { parsePagination, respond } from "@/lib/http";
+import { currentActor, listHistory } from "@/server/audit";
+import { getDb } from "@/server/db";
+import { parsePagination, respond } from "@/server/http";
 
 /**
  * List changes, newest first

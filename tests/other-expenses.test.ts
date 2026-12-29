@@ -116,9 +116,9 @@ describe("other expenses", () => {
   });
 
   it("saved without details before they were asked for can still be paid", async () => {
-    const { getDb } = await import("@/lib/db");
+    const { getDb } = await import("@/server/db");
     const { id } = (await call("expenses", "POST", { body: { category: "rings", price: 100 } })).body;
-    const { acrossEvents } = await import("@/lib/db/event-scope");
+    const { acrossEvents } = await import("@/server/db/event-scope");
     await acrossEvents(await getDb())
       .updateTable("other_expenses")
       .set({ category: "other" })
@@ -152,8 +152,8 @@ describe("other expenses", () => {
   });
 
   it("are copied into backups", async () => {
-    const { getDb, createDb, migrateToLatest } = await import("@/lib/db");
-    const { copyAllData, countRows } = await import("@/lib/db/copy");
+    const { getDb, createDb, migrateToLatest } = await import("@/server/db");
+    const { copyAllData, countRows } = await import("@/server/db/copy");
     await call("expenses", "POST", { body: { name: "Coafor", price: 500 } });
     await call("venues", "POST", {
       body: { name: "Biserica", venue_type: "church", fees: [{ name: "Slujba", amount: 800 }] },
@@ -199,8 +199,8 @@ describe("venue fees", () => {
 
 describe("migration to fees", () => {
   it("turns an existing single fee into the first fee and keeps venues without one empty", async () => {
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });

@@ -4,12 +4,20 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fitPhoto, kindOf, newPaymentIds } from "@/lib/client/attachments";
-import { api, listAll } from "@/lib/client/api";
-import { capitalize, daysUntil, dueLabel, formatDate, formatDateTime, humanize, todayIso } from "@/lib/client/format";
-import { translateSummary } from "@/lib/client/history-text";
-import { pageNumbers, pageOf } from "@/lib/client/pages";
-import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
+import { fitPhoto, kindOf, newPaymentIds } from "@/features/attachments/model/attachments";
+import { api, listAll } from "@/shared/client/api";
+import {
+  capitalize,
+  daysUntil,
+  dueLabel,
+  formatDate,
+  formatDateTime,
+  humanize,
+  todayIso,
+} from "@/shared/client/format";
+import { translateSummary } from "@/features/history/model/history-text";
+import { pageNumbers, pageOf } from "@/shared/client/pages";
+import { findChangeEntry, findDeleteEntry, undoChange } from "@/shared/client/undo";
 import {
   choiceLabel,
   choices,
@@ -20,8 +28,8 @@ import {
   resource,
   resourceKeys,
   weddingPartyFirst,
-} from "@/lib/client/resources";
-import { setCurrentLang } from "@/lib/i18n";
+} from "@/features/records/model/resources";
+import { setCurrentLang } from "@/shared/i18n";
 
 import { aGuest } from "./records";
 

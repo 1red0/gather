@@ -1,10 +1,10 @@
 /** How the app is decorated and its titles written: saved once for the whole wedding, and undoable. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { translateSummary } from "@/lib/client/history-text";
-import { shownLettering, shownLook, shownMaterial, shownPalette } from "@/lib/client/theme";
-import { loadAppearance, pickLook } from "@/lib/client/wedding-appearance";
-import { LOOKS } from "@/lib/domain/enums";
+import { translateSummary } from "@/features/history/model/history-text";
+import { shownLettering, shownLook, shownMaterial, shownPalette } from "@/shared/appearance/theme";
+import { loadAppearance, pickLook } from "@/shared/appearance/wedding-appearance";
+import { LOOKS } from "@/shared/domain/enums";
 
 import { call, cookieJar, signIn, TEST_USER, type Routes } from "./helpers";
 

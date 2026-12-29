@@ -5,7 +5,7 @@
  */
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { placeHeadcounts } from "@/lib/client/seating";
+import { placeHeadcounts } from "@/features/seating/model/seating";
 
 import { call as callRoute, cookieJar, signIn, type Routes } from "./helpers";
 import { aGuest } from "./records";
@@ -140,7 +140,7 @@ describe("head count per place", () => {
 
 describe("children report with ceremonies", () => {
   it("lists children who come to a ceremony only as coming, without menus", async () => {
-    const { buildChildrenReport } = await import("@/lib/client/children-report");
+    const { buildChildrenReport } = await import("@/features/guests/model/children-report");
     const report = buildChildrenReport([
       aGuest({
         id: 1,

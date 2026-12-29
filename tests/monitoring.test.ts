@@ -5,11 +5,11 @@ import path from "node:path";
 import { NextRequest } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getDb } from "@/lib/db";
-import { ROUTE_HEADER, routePattern } from "@/lib/domain/route-pattern";
-import { respond } from "@/lib/http";
-import { reportError } from "@/lib/monitoring";
-import { scrubMessage, scrubStack } from "@/lib/monitoring/scrub";
+import { getDb } from "@/server/db";
+import { ROUTE_HEADER, routePattern } from "@/shared/domain/route-pattern";
+import { respond } from "@/server/http";
+import { reportError } from "@/server/monitoring";
+import { scrubMessage, scrubStack } from "@/shared/monitoring/scrub";
 import { proxy } from "@/proxy";
 
 import { TEST_EVENT_ID, call, signIn } from "./helpers";

@@ -1,10 +1,10 @@
-import { currentActor } from "@/lib/audit";
-import { setEmail } from "@/lib/auth/identities";
-import { emailChangeSchema } from "@/lib/auth/schemas";
-import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { emailSchema } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { HttpError, readJson, respond } from "@/lib/http";
+import { currentActor } from "@/server/audit";
+import { setEmail } from "@/server/auth/identities";
+import { emailChangeSchema } from "@/server/auth/schemas";
+import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
+import { emailSchema } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { HttpError, readJson, respond } from "@/server/http";
 
 /**
  * Change your own email

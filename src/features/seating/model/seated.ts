@@ -1,8 +1,8 @@
 /** Who sits where on paper: the seating plan leaves out guests who declined. */
-import { buildParties, childrenOf, describeChildMenus, menuCounts, tableTitle, type Party } from "@/lib/client/seating";
-import { compareTables } from "@/lib/domain/enums";
-import type { Guest, SeatingTable } from "@/lib/domain/records";
-import { t, tn } from "@/lib/i18n";
+import { buildParties, childrenOf, describeChildMenus, menuCounts, tableTitle, type Party } from "./seating";
+import { compareTables } from "@/shared/domain/enums";
+import type { Guest, SeatingTable } from "@/shared/domain/records";
+import { t, tn } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
 
 export interface SeatedTable {

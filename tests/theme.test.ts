@@ -15,8 +15,8 @@ import {
   tellFrame,
   THEME_SCRIPT,
   themeChoice,
-} from "@/lib/client/theme";
-import { THEME_COLORS } from "@/lib/palette";
+} from "@/shared/appearance/theme";
+import { THEME_COLORS } from "@/shared/appearance/palette";
 
 describe("the saved theme choice", () => {
   it("is the device's setting until someone picks one", () => {

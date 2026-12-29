@@ -1,5 +1,5 @@
 /** The cards of all tables with guests, two to a row. */
-import { seatsFor } from "@/lib/client/seating";
+import { seatsFor } from "../model/seating";
 import {
   atColumnTop,
   columnLeft,

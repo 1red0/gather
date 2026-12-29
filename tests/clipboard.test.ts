@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { copyText, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
+import { copyText, settleWithin, startClipboardWrite } from "@/shared/client/clipboard";
 
 afterEach(() => {
   vi.unstubAllGlobals();

@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { ShownGuest } from "@/lib/domain/records";
+import type { ShownGuest } from "@/shared/domain/records";
 import {
   activeFilterCount,
   applyFilters,
@@ -12,8 +12,8 @@ import {
   LIST_FILTERS,
   rsvpLinkState,
   type FilterState,
-} from "@/lib/client/filters";
-import { setCurrentLang } from "@/lib/i18n";
+} from "@/features/records/model/filters";
+import { setCurrentLang } from "@/shared/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
 import { aGuest } from "./records";

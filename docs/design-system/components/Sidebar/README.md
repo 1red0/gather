@@ -10,4 +10,4 @@ The 252px `sidebar` column (forest in light) on desktop: the brand (a lime disc 
 
 - The look (see Looks) may add a vine along its right edge and a heart on the current link, or faint leaves on its ground.
 
-Source: `src/components/PlannerShell.tsx`.
+Source: `src/features/planner/ui/PlannerShell.tsx`.

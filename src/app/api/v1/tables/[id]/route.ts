@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { tableUpdateSchema } from "@/lib/domain/schemas";
-import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
-import { deleteTable, getTable, summarizeTables, updateTable } from "@/lib/services/tables";
+import { getDb } from "@/server/db";
+import { tableUpdateSchema } from "@/shared/domain/schemas";
+import { parseId, readJson, respond, type RouteParams } from "@/server/http";
+import { deleteTable, getTable, summarizeTables, updateTable } from "@/features/seating/server/tables";
 
 /**
  * Get a table

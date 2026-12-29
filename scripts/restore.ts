@@ -14,11 +14,11 @@ import "./load-env";
 import fs from "node:fs";
 import path from "node:path";
 
-import { copyFiles, filesFolder, storedFiles } from "@/lib/backup-files";
-import { createDb, migrateToLatest } from "@/lib/db";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
-import { copyAllData, countRows } from "@/lib/db/copy";
-import { getFileStore, openFolder } from "@/lib/file-store";
+import { copyFiles, filesFolder, storedFiles } from "@/server/backup-files";
+import { createDb, migrateToLatest } from "@/server/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
+import { copyAllData, countRows } from "@/server/db/copy";
+import { getFileStore, openFolder } from "@/server/file-store";
 
 async function main() {
   const args = process.argv.slice(2);

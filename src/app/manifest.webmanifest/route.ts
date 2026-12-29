@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 
-import { THEME_COLORS } from "@/lib/palette";
+import { THEME_COLORS } from "@/shared/appearance/palette";
 
 /**
  * What an installed app is called, looks like and opens. A route and not
  * app/manifest.ts, which Next.js would link from every page, guests'
- * invitations included: see INSTALLABLE in src/lib/site.ts.
+ * invitations included: see INSTALLABLE in src/shared/site.ts.
  */
 const MANIFEST: MetadataRoute.Manifest = {
   // Browsers know the app by it: changing it makes installed ones a different app.

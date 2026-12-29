@@ -2,7 +2,7 @@ import fs from "node:fs";
 
 import { z } from "zod";
 
-import * as answers from "@/lib/openapi/answers";
+import * as answers from "@/server/openapi/answers";
 
 import type { Routes } from "./helpers";
 
@@ -50,7 +50,7 @@ function answerSchema(schema: SchemaRef): z.ZodType {
   if (schema.type === "array" && schema.items) return z.array(answerSchema(schema.items));
   const name = schema.$ref?.replace("#/components/schemas/", "") ?? "";
   const found = (answers as Record<string, z.ZodType>)[name];
-  if (!found) throw new Error(`An @response names "${name}", which src/lib/openapi/answers.ts doesn't have`);
+  if (!found) throw new Error(`An @response names "${name}", which src/server/openapi/answers.ts doesn't have`);
   return found;
 }
 
@@ -59,7 +59,7 @@ export async function checkAnswer(handler: unknown, status: number, body: unknow
   const [method, address] = (await (operationOf ??= loadOperations())).get(handler) ?? [];
   const operation = method && address && definition.paths[address]?.[method.toLowerCase()];
   if (!operation || status === 500) return;
-  const update = "correct the comment above the route, or src/lib/openapi/answers.ts, and run `pnpm api:definition`";
+  const update = "correct the comment above the route, or src/server/openapi/answers.ts, and run `pnpm api:definition`";
   const response = operation.responses[status];
   if (!response)
     throw new Error(

@@ -45,9 +45,9 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", async () => {
     throw new Error("No network in tests");
   });
-  const { getDb } = await import("@/lib/db");
-  const { acrossEvents } = await import("@/lib/db/event-scope");
-  const { OUTSIDE_REQUEST } = await import("@/lib/audit");
+  const { getDb } = await import("@/server/db");
+  const { acrossEvents } = await import("@/server/db/event-scope");
+  const { OUTSIDE_REQUEST } = await import("@/server/audit");
   const db = acrossEvents(await getDb());
   await db.updateTable("guests").set({ partner_id: null }).execute();
   for (const table of [
@@ -95,7 +95,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  const { getDb } = await import("@/lib/db");
+  const { getDb } = await import("@/server/db");
   await (await getDb()).destroy();
   fs.rmSync(tempDir, { recursive: true, force: true });
 });

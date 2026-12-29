@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { NewPassword } from "@/components/NewPassword";
+import { NewPassword } from "@/features/accounts/ui/NewPassword";
 
 export const metadata: Metadata = { title: "Parolă nouă | Gather" };
 

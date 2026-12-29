@@ -9,4 +9,4 @@ The wedding's dates, a month at a time: a `surface` grid with `line` borders and
 - With a mouse, a to-do or a payment due is dragged to another day, which gets a `leaf` ring; the toast offers "Anulează".
 - On phones (640px) the squares are 52px tall with a 6px dot for each item, up to four, in its ink; the list says what they are. The kinds stand two by two.
 
-Source: `src/components/Calendar.tsx`, `src/components/CalendarMonth.tsx`, `src/components/CalendarAgenda.tsx`, `src/app/globals.css` (Calendar).
+Source: `src/features/calendar/ui/Calendar.tsx`, `src/features/calendar/ui/CalendarMonth.tsx`, `src/features/calendar/ui/CalendarAgenda.tsx`, `src/app/globals.css` (Calendar).

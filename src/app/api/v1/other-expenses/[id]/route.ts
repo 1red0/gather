@@ -1,4 +1,4 @@
-import { itemRoutes, otherExpensesResource } from "@/lib/services/simple-resource";
+import { itemRoutes, otherExpensesResource } from "@/features/records/server/simple-resource";
 
 const routes = itemRoutes(otherExpensesResource);
 

@@ -2,21 +2,21 @@
  * The files behind the PDFs' decorations (decorate.ts): the painted leaves,
  * blooms and heart of the invitations, and the script of their titles.
  */
-import type { Lettering, Look } from "@/lib/domain/enums";
+import type { Lettering, Look } from "@/shared/domain/enums";
 
-import bloom10 from "../../../components/invitation-art/bloom-10.webp";
-import bloom12 from "../../../components/invitation-art/bloom-12.webp";
-import bloom13 from "../../../components/invitation-art/bloom-13.webp";
-import bloom4 from "../../../components/invitation-art/bloom-4.webp";
-import bloom6 from "../../../components/invitation-art/bloom-6.webp";
-import bloom8 from "../../../components/invitation-art/bloom-8.webp";
-import bloom9 from "../../../components/invitation-art/bloom-9.webp";
-import heart from "../../../components/invitation-art/heart.webp";
-import leaf0 from "../../../components/invitation-art/leaf-0.webp";
-import leaf1 from "../../../components/invitation-art/leaf-1.webp";
-import leaf2 from "../../../components/invitation-art/leaf-2.webp";
-import leaf3 from "../../../components/invitation-art/leaf-3.webp";
-import leaf4 from "../../../components/invitation-art/leaf-4.webp";
+import bloom10 from "../../appearance/invitation-art/bloom-10.webp";
+import bloom12 from "../../appearance/invitation-art/bloom-12.webp";
+import bloom13 from "../../appearance/invitation-art/bloom-13.webp";
+import bloom4 from "../../appearance/invitation-art/bloom-4.webp";
+import bloom6 from "../../appearance/invitation-art/bloom-6.webp";
+import bloom8 from "../../appearance/invitation-art/bloom-8.webp";
+import bloom9 from "../../appearance/invitation-art/bloom-9.webp";
+import heart from "../../appearance/invitation-art/heart.webp";
+import leaf0 from "../../appearance/invitation-art/leaf-0.webp";
+import leaf1 from "../../appearance/invitation-art/leaf-1.webp";
+import leaf2 from "../../appearance/invitation-art/leaf-2.webp";
+import leaf3 from "../../appearance/invitation-art/leaf-3.webp";
+import leaf4 from "../../appearance/invitation-art/leaf-4.webp";
 import { PDF_PIECES, type PdfArt, type Piece } from "./pieces";
 
 const FILES: Record<Piece, { src: string }> = {

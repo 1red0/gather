@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { tableCreateSchema } from "@/lib/domain/schemas";
-import { parsePagination, readJson, respond } from "@/lib/http";
-import { createTable, listTables } from "@/lib/services/tables";
+import { getDb } from "@/server/db";
+import { tableCreateSchema } from "@/shared/domain/schemas";
+import { parsePagination, readJson, respond } from "@/server/http";
+import { createTable, listTables } from "@/features/seating/server/tables";
 
 /**
  * List tables

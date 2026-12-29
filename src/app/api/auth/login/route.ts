@@ -1,14 +1,14 @@
-import { clearNewGoogleAccount, newGoogleAccount } from "@/lib/auth/google";
-import { linkGoogle } from "@/lib/auth/identities";
-import { loginSchema } from "@/lib/auth/schemas";
-import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { authenticate, countEvents } from "@/lib/auth/users";
-import { actorFor, createSession, getSessionUser, setSessionCookie } from "@/lib/auth/session";
-import { runAs } from "@/lib/audit";
-import { getDb } from "@/lib/db";
-import { DEFAULT_LOOK } from "@/lib/domain/enums";
-import { HttpError, readJson, respond } from "@/lib/http";
-import { getAppearance } from "@/lib/services/event";
+import { clearNewGoogleAccount, newGoogleAccount } from "@/server/auth/google";
+import { linkGoogle } from "@/server/auth/identities";
+import { loginSchema } from "@/server/auth/schemas";
+import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
+import { authenticate, countEvents } from "@/server/auth/users";
+import { actorFor, createSession, getSessionUser, setSessionCookie } from "@/server/auth/session";
+import { runAs } from "@/server/audit";
+import { getDb } from "@/server/db";
+import { DEFAULT_LOOK } from "@/shared/domain/enums";
+import { HttpError, readJson, respond } from "@/server/http";
+import { getAppearance } from "@/features/event/server/event";
 
 /**
  * Sign in with a username and password

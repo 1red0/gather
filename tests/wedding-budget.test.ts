@@ -1,9 +1,9 @@
 /** The most the couple wants to spend in all: saved once for the wedding, undoable, and held against the estimated total. */
 import { afterEach, describe, expect, it } from "vitest";
 
-import { translateSummary } from "@/lib/client/history-text";
-import { compareWithBudget } from "@/lib/client/wedding-budget";
-import { setCurrentLang } from "@/lib/i18n";
+import { translateSummary } from "@/features/history/model/history-text";
+import { compareWithBudget } from "@/features/expenses/model/wedding-budget";
+import { setCurrentLang } from "@/shared/i18n";
 
 import { call, signIn, type Routes } from "./helpers";
 

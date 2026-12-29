@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { EventSettings } from "@/components/EventSettings";
+import { EventSettings } from "@/features/event/ui/EventSettings";
 
 export const metadata: Metadata = { title: "Evenimentul | Gather" };
 

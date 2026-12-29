@@ -20,7 +20,7 @@ import {
   RSVP_STATUSES,
   TABLE_TYPES,
   WEDDING_PARTY_TABLE_NUMBER,
-} from "@/lib/domain/enums";
+} from "@/shared/domain/enums";
 
 type Row = Record<string, unknown>;
 type Value = string | number | null | undefined;

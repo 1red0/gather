@@ -1,7 +1,7 @@
 /** The plants that draw the numbers: they must say the same as the number beside them. */
 import { describe, expect, it } from "vitest";
 
-import { costLeaves, onWreath, seatLeaves, wreath } from "@/lib/client/plants";
+import { costLeaves, onWreath, seatLeaves, wreath } from "@/shared/appearance/plant-shapes";
 
 const seats = (capacity: number, taken: number) => seatLeaves(capacity, taken).map((leaf) => leaf.seat);
 

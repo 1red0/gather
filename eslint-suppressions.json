@@ -178,12 +178,17 @@
       "count": 1
     }
   },
-  "src/components/AccountAccess.tsx": {
+  "src/features/accounts/server/own-account.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    }
+  },
+  "src/features/accounts/ui/AccountAccess.tsx": {
     "no-nested-ternary": {
       "count": 1
     }
   },
-  "src/components/Accounts.tsx": {
+  "src/features/accounts/ui/Accounts.tsx": {
     "@typescript-eslint/prefer-optional-chain": {
       "count": 2
     },
@@ -200,120 +205,12 @@
       "count": 1
     }
   },
-  "src/components/ActionsMenu.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "jsx-a11y/no-static-element-interactions": {
-      "count": 1
-    }
-  },
-  "src/components/Attachments.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/components/Calendar.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/CalendarAgenda.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/CalendarMonth.tsx": {
+  "src/features/accounts/ui/DeleteAccount.tsx": {
     "complexity": {
       "count": 1
     }
   },
-  "src/components/CeremonyGuests.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/ChildrenPicker.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/Dashboard.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/DeleteAccount.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/EventInfo.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/EventSettings.tsx": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/Expenses.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/components/FeesEditor.tsx": {
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 3
-    }
-  },
-  "src/components/GoogleSignIn.tsx": {
+  "src/features/accounts/ui/GoogleSignIn.tsx": {
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     },
@@ -321,7 +218,7 @@
       "count": 1
     }
   },
-  "src/components/GoogleSignUp.tsx": {
+  "src/features/accounts/ui/GoogleSignUp.tsx": {
     "@typescript-eslint/no-base-to-string": {
       "count": 1
     },
@@ -329,118 +226,7 @@
       "count": 2
     }
   },
-  "src/components/GuestCombobox.tsx": {
-    "complexity": {
-      "count": 2
-    },
-    "jsx-a11y/click-events-have-key-events": {
-      "count": 1
-    },
-    "jsx-a11y/no-noninteractive-element-to-interactive-role": {
-      "count": 2
-    }
-  },
-  "src/components/History.tsx": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 2
-    },
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 1
-    },
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 2
-    },
-    "max-depth": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/components/Home.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/HomeAppearance.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
-    },
-    "jsx-a11y/iframe-has-title": {
-      "count": 1
-    }
-  },
-  "src/components/Icons.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/InstalledApp.tsx": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
-  "src/components/Invitation.tsx": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 2
-    },
-    "@typescript-eslint/switch-exhaustiveness-check": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/components/InvitationArt.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/components/InvitationSettings.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/InviteCard.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/components/InviteDialogs.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/Language.tsx": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    }
-  },
-  "src/components/LoginForm.tsx": {
+  "src/features/accounts/ui/LoginForm.tsx": {
     "@typescript-eslint/no-base-to-string": {
       "count": 2
     },
@@ -448,41 +234,7 @@
       "count": 1
     }
   },
-  "src/components/Look.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/MemberDialogs.tsx": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 2
-    }
-  },
-  "src/components/Members.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/MenuIcon.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/components/Monitoring.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/components/NewPassword.tsx": {
+  "src/features/accounts/ui/NewPassword.tsx": {
     "@typescript-eslint/no-base-to-string": {
       "count": 2
     },
@@ -490,202 +242,12 @@
       "count": 1
     }
   },
-  "src/components/PaymentsEditor.tsx": {
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/PlannerShell.tsx": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/Plants.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/components/PrivacyNotice.tsx": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/RateEditor.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 4
-    }
-  },
-  "src/components/RecordEditor.tsx": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 14
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 2
-    },
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 7
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 14
-    }
-  },
-  "src/components/ResourcePage.tsx": {
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 5
-    }
-  },
-  "src/components/RoomPlan.tsx": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 3
-    },
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 5
-    },
-    "jsx-a11y/no-noninteractive-element-interactions": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/RsvpForm.tsx": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 1
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/components/Seating.tsx": {
-    "complexity": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/Settings.tsx": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 4
-    },
-    "@typescript-eslint/no-deprecated": {
-      "count": 4
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/components/SignInCard.tsx": {
+  "src/features/accounts/ui/SignInCard.tsx": {
     "@typescript-eslint/no-deprecated": {
       "count": 1
     }
   },
-  "src/components/SignUpForm.tsx": {
+  "src/features/accounts/ui/SignUpForm.tsx": {
     "@typescript-eslint/no-base-to-string": {
       "count": 4
     },
@@ -693,117 +255,7 @@
       "count": 1
     }
   },
-  "src/components/Sortable.tsx": {
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/components/Storage.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/Toast.tsx": {
-    "jsx-a11y/no-noninteractive-element-interactions": {
-      "count": 1
-    }
-  },
-  "src/components/VenueComparison.tsx": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/WeddingBudget.tsx": {
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/components/Weddings.tsx": {
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 3
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/components/useHydrated.ts": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    }
-  },
-  "src/components/useModalDialog.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/components/useSaving.ts": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    }
-  },
-  "src/lib/audit.ts": {
-    "@typescript-eslint/no-dynamic-delete": {
-      "count": 1
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/auth/session.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "import/no-cycle": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/lib/auth/users.ts": {
-    "import/no-cycle": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 3
-    }
-  },
-  "src/lib/client/api.ts": {
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-return": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/client/attachments.ts": {
+  "src/features/attachments/model/attachments.ts": {
     "@typescript-eslint/no-empty-function": {
       "count": 1
     },
@@ -817,109 +269,7 @@
       "count": 1
     }
   },
-  "src/lib/client/clipboard.ts": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    }
-  },
-  "src/lib/client/demo-wedding.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/client/demo.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 4
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 2
-    },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 3
-    }
-  },
-  "src/lib/client/expenses.ts": {
-    "complexity": {
-      "count": 3
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "max-params": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 4
-    }
-  },
-  "src/lib/client/filters.ts": {
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/lib/client/format.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    }
-  },
-  "src/lib/client/guest-search.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/lib/client/history-text.ts": {
-    "@typescript-eslint/no-restricted-imports": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 4
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/lib/client/installed.ts": {
-    "no-nested-ternary": {
-      "count": 2
-    }
-  },
-  "src/lib/client/invitation.ts": {
+  "src/features/attachments/server/attachments.ts": {
     "@typescript-eslint/no-misused-spread": {
       "count": 1
     },
@@ -927,233 +277,100 @@
       "count": 1
     }
   },
-  "src/lib/client/list-search.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 2
-    }
-  },
-  "src/lib/client/next-param.ts": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    }
-  },
-  "src/lib/client/resources.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/client/room-plan.ts": {
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/client/seating.ts": {
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    }
-  },
-  "src/lib/client/venue-choice.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/lib/client/wedding-appearance.ts": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    }
-  },
-  "src/lib/db/copy.ts": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/lib/db/event-scope.ts": {
-    "@typescript-eslint/no-dynamic-delete": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/lib/db/forget-guests.ts": {
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    }
-  },
-  "src/lib/db/index.ts": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/only-throw-error": {
-      "count": 1
-    },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
-  "src/lib/db/migrations.ts": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 4
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 3
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/lib/db/types.ts": {
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/domain/dates.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    }
-  },
-  "src/lib/domain/enums.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
-  "src/lib/domain/schemas.ts": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 10
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    }
-  },
-  "src/lib/errors.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/lib/file-store.ts": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
+  "src/features/attachments/server/wedding-files.ts": {
     "@typescript-eslint/use-unknown-in-catch-callback-variable": {
       "count": 1
     }
   },
-  "src/lib/http.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
+  "src/features/attachments/ui/Attachments.tsx": {
+    "complexity": {
       "count": 1
-    }
-  },
-  "src/lib/i18n/ro.ts": {
+    },
     "max-lines": {
       "count": 1
-    }
-  },
-  "src/lib/monitoring/browser-reports.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/lib/monitoring/index.ts": {
-    "no-console": {
+    },
+    "max-lines-per-function": {
       "count": 1
     },
     "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/attachments/ui/Storage.tsx": {
+    "no-nested-ternary": {
       "count": 1
     }
   },
-  "src/lib/monitoring/otlp.ts": {
-    "no-console": {
+  "src/features/calendar/ui/Calendar.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
       "count": 1
     }
   },
-  "src/lib/monitoring/scrub.ts": {
+  "src/features/calendar/ui/CalendarAgenda.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/features/calendar/ui/CalendarMonth.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/dashboard/ui/Dashboard.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/features/demo/model/demo-wedding.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
     "max-params": {
       "count": 1
     }
   },
-  "src/lib/openapi/answers.ts": {
+  "src/features/demo/model/demo.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 4
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    },
+    "@typescript-eslint/require-await": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 3
+    },
     "max-lines": {
       "count": 1
-    }
-  },
-  "src/lib/services/attachments.ts": {
-    "@typescript-eslint/no-misused-spread": {
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "max-params": {
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 1
+      "count": 3
     }
   },
-  "src/lib/services/event.ts": {
+  "src/features/event/server/event.ts": {
     "complexity": {
       "count": 1
     },
@@ -1161,7 +378,48 @@
       "count": 1
     }
   },
-  "src/lib/services/exchange-rates.ts": {
+  "src/features/event/ui/CeremonyGuests.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/event/ui/EventSettings.tsx": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/features/expenses/model/expenses.ts": {
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "max-params": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 4
+    }
+  },
+  "src/features/expenses/model/venue-choice.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "src/features/expenses/server/exchange-rates.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 2
     },
@@ -1175,15 +433,77 @@
       "count": 1
     }
   },
-  "src/lib/services/exports.ts": {
+  "src/features/expenses/server/payments.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/features/expenses/ui/Expenses.tsx": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     },
-    "no-nested-ternary": {
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 1
+    },
+    "complexity": {
       "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 3
     }
   },
-  "src/lib/services/guest-model.ts": {
+  "src/features/expenses/ui/FeesEditor.tsx": {
+    "@typescript-eslint/no-unsafe-member-access": {
+      "count": 3
+    }
+  },
+  "src/features/expenses/ui/PaymentsEditor.tsx": {
+    "@typescript-eslint/no-unnecessary-type-conversion": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/expenses/ui/RateEditor.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 4
+    }
+  },
+  "src/features/expenses/ui/VenueComparison.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/expenses/ui/WeddingBudget.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/guests/model/guest-search.ts": {
+    "@typescript-eslint/no-base-to-string": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/guests/server/guest-model.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 2
     },
@@ -1194,7 +514,7 @@
       "count": 1
     }
   },
-  "src/lib/services/guests.ts": {
+  "src/features/guests/server/guests.ts": {
     "@typescript-eslint/no-non-null-assertion": {
       "count": 4
     },
@@ -1220,28 +540,134 @@
       "count": 3
     }
   },
-  "src/lib/services/own-account.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 3
-    }
-  },
-  "src/lib/services/payments.ts": {
-    "max-params": {
+  "src/features/guests/ui/ChildrenPicker.tsx": {
+    "complexity": {
       "count": 1
     }
   },
-  "src/lib/services/room.ts": {
-    "@typescript-eslint/no-unnecessary-type-conversion": {
-      "count": 7
+  "src/features/guests/ui/GuestCombobox.tsx": {
+    "complexity": {
+      "count": 2
+    },
+    "jsx-a11y/click-events-have-key-events": {
+      "count": 1
+    },
+    "jsx-a11y/no-noninteractive-element-to-interactive-role": {
+      "count": 2
+    }
+  },
+  "src/features/history/model/history-text.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 4
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/history/ui/History.tsx": {
+    "@typescript-eslint/no-base-to-string": {
+      "count": 2
+    },
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-optional-chain": {
+      "count": 1
+    },
+    "@typescript-eslint/restrict-template-expressions": {
+      "count": 1
     },
     "complexity": {
+      "count": 2
+    },
+    "max-depth": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/features/home/ui/Home.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/features/home/ui/HomeAppearance.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "jsx-a11y/iframe-has-title": {
+      "count": 1
+    }
+  },
+  "src/features/insights/ui/Monitoring.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "src/features/planner/ui/InstalledApp.tsx": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "src/features/planner/ui/PlannerShell.tsx": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/features/privacy/ui/PrivacyNotice.tsx": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/features/records/model/filters.ts": {
+    "max-params": {
       "count": 1
     },
     "no-nested-ternary": {
       "count": 2
     }
   },
-  "src/lib/services/simple-resource.ts": {
+  "src/features/records/model/list-search.ts": {
+    "@typescript-eslint/no-base-to-string": {
+      "count": 2
+    }
+  },
+  "src/features/records/model/resources.ts": {
+    "@typescript-eslint/no-base-to-string": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-argument": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/features/records/server/exports.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/records/server/simple-resource.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 3
     },
@@ -1267,7 +693,154 @@
       "count": 1
     }
   },
-  "src/lib/services/tables.ts": {
+  "src/features/records/ui/RecordEditor.tsx": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 1
+    },
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 14
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 2
+    },
+    "@typescript-eslint/prefer-optional-chain": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 7
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 14
+    }
+  },
+  "src/features/records/ui/ResourcePage.tsx": {
+    "@typescript-eslint/restrict-template-expressions": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 2
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 5
+    }
+  },
+  "src/features/rsvp/ui/Invitation.tsx": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 2
+    },
+    "@typescript-eslint/switch-exhaustiveness-check": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/rsvp/ui/InvitationArt.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/features/rsvp/ui/InvitationSettings.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/rsvp/ui/RsvpForm.tsx": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unnecessary-type-conversion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-argument": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-member-access": {
+      "count": 1
+    },
+    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/features/seating/model/room-plan.ts": {
+    "@typescript-eslint/no-unnecessary-type-conversion": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/features/seating/model/seating.ts": {
+    "@typescript-eslint/prefer-optional-chain": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/features/seating/server/room.ts": {
+    "@typescript-eslint/no-unnecessary-type-conversion": {
+      "count": 7
+    },
+    "complexity": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/seating/server/tables.ts": {
     "@typescript-eslint/no-unnecessary-type-conversion": {
       "count": 1
     },
@@ -1275,8 +848,432 @@
       "count": 2
     }
   },
-  "src/lib/services/wedding-files.ts": {
+  "src/features/seating/ui/RoomPlan.tsx": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 3
+    },
+    "@typescript-eslint/prefer-optional-chain": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 5
+    },
+    "jsx-a11y/no-noninteractive-element-interactions": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/seating/ui/Seating.tsx": {
+    "complexity": {
+      "count": 3
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/settings/ui/Settings.tsx": {
+    "@typescript-eslint/no-base-to-string": {
+      "count": 4
+    },
+    "@typescript-eslint/no-deprecated": {
+      "count": 4
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/features/weddings/ui/InviteCard.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/features/weddings/ui/InviteDialogs.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/features/weddings/ui/MemberDialogs.tsx": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 1
+    },
+    "@typescript-eslint/prefer-nullish-coalescing": {
+      "count": 2
+    }
+  },
+  "src/features/weddings/ui/Members.tsx": {
+    "complexity": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/features/weddings/ui/Weddings.tsx": {
+    "@typescript-eslint/prefer-optional-chain": {
+      "count": 3
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/server/audit.ts": {
+    "@typescript-eslint/no-dynamic-delete": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/server/auth/session.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "import/no-cycle": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/server/auth/users.ts": {
+    "import/no-cycle": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-params": {
+      "count": 3
+    }
+  },
+  "src/server/db/copy.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unsafe-argument": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/server/db/event-scope.ts": {
+    "@typescript-eslint/no-dynamic-delete": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/server/db/forget-guests.ts": {
+    "@typescript-eslint/no-unsafe-argument": {
+      "count": 2
+    },
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 2
+    },
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "src/server/db/index.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/only-throw-error": {
+      "count": 1
+    },
+    "@typescript-eslint/require-await": {
+      "count": 1
+    }
+  },
+  "src/server/db/migrations.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 4
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unnecessary-type-conversion": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unsafe-argument": {
+      "count": 3
+    },
+    "@typescript-eslint/no-unsafe-assignment": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 2
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/server/db/types.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/server/file-store.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    },
+    "@typescript-eslint/require-await": {
+      "count": 1
+    },
     "@typescript-eslint/use-unknown-in-catch-callback-variable": {
+      "count": 1
+    }
+  },
+  "src/server/http.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "src/server/monitoring.ts": {
+    "no-console": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/server/openapi/answers.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/appearance/Language.tsx": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    }
+  },
+  "src/shared/appearance/Look.tsx": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/shared/appearance/Plants.tsx": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/appearance/vine-lines.ts": {
+    "@typescript-eslint/no-misused-spread": {
+      "count": 1
+    },
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/shared/appearance/wedding-appearance.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    }
+  },
+  "src/shared/client/api.ts": {
+    "@typescript-eslint/no-unsafe-member-access": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unsafe-return": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/shared/client/clipboard.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 2
+    }
+  },
+  "src/shared/client/format.ts": {
+    "@typescript-eslint/no-base-to-string": {
+      "count": 1
+    }
+  },
+  "src/shared/client/installed.ts": {
+    "no-nested-ternary": {
+      "count": 2
+    }
+  },
+  "src/shared/client/next-param.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/dates.ts": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/enums.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "src/shared/domain/schemas.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 10
+    },
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/errors.ts": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "src/shared/hooks/useHydrated.ts": {
+    "@typescript-eslint/no-empty-function": {
+      "count": 1
+    }
+  },
+  "src/shared/hooks/useModalDialog.ts": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/shared/hooks/useSaving.ts": {
+    "@typescript-eslint/no-deprecated": {
+      "count": 1
+    }
+  },
+  "src/shared/i18n/ro.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "src/shared/monitoring/browser-reports.ts": {
+    "no-nested-ternary": {
+      "count": 1
+    }
+  },
+  "src/shared/monitoring/otlp.ts": {
+    "no-console": {
+      "count": 1
+    }
+  },
+  "src/shared/monitoring/scrub.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "src/shared/ui/ActionsMenu.tsx": {
+    "@typescript-eslint/no-non-null-assertion": {
+      "count": 1
+    },
+    "jsx-a11y/no-static-element-interactions": {
+      "count": 1
+    }
+  },
+  "src/shared/ui/EventInfo.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    },
+    "complexity": {
+      "count": 1
+    }
+  },
+  "src/shared/ui/Icons.tsx": {
+    "max-lines": {
+      "count": 1
+    },
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
+  "src/shared/ui/MenuIcon.tsx": {
+    "@typescript-eslint/no-unnecessary-condition": {
+      "count": 1
+    }
+  },
+  "src/shared/ui/Sortable.tsx": {
+    "no-nested-ternary": {
+      "count": 3
+    }
+  },
+  "src/shared/ui/Toast.tsx": {
+    "jsx-a11y/no-noninteractive-element-interactions": {
       "count": 1
     }
   },

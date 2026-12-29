@@ -2,9 +2,9 @@
 import BetterSqlite3 from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 
-import { runAs } from "@/lib/audit";
-import { firstEventId } from "@/lib/auth/users";
-import { getDb, getDialect } from "@/lib/db";
+import { runAs } from "@/server/audit";
+import { firstEventId } from "@/server/auth/users";
+import { getDb, getDialect } from "@/server/db";
 
 import { convert, type LegacyData } from "../scripts/legacy/convert";
 import { writeLegacy } from "../scripts/legacy/write";

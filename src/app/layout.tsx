@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 
-import { LanguageProvider } from "@/components/Language";
-import { Monitoring } from "@/components/Monitoring";
-import { VercelInsights } from "@/components/VercelInsights";
-import { THEME_SCRIPT } from "@/lib/client/theme";
-import { browserMonitoringOn } from "@/lib/monitoring/browser-reports";
-import { THEME_COLORS } from "@/lib/palette";
-import { linkPreview, SITE_URL } from "@/lib/site";
+import { LanguageProvider } from "@/shared/appearance/Language";
+import { Monitoring } from "@/features/insights/ui/Monitoring";
+import { VercelInsights } from "@/features/insights/ui/VercelInsights";
+import { THEME_SCRIPT } from "@/shared/appearance/theme";
+import { browserMonitoringOn } from "@/shared/monitoring/browser-reports";
+import { THEME_COLORS } from "@/shared/appearance/palette";
+import { linkPreview, SITE_URL } from "@/shared/site";
 
 import "./globals.css";
 
@@ -20,14 +20,14 @@ export const metadata: Metadata = {
   ...ABOUT,
   metadataBase: new URL(SITE_URL),
   openGraph: linkPreview(ABOUT),
-  // Private unless a page says otherwise: only searchablePage() (src/lib/site.ts) opens one to search engines.
+  // Private unless a page says otherwise: only searchablePage() (src/shared/site.ts) opens one to search engines.
   robots: { index: false, follow: false },
   // Proves to Google Search Console whose site this is.
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
 };
 
 export const viewport: Viewport = {
-  // What a dark device shows before the theme script runs (src/lib/client/theme.ts).
+  // What a dark device shows before the theme script runs (src/shared/appearance/theme.ts).
   colorScheme: "light dark",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: THEME_COLORS.green.light },

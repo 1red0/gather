@@ -1,7 +1,7 @@
 /** The children report's table of how many people come to each place, children included. */
-import { describePeople, placeHeadcounts, type PeopleCount, type Place } from "@/lib/client/seating";
-import type { Guest } from "@/lib/domain/records";
-import { t } from "@/lib/i18n";
+import { describePeople, placeHeadcounts, type PeopleCount, type Place } from "@/features/seating/model/seating";
+import type { Guest } from "@/shared/domain/records";
+import { t } from "@/shared/i18n";
 import { followingSection, paragraph } from "@/shared/pdf/blocks";
 import { COLORS } from "@/shared/pdf/colors";
 import { rule, text } from "@/shared/pdf/draw";

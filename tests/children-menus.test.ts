@@ -101,9 +101,9 @@ describe("children's menus", () => {
   });
 
   it("are counted in the menu totals and the budget", async () => {
-    const { menuCounts, describeChildMenus } = await import("@/lib/client/seating");
-    const { buildExpenseReport } = await import("@/lib/client/expenses");
-    const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
+    const { menuCounts, describeChildMenus } = await import("@/features/seating/model/seating");
+    const { buildExpenseReport } = await import("@/features/expenses/model/expenses");
+    const { setCurrentLang, DEFAULT_LANG } = await import("@/shared/i18n");
     setCurrentLang("en");
     const guest = (fields: Parameters<typeof aGuest>[0]) => aGuest({ rsvp_status: "yes", ...fields });
     const ana = guest({
@@ -161,8 +161,8 @@ describe("children's menus", () => {
 
 /** Migrates a fresh SQLite file up to `from`, runs `seed`, migrates to the latest and returns each guest's children's menus. */
 async function migratedMenus(from: string, seed: (db: Kysely<never>) => Promise<unknown>) {
-  const { createDb } = await import("@/lib/db");
-  const { buildMigrations } = await import("@/lib/db/migrations");
+  const { createDb } = await import("@/server/db");
+  const { buildMigrations } = await import("@/server/db/migrations");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-children-"));
   const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
   try {

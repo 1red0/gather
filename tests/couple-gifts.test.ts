@@ -7,8 +7,8 @@ import { sql } from "kysely";
 import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { getDb } from "@/lib/db";
-import { acrossEvents } from "@/lib/db/event-scope";
+import { getDb } from "@/server/db";
+import { acrossEvents } from "@/server/db/event-scope";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
 
@@ -159,8 +159,8 @@ describe("one gift per couple", () => {
 describe("migration", () => {
   it("moves a plus-one's gift onto their guest, keeping the total", async () => {
     if (process.env.TEST_DATABASE_URL) return;
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-gifts-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {

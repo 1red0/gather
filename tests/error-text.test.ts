@@ -1,8 +1,8 @@
 /** What a screen says when something fails. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { errorText, failedWith } from "@/lib/client/error-text";
-import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
+import { errorText, failedWith } from "@/shared/client/error-text";
+import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 beforeAll(() => setCurrentLang("ro"));
 afterAll(() => setCurrentLang(DEFAULT_LANG));

@@ -1,5 +1,5 @@
 PinyonScript.ttf: Copyright 2024 The Pinyon Project Authors (https://github.com/SorkinType/Pinyon),
-a TrueType copy of src/components/invitation-art/pinyon-script.woff2 for the PDFs. SIL Open Font License 1.1:
+a TrueType copy of src/shared/appearance/invitation-art/pinyon-script.woff2 for the PDFs. SIL Open Font License 1.1:
 
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

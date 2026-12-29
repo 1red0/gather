@@ -20,9 +20,9 @@ import {
   tablesOverlap,
   type PlanFeature,
   type PlanTable,
-} from "@/lib/client/room-plan";
-import { translateSummary } from "@/lib/client/history-text";
-import { setCurrentLang } from "@/lib/i18n";
+} from "@/features/seating/model/room-plan";
+import { translateSummary } from "@/features/history/model/history-text";
+import { setCurrentLang } from "@/shared/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
 

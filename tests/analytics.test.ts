@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { redactUrl } from "@/lib/client/analytics";
+import { redactUrl } from "@/features/insights/model/analytics";
 
 describe("redactUrl", () => {
   it("hides RSVP tokens and query strings from analytics", () => {

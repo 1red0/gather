@@ -1,6 +1,6 @@
 /** Every seated guest by name, with their table: for finding a seat at the venue. */
-import { tableNumber } from "@/lib/client/seating";
-import { locale, t } from "@/lib/i18n";
+import { tableNumber } from "../model/seating";
+import { locale, t } from "@/shared/i18n";
 import { COLORS } from "@/shared/pdf/colors";
 import { columnLeft, columnSpace, endColumns, nextColumn, startColumns, takeRoom } from "@/shared/pdf/columns";
 import { line, text, textRight } from "@/shared/pdf/draw";

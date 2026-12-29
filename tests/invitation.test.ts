@@ -1,7 +1,7 @@
 /** The invitation RSVP links open with: saved for the wedding, shown to guests, undoable; and lettering that fits any names. */
 import { describe, expect, it } from "vitest";
 
-import { coupleLines, fittingSize, handwriting, smoothLine } from "@/lib/client/invitation";
+import { coupleLines, fittingSize, handwriting, smoothLine } from "@/shared/appearance/vine-lines";
 
 import { call, cookieJar, signIn, type Routes } from "./helpers";
 

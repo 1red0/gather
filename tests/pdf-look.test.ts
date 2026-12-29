@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadPdfArt } from "@/shared/pdf/art/files";
 import { PDF_PIECES, type PdfArt } from "@/shared/pdf/art/pieces";
 import { buildSeatingPdf } from "@/features/seating/pdf/seating-pdf";
-import { LOOKS, type Lettering, type Look } from "@/lib/domain/enums";
+import { LOOKS, type Lettering, type Look } from "@/shared/domain/enums";
 import { aGuest, aTable } from "./records";
 
 const fontFile = (name: string) => fs.readFileSync(path.resolve(import.meta.dirname, "../public/fonts", name));

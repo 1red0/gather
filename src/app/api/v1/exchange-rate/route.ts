@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import { getDb } from "@/lib/db";
-import type { ExchangeRate } from "@/lib/domain/currency";
-import { todayInRomania } from "@/lib/domain/dates";
-import { HttpError, respond } from "@/lib/http";
-import { currentRate, rateOn } from "@/lib/services/exchange-rates";
+import { getDb } from "@/server/db";
+import type { ExchangeRate } from "@/shared/domain/currency";
+import { todayInRomania } from "@/shared/domain/dates";
+import { HttpError, respond } from "@/server/http";
+import { currentRate, rateOn } from "@/features/expenses/server/exchange-rates";
 
 /**
  * Get the RON to EUR exchange rate

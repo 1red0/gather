@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Dashboard } from "@/components/Dashboard";
+import { Dashboard } from "@/features/dashboard/ui/Dashboard";
 
 export const metadata: Metadata = { title: "Dashboard | Gather" };
 

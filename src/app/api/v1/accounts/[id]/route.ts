@@ -1,8 +1,8 @@
-import { emailSchema } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { accountUpdateSchema } from "@/lib/domain/schemas";
-import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
-import { changeAccountEmail, changeWeddingLimit, deleteAccount, setBlocked } from "@/lib/services/accounts";
+import { emailSchema } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { accountUpdateSchema } from "@/shared/domain/schemas";
+import { parseId, readJson, respond, type RouteParams } from "@/server/http";
+import { changeAccountEmail, changeWeddingLimit, deleteAccount, setBlocked } from "@/features/accounts/server/accounts";
 
 /**
  * Change an account's email or limit of weddings, or block it

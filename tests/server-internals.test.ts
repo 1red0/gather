@@ -5,10 +5,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { SESSION_TTL_MS, createSession, getSessionUser, requireUser } from "@/lib/auth/session";
-import { createUser, deleteUser, listUsers, setPassword, authenticate } from "@/lib/auth/users";
-import { getDb, getDialect } from "@/lib/db";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
+import { SESSION_TTL_MS, createSession, getSessionUser, requireUser } from "@/server/auth/session";
+import { createUser, deleteUser, listUsers, setPassword, authenticate } from "@/server/auth/users";
+import { getDb, getDialect } from "@/server/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 import {
   HttpError,
   definedFields,
@@ -19,7 +19,7 @@ import {
   readJson,
   respond,
   respondWith,
-} from "@/lib/http";
+} from "@/server/http";
 
 import { TEST_EVENT_ID, cookieJar, signIn } from "./helpers";
 

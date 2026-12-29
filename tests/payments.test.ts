@@ -3,7 +3,7 @@
  * and each item is priced in RON or EUR. What is left to pay stays fixed in
  * the item's currency, whatever the rate does later.
  */
-import type { PlannerData } from "@/lib/domain/records";
+import type { PlannerData } from "@/shared/domain/records";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -11,20 +11,20 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { dataInRon, paidIn, recordInRon } from "@/lib/client/item-money";
-import { buildExpenseReport, buildPaymentReport, paymentLinesFor } from "@/lib/client/expenses";
-import { shouldAutoMigrate } from "@/lib/db";
-import { todayInRomania } from "@/lib/domain/dates";
-import type { Currency } from "@/lib/domain/currency";
-import { hasPrice, PRICE_NEEDED } from "@/lib/domain/price";
-import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
+import { dataInRon, paidIn, recordInRon } from "@/features/expenses/model/item-money";
+import { buildExpenseReport, buildPaymentReport, paymentLinesFor } from "@/features/expenses/model/expenses";
+import { shouldAutoMigrate } from "@/server/db";
+import { todayInRomania } from "@/shared/domain/dates";
+import type { Currency } from "@/shared/domain/currency";
+import { hasPrice, PRICE_NEEDED } from "@/shared/domain/price";
+import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
 import { aDecoration, aGuest, anAttire, anEntertainment, aPlanner, aVenue } from "./records";
 
 /** BNR as the tests know it: rates by day; a missing day has none. */
 const bnr = vi.hoisted((): { rates: Record<string, number | undefined> } => ({ rates: {} }));
-vi.mock("@/lib/services/exchange-rates", () => ({
+vi.mock("@/features/expenses/server/exchange-rates", () => ({
   rateOn: async (_db: unknown, day: string) => (bnr.rates[day] ? { date: day, rate: bnr.rates[day] } : null),
 }));
 
@@ -138,7 +138,7 @@ describe("payments on an item", () => {
     expect((await read(dress.id)).payments).toEqual(dress.payments);
 
     await call("attire", "DELETE", { params: { id: String(dress.id) } });
-    const { getDb } = await import("@/lib/db");
+    const { getDb } = await import("@/server/db");
     expect(await (await getDb()).selectFrom("payments").select("id").execute()).toEqual([]);
     expect((await undoLatest()).status).toBe(200);
     expect(await read(dress.id)).toEqual(dress);
@@ -155,7 +155,7 @@ describe("payments on an item", () => {
   });
 
   it("restore what an item had paid when it was deleted before payments had rows of their own", async () => {
-    const { getDb } = await import("@/lib/db");
+    const { getDb } = await import("@/server/db");
     const db = await getDb();
     const row = {
       id: 77,
@@ -248,7 +248,7 @@ describe("the exchange rate chosen for an item", () => {
   it("doesn't get in the way of undoing a change made before items had one", async () => {
     const photo = await add({ price: 1000 });
     await edit(photo.id, { price: 1500 });
-    const { getDb } = await import("@/lib/db");
+    const { getDb } = await import("@/server/db");
     const db = await getDb();
     const entry = await db.selectFrom("audit_log").selectAll().orderBy("id", "desc").executeTakeFirstOrThrow();
     const asBefore = (rows: string) =>
@@ -458,8 +458,8 @@ describe("paid and left to pay", () => {
 
 describe("payments migration", () => {
   it("turns what was paid so far into one RON payment made today, and can be taken back", async () => {
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-payments-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     // Only what came before it, so this keeps testing the same step when later migrations land.

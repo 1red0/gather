@@ -1,7 +1,7 @@
 /** The name search behind the plus-one picker. */
 import { describe, expect, it } from "vitest";
 
-import { foldText, searchGuests } from "@/lib/client/guest-search";
+import { foldText, searchGuests } from "@/features/guests/model/guest-search";
 
 const guests = [
   { id: 1, name: "Ștefan Popescu" },

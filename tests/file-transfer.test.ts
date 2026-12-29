@@ -1,9 +1,9 @@
 /** Sending receipts: the calls made to Vercel Blob, and what the browser does with a picked file. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { prepareFile, uploadFile } from "@/lib/client/attachments";
-import { getFileStore } from "@/lib/file-store";
-import { setCurrentLang } from "@/lib/i18n";
+import { prepareFile, uploadFile } from "@/features/attachments/model/attachments";
+import { getFileStore } from "@/server/file-store";
+import { setCurrentLang } from "@/shared/i18n";
 
 const blob = vi.hoisted(() => ({
   issueSignedToken: vi.fn(),

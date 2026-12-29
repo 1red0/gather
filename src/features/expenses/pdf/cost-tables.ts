@@ -1,6 +1,6 @@
 /** The budget's costs: per category, what is owed on each item, and how each was worked out. */
-import { formatDate } from "@/lib/client/format";
-import { t } from "@/lib/i18n";
+import { formatDate } from "@/shared/client/format";
+import { t } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
 
 import { inBoth, money, moneyOr, type ExpensesPdfInput, type Figures } from "./figures";

@@ -1,9 +1,9 @@
-import { passwordSchema, signUpSchema } from "@/lib/auth/schemas";
-import { createSession, setSessionCookie } from "@/lib/auth/session";
-import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { emailSchema, signUp, usernameSchema } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { readJson, respond } from "@/lib/http";
+import { passwordSchema, signUpSchema } from "@/server/auth/schemas";
+import { createSession, setSessionCookie } from "@/server/auth/session";
+import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
+import { emailSchema, signUp, usernameSchema } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { readJson, respond } from "@/server/http";
 
 /**
  * Make an account and sign in to it

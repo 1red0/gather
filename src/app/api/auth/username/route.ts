@@ -1,9 +1,9 @@
-import { currentActor } from "@/lib/audit";
-import { usernameChangeSchema } from "@/lib/auth/schemas";
-import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { changeUsername, usernameSchema } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { HttpError, readJson, respond } from "@/lib/http";
+import { currentActor } from "@/server/audit";
+import { usernameChangeSchema } from "@/server/auth/schemas";
+import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
+import { changeUsername, usernameSchema } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { HttpError, readJson, respond } from "@/server/http";
 
 /**
  * Change your own username

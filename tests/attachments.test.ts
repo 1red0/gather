@@ -6,13 +6,13 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setReceiptAccess } from "@/lib/auth/users";
-import { copyFiles } from "@/lib/backup-files";
-import { createDb, getDb, migrateToLatest } from "@/lib/db";
-import { copyAllData } from "@/lib/db/copy";
-import type { ReceiptAccess } from "@/lib/domain/enums";
-import { getFileStore, openFolder } from "@/lib/file-store";
-import { KEEP_REMOVED_MS } from "@/lib/services/attachments";
+import { createUser, setReceiptAccess } from "@/server/auth/users";
+import { copyFiles } from "@/server/backup-files";
+import { createDb, getDb, migrateToLatest } from "@/server/db";
+import { copyAllData } from "@/server/db/copy";
+import type { ReceiptAccess } from "@/shared/domain/enums";
+import { getFileStore, openFolder } from "@/server/file-store";
+import { KEEP_REMOVED_MS } from "@/features/attachments/server/attachments";
 
 import { call, cookieJar, signIn, type Routes } from "./helpers";
 

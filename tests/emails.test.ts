@@ -6,11 +6,11 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { SESSION_COOKIE } from "@/lib/auth/cookie";
-import { SIGN_UP_RULE } from "@/lib/auth/throttle";
-import { createUser, setMaster } from "@/lib/auth/users";
-import { createDb, getDb } from "@/lib/db";
-import { buildMigrations } from "@/lib/db/migrations";
+import { SESSION_COOKIE } from "@/server/auth/cookie";
+import { SIGN_UP_RULE } from "@/server/auth/throttle";
+import { createUser, setMaster } from "@/server/auth/users";
+import { createDb, getDb } from "@/server/db";
+import { buildMigrations } from "@/server/db/migrations";
 
 import {
   ANA,

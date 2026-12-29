@@ -1,7 +1,7 @@
-/** The painted pieces each look of the app (src/components/Look.tsx) uses in the PDFs. */
+/** The painted pieces each look of the app (src/shared/appearance/Look.tsx) uses in the PDFs. */
 import type { PDFDocument, PDFFont, PDFImage } from "pdf-lib";
 
-import type { Look } from "@/lib/domain/enums";
+import type { Look } from "@/shared/domain/enums";
 
 /** A painted piece by its file's name; "bloom-heart" is heart.webp. */
 export type Piece = `leaf-${0 | 1 | 2 | 3 | 4}` | `bloom-${"heart" | 4 | 6 | 8 | 9 | 10 | 12 | 13}`;

@@ -1,7 +1,7 @@
 /** Draws the plants of the looks on a PDF page: vines, flowers, pots and heart-shaped leaves. */
 import { degrees, LineCapStyle, type PDFPage, type RGB } from "pdf-lib";
 
-import { growVine, HEART_LEAF, POT, type VineShape } from "@/lib/client/plants";
+import { growVine, HEART_LEAF, POT, type VineShape } from "@/shared/appearance/plant-shapes";
 
 import { COLORS, paletteColor } from "../colors";
 import { PAGE_HEIGHT } from "../page";

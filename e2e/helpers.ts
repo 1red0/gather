@@ -2,7 +2,7 @@ import fs from "node:fs";
 
 import { type APIRequestContext, type Browser, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 
-import { ro as romanian } from "../src/lib/i18n/ro";
+import { ro as romanian } from "../src/shared/i18n/ro";
 
 /**
  * A made-up, realistic-length name no other test (or browser) uses, so tests

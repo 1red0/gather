@@ -2,8 +2,8 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 
-import { SIGN_UP_RULE } from "@/lib/auth/throttle";
-import { getDb } from "@/lib/db";
+import { SIGN_UP_RULE } from "@/server/auth/throttle";
+import { getDb } from "@/server/db";
 import { proxy } from "@/proxy";
 
 import { MASTER_USERNAME, TEST_EVENT_ID, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";

@@ -8,10 +8,10 @@ import { expect, it, vi } from "vitest";
 import { call, signIn, signInAs, type Routes } from "./helpers";
 
 it("the API knows who is signed in, and refuses a viewer, when a page opened the database first", async () => {
-  await (await (await import("@/lib/db")).getDb()).destroy();
+  await (await (await import("@/server/db")).getDb()).destroy();
   delete (globalThis as { __weddingPlannerDb?: unknown }).__weddingPlannerDb;
   vi.resetModules();
-  await (await import("@/lib/db")).getDb();
+  await (await import("@/server/db")).getDb();
 
   vi.resetModules();
   const guests = (await import("@/app/api/v1/guests/route")) as Routes;
@@ -20,8 +20,8 @@ it("the API knows who is signed in, and refuses a viewer, when a page opened the
   expect((await call(guests, "POST", { body: guest })).status).toBe(200);
   expect((await call(guests, "GET")).status).toBe(200);
 
-  const { createUser } = await import("@/lib/auth/users");
-  const { getDb } = await import("@/lib/db");
+  const { createUser } = await import("@/server/auth/users");
+  const { getDb } = await import("@/server/db");
   await createUser(await getDb(), "nasii", "godparents password", "viewer");
   await signInAs("nasii", "godparents password");
   expect((await call(guests, "POST", { body: guest })).status).toBe(403);

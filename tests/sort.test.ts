@@ -4,8 +4,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { nextSort, sortItems } from "@/lib/client/sort";
-import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
+import { nextSort, sortItems } from "@/shared/client/sort";
+import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 beforeAll(() => setCurrentLang("ro"));
 afterAll(() => setCurrentLang(DEFAULT_LANG));

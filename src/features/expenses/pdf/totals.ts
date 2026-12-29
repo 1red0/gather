@@ -1,5 +1,5 @@
 /** The budget's totals, two boxes to a row: the chosen currency large, the other beside it. */
-import { t, tn } from "@/lib/i18n";
+import { t, tn } from "@/shared/i18n";
 import { decorateNumber } from "@/shared/pdf/art/decorate";
 import { BOX } from "@/shared/pdf/blocks";
 import { COLORS } from "@/shared/pdf/colors";

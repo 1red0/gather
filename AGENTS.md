@@ -20,15 +20,16 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Structure
 
-- `src/app/api/v1/**/route.ts` are thin: parse params/body, call a service, wrap with `respond()` from `src/lib/http.ts`. Keep URL paths stable; they are the public API contract (shared with the old FastAPI version).
-- Business rules live in `src/lib/services/`. Guests and tables have dedicated services; plain CRUD resources are configured in `simple-resource.ts`.
-- Validation lives in `src/lib/domain/schemas.ts` (zod, `strictObject` so unknown fields are rejected). Enums and fixed rules live in `src/lib/domain/enums.ts`.
+- `src/app/api/v1/**/route.ts` are thin: parse params/body, call a service, wrap with `respond()` from `src/server/http.ts`. Keep URL paths stable; they are the public API contract (shared with the old FastAPI version).
+- One folder per feature, `src/features/<name>/`: `ui` (components), `hooks`, `model` (rules and calculations, no React), `pdf`, and `server` (business rules on the server). Leave out the folders a feature doesn't need, and add no other kind.
+- Imports go one way: `src/app` (addresses only) → `src/features` → `src/shared` and, from a feature's `server` folder, `src/server`. `src/shared` runs in the browser and knows no feature. `model` and `pdf` know no screens. A feature may use another's `model`, `ui` or `server`, never in a circle. Import files of the same feature by relative path, the rest through `@/`. ESLint checks all of it (`eslint.config.mjs`).
+- Guests and tables have dedicated services; plain CRUD resources are configured in `src/features/records/server/simple-resource.ts`.
+- Validation lives in `src/shared/domain/schemas.ts` (zod, `strictObject` so unknown fields are rejected). Enums and fixed rules live in `src/shared/domain/enums.ts`.
 - The API is described in `docs/openapi.json` (OpenAPI), which `pnpm api:definition` writes with `next-openapi-gen` from the comment above each handler in `src/app/api` (see "API comments" below). Never edit it by hand. The app doesn't serve it: opening it to the public is Andrei's decision.
-- The UI is client components in `src/components/`, fed by the API. Resource screens are driven by the config in `src/lib/client/resources.ts` (read it through `resource(key)` / `choices(name)`, which translate it).
-- Code moves, one feature at a time, to `src/features/<name>/`: `ui` (components), `hooks`, `model` (rules, no React), `pdf` and `server`. What several features use goes to `src/shared/`, which imports no feature. New code for a feature that has a folder goes there. ESLint checks who may import whom.
+- The UI is client components in each feature's `ui` folder, fed by the API; the pieces they share are in `src/shared/ui`. Resource screens are driven by the config in `src/features/records/model/resources.ts` (read it through `resource(key)` / `choices(name)`, which translate it).
 - A PDF is drawn by functions that take the document being written first (`Pdf`, `src/shared/pdf/pdf.ts`): blocks from `src/shared/pdf/blocks.ts` and `draw.ts`, and what only one PDF has in its feature's `pdf` folder.
-- Interface text is translated (`src/lib/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/lib/i18n/ro.ts`; `tests/i18n.test.ts` fails on a missing one. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
-- Monitoring (`src/lib/monitoring`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/lib/domain/route-pattern.ts` (`tests/monitoring.test.ts` checks it). What happens in browsers goes through `/api/monitoring` (`src/lib/monitoring/browser-reports.ts`); store nothing in the visitor's browser for it.
+- Interface text is translated (`src/shared/i18n`): write it in English inside `t("…")` / `tn(n, one, many)` and add the Romanian text to `src/shared/i18n/ro.ts`; `tests/i18n.test.ts` fails on a missing one. Romanian is the default. The API stays in English: show server messages through `tServer()`, and history summaries through `translateSummary()` (add a pattern there for a new summary).
+- Monitoring (`src/server/monitoring.ts`) sends requests, queries and errors to Grafana. On the server, log an unexpected error with `reportError()`, not `console.error()`. Never send names, emails, phone numbers, tokens, whole addresses or request bodies; a new fixed part of a URL goes into `src/shared/domain/route-pattern.ts` (`tests/monitoring.test.ts` checks it). What happens in browsers goes through `/api/monitoring` (`src/shared/monitoring/browser-reports.ts`); store nothing in the visitor's browser for it.
 
 ## Code style
 
@@ -74,13 +75,13 @@ Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment t
 
 - The first line says what it does; the paragraph after it is for whoever calls the API. Notes about the code go inside the function, as `//` comments.
 - `@operationId` is unique, and `@tag` is one already in use when it fits.
-- `@body` names the zod schema the route reads (`src/lib/domain/schemas.ts`, `src/lib/auth/schemas.ts`), `@response` one in `src/lib/openapi/answers.ts` (`guest[]` for a list), `@path`, `@query` and `@header` one in `src/lib/openapi/params.ts` (`paginationSchema` for a page of a list). Schemas are found by their exported name, so a name is exported only once.
+- `@body` names the zod schema the route reads (`src/shared/domain/schemas.ts`, `src/server/auth/schemas.ts`), `@response` one in `src/server/openapi/answers.ts` (`guest[]` for a list), `@path`, `@query` and `@header` one in `src/server/openapi/params.ts` (`paginationSchema` for a page of a list). Schemas are found by their exported name, so a name is exported only once.
 - `@responseSet` lists the usual refusals: `account` (signed in, any wedding) or `wedding` (about the open wedding, always with `@header openWeddingHeader`), and `invalid` when it takes a body or parameters. A route that works signed out has `@auth none` instead of the first two.
 - `@add` gives any other refusal with its reason, on one line and without commas or `@`: the generator cuts the text there.
 - `@openapi-override {…}` (JSON, last in the comment) is for what the tags can't say: files, and a body on DELETE.
 - A route file outside `src/app/api` (a file the app serves, such as `/sw.js`) isn't part of the API: add its address to `ignoreRoutes` in `openapi-gen.config.mts`.
 - Handlers made by a shared function are exported one by one (`export const GET = routes.GET;`), so each has its own comment.
-- The generator loads the files in `src/lib/openapi/`, `src/lib/domain/schemas.ts` and `src/lib/auth/schemas.ts` without knowing the `@/` alias: import values there by relative path (types may use `@/`), and nothing that opens the database.
+- The generator loads the files in `src/server/openapi/`, `src/shared/domain/schemas.ts` and `src/server/auth/schemas.ts` without knowing the `@/` alias: import values there by relative path (types may use `@/`), and nothing that opens the database.
 - It prints a "Could not convert the output" warning for each schema that transforms what it reads. Those are expected; the test fails on any other.
 
 ## Design system
@@ -88,7 +89,7 @@ Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment t
 The app's look is defined by the "Gather" design system, kept in Claude as a Design System artifact (https://claude.ai/artifact/Xec5scvW7Ye6WGXc4Qj9mT) and mirrored file for file in `docs/design-system/`. The two must stay in sync; `docs/design-system-sync.md` says how.
 
 - Read `docs/design-system/README.md` before any UI work (screens, components, styles, icons, PDFs that copy the screen look), then the README of each component you touch in `docs/design-system/components/`. Follow it: colours, type, radii, shadows and spacing come from its tokens (`tokens.json`, named like the CSS custom properties in `src/app/globals.css`), statuses use the fixed `tint-*` meanings, text follows its content rules, motion stops under `prefers-reduced-motion`.
-- Never write a colour outside the token block at the top of `globals.css` (PDFs and the theme colour read `src/lib/palette.ts`). A new colour token needs its light and dark values both there (two blocks: `:root` and `:root[data-theme="dark"]`) and in `tokens.json`; `tests/colour-tokens.test.ts` checks this. `forest`, `sidebar` and `danger-fill` are grounds only: for text, lines and icons on cards use `forest-ink`, `link` or `danger`.
+- Never write a colour outside the token block at the top of `globals.css` (PDFs and the theme colour read `src/shared/appearance/palette.ts`). A new colour token needs its light and dark values both there (two blocks: `:root` and `:root[data-theme="dark"]`) and in `tokens.json`; `tests/colour-tokens.test.ts` checks this. `forest`, `sidebar` and `danger-fill` are grounds only: for text, lines and icons on cards use `forest-ink`, `link` or `danger`.
 - Don't invent a new colour, size or pattern when the system has one. When the work truly needs something new (a token, a status tint, a component, an icon) or changes an existing one, add or change it in the design system in the same PR: update `docs/design-system/` (the README, `tokens.json`, the component's README and `preview.html`, `components/bundle.css`) so it describes the app as it will be after the merge.
 - Then bring the Claude artifact level with the repo, as `docs/design-system-sync.md` describes. If you can't reach the artifact from your session, say so in the PR description and list the files Andrei has to bring over.
 - If the artifact has changed and the repo hasn't (someone edited it in Claude), sync the artifact into the repo first, in its own PR or as the first commit of yours, before building on it.
@@ -96,31 +97,31 @@ The app's look is defined by the "Gather" design system, kept in Claude as a Des
 
 ## Authentication
 
-- `respond()` in `src/lib/http.ts` requires a valid session for every API route; only pass `{ public: true }` for routes that must work signed out (login, sign-up, logout, health).
-- `src/proxy.ts` only checks that the session cookie exists (redirect/401). It must not import database code; shared constants live in `src/lib/auth/cookie.ts`.
-- Passwords: `src/lib/auth/password.ts` (scrypt). Never log, return or store plain passwords or session tokens; the `sessions.id` column holds the token's SHA-256.
+- `respond()` in `src/server/http.ts` requires a valid session for every API route; only pass `{ public: true }` for routes that must work signed out (login, sign-up, logout, health).
+- `src/proxy.ts` only checks that the session cookie exists (redirect/401). It must not import database code; shared constants live in `src/server/auth/cookie.ts`.
+- Passwords: `src/server/auth/password.ts` (scrypt). Never log, return or store plain passwords or session tokens; the `sessions.id` column holds the token's SHA-256.
 - Anyone can sign up (`/sign-up`). Such an account has `users.signed_up = 1` and is its person's alone: a wedding's admin may never replace its password or delete it, since anyone can make a wedding and add others to it.
-- People get into a wedding through one-time invite links (`src/lib/services/invites.ts`). Only the master account adds anyone by username, replaces a password or lists accounts. Nobody else may learn of an account they share no wedding with, from a list, a name in the history or an error message.
+- People get into a wedding through one-time invite links (`src/features/weddings/server/invites.ts`). Only the master account adds anyone by username, replaces a password or lists accounts. Nobody else may learn of an account they share no wedding with, from a list, a name in the history or an error message.
 - Tests sign in through `tests/helpers.ts`; `tests/setup.ts` mocks `next/headers` cookies with an in-memory jar.
 
 ## Database
 
-- One code path for SQLite and PostgreSQL via Kysely. `DATABASE_URL` picks the dialect (`src/lib/db/config.ts`). Use `getDb()` from `src/lib/db`; never create another Kysely instance in app code.
+- One code path for SQLite and PostgreSQL via Kysely. `DATABASE_URL` picks the dialect (`src/server/db/config.ts`). Use `getDb()` from `src/server/db`; never create another Kysely instance in app code.
 - Write SQL that runs on both: no `ilike` (use `lower(...) like ... escape`), no dialect-specific types in queries. Booleans are stored as 0/1 on SQLite: write `0 | 1`, read with `Boolean()`. `count()` returns a string on Postgres: wrap it in `Number()`.
-- Schema changes: add a new entry to `buildMigrations()` in `src/lib/db/migrations.ts` and branch on `dialect` only where the DDL differs. Never edit a migration that has already run.
+- Schema changes: add a new entry to `buildMigrations()` in `src/server/db/migrations.ts` and branch on `dialect` only where the DDL differs. Never edit a migration that has already run.
 - Multi-row changes (guest pairing, deletes) run inside `db.transaction()`; throwing an `HttpError` rolls the change back.
 - Update schemas must not use `.default()`. A default would overwrite stored values on PATCH.
-- Every write must be recorded in the change history (`src/lib/audit.ts`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. Guests are the exception: whoever leaves the guest list is erased from the history in the same transaction (`forgetGoneGuests()` in `src/lib/db/forget-guests.ts`), so call it wherever a guest is deleted. A new table that holds planning data goes into `AUDITED_TABLES` (audit.ts) and `BACKUP_TABLES` (`src/lib/db/copy.ts`).
-- Several weddings ("events") share the database. Every table in `AUDITED_TABLES`, and `audit_log`, has an `event_id`, and the Kysely plugin in `src/lib/db/event-scope.ts` adds it to every query and new row from the signed-in user's open wedding (`Actor.eventId`). So services never mention it, and a query without a wedding throws. A new planning table gets the column in its migration (not null, references `events`, indexed; unique rules per `event_id`); `tests/events.test.ts` checks that. Add the new resource to that file's `planWedding()` too.
+- Every write must be recorded in the change history (`src/server/audit.ts`): use `audited()` or `snapshot()` + `recordChange()` inside the same transaction, so Undo can restore it. Guests are the exception: whoever leaves the guest list is erased from the history in the same transaction (`forgetGoneGuests()` in `src/server/db/forget-guests.ts`), so call it wherever a guest is deleted. A new table that holds planning data goes into `AUDITED_TABLES` (audit.ts) and `BACKUP_TABLES` (`src/server/db/copy.ts`).
+- Several weddings ("events") share the database. Every table in `AUDITED_TABLES`, and `audit_log`, has an `event_id`, and the Kysely plugin in `src/server/db/event-scope.ts` adds it to every query and new row from the signed-in user's open wedding (`Actor.eventId`). So services never mention it, and a query without a wedding throws. A new planning table gets the column in its migration (not null, references `events`, indexed; unique rules per `event_id`); `tests/events.test.ts` checks that. Add the new resource to that file's `planWedding()` too.
 - The plugin can't see into raw SQL: never name a planning table inside `` sql`…` ``. `acrossEvents(db)` skips the plugin; use it only for what is about no wedding in particular (finding an RSVP link's wedding, the storage cap, backups), never to answer a request about one.
 - Roles and the receipts permission belong to a membership (`event_members`), not to the account: read them from `currentActor()`. `users.role` and `users.receipts` are no longer used.
-- One account is the master (`users.master`): admin of every wedding, member or not, and the only one that manages all accounts (`src/lib/services/accounts.ts`). Read it from `currentActor().master`, set for every signed-in route. Rules that limit what an admin may do to others' weddings or accounts let it through; nobody else may replace its password or delete it. When there is none, the next person to sign in becomes it (`claimMaster()`), so nothing in the app may leave the server without one.
-- What is about the signed-in person and not the open wedding (listing, making, opening or leaving weddings) passes `{ anyWedding: true }` to `respond()`: it works with no wedding open, and planning tables are out of its reach. Such a service checks the membership itself (`src/lib/services/weddings.ts`). The owner of a wedding (`events.created_by`: whoever made it or was handed it) stays one of its admins.
-- Public routes (RSVP links) pass `{ public: true, actor }` to `respond()` and count bad tokens with `src/lib/auth/throttle.ts`; they must never return phone numbers, gifts or other guests' data. They find the wedding from the link and run the rest inside `runAs({ …, eventId })`.
+- One account is the master (`users.master`): admin of every wedding, member or not, and the only one that manages all accounts (`src/features/accounts/server/accounts.ts`). Read it from `currentActor().master`, set for every signed-in route. Rules that limit what an admin may do to others' weddings or accounts let it through; nobody else may replace its password or delete it. When there is none, the next person to sign in becomes it (`claimMaster()`), so nothing in the app may leave the server without one.
+- What is about the signed-in person and not the open wedding (listing, making, opening or leaving weddings) passes `{ anyWedding: true }` to `respond()`: it works with no wedding open, and planning tables are out of its reach. Such a service checks the membership itself (`src/features/weddings/server/weddings.ts`). The owner of a wedding (`events.created_by`: whoever made it or was handed it) stays one of its admins.
+- Public routes (RSVP links) pass `{ public: true, actor }` to `respond()` and count bad tokens with `src/server/auth/throttle.ts`; they must never return phone numbers, gifts or other guests' data. They find the wedding from the link and run the rest inside `runAs({ …, eventId })`.
 
 ## Search engines and link previews (SEO)
 
-Strict rules, for every task that adds, moves or changes a page, a public text or a picture. `src/lib/site.ts` holds what they need, README.md ("Search engines and link previews") says how it works, and `tests/seo.test.ts` and `e2e/seo.spec.ts` enforce what can be checked. Never loosen those tests to get a page through.
+Strict rules, for every task that adds, moves or changes a page, a public text or a picture. `src/shared/site.ts` holds what they need, README.md ("Search engines and link previews") says how it works, and `tests/seo.test.ts` and `e2e/seo.spec.ts` enforce what can be checked. Never loosen those tests to get a page through.
 
 **Private stays private.** This comes before being found.
 
@@ -139,7 +140,7 @@ Strict rules, for every task that adds, moves or changes a page, a public text o
 - if it exists in more than one language, has an address for each and names them all, itself included (`languagesOf()`); its text comes from `translator(lang)`, never from `t()`, which is Romanian on the server;
 - stays fast: no new font, script or large picture on it without a reason in the PR, sizes set on pictures so nothing jumps.
 
-**The home page and the demo** (`/`, `/en`, `/demo`) show invented data only: never a real couple, guest, vendor or picture of one, Andrei's own wedding included. The demo is the app's real screens with `src/lib/client/demo.ts` answering for the API in the visitor's browser.
+**The home page and the demo** (`/`, `/en`, `/demo`) show invented data only: never a real couple, guest, vendor or picture of one, Andrei's own wedding included. The demo is the app's real screens with `src/features/demo/model/demo.ts` answering for the API in the visitor's browser.
 
 - A new or changed API call that a planner page makes needs its answer there, and a new planner page a folder in `src/app/demo/`; `tests/demo.test.ts` compares the fields with the server's. What can't work without an account says so.
 - Link between planner pages with `PlannerLink`, which stays inside the demo.
@@ -155,7 +156,7 @@ Strict rules, for every task that adds, moves or changes a page, a public text o
 
 ## Privacy notice
 
-The page at `/privacy` (`src/components/PrivacyNotice.tsx`, Romanian text in `src/lib/i18n/ro.ts`) tells people, as GDPR requires, what the app does with their data. It must always match what the app really does.
+The page at `/privacy` (`src/features/privacy/ui/PrivacyNotice.tsx`, Romanian text in `src/shared/i18n/ro.ts`) tells people, as GDPR requires, what the app does with their data. It must always match what the app really does.
 
 - In every task, check whether your change makes it wrong or incomplete. Review the whole notice when a change:
   - stores, shows, exports or shares something new about a person (guests, members, suppliers), or stops doing so;

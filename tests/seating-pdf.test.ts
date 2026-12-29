@@ -6,7 +6,7 @@
  * that does not fit whole to the next page (only a card taller than a page
  * is split).
  */
-import type { ShownGuest } from "@/lib/domain/records";
+import type { ShownGuest } from "@/shared/domain/records";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { seatingSummary } from "@/features/seating/model/seated";
 import { buildSeatingPdf, type SeatingPdfInput } from "@/features/seating/pdf/seating-pdf";
-import { setCurrentLang } from "@/lib/i18n";
+import { setCurrentLang } from "@/shared/i18n";
 import { aGuest, aTable } from "./records";
 
 const fontDir = path.resolve(import.meta.dirname, "../public/fonts");

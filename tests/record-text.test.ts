@@ -1,9 +1,9 @@
 /** What the list columns say and are sorted by. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { enumLabel, sortValue } from "@/lib/client/record-text";
-import { sortItems } from "@/lib/client/sort";
-import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
+import { enumLabel, sortValue } from "@/features/records/model/record-text";
+import { sortItems } from "@/shared/client/sort";
+import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 import { aGuest, anEntertainment, aPhotoVideo, aTask, aVenue } from "./records";
 

@@ -1,8 +1,8 @@
 /** The CSV and PDF buttons are off while their file would have nothing in it. */
-import type { ShownGuest } from "@/lib/domain/records";
+import type { ShownGuest } from "@/shared/domain/records";
 import { describe, expect, it } from "vitest";
 
-import { hasBudget, hasGuestsToList, hasSeatedGuests, hasSeatingPlan } from "@/lib/client/downloads";
+import { hasBudget, hasGuestsToList, hasSeatedGuests, hasSeatingPlan } from "@/features/records/model/downloads";
 
 import {
   aDecoration,

@@ -1,9 +1,9 @@
-import { getDb } from "@/lib/db";
-import { PAID_TABLES } from "@/lib/domain/enums";
-import { attachmentSchema } from "@/lib/domain/schemas";
-import { parseEnum, parseId, readJson, respond } from "@/lib/http";
-import { listAttachments, startUpload } from "@/lib/services/attachments";
-import { moveOldFilesOnce } from "@/lib/services/wedding-files";
+import { getDb } from "@/server/db";
+import { PAID_TABLES } from "@/shared/domain/enums";
+import { attachmentSchema } from "@/shared/domain/schemas";
+import { parseEnum, parseId, readJson, respond } from "@/server/http";
+import { listAttachments, startUpload } from "@/features/attachments/server/attachments";
+import { moveOldFilesOnce } from "@/features/attachments/server/wedding-files";
 
 /**
  * List receipts, contracts and photos

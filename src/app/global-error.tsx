@@ -1,7 +1,7 @@
 "use client";
 
-import { LanguageProvider } from "@/components/Language";
-import { PageCrashed } from "@/components/PageProblem";
+import { LanguageProvider } from "@/shared/appearance/Language";
+import { PageCrashed } from "@/shared/ui/PageProblem";
 
 import "./globals.css";
 

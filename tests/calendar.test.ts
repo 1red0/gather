@@ -1,4 +1,4 @@
-import type { PlannerData } from "@/lib/domain/records";
+import type { PlannerData } from "@/shared/domain/records";
 import { beforeEach, describe, expect, it } from "vitest";
 
 import {
@@ -11,11 +11,11 @@ import {
   weeksOf,
   type CalendarItem,
   type WeddingDates,
-} from "@/lib/client/calendar";
-import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
-import { dataInRon } from "@/lib/client/item-money";
-import { setCurrentLang } from "@/lib/i18n";
-import type { Currency } from "@/lib/domain/currency";
+} from "@/features/calendar/model/calendar";
+import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { dataInRon } from "@/features/expenses/model/item-money";
+import { setCurrentLang } from "@/shared/i18n";
+import type { Currency } from "@/shared/domain/currency";
 
 import { anAttire, aTask, aVenue } from "./records";
 

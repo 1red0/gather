@@ -1,7 +1,7 @@
-import { clearConfirmed, clearNewGoogleAccount } from "@/lib/auth/google";
-import { clearSessionCookie, deleteSession, readSessionToken } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
-import { respond } from "@/lib/http";
+import { clearConfirmed, clearNewGoogleAccount } from "@/server/auth/google";
+import { clearSessionCookie, deleteSession, readSessionToken } from "@/server/auth/session";
+import { getDb } from "@/server/db";
+import { respond } from "@/server/http";
 
 /**
  * Sign out

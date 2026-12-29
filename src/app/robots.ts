@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/shared/site";
 
 /**
  * RSVP and invite links aren't named here on purpose: a search engine that may

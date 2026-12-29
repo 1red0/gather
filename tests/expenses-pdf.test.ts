@@ -3,7 +3,7 @@
  * keeps Romanian diacritics, follows the chosen language and currency, and
  * spreads long reports over several pages with numbered footers.
  */
-import type { PlannerData } from "@/lib/domain/records";
+import type { PlannerData } from "@/shared/domain/records";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -11,13 +11,13 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { buildExpenseReport, buildGiftSummary, buildPaymentReport } from "@/lib/client/expenses";
-import { compareVenues } from "@/lib/client/venue-choice";
+import { buildExpenseReport, buildGiftSummary, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { compareVenues } from "@/features/expenses/model/venue-choice";
 import { buildExpensesPdf, type ExpensesPdfInput } from "@/features/expenses/pdf/expenses-pdf";
-import { dataInRon } from "@/lib/client/item-money";
-import { compareWithBudget } from "@/lib/client/wedding-budget";
-import type { Currency } from "@/lib/domain/currency";
-import { setCurrentLang } from "@/lib/i18n";
+import { dataInRon } from "@/features/expenses/model/item-money";
+import { compareWithBudget } from "@/features/expenses/model/wedding-budget";
+import type { Currency } from "@/shared/domain/currency";
+import { setCurrentLang } from "@/shared/i18n";
 import { aDecoration, aGuest, aPhotoVideo, aVenue, anAttire, anEntertainment } from "./records";
 
 const fontDir = path.resolve(import.meta.dirname, "../public/fonts");

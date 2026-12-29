@@ -1,6 +1,6 @@
-import { SignUpForm } from "@/components/SignUpForm";
-import { googleEnabled } from "@/lib/auth/google";
-import { searchablePage } from "@/lib/site";
+import { SignUpForm } from "@/features/accounts/ui/SignUpForm";
+import { googleEnabled } from "@/server/auth/google";
+import { searchablePage } from "@/shared/site";
 
 export const metadata = searchablePage("/sign-up", {
   title: "Cont nou | Gather, planificator de nuntă",

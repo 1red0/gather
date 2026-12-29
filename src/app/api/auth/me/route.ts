@@ -1,7 +1,7 @@
-import { countEvents } from "@/lib/auth/users";
-import { requireUser } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
-import { respond } from "@/lib/http";
+import { countEvents } from "@/server/auth/users";
+import { requireUser } from "@/server/auth/session";
+import { getDb } from "@/server/db";
+import { respond } from "@/server/http";
 
 /**
  * Get the signed-in person and what they may do in the open wedding

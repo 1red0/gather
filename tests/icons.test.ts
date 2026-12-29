@@ -10,12 +10,12 @@ import {
   GUEST_ICON,
   OTHER_EXPENSE_ICON,
   SERVICE_ICON,
-} from "@/components/Icons";
-import { enumChoices } from "@/lib/client/resources";
+} from "@/shared/ui/Icons";
+import { enumChoices } from "@/features/records/model/resources";
 
-const COMPONENTS = path.join(__dirname, "../src/components");
+const SRC = path.join(__dirname, "../src");
 const drawn = new Set(
-  [...readFileSync(path.join(COMPONENTS, "Icons.tsx"), "utf8").matchAll(/<symbol id="icon-([\w-]+)"/g)].map(
+  [...readFileSync(path.join(SRC, "shared/ui/Icons.tsx"), "utf8").matchAll(/<symbol id="icon-([\w-]+)"/g)].map(
     ([, name]) => name,
   ),
 );
@@ -23,11 +23,11 @@ const drawn = new Set(
 /** An icon that isn't drawn shows as an empty gap, with no error anywhere. */
 describe("icons", () => {
   it("are all drawn where a screen names one", () => {
-    const missing = readdirSync(COMPONENTS)
+    const missing = readdirSync(SRC, { recursive: true, encoding: "utf8" })
       .filter((file) => file.endsWith(".tsx"))
       .flatMap((file) =>
         [
-          ...readFileSync(path.join(COMPONENTS, file), "utf8").matchAll(
+          ...readFileSync(path.join(SRC, file), "utf8").matchAll(
             /<(?:NavIcon|BadgeIcon) name="([^"]+)"|\bicon[=:] ?"([^"]+)"/g,
           ),
         ]

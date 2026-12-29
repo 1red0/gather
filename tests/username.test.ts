@@ -1,10 +1,10 @@
 /** Changing one's own username: one account for each, and the history follows it. */
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { SIGN_UP_RULE } from "@/lib/auth/throttle";
-import { createUser } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { acrossEvents } from "@/lib/db/event-scope";
+import { SIGN_UP_RULE } from "@/server/auth/throttle";
+import { createUser } from "@/server/auth/users";
+import { getDb } from "@/server/db";
+import { acrossEvents } from "@/server/db/event-scope";
 
 import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs } from "./helpers";
 
@@ -51,7 +51,7 @@ describe("one's own username", () => {
 
   it("goes to only one of two people who ask for it at once", async () => {
     const db = await getDb();
-    const { changeUsername } = await import("@/lib/auth/users");
+    const { changeUsername } = await import("@/server/auth/users");
     const ids = [
       (await createUser(db, "dan", TEST_USER.password)).id,
       (await createUser(db, "ion", TEST_USER.password)).id,

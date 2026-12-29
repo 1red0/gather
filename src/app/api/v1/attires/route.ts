@@ -1,4 +1,4 @@
-import { collectionRoutes, attiresResource } from "@/lib/services/simple-resource";
+import { collectionRoutes, attiresResource } from "@/features/records/server/simple-resource";
 
 const routes = collectionRoutes(attiresResource);
 

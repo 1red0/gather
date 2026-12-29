@@ -552,8 +552,8 @@ describe("migration", () => {
   it("adds the columns to an existing database and puts the couple and godparents at both ceremonies", async () => {
     // A separate SQLite file migrated in two steps, like a live database.
     if (process.env.TEST_DATABASE_URL) return;
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-migration-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {
@@ -607,8 +607,8 @@ describe("migration", () => {
 
   it("ticks both halves of a pair that were ticked differently", async () => {
     if (process.env.TEST_DATABASE_URL) return;
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-migration-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {
@@ -645,8 +645,8 @@ describe("migration", () => {
 
   it("ticks godparents unticked before for both ceremonies", async () => {
     if (process.env.TEST_DATABASE_URL) return;
-    const { createDb } = await import("@/lib/db");
-    const { buildMigrations } = await import("@/lib/db/migrations");
+    const { createDb } = await import("@/server/db");
+    const { buildMigrations } = await import("@/server/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gather-migration-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
     try {

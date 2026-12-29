@@ -1,5 +1,5 @@
 /** Records as the API answers them, whole, for tests of what the screens and PDFs make of them. */
-import { BLANK } from "@/lib/client/demo-wedding";
+import { BLANK } from "@/features/demo/model/demo-wedding";
 import type {
   Attire,
   Decoration,
@@ -13,7 +13,7 @@ import type {
   ShownGuest,
   Task,
   VenueChoice,
-} from "@/lib/domain/records";
+} from "@/shared/domain/records";
 
 /** A row of a list, with the fields that matter to the test; the rest are as a new one has them. */
 const of =

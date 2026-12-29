@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { letteringSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getLettering, saveLettering } from "@/lib/services/event";
+import { getDb } from "@/server/db";
+import { letteringSchema } from "@/shared/domain/schemas";
+import { readJson, respond } from "@/server/http";
+import { getLettering, saveLettering } from "@/features/event/server/event";
 
 /**
  * Get how much of the app is in calligraphic letters

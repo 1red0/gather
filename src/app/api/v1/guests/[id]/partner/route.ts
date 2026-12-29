@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { guestPartnerAssignmentSchema } from "@/lib/domain/schemas";
-import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
-import { assignGuestPartner, removeGuestPartner } from "@/lib/services/guests";
+import { getDb } from "@/server/db";
+import { guestPartnerAssignmentSchema } from "@/shared/domain/schemas";
+import { parseId, readJson, respond, type RouteParams } from "@/server/http";
+import { assignGuestPartner, removeGuestPartner } from "@/features/guests/server/guests";
 
 /**
  * Give a guest a plus-one

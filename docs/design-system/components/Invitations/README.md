@@ -25,4 +25,4 @@ The card after an invitation (the form and the thank-you) carries something of i
 - Further down, all eleven in the same `.invitation-picker`, without "Fără invitație". The preview's bar ends in "Creează un cont" instead of choosing.
 - Only an invitation that is a page of its own has its greeting as the page's title (`h1`); in another page it is plain text.
 
-Source: `src/components/Invitation.tsx`, `InvitationArt.tsx`, `InvitationPreview.tsx`, `InvitationSettings.tsx`, `HomeInvitations.tsx`, `RsvpForm.tsx`, `src/components/invitation.css`, `src/lib/client/invitation.ts`.
+Source: `src/features/rsvp/ui/Invitation.tsx`, `InvitationArt.tsx`, `InvitationPreview.tsx`, `InvitationSettings.tsx`, `HomeInvitations.tsx`, `RsvpForm.tsx`, `src/features/rsvp/ui/invitation.css`, `src/shared/appearance/vine-lines.ts`.

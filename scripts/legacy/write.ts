@@ -1,8 +1,8 @@
 /** Writes the converted rows into the open wedding, all of them or none. */
 import { sql } from "kysely";
 
-import type { DB } from "@/lib/db";
-import type { DialectName } from "@/lib/db/config";
+import type { DB } from "@/server/db";
+import type { DialectName } from "@/server/db/config";
 
 import type { LegacyData } from "./convert";
 

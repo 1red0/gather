@@ -7,13 +7,13 @@ import path from "node:path";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SESSION_COOKIE } from "@/lib/auth/cookie";
-import { GOOGLE_EXPIRED, NEW_ACCOUNT_MS, seal } from "@/lib/auth/google";
-import { LOGIN_RULE, SIGN_UP_RULE } from "@/lib/auth/throttle";
-import { createUser, deleteUser, setMaster, setPassword } from "@/lib/auth/users";
-import { createDb, getDb, migrateToLatest } from "@/lib/db";
-import { copyAllData } from "@/lib/db/copy";
-import { pathAfterSignIn } from "@/lib/domain/paths";
+import { GOOGLE_CONFIRMED_COOKIE, GOOGLE_NEW_COOKIE, GOOGLE_TRIP_COOKIE, SESSION_COOKIE } from "@/server/auth/cookie";
+import { GOOGLE_EXPIRED, NEW_ACCOUNT_MS, seal } from "@/server/auth/google";
+import { LOGIN_RULE, SIGN_UP_RULE } from "@/server/auth/throttle";
+import { createUser, deleteUser, setMaster, setPassword } from "@/server/auth/users";
+import { createDb, getDb, migrateToLatest } from "@/server/db";
+import { copyAllData } from "@/server/db/copy";
+import { pathAfterSignIn } from "@/shared/domain/paths";
 import { proxy } from "@/proxy";
 
 import {

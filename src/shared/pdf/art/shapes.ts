@@ -1,5 +1,5 @@
 /** Where each look's leaves and flowers go, in pixels of their own drawing. */
-import type { VineShape } from "@/lib/client/plants";
+import type { VineShape } from "@/shared/appearance/plant-shapes";
 
 /** A flower by its middle. */
 export type Laid = readonly [kind: "heart" | 4 | 6 | 8 | 9 | 10 | 12 | 13, x: number, y: number, size: number];

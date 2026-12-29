@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
-import { InviteCard } from "@/components/InviteCard";
-import { SignInDecor } from "@/components/Look";
-import { PrivacyLink } from "@/components/PrivacyLink";
-import { linkPreview } from "@/lib/site";
+import { InviteCard } from "@/features/weddings/ui/InviteCard";
+import { SignInDecor } from "@/shared/appearance/Look";
+import { PrivacyLink } from "@/features/privacy/ui/PrivacyLink";
+import { linkPreview } from "@/shared/site";
 
 export const metadata: Metadata = {
   title: "Invitație | Gather",

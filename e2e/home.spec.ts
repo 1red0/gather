@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { translator } from "../src/lib/i18n";
+import { translator } from "../src/shared/i18n";
 import { STORAGE_STATE } from "../playwright.config";
 import { expectNoHorizontalScroll, ro } from "./helpers";
 

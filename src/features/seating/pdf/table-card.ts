@@ -1,8 +1,8 @@
 /** One table's card: its title and seats, the guests by number, and the menus it needs. */
-import { choiceLabel } from "@/lib/client/resources";
-import { TABLE_TYPE_COLORS } from "@/lib/client/room-plan";
-import type { Guest, SeatingTable } from "@/lib/domain/records";
-import { t } from "@/lib/i18n";
+import { choiceLabel } from "@/features/records/model/resources";
+import { TABLE_TYPE_COLORS } from "../model/room-plan";
+import type { Guest, SeatingTable } from "@/shared/domain/records";
+import { t } from "@/shared/i18n";
 import { COLORS, hex } from "@/shared/pdf/colors";
 import { line, text, textRight } from "@/shared/pdf/draw";
 import type { Pdf } from "@/shared/pdf/pdf";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Seating } from "@/components/Seating";
+import { Seating } from "@/features/seating/ui/Seating";
 
 export const metadata: Metadata = { title: "Tables & seating | Gather" };
 
