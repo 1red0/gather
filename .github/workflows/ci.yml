@@ -14,20 +14,8 @@ concurrency:
 permissions: {}
 
 jobs:
-  # quiet/* branches don't change the app (docs, GitHub workflows and config):
-  # their PRs and merges skip the checks and tests below, and their
-  # docs:/ci:/chore: titles make no release. A quiet PR that touches app files fails
-  # here instead.
-  #
-  # Release PRs (release-please--*) are skipped the same way: they only change
-  # the version and CHANGELOG.md, so their code is main's, which CI already
-  # tested. CI still runs when a release PR is merged: the Release report
-  # workflow reads that run's test reports, SonarQube analyses main there and
-  # the report site is published.
-  #
-  # Any other merge into main is skipped when its files are exactly the ones
-  # its PR's CI run tested (the "tested" job below leaves a marker for them).
-  # If main had moved on since that run, the mix is new and everything runs.
+  # Decides whether the checks and tests below run: scripts/ci/scope.ts says when
+  # they don't, and fails a quiet/ PR that changes the app.
   scope:
     name: Scope
     runs-on: ubuntu-latest
@@ -38,67 +26,22 @@ jobs:
       pull-requests: read # the PR's files, and the PR a pushed commit came from
     outputs:
       quiet: ${{ steps.scope.outputs.quiet }}
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
-      EVENT: ${{ github.event_name }}
-      HEAD_REF: ${{ github.head_ref }}
-      PR: ${{ github.event.pull_request.number }}
-      SHA: ${{ github.sha }}
-      RUNS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
       - id: scope
-        run: |
-          if [[ "$EVENT" == pull_request ]]; then
-            branch="$HEAD_REF"
-          elif [[ "$EVENT" == push ]]; then
-            # The branch of the PR whose merge made this commit, if any.
-            branch=$(gh api "repos/$REPO/commits/$SHA/pulls" --jq '
-              [.[] | select(.merged_at != null)][0].head.ref // ""')
-          else
-            branch=""
-          fi
-
-          if [[ "$EVENT" == pull_request && "$branch" == release-please--* ]]; then
-            echo "Release PR ($branch): only the version and changelog change, skipping checks and tests."
-            echo "quiet=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [[ "$EVENT" == push && "$branch" != quiet/* && "$branch" != release-please--* ]]; then
-            # The CI run that tested these files, if any (never a fork's). When
-            # the lookup fails, the tests run.
-            tested=$(
-              tree=$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha) &&
-              gh api "repos/$REPO/actions/artifacts?name=tested-$tree" --jq '
-                [.artifacts[] | select(.expired | not) | .workflow_run
-                 | select(.head_repository_id == .repository_id)][0].id // ""'
-            ) || tested=""
-            if [[ -n "$tested" ]]; then
-              echo "The PR's CI run tested exactly this code, skipping checks and tests: $RUNS_URL/$tested" \
-                | tee -a "$GITHUB_STEP_SUMMARY"
-              echo "quiet=true" >> "$GITHUB_OUTPUT"
-              exit 0
-            fi
-          fi
-
-          if [[ "$branch" != quiet/* ]]; then
-            echo "quiet=false" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          if [[ "$EVENT" == pull_request ]]; then
-            # Allowed: Markdown and text files, LICENSE, docs/, .github/.
-            others=$(gh api "repos/$REPO/pulls/$PR/files?per_page=100" --paginate --jq '.[].filename' \
-              | grep -Ev '(\.md|\.txt)$|^LICENSE$|^docs/|^\.github/|^vercel\.json$|^sonar-project\.properties$|^release-please-config\.json$' || true)
-            if [[ -n "$others" ]]; then
-              echo "::error::quiet/ branches may only change docs and GitHub config (*.md, *.txt, LICENSE, docs/, .github/, vercel.json, sonar-project.properties, release-please-config.json). Use a feature/ or bugfix/ branch for:"
-              echo "$others"
-              exit 1
-            fi
-          fi
-          echo "quiet/ branch ($branch): skipping checks and tests."
-          echo "quiet=true" >> "$GITHUB_OUTPUT"
+        run: node scripts/ci/main.ts scope >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          RUNS_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs
 
   # Checks the workflows themselves, on every PR and quiet ones too: their mistakes
   # (actionlint, with shellcheck for the scripts in them) and unsafe habits (zizmor).
@@ -165,16 +108,8 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm test
       - name: Add coverage to the summary
-        if: ${{ !cancelled() && hashFiles('test-results/coverage/coverage-summary.json') != '' }}
-        run: |
-          node - >> "$GITHUB_STEP_SUMMARY" <<'EOF'
-            const fs = require("node:fs");
-            const total = JSON.parse(fs.readFileSync("test-results/coverage/coverage-summary.json", "utf8")).total;
-            const row = (name) => `| ${name} | ${total[name.toLowerCase()].pct}% | ${total[name.toLowerCase()].covered} / ${total[name.toLowerCase()].total} |`;
-            console.log(["## Unit test coverage (server and helpers)", "", "| | Covered | |", "| --- | ---: | ---: |",
-              ...["Lines", "Statements", "Functions", "Branches"].map(row), "",
-              "The full report is in the run's test-report-sqlite artifact, under coverage/."].join("\n"));
-          EOF
+        if: ${{ !cancelled() }}
+        run: node scripts/ci/main.ts coverage-summary test-results/coverage >> "$GITHUB_STEP_SUMMARY"
       - name: Upload test report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -358,19 +293,23 @@ jobs:
     permissions:
       contents: read
     steps:
-      - id: tree
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - id: marker
+        run: node scripts/ci/main.ts tested-marker >> "$GITHUB_OUTPUT"
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-        run: |
-          tree=$(gh api "repos/$REPO/git/commits/$SHA" --jq .tree.sha)
-          echo "$tree" > tree.txt
-          echo "tree=$tree" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: tested-${{ steps.tree.outputs.tree }}
-          path: tree.txt
+          name: ${{ steps.marker.outputs.name }}
+          path: package.json # any file: only the name counts
           overwrite: true # when the run is started again
           retention-days: 90
 
@@ -395,7 +334,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
+          sparse-checkout: scripts/ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
       - name: Download the reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -403,9 +346,9 @@ jobs:
           path: reports
       - name: Build the site
         env:
-          SHA: ${{ github.sha }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: python3 -I .github/scripts/report-site.py reports "$SHA" "$RUN_URL" site
+        run: node scripts/ci/main.ts report-site reports site
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: site
