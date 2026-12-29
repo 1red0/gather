@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798533804-e472` |
+| Artifact version | `1798538979-9ea6` |
 | Synced on | 2026-12-29 |
-| Direction | repo → artifact (the names of files and folders after the app's new structure, clearer Romanian examples) |
-| App code it describes | `main@bb87b7f` |
+| Direction | repo → artifact (each look draws the brand's mark in its own plant) |
+| App code it describes | branch `feature/look-logos`, from `main@e6e5b41` |
 
 Update this table every time you sync, in either direction.
 

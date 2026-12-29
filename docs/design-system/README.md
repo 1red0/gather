@@ -65,7 +65,7 @@ An icon has to help someone find or recognise something; it is never there to fi
 
 ## Brand mark
 
-The app icon is a forest rounded square with two interlocking rings, the left one `gold`, the right one `lime`, and a small gold four-point spark above. In the interface the brand is a lime disc holding a serif "G" next to the wordmark **gather.**, lowercase, in the display serif, with the full stop in `gold`. There is no separate logo file for the wordmark; set it in type.
+The app icon is a forest rounded square with two interlocking rings, the left one `gold`, the right one `lime`, and a small gold four-point spark above. In the interface the brand is a lime disc holding a serif "G" next to the wordmark **gather.**, lowercase, in the display serif, with the full stop in `gold`. Each look but the plain one draws its own mark in the disc's place (see Looks). There is no separate logo file for the wordmark; set it in type.
 
 **The installed app** has the same icon (`public/app-icons/`: 192 and 512 px, and a 512 px one whose ground reaches the edges, which Android cuts to its own shape). Its opening screen is the icon's forest. **The offline page** (`src/features/planner/server/service-worker.ts`) is the brand on the `sidebar` ground of the wedding's palette, light or dark: the disc and the wordmark, a serif title, one sentence in white and one `lime` button with `forest` text. It loads nothing, so it uses the plain letters and no decorations.
 
