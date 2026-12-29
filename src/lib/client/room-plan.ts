@@ -535,7 +535,7 @@ export function featureName(feature: Pick<PlanFeature, "kind" | "label">): strin
  * Colours that mark the special tables everywhere (plan, list, PDF): red for the wedding party,
  * blue for the parents. Other tables keep the app's green.
  */
-export const TABLE_TYPE_COLORS: Record<string, { fill: string; stroke: string }> = {
+export const TABLE_TYPE_COLORS: Partial<Record<string, { fill: string; stroke: string }>> = {
   wedding_party: { fill: PALETTE["table-red-soft"], stroke: PALETTE["table-red"] },
   parents: { fill: PALETTE["table-blue-soft"], stroke: PALETTE["table-blue"] },
 };

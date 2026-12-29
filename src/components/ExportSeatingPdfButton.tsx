@@ -14,7 +14,7 @@ export function ExportSeatingPdfButton({ tables, guests }: { tables: SeatingTabl
     if (!tables) return;
     // Loaded on demand: the PDF library is only needed for this button.
     const [{ downloadSeatingPdf }, line, room] = await Promise.all([
-      import("@/lib/client/seating-pdf"),
+      import("@/features/seating/pdf/seating-pdf"),
       pdfEventLine(),
       // The room plan page; left out if it can't be loaded.
       api<RoomPlanData>("/api/v1/room").catch(() => null),

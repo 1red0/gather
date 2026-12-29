@@ -1,6 +1,6 @@
 /**
  * Where the leaves of the app's plants grow, on the screen (src/components/Plants.tsx,
- * HeartLeaves.tsx) and in the PDFs (pdf-look.ts): a vine, a leaf per seat, a
+ * HeartLeaves.tsx) and in the PDFs (src/shared/pdf/art): a vine, a leaf per seat, a
  * wreath of yes answers, a stem per cost.
  */
 import { smoothLine, type Point } from "./invitation";

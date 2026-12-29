@@ -7,9 +7,9 @@ import { Migrator, type Migration, type MigrationResultSet } from "kysely/migrat
 import { noteQuery } from "@/lib/monitoring";
 
 import { resolveDatabaseConfig, type DatabaseConfig, type DialectName } from "./config";
-import { EventScope } from "./event-scope";
+import { eventScope } from "./event-scope";
 import { buildMigrations } from "./migrations";
-import { ReadOnlyGuard } from "./read-only";
+import { readOnlyGuard } from "./read-only";
 import type { Database } from "./types";
 
 export type { Database } from "./types";
@@ -22,7 +22,7 @@ export type DB = Kysely<Database>;
 export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
   if (config.dialect === "postgres") {
     return new Kysely<Database>({
-      plugins: [new ReadOnlyGuard(), new EventScope()],
+      plugins: [readOnlyGuard(), eventScope()],
       log: noteQuery,
       dialect: new PostgresDialect({
         pool: async () => {
@@ -50,7 +50,7 @@ export function createDb(config: DatabaseConfig = resolveDatabaseConfig()): DB {
   }
 
   return new Kysely<Database>({
-    plugins: [new ReadOnlyGuard(), new EventScope()],
+    plugins: [readOnlyGuard(), eventScope()],
     log: noteQuery,
     dialect: new SqliteDialect({
       database: async () => {

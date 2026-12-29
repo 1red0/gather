@@ -1,11 +1,4 @@
-import type {
-  KyselyPlugin,
-  PluginTransformQueryArgs,
-  PluginTransformResultArgs,
-  QueryResult,
-  RootOperationNode,
-  UnknownRow,
-} from "kysely";
+import type { KyselyPlugin, RootOperationNode } from "kysely";
 
 import { currentActor } from "@/lib/audit";
 import { HttpError } from "@/lib/errors";
@@ -25,13 +18,11 @@ const WRITES = new Set<RootOperationNode["kind"]>([
  * route can't let the godparents' account change the plan. Sign-in and
  * session bookkeeping run before the account is known, so they still work.
  */
-export class ReadOnlyGuard implements KyselyPlugin {
-  transformQuery({ node }: PluginTransformQueryArgs): RootOperationNode {
+export const readOnlyGuard = (): KyselyPlugin => ({
+  transformQuery({ node }) {
     if (WRITES.has(node.kind) && currentActor().readOnly) throw new HttpError(403, READ_ONLY_MESSAGE);
     return node;
-  }
+  },
 
-  async transformResult({ result }: PluginTransformResultArgs): Promise<QueryResult<UnknownRow>> {
-    return result;
-  }
-}
+  transformResult: ({ result }) => Promise.resolve(result),
+});

@@ -30,7 +30,13 @@ export default defineConfig({
     coverage: {
       enabled: !!process.env.CI,
       provider: "v8",
-      include: ["src/lib/**", "src/app/api/**", "src/proxy.ts"],
+      include: [
+        "src/lib/**",
+        "src/shared/**/*.ts",
+        "src/features/*/{model,pdf,server}/**",
+        "src/app/api/**",
+        "src/proxy.ts",
+      ],
       // lcov.info is what SonarQube Cloud reads (the SonarQube job in ci.yml).
       reporter: ["text-summary", "html", "json-summary", "lcov"],
       reportsDirectory: "test-results/coverage",

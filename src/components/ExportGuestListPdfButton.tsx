@@ -11,7 +11,10 @@ export function ExportGuestListPdfButton({ guests }: { guests: Guest[] | null })
   async function make() {
     if (!guests) return;
     // Loaded on demand: the PDF library is only needed for this button.
-    const [{ downloadGuestListPdf }, line] = await Promise.all([import("@/lib/client/guest-list-pdf"), pdfEventLine()]);
+    const [{ downloadGuestListPdf }, line] = await Promise.all([
+      import("@/features/guests/pdf/guest-list-pdf"),
+      pdfEventLine(),
+    ]);
     await downloadGuestListPdf({ guests, eventLine: line, generatedOn: todayIso() });
   }
   return <PdfButton primary={false} hasData={guests && hasGuestsToList(guests)} make={make} />;

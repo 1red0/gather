@@ -95,31 +95,7 @@
     }
   },
   "scripts/import-legacy.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    },
     "@typescript-eslint/only-throw-error": {
-      "count": 1
-    },
-    "@typescript-eslint/restrict-template-expressions": {
-      "count": 4
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "max-params": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -841,11 +817,6 @@
       "count": 1
     }
   },
-  "src/lib/client/children-pdf.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    }
-  },
   "src/lib/client/clipboard.ts": {
     "@typescript-eslint/no-deprecated": {
       "count": 1
@@ -892,26 +863,6 @@
     },
     "no-nested-ternary": {
       "count": 3
-    }
-  },
-  "src/lib/client/expenses-pdf.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "max-params": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
-    },
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "src/lib/client/expenses.ts": {
@@ -986,51 +937,6 @@
       "count": 1
     }
   },
-  "src/lib/client/pdf-art.ts": {
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
-    "import/no-cycle": {
-      "count": 1
-    }
-  },
-  "src/lib/client/pdf-kit.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    },
-    "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    },
-    "complexity": {
-      "count": 1
-    },
-    "import/no-cycle": {
-      "count": 1
-    },
-    "max-depth": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "src/lib/client/pdf-look.ts": {
-    "@typescript-eslint/switch-exhaustiveness-check": {
-      "count": 1
-    },
-    "import/no-cycle": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 2
-    },
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/lib/client/resources.ts": {
     "@typescript-eslint/no-base-to-string": {
       "count": 1
@@ -1056,29 +962,6 @@
       "count": 1
     },
     "max-params": {
-      "count": 1
-    }
-  },
-  "src/lib/client/seating-pdf.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 6
-    },
-    "complexity": {
-      "count": 3
-    },
-    "max-depth": {
-      "count": 4
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 3
-    },
-    "no-nested-ternary": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1124,11 +1007,8 @@
     "@typescript-eslint/no-dynamic-delete": {
       "count": 1
     },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
     "no-restricted-syntax": {
-      "count": 2
+      "count": 1
     }
   },
   "src/lib/db/forget-guests.ts": {
@@ -1179,14 +1059,6 @@
       "count": 2
     },
     "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/lib/db/read-only.ts": {
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
       "count": 1
     }
   },
@@ -1431,14 +1303,6 @@
       "count": 2
     }
   },
-  "tests/clipboard.test.ts": {
-    "@typescript-eslint/no-extraneous-class": {
-      "count": 1
-    },
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "tests/colour-tokens.test.ts": {
     "no-nested-ternary": {
       "count": 1
@@ -1452,11 +1316,6 @@
   "tests/exchange-rates.test.ts": {
     "@typescript-eslint/consistent-type-imports": {
       "count": 1
-    }
-  },
-  "tests/file-transfer.test.ts": {
-    "no-restricted-syntax": {
-      "count": 2
     }
   },
   "tests/google.test.ts": {
@@ -1489,11 +1348,6 @@
   },
   "tests/pdf-look.test.ts": {
     "@typescript-eslint/restrict-plus-operands": {
-      "count": 1
-    }
-  },
-  "tests/preview.test.ts": {
-    "no-restricted-syntax": {
       "count": 1
     }
   },

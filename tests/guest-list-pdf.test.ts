@@ -10,7 +10,8 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { ShownGuest } from "@/lib/domain/records";
-import { buildGuestList, buildGuestListPdf } from "@/lib/client/guest-list-pdf";
+import { buildGuestList } from "@/features/guests/model/guest-list";
+import { buildGuestListPdf } from "@/features/guests/pdf/guest-list-pdf";
 import { setCurrentLang } from "@/lib/i18n";
 
 import { aGuest } from "./records";
