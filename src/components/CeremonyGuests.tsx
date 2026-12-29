@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { api, type ApiRecord } from "@/lib/client/api";
+import { matchesSearch } from "@/lib/client/guest-search";
 import { choiceLabel, findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/lib/client/resources";
 import { countPeople, describePeople } from "@/lib/client/seating";
 import { t, tn, tServer } from "@/lib/i18n";
@@ -62,9 +63,8 @@ export function CeremonyGuests({
         .sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name))),
     [guests],
   );
-  const query = search.trim().toLowerCase();
   const shown = sorted.filter(
-    (guest) => (!query || String(guest.name).toLowerCase().includes(query)) && (!onlyPicked || picked.has(guest.id) || isSpecialGuest(guest.guest_type)),
+    (guest) => matchesSearch(String(guest.name), search) && (!onlyPicked || picked.has(guest.id) || isSpecialGuest(guest.guest_type)),
   );
   const count = guests.filter((guest) => picked.has(guest.id) || isSpecialGuest(guest.guest_type)).length;
   // Children come along with their guest: they count among those coming.

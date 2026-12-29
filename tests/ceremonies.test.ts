@@ -68,6 +68,30 @@ const EVENT = {
   city_hall_time: null,
 };
 
+describe("picking the event's venues", () => {
+  const pick = (body: Record<string, unknown>) => call("event", "PATCH", { body });
+
+  it("changes only the venue given, so two people can change the event at once", async () => {
+    const church = await addVenue({ name: "St. Nicholas", venue_type: "church" });
+    const hall = await addVenue({ name: "Grand Ballroom" });
+    await call("event", "PUT", { body: { ...EVENT, church_venue_id: church.id, church_time: "15:00" } });
+    const picked = await pick({ venue_id: hall.id });
+    expect(picked.status, JSON.stringify(picked.body)).toBe(200);
+    expect(picked.body).toMatchObject({ event_date: "2027-09-11", event_time: "17:00", venue_id: hall.id, church: { venue_id: church.id, time: "15:00" } });
+    expect((await pick({ church_venue_id: null })).body).toMatchObject({ venue_id: hall.id, church: { venue_id: null, time: "15:00" } });
+  });
+
+  it("works before anything is known about the event", async () => {
+    const church = await addVenue({ name: "St. Nicholas", venue_type: "church" });
+    expect((await pick({ church_venue_id: church.id })).body).toMatchObject({ event_date: null, venue_id: null, church: { venue_id: church.id } });
+  });
+
+  it("refuses a venue of another type, one that isn't there, and an empty change", async () => {
+    const church = await addVenue({ name: "St. Nicholas", venue_type: "church" });
+    for (const body of [{ venue_id: church.id }, { venue_id: 9999 }, {}, { event_date: "2027-01-01" }]) expect((await pick(body)).status, JSON.stringify(body)).toBe(422);
+  });
+});
+
 describe("venue types", () => {
   it("defaults venues to a restaurant and accepts church and City Hall", async () => {
     expect((await addVenue({ name: "Grand Ballroom" })).venue_type).toBe("restaurant");

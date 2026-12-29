@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { api } from "@/lib/client/api";
 import { formatDateTime } from "@/lib/client/format";
-import { foldText } from "@/lib/client/guest-search";
+import { matchesSearch } from "@/lib/client/guest-search";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
 import { MAX_WEDDINGS_PER_ACCOUNT, type UsualWeddingLimit } from "@/lib/domain/wedding-limit";
 import { t, tServer, tn } from "@/lib/i18n";
@@ -92,8 +92,7 @@ export function Accounts() {
     limitSaved(() => putUsualLimit(before));
   }
 
-  const wanted = foldText(search);
-  const shown = (accounts ?? []).filter(({ username: name, email, weddings }) => foldText([name, email ?? "", ...weddings.map((wedding) => wedding.name)].join(" ")).includes(wanted));
+  const shown = (accounts ?? []).filter(({ username: name, email, weddings }) => matchesSearch([name, email ?? "", ...weddings.map((wedding) => wedding.name)].join(" "), search));
 
   return (
     <section className="page-content" aria-labelledby="accounts-title">

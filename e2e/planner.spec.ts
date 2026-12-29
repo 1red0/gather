@@ -219,7 +219,7 @@ test("room plan: a table can be dragged after someone else deleted another one",
   // The dragged table itself is gone: the page says so and takes it off the plan.
   expect((await request.delete(`/api/v1/tables/${kept.id}`)).ok()).toBe(true);
   await dragALittle(page, onPlan(kept.name));
-  await expect(page.getByText(ro("{1} not found").replace("{1}", ro("Table")))).toBeVisible();
+  await expect(page.getByText(ro("Table not found"))).toBeVisible();
   await expect(onPlan(kept.name)).toHaveCount(0);
 });
 

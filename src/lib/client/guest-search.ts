@@ -1,4 +1,4 @@
-/** Name search for pickers: ignores case, diacritics (ș, ț, ă, â, î) and word order. */
+/** Search in lists and pickers: ignores case, diacritics (ș, ț, ă, â, î) and word order. */
 
 /** Lower case without diacritics, so "stefan" finds "Ștefan". */
 export function foldText(text: string): string {
@@ -10,6 +10,14 @@ export function foldText(text: string): string {
     .trim();
 }
 
+const wordsOf = (query: string) => foldText(query).split(" ").filter(Boolean);
+
+/** Whether the text has every word of the query, in any order. An empty query matches everything. */
+export function matchesSearch(text: string, query: string): boolean {
+  const folded = foldText(text);
+  return wordsOf(query).every((word) => folded.includes(word));
+}
+
 /**
  * The guests whose name contains every word of the query, best matches first:
  * names that start with the query, then names where each word starts a name
@@ -17,7 +25,7 @@ export function foldText(text: string): string {
  * everyone by name.
  */
 export function searchGuests<T extends object>(guests: readonly T[], query: string): T[] {
-  const words = foldText(query).split(" ").filter(Boolean);
+  const words = wordsOf(query);
   const nameOf = (guest: T) => String((guest as { name?: unknown }).name ?? "");
   const byName = (a: T, b: T) => nameOf(a).localeCompare(nameOf(b), "ro");
   if (!words.length) return [...guests].sort(byName);

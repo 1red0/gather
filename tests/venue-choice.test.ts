@@ -74,21 +74,14 @@ describe("comparing venues", () => {
   });
 });
 
-it("picking a venue leaves the dates and the other venues as they are", async () => {
-  const sent: Array<[string, unknown]> = [];
+it("picking a venue sends only that venue, so nobody else's change is written over", async () => {
+  const sent: unknown[] = [];
   vi.stubGlobal("fetch", async (path: string, init?: RequestInit) => {
-    if (init?.method === "PUT") sent.push([path, JSON.parse(String(init.body))]);
-    return Response.json({
-      event_date: "2027-06-12", event_time: "18:00", venue_id: 1,
-      church: { venue_id: 3, date: null, time: "15:00" },
-      city_hall: { venue_id: 5, date: "2027-06-11", time: "12:00" },
-    });
+    sent.push([init?.method, path, JSON.parse(String(init?.body))]);
+    return Response.json({});
   });
   await pickVenue("church", 4);
+  await pickVenue("restaurant", null);
   vi.unstubAllGlobals();
-  expect(sent).toEqual([["/api/v1/event", {
-    event_date: "2027-06-12", event_time: "18:00", venue_id: 1,
-    church_date: null, church_time: "15:00", church_venue_id: 4,
-    city_hall_date: "2027-06-11", city_hall_time: "12:00", city_hall_venue_id: 5,
-  }]]);
+  expect(sent).toEqual([["PATCH", "/api/v1/event", { church_venue_id: 4 }], ["PATCH", "/api/v1/event", { venue_id: null }]]);
 });

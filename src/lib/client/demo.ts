@@ -298,6 +298,7 @@ export function demoApi(): ApiStandIn {
       case "GET history": return history.map((entry) => ({ ...entry, before: entry.before.map(readable), after: entry.after.map(readable) }));
       case "POST history": return undo(id);
       case "GET event": return event();
+      case "PATCH event":
       case "PUT event":
         if (second === "ceremony-guests") return setCeremony(body as Parameters<typeof setCeremony>[0]);
         setSettings("Edited the event details", body);

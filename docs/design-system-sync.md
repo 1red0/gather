@@ -16,10 +16,10 @@ The rules agents follow are in AGENTS.md, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798494050-57ee` |
-| Synced on | 2026-12-28 |
-| Direction | repo → artifact (only the required field is marked red; the artifact also holds a line in `Button/README.md` from `feature/no-empty-downloads`, which that branch brings here) |
-| App code it describes | branch `bugfix/mark-only-required-fields` (`RecordEditor.tsx`), on top of `main@e38070c` |
+| Artifact version | `1798507355-c7ef` |
+| Synced on | 2026-12-29 |
+| Direction | repo → artifact (the card for a page that can't be shown, in `FormField/README.md`) |
+| App code it describes | branch `bugfix/search-and-errors` (`PageProblem.tsx`), on top of `main@b90ee50` |
 
 Update this table every time you sync, in either direction.
 

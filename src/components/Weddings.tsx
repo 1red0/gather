@@ -5,7 +5,7 @@ import { useState } from "react";
 
 import { api } from "@/lib/client/api";
 import { daysUntil, formatDate } from "@/lib/client/format";
-import { foldText } from "@/lib/client/guest-search";
+import { matchesSearch } from "@/lib/client/guest-search";
 import { showAppearance } from "@/lib/client/theme";
 import { MB, type StorageOverview } from "@/lib/domain/storage";
 import type { OwnWeddingLimit } from "@/lib/domain/wedding-limit";
@@ -122,10 +122,9 @@ export function Weddings() {
       </section>
     );
 
-  const wanted = foldText(search);
   // The open one leads its group.
   const shown = (weddings ?? [])
-    .filter(({ name, owner }) => foldText(`${name} ${owner ?? ""}`).includes(wanted))
+    .filter(({ name, owner }) => matchesSearch(`${name} ${owner ?? ""}`, search))
     .sort((a, b) => Number(b.id === open?.id) - Number(a.id === open?.id));
 
   return (

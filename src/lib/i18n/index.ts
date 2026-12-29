@@ -63,7 +63,11 @@ export function tn(count: number, one: string, many: string, vars?: Vars): strin
 
 const SERVER_PATTERNS: Array<[RegExp, string]> = [
   [/^Too many failed attempts\. Try again in (\d+) minutes?\.$/, "Too many failed attempts. Try again in {1} minutes."],
-  [/^(.+) not found$/, "{1} not found"],
+  [/^Too small: expected number to be >=(\S+)$/, "The number must be at least {1}"],
+  [/^Too small: expected number to be >(\S+)$/, "The number must be more than {1}"],
+  [/^Too big: expected number to be <=(\S+)$/, "The number must be at most {1}"],
+  [/^Too big: expected string to have <=(\d+) characters$/, "The text can have at most {1} characters"],
+  [/^Invalid (?:input|option|ISO date|URL)\b.*$/, "A value is not valid"],
   [/^Only one (.+) can be added$/, "Only one {1} can be added"],
   [/^Only one (.+) table is allowed$/, "Only one {1} table is allowed"],
   [/^A table has (\d+) to (\d+) seats$/, "A table has {1} to {2} seats"],
@@ -77,19 +81,27 @@ const SERVER_PATTERNS: Array<[RegExp, string]> = [
   [/^This wedding's storage for receipts is full\. Permanently delete files you no longer need, or ask for more space at ([^\s@]+@[^\s@]+)\.$/, "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at {1}."],
 ];
 
+/** One message in Romanian, or null when there is none for it. */
+function serverMessage(message: string): string | null {
+  if (ro[message]) return ro[message];
+  for (const [pattern, key] of SERVER_PATTERNS) {
+    const match = pattern.exec(message);
+    if (match && ro[key]) return ro[key].replace(/\{(\d)\}/g, (_, index: string) => t(match[Number(index)]));
+  }
+  // Validation errors read "field: message".
+  const field = /^[\w.]+: (.+)$/.exec(message);
+  return field && serverMessage(field[1]);
+}
+
 /**
  * Translates a message from the API. Fixed messages are looked up as they
  * are; a few carry a value, matched by pattern. Unknown text is shown as is.
  */
 export function tServer(message: string): string {
   if (current === "en") return message;
-  if (ro[message]) return ro[message];
-  // Validation errors read "field: message".
-  const field = /^[\w.]+: (.+)$/.exec(message);
-  if (field && ro[field[1]]) return ro[field[1]];
-  for (const [pattern, key] of SERVER_PATTERNS) {
-    const match = pattern.exec(message);
-    if (match && ro[key]) return ro[key].replace(/\{(\d)\}/g, (_, index: string) => t(match[Number(index)]));
-  }
-  return message;
+  const whole = serverMessage(message);
+  if (whole) return whole;
+  // Several fields refused at once: "field: message; field: message".
+  const parts = message.split("; ").map(serverMessage);
+  return parts.every((part) => part !== null) ? [...new Set(parts)].join("; ") : message;
 }

@@ -4,7 +4,7 @@ import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { EventDetailsTable } from "@/lib/db/types";
 import { DEFAULT_LOOK, MAX_COUPLE_NAMES, type Ceremony, type InvitationDesign, type Lettering, type Look, type Material, type Palette, type VenueType } from "@/lib/domain/enums";
-import type { EventDetailsInput, InvitationInput, WeddingBudget } from "@/lib/domain/schemas";
+import type { EventDetailsInput, EventVenuesInput, InvitationInput, WeddingBudget } from "@/lib/domain/schemas";
 import { HttpError } from "@/lib/http";
 
 type Executor = Kysely<Database>;
@@ -84,7 +84,7 @@ export async function getEventDetails(db: Executor): Promise<EventDetails> {
 }
 
 /** Each chosen venue must exist and be of the right type. */
-async function checkVenues(db: Executor, input: EventDetailsInput): Promise<void> {
+async function checkVenues(db: Executor, input: EventVenuesInput): Promise<void> {
   for (const slot of Object.keys(SLOT_TYPE) as Array<keyof typeof SLOT_TYPE>) {
     const id = input[slot];
     if (id == null) continue;
@@ -94,8 +94,8 @@ async function checkVenues(db: Executor, input: EventDetailsInput): Promise<void
   }
 }
 
-/** Writes the event details, inside the caller's transaction; recorded in the history like any other change. */
-export async function writeEventDetails(trx: Executor, input: Insertable<EventDetailsTable>): Promise<EventDetails> {
+/** Writes the given event details, inside the caller's transaction; recorded in the history like any other change. */
+export async function writeEventDetails(trx: Executor, input: Partial<Insertable<EventDetailsTable>>): Promise<EventDetails> {
   const existing = await findRow(trx);
   if (existing) {
     const ref = { table: "event_details" as const, id: existing.id };
@@ -105,7 +105,7 @@ export async function writeEventDetails(trx: Executor, input: Insertable<EventDe
     });
   }
   return audited(trx, { action: "create", entity: "event_details", refs: [] }, async () => {
-    const row = await trx.insertInto("event_details").values(input).returning("id").executeTakeFirstOrThrow();
+    const row = await trx.insertInto("event_details").values({ event_date: null, event_time: null, venue_id: null, ...input }).returning("id").executeTakeFirstOrThrow();
     return {
       result: await getEventDetails(trx),
       summary: "Edited the event details",
@@ -119,6 +119,14 @@ export async function saveEventDetails(db: DB, input: EventDetailsInput): Promis
   return db.transaction().execute(async (trx) => {
     await checkVenues(trx, input);
     return writeEventDetails(trx, input);
+  });
+}
+
+/** Picks some of the event's venues. The dates and the other venues stay as they are, even when someone changes them at the same time. */
+export async function pickEventVenues(db: DB, picked: EventVenuesInput): Promise<EventDetails> {
+  return db.transaction().execute(async (trx) => {
+    await checkVenues(trx, picked);
+    return writeEventDetails(trx, picked);
   });
 }
 
