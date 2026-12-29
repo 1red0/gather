@@ -7,7 +7,7 @@ import { formatDateTime } from "@/lib/client/format";
 import { matchesSearch } from "@/lib/client/guest-search";
 import type { Account, AccountPassword } from "@/lib/domain/accounts";
 import { MAX_WEDDINGS_PER_ACCOUNT, type UsualWeddingLimit } from "@/lib/domain/wedding-limit";
-import { t, tServer, tn } from "@/lib/i18n";
+import { t, tn } from "@/lib/i18n";
 
 import { AccountAccessDialog } from "./AccountAccess";
 import { ActionsMenu } from "./ActionsMenu";
@@ -19,8 +19,11 @@ import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
-import { useLoaded, useUndoToast } from "./useLoaded";
+import { useToastAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
+import { useUndoToast } from "./useUndo";
 import { useSaving } from "./useSaving";
+import { ErrorMessage } from "./ErrorMessage";
 
 const ROLE_NAME: Record<Account["weddings"][number]["role"], string> = {
   admin: "Admin",
@@ -35,8 +38,18 @@ export function Accounts() {
   const showToast = useToast();
   const { isMaster, username, reloadAccount } = usePlanner();
   const sayUndo = useUndoToast();
-  const [accounts, setAccounts] = useLoaded<Account[]>(isMaster ? "/api/v1/accounts" : null);
-  const [usual, setUsual] = useLoaded<UsualWeddingLimit>(isMaster ? "/api/v1/accounts/limit" : null);
+  const {
+    data: accounts,
+    setData: setAccounts,
+    error,
+    reload,
+  } = useLoaded<Account[]>(isMaster ? "/api/v1/accounts" : null);
+  const {
+    data: usual,
+    setData: setUsual,
+    error: usualError,
+    reload: reloadUsual,
+  } = useLoaded<UsualWeddingLimit>(isMaster ? "/api/v1/accounts/limit" : null);
   const usualLimit = usual?.limit ?? null;
   const [search, setSearch] = useState("");
   const [adding, setAdding] = useState(false);
@@ -71,8 +84,8 @@ export function Accounts() {
     showToast(t(blocked ? "The account {name} was blocked." : "The account {name} is no longer blocked.", { name }));
   }
 
-  const unblock = (account: Account) =>
-    setBlocked(account, false).catch((error) => showToast(tServer((error as Error).message), true));
+  const { run } = useToastAction();
+  const unblock = (account: Account) => run(() => setBlocked(account, false));
 
   function emailSaved(saved: Account) {
     setAccounts((current) => current && current.map((other) => (other.id === saved.id ? saved : other)));
@@ -129,7 +142,7 @@ export function Accounts() {
           <p>{t("The people in your own wedding are on the Members page.")}</p>
         </div>
       ) : accounts === null || usualLimit === null ? (
-        <Loading />
+        <Loading error={error ?? usualError} onRetry={error ? reload : reloadUsual} />
       ) : (
         <>
           <div className="accounts-limit">
@@ -371,11 +384,7 @@ function NewAccountDialog({ onMade, onClose }: { onMade: (made: AccountPassword)
               "It starts in no wedding: they make their own, or you give them access to one. They get a temporary password that you send them.",
             )}
           </small>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}
@@ -432,11 +441,7 @@ function EmailDialog({
               {account.email !== null && ` ${t("Leave it empty to remove it.")}`}
             </small>
           </label>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}

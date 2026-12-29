@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { api, showsWedding } from "@/lib/client/api";
 import { resource, type ResourceKey } from "@/lib/client/resources";
@@ -19,6 +19,7 @@ import { PageIconContext } from "./PageTitle";
 import { PlannerProvider } from "./PlannerContext";
 import { DEMO, PlannerLink } from "./PlannerLink";
 import { ToastProvider } from "./Toast";
+import { useLoaded } from "./useLoaded";
 
 interface NavItem {
   href: string;
@@ -104,6 +105,13 @@ interface Account {
   weddings: number;
 }
 
+/** Who is signed in; from then on the server refuses this page any wedding but theirs. */
+async function loadAccount() {
+  const account = await api<Account>("/api/auth/me");
+  if (account.wedding) showsWedding(account.wedding.id);
+  return account;
+}
+
 /** The frame around the planner's pages. The demo is the same planner, for a visitor without an account. */
 export function PlannerShell({ demo = false, children }: { demo?: boolean; children: ReactNode }) {
   const address = usePathname();
@@ -116,7 +124,8 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
   const current = [weddings, accounts, ...navigation.flatMap((group) => group.items)].find(
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
-  const [user, setUser] = useState<Account | null>(null);
+  // Without an answer a 401 already went to the login page.
+  const { data: user, reload: reloadAccount } = useLoaded(loadAccount);
   const username = user?.username ?? null;
   const readOnly = user?.role === "viewer";
   const isAdmin = user?.role === "admin";
@@ -131,18 +140,6 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
     setLastPath(pathname);
     setMenuOpen(false);
   }
-
-  const loadAccount = useCallback(() => {
-    api<Account>("/api/auth/me")
-      .then((account) => {
-        if (account.wedding) showsWedding(account.wedding.id);
-        setUser(account);
-      })
-      .catch(() => {
-        // A 401 already redirected to the login page.
-      });
-  }, []);
-  useEffect(loadAccount, [loadAccount]);
 
   const lost = noWedding && !current?.anyWedding;
   useEffect(() => {
@@ -192,7 +189,7 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
       email={user?.email}
       wedding={wedding}
       demo={demo}
-      reloadAccount={loadAccount}
+      reloadAccount={reloadAccount}
     >
       <ToastProvider>
         <IconLibrary />

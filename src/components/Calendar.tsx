@@ -2,7 +2,7 @@
 
 import type { PlannerData } from "@/lib/domain/records";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { api, type ApiRecord } from "@/lib/client/api";
 import {
@@ -19,9 +19,9 @@ import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
 import { capitalize, formatDate, todayIso } from "@/lib/client/format";
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { resource, type ResourceKey } from "@/lib/client/resources";
-import { findChangeEntry, undoChange } from "@/lib/client/undo";
+import { findChangeEntry } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
-import { locale, t, tn, tServer } from "@/lib/i18n";
+import { locale, t, tn } from "@/lib/i18n";
 
 import { CalendarAgenda } from "./CalendarAgenda";
 import { CalendarMonth } from "./CalendarMonth";
@@ -35,30 +35,14 @@ import { RecordEditor } from "./RecordEditor";
 import { useToast } from "./Toast";
 import { useAttachments } from "./useAttachments";
 import { usePlannerData } from "./usePlannerData";
+import { useToastAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
+import { useUndoChange } from "./useUndo";
 
 const KIND_ICON: Record<CalendarKind, string> = { event: "rings", task: "tasks", due: "clock", paid: "check" };
 
 const monthName = (month: string) =>
   capitalize(new Date(`${month}-01T12:00:00`).toLocaleDateString(locale(), { month: "long", year: "numeric" }));
-
-/** The wedding's own dates; null until they are here, and an error's text when they can't be. */
-function useWeddingDates() {
-  const [event, setEvent] = useState<WeddingDates | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    api<WeddingDates>("/api/v1/event")
-      .then((loaded) => !cancelled && setEvent(loaded))
-      .catch(
-        (loadError) =>
-          !cancelled && setError(tServer((loadError as Error).message) || t("Could not load the planning data.")),
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-  return { event, error };
-}
 
 /** What the form is open for: a record, or a new task. */
 interface Editing {
@@ -69,6 +53,8 @@ interface Editing {
 function CalendarContent({ data, event, reload }: { data: PlannerData; event: WeddingDates; reload: () => void }) {
   const { currency, exchangeRate, formatMoney, canEdit, demo } = usePlanner();
   const showToast = useToast();
+  const { run } = useToastAction();
+  const sayUndo = useUndoChange(reload);
   const router = useRouter();
   const { files, reload: reloadFiles } = useAttachments();
   const today = todayIso();
@@ -117,13 +103,12 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
     const { id } = record!;
     // Shown at once; the list has it for good after the reload.
     setTicking((current) => new Map(current).set(id, !done));
-    try {
-      await api(`${resource("tasks").endpoint}/${id}`, { method: "PATCH", body: { done: !done } });
-      reload();
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not update the task."), true);
-      forget(id);
-    }
+    const ticked = await run(
+      () => api(`${resource("tasks").endpoint}/${id}`, { method: "PATCH", body: { done: !done } }),
+      t("Could not update the task."),
+    );
+    if (ticked) reload();
+    else forget(id);
   }
 
   function forget(id: number) {
@@ -132,28 +117,11 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
 
   async function move({ record }: CalendarItem, day: string) {
     const { resource: key, id } = record!;
-    try {
+    await run(async () => {
       await api(`${resource(key).endpoint}/${id}`, { method: "PATCH", body: { due_date: day } });
       reload();
-      const entryId = await findChangeEntry("update", id).catch(() => null);
-      showToast(
-        t("Moved to {date}.", { date: formatDate(day) }),
-        false,
-        entryId === null ? undefined : { label: t("Undo"), onClick: () => undoMove(entryId) },
-      );
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not move this item."), true);
-    }
-  }
-
-  async function undoMove(entryId: number) {
-    try {
-      await undoChange(entryId);
-      showToast(t("Change undone."));
-      reload();
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
-    }
+      sayUndo(t("Moved to {date}.", { date: formatDate(day) }), await findChangeEntry("update", id));
+    }, t("Could not move this item."));
   }
 
   // Reloaded data that already has the tick.
@@ -308,9 +276,8 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
 
 export function Calendar() {
   const { data, error, reload } = usePlannerData();
-  const { event, error: eventError } = useWeddingDates();
+  const event = useLoaded<WeddingDates>("/api/v1/event", t("Could not load the planning data."));
   const { exchangeRate } = usePlanner();
-  const problem = error ?? eventError;
   return (
     <section className="page-content" aria-labelledby="calendar-title">
       <div className="page-heading">
@@ -322,12 +289,10 @@ export function Calendar() {
           </p>
         </div>
       </div>
-      {data && event && readyToPrice(data, exchangeRate) ? (
-        <CalendarContent data={data} event={event} reload={reload} />
-      ) : problem ? (
-        <div className="report-error">{problem}</div>
+      {data && event.data && readyToPrice(data, exchangeRate) ? (
+        <CalendarContent data={data} event={event.data} reload={reload} />
       ) : (
-        <Loading variant="cards" rows={4} />
+        <Loading variant="cards" rows={4} error={error ?? event.error} onRetry={error ? reload : event.reload} />
       )}
     </section>
   );

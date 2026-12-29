@@ -1,7 +1,7 @@
 "use client";
 
 import type { Guest, SeatingTable } from "@/lib/domain/records";
-import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
+import { useCallback, useMemo, useState, type DragEvent } from "react";
 
 import { api, listAll } from "@/lib/client/api";
 import { hasSeatedGuests } from "@/lib/client/downloads";
@@ -9,8 +9,8 @@ import { matchesSearch } from "@/lib/client/guest-search";
 import { choiceLabel, resource } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
 import { buildParties, menuCounts, seatsFor, tableTitle, tableTitleById, type Party } from "@/lib/client/seating";
-import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
-import { t, tn, tServer } from "@/lib/i18n";
+import { findChangeEntry, findDeleteEntry } from "@/lib/client/undo";
+import { t, tn } from "@/lib/i18n";
 
 import { DownloadCsvLink } from "./DownloadCsvLink";
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
@@ -24,6 +24,9 @@ import { SearchBox } from "./SearchBox";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
 import { PageTitle } from "./PageTitle";
+import { useToastAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
+import { useUndoChange } from "./useUndo";
 
 const TABLES_VIEW_KEY = "gather.tablesView";
 
@@ -89,11 +92,24 @@ function PartyChip({
   );
 }
 
+const NO_GUESTS: Guest[] = [];
+
+async function loadSeating() {
+  const [tables, guests] = await Promise.all([listAll("tables"), listAll("guests")]);
+  return { tables: tables.sort(compareTables), guests };
+}
+
 export function Seating() {
   const showToast = useToast();
   const canEdit = useCanEdit();
-  const [tables, setTables] = useState<SeatingTable[] | null>(null);
-  const [guests, setGuests] = useState<Guest[]>([]);
+  const { data, setData, error, reload, loads } = useLoaded(loadSeating, t("Could not load the seating plan."));
+  const tables = data?.tables ?? null;
+  const guests = data?.guests ?? NO_GUESTS;
+  const setTables = useCallback(
+    (change: (tables: SeatingTable[]) => SeatingTable[]) =>
+      setData((current) => current && { ...current, tables: change(current.tables) }),
+    [setData],
+  );
   const [selected, setSelected] = useState<Party | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -115,29 +131,11 @@ export function Seating() {
   const [rsvpFilter, setRsvpFilter] = useState<"all" | "yes" | "pending">("all");
   const [openTables, setOpenTables] = useState<Set<number>>(new Set());
   const [pickedTable, setPickedTable] = useState("");
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useToastAction();
+  const sayUndo = useUndoChange(reload);
   // The table being added (record null) or edited.
   const [editing, setEditing] = useState<{ record: SeatingTable | null } | null>(null);
   const tablesConfig = resource("tables");
-  const [reloadCount, setReloadCount] = useState(0);
-  const reload = useCallback(() => setReloadCount((count) => count + 1), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    Promise.all([listAll("tables"), listAll("guests")])
-      .then(([loadedTables, loadedGuests]) => {
-        if (cancelled) return;
-        setTables(loadedTables.sort(compareTables));
-        setGuests(loadedGuests);
-      })
-      .catch(
-        (error) =>
-          !cancelled && showToast(tServer((error as Error).message) || t("Could not load the seating plan."), true),
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount, showToast]);
 
   const parties = useMemo(() => buildParties(guests), [guests]);
   const query = search.trim();
@@ -176,26 +174,17 @@ export function Seating() {
         return;
       }
     }
-    setBusy(true);
-    try {
+    await run(async () => {
       await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } });
       const table = tables?.find((item) => item.id === tableId);
-      const entryId = await findChangeEntry("update", holderId).catch(() => null);
-      showToast(
-        table
-          ? `${party.members.map((m) => m.name).join(" & ")} → ${tableTitle(table)}`
-          : t("{name} is no longer seated.", { name: party.members[0].name }),
-        false,
-        entryId === null ? undefined : { label: t("Undo"), onClick: () => undoLast(entryId) },
-      );
+      const message = table
+        ? `${party.members.map((m) => m.name).join(" & ")} → ${tableTitle(table)}`
+        : t("{name} is no longer seated.", { name: party.members[0].name });
+      sayUndo(message, await findChangeEntry("update", holderId));
       setSelected(null);
       setPickedTable("");
       reload();
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not move the guest."), true);
-    } finally {
-      setBusy(false);
-    }
+    }, t("Could not move the guest."));
   }
 
   async function deleteTable(table: SeatingTable) {
@@ -205,26 +194,12 @@ export function Seating() {
         ? ` ${tn(seated, "{n} guest from it has no table now.", "{n} guests from it have no table now.")}`
         : "";
     // Deleted at once; the message offers Undo instead of asking first.
-    try {
+    await run(async () => {
       await api(`/api/v1/tables/${table.id}`, { method: "DELETE" });
       if (selected?.tableId === table.id) setSelected(null);
       reload();
-      const entryId = await findDeleteEntry(table.id).catch(() => null);
-      const undo = entryId === null ? undefined : { label: t("Undo"), onClick: () => undoLast(entryId) };
-      showToast(`${tablesConfig.phrases.deleted}${warning}`, false, undo);
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not delete this item."), true);
-    }
-  }
-
-  async function undoLast(entryId: number) {
-    try {
-      await undoChange(entryId);
-      showToast(t("Change undone."));
-      reload();
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not undo this change."), true);
-    }
+      sayUndo(`${tablesConfig.phrases.deleted}${warning}`, await findDeleteEntry(table.id));
+    }, t("Could not delete this item."));
   }
 
   const dropProps = (target: string, tableId: number | null) => ({
@@ -272,7 +247,7 @@ export function Seating() {
       </div>
 
       {tables === null ? (
-        <Loading variant="cards" rows={3} />
+        <Loading variant="cards" rows={3} error={error} onRetry={reload} />
       ) : tables.length === 0 ? (
         <div className="empty-state list-frame">
           <EmptyArt />
@@ -379,7 +354,7 @@ export function Seating() {
                   canEdit={canEdit}
                   selectedParty={selected}
                   busy={busy}
-                  reloadKey={reloadCount}
+                  reloadKey={loads}
                   onSeat={(holderId, tableId) => void move(holderId, tableId)}
                   setTables={setTables}
                   onEditTable={(table) => setEditing({ record: table })}

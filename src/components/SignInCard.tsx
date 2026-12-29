@@ -5,6 +5,7 @@ import { CardDecor, SignInDecor } from "./Look";
 import { PrivacyLink } from "./PrivacyLink";
 import { QuickSwitches } from "./QuickSwitches";
 import { useHydrated } from "./useHydrated";
+import { ErrorMessage } from "./ErrorMessage";
 
 /** The card of the pages outside the planner: sign in, sign up and choose a password. */
 export function SignInCard({
@@ -58,11 +59,7 @@ export function SignInCard({
         <h1>{title}</h1>
         <p className="page-description">{description}</p>
         {children}
-        {error && (
-          <p className="form-error" role="alert">
-            {error}
-          </p>
-        )}
+        <ErrorMessage error={error} />
         {action && (
           <button
             className="button button-primary login-submit"

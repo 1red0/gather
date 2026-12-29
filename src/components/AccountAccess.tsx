@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import { api } from "@/lib/client/api";
 import type { Account } from "@/lib/domain/accounts";
 import type { Wedding } from "@/lib/domain/weddings";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
 import { Loading } from "./Loading";
 import { SmallDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
+import { ErrorMessage } from "./ErrorMessage";
+import { useAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
 
 /** Every wedding and what an account may do in it; each choice is saved at once. For the master account. */
 export function AccountAccessDialog({
@@ -22,46 +23,24 @@ export function AccountAccessDialog({
   onClose: () => void;
 }) {
   const showToast = useToast();
-  const [weddings, setWeddings] = useState<Wedding[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { data: weddings, error: loadError, reload } = useLoaded<Wedding[]>("/api/v1/weddings");
+  const { busy, error, run } = useAction();
 
-  useEffect(() => {
-    let cancelled = false;
-    api<Wedding[]>("/api/v1/weddings")
-      .then((loaded) => !cancelled && setWeddings(loaded))
-      .catch((failure) => !cancelled && setError(tServer((failure as Error).message)));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  async function save(wedding: Wedding, role: string) {
-    setBusy(true);
-    setError(null);
-    try {
+  const save = (wedding: Wedding, role: string) =>
+    run(async () => {
       const path = `/api/v1/accounts/${account.id}/weddings/${wedding.id}`;
       onChanged(await api<Account>(path, role ? { method: "PUT", body: { role } } : { method: "DELETE" }));
       showToast(t("Permissions of {name} changed.", { name: account.username }));
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-    } finally {
-      setBusy(false);
-    }
-  }
+    });
 
   return (
     <SmallDialog title={t("Access of {name}", { name: account.username })} onClose={onClose}>
       {(close) => (
         <div className="member-form">
           <p className="page-description">{t("Choose what they can do in each wedding. It is saved at once.")}</p>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           {weddings === null ? (
-            !error && <Loading />
+            <Loading error={loadError} onRetry={reload} />
           ) : weddings.length === 0 ? (
             <p>{t("There are no weddings yet.")}</p>
           ) : (

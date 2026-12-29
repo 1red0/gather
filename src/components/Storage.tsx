@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 
 import { api } from "@/lib/client/api";
 import { fileSize } from "@/lib/client/attachments";
@@ -13,11 +13,13 @@ import {
   type StorageOverview,
   type WeddingStorage,
 } from "@/lib/domain/storage";
-import { locale, t, tServer } from "@/lib/i18n";
+import { locale, t } from "@/lib/i18n";
 
 import { NumberDialog } from "./NumberDialog";
 import { usePlanner } from "./PlannerContext";
 import { SettingsRow } from "./SettingsRow";
+import { ErrorMessage } from "./ErrorMessage";
+import { useLoaded } from "./useLoaded";
 
 export const storageSize = (bytes: number) => (bytes > 0 ? fileSize(bytes, locale()) : "0 MB");
 
@@ -52,18 +54,7 @@ function StorageBar({
 /** The open wedding's space for receipts, for its admins, and who to ask for more. */
 export function WeddingStoragePanel() {
   const { isMaster, wedding } = usePlanner();
-  const [storage, setStorage] = useState<WeddingStorage | null>(null);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    api<WeddingStorage>("/api/v1/storage")
-      .then((loaded) => !cancelled && setStorage(loaded))
-      .catch((failure) => !cancelled && setError(tServer((failure as Error).message)));
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { data: storage, error, reload } = useLoaded<WeddingStorage>("/api/v1/storage");
 
   if (!storage && !error) return null;
   return (
@@ -72,11 +63,7 @@ export function WeddingStoragePanel() {
       title={t("Storage for receipts")}
       hint={t("How much room this wedding's receipts and photos take.")}
     >
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage error={error} onRetry={reload} />
       {storage && (
         <>
           <StorageBar

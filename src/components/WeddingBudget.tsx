@@ -1,45 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 
 import { api } from "@/lib/client/api";
-import { undoChange } from "@/lib/client/undo";
 import { compareWithBudget } from "@/lib/client/wedding-budget";
 import { CURRENCIES, FALLBACK_RATE, type Currency } from "@/lib/domain/currency";
 import type { WeddingBudget } from "@/lib/domain/schemas";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 
 import { PanelTitle } from "./PageTitle";
 import { usePlanner } from "./PlannerContext";
 import { SmallDialog } from "./SmallDialog";
-import { useToast } from "./Toast";
 import { useSaving } from "./useSaving";
+import { ErrorMessage } from "./ErrorMessage";
+import { useLoaded } from "./useLoaded";
+import { useUndoChange } from "./useUndo";
 
 const PATH = "/api/v1/budget";
 
 /** The wedding's total budget; `settled` once the server has answered, or failed to. */
 export function useWeddingBudget() {
-  const [budget, setBudget] = useState<WeddingBudget | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [reloadCount, setReloadCount] = useState(0);
-  const reload = useCallback(() => setReloadCount((count) => count + 1), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    api<WeddingBudget>(PATH)
-      .then((loaded) => {
-        if (cancelled) return;
-        setBudget(loaded);
-        setError(null);
-      })
-      .catch(
-        (failure) => !cancelled && setError(tServer((failure as Error).message) || t("Could not load the budget.")),
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [reloadCount]);
-
+  const { data: budget, error, reload } = useLoaded<WeddingBudget>(PATH, t("Could not load the budget."));
   return { budget, error, settled: budget !== null || error !== null, reload };
 }
 
@@ -51,7 +32,7 @@ export function WeddingBudgetPanel({
   total,
 }: Omit<ReturnType<typeof useWeddingBudget>, "settled"> & { total: number }) {
   const { canEdit, exchangeRate, formatMoney } = usePlanner();
-  const showToast = useToast();
+  const sayUndo = useUndoChange(reload);
   const [editing, setEditing] = useState(false);
   const compared = budget && compareWithBudget(budget, total, exchangeRate?.rate ?? FALLBACK_RATE.rate);
   if (!compared && !canEdit && !error) return null;
@@ -60,20 +41,7 @@ export function WeddingBudgetPanel({
     const { change_id } = await api<{ change_id: number | null }>(PATH, { method: "PUT", body: next });
     setEditing(false);
     reload();
-    const undo = async () => {
-      try {
-        await undoChange(change_id!);
-        reload();
-        showToast(t("Change undone."));
-      } catch (failure) {
-        showToast(tServer((failure as Error).message), true);
-      }
-    };
-    showToast(
-      next.amount === null ? t("Budget removed.") : t("Budget saved."),
-      false,
-      change_id === null ? undefined : { label: t("Undo"), onClick: undo },
-    );
+    sayUndo(next.amount === null ? t("Budget removed.") : t("Budget saved."), change_id);
   }
 
   return (
@@ -89,11 +57,7 @@ export function WeddingBudgetPanel({
           </button>
         )}
       </div>
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage error={error} onRetry={reload} />
       {compared && (
         <>
           <div className={`cost-track${compared.over > 0 ? " is-over" : ""}`} aria-hidden="true">
@@ -185,11 +149,7 @@ function BudgetDialog({
           <p className="field-hint">
             {t("The most you want to spend on the whole wedding. Leave it empty to have no budget.")}
           </p>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}

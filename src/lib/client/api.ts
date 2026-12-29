@@ -1,3 +1,4 @@
+import { leaveFor } from "@/lib/client/leave";
 import type { RecordsByKey } from "@/lib/domain/records";
 import { CHOOSE_PASSWORD_MESSAGE } from "@/lib/domain/members";
 import { WEDDING_HEADER } from "@/lib/domain/weddings";
@@ -19,9 +20,7 @@ function readError(data: unknown): string {
 /** Sends the browser to the login page, returning here afterwards. */
 export function redirectToLogin(): void {
   const here = `${window.location.pathname}${window.location.search}`;
-  // A full page load on purpose: it drops all client state of the old session.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign(`/login?next=${encodeURIComponent(here)}`);
+  void leaveFor(`/login?next=${encodeURIComponent(here)}`);
 }
 
 let shownWedding: number | null = null;
@@ -71,9 +70,8 @@ export async function api<T = unknown>(
     // Non-JSON responses (e.g. a proxy error page) fall through to the status check.
   }
   if (response.status === 401 && init?.redirectOn401 !== false) redirectToLogin();
-  // A full page load, like the login page: nothing works until they choose a password.
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  if (response.status === 403 && readError(data) === CHOOSE_PASSWORD_MESSAGE) window.location.assign("/new-password");
+  // Like the login page: nothing works until they choose a password.
+  if (response.status === 403 && readError(data) === CHOOSE_PASSWORD_MESSAGE) void leaveFor("/new-password");
   if (!response.ok) throw new Error(readError(data));
   return data as T;
 }

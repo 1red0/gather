@@ -1,21 +1,22 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { readNext, useNext } from "@/lib/client/next-param";
 import { showAppearance } from "@/lib/client/theme";
 import { destinationAfterSignIn, isInvitation, withNext } from "@/lib/domain/paths";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { leaveFor } from "@/lib/client/leave";
 
 import { SignInCard } from "./SignInCard";
+import { useAction } from "./useAction";
 
 /** Where anyone makes an account; it opens on the Weddings page, to make the first wedding. */
 export function SignUpForm({ google }: { google: boolean }) {
   const next = useNext();
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, setError, run } = useAction();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -26,17 +27,11 @@ export function SignUpForm({ google }: { google: boolean }) {
     const password = String(fields.get("password") ?? "");
     if (password !== String(fields.get("repeat_password") ?? ""))
       return setError(t("The two passwords are not the same."));
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       await api("/api/auth/sign-up", { method: "POST", body: { username, email, password }, redirectOn401: false });
       showAppearance();
-      // A full page load, so every page starts with the new session.
-      window.location.assign(destinationAfterSignIn(readNext(), 0));
-    } catch (signUpError) {
-      setError(tServer((signUpError as Error).message));
-      setBusy(false);
-    }
+      await leaveFor(destinationAfterSignIn(readNext(), 0));
+    });
   }
 
   return (

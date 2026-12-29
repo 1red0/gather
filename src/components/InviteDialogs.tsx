@@ -1,15 +1,17 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 
 import { api } from "@/lib/client/api";
 import type { Invite, NewInvite } from "@/lib/domain/invites";
 import { receiptsOf, type Member } from "@/lib/domain/members";
-import { locale, t, tServer } from "@/lib/i18n";
+import { locale, t } from "@/lib/i18n";
 
 import { CopyButton } from "./CopyButton";
 import { AccessFields } from "./MemberDialogs";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
+import { ErrorMessage } from "./ErrorMessage";
+import { useSaving } from "./useSaving";
 
 /** Chooses what the invited person may do, then shows the link, the one time it can be read. */
 export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => void; onClose: () => void }) {
@@ -17,27 +19,15 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
   const [access, setAccess] = useState<Pick<Member, "role" | "receipts">>({ role: "viewer", receipts: "none" });
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { error, saving, submit } = useSaving(async () => {
+    const { invite, token } = await api<NewInvite>("/api/v1/invites", {
+      method: "POST",
+      body: { role: access.role, receipts: receiptsOf(access) },
+    });
+    onMade(invite);
+    setUrl(`${window.location.origin}/invite/${token}`);
+  });
   const canShare = typeof navigator.share === "function";
-
-  async function make(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSaving(true);
-    setError(null);
-    try {
-      const { invite, token } = await api<NewInvite>("/api/v1/invites", {
-        method: "POST",
-        body: { role: access.role, receipts: receiptsOf(access) },
-      });
-      onMade(invite);
-      setUrl(`${window.location.origin}/invite/${token}`);
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-    } finally {
-      setSaving(false);
-    }
-  }
 
   async function share() {
     try {
@@ -53,18 +43,14 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
     <SmallDialog title={t("Invite by link")} isDirty={() => saving || (url !== null && !copied)} onClose={onClose}>
       {(close) =>
         url === null ? (
-          <form className="member-form" noValidate onSubmit={make}>
+          <form className="member-form" noValidate onSubmit={submit}>
             <AccessFields {...access} onChange={(change) => setAccess((current) => ({ ...current, ...change }))} />
             <small className="field-hint">
               {t(
                 "Whoever opens the link first signs in or makes an account, and joins the wedding. It works once, for 7 days.",
               )}
             </small>
-            {error && (
-              <p className="form-error" role="alert">
-                {error}
-              </p>
-            )}
+            <ErrorMessage error={error} />
             <div className="link-dialog-actions">
               <button className="button button-secondary" type="button" onClick={close}>
                 {t("Cancel")}

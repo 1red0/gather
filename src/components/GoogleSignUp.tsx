@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { type FormEvent } from "react";
 
 import { api } from "@/lib/client/api";
 import { showAppearance } from "@/lib/client/theme";
 import { withNext } from "@/lib/domain/paths";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { leaveFor } from "@/lib/client/leave";
 
 import { SignInCard } from "./SignInCard";
+import { useAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
 
 const URL = "/api/auth/google/sign-up";
 
@@ -22,34 +25,22 @@ interface NewGoogleAccount {
   next: string;
 }
 
+const loadGoogleAccount = () => api<NewGoogleAccount>(URL, { redirectOn401: false });
+
 /** Where someone lands whose Google account opens no Gather account yet: they link the one they have, or make one. */
 export function GoogleSignUp() {
-  const [google, setGoogle] = useState<NewGoogleAccount | null>(null);
-  /** Why there is no Google account to go on with; it is only remembered for a while. */
-  const [gone, setGone] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    api<NewGoogleAccount>(URL, { redirectOn401: false })
-      .then(setGoogle)
-      .catch((loadError: Error) => setGone(loadError.message));
-  }, []);
+  // An error means there is no Google account to go on with; it is only remembered for a while.
+  const { data: google, error: gone } = useLoaded(loadGoogleAccount);
+  const { busy, error, run } = useAction();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const username = String(new FormData(event.currentTarget).get("username") ?? "");
-    setBusy(true);
-    setError(null);
-    try {
+    await run(async () => {
       const { next } = await api<{ next: string }>(URL, { method: "POST", body: { username }, redirectOn401: false });
       showAppearance();
-      // A full page load, so every page starts with the new session.
-      window.location.assign(next);
-    } catch (signUpError) {
-      setError(tServer((signUpError as Error).message));
-      setBusy(false);
-    }
+      await leaveFor(next);
+    });
   }
 
   const card = {
@@ -65,7 +56,7 @@ export function GoogleSignUp() {
         {...card}
         title={t("Create your account")}
         description={t("Go back to the sign-in page to start again.")}
-        error={tServer(gone)}
+        error={gone}
         footer={
           <Link className="button button-primary login-submit" href="/login">
             {t("Back to sign in")}

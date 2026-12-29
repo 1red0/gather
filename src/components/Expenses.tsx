@@ -1,11 +1,9 @@
 "use client";
 
 import type { PlannerData } from "@/lib/domain/records";
-import { useState } from "react";
 
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport } from "@/lib/client/expenses";
-import { api } from "@/lib/client/api";
 import { hasBudget } from "@/lib/client/downloads";
 import { choiceLabel, paidTableOf, type ResourceKey } from "@/lib/client/resources";
 import { describePeople } from "@/lib/client/seating";
@@ -17,13 +15,11 @@ import { FALLBACK_RATE, type Currency } from "@/lib/domain/currency";
 import type { WeddingBudget } from "@/lib/domain/schemas";
 import { t, tn } from "@/lib/i18n";
 
-import { nothingToDownload } from "./DownloadCsvLink";
-import { eventLine, PlaceIcon, type EventDetails } from "./EventInfo";
+import { PlaceIcon } from "./EventInfo";
 import { CATEGORY_ICON, NavIcon } from "./Icons";
 import { CostShare, NumberArt } from "./Look";
 import { rateNote, usePlanner } from "./PlannerContext";
 import { PlannerLink } from "./PlannerLink";
-import { useToast } from "./Toast";
 import { FilesBadge } from "./Attachments";
 import { useAttachments } from "./useAttachments";
 import { usePlannerData } from "./usePlannerData";
@@ -32,65 +28,42 @@ import { PageTitle, PanelTitle } from "./PageTitle";
 import { PhoneSort, SortHeader, useSort } from "./Sortable";
 import { VenueComparisonPanel } from "./VenueComparison";
 import { useWeddingBudget, WeddingBudgetPanel } from "./WeddingBudget";
+import { PdfButton, pdfEventLine } from "./PdfButton";
 
 /** Downloads the budget as it is shown (venue, currency, language) as a PDF. */
 function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: WeddingBudget | null }) {
   const { currency, exchangeRate, formatMoney } = usePlanner();
-  const showToast = useToast();
-  const [busy, setBusy] = useState(false);
   const hasData = data && hasBudget(data, budget);
 
-  const exportPdf = async () => {
+  async function make() {
     if (!data || !exchangeRate) return;
-    setBusy(true);
-    try {
-      // Loaded on demand: the PDF library is only needed for this button.
-      const [{ downloadExpensesPdf }, event] = await Promise.all([
-        import("@/lib/client/expenses-pdf"),
-        // Only for the header; the export works without it.
-        api<EventDetails>("/api/v1/event").catch(() => null),
-      ]);
-      const figuresIn = (shown: Currency) => {
-        const priced = dataInRon(data, exchangeRate.rate, shown);
-        const report = buildExpenseReport(priced, formatMoney);
-        return {
-          report,
-          payments: buildPaymentReport(priced, report),
-          gifts: buildGiftSummary(data, report),
-          venues: compareVenues(priced),
-          budget: budget && compareWithBudget(budget, report.total, exchangeRate.rate),
-        };
+    // Loaded on demand: the PDF library is only needed for this button.
+    const [{ downloadExpensesPdf }, line] = await Promise.all([import("@/lib/client/expenses-pdf"), pdfEventLine()]);
+    const figuresIn = (shown: Currency) => {
+      const priced = dataInRon(data, exchangeRate.rate, shown);
+      const report = buildExpenseReport(priced, formatMoney);
+      return {
+        report,
+        payments: buildPaymentReport(priced, report),
+        gifts: buildGiftSummary(data, report),
+        venues: compareVenues(priced),
+        budget: budget && compareWithBudget(budget, report.total, exchangeRate.rate),
       };
-      await downloadExpensesPdf({
-        ...figuresIn(currency),
-        inOther: figuresIn(currency === "RON" ? "EUR" : "RON"),
-        currency,
-        ronPerEur: exchangeRate.rate,
-        rateNote: rateNote(exchangeRate),
-        eventLine: eventLine(event),
-        generatedOn: todayIso(),
-      });
-    } catch (error) {
-      console.error("PDF export failed:", error);
-      showToast(t("Could not create the PDF. Please try again."), true);
-    } finally {
-      setBusy(false);
-    }
-  };
+    };
+    await downloadExpensesPdf({
+      ...figuresIn(currency),
+      inOther: figuresIn(currency === "RON" ? "EUR" : "RON"),
+      currency,
+      ronPerEur: exchangeRate.rate,
+      rateNote: rateNote(exchangeRate),
+      eventLine: line,
+      generatedOn: todayIso(),
+    });
+  }
 
   return (
     <div className="heading-actions no-print">
-      <button
-        className="button button-primary"
-        type="button"
-        disabled={!hasData || !exchangeRate || busy}
-        title={nothingToDownload(hasData)}
-        aria-busy={busy}
-        onClick={exportPdf}
-      >
-        <NavIcon name="download" />
-        {t("Export PDF")}
-      </button>
+      <PdfButton hasData={hasData} ready={exchangeRate !== null} make={make} />
     </div>
   );
 }
@@ -480,12 +453,10 @@ export function Expenses() {
         <ExportPdfButton data={budget.settled ? data : null} budget={budget.budget} />
       </div>
       <div className="insight-content">
-        {error ? (
-          <div className="report-error">{error}</div>
-        ) : ready && picked ? (
+        {ready && picked ? (
           <ExpensesContent data={data} picked={picked} onPicked={reload} budget={budget} />
         ) : (
-          <Loading variant="cards" rows={4} />
+          <Loading variant="cards" rows={4} error={error} onRetry={reload} />
         )}
       </div>
     </section>

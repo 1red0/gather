@@ -15,11 +15,14 @@ import {
 import { undoChange } from "@/lib/client/undo";
 import type { Attachment } from "@/lib/domain/attachments";
 import type { PaidTable } from "@/lib/domain/enums";
-import { locale, t, tn, tServer } from "@/lib/i18n";
+import { locale, t, tn } from "@/lib/i18n";
+import { errorText } from "@/lib/client/error-text";
 
 import { NavIcon } from "./Icons";
 import { usePlanner } from "./PlannerContext";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
+import { ErrorMessage } from "./ErrorMessage";
+import { useAction } from "./useAction";
 
 /** A paperclip and how many files an expense has; nothing when it has none. */
 export function FilesBadge({ files, table, id }: { files: Attachment[]; table: PaidTable; id: number }) {
@@ -91,7 +94,6 @@ export function useFileEditing({
   const patch = (key: string, change: Partial<Upload>) =>
     setUploads((current) => current.map((upload) => (upload.key === key ? { ...upload, ...change } : upload)));
   const drop = (key: string) => setUploads((current) => current.filter((upload) => upload.key !== key));
-  const reason = (error: unknown) => tServer((error as Error).message) || t("The file could not be added.");
 
   async function send(key: string, owner: FileOwner, file: File) {
     patch(key, { status: "sending", percent: 0 });
@@ -126,7 +128,7 @@ export function useFileEditing({
           onWaiting();
         }
       } catch (error) {
-        patch(key, { status: "failed", error: reason(error) });
+        patch(key, { status: "failed", error: errorText(error, t("The file could not be added.")) });
       }
     }
   }
@@ -210,19 +212,10 @@ const irreversible = () => t("It is deleted from the storage too. This is irreve
 
 /** Asks how to delete a file: so that it can come back, or for good. */
 function DeleteFileDialog({ file, editing, onClose }: { file: Attachment; editing: FileEditing; onClose: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { busy, error, run: start } = useAction();
 
   async function run(work: (file: Attachment) => Promise<void>) {
-    setBusy(true);
-    setError(null);
-    try {
-      await work(file);
-      onClose();
-    } catch (failure) {
-      setError(tServer((failure as Error).message) || t("The file could not be changed."));
-      setBusy(false);
-    }
+    if (await start(() => work(file), t("The file could not be changed."))) onClose();
   }
 
   return (
@@ -257,11 +250,7 @@ function DeleteFileDialog({ file, editing, onClose }: { file: Attachment; editin
               {irreversible()}
             </small>
           </div>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          <ErrorMessage error={error} />
           <button className="button button-quiet" type="button" onClick={close}>
             {t("Cancel")}
           </button>
@@ -281,7 +270,7 @@ export function AttachmentList({
   payment?: PaymentSlot;
   label: string;
 }) {
-  const [error, setError] = useState<string | null>(null);
+  const { error, run: start } = useAction();
   const [busy, setBusy] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<{ file: Attachment; removed: boolean } | null>(null);
   if (!editing.shown) return null;
@@ -298,14 +287,8 @@ export function AttachmentList({
 
   async function run(id: number, work: () => Promise<void>) {
     setBusy(id);
-    setError(null);
-    try {
-      await work();
-    } catch (failure) {
-      setError(tServer((failure as Error).message) || t("The file could not be changed."));
-    } finally {
-      setBusy(null);
-    }
+    await start(work, t("The file could not be changed."));
+    setBusy(null);
   }
 
   // The real file field lies, see-through, over what looks like a button: the

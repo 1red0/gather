@@ -1,6 +1,6 @@
 "use client";
 
-import type { Guest, SeatingTable } from "@/lib/domain/records";
+import type { Guest } from "@/lib/domain/records";
 import { plainText } from "@/lib/client/format";
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
@@ -34,9 +34,11 @@ import { GuestCombobox } from "./GuestCombobox";
 import { PaymentsEditor, paymentDrafts, paymentPayload, type PaymentDraft } from "./PaymentsEditor";
 import { usePlanner } from "./PlannerContext";
 import { RateEditor, rateDraft, ratePayload, type RateDraft } from "./RateEditor";
-import { useToast } from "./Toast";
 import { useModalDialog } from "./useModalDialog";
 import { lockProps, useViewOnly, ViewOnlyFields } from "./ViewOnly";
+import { ErrorMessage } from "./ErrorMessage";
+import { useAction } from "./useAction";
+import { useErrorToast, useLoaded } from "./useLoaded";
 
 type MenuType = "standard" | "vegetarian";
 
@@ -268,6 +270,8 @@ function unmark(field: Element) {
   if (!marked?.querySelector("[aria-invalid]")) marked?.classList.remove("is-invalid");
 }
 
+const loadTables = () => listAll("tables");
+
 export function RecordEditor({
   config,
   record,
@@ -280,7 +284,6 @@ export function RecordEditor({
   onFilesChanged = () => {},
 }: RecordEditorProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const showToast = useToast();
   const { currency: shownCurrency, formatMoney } = usePlanner();
   const editing = record !== null;
   const isGuests = config.key === "guests";
@@ -295,9 +298,13 @@ export function RecordEditor({
   const [payments, setPayments] = useState<PaymentDraft[]>(() => paymentDrafts(record?.payments));
   const [rate, setRate] = useState<RateDraft>(() => rateDraft(record?.rate_on, "today"));
   const [restRate, setRestRate] = useState<RateDraft>(() => rateDraft(record?.rest_rate_on, "same"));
-  const [tables, setTables] = useState<SeatingTable[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
+  const { data: tableList, error: tablesError } = useLoaded(
+    isGuests ? loadTables : null,
+    t("Could not load existing tables."),
+  );
+  useErrorToast(tablesError);
+  const tables = tableList ?? [];
+  const { busy: saving, error, setError, run } = useAction();
   // New guest's plus-one.
   const [plusOne, setPlusOne] = useState<Values>({});
   // Existing guest without a partner: pick one or add one.
@@ -349,15 +356,6 @@ export function RecordEditor({
       if (!field.matches(":invalid")) unmark(field);
     });
   });
-
-  useEffect(() => {
-    if (!isGuests) return;
-    listAll("tables")
-      .then(setTables)
-      .catch((loadError) =>
-        showToast(tServer((loadError as Error).message) || t("Could not load existing tables."), true),
-      );
-  }, [isGuests, showToast]);
 
   // ---- Derived guest rules -------------------------------------------------
   const guestType = values.guest_type;
@@ -540,9 +538,7 @@ export function RecordEditor({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (readOnly) return;
-    setSaving(true);
-    setError(null);
-    try {
+    await run(async () => {
       const payload = buildPayload();
       if (guest && pairingNow) {
         // Pairing adds the plus-one's gift to this guest's: save a changed amount first, then leave it alone.
@@ -584,11 +580,7 @@ export function RecordEditor({
           true,
         );
       else await onSaved(editing ? config.phrases.updated : config.phrases.added);
-    } catch (saveError) {
-      setError(tServer((saveError as Error).message) || t("Could not save these details."));
-    } finally {
-      setSaving(false);
-    }
+    }, t("Could not save these details."));
   }
 
   async function unlinkPartner() {
@@ -599,12 +591,10 @@ export function RecordEditor({
       )
     )
       return;
-    try {
+    await run(async () => {
       await api(`/api/v1/guests/${guest.id}/partner`, { method: "DELETE" });
       await onSaved(t("Guest pairing removed."));
-    } catch (unlinkError) {
-      setError(tServer((unlinkError as Error).message) || t("Could not unlink these guests."));
-    }
+    }, t("Could not unlink these guests."));
   }
 
   return (
@@ -921,11 +911,7 @@ export function RecordEditor({
 
         <div className={`dialog-actions${askedToDiscard ? " is-asking" : ""}`}>
           {/* In the sticky footer, beside Save, so it is seen wherever the form is scrolled. */}
-          {error && !askedToDiscard && (
-            <p className="form-error" role="alert">
-              {error}
-            </p>
-          )}
+          {!askedToDiscard && <ErrorMessage error={error} />}
           {askedToDiscard && !readOnly ? (
             <>
               <p className="discard-question" role="alert">

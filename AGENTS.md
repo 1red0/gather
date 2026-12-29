@@ -38,6 +38,17 @@ The rules are in `eslint.config.mjs` and `quality.config.mjs`, all of them error
 - **No way around.** Don't write `eslint-disable` or `@ts-expect-error` to get through: `pnpm quality` counts them too.
 - `pnpm format` lays the code out, and `pnpm unused` finds what nothing uses: delete it.
 
+## Screens: loading, saving, undo
+
+There is one way to do each, and ESLint refuses the others.
+
+- **Load** with `useLoaded(address or function)`: it gives `data`, `error` and `reload`. While `data` is null show `<Loading error={error} onRetry={reload} />`, which is the grey shapes or why it failed with "Try again". Something the page works without goes through `useErrorToast(error)`. A function given to it stays the same between renders.
+- **Do** what a form or dialog does with `useAction()` (`busy`, `error` for `<ErrorMessage>`, `run(work, otherwise)`), and what a button on a page does with `useToastAction()`, which says the failure in a toast. A dialog with one form uses `useSaving()`. No `try`/`catch` around an API call just to show its error.
+- **Undo** with `useUndoChange(reload)` for a change in the history (`change_id`, or `findChangeEntry()`), or `useUndoToast()` when putting it back takes something else.
+- **Say why** something failed with `errorText(error, otherwise)`; tell one refusal from the others with `failedWith(error, message)`.
+- **Leave** for a page that starts afresh (another session or wedding) with `await leaveFor(path)`; the button stays busy until the browser has gone.
+- **A PDF** is a `<PdfButton make={…}>`.
+
 ## API comments
 
 Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment that `next-openapi-gen` turns into its entry in `docs/openapi.json`. When you add or change a route, write or correct its comment, run `pnpm api:definition` and commit the file it writes. `tests/openapi.test.ts` fails on a missing or outdated one, and every answer a test gets through `call()` is checked against it.

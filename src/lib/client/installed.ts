@@ -80,7 +80,7 @@ export async function shareFile(file: File): Promise<boolean> {
   try {
     await navigator.share({ files: [file] });
   } catch (error) {
-    const { name } = error as Error;
+    const name = error instanceof Error ? error.name : "";
     if (name === "NotAllowedError") return false;
     // They closed the sheet.
     if (name !== "AbortError") throw error;

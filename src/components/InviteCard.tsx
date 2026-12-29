@@ -2,16 +2,20 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 
 import { api } from "@/lib/client/api";
 import { showAppearance } from "@/lib/client/theme";
 import type { Invitation } from "@/lib/domain/invites";
 import type { OpenedWedding } from "@/lib/domain/weddings";
-import { locale, t, tServer } from "@/lib/i18n";
+import { locale, t } from "@/lib/i18n";
+import { leaveFor } from "@/lib/client/leave";
 
 import { CardDecor } from "./Look";
 import { QuickSwitches } from "./QuickSwitches";
+import { ErrorMessage } from "./ErrorMessage";
+import { useAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
 
 const WHAT_THEY_MAY: Record<Invitation["role"], string> = {
   admin: "As an admin you can change everything and manage members.",
@@ -27,56 +31,35 @@ export function InviteCard() {
   const { token } = useParams<{ token: string }>();
   const url = `/api/invite/${encodeURIComponent(token)}`;
   const next = `?next=${encodeURIComponent(`/invite/${token}`)}`;
-  const [invitation, setInvitation] = useState<Invitation | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { data: invitation, error: gone } = useLoaded<Invitation>(url);
+  const { busy, error: refused, run } = useAction();
+  const error = gone ?? refused;
 
-  const join = useCallback(async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      const { palette, look, lettering, material } = await api<OpenedWedding>(url, { method: "POST" });
-      showAppearance(palette, look, lettering, material);
-      // A full page load, so nothing of a wedding that was open stays on the screen.
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign("/dashboard");
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-      setBusy(false);
-    }
-  }, [url]);
+  const join = useCallback(
+    () =>
+      run(async () => {
+        const { palette, look, lettering, material } = await api<OpenedWedding>(url, { method: "POST" });
+        showAppearance(palette, look, lettering, material);
+        await leaveFor("/dashboard");
+      }),
+    [run, url],
+  );
 
   useEffect(() => {
-    let cancelled = false;
-    api<Invitation>(url)
-      .then((loaded) => {
-        if (cancelled) return;
-        setInvitation(loaded);
-        const joining = sessionStorage.getItem(JOINING) === token;
-        if (!loaded.username) return;
-        sessionStorage.removeItem(JOINING);
-        if (joining && !loaded.joined) void join();
-      })
-      .catch((failure) => !cancelled && setError(tServer((failure as Error).message)));
-    return () => {
-      cancelled = true;
-    };
-  }, [url, token, join]);
+    if (!invitation?.username) return;
+    const joining = sessionStorage.getItem(JOINING) === token;
+    sessionStorage.removeItem(JOINING);
+    if (joining && !invitation.joined) void join();
+  }, [invitation, token, join]);
 
   const remember = () => sessionStorage.setItem(JOINING, token);
 
-  async function switchAccount() {
-    setBusy(true);
-    try {
+  const switchAccount = () =>
+    run(async () => {
       await api("/api/auth/logout", { method: "POST" });
       remember();
-      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-      window.location.assign(`/login${next}`);
-    } catch (failure) {
-      setError(tServer((failure as Error).message));
-      setBusy(false);
-    }
-  }
+      await leaveFor(`/login${next}`);
+    });
 
   return (
     <section className="login-card" aria-labelledby="invite-title" aria-busy={busy}>
@@ -99,11 +82,7 @@ export function InviteCard() {
           {t("You were invited to help plan this wedding.")} {t(WHAT_THEY_MAY[invitation.role])}
         </p>
       )}
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
+      <ErrorMessage error={error} />
       {!invitation ? (
         error && (
           <Link className="button button-secondary login-submit" href="/dashboard">

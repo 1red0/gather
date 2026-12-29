@@ -8,10 +8,13 @@ import { readNext, useNext } from "@/lib/client/next-param";
 import { showAppearance } from "@/lib/client/theme";
 import type { Lettering, Look, Material, Palette } from "@/lib/domain/enums";
 import { destinationAfterSignIn, withNext } from "@/lib/domain/paths";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { leaveFor } from "@/lib/client/leave";
+import { failedWith } from "@/lib/client/error-text";
 
 import { GoogleResult, googleProblem } from "./GoogleSignIn";
 import { SignInCard } from "./SignInCard";
+import { useAction } from "./useAction";
 
 const EXPIRED = "Your Google sign-in has expired. Continue with Google once more.";
 
@@ -20,8 +23,7 @@ export function LoginForm({ google }: { google: boolean }) {
   /** What came of signing in with Google, or "link": they just did, and this password says whose account it opens. */
   const [googleResult, setGoogleResult] = useState<string | null>(null);
   const linking = googleResult === "link";
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -31,10 +33,8 @@ export function LoginForm({ google }: { google: boolean }) {
     const fields = new FormData(form);
     const username = String(fields.get("username") ?? "");
     const password = String(fields.get("password") ?? "");
-    setBusy(true);
-    setError(null);
     if (!linking) setGoogleResult(null);
-    try {
+    await run(async () => {
       const {
         palette,
         look,
@@ -53,20 +53,15 @@ export function LoginForm({ google }: { google: boolean }) {
         method: "POST",
         body: { username, password, ...(linking && { link_google: true }) },
         redirectOn401: false,
+      }).catch((refused: unknown) => {
+        // Nothing left to link: back to the usual form, which has the Google button.
+        if (failedWith(refused, EXPIRED)) setGoogleResult(null);
+        (form.elements.namedItem("password") as HTMLInputElement).value = "";
+        throw refused;
       });
       showAppearance(palette, look, lettering, material);
-      // Full navigation so every page starts with the new session.
-      window.location.assign(
-        temporary ? withNext("/new-password", readNext()) : destinationAfterSignIn(readNext(), weddings),
-      );
-    } catch (loginError) {
-      const { message } = loginError as Error;
-      setError(tServer(message));
-      // Nothing left to link: back to the usual form, which has the Google button.
-      if (message === EXPIRED) setGoogleResult(null);
-      (form.elements.namedItem("password") as HTMLInputElement).value = "";
-      setBusy(false);
-    }
+      await leaveFor(temporary ? withNext("/new-password", readNext()) : destinationAfterSignIn(readNext(), weddings));
+    });
   }
 
   return (

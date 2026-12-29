@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
-import { api } from "@/lib/client/api";
 import { currencyOf, formatIn } from "@/lib/client/item-money";
 import { formatDateTime, humanize } from "@/lib/client/format";
 import { translateSummary } from "@/lib/client/history-text";
 import { loadAppearance } from "@/lib/client/wedding-appearance";
-import { t, tn, tServer } from "@/lib/i18n";
+import { t, tn } from "@/lib/i18n";
+import { undoChange } from "@/lib/client/undo";
 
 import { BadgeIcon } from "./Icons";
 import { EmptyArt } from "./Look";
@@ -16,6 +16,8 @@ import { ConfirmDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
 import { Loading } from "./Loading";
 import { PageTitle } from "./PageTitle";
+import { useToastAction } from "./useAction";
+import { useLoaded } from "./useLoaded";
 
 interface Snapshot {
   table: string;
@@ -106,24 +108,15 @@ const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited"
 export function History() {
   const showToast = useToast();
   const canEdit = useCanEdit();
-  const [entries, setEntries] = useState<Entry[] | null>(null);
   const [limit, setLimit] = useState(PAGE);
+  const {
+    data: entries,
+    error,
+    reload,
+  } = useLoaded<Entry[]>(`/api/v1/history?offset=0&limit=${limit}`, t("Could not load the history."));
+  const { run } = useToastAction();
   const [busy, setBusy] = useState<number | null>(null);
   const [asking, setAsking] = useState<Entry | null>(null);
-  const [reloadCount, setReloadCount] = useState(0);
-  const reload = useCallback(() => setReloadCount((count) => count + 1), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    api<Entry[]>(`/api/v1/history?offset=0&limit=${limit}`)
-      .then((loaded) => !cancelled && setEntries(loaded))
-      .catch(
-        (error) => !cancelled && showToast(tServer((error as Error).message) || t("Could not load the history."), true),
-      );
-    return () => {
-      cancelled = true;
-    };
-  }, [limit, reloadCount, showToast]);
 
   /** An undo entry that took a change back: undoing it brings the change back again. */
   const isUndo = (entry: Entry) => entry.action === "undo" && !entry.summary.startsWith("Redid: ");
@@ -131,17 +124,14 @@ export function History() {
   async function undo(entry: Entry) {
     // No confirmation box: an undo is itself a change that can be undone here. Only erasing a guest asks first.
     setBusy(entry.id);
-    try {
-      await api(`/api/v1/history/${entry.id}/undo`, { method: "POST" });
+    await run(async () => {
+      await undoChange(entry.id);
       showToast(isUndo(entry) ? t("Change redone.") : t("Change reverted."));
       reload();
       // Undoing a change of the wedding's colours shows at once.
       if (entry.entity === "event_details") await loadAppearance().catch(() => {});
-    } catch (error) {
-      showToast(tServer((error as Error).message) || t("Could not revert this change."), true);
-    } finally {
-      setBusy(null);
-    }
+    }, t("Could not revert this change."));
+    setBusy(null);
   }
 
   const gone = goneFiles(entries ?? []);
@@ -161,7 +151,7 @@ export function History() {
       </div>
 
       {entries === null ? (
-        <Loading />
+        <Loading error={error} onRetry={reload} />
       ) : entries.length === 0 ? (
         <div className="empty-state list-frame">
           <EmptyArt />

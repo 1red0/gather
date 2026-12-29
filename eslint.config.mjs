@@ -15,6 +15,24 @@ const FUNCTIONAL = [
   { selector: "TSEnumDeclaration", message: "Use a list `as const` (src/lib/domain/enums.ts) instead of an enum." },
 ];
 
+/** How a screen loads and what it says when something fails (AGENTS.md, Screens). */
+const SCREENS = [
+  {
+    selector: "TSAsExpression[typeAnnotation.typeName.name='Error']",
+    message:
+      "Say why it failed with errorText(), or tell refusals apart with failedWith() (src/lib/client/error-text.ts).",
+  },
+  {
+    selector: "CallExpression[callee.name=/^use(Layout)?Effect$/] CallExpression[callee.name=/^(api|listAll|fetch)$/]",
+    message: "Load with useLoaded() (src/components/useLoaded.ts), not in an effect.",
+  },
+  {
+    selector:
+      "CallExpression[callee.object.object.name='window'][callee.object.property.name='location'][callee.property.name='assign']",
+    message: "Go to another page with leaveFor() (src/lib/client/leave.ts).",
+  },
+];
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -56,7 +74,9 @@ const eslintConfig = defineConfig([
   {
     // What runs in the browser asks the API; it never reaches into the server.
     files: ["src/components/**", "src/lib/client/**"],
+    ignores: ["src/lib/client/leave.ts"],
     rules: {
+      "no-restricted-syntax": ["error", ...FUNCTIONAL, ...SCREENS],
       "@typescript-eslint/no-restricted-imports": [
         "error",
         {

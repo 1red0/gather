@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useEffectEvent, useState } from "react";
+import { Suspense, useEffect, useEffectEvent } from "react";
 
 import { api } from "@/lib/client/api";
-import { t, tServer } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
+import { leaveFor } from "@/lib/client/leave";
 
 import googleG from "./google-g.svg";
-import { useToast } from "./Toast";
+import { useToastAction } from "./useAction";
 
 const GOOGLE_URL = "/api/auth/google";
 
@@ -42,19 +43,13 @@ export function GoogleButton() {
 
 /** For someone without a password: shows Google once more that it's them, and comes back to Settings. */
 export function ConfirmWithGoogleButton({ disabled = false }: { disabled?: boolean }) {
-  const showToast = useToast();
-  const [busy, setBusy] = useState(false);
+  const { busy, run } = useToastAction();
 
-  async function confirm() {
-    setBusy(true);
-    try {
+  const confirm = () =>
+    run(async () => {
       const { url } = await api<{ url: string }>("/api/auth/google/confirm", { method: "POST" });
-      window.location.assign(url);
-    } catch (error) {
-      showToast(tServer((error as Error).message), true);
-      setBusy(false);
-    }
-  }
+      await leaveFor(url);
+    });
 
   return (
     <button

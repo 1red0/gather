@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback } from "react";
 
 import { api } from "@/lib/client/api";
 import { todayIso } from "@/lib/client/format";
@@ -9,6 +9,7 @@ import { t } from "@/lib/i18n";
 
 import { rateNote, usePlanner } from "./PlannerContext";
 import { lockProps, useViewOnly } from "./ViewOnly";
+import { useLoaded } from "./useLoaded";
 
 /** The rate something is converted at, as edited: today's, a chosen day's or, for what is left to pay, the item's own. */
 export interface RateDraft {
@@ -30,18 +31,14 @@ export const ratePayload = ({ mode, day }: RateDraft, unset: "same" | "today") =
 
 /** The BNR rate of a day: undefined while it is looked up, null when it can't be had. */
 function useRateOf(day: string | null): ExchangeRate | null | undefined {
-  const [found, setFound] = useState<{ day: string; rate: ExchangeRate | null } | null>(null);
-  useEffect(() => {
-    if (!day) return;
-    let cancelled = false;
-    const show = (rate: ExchangeRate | null) => {
-      if (!cancelled) setFound({ day, rate });
-    };
-    api<ExchangeRate | null>(`/api/v1/exchange-rate?date=${day}`).then(show, () => show(null));
-    return () => {
-      cancelled = true;
-    };
-  }, [day]);
+  const load = useCallback(
+    async () => ({
+      day,
+      rate: await api<ExchangeRate | null>(`/api/v1/exchange-rate?date=${day}`).catch(() => null),
+    }),
+    [day],
+  );
+  const { data: found } = useLoaded(day ? load : null);
   return found?.day === day ? found.rate : undefined;
 }
 
