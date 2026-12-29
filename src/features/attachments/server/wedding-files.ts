@@ -3,7 +3,8 @@ import type { Kysely, Selectable } from "kysely";
 
 import type { DB } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
-import type { Database, EventsTable } from "@/server/db/types";
+import type { Database } from "@/server/db/types";
+import type { EventsTable } from "@/server/db/tables/weddings";
 import { getFileStore, hasFileStore, type FileStore } from "@/server/file-store";
 import { reportError } from "@/server/monitoring";
 

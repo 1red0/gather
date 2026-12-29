@@ -1,7 +1,7 @@
-import { runAs } from "@/server/audit";
+import { runAs } from "@/server/actor";
 import { RSVP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
 import { getDb } from "@/server/db";
-import { invitationResponseSchema } from "@/shared/domain/schemas";
+import { invitationResponseSchema } from "@/shared/domain/schemas/rsvp";
 import { HttpError, readJson, respond, type RouteParams } from "@/server/http";
 import { getInvitation, invitationEventId } from "@/features/guests/server/rsvp/invitation";
 import { respondToInvitation } from "@/features/guests/server/rsvp/respond";

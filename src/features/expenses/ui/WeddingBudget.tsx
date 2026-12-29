@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 
 import { api } from "@/shared/client/api";
 import { FALLBACK_RATE } from "@/shared/domain/currency";
-import type { WeddingBudget } from "@/shared/domain/schemas";
+import type { WeddingBudget } from "@/shared/domain/schemas/event";
 import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";

@@ -2,7 +2,7 @@ import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import type { DB } from "@/server/db";
 import { HttpError } from "@/server/http";
 import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp } from "@/shared/domain/enums";
-import type { GuestPartnerAssignment } from "@/shared/domain/schemas";
+import type { GuestPartnerAssignment } from "@/shared/domain/schemas/guests";
 
 import { insertPlusOne, linkGuests } from "./create-guest";
 import { ensureChildrenFit } from "./guest-children";

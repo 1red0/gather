@@ -1,13 +1,10 @@
-import { currentActor, currentEventId } from "@/server/audit";
+import { currentActor, currentEventId } from "@/server/actor";
 import { hashPassword } from "@/server/auth/password";
-import {
-  giveWedding,
-  insertAccount,
-  setPassword,
-  TEMP_PASSWORD_MS,
-  temporaryPassword,
-  usernameSchema,
-} from "@/server/auth/users";
+import { giveWedding } from "@/server/auth/memberships";
+import { insertAccount } from "@/server/auth/new-accounts";
+import { setPassword } from "@/server/auth/change-password";
+import { TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/temporary-password";
+import { usernameSchema } from "@/server/auth/identity-fields";
 import type { DB } from "@/server/db";
 import {
   EXISTING_ACCOUNT_MESSAGE,
@@ -29,7 +26,7 @@ import { checkMayReceive } from "./wedding-limit";
  *
  * Accounts themselves are the master account's to manage: only it adds someone
  * by username or replaces a password. Any other admin lets people in with an
- * invite link (services/invites.ts), and so never learns who else has an
+ * invite link (features/weddings/server/invites.ts), and so never learns who else has an
  * account. Removing someone takes them out of this wedding; their account stays.
  */
 
@@ -181,7 +178,7 @@ export async function resetMemberPassword(db: DB, id: number): Promise<MemberPas
   if (id === currentActor().userId) throw new HttpError(409, "Change your own password in Settings");
   const { username } = await findMember(db, id);
   const password = temporaryPassword();
-  await setPassword(db, username, password, Date.now() + TEMP_PASSWORD_MS);
+  await setPassword(db, username, password, { expiresAt: Date.now() + TEMP_PASSWORD_MS });
   return { member: toApi(await findMember(db, id)), password };
 }
 

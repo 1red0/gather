@@ -1,4 +1,5 @@
-import { collectionRoutes, tasksResource } from "@/features/records/server/simple-resource";
+import { collectionRoutes } from "@/features/records/server/resource-routes";
+import { tasksResource } from "@/features/records/server/resources";
 
 const routes = collectionRoutes(tasksResource);
 

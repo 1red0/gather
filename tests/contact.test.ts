@@ -1,7 +1,7 @@
 /** Who the privacy notice names: only the master account changes it, everyone sees it. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { setMaster } from "@/server/auth/users";
+import { setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
 import { readContact } from "@/features/privacy/server/contact";
 

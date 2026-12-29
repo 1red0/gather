@@ -1,8 +1,8 @@
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import { setEmail } from "@/server/auth/identities";
 import { emailChangeSchema } from "@/server/auth/schemas";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
-import { emailSchema } from "@/server/auth/users";
+import { emailSchema } from "@/server/auth/identity-fields";
 import { getDb } from "@/server/db";
 import { HttpError, readJson, respond } from "@/server/http";
 

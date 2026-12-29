@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { SIGN_UP_RULE } from "@/server/auth/throttle";
-import { createUser } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
 import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 
@@ -51,7 +51,7 @@ describe("one's own username", () => {
 
   it("goes to only one of two people who ask for it at once", async () => {
     const db = await getDb();
-    const { changeUsername } = await import("@/server/auth/users");
+    const { changeUsername } = await import("@/server/auth/identity-fields");
     const ids = [
       (await createUser(db, "dan", TEST_USER.password)).id,
       (await createUser(db, "ion", TEST_USER.password)).id,
@@ -65,7 +65,7 @@ describe("one's own username", () => {
   });
 
   it("is also for view-only members, but not for someone signed out", async () => {
-    await createUser(await getDb(), "nasi", TEST_USER.password, "viewer");
+    await createUser(await getDb(), "nasi", TEST_USER.password, { role: "viewer" });
     await signInAs("nasi");
     expect((await rename("nasii")).status).toBe(200);
     cookieJar.clear();
@@ -83,7 +83,7 @@ describe("one's own username", () => {
 it("the history of every wedding shows the new name, and only on that person's changes", async () => {
   const db = await getDb();
   await addTask("One");
-  await createUser(db, "dan", TEST_USER.password, "editor", TEST_EVENT_ID);
+  await createUser(db, "dan", TEST_USER.password, { role: "editor", eventId: TEST_EVENT_ID });
   await signInAs("dan");
   await addTask("Two");
   const other = await addWedding("Other", "ion");

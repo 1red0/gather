@@ -1,58 +1,18 @@
-import { sql, type Kysely } from "kysely";
-
-import { audited } from "@/server/audit";
-import type { Database, DB } from "@/server/db";
-import type { TableRow } from "@/server/db/types";
+import { audited } from "@/server/audit/record";
+import type { DB } from "@/server/db";
+import type { TableRow } from "@/server/db/tables/seating";
+import { HttpError } from "@/server/http";
 import {
   DEFAULT_TABLE_CAPACITY,
   MAX_TABLE_SEATS,
   SINGLE_TABLE_TYPES,
-  TABLE_TYPE_ORDER,
-  WEDDING_PARTY_TABLE_NUMBER,
   type TableType,
+  WEDDING_PARTY_TABLE_NUMBER,
 } from "@/shared/domain/enums";
-import { tableCreateSchema, type TableCreate, type TableUpdate } from "@/shared/domain/schemas";
-import { HttpError, notFound } from "@/server/http";
+import { type TableCreate, tableCreateSchema, type TableUpdate } from "@/shared/domain/schemas/tables";
 
-import { toGuest } from "@/features/guests/server/guest-model";
-
-export interface TableSummary {
-  id: number;
-  table_number: number;
-  name: string | null;
-  table_type: TableType;
-  capacity: number;
-  notes: string | null;
-  occupied: number;
-  available_seats: number;
-}
-
-type Executor = Kysely<Database>;
-
-export async function getTable(db: Executor, id: number): Promise<TableRow> {
-  const table = await db.selectFrom("tables").selectAll().where("id", "=", id).executeTakeFirst();
-  if (!table) throw notFound("Table");
-  return table;
-}
-
-export async function tableExists(db: Executor, id: number): Promise<boolean> {
-  return Boolean(await db.selectFrom("tables").select("id").where("id", "=", id).executeTakeFirst());
-}
-
-/** Orders tables as every list shows them: wedding party, parents, then the rest (TABLE_TYPE_ORDER). */
-export const tableTypeOrder = sql<number>`case table_type when 'wedding_party' then ${TABLE_TYPE_ORDER.wedding_party} when 'parents' then ${TABLE_TYPE_ORDER.parents} else ${TABLE_TYPE_ORDER.guests} end`;
-
-/** Seats the guests at a table take: each guest and the children they bring. */
-const seatsTaken = sql<number | string | null>`sum(1 + children_count)`;
-
-export async function countSeated(db: Executor, tableId: number): Promise<number> {
-  const row = await db
-    .selectFrom("guests")
-    .select(seatsTaken.as("count"))
-    .where("table_id", "=", tableId)
-    .executeTakeFirstOrThrow();
-  return Number(row.count);
-}
+import { countSeated, type Executor, getTable, summarizeTables, tableLabel, type TableSummary } from "./table-summary";
+import { seatWeddingParty, weddingPartyGuests } from "./wedding-party";
 
 async function ensureSingleTableType(db: Executor, type: TableType, excludeId?: number): Promise<void> {
   if (!SINGLE_TABLE_TYPES.includes(type)) return;
@@ -63,66 +23,6 @@ async function ensureSingleTableType(db: Executor, type: TableType, excludeId?: 
     throw new HttpError(409, `Only one ${label} table is allowed`);
   }
 }
-
-export async function summarizeTables(db: Executor, tables: TableRow[]): Promise<TableSummary[]> {
-  if (tables.length === 0) return [];
-  const rows = await db
-    .selectFrom("guests")
-    .select(["table_id", seatsTaken.as("count")])
-    .where(
-      "table_id",
-      "in",
-      tables.map((table) => table.id),
-    )
-    .groupBy("table_id")
-    .execute();
-  const occupancy = new Map(rows.map((row) => [row.table_id, Number(row.count)]));
-  return tables.map((table) => {
-    const occupied = occupancy.get(table.id) ?? 0;
-    return { ...table, occupied, available_seats: Math.max(0, table.capacity - occupied) };
-  });
-}
-
-export async function listTables(db: DB, offset: number, limit: number): Promise<TableSummary[]> {
-  const tables = await db
-    .selectFrom("tables")
-    .selectAll()
-    .orderBy(tableTypeOrder)
-    .orderBy("table_number")
-    .orderBy("id")
-    .offset(offset)
-    .limit(limit)
-    .execute();
-  return summarizeTables(db, tables);
-}
-
-/** Tables with at least one free seat. */
-export async function listAvailableTables(db: DB, offset: number, limit: number): Promise<TableSummary[]> {
-  const tables = await db
-    .selectFrom("tables")
-    .selectAll("tables")
-    .where((eb) =>
-      eb(
-        "tables.capacity",
-        ">",
-        eb
-          .selectFrom("guests")
-          .select(sql<number>`coalesce(sum(1 + guests.children_count), 0)`.as("count"))
-          .whereRef("guests.table_id", "=", "tables.id"),
-      ),
-    )
-    .orderBy(tableTypeOrder)
-    .orderBy("tables.table_number")
-    .orderBy("tables.id")
-    .offset(offset)
-    .limit(limit)
-    .execute();
-  return summarizeTables(db, tables);
-}
-
-/** "table 3 (Roses)": how history summaries name a table. */
-export const tableLabel = (table: { table_number: number; name: string | null }) =>
-  `table ${table.table_number}${table.name ? ` (${table.name})` : ""}`;
 
 /**
  * The number a table gets: always 1 for the wedding party table; otherwise
@@ -156,33 +56,6 @@ async function pickTableNumber(
   }
   if (taken.has(number)) throw new HttpError(409, `Table ${number} already exists`);
   return number;
-}
-
-/** The couple and godparents: they always sit at the wedding party table. */
-const WEDDING_PARTY_GUESTS = ["bride", "groom", "godparent"] as const;
-
-/** The couple and godparents not yet seated at `tableId`, with the seats they need there. */
-async function weddingPartyGuests(db: Executor, tableId: number | null) {
-  let query = db
-    .selectFrom("guests")
-    .select(["id", "table_id", "children_count"])
-    .where("guest_type", "in", WEDDING_PARTY_GUESTS);
-  if (tableId !== null) query = query.where((eb) => eb.or([eb("table_id", "is", null), eb("table_id", "!=", tableId)]));
-  const guests = await query.execute();
-  return {
-    refs: guests.map((guest) => ({ table: "guests" as const, id: guest.id })),
-    seats: guests.reduce((sum, guest) => sum + 1 + guest.children_count, 0),
-  };
-}
-
-/** Seats the couple and godparents at the wedding party table, refusing when they don't fit. */
-async function seatWeddingParty(db: Executor, table: TableRow, guestIds: number[], seats: number): Promise<void> {
-  if (guestIds.length === 0) return;
-  const needed = seats + (await countSeated(db, table.id));
-  if (needed > table.capacity) {
-    throw new HttpError(409, `The wedding party table needs at least ${needed} seats for the couple and godparents`);
-  }
-  await db.updateTable("guests").set({ table_id: table.id }).where("id", "in", guestIds).execute();
 }
 
 /** Adds a table, inside the caller's transaction. */
@@ -296,17 +169,4 @@ export async function deleteTable(db: DB, id: number): Promise<{ ok: true }> {
     });
   });
   return { ok: true };
-}
-
-export async function listTableGuests(db: DB, tableId: number, offset: number, limit: number) {
-  await getTable(db, tableId);
-  const rows = await db
-    .selectFrom("guests")
-    .selectAll()
-    .where("table_id", "=", tableId)
-    .orderBy("id")
-    .offset(offset)
-    .limit(limit)
-    .execute();
-  return rows.map(toGuest);
 }

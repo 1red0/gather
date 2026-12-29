@@ -1,8 +1,9 @@
-import { currentEventId, snapshot } from "@/server/audit";
+import { currentEventId } from "@/server/actor";
+import { snapshot } from "@/server/audit/snapshots";
 import type { DB } from "@/server/db";
 import { forgetGoneGuests } from "@/server/db/forget-guests";
 import { HttpError, notFound } from "@/server/http";
-import type { InvitationResponse } from "@/shared/domain/schemas";
+import type { InvitationResponse } from "@/shared/domain/schemas/rsvp";
 
 import { changedChildMenus, ensureChildrenFit } from "../guest-children";
 import { guestRefs, recordGuestChange } from "../guest-history";

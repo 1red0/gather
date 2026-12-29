@@ -1,4 +1,5 @@
-import { currentEventId, snapshot } from "@/server/audit";
+import { currentEventId } from "@/server/actor";
+import { snapshot } from "@/server/audit/snapshots";
 import type { DB } from "@/server/db";
 import { forgetGoneGuests } from "@/server/db/forget-guests";
 

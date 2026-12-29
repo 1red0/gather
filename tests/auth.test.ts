@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { SESSION_COOKIE } from "@/server/auth/cookie";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
-import { MAX_FAILED_LOGINS, createUser, setPassword } from "@/server/auth/users";
+import { MAX_FAILED_LOGINS } from "@/server/auth/check-password";
+import { createUser } from "@/server/auth/new-accounts";
+import { setPassword } from "@/server/auth/change-password";
 import { getDb } from "@/server/db";
 import { config as proxyConfig, proxy } from "@/proxy";
 
@@ -181,7 +183,7 @@ describe("changing your own password", () => {
   it("works for a view-only account, and only for its own password", async () => {
     const r = await routes();
     await createUser(await getDb(), "anna", "the password of anna");
-    await createUser(await getDb(), "nasii", "godparents password", "viewer");
+    await createUser(await getDb(), "nasii", "godparents password", { role: "viewer" });
     await call(r.login, "POST", { body: { username: "nasii", password: "godparents password" } });
     expect((await change("godparents password", NEW_PASSWORD)).status).toBe(200);
     expect((await call(r.me, "GET")).body).toMatchObject({ username: "nasii", role: "viewer" });

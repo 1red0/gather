@@ -14,8 +14,8 @@ import path from "node:path";
 
 import BetterSqlite3 from "better-sqlite3";
 
-import { runAs } from "@/server/audit";
-import { firstEventId } from "@/server/auth/users";
+import { runAs } from "@/server/actor";
+import { firstEventId } from "@/server/auth/memberships";
 import { createDb, migrateToLatest } from "@/server/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 

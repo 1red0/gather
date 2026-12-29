@@ -1,6 +1,6 @@
-import { emailSchema } from "@/server/auth/users";
+import { emailSchema } from "@/server/auth/identity-fields";
 import { getDb } from "@/server/db";
-import { accountUpdateSchema } from "@/shared/domain/schemas";
+import { accountUpdateSchema } from "@/shared/domain/schemas/accounts";
 import { parseId, readJson, respond, type RouteParams } from "@/server/http";
 import { changeAccountEmail, changeWeddingLimit, deleteAccount, setBlocked } from "@/features/accounts/server/accounts";
 

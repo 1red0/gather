@@ -1,6 +1,6 @@
 import type { Kysely } from "kysely";
 
-import { currentActor, currentEventId } from "@/server/audit";
+import { currentActor, currentEventId } from "@/server/actor";
 import { acrossEvents } from "@/server/db/event-scope";
 import type { Database } from "@/server/db/types";
 import { DEFAULT_WEDDING_LIMIT_MB, MB, type StorageOverview, type WeddingStorage } from "@/shared/domain/storage";

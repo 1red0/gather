@@ -1,6 +1,6 @@
 import { getDb } from "@/server/db";
 import { parsePagination, respond } from "@/server/http";
-import { listAvailableTables } from "@/features/seating/server/tables";
+import { listAvailableTables } from "@/features/seating/server/table-summary";
 
 /**
  * List tables with a free seat

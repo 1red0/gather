@@ -7,8 +7,8 @@ const config: KnipConfig = {
     "scripts/*.ts",
     "e2e/*.{ts,mts}",
     // The API's definition finds its schemas by their exported names (openapi-gen.config.mts).
-    "src/server/openapi/*.ts",
-    "src/shared/domain/schemas.ts",
+    "src/server/openapi/**/*.ts",
+    "src/shared/domain/schemas/*.ts",
     "src/server/auth/schemas.ts",
   ],
   project: ["src/**/*.{ts,tsx}", "scripts/**/*.ts", "tests/**/*.ts", "e2e/**/*.ts"],

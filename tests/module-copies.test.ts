@@ -20,9 +20,9 @@ it("the API knows who is signed in, and refuses a viewer, when a page opened the
   expect((await call(guests, "POST", { body: guest })).status).toBe(200);
   expect((await call(guests, "GET")).status).toBe(200);
 
-  const { createUser } = await import("@/server/auth/users");
+  const { createUser } = await import("@/server/auth/new-accounts");
   const { getDb } = await import("@/server/db");
-  await createUser(await getDb(), "nasii", "godparents password", "viewer");
+  await createUser(await getDb(), "nasii", "godparents password", { role: "viewer" });
   await signInAs("nasii", "godparents password");
   expect((await call(guests, "POST", { body: guest })).status).toBe(403);
 });

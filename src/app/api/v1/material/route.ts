@@ -1,7 +1,7 @@
 import { getDb } from "@/server/db";
-import { materialSchema } from "@/shared/domain/schemas";
+import { materialSchema } from "@/shared/domain/schemas/appearance";
 import { readJson, respond } from "@/server/http";
-import { getMaterial, saveMaterial } from "@/features/event/server/event";
+import { getMaterial, saveMaterial } from "@/features/event/server/appearance";
 
 /**
  * Get what pages and cards look made of

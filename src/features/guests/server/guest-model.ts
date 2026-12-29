@@ -1,4 +1,4 @@
-import type { GuestRow } from "@/server/db/types";
+import type { GuestRow } from "@/server/db/tables/guests";
 import {
   CEREMONY_ANSWER_COLUMN,
   CEREMONY_COLUMN,

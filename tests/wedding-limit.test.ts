@@ -1,7 +1,8 @@
 /** How many weddings an account may own, and who changes that. */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createUser, setMaster } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
+import { setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
 import { setCurrentLang, tServer } from "@/shared/i18n";
 
@@ -84,7 +85,7 @@ describe("an account", () => {
   it("isn't handed a wedding at its limit, unless the master account does it", async () => {
     const routes = await r();
     const db = await getDb();
-    await createUser(db, "ana", TEST_USER.password, "editor");
+    await createUser(db, "ana", TEST_USER.password, { role: "editor" });
     await own("ana", 3);
     const ana = await idOf("ana");
     expect((await call(routes.owner, "POST", at(ana))).status).toBe(409);

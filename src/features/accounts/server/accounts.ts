@@ -1,7 +1,9 @@
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import { hashPassword } from "@/server/auth/password";
 import { setEmail } from "@/server/auth/identities";
-import { setPassword, TEMP_PASSWORD_MS, temporaryPassword, usernameSchema } from "@/server/auth/users";
+import { setPassword } from "@/server/auth/change-password";
+import { TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/temporary-password";
+import { usernameSchema } from "@/server/auth/identity-fields";
 import type { DB } from "@/server/db";
 import type { Account, AccountPassword } from "@/shared/domain/accounts";
 import type { UserRole } from "@/shared/domain/enums";
@@ -12,7 +14,7 @@ import { OWNER_STAYS } from "@/features/weddings/server/members";
 /*
  * Every account there is, whichever weddings it is in, for the master account
  * alone, which also lets them into any wedding from here. Receipts and handing a
- * wedding over stay with its Members page (services/members.ts).
+ * wedding over stay with its Members page (features/weddings/server/members.ts).
  */
 
 function requireMaster(): void {
@@ -118,7 +120,7 @@ export async function resetAccountPassword(db: DB, id: number): Promise<AccountP
   if (id === currentActor().userId) throw new HttpError(409, "Change your own password in Settings");
   const { username } = await findAccount(db, id);
   const password = temporaryPassword();
-  await setPassword(db, username, password, Date.now() + TEMP_PASSWORD_MS);
+  await setPassword(db, username, password, { expiresAt: Date.now() + TEMP_PASSWORD_MS });
   return { account: await findAccount(db, id), password };
 }
 

@@ -11,7 +11,7 @@ import { shownPalette } from "@/shared/appearance/theme";
 import { loadPalette, pickPalette } from "@/shared/appearance/wedding-appearance";
 import { createDb, migrateToLatest } from "@/server/db";
 import { paletteColors } from "@/shared/appearance/palette";
-import { getPalette, savePalette } from "@/features/event/server/event";
+import { getPalette, savePalette } from "@/features/event/server/appearance";
 
 import { call, cookieJar, signIn, TEST_USER, type Routes } from "./helpers";
 

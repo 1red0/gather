@@ -1,11 +1,13 @@
 import type { Kysely, Selectable } from "kysely";
 
-import { currentActor, type RowRef } from "@/server/audit";
-import type { Database, PaymentsTable } from "@/server/db/types";
+import { currentActor } from "@/server/actor";
+import { type RowRef } from "@/server/audit/snapshots";
+import type { Database } from "@/server/db/types";
+import type { PaymentsTable } from "@/server/db/tables/expenses";
 import { todayInRomania } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import type { PaidTable } from "@/shared/domain/enums";
-import type { PaymentInput } from "@/shared/domain/schemas";
+import type { PaymentInput } from "@/shared/domain/schemas/payments";
 import { HttpError } from "@/shared/errors";
 
 import { detachFiles } from "@/features/attachments/server/attachment-rows";
@@ -184,8 +186,7 @@ export async function ratesForPayments(db: Executor, payments: PaymentInput[]): 
  */
 export async function replacePayments(
   db: Executor,
-  table: PaidTable,
-  itemId: number,
+  { table, id: itemId }: { table: PaidTable; id: number },
   payments: PaymentInput[],
   rates: Map<string, number>,
 ): Promise<RowRef[]> {

@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { storageTotalSchema } from "@/shared/domain/schemas";
+import { storageTotalSchema } from "@/shared/domain/schemas/accounts";
 import { readJson, respond } from "@/server/http";
 import { getStorageOverview, setStorageTotal } from "@/features/attachments/server/storage";
 
