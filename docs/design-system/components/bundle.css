@@ -282,7 +282,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .cost-label .nav-icon, .metric-card .nav-icon { width: 16px; height: 16px; flex-basis: 16px; color: var(--icon-leaf); }
 .cost-label strong { color: var(--ink); font-size: 14px; font-variant-numeric: tabular-nums; }
 .cost-track { height: 7px; overflow: hidden; border-radius: 10px; background: var(--soft-strong); }
-.cost-track > span { width: var(--bar-width); height: 100%; display: block; border-radius: inherit; background: var(--leaf); }
+/* However little it is, it can be seen: a dot at least. Of nothing (0%), nothing. */
+.cost-track > span { width: var(--bar-width); min-width: min(7px, calc(var(--bar-width) * 1000000)); height: 100%; display: block; border-radius: inherit; background: var(--leaf); }
 /* Storage: how full it is, on the Weddings page (all of it) and in Settings (a wedding's). */
 .cost-track.is-full > span { background: var(--coral); }
 .storage-figures { display: flex; flex-wrap: wrap; gap: 12px 32px; margin: 14px 0 0; }

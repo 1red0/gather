@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798541702-0dfd` |
+| Artifact version | `1798545883-15c5` |
 | Synced on | 2026-12-29 |
-| Direction | repo → artifact (the calendar has a date field that goes straight to a day) |
-| App code it describes | branch `feature/calendar-date-picker`, from `main@12f0dfc` |
+| Direction | repo → artifact (a cost or storage bar shows a dot at least) |
+| App code it describes | branch `bugfix/receipt-storage-usage`, from `main@c048cb9` |
 
 Update this table every time you sync, in either direction.
 
