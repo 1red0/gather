@@ -32,7 +32,7 @@ describe("the app's look on the server", () => {
       await call("look", "PUT", { body: { look } });
       const { summary } = (await call("history", "GET", { query: "offset=0&limit=1" })).body[0];
       expect(summary).toBe(`Changed the app's look to ${look}`);
-      expect(translateSummary(summary)).toMatch(/^Decorul aplicației a fost schimbat în „[A-Z][^-]+”$/);
+      expect(translateSummary(summary)).toMatch(/^Stilul aplicației a fost schimbat în „[A-Z][^-]+”$/);
     }
   });
 });
@@ -48,7 +48,7 @@ describe("the lettering on the server", () => {
     const saved = await call("lettering", "PUT", { body: { lettering: "script" } });
     expect(saved.body).toEqual({ lettering: "script", change_id: expect.any(Number) });
     const { summary } = (await call("history", "GET", { query: "offset=0&limit=1" })).body[0];
-    expect(translateSummary(summary)).toBe("Scrisul aplicației a fost schimbat în „Titluri caligrafice”");
+    expect(translateSummary(summary)).toBe("Literele aplicației au fost schimbate în „Titluri caligrafice”");
 
     cookieJar.clear();
     expect((await call("login", "POST", { body: TEST_USER })).body).toMatchObject({
@@ -71,7 +71,7 @@ describe("the app's material on the server", () => {
     const saved = await call("material", "PUT", { body: { material: "watercolour" } });
     expect(saved.body).toEqual({ material: "watercolour", change_id: expect.any(Number) });
     const { summary } = (await call("history", "GET", { query: "offset=0&limit=1" })).body[0];
-    expect(translateSummary(summary)).toBe("Materialul aplicației a fost schimbat în „Acuarelă”");
+    expect(translateSummary(summary)).toBe("Textura aplicației a fost schimbată în „Acuarelă”");
 
     cookieJar.clear();
     expect((await call("login", "POST", { body: TEST_USER })).body).toMatchObject({

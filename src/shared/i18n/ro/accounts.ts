@@ -45,10 +45,10 @@ export const accounts = {
   "The master account can't be deleted, because the app always needs one. Another account has to become the master one first.":
     "Contul principal nu poate fi șters, pentru că aplicația are mereu nevoie de unul. Mai întâi trebuie ca alt cont să devină cel principal.",
   "You can no longer sign in, and you leave the weddings of others. What you changed there stays. This can't be undone.":
-    "Nu te mai poți conecta și ieși din nunțile altora. Ce ai modificat acolo rămâne. Acțiunea nu poate fi anulată.",
+    "Nu te mai poți conecta și ieși din nunțile altora. Ce ai modificat acolo rămâne. Nu se poate reveni.",
   "Your weddings to delete too": "Nunțile tale care se șterg și ele",
   "A ticked wedding is deleted for everyone, with its guests, receipts and history, and its RSVP links stop working.":
-    "O nuntă bifată se șterge pentru toți, cu invitații, chitanțele și istoricul ei, iar linkurile ei RSVP nu mai merg.",
+    "O nuntă bifată se șterge pentru toți, cu invitații, chitanțele și istoricul ei, iar linkurile ei de răspuns nu mai funcționează.",
   "One that isn't ticked stays with its other admins.": "Una nebifată rămâne celorlalți administratori ai ei.",
   "One you can't untick has no other admin. To keep it, first make another of its members an admin.":
     "Cea pe care nu o poți debifa nu are alt administrator. Ca să rămână, fă mai întâi administrator pe altcineva dintre membrii ei.",
@@ -81,8 +81,8 @@ export const accounts = {
   "Google account": "Contul Google",
   "Gather keeps your username, your Google account's email and number, and what you add to your weddings. Whoever runs the app can open them.":
     "Gather păstrează numele de utilizator, adresa de email și numărul contului tău Google și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
-  "Go back to the sign-in page to start again.": "Întoarce-te la pagina de autentificare ca să o iei de la capăt.",
-  "Back to sign in": "Înapoi la autentificare",
+  "Go back to the sign-in page to start again.": "Întoarce-te la pagina de conectare ca să o iei de la capăt.",
+  "Back to sign in": "Înapoi la conectare",
   "Your Google sign-in has expired. Continue with Google once more.":
     "Conectarea cu Google a expirat. Continuă cu Google încă o dată.",
   Password: "Parolă",
@@ -105,7 +105,7 @@ export const accounts = {
   "Weddings of {name}": "Nunțile lui {name}",
   "Weddings of their own, at most": "Cel mult atâtea nunți proprii",
   "Leave it empty for the usual limit, now {n}. Weddings shared with them don't count. With a lower limit they keep the ones they have.":
-    "Lasă gol pentru limita obișnuită, acum {n}. Nunțile partajate cu el nu se numără. Cu o limită mai mică, le păstrează pe cele pe care le are.",
+    "Lasă gol pentru limita obișnuită, acum {n}. Nunțile la care doar participă nu se numără. Cu o limită mai mică, le păstrează pe cele pe care le are.",
   "Limit of weddings changed.": "Limita de nunți a fost schimbată.",
   "The master account has no limit of weddings": "Contul principal nu are limită de nunți",
   "Access to weddings": "Acces la nunți",
@@ -117,7 +117,7 @@ export const accounts = {
   "Receipts are allowed on the wedding's Members page.": "Accesul la chitanțe se dă din pagina Membri a nunții.",
   "New account": "Cont nou",
   "Search accounts": "Caută în conturi",
-  "Username, email or wedding": "Utilizator, email sau nuntă",
+  "Username, email or wedding": "Nume de utilizator, email sau nuntă",
   "{n} account": "{n} cont",
   "{n} accounts": "{n} {de}conturi",
   "No account matches the search.": "Niciun cont nu se potrivește căutării.",
@@ -128,14 +128,14 @@ export const accounts = {
   "Delete the account": "Șterge contul",
   "Delete the account {name}?": "Ștergi contul {name}?",
   "They can no longer sign in and leave every wedding they are in. The weddings stay, also those they own, with what they changed. This can't be undone.":
-    "Nu se mai poate conecta și iese din toate nunțile în care este. Nunțile rămân, și cele ale căror proprietar este, cu tot ce a modificat. Acțiunea nu poate fi anulată.",
+    "Nu se mai poate conecta și iese din toate nunțile în care este. Nunțile rămân, și cele ale căror proprietar este, cu tot ce a modificat. Nu se poate reveni.",
   "The account {name} was deleted.": "Contul {name} a fost șters.",
   Blocked: "Blocat",
   "Block the account": "Blochează contul",
   "Unblock the account": "Deblochează contul",
   "Block the account {name}?": "Blochezi contul {name}?",
   "They are signed out everywhere and can't sign in, with Google either, until you unblock them. Invitation links they made and nobody used stop working. Their weddings stay as they are, and the other members can still open them.":
-    "Este deconectat de peste tot și nu se mai poate conecta, nici cu Google, până îl deblochezi. Linkurile de invitație făcute de el și nefolosite încă nu mai merg. Nunțile lui rămân cum sunt, iar ceilalți membri le pot deschide în continuare.",
+    "Iese din cont pe toate dispozitivele și nu se mai poate conecta, nici cu Google, până îl deblochezi. Linkurile de invitație făcute din acest cont și nefolosite încă nu mai funcționează. Nunțile lui rămân cum sunt, iar ceilalți membri le pot deschide în continuare.",
   "The account {name} was blocked.": "Contul {name} a fost blocat.",
   "The account {name} is no longer blocked.": "Contul {name} nu mai este blocat.",
   "The master account can't be blocked": "Contul principal nu poate fi blocat",

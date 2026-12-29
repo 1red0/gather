@@ -46,7 +46,7 @@ export const records = {
   "Choose {label}": "Alege: {label}",
   "Could not load existing tables.": "Mesele nu au putut fi încărcate.",
   "Unlink {a} and {b}? Both stay on the guest list as separate guests.":
-    "Separi pe {a} de {b}? Amândoi rămân pe listă ca invitați separați.",
+    "Îi separi pe {a} și {b}? Amândoi rămân pe listă ca invitați separați.",
   "Guest pairing removed.": "Invitații au fost separați.",
   "Could not unlink these guests.": "Invitații nu au putut fi separați.",
   "No table assigned": "Fără masă",
@@ -87,11 +87,11 @@ export const records = {
   "With or without children": "Cu sau fără copii",
   "Bringing children": "Vin cu copii",
   "A couple gives one gift: it is recorded on {name}, who brings them. Unlink them to record a separate gift.":
-    "Un cuplu dă un singur dar: se trece la {name}, care îl aduce. Despărțiți-i pentru a trece un dar separat.",
+    "Un cuplu dă un singur dar: se trece la {name}, care îl aduce. Separă-i ca să treci câte un dar pentru fiecare.",
   "The gift of the couple ({name} included).": "Darul cuplului (inclusiv {name}).",
-  "{name}'s gift will be added to this one when you save.": "Darul lui {name} se adaugă la acesta când salvați.",
+  "{name}'s gift will be added to this one when you save.": "Darul lui {name} se adaugă la acesta când salvezi.",
   "Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.":
-    "Nu apar pe lista de invitați, dar fiecare ocupă un loc la masa acestui invitat. Apar pe linkul lor de confirmare, unde le pot schimba.",
+    "Nu apar pe lista de invitați, dar fiecare ocupă un loc la masa acestui invitat. Apar pe linkul lor de răspuns, unde le pot schimba.",
   Expense: "Cheltuială",
   "Left with their RSVP answer. Only they can change it, on their link.":
     "Lăsat odată cu răspunsul la invitație. Doar invitatul îl poate schimba, din linkul său.",

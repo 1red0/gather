@@ -7,5 +7,5 @@ export const demo = {
   "The demo has no links to send. In a wedding of your own, each guest gets one.":
     "Demo-ul nu are linkuri de trimis. La nunta ta, fiecare invitat primește unul.",
   "This works in a wedding of your own. Make an account to try it.":
-    "Asta merge la nunta ta. Creează un cont ca să încerci.",
+    "Asta funcționează la nunta ta. Creează un cont ca să încerci.",
 };

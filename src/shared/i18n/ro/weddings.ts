@@ -17,7 +17,7 @@ export const weddings = {
   "Add member": "Adaugă membru",
   "They get a temporary password that you send them. They choose their own when they sign in.":
     "Primește o parolă temporară, pe care i-o trimiți tu. Își alege parola lui când se conectează.",
-  "Temporary password, works until {date}": "Parolă temporară, merge până la {date}",
+  "Temporary password, works until {date}": "Parolă temporară, valabilă până la {date}",
   "Temporary password expired": "Parola temporară a expirat",
   "Remove {name}?": "Îl scoți pe {name} din nuntă?",
   "They no longer see this wedding. Their account and what they changed in the plan stay. To come back, they need a new invitation.":
@@ -35,10 +35,10 @@ export const weddings = {
   "Copy message": "Copiază mesajul",
   "Send message": "Trimite mesajul",
   "Your account for our wedding plan: {url}": "Contul tău pentru planul nunții: {url}",
-  "Username: {username}": "Utilizator: {username}",
+  "Username: {username}": "Nume de utilizator: {username}",
   "Temporary password: {password}": "Parolă temporară: {password}",
   "You choose your own password when you sign in. This one works for 30 days.":
-    "Îți alegi parola ta când te conectezi. Aceasta merge 30 de zile.",
+    "Îți alegi parola ta când te conectezi. Aceasta este valabilă 30 de zile.",
   "Hand over the wedding": "Predă nunta",
   "Hand the wedding over to {name}?": "Îi predai nunta lui {name}?",
   "It becomes theirs with everything in it: only they can delete it or hand it over again. You stay an admin, and you can leave it from the Weddings page.":
@@ -47,25 +47,25 @@ export const weddings = {
   "The wedding is now {name}'s.": "Nunta îi aparține acum lui {name}.",
   "Invite by link": "Invită cu link",
   "Whoever opens the link first signs in or makes an account, and joins the wedding. It works once, for 7 days.":
-    "Persoana care deschide linkul se conectează sau își face cont și intră în nuntă. Linkul merge o singură dată, timp de 7 zile.",
+    "Persoana care deschide linkul se conectează sau își face cont și intră în nuntă. Linkul funcționează o singură dată, timp de 7 zile.",
   "Make the link": "Creează linkul",
   "Send the link only to the person you invite. It can't be shown again.":
     "Trimite linkul doar persoanei pe care o inviți. Nu mai poate fi afișat.",
   "Invite link": "Link de invitație",
   "Invitation to our wedding plan": "Invitație la planul nunții noastre",
   "Invitations not used yet": "Invitații nefolosite încă",
-  "Works until {when}": "Merge până la {when}",
+  "Works until {when}": "Valabilă până la {when}",
   "Cancel the invitation": "Anulează invitația",
   "Cancel the invitation?": "Anulezi invitația?",
   "The link stops working at once. You can make a new one at any time.":
-    "Linkul nu mai merge din acest moment. Poți crea oricând altul.",
+    "Linkul nu mai funcționează din acest moment. Poți crea oricând altul.",
   "The invitation was cancelled.": "Invitația a fost anulată.",
   "This invitation was already used or cancelled": "Invitația a fost deja folosită sau anulată",
   "Only the master account can do this. Invite people with a link":
     "Doar contul principal poate face asta. Invită oamenii cu un link",
   "YOU ARE INVITED": "AI PRIMIT O INVITAȚIE",
   "Opening the invitation...": "Se deschide invitația...",
-  "This link doesn't work": "Linkul nu merge",
+  "This link doesn't work": "Linkul nu funcționează",
   "You were invited to help plan this wedding.": "Cineva te invită să ajuți la planificarea acestei nunți.",
   "As an admin you can change everything and manage members.":
     "Ca administrator poți schimba tot și poți gestiona membrii.",
@@ -80,7 +80,7 @@ export const weddings = {
   "Joining...": "Se deschide nunta...",
   "Use another account": "Folosește alt cont",
   "I already have an account": "Am deja cont",
-  "The link works once, until {date}.": "Linkul merge o singură dată, până la {date}.",
+  "The link works once, until {date}.": "Linkul funcționează o singură dată, până la {date}.",
   "Your account has reached its limit of weddings ({n}). To make another, delete one or hand it over to one of its members.":
     "Contul tău a ajuns la limita de nunți ({n}). Ca să creezi alta, șterge una sau predă-o unuia dintre membrii ei.",
   "Need more weddings? Write to": "Ai nevoie de mai multe nunți? Scrie la",
@@ -125,11 +125,11 @@ export const weddings = {
   "You no longer see this wedding. To come back, one of its admins has to add you again. What you changed in the plan stays.":
     "Nu mai vezi această nuntă. Ca să revii, trebuie să te adauge din nou un administrator al ei. Ce ai schimbat în plan rămâne.",
   "Its guests, tables, budget, receipts and history are deleted for everyone, and RSVP links stop working. This can't be undone.":
-    "Invitații, mesele, bugetul, chitanțele și istoricul ei se șterg pentru toată lumea, iar linkurile RSVP nu mai merg. Nu se poate anula.",
+    "Invitații, mesele, bugetul, chitanțele și istoricul ei se șterg pentru toată lumea, iar linkurile de răspuns nu mai funcționează. Nu se poate reveni.",
   "Delete for good": "Șterge definitiv",
   "Give the wedding a name.": "Dă-i nunții un nume.",
   "For example the couple's names. Guests don't see it.": "De exemplu numele mirilor. Invitații nu îl văd.",
-  "You can set or change it later, on the event page.": "O poți pune sau schimba mai târziu, pe pagina evenimentului.",
+  "You can set or change it later, on the event page.": "O poți pune sau schimba mai târziu, pe pagina Evenimentul.",
   "To confirm, type its name: {name}": "Pentru confirmare, scrie numele ei: {name}",
   "Only an admin can rename the wedding": "Doar un administrator poate redenumi nunta",
   "This wedding is yours: hand it over to another member before you leave it":
@@ -145,9 +145,9 @@ export const weddings = {
   "The wedding's files could not be deleted from the storage. Try again.":
     "Fișierele nunții nu au putut fi șterse. Încearcă din nou.",
   "They are already a member of this wedding": "Este deja membru al acestei nunți",
-  "There is no account with this username": "Nu există un cont cu acest utilizator",
+  "There is no account with this username": "Nu există un cont cu acest nume de utilizator",
   "Member not found": "Contul nu a fost găsit",
   "You can't change your own access": "Nu îți poți schimba propriul acces",
   "A view-only account can only see receipts": "Un cont doar cu vizualizare poate doar să vadă chitanțele",
-  "Authentication required": "Trebuie să te autentifici",
+  "Authentication required": "Trebuie să te conectezi",
 };

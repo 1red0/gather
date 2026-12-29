@@ -1,6 +1,6 @@
 /** The Guests page and its PDFs. */
 export const guests = {
-  "{role}: RSVP is always yes": "{role}: răspunsul este mereu da",
+  "{role}: RSVP is always yes": "{role}: răspunsul este mereu „da”",
   "RSVP for {name}": "Răspunsul lui {name}",
   "RSVP link for {name} copied. Send it by message or email.":
     "Linkul de răspuns pentru {name} a fost copiat. Trimite-l prin mesaj sau email.",
@@ -18,20 +18,21 @@ export const guests = {
     "Odată cu invitatul se șterge și {name}. Tot ce ține de amândoi se șterge, și din istoric. Nu se poate reveni.",
   "Guest already has a plus-one": "Invitatul are deja un însoțitor",
   "Guest is already another guest's plus-one": "Invitatul este deja însoțitorul altcuiva",
-  "Pair the bride and groom before assigning a couple role": "Leagă întâi mireasa de mire",
+  "Pair the bride and groom before assigning a couple role": "Adaugă întâi mireasa și mirele împreună",
   "Selected guest is already paired": "Invitatul ales are deja pereche",
   "The bride and groom must remain paired": "Mirii trebuie să rămână împreună",
   "The bride and groom must remain paired with each other": "Mirii trebuie să rămână împreună",
-  "The bride and groom roles cannot be changed after pairing": "Rolurile mirilor nu pot fi schimbate după legare",
+  "The bride and groom roles cannot be changed after pairing":
+    "Rolurile mirilor nu pot fi schimbate după ce au fost adăugați împreună",
   "A guest cannot be their own plus-one": "Un invitat nu poate fi propriul însoțitor",
   "Bride and groom guests must have no side": "Mirii nu aparțin niciunei părți",
-  "Bride, groom, and godparent RSVP is always yes": "Mirii și nașii au mereu răspunsul da",
+  "Bride, groom, and godparent RSVP is always yes": "Mirii și nașii au mereu răspunsul „da”",
   "Bride, groom, and godparents must use the Wedding Party table": "Mirii și nașii stau la masa mirilor",
-  "Guest fields cannot be null": "Câmpurile invitatului nu pot fi goale",
+  "Guest fields cannot be null": "Detaliile obligatorii ale invitatului nu pot lipsi",
   "No side is reserved for bride and groom guests": "„Fără parte” este doar pentru miri",
   "Selected table does not exist": "Masa aleasă nu există",
   "The bride and groom must be created as a pair": "Mirii se adaugă împreună",
-  "The bride, groom and godparents don't need an RSVP link": "Mirii și nașii nu au nevoie de link de confirmare",
+  "The bride, groom and godparents don't need an RSVP link": "Mirii și nașii nu au nevoie de link de răspuns",
   "Your answer can no longer be changed here. If something has changed, please let the couple know.":
     "Răspunsul nu mai poate fi schimbat aici. Dacă s-a schimbat ceva, vă rugăm să le spuneți mirilor.",
   "Some of the selected guests do not exist": "Unii dintre invitații aleși nu există",
