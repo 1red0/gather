@@ -3,7 +3,7 @@ import { answerChangeDeadline } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 
-import type { PaymentReport } from "@/features/expenses/model/expenses";
+import type { PaymentReport } from "@/features/expenses/model/payment-report";
 import { recordInRon } from "@/features/expenses/model/item-money";
 import type { ResourceKey } from "@/features/records/model/resource-config";
 
@@ -84,7 +84,7 @@ export interface Money {
 
 function paymentItems(data: PlannerData, report: PaymentReport, { currency, rate, format }: Money): CalendarItem[] {
   return report.lines.flatMap((line) => {
-    const resource = line.resource as ResourceKey;
+    const { resource } = line;
     const record = { resource, id: line.id };
     const key = `${resource}-${line.id}`;
     const items: CalendarItem[] = [];

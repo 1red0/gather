@@ -3,7 +3,7 @@
 import { useCallback, useMemo } from "react";
 
 import { useAttachments } from "@/features/attachments/hooks/useAttachments";
-import { pageData, paymentLinesFor } from "@/features/expenses/model/expenses";
+import { pageData, paymentLinesFor } from "@/features/expenses/model/payment-report";
 import { recordInRon, usesEur } from "@/features/expenses/model/item-money";
 import { compareVenues } from "@/features/expenses/model/venue-choice";
 import type { ApiRecord } from "@/shared/client/api";

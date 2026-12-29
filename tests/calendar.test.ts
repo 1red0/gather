@@ -12,7 +12,8 @@ import {
   type CalendarItem,
   type WeddingDates,
 } from "@/features/calendar/model/calendar";
-import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { buildExpenseReport } from "@/features/expenses/model/expense-report";
+import { buildPaymentReport } from "@/features/expenses/model/payment-report";
 import { dataInRon } from "@/features/expenses/model/item-money";
 import { setCurrentLang } from "@/shared/i18n";
 import type { Currency } from "@/shared/domain/currency";

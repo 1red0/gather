@@ -11,7 +11,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { ShownGuest } from "@/shared/domain/records";
 import { buildChildrenPdf } from "@/features/guests/pdf/children-pdf";
 import { buildChildrenReport, parentNames } from "@/features/guests/model/children-report";
-import { buildExpenseReport, buildGiftSummary } from "@/features/expenses/model/expenses";
+import { buildExpenseReport } from "@/features/expenses/model/expense-report";
+import { buildGiftSummary } from "@/features/expenses/model/gift-summary";
 import { countPeople, describePeople } from "@/features/seating/model/seating";
 import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 

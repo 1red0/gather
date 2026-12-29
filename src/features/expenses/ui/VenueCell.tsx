@@ -1,7 +1,7 @@
 /** A venue's columns in the list of venues: what it is, what it costs, how to reach it. */
 import type { ReactNode } from "react";
 
-import { drinksDifference, drinksPrice } from "../model/expenses";
+import { drinksDifference, drinksPrice } from "../model/restaurant-prices";
 import { choiceLabel } from "@/features/records/model/choices";
 import type { VenueChoice } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";

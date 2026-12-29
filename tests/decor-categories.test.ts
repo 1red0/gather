@@ -10,7 +10,8 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { buildExpenseReport } from "@/features/expenses/model/expense-report";
+import { buildPaymentReport } from "@/features/expenses/model/payment-report";
 import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
 import { call, signIn, type Routes } from "./helpers";
