@@ -25,16 +25,27 @@ const ALL = { offset: 0, limit: 100_000 };
  */
 export async function getOverview(db: DB) {
   const payments = loadPayments(db);
-  const [guests, tables, venues, attires, decorations, entertainments, photoVideos, otherExpenses, tasks] = await Promise.all([
-    listGuests(db, ALL),
-    listTables(db, ALL.offset, ALL.limit),
-    listResource(db, venuesResource, ALL.offset, ALL.limit, payments),
-    listResource(db, attiresResource, ALL.offset, ALL.limit, payments),
-    listResource(db, decorationsResource, ALL.offset, ALL.limit, payments),
-    listResource(db, entertainmentsResource, ALL.offset, ALL.limit, payments),
-    listResource(db, photoVideosResource, ALL.offset, ALL.limit, payments),
-    listResource(db, otherExpensesResource, ALL.offset, ALL.limit, payments),
-    listResource(db, tasksResource, ALL.offset, ALL.limit),
-  ]);
-  return { guests, tables, venues, attires, decorations, entertainments, "photo-videos": photoVideos, "other-expenses": otherExpenses, tasks };
+  const [guests, tables, venues, attires, decorations, entertainments, photoVideos, otherExpenses, tasks] =
+    await Promise.all([
+      listGuests(db, ALL),
+      listTables(db, ALL.offset, ALL.limit),
+      listResource(db, venuesResource, ALL.offset, ALL.limit, payments),
+      listResource(db, attiresResource, ALL.offset, ALL.limit, payments),
+      listResource(db, decorationsResource, ALL.offset, ALL.limit, payments),
+      listResource(db, entertainmentsResource, ALL.offset, ALL.limit, payments),
+      listResource(db, photoVideosResource, ALL.offset, ALL.limit, payments),
+      listResource(db, otherExpensesResource, ALL.offset, ALL.limit, payments),
+      listResource(db, tasksResource, ALL.offset, ALL.limit),
+    ]);
+  return {
+    guests,
+    tables,
+    venues,
+    attires,
+    decorations,
+    entertainments,
+    "photo-videos": photoVideos,
+    "other-expenses": otherExpenses,
+    tasks,
+  };
 }

@@ -2,7 +2,18 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-import { onThemeChoice, showLettering, showLook, showMaterial, showPalette, shownLettering, shownLook, shownMaterial, shownPalette, tellFrame } from "@/lib/client/theme";
+import {
+  onThemeChoice,
+  showLettering,
+  showLook,
+  showMaterial,
+  showPalette,
+  shownLettering,
+  shownLook,
+  shownMaterial,
+  shownPalette,
+  tellFrame,
+} from "@/lib/client/theme";
 import { DEFAULT_LOOK } from "@/lib/domain/enums";
 import { translator, type Lang } from "@/lib/i18n";
 
@@ -17,7 +28,8 @@ const WIDE = { width: 1280, height: 860 };
 const PHONE = { width: 780, height: 1040 };
 
 /** Whether the pictures, taken with the usual look, letters and material, show what is picked. */
-const picturesShowIt = () => shownLook() === DEFAULT_LOOK && shownLettering() === "simple" && shownMaterial() === "smooth";
+const picturesShowIt = () =>
+  shownLook() === DEFAULT_LOOK && shownLettering() === "simple" && shownMaterial() === "smooth";
 
 /**
  * The demo's own screen in place of its picture, shrunk to the same size, so that it can show
@@ -27,7 +39,8 @@ function LiveScreen({ page, lang }: { page: Shown; lang: Lang }) {
   const frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     const element = frame.current!;
-    const fit = () => element.style.setProperty("--fit", String(element.parentElement!.clientWidth / element.offsetWidth));
+    const fit = () =>
+      element.style.setProperty("--fit", String(element.parentElement!.clientWidth / element.offsetWidth));
     const resized = new ResizeObserver(fit);
     resized.observe(element.parentElement!);
     // The frame's own width changes too, between the phone's screen and the wide one.
@@ -39,7 +52,19 @@ function LiveScreen({ page, lang }: { page: Shown; lang: Lang }) {
     };
   }, []);
   // Only looked at: the link around the picture is what opens the demo.
-  return <iframe ref={frame} className="home-live" src={`/demo/${page}`} lang={lang} title="" loading="lazy" tabIndex={-1} aria-hidden="true" inert />;
+  return (
+    <iframe
+      ref={frame}
+      className="home-live"
+      src={`/demo/${page}`}
+      lang={lang}
+      title=""
+      loading="lazy"
+      tabIndex={-1}
+      aria-hidden="true"
+      inert
+    />
+  );
 }
 
 /** A screen of the app as the visitor has set it: its picture, and the real screen over it once they pick what no picture has. */
@@ -50,7 +75,9 @@ export function Screen({ page, lang, alt }: { page: Shown; lang: Lang; alt: stri
   if (!pictured && !live) setLive(true);
   return (
     <>
-      <a href={`/demo/${page}`} tabIndex={-1} aria-hidden="true"><Picture page={page} lang={lang} alt={alt} /></a>
+      <a href={`/demo/${page}`} tabIndex={-1} aria-hidden="true">
+        <Picture page={page} lang={lang} alt={alt} />
+      </a>
       {live && <LiveScreen page={page} lang={lang} />}
     </>
   );
@@ -96,7 +123,9 @@ export function HomeAppearance({ lang }: { lang: Lang }) {
         <h3 id="home-material">{t("The app's material")}</h3>
         <MaterialPicker labelledBy="home-material" onPick={showMaterial} />
       </div>
-      <p>{t("Pick what you like: this page and the pictures below change at once, and the demo opens the same way.")}</p>
+      <p>
+        {t("Pick what you like: this page and the pictures below change at once, and the demo opens the same way.")}
+      </p>
     </div>
   );
 }

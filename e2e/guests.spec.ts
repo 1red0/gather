@@ -4,7 +4,10 @@ import { addGuest, expectDownload, expectNoHorizontalScroll, openDialog, ro, uni
 import { MOCK_COUPLE } from "./mock-data";
 
 const tooMany = (total: number) =>
-  ro("That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first.", { 1: total, 2: 10 });
+  ro(
+    "That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first.",
+    { 1: total, 2: 10 },
+  );
 
 test("the couple adds a guest and sets their answer", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Andreea");
@@ -15,7 +18,10 @@ test("the couple adds a guest and sets their answer", async ({ page, request }, 
   await dialog.getByLabel(ro("Full name")).fill(name);
   await dialog.getByLabel(ro("Guest type")).selectOption({ label: ro("Friend") });
   await dialog.getByLabel(ro("Side")).selectOption({ label: ro("Groom's side") });
-  await dialog.getByRole("radiogroup", { name: ro("Menu") }).getByLabel(ro("Standard")).check();
+  await dialog
+    .getByRole("radiogroup", { name: ro("Menu") })
+    .getByLabel(ro("Standard"))
+    .check();
   await expectNoHorizontalScroll(page);
   await dialog.getByRole("button", { name: ro("Save details") }).click();
   await expect(dialog).toBeHidden();
@@ -28,7 +34,10 @@ test("the couple adds a guest and sets their answer", async ({ page, request }, 
   // Saved on the server, not only on screen.
   await expect
     .poll(async () => {
-      const guests = (await (await request.get("/api/v1/guests?limit=1000")).json()) as Array<{ name: string; rsvp_status: string }>;
+      const guests = (await (await request.get("/api/v1/guests?limit=1000")).json()) as Array<{
+        name: string;
+        rsvp_status: string;
+      }>;
       return guests.find((guest) => guest.name === name)?.rsvp_status;
     })
     .toBe("yes");
@@ -98,16 +107,35 @@ test("the guest list shows the mock guests", async ({ page }) => {
 test("the guest list shows 25 at a time, the wedding party first", async ({ page }) => {
   // Its own list, so the other tests' guests don't change what is on each page.
   const guest = (id: number, name: string, guest_type = "friend", partner_id: number | null = null) => ({
-    id, name, guest_type, partner_id, guest_side: "bride", menu_type: "standard", rsvp_status: "pending", children_count: 0, children_menus: [],
+    id,
+    name,
+    guest_type,
+    partner_id,
+    guest_side: "bride",
+    menu_type: "standard",
+    rsvp_status: "pending",
+    children_count: 0,
+    children_menus: [],
   });
-  const others = Array.from({ length: 26 }, (_, index) => guest(index + 1, `Invitat ${String(index + 1).padStart(2, "0")}`, "friend", index === 0 ? 2 : null));
-  const party = [guest(40, "Nașul Test", "godparent"), guest(41, "Mirele Test", "groom", 42), guest(42, "Mireasa Test", "bride")];
+  const others = Array.from({ length: 26 }, (_, index) =>
+    guest(index + 1, `Invitat ${String(index + 1).padStart(2, "0")}`, "friend", index === 0 ? 2 : null),
+  );
+  const party = [
+    guest(40, "Nașul Test", "godparent"),
+    guest(41, "Mirele Test", "groom", 42),
+    guest(42, "Mireasa Test", "bride"),
+  ];
   await page.route("**/api/v1/guests?*", (route) => route.fulfill({ json: [...others, ...party] }));
   await page.goto("/guests");
 
   const names = page.locator(".guest-name");
   await expect(names).toHaveCount(25);
-  expect((await names.allTextContents()).slice(0, 4)).toEqual(["Mireasa Test", "Mirele Test", "Nașul Test", "Invitat 01"]);
+  expect((await names.allTextContents()).slice(0, 4)).toEqual([
+    "Mireasa Test",
+    "Mirele Test",
+    "Nașul Test",
+    "Invitat 01",
+  ]);
   // Both of a pair say who they come with.
   await expect(page.getByText(ro("Comes with {name}", { name: "Invitat 02" }))).toBeVisible();
   await expect(page.getByText(ro("Comes with {name}", { name: "Invitat 01" }))).toBeVisible();
@@ -146,12 +174,19 @@ test("the couple adds a guest with a plus-one through the form", async ({ page, 
   await dialog.getByLabel(ro("Full name")).first().fill(name);
   await dialog.getByLabel(ro("Guest type")).selectOption("family");
   await dialog.getByLabel(ro("Side")).selectOption("bride");
-  await dialog.getByRole("radiogroup", { name: ro("Menu") }).first().getByLabel(ro("Standard")).check();
+  await dialog
+    .getByRole("radiogroup", { name: ro("Menu") })
+    .first()
+    .getByLabel(ro("Standard"))
+    .check();
   await dialog.getByLabel(ro("Comes to the church")).check();
   await dialog.getByLabel(ro("Bringing a plus-one")).check();
   const plusOne = dialog.locator(".partner-details");
   await plusOne.getByLabel(ro("Full name")).fill(partner);
-  await plusOne.getByRole("radiogroup", { name: ro("Menu") }).getByLabel(ro("Vegetarian")).check();
+  await plusOne
+    .getByRole("radiogroup", { name: ro("Menu") })
+    .getByLabel(ro("Vegetarian"))
+    .check();
   await dialog.getByRole("button", { name: ro("Save details") }).click();
   await expect(dialog).toBeHidden();
 
@@ -159,10 +194,17 @@ test("the couple adds a guest with a plus-one through the form", async ({ page, 
   const guest = guests.find((g) => g.name === name)!;
   expect(guest).toMatchObject({ guest_type: "family", attends_church: true, plus_one: true });
   // The plus-one follows the guest to the church.
-  expect(guests.find((g) => g.id === guest.partner_id)).toMatchObject({ name: partner, menu_type: "vegetarian", attends_church: true });
+  expect(guests.find((g) => g.id === guest.partner_id)).toMatchObject({
+    name: partner,
+    menu_type: "vegetarian",
+    attends_church: true,
+  });
 });
 
-for (const { type, other } of [{ type: "bride", other: "Groom" }, { type: "groom", other: "Bride" }]) {
+for (const { type, other } of [
+  { type: "bride", other: "Groom" },
+  { type: "groom", other: "Bride" },
+]) {
   test(`adding a ${type} asks for the ${other.toLowerCase()} too`, async ({ page }) => {
     // The mock wedding has its couple already, so the server's answer is made up here.
     const sent: unknown[] = [];
@@ -180,7 +222,11 @@ for (const { type, other } of [{ type: "bride", other: "Groom" }, { type: "groom
     await gift.fill("100");
     await dialog.getByLabel(ro("Guest type")).selectOption(type);
     await expect(gift).toHaveCount(0);
-    await dialog.getByRole("radiogroup", { name: ro("Menu") }).first().getByLabel(ro("Standard")).check();
+    await dialog
+      .getByRole("radiogroup", { name: ro("Menu") })
+      .first()
+      .getByLabel(ro("Standard"))
+      .check();
 
     const partner = dialog.locator(".partner-details");
     await expect(partner.getByRole("heading", { name: ro(other), exact: true })).toBeVisible();
@@ -192,10 +238,21 @@ for (const { type, other } of [{ type: "bride", other: "Groom" }, { type: "groom
     expect(sent).toEqual([]);
 
     await name.fill("A Doua Test");
-    await partner.getByRole("radiogroup", { name: ro("Menu") }).getByLabel(ro("Vegetarian")).check();
+    await partner
+      .getByRole("radiogroup", { name: ro("Menu") })
+      .getByLabel(ro("Vegetarian"))
+      .check();
     await dialog.getByRole("button", { name: ro("Save details") }).click();
     await expect(dialog).toBeHidden();
-    expect(sent).toMatchObject([{ name: "Prima Test", guest_type: type, guest_side: "none", plus_one: true, partner: { name: "A Doua Test", menu_type: "vegetarian" } }]);
+    expect(sent).toMatchObject([
+      {
+        name: "Prima Test",
+        guest_type: type,
+        guest_side: "none",
+        plus_one: true,
+        partner: { name: "A Doua Test", menu_type: "vegetarian" },
+      },
+    ]);
     expect(sent[0]).not.toHaveProperty("gift_amount");
   });
 }
@@ -203,9 +260,19 @@ for (const { type, other } of [{ type: "bride", other: "Groom" }, { type: "groom
 test("the bride's details have no gift, a guest's do", async ({ page }) => {
   await page.goto("/guests");
   const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
-  for (const { name, gifts } of [{ name: MOCK_COUPLE.bride, gifts: 0 }, { name: "Mihai Exemplu", gifts: 1 }]) {
+  for (const { name, gifts } of [
+    { name: MOCK_COUPLE.bride, gifts: 0 },
+    { name: "Mihai Exemplu", gifts: 1 },
+  ]) {
     await page.getByRole("searchbox").fill(name);
-    await openDialog(page.getByRole("row").filter({ hasText: name }).first().getByRole("button", { name: ro("Edit") }), dialog);
+    await openDialog(
+      page
+        .getByRole("row")
+        .filter({ hasText: name })
+        .first()
+        .getByRole("button", { name: ro("Edit") }),
+      dialog,
+    );
     await expect(dialog.getByLabel(ro("Phone")).first()).toBeVisible();
     await expect(dialog.getByLabel(ro("Gift received (RON)"))).toHaveCount(gifts);
     await dialog.getByRole("button", { name: ro("Cancel") }).click();
@@ -219,7 +286,13 @@ test("a guest on the list can't be made a bride or groom alone", async ({ page, 
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
   const dialog = page.getByRole("dialog");
-  await openDialog(page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: ro("Edit") }), dialog);
+  await openDialog(
+    page
+      .getByRole("row")
+      .filter({ hasText: name })
+      .getByRole("button", { name: ro("Edit") }),
+    dialog,
+  );
   const type = dialog.getByLabel(ro("Guest type"));
   await expect(type.locator("option:enabled")).toHaveText([ro("Family"), ro("Friend"), ro("Godparent")]);
 });
@@ -236,12 +309,20 @@ test("the couple renames a guest and then deletes them", async ({ page, request 
   await dialog.getByLabel(ro("Full name")).first().fill(renamed);
   await dialog.getByRole("button", { name: ro("Save changes") }).click();
   await expect(dialog).toBeHidden();
-  await expect.poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { name: string }).name).toBe(renamed);
+  await expect
+    .poll(async () => ((await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { name: string }).name)
+    .toBe(renamed);
 
-  await page.getByRole("row").filter({ hasText: renamed }).getByRole("button", { name: ro("Delete") }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: renamed })
+    .getByRole("button", { name: ro("Delete") })
+    .click();
   // It can't be undone, so it asks first.
   const question = page.getByRole("dialog", { name: ro("Delete {name}?", { name: renamed }) });
-  await expect(question).toContainText(ro("Everything about them is erased, from the history too. This can't be undone."));
+  await expect(question).toContainText(
+    ro("Everything about them is erased, from the history too. This can't be undone."),
+  );
   await expectNoHorizontalScroll(page);
   await question.getByRole("button", { name: ro("Delete permanently") }).click();
   await expect(page.getByRole("status")).toContainText(ro("Guest deleted."));
@@ -255,9 +336,15 @@ test("the couple gets a guest's private RSVP link", async ({ page, request }, te
   await addGuest(request, name);
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
-  await page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) }).click();
+  await page
+    .getByRole("row")
+    .filter({ hasText: name })
+    .getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })
+    .click();
   // Copied straight away where the browser allows it, otherwise shown with its own Copy button.
-  const copied = page.getByRole("status").filter({ hasText: ro("RSVP link for {name} copied. Send it by message or email.", { name }) });
+  const copied = page
+    .getByRole("status")
+    .filter({ hasText: ro("RSVP link for {name} copied. Send it by message or email.", { name }) });
   const dialog = page.getByRole("dialog", { name: ro("RSVP link for {name}:", { name }) });
   await expect(copied.or(dialog)).toBeVisible();
   if (await dialog.isVisible()) {
@@ -268,7 +355,10 @@ test("the couple gets a guest's private RSVP link", async ({ page, request }, te
   }
 });
 
-test("a first RSVP link shows up even when the browser never finishes the copy", async ({ page, request }, testInfo) => {
+test("a first RSVP link shows up even when the browser never finishes the copy", async ({
+  page,
+  request,
+}, testInfo) => {
   // Some browsers leave a copy started on the tap pending while the link is
   // still being made: the list must refresh and the link must still be shown.
   await page.addInitScript(() => {
@@ -287,10 +377,15 @@ test("a first RSVP link shows up even when the browser never finishes the copy",
   const dialog = page.getByRole("dialog", { name: ro("RSVP link for {name}:", { name }) });
   await expect(dialog.getByRole("textbox", { name: ro("RSVP link") })).toHaveValue(/\/rsvp\/[\w-]{20,}$/);
   await dialog.getByRole("button", { name: ro("Close dialog") }).click();
-  await expect(row.getByRole("button", { name: `${ro("RSVP link")}: ${ro("Link created, no online reply")}` })).toBeVisible();
+  await expect(
+    row.getByRole("button", { name: `${ro("RSVP link")}: ${ro("Link created, no online reply")}` }),
+  ).toBeVisible();
 });
 
-test("a guest's RSVP link is copied on the first tap where the Clipboard API never answers", async ({ page, request }, testInfo) => {
+test("a guest's RSVP link is copied on the first tap where the Clipboard API never answers", async ({
+  page,
+  request,
+}, testInfo) => {
   // Chrome on iPhone holds Clipboard API calls until the app approves them.
   await page.addInitScript(() => {
     const never = () => new Promise(() => {});
@@ -307,8 +402,16 @@ test("a guest's RSVP link is copied on the first tap where the Clipboard API nev
   await page.getByRole("searchbox").fill(name);
   // Nothing to wait for: the link is already in the list.
   await page.route("**/rsvp-link", (route) => route.abort());
-  await page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) }).click();
-  await expect(page.getByRole("status").filter({ hasText: ro("RSVP link for {name} copied. Send it by message or email.", { name }) })).toBeVisible();
+  await page
+    .getByRole("row")
+    .filter({ hasText: name })
+    .getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })
+    .click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: ro("RSVP link for {name} copied. Send it by message or email.", { name }) }),
+  ).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-copied", new RegExp(`/rsvp/${token}$`));
 });
 
@@ -333,7 +436,10 @@ test("the couple and godparents get no RSVP link", async ({ page }) => {
   await expect(rows.first().getByRole("button", { name: ro("Edit") })).toBeVisible();
 });
 
-test("two guests with 10 children each are linked only once they bring 10 together", async ({ page, request }, testInfo) => {
+test("two guests with 10 children each are linked only once they bring 10 together", async ({
+  page,
+  request,
+}, testInfo) => {
   const name = uniqueName(testInfo, "Ana");
   const other = uniqueName(testInfo, "Radu");
   await addGuest(request, name, { children_count: 10 });
@@ -341,7 +447,13 @@ test("two guests with 10 children each are linked only once they bring 10 togeth
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
   const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
-  await openDialog(page.getByRole("row").filter({ hasText: name }).getByRole("button", { name: ro("Edit") }), dialog);
+  await openDialog(
+    page
+      .getByRole("row")
+      .filter({ hasText: name })
+      .getByRole("button", { name: ro("Edit") }),
+    dialog,
+  );
 
   // Picking the plus-one already says why the two can't be linked, and so does saving.
   await dialog.getByRole("combobox", { name: ro("Plus-one") }).fill(other);

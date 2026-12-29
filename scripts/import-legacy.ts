@@ -40,7 +40,15 @@ import {
 
 type Row = Record<string, unknown>;
 
-const TABLES_IN_INSERT_ORDER = ["tables", "venues", "attires", "decorations", "entertainments", "photo_videos", "guests"] as const;
+const TABLES_IN_INSERT_ORDER = [
+  "tables",
+  "venues",
+  "attires",
+  "decorations",
+  "entertainments",
+  "photo_videos",
+  "guests",
+] as const;
 
 function usage(message?: string): never {
   if (message) console.error(message);
@@ -51,7 +59,13 @@ function usage(message?: string): never {
 class Converter {
   readonly problems: string[] = [];
 
-  enumValue<T extends string>(table: string, row: Row, column: string, allowed: readonly T[], aliases: Record<string, T> = {}): T {
+  enumValue<T extends string>(
+    table: string,
+    row: Row,
+    column: string,
+    allowed: readonly T[],
+    aliases: Record<string, T> = {},
+  ): T {
     const raw = String(row[column] ?? "");
     const value = raw.toLowerCase();
     if (aliases[value]) return aliases[value];
@@ -73,9 +87,14 @@ function convert(source: BetterSqlite3.Database) {
   const tables = read("tables").map((row) => {
     const capacity = Number(row.capacity);
     // Older versions had 8 and 10 seat guest tables; now one type of 2 to 15 seats.
-    const table_type = c.enumValue("tables", row, "table_type", TABLE_TYPES, { guests_8: "guests", guests_10: "guests" });
+    const table_type = c.enumValue("tables", row, "table_type", TABLE_TYPES, {
+      guests_8: "guests",
+      guests_10: "guests",
+    });
     if (!Number.isInteger(capacity) || capacity < MIN_TABLE_SEATS || capacity > MAX_TABLE_SEATS) {
-      c.problems.push(`tables #${row.id}: a table has ${MIN_TABLE_SEATS} to ${MAX_TABLE_SEATS} seats, found ${capacity}`);
+      c.problems.push(
+        `tables #${row.id}: a table has ${MIN_TABLE_SEATS} to ${MAX_TABLE_SEATS} seats, found ${capacity}`,
+      );
     }
     return { id: Number(row.id), table_number: 0, name: text(row.name), table_type, capacity };
   });
@@ -171,7 +190,10 @@ function convert(source: BetterSqlite3.Database) {
 async function countRows(db: DB): Promise<number> {
   let total = 0;
   for (const table of TABLES_IN_INSERT_ORDER) {
-    const row = await db.selectFrom(table).select((eb) => eb.fn.countAll().as("count")).executeTakeFirstOrThrow();
+    const row = await db
+      .selectFrom(table)
+      .select((eb) => eb.fn.countAll().as("count"))
+      .executeTakeFirstOrThrow();
     total += Number(row.count);
   }
   return total;
@@ -222,7 +244,8 @@ async function main() {
           // Insert in chunks to stay under parameter limits.
           for (let index = 0; index < rows.length; index += 200) {
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            await trx.insertInto(table).values(rows.slice(index, index + 200) as any).execute();
+            const chunk = rows.slice(index, index + 200) as any;
+            await trx.insertInto(table).values(chunk).execute();
           }
           console.log(`  ${table.padEnd(15)} ${rows.length}`);
         }
@@ -235,7 +258,9 @@ async function main() {
         if (config.dialect === "postgres") {
           // IDs were inserted explicitly; move each identity sequence past them.
           for (const table of TABLES_IN_INSERT_ORDER) {
-            await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(trx);
+            await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(
+              trx,
+            );
           }
         }
       });

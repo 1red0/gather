@@ -39,4 +39,11 @@ export const leavingUser = (project: string, attempt: number) => ({
 });
 
 /** All of them, made before the tests start. */
-export const E2E_SETTINGS_USERS = ["desktop-chrome", "iphone-safari"].flatMap((project) => [0, 1].flatMap((attempt) => [passwordUser(project, attempt), emailUser(project, attempt), renamedUser(project, attempt), leavingUser(project, attempt)]));
+export const E2E_SETTINGS_USERS = ["desktop-chrome", "iphone-safari"].flatMap((project) =>
+  [0, 1].flatMap((attempt) => [
+    passwordUser(project, attempt),
+    emailUser(project, attempt),
+    renamedUser(project, attempt),
+    leavingUser(project, attempt),
+  ]),
+);

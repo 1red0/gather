@@ -13,17 +13,21 @@ interface InstallPromptEvent extends Event {
 const iosNavigator = () => navigator as Navigator & { standalone?: boolean };
 
 /** Opened from its own icon, without the browser's bars. */
-export const isInstalledApp = (): boolean => window.matchMedia("(display-mode: standalone)").matches || iosNavigator().standalone === true;
+export const isInstalledApp = (): boolean =>
+  window.matchMedia("(display-mode: standalone)").matches || iosNavigator().standalone === true;
 
 /** An iPhone or iPad; an iPad says it is a Mac, but no Mac has a touch screen. */
-const isIos = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
+const isIos = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
 /**
  * On the Home Screen of an iPhone or iPad. A download or a file opened there
  * takes the whole screen with no way back to the app (WebKit bugs 236943 and
  * 290847), so files go through the share sheet: see handOver().
  */
-export const inIphoneApp = (): boolean => typeof window !== "undefined" && isIos() && iosNavigator().standalone === true;
+export const inIphoneApp = (): boolean =>
+  typeof window !== "undefined" && isIos() && iosNavigator().standalone === true;
 
 // ---- Installing -------------------------------------------------------------
 
@@ -54,7 +58,8 @@ function onOffer(listener: () => void) {
 export type WayToInstall = "button" | "iphone" | "menu";
 
 /** How this browser installs the app; null in the installed app. */
-export const wayToInstall = (): WayToInstall | null => (isInstalledApp() ? null : offer ? "button" : isIos() ? "iphone" : "menu");
+export const wayToInstall = (): WayToInstall | null =>
+  isInstalledApp() ? null : offer ? "button" : isIos() ? "iphone" : "menu";
 
 /** The same for a screen; null too until the page's script runs. */
 export const useWayToInstall = (): WayToInstall | null => useSyncExternalStore(onOffer, wayToInstall, () => null);

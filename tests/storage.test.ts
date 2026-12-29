@@ -28,8 +28,20 @@ async function ok(routes: Routes, method: keyof Routes, options?: Parameters<typ
 async function keep(eventId: number, mb: number, removed_at: number | null = null) {
   await acrossEvents(await getDb())
     .insertInto("attachments")
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .values({ event_id: eventId, item_table: "venues", item_id: 1, payment_id: null, file_name: "a.pdf", content_type: "application/pdf", size: mb * MB, storage_key: `weddings/${eventId}-1/${crypto.randomUUID()}.pdf`, uploaded_by: null, created_at: 1, removed_at } as any)
+    .values({
+      event_id: eventId,
+      item_table: "venues",
+      item_id: 1,
+      payment_id: null,
+      file_name: "a.pdf",
+      content_type: "application/pdf",
+      size: mb * MB,
+      storage_key: `weddings/${eventId}-1/${crypto.randomUUID()}.pdf`,
+      uploaded_by: null,
+      created_at: 1,
+      removed_at,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any)
     .execute();
 }
 
@@ -37,10 +49,13 @@ async function keep(eventId: number, mb: number, removed_at: number | null = nul
 async function upload() {
   const routes = await r();
   const venue = await ok(routes.venues, "POST", { body: { name: "Lake house", venue_type: "restaurant" } });
-  return call(routes.files, "POST", { body: { item_table: "venues", item_id: venue.id, file_name: "a.pdf", content_type: "application/pdf", size: MB } });
+  return call(routes.files, "POST", {
+    body: { item_table: "venues", item_id: venue.id, file_name: "a.pdf", content_type: "application/pdf", size: MB },
+  });
 }
 
-const setLimit = async (id: number, limit_mb: unknown) => call((await r()).limit, "PUT", { params: { id: String(id) }, body: { limit_mb } });
+const setLimit = async (id: number, limit_mb: unknown) =>
+  call((await r()).limit, "PUT", { params: { id: String(id) }, body: { limit_mb } });
 const setTotal = async (total_mb: number) => call((await r()).overview, "PUT", { body: { total_mb } });
 
 async function enterAsMaster() {
@@ -62,7 +77,12 @@ describe("a wedding's space", () => {
     await keep(await addWedding("Nunta Irinei", OTHER), 50);
     await keep(TEST_EVENT_ID, 10);
     await keep(TEST_EVENT_ID, 2, Date.now());
-    expect(await ok((await r()).storage, "GET")).toEqual({ used: 12 * MB, removed: 2 * MB, limit: 128 * MB, contact_email: "help@example.com" });
+    expect(await ok((await r()).storage, "GET")).toEqual({
+      used: 12 * MB,
+      removed: 2 * MB,
+      limit: 128 * MB,
+      contact_email: "help@example.com",
+    });
   });
 
   it("is for its admins only", async () => {

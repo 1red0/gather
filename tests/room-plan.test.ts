@@ -44,8 +44,15 @@ beforeAll(async () => {
 beforeEach(signIn);
 
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-const call = (name: string, method: Method, options?: Parameters<typeof callRoute>[2]) => callRoute(routes[name], method, options);
-const history = async () => (await call("history", "GET")).body as Array<{ id: number; summary: string; entity: string; entity_id: number | null }>;
+const call = (name: string, method: Method, options?: Parameters<typeof callRoute>[2]) =>
+  callRoute(routes[name], method, options);
+const history = async () =>
+  (await call("history", "GET")).body as Array<{
+    id: number;
+    summary: string;
+    entity: string;
+    entity_id: number | null;
+  }>;
 const undo = (id: number) => call("undo", "POST", { params: { id: String(id) } });
 
 async function addTable(fields: Record<string, unknown> = {}) {
@@ -74,7 +81,13 @@ describe("room plan API", () => {
   });
 
   it("refuses rooms that are too small, too big or not numbers", async () => {
-    for (const body of [{ width: 2, length: 10 }, { width: 10, length: 201 }, { width: "10", length: 10 }, { width: 10 }, { width: 10, length: 10, height: 3 }]) {
+    for (const body of [
+      { width: 2, length: 10 },
+      { width: 10, length: 201 },
+      { width: "10", length: 10 },
+      { width: 10 },
+      { width: 10, length: 10, height: 3 },
+    ]) {
       expect((await call("room", "PUT", { body })).status, JSON.stringify(body)).toBe(422);
     }
   });
@@ -83,21 +96,38 @@ describe("room plan API", () => {
     const table = await addTable({ name: "Familia" });
     const moved = await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3 }] } });
     expect(moved.status).toBe(200);
-    expect(moved.body.tables).toEqual([expect.objectContaining({ id: table.id, plan_x: 4.5, plan_y: 3, occupied: 0, available_seats: 10 })]);
-    expect((await history())[0]).toMatchObject({ summary: `Moved table ${table.table_number} (Familia) on the room plan`, entity: "tables", entity_id: table.id });
+    expect(moved.body.tables).toEqual([
+      expect.objectContaining({ id: table.id, plan_x: 4.5, plan_y: 3, occupied: 0, available_seats: 10 }),
+    ]);
+    expect((await history())[0]).toMatchObject({
+      summary: `Moved table ${table.table_number} (Familia) on the room plan`,
+      entity: "tables",
+      entity_id: table.id,
+    });
 
     // The table's own fields come back with its position.
-    expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({ plan_x: 4.5, plan_y: 3, plan_rotation: null, plan_shape: null });
+    expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({
+      plan_x: 4.5,
+      plan_y: 3,
+      plan_rotation: null,
+      plan_shape: null,
+    });
 
     await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3, rotation: -45 }] } });
     expect((await history())[0].summary).toBe(`Turned table ${table.table_number} (Familia) on the room plan`);
     await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3, shape: "long" }] } });
     expect((await history())[0].summary).toBe(`Changed the shape of table ${table.table_number} (Familia)`);
-    expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({ plan_rotation: 315, plan_shape: "long" });
+    expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({
+      plan_rotation: 315,
+      plan_shape: "long",
+    });
 
     // Editing the table keeps its place on the plan.
     await call("table", "PATCH", { params: { id: String(table.id) }, body: { name: "Familia Pop" } });
-    expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({ name: "Familia Pop", plan_x: 4.5 });
+    expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({
+      name: "Familia Pop",
+      plan_x: 4.5,
+    });
 
     const entries = await history();
     const move = entries.find((entry) => entry.summary.startsWith("Moved table"));
@@ -105,7 +135,10 @@ describe("room plan API", () => {
     const shape = entries.find((entry) => entry.summary.startsWith("Changed the shape"));
     expect((await undo(entries[0].id)).status).toBe(200); // the name
     expect((await undo(shape!.id)).status).toBe(200);
-    expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({ plan_shape: null, plan_rotation: 315 });
+    expect((await call("table", "GET", { params: { id: String(table.id) } })).body).toMatchObject({
+      plan_shape: null,
+      plan_rotation: 315,
+    });
     expect(move).toBeDefined();
   });
 
@@ -114,7 +147,13 @@ describe("room plan API", () => {
     const b = await addTable({ table_type: "guests", capacity: 8 });
     const c = await addTable({ table_type: "wedding_party" });
     const result = await call("roomTables", "PUT", {
-      body: { tables: [{ id: a.id, x: 3, y: 3 }, { id: b.id, x: 7, y: 3 }, { id: c.id, x: 10, y: 1.5, rotation: 0 }] },
+      body: {
+        tables: [
+          { id: a.id, x: 3, y: 3 },
+          { id: b.id, x: 7, y: 3 },
+          { id: c.id, x: 10, y: 1.5, rotation: 0 },
+        ],
+      },
     });
     expect(result.status).toBe(200);
     expect(result.body.tables.map((row: { id: number }) => row.id)).toEqual([a.id, b.id, c.id]);
@@ -133,21 +172,32 @@ describe("room plan API", () => {
     expect((await call("table", "DELETE", { params: { id: String(gone.id) } })).status).toBe(200);
 
     // The deleted one comes first, as when it was the table being moved.
-    const result = await call("roomTables", "PUT", { body: { tables: [{ id: gone.id, x: 3, y: 3 }, { id: kept.id, x: 7, y: 3 }] } });
+    const result = await call("roomTables", "PUT", {
+      body: {
+        tables: [
+          { id: gone.id, x: 3, y: 3 },
+          { id: kept.id, x: 7, y: 3 },
+        ],
+      },
+    });
     expect(result.status, JSON.stringify(result.body)).toBe(200);
     expect(result.body.tables).toEqual([expect.objectContaining({ id: kept.id, plan_x: 7, plan_y: 3 })]);
     expect((await history())[0].summary).toBe(`Moved table ${kept.table_number} (Kept) on the room plan`);
     expect((await undo(result.body.change_id)).status).toBe(200);
 
     // None left: nothing to save, the room's size included.
-    const none = await call("roomTables", "PUT", { body: { tables: [{ id: gone.id, x: 3, y: 3 }], room: { width: 25, length: 15 } } });
+    const none = await call("roomTables", "PUT", {
+      body: { tables: [{ id: gone.id, x: 3, y: 3 }], room: { width: 25, length: 15 } },
+    });
     expect(none.status).toBe(404);
     expect((await call("room", "GET")).body).toMatchObject({ saved: false });
   });
 
   it("saves the suggested room size with the first move, in the same change", async () => {
     const table = await addTable();
-    const moved = await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4, y: 4 }], room: { width: 22, length: 15 } } });
+    const moved = await call("roomTables", "PUT", {
+      body: { tables: [{ id: table.id, x: 4, y: 4 }], room: { width: 22, length: 15 } },
+    });
     expect(moved.status).toBe(200);
     expect((await call("room", "GET")).body).toMatchObject({ width: 22, length: 15, saved: true });
     const entries = await history();
@@ -157,7 +207,13 @@ describe("room plan API", () => {
     expect((await call("room", "GET")).body).toMatchObject({ width: 20, length: 14, saved: false });
     expect((await call("table", "GET", { params: { id: String(table.id) } })).body.plan_x).toBeNull();
     // Extra fields in the room are refused, like everywhere else.
-    expect((await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4, y: 4 }], room: { width: 22, length: 15, saved: false } } })).status).toBe(422);
+    expect(
+      (
+        await call("roomTables", "PUT", {
+          body: { tables: [{ id: table.id, x: 4, y: 4 }], room: { width: 22, length: 15, saved: false } },
+        })
+      ).status,
+    ).toBe(422);
   });
 
   it("answers with the history entry of the change, and none when nothing changed", async () => {
@@ -166,7 +222,9 @@ describe("room plan API", () => {
     expect(first.body.change_id).toBe((await history())[0].id);
     // Another change in between doesn't confuse it.
     await addTable({ name: "Altă masă" });
-    expect((await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4, y: 4 }] } })).body.change_id).toBeNull();
+    expect(
+      (await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4, y: 4 }] } })).body.change_id,
+    ).toBeNull();
   });
 
   it("clears every table position as one change", async () => {
@@ -176,7 +234,9 @@ describe("room plan API", () => {
     const cleared = await call("roomTables", "DELETE");
     expect(cleared.body).toMatchObject({ ok: true, change_id: expect.any(Number) });
     expect((await history())[0].summary).toBe("Cleared the table positions on the room plan");
-    expect(((await call("tables", "GET")).body as Array<{ plan_x: number | null }>).every((table) => table.plan_x === null)).toBe(true);
+    expect(
+      ((await call("tables", "GET")).body as Array<{ plan_x: number | null }>).every((table) => table.plan_x === null),
+    ).toBe(true);
     // Nothing placed: nothing recorded.
     expect((await call("roomTables", "DELETE")).body.change_id).toBeNull();
   });
@@ -189,11 +249,18 @@ describe("room plan API", () => {
       { tables: [{ id: table.id, x: 2, y: 500 }] },
       { tables: [{ id: table.id, x: 2, y: 2, shape: "oval" }] },
       { tables: [{ id: table.id, x: 2, y: 2, rotation: 12.5 }] },
-      { tables: [{ id: table.id, x: 2, y: 2 }, { id: table.id, x: 3, y: 3 }] },
+      {
+        tables: [
+          { id: table.id, x: 2, y: 2 },
+          { id: table.id, x: 3, y: 3 },
+        ],
+      },
       { tables: [{ id: table.id, x: 2, y: 2, capacity: 12 }] },
     ];
     for (const body of bad) expect((await call("roomTables", "PUT", { body })).status, JSON.stringify(body)).toBe(422);
-    expect((await call("roomTables", "PUT", { body: { tables: [{ id: table.id + 99, x: 2, y: 2 }] } })).status).toBe(404);
+    expect((await call("roomTables", "PUT", { body: { tables: [{ id: table.id + 99, x: 2, y: 2 }] } })).status).toBe(
+      404,
+    );
     // None of the refused ones changed anything.
     expect((await call("table", "GET", { params: { id: String(table.id) } })).body.plan_x).toBeNull();
   });
@@ -209,7 +276,10 @@ describe("room plan API", () => {
     const id = String(feature.id);
     await call("feature", "PATCH", { params: { id }, body: { x: 12, y: 8 } });
     expect((await history())[0].summary).toBe("Moved room item dance_floor");
-    const edited = await call("feature", "PATCH", { params: { id }, body: { label: "  Ring  ", rotation: 450, kind: "stage" } });
+    const edited = await call("feature", "PATCH", {
+      params: { id },
+      body: { label: "  Ring  ", rotation: 450, kind: "stage" },
+    });
     expect(edited.body.feature).toMatchObject({ label: "Ring", rotation: 90, kind: "stage", x: 12 });
     expect((await history())[0].summary).toBe("Edited room item dance_floor");
 
@@ -217,7 +287,9 @@ describe("room plan API", () => {
     expect((await history())[0].summary).toBe('Deleted room item stage "Ring"');
     expect((await call("room", "GET")).body.features).toEqual([]);
     expect((await undo(removed.body.change_id)).status).toBe(200);
-    expect((await call("room", "GET")).body.features).toEqual([expect.objectContaining({ id: feature.id, label: "Ring" })]);
+    expect((await call("room", "GET")).body.features).toEqual([
+      expect.objectContaining({ id: feature.id, label: "Ring" }),
+    ]);
 
     // An empty label clears it.
     expect((await call("feature", "PATCH", { params: { id }, body: { label: "" } })).body.feature.label).toBeNull();
@@ -229,7 +301,9 @@ describe("room plan API", () => {
     expect(wall.status).toBe(200);
     expect(wall.body.feature).toMatchObject({ kind: "wall", label: null, width: 4, length: 0.1 });
     for (const kind of ["candy_bar", "salt_bar", "gentlemens_corner"]) {
-      expect((await call("features", "POST", { body: { kind, x: 10, y: 10, width: 3, length: 1 } })).status, kind).toBe(200);
+      expect((await call("features", "POST", { body: { kind, x: 10, y: 10, width: 3, length: 1 } })).status, kind).toBe(
+        200,
+      );
     }
   });
 
@@ -248,7 +322,12 @@ describe("room plan API", () => {
 });
 
 describe("room plan geometry", () => {
-  const table = (id: number, capacity: number, fields: Partial<PlanTable> = {}): PlanTable => ({ id, table_type: "guests", capacity, ...fields });
+  const table = (id: number, capacity: number, fields: Partial<PlanTable> = {}): PlanTable => ({
+    id,
+    table_type: "guests",
+    capacity,
+    ...fields,
+  });
   const room = { width: 20, length: 14 };
 
   it("sizes tables from their seats", () => {
@@ -268,7 +347,11 @@ describe("room plan geometry", () => {
   });
 
   it("keeps a table's chairs inside its box, the head table's too", () => {
-    for (const plan of [table(1, 6, { table_type: "wedding_party" }), table(2, 9, { plan_shape: "long" }), table(3, 10)]) {
+    for (const plan of [
+      table(1, 6, { table_type: "wedding_party" }),
+      table(2, 9, { plan_shape: "long" }),
+      table(3, 10),
+    ]) {
       const half = tableHalfExtent(plan, 0);
       for (const chair of chairOffsets(plan)) {
         expect(Math.abs(chair.x) + 0.21).toBeLessThanOrEqual(half.x + 1e-9);
@@ -290,8 +373,26 @@ describe("room plan geometry", () => {
     const b = table(2, 10);
     expect(tablesOverlap(a, { x: 5, y: 5 }, b, { x: 6, y: 5 })).toBe(true);
     expect(tablesOverlap(a, { x: 5, y: 5 }, b, { x: 9, y: 5 })).toBe(false);
-    const floor: PlanFeature = { id: 1, kind: "dance_floor", label: null, x: 15, y: 7, width: 4, length: 4, rotation: 0 };
-    const door: PlanFeature = { id: 2, kind: "entrance", label: null, x: 2, y: 0.2, width: 2, length: 0.4, rotation: 0 };
+    const floor: PlanFeature = {
+      id: 1,
+      kind: "dance_floor",
+      label: null,
+      x: 15,
+      y: 7,
+      width: 4,
+      length: 4,
+      rotation: 0,
+    };
+    const door: PlanFeature = {
+      id: 2,
+      kind: "entrance",
+      label: null,
+      x: 2,
+      y: 0.2,
+      width: 2,
+      length: 0.4,
+      rotation: 0,
+    };
     const c = table(3, 8);
     const positions = new Map([
       [1, { x: 5, y: 5 }],
@@ -305,8 +406,20 @@ describe("room plan geometry", () => {
   });
 
   it("arranges tables inside the room without touching each other or the dance floor", () => {
-    const tables = [table(1, 4, { table_type: "wedding_party" }), ...Array.from({ length: 11 }, (_, index) => table(index + 2, index % 2 ? 8 : 10))];
-    const floor: PlanFeature = { id: 1, kind: "dance_floor", label: null, x: 10, y: 7, width: 5, length: 4, rotation: 0 };
+    const tables = [
+      table(1, 4, { table_type: "wedding_party" }),
+      ...Array.from({ length: 11 }, (_, index) => table(index + 2, index % 2 ? 8 : 10)),
+    ];
+    const floor: PlanFeature = {
+      id: 1,
+      kind: "dance_floor",
+      label: null,
+      x: 10,
+      y: 7,
+      width: 5,
+      length: 4,
+      rotation: 0,
+    };
     const spots = arrangeTables(tables, room, [floor]);
     expect(spots).toHaveLength(12);
     const positions = new Map(spots.map((spot) => [spot.id, spot]));
@@ -318,7 +431,16 @@ describe("room plan geometry", () => {
 
   it("says which tables found no room, and stays quick when the room is full", () => {
     const many = Array.from({ length: 80 }, (_, index) => table(index + 1, 10));
-    const floor: PlanFeature = { id: 1, kind: "dance_floor", label: null, x: 100, y: 100, width: 199, length: 199, rotation: 0 };
+    const floor: PlanFeature = {
+      id: 1,
+      kind: "dance_floor",
+      label: null,
+      x: 100,
+      y: 100,
+      width: 199,
+      length: 199,
+      rotation: 0,
+    };
     const started = performance.now();
     const spots = arrangeTables(many, { width: 200, length: 200 }, [floor]);
     expect(performance.now() - started).toBeLessThan(1500);
@@ -350,7 +472,9 @@ describe("room plan geometry", () => {
     const big = suggestedRoom(many);
     expect(big.width).toBeGreaterThan(20);
     expect(big.width / big.length).toBeCloseTo(20 / 14, 0);
-    expect(findClashes(many, new Map(arrangeTables(many, big, []).map((spot) => [spot.id, spot])), big, [])).toEqual(new Set());
+    expect(findClashes(many, new Map(arrangeTables(many, big, []).map((spot) => [spot.id, spot])), big, [])).toEqual(
+      new Set(),
+    );
     expect(suggestedRoom([table(1, 10)])).toEqual(room);
     // Only the size, never the rest of the saved plan (the API refuses unknown fields).
     expect(roomFor({ width: 20, length: 14, saved: false, features: [] }, [table(1, 10)])).toEqual(room);
@@ -369,11 +493,15 @@ describe("room plan history in Romanian", () => {
   it("translates the summaries", () => {
     setCurrentLang("ro");
     try {
-      expect(translateSummary("Moved table 3 (Familia) on the room plan")).toBe("Masa 3 (Familia) a fost mutată pe planul sălii");
-      expect(translateSummary('Added room item dance_floor')).toBe("Ring de dans: adăugat pe planul sălii");
+      expect(translateSummary("Moved table 3 (Familia) on the room plan")).toBe(
+        "Masa 3 (Familia) a fost mutată pe planul sălii",
+      );
+      expect(translateSummary("Added room item dance_floor")).toBe("Ring de dans: adăugat pe planul sălii");
       expect(translateSummary('Deleted room item other "Fântână"')).toBe("Fântână: scos de pe planul sălii");
       expect(translateSummary("Added room item wall")).toBe("Perete: adăugat pe planul sălii");
-      expect(translateSummary("Undid: Arranged 12 tables on the room plan")).toMatch(/Au fost aranjate 12 mese pe planul sălii$/);
+      expect(translateSummary("Undid: Arranged 12 tables on the room plan")).toMatch(
+        /Au fost aranjate 12 mese pe planul sălii$/,
+      );
     } finally {
       setCurrentLang("en");
     }

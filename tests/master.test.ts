@@ -10,7 +10,17 @@ import { getDb } from "@/lib/db";
 import { chooseMaster } from "@/lib/db/master";
 import { getInvitation } from "@/lib/services/invites";
 
-import { MASTER_USERNAME, TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs, type Routes } from "./helpers";
+import {
+  MASTER_USERNAME,
+  TEST_EVENT_ID,
+  TEST_USER,
+  addWedding,
+  call,
+  cookieJar,
+  signIn,
+  signInAs,
+  type Routes,
+} from "./helpers";
 
 const r = async () => ({
   accounts: (await import("@/app/api/v1/accounts/route")) as Routes,
@@ -40,11 +50,19 @@ async function ok(routes: Routes, method: keyof Routes, options?: Parameters<typ
   return result.body;
 }
 
-const idOf = async (username: string) => (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow()).id;
-const masters = async () => (await (await getDb()).selectFrom("users").select("username").where("master", "=", 1).execute()).map(({ username }) => username);
+const idOf = async (username: string) =>
+  (await (await getDb()).selectFrom("users").select("id").where("username", "=", username).executeTakeFirstOrThrow())
+    .id;
+const masters = async () =>
+  (await (await getDb()).selectFrom("users").select("username").where("master", "=", 1).execute()).map(
+    ({ username }) => username,
+  );
 const noMaster = async () => (await getDb()).updateTable("users").set({ master: 0 }).execute();
 const join = async (username: string, eventId: number, role: "admin" | "editor" | "viewer") =>
-  (await getDb()).insertInto("event_members").values({ event_id: eventId, user_id: await idOf(username), role, created_at: Date.now() }).execute();
+  (await getDb())
+    .insertInto("event_members")
+    .values({ event_id: eventId, user_id: await idOf(username), role, created_at: Date.now() })
+    .execute();
 
 /** The tester, signed in as the master account. */
 async function enterAsMaster() {
@@ -101,11 +119,19 @@ describe("every wedding", () => {
       { id: other, mine: false, member: false, role: "admin", owner: "irina", can_delete: true },
     ]);
     await ok(routes.open, "POST", at(other));
-    expect(await ok(routes.me, "GET")).toMatchObject({ master: true, role: "admin", receipts: "manage", weddings: 2, wedding: { id: other } });
+    expect(await ok(routes.me, "GET")).toMatchObject({
+      master: true,
+      role: "admin",
+      receipts: "manage",
+      weddings: 2,
+      wedding: { id: other },
+    });
     await ok(routes.tasks, "POST", { body: { title: "From the master account" } });
     await ok(routes.files, "GET");
     expect((await call(routes.leave, "POST", at(other))).status).toBe(409);
-    expect(await ok(routes.wedding, "PATCH", at(other, { name: "Irina și Dan" }))).toMatchObject({ name: "Irina și Dan" });
+    expect(await ok(routes.wedding, "PATCH", at(other, { name: "Irina și Dan" }))).toMatchObject({
+      name: "Irina și Dan",
+    });
     // Being there doesn't make it a member.
     expect((await ok(routes.members, "GET")).map(({ username }: { username: string }) => username)).toEqual(["irina"]);
     await ok(routes.wedding, "DELETE", at(other, { name: "Irina și Dan" }));
@@ -142,7 +168,10 @@ describe("every wedding", () => {
     await ok(routes.open, "POST", at(other));
     // addWedding() gave it to its first member.
     const members = await ok(routes.owner, "POST", at(await idOf("dan")));
-    expect(members).toMatchObject([{ username: "dan", owner: true, role: "admin" }, { username: "irina", owner: false, role: "admin" }]);
+    expect(members).toMatchObject([
+      { username: "dan", owner: true, role: "admin" },
+      { username: "irina", owner: false, role: "admin" },
+    ]);
   });
 
   it("opens none when there is none open and it is in none, and still lists them", async () => {
@@ -166,7 +195,11 @@ describe("every account", () => {
     ]);
 
     const made = await ok(routes.accounts, "POST", { body: { username: "Radu" } });
-    expect(made.account).toMatchObject({ username: "radu", weddings: [], temp_password_expires_at: expect.any(Number) });
+    expect(made.account).toMatchObject({
+      username: "radu",
+      weddings: [],
+      temp_password_expires_at: expect.any(Number),
+    });
     expect((await call(routes.accounts, "POST", { body: { username: "radu" } })).status).toBe(409);
 
     const irina = await idOf("irina");
@@ -195,11 +228,17 @@ describe("every account", () => {
     const other = await addWedding("Nunta Irinei", "irina");
     await createUser(await getDb(), "ana", TEST_USER.password, "viewer");
     const ana = await idOf("ana");
-    const access = (id: number, weddingId: number, body?: object) => ({ params: { id: String(id), weddingId: String(weddingId) }, body });
+    const access = (id: number, weddingId: number, body?: object) => ({
+      params: { id: String(id), weddingId: String(weddingId) },
+      body,
+    });
     await enterAsMaster();
     for (const role of ["viewer", "editor"]) {
       const { weddings } = await ok(routes.access, "PUT", access(ana, other, { role }));
-      expect(weddings).toMatchObject([{ id: TEST_EVENT_ID, role: "viewer" }, { id: other, role, owner: false }]);
+      expect(weddings).toMatchObject([
+        { id: TEST_EVENT_ID, role: "viewer" },
+        { id: other, role, owner: false },
+      ]);
     }
     expect((await ok(routes.access, "DELETE", access(ana, TEST_EVENT_ID))).weddings).toMatchObject([{ id: other }]);
     // Owners stay admins, and there has to be such a wedding.
@@ -222,7 +261,11 @@ describe("every account", () => {
     const session = new Map(cookieJar);
 
     await enterAsMaster();
-    expect(await ok(routes.account, "PATCH", at(irina, { blocked: true }))).toMatchObject({ username: "irina", blocked_at: expect.any(Number), weddings: [{ id: other, owner: true }] });
+    expect(await ok(routes.account, "PATCH", at(irina, { blocked: true }))).toMatchObject({
+      username: "irina",
+      blocked_at: expect.any(Number),
+      weddings: [{ id: other, owner: true }],
+    });
 
     // The browser they were signed in with, signing in again, and the link they made.
     const master = new Map(cookieJar);
@@ -230,9 +273,13 @@ describe("every account", () => {
     session.forEach((value, name) => cookieJar.set(name, value));
     expect((await call(routes.me, "GET")).status).toBe(401);
     cookieJar.clear();
-    expect(await call(routes.login, "POST", { body: { username: "irina", password: TEST_USER.password } })).toMatchObject({ status: 403, body: { detail: BLOCKED_MESSAGE } });
+    expect(
+      await call(routes.login, "POST", { body: { username: "irina", password: TEST_USER.password } }),
+    ).toMatchObject({ status: 403, body: { detail: BLOCKED_MESSAGE } });
     // Whoever doesn't know the password isn't told.
-    expect((await call(routes.login, "POST", { body: { username: "irina", password: "not her password" } })).status).toBe(401);
+    expect(
+      (await call(routes.login, "POST", { body: { username: "irina", password: "not her password" } })).status,
+    ).toBe(401);
     expect(await getInvitation(await getDb(), token, null)).toBeNull();
     // A session that was starting just as it was blocked.
     const late = await createSession(await getDb(), irina);

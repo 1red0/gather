@@ -5,7 +5,17 @@ import { prepareFile, uploadFile } from "@/lib/client/attachments";
 import { getFileStore } from "@/lib/file-store";
 import { setCurrentLang } from "@/lib/i18n";
 
-const blob = vi.hoisted(() => ({ issueSignedToken: vi.fn(), presignUrl: vi.fn(), put: vi.fn(), get: vi.fn(), del: vi.fn(), copy: vi.fn(), head: vi.fn(), list: vi.fn(), BlobNotFoundError: class extends Error {} }));
+const blob = vi.hoisted(() => ({
+  issueSignedToken: vi.fn(),
+  presignUrl: vi.fn(),
+  put: vi.fn(),
+  get: vi.fn(),
+  del: vi.fn(),
+  copy: vi.fn(),
+  head: vi.fn(),
+  list: vi.fn(),
+  BlobNotFoundError: class extends Error {},
+}));
 vi.mock("@vercel/blob", () => blob);
 
 beforeEach(() => setCurrentLang("en"));
@@ -24,7 +34,10 @@ describe("the Blob store", () => {
     expect(await store.uploadUrl("receipts/a.pdf", "application/pdf", 1234)).toBe("https://vercel.com/api/blob/?x");
     const limits = { pathname: "receipts/a.pdf", allowedContentTypes: ["application/pdf"], maximumSizeInBytes: 1234 };
     expect(blob.issueSignedToken).toHaveBeenCalledWith(expect.objectContaining({ ...limits, operations: ["put"] }));
-    expect(blob.presignUrl).toHaveBeenCalledWith("signed", expect.objectContaining({ ...limits, access: "private", allowOverwrite: false }));
+    expect(blob.presignUrl).toHaveBeenCalledWith(
+      "signed",
+      expect.objectContaining({ ...limits, access: "private", allowOverwrite: false }),
+    );
     expect(blob.presignUrl.mock.calls[0][1].validUntil - Date.now()).toBeLessThanOrEqual(15 * 60 * 1000);
   });
 
@@ -49,7 +62,11 @@ describe("the Blob store", () => {
 
   it("copies privately, and tells a missing file from a store that fails", async () => {
     expect(await store.copy("receipts/a.pdf", "weddings/1-5/a.pdf", "application/pdf")).toBe(true);
-    expect(blob.copy).toHaveBeenCalledWith("receipts/a.pdf", "weddings/1-5/a.pdf", expect.objectContaining({ access: "private", contentType: "application/pdf", addRandomSuffix: false }));
+    expect(blob.copy).toHaveBeenCalledWith(
+      "receipts/a.pdf",
+      "weddings/1-5/a.pdf",
+      expect.objectContaining({ access: "private", contentType: "application/pdf", addRandomSuffix: false }),
+    );
     // What Vercel answers for a missing file: a general error, not its BlobNotFoundError.
     blob.copy.mockRejectedValueOnce(new Error("Vercel Blob: The specified key does not exist."));
     blob.head.mockRejectedValueOnce(new blob.BlobNotFoundError());
@@ -67,7 +84,10 @@ describe("the Blob store", () => {
     blob.list.mockResolvedValueOnce({ blobs: [{ pathname: "weddings/1-5/a.pdf" }], hasMore: true, cursor: "next" });
     blob.list.mockResolvedValueOnce({ blobs: [{ pathname: "weddings/1-5/b.pdf" }], hasMore: false });
     await store.removeFolder("weddings/1-5/");
-    expect(blob.list.mock.calls).toEqual([[{ prefix: "weddings/1-5/", cursor: undefined }], [{ prefix: "weddings/1-5/", cursor: "next" }]]);
+    expect(blob.list.mock.calls).toEqual([
+      [{ prefix: "weddings/1-5/", cursor: undefined }],
+      [{ prefix: "weddings/1-5/", cursor: "next" }],
+    ]);
     expect(blob.del.mock.calls).toEqual([[["weddings/1-5/a.pdf"]], [["weddings/1-5/b.pdf"]]]);
     for (const name of ["", "/", "weddings/1"]) await expect(store.removeFolder(name)).rejects.toThrow("Not a folder");
     expect(blob.del).toHaveBeenCalledTimes(2);
@@ -78,9 +98,13 @@ describe("preparing a picked file", () => {
   it("gives a document the type its name tells, and refuses what can't be kept", async () => {
     const ready = await prepareFile(new File(["x"], "contract.docx"));
     expect(ready.type).toBe("application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-    await expect(prepareFile(new File(["x"], "note.txt", { type: "text/plain" }))).rejects.toThrow("Only photos, PDF and Word");
+    await expect(prepareFile(new File(["x"], "note.txt", { type: "text/plain" }))).rejects.toThrow(
+      "Only photos, PDF and Word",
+    );
     await expect(prepareFile(new File([], "a.pdf"))).rejects.toThrow("The file is empty");
-    await expect(prepareFile(new File([new Uint8Array(8 * 1024 * 1024 + 1)], "a.pdf"))).rejects.toThrow("larger than 8 MB");
+    await expect(prepareFile(new File([new Uint8Array(8 * 1024 * 1024 + 1)], "a.pdf"))).rejects.toThrow(
+      "larger than 8 MB",
+    );
   });
 
   it("keeps a small photo as it is, and says when one can't be opened", async () => {
@@ -101,25 +125,33 @@ describe("uploading", () => {
   /** The server's answers, and a connection that ends with `outcome`. */
   function connect(outcome: number | "error") {
     const calls: string[] = [];
-    vi.stubGlobal("fetch", vi.fn(async (url: string) => {
-      calls.push(`POST ${url}`);
-      return Response.json(url.endsWith("/complete") ? { id: 7, file_name: "a.pdf" } : { id: 7, upload_url: "https://store.test/a" });
-    }));
-    vi.stubGlobal("XMLHttpRequest", class {
-      status = 0;
-      upload: { onprogress?: (event: object) => void } = {};
-      onload?: () => void;
-      onerror?: () => void;
-      open(method: string, url: string) {
-        calls.push(`${method} ${url}`);
-      }
-      send() {
-        this.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 4 });
-        if (outcome === "error") return this.onerror?.();
-        this.status = outcome;
-        this.onload?.();
-      }
-    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        calls.push(`POST ${url}`);
+        return Response.json(
+          url.endsWith("/complete") ? { id: 7, file_name: "a.pdf" } : { id: 7, upload_url: "https://store.test/a" },
+        );
+      }),
+    );
+    vi.stubGlobal(
+      "XMLHttpRequest",
+      class {
+        status = 0;
+        upload: { onprogress?: (event: object) => void } = {};
+        onload?: () => void;
+        onerror?: () => void;
+        open(method: string, url: string) {
+          calls.push(`${method} ${url}`);
+        }
+        send() {
+          this.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 4 });
+          if (outcome === "error") return this.onerror?.();
+          this.status = outcome;
+          this.onload?.();
+        }
+      },
+    );
     return calls;
   }
 
@@ -127,7 +159,11 @@ describe("uploading", () => {
     const calls = connect(200);
     const progress = vi.fn();
     expect(await uploadFile(owner, file, progress)).toMatchObject({ id: 7 });
-    expect(calls).toEqual(["POST /api/v1/attachments", "PUT https://store.test/a", "POST /api/v1/attachments/7/complete"]);
+    expect(calls).toEqual([
+      "POST /api/v1/attachments",
+      "PUT https://store.test/a",
+      "POST /api/v1/attachments/7/complete",
+    ]);
     expect(progress).toHaveBeenCalledWith(25);
   });
 

@@ -37,12 +37,17 @@ describe("error responses", () => {
   it("map each kind of error to a status and message", async () => {
     expect(await detail(new HttpError(418, "Teapot"))).toEqual({ status: 418, detail: "Teapot" });
 
-    const zod = z.strictObject({ name: z.string(), nested: z.object({ n: z.number() }) }).safeParse({ nested: { n: "x" } });
+    const zod = z
+      .strictObject({ name: z.string(), nested: z.object({ n: z.number() }) })
+      .safeParse({ nested: { n: "x" } });
     expect(await detail(zod.error)).toEqual({
       status: 422,
-      detail: "name: Invalid input: expected string, received undefined; nested.n: Invalid input: expected number, received string",
+      detail:
+        "name: Invalid input: expected string, received undefined; nested.n: Invalid input: expected number, received string",
     });
-    expect((await detail(z.string().safeParse(1).error)).detail).toBe("Invalid input: expected string, received number");
+    expect((await detail(z.string().safeParse(1).error)).detail).toBe(
+      "Invalid input: expected string, received number",
+    );
 
     for (const code of ["23505", "SQLITE_CONSTRAINT_UNIQUE"]) {
       expect(await detail({ code })).toEqual({ status: 409, detail: "This change conflicts with an existing record" });
@@ -115,9 +120,9 @@ describe("database selection", () => {
   });
 
   it("describes the database without its password", () => {
-    expect(describeDatabase({ dialect: "postgres", location: "postgres://user:secret@db.example.com:5432/wedding" })).toBe(
-      "PostgreSQL (db.example.com/wedding)",
-    );
+    expect(
+      describeDatabase({ dialect: "postgres", location: "postgres://user:secret@db.example.com:5432/wedding" }),
+    ).toBe("PostgreSQL (db.example.com/wedding)");
     expect(describeDatabase({ dialect: "postgres", location: "not a url" })).toBe("PostgreSQL");
     expect(describeDatabase({ dialect: "sqlite", location: "/data/w.db" })).toBe("SQLite (/data/w.db)");
     expect(["sqlite", "postgres"]).toContain(getDialect());
@@ -141,7 +146,12 @@ describe("sessions over time", () => {
     vi.setSystemTime(later);
     cookieJar.set("gather_session", token);
     cookieJar.set("__Host-gather_session", token);
-    expect(await requireUser()).toEqual({ id: user.id, username: "anna", email: null, event: { id: TEST_EVENT_ID, name: "Nunta", role: "admin", receipts: "manage" } });
+    expect(await requireUser()).toEqual({
+      id: user.id,
+      username: "anna",
+      email: null,
+      event: { id: TEST_EVENT_ID, name: "Nunta", role: "admin", receipts: "manage" },
+    });
     expect(await getSessionUser(db, token)).toMatchObject({ expiresAt: later + SESSION_TTL_MS, renewed: false });
 
     vi.setSystemTime(later + SESSION_TTL_MS + 1);

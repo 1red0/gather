@@ -6,7 +6,13 @@
 import { describe, expect, it } from "vitest";
 
 import type { ApiRecord } from "@/lib/client/api";
-import { buildExpenseReport, buildPaymentReport, drinksDifference, drinksPrice, type PlannerData } from "@/lib/client/expenses";
+import {
+  buildExpenseReport,
+  buildPaymentReport,
+  drinksDifference,
+  drinksPrice,
+  type PlannerData,
+} from "@/lib/client/expenses";
 
 const money = (value: number) => `${value} RON`;
 const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
@@ -21,9 +27,29 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
     ],
     tables: [],
     venues: [
-      record({ id: 3, name: "Biserica Sf. Nicolae", venue_type: "church", fees: [{ name: "Slujba", amount: 500 }, { name: "Cor", amount: 300 }] }),
-      record({ id: 1, name: "Restaurant Lac", venue_type: "restaurant", price_menu_standard: 300, price_menu_vegetarian: 250, price_drinks: 100 }),
-      record({ id: 2, name: "Primăria Sector 1", venue_type: "city_hall", fees: [{ name: "Taxă oficiere", amount: 150 }] }),
+      record({
+        id: 3,
+        name: "Biserica Sf. Nicolae",
+        venue_type: "church",
+        fees: [
+          { name: "Slujba", amount: 500 },
+          { name: "Cor", amount: 300 },
+        ],
+      }),
+      record({
+        id: 1,
+        name: "Restaurant Lac",
+        venue_type: "restaurant",
+        price_menu_standard: 300,
+        price_menu_vegetarian: 250,
+        price_drinks: 100,
+      }),
+      record({
+        id: 2,
+        name: "Primăria Sector 1",
+        venue_type: "city_hall",
+        fees: [{ name: "Taxă oficiere", amount: 150 }],
+      }),
     ],
     attires: [],
     decorations: [],
@@ -53,14 +79,26 @@ describe("budget with a venue of each type", () => {
     ]);
     // Ceremony venues ignore menu and drinks rates entered by mistake.
     const withRates = plannerData({
-      venues: [record({ id: 9, name: "Biserica", venue_type: "church", fees: [{ name: "Slujba", amount: 500 }], price_menu_standard: 300, price_drinks: 100 })],
+      venues: [
+        record({
+          id: 9,
+          name: "Biserica",
+          venue_type: "church",
+          fees: [{ name: "Slujba", amount: 500 }],
+          price_menu_standard: 300,
+          price_drinks: 100,
+        }),
+      ],
     });
     expect(buildExpenseReport(withRates, money).total).toBe(500);
   });
 
   it("treats a venue with no type as the restaurant and a church without fees as costing nothing", () => {
     const data = plannerData({
-      venues: [record({ id: 1, name: "Old venue", price_menu_standard: 100 }), record({ id: 2, name: "Biserica", venue_type: "church", fees: [] })],
+      venues: [
+        record({ id: 1, name: "Old venue", price_menu_standard: 100 }),
+        record({ id: 2, name: "Biserica", venue_type: "church", fees: [] }),
+      ],
     });
     const report = buildExpenseReport(data, money);
     // The vegetarian guest is priced like the standard menu while it has no rate of its own.
@@ -73,17 +111,39 @@ describe("budget with a venue of each type", () => {
   });
 
   it("uses the final drinks price instead of the estimate, and compares them per person", () => {
-    const restaurant = (fields: Partial<ApiRecord>) => record({ id: 1, name: "Lac", venue_type: "restaurant", price_drinks: 100, drinks_price_mode: "average_per_person", ...fields });
-    const drinks = (venue: ApiRecord, guests?: ApiRecord[]) => buildExpenseReport(plannerData({ venues: [venue], ...(guests && { guests }) }), money).rows.find((row) => row.item === "Lac: Băuturi");
+    const restaurant = (fields: Partial<ApiRecord>) =>
+      record({
+        id: 1,
+        name: "Lac",
+        venue_type: "restaurant",
+        price_drinks: 100,
+        drinks_price_mode: "average_per_person",
+        ...fields,
+      });
+    const drinks = (venue: ApiRecord, guests?: ApiRecord[]) =>
+      buildExpenseReport(plannerData({ venues: [venue], ...(guests && { guests }) }), money).rows.find(
+        (row) => row.item === "Lac: Băuturi",
+      );
 
     // 3 guests replied yes.
     expect(drinks(restaurant({}))?.amount).toBe(300);
-    expect(drinks(restaurant({ price_drinks_total: 270 }))).toMatchObject({ amount: 270, basis: "Preț final: 3 invitați × 90 RON fiecare · estimat 100 RON fiecare" });
-    expect(drinksPrice(restaurant({ price_drinks_total: 270 }), 3)).toMatchObject({ realPerPerson: 90, difference: -10 });
-    expect(drinksDifference(drinksPrice(restaurant({ price_drinks_total: 360 }), 3), money)).toBe("Cu 20 RON mai mult de persoană decât estimarea");
+    expect(drinks(restaurant({ price_drinks_total: 270 }))).toMatchObject({
+      amount: 270,
+      basis: "Preț final: 3 invitați × 90 RON fiecare · estimat 100 RON fiecare",
+    });
+    expect(drinksPrice(restaurant({ price_drinks_total: 270 }), 3)).toMatchObject({
+      realPerPerson: 90,
+      difference: -10,
+    });
+    expect(drinksDifference(drinksPrice(restaurant({ price_drinks_total: 360 }), 3), money)).toBe(
+      "Cu 20 RON mai mult de persoană decât estimarea",
+    );
     // Counted without an estimate, and before anyone confirmed.
     expect(drinks(restaurant({ price_drinks: null, price_drinks_total: 270 }))?.amount).toBe(270);
-    expect(drinks(restaurant({ price_drinks_total: 270 }), [])).toMatchObject({ amount: 270, basis: "Preț final · estimat 100 RON fiecare" });
+    expect(drinks(restaurant({ price_drinks_total: 270 }), [])).toMatchObject({
+      amount: 270,
+      basis: "Preț final · estimat 100 RON fiecare",
+    });
     // A fixed price per person ignores a final price left from before.
     expect(drinks(restaurant({ drinks_price_mode: "fixed_per_person", price_drinks_total: 270 }))?.amount).toBe(300);
   });
@@ -106,14 +166,18 @@ describe("budget with a venue of each type", () => {
 });
 
 describe("payment status", () => {
-  const restaurant = (amount_paid: number) => record({ id: 1, name: "Restaurant", venue_type: "restaurant", price_menu_standard: 300, amount_paid });
+  const restaurant = (amount_paid: number) =>
+    record({ id: 1, name: "Restaurant", venue_type: "restaurant", price_menu_standard: 300, amount_paid });
   const status = (data: PlannerData, resource = "venues") =>
     buildPaymentReport(data, buildExpenseReport(data, money)).lines.find((line) => line.resource === resource)?.status;
 
   it("calls a restaurant deposit partly paid while guests have not replied, even above the estimate", () => {
     // 1 confirmed guest × 300 = 300, but 2000 was paid as a deposit.
     const data = plannerData({
-      guests: [record({ id: 1, rsvp_status: "yes", menu_type: "standard" }), record({ id: 2, rsvp_status: "pending", menu_type: "standard" })],
+      guests: [
+        record({ id: 1, rsvp_status: "yes", menu_type: "standard" }),
+        record({ id: 2, rsvp_status: "pending", menu_type: "standard" }),
+      ],
       venues: [restaurant(2000)],
     });
     expect(status(data)).toBe("partial");
@@ -121,7 +185,10 @@ describe("payment status", () => {
 
   it("calls a restaurant paid once everyone replied and the estimate is covered", () => {
     const data = plannerData({
-      guests: [record({ id: 1, rsvp_status: "yes", menu_type: "standard" }), record({ id: 2, rsvp_status: "no", menu_type: "standard" })],
+      guests: [
+        record({ id: 1, rsvp_status: "yes", menu_type: "standard" }),
+        record({ id: 2, rsvp_status: "no", menu_type: "standard" }),
+      ],
       venues: [restaurant(300)],
     });
     expect(status(data)).toBe("paid");
@@ -132,12 +199,16 @@ describe("payment status", () => {
     expect(status(noGuests)).toBe("unpaid");
     const deposit = plannerData({ guests: [], venues: [restaurant(500)] });
     expect(status(deposit)).toBe("partial");
-    const unpriced = plannerData({ venues: [], attires: [record({ id: 1, attire_type: "bride", price: null, amount_paid: 100 })] });
+    const unpriced = plannerData({
+      venues: [],
+      attires: [record({ id: 1, attire_type: "bride", price: null, amount_paid: 100 })],
+    });
     expect(status(unpriced, "attires")).toBe("partial");
   });
 
   it("calls a priced item paid only when the whole price is paid", () => {
-    const item = (amount_paid: number) => plannerData({ venues: [], attires: [record({ id: 1, attire_type: "bride", price: 4000, amount_paid })] });
+    const item = (amount_paid: number) =>
+      plannerData({ venues: [], attires: [record({ id: 1, attire_type: "bride", price: 4000, amount_paid })] });
     expect(status(item(1000), "attires")).toBe("partial");
     expect(status(item(4000), "attires")).toBe("paid");
     expect(status(item(0), "attires")).toBe("unpaid");

@@ -88,14 +88,23 @@ export function unseal<T extends z.ZodType>(name: string, sealed: string | undef
   if (!payload || !signature) return null;
   const [given, expected] = [Buffer.from(signature, "base64url"), sign(name, payload)];
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
-  const { value, until } = JSON.parse(Buffer.from(payload, "base64url").toString()) as { value: unknown; until: number };
+  const { value, until } = JSON.parse(Buffer.from(payload, "base64url").toString()) as {
+    value: unknown;
+    until: number;
+  };
   return until > Date.now() ? schema.parse(value) : null;
 }
 
 async function setSealed(name: string, value: object, ttlMs: number): Promise<void> {
   const expires = new Date(Date.now() + ttlMs);
   // Lax, not strict: it has to come along when Google sends the browser back.
-  (await cookies()).set(name, seal(name, value, ttlMs), { httpOnly: true, secure: SECURE_COOKIES, sameSite: "lax", path: "/", expires });
+  (await cookies()).set(name, seal(name, value, ttlMs), {
+    httpOnly: true,
+    secure: SECURE_COOKIES,
+    sameSite: "lax",
+    path: "/",
+    expires,
+  });
 }
 
 async function clear(name: string): Promise<void> {
@@ -108,7 +117,8 @@ const newAccountSchema = googleAccountSchema.extend({
 });
 
 /** Remembers a Google account with no Gather account, until its person has made or linked one. */
-export const rememberNewGoogleAccount = (account: z.output<typeof newAccountSchema>) => setSealed(GOOGLE_NEW_COOKIE, account, NEW_ACCOUNT_MS);
+export const rememberNewGoogleAccount = (account: z.output<typeof newAccountSchema>) =>
+  setSealed(GOOGLE_NEW_COOKIE, account, NEW_ACCOUNT_MS);
 export const clearNewGoogleAccount = () => clear(GOOGLE_NEW_COOKIE);
 
 /** The Google account that has just signed in and is nobody's here yet. */
@@ -125,7 +135,11 @@ export const clearConfirmed = () => clear(GOOGLE_CONFIRMED_COOKIE);
 /** Whether this user has just confirmed with Google that it's them. */
 export async function hasConfirmed(userId: number): Promise<boolean> {
   if (!googleEnabled()) return false;
-  const confirmed = unseal(GOOGLE_CONFIRMED_COOKIE, (await cookies()).get(GOOGLE_CONFIRMED_COOKIE)?.value, z.object({ userId: z.number() }));
+  const confirmed = unseal(
+    GOOGLE_CONFIRMED_COOKIE,
+    (await cookies()).get(GOOGLE_CONFIRMED_COOKIE)?.value,
+    z.object({ userId: z.number() }),
+  );
   return confirmed?.userId === userId;
 }
 
@@ -142,7 +156,10 @@ function callbackUrl(request: Request): string {
 }
 
 /** Starts a trip: remembers it in this browser and returns Google's address to go to. */
-export async function startTrip(request: Request, about: Pick<GoogleTrip, "next" | "purpose" | "userId">): Promise<string> {
+export async function startTrip(
+  request: Request,
+  about: Pick<GoogleTrip, "next" | "purpose" | "userId">,
+): Promise<string> {
   const { id } = requireClient();
   const random = () => randomBytes(32).toString("base64url");
   const trip: GoogleTrip = { state: random(), nonce: random(), verifier: random(), ...about };
@@ -193,7 +210,11 @@ const claimsSchema = z.object({
  * its signature needs no check of its own (OpenID Connect Core, 3.1.3.7); what
  * it says is checked all the same.
  */
-export async function readGoogleAccount(request: Request, trip: GoogleTrip, code: string): Promise<GoogleAccount | null> {
+export async function readGoogleAccount(
+  request: Request,
+  trip: GoogleTrip,
+  code: string,
+): Promise<GoogleAccount | null> {
   const { id, secret } = requireClient();
   const response = await fetch(TOKEN_URL, {
     method: "POST",
@@ -215,8 +236,15 @@ export async function readGoogleAccount(request: Request, trip: GoogleTrip, code
   }
   const { id_token } = z.object({ id_token: z.string() }).parse(await response.json());
   const claims = claimsSchema.parse(JSON.parse(Buffer.from(id_token.split(".")[1] ?? "", "base64url").toString()));
-  if (!ISSUERS.includes(claims.iss) || claims.aud !== id || claims.nonce !== trip.nonce || claims.exp * 1000 <= Date.now()) {
+  if (
+    !ISSUERS.includes(claims.iss) ||
+    claims.aud !== id ||
+    claims.nonce !== trip.nonce ||
+    claims.exp * 1000 <= Date.now()
+  ) {
     throw new Error("Google's answer isn't about this sign-in");
   }
-  return claims.email && claims.email_verified ? googleAccountSchema.parse({ subject: claims.sub, email: claims.email }) : null;
+  return claims.email && claims.email_verified
+    ? googleAccountSchema.parse({ subject: claims.sub, email: claims.email })
+    : null;
 }

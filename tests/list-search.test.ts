@@ -7,21 +7,35 @@ import { resource, type ResourceKey } from "@/lib/client/resources";
 import { setCurrentLang } from "@/lib/i18n";
 
 const guest: ApiRecord = {
-  id: 4711, name: "Ștefan Cristea", guest_type: "friend", guest_side: "bride", menu_type: "vegetarian", rsvp_status: "pending", phone: "0722 111 222",
-  notes: null, table_id: 88, table_number: 5, plus_one: false, partner_id: null, partner_label: "cu Adela Cristea",
+  id: 4711,
+  name: "Ștefan Cristea",
+  guest_type: "friend",
+  guest_side: "bride",
+  menu_type: "vegetarian",
+  rsvp_status: "pending",
+  phone: "0722 111 222",
+  notes: null,
+  table_id: 88,
+  table_number: 5,
+  plus_one: false,
+  partner_id: null,
+  partner_label: "cu Adela Cristea",
 };
-const finds = (query: string, record = guest, key: ResourceKey = "guests") => recordMatches(record, resource(key), query);
+const finds = (query: string, record = guest, key: ResourceKey = "guests") =>
+  recordMatches(record, resource(key), query);
 
 afterEach(() => setCurrentLang("ro"));
 
 describe("searching a list", () => {
   it("finds names without diacritics, in any order, and by who they come with", () => {
-    for (const query of ["Stefan", "ștefan", "ştefan", "cristea stefan", "adela", "0722", ""]) expect(finds(query), query).toBe(true);
+    for (const query of ["Stefan", "ștefan", "ştefan", "cristea stefan", "adela", "0722", ""])
+      expect(finds(query), query).toBe(true);
     expect(finds("mihai")).toBe(false);
   });
 
   it("ignores the names of fields, empty values, codes and ids", () => {
-    for (const query of ["null", "false", "guest", "type", "partner_id", "4711", "88", "pending"]) expect(finds(query), query).toBe(false);
+    for (const query of ["null", "false", "guest", "type", "partner_id", "4711", "88", "pending"])
+      expect(finds(query), query).toBe(false);
   });
 
   it("finds what the columns say, in the language shown", () => {
@@ -33,7 +47,13 @@ describe("searching a list", () => {
   });
 
   it("finds a venue by its fees and the notes on its payments", () => {
-    const church: ApiRecord = { id: 1, name: "Sf. Ana", venue_type: "church", fees: [{ name: "Slujbă", amount: 500 }], payments: [{ id: 1, note: "avans" }] };
+    const church: ApiRecord = {
+      id: 1,
+      name: "Sf. Ana",
+      venue_type: "church",
+      fees: [{ name: "Slujbă", amount: 500 }],
+      payments: [{ id: 1, note: "avans" }],
+    };
     for (const query of ["slujba", "avans", "biserica"]) expect(finds(query, church, "venues"), query).toBe(true);
     expect(finds("amount", church, "venues")).toBe(false);
   });

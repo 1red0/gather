@@ -37,7 +37,9 @@ function settings(env: NodeJS.ProcessEnv = process.env) {
   const endpoint = env.GRAFANA_OTLP_ENDPOINT?.trim().replace(/\/$/, "");
   const user = env.GRAFANA_OTLP_USER?.trim();
   const token = env.GRAFANA_OTLP_TOKEN?.trim();
-  return endpoint && user && token ? { endpoint, authorization: `Basic ${Buffer.from(`${user}:${token}`).toString("base64")}` } : null;
+  return endpoint && user && token
+    ? { endpoint, authorization: `Basic ${Buffer.from(`${user}:${token}`).toString("base64")}` }
+    : null;
 }
 
 export const monitoringOn = (): boolean => settings() !== null;
@@ -52,7 +54,9 @@ function value(of: string | number | boolean) {
 }
 
 const attributeList = (attributes: Attributes) =>
-  Object.entries(attributes).flatMap(([key, each]) => (each === null || each === undefined ? [] : [{ key, value: value(each) }]));
+  Object.entries(attributes).flatMap(([key, each]) =>
+    each === null || each === undefined ? [] : [{ key, value: value(each) }],
+  );
 
 const scope = { name: "gather" };
 
@@ -118,7 +122,13 @@ async function post(path: string, body: unknown): Promise<void> {
 
 export async function send(lines: Line[], spans: Span[] = []): Promise<void> {
   await Promise.all([
-    lines.length > 0 && post("/v1/logs", { resourceLogs: [{ resource: resource(), scopeLogs: [{ scope, logRecords: lines.map(logRecord) }] }] }),
-    spans.length > 0 && post("/v1/traces", { resourceSpans: [{ resource: resource(), scopeSpans: [{ scope, spans: spans.map(spanRecord) }] }] }),
+    lines.length > 0 &&
+      post("/v1/logs", {
+        resourceLogs: [{ resource: resource(), scopeLogs: [{ scope, logRecords: lines.map(logRecord) }] }],
+      }),
+    spans.length > 0 &&
+      post("/v1/traces", {
+        resourceSpans: [{ resource: resource(), scopeSpans: [{ scope, spans: spans.map(spanRecord) }] }],
+      }),
   ]);
 }

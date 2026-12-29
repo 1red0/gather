@@ -35,7 +35,11 @@ export function setUpGoogle() {
 }
 
 /** Opens an address in the browser and returns where it is sent on to. */
-export async function visit(routes: Routes, query: string | URLSearchParams = "", headers: Record<string, string> = {}): Promise<string> {
+export async function visit(
+  routes: Routes,
+  query: string | URLSearchParams = "",
+  headers: Record<string, string> = {},
+): Promise<string> {
   const request = new Request(`http://test.local/api?${query}`, { headers });
   sentHeaders.current = request.headers;
   const response = await routes.GET!(request, { params: Promise.resolve({}) });
@@ -44,7 +48,8 @@ export async function visit(routes: Routes, query: string | URLSearchParams = ""
 }
 
 /** Goes to Google and returns what it is asked. */
-export const start = async (next = "/dashboard") => new URL(await visit((await googleRoutes()).start, new URLSearchParams({ next }))).searchParams;
+export const start = async (next = "/dashboard") =>
+  new URL(await visit((await googleRoutes()).start, new URLSearchParams({ next }))).searchParams;
 
 /** Makes Google answer with this ID token, and keeps what it was asked. */
 export function googleSays(claims: object) {
@@ -82,7 +87,8 @@ export async function signUpWithGoogle(username: string, account = ANA) {
   return result.body as { id: number; username: string };
 }
 
-export const askToLink = async (current_password: string) => call((await googleRoutes()).link, "POST", { body: { current_password } });
+export const askToLink = async (current_password: string) =>
+  call((await googleRoutes()).link, "POST", { body: { current_password } });
 
 /** Links a Google account from Settings, as whoever is signed in. */
 export async function linkFromSettings(account: object, password = TEST_USER.password): Promise<string> {

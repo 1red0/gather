@@ -24,5 +24,7 @@ export function destinationAfterSignIn(next: string | null | undefined, weddings
 /** A page's address that keeps where to go after signing in; `path` may have a query already. */
 export function withNext(path: string, next: string | null | undefined): string {
   const destination = pathAfterSignIn(next);
-  return destination === "/dashboard" ? path : `${path}${path.includes("?") ? "&" : "?"}next=${encodeURIComponent(destination)}`;
+  return destination === "/dashboard"
+    ? path
+    : `${path}${path.includes("?") ? "&" : "?"}next=${encodeURIComponent(destination)}`;
 }

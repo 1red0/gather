@@ -23,16 +23,26 @@ describe("overview", () => {
   it("matches what the separate list endpoints return", async () => {
     const table = await call(tables, "POST", { body: { table_type: "guests" } });
     expect(table.status).toBe(200);
-    const guest = await call(guests, "POST", { body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.body.id } });
+    const guest = await call(guests, "POST", {
+      body: { name: "Ana", guest_type: "friend", guest_side: "bride", menu_type: "standard", table_id: table.body.id },
+    });
     expect(guest.status).toBe(200);
     await call(venues, "POST", { body: { name: "Lake house", price_drinks: 120 } });
     await call(tasks, "POST", { body: { title: "Book the band" } });
 
     const { status, body } = await call(overview, "GET");
     expect(status).toBe(200);
-    expect(Object.keys(body).sort()).toEqual(
-      ["attires", "decorations", "entertainments", "guests", "other-expenses", "photo-videos", "tables", "tasks", "venues"],
-    );
+    expect(Object.keys(body).sort()).toEqual([
+      "attires",
+      "decorations",
+      "entertainments",
+      "guests",
+      "other-expenses",
+      "photo-videos",
+      "tables",
+      "tasks",
+      "venues",
+    ]);
     expect(body.guests).toEqual((await call(guests, "GET", { query: "limit=1000" })).body);
     expect(body.tables).toEqual((await call(tables, "GET", { query: "limit=1000" })).body);
     expect(body.venues).toEqual((await call(venues, "GET", { query: "limit=1000" })).body);

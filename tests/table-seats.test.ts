@@ -16,23 +16,42 @@ describe("guest table type migration", () => {
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
-    const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") }, allowUnorderedMigrations: true });
+    const migrator = new Migrator({
+      db,
+      provider: { getMigrations: async () => buildMigrations("sqlite") },
+      allowUnorderedMigrations: true,
+    });
     try {
       expect((await migrator.migrateTo("2026_12_18_0006_decor_categories")).error).toBeUndefined();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const old = db as any;
-      await old.insertInto("tables").values([
-        { table_type: "guests_8", capacity: 8 },
-        { table_type: "guests_10", capacity: 10 },
-        { table_type: "parents", capacity: 4 },
-      ]).execute();
-      const rows = (type: string) => JSON.stringify([{ table: "tables", id: 1, row: { id: 1, table_type: type, capacity: 8 } }]);
-      await old.insertInto("audit_log").values({
-        at: 1, actor: "Ana", action: "update", entity: "tables", entity_id: 1, summary: "Edited table 1",
-        before_rows: rows("guests_8"), after_rows: rows("guests_10"),
-      }).execute();
-      const tables = async () => (await old.selectFrom("tables").select(["table_type", "capacity"]).orderBy("id").execute()) as unknown[];
-      const history = async () => old.selectFrom("audit_log").select(["before_rows", "after_rows"]).executeTakeFirstOrThrow();
+      await old
+        .insertInto("tables")
+        .values([
+          { table_type: "guests_8", capacity: 8 },
+          { table_type: "guests_10", capacity: 10 },
+          { table_type: "parents", capacity: 4 },
+        ])
+        .execute();
+      const rows = (type: string) =>
+        JSON.stringify([{ table: "tables", id: 1, row: { id: 1, table_type: type, capacity: 8 } }]);
+      await old
+        .insertInto("audit_log")
+        .values({
+          at: 1,
+          actor: "Ana",
+          action: "update",
+          entity: "tables",
+          entity_id: 1,
+          summary: "Edited table 1",
+          before_rows: rows("guests_8"),
+          after_rows: rows("guests_10"),
+        })
+        .execute();
+      const tables = async () =>
+        (await old.selectFrom("tables").select(["table_type", "capacity"]).orderBy("id").execute()) as unknown[];
+      const history = async () =>
+        old.selectFrom("audit_log").select(["before_rows", "after_rows"]).executeTakeFirstOrThrow();
 
       expect((await migrator.migrateTo("2026_12_19_0001_one_guest_table_type")).error).toBeUndefined();
       expect(await tables()).toEqual([
@@ -61,14 +80,39 @@ describe("wedding party seating migration", () => {
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
-    const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") }, allowUnorderedMigrations: true });
+    const migrator = new Migrator({
+      db,
+      provider: { getMigrations: async () => buildMigrations("sqlite") },
+      allowUnorderedMigrations: true,
+    });
     try {
       expect((await migrator.migrateTo("2026_12_19_0001_one_guest_table_type")).error).toBeUndefined();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const old = db as any;
-      await old.insertInto("tables").values([{ table_type: "guests", capacity: 10 }, { table_type: "wedding_party", capacity: 4 }]).execute();
-      const guest = (name: string, guest_type: string, table_id: number | null) => ({ name, guest_type, guest_side: guest_type === "godparent" ? "bride" : "none", menu_type: "standard", table_id });
-      await old.insertInto("guests").values([guest("Maria", "bride", null), guest("Ion", "groom", null), guest("Nașa", "godparent", null), guest("Ana", "friend", null), guest("Dan", "friend", 1)]).execute();
+      await old
+        .insertInto("tables")
+        .values([
+          { table_type: "guests", capacity: 10 },
+          { table_type: "wedding_party", capacity: 4 },
+        ])
+        .execute();
+      const guest = (name: string, guest_type: string, table_id: number | null) => ({
+        name,
+        guest_type,
+        guest_side: guest_type === "godparent" ? "bride" : "none",
+        menu_type: "standard",
+        table_id,
+      });
+      await old
+        .insertInto("guests")
+        .values([
+          guest("Maria", "bride", null),
+          guest("Ion", "groom", null),
+          guest("Nașa", "godparent", null),
+          guest("Ana", "friend", null),
+          guest("Dan", "friend", 1),
+        ])
+        .execute();
 
       expect((await migrator.migrateTo("2026_12_19_0002_seat_wedding_party")).error).toBeUndefined();
       expect(await old.selectFrom("guests").select(["name", "table_id"]).orderBy("id").execute()).toEqual([

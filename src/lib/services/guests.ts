@@ -36,7 +36,15 @@ import type {
 } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
-import { getEventDetails, getInvitationCard, getPalette, invitationPlaces, type EventDetails, type InvitationCard, type InvitationPlace } from "./event";
+import {
+  getEventDetails,
+  getInvitationCard,
+  getPalette,
+  invitationPlaces,
+  type EventDetails,
+  type InvitationCard,
+  type InvitationPlace,
+} from "./event";
 import { toGuest, type Guest } from "./guest-model";
 import { ensureWeddingPartyTable, getTable, tableExists } from "./tables";
 
@@ -113,7 +121,11 @@ const guestRefs = (ids: Array<number | null | undefined>) =>
   ids.filter((id): id is number => typeof id === "number").map((id) => ({ table: "guests" as const, id }));
 
 /** Snapshot of a guest and whoever is linked to them. */
-async function snapshotPair(db: Executor, guestId: number, extra: Array<number | null | undefined> = []): Promise<Snapshot[]> {
+async function snapshotPair(
+  db: Executor,
+  guestId: number,
+  extra: Array<number | null | undefined> = [],
+): Promise<Snapshot[]> {
   const guest = await findGuest(db, guestId);
   const linked = guest ? await findLinkedGuest(db, guest) : null;
   return snapshot(db, guestRefs([guestId, linked?.id, ...extra]));
@@ -150,14 +162,19 @@ interface NewGuestValues {
 }
 
 /** Stored form of the children's menus: one per child, null without children. */
-const menusColumn = (count: number, menus: readonly ChildMenu[] = []) => (count > 0 ? JSON.stringify(childMenusFor(count, menus)) : null);
+const menusColumn = (count: number, menus: readonly ChildMenu[] = []) =>
+  count > 0 ? JSON.stringify(childMenusFor(count, menus)) : null;
 
 /**
  * The children's menus after a change: given menus set the number of
  * children; a number alone keeps the menus already chosen and gives new
  * children the children's menu. Undefined when neither is given.
  */
-export function changedChildMenus(current: readonly ChildMenu[], count?: number, menus?: ChildMenu[]): ChildMenu[] | undefined {
+export function changedChildMenus(
+  current: readonly ChildMenu[],
+  count?: number,
+  menus?: ChildMenu[],
+): ChildMenu[] | undefined {
   if (menus !== undefined) {
     if (count !== undefined && count !== menus.length) throw new HttpError(422, CHILDREN_MISMATCH);
     return menus;
@@ -196,7 +213,12 @@ async function insertGuest(db: Executor, values: NewGuestValues): Promise<Guest>
 
 /** Takes these guests off the RSVP link they answered on apart from their pair. */
 async function leaveRsvpGroups(db: Executor, ids: number[]): Promise<void> {
-  await db.updateTable("guests").set({ rsvp_group_id: null }).where("id", "in", ids).where("rsvp_group_id", "is not", null).execute();
+  await db
+    .updateTable("guests")
+    .set({ rsvp_group_id: null })
+    .where("id", "in", ids)
+    .where("rsvp_group_id", "is not", null)
+    .execute();
 }
 
 async function saveGuest(db: Executor, guest: Guest): Promise<void> {
@@ -215,7 +237,8 @@ async function saveGuest(db: Executor, guest: Guest): Promise<void> {
       attends_city_hall: bit(values.attends_city_hall || requiresConfirmedRsvp(values.guest_type)),
       // An answer only stands while the guest is invited to that ceremony.
       church_answer: values.attends_church || requiresConfirmedRsvp(values.guest_type) ? values.church_answer : null,
-      city_hall_answer: values.attends_city_hall || requiresConfirmedRsvp(values.guest_type) ? values.city_hall_answer : null,
+      city_hall_answer:
+        values.attends_city_hall || requiresConfirmedRsvp(values.guest_type) ? values.city_hall_answer : null,
     })
     .where("id", "=", id)
     .execute();
@@ -232,7 +255,9 @@ async function ensureUniqueCoupleType(db: Executor, type: GuestType, excludeGues
 
 /** The wedding party table, which ensureWeddingPartyTable() has made sure there is. */
 async function getWeddingPartyTableId(db: Executor): Promise<number> {
-  return (await db.selectFrom("tables").select("id").where("table_type", "=", "wedding_party").executeTakeFirstOrThrow()).id;
+  return (
+    await db.selectFrom("tables").select("id").where("table_type", "=", "wedding_party").executeTakeFirstOrThrow()
+  ).id;
 }
 
 /**
@@ -407,7 +432,9 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
       partnerId = partner.id;
     }
 
-    const summary = input.partner ? `Added guest ${guest.name} with plus-one ${input.partner.name}` : `Added guest ${guest.name}`;
+    const summary = input.partner
+      ? `Added guest ${guest.name} with plus-one ${input.partner.name}`
+      : `Added guest ${guest.name}`;
     await recordGuestChange(trx, "create", [], [guest.id, partnerId], guest.id, summary);
     return getGuest(trx, guest.id);
   });
@@ -565,11 +592,19 @@ async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus): Promi
     // link sets each ceremony's own answer right after this.)
     const ceremonyAnswer = status === "pending" ? null : status;
     // Booleans differ between SQLite and Postgres, so pick the invited guests here.
-    const rows = await trx.selectFrom("guests").select(["id", "attends_church", "attends_city_hall"]).where("id", "in", ids).execute();
+    const rows = await trx
+      .selectFrom("guests")
+      .select(["id", "attends_church", "attends_city_hall"])
+      .where("id", "in", ids)
+      .execute();
     for (const ceremony of CEREMONIES) {
       const invited = rows.filter((row) => Boolean(row[CEREMONY_COLUMN[ceremony]])).map((row) => row.id);
       if (!invited.length) continue;
-      await trx.updateTable("guests").set({ [CEREMONY_ANSWER_COLUMN[ceremony]]: ceremonyAnswer }).where("id", "in", invited).execute();
+      await trx
+        .updateTable("guests")
+        .set({ [CEREMONY_ANSWER_COLUMN[ceremony]]: ceremonyAnswer })
+        .where("id", "in", invited)
+        .execute();
     }
   }
 }
@@ -581,9 +616,9 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
 
-    const changes = Object.fromEntries(
-      Object.entries(update).filter(([, value]) => value !== undefined),
-    ) as Partial<Record<keyof GuestUpdate, unknown>>;
+    const changes = Object.fromEntries(Object.entries(update).filter(([, value]) => value !== undefined)) as Partial<
+      Record<keyof GuestUpdate, unknown>
+    >;
     for (const field of [
       "name",
       "guest_type",
@@ -605,7 +640,10 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
 
     const placementChanged = has("table_id") || has("guest_type") || has("guest_side");
     const ceremoniesChanged = update.attends_church !== undefined || update.attends_city_hall !== undefined;
-    const linked = isCoupleType(guest.guest_type) || placementChanged || ceremoniesChanged ? await findLinkedGuest(trx, guest) : null;
+    const linked =
+      isCoupleType(guest.guest_type) || placementChanged || ceremoniesChanged
+        ? await findLinkedGuest(trx, guest)
+        : null;
 
     const targetType = update.guest_type ?? guest.guest_type;
     const targetSide = update.guest_side ?? guest.guest_side;
@@ -711,7 +749,8 @@ export async function setCeremonyGuests(db: DB, input: CeremonyGuests): Promise<
     const column = CEREMONY_COLUMN[input.ceremony];
     const rows = await trx.selectFrom("guests").select(["id", "guest_type", "partner_id", column]).execute();
     const known = new Set(rows.map((row) => row.id));
-    if (input.guest_ids.some((id) => !known.has(id))) throw new HttpError(422, "Some of the selected guests do not exist");
+    if (input.guest_ids.some((id) => !known.has(id)))
+      throw new HttpError(422, "Some of the selected guests do not exist");
     // A plus-one comes along with their guest, whichever of the two was listed.
     const wanted = new Set(input.guest_ids);
     for (const row of rows) {
@@ -720,14 +759,25 @@ export async function setCeremonyGuests(db: DB, input: CeremonyGuests): Promise<
       else if (wanted.has(row.partner_id)) wanted.add(row.id);
     }
 
-    const changed = rows.filter((row) => Boolean(row[column]) !== (wanted.has(row.id) || requiresConfirmedRsvp(row.guest_type)));
+    const changed = rows.filter(
+      (row) => Boolean(row[column]) !== (wanted.has(row.id) || requiresConfirmedRsvp(row.guest_type)),
+    );
     if (changed.length) {
       const before = await snapshot(trx, guestRefs(changed.map((row) => row.id)));
       const add = changed.filter((row) => !row[column]).map((row) => row.id);
       const remove = changed.filter((row) => row[column]).map((row) => row.id);
-      if (add.length) await trx.updateTable("guests").set({ [column]: 1 }).where("id", "in", add).execute();
+      if (add.length)
+        await trx
+          .updateTable("guests")
+          .set({ [column]: 1 })
+          .where("id", "in", add)
+          .execute();
       if (remove.length) {
-        await trx.updateTable("guests").set({ [column]: 0, [CEREMONY_ANSWER_COLUMN[input.ceremony]]: null }).where("id", "in", remove).execute();
+        await trx
+          .updateTable("guests")
+          .set({ [column]: 0, [CEREMONY_ANSWER_COLUMN[input.ceremony]]: null })
+          .where("id", "in", remove)
+          .execute();
       }
       const count = rows.filter((row) => wanted.has(row.id) || requiresConfirmedRsvp(row.guest_type)).length;
       await recordChange(trx, {
@@ -751,9 +801,18 @@ export async function deleteGuest(db: DB, guestId: number): Promise<{ ok: true }
     const linked = await findLinkedGuest(trx, guest);
     const ids = linked ? [guest.id, linked.id] : [guest.id];
     // Whoever answered apart on a link one of them held is no longer on it.
-    const grouped = await trx.selectFrom("guests").select("id").where("rsvp_group_id", "in", ids).where("id", "not in", ids).execute();
+    const grouped = await trx
+      .selectFrom("guests")
+      .select("id")
+      .where("rsvp_group_id", "in", ids)
+      .where("id", "not in", ids)
+      .execute();
     const before = await snapshot(trx, guestRefs([...ids, ...grouped.map((row) => row.id)]));
-    if (grouped.length) await leaveRsvpGroups(trx, grouped.map((row) => row.id));
+    if (grouped.length)
+      await leaveRsvpGroups(
+        trx,
+        grouped.map((row) => row.id),
+      );
     // Unlink first so the rows can go in any order on every database.
     await trx.updateTable("guests").set({ partner_id: null }).where("id", "in", ids).execute();
     await trx.deleteFrom("guests").where("id", "in", ids).execute();
@@ -876,7 +935,12 @@ async function findInvitation(db: Executor, token: string): Promise<FoundInvitat
   // Whoever answered apart from the holder's pair, with the plus-one they
   // named on this link. A partner the couple paired them with by hand is not
   // on this link (pairing by hand also takes them off it).
-  const grouped = await db.selectFrom("guests").selectAll().where("rsvp_group_id", "=", holder.id).orderBy("id").execute();
+  const grouped = await db
+    .selectFrom("guests")
+    .selectAll()
+    .where("rsvp_group_id", "=", holder.id)
+    .orderBy("id")
+    .execute();
   for (const guest of grouped.map(toGuest)) {
     if (requiresConfirmedRsvp(guest.guest_type)) continue;
     add(guest);
@@ -888,7 +952,10 @@ async function findInvitation(db: Executor, token: string): Promise<FoundInvitat
 
 /** The guest said yes to the party or to a ceremony they are invited to. */
 function isComingAnywhere(guest: Guest): boolean {
-  return guest.rsvp_status === "yes" || CEREMONIES.some((kind) => guest[CEREMONY_COLUMN[kind]] && guest[CEREMONY_ANSWER_COLUMN[kind]] === "yes");
+  return (
+    guest.rsvp_status === "yes" ||
+    CEREMONIES.some((kind) => guest[CEREMONY_COLUMN[kind]] && guest[CEREMONY_ANSWER_COLUMN[kind]] === "yes")
+  );
 }
 
 /** The people invited on the link: everyone but a plus-one named there. */
@@ -918,7 +985,12 @@ const EVENT_TIME_ZONE = "Europe/Bucharest";
 
 /** Today's date (YYYY-MM-DD) where the wedding takes place. */
 export function eventToday(now = new Date()): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: EVENT_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: EVENT_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
 }
 
 async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invitation> {
@@ -932,18 +1004,22 @@ async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invit
   const plusOne = rsvpPlusOne(found);
   // Someone who doesn't come answers no everywhere: show the answer of those who come.
   const ceremonyAnswer = (kind: Ceremony) => {
-    const answers = found.members.filter((guest) => guest[CEREMONY_COLUMN[kind]]).map((guest) => guest[CEREMONY_ANSWER_COLUMN[kind]]);
+    const answers = found.members
+      .filter((guest) => guest[CEREMONY_COLUMN[kind]])
+      .map((guest) => guest[CEREMONY_ANSWER_COLUMN[kind]]);
     return answers.find((value) => value === "yes") ?? answers[0] ?? null;
   };
   return {
-    guests: invitedMembers(found).sort((a, b) => a.name.localeCompare(b.name, "ro") || a.id - b.id).map((guest) => ({
-      id: guest.id,
-      name: guest.name,
-      menu_type: guest.menu_type,
-      rsvp_status: guest.rsvp_status,
-      always_attending: requiresConfirmedRsvp(guest.guest_type),
-      coming: !answered || isComingAnywhere(guest),
-    })),
+    guests: invitedMembers(found)
+      .sort((a, b) => a.name.localeCompare(b.name, "ro") || a.id - b.id)
+      .map((guest) => ({
+        id: guest.id,
+        name: guest.name,
+        menu_type: guest.menu_type,
+        rsvp_status: guest.rsvp_status,
+        always_attending: requiresConfirmedRsvp(guest.guest_type),
+        coming: !answered || isComingAnywhere(guest),
+      })),
     responded_at: found.holder.rsvp_responded_at,
     answered,
     change_deadline: deadline,
@@ -962,14 +1038,23 @@ async function toInvitation(db: Executor, found: FoundInvitation): Promise<Invit
     children_count: found.members.reduce((sum, guest) => sum + guest.children_count, 0),
     children_menus: found.members.flatMap((guest) => guest.children_menus),
     plus_one_allowed: true,
-    plus_one: plusOne && { id: plusOne.guest.id, name: plusOne.guest.name, menu_type: plusOne.guest.menu_type, with_guest_id: plusOne.with.id },
+    plus_one: plusOne && {
+      id: plusOne.guest.id,
+      name: plusOne.guest.name,
+      menu_type: plusOne.guest.menu_type,
+      with_guest_id: plusOne.with.id,
+    },
     message: found.holder.rsvp_message,
   };
 }
 
 /** The wedding an RSVP link belongs to, or null when the token is unknown. The rest of the request is about that one. */
 export async function invitationEventId(db: DB, token: string): Promise<number | null> {
-  const row = await acrossEvents(db).selectFrom("guests").select("event_id").where("rsvp_token", "=", token).executeTakeFirst();
+  const row = await acrossEvents(db)
+    .selectFrom("guests")
+    .select("event_id")
+    .where("rsvp_token", "=", token)
+    .executeTakeFirst();
   return row?.event_id ?? null;
 }
 
@@ -1031,7 +1116,11 @@ async function arrangeCompanions(
   let addedId: number | null = null;
   if (alone && wanted) {
     if (keepCurrent) {
-      await trx.updateTable("guests").set({ name: wanted.name, menu_type: wanted.menu_type }).where("id", "=", current.guest.id).execute();
+      await trx
+        .updateTable("guests")
+        .set({ name: wanted.name, menu_type: wanted.menu_type })
+        .where("id", "=", current.guest.id)
+        .execute();
       if (current.guest.name !== wanted.name) notes.push(`plus-one renamed to ${wanted.name}`);
     } else {
       const guest = await getGuest(trx, alone.id);
@@ -1061,13 +1150,18 @@ async function arrangeCompanions(
   for (const member of invitedMembers(found)) {
     if (member.id === found.holder.id) continue;
     const group = holderLinked?.id === member.id ? null : found.holder.id;
-    if (member.rsvp_group_id !== group) await trx.updateTable("guests").set({ rsvp_group_id: group }).where("id", "=", member.id).execute();
+    if (member.rsvp_group_id !== group)
+      await trx.updateTable("guests").set({ rsvp_group_id: group }).where("id", "=", member.id).execute();
   }
   return { notes, addedId, removed: current !== null && !keepCurrent };
 }
 
 /** Records a guest's answer from their RSVP link; null when the token is unknown. */
-export async function respondToInvitation(db: DB, token: string, response: InvitationResponse): Promise<Invitation | null> {
+export async function respondToInvitation(
+  db: DB,
+  token: string,
+  response: InvitationResponse,
+): Promise<Invitation | null> {
   return db.transaction().execute(async (trx) => {
     const found = await findInvitation(trx, token);
     if (!found) return null;
@@ -1086,9 +1180,12 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     const status = response.status;
 
     // Coming to at least one place: the party, or a ceremony they are invited to.
-    const invitedCeremonies = invitation.places.map((place) => place.kind).filter((kind): kind is Ceremony => kind !== "restaurant");
+    const invitedCeremonies = invitation.places
+      .map((place) => place.kind)
+      .filter((kind): kind is Ceremony => kind !== "restaurant");
     const comingAnywhere =
-      status === "yes" || invitedCeremonies.some((ceremony) => (response.ceremonies[ceremony] ?? response.status) === "yes");
+      status === "yes" ||
+      invitedCeremonies.some((ceremony) => (response.ceremonies[ceremony] ?? response.status) === "yes");
     // Left out, everyone on the invitation comes; an answer of no everywhere means nobody does.
     const wanted = new Set(response.coming ?? invitedIds);
     const coming = comingAnywhere ? invited.filter((guest) => wanted.has(guest.id)) : [];
@@ -1107,7 +1204,9 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
       if (menu) await trx.updateTable("guests").set({ menu_type: menu }).where("id", "=", member.id).execute();
     }
     // The children are counted once, on the first guest who comes (the holder when they do).
-    const answeredChildren = coming.length ? changedChildMenus(invitation.children_menus, response.children, response.children_menus) : [];
+    const answeredChildren = coming.length
+      ? changedChildMenus(invitation.children_menus, response.children, response.children_menus)
+      : [];
     const children = answeredChildren ?? invitation.children_menus;
     // Two who answered apart and come together again may have too many between them.
     ensureChildrenFit(children.length);
@@ -1122,7 +1221,11 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     // Their message to the couple is kept on the guest who holds the link.
     const messageChanged = response.message !== undefined && response.message !== found.holder.rsvp_message;
     if (messageChanged) {
-      await trx.updateTable("guests").set({ rsvp_message: response.message ?? null }).where("id", "=", found.holder.id).execute();
+      await trx
+        .updateTable("guests")
+        .set({ rsvp_message: response.message ?? null })
+        .where("id", "=", found.holder.id)
+        .execute();
     }
     // Each answers for themselves; a plus-one shares the answer of their guest.
     for (const guest of coming) await applyRsvp(trx, await getGuest(trx, guest.id), status);
@@ -1148,7 +1251,11 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
         await trx
           .updateTable("guests")
           .set({ [CEREMONY_ANSWER_COLUMN[ceremony]]: value })
-          .where("id", "in", group.map((guest) => guest.id))
+          .where(
+            "id",
+            "in",
+            group.map((guest) => guest.id),
+          )
           .execute();
       }
     }
@@ -1156,7 +1263,9 @@ export async function respondToInvitation(db: DB, token: string, response: Invit
     const subject = coming[0] ?? found.holder;
     const answer = !coming.length ? "can't attend" : status === "yes" ? "will attend" : "will attend the ceremony only";
     const notes = [
-      answeredChildren?.length ? `${answeredChildren.length} ${answeredChildren.length === 1 ? "child" : "children"}` : null,
+      answeredChildren?.length
+        ? `${answeredChildren.length} ${answeredChildren.length === 1 ? "child" : "children"}`
+        : null,
       ...(coming.length ? away.map((guest) => `${guest.name} can't attend`) : []),
       ...companions.notes,
       messageChanged ? (response.message ? "left a message" : "removed their message") : null,

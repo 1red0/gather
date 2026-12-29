@@ -7,10 +7,29 @@
  */
 import type { ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames, type ChildrenFamily } from "@/lib/client/children-report";
-import { countPeople, describePeople, placeHeadcounts, tableTitleById, type ChildMenu, type PeopleCount, type Place } from "@/lib/client/seating";
+import {
+  countPeople,
+  describePeople,
+  placeHeadcounts,
+  tableTitleById,
+  type ChildMenu,
+  type PeopleCount,
+  type Place,
+} from "@/lib/client/seating";
 import { t, tn } from "@/lib/i18n";
 
-import { CONTENT_BOTTOM, CONTENT_WIDTH, COLORS, MARGIN, clean, createPdf, downloadPdfFile, loadPdfAssets, type PdfAssets, type PdfWriter } from "./pdf-kit";
+import {
+  CONTENT_BOTTOM,
+  CONTENT_WIDTH,
+  COLORS,
+  MARGIN,
+  clean,
+  createPdf,
+  downloadPdfFile,
+  loadPdfAssets,
+  type PdfAssets,
+  type PdfWriter,
+} from "./pdf-kit";
 
 export interface ChildrenPdfInput {
   guests: ApiRecord[];
@@ -21,7 +40,10 @@ export interface ChildrenPdfInput {
   generatedOn: string;
 }
 
-const MENU_LABEL: Record<ChildMenu, string> = { child: "children's standard menu", vegetarian: "children's vegetarian menu" };
+const MENU_LABEL: Record<ChildMenu, string> = {
+  child: "children's standard menu",
+  vegetarian: "children's vegetarian menu",
+};
 const MENU_COUNT: Record<ChildMenu, [string, string]> = {
   child: ["{n} children's standard menu", "{n} children's standard menus"],
   vegetarian: ["{n} children's vegetarian menu", "{n} children's vegetarian menus"],
@@ -68,7 +90,9 @@ function measureFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]
     w.wrap(t(STATUS_LABEL[family.status]), w.regular, SIZE, COLUMNS[1] - 8),
     w.wrap(tableLabel(tables, family.tableId), w.regular, SIZE, COLUMNS[2] - 8),
     [String(family.children)],
-    family.menus.flatMap((menu, index) => w.wrap(`${t("Child {n}", { n: index + 1 })}: ${t(MENU_LABEL[menu])}`, w.regular, SIZE, menusWidth)),
+    family.menus.flatMap((menu, index) =>
+      w.wrap(`${t("Child {n}", { n: index + 1 })}: ${t(MENU_LABEL[menu])}`, w.regular, SIZE, menusWidth),
+    ),
   ];
   return { cells, height: Math.max(...cells.map((lines) => lines.length)) * LINE + 8 };
 }
@@ -99,7 +123,8 @@ function drawPlaces(w: PdfWriter, guests: ApiRecord[]) {
   // Room for the whole table: its headings, a row per place (counts may wrap) and the note.
   w.flowSection(t("HEAD COUNT"), t("Who comes where"), 160);
   const labels = [t("Place"), t("Coming"), t("Awaiting reply"), t("Not coming"), t("Invited")];
-  const cell = (people: PeopleCount) => (people.children ? `${people.total} (${describePeople(people)})` : String(people.total));
+  const cell = (people: PeopleCount) =>
+    people.children ? `${people.total} (${describePeople(people)})` : String(people.total);
   const row = (cells: string[], header: boolean) => {
     const size = header ? 7 : SIZE;
     const columns = cells.map((text, index) => {
@@ -111,7 +136,9 @@ function drawPlaces(w: PdfWriter, guests: ApiRecord[]) {
     w.ensure(height);
     let x = MARGIN;
     for (const { width, font, lines } of columns) {
-      lines.forEach((line, index) => w.text(line, x, size, { top: w.y - index * LINE, font, color: header ? COLORS.muted : COLORS.ink }));
+      lines.forEach((line, index) =>
+        w.text(line, x, size, { top: w.y - index * LINE, font, color: header ? COLORS.muted : COLORS.ink }),
+      );
       x += width;
     }
     w.y -= height;
@@ -120,9 +147,23 @@ function drawPlaces(w: PdfWriter, guests: ApiRecord[]) {
   };
   row(labels, true);
   for (const count of placeHeadcounts(guests)) {
-    row([t(PLACE_LABEL[count.place]), cell(count.coming), cell(count.awaiting), cell(count.notComing), cell(count.invited)], false);
+    row(
+      [
+        t(PLACE_LABEL[count.place]),
+        cell(count.coming),
+        cell(count.awaiting),
+        cell(count.notComing),
+        cell(count.invited),
+      ],
+      false,
+    );
   }
-  w.paragraph(t("A plus-one and children come with their guest to every place the guest said yes to. Menus are only for the restaurant."), 8);
+  w.paragraph(
+    t(
+      "A plus-one and children come with their guest to every place the guest said yes to. Menus are only for the restaurant.",
+    ),
+    8,
+  );
 }
 
 /** The PDF file's bytes. */
@@ -132,12 +173,32 @@ export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfAssets
   const report = buildChildrenReport(input.guests);
   const confirmed = countPeople(input.guests.filter((guest) => guest.rsvp_status === "yes"));
 
-  w.titleBlock(title, input.generatedOn, input.eventLine ? [{ text: clean(input.eventLine), size: 10, strong: true }] : []);
+  w.titleBlock(
+    title,
+    input.generatedOn,
+    input.eventLine ? [{ text: clean(input.eventLine), size: 10, strong: true }] : [],
+  );
   w.stats([
-    { label: t("Children coming"), value: String(report.coming), note: report.ceremonyOnly ? t("{n} at a ceremony only", { n: report.ceremonyOnly }) : undefined },
-    { label: t("Awaiting reply"), value: String(report.awaiting), note: tn(report.awaiting, "{n} child not confirmed yet", "{n} children not confirmed yet") },
-    { label: t("Families with children"), value: String(report.families.length), note: report.notComing ? tn(report.notComing, "{n} child not coming", "{n} children not coming") : undefined },
-    { label: t("Guests coming"), value: String(confirmed.total), note: t("{adults} adults, {children} children", { adults: confirmed.adults, children: confirmed.children }) },
+    {
+      label: t("Children coming"),
+      value: String(report.coming),
+      note: report.ceremonyOnly ? t("{n} at a ceremony only", { n: report.ceremonyOnly }) : undefined,
+    },
+    {
+      label: t("Awaiting reply"),
+      value: String(report.awaiting),
+      note: tn(report.awaiting, "{n} child not confirmed yet", "{n} children not confirmed yet"),
+    },
+    {
+      label: t("Families with children"),
+      value: String(report.families.length),
+      note: report.notComing ? tn(report.notComing, "{n} child not coming", "{n} children not coming") : undefined,
+    },
+    {
+      label: t("Guests coming"),
+      value: String(confirmed.total),
+      note: t("{adults} adults, {children} children", { adults: confirmed.adults, children: confirmed.children }),
+    },
   ]);
 
   drawPlaces(w, input.guests);
@@ -148,7 +209,11 @@ export async function buildChildrenPdf(input: ChildrenPdfInput, fonts: PdfAssets
   w.paragraph(t("Children don't get drinks."), 8);
 
   const [first] = report.families;
-  w.flowSection(t("FAMILIES"), t("Children per invitation"), first ? HEADER_HEIGHT + measureFamily(w, first, input.tables).height : 12);
+  w.flowSection(
+    t("FAMILIES"),
+    t("Children per invitation"),
+    first ? HEADER_HEIGHT + measureFamily(w, first, input.tables).height : 12,
+  );
   if (!report.families.length) {
     w.paragraph(t("No guest is bringing children."), 9);
   } else {

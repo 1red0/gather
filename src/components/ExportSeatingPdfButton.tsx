@@ -41,7 +41,14 @@ export function ExportSeatingPdfButton({ tables, guests }: { tables: ApiRecord[]
   };
 
   return (
-    <button className="button button-primary" type="button" disabled={!hasData || busy} title={nothingToDownload(hasData)} aria-busy={busy} onClick={exportPdf}>
+    <button
+      className="button button-primary"
+      type="button"
+      disabled={!hasData || busy}
+      title={nothingToDownload(hasData)}
+      aria-busy={busy}
+      onClick={exportPdf}
+    >
       <NavIcon name="download" />
       {t("Export PDF")}
     </button>

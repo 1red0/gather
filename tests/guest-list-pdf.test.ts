@@ -16,9 +16,17 @@ import { setCurrentLang } from "@/lib/i18n";
 const font = (name: string) => fs.readFileSync(path.resolve(import.meta.dirname, "../public/fonts", name));
 const fonts = { regular: font("DejaVuSans.ttf"), bold: font("DejaVuSans-Bold.ttf") };
 
-const guest = (id: number, name: string, fields: Partial<ApiRecord> = {}): ApiRecord => ({
-  id, name, rsvp_status: "yes", guest_type: "friend", table_id: null, partner_id: null, children_count: 0, ...fields,
-}) as ApiRecord;
+const guest = (id: number, name: string, fields: Partial<ApiRecord> = {}): ApiRecord =>
+  ({
+    id,
+    name,
+    rsvp_status: "yes",
+    guest_type: "friend",
+    table_id: null,
+    partner_id: null,
+    children_count: 0,
+    ...fields,
+  }) as ApiRecord;
 
 const wedding = () => [
   guest(1, "Zoe Albu"),
@@ -39,7 +47,13 @@ async function pages(bytes: Uint8Array) {
   const result: Array<Array<{ text: string; x: number; y: number; right: number }>> = [];
   for (let number = 1; number <= pdf.numPages; number++) {
     const { items } = await (await pdf.getPage(number)).getTextContent();
-    result.push(items.flatMap((item) => ("str" in item && item.str.trim() ? [{ text: item.str, x: item.transform[4], y: item.transform[5], right: item.transform[4] + item.width }] : [])));
+    result.push(
+      items.flatMap((item) =>
+        "str" in item && item.str.trim()
+          ? [{ text: item.str, x: item.transform[4], y: item.transform[5], right: item.transform[4] + item.width }]
+          : [],
+      ),
+    );
   }
   await task.destroy();
   return result;
@@ -52,26 +66,51 @@ describe("guest list PDF", () => {
     setCurrentLang("ro");
     const { weddingParty, others } = buildGuestList(wedding());
     expect(weddingParty.map(({ name, note }) => [name, note])).toEqual([
-      ["Vlad Mire", "Mire"], ["Ana Mireasa", "Mireasă"], ["Carmen Nașă", null], ["Sorin Naș", null],
+      ["Vlad Mire", "Mire"],
+      ["Ana Mireasa", "Mireasă"],
+      ["Carmen Nașă", null],
+      ["Sorin Naș", null],
     ]);
     // Ș after S, as in the Romanian alphabet; no one who declined, but whoever comes to a ceremony only.
-    expect(others.map(({ name }) => name)).toEqual(["Barbu Ene", "Sanda Popa", "Ștefan Rusu", "Teodora Rusu", "Zoe Albu"]);
+    expect(others.map(({ name }) => name)).toEqual([
+      "Barbu Ene",
+      "Sanda Popa",
+      "Ștefan Rusu",
+      "Teodora Rusu",
+      "Zoe Albu",
+    ]);
   });
 
   it("gives everyone their table, plus-ones their guest's, and says who brings children", () => {
     setCurrentLang("en");
     const { others } = buildGuestList(wedding());
-    expect(others.find(({ name }) => name === "Ștefan Rusu")).toEqual({ name: "Ștefan Rusu", note: "+2 children", table: 4 });
+    expect(others.find(({ name }) => name === "Ștefan Rusu")).toEqual({
+      name: "Ștefan Rusu",
+      note: "+2 children",
+      table: 4,
+    });
     expect(others.find(({ name }) => name === "Teodora Rusu")).toEqual({ name: "Teodora Rusu", note: null, table: 4 });
     expect(others.find(({ name }) => name === "Zoe Albu")?.table).toBeNull();
   });
 
   it("puts both parts on the same page, under one title", async () => {
     setCurrentLang("ro");
-    const [page, ...more] = await pages(await buildGuestListPdf({ guests: wedding(), eventLine: "sâmbătă, 12 septembrie 2027", generatedOn: "2026-12-28" }, fonts));
+    const [page, ...more] = await pages(
+      await buildGuestListPdf(
+        { guests: wedding(), eventLine: "sâmbătă, 12 septembrie 2027", generatedOn: "2026-12-28" },
+        fonts,
+      ),
+    );
     expect(more).toHaveLength(0);
     const y = (text: string) => page.find((item) => item.text === text)!.y;
-    const order = ["Lista de invitați", "Sâmbătă, 12 septembrie 2027", "Mirii și nașii", "Vlad Mire", "Invitații de la A la Z", "Barbu Ene"].map(y);
+    const order = [
+      "Lista de invitați",
+      "Sâmbătă, 12 septembrie 2027",
+      "Mirii și nașii",
+      "Vlad Mire",
+      "Invitații de la A la Z",
+      "Barbu Ene",
+    ].map(y);
     expect(order).toEqual([...order].sort((a, b) => b - a));
     expect(page.map(({ text }) => text)).toContain("9 adulți · 2 copii · 1 invitat nu a răspuns încă");
   });
@@ -79,11 +118,19 @@ describe("guest list PDF", () => {
   it("runs a long list over to more pages, each name once, inside the page", async () => {
     setCurrentLang("en");
     const many = Array.from({ length: 200 }, (_, index) =>
-      guest(100 + index, `Guest${index + 1}. ${index % 9 ? "Popescu" : "Alexandrina-Constantina Popescu-Constantinescu de la Mare"}`, { table_id: 5, table_number: 12, children_count: index % 4 }));
-    const result = await pages(await buildGuestListPdf({ guests: [...wedding(), ...many], generatedOn: "2026-12-28" }, fonts));
+      guest(
+        100 + index,
+        `Guest${index + 1}. ${index % 9 ? "Popescu" : "Alexandrina-Constantina Popescu-Constantinescu de la Mare"}`,
+        { table_id: 5, table_number: 12, children_count: index % 4 },
+      ),
+    );
+    const result = await pages(
+      await buildGuestListPdf({ guests: [...wedding(), ...many], generatedOn: "2026-12-28" }, fonts),
+    );
     expect(result.length).toBeGreaterThan(1);
     const items = result.flat();
-    for (let number = 1; number <= 200; number++) expect(items.filter(({ text }) => text.startsWith(`Guest${number}.`))).toHaveLength(1);
+    for (let number = 1; number <= 200; number++)
+      expect(items.filter(({ text }) => text.startsWith(`Guest${number}.`))).toHaveLength(1);
     // A4 is 595 points wide with a margin of 42; the footer starts at 56.
     for (const { text, right, y } of items) {
       expect(right, text).toBeLessThanOrEqual(554);

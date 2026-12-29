@@ -69,7 +69,9 @@ export function noteQuery(event: LogEvent): void {
 }
 
 function errorLine(what: string, error: unknown): Line {
-  const { name, code, message, stack, cause } = (typeof error === "object" && error !== null ? error : { message: String(error) }) as Partial<Error> & { code?: unknown };
+  const { name, code, message, stack, cause } = (
+    typeof error === "object" && error !== null ? error : { message: String(error) }
+  ) as Partial<Error> & { code?: unknown };
   const reason = cause instanceof Error ? ` (${cause.name}: ${scrubMessage(cause.message)})` : "";
   return {
     at: Date.now(),
@@ -99,7 +101,16 @@ export function reportError(what: string, error: unknown): void {
 /** Runs what answers a request, and tells Grafana how it went once it is answered. */
 export async function watched(answer: () => Promise<Response>): Promise<Response> {
   if (!monitoringOn()) return answer();
-  const watch: Watch = { start: Date.now(), traceId: id(16), spanId: id(8), queries: [], queryCount: 0, queryMs: 0, errors: [], sent: false };
+  const watch: Watch = {
+    start: Date.now(),
+    traceId: id(16),
+    spanId: id(8),
+    queries: [],
+    queryCount: 0,
+    queryMs: 0,
+    errors: [],
+    sent: false,
+  };
   const started = performance.now();
   const response = await watching.run(watch, answer);
   const ms = performance.now() - started;
@@ -121,7 +132,16 @@ function summary(watch: Watch, name: string, status: number, ms: number): [Line[
     at: start + ms,
     level: status >= 500 ? "ERROR" : status >= 400 ? "WARN" : "INFO",
     text: `${name} ${status} in ${Math.round(ms)} ms`,
-    attributes: { kind: "request", method, route, status, duration_ms: round(ms), db_ms: round(watch.queryMs), db_queries: watch.queryCount, ...common },
+    attributes: {
+      kind: "request",
+      method,
+      route,
+      status,
+      duration_ms: round(ms),
+      db_ms: round(watch.queryMs),
+      db_queries: watch.queryCount,
+      ...common,
+    },
     traceId,
     spanId,
   };
@@ -135,6 +155,12 @@ function summary(watch: Watch, name: string, status: number, ms: number): [Line[
     failed: status >= 500,
     attributes: { "http.request.method": method, "http.route": route, "http.response.status_code": status, ...common },
   };
-  const errors = watch.errors.map((error) => ({ ...error, attributes: { ...error.attributes, route, wedding: eventId } }));
-  return [[line, ...errors], [span, ...watch.queries]];
+  const errors = watch.errors.map((error) => ({
+    ...error,
+    attributes: { ...error.attributes, route, wedding: eventId },
+  }));
+  return [
+    [line, ...errors],
+    [span, ...watch.queries],
+  ];
 }

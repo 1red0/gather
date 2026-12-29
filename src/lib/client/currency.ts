@@ -10,7 +10,10 @@ const CURRENCY_EVENT = "gather:currency";
 
 /** The saved choice in a cookie header; anything unknown counts as RON. */
 export function currencyChoice(cookies: string): Currency {
-  const value = cookies.split("; ").find((cookie) => cookie.startsWith(`${CURRENCY_COOKIE}=`))?.slice(CURRENCY_COOKIE.length + 1);
+  const value = cookies
+    .split("; ")
+    .find((cookie) => cookie.startsWith(`${CURRENCY_COOKIE}=`))
+    ?.slice(CURRENCY_COOKIE.length + 1);
   return CURRENCIES.find((currency) => currency === value) ?? DEFAULT_CURRENCY;
 }
 

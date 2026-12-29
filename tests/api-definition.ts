@@ -38,7 +38,11 @@ export async function allRoutes(): Promise<Map<string, Routes>> {
 let operationOf: Promise<Map<unknown, readonly [method: string, address: string]>> | undefined;
 async function loadOperations() {
   const routes = await allRoutes();
-  return new Map([...routes].flatMap(([address, handlers]) => Object.entries(handlers).map(([method, handler]) => [handler as unknown, [method, address] as const] as const)));
+  return new Map(
+    [...routes].flatMap(([address, handlers]) =>
+      Object.entries(handlers).map(([method, handler]) => [handler as unknown, [method, address] as const] as const),
+    ),
+  );
 }
 
 /** The zod schema in answers.ts behind what the definition says about an answer. */
@@ -57,9 +61,15 @@ export async function checkAnswer(handler: unknown, status: number, body: unknow
   if (!operation || status === 500) return;
   const update = "correct the comment above the route, or src/lib/openapi/answers.ts, and run `pnpm api:definition`";
   const response = operation.responses[status];
-  if (!response) throw new Error(`${method} ${address} answered ${status} (${JSON.stringify(body)}), which the OpenAPI definition doesn't mention: ${update}`);
+  if (!response)
+    throw new Error(
+      `${method} ${address} answered ${status} (${JSON.stringify(body)}), which the OpenAPI definition doesn't mention: ${update}`,
+    );
   const schema = response.content?.["application/json"]?.schema;
   if (status !== 200 || !schema) return;
   const result = answerSchema(schema).safeParse(body);
-  if (!result.success) throw new Error(`${method} ${address} doesn't answer as the OpenAPI definition says: ${update}\n${z.prettifyError(result.error)}`);
+  if (!result.success)
+    throw new Error(
+      `${method} ${address} doesn't answer as the OpenAPI definition says: ${update}\n${z.prettifyError(result.error)}`,
+    );
 }

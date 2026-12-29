@@ -4,7 +4,10 @@ import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./
 
 /** 0 is black, 255 is white. */
 async function backgroundBrightness(page: Page, selector: string): Promise<number> {
-  const colour = await page.locator(selector).first().evaluate((element) => getComputedStyle(element).backgroundColor);
+  const colour = await page
+    .locator(selector)
+    .first()
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
   const [r, g, b] = colour.match(/[\d.]+/g)!.map(Number);
   return (r + g + b) / 3;
 }
@@ -12,7 +15,10 @@ async function backgroundBrightness(page: Page, selector: string): Promise<numbe
 /** The colour the browser gives its own bars, for the theme the device is in. */
 async function barColour(page: Page): Promise<string | undefined> {
   return page.evaluate(
-    () => [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].find((meta) => matchMedia(meta.media).matches)?.content,
+    () =>
+      [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].find(
+        (meta) => matchMedia(meta.media).matches,
+      )?.content,
   );
 }
 
@@ -36,7 +42,11 @@ test("a guest's invitation is dark on a dark phone, until they pick light", asyn
   const link = await rsvpLink(request, guest.id);
 
   // The guest's own phone: not signed in.
-  const context = await browser.newContext({ ...testInfo.project.use, storageState: { cookies: [], origins: [] }, colorScheme: "dark" });
+  const context = await browser.newContext({
+    ...testInfo.project.use,
+    storageState: { cookies: [], origins: [] },
+    colorScheme: "dark",
+  });
   const page = await context.newPage();
   await page.goto(link);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Dana");

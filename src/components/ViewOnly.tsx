@@ -30,7 +30,10 @@ export function ViewOnlyFields({ viewOnly, children }: { viewOnly: boolean; chil
  * Props that lock a text-like field: read-only (copyable) for view-only
  * accounts, disabled when the value is fixed by a rule (e.g. a table's seats).
  */
-export function lockProps(viewOnly: boolean, disabled = false): { readOnly?: true; disabled?: true; "aria-readonly"?: true } {
+export function lockProps(
+  viewOnly: boolean,
+  disabled = false,
+): { readOnly?: true; disabled?: true; "aria-readonly"?: true } {
   if (disabled) return { disabled: true };
   if (viewOnly) return { readOnly: true, "aria-readonly": true };
   return {};

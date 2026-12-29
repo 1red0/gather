@@ -27,5 +27,7 @@ export function GET() {
  * @add 403:errorAnswer:Only for the master account.
  */
 export function PUT(request: Request) {
-  return respond(async () => setStorageTotal(await getDb(), (await readJson(request, storageTotalSchema)).total_mb), { anyWedding: true });
+  return respond(async () => setStorageTotal(await getDb(), (await readJson(request, storageTotalSchema)).total_mb), {
+    anyWedding: true,
+  });
 }

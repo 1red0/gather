@@ -7,7 +7,23 @@ import type { Look } from "@/lib/domain/enums";
 import { t } from "@/lib/i18n";
 
 import { CornerLeaves, EmptyLeaves, MenuLeaves, NumberLeaf, PageLeaves } from "./HeartLeaves";
-import { AnswerWreath, CardFlowers, CardVine, CornerBranch, CornerFlowers, CostStem, EmptyFlowers, EmptySprig, MenuVine, NumberFlower, NumberSprig, PageFlowers, Seedling, SeatLeaves, SeatStem } from "./Plants";
+import {
+  AnswerWreath,
+  CardFlowers,
+  CardVine,
+  CornerBranch,
+  CornerFlowers,
+  CostStem,
+  EmptyFlowers,
+  EmptySprig,
+  MenuVine,
+  NumberFlower,
+  NumberSprig,
+  PageFlowers,
+  Seedling,
+  SeatLeaves,
+  SeatStem,
+} from "./Plants";
 
 /*
  * The app's decorations by the look the couple picked in Settings. Screens use
@@ -16,7 +32,14 @@ import { AnswerWreath, CardFlowers, CardVine, CornerBranch, CornerFlowers, CostS
 
 /** What grows on the pages in each look. */
 type Plant = "vine" | "leaves" | "sprouts" | "flowers";
-const PLANT: Record<Look, Plant | null> = { "vine-numbers": "vine", vine: "vine", leaves: "leaves", numbers: "sprouts", "save-the-date": "flowers", plain: null };
+const PLANT: Record<Look, Plant | null> = {
+  "vine-numbers": "vine",
+  vine: "vine",
+  leaves: "leaves",
+  numbers: "sprouts",
+  "save-the-date": "flowers",
+  plain: null,
+};
 
 /** The wedding's look; null in the server's HTML, which is the same for every wedding. */
 const useLook = () => useSyncExternalStore(onThemeChoice, shownLook, () => null);
@@ -29,7 +52,11 @@ function Decor(plants: Partial<Record<Plant, ReactNode>>) {
   const look = useLook();
   return (Object.keys(plants) as Plant[])
     .filter((plant) => look === null || plant === PLANT[look])
-    .map((plant) => <div key={plant} className={`decor-${plant}`}>{plants[plant]}</div>);
+    .map((plant) => (
+      <div key={plant} className={`decor-${plant}`}>
+        {plants[plant]}
+      </div>
+    ));
 }
 
 /** Beside the menu and over the top of every page. */
@@ -42,11 +69,21 @@ export const SignInDecor = () => <Decor leaves={<CornerLeaves />} />;
 
 /** The drawing on an empty page; `plain` stands there in the look without any. */
 export function EmptyArt({ plain }: { plain?: ReactNode }) {
-  return useLook() === "plain" ? plain : <Decor vine={<EmptySprig />} leaves={<EmptyLeaves />} sprouts={<Seedling />} flowers={<EmptyFlowers />} />;
+  return useLook() === "plain" ? (
+    plain
+  ) : (
+    <Decor vine={<EmptySprig />} leaves={<EmptyLeaves />} sprouts={<Seedling />} flowers={<EmptyFlowers />} />
+  );
 }
 
 /** The drawing on a number's card, `kind` telling neighbours apart. The other looks have the short coloured line. */
-export const NumberArt = ({ kind }: { kind: number }) => <Decor leaves={<NumberLeaf kind={kind} />} sprouts={<NumberSprig kind={kind} />} flowers={<NumberFlower kind={kind} />} />;
+export const NumberArt = ({ kind }: { kind: number }) => (
+  <Decor
+    leaves={<NumberLeaf kind={kind} />}
+    sprouts={<NumberSprig kind={kind} />}
+    flowers={<NumberFlower kind={kind} />}
+  />
+);
 
 /** Whether numbers are drawn as plants, or as bars and dots. */
 const useGrowing = () => {
@@ -55,12 +92,18 @@ const useGrowing = () => {
 };
 
 const Bar = ({ className, percent }: { className: string; percent: number }) => (
-  <div className={className}><span style={{ "--bar-width": `${percent}%` } as CSSProperties} /></div>
+  <div className={className}>
+    <span style={{ "--bar-width": `${percent}%` } as CSSProperties} />
+  </div>
 );
 
 /** How full a table is. */
 export function TableFill({ capacity, taken }: { capacity: number; taken: number }) {
-  return useGrowing() ? <SeatStem capacity={capacity} taken={taken} /> : <Bar className="seat-track" percent={capacity ? Math.min(100, (taken / capacity) * 100) : 0} />;
+  return useGrowing() ? (
+    <SeatStem capacity={capacity} taken={taken} />
+  ) : (
+    <Bar className="seat-track" percent={capacity ? Math.min(100, (taken / capacity) * 100) : 0} />
+  );
 }
 
 /** Each seat of a table, on the seating cards. */
@@ -85,7 +128,10 @@ export function YesShare({ percent }: { percent: number }) {
   if (useGrowing()) return <AnswerWreath percent={percent} label={t("said yes")} />;
   return (
     <>
-      <div className="mix-summary"><span>{t("Yes responses")}</span><strong>{Math.round(percent)}%</strong></div>
+      <div className="mix-summary">
+        <span>{t("Yes responses")}</span>
+        <strong>{Math.round(percent)}%</strong>
+      </div>
       <Bar className="mix-track" percent={percent} />
     </>
   );

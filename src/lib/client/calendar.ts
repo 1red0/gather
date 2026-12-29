@@ -50,12 +50,27 @@ function weddingItems(event: WeddingDates): CalendarItem[] {
     items.push({ key: `event-${moment}`, kind: "event", date, title, detail, moment });
   };
   // A ceremony without a date of its own is on the wedding day, once anything about it is known.
-  const ceremony = (one: Moment): Moment => ({ ...one, date: one.date ?? (one.time || one.location_name ? event.event_date : null) });
+  const ceremony = (one: Moment): Moment => ({
+    ...one,
+    date: one.date ?? (one.time || one.location_name ? event.event_date : null),
+  });
   add("city_hall", t("Civil ceremony"), ceremony(event.city_hall));
   add("church", t("Religious ceremony"), ceremony(event.church));
-  add("restaurant", t("Wedding party at the restaurant"), { date: event.event_date, time: event.event_time, location_name: event.location_name });
+  add("restaurant", t("Wedding party at the restaurant"), {
+    date: event.event_date,
+    time: event.event_time,
+    location_name: event.location_name,
+  });
   const deadline = answerChangeDeadline(event.event_date);
-  if (deadline) items.push({ key: "event-deadline", kind: "event", date: deadline, title: t("Last day for RSVP answers"), detail: null, moment: "deadline" });
+  if (deadline)
+    items.push({
+      key: "event-deadline",
+      kind: "event",
+      date: deadline,
+      title: t("Last day for RSVP answers"),
+      detail: null,
+      moment: "deadline",
+    });
   return items;
 }
 
@@ -73,23 +88,50 @@ function paymentItems(data: PlannerData, report: PaymentReport, { currency, rate
     const key = `${resource}-${line.id}`;
     const items: CalendarItem[] = [];
     if (line.due_date && line.status !== "paid") {
-      items.push({ key: `due-${key}`, kind: "due", date: line.due_date, title: line.item, detail: line.remaining ? format(line.remaining) : null, record });
+      items.push({
+        key: `due-${key}`,
+        kind: "due",
+        date: line.due_date,
+        title: line.item,
+        detail: line.remaining ? format(line.remaining) : null,
+        record,
+      });
     }
     const source = data[resource].find(({ id }) => id === line.id);
     for (const [index, payment] of ((source?.payments ?? []) as PaymentRecord[]).entries()) {
       // Worked out like the budget's "paid", so the two never differ.
       const { paid_shown } = recordInRon({ ...source!, payments: [payment] }, rate, currency);
-      items.push({ key: `paid-${key}-${payment.id ?? index}`, kind: "paid", date: payment.paid_on, title: line.item, detail: format(Number(paid_shown)), record });
+      items.push({
+        key: `paid-${key}-${payment.id ?? index}`,
+        kind: "paid",
+        date: payment.paid_on,
+        title: line.item,
+        detail: format(Number(paid_shown)),
+        record,
+      });
     }
     return items;
   });
 }
 
 /** Everything with a date, by day; on one day the wedding first, then to-dos, then payments. */
-export function calendarItems(data: PlannerData, report: PaymentReport, event: WeddingDates, money: Money): CalendarItem[] {
+export function calendarItems(
+  data: PlannerData,
+  report: PaymentReport,
+  event: WeddingDates,
+  money: Money,
+): CalendarItem[] {
   const tasks = data.tasks
     .filter((task) => task.due_date)
-    .map((task): CalendarItem => ({ key: `task-${task.id}`, kind: "task", date: task.due_date, title: String(task.title), detail: null, record: { resource: "tasks", id: task.id }, done: Boolean(task.done) }));
+    .map((task): CalendarItem => ({
+      key: `task-${task.id}`,
+      kind: "task",
+      date: task.due_date,
+      title: String(task.title),
+      detail: null,
+      record: { resource: "tasks", id: task.id },
+      done: Boolean(task.done),
+    }));
   // Sorting keeps the order of items on the same day.
   return [...weddingItems(event), ...tasks, ...paymentItems(data, report, money)].sort(
     (a, b) => a.date.localeCompare(b.date) || CALENDAR_KINDS.indexOf(a.kind) - CALENDAR_KINDS.indexOf(b.kind),
@@ -97,7 +139,8 @@ export function calendarItems(data: PlannerData, report: PaymentReport, event: W
 }
 
 /** Still to be done or paid, and its day has passed. */
-export const isLate = (item: CalendarItem, today: string): boolean => item.date < today && (item.kind === "due" || (item.kind === "task" && !item.done));
+export const isLate = (item: CalendarItem, today: string): boolean =>
+  item.date < today && (item.kind === "due" || (item.kind === "task" && !item.done));
 
 /** What moving to another day changes: a due date. The rest is moved where it is kept. */
 export const canMove = (item: CalendarItem): boolean => item.kind === "task" || item.kind === "due";
@@ -146,5 +189,9 @@ export function byDay(items: CalendarItem[]): Map<string, CalendarItem[]> {
 
 /** For an empty month: the first day after it with something on it, or else the last one before. */
 export function nearestDay(items: CalendarItem[], month: string): string | null {
-  return items.find((item) => monthOf(item.date) > month)?.date ?? items.findLast((item) => monthOf(item.date) < month)?.date ?? null;
+  return (
+    items.find((item) => monthOf(item.date) > month)?.date ??
+    items.findLast((item) => monthOf(item.date) < month)?.date ??
+    null
+  );
 }

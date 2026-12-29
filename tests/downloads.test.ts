@@ -5,7 +5,8 @@ import type { ApiRecord } from "@/lib/client/api";
 import { hasBudget, hasGuestsToList, hasSeatedGuests, hasSeatingPlan } from "@/lib/client/downloads";
 import type { PlannerData } from "@/lib/client/expenses";
 
-const guest = (fields: Record<string, unknown> = {}) => ({ id: 1, name: "Ana Pop", rsvp_status: "pending", table_id: null, ...fields }) as ApiRecord;
+const guest = (fields: Record<string, unknown> = {}) =>
+  ({ id: 1, name: "Ana Pop", rsvp_status: "pending", table_id: null, ...fields }) as ApiRecord;
 
 describe("the guest list PDF", () => {
   it("needs a guest who hasn't declined", () => {
@@ -42,13 +43,26 @@ describe("the seating PDF", () => {
 
 describe("the budget PDF", () => {
   const planner = (fields: Partial<PlannerData> = {}) =>
-    ({ guests: [], tables: [], tasks: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [], "other-expenses": [], ...fields }) as PlannerData;
+    ({
+      guests: [],
+      tables: [],
+      tasks: [],
+      venues: [],
+      attires: [],
+      decorations: [],
+      entertainments: [],
+      "photo-videos": [],
+      "other-expenses": [],
+      ...fields,
+    }) as PlannerData;
 
   const unset = { amount: null, currency: "RON" } as const;
 
   it("needs a cost, a gift or a total budget; guests alone are not enough", () => {
     expect(hasBudget(planner(), unset)).toBe(false);
-    expect(hasBudget(planner({ guests: [guest({ gift_amount: null }), guest({ gift_amount: 0 })] }), unset)).toBe(false);
+    expect(hasBudget(planner({ guests: [guest({ gift_amount: null }), guest({ gift_amount: 0 })] }), unset)).toBe(
+      false,
+    );
     expect(hasBudget(planner({ guests: [guest({ gift_amount: 500 })] }), unset)).toBe(true);
   });
 
@@ -57,7 +71,10 @@ describe("the budget PDF", () => {
     expect(hasBudget(planner(), { amount: 90_000, currency: "RON" })).toBe(true);
   });
 
-  it.each(["venues", "attires", "decorations", "entertainments", "photo-videos", "other-expenses"] as const)("counts %s, priced or not", (key) => {
-    expect(hasBudget(planner({ [key]: [{ id: 1, price: null } as ApiRecord] }), unset)).toBe(true);
-  });
+  it.each(["venues", "attires", "decorations", "entertainments", "photo-videos", "other-expenses"] as const)(
+    "counts %s, priced or not",
+    (key) => {
+      expect(hasBudget(planner({ [key]: [{ id: 1, price: null } as ApiRecord] }), unset)).toBe(true);
+    },
+  );
 });

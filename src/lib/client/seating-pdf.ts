@@ -11,7 +11,16 @@ import { degrees } from "pdf-lib";
 import type { ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
-import { buildParties, childrenOf, describeChildMenus, menuCounts, seatsFor, tableNumber, tableTitle as seatingTableTitle, type Party } from "@/lib/client/seating";
+import {
+  buildParties,
+  childrenOf,
+  describeChildMenus,
+  menuCounts,
+  seatsFor,
+  tableNumber,
+  tableTitle as seatingTableTitle,
+  type Party,
+} from "@/lib/client/seating";
 import { locale, t, tn } from "@/lib/i18n";
 import type { PaletteColor } from "@/lib/palette";
 
@@ -87,14 +96,18 @@ const menus = (guests: ApiRecord[]) => {
   const text = t("{standard} standard, {veg} vegetarian menus", { standard: counts.standard, veg: counts.vegetarian });
   const children = [
     counts.child > 0 ? tn(counts.child, "{n} children's standard menu", "{n} children's standard menus") : null,
-    counts.childVegetarian > 0 ? tn(counts.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus") : null,
+    counts.childVegetarian > 0
+      ? tn(counts.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus")
+      : null,
   ].filter(Boolean);
   return [text, ...children].join(", ");
 };
 /** The guest's name, with the children who come with them (they have no name on the list). */
 const nameWithChildren = (guest: ApiRecord) => {
   const children = childrenOf(guest);
-  return children > 0 ? `${clean(guest.name)} + ${tn(children, "{n} child", "{n} children")} (${describeChildMenus(guest)})` : clean(guest.name);
+  return children > 0
+    ? `${clean(guest.name)} + ${tn(children, "{n} child", "{n} children")} (${describeChildMenus(guest)})`
+    : clean(guest.name);
 };
 const capitalize = (text: string) => text.charAt(0).toLocaleUpperCase(locale()) + text.slice(1);
 
@@ -227,9 +240,23 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       const right = x + flow.width;
       const page = w.page;
 
-      page.drawRectangle({ x, y: top - height, width: flow.width, height, color: COLORS.white, borderColor: COLORS.line, borderWidth: 0.75 });
+      page.drawRectangle({
+        x,
+        y: top - height,
+        width: flow.width,
+        height,
+        color: COLORS.white,
+        borderColor: COLORS.line,
+        borderWidth: 0.75,
+      });
       const special = TABLE_TYPE_COLORS[String(entry.table.table_type)];
-      page.drawRectangle({ x, y: top - CARD.header, width: flow.width, height: CARD.header, color: special ? hex(special.stroke) : COLORS.forest });
+      page.drawRectangle({
+        x,
+        y: top - CARD.header,
+        width: flow.width,
+        height: CARD.header,
+        color: special ? hex(special.stroke) : COLORS.forest,
+      });
       const taken = seatsFor(entry.guests);
       const count = `${taken}/${capacity}`;
       const countWidth = bold.widthOfTextAtSize(count, 10);
@@ -243,14 +270,25 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       });
       let y = top - CARD.header;
       if (first) {
-        w.text(choiceLabel("table_type", entry.table.table_type), x + CARD.padX, 7.5, { color: COLORS.muted, top: y - 5 });
+        w.text(choiceLabel("table_type", entry.table.table_type), x + CARD.padX, 7.5, {
+          color: COLORS.muted,
+          top: y - 5,
+        });
         y -= CARD.sub;
-        page.drawLine({ start: { x: x + CARD.padX, y }, end: { x: right - CARD.padX, y }, thickness: 0.5, color: COLORS.line });
+        page.drawLine({
+          start: { x: x + CARD.padX, y },
+          end: { x: right - CARD.padX, y },
+          thickness: 0.5,
+          color: COLORS.line,
+        });
       }
       y -= CARD.padTop;
 
       for (const row of rows.slice(start, end)) {
-        w.textRight(`${row.number}.`, x + CARD.padX + CARD.numberWidth - 4, CARD.size, { color: COLORS.muted, top: y - 2 });
+        w.textRight(`${row.number}.`, x + CARD.padX + CARD.numberWidth - 4, CARD.size, {
+          color: COLORS.muted,
+          top: y - 2,
+        });
         const nameX = x + CARD.padX + CARD.numberWidth;
         row.lines.forEach((line, index) => w.text(line, nameX, CARD.size, { top: y - 2 - index * CARD.line }));
         // Marks after the last line of the name.
@@ -269,9 +307,17 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
       y -= CARD.padBottom;
 
       if (last) {
-        page.drawRectangle({ x: x + 0.5, y: y - footer + 0.5, width: flow.width - 1, height: footer - 0.5, color: COLORS.soft });
+        page.drawRectangle({
+          x: x + 0.5,
+          y: y - footer + 0.5,
+          width: flow.width - 1,
+          height: footer - 0.5,
+          color: COLORS.soft,
+        });
         page.drawLine({ start: { x, y }, end: { x: right, y }, thickness: 0.5, color: COLORS.line });
-        menuLines.forEach((line, index) => w.text(line, x + CARD.padX, 7.5, { color: COLORS.muted, top: y - 5.5 - index * CARD.footerLine }));
+        menuLines.forEach((line, index) =>
+          w.text(line, x + CARD.padX, 7.5, { color: COLORS.muted, top: y - 5.5 - index * CARD.footerLine }),
+        );
       }
       flow.take(CARD.gap);
       start = end;
@@ -286,7 +332,12 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
 function drawGuestIndex(w: PdfWriter, seated: SeatedTable[]) {
   const collator = new Intl.Collator(locale());
   const entries = seated
-    .flatMap((entry) => entry.guests.map((guest) => ({ name: clean(guest.name), table: t("Table {id}", { id: tableNumber(entry.table) }) })))
+    .flatMap((entry) =>
+      entry.guests.map((guest) => ({
+        name: clean(guest.name),
+        table: t("Table {id}", { id: tableNumber(entry.table) }),
+      })),
+    )
     .sort((a, b) => collator.compare(a.name, b.name));
   const flow = new ColumnFlow(w, { columns: 3, gap: 16, balanced: false });
   const size = 8.5;
@@ -299,7 +350,12 @@ function drawGuestIndex(w: PdfWriter, seated: SeatedTable[]) {
     const top = flow.take(height);
     lines.forEach((line, index) => w.text(line, flow.x, size, { top: top - 3 - index * lineHeight }));
     w.textRight(entry.table, flow.x + flow.width, size, { font: w.bold, color: COLORS.forest, top: top - 3 });
-    w.page.drawLine({ start: { x: flow.x, y: top - height }, end: { x: flow.x + flow.width, y: top - height }, thickness: 0.4, color: COLORS.line });
+    w.page.drawLine({
+      start: { x: flow.x, y: top - height },
+      end: { x: flow.x + flow.width, y: top - height },
+      thickness: 0.4,
+      color: COLORS.line,
+    });
   }
   flow.finish();
 }
@@ -341,7 +397,10 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
   const positions = layoutTables(planTables, room, data.features);
   const pad = 14;
   // As large as the width and the rest of the page allow (the heading made sure enough is left).
-  const scale = Math.min((CONTENT_WIDTH - pad * 2) / room.width, Math.max(40, w.y - CONTENT_BOTTOM - 20 - pad * 2) / room.length);
+  const scale = Math.min(
+    (CONTENT_WIDTH - pad * 2) / room.width,
+    Math.max(40, w.y - CONTENT_BOTTOM - 20 - pad * 2) / room.length,
+  );
   const width = room.width * scale;
   const height = room.length * scale;
   const left = MARGIN + (CONTENT_WIDTH - width) / 2;
@@ -351,8 +410,10 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
 
   page.drawRectangle({ x: left, y: top - height, width, height, color: paletteColor("room-floor") });
   const step = scale < 8 ? 5 : 1;
-  for (let x = step; x < room.width; x += step) page.drawLine({ start: px({ x, y: 0 }), end: px({ x, y: room.length }), thickness: 0.3, color: COLORS.line });
-  for (let y = step; y < room.length; y += step) page.drawLine({ start: px({ x: 0, y }), end: px({ x: room.width, y }), thickness: 0.3, color: COLORS.line });
+  for (let x = step; x < room.width; x += step)
+    page.drawLine({ start: px({ x, y: 0 }), end: px({ x, y: room.length }), thickness: 0.3, color: COLORS.line });
+  for (let y = step; y < room.length; y += step)
+    page.drawLine({ start: px({ x: 0, y }), end: px({ x: room.width, y }), thickness: 0.3, color: COLORS.line });
   page.drawRectangle({ x: left, y: top - height, width, height, borderColor: COLORS.forest, borderWidth: 1.5 });
   const sizeLabel = `${formatMetres(room.width)} × ${formatMetres(room.length)} m`;
   w.textRight(sizeLabel, left + width, 7, { color: COLORS.muted, top: top - height - 4 });
@@ -380,20 +441,34 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
       while (text.length > 2 && w.bold.widthOfTextAtSize(text, size) > deep) text = `${text.slice(0, -2).trimEnd()}…`;
       if (size >= 4 && w.bold.widthOfTextAtSize(text, size) <= deep) {
         const center = px(feature);
-        page.drawText(text, { x: center.x + size * 0.36, y: center.y - w.bold.widthOfTextAtSize(text, size) / 2, size, font: w.bold, color: COLORS.ink, rotate: degrees(90) });
+        page.drawText(text, {
+          x: center.x + size * 0.36,
+          y: center.y - w.bold.widthOfTextAtSize(text, size) / 2,
+          size,
+          font: w.bold,
+          color: COLORS.ink,
+          rotate: degrees(90),
+        });
       }
       continue;
     }
     let size = 8;
     let lines = w.wrap(name, w.bold, size, Math.max(10, across));
-    while (size > 4.5 && (lines.length * size * 1.2 > deep || lines.some((line) => w.bold.widthOfTextAtSize(line, size) > across))) {
+    while (
+      size > 4.5 &&
+      (lines.length * size * 1.2 > deep || lines.some((line) => w.bold.widthOfTextAtSize(line, size) > across))
+    ) {
       size -= 0.5;
       lines = w.wrap(name, w.bold, size, Math.max(10, across));
     }
     const center = px(feature);
     const labelTop = center.y + (lines.length * size * 1.2) / 2;
     lines.forEach((line, index) =>
-      w.text(line, center.x - w.bold.widthOfTextAtSize(line, size) / 2, size, { font: w.bold, color: COLORS.ink, top: labelTop - index * size * 1.2 }),
+      w.text(line, center.x - w.bold.widthOfTextAtSize(line, size) / 2, size, {
+        font: w.bold,
+        color: COLORS.ink,
+        top: labelTop - index * size * 1.2,
+      }),
     );
   }
 
@@ -422,9 +497,23 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
     const fill = special ? hex(special.fill) : COLORS.white;
     const stroke = special ? hex(special.stroke) : COLORS.forest;
     if (shape === "round") {
-      page.drawCircle({ x: center.x, y: center.y, size: (tableWidth / 2) * scale, color: fill, borderColor: stroke, borderWidth: 1 });
+      page.drawCircle({
+        x: center.x,
+        y: center.y,
+        size: (tableWidth / 2) * scale,
+        color: fill,
+        borderColor: stroke,
+        borderWidth: 1,
+      });
     } else {
-      page.drawSvgPath(turnedRectPath(at, tableWidth, depth, rotation), { x: left, y: top, scale, color: fill, borderColor: stroke, borderWidth: 1 / scale });
+      page.drawSvgPath(turnedRectPath(at, tableWidth, depth, rotation), {
+        x: left,
+        y: top,
+        scale,
+        color: fill,
+        borderColor: stroke,
+        borderWidth: 1 / scale,
+      });
     }
     const number = String(tableNumber(table));
     const count = `${taken}/${table.capacity}`;
@@ -436,19 +525,32 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
       const small = size * 0.62;
       // Digits are about 0.72 em tall: a lone number centres with its top 0.64 em above the middle.
       const block = withCount ? size + small + 1 : size * 1.28;
-      w.text(number, center.x - w.bold.widthOfTextAtSize(number, size) / 2, size, { font: w.bold, color: stroke, top: center.y + block / 2 });
+      w.text(number, center.x - w.bold.widthOfTextAtSize(number, size) / 2, size, {
+        font: w.bold,
+        color: stroke,
+        top: center.y + block / 2,
+      });
       if (withCount) {
-        w.text(count, center.x - w.regular.widthOfTextAtSize(count, small) / 2, small, { color: taken > Number(table.capacity) ? COLORS.coral : COLORS.muted, top: center.y + block / 2 - size - 1 });
+        w.text(count, center.x - w.regular.widthOfTextAtSize(count, small) / 2, small, {
+          color: taken > Number(table.capacity) ? COLORS.coral : COLORS.muted,
+          top: center.y + block / 2 - size - 1,
+        });
       }
     } else {
       const size = Math.max(6, Math.min(10, depth * scale * 0.6));
       const full = `${number}  ${count}`;
       const label = w.bold.widthOfTextAtSize(full, size) <= tableWidth * scale * 0.92 ? full : number;
-      w.text(label, center.x - w.bold.widthOfTextAtSize(label, size) / 2, size, { font: w.bold, color: stroke, top: center.y + size * 0.64 });
+      w.text(label, center.x - w.bold.widthOfTextAtSize(label, size) / 2, size, {
+        font: w.bold,
+        color: stroke,
+        top: center.y + size * 0.64,
+      });
     }
   }
   w.y = top - height - 12;
-  w.text(t("Filled chairs are taken seats. Table numbers match the table cards on the next pages."), MARGIN, 7.5, { color: COLORS.muted });
+  w.text(t("Filled chairs are taken seats. Table numbers match the table cards on the next pages."), MARGIN, 7.5, {
+    color: COLORS.muted,
+  });
   w.y -= 16;
 }
 
@@ -469,8 +571,22 @@ function drawTableOverview(w: PdfWriter, tables: ApiRecord[], seated: SeatedTabl
     const special = TABLE_TYPE_COLORS[String(table.table_type)];
     const seats = taken.get(table.id) ?? 0;
     const capacity = Number(table.capacity);
-    w.page.drawRectangle({ x, y: w.y - height, width, height, color: COLORS.soft, borderColor: COLORS.line, borderWidth: 0.5 });
-    w.page.drawRectangle({ x, y: w.y - height, width: 3, height, color: special ? hex(special.stroke) : COLORS.forest });
+    w.page.drawRectangle({
+      x,
+      y: w.y - height,
+      width,
+      height,
+      color: COLORS.soft,
+      borderColor: COLORS.line,
+      borderWidth: 0.5,
+    });
+    w.page.drawRectangle({
+      x,
+      y: w.y - height,
+      width: 3,
+      height,
+      color: special ? hex(special.stroke) : COLORS.forest,
+    });
     w.text(w.wrap(tableTitle(table), w.bold, 8.5, width - 16)[0], x + 9, 8.5, { font: w.bold, top: w.y - 7 });
     w.text(t("{taken}/{capacity} seats taken", { taken: seats, capacity }), x + 9, 7.5, {
       color: seats > capacity ? COLORS.coral : COLORS.muted,
@@ -489,7 +605,11 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfAssets):
   const { seated, unseated } = seatingSummary(input.tables, input.guests);
   const seatedGuests = seated.flatMap((entry) => entry.guests);
 
-  w.titleBlock(title, input.generatedOn, input.eventLine ? [{ text: capitalize(clean(input.eventLine)), size: 10, strong: true }] : []);
+  w.titleBlock(
+    title,
+    input.generatedOn,
+    input.eventLine ? [{ text: capitalize(clean(input.eventLine)), size: 10, strong: true }] : [],
+  );
 
   const emptyTables = input.tables.length - seated.length;
   w.stats([
@@ -518,7 +638,11 @@ export async function buildSeatingPdf(input: SeatingPdfInput, fonts: PdfAssets):
   }
   if (unseated.length) {
     w.section(t("STILL TO SEAT"), `${t("Without a table")} (${unseated.length})`, { samePage: true });
-    w.paragraph(unseated.map((guest) => `${nameWithChildren(guest)}${isPending(guest) ? " *" : ""}`).join(", "), 9, COLORS.ink);
+    w.paragraph(
+      unseated.map((guest) => `${nameWithChildren(guest)}${isPending(guest) ? " *" : ""}`).join(", "),
+      9,
+      COLORS.ink,
+    );
   }
 
   if (input.room && input.tables.length) {

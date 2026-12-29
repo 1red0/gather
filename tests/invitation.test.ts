@@ -28,7 +28,10 @@ describe("the guests' invitation on the server", () => {
     expect(first.body).toEqual({ ...wreath, change_id: expect.any(Number) });
     expect((await call(api.invitation, "PUT", { body: wreath })).body.change_id).toBeNull();
     // The event's own form doesn't touch it.
-    expect((await call(api.event, "PUT", { body: { event_date: "2027-09-11", event_time: "17:00", venue_id: null } })).status).toBe(200);
+    expect(
+      (await call(api.event, "PUT", { body: { event_date: "2027-09-11", event_time: "17:00", venue_id: null } }))
+        .status,
+    ).toBe(200);
     expect((await call(api.invitation, "GET")).body).toMatchObject({ ...wreath, event_date: "2027-09-11" });
 
     const second = await call(api.invitation, "PUT", { body: { ...wreath, design: null, message: " " } });
@@ -40,7 +43,12 @@ describe("the guests' invitation on the server", () => {
   it("refuses an unknown drawing, a drawing without names and words that are too long", async () => {
     const api = await routes();
     await signIn();
-    for (const body of [{ ...NOTHING, design: "fireworks", names: "Ana" }, { ...NOTHING, design: "hearts", names: " " }, { ...NOTHING, names: "a".repeat(61) }, { ...NOTHING, message: "a".repeat(161) }]) {
+    for (const body of [
+      { ...NOTHING, design: "fireworks", names: "Ana" },
+      { ...NOTHING, design: "hearts", names: " " },
+      { ...NOTHING, names: "a".repeat(61) },
+      { ...NOTHING, message: "a".repeat(161) },
+    ]) {
       expect((await call(api.invitation, "PUT", { body })).status, JSON.stringify(body)).toBe(422);
     }
   });
@@ -49,7 +57,16 @@ describe("the guests' invitation on the server", () => {
     const api = await routes();
     await signIn();
     await call(api.tables, "POST", { body: { table_type: "wedding_party" } });
-    const added = await call(api.guests, "POST", { body: { name: "Mihai Ene", guest_type: "groom", guest_side: "none", menu_type: "standard", plus_one: true, partner: { name: "Ana Pop", menu_type: "standard" } } });
+    const added = await call(api.guests, "POST", {
+      body: {
+        name: "Mihai Ene",
+        guest_type: "groom",
+        guest_side: "none",
+        menu_type: "standard",
+        plus_one: true,
+        partner: { name: "Ana Pop", menu_type: "standard" },
+      },
+    });
     expect(added.status, JSON.stringify(added.body)).toBe(200);
     expect((await call(api.invitation, "GET")).body.suggested_names).toBe("Ana Pop & Mihai Ene");
   });
@@ -57,7 +74,9 @@ describe("the guests' invitation on the server", () => {
   it("reaches the RSVP link only when a drawing is picked", async () => {
     const api = await routes();
     await signIn();
-    const guest = await call(api.guests, "POST", { body: { name: "Ioana Pop", guest_type: "friend", guest_side: "bride", menu_type: "standard" } });
+    const guest = await call(api.guests, "POST", {
+      body: { name: "Ioana Pop", guest_type: "friend", guest_side: "bride", menu_type: "standard" },
+    });
     const { token } = (await call(api.rsvpLink, "POST", { params: { id: String(guest.body.id) } })).body;
     const card = async () => (await call(api.rsvp, "GET", { params: { token } })).body.card;
     await call(api.invitation, "PUT", { body: { ...NOTHING, names: "Ana & Mihai" } });
@@ -95,7 +114,11 @@ describe("lettering on an invitation", () => {
   });
 
   it("knows where a leaf goes on a curve", () => {
-    const line = smoothLine([[0, 100], [0, 50], [0, 0]]);
+    const line = smoothLine([
+      [0, 100],
+      [0, 50],
+      [0, 0],
+    ]);
     expect(line.d).toMatch(/^M0,100C/);
     expect(line.at(0)).toMatchObject({ x: 0, y: 100, angle: 0 });
     expect(line.at(0.5).y).toBeCloseTo(50);

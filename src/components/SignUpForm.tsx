@@ -24,7 +24,8 @@ export function SignUpForm({ google }: { google: boolean }) {
     const username = String(fields.get("username") ?? "");
     const email = String(fields.get("email") ?? "");
     const password = String(fields.get("password") ?? "");
-    if (password !== String(fields.get("repeat_password") ?? "")) return setError(t("The two passwords are not the same."));
+    if (password !== String(fields.get("repeat_password") ?? ""))
+      return setError(t("The two passwords are not the same."));
     setBusy(true);
     setError(null);
     try {
@@ -42,7 +43,11 @@ export function SignUpForm({ google }: { google: boolean }) {
     <SignInCard
       eyebrow={t("PLAN YOUR OWN WEDDING")}
       title={t("Create an account")}
-      description={isInvitation(next) ? t("Then you join the wedding you were invited to.") : t("Then you make a wedding of your own, or someone invites you to theirs.")}
+      description={
+        isInvitation(next)
+          ? t("Then you join the wedding you were invited to.")
+          : t("Then you make a wedding of your own, or someone invites you to theirs.")
+      }
       onSubmit={handleSubmit}
       error={error}
       busy={busy}
@@ -51,25 +56,50 @@ export function SignUpForm({ google }: { google: boolean }) {
       google={google}
       footer={
         <>
-          <p className="login-other">{t("Already have an account?")} <Link href={withNext("/login", next)}>{t("Sign in")}</Link></p>
-          <p className="login-note">{t("Gather keeps your username, your email, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.")}</p>
+          <p className="login-other">
+            {t("Already have an account?")} <Link href={withNext("/login", next)}>{t("Sign in")}</Link>
+          </p>
+          <p className="login-note">
+            {t(
+              "Gather keeps your username, your email, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.",
+            )}
+          </p>
         </>
       }
     >
       <label className="form-field">
         <span>{t("Username")}</span>
-        <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={64} required />
+        <input
+          name="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={64}
+          required
+        />
         <small className="field-hint">{t("3-64 characters: letters, digits, dot, dash or underscore.")}</small>
       </label>
       <label className="form-field">
         <span>{t("Email")}</span>
-        <input name="email" type="email" autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} required />
-        <small className="field-hint">{t("Nothing is sent to it. It makes sure each person has only one account.")}</small>
+        <input
+          name="email"
+          type="email"
+          autoComplete="email"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={254}
+          required
+        />
+        <small className="field-hint">
+          {t("Nothing is sent to it. It makes sure each person has only one account.")}
+        </small>
       </label>
       <label className="form-field">
         <span>{t("Password")}</span>
         <input name="password" type="password" autoComplete="new-password" required />
-        <small className="field-hint">{t("At least 10 characters. Keep it somewhere safe: the app can't send you a new one.")}</small>
+        <small className="field-hint">
+          {t("At least 10 characters. Keep it somewhere safe: the app can't send you a new one.")}
+        </small>
       </label>
       <label className="form-field">
         <span>{t("Repeat the password")}</span>

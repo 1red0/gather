@@ -37,7 +37,9 @@ test("a guest opens the envelope, reads the invitation and goes on to answer", a
     await route.fulfill({ response, json: { ...(await response.json()), card: CARD } });
   });
   await page.goto(link);
-  await page.getByRole("button", { name: ro("Invitation for {names}. Tap to open it.", { names: guest.name }) }).click();
+  await page
+    .getByRole("button", { name: ro("Invitation for {names}. Tap to open it.", { names: guest.name }) })
+    .click();
   await expect(page.getByText(CARD.message)).toBeVisible();
   const answer = page.getByRole("button", { name: ro("Answer the invitation") });
   await answer.click();
@@ -50,10 +52,14 @@ test("a guest opens the envelope, reads the invitation and goes on to answer", a
 test("the plants of an invitation stay clear of its words on a small phone", async ({ page, request }, testInfo) => {
   const guest = await addGuest(request, uniqueName(testInfo, "Dana"));
   const link = await rsvpLink(request, guest.id);
-  const message = "Ne-am bucura din toată inima să ne fiți alături în ziua nunții noastre, la biserică și la petrecerea de după.";
+  const message =
+    "Ne-am bucura din toată inima să ne fiți alături în ziua nunții noastre, la biserică și la petrecerea de după.";
   await page.route("**/api/rsvp/*", async (route) => {
     const response = await route.fetch();
-    await route.fulfill({ response, json: { ...(await response.json()), card: { ...CARD, design: "cats-vine", message } } });
+    await route.fulfill({
+      response,
+      json: { ...(await response.json()), card: { ...CARD, design: "cats-vine", message } },
+    });
   });
   await page.setViewportSize({ width: 320, height: 480 });
   await page.goto(link);

@@ -21,7 +21,14 @@ import { PageTitle } from "./PageTitle";
 import { usePlanner } from "./PlannerContext";
 import { SearchBox } from "./SearchBox";
 import { ConfirmDialog, SmallDialog } from "./SmallDialog";
-import { StorageLimitDialog, StorageOverviewPanel, StorageTotalDialog, saveStorageLimit, saveStorageTotal, storageSize } from "./Storage";
+import {
+  StorageLimitDialog,
+  StorageOverviewPanel,
+  StorageTotalDialog,
+  saveStorageLimit,
+  saveStorageTotal,
+  storageSize,
+} from "./Storage";
 import { useToast } from "./Toast";
 import { useLoaded, useUndoToast } from "./useLoaded";
 import { useSaving } from "./useSaving";
@@ -45,19 +52,32 @@ export function Weddings() {
   const sayUndo = useUndoToast();
   const [weddings, setWeddings] = useLoaded<Wedding[]>("/api/v1/weddings");
   // Again whenever the list changes: a deleted wedding gives its space back.
-  const [storage, setStorage] = useLoaded<StorageOverview>(isMaster ? "/api/v1/storage/overview" : null, weddings?.length);
+  const [storage, setStorage] = useLoaded<StorageOverview>(
+    isMaster ? "/api/v1/storage/overview" : null,
+    weddings?.length,
+  );
   const [ownLimit] = useLoaded<OwnWeddingLimit>("/api/v1/weddings/limit");
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false);
-  const [asking, setAsking] = useState<{ about: "new" | "total" } | { about: "rename" | "storage" | "leave" | "delete"; wedding: Wedding } | null>(null);
+  const [asking, setAsking] = useState<
+    { about: "new" | "total" } | { about: "rename" | "storage" | "leave" | "delete"; wedding: Wedding } | null
+  >(null);
 
   /** Set once they own as many weddings as they may. */
-  const reached = ownLimit !== null && ownLimit.limit !== null && (weddings ?? []).filter(({ mine }) => mine).length >= ownLimit.limit ? ownLimit : null;
+  const reached =
+    ownLimit !== null && ownLimit.limit !== null && (weddings ?? []).filter(({ mine }) => mine).length >= ownLimit.limit
+      ? ownLimit
+      : null;
 
   const limitOf = (id: number) => Math.round((storage?.weddings.find((other) => other.id === id)?.limit ?? 0) / MB);
 
   /** Saves a limit or the total, in MB, with Undo. */
-  async function saveStorage(save: (mb: number) => Promise<StorageOverview>, mb: number, before: number, message: string) {
+  async function saveStorage(
+    save: (mb: number) => Promise<StorageOverview>,
+    mb: number,
+    before: number,
+    message: string,
+  ) {
     setStorage(await save(mb));
     setAsking(null);
     sayUndo(message, async () => setStorage(await save(before)));
@@ -79,7 +99,8 @@ export function Weddings() {
     setAsking(null);
     if (saved.id === open?.id) reloadAccount();
     if (undoing) return showToast(t("Change undone."));
-    const undo = () => rename(saved, wedding.name, true).catch((error) => showToast(tServer((error as Error).message), true));
+    const undo = () =>
+      rename(saved, wedding.name, true).catch((error) => showToast(tServer((error as Error).message), true));
     showToast(t("Wedding renamed."), false, { label: t("Undo"), onClick: undo });
   }
 
@@ -96,7 +117,9 @@ export function Weddings() {
     await api(`/api/v1/weddings/${wedding.id}/leave`, { method: "POST" });
     if (isMaster) {
       // Still theirs to open, with the others.
-      setWeddings((current) => current && current.map((other) => (other.id === wedding.id ? { ...other, member: false } : other)));
+      setWeddings(
+        (current) => current && current.map((other) => (other.id === wedding.id ? { ...other, member: false } : other)),
+      );
       setAsking(null);
       return showToast(t("You left {name}.", { name: wedding.name }));
     }
@@ -104,19 +127,37 @@ export function Weddings() {
   }
 
   const actionsOf = (wedding: Wedding): MenuAction[] => [
-    ...(wedding.role === "admin" ? [{ label: t("Rename"), onClick: () => setAsking({ about: "rename", wedding }) }] : []),
-    ...(storage ? [{ label: t("Change the storage limit"), onClick: () => setAsking({ about: "storage", wedding }) }] : []),
-    ...(wedding.member && !wedding.mine ? [{ label: t("Leave"), onClick: () => setAsking({ about: "leave", wedding }) }] : []),
-    ...(wedding.can_delete ? [{ label: t("Delete"), danger: true, onClick: () => setAsking({ about: "delete", wedding }) }] : []),
+    ...(wedding.role === "admin"
+      ? [{ label: t("Rename"), onClick: () => setAsking({ about: "rename", wedding }) }]
+      : []),
+    ...(storage
+      ? [{ label: t("Change the storage limit"), onClick: () => setAsking({ about: "storage", wedding }) }]
+      : []),
+    ...(wedding.member && !wedding.mine
+      ? [{ label: t("Leave"), onClick: () => setAsking({ about: "leave", wedding }) }]
+      : []),
+    ...(wedding.can_delete
+      ? [{ label: t("Delete"), danger: true, onClick: () => setAsking({ about: "delete", wedding }) }]
+      : []),
   ];
 
   const list = (title: string, items: Wedding[], id: string) =>
     items.length > 0 && (
       <section aria-labelledby={id}>
-        <h2 className="wedding-list-title" id={id}>{title}</h2>
+        <h2 className="wedding-list-title" id={id}>
+          {title}
+        </h2>
         <ul className="wedding-cards">
           {items.map((wedding) => (
-            <WeddingCard key={wedding.id} wedding={wedding} isOpen={wedding.id === open?.id} busy={busy} storage={storage?.weddings.find(({ id }) => id === wedding.id)} actions={actionsOf(wedding)} onOpen={() => openIt(wedding)} />
+            <WeddingCard
+              key={wedding.id}
+              wedding={wedding}
+              isOpen={wedding.id === open?.id}
+              busy={busy}
+              storage={storage?.weddings.find(({ id }) => id === wedding.id)}
+              actions={actionsOf(wedding)}
+              onOpen={() => openIt(wedding)}
+            />
           ))}
         </ul>
       </section>
@@ -152,26 +193,70 @@ export function Weddings() {
       ) : (
         <div className="wedding-lists">
           {storage && <StorageOverviewPanel overview={storage} onChange={() => setAsking({ about: "total" })} />}
-          {weddings.length >= SEARCH_FROM && <SearchBox label={t("Search weddings")} placeholder={t("Name or owner")} value={search} onChange={setSearch} />}
-          {shown.length === 0 && <p className="page-description" role="status">{t("No wedding matches the search.")}</p>}
-          {list(t("My events"), shown.filter((wedding) => wedding.mine), "my-weddings")}
-          {list(t("Shared with me"), shown.filter((wedding) => wedding.member && !wedding.mine), "shared-weddings")}
-          {list(t("All the others"), shown.filter((wedding) => !wedding.member), "other-weddings")}
+          {weddings.length >= SEARCH_FROM && (
+            <SearchBox
+              label={t("Search weddings")}
+              placeholder={t("Name or owner")}
+              value={search}
+              onChange={setSearch}
+            />
+          )}
+          {shown.length === 0 && (
+            <p className="page-description" role="status">
+              {t("No wedding matches the search.")}
+            </p>
+          )}
+          {list(
+            t("My events"),
+            shown.filter((wedding) => wedding.mine),
+            "my-weddings",
+          )}
+          {list(
+            t("Shared with me"),
+            shown.filter((wedding) => wedding.member && !wedding.mine),
+            "shared-weddings",
+          )}
+          {list(
+            t("All the others"),
+            shown.filter((wedding) => !wedding.member),
+            "other-weddings",
+          )}
         </div>
       )}
       {asking?.about === "new" && reached && <LimitReachedDialog limit={reached} onClose={() => setAsking(null)} />}
       {asking?.about === "new" && !reached && <NewWeddingDialog onClose={() => setAsking(null)} />}
-      {asking?.about === "rename" && <NameDialog wedding={asking.wedding} title={t("Rename the wedding")} action={t("Save")} onSave={(name) => rename(asking.wedding, name)} onClose={() => setAsking(null)} />}
+      {asking?.about === "rename" && (
+        <NameDialog
+          wedding={asking.wedding}
+          title={t("Rename the wedding")}
+          action={t("Save")}
+          onSave={(name) => rename(asking.wedding, name)}
+          onClose={() => setAsking(null)}
+        />
+      )}
       {asking?.about === "storage" && storage && (
         <StorageLimitDialog
           wedding={asking.wedding}
           overview={storage}
-          onSave={(mb) => saveStorage((limit) => saveStorageLimit(asking.wedding.id, limit), mb, limitOf(asking.wedding.id), t("Storage limit changed."))}
+          onSave={(mb) =>
+            saveStorage(
+              (limit) => saveStorageLimit(asking.wedding.id, limit),
+              mb,
+              limitOf(asking.wedding.id),
+              t("Storage limit changed."),
+            )
+          }
           onClose={() => setAsking(null)}
         />
       )}
       {asking?.about === "total" && storage && (
-        <StorageTotalDialog overview={storage} onSave={(mb) => saveStorage(saveStorageTotal, mb, Math.round(storage.total / MB), t("Total storage changed."))} onClose={() => setAsking(null)} />
+        <StorageTotalDialog
+          overview={storage}
+          onSave={(mb) =>
+            saveStorage(saveStorageTotal, mb, Math.round(storage.total / MB), t("Total storage changed."))
+          }
+          onClose={() => setAsking(null)}
+        />
       )}
       {asking?.about === "leave" && (
         <ConfirmDialog
@@ -179,7 +264,9 @@ export function Weddings() {
           text={
             isMaster
               ? t("You are no longer one of its members. As the master account you can still open it.")
-              : t("You no longer see this wedding. To come back, one of its admins has to add you again. What you changed in the plan stays.")
+              : t(
+                  "You no longer see this wedding. To come back, one of its admins has to add you again. What you changed in the plan stays.",
+                )
           }
           action={t("Leave")}
           danger
@@ -191,7 +278,9 @@ export function Weddings() {
         <NameDialog
           wedding={asking.wedding}
           title={t("Delete {name}?", { name: asking.wedding.name })}
-          text={t("Its guests, tables, budget, receipts and history are deleted for everyone, and RSVP links stop working. This can't be undone.")}
+          text={t(
+            "Its guests, tables, budget, receipts and history are deleted for everyone, and RSVP links stop working. This can't be undone.",
+          )}
           action={t("Delete for good")}
           deleting
           onSave={async (name) => {
@@ -213,7 +302,21 @@ function countdown(date: string): string | null {
 }
 
 /** One wedding: a ribbon in its own colours, its name and day, one button to open it and the rest in a menu. */
-function WeddingCard({ wedding, isOpen, busy, storage, actions, onOpen }: { wedding: Wedding; isOpen: boolean; busy: boolean; storage?: StorageOverview["weddings"][number]; actions: MenuAction[]; onOpen: () => void }) {
+function WeddingCard({
+  wedding,
+  isOpen,
+  busy,
+  storage,
+  actions,
+  onOpen,
+}: {
+  wedding: Wedding;
+  isOpen: boolean;
+  busy: boolean;
+  storage?: StorageOverview["weddings"][number];
+  actions: MenuAction[];
+  onOpen: () => void;
+}) {
   const colours = paletteColors(wedding.palette);
   const left = wedding.date && countdown(wedding.date);
   return (
@@ -238,15 +341,23 @@ function WeddingCard({ wedding, isOpen, busy, storage, actions, onOpen }: { wedd
           {wedding.member && <span className="tag">{t(ROLE_NAME[wedding.role])}</span>}
         </p>
       )}
-      {storage && <p className="wedding-owner">{t("Storage: {used} of {limit}", { used: storageSize(storage.used), limit: storageSize(storage.limit) })}</p>}
+      {storage && (
+        <p className="wedding-owner">
+          {t("Storage: {used} of {limit}", { used: storageSize(storage.used), limit: storageSize(storage.limit) })}
+        </p>
+      )}
       <div className="wedding-card-foot">
         {isOpen ? (
           <>
             <span className="status-pill">{t("Open now")}</span>
-            <Link className="button button-primary" href="/dashboard">{t("Go to the plan")}</Link>
+            <Link className="button button-primary" href="/dashboard">
+              {t("Go to the plan")}
+            </Link>
           </>
         ) : (
-          <button className="button button-secondary" type="button" disabled={busy} onClick={onOpen}>{t("Open")}</button>
+          <button className="button button-secondary" type="button" disabled={busy} onClick={onOpen}>
+            {t("Open")}
+          </button>
         )}
       </div>
     </li>
@@ -256,23 +367,39 @@ function WeddingCard({ wedding, isOpen, busy, storage, actions, onOpen }: { wedd
 const NAME_LENGTH = 80;
 
 /** In place of the form, so nobody fills it in to be refused. */
-function LimitReachedDialog({ limit: { limit, contact_email }, onClose }: { limit: OwnWeddingLimit; onClose: () => void }) {
+function LimitReachedDialog({
+  limit: { limit, contact_email },
+  onClose,
+}: {
+  limit: OwnWeddingLimit;
+  onClose: () => void;
+}) {
   return (
     <SmallDialog title={t("New wedding")} onClose={onClose}>
       {(close) => (
         <div className="member-form">
-          <p className="page-description">{t("Your account has reached its limit of weddings ({n}). To make another, delete one or hand it over to one of its members.", { n: limit ?? 0 })}</p>
+          <p className="page-description">
+            {t(
+              "Your account has reached its limit of weddings ({n}). To make another, delete one or hand it over to one of its members.",
+              { n: limit ?? 0 },
+            )}
+          </p>
           <p className="storage-more">
             {contact_email ? (
               <>
-                {t("Need more weddings? Write to")} <a href={`mailto:${contact_email}?subject=${encodeURIComponent(t("More weddings"))}`}>{contact_email}</a>
+                {t("Need more weddings? Write to")}{" "}
+                <a href={`mailto:${contact_email}?subject=${encodeURIComponent(t("More weddings"))}`}>
+                  {contact_email}
+                </a>
               </>
             ) : (
               t("Need more weddings? Ask whoever runs the app.")
             )}
           </p>
           <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>{t("Close")}</button>
+            <button className="button button-secondary" type="button" onClick={close}>
+              {t("Close")}
+            </button>
           </div>
         </div>
       )}
@@ -293,7 +420,14 @@ function NewWeddingDialog({ onClose }: { onClose: () => void }) {
         <form className="member-form" noValidate onSubmit={submit}>
           <label className={`form-field${error && !name.trim() ? " is-invalid" : ""}`}>
             <span>{t("Name")}</span>
-            <input name="name" value={name} maxLength={NAME_LENGTH} autoComplete="off" aria-invalid={(error !== null && !name.trim()) || undefined} onChange={(event) => setName(event.target.value)} />
+            <input
+              name="name"
+              value={name}
+              maxLength={NAME_LENGTH}
+              autoComplete="off"
+              aria-invalid={(error !== null && !name.trim()) || undefined}
+              onChange={(event) => setName(event.target.value)}
+            />
             <small className="field-hint">{t("For example the couple's names. Guests don't see it.")}</small>
           </label>
           <label className="form-field">
@@ -301,10 +435,18 @@ function NewWeddingDialog({ onClose }: { onClose: () => void }) {
             <input name="date" type="date" value={date} onChange={(event) => setDate(event.target.value)} />
             <small className="field-hint">{t("You can set or change it later, on the event page.")}</small>
           </label>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
-            <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{t("Create")}</button>
+            <button className="button button-secondary" type="button" onClick={close}>
+              {t("Cancel")}
+            </button>
+            <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
+              {t("Create")}
+            </button>
           </div>
         </form>
       )}
@@ -313,7 +455,15 @@ function NewWeddingDialog({ onClose }: { onClose: () => void }) {
 }
 
 /** Asks for the wedding's name: a new one, or the same again to delete it. */
-function NameDialog({ wedding, title, text, action, deleting = false, onSave, onClose }: {
+function NameDialog({
+  wedding,
+  title,
+  text,
+  action,
+  deleting = false,
+  onSave,
+  onClose,
+}: {
   wedding: Wedding;
   title: string;
   text?: string;
@@ -333,11 +483,24 @@ function NameDialog({ wedding, title, text, action, deleting = false, onSave, on
           {text && <p className="page-description">{text}</p>}
           <label className="form-field">
             <span>{deleting ? t("To confirm, type its name: {name}", { name: wedding.name }) : t("Name")}</span>
-            <input name="name" value={name} maxLength={NAME_LENGTH} autoComplete="off" spellCheck={false} onChange={(event) => setName(event.target.value)} />
+            <input
+              name="name"
+              value={name}
+              maxLength={NAME_LENGTH}
+              autoComplete="off"
+              spellCheck={false}
+              onChange={(event) => setName(event.target.value)}
+            />
           </label>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>{t("Cancel")}</button>
+            <button className="button button-secondary" type="button" onClick={close}>
+              {t("Cancel")}
+            </button>
             <button
               className={deleting ? "button button-secondary discard-button" : "button button-primary"}
               type="submit"

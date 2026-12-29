@@ -38,18 +38,24 @@ const call = (route: string, method: keyof Routes, options?: Parameters<typeof c
 type Rec = Record<string, unknown> & { id: number };
 
 async function addGuest(body: Record<string, unknown>): Promise<Rec> {
-  const result = await call("guests", "POST", { body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body } });
+  const result = await call("guests", "POST", {
+    body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body },
+  });
   expect(result.status, JSON.stringify(result.body)).toBe(200);
   return result.body;
 }
 
 const getGuest = async (id: number) => (await call("guest", "GET", { params: { id: String(id) } })).body as Rec;
 const allGuests = async () => (await call("guests", "GET", { query: "limit=1000" })).body as Rec[];
-const patchGuest = (id: number, body: Record<string, unknown>) => call("guest", "PATCH", { params: { id: String(id) }, body });
-const linkFor = async (id: number) => ((await call("rsvpLink", "POST", { params: { id: String(id) } })).body as { token: string }).token;
+const patchGuest = (id: number, body: Record<string, unknown>) =>
+  call("guest", "PATCH", { params: { id: String(id) }, body });
+const linkFor = async (id: number) =>
+  ((await call("rsvpLink", "POST", { params: { id: String(id) } })).body as { token: string }).token;
 const open = async (token: string) => (await call("publicRsvp", "GET", { params: { token } })).body as Rec;
-const answer = (token: string, body: Record<string, unknown>) => call("publicRsvp", "POST", { params: { token }, body: { menus: {}, ...body } });
-const lastSummary = async () => ((await call("history", "GET", { query: "limit=1" })).body as Array<{ id: number; summary: string }>)[0];
+const answer = (token: string, body: Record<string, unknown>) =>
+  call("publicRsvp", "POST", { params: { token }, body: { menus: {}, ...body } });
+const lastSummary = async () =>
+  ((await call("history", "GET", { query: "limit=1" })).body as Array<{ id: number; summary: string }>)[0];
 
 describe("children", () => {
   it("can be counted by the couple on any guest, from 0 to 10", async () => {
@@ -73,12 +79,20 @@ describe("children", () => {
 
   const tooMany = (total: number) => ({
     status: 422,
-    body: { detail: `That makes ${total} children, and a guest and their plus-one can bring at most 10 together. Lower the number of children first.` },
+    body: {
+      detail: `That makes ${total} children, and a guest and their plus-one can bring at most 10 together. Lower the number of children first.`,
+    },
   });
-  const pair = (id: number, partnerId: number) => call("partner", "PATCH", { params: { id: String(id) }, body: { partner_guest_id: partnerId } });
+  const pair = (id: number, partnerId: number) =>
+    call("partner", "PATCH", { params: { id: String(id) }, body: { partner_guest_id: partnerId } });
 
   it("are at most 10 for a couple together, whichever of the two they are entered on", async () => {
-    const dan = await addGuest({ name: "Dan Ion", children_count: 6, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const dan = await addGuest({
+      name: "Dan Ion",
+      children_count: 6,
+      plus_one: true,
+      partner: { name: "Ioana Ion", menu_type: "standard" },
+    });
     const ioanaId = dan.partner_id as number;
 
     expect(await patchGuest(ioanaId, { children_count: 5 })).toMatchObject(tooMany(11));
@@ -101,22 +115,37 @@ describe("children", () => {
   });
 
   it("are not added up past 10 when two who answered apart come together again", async () => {
-    const dan = await addGuest({ name: "Dan Ion", plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const dan = await addGuest({
+      name: "Dan Ion",
+      plus_one: true,
+      partner: { name: "Ioana Ion", menu_type: "standard" },
+    });
     const ioanaId = dan.partner_id as number;
     const token = await linkFor(dan.id);
     await answer(token, { status: "yes", coming: [dan.id], children: 10 });
     await patchGuest(ioanaId, { children_count: 10 });
     expect(await answer(token, { status: "yes", coming: [dan.id, ioanaId] })).toMatchObject(tooMany(20));
     expect(await getGuest(dan.id)).toMatchObject({ partner_id: null, children_count: 10 });
-    expect((await answer(token, { status: "yes", coming: [dan.id, ioanaId], children: 3 })).body).toMatchObject({ children_count: 3 });
+    expect((await answer(token, { status: "yes", coming: [dan.id, ioanaId], children: 3 })).body).toMatchObject({
+      children_count: 3,
+    });
   });
 
   it("of a couple with more than 10 from before the limit was shared can still be lowered", async () => {
     const { getDb } = await import("@/lib/db");
     const { acrossEvents } = await import("@/lib/db/event-scope");
-    const dan = await addGuest({ name: "Dan Ion", children_count: 8, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const dan = await addGuest({
+      name: "Dan Ion",
+      children_count: 8,
+      plus_one: true,
+      partner: { name: "Ioana Ion", menu_type: "standard" },
+    });
     const ioanaId = dan.partner_id as number;
-    await acrossEvents(await getDb()).updateTable("guests").set({ children_count: 8 }).where("id", "=", ioanaId).execute();
+    await acrossEvents(await getDb())
+      .updateTable("guests")
+      .set({ children_count: 8 })
+      .where("id", "=", ioanaId)
+      .execute();
     expect((await patchGuest(dan.id, { name: "Dan Ionescu", children_count: 8 })).status).toBe(200);
     expect((await patchGuest(dan.id, { children_count: 7 })).status).toBe(200);
     expect((await patchGuest(dan.id, { children_count: 8 })).status).toBe(422);
@@ -125,7 +154,12 @@ describe("children", () => {
   it("take seats at their guest's table", async () => {
     const table = (await call("tables", "POST", { body: { table_type: "guests", capacity: 8 } })).body as Rec;
     await addGuest({ name: "Ana Pop", table_id: table.id, children_count: 3 });
-    await addGuest({ name: "Dan Ion", table_id: table.id, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    await addGuest({
+      name: "Dan Ion",
+      table_id: table.id,
+      plus_one: true,
+      partner: { name: "Ioana Ion", menu_type: "standard" },
+    });
 
     const [summary] = (await call("tables", "GET")).body as Rec[];
     expect(summary).toMatchObject({ occupied: 6, available_seats: 2 });
@@ -175,7 +209,11 @@ describe("children", () => {
   });
 
   it("are counted once for a couple, on the guest holding the link", async () => {
-    const dan = await addGuest({ name: "Dan Ion", plus_one: true, partner: { name: "Ioana Ion", menu_type: "vegetarian" } });
+    const dan = await addGuest({
+      name: "Dan Ion",
+      plus_one: true,
+      partner: { name: "Ioana Ion", menu_type: "vegetarian" },
+    });
     const ioanaId = dan.partner_id as number;
     // The couple entered them on the plus-one: the invitation shows them.
     await patchGuest(ioanaId, { children_count: 2 });
@@ -189,10 +227,21 @@ describe("children", () => {
 
   it("are listed in the CSV exports", async () => {
     const table = (await call("tables", "POST", { body: { table_type: "guests" } })).body as Rec;
-    await addGuest({ name: "Ana Pop", table_id: table.id, rsvp_status: "yes", children_menus: ["child", "vegetarian"] });
-    const guests = ((await call("exportGuests", "GET")).body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
+    await addGuest({
+      name: "Ana Pop",
+      table_id: table.id,
+      rsvp_status: "yes",
+      children_menus: ["child", "vegetarian"],
+    });
+    const guests = ((await call("exportGuests", "GET")).body as string)
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split("\r\n");
     expect(guests[1]).toBe(`Ana Pop,friend,bride,Yes,standard,${table.table_number},,,,2,"child, vegetarian",,,,`);
-    const seating = ((await call("exportSeating", "GET")).body as string).replace(/^\uFEFF/, "").trim().split("\r\n");
+    const seating = ((await call("exportSeating", "GET")).body as string)
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split("\r\n");
     expect(seating[0]).toBe("Table,Table name,Table type,Guest,Menu,RSVP,Children,Children's menus");
     expect(seating[1]).toBe(`${table.table_number},,guests,Ana Pop,standard,Yes,2,"child, vegetarian"`);
   });
@@ -206,7 +255,9 @@ describe("plus-ones named on the RSVP link", () => {
     expect(await open(token)).toMatchObject({ plus_one_allowed: true, plus_one: null });
 
     // A full name is needed.
-    expect((await answer(token, { status: "yes", plus_one: { name: "Vlad", menu_type: "standard" } })).status).toBe(422);
+    expect((await answer(token, { status: "yes", plus_one: { name: "Vlad", menu_type: "standard" } })).status).toBe(
+      422,
+    );
     expect((await answer(token, { status: "yes", plus_one: { name: "  ", menu_type: "standard" } })).status).toBe(422);
 
     let result = await answer(token, { status: "yes", plus_one: { name: "Vlad Ionescu", menu_type: "vegetarian" } });
@@ -227,7 +278,9 @@ describe("plus-ones named on the RSVP link", () => {
       partner_id: null,
     });
     expect(await getGuest(mara.id)).toMatchObject({ partner_id: plusOne.id, plus_one: true, rsvp_status: "yes" });
-    expect((await lastSummary()).summary).toBe("Mara Pop replied through their RSVP link: will attend; brings plus-one Vlad Ionescu");
+    expect((await lastSummary()).summary).toBe(
+      "Mara Pop replied through their RSVP link: will attend; brings plus-one Vlad Ionescu",
+    );
 
     // Changing the name or menu keeps the same guest.
     result = await answer(token, { status: "yes", plus_one: { name: "Vlad Ionescu-Pop", menu_type: "standard" } });
@@ -242,7 +295,9 @@ describe("plus-ones named on the RSVP link", () => {
     expect(result.body).toMatchObject({ plus_one: null });
     expect((await call("guest", "GET", { params: { id: String(plusOne.id) } })).status).toBe(404);
     expect(await getGuest(mara.id)).toMatchObject({ partner_id: null, plus_one: false });
-    expect((await lastSummary()).summary).toBe("Mara Pop replied through their RSVP link: will attend; removed plus-one (deleted guest)");
+    expect((await lastSummary()).summary).toBe(
+      "Mara Pop replied through their RSVP link: will attend; removed plus-one (deleted guest)",
+    );
 
     // Added again, then not coming at all: removed too.
     await answer(token, { status: "yes", plus_one: { name: "Ion Ionescu", menu_type: "standard" } });
@@ -258,10 +313,16 @@ describe("plus-ones named on the RSVP link", () => {
     let token = await linkFor(solo.id);
     expect(await open(token)).toMatchObject({ plus_one_allowed: true });
     expect((await answer(token, { status: "yes", plus_one: null })).status).toBe(200);
-    expect((await answer(token, { status: "yes", plus_one: { name: "Some One", menu_type: "standard" } })).status).toBe(200);
+    expect((await answer(token, { status: "yes", plus_one: { name: "Some One", menu_type: "standard" } })).status).toBe(
+      200,
+    );
 
     // A guest invited with a partner brings someone else only when the partner stays home.
-    const dan = await addGuest({ name: "Dan Ion", plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const dan = await addGuest({
+      name: "Dan Ion",
+      plus_one: true,
+      partner: { name: "Ioana Ion", menu_type: "standard" },
+    });
     token = await linkFor(dan.id);
     const invitation = await open(token);
     expect(invitation).toMatchObject({ plus_one_allowed: true, plus_one: null });
@@ -291,7 +352,11 @@ describe("plus-ones named on the RSVP link", () => {
     });
     const mara = await addGuest({ name: "Mara Pop", attends_church: true });
     const token = await linkFor(mara.id);
-    const result = await answer(token, { status: "yes", ceremonies: { church: "no" }, plus_one: { name: "Vlad Ionescu", menu_type: "standard" } });
+    const result = await answer(token, {
+      status: "yes",
+      ceremonies: { church: "no" },
+      plus_one: { name: "Vlad Ionescu", menu_type: "standard" },
+    });
     expect(result.status, JSON.stringify(result.body)).toBe(200);
     const plusOneId = (result.body.plus_one as Rec).id;
     expect(await getGuest(plusOneId)).toMatchObject({ attends_church: true, church_answer: "no" });
@@ -332,7 +397,14 @@ describe("plus-ones named on the RSVP link", () => {
       call("event", "PUT", {
         body: {
           event_date: new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10),
-          event_time: null, venue_id: null, church_venue_id: null, church_date: null, church_time: null, city_hall_venue_id: null, city_hall_date: null, city_hall_time: null,
+          event_time: null,
+          venue_id: null,
+          church_venue_id: null,
+          church_date: null,
+          church_time: null,
+          city_hall_venue_id: null,
+          city_hall_date: null,
+          city_hall_time: null,
         },
       });
     await setDate(60);
@@ -340,7 +412,9 @@ describe("plus-ones named on the RSVP link", () => {
     const token = await linkFor(mara.id);
     expect((await answer(token, { status: "yes" })).status).toBe(200);
     await setDate(1);
-    expect((await answer(token, { status: "yes", plus_one: { name: "Vlad Ionescu", menu_type: "standard" } })).status).toBe(409);
+    expect(
+      (await answer(token, { status: "yes", plus_one: { name: "Vlad Ionescu", menu_type: "standard" } })).status,
+    ).toBe(409);
     expect((await allGuests()).length).toBe(1);
   });
 
@@ -357,7 +431,16 @@ describe("client totals", () => {
     const { buildExpenseReport } = await import("@/lib/client/expenses");
     const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
     setCurrentLang("en");
-    const guest = (fields: Record<string, unknown>) => ({ guest_type: "friend", rsvp_status: "yes", menu_type: "standard", partner_id: null, table_id: null, children_count: 0, ...fields }) as unknown as Rec;
+    const guest = (fields: Record<string, unknown>) =>
+      ({
+        guest_type: "friend",
+        rsvp_status: "yes",
+        menu_type: "standard",
+        partner_id: null,
+        table_id: null,
+        children_count: 0,
+        ...fields,
+      }) as unknown as Rec;
     const ana = guest({ id: 1, name: "Ana", children_count: 2 });
     const dan = guest({ id: 2, name: "Dan", partner_id: 3 });
     const ioana = guest({ id: 3, name: "Ioana", menu_type: "vegetarian" });
@@ -371,8 +454,25 @@ describe("client totals", () => {
     ]);
     expect(seatsFor([ana, dan, ioana, radu])).toBe(7);
 
-    const venue = { id: 1, name: "Hall", venue_type: "restaurant", price_menu_standard: 100, price_menu_vegetarian: 90, price_drinks: 50, drinks_price_mode: "fixed_per_person" };
-    const data = { guests: [ana, dan, ioana, radu], venues: [venue], attires: [], decorations: [], entertainments: [], "photo-videos": [], tables: [], tasks: [] };
+    const venue = {
+      id: 1,
+      name: "Hall",
+      venue_type: "restaurant",
+      price_menu_standard: 100,
+      price_menu_vegetarian: 90,
+      price_drinks: 50,
+      drinks_price_mode: "fixed_per_person",
+    };
+    const data = {
+      guests: [ana, dan, ioana, radu],
+      venues: [venue],
+      attires: [],
+      decorations: [],
+      entertainments: [],
+      "photo-videos": [],
+      tables: [],
+      tasks: [],
+    };
     const money = (value: number) => String(value);
     // Only confirmed guests' children: 2, at the standard rate while no children's price is set; no drinks for them.
     let report = buildExpenseReport(data as never, money);
@@ -398,13 +498,17 @@ describe("client totals", () => {
     const { translateSummary } = await import("@/lib/client/history-text");
     setCurrentLang("ro");
     try {
-      expect(translateSummary("Mara Pop replied through their RSVP link: will attend; 2 children; brings plus-one Vlad Ionescu")).toBe(
-        "Mara Pop a răspuns prin link: vine; 2 copii; vine cu însoțitorul Vlad Ionescu",
+      expect(
+        translateSummary(
+          "Mara Pop replied through their RSVP link: will attend; 2 children; brings plus-one Vlad Ionescu",
+        ),
+      ).toBe("Mara Pop a răspuns prin link: vine; 2 copii; vine cu însoțitorul Vlad Ionescu");
+      expect(
+        translateSummary("Mara Pop replied through their RSVP link: can't attend; removed plus-one Vlad Ionescu"),
+      ).toBe("Mara Pop a răspuns prin link: nu poate veni; a renunțat la însoțitorul Vlad Ionescu");
+      expect(translateSummary("Ana replied through their RSVP link: will attend")).toBe(
+        "Ana a răspuns prin link: vine",
       );
-      expect(translateSummary("Mara Pop replied through their RSVP link: can't attend; removed plus-one Vlad Ionescu")).toBe(
-        "Mara Pop a răspuns prin link: nu poate veni; a renunțat la însoțitorul Vlad Ionescu",
-      );
-      expect(translateSummary("Ana replied through their RSVP link: will attend")).toBe("Ana a răspuns prin link: vine");
     } finally {
       setCurrentLang(DEFAULT_LANG);
     }

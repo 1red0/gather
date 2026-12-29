@@ -36,7 +36,8 @@ export function csvResponse(filename: string, csv: string): Response {
 
 const label = (value: string) => value.replaceAll("_", " ");
 /** Empty when not invited; otherwise the guest's answer, or "Invited" until they answer. */
-const ceremonyCell = (invited: boolean, answer: string | null) => (!invited ? "" : answer === "yes" ? "Yes" : answer === "no" ? "No" : "Invited");
+const ceremonyCell = (invited: boolean, answer: string | null) =>
+  !invited ? "" : answer === "yes" ? "Yes" : answer === "no" ? "No" : "Invited";
 /** "child, vegetarian": each child's menu, in order. */
 const childMenusCell = (guest: Guest) => guest.children_menus.join(", ");
 const RSVP_LABEL: Record<string, string> = { yes: "Yes", no: "No", pending: "Awaiting reply" };
@@ -53,7 +54,12 @@ async function loadAll(db: DB) {
 export async function guestListCsv(db: DB, currency: Currency): Promise<string> {
   const { rate } = currency === "EUR" ? await currentRate(db) : FALLBACK_RATE;
   const { guests, tables } = await loadAll(db);
-  const tableName = new Map(tables.map((table) => [table.id, table.name ? `${table.table_number} · ${table.name}` : String(table.table_number)]));
+  const tableName = new Map(
+    tables.map((table) => [
+      table.id,
+      table.name ? `${table.table_number} · ${table.name}` : String(table.table_number),
+    ]),
+  );
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
   const partnerOf = (guestId: number) => {
     const guest = byId.get(guestId)!;
@@ -61,7 +67,23 @@ export async function guestListCsv(db: DB, currency: Currency): Promise<string> 
     return guests.find((other) => other.partner_id === guestId)?.name;
   };
   return toCsv(
-    ["Name", "Type", "Side", "RSVP", "Menu", "Table", "Church", "City Hall", "Plus-one / partner", "Children", "Children's menus", "Phone", `Gift (${currency})`, "Notes", "Guest's message"],
+    [
+      "Name",
+      "Type",
+      "Side",
+      "RSVP",
+      "Menu",
+      "Table",
+      "Church",
+      "City Hall",
+      "Plus-one / partner",
+      "Children",
+      "Children's menus",
+      "Phone",
+      `Gift (${currency})`,
+      "Notes",
+      "Guest's message",
+    ],
     guests.map((guest) => [
       guest.name,
       label(guest.guest_type),
@@ -88,18 +110,35 @@ export async function seatingCsv(db: DB): Promise<string> {
   for (const table of tables) {
     const seated = guests.filter((guest) => guest.table_id === table.id && guest.rsvp_status !== "no");
     for (const guest of seated) {
-      rows.push([table.table_number, table.name, label(table.table_type), guest.name, label(guest.menu_type), RSVP_LABEL[guest.rsvp_status], guest.children_count || "", childMenusCell(guest)]);
+      rows.push([
+        table.table_number,
+        table.name,
+        label(table.table_type),
+        guest.name,
+        label(guest.menu_type),
+        RSVP_LABEL[guest.rsvp_status],
+        guest.children_count || "",
+        childMenusCell(guest),
+      ]);
     }
   }
   return toCsv(["Table", "Table name", "Table type", "Guest", "Menu", "RSVP", "Children", "Children's menus"], rows);
 }
 
-const CHILD_MENU_LABEL: Record<string, string> = { child: "Children's standard menu", vegetarian: "Children's vegetarian menu" };
+const CHILD_MENU_LABEL: Record<string, string> = {
+  child: "Children's standard menu",
+  vegetarian: "Children's vegetarian menu",
+};
 
 /** One row per child: their parents, the parents' answer, the table and the child's menu. */
 export async function childrenCsv(db: DB): Promise<string> {
   const { guests, tables } = await loadAll(db);
-  const tableName = new Map(tables.map((table) => [table.id, table.name ? `${table.table_number} · ${table.name}` : String(table.table_number)]));
+  const tableName = new Map(
+    tables.map((table) => [
+      table.id,
+      table.name ? `${table.table_number} · ${table.name}` : String(table.table_number),
+    ]),
+  );
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
   const partnerOf = (guest: Guest) =>
     guest.partner_id !== null ? byId.get(guest.partner_id) : guests.find((other) => other.partner_id === guest.id);
@@ -110,11 +149,14 @@ export async function childrenCsv(db: DB): Promise<string> {
     .flatMap((guest) => {
       const partner = partnerOf(guest);
       // A plus-one sits with the guest who brought them.
-      const tableId = partner && guest.partner_id === null && partner.partner_id === guest.id ? partner.table_id : guest.table_id;
+      const tableId =
+        partner && guest.partner_id === null && partner.partner_id === guest.id ? partner.table_id : guest.table_id;
       return guest.children_menus.map((menu, index) => [
         guest.name,
         partner?.name,
-        guest.rsvp_status !== "yes" && (guest.church_answer === "yes" || guest.city_hall_answer === "yes") ? "Ceremony only" : RSVP_LABEL[guest.rsvp_status],
+        guest.rsvp_status !== "yes" && (guest.church_answer === "yes" || guest.city_hall_answer === "yes")
+          ? "Ceremony only"
+          : RSVP_LABEL[guest.rsvp_status],
         tableId === null ? "" : tableName.get(tableId),
         index + 1,
         guest.children_count,

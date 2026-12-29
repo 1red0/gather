@@ -30,13 +30,23 @@ function fieldFilter(key: string, label: string, allLabel: string, list: () => C
 }
 
 /** Filter on whether a field has a value ("has a phone" / "no phone"). */
-function presenceFilter(key: string, label: string, allLabel: string, yes: string, no: string, field = key): ListFilter {
+function presenceFilter(
+  key: string,
+  label: string,
+  allLabel: string,
+  yes: string,
+  no: string,
+  field = key,
+): ListFilter {
   const has = (record: ApiRecord) => record[field] != null && record[field] !== "" && record[field] !== 0;
   return {
     key,
     label,
     allLabel,
-    options: () => [["yes", yes], ["no", no]],
+    options: () => [
+      ["yes", yes],
+      ["no", no],
+    ],
     matches: (record, value) => (value === "yes" ? has(record) : !has(record)),
   };
 }
@@ -48,7 +58,11 @@ const tableFilter = (): ListFilter => ({
   allLabel: t("All tables"),
   options: (records) => {
     // Shown by the table's number (set on each guest by the list), kept apart by its id.
-    const numbers = new Map(records.filter((record) => record.table_id != null).map((record) => [record.table_id, Number(record.table_number ?? record.table_id)]));
+    const numbers = new Map(
+      records
+        .filter((record) => record.table_id != null)
+        .map((record) => [record.table_id, Number(record.table_number ?? record.table_id)]),
+    );
     const ids = [...numbers.keys()].sort((a, b) => Number(numbers.get(a)) - Number(numbers.get(b)));
     const options: Choice[] = ids.map((id) => [String(id), t("Table {id}", { id: numbers.get(id) ?? id })]);
     if (records.some((record) => record.table_id == null)) options.push(["unassigned", t("Unassigned")]);
@@ -124,7 +138,13 @@ export type RsvpLinkState = "none" | "sent" | "replied";
 export function rsvpLinkState(record: ApiRecord, records: ApiRecord[]): RsvpLinkState {
   if (record.rsvp_responded_at != null) return "replied";
   const partner = findPartner(record, records);
-  if (record.rsvp_token != null || record.rsvp_group_id != null || partner?.rsvp_token != null || partner?.rsvp_group_id != null) return "sent";
+  if (
+    record.rsvp_token != null ||
+    record.rsvp_group_id != null ||
+    partner?.rsvp_token != null ||
+    partner?.rsvp_group_id != null
+  )
+    return "sent";
   return "none";
 }
 

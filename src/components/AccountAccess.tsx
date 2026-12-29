@@ -12,7 +12,15 @@ import { SmallDialog } from "./SmallDialog";
 import { useToast } from "./Toast";
 
 /** Every wedding and what an account may do in it; each choice is saved at once. For the master account. */
-export function AccountAccessDialog({ account, onChanged, onClose }: { account: Account; onChanged: (account: Account) => void; onClose: () => void }) {
+export function AccountAccessDialog({
+  account,
+  onChanged,
+  onClose,
+}: {
+  account: Account;
+  onChanged: (account: Account) => void;
+  onClose: () => void;
+}) {
   const showToast = useToast();
   const [weddings, setWeddings] = useState<Wedding[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +55,11 @@ export function AccountAccessDialog({ account, onChanged, onClose }: { account: 
       {(close) => (
         <div className="member-form">
           <p className="page-description">{t("Choose what they can do in each wedding. It is saved at once.")}</p>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
           {weddings === null ? (
             !error && <Loading />
           ) : weddings.length === 0 ? (
@@ -58,7 +70,11 @@ export function AccountAccessDialog({ account, onChanged, onClose }: { account: 
               return (
                 <label className="form-field" key={wedding.id}>
                   <span>{wedding.name}</span>
-                  <select value={given?.role ?? ""} disabled={busy || given?.owner} onChange={(event) => save(wedding, event.target.value)}>
+                  <select
+                    value={given?.role ?? ""}
+                    disabled={busy || given?.owner}
+                    onChange={(event) => save(wedding, event.target.value)}
+                  >
                     <option value="">{t("No access")}</option>
                     <option value="viewer">{t("Viewer")}</option>
                     <option value="editor">{t("Editor")}</option>
@@ -75,7 +91,9 @@ export function AccountAccessDialog({ account, onChanged, onClose }: { account: 
           )}
           <small className="field-hint">{t("Receipts are allowed on the wedding's Members page.")}</small>
           <div className="link-dialog-actions">
-            <button className="button button-primary" type="button" onClick={close}>{t("Done")}</button>
+            <button className="button button-primary" type="button" onClick={close}>
+              {t("Done")}
+            </button>
           </div>
         </div>
       )}

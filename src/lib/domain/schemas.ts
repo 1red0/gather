@@ -56,19 +56,49 @@ export const phoneSchema = z
   }, "Phone number must contain between 7 and 15 digits");
 
 const requiredText = z.string().trim().min(1, "Must not be empty");
-const optionalText = z.string().trim().nullish().transform((value) => value || null);
+const optionalText = z
+  .string()
+  .trim()
+  .nullish()
+  .transform((value) => value || null);
 /** Private notes for the couple; never shown to guests. */
 export const MAX_NOTES_LENGTH = 5000;
 /** Longest message a guest can leave with their RSVP answer. */
 export const MAX_RSVP_MESSAGE_LENGTH = 1000;
-const optionalNotes = z.string().trim().max(MAX_NOTES_LENGTH).nullish().transform((value) => value || null);
+const optionalNotes = z
+  .string()
+  .trim()
+  .max(MAX_NOTES_LENGTH)
+  .nullish()
+  .transform((value) => value || null);
 const optionalPhone = phoneSchema.nullish().transform((value) => value ?? null);
-const optionalEmail = z.email().nullish().transform((value) => value ?? null);
-const optionalMoney = z.number().finite().min(0).nullish().transform((value) => value ?? null);
-const optionalCount = z.number().int().min(0).nullish().transform((value) => value ?? null);
-const optionalId = z.number().int().positive().nullish().transform((value) => value ?? null);
+const optionalEmail = z
+  .email()
+  .nullish()
+  .transform((value) => value ?? null);
+const optionalMoney = z
+  .number()
+  .finite()
+  .min(0)
+  .nullish()
+  .transform((value) => value ?? null);
+const optionalCount = z
+  .number()
+  .int()
+  .min(0)
+  .nullish()
+  .transform((value) => value ?? null);
+const optionalId = z
+  .number()
+  .int()
+  .positive()
+  .nullish()
+  .transform((value) => value ?? null);
 /** A calendar date as YYYY-MM-DD. */
-const optionalDate = z.iso.date().nullish().transform((value) => value ?? null);
+const optionalDate = z.iso
+  .date()
+  .nullish()
+  .transform((value) => value ?? null);
 
 /** The page of a list, from the query string. */
 export const paginationSchema = z.object({
@@ -85,7 +115,12 @@ export const paymentSchema = z.strictObject({
   paid_on: z.iso.date(),
   amount: z.number().finite().positive("A payment must be more than 0"),
   currency: z.enum(CURRENCIES),
-  note: z.string().trim().max(200).nullish().transform((value) => value || null),
+  note: z
+    .string()
+    .trim()
+    .max(200)
+    .nullish()
+    .transform((value) => value || null),
 });
 export type PaymentInput = z.infer<typeof paymentSchema>;
 
@@ -114,7 +149,10 @@ export const memberCreateSchema = z.strictObject({
 });
 
 /** What the person who uses an invite link may do. */
-export const inviteCreateSchema = z.strictObject({ role: z.enum(USER_ROLES), receipts: z.enum(RECEIPT_ACCESS).default("none") });
+export const inviteCreateSchema = z.strictObject({
+  role: z.enum(USER_ROLES),
+  receipts: z.enum(RECEIPT_ACCESS).default("none"),
+});
 
 /** What the master account lets someone do in a wedding. */
 export const accountAccessSchema = z.strictObject({ role: z.enum(USER_ROLES) });
@@ -127,7 +165,11 @@ const weddingLimit = z.int().min(1).max(MAX_WEDDINGS_PER_ACCOUNT);
 export const weddingLimitSchema = z.strictObject({ limit: weddingLimit });
 
 /** What the master account changes about an account, one thing at a time; null removes the email, or brings the usual limit back. */
-export const accountUpdateSchema = z.union([z.strictObject({ email: z.string().max(1024).nullable() }), z.strictObject({ wedding_limit: weddingLimit.nullable() }), z.strictObject({ blocked: z.boolean() })]);
+export const accountUpdateSchema = z.union([
+  z.strictObject({ email: z.string().max(1024).nullable() }),
+  z.strictObject({ wedding_limit: weddingLimit.nullable() }),
+  z.strictObject({ blocked: z.boolean() }),
+]);
 
 const weddingName = requiredText.max(80);
 export const weddingCreateSchema = z.strictObject({ name: weddingName, date: optionalDate });
@@ -140,7 +182,10 @@ export const storageLimitSchema = z.strictObject({ limit_mb: z.int().min(1).max(
 export const storageTotalSchema = z.strictObject({ total_mb: z.int().min(1).max(MAX_STORAGE_MB) });
 
 /** Who runs the app and where to write to them, as the privacy notice shows it. */
-export const contactSchema = z.strictObject({ name: optionalText.pipe(z.string().max(120).nullable()), email: z.string().trim().pipe(z.email().max(254)) });
+export const contactSchema = z.strictObject({
+  name: optionalText.pipe(z.string().max(120).nullable()),
+  email: z.string().trim().pipe(z.email().max(254)),
+});
 export type ContactInput = z.infer<typeof contactSchema>;
 
 /** The currency it is paid in, what has been paid so far, and when the rest is due. */
@@ -149,7 +194,10 @@ const paymentShape = {
   /** The day whose BNR rate converts it between RON and EUR; null for today's rate. The server adds the rate. */
   rate_on: z.iso.date().nullable().optional(),
   /** The same for what is left to pay: a day, "today", or null for the rate above. */
-  rest_rate_on: z.union([z.literal("today"), z.iso.date()]).nullable().optional(),
+  rest_rate_on: z
+    .union([z.literal("today"), z.iso.date()])
+    .nullable()
+    .optional(),
   /** Every payment: the list replaces the stored one. Left out, the payments stay as they are. */
   payments: z.array(paymentSchema).max(MAX_PAYMENTS).optional(),
   due_date: optionalDate,
@@ -259,9 +307,7 @@ export const invitationResponseSchema = z.strictObject({
    * The plus-one brought by the one guest who comes alone:
    * their full name and menu, or null for none. Left out, it stays as it was.
    */
-  plus_one: z
-    .strictObject({ name: fullNameSchema, menu_type: z.enum(MENU_TYPES) })
-    .nullish(),
+  plus_one: z.strictObject({ name: fullNameSchema, menu_type: z.enum(MENU_TYPES) }).nullish(),
   /** A message for the couple; empty or null removes it, left out it stays as it was. */
   message: z
     .string()
@@ -347,7 +393,12 @@ const planCoordinate = z.number().finite().min(0).max(MAX_ROOM_SIZE);
 // 0.1 m: a thin wall.
 const featureSize = z.number().finite().min(0.1).max(MAX_ROOM_SIZE);
 /** Any whole angle; stored as 0-359. */
-const rotation = z.number().int().min(-3600).max(3600).transform((value) => ((value % 360) + 360) % 360);
+const rotation = z
+  .number()
+  .int()
+  .min(-3600)
+  .max(3600)
+  .transform((value) => ((value % 360) + 360) % 360);
 
 export const roomSizeSchema = z.strictObject({ width: roomSize, length: roomSize });
 
@@ -372,7 +423,12 @@ export const tablePlacementSchema = z.strictObject({
 
 export const roomFeatureCreateSchema = z.strictObject({
   kind: z.enum(ROOM_FEATURE_KINDS),
-  label: z.string().trim().max(60).nullish().transform((value) => value || null),
+  label: z
+    .string()
+    .trim()
+    .max(60)
+    .nullish()
+    .transform((value) => value || null),
   x: planCoordinate,
   y: planCoordinate,
   width: featureSize,
@@ -382,7 +438,12 @@ export const roomFeatureCreateSchema = z.strictObject({
 
 export const roomFeatureUpdateSchema = z.strictObject({
   kind: z.enum(ROOM_FEATURE_KINDS).optional(),
-  label: z.string().trim().max(60).nullish().transform((value) => (value === undefined ? undefined : value || null)),
+  label: z
+    .string()
+    .trim()
+    .max(60)
+    .nullish()
+    .transform((value) => (value === undefined ? undefined : value || null)),
   x: planCoordinate.optional(),
   y: planCoordinate.optional(),
   width: featureSize.optional(),
@@ -462,12 +523,19 @@ const attireShape = {
   notes: optionalNotes,
   ...paymentShape,
 };
-export const attireCreateSchema = z.strictObject({ ...attireShape, attire_category: attireShape.attire_category.default("other") });
+export const attireCreateSchema = z.strictObject({
+  ...attireShape,
+  attire_category: attireShape.attire_category.default("other"),
+});
 export const attireUpdateSchema = z.strictObject(updateShape(attireShape));
 
 const decorationShape = {
   /** Optional: the category names the item when it is empty (stored as ""). */
-  name: z.string().trim().nullish().transform((value) => value ?? ""),
+  name: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value) => value ?? ""),
   description: optionalText,
   price: optionalMoney,
   quantity: optionalCount,
@@ -475,7 +543,10 @@ const decorationShape = {
   notes: optionalNotes,
   ...paymentShape,
 };
-export const decorationCreateSchema = z.strictObject({ ...decorationShape, decoration_type: decorationShape.decoration_type.default("other") });
+export const decorationCreateSchema = z.strictObject({
+  ...decorationShape,
+  decoration_type: decorationShape.decoration_type.default("other"),
+});
 export const decorationUpdateSchema = z.strictObject(updateShape(decorationShape));
 
 /** Menus the restaurant serves a vendor's team (band, photographers…). */
@@ -515,7 +586,11 @@ export const photoVideoUpdateSchema = z.strictObject(updateShape(photoVideoShape
 
 const otherExpenseShape = {
   /** The category names the expense when it is empty (stored as ""); only "other" needs it. */
-  name: z.string().trim().nullish().transform((value) => value ?? ""),
+  name: z
+    .string()
+    .trim()
+    .nullish()
+    .transform((value) => value ?? ""),
   category: z.enum(OTHER_EXPENSE_CATEGORIES),
   description: optionalText,
   /** A page about it, such as the shop's. */
@@ -527,7 +602,8 @@ const otherExpenseShape = {
 
 export const EXPENSE_DETAILS_NEEDED = 'Fill in the details of an expense in the "Other" category';
 /** "Other" doesn't say what the money is for, so its details can't be empty. */
-export const lacksExpenseDetails = (expense: { category?: unknown; name?: unknown }) => expense.category === "other" && !expense.name;
+export const lacksExpenseDetails = (expense: { category?: unknown; name?: unknown }) =>
+  expense.category === "other" && !expense.name;
 
 export const otherExpenseCreateSchema = z
   .strictObject({ ...otherExpenseShape, category: otherExpenseShape.category.default("other") })
@@ -607,6 +683,8 @@ export const invitationSchema = z
     names: optionalText.pipe(z.string().max(MAX_COUPLE_NAMES).nullable()),
     message: optionalText.pipe(z.string().max(MAX_INVITATION_MESSAGE).nullable()),
   })
-  .refine((value) => value.design === null || value.names !== null, { path: ["names"], message: "An invitation needs the couple's names" });
+  .refine((value) => value.design === null || value.names !== null, {
+    path: ["names"],
+    message: "An invitation needs the couple's names",
+  });
 export type InvitationInput = z.infer<typeof invitationSchema>;
-

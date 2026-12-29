@@ -57,7 +57,11 @@ export default defineConfig({
   // machines that each run part of the tests) writes a blob report instead,
   // which playwright.merge.config.ts turns into the same reports.
   reporter: CI
-    ? [["github"], ["list"], ...(process.env.E2E_SHARD ? [["blob", { outputDir: "e2e-results/blob" }] as const] : REPORTS)]
+    ? [
+        ["github"],
+        ["list"],
+        ...(process.env.E2E_SHARD ? [["blob", { outputDir: "e2e-results/blob" }] as const] : REPORTS),
+      ]
     : [["list"], REPORTS[0]],
   use: {
     baseURL,

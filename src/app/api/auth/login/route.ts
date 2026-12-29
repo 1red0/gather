@@ -46,7 +46,11 @@ export function POST(request: Request) {
       }
       if (link_google) {
         // Whoever made the temporary password knows it too: only a password of their own shows who they are.
-        if (user.must_change_password) throw new HttpError(409, "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings.");
+        if (user.must_change_password)
+          throw new HttpError(
+            409,
+            "This password is a temporary one. Sign in with it, choose your own, then link Google in Settings.",
+          );
         await linkGoogle(db, user.id, await newGoogleAccount());
       }
       // Not left behind for the next person at this browser.
@@ -55,8 +59,15 @@ export function POST(request: Request) {
       const member = (await getSessionUser(db, token))!;
       await setSessionCookie(token, expiresAt);
       // The wedding's colours, look, lettering and material come along, so the first page after signing in already has them.
-      const appearance = member.event ? await runAs(actorFor(member), () => getAppearance(db)) : { palette: "green", look: DEFAULT_LOOK, lettering: "simple", material: "smooth" };
-      return { ...user, role: member.event?.role ?? "viewer", ...appearance, weddings: await countEvents(db, user.id, member.master) };
+      const appearance = member.event
+        ? await runAs(actorFor(member), () => getAppearance(db))
+        : { palette: "green", look: DEFAULT_LOOK, lettering: "simple", material: "smooth" };
+      return {
+        ...user,
+        role: member.event?.role ?? "viewer",
+        ...appearance,
+        weddings: await countEvents(db, user.id, member.master),
+      };
     },
     { public: true },
   );

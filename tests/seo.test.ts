@@ -22,29 +22,47 @@ const sources = import.meta.glob<{ metadata?: Metadata }>("../src/app/**/{page,l
 
 /** Every page: its address, its file, and its metadata on top of its layouts', as Next.js merges them. */
 const pages = await Promise.all(
-  fs.readdirSync(app, { recursive: true, encoding: "utf8" }).map((file) => file.replaceAll("\\", "/")).filter((file) => /(^|\/)page\.tsx$/.test(file)).map(async (file) => {
-    const folders = file.split("/").slice(0, -1);
-    const layouts = [...Array(folders.length + 1).keys()].map((depth) => [...folders.slice(0, depth), "layout.tsx"].join("/"));
-    let metadata: Metadata = {};
-    for (const source of [...layouts, file]) metadata = { ...metadata, ...(await sources[`../src/app/${source}`]?.())?.metadata };
-    return { address: `/${folders.filter((folder) => !folder.startsWith("(")).join("/")}`, file, metadata };
-  }),
+  fs
+    .readdirSync(app, { recursive: true, encoding: "utf8" })
+    .map((file) => file.replaceAll("\\", "/"))
+    .filter((file) => /(^|\/)page\.tsx$/.test(file))
+    .map(async (file) => {
+      const folders = file.split("/").slice(0, -1);
+      const layouts = [...Array(folders.length + 1).keys()].map((depth) =>
+        [...folders.slice(0, depth), "layout.tsx"].join("/"),
+      );
+      let metadata: Metadata = {};
+      for (const source of [...layouts, file])
+        metadata = { ...metadata, ...(await sources[`../src/app/${source}`]?.())?.metadata };
+      return { address: `/${folders.filter((folder) => !folder.startsWith("(")).join("/")}`, file, metadata };
+    }),
 );
 const page = (address: string) => pages.find((one) => one.address === address)!;
 const searchable = SEARCHABLE_PAGES.map(page);
-const preview = ({ metadata }: { metadata: Metadata }) => metadata.openGraph as { title: string; description: string; url?: string; images: { url: string; width: number; height: number; alt: string }[] };
+const preview = ({ metadata }: { metadata: Metadata }) =>
+  metadata.openGraph as {
+    title: string;
+    description: string;
+    url?: string;
+    images: { url: string; width: number; height: number; alt: string }[];
+  };
 
 describe("private pages", () => {
   it("are kept out of search engines, all but the few meant for them", () => {
     expect(pages.length).toBeGreaterThan(20);
-    const open = pages.filter(({ metadata }) => (metadata.robots as { index?: boolean } | undefined)?.index !== false).map(({ address }) => address);
+    const open = pages
+      .filter(({ metadata }) => (metadata.robots as { index?: boolean } | undefined)?.index !== false)
+      .map(({ address }) => address);
     expect(open.sort()).toEqual([...SEARCHABLE_PAGES].sort());
   });
 
   it("say so in the answer's headers too, for private links and the API", async () => {
     const rules = await nextConfig.headers!();
     for (const source of ["/rsvp/:path*", "/invite/:path*", "/api/:path*"]) {
-      expect(rules.find((rule) => rule.source === source)?.headers, source).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+      expect(rules.find((rule) => rule.source === source)?.headers, source).toContainEqual({
+        key: "X-Robots-Tag",
+        value: "noindex, nofollow",
+      });
     }
   });
 
@@ -68,7 +86,8 @@ describe("pages for search engines", () => {
       expect(metadata.description!.length, address).toBeGreaterThanOrEqual(70);
       expect(metadata.description!.length, address).toBeLessThanOrEqual(160);
     }
-    for (const key of ["title", "description"] as const) expect(new Set(searchable.map(({ metadata }) => metadata[key])).size, key).toBe(searchable.length);
+    for (const key of ["title", "description"] as const)
+      expect(new Set(searchable.map(({ metadata }) => metadata[key])).size, key).toBe(searchable.length);
   });
 
   it("have one address, and open without signing in", () => {
@@ -82,9 +101,21 @@ describe("pages for search engines", () => {
   it("name their other language, both ways, or search engines ignore it", () => {
     const languages = { ro: "/", en: "/en", "x-default": "/" };
     for (const address of ["/", "/en"]) expect(page(address).metadata.alternates?.languages).toEqual(languages);
-    const absolute = Object.fromEntries(Object.entries(languages).map(([lang, address]) => [lang, `${SITE_URL}${address}`]));
-    expect(sitemap().filter((entry) => entry.alternates).map(({ url, alternates }) => [url, alternates?.languages])).toEqual([[`${SITE_URL}/`, absolute], [`${SITE_URL}/en`, absolute]]);
-    expect(page("/en").metadata.openGraph).toMatchObject({ locale: "en_GB", images: [{ url: "/link-preview-en.jpg" }] });
+    const absolute = Object.fromEntries(
+      Object.entries(languages).map(([lang, address]) => [lang, `${SITE_URL}${address}`]),
+    );
+    expect(
+      sitemap()
+        .filter((entry) => entry.alternates)
+        .map(({ url, alternates }) => [url, alternates?.languages]),
+    ).toEqual([
+      [`${SITE_URL}/`, absolute],
+      [`${SITE_URL}/en`, absolute],
+    ]);
+    expect(page("/en").metadata.openGraph).toMatchObject({
+      locale: "en_GB",
+      images: [{ url: "/link-preview-en.jpg" }],
+    });
   });
 
   it("are the whole sitemap, which robots.txt names", () => {
@@ -95,7 +126,10 @@ describe("pages for search engines", () => {
 
 describe("link previews", () => {
   it("show an invitation for an RSVP link, not the planning app", () => {
-    expect(preview(page("/rsvp/[token]"))).toMatchObject({ title: "Invitație la nuntă", images: [{ url: "/link-preview-invitation.jpg" }] });
+    expect(preview(page("/rsvp/[token]"))).toMatchObject({
+      title: "Invitație la nuntă",
+      images: [{ url: "/link-preview-invitation.jpg" }],
+    });
   });
 
   it("have a picture of the size and weight chat apps take, open to them", () => {
@@ -136,8 +170,16 @@ describe("the vercel.app address, once the app has its own domain", () => {
     expect(host.test("wedding.example.com")).toBe(false);
 
     const source = new RegExp(`^${rule.source.replace(":path", "")}$`);
-    for (const address of ["/", "/login", "/guests", "/invite/abc", "/sign-up/google"]) expect(source.test(address), address).toBe(true);
-    for (const address of ["/rsvp/abc", "/api/rsvp/abc", "/api/auth/google/callback", "/_next/static/a.js", "/robots.txt"]) expect(source.test(address), address).toBe(false);
+    for (const address of ["/", "/login", "/guests", "/invite/abc", "/sign-up/google"])
+      expect(source.test(address), address).toBe(true);
+    for (const address of [
+      "/rsvp/abc",
+      "/api/rsvp/abc",
+      "/api/auth/google/callback",
+      "/_next/static/a.js",
+      "/robots.txt",
+    ])
+      expect(source.test(address), address).toBe(false);
   });
 
   it("stays as it is on previews and without a domain", async () => {

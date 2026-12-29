@@ -21,9 +21,7 @@ const NOTE_TABLES = ["guests", "tables", "venues", "attires", "decorations", "en
  */
 export function buildMigrations(dialect: DialectName): Record<string, Migration> {
   const id = (col: ColumnDefinitionBuilder) =>
-    dialect === "postgres"
-      ? col.primaryKey().generatedByDefaultAsIdentity()
-      : col.primaryKey().autoIncrement();
+    dialect === "postgres" ? col.primaryKey().generatedByDefaultAsIdentity() : col.primaryKey().autoIncrement();
   const booleanType = dialect === "postgres" ? "boolean" : "integer";
 
   return {
@@ -37,8 +35,12 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
           .addColumn("table_type", "text", (col) => col.notNull().defaultTo("guests_10"))
           .addColumn("capacity", "integer", (col) => col.notNull())
           .execute();
-        await sql`CREATE UNIQUE INDEX uq_tables_single_parents ON tables (table_type) WHERE table_type = 'parents'`.execute(db);
-        await sql`CREATE UNIQUE INDEX uq_tables_single_wedding_party ON tables (table_type) WHERE table_type = 'wedding_party'`.execute(db);
+        await sql`CREATE UNIQUE INDEX uq_tables_single_parents ON tables (table_type) WHERE table_type = 'parents'`.execute(
+          db,
+        );
+        await sql`CREATE UNIQUE INDEX uq_tables_single_wedding_party ON tables (table_type) WHERE table_type = 'wedding_party'`.execute(
+          db,
+        );
 
         await db.schema
           .createTable("guests")
@@ -48,7 +50,9 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
           .addColumn("guest_side", "text", (col) => col.notNull())
           .addColumn("phone", "text")
           .addColumn("partner_id", "integer", (col) => col.references("guests.id").onDelete("set null"))
-          .addColumn("plus_one", booleanType, (col) => col.notNull().defaultTo(sql.raw(dialect === "postgres" ? "false" : "0")))
+          .addColumn("plus_one", booleanType, (col) =>
+            col.notNull().defaultTo(sql.raw(dialect === "postgres" ? "false" : "0")),
+          )
           .addColumn("rsvp_status", "text", (col) => col.notNull().defaultTo("pending"))
           .addColumn("table_id", "integer", (col) => col.references("tables.id").onDelete("set null"))
           .addColumn("menu_type", "text", (col) => col.notNull())
@@ -57,8 +61,12 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.createIndex("ix_guests_rsvp_status").on("guests").column("rsvp_status").execute();
         await db.schema.createIndex("ix_guests_table_id").on("guests").column("table_id").execute();
         await db.schema.createIndex("ix_guests_partner_id").on("guests").column("partner_id").execute();
-        await sql`CREATE UNIQUE INDEX uq_guests_single_bride ON guests (guest_type) WHERE guest_type = 'bride'`.execute(db);
-        await sql`CREATE UNIQUE INDEX uq_guests_single_groom ON guests (guest_type) WHERE guest_type = 'groom'`.execute(db);
+        await sql`CREATE UNIQUE INDEX uq_guests_single_bride ON guests (guest_type) WHERE guest_type = 'bride'`.execute(
+          db,
+        );
+        await sql`CREATE UNIQUE INDEX uq_guests_single_groom ON guests (guest_type) WHERE guest_type = 'groom'`.execute(
+          db,
+        );
 
         await db.schema
           .createTable("venues")
@@ -118,7 +126,15 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
-        for (const table of ["guests", "tables", "venues", "attires", "decorations", "entertainments", "photo_videos"]) {
+        for (const table of [
+          "guests",
+          "tables",
+          "venues",
+          "attires",
+          "decorations",
+          "entertainments",
+          "photo_videos",
+        ]) {
           await db.schema.dropTable(table).ifExists().execute();
         }
       },
@@ -179,7 +195,9 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
           .addColumn("id", "integer", id)
           .addColumn("title", "text", (col) => col.notNull())
           .addColumn("due_date", "text")
-          .addColumn("done", booleanType, (col) => col.notNull().defaultTo(sql.raw(dialect === "postgres" ? "false" : "0")))
+          .addColumn("done", booleanType, (col) =>
+            col.notNull().defaultTo(sql.raw(dialect === "postgres" ? "false" : "0")),
+          )
           .addColumn("notes", "text")
           .execute();
         await db.schema.createIndex("ix_tasks_due_date").on("tasks").column("due_date").execute();
@@ -209,7 +227,11 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
           .addColumn("key", "text", (col) => col.notNull())
           .addColumn("at", "bigint", (col) => col.notNull())
           .execute();
-        await db.schema.createIndex("ix_throttle_events_lookup").on("throttle_events").columns(["kind", "key", "at"]).execute();
+        await db.schema
+          .createIndex("ix_throttle_events_lookup")
+          .on("throttle_events")
+          .columns(["kind", "key", "at"])
+          .execute();
       },
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -279,7 +301,10 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
         const no = sql.raw(dialect === "postgres" ? "false" : "0");
-        await db.schema.alterTable("venues").addColumn("venue_type", "text", (col) => col.notNull().defaultTo("restaurant")).execute();
+        await db.schema
+          .alterTable("venues")
+          .addColumn("venue_type", "text", (col) => col.notNull().defaultTo("restaurant"))
+          .execute();
         for (const ceremony of ["church", "city_hall"]) {
           await db.schema
             .alterTable("event_details")
@@ -287,11 +312,16 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
             .execute();
           await db.schema.alterTable("event_details").addColumn(`${ceremony}_date`, "text").execute();
           await db.schema.alterTable("event_details").addColumn(`${ceremony}_time`, "text").execute();
-          await db.schema.alterTable("guests").addColumn(`attends_${ceremony}`, booleanType, (col) => col.notNull().defaultTo(no)).execute();
+          await db.schema
+            .alterTable("guests")
+            .addColumn(`attends_${ceremony}`, booleanType, (col) => col.notNull().defaultTo(no))
+            .execute();
         }
         // The couple and the godparents are at both ceremonies.
         const yes = sql.raw(dialect === "postgres" ? "true" : "1");
-        await sql`UPDATE guests SET attends_church = ${yes}, attends_city_hall = ${yes} WHERE guest_type IN ('bride', 'groom', 'godparent')`.execute(db);
+        await sql`UPDATE guests SET attends_church = ${yes}, attends_city_hall = ${yes} WHERE guest_type IN ('bride', 'groom', 'godparent')`.execute(
+          db,
+        );
       },
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -337,7 +367,9 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
         const yes = sql.raw(dialect === "postgres" ? "true" : "1");
-        await sql`UPDATE guests SET attends_church = ${yes}, attends_city_hall = ${yes} WHERE guest_type IN ('bride', 'groom', 'godparent')`.execute(db);
+        await sql`UPDATE guests SET attends_church = ${yes}, attends_city_hall = ${yes} WHERE guest_type IN ('bride', 'groom', 'godparent')`.execute(
+          db,
+        );
       },
 
       async down() {
@@ -365,9 +397,15 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       async up(db: Kysely<any>) {
         const no = sql.raw(dialect === "postgres" ? "false" : "0");
         for (const column of ["children_allowed", "plus_one_allowed", "added_by_rsvp"]) {
-          await db.schema.alterTable("guests").addColumn(column, booleanType, (col) => col.notNull().defaultTo(no)).execute();
+          await db.schema
+            .alterTable("guests")
+            .addColumn(column, booleanType, (col) => col.notNull().defaultTo(no))
+            .execute();
         }
-        await db.schema.alterTable("guests").addColumn("children_count", "integer", (col) => col.notNull().defaultTo(0)).execute();
+        await db.schema
+          .alterTable("guests")
+          .addColumn("children_count", "integer", (col) => col.notNull().defaultTo(0))
+          .execute();
         await db.schema.alterTable("venues").addColumn("price_menu_child", "double precision").execute();
       },
 
@@ -385,10 +423,17 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_17_0011_one_gift_per_pair": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        const pairs = await sql<{ holder: number; plus_one: number; holder_gift: number | null; plus_one_gift: number }>`
+        const pairs = await sql<{
+          holder: number;
+          plus_one: number;
+          holder_gift: number | null;
+          plus_one_gift: number;
+        }>`
           SELECT g.id AS holder, p.id AS plus_one, g.gift_amount AS holder_gift, p.gift_amount AS plus_one_gift
           FROM guests g JOIN guests p ON p.id = g.partner_id
-          WHERE p.partner_id IS NULL AND p.gift_amount IS NOT NULL AND g.guest_type NOT IN ('bride', 'groom')`.execute(db);
+          WHERE p.partner_id IS NULL AND p.gift_amount IS NOT NULL AND g.guest_type NOT IN ('bride', 'groom')`.execute(
+          db,
+        );
         for (const pair of pairs.rows) {
           const total = Number(pair.holder_gift ?? 0) + Number(pair.plus_one_gift);
           await db.updateTable("guests").set({ gift_amount: total }).where("id", "=", pair.holder).execute();
@@ -425,7 +470,11 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
         await db.schema.alterTable("guests").addColumn("children_menus", "text").execute();
-        const rows = await db.selectFrom("guests").select(["id", "children_count"]).where("children_count", ">", 0).execute();
+        const rows = await db
+          .selectFrom("guests")
+          .select(["id", "children_count"])
+          .where("children_count", ">", 0)
+          .execute();
         for (const row of rows) {
           const menus = JSON.stringify(Array.from({ length: Number(row.children_count) }, () => "child"));
           await db.updateTable("guests").set({ children_menus: menus }).where("id", "=", row.id).execute();
@@ -497,7 +546,10 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_18_0001_user_roles": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.schema.alterTable("users").addColumn("role", "text", (col) => col.notNull().defaultTo("editor")).execute();
+        await db.schema
+          .alterTable("users")
+          .addColumn("role", "text", (col) => col.notNull().defaultTo("editor"))
+          .execute();
       },
 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -538,7 +590,10 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_18_0005_attire_categories": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.schema.alterTable("attires").addColumn("attire_category", "text", (col) => col.notNull().defaultTo("other")).execute();
+        await db.schema
+          .alterTable("attires")
+          .addColumn("attire_category", "text", (col) => col.notNull().defaultTo("other"))
+          .execute();
         for (const [category, words] of ATTIRE_CATEGORY_WORDS) {
           await db
             .updateTable("attires")
@@ -564,12 +619,21 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_19_0001_one_guest_table_type": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.updateTable("tables").set({ table_type: "guests" }).where("table_type", "in", ["guests_8", "guests_10"]).execute();
+        await db
+          .updateTable("tables")
+          .set({ table_type: "guests" })
+          .where("table_type", "in", ["guests_8", "guests_10"])
+          .execute();
         await renameInHistory(db, ['"table_type":"guests_8"', '"table_type":"guests_10"'], '"table_type":"guests"');
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
-        await db.updateTable("tables").set({ table_type: "guests_8" }).where("table_type", "=", "guests").where("capacity", "<=", 8).execute();
+        await db
+          .updateTable("tables")
+          .set({ table_type: "guests_8" })
+          .where("table_type", "=", "guests")
+          .where("capacity", "<=", 8)
+          .execute();
         await db.updateTable("tables").set({ table_type: "guests_10" }).where("table_type", "=", "guests").execute();
         await renameInHistory(db, ['"table_type":"guests"'], '"table_type":"guests_10"');
       },
@@ -580,7 +644,11 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_19_0002_seat_wedding_party": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        const table = await db.selectFrom("tables").select("id").where("table_type", "=", "wedding_party").executeTakeFirst();
+        const table = await db
+          .selectFrom("tables")
+          .select("id")
+          .where("table_type", "=", "wedding_party")
+          .executeTakeFirst();
         if (!table) return;
         await db
           .updateTable("guests")
@@ -617,7 +685,11 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db
           .updateTable("decorations")
           .set({ decoration_type: "other" })
-          .where("decoration_type", "in", DECOR_CATEGORY_WORDS.map(([category]) => category))
+          .where(
+            "decoration_type",
+            "in",
+            DECOR_CATEGORY_WORDS.map(([category]) => category),
+          )
           .execute();
       },
     },
@@ -708,7 +780,10 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_23_0001_event_palette": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.schema.alterTable("event_details").addColumn("palette", "text", (col) => col.notNull().defaultTo("green")).execute();
+        await db.schema
+          .alterTable("event_details")
+          .addColumn("palette", "text", (col) => col.notNull().defaultTo("green"))
+          .execute();
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
@@ -756,12 +831,28 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         await db.schema.createIndex("ix_payments_item").on("payments").columns(["item_table", "item_id"]).execute();
         const paid_on = todayInRomania();
         for (const table of PAID_TABLES) {
-          await db.schema.alterTable(table).addColumn("currency", "text", (col) => col.notNull().defaultTo("RON")).execute();
-          const paid = await db.selectFrom(table).select(["id", "amount_paid"]).where("amount_paid", ">", 0).orderBy("id").execute();
+          await db.schema
+            .alterTable(table)
+            .addColumn("currency", "text", (col) => col.notNull().defaultTo("RON"))
+            .execute();
+          const paid = await db
+            .selectFrom(table)
+            .select(["id", "amount_paid"])
+            .where("amount_paid", ">", 0)
+            .orderBy("id")
+            .execute();
           for (const row of paid) {
             await db
               .insertInto("payments")
-              .values({ item_table: table, item_id: row.id, paid_on, amount: Number(row.amount_paid), currency: "RON", rate: null, note: null })
+              .values({
+                item_table: table,
+                item_id: row.id,
+                paid_on,
+                amount: Number(row.amount_paid),
+                currency: "RON",
+                rate: null,
+                note: null,
+              })
               .execute();
           }
         }
@@ -793,9 +884,21 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
           .addColumn("created_at", "bigint", (col) => col.notNull())
           .addColumn("removed_at", "bigint")
           .execute();
-        await db.schema.createIndex("ix_attachments_item").on("attachments").columns(["item_table", "item_id"]).execute();
-        await db.schema.alterTable("users").addColumn("receipts", "text", (col) => col.notNull().defaultTo("none")).execute();
-        const owner = await db.selectFrom("users").select("id").where("role", "=", "editor").orderBy("id").executeTakeFirst();
+        await db.schema
+          .createIndex("ix_attachments_item")
+          .on("attachments")
+          .columns(["item_table", "item_id"])
+          .execute();
+        await db.schema
+          .alterTable("users")
+          .addColumn("receipts", "text", (col) => col.notNull().defaultTo("none"))
+          .execute();
+        const owner = await db
+          .selectFrom("users")
+          .select("id")
+          .where("role", "=", "editor")
+          .orderBy("id")
+          .executeTakeFirst();
         if (owner) await db.updateTable("users").set({ receipts: "manage" }).where("id", "=", owner.id).execute();
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -881,7 +984,12 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
           .addColumn("receipts", "text", (col) => col.notNull().defaultTo("none"))
           .addColumn("created_at", "bigint", (col) => col.notNull())
           .execute();
-        await db.schema.createIndex("uq_event_members").on("event_members").columns(["user_id", "event_id"]).unique().execute();
+        await db.schema
+          .createIndex("uq_event_members")
+          .on("event_members")
+          .columns(["user_id", "event_id"])
+          .unique()
+          .execute();
         await db.schema.createIndex("ix_event_members_event_id").on("event_members").column("event_id").execute();
         await createFirstEvent(db);
         if (dialect === "postgres") {
@@ -906,7 +1014,9 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
         // One couple, wedding party table and parents' table per wedding.
         for (const [index, table, column, value] of ONE_PER_EVENT) {
           await db.schema.dropIndex(index).execute();
-          await sql`CREATE UNIQUE INDEX ${sql.ref(index)} ON ${sql.table(table)} (event_id) WHERE ${sql.ref(column)} = ${sql.lit(value)}`.execute(db);
+          await sql`CREATE UNIQUE INDEX ${sql.ref(index)} ON ${sql.table(table)} (event_id) WHERE ${sql.ref(column)} = ${sql.lit(value)}`.execute(
+            db,
+          );
         }
       },
 
@@ -915,7 +1025,9 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
       async down(db: Kysely<any>) {
         for (const [index, table, column, value] of ONE_PER_EVENT) {
           await db.schema.dropIndex(index).execute();
-          await sql`CREATE UNIQUE INDEX ${sql.ref(index)} ON ${sql.table(table)} (${sql.ref(column)}) WHERE ${sql.ref(column)} = ${sql.lit(value)}`.execute(db);
+          await sql`CREATE UNIQUE INDEX ${sql.ref(index)} ON ${sql.table(table)} (${sql.ref(column)}) WHERE ${sql.ref(column)} = ${sql.lit(value)}`.execute(
+            db,
+          );
         }
         for (const table of TABLES_OF_AN_EVENT) {
           await db.schema.dropIndex(`ix_${table}_event_id`).execute();
@@ -931,7 +1043,10 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_26_0002_sign_up": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.schema.alterTable("users").addColumn("signed_up", "integer", (col) => col.notNull().defaultTo(0)).execute();
+        await db.schema
+          .alterTable("users")
+          .addColumn("signed_up", "integer", (col) => col.notNull().defaultTo(0))
+          .execute();
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
@@ -944,7 +1059,10 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_26_0003_master_account": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.schema.alterTable("users").addColumn("master", "integer", (col) => col.notNull().defaultTo(0)).execute();
+        await db.schema
+          .alterTable("users")
+          .addColumn("master", "integer", (col) => col.notNull().defaultTo(0))
+          .execute();
         await sql`CREATE UNIQUE INDEX uq_users_single_master ON users (master) WHERE master = 1`.execute(db);
         await chooseMaster(db);
       },
@@ -969,8 +1087,18 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
           .addColumn("subject", "text", (col) => col.notNull())
           .addColumn("linked_at", "bigint", (col) => col.notNull())
           .execute();
-        await db.schema.createIndex("uq_user_identities_subject").unique().on("user_identities").columns(["provider", "subject"]).execute();
-        await db.schema.createIndex("uq_user_identities_user").unique().on("user_identities").columns(["user_id", "provider"]).execute();
+        await db.schema
+          .createIndex("uq_user_identities_subject")
+          .unique()
+          .on("user_identities")
+          .columns(["provider", "subject"])
+          .execute();
+        await db.schema
+          .createIndex("uq_user_identities_user")
+          .unique()
+          .on("user_identities")
+          .columns(["user_id", "provider"])
+          .execute();
         await db.schema.alterTable("users").addColumn("email", "text").execute();
         await db.schema.createIndex("uq_users_email").unique().on("users").column("email").execute();
       },
@@ -1066,7 +1194,10 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_29_blocked_accounts": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.schema.alterTable("users").addColumn("blocked_at", dialect === "postgres" ? "bigint" : "integer").execute();
+        await db.schema
+          .alterTable("users")
+          .addColumn("blocked_at", dialect === "postgres" ? "bigint" : "integer")
+          .execute();
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
@@ -1079,11 +1210,13 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_30_guest_invitation": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        for (const column of INVITATION_COLUMNS) await db.schema.alterTable("event_details").addColumn(column, "text").execute();
+        for (const column of INVITATION_COLUMNS)
+          await db.schema.alterTable("event_details").addColumn(column, "text").execute();
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
-        for (const column of INVITATION_COLUMNS) await db.schema.alterTable("event_details").dropColumn(column).execute();
+        for (const column of INVITATION_COLUMNS)
+          await db.schema.alterTable("event_details").dropColumn(column).execute();
       },
     },
 
@@ -1091,7 +1224,10 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_31_app_look": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.schema.alterTable("event_details").addColumn("look", "text", (col) => col.notNull().defaultTo("vine-numbers")).execute();
+        await db.schema
+          .alterTable("event_details")
+          .addColumn("look", "text", (col) => col.notNull().defaultTo("vine-numbers"))
+          .execute();
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
@@ -1105,9 +1241,19 @@ export function buildMigrations(dialect: DialectName): Record<string, Migration>
     "2026_12_31_lettering_and_material": {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async up(db: Kysely<any>) {
-        await db.schema.alterTable("event_details").addColumn("lettering", "text", (col) => col.notNull().defaultTo("simple")).execute();
-        await db.schema.alterTable("event_details").addColumn("material", "text", (col) => col.notNull().defaultTo("smooth")).execute();
-        await db.updateTable("event_details").set({ material: "watercolour" }).where("look", "=", "save-the-date").execute();
+        await db.schema
+          .alterTable("event_details")
+          .addColumn("lettering", "text", (col) => col.notNull().defaultTo("simple"))
+          .execute();
+        await db.schema
+          .alterTable("event_details")
+          .addColumn("material", "text", (col) => col.notNull().defaultTo("smooth"))
+          .execute();
+        await db
+          .updateTable("event_details")
+          .set({ material: "watercolour" })
+          .where("look", "=", "save-the-date")
+          .execute();
       },
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       async down(db: Kysely<any>) {
@@ -1174,14 +1320,56 @@ const ONE_PER_EVENT = [
 ] as const;
 
 /** Columns that hold an item's rates: the chosen day and the BNR rate of that day. */
-const ITEM_RATE_COLUMNS = [["rate_on", "rate"], ["rest_rate_on", "rest_rate"]] as const;
+const ITEM_RATE_COLUMNS = [
+  ["rate_on", "rate"],
+  ["rest_rate_on", "rest_rate"],
+] as const;
 
 /** Words that place an existing "other" decor item in one of the new categories, checked in this order. */
 const DECOR_CATEGORY_WORDS: Array<[string, string[]]> = [
   ["candles", ["lumanar", "lumânăr", "candel", "candle", "felinar", "lantern"]],
-  ["backdrop", ["arcad", "panou", "fundal", "photo corner", "photocorner", "colt foto", "colț foto", "backdrop", "arch"]],
-  ["signage", ["placut", "plăcuț", "numere de masa", "numere de masă", "numar de masa", "număr de masă", "plan de asezare", "plan de așezare", "semn", "signs", "signage", "table number", "seating chart"]],
-  ["textiles", ["fata de masa", "fețe de masă", "fete de masa", "fata de masă", "huse", "servet", "șervet", "naproan", "voal", "textil", "linen", "napkin", "tablecloth", "table runner", "chair cover"]],
+  [
+    "backdrop",
+    ["arcad", "panou", "fundal", "photo corner", "photocorner", "colt foto", "colț foto", "backdrop", "arch"],
+  ],
+  [
+    "signage",
+    [
+      "placut",
+      "plăcuț",
+      "numere de masa",
+      "numere de masă",
+      "numar de masa",
+      "număr de masă",
+      "plan de asezare",
+      "plan de așezare",
+      "semn",
+      "signs",
+      "signage",
+      "table number",
+      "seating chart",
+    ],
+  ],
+  [
+    "textiles",
+    [
+      "fata de masa",
+      "fețe de masă",
+      "fete de masa",
+      "fata de masă",
+      "huse",
+      "servet",
+      "șervet",
+      "naproan",
+      "voal",
+      "textil",
+      "linen",
+      "napkin",
+      "tablecloth",
+      "table runner",
+      "chair cover",
+    ],
+  ],
 ];
 
 /**
@@ -1195,7 +1383,24 @@ const ATTIRE_CATEGORY_WORDS: Array<[string, string[]]> = [
   ["dress", ["rochi", "dress", "gown"]],
   ["suit", ["costum", "sacou", "smoching", "suit", "tuxedo"]],
   ["shirt", ["camas", "cămaș", "shirt"]],
-  ["accessories", ["voal", "papion", "cravat", "butoni", "accesori", "veil", "bow tie", "necktie", "cufflink", "belt", "curea", "lenjerie", "accessor"]],
+  [
+    "accessories",
+    [
+      "voal",
+      "papion",
+      "cravat",
+      "butoni",
+      "accesori",
+      "veil",
+      "bow tie",
+      "necktie",
+      "cufflink",
+      "belt",
+      "curea",
+      "lenjerie",
+      "accessor",
+    ],
+  ],
 ];
 
 /** Columns added for vendor team menus and other expense categories. */
@@ -1238,7 +1443,11 @@ async function dropVendorTeamMenus(db: Kysely<any>) {
 /** Rewrites every stored list of children's menus so it holds only "child" or "vegetarian". */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 async function onlyChildrenMenus(db: Kysely<any>) {
-  const stored = await db.selectFrom("guests").select(["id", "children_menus as menus"]).where("children_menus", "like", "%standard%").execute();
+  const stored = await db
+    .selectFrom("guests")
+    .select(["id", "children_menus as menus"])
+    .where("children_menus", "like", "%standard%")
+    .execute();
   const readList = (text: string): unknown[] | null => {
     try {
       const value: unknown = JSON.parse(text);
@@ -1251,7 +1460,11 @@ async function onlyChildrenMenus(db: Kysely<any>) {
     const list = readList(String(menus));
     if (!list) continue;
     const childrenOnly = list.map((menu) => (menu === "vegetarian" ? menu : "child"));
-    await db.updateTable("guests").set({ children_menus: JSON.stringify(childrenOnly) }).where("id", "=", id).execute();
+    await db
+      .updateTable("guests")
+      .set({ children_menus: JSON.stringify(childrenOnly) })
+      .where("id", "=", id)
+      .execute();
   }
 }
 

@@ -6,31 +6,133 @@
  * already and grow less, or amounts would not fit their columns. There is no bold:
  * thickened by the browser it runs together, so a thin outline stands in for it.
  */
-@font-face { font-family: "Gather Script Text"; src: url("./invitation-art/pinyon-script.woff2") format("woff2"); font-display: swap; font-weight: 100 900; size-adjust: 142%; }
-@font-face { font-family: "Gather Script Text"; src: url("./invitation-art/pinyon-script.woff2") format("woff2"); font-display: swap; font-weight: 100 900; size-adjust: 112%; unicode-range: U+20-40, U+5B-60, U+7B-7E, U+A0-BF, U+D7, U+2010-2026; }
+@font-face {
+  font-family: "Gather Script Text";
+  src: url("./invitation-art/pinyon-script.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+  size-adjust: 142%;
+}
+@font-face {
+  font-family: "Gather Script Text";
+  src: url("./invitation-art/pinyon-script.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+  size-adjust: 112%;
+  unicode-range: U+20-40, U+5B-60, U+7B-7E, U+A0-BF, U+D7, U+2010-2026;
+}
 
 /*
  * Guests' pages have the invitation's letters and the privacy notice stays plain,
  * so only the app's own page, the home page (home.css has its titles), the sign-in cards
  * and the messages take part.
  */
-:root[data-lettering="script-more"] :is(.app-shell, .home, .login-page:not(:has(.privacy-card))) { --display: "Gather Script Text", cursive; --figures: var(--plain-display); }
-:root[data-lettering="script-more"] :is(.app-shell h2, .app-shell h3, .app-shell legend, .login-page h2, .seat-table-name, .room-panel header strong):not(.expense-total-panel *) { color: var(--plum); letter-spacing: 0; }
-:root[data-lettering="script-more"] :is(.page-description, .empty-state p):not(.privacy-card *, .rsvp-page *) { font: 18px/1.4 "Gather Script Text", cursive; -webkit-text-stroke: .3px; }
+:root[data-lettering="script-more"] :is(.app-shell, .home, .login-page:not(:has(.privacy-card))) {
+  --display: "Gather Script Text", cursive;
+  --figures: var(--plain-display);
+}
+:root[data-lettering="script-more"]
+  :is(.app-shell h2, .app-shell h3, .app-shell legend, .login-page h2, .seat-table-name, .room-panel header strong):not(
+    .expense-total-panel *
+  ) {
+  color: var(--plum);
+  letter-spacing: 0;
+}
+:root[data-lettering="script-more"] :is(.page-description, .empty-state p):not(.privacy-card *, .rsvp-page *) {
+  font:
+    18px/1.4 "Gather Script Text",
+    cursive;
+  -webkit-text-stroke: 0.3px;
+}
 
-:root[data-lettering="script-all"] :is(.app-shell, .home, .login-page:not(:has(.privacy-card)), .toast) { --display: "Gather Script Text", cursive; --body: var(--display); --figures: var(--display); --muted: var(--text); font-family: var(--body); -webkit-text-stroke: .3px; }
+:root[data-lettering="script-all"] :is(.app-shell, .home, .login-page:not(:has(.privacy-card)), .toast) {
+  --display: "Gather Script Text", cursive;
+  --body: var(--display);
+  --figures: var(--display);
+  --muted: var(--text);
+  font-family: var(--body);
+  -webkit-text-stroke: 0.3px;
+}
 /* What is bold in the app's own letters */
-:root[data-lettering="script-all"] :is(.app-shell, .login-page, .toast) :is(strong, b, button, .button, th, label, .active, .records-table td:first-child, .type-badge, .pay-badge, .status-pill, .tag, .answer-tag, .upcoming-kind, .upcoming-title) { -webkit-text-stroke-width: .55px; }
-:root[data-lettering="script-all"] :is(.app-shell, .login-page) :is(p, li, .field-hint) { line-height: 1.6; }
-:root[data-lettering="script-all"] .money-grid .metric-card strong { font-size: clamp(17px, 1.45vw, 26px); }
+:root[data-lettering="script-all"]
+  :is(.app-shell, .login-page, .toast)
+  :is(
+    strong,
+    b,
+    button,
+    .button,
+    th,
+    label,
+    .active,
+    .records-table td:first-child,
+    .type-badge,
+    .pay-badge,
+    .status-pill,
+    .tag,
+    .answer-tag,
+    .upcoming-kind,
+    .upcoming-title
+  ) {
+  -webkit-text-stroke-width: 0.55px;
+}
+:root[data-lettering="script-all"] :is(.app-shell, .login-page) :is(p, li, .field-hint) {
+  line-height: 1.6;
+}
+:root[data-lettering="script-all"] .money-grid .metric-card strong {
+  font-size: clamp(17px, 1.45vw, 26px);
+}
 /* Lines cut short when they don't fit also cut the tail of a last letter: room for it. */
-:root[data-lettering="script-all"] :is(.tab-bar span, .wedding-link span, .user-name, .upcoming-title, .attachment a, .attachment-name, .seat-action-who strong, .mobile-title, .mobile-title small) { padding: .1em .35em .1em .15em; }
+:root[data-lettering="script-all"]
+  :is(
+    .tab-bar span,
+    .wedding-link span,
+    .user-name,
+    .upcoming-title,
+    .attachment a,
+    .attachment-name,
+    .seat-action-who strong,
+    .mobile-title,
+    .mobile-title small
+  ) {
+  padding: 0.1em 0.35em 0.1em 0.15em;
+}
 /* Capitals in script can't be read next to each other. */
-:root[data-lettering="script-all"] :is(.app-shell, .login-page) * { letter-spacing: 0 !important; text-transform: none !important; }
-:root[data-lettering="script-all"] :is(.app-shell, .login-page) .eyebrow { text-transform: lowercase !important; }
-:root[data-lettering="script-all"] .eyebrow::first-letter { text-transform: uppercase; }
-:root[data-lettering="script-all"] :is(.app-shell h2, .app-shell h3, .app-shell legend, .login-page h2, .seat-table-name):not(.expense-total-panel *) { color: var(--plum); }
-:root[data-lettering="script-all"] :is(.page-heading h1, .login-card h1, .empty-state h2) { -webkit-text-stroke: 0; }
+:root[data-lettering="script-all"] :is(.app-shell, .login-page) * {
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+:root[data-lettering="script-all"] :is(.app-shell, .login-page) .eyebrow {
+  text-transform: lowercase !important;
+}
+:root[data-lettering="script-all"] .eyebrow::first-letter {
+  text-transform: uppercase;
+}
+:root[data-lettering="script-all"]
+  :is(.app-shell h2, .app-shell h3, .app-shell legend, .login-page h2, .seat-table-name):not(.expense-total-panel *) {
+  color: var(--plum);
+}
+:root[data-lettering="script-all"] :is(.page-heading h1, .login-card h1, .empty-state h2) {
+  -webkit-text-stroke: 0;
+}
 
 /* Plain whatever is picked: what has to be read or copied letter by letter, signs that are buttons, the switches' codes, the room plan's tiny labels, and the guests' invitation. */
-:root[data-lettering^="script-"] :is(input:is([type="email"], [type="password"], [type="url"], [autocomplete="username"]), .link-dialog-url, .lang-switch button, .icon-button, .toast-close, .search-shortcut, .room-plan svg, .invitation-preview-page, .home-invitation-frame, .home-languages a, .invitation-picture:not(.is-none)) { --display: var(--plain-display); --body: var(--plain-body); --figures: var(--plain-display); font-family: var(--plain-body); -webkit-text-stroke: 0; }
+:root[data-lettering^="script-"]
+  :is(
+    input:is([type="email"], [type="password"], [type="url"], [autocomplete="username"]),
+    .link-dialog-url,
+    .lang-switch button,
+    .icon-button,
+    .toast-close,
+    .search-shortcut,
+    .room-plan svg,
+    .invitation-preview-page,
+    .home-invitation-frame,
+    .home-languages a,
+    .invitation-picture:not(.is-none)
+  ) {
+  --display: var(--plain-display);
+  --body: var(--plain-body);
+  --figures: var(--plain-display);
+  font-family: var(--plain-body);
+  -webkit-text-stroke: 0;
+}

@@ -18,7 +18,13 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     // The contact comes from the database, so that a change shows at once.
-    <Suspense fallback={<main className="login-page"><p className="page-description">Se deschide…</p></main>}>
+    <Suspense
+      fallback={
+        <main className="login-page">
+          <p className="page-description">Se deschide…</p>
+        </main>
+      }
+    >
       <Notice />
     </Suspense>
   );
@@ -26,10 +32,12 @@ export default function PrivacyPage() {
 
 async function Notice() {
   await connection();
-  const contact = await getDb().then(readContact).catch((error: unknown) => {
-    // The notice has to be readable whatever happens to the database.
-    reportError("The contact in the privacy notice could not be read", error);
-    return serverContact();
-  });
+  const contact = await getDb()
+    .then(readContact)
+    .catch((error: unknown) => {
+      // The notice has to be readable whatever happens to the database.
+      reportError("The contact in the privacy notice could not be read", error);
+      return serverContact();
+    });
   return <PrivacyNotice controller={contact.name} email={contact.email} google={googleEnabled()} />;
 }

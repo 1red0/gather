@@ -32,7 +32,10 @@ async function main() {
   const target = createDb(targetConfig);
   try {
     // Bring both to the current schema; for the backup this only adds new, empty tables.
-    for (const [db, dialect] of [[source, "sqlite"], [target, targetConfig.dialect]] as const) {
+    for (const [db, dialect] of [
+      [source, "sqlite"],
+      [target, targetConfig.dialect],
+    ] as const) {
       const { error } = await migrateToLatest(db, dialect);
       if (error) throw error;
     }
@@ -42,10 +45,13 @@ async function main() {
 
     const files = await storedFiles(source);
     const folder = filesFolder(sourcePath);
-    if (files.some((item) => item.attached) && !fs.existsSync(folder)) console.log(`\nThe receipt files are missing: ${folder} should be next to the backup.`);
+    if (files.some((item) => item.attached) && !fs.existsSync(folder))
+      console.log(`\nThe receipt files are missing: ${folder} should be next to the backup.`);
 
     if (!args.includes("--yes")) {
-      console.log(`\nNothing was changed. To replace ALL data in ${describeDatabase(targetConfig)} with this backup, add --yes.`);
+      console.log(
+        `\nNothing was changed. To replace ALL data in ${describeDatabase(targetConfig)} with this backup, add --yes.`,
+      );
       return;
     }
     console.log(`\nRestoring into ${describeDatabase(targetConfig)}`);
@@ -59,7 +65,9 @@ async function main() {
     const kept = new Set(files.map((item) => item.key));
     await store.remove(before.map((item) => item.key).filter((key) => !kept.has(key)));
     if (missing.length) {
-      console.error(`\nThe data is restored, but ${missing.length} receipt file(s) are not in the backup: ${missing.join(", ")}.`);
+      console.error(
+        `\nThe data is restored, but ${missing.length} receipt file(s) are not in the backup: ${missing.join(", ")}.`,
+      );
       process.exitCode = 1;
       return;
     }

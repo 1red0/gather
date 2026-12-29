@@ -43,7 +43,9 @@ async function ok(routes: Routes, method: keyof Routes, options?: Parameters<typ
 /** Sends the file's bytes, as the browser does between starting and completing an upload. */
 async function send(id: number, bytes: Uint8Array) {
   const { PUT } = await import("@/app/api/v1/attachments/[id]/content/route");
-  return PUT(new Request("http://test.local/", { method: "PUT", body: Buffer.from(bytes) }), { params: Promise.resolve({ id: String(id) }) });
+  return PUT(new Request("http://test.local/", { method: "PUT", body: Buffer.from(bytes) }), {
+    params: Promise.resolve({ id: String(id) }),
+  });
 }
 
 const details = (venue: number, extra: object = {}) => ({
@@ -64,7 +66,9 @@ async function upload(venue: number, extra: object = {}, bytes: Uint8Array = PDF
 }
 
 const addVenue = async (payments: object[] = []) =>
-  ok((await r()).venues, "POST", { body: { name: "Lake house", venue_type: "restaurant", price_menu_standard: 90, payments } });
+  ok((await r()).venues, "POST", {
+    body: { name: "Lake house", venue_type: "restaurant", price_menu_standard: 90, payments },
+  });
 const PAYMENT = { paid_on: "2026-12-01", amount: 500, currency: "RON" };
 
 async function signInWith(access: ReceiptAccess, role: "editor" | "viewer" = "editor") {
@@ -89,12 +93,20 @@ describe("adding and opening", () => {
     const venue = await addVenue([PAYMENT]);
     const contract = await upload(venue.id);
     const receipt = await upload(venue.id, { payment_id: venue.payments[0].id, file_name: "bon.pdf" });
-    expect(contract).toMatchObject({ item_table: "venues", item_id: venue.id, payment_id: null, file_name: "Contract sală.pdf", size: PDF.length });
+    expect(contract).toMatchObject({
+      item_table: "venues",
+      item_id: venue.id,
+      payment_id: null,
+      file_name: "Contract sală.pdf",
+      size: PDF.length,
+    });
     expect(await ok(routes.files, "GET")).toEqual([contract, receipt]);
     expect(await ok(routes.files, "GET", { query: `item_table=attires&item_id=${venue.id}` })).toEqual([]);
 
     const { GET } = await import("@/app/api/v1/attachments/[id]/content/route");
-    const response = await GET(new Request("http://test.local/"), { params: Promise.resolve({ id: String(contract.id) }) });
+    const response = await GET(new Request("http://test.local/"), {
+      params: Promise.resolve({ id: String(contract.id) }),
+    });
     expect(response.headers.get("content-type")).toBe("application/pdf");
     expect(response.headers.get("content-disposition")).toBe("inline; filename*=UTF-8''Contract%20sal%C4%83.pdf");
     expect(response.headers.get("cache-control")).toContain("no-store");
@@ -115,7 +127,9 @@ describe("adding and opening", () => {
   it("refuses other types, and a file that isn't what it says", async () => {
     const routes = await r();
     const venue = await addVenue();
-    expect((await call(routes.files, "POST", { body: details(venue.id, { content_type: "text/html" }) })).status).toBe(422);
+    expect((await call(routes.files, "POST", { body: details(venue.id, { content_type: "text/html" }) })).status).toBe(
+      422,
+    );
     const started = await ok(routes.files, "POST", { body: details(venue.id) });
     await send(started.id, Buffer.from("<html>not a pdf</html>"));
     expect((await call(routes.complete, "POST", at(started.id))).status).toBe(422);
@@ -139,7 +153,9 @@ describe("adding and opening", () => {
     const routes = await r();
     const [one, other] = [await addVenue([PAYMENT]), await addVenue()];
     expect((await call(routes.files, "POST", { body: details(999999) })).status).toBe(404);
-    expect((await call(routes.files, "POST", { body: details(other.id, { payment_id: one.payments[0].id }) })).status).toBe(404);
+    expect(
+      (await call(routes.files, "POST", { body: details(other.id, { payment_id: one.payments[0].id }) })).status,
+    ).toBe(404);
   });
 });
 
@@ -250,9 +266,17 @@ describe("undo and clean-up", () => {
     await ok(routes.venue, "DELETE", at(venue.id));
     const deletion = (await ok(routes.history, "GET"))[0].id;
     const db = await getDb();
-    const { storage_key } = await db.selectFrom("attachments").select("storage_key").where("id", "=", file.id).executeTakeFirstOrThrow();
+    const { storage_key } = await db
+      .selectFrom("attachments")
+      .select("storage_key")
+      .where("id", "=", file.id)
+      .executeTakeFirstOrThrow();
     expect(await getFileStore().read(storage_key)).not.toBeNull();
-    await db.updateTable("attachments").set({ removed_at: Date.now() - KEEP_REMOVED_MS - 1000 }).where("removed_at", "is not", null).execute();
+    await db
+      .updateTable("attachments")
+      .set({ removed_at: Date.now() - KEEP_REMOVED_MS - 1000 })
+      .where("removed_at", "is not", null)
+      .execute();
     await upload(other.id);
 
     expect(await getFileStore().read(storage_key)).toBeNull();
@@ -268,13 +292,15 @@ describe("undo and clean-up", () => {
     const { change_id } = await ok(routes.file, "DELETE", at(removed.id));
     const db = await getDb();
     const keys = (await db.selectFrom("attachments").select("storage_key").execute()).map((row) => row.storage_key);
-    for (const file of [attached, removed]) await ok(routes.file, "DELETE", { ...at(file.id), query: "permanently=true" });
+    for (const file of [attached, removed])
+      await ok(routes.file, "DELETE", { ...at(file.id), query: "permanently=true" });
 
     for (const key of keys) expect(await getFileStore().read(key)).toBeNull();
     expect(await db.selectFrom("attachments").select("id").execute()).toEqual([]);
     const [latest] = await ok(routes.history, "GET");
     expect(latest.summary).toBe('Permanently deleted file "Contract sală.pdf" from venue "Lake house"');
-    for (const id of [latest.id, change_id]) expect((await call(routes.undo, "POST", at(id))).body.detail).toMatch(/deleted for good/);
+    for (const id of [latest.id, change_id])
+      expect((await call(routes.undo, "POST", at(id))).body.detail).toMatch(/deleted for good/);
     expect((await call(routes.file, "DELETE", { ...at(attached.id), query: "permanently=true" })).status).toBe(404);
   });
 
@@ -284,7 +310,11 @@ describe("undo and clean-up", () => {
     const [file, old] = [await upload(venue.id), await upload(venue.id)];
     await ok(routes.file, "DELETE", at(old.id));
     const db = await getDb();
-    await db.updateTable("attachments").set({ removed_at: Date.now() - KEEP_REMOVED_MS - 1000 }).where("id", "=", old.id).execute();
+    await db
+      .updateTable("attachments")
+      .set({ removed_at: Date.now() - KEEP_REMOVED_MS - 1000 })
+      .where("id", "=", old.id)
+      .execute();
     vi.spyOn(console, "error").mockImplementation(() => {});
     const rm = vi.spyOn(fsPromises, "rm").mockRejectedValue(new Error("offline"));
     expect((await call(routes.file, "DELETE", { ...at(file.id), query: "permanently=true" })).status).toBe(502);
@@ -307,7 +337,12 @@ describe("undo and clean-up", () => {
     expect(refused.status).toBe(409);
     expect(refused.body.detail).toMatch(/storage for receipts is full/);
     await ok(routes.file, "DELETE", at(file.id));
-    await (await getDb()).updateTable("attachments").set({ removed_at: Date.now() - 2 * 60 * 60 * 1000 }).execute();
+    await (
+      await getDb()
+    )
+      .updateTable("attachments")
+      .set({ removed_at: Date.now() - 2 * 60 * 60 * 1000 })
+      .execute();
     await upload(venue.id);
   });
 });
@@ -344,18 +379,34 @@ describe("the store", () => {
   });
 
   it("signs a private upload address for one file, type and size on Vercel Blob", async () => {
-    const scope = Buffer.from(JSON.stringify({ storeId: "abc", pathname: "receipts/a.pdf", operations: ["put"], validUntil: Date.now() + 900_000 })).toString("base64url");
+    const scope = Buffer.from(
+      JSON.stringify({
+        storeId: "abc",
+        pathname: "receipts/a.pdf",
+        operations: ["put"],
+        validUntil: Date.now() + 900_000,
+      }),
+    ).toString("base64url");
     const asked: Array<Record<string, unknown>> = [];
     vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
       asked.push(JSON.parse(String(init.body)));
-      return Response.json({ delegationToken: `${scope}.sig`, clientSigningToken: "secret", validUntil: Date.now() + 900_000 });
+      return Response.json({
+        delegationToken: `${scope}.sig`,
+        clientSigningToken: "secret",
+        validUntil: Date.now() + 900_000,
+      });
     });
     vi.stubEnv("BLOB_READ_WRITE_TOKEN", "vercel_blob_rw_abc_secret");
     const url = new URL((await getFileStore().uploadUrl("receipts/a.pdf", "application/pdf", 8 * MB))!);
     // next.config.ts lets the browser connect to this address only.
     expect(`${url.origin}${url.pathname}`).toBe("https://vercel.com/api/blob/");
     expect(url.searchParams.get("pathname")).toBe("receipts/a.pdf");
-    expect(asked[0]).toMatchObject({ pathname: "receipts/a.pdf", operations: ["put"], allowedContentTypes: ["application/pdf"], maximumSizeInBytes: 8 * MB });
+    expect(asked[0]).toMatchObject({
+      pathname: "receipts/a.pdf",
+      operations: ["put"],
+      allowedContentTypes: ["application/pdf"],
+      maximumSizeInBytes: 8 * MB,
+    });
     expect(url.href).not.toContain("secret");
   });
 });

@@ -27,5 +27,7 @@ export function GET() {
  * @add 403:errorAnswer:Only for the master account.
  */
 export function PUT(request: Request) {
-  return respond(async () => setUsualLimit(await getDb(), (await readJson(request, weddingLimitSchema)).limit), { anyWedding: true });
+  return respond(async () => setUsualLimit(await getDb(), (await readJson(request, weddingLimitSchema)).limit), {
+    anyWedding: true,
+  });
 }

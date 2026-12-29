@@ -6,12 +6,39 @@ export const TABLE_TYPES = ["guests", "parents", "wedding_party"] as const;
 export const DRINKS_PRICE_MODES = ["fixed_per_person", "average_per_person"] as const;
 export const ATTIRE_TYPES = ["bride", "groom", "common"] as const;
 /** What an attire item is, so it reads the same in Romanian and English. */
-export const ATTIRE_CATEGORIES = ["dress", "suit", "shirt", "shoes", "accessories", "jewelry", "alterations", "other"] as const;
-export const DECORATION_TYPES = ["flowers", "lighting", "candles", "textiles", "tableware", "furniture", "backdrop", "signage", "other"] as const;
+export const ATTIRE_CATEGORIES = [
+  "dress",
+  "suit",
+  "shirt",
+  "shoes",
+  "accessories",
+  "jewelry",
+  "alterations",
+  "other",
+] as const;
+export const DECORATION_TYPES = [
+  "flowers",
+  "lighting",
+  "candles",
+  "textiles",
+  "tableware",
+  "furniture",
+  "backdrop",
+  "signage",
+  "other",
+] as const;
 export const ENTERTAINMENT_TYPES = ["music", "objects", "other"] as const;
 export const PHOTO_VIDEO_TYPES = ["photography", "videography", "photo_video", "other"] as const;
 /** Kinds of other expenses, so the list and the budget can be grouped. */
-export const OTHER_EXPENSE_CATEGORIES = ["rings", "invitations", "beauty", "transport", "favors", "documents", "other"] as const;
+export const OTHER_EXPENSE_CATEGORIES = [
+  "rings",
+  "invitations",
+  "beauty",
+  "transport",
+  "favors",
+  "documents",
+  "other",
+] as const;
 /** What a venue is used for: the party (restaurant), the religious or the civil ceremony. */
 export const VENUE_TYPES = ["restaurant", "church", "city_hall"] as const;
 /** The ceremonies only some guests attend; everyone comes to the restaurant. */
@@ -37,8 +64,17 @@ export type Material = (typeof MATERIALS)[number];
 
 /** The invitations a guest's link can open with, in the order the picker shows them. Without one it opens the form. */
 export const INVITATION_DESIGNS = [
-  "cats-heart", "cats-vine", "cats-paws", "cats-postcard",
-  "wreath", "vines", "meadow", "flower-heart", "hearts", "envelope", "flower-postcard",
+  "cats-heart",
+  "cats-vine",
+  "cats-paws",
+  "cats-postcard",
+  "wreath",
+  "vines",
+  "meadow",
+  "flower-heart",
+  "hearts",
+  "envelope",
+  "flower-postcard",
 ] as const;
 export type InvitationDesign = (typeof INVITATION_DESIGNS)[number];
 export const MAX_COUPLE_NAMES = 60;
@@ -56,7 +92,14 @@ export const tooManyChildren = (total: number) =>
   `That makes ${total} children, and a guest and their plus-one can bring at most ${MAX_CHILDREN} together. Lower the number of children first.`;
 
 /** Tables whose rows cost money and list their payments. */
-export const PAID_TABLES = ["venues", "attires", "decorations", "entertainments", "photo_videos", "other_expenses"] as const;
+export const PAID_TABLES = [
+  "venues",
+  "attires",
+  "decorations",
+  "entertainments",
+  "photo_videos",
+  "other_expenses",
+] as const;
 export type PaidTable = (typeof PAID_TABLES)[number];
 
 /**
@@ -85,7 +128,21 @@ export type TableType = (typeof TABLE_TYPES)[number];
 export const TABLE_SHAPES = ["round", "long"] as const;
 export type TableShape = (typeof TABLE_SHAPES)[number];
 /** Things in the room besides tables. */
-export const ROOM_FEATURE_KINDS = ["dance_floor", "stage", "dj", "bar", "buffet", "cake", "candy_bar", "salt_bar", "gentlemens_corner", "photo_corner", "entrance", "wall", "other"] as const;
+export const ROOM_FEATURE_KINDS = [
+  "dance_floor",
+  "stage",
+  "dj",
+  "bar",
+  "buffet",
+  "cake",
+  "candy_bar",
+  "salt_bar",
+  "gentlemens_corner",
+  "photo_corner",
+  "entrance",
+  "wall",
+  "other",
+] as const;
 export type RoomFeatureKind = (typeof ROOM_FEATURE_KINDS)[number];
 export type DrinksPriceMode = (typeof DRINKS_PRICE_MODES)[number];
 export type AttireType = (typeof ATTIRE_TYPES)[number];
@@ -101,9 +158,15 @@ export const CEREMONY_ANSWERS = ["yes", "no"] as const;
 export type CeremonyAnswer = (typeof CEREMONY_ANSWERS)[number];
 
 /** The guest column that says whether they attend a ceremony. */
-export const CEREMONY_COLUMN = { church: "attends_church", city_hall: "attends_city_hall" } as const satisfies Record<Ceremony, string>;
+export const CEREMONY_COLUMN = { church: "attends_church", city_hall: "attends_city_hall" } as const satisfies Record<
+  Ceremony,
+  string
+>;
 /** The guest column holding their answer for a ceremony. */
-export const CEREMONY_ANSWER_COLUMN = { church: "church_answer", city_hall: "city_hall_answer" } as const satisfies Record<Ceremony, string>;
+export const CEREMONY_ANSWER_COLUMN = {
+  church: "church_answer",
+  city_hall: "city_hall_answer",
+} as const satisfies Record<Ceremony, string>;
 
 /** How many seats a table may have. */
 export const MIN_TABLE_SEATS = 2;

@@ -1,6 +1,21 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { onThemeChoice, saveThemeChoice, showAppearance, showLettering, showLook, showMaterial, showPalette, shownLettering, shownLook, shownMaterial, shownPalette, tellFrame, THEME_SCRIPT, themeChoice } from "@/lib/client/theme";
+import {
+  onThemeChoice,
+  saveThemeChoice,
+  showAppearance,
+  showLettering,
+  showLook,
+  showMaterial,
+  showPalette,
+  shownLettering,
+  shownLook,
+  shownMaterial,
+  shownPalette,
+  tellFrame,
+  THEME_SCRIPT,
+  themeChoice,
+} from "@/lib/client/theme";
 import { THEME_COLORS } from "@/lib/palette";
 
 describe("the saved theme choice", () => {
@@ -20,7 +35,9 @@ describe("the saved theme choice", () => {
 function browser(cookie: string, deviceIsDark: boolean) {
   const page = new EventTarget();
   const device = Object.assign(new EventTarget(), { matches: deviceIsDark });
-  const html = { dataset: {} as { theme?: string; palette?: string; look?: string; lettering?: string; material?: string } };
+  const html = {
+    dataset: {} as { theme?: string; palette?: string; look?: string; lettering?: string; material?: string },
+  };
   const bars = { name: "", content: "" };
   vi.stubGlobal("window", page);
   vi.stubGlobal("addEventListener", page.addEventListener.bind(page));

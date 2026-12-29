@@ -10,7 +10,18 @@ import { choiceLabel, isCouple, isSpecialGuest } from "@/lib/client/resources";
 import { buildParties, childrenOf, countPeople, describePeople } from "@/lib/client/seating";
 import { locale, t, tn } from "@/lib/i18n";
 
-import { CONTENT_BOTTOM, CONTENT_WIDTH, COLORS, MARGIN, clean, createPdf, downloadPdfFile, loadPdfAssets, type PdfAssets, type PdfWriter } from "./pdf-kit";
+import {
+  CONTENT_BOTTOM,
+  CONTENT_WIDTH,
+  COLORS,
+  MARGIN,
+  clean,
+  createPdf,
+  downloadPdfFile,
+  loadPdfAssets,
+  type PdfAssets,
+  type PdfWriter,
+} from "./pdf-kit";
 
 export interface GuestListPdfInput {
   /** Every guest, with their table's number as `table_number`. */
@@ -40,7 +51,9 @@ export function buildGuestList(guests: ApiRecord[]) {
     for (const member of party.members) tables.set(member.id, table);
   }
   const collator = new Intl.Collator(locale());
-  const listed = guests.filter((guest) => statusOf(guest) !== "no").sort((a, b) => collator.compare(clean(a.name), clean(b.name)));
+  const listed = guests
+    .filter((guest) => statusOf(guest) !== "no")
+    .sort((a, b) => collator.compare(clean(a.name), clean(b.name)));
   const entry = (guest: ApiRecord): ListedGuest => {
     const children = childrenOf(guest);
     const notes = [
@@ -52,7 +65,10 @@ export function buildGuestList(guests: ApiRecord[]) {
   const role = (guest: ApiRecord) => ROLE_ORDER.indexOf(String(guest.guest_type));
   return {
     listed,
-    weddingParty: listed.filter((guest) => isSpecialGuest(guest.guest_type)).sort((a, b) => role(a) - role(b)).map(entry),
+    weddingParty: listed
+      .filter((guest) => isSpecialGuest(guest.guest_type))
+      .sort((a, b) => role(a) - role(b))
+      .map(entry),
     others: listed.filter((guest) => !isSpecialGuest(guest.guest_type)).map(entry),
   };
 }
@@ -101,10 +117,18 @@ function drawRow(w: PdfWriter, row: Row, x: number, top: number) {
   if (row.note) {
     const line = row.below ? row.lines.length : row.lines.length - 1;
     // Smaller than the name, on the same baseline.
-    w.text(row.note, row.below ? x : x + row.after, NOTE_SIZE, { color: COLORS.muted, top: top - 3 - line * LINE - (SIZE - NOTE_SIZE) });
+    w.text(row.note, row.below ? x : x + row.after, NOTE_SIZE, {
+      color: COLORS.muted,
+      top: top - 3 - line * LINE - (SIZE - NOTE_SIZE),
+    });
   }
   if (row.table) w.textRight(row.table, x + COLUMN_WIDTH, SIZE, { font: w.bold, color: COLORS.forest, top: top - 3 });
-  w.page.drawLine({ start: { x, y: top - row.height }, end: { x: x + COLUMN_WIDTH, y: top - row.height }, thickness: 0.4, color: COLORS.line });
+  w.page.drawLine({
+    start: { x, y: top - row.height },
+    end: { x: x + COLUMN_WIDTH, y: top - row.height },
+    thickness: 0.4,
+    color: COLORS.line,
+  });
 }
 
 /** One part of the list under its small heading, read down each column; the last page's columns end level. */
@@ -142,9 +166,26 @@ export async function buildGuestListPdf(input: GuestListPdfInput, fonts: PdfAsse
   const awaiting = listed.filter((guest) => statusOf(guest) === "pending").length;
 
   w.titleBlock(title, input.generatedOn, [
-    ...(input.eventLine ? [{ text: clean(input.eventLine).replace(/^./u, (first) => first.toLocaleUpperCase(locale())), size: 10, strong: true }] : []),
+    ...(input.eventLine
+      ? [
+          {
+            text: clean(input.eventLine).replace(/^./u, (first) => first.toLocaleUpperCase(locale())),
+            size: 10,
+            strong: true,
+          },
+        ]
+      : []),
     ...(listed.length
-      ? [{ text: [describePeople(countPeople(listed)), awaiting ? tn(awaiting, "{n} guest has not replied yet", "{n} guests have not replied yet") : null].filter(Boolean).join(" · ") }]
+      ? [
+          {
+            text: [
+              describePeople(countPeople(listed)),
+              awaiting ? tn(awaiting, "{n} guest has not replied yet", "{n} guests have not replied yet") : null,
+            ]
+              .filter(Boolean)
+              .join(" · "),
+          },
+        ]
       : []),
   ]);
 

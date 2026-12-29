@@ -23,7 +23,9 @@ export function useAttachments(wanted = true) {
     let cancelled = false;
     api<Attachment[]>("/api/v1/attachments")
       .then((loaded) => !cancelled && setFiles(loaded))
-      .catch((error) => !cancelled && showToast(tServer((error as Error).message) || t("Could not load the files."), true));
+      .catch(
+        (error) => !cancelled && showToast(tServer((error as Error).message) || t("Could not load the files."), true),
+      );
     return () => {
       cancelled = true;
     };

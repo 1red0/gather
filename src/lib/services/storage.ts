@@ -23,23 +23,37 @@ const DEFAULT_TOTAL_MB = 900;
 
 /** What the master account chose; until then, what the server is set to. */
 async function totalBytes(db: Executor): Promise<number> {
-  return ((await readSetting(db, "storage_total_mb")) ?? (Number(process.env.ATTACHMENTS_MAX_TOTAL_MB) || DEFAULT_TOTAL_MB)) * MB;
+  return (
+    ((await readSetting(db, "storage_total_mb")) ??
+      (Number(process.env.ATTACHMENTS_MAX_TOTAL_MB) || DEFAULT_TOTAL_MB)) * MB
+  );
 }
 
 const limitBytes = (limitMb: number | null) => (limitMb ?? DEFAULT_WEDDING_LIMIT_MB) * MB;
 
 /** Bytes kept, all weddings together: removed files count until they are deleted for good. */
 async function usedByAll(db: Executor): Promise<number> {
-  const row = await acrossEvents(db).selectFrom("attachments").select((eb) => eb.fn.sum("size").as("total")).executeTakeFirst();
+  const row = await acrossEvents(db)
+    .selectFrom("attachments")
+    .select((eb) => eb.fn.sum("size").as("total"))
+    .executeTakeFirst();
   return Number(row?.total ?? 0);
 }
 
 async function openWedding(db: Executor): Promise<Omit<WeddingStorage, "contact_email">> {
-  const event = await db.selectFrom("events").select("storage_limit_mb").where("id", "=", currentEventId()).executeTakeFirstOrThrow();
+  const event = await db
+    .selectFrom("events")
+    .select("storage_limit_mb")
+    .where("id", "=", currentEventId())
+    .executeTakeFirstOrThrow();
   const sizes = () => db.selectFrom("attachments").select((eb) => eb.fn.sum("size").as("total"));
   const all = await sizes().executeTakeFirst();
   const removed = await sizes().where("removed_at", "is not", null).executeTakeFirst();
-  return { used: Number(all?.total ?? 0), removed: Number(removed?.total ?? 0), limit: limitBytes(event.storage_limit_mb) };
+  return {
+    used: Number(all?.total ?? 0),
+    removed: Number(removed?.total ?? 0),
+    limit: limitBytes(event.storage_limit_mb),
+  };
 }
 
 /** The open wedding's space, for its admins. */
@@ -57,7 +71,8 @@ export async function whyFull(db: Executor, size: number): Promise<string | null
       ? `This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask for more space at ${email}.`
       : "This wedding's storage for receipts is full. Permanently delete files you no longer need, or ask whoever runs the app for more space.";
   }
-  if ((await usedByAll(db)) + size > (await totalBytes(db))) return "The storage for receipts is full. Remove files you no longer need, then try again.";
+  if ((await usedByAll(db)) + size > (await totalBytes(db)))
+    return "The storage for receipts is full. Remove files you no longer need, then try again.";
   return null;
 }
 
@@ -75,15 +90,24 @@ export async function getStorageOverview(db: Executor): Promise<StorageOverview>
     .groupBy("event_id")
     .execute();
   const usedBy = new Map(sizes.map(({ event_id, total }) => [event_id, Number(total)]));
-  const weddings = events.map(({ id, storage_limit_mb }) => ({ id, used: usedBy.get(id) ?? 0, limit: limitBytes(storage_limit_mb) }));
+  const weddings = events.map(({ id, storage_limit_mb }) => ({
+    id,
+    used: usedBy.get(id) ?? 0,
+    limit: limitBytes(storage_limit_mb),
+  }));
   return { total: await totalBytes(db), used: weddings.reduce((sum, { used }) => sum + used, 0), weddings };
 }
 
 /** Gives a wedding another limit. Below what it already keeps, nothing is deleted: it only can't add more. */
 export async function setStorageLimit(db: Executor, id: number, limitMb: number): Promise<StorageOverview> {
   requireMaster();
-  if (limitMb * MB > (await totalBytes(db))) throw new HttpError(422, "A wedding can't have more storage than the whole app");
-  const { numUpdatedRows } = await db.updateTable("events").set({ storage_limit_mb: limitMb }).where("id", "=", id).executeTakeFirst();
+  if (limitMb * MB > (await totalBytes(db)))
+    throw new HttpError(422, "A wedding can't have more storage than the whole app");
+  const { numUpdatedRows } = await db
+    .updateTable("events")
+    .set({ storage_limit_mb: limitMb })
+    .where("id", "=", id)
+    .executeTakeFirst();
   if (!Number(numUpdatedRows)) throw new HttpError(404, "Wedding not found");
   return getStorageOverview(db);
 }

@@ -33,7 +33,10 @@ export function copyNow(text: string): boolean {
 export async function copyText(text: string): Promise<boolean> {
   if (copyNow(text)) return true;
   try {
-    return await settleWithin(navigator.clipboard.writeText(text).then(() => true), CLIPBOARD_WAIT_MS);
+    return await settleWithin(
+      navigator.clipboard.writeText(text).then(() => true),
+      CLIPBOARD_WAIT_MS,
+    );
   } catch {
     return false; // No Clipboard API at all.
   }

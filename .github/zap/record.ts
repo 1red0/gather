@@ -52,7 +52,9 @@ async function visit(page: Page, path: string) {
  * same settings, and Next.js fetches pages ahead of time (`_rsc`).
  */
 function dropRepeats(file: string) {
-  const har = JSON.parse(fs.readFileSync(file, "utf8")) as { log: { entries: Array<{ request: { method: string; url: string } }> } };
+  const har = JSON.parse(fs.readFileSync(file, "utf8")) as {
+    log: { entries: Array<{ request: { method: string; url: string } }> };
+  };
   const seen = new Set<string>();
   har.log.entries = har.log.entries.filter(({ request: { method, url } }) => {
     const key = `${method} ${url}`;
@@ -87,8 +89,19 @@ async function main(file: string) {
       await send(page, "PATCH", `${endpoint}/${id}`, { [field]: value });
       added[endpoint] = id;
     }
-    await send(page, "PUT", "/api/v1/event", { event_date: daysFromNow(200), event_time: "18:00", venue_id: added["/api/v1/venues"] });
-    await send(page, "POST", "/api/v1/room/features", { kind: "entrance", label: "Ușa", x: 1, y: 1, width: 1, length: 1 });
+    await send(page, "PUT", "/api/v1/event", {
+      event_date: daysFromNow(200),
+      event_time: "18:00",
+      venue_id: added["/api/v1/venues"],
+    });
+    await send(page, "POST", "/api/v1/room/features", {
+      kind: "entrance",
+      label: "Ușa",
+      x: 1,
+      y: 1,
+      width: 1,
+      length: 1,
+    });
     await send(page, "GET", "/api/v1/guests?offset=0&limit=10");
     await send(page, "GET", "/api/v1/guests/by-name/Vlad");
     const { token } = await send(page, "POST", `/api/v1/guests/${added["/api/v1/guests"]}/rsvp-link`);

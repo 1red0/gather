@@ -154,7 +154,9 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
                 </li>
               ))
             ) : (
-              <li className="combobox-empty" role="presentation">{t("No matching guest")}</li>
+              <li className="combobox-empty" role="presentation">
+                {t("No matching guest")}
+              </li>
             )}
           </ul>
         )}

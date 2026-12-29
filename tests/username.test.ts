@@ -11,9 +11,20 @@ import { TEST_EVENT_ID, TEST_USER, addWedding, call, cookieJar, signIn, signInAs
 const rename = async (username: string, headers?: Record<string, string>) =>
   call((await import("@/app/api/auth/username/route")) as Routes, "PUT", { body: { username }, headers });
 const me = async () => (await call((await import("@/app/api/auth/me/route")) as Routes, "GET")).body;
-const login = async (username: string) => call((await import("@/app/api/auth/login/route")) as Routes, "POST", { body: { username, password: TEST_USER.password } });
-const addTask = async (title: string) => call((await import("@/app/api/v1/tasks/route")) as Routes, "POST", { body: { title } });
-const authors = async () => (await acrossEvents(await getDb()).selectFrom("audit_log").select("actor").orderBy("id").execute()).map(({ actor }) => actor);
+const login = async (username: string) =>
+  call((await import("@/app/api/auth/login/route")) as Routes, "POST", {
+    body: { username, password: TEST_USER.password },
+  });
+const addTask = async (title: string) =>
+  call((await import("@/app/api/v1/tasks/route")) as Routes, "POST", { body: { title } });
+const authors = async () =>
+  (
+    await acrossEvents(await getDb())
+      .selectFrom("audit_log")
+      .select("actor")
+      .orderBy("id")
+      .execute()
+  ).map(({ actor }) => actor);
 
 const TAKEN = { status: 409, body: { detail: "This username is taken. Choose another one." } };
 
@@ -42,10 +53,16 @@ describe("one's own username", () => {
   it("goes to only one of two people who ask for it at once", async () => {
     const db = await getDb();
     const { changeUsername } = await import("@/lib/auth/users");
-    const ids = [(await createUser(db, "dan", TEST_USER.password)).id, (await createUser(db, "ion", TEST_USER.password)).id];
+    const ids = [
+      (await createUser(db, "dan", TEST_USER.password)).id,
+      (await createUser(db, "ion", TEST_USER.password)).id,
+    ];
     const results = await Promise.allSettled(ids.map((id) => changeUsername(db, id, "mihai")));
     expect(results.map(({ status }) => status).sort()).toEqual(["fulfilled", "rejected"]);
-    expect(results.find((result) => result.status === "rejected")?.reason).toMatchObject({ status: 409, detail: TAKEN.body.detail });
+    expect(results.find((result) => result.status === "rejected")?.reason).toMatchObject({
+      status: 409,
+      detail: TAKEN.body.detail,
+    });
   });
 
   it("is also for view-only members, but not for someone signed out", async () => {
@@ -74,9 +91,29 @@ it("the history of every wedding shows the new name, and only on that person's c
   await signInAs("ion");
   await addTask("Three");
   // What the master account does in others' weddings is kept without its name.
-  const { id: tester } = await db.selectFrom("users").select("id").where("username", "=", TEST_USER.username).executeTakeFirstOrThrow();
-  const entry = { at: 1, user_id: tester, action: "update", entity: "tasks", entity_id: null, summary: "", before_rows: "[]", after_rows: "[]", event_id: other };
-  await acrossEvents(db).insertInto("audit_log").values([{ ...entry, actor: TEST_USER.username }, { ...entry, actor: "Master account" }]).execute();
+  const { id: tester } = await db
+    .selectFrom("users")
+    .select("id")
+    .where("username", "=", TEST_USER.username)
+    .executeTakeFirstOrThrow();
+  const entry = {
+    at: 1,
+    user_id: tester,
+    action: "update",
+    entity: "tasks",
+    entity_id: null,
+    summary: "",
+    before_rows: "[]",
+    after_rows: "[]",
+    event_id: other,
+  };
+  await acrossEvents(db)
+    .insertInto("audit_log")
+    .values([
+      { ...entry, actor: TEST_USER.username },
+      { ...entry, actor: "Master account" },
+    ])
+    .execute();
 
   await signInAs(TEST_USER.username);
   await rename("ana");

@@ -24,11 +24,15 @@ beforeEach(signIn);
 
 describe("decor categories", () => {
   it("are stored, 'other' by default, the name optional, and refuse unknown values", async () => {
-    expect((await call(decorations, "POST", { body: { decoration_type: "candles", quantity: 20, price: 15 } })).body).toMatchObject({
+    expect(
+      (await call(decorations, "POST", { body: { decoration_type: "candles", quantity: 20, price: 15 } })).body,
+    ).toMatchObject({
       decoration_type: "candles",
       name: "",
     });
-    expect((await call(decorations, "POST", { body: { name: "Baloane" } })).body).toMatchObject({ decoration_type: "other" });
+    expect((await call(decorations, "POST", { body: { name: "Baloane" } })).body).toMatchObject({
+      decoration_type: "other",
+    });
     expect((await call(decorations, "POST", { body: { decoration_type: "fireworks" } })).status).toBe(422);
   });
 
@@ -53,11 +57,20 @@ describe("decor categories", () => {
       return buildExpenseReport(data, String).rows.map((row) => [row.subcategory, row.item, row.amount]);
     };
     try {
-      expect(rows("en")).toEqual([[undefined, "Candles", 300], ["Linens & textiles", "Fețe de masă albe", 300]]);
-      expect(rows("ro")).toEqual([[undefined, "Lumânări", 300], ["Textile și fețe de masă", "Fețe de masă albe", 300]]);
+      expect(rows("en")).toEqual([
+        [undefined, "Candles", 300],
+        ["Linens & textiles", "Fețe de masă albe", 300],
+      ]);
+      expect(rows("ro")).toEqual([
+        [undefined, "Lumânări", 300],
+        ["Textile și fețe de masă", "Fețe de masă albe", 300],
+      ]);
       setCurrentLang("en");
       const report = buildExpenseReport(data, String);
-      expect(buildPaymentReport(data, report).lines.map((line) => [line.subcategory, line.item])).toContainEqual(["Linens & textiles", "Fețe de masă albe"]);
+      expect(buildPaymentReport(data, report).lines.map((line) => [line.subcategory, line.item])).toContainEqual([
+        "Linens & textiles",
+        "Fețe de masă albe",
+      ]);
     } finally {
       setCurrentLang(DEFAULT_LANG);
     }
@@ -70,7 +83,11 @@ describe("decor category migration", () => {
     const { buildMigrations } = await import("@/lib/db/migrations");
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-migrate-"));
     const db = createDb({ dialect: "sqlite", location: path.join(dir, "old.db") }).withoutPlugins();
-    const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") }, allowUnorderedMigrations: true });
+    const migrator = new Migrator({
+      db,
+      provider: { getMigrations: async () => buildMigrations("sqlite") },
+      allowUnorderedMigrations: true,
+    });
     try {
       expect((await migrator.migrateTo("2026_12_18_0005_attire_categories")).error).toBeUndefined();
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,7 +104,9 @@ describe("decor category migration", () => {
         await old.insertInto("decorations").values({ name, description, decoration_type }).execute();
       }
       const types = async () =>
-        (await old.selectFrom("decorations").select("decoration_type").orderBy("id").execute()).map((row: { decoration_type: string }) => row.decoration_type);
+        (await old.selectFrom("decorations").select("decoration_type").orderBy("id").execute()).map(
+          (row: { decoration_type: string }) => row.decoration_type,
+        );
       expect((await migrator.migrateToLatest()).error).toBeUndefined();
       expect(await types()).toEqual(["candles", "backdrop", "signage", "textiles", "other", "lighting"]);
       expect((await migrator.migrateTo("2026_12_18_0005_attire_categories")).error).toBeUndefined();

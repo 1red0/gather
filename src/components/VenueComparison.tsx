@@ -13,7 +13,12 @@ import { usePlanner } from "./PlannerContext";
 import { useToast } from "./Toast";
 
 /** The budget page's panel for weddings with several venues of a type: what each would cost, and which one counts. */
-export function VenueComparisonPanel({ comparisons, picked, compare, onPicked }: {
+export function VenueComparisonPanel({
+  comparisons,
+  picked,
+  compare,
+  onPicked,
+}: {
   comparisons: VenueComparison[];
   picked: PickedVenues;
   /** A total against the wedding's budget; null without a budget. */
@@ -30,7 +35,11 @@ export function VenueComparisonPanel({ comparisons, picked, compare, onPicked }:
     try {
       await pickVenue(type, id);
       onPicked();
-      showToast(message, false, before === undefined ? undefined : { label: t("Undo"), onClick: () => pick(type, before, t("Change undone.")) });
+      showToast(
+        message,
+        false,
+        before === undefined ? undefined : { label: t("Undo"), onClick: () => pick(type, before, t("Change undone.")) },
+      );
     } catch (failure) {
       showToast(tServer((failure as Error).message), true);
     } finally {
@@ -53,15 +62,22 @@ export function VenueComparisonPanel({ comparisons, picked, compare, onPicked }:
         </div>
       </div>
       <p className="venue-comparison-note">
-        {t("Only one venue of each type is in the total: the one picked here or on the Event page, which is also the one guests see on their RSVP links.")}
+        {t(
+          "Only one venue of each type is in the total: the one picked here or on the Event page, which is also the one guests see on their RSVP links.",
+        )}
       </p>
       {comparisons.map(({ type, options }) => {
         const counted = options.find((option) => option.counted)!;
         const isPicked = counted.venue.id === picked[type];
         return (
           <div className="venue-comparison-type" key={type}>
-            <h3><PlaceIcon kind={type} />{choiceLabel("venue_type", type)}</h3>
-            {!isPicked && <p className="venue-comparison-note">{t("None is picked yet, so the first one added counts for now.")}</p>}
+            <h3>
+              <PlaceIcon kind={type} />
+              {choiceLabel("venue_type", type)}
+            </h3>
+            {!isPicked && (
+              <p className="venue-comparison-note">{t("None is picked yet, so the first one added counts for now.")}</p>
+            )}
             <div className="table-scroll">
               <table className="records-table expense-table">
                 <thead>
@@ -81,10 +97,20 @@ export function VenueComparisonPanel({ comparisons, picked, compare, onPicked }:
                         <td data-label={t("Venue")}>
                           <span className="venue-option-name">
                             {option.venue.name}
-                            {option.counted && <span className={`pay-badge ${isPicked ? "is-paid" : "is-partial"}`}>{isPicked ? t("In the total") : t("Counts for now")}</span>}
+                            {option.counted && (
+                              <span className={`pay-badge ${isPicked ? "is-paid" : "is-partial"}`}>
+                                {isPicked ? t("In the total") : t("Counts for now")}
+                              </span>
+                            )}
                           </span>
                         </td>
-                        <td data-label={t("Its cost")}>{option.cost === null ? <span className="cell-muted">{t("Not priced")}</span> : formatMoney(option.cost)}</td>
+                        <td data-label={t("Its cost")}>
+                          {option.cost === null ? (
+                            <span className="cell-muted">{t("Not priced")}</span>
+                          ) : (
+                            formatMoney(option.cost)
+                          )}
+                        </td>
                         <td data-label={t("Wedding total with it")}>
                           {option.cost === null ? (
                             <span className="cell-muted">{t("Not known yet")}</span>
@@ -92,7 +118,13 @@ export function VenueComparisonPanel({ comparisons, picked, compare, onPicked }:
                             <span className="venue-option-total">
                               <strong>{formatMoney(option.total)}</strong>
                               {apart && <small>{apart}</small>}
-                              {option.paidElsewhere > 0 && <small>{t("Includes {amount} already paid to another venue", { amount: formatMoney(option.paidElsewhere) })}</small>}
+                              {option.paidElsewhere > 0 && (
+                                <small>
+                                  {t("Includes {amount} already paid to another venue", {
+                                    amount: formatMoney(option.paidElsewhere),
+                                  })}
+                                </small>
+                              )}
                               {against && (
                                 <small className={against.over > 0 ? "is-over" : undefined}>
                                   {against.over > 0
@@ -104,14 +136,24 @@ export function VenueComparisonPanel({ comparisons, picked, compare, onPicked }:
                           )}
                         </td>
                         {canEdit && (
-                          <td className={`cell-actions${option.counted && isPicked ? " is-empty" : ""}`} data-label={t("Actions")}>
+                          <td
+                            className={`cell-actions${option.counted && isPicked ? " is-empty" : ""}`}
+                            data-label={t("Actions")}
+                          >
                             {!(option.counted && isPicked) && (
                               <button
                                 className="button button-secondary"
                                 type="button"
                                 disabled={saving}
                                 aria-label={t("Pick {name}", { name: option.venue.name })}
-                                onClick={() => pick(type, option.venue.id, t("{name} is now in the total.", { name: option.venue.name }), picked[type])}
+                                onClick={() =>
+                                  pick(
+                                    type,
+                                    option.venue.id,
+                                    t("{name} is now in the total.", { name: option.venue.name }),
+                                    picked[type],
+                                  )
+                                }
                               >
                                 {t("Pick")}
                               </button>

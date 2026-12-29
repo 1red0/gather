@@ -18,7 +18,9 @@ import { removeMember, updateMember } from "@/lib/services/members";
  * @add 409:errorAnswer:It is your own access or the owner's.
  */
 export function PATCH(request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => updateMember(await getDb(), parseId((await params).id), await readJson(request, memberUpdateSchema)));
+  return respond(async () =>
+    updateMember(await getDb(), parseId((await params).id), await readJson(request, memberUpdateSchema)),
+  );
 }
 
 /**

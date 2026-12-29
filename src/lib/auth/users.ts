@@ -58,11 +58,14 @@ export function temporaryPassword(): string {
   return [group(), group(), group(), group()].join("-");
 }
 
-export const mustChange = (user: { temp_password_expires_at?: number | string | null }): Pick<PublicUser, "must_change_password"> =>
+export const mustChange = (user: {
+  temp_password_expires_at?: number | string | null;
+}): Pick<PublicUser, "must_change_password"> =>
   user.temp_password_expires_at == null ? {} : { must_change_password: true };
 
 export function parseRole(value: string): UserRole {
-  if (!USER_ROLES.includes(value as UserRole)) throw new HttpError(422, `Role must be one of: ${USER_ROLES.join(", ")}`);
+  if (!USER_ROLES.includes(value as UserRole))
+    throw new HttpError(422, `Role must be one of: ${USER_ROLES.join(", ")}`);
   return value as UserRole;
 }
 
@@ -73,24 +76,47 @@ export async function firstEventId(db: DB): Promise<number> {
   return id;
 }
 
-const oldestEvent = async (db: DB) => (await db.selectFrom("events").select("id").orderBy("id").limit(1).executeTakeFirst())?.id;
+const oldestEvent = async (db: DB) =>
+  (await db.selectFrom("events").select("id").orderBy("id").limit(1).executeTakeFirst())?.id;
 
 /** A wedding for the first account to own, on a server where every wedding was deleted. */
 async function newEvent(db: DB): Promise<number> {
-  return (await db.insertInto("events").values({ name: "Nunta", created_by: null, created_at: Date.now() }).returning("id").executeTakeFirstOrThrow()).id;
+  return (
+    await db
+      .insertInto("events")
+      .values({ name: "Nunta", created_by: null, created_at: Date.now() })
+      .returning("id")
+      .executeTakeFirstOrThrow()
+  ).id;
 }
 
 /** How many weddings an account can open: those it is part of, and the master account all of them. */
 export async function countEvents(db: DB, userId: number, master = false): Promise<number> {
-  if (master) return Number((await db.selectFrom("events").select((eb) => eb.fn.countAll().as("total")).executeTakeFirstOrThrow()).total);
-  const row = await db.selectFrom("event_members").select((eb) => eb.fn.countAll().as("total")).where("user_id", "=", userId).executeTakeFirstOrThrow();
+  if (master)
+    return Number(
+      (
+        await db
+          .selectFrom("events")
+          .select((eb) => eb.fn.countAll().as("total"))
+          .executeTakeFirstOrThrow()
+      ).total,
+    );
+  const row = await db
+    .selectFrom("event_members")
+    .select((eb) => eb.fn.countAll().as("total"))
+    .where("user_id", "=", userId)
+    .executeTakeFirstOrThrow();
   return Number(row.total);
 }
 
 /** Stores a new account as a member of a wedding; its first member owns it, unless someone does already. */
 export async function insertAccount(
   db: DB,
-  { username, password_hash, temp_password_expires_at = null }: { username: string; password_hash: string; temp_password_expires_at?: number | null },
+  {
+    username,
+    password_hash,
+    temp_password_expires_at = null,
+  }: { username: string; password_hash: string; temp_password_expires_at?: number | null },
   membership: { event_id: number; role: UserRole; receipts?: ReceiptAccess },
 ): Promise<number> {
   const created_at = Date.now();
@@ -101,9 +127,23 @@ export async function insertAccount(
       .values({ username, password_hash, temp_password_expires_at, created_at, role: "viewer" })
       .returning("id")
       .executeTakeFirstOrThrow();
-    const others = await trx.selectFrom("event_members").select("id").where("event_id", "=", membership.event_id).limit(1).executeTakeFirst();
-    await trx.insertInto("event_members").values({ ...membership, user_id: id, created_at }).execute();
-    if (!others) await trx.updateTable("events").set({ created_by: id }).where("id", "=", membership.event_id).where("created_by", "is", null).execute();
+    const others = await trx
+      .selectFrom("event_members")
+      .select("id")
+      .where("event_id", "=", membership.event_id)
+      .limit(1)
+      .executeTakeFirst();
+    await trx
+      .insertInto("event_members")
+      .values({ ...membership, user_id: id, created_at })
+      .execute();
+    if (!others)
+      await trx
+        .updateTable("events")
+        .set({ created_by: id })
+        .where("id", "=", membership.event_id)
+        .where("created_by", "is", null)
+        .execute();
     return id;
   });
 }
@@ -125,7 +165,12 @@ export async function createUser(
   const existing = await db.selectFrom("users").select("id").where("username", "=", name).executeTakeFirst();
   if (existing) throw new HttpError(409, `User "${name}" already exists`);
   const event_id = eventId ?? (await oldestEvent(db)) ?? (await newEvent(db));
-  const first = !(await db.selectFrom("event_members").select("id").where("event_id", "=", event_id).limit(1).executeTakeFirst());
+  const first = !(await db
+    .selectFrom("event_members")
+    .select("id")
+    .where("event_id", "=", event_id)
+    .limit(1)
+    .executeTakeFirst());
   const given = first ? "admin" : parseRole(role);
   const id = await insertAccount(db, { username: name, password_hash: passwordHash }, { event_id, role: given });
   return { id, username: name, role: given };
@@ -137,7 +182,9 @@ export const EMAIL_TAKEN = "There is already an account with this email. Sign in
 
 /** Whether another account than this one has an email. */
 export async function emailTaken(db: DB, email: string, userId = 0): Promise<boolean> {
-  return Boolean(await db.selectFrom("users").select("id").where("email", "=", email).where("id", "!=", userId).executeTakeFirst());
+  return Boolean(
+    await db.selectFrom("users").select("id").where("email", "=", email).where("id", "!=", userId).executeTakeFirst(),
+  );
 }
 
 /** Kept in place of a hash for an account that only signs in with Google: no password matches it. */
@@ -151,11 +198,18 @@ export const hasPassword = (user: { password_hash: string }): boolean => user.pa
 export async function signUp(db: DB, username: string, emailAddress: string, password: string): Promise<PublicUser> {
   const name = usernameSchema.parse(username);
   const email = emailSchema.parse(emailAddress);
-  return insertSignedUp(db, { username: name, email, password_hash: await hashPassword(passwordSchema.parse(password)) });
+  return insertSignedUp(db, {
+    username: name,
+    email,
+    password_hash: await hashPassword(passwordSchema.parse(password)),
+  });
 }
 
 /** Stores an account its person made themselves, in no wedding. */
-export async function insertSignedUp(db: DB, account: { username: string; email: string; password_hash: string }): Promise<PublicUser> {
+export async function insertSignedUp(
+  db: DB,
+  account: { username: string; email: string; password_hash: string },
+): Promise<PublicUser> {
   const now = Date.now();
   const created = await db
     .insertInto("users")
@@ -180,7 +234,12 @@ export async function changeUsername(db: DB, userId: number, username: string): 
       if (user.username === name) return;
       await trx.updateTable("users").set({ username: name }).where("id", "=", userId).execute();
       // Only its name: a visiting master account is in there under a label instead.
-      await acrossEvents(trx).updateTable("audit_log").set({ actor: name }).where("user_id", "=", userId).where("actor", "=", user.username).execute();
+      await acrossEvents(trx)
+        .updateTable("audit_log")
+        .set({ actor: name })
+        .where("user_id", "=", userId)
+        .where("actor", "=", user.username)
+        .execute();
     });
   } catch (error) {
     // The database decides, so two people can't get the same one at once.
@@ -195,7 +254,13 @@ export async function changeUsername(db: DB, userId: number, username: string): 
  * A linked Google account is unlinked, so that a reset shuts out whoever got
  * in; it stays only when people change their own password.
  */
-export async function setPassword(db: DB, username: string, password: string, expiresAt: number | null = null, { keepGoogle = false } = {}): Promise<void> {
+export async function setPassword(
+  db: DB,
+  username: string,
+  password: string,
+  expiresAt: number | null = null,
+  { keepGoogle = false } = {},
+): Promise<void> {
   const name = usernameSchema.parse(username);
   const passwordHash = await hashPassword(passwordSchema.parse(password));
   await db.transaction().execute(async (trx) => {
@@ -212,7 +277,11 @@ export async function setPassword(db: DB, username: string, password: string, ex
 }
 
 /** Changes an account's membership of the first wedding. */
-async function updateMembership(db: DB, username: string, change: { role: UserRole } | { receipts: ReceiptAccess }): Promise<void> {
+async function updateMembership(
+  db: DB,
+  username: string,
+  change: { role: UserRole } | { receipts: ReceiptAccess },
+): Promise<void> {
   const name = usernameSchema.parse(username);
   const result = await db
     .updateTable("event_members")
@@ -230,14 +299,20 @@ export async function setRole(db: DB, username: string, role: UserRole): Promise
 
 /** Lets an account see receipts, add and remove them too, or neither. */
 export async function setReceiptAccess(db: DB, username: string, access: ReceiptAccess): Promise<void> {
-  if (!RECEIPT_ACCESS.includes(access)) throw new HttpError(422, `Receipts must be one of: ${RECEIPT_ACCESS.join(", ")}`);
+  if (!RECEIPT_ACCESS.includes(access))
+    throw new HttpError(422, `Receipts must be one of: ${RECEIPT_ACCESS.join(", ")}`);
   await updateMembership(db, username, { receipts: access });
 }
 
 /** Makes a member of a wedding its owner, and so one of its admins; the owner before stays an admin. */
 export async function giveWedding(db: DB, eventId: number, userId: number): Promise<void> {
   await db.updateTable("events").set({ created_by: userId }).where("id", "=", eventId).execute();
-  await db.updateTable("event_members").set({ role: "admin" }).where("event_id", "=", eventId).where("user_id", "=", userId).execute();
+  await db
+    .updateTable("event_members")
+    .set({ role: "admin" })
+    .where("event_id", "=", eventId)
+    .where("user_id", "=", userId)
+    .execute();
 }
 
 /** Hands the first wedding over to one of its members, for an owner who can't do it from the app. */
@@ -268,7 +343,9 @@ export async function claimMaster(db: DB, userId: number): Promise<void> {
       .updateTable("users")
       .set({ master: 1 })
       .where("id", "=", userId)
-      .where((eb) => eb.not(eb.exists(eb.selectFrom("users as other").select("other.id").where("other.master", "=", 1))))
+      .where((eb) =>
+        eb.not(eb.exists(eb.selectFrom("users as other").select("other.id").where("other.master", "=", 1))),
+      )
       .execute();
   } catch (error) {
     reportError("Could not check for a master account", error);
@@ -280,7 +357,11 @@ export async function setMaster(db: DB, username: string): Promise<void> {
   const name = usernameSchema.parse(username);
   await db.transaction().execute(async (trx) => {
     await trx.updateTable("users").set({ master: 0 }).where("master", "=", 1).execute();
-    const result = await trx.updateTable("users").set({ master: 1, blocked_at: null }).where("username", "=", name).executeTakeFirst();
+    const result = await trx
+      .updateTable("users")
+      .set({ master: 1, blocked_at: null })
+      .where("username", "=", name)
+      .executeTakeFirst();
     if (!Number(result.numUpdatedRows)) throw new HttpError(404, `User "${name}" not found`);
   });
 }
@@ -288,8 +369,17 @@ export async function setMaster(db: DB, username: string): Promise<void> {
 export async function deleteUser(db: DB, username: string): Promise<void> {
   const name = usernameSchema.parse(username);
   // Without a master account the next person to sign in, whoever that is, would become it.
-  const master = await db.selectFrom("users").select("id").where("username", "=", name).where("master", "=", 1).executeTakeFirst();
-  if (master) throw new HttpError(409, `"${name}" is the master account: make another one that first (pnpm user:master <username>)`);
+  const master = await db
+    .selectFrom("users")
+    .select("id")
+    .where("username", "=", name)
+    .where("master", "=", 1)
+    .executeTakeFirst();
+  if (master)
+    throw new HttpError(
+      409,
+      `"${name}" is the master account: make another one that first (pnpm user:master <username>)`,
+    );
   const result = await db.deleteFrom("users").where("username", "=", name).executeTakeFirst();
   if (!Number(result.numDeletedRows)) throw new HttpError(404, `User "${name}" not found`);
 }
@@ -299,7 +389,15 @@ export async function listUsers(db: DB) {
   const rows = await db
     .selectFrom("event_members")
     .innerJoin("users", "users.id", "event_members.user_id")
-    .select(["users.id", "username", "event_members.role", "event_members.receipts", "users.created_at", "last_login_at", "locked_until"])
+    .select([
+      "users.id",
+      "username",
+      "event_members.role",
+      "event_members.receipts",
+      "users.created_at",
+      "last_login_at",
+      "locked_until",
+    ])
     .where("event_id", "=", await firstEventId(db))
     .orderBy("username")
     .execute();

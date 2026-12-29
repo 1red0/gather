@@ -71,7 +71,9 @@ function IphoneFiles() {
       const link = (event.target as Element).closest?.<HTMLAnchorElement>('a[href^="/api/v1/"]');
       if (!link) return;
       event.preventDefault();
-      fetchFile(link.href).then(handOver).catch(() => showToast(t("The file could not be opened. Please try again."), true));
+      fetchFile(link.href)
+        .then(handOver)
+        .catch(() => showToast(t("The file could not be opened. Please try again."), true));
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);
@@ -86,7 +88,11 @@ function IphoneFiles() {
           <button
             className="button button-primary"
             type="button"
-            onClick={() => shareFile(file).then((shared) => shared && close()).catch(() => showToast(t("The file could not be opened. Please try again."), true))}
+            onClick={() =>
+              shareFile(file)
+                .then((shared) => shared && close())
+                .catch(() => showToast(t("The file could not be opened. Please try again."), true))
+            }
           >
             {t("Open or share")}
           </button>

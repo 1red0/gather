@@ -7,7 +7,17 @@ import { t } from "@/lib/i18n";
 import { SignInDecor } from "./Look";
 
 /** The card shown in place of a page that can't be. */
-function ProblemCard({ eyebrow, title, description, children }: { eyebrow: string; title: string; description: string; children: ReactNode }) {
+function ProblemCard({
+  eyebrow,
+  title,
+  description,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  description: string;
+  children: ReactNode;
+}) {
   return (
     <main className="login-page">
       <SignInDecor />
@@ -24,10 +34,16 @@ function ProblemCard({ eyebrow, title, description, children }: { eyebrow: strin
 /** An address nothing is at. The home page takes whoever is signed in to their wedding. */
 export function PageNotFound() {
   return (
-    <ProblemCard eyebrow={t("PAGE NOT FOUND")} title={t("This page doesn't exist")} description={t("The address may be mistyped, or the page may have moved.")}>
+    <ProblemCard
+      eyebrow={t("PAGE NOT FOUND")}
+      title={t("This page doesn't exist")}
+      description={t("The address may be mistyped, or the page may have moved.")}
+    >
       {/* A full page load, so nothing is left of the page that wasn't there. */}
       {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a className="button button-primary" href="/">{t("To the home page")}</a>
+      <a className="button button-primary" href="/">
+        {t("To the home page")}
+      </a>
     </ProblemCard>
   );
 }
@@ -44,7 +60,9 @@ export function PageCrashed({ error, retry }: { error: unknown; retry: () => voi
       title={t("This page couldn't be shown")}
       description={t("What is saved is safe. Try again; if it keeps happening, reload the page.")}
     >
-      <button className="button button-primary" type="button" onClick={retry}>{t("Try again")}</button>
+      <button className="button button-primary" type="button" onClick={retry}>
+        {t("Try again")}
+      </button>
     </ProblemCard>
   );
 }

@@ -17,13 +17,22 @@ describe("a demo screen shown on the home page", () => {
     const page = { title: false, busy: true };
     let changed = () => {};
     const disconnect = vi.fn();
-    vi.stubGlobal("MutationObserver", class {
-      constructor(callback: () => void) { changed = callback; }
-      observe() {}
-      disconnect = disconnect;
-    });
+    vi.stubGlobal(
+      "MutationObserver",
+      class {
+        constructor(callback: () => void) {
+          changed = callback;
+        }
+        observe() {}
+        disconnect = disconnect;
+      },
+    );
     const root = { dataset: {} as Record<string, string> };
-    vi.stubGlobal("document", { documentElement: root, body: {}, querySelector: (selector: string) => ((selector.includes("busy") ? page.busy : page.title) ? {} : null) });
+    vi.stubGlobal("document", {
+      documentElement: root,
+      body: {},
+      querySelector: (selector: string) => ((selector.includes("busy") ? page.busy : page.title) ? {} : null),
+    });
     const frame = { setAttribute: vi.fn() };
     const stop = markWhenReady(frame as unknown as Element);
     expect(root.dataset).toHaveProperty("preview");
@@ -40,7 +49,9 @@ describe("a demo screen shown on the home page", () => {
   it("is the only page that may be framed, and only by this site", async () => {
     const rules = await nextConfig.headers!();
     const framing = (source: string) => {
-      const headers = Object.fromEntries(rules.find((rule) => rule.source === source)!.headers.map(({ key, value }) => [key, value]));
+      const headers = Object.fromEntries(
+        rules.find((rule) => rule.source === source)!.headers.map(({ key, value }) => [key, value]),
+      );
       return [headers["X-Frame-Options"], /frame-ancestors [^;]*/.exec(headers["Content-Security-Policy"])![0]];
     };
     expect(framing("/(.*)")).toEqual(["DENY", "frame-ancestors 'none'"]);

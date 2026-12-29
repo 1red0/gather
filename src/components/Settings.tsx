@@ -6,7 +6,16 @@ import { api } from "@/lib/client/api";
 import { askToInstall, useWayToInstall } from "@/lib/client/installed";
 import { shownLettering, shownLook, shownMaterial, shownPalette } from "@/lib/client/theme";
 import { undoChange } from "@/lib/client/undo";
-import { loadLettering, loadLook, loadMaterial, loadPalette, pickLettering, pickLook, pickMaterial, pickPalette } from "@/lib/client/wedding-appearance";
+import {
+  loadLettering,
+  loadLook,
+  loadMaterial,
+  loadPalette,
+  pickLettering,
+  pickLook,
+  pickMaterial,
+  pickPalette,
+} from "@/lib/client/wedding-appearance";
 import { t, tServer } from "@/lib/i18n";
 
 import { DeleteAccount } from "./DeleteAccount";
@@ -60,7 +69,12 @@ export function Settings() {
         </div>
       </div>
       {canEdit && (
-        <SettingsGroup id="wedding-settings" icon="rings" title={t("The wedding")} description={t("The same for everyone in it.")}>
+        <SettingsGroup
+          id="wedding-settings"
+          icon="rings"
+          title={t("The wedding")}
+          description={t("The same for everyone in it.")}
+        >
           <WeddingColours />
           <AppLook />
           <AppLettering />
@@ -69,23 +83,46 @@ export function Settings() {
           {isAdmin && wedding && <WeddingStoragePanel />}
         </SettingsGroup>
       )}
-      <SettingsGroup id="account-settings" icon="accounts" title={demo ? t("This device") : t("Your account")} description={demo ? t("What you pick here is only yours.") : t("Yours, whichever wedding is open.")}>
+      <SettingsGroup
+        id="account-settings"
+        icon="accounts"
+        title={demo ? t("This device") : t("Your account")}
+        description={demo ? t("What you pick here is only yours.") : t("Yours, whichever wedding is open.")}
+      >
         <Appearance />
         {!demo && (
           <>
             <InstallApp />
             {username !== null && <Username username={username} />}
-            {methods && <Email email={methods.email} linked={methods.linked} onSaved={(email) => setMethods({ ...methods, email })} />}
+            {methods && (
+              <Email
+                email={methods.email}
+                linked={methods.linked}
+                onSaved={(email) => setMethods({ ...methods, email })}
+              />
+            )}
             {methods && (methods.available || methods.linked) && (
               <GoogleAccount methods={methods} onUnlinked={() => setMethods({ ...methods, linked: false })} />
             )}
-            {methods && !methods.has_password && !methods.confirmed ? <ConfirmWithGoogle available={methods.available} /> : <ChangePassword hasPassword={methods?.has_password ?? true} onSaved={() => setMethods((current) => current && { ...current, has_password: true })} />}
+            {methods && !methods.has_password && !methods.confirmed ? (
+              <ConfirmWithGoogle available={methods.available} />
+            ) : (
+              <ChangePassword
+                hasPassword={methods?.has_password ?? true}
+                onSaved={() => setMethods((current) => current && { ...current, has_password: true })}
+              />
+            )}
             <DeleteAccount />
           </>
         )}
       </SettingsGroup>
       {isMaster && (
-        <SettingsGroup id="app-settings" icon="settings" title={t("The whole app")} description={t("Only the master account sees this.")}>
+        <SettingsGroup
+          id="app-settings"
+          icon="settings"
+          title={t("The whole app")}
+          description={t("Only the master account sees this.")}
+        >
           <AppContact />
         </SettingsGroup>
       )}
@@ -96,7 +133,11 @@ export function Settings() {
 
 function Appearance() {
   return (
-    <SettingsRow id="appearance" title={t("Appearance")} hint={t("System follows your phone's or computer's setting. The choice is kept only on this device.")}>
+    <SettingsRow
+      id="appearance"
+      title={t("Appearance")}
+      hint={t("System follows your phone's or computer's setting. The choice is kept only on this device.")}
+    >
       <ThemeSwitch labelledBy="appearance-title" />
     </SettingsRow>
   );
@@ -107,16 +148,41 @@ function InstallApp() {
   const way = useWayToInstall();
   if (!way) return null;
   return (
-    <SettingsRow id="install-app" title={t("Gather as an app")} hint={t("Opens from its own icon, without the browser's bars. It needs the internet, as it does here.")}>
-      {way === "button" && <button className="button button-secondary" type="button" onClick={askToInstall}>{t("Install the app")}</button>}
-      {way === "iphone" && <p className="settings-steps">{t("Tap the browser's Share button, then “Add to Home Screen”. The first time you open the app from there, sign in again.")}</p>}
-      {way === "menu" && <p className="settings-steps">{t("Look in the browser's menu for “Install” or “Add to Home screen”; in Safari on a Mac, for “Add to Dock”.")}</p>}
+    <SettingsRow
+      id="install-app"
+      title={t("Gather as an app")}
+      hint={t("Opens from its own icon, without the browser's bars. It needs the internet, as it does here.")}
+    >
+      {way === "button" && (
+        <button className="button button-secondary" type="button" onClick={askToInstall}>
+          {t("Install the app")}
+        </button>
+      )}
+      {way === "iphone" && (
+        <p className="settings-steps">
+          {t(
+            "Tap the browser's Share button, then “Add to Home Screen”. The first time you open the app from there, sign in again.",
+          )}
+        </p>
+      )}
+      {way === "menu" && (
+        <p className="settings-steps">
+          {t(
+            "Look in the browser's menu for “Install” or “Add to Home screen”; in Safari on a Mac, for “Add to Dock”.",
+          )}
+        </p>
+      )}
     </SettingsRow>
   );
 }
 
 /** Saves a choice that shows at once for the whole wedding, and offers Undo. */
-function useSharedPick<T>(shown: () => T, save: (choice: T) => Promise<number | null>, reload: () => Promise<void>, changed: string) {
+function useSharedPick<T>(
+  shown: () => T,
+  save: (choice: T) => Promise<number | null>,
+  reload: () => Promise<void>,
+  changed: string,
+) {
   const showToast = useToast();
 
   async function pick(choice: T) {
@@ -147,7 +213,11 @@ function useSharedPick<T>(shown: () => T, save: (choice: T) => Promise<number | 
 function WeddingColours() {
   const pick = useSharedPick(shownPalette, pickPalette, loadPalette, t("Wedding colours changed."));
   return (
-    <SettingsRow id="wedding-colours" title={t("Wedding colours")} hint={t("Everyone sees them: in the app, on your guests' invitations and in the PDFs.")}>
+    <SettingsRow
+      id="wedding-colours"
+      title={t("Wedding colours")}
+      hint={t("Everyone sees them: in the app, on your guests' invitations and in the PDFs.")}
+    >
       <PalettePicker labelledBy="wedding-colours-title" onPick={pick} />
     </SettingsRow>
   );
@@ -157,7 +227,11 @@ function WeddingColours() {
 function AppLook() {
   const pick = useSharedPick(shownLook, pickLook, loadLook, t("The app's look was changed."));
   return (
-    <SettingsRow id="app-look" title={t("The app's look")} hint={t("Everyone in this wedding sees it. Your guests' invitation has its own drawing.")}>
+    <SettingsRow
+      id="app-look"
+      title={t("The app's look")}
+      hint={t("Everyone in this wedding sees it. Your guests' invitation has its own drawing.")}
+    >
       <LookPicker labelledBy="app-look-title" onPick={pick} />
     </SettingsRow>
   );
@@ -167,7 +241,13 @@ function AppLook() {
 function AppLettering() {
   const pick = useSharedPick(shownLettering, pickLettering, loadLettering, t("The app's lettering was changed."));
   return (
-    <SettingsRow id="app-lettering" title={t("The app's lettering")} hint={t("How much is in calligraphic letters, with any look. In the PDFs only the titles are. Everyone in this wedding sees it.")}>
+    <SettingsRow
+      id="app-lettering"
+      title={t("The app's lettering")}
+      hint={t(
+        "How much is in calligraphic letters, with any look. In the PDFs only the titles are. Everyone in this wedding sees it.",
+      )}
+    >
       <LetteringPicker labelledBy="app-lettering-title" onPick={pick} />
     </SettingsRow>
   );
@@ -177,14 +257,27 @@ function AppLettering() {
 function AppMaterial() {
   const pick = useSharedPick(shownMaterial, pickMaterial, loadMaterial, t("The app's material was changed."));
   return (
-    <SettingsRow id="app-material" title={t("The app's material")} hint={t("What the pages and the cards look made of, with any look. Everyone in this wedding sees it.")}>
+    <SettingsRow
+      id="app-material"
+      title={t("The app's material")}
+      hint={t("What the pages and the cards look made of, with any look. Everyone in this wedding sees it.")}
+    >
       <MaterialPicker labelledBy="app-material-title" onPick={pick} />
     </SettingsRow>
   );
 }
 
 /** One thing about the account that its person changes by itself. `onSave` answers with what was stored. */
-function AccountField({ id, title, label, hint, value, saveLabel, onSave, ...input }: {
+function AccountField({
+  id,
+  title,
+  label,
+  hint,
+  value,
+  saveLabel,
+  onSave,
+  ...input
+}: {
   id: string;
   title: string;
   label: string;
@@ -228,10 +321,29 @@ function AccountField({ id, title, label, hint, value, saveLabel, onSave, ...inp
         <label className={`form-field${invalid ? " is-invalid" : ""}`}>
           <span>{label}</span>
           {/* Starts over when something else changes the value, such as linking Google. */}
-          <input key={value} name={id} autoCapitalize="none" spellCheck={false} defaultValue={value} ref={field} aria-describedby={`${id}-hint`} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} {...input} />
+          <input
+            key={value}
+            name={id}
+            autoCapitalize="none"
+            spellCheck={false}
+            defaultValue={value}
+            ref={field}
+            aria-describedby={`${id}-hint`}
+            aria-invalid={invalid || undefined}
+            onChange={() => setInvalid(false)}
+            {...input}
+          />
         </label>
-        {!input.readOnly && <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : saveLabel}</button>}
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {!input.readOnly && (
+          <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
+            {saving ? t("Saving...") : saveLabel}
+          </button>
+        )}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
       </form>
     </SettingsRow>
   );
@@ -255,7 +367,9 @@ function Username({ username }: { username: string }) {
       id="username"
       title={t("Username")}
       label={t("Your username")}
-      hint={t("3-64 characters: letters, digits, dot, dash or underscore. The people in your weddings see it. If you sign in with a password, use the new one from then on.")}
+      hint={t(
+        "3-64 characters: letters, digits, dot, dash or underscore. The people in your weddings see it. If you sign in with a password, use the new one from then on.",
+      )}
       value={username}
       saveLabel={t("Save username")}
       onSave={save}
@@ -266,7 +380,15 @@ function Username({ username }: { username: string }) {
 }
 
 /** The email that keeps this person from ending up with a second account. */
-function Email({ email, linked, onSaved }: { email: string | null; linked: boolean; onSaved: (email: string) => void }) {
+function Email({
+  email,
+  linked,
+  onSaved,
+}: {
+  email: string | null;
+  linked: boolean;
+  onSaved: (email: string) => void;
+}) {
   const showToast = useToast();
   const { reloadAccount } = usePlanner();
 
@@ -339,7 +461,12 @@ function AppContact() {
     setInvalid(false);
     setError(null);
     try {
-      setContact(await api<Contact>("/api/v1/contact", { method: "PUT", body: { name: String(typed.get("contact_name") ?? ""), email } }));
+      setContact(
+        await api<Contact>("/api/v1/contact", {
+          method: "PUT",
+          body: { name: String(typed.get("contact_name") ?? ""), email },
+        }),
+      );
       showToast(t("Contact saved."));
     } catch (saveError) {
       refuse(tServer((saveError as Error).message));
@@ -349,21 +476,50 @@ function AppContact() {
   }
 
   return (
-    <SettingsRow id="contact" title={t("Contact in the privacy notice")} hint={t("Anyone can read both in the privacy notice. A wedding's admins also see the email when they need more storage.")}>
-      {!contact && error && <p className="form-error" role="alert">{error}</p>}
+    <SettingsRow
+      id="contact"
+      title={t("Contact in the privacy notice")}
+      hint={t(
+        "Anyone can read both in the privacy notice. A wedding's admins also see the email when they need more storage.",
+      )}
+    >
+      {!contact && error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       {contact && (
         <form className="settings-form" method="post" noValidate onSubmit={save}>
           <label className="form-field">
             <span>{t("Who is responsible for the app")}</span>
             <input name="contact_name" autoComplete="off" maxLength={120} defaultValue={contact.name ?? ""} />
-            <small className="field-hint">{t("The full name of a person, or a company. The notice has to name someone.")}</small>
+            <small className="field-hint">
+              {t("The full name of a person, or a company. The notice has to name someone.")}
+            </small>
           </label>
           <label className={`form-field${invalid ? " is-invalid" : ""}`}>
             <span>{t("Contact email")}</span>
-            <input name="contact_email" type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={254} defaultValue={contact.email ?? ""} ref={emailField} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} />
+            <input
+              name="contact_email"
+              type="email"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              maxLength={254}
+              defaultValue={contact.email ?? ""}
+              ref={emailField}
+              aria-invalid={invalid || undefined}
+              onChange={() => setInvalid(false)}
+            />
           </label>
-          <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>{saving ? t("Saving...") : t("Save contact")}</button>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>
+            {saving ? t("Saving...") : t("Save contact")}
+          </button>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
         </form>
       )}
     </SettingsRow>
@@ -371,7 +527,13 @@ function AppContact() {
 }
 
 /** Linking a Google account, to sign in without the password, and unlinking it. */
-function GoogleAccount({ methods: { available, email, linked, has_password }, onUnlinked }: { methods: SignInMethods; onUnlinked: () => void }) {
+function GoogleAccount({
+  methods: { available, email, linked, has_password },
+  onUnlinked,
+}: {
+  methods: SignInMethods;
+  onUnlinked: () => void;
+}) {
   const showToast = useToast();
   const [invalid, setInvalid] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -384,7 +546,8 @@ function GoogleAccount({ methods: { available, email, linked, has_password }, on
     const problem = googleProblem(result);
     if (problem) showToast(problem, true);
     else if (result === "linked") showToast(t("Google account linked. You can sign in with it from now on."));
-    else if (result === "confirmed") showToast(t("Google confirmed it's you. You can now choose a password or delete your account."));
+    else if (result === "confirmed")
+      showToast(t("Google confirmed it's you. You can now choose a password or delete your account."));
     window.history.replaceState(null, "", window.location.pathname);
   }
 
@@ -402,7 +565,10 @@ function GoogleAccount({ methods: { available, email, linked, has_password }, on
     setInvalid(false);
     setError(null);
     try {
-      const { url } = await api<{ url: string }>("/api/auth/google/link", { method: "POST", body: { current_password: password } });
+      const { url } = await api<{ url: string }>("/api/auth/google/link", {
+        method: "POST",
+        body: { current_password: password },
+      });
       window.location.assign(url);
     } catch (linkError) {
       const message = (linkError as Error).message;
@@ -426,30 +592,54 @@ function GoogleAccount({ methods: { available, email, linked, has_password }, on
   }
 
   return (
-    <SettingsRow id="google" title={t("Sign in with Google")} hint={
+    <SettingsRow
+      id="google"
+      title={t("Sign in with Google")}
+      hint={
         !linked
           ? t("Link your Google account to sign in without a password. Your password keeps working too.")
           : has_password
             ? t("You can sign in with this Google account or with your password.")
             : t("This is the only way you sign in. To unlink it, choose a password first.")
-      }>
+      }
+    >
       <GoogleResult onRead={tellResult} />
       {!linked ? (
         <form className="settings-form" method="post" noValidate onSubmit={link}>
           <label className={`form-field${invalid ? " is-invalid" : ""}`}>
             <span>{t("Current password")}</span>
-            <input name="google_password" type="password" autoComplete="current-password" ref={passwordField} aria-invalid={invalid || undefined} onChange={() => setInvalid(false)} />
+            <input
+              name="google_password"
+              type="password"
+              autoComplete="current-password"
+              ref={passwordField}
+              aria-invalid={invalid || undefined}
+              onChange={() => setInvalid(false)}
+            />
           </label>
           <button className="button button-secondary" type="submit" disabled={busy || !available} aria-busy={busy}>
             <GoogleMark />
             {t("Link Google")}
           </button>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
         </form>
       ) : (
         <div className="settings-form">
-          <p className="google-account"><GoogleMark /><span>{email}</span></p>
-          <button className="button button-secondary" type="button" onClick={unlink} disabled={busy || !has_password} aria-busy={busy}>
+          <p className="google-account">
+            <GoogleMark />
+            <span>{email}</span>
+          </p>
+          <button
+            className="button button-secondary"
+            type="button"
+            onClick={unlink}
+            disabled={busy || !has_password}
+            aria-busy={busy}
+          >
             {t("Unlink Google")}
           </button>
         </div>
@@ -465,7 +655,11 @@ type Field = "current_password" | "new_password" | "repeat_password";
 /** Someone who only signs in with Google does so once more before choosing a password: a browser left signed in is not enough. */
 function ConfirmWithGoogle({ available }: { available: boolean }) {
   return (
-    <SettingsRow id="choose-password" title={t("Choose a password")} hint={t("You have no password: you sign in with Google. To add one, first confirm with Google that it's you.")}>
+    <SettingsRow
+      id="choose-password"
+      title={t("Choose a password")}
+      hint={t("You have no password: you sign in with Google. To add one, first confirm with Google that it's you.")}
+    >
       <ConfirmWithGoogleButton disabled={!available} />
     </SettingsRow>
   );
@@ -494,10 +688,14 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
     const values = new FormData(target);
     const value = (field: Field) => String(values.get(field) ?? "");
 
-    const empty = (["current_password", "new_password", "repeat_password"] as const).filter((field) => !value(field) && (hasPassword || field !== "current_password"));
+    const empty = (["current_password", "new_password", "repeat_password"] as const).filter(
+      (field) => !value(field) && (hasPassword || field !== "current_password"),
+    );
     if (empty.length) return refuse(empty, t("Fill in the fields marked in red."));
-    if (value("new_password").length < MIN_PASSWORD) return refuse(["new_password"], tServer("Password must be at least 10 characters"));
-    if (value("new_password") !== value("repeat_password")) return refuse(["repeat_password"], t("The two new passwords are not the same."));
+    if (value("new_password").length < MIN_PASSWORD)
+      return refuse(["new_password"], tServer("Password must be at least 10 characters"));
+    if (value("new_password") !== value("repeat_password"))
+      return refuse(["repeat_password"], t("The two new passwords are not the same."));
 
     setSaving(true);
     setInvalid([]);
@@ -505,10 +703,17 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
     try {
       await api("/api/auth/password", {
         method: "PUT",
-        body: { ...(hasPassword && { current_password: value("current_password") }), new_password: value("new_password") },
+        body: {
+          ...(hasPassword && { current_password: value("current_password") }),
+          new_password: value("new_password"),
+        },
       });
       target.reset();
-      showToast(hasPassword ? t("Password changed. Other devices were signed out.") : t("Password saved. Other devices were signed out."));
+      showToast(
+        hasPassword
+          ? t("Password changed. Other devices were signed out.")
+          : t("Password saved. Other devices were signed out."),
+      );
       onSaved();
     } catch (saveError) {
       const message = (saveError as Error).message;
@@ -527,18 +732,29 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
         type="password"
         autoComplete={autoComplete}
         aria-invalid={invalid.includes(name) || undefined}
-        onChange={() => setInvalid((current) => (current.includes(name) ? current.filter((other) => other !== name) : current))}
+        onChange={() =>
+          setInvalid((current) => (current.includes(name) ? current.filter((other) => other !== name) : current))
+        }
       />
       {hint && <small className="field-hint">{hint}</small>}
     </label>
   );
 
   return (
-    <SettingsRow id="change-password" title={hasPassword ? t("Change password") : t("Choose a password")} hint={
+    <SettingsRow
+      id="change-password"
+      title={hasPassword ? t("Change password") : t("Choose a password")}
+      hint={
         hasPassword
-          ? t("You stay signed in here. Every other device using this account is signed out and needs the new password.")
-          : t("You can then also sign in with your username, {username}, and this password. Your other devices are signed out.", { username: username ?? "" })
-      }>
+          ? t(
+              "You stay signed in here. Every other device using this account is signed out and needs the new password.",
+            )
+          : t(
+              "You can then also sign in with your username, {username}, and this password. Your other devices are signed out.",
+              { username: username ?? "" },
+            )
+      }
+    >
       {/* As on the sign-in form: the button waits for the page's script, and
           method="post" keeps the passwords out of the address even then. */}
       <form className="settings-form" method="post" noValidate ref={form} onSubmit={save}>
@@ -550,7 +766,11 @@ function ChangePassword({ hasPassword, onSaved }: { hasPassword: boolean; onSave
         <button className="button button-primary" type="submit" disabled={saving || !hydrated} aria-busy={saving}>
           {saving ? t("Saving...") : hasPassword ? t("Change password") : t("Save password")}
         </button>
-        {error && <p className="form-error" role="alert">{error}</p>}
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
       </form>
     </SettingsRow>
   );

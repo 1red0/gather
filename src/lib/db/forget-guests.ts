@@ -49,9 +49,14 @@ function withoutNames(summary: string, erased: Set<string>, others: Set<string>)
   // Longest first, the others' names among them: erasing "Ana" leaves "Ana Maria" alone.
   const all = [...new Set([...erased, ...others])].sort((a, b) => b.length - a.length);
   if (!all.length) return summary;
-  let text = summary.replace(new RegExp(`(?<![\\p{L}\\p{N}])(?:${all.map(escaped).join("|")})(?![\\p{L}\\p{N}])`, "gu"), (name) => (erased.has(name) ? ERASED_NAME : name));
+  let text = summary.replace(
+    new RegExp(`(?<![\\p{L}\\p{N}])(?:${all.map(escaped).join("|")})(?![\\p{L}\\p{N}])`, "gu"),
+    (name) => (erased.has(name) ? ERASED_NAME : name),
+  );
   if (summary.length >= SUMMARY_LENGTH) {
-    const cut = [...erased].flatMap((name) => Array.from({ length: name.length - 1 }, (_, i) => name.slice(0, i + 1))).filter((part) => text.endsWith(` ${part}`));
+    const cut = [...erased]
+      .flatMap((name) => Array.from({ length: name.length - 1 }, (_, i) => name.slice(0, i + 1)))
+      .filter((part) => text.endsWith(` ${part}`));
     if (cut.length) text = text.slice(0, -Math.max(...cut.map((part) => part.length))) + ERASED_NAME;
   }
   return text;
@@ -61,7 +66,10 @@ function withoutNames(summary: string, erased: Set<string>, others: Set<string>)
  * What the history becomes without these guests: the changes to rewrite, and
  * the ids of those that were about nobody else and go altogether.
  */
-export function forget(changes: StoredChange[], present: ReadonlyMap<number, string>): { rewritten: StoredChange[]; removed: number[] } {
+export function forget(
+  changes: StoredChange[],
+  present: ReadonlyMap<number, string>,
+): { rewritten: StoredChange[]; removed: number[] } {
   const gone = (id: unknown) => typeof id === "number" && !present.has(id);
   const erased = namesIn(changes, gone);
   const others = new Set([...namesIn(changes, (id) => present.has(id)), ...present.values()]);
@@ -82,18 +90,27 @@ export function forget(changes: StoredChange[], present: ReadonlyMap<number, str
       });
 
   for (const change of changes) {
-    const about = new Set([...change.before, ...change.after].filter((snap) => isGuest(snap) && gone(snap.id)).map((snap) => snap.id));
+    const about = new Set(
+      [...change.before, ...change.after].filter((snap) => isGuest(snap) && gone(snap.id)).map((snap) => snap.id),
+    );
     let before = clean(change.before);
     let after = clean(change.after);
     const touched = about.size > 0 || !same(before, change.before) || !same(after, change.after);
     if (touched) {
-      const rowIn = (snaps: Snap[], { table, id }: Snap) => snaps.find((snap) => snap.table === table && snap.id === id)?.row;
+      const rowIn = (snaps: Snap[], { table, id }: Snap) =>
+        snaps.find((snap) => snap.table === table && snap.id === id)?.row;
       const differs = (snap: Snap) => !same(rowIn(before, snap), rowIn(after, snap));
       [before, after] = [before.filter(differs), after.filter(differs)];
       if (!before.length && !after.length) {
         if (change.action === "delete") {
           // Who deleted how many, and when; not whom.
-          rewritten.push({ ...change, entity_id: null, summary: `Deleted ${about.size} ${about.size === 1 ? "guest" : "guests"}`, before, after });
+          rewritten.push({
+            ...change,
+            entity_id: null,
+            summary: `Deleted ${about.size} ${about.size === 1 ? "guest" : "guests"}`,
+            before,
+            after,
+          });
         } else {
           removed.push(change.id);
         }
@@ -101,7 +118,10 @@ export function forget(changes: StoredChange[], present: ReadonlyMap<number, str
       }
     }
     // A name two guests share is only taken out where the erased one was involved.
-    const summary = change.entity === "guests" ? withoutNames(change.summary, about.size ? erased : onlyErased, others) : change.summary;
+    const summary =
+      change.entity === "guests"
+        ? withoutNames(change.summary, about.size ? erased : onlyErased, others)
+        : change.summary;
     if (touched || summary !== change.summary) {
       const entity_id = change.entity === "guests" && gone(change.entity_id) ? null : change.entity_id;
       rewritten.push({ ...change, entity_id, summary, before, after });
@@ -119,9 +139,18 @@ export async function forgetGoneGuests(db: Kysely<any>, eventId: number): Promis
     .selectFrom("audit_log")
     .select(["id", "action", "entity", "entity_id", "summary", "before_rows", "after_rows"])
     .where("event_id", "=", eventId)
-    .where((eb) => eb.or([eb("entity", "=", "guests"), eb("before_rows", "like", '%"guests"%'), eb("after_rows", "like", '%"guests"%')]))
+    .where((eb) =>
+      eb.or([
+        eb("entity", "=", "guests"),
+        eb("before_rows", "like", '%"guests"%'),
+        eb("after_rows", "like", '%"guests"%'),
+      ]),
+    )
     .execute();
-  const changes = rows.map(({ before_rows, after_rows, ...row }) => ({ ...row, before: JSON.parse(before_rows), after: JSON.parse(after_rows) }) as StoredChange);
+  const changes = rows.map(
+    ({ before_rows, after_rows, ...row }) =>
+      ({ ...row, before: JSON.parse(before_rows), after: JSON.parse(after_rows) }) as StoredChange,
+  );
   const { rewritten, removed } = forget(changes, new Map(guests.map(({ id, name }) => [id, name])));
 
   for (const { id, entity_id, summary, before, after } of rewritten) {
@@ -133,6 +162,10 @@ export async function forgetGoneGuests(db: Kysely<any>, eventId: number): Promis
       .execute();
   }
   for (let start = 0; start < removed.length; start += 500) {
-    await db.deleteFrom("audit_log").where("event_id", "=", eventId).where("id", "in", removed.slice(start, start + 500)).execute();
+    await db
+      .deleteFrom("audit_log")
+      .where("event_id", "=", eventId)
+      .where("id", "in", removed.slice(start, start + 500))
+      .execute();
   }
 }

@@ -35,7 +35,11 @@ const text = (value: string | number | null | undefined) => (value == null ? "" 
 const toForm = (event: PlannerEvent): EventForm => ({
   restaurant: { date: text(event.event_date), time: text(event.event_time), venue_id: text(event.venue_id) },
   church: { date: text(event.church?.date), time: text(event.church?.time), venue_id: text(event.church?.venue_id) },
-  city_hall: { date: text(event.city_hall?.date), time: text(event.city_hall?.time), venue_id: text(event.city_hall?.venue_id) },
+  city_hall: {
+    date: text(event.city_hall?.date),
+    time: text(event.city_hall?.time),
+    venue_id: text(event.city_hall?.venue_id),
+  },
 });
 
 const orNull = (value: string) => value || null;
@@ -133,7 +137,9 @@ export function EventSettings() {
   function guestsSaved(column: "attends_church" | "attends_city_hall", attending: ApiRecord[]) {
     const answer = column === "attends_church" ? "church_answer" : "city_hall_answer";
     const saved = new Map(attending.map((guest) => [guest.id, guest]));
-    setGuests((current) => current.map((guest) => saved.get(guest.id) ?? { ...guest, [column]: false, [answer]: null }));
+    setGuests((current) =>
+      current.map((guest) => saved.get(guest.id) ?? { ...guest, [column]: false, [answer]: null }),
+    );
   }
 
   const venueOf = (slot: Slot) => venues.find((item) => String(item.id) === form?.[slot].venue_id);
@@ -184,73 +190,107 @@ export function EventSettings() {
           <p className="eyebrow">{t("SAVE THE DATE")}</p>
           <PageTitle id="event-title">{t("The event")}</PageTitle>
           <p className="page-description">
-            {t("Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.")}
+            {t(
+              "Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.",
+            )}
           </p>
         </div>
       </div>
 
       {form === null ? (
-        error ? <div className="report-error">{error}</div> : <Loading variant="cards" rows={2} />
+        error ? (
+          <div className="report-error">{error}</div>
+        ) : (
+          <Loading variant="cards" rows={2} />
+        )
       ) : (
         <>
           <div className="event-layout">
             <form className="insight-panel event-form" onSubmit={save}>
               {/* View-only accounts see the settings, disabled. */}
               <fieldset className="view-only-fields" disabled={!canEdit}>
-              {SLOTS.map(({ slot, title, who, choose, none }) => {
-                const options = venues.filter((item) => typeOf(item) === slot || String(item.id) === form[slot].venue_id);
-                const venue = venueOf(slot);
-                return (
-                  <fieldset key={slot} className={`event-slot is-${slot}`}>
-                    <legend>
-                      <PlaceIcon kind={slot} />
-                      {t(title)}
-                    </legend>
-                    <p className="field-hint">{t(who)}</p>
-                    <div className="form-grid">
-                      <label className="form-field">
-                        <span>{t("Date")}</span>
-                        <input type="date" value={form[slot].date} onChange={(e) => set(slot, "date")(e.target.value)} />
-                        {slot !== "restaurant" && <small className="field-hint">{t("Empty: the same day as the party.")}</small>}
-                      </label>
-                      <label className="form-field">
-                        <span>{t("Time")}</span>
-                        <input type="time" value={form[slot].time} onChange={(e) => set(slot, "time")(e.target.value)} />
-                      </label>
-                      <label className="form-field is-wide">
-                        <span>{t("Venue")}</span>
-                        <select value={form[slot].venue_id} onChange={(e) => set(slot, "venue_id")(e.target.value)}>
-                          <option value="">{options.length ? t(choose) : t(none)}</option>
-                          {options.map((item) => (
-                            <option key={item.id} value={String(item.id)}>
-                              {item.name}
-                            </option>
-                          ))}
-                        </select>
-                        {canEdit && options.length === 0 && (
-                          <small className="field-hint">
-                            <PlannerLink href="/venues">{t("Add one on the Venues page, with this venue type.")}</PlannerLink>
-                          </small>
-                        )}
-                      </label>
-                    </div>
-                    {canEdit && venue && !venue.address && !venue.map_url && (
-                      <p className="inline-notice">{t("This venue has no address or map link yet. Add them on the Venues page so guests can find it.")}</p>
-                    )}
-                  </fieldset>
-                );
-              })}
+                {SLOTS.map(({ slot, title, who, choose, none }) => {
+                  const options = venues.filter(
+                    (item) => typeOf(item) === slot || String(item.id) === form[slot].venue_id,
+                  );
+                  const venue = venueOf(slot);
+                  return (
+                    <fieldset key={slot} className={`event-slot is-${slot}`}>
+                      <legend>
+                        <PlaceIcon kind={slot} />
+                        {t(title)}
+                      </legend>
+                      <p className="field-hint">{t(who)}</p>
+                      <div className="form-grid">
+                        <label className="form-field">
+                          <span>{t("Date")}</span>
+                          <input
+                            type="date"
+                            value={form[slot].date}
+                            onChange={(e) => set(slot, "date")(e.target.value)}
+                          />
+                          {slot !== "restaurant" && (
+                            <small className="field-hint">{t("Empty: the same day as the party.")}</small>
+                          )}
+                        </label>
+                        <label className="form-field">
+                          <span>{t("Time")}</span>
+                          <input
+                            type="time"
+                            value={form[slot].time}
+                            onChange={(e) => set(slot, "time")(e.target.value)}
+                          />
+                        </label>
+                        <label className="form-field is-wide">
+                          <span>{t("Venue")}</span>
+                          <select value={form[slot].venue_id} onChange={(e) => set(slot, "venue_id")(e.target.value)}>
+                            <option value="">{options.length ? t(choose) : t(none)}</option>
+                            {options.map((item) => (
+                              <option key={item.id} value={String(item.id)}>
+                                {item.name}
+                              </option>
+                            ))}
+                          </select>
+                          {canEdit && options.length === 0 && (
+                            <small className="field-hint">
+                              <PlannerLink href="/venues">
+                                {t("Add one on the Venues page, with this venue type.")}
+                              </PlannerLink>
+                            </small>
+                          )}
+                        </label>
+                      </div>
+                      {canEdit && venue && !venue.address && !venue.map_url && (
+                        <p className="inline-notice">
+                          {t(
+                            "This venue has no address or map link yet. Add them on the Venues page so guests can find it.",
+                          )}
+                        </p>
+                      )}
+                    </fieldset>
+                  );
+                })}
               </fieldset>
               {canEdit && (
                 <>
                   <small className="field-hint">
-                    {t("The address and map link come from the venue.")} <PlannerLink href="/venues">{t("Edit them on the Venues page.")}</PlannerLink>
+                    {t("The address and map link come from the venue.")}{" "}
+                    <PlannerLink href="/venues">{t("Edit them on the Venues page.")}</PlannerLink>
                   </small>
-                  {error && <p className="form-error" role="alert">{error}</p>}
+                  {error && (
+                    <p className="form-error" role="alert">
+                      {error}
+                    </p>
+                  )}
                   {/* Sticks to the bottom of the screen while there is something to save. */}
                   <div className={`event-actions${changed ? " is-pending" : ""}`}>
                     {changed && <span className="event-actions-note">{t("You have unsaved changes.")}</span>}
-                    <button className="button button-primary" type="submit" disabled={saving || !changed} aria-busy={saving}>
+                    <button
+                      className="button button-primary"
+                      type="submit"
+                      disabled={saving || !changed}
+                      aria-busy={saving}
+                    >
                       {saving ? t("Saving...") : t("Save changes")}
                     </button>
                   </div>
@@ -260,15 +300,25 @@ export function EventSettings() {
 
             <aside className="insight-panel event-preview">
               <p className="eyebrow">{t("WHAT GUESTS SEE")}</p>
-              {hasPreview ? <InvitationPlaces places={preview} /> : <p className="panel-empty">{t("Nothing set yet. Guests only see the question.")}</p>}
-              {preview.length > 1 && <p className="field-hint">{t("Each guest only sees the ceremonies they are ticked for.")}</p>}
+              {hasPreview ? (
+                <InvitationPlaces places={preview} />
+              ) : (
+                <p className="panel-empty">{t("Nothing set yet. Guests only see the question.")}</p>
+              )}
+              {preview.length > 1 && (
+                <p className="field-hint">{t("Each guest only sees the ceremonies they are ticked for.")}</p>
+              )}
               {changed && <p className="field-hint">{t("Not saved yet.")}</p>}
             </aside>
           </div>
 
           <div className="ceremony-guests-grid">
             <CeremonyGuests ceremony="church" guests={guests} onSaved={(list) => guestsSaved("attends_church", list)} />
-            <CeremonyGuests ceremony="city_hall" guests={guests} onSaved={(list) => guestsSaved("attends_city_hall", list)} />
+            <CeremonyGuests
+              ceremony="city_hall"
+              guests={guests}
+              onSaved={(list) => guestsSaved("attends_city_hall", list)}
+            />
           </div>
         </>
       )}

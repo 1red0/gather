@@ -30,7 +30,8 @@ export function NewPassword() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const password = String(fields.get("new_password") ?? "");
-    if (password !== String(fields.get("repeat_password") ?? "")) return setError(t("The two new passwords are not the same."));
+    if (password !== String(fields.get("repeat_password") ?? ""))
+      return setError(t("The two new passwords are not the same."));
     setBusy(true);
     setError(null);
     try {

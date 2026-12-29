@@ -51,7 +51,13 @@ describe("copyText", () => {
     const field = { setAttribute: vi.fn(), focus: vi.fn(), setSelectionRange: vi.fn(), remove: vi.fn(), value: "" };
     const execCommand = vi.fn(() => works);
     vi.stubGlobal("HTMLElement", class {});
-    vi.stubGlobal("document", { activeElement: null, querySelectorAll: () => [], body: { append: vi.fn() }, createElement: () => field, execCommand });
+    vi.stubGlobal("document", {
+      activeElement: null,
+      querySelectorAll: () => [],
+      body: { append: vi.fn() },
+      createElement: () => field,
+      execCommand,
+    });
     vi.stubGlobal("navigator", { clipboard: { writeText } });
     return { field, execCommand };
   }

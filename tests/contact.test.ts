@@ -22,7 +22,10 @@ describe("the contact in the privacy notice", () => {
     await signInAs(TEST_USER.username);
     expect((await call(await contact(), "GET")).body).toEqual({ name: null, email: "help@example.com" });
 
-    expect((await put({ name: " Ana Pop ", email: "ana@example.com" })).body).toEqual({ name: "Ana Pop", email: "ana@example.com" });
+    expect((await put({ name: " Ana Pop ", email: "ana@example.com" })).body).toEqual({
+      name: "Ana Pop",
+      email: "ana@example.com",
+    });
     expect(await readContact(await getDb())).toEqual({ name: "Ana Pop", email: "ana@example.com" });
     const storage = (await import("@/app/api/v1/storage/route")) as Routes;
     expect((await call(storage, "GET")).body).toMatchObject({ contact_email: "ana@example.com" });

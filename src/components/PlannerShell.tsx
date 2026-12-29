@@ -30,7 +30,11 @@ interface NavItem {
   anyWedding?: boolean;
 }
 
-const resourceItem = (key: ResourceKey): NavItem => ({ href: `/${key}`, label: resource(key).navLabel, icon: resource(key).icon });
+const resourceItem = (key: ResourceKey): NavItem => ({
+  href: `/${key}`,
+  label: resource(key).navLabel,
+  icon: resource(key).icon,
+});
 
 /** The menu, in the current language. */
 const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
@@ -50,7 +54,9 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
   },
   {
     title: t("Vendors"),
-    items: (["venues", "attires", "decorations", "entertainments", "photo-videos", "other-expenses"] as const).map(resourceItem),
+    items: (["venues", "attires", "decorations", "entertainments", "photo-videos", "other-expenses"] as const).map(
+      resourceItem,
+    ),
   },
   {
     title: t("Records"),
@@ -69,7 +75,12 @@ const buildNavigation = (): Array<{ title: string; items: NavItem[] }> => [
 const buildWeddings = (): NavItem => ({ href: "/weddings", label: t("Weddings"), icon: "rings", anyWedding: true });
 
 /** The master account's; above the menu too, as it is about no wedding in particular. */
-const buildAccounts = (): NavItem => ({ href: "/accounts", label: t("All accounts"), icon: "accounts", anyWedding: true });
+const buildAccounts = (): NavItem => ({
+  href: "/accounts",
+  label: t("All accounts"),
+  icon: "accounts",
+  anyWedding: true,
+});
 
 /** The bottom bar on phones: short labels for the pages used most. */
 const buildTabs = (): NavItem[] => [
@@ -102,7 +113,9 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
   const [tabs] = useState(buildTabs);
   const [weddings] = useState(buildWeddings);
   const [accounts] = useState(buildAccounts);
-  const current = [weddings, accounts, ...navigation.flatMap((group) => group.items)].find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  const current = [weddings, accounts, ...navigation.flatMap((group) => group.items)].find(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
   const [user, setUser] = useState<Account | null>(null);
   const username = user?.username ?? null;
   const readOnly = user?.role === "viewer";
@@ -163,23 +176,48 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
   }
 
   const shownNavigation = navigation
-    .map((group) => ({ ...group, items: group.items.filter((item) => (!item.adminsOnly || isAdmin) && (!noWedding || item.anyWedding)) }))
+    .map((group) => ({
+      ...group,
+      items: group.items.filter((item) => (!item.adminsOnly || isAdmin) && (!noWedding || item.anyWedding)),
+    }))
     .filter((group) => group.items.length);
 
   return (
-    <PlannerProvider canEdit={user !== null && !readOnly} isAdmin={isAdmin} isMaster={isMaster} receipts={user?.receipts ?? "none"} username={username} email={user?.email} wedding={wedding} demo={demo} reloadAccount={loadAccount}>
+    <PlannerProvider
+      canEdit={user !== null && !readOnly}
+      isAdmin={isAdmin}
+      isMaster={isMaster}
+      receipts={user?.receipts ?? "none"}
+      username={username}
+      email={user?.email}
+      wedding={wedding}
+      demo={demo}
+      reloadAccount={loadAccount}
+    >
       <ToastProvider>
         <IconLibrary />
         {!demo && <InstalledApp />}
         <div className={`app-shell${menuOpen ? " menu-open" : ""}${demo ? " is-demo" : ""}`}>
-          <a className="skip-link" href="#main-content">{t("Skip to content")}</a>
+          <a className="skip-link" href="#main-content">
+            {t("Skip to content")}
+          </a>
           <header className="mobile-bar">
-            <button className="menu-button" type="button" aria-label={t("Open menu")} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+            <button
+              className="menu-button"
+              type="button"
+              aria-label={t("Open menu")}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            >
               <NavIcon name="menu" />
             </button>
             <PlannerLink className="brand" href="/dashboard" aria-label={t("Gather home")}>
-              <span className="brand-mark" aria-hidden="true">G</span>
-              <span className="brand-name">gather<span>.</span></span>
+              <span className="brand-mark" aria-hidden="true">
+                G
+              </span>
+              <span className="brand-name">
+                gather<span>.</span>
+              </span>
             </PlannerLink>
             <span className="mobile-title">
               {current?.label}
@@ -190,11 +228,18 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
 
           <aside className="sidebar" aria-label={t("Main navigation")}>
             <PlannerLink className="brand" href="/dashboard" aria-label={t("Gather home")}>
-              <span className="brand-mark" aria-hidden="true">G</span>
-              <span className="brand-name">gather<span>.</span></span>
+              <span className="brand-mark" aria-hidden="true">
+                G
+              </span>
+              <span className="brand-name">
+                gather<span>.</span>
+              </span>
             </PlannerLink>
             {demo ? (
-              <p className="wedding-link"><NavIcon name="rings" /><span>{wedding?.name ?? "…"}</span></p>
+              <p className="wedding-link">
+                <NavIcon name="rings" />
+                <span>{wedding?.name ?? "…"}</span>
+              </p>
             ) : (
               <PlannerLink
                 className={`wedding-link${current === weddings ? " active" : ""}`}
@@ -208,7 +253,11 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
               </PlannerLink>
             )}
             {isMaster && (
-              <PlannerLink className={`wedding-link accounts-link${current === accounts ? " active" : ""}`} href={accounts.href} aria-current={current === accounts ? "page" : undefined}>
+              <PlannerLink
+                className={`wedding-link accounts-link${current === accounts ? " active" : ""}`}
+                href={accounts.href}
+                aria-current={current === accounts ? "page" : undefined}
+              >
                 <NavIcon name={accounts.icon} />
                 <span>{accounts.label}</span>
               </PlannerLink>
@@ -220,7 +269,12 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
                   {group.items.map((item) => {
                     const active = item === current;
                     return (
-                      <PlannerLink key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
+                      <PlannerLink
+                        key={item.href}
+                        href={item.href}
+                        className={active ? "active" : undefined}
+                        aria-current={active ? "page" : undefined}
+                      >
                         <NavIcon name={item.icon} /> {item.label}
                       </PlannerLink>
                     );
@@ -231,12 +285,20 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
             <QuickSwitches className="sidebar-switches">
               <CurrencySwitch />
             </QuickSwitches>
-            {demo ? <DemoExit /> : (
+            {demo ? (
+              <DemoExit />
+            ) : (
               <div className="sidebar-user">
-                <span className="user-avatar" aria-hidden="true">{username?.[0]?.toUpperCase() ?? "·"}</span>
+                <span className="user-avatar" aria-hidden="true">
+                  {username?.[0]?.toUpperCase() ?? "·"}
+                </span>
                 <span className="user-name">
                   {username ?? "…"}
-                  {isMaster ? <small className="user-role">{t("Master")}</small> : readOnly && !noWedding && <small className="user-role">{t("View only")}</small>}
+                  {isMaster ? (
+                    <small className="user-role">{t("Master")}</small>
+                  ) : (
+                    readOnly && !noWedding && <small className="user-role">{t("View only")}</small>
+                  )}
                 </span>
                 <button className="sign-out" type="button" onClick={signOut}>
                   {t("Sign out")}
@@ -260,13 +322,23 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
               {tabs.map((item) => {
                 const active = item.href === current?.href;
                 return (
-                  <PlannerLink key={item.href} href={item.href} className={active ? "active" : undefined} aria-current={active ? "page" : undefined}>
+                  <PlannerLink
+                    key={item.href}
+                    href={item.href}
+                    className={active ? "active" : undefined}
+                    aria-current={active ? "page" : undefined}
+                  >
                     <NavIcon name={item.icon} />
                     <span>{item.label}</span>
                   </PlannerLink>
                 );
               })}
-              <button type="button" className={menuOpen ? "active" : undefined} aria-expanded={menuOpen} onClick={() => setMenuOpen(true)}>
+              <button
+                type="button"
+                className={menuOpen ? "active" : undefined}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen(true)}
+              >
                 <NavIcon name="menu" />
                 <span>{t("More")}</span>
               </button>

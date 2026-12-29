@@ -20,7 +20,8 @@ const OLD_FOLDER = "receipts/";
  * another database (a developer's, connected to the same store for a backup)
  * also has a wedding 2, and deleting that one must not empty this folder.
  */
-export const weddingFolder = ({ id, created_at }: Pick<Selectable<EventsTable>, "id" | "created_at">) => `weddings/${id}-${Number(created_at)}/`;
+export const weddingFolder = ({ id, created_at }: Pick<Selectable<EventsTable>, "id" | "created_at">) =>
+  `weddings/${id}-${Number(created_at)}/`;
 
 const fileName = (key: string) => key.slice(key.lastIndexOf("/") + 1);
 
@@ -47,7 +48,12 @@ export async function moveOldFiles(db: Kysely<Database>, store: FileStore): Prom
     const to = weddingFolder({ id: event_id, created_at }) + fileName(from);
     try {
       if (!(await store.copy(from, to, content_type))) continue;
-      await all.updateTable("attachments").set({ storage_key: to }).where("id", "=", id).where("storage_key", "=", from).execute();
+      await all
+        .updateTable("attachments")
+        .set({ storage_key: to })
+        .where("id", "=", id)
+        .where("storage_key", "=", from)
+        .execute();
       const now = await all.selectFrom("attachments").select("storage_key").where("id", "=", id).executeTakeFirst();
       // Gone: deleted for good in the meantime, so the copy goes too.
       await store.remove(now?.storage_key === to ? [from] : [from, to]);
@@ -63,5 +69,7 @@ let moved = false;
 export function moveOldFilesOnce(db: DB): void {
   if (moved || !hasFileStore()) return;
   moved = true;
-  waitUntil(moveOldFiles(db, getFileStore()).catch((error) => reportError("Could not look for receipt files to move", error)));
+  waitUntil(
+    moveOldFiles(db, getFileStore()).catch((error) => reportError("Could not look for receipt files to move", error)),
+  );
 }

@@ -25,7 +25,16 @@ const fonts = {
 
 const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
 const guest = (id: number, name: string, fields: Partial<ApiRecord> = {}) =>
-  record({ id, name, rsvp_status: "yes", menu_type: "standard", guest_type: "guest", table_id: null, partner_id: null, ...fields });
+  record({
+    id,
+    name,
+    rsvp_status: "yes",
+    menu_type: "standard",
+    guest_type: "guest",
+    table_id: null,
+    partner_id: null,
+    ...fields,
+  });
 
 function plan(): SeatingPdfInput {
   return {
@@ -126,7 +135,8 @@ describe("seating plan PDF", () => {
     };
     const pages = await pageTexts(await buildSeatingPdf(input, fonts));
     const text = pages.join("\n");
-    for (const expected of ["VĂZUT DE SUS", "Planul sălii", "18 × 12 m", "Ring de dans", "Fântână"]) expect(text).toContain(expected);
+    for (const expected of ["VĂZUT DE SUS", "Planul sălii", "18 × 12 m", "Ring de dans", "Fântână"])
+      expect(text).toContain(expected);
     // The plan comes before the table cards.
     expect(text.indexOf("Planul sălii")).toBeLessThan(text.indexOf("LA MESE"));
 
@@ -147,7 +157,11 @@ describe("seating plan PDF", () => {
       record({ id: 5, name: null, table_type: "parents", capacity: 4 }),
       record({ id: 7, name: null, table_type: "wedding_party", capacity: 4 }),
     ];
-    const guests = [guest(1, "Ana Mireasa", { table_id: 7, guest_type: "bride" }), guest(2, "Maria Mama", { table_id: 5 }), guest(3, "Dan Prieten", { table_id: 2 })];
+    const guests = [
+      guest(1, "Ana Mireasa", { table_id: 7, guest_type: "bride" }),
+      guest(2, "Maria Mama", { table_id: 5 }),
+      guest(3, "Dan Prieten", { table_id: 2 }),
+    ];
     expect(seatingSummary(tables, guests).seated.map((entry) => entry.table.id)).toEqual([7, 5, 2]);
   });
 
@@ -164,7 +178,16 @@ describe("seating plan PDF", () => {
     const bytes = await buildSeatingPdf(plan(), fonts);
     const text = (await pageTexts(bytes)).join("\n");
     expect((await PDFDocument.load(bytes)).getTitle()).toBe("Seating plan");
-    for (const expected of ["Seating plan", "Guests seated", "Tables in use", "2 of 3", "Table 1 · Prezidiu", "Without a table (1)", "Guests A to Z", "Page 1 of 3"]) {
+    for (const expected of [
+      "Seating plan",
+      "Guests seated",
+      "Tables in use",
+      "2 of 3",
+      "Table 1 · Prezidiu",
+      "Without a table (1)",
+      "Guests A to Z",
+      "Page 1 of 3",
+    ]) {
       expect(text).toContain(expected);
     }
     expect(text).not.toContain("Masa");
@@ -172,13 +195,17 @@ describe("seating plan PDF", () => {
 
   it("works with no tables, nobody seated, or everyone seated", async () => {
     setCurrentLang("en");
-    const none = (await pageTexts(await buildSeatingPdf({ tables: [], guests: [], generatedOn: "2026-12-17" }, fonts))).join("\n");
+    const none = (
+      await pageTexts(await buildSeatingPdf({ tables: [], guests: [], generatedOn: "2026-12-17" }, fonts))
+    ).join("\n");
     expect(none).toContain("No tables yet");
     expect(none).not.toContain("Without a table (");
     expect(none).not.toContain("Guests A to Z");
 
     const unseated = plan().guests.map((g) => ({ ...g, table_id: null }));
-    const nobody = (await pageTexts(await buildSeatingPdf({ ...plan(), guests: unseated, eventLine: null }, fonts))).join("\n");
+    const nobody = (
+      await pageTexts(await buildSeatingPdf({ ...plan(), guests: unseated, eventLine: null }, fonts))
+    ).join("\n");
     expect(nobody).toContain("No one is seated yet.");
     expect(nobody).toContain("0 of 3");
 
@@ -191,7 +218,9 @@ describe("seating plan PDF", () => {
 
   it("spreads a big plan over numbered pages with every guest once per section", async () => {
     setCurrentLang("en");
-    const tables = Array.from({ length: 30 }, (_, index) => record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }));
+    const tables = Array.from({ length: 30 }, (_, index) =>
+      record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }),
+    );
     const guests = Array.from({ length: 300 }, (_, index) =>
       guest(index + 1, `Guest${String(index + 1).padStart(3, "0")} ${"Longname ".repeat(index % 4)}`, {
         table_id: (index % 30) + 1,
@@ -214,7 +243,15 @@ describe("seating plan PDF", () => {
     input.room = { saved: true, width: 20, length: 14, features: [] };
     const pages = await pageTexts(await buildSeatingPdf(input, fonts));
     // The first page: summary, menus, tables at a glance and who has no table yet.
-    for (const expected of ["Guests seated", "Vegetarian menus", "Tables at a glance", "Table 3 · Familia", "0/8 seats taken", "STILL TO SEAT", "Elena Fără Masă *"]) {
+    for (const expected of [
+      "Guests seated",
+      "Vegetarian menus",
+      "Tables at a glance",
+      "Table 3 · Familia",
+      "0/8 seats taken",
+      "STILL TO SEAT",
+      "Elena Fără Masă *",
+    ]) {
       expect(pages[0]).toContain(expected);
     }
     // Then the room plan, the table cards and the A–Z list, each starting a page.
@@ -230,7 +267,9 @@ describe("seating plan PDF", () => {
 
   it("moves a table card that does not fit whole to the next page", async () => {
     setCurrentLang("en");
-    const tables = Array.from({ length: 30 }, (_, index) => record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }));
+    const tables = Array.from({ length: 30 }, (_, index) =>
+      record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }),
+    );
     const guests = Array.from({ length: 300 }, (_, index) =>
       guest(index + 1, `Guest${String(index + 1).padStart(3, "0")}`, { table_id: (index % 30) + 1 }),
     );
@@ -251,7 +290,9 @@ describe("seating plan PDF", () => {
   it("splits a table too long for one column, repeating its title", async () => {
     setCurrentLang("en");
     const tables = [record({ id: 1, name: "Huge", table_type: "guests", capacity: 120 })];
-    const guests = Array.from({ length: 120 }, (_, index) => guest(index + 1, `Person${String(index + 1).padStart(3, "0")}`, { table_id: 1 }));
+    const guests = Array.from({ length: 120 }, (_, index) =>
+      guest(index + 1, `Person${String(index + 1).padStart(3, "0")}`, { table_id: 1 }),
+    );
     const pages = await pageTexts(await buildSeatingPdf({ tables, guests, generatedOn: "2026-12-17" }, fonts));
     const all = pages.join("\n");
     expect(all).toContain("Table 1 · Huge (continued)");

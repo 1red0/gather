@@ -14,10 +14,19 @@ export interface BudgetComparison {
 }
 
 /** Null without a budget. One in EUR counts at today's rate. */
-export function compareWithBudget({ amount, currency }: WeddingBudget, total: number, ronPerEur: number): BudgetComparison | null {
+export function compareWithBudget(
+  { amount, currency }: WeddingBudget,
+  total: number,
+  ronPerEur: number,
+): BudgetComparison | null {
   if (amount === null) return null;
   const limit = convert(amount, currency, "RON", ronPerEur);
   const left = limit - total;
   const fits = left >= -ROUNDING_RON;
-  return { limit, left: fits ? Math.max(0, left) : 0, over: fits ? 0 : -left, percent: Math.min(100, (total / limit) * 100) };
+  return {
+    limit,
+    left: fits ? Math.max(0, left) : 0,
+    over: fits ? 0 : -left,
+    percent: Math.min(100, (total / limit) * 100),
+  };
 }

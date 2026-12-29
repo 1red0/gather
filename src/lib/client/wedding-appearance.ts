@@ -2,7 +2,16 @@
 import type { Lettering, Look, Material, Palette } from "@/lib/domain/enums";
 
 import { api } from "./api";
-import { showLettering, showLook, showMaterial, showPalette, shownLettering, shownLook, shownMaterial, shownPalette } from "./theme";
+import {
+  showLettering,
+  showLook,
+  showMaterial,
+  showPalette,
+  shownLettering,
+  shownLook,
+  shownMaterial,
+  shownPalette,
+} from "./theme";
 
 /** One such setting: `name` is both its address and its field. */
 function weddingSetting<T extends string>(name: string, shown: () => T, show: (value: T) => void) {
@@ -27,7 +36,9 @@ function weddingSetting<T extends string>(name: string, shown: () => T, show: (v
     const mine = ++picks;
     const previous = shown();
     show(value);
-    const save = lastSave.then(() => api<{ change_id: number | null }>(path, { method: "PUT", body: { [name]: value } }));
+    const save = lastSave.then(() =>
+      api<{ change_id: number | null }>(path, { method: "PUT", body: { [name]: value } }),
+    );
     lastSave = save.catch(() => {});
     try {
       return (await save).change_id;
@@ -43,8 +54,16 @@ function weddingSetting<T extends string>(name: string, shown: () => T, show: (v
 export const { load: loadPalette, pick: pickPalette } = weddingSetting<Palette>("palette", shownPalette, showPalette);
 export const { load: loadLook, pick: pickLook } = weddingSetting<Look>("look", shownLook, showLook);
 
-export const { load: loadLettering, pick: pickLettering } = weddingSetting<Lettering>("lettering", shownLettering, showLettering);
-export const { load: loadMaterial, pick: pickMaterial } = weddingSetting<Material>("material", shownMaterial, showMaterial);
+export const { load: loadLettering, pick: pickLettering } = weddingSetting<Lettering>(
+  "lettering",
+  shownLettering,
+  showLettering,
+);
+export const { load: loadMaterial, pick: pickMaterial } = weddingSetting<Material>(
+  "material",
+  shownMaterial,
+  showMaterial,
+);
 
 /** All of them, for a page that has just opened. */
 export const loadAppearance = () => Promise.all([loadPalette(), loadLook(), loadLettering(), loadMaterial()]);

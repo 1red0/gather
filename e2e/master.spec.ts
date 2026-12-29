@@ -23,7 +23,11 @@ async function signInAsMaster(browser: Browser, testInfo: TestInfo) {
 test("master account: opens a wedding it isn't part of", async ({ browser }, testInfo) => {
   const { context, page } = await signInAsMaster(browser, testInfo);
   await page.goto("/weddings");
-  const couples = page.getByRole("region", { name: ro("All the others") }).getByRole("listitem").filter({ has: page.getByText(/: e2e$/) }).first();
+  const couples = page
+    .getByRole("region", { name: ro("All the others") })
+    .getByRole("listitem")
+    .filter({ has: page.getByText(/: e2e$/) })
+    .first();
   await expect(couples).toBeVisible();
   await expectNoHorizontalScroll(page);
   await couples.getByRole("button", { name: ro("Open"), exact: true }).click();
@@ -42,11 +46,17 @@ test("master account: makes an account, whose owner first chooses a password", a
   await page.goto("/accounts");
   await page.getByRole("button", { name: ro("New account") }).click();
   await page.getByRole("dialog").getByLabel(ro("Username")).fill(username);
-  await page.getByRole("dialog").getByRole("button", { name: ro("Create") }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Create") })
+    .click();
   const message = page.getByRole("textbox", { name: ro("Message to send") });
   await expect(message).toHaveValue(new RegExp(username));
   const password = /(\w{4}-){3}\w{4}/.exec(await message.inputValue())![0];
-  await page.getByRole("dialog").getByRole("button", { name: ro("Close dialog") }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Close dialog") })
+    .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("listitem", { name: username })).toContainText(ro("In no wedding"));
 
@@ -66,7 +76,9 @@ test("master account: makes an account, whose owner first chooses a password", a
   await context.close();
 });
 
-test("master account: gives an account an email and access to a wedding, then deletes it", async ({ browser }, testInfo) => {
+test("master account: gives an account an email and access to a wedding, then deletes it", async ({
+  browser,
+}, testInfo) => {
   const { context, page } = await signInAsMaster(browser, testInfo);
   const username = `e2e-acces-${testInfo.project.name}-${testInfo.retry}`;
   expect((await page.request.post("/api/v1/accounts", { data: { username } })).ok()).toBeTruthy();
@@ -74,7 +86,10 @@ test("master account: gives an account an email and access to a wedding, then de
   const row = page.getByRole("listitem", { name: username });
   await pickAction(row, username, ro("Add an email"));
   await page.getByRole("dialog").getByLabel(ro("Email")).fill(`${username}@example.com`);
-  await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Save"), exact: true })
+    .click();
   await expect(row).toContainText(`${username}@example.com`);
   await expectNoHorizontalScroll(page);
 
@@ -86,7 +101,10 @@ test("master account: gives an account an email and access to a wedding, then de
   await access.getByRole("button", { name: ro("Done") }).click();
 
   await pickAction(row, username, ro("Delete the account"));
-  await page.getByRole("dialog").getByRole("button", { name: ro("Delete the account") }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Delete the account") })
+    .click();
   await expect(row).toHaveCount(0);
   await context.close();
 });
@@ -95,7 +113,13 @@ test("master account: blocks an account and unblocks it", async ({ browser }, te
   const { context, page } = await signInAsMaster(browser, testInfo);
   const username = `e2e-blocat-${testInfo.project.name}-${testInfo.retry}`;
   const theirs = await otherBrowser(browser, testInfo);
-  expect((await theirs.request.post("/api/auth/sign-up", { data: { username, email: `${username}@example.com`, password: OWN_PASSWORD } })).ok()).toBeTruthy();
+  expect(
+    (
+      await theirs.request.post("/api/auth/sign-up", {
+        data: { username, email: `${username}@example.com`, password: OWN_PASSWORD },
+      })
+    ).ok(),
+  ).toBeTruthy();
   await page.goto("/accounts");
   const row = page.getByRole("listitem", { name: username });
   await page.getByRole("searchbox", { name: ro("Search accounts") }).fill(username);
@@ -103,7 +127,10 @@ test("master account: blocks an account and unblocks it", async ({ browser }, te
 
   // Blocked, they are out at once and can't sign in; unblocked, they can.
   await pickAction(row, username, ro("Block the account"));
-  await page.getByRole("dialog").getByRole("button", { name: ro("Block the account") }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Block the account") })
+    .click();
   await expect(row).toContainText(ro("Blocked"));
   await expectNoHorizontalScroll(page);
   const other = await theirs.newPage();
@@ -119,7 +146,9 @@ test("master account: blocks an account and unblocks it", async ({ browser }, te
   await context.close();
 });
 
-test("master account: changes a wedding's storage and the contact in the privacy notice", async ({ browser }, testInfo) => {
+test("master account: changes a wedding's storage and the contact in the privacy notice", async ({
+  browser,
+}, testInfo) => {
   const { context, page } = await signInAsMaster(browser, testInfo);
 
   // The storage of a wedding of this test's own.
@@ -132,7 +161,10 @@ test("master account: changes a wedding's storage and the contact in the privacy
   await expect(card).toContainText("128 MB");
   await pickAction(card, name, ro("Change the storage limit"));
   await page.getByRole("dialog").getByLabel(ro("Limit, in MB")).fill("64");
-  await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Save"), exact: true })
+    .click();
   await expect(card).toContainText("64 MB");
   await expectNoHorizontalScroll(page);
   await page.goto("/settings");
@@ -141,7 +173,9 @@ test("master account: changes a wedding's storage and the contact in the privacy
   // Who the privacy notice names; the other browser's test may save its own at the same time.
   const contact = page.getByRole("region", { name: ro("Contact in the privacy notice") });
   await contact.getByLabel(ro("Who is responsible for the app")).fill("Ana Exemplu");
-  await contact.getByLabel(ro("Contact email")).fill(`contact-${testInfo.project.name.toLowerCase().replace(/\W/g, "")}@example.com`);
+  await contact
+    .getByLabel(ro("Contact email"))
+    .fill(`contact-${testInfo.project.name.toLowerCase().replace(/\W/g, "")}@example.com`);
   await contact.getByRole("button", { name: ro("Save contact") }).click();
   await expect(page.getByRole("status")).toContainText(ro("Contact saved."));
   await expectNoHorizontalScroll(page);
@@ -157,7 +191,9 @@ test("master account: changes a wedding's storage and the contact in the privacy
 test("master account: changes how many weddings an account can own", async ({ browser }, testInfo) => {
   const username = `e2e-limita-${testInfo.project.name}-${testInfo.retry}`;
   const theirs = await otherBrowser(browser, testInfo);
-  const made = await theirs.request.post("/api/auth/sign-up", { data: { username, email: `${username}@example.com`, password: OWN_PASSWORD } });
+  const made = await theirs.request.post("/api/auth/sign-up", {
+    data: { username, email: `${username}@example.com`, password: OWN_PASSWORD },
+  });
   expect(made.ok(), await made.text()).toBeTruthy();
   const { id } = (await made.json()) as { id: number };
 
@@ -167,13 +203,18 @@ test("master account: changes how many weddings an account can own", async ({ br
   await expect(row).toContainText("0 din 3");
   await pickAction(row, username, ro("Change the limit of weddings"));
   await page.getByRole("dialog").getByLabel(ro("Weddings of their own, at most")).fill("1");
-  await page.getByRole("dialog").getByRole("button", { name: ro("Save"), exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Save"), exact: true })
+    .click();
   await expect(row).toContainText("0 din 1");
 
   // At their limit, "New wedding" says so instead of asking for a name.
   const other = await theirs.newPage();
   const own = uniqueName(testInfo, "Limita");
-  const owned = (await (await other.request.post("/api/v1/weddings", { data: { name: own } })).json()) as { id: number };
+  const owned = (await (await other.request.post("/api/v1/weddings", { data: { name: own } })).json()) as {
+    id: number;
+  };
   await other.goto("/weddings");
   await expect(other.getByRole("listitem", { name: own })).toBeVisible();
   await expect(async () => {

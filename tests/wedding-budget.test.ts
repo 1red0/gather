@@ -38,7 +38,13 @@ describe("the wedding budget on the server", () => {
   it("refuses an amount that isn't more than 0, and a currency it doesn't know", async () => {
     const api = await routes();
     await signIn();
-    for (const body of [{ amount: 0, currency: "RON" }, { amount: -5, currency: "RON" }, { amount: 5, currency: "USD" }, { amount: 5 }, { currency: "RON" }]) {
+    for (const body of [
+      { amount: 0, currency: "RON" },
+      { amount: -5, currency: "RON" },
+      { amount: 5, currency: "USD" },
+      { amount: 5 },
+      { currency: "RON" },
+    ]) {
       expect((await call(api.budget, "PUT", { body })).status, JSON.stringify(body)).toBe(422);
     }
   });
@@ -47,7 +53,9 @@ describe("the wedding budget on the server", () => {
     const api = await routes();
     await signIn();
     await call(api.budget, "PUT", { body: { amount: 80_000, currency: "RON" } });
-    expect((await call(api.event, "PUT", { body: { event_date: "2027-09-12", event_time: null, venue_id: null } })).status).toBe(200);
+    expect(
+      (await call(api.event, "PUT", { body: { event_date: "2027-09-12", event_time: null, venue_id: null } })).status,
+    ).toBe(200);
     expect((await call(api.budget, "GET")).body.amount).toBe(80_000);
   });
 
@@ -55,7 +63,8 @@ describe("the wedding budget on the server", () => {
     const api = await routes();
     await signIn();
     await call(api.budget, "PUT", { body: { amount: 1234.5, currency: "EUR" } });
-    const last = async () => translateSummary((await call(api.history, "GET", { query: "offset=0&limit=1" })).body[0].summary);
+    const last = async () =>
+      translateSummary((await call(api.history, "GET", { query: "offset=0&limit=1" })).body[0].summary);
     expect(await last()).toMatch(/^Bugetul nunții a fost setat la 1\.234,50\s(EUR|€)$/);
     await call(api.budget, "PUT", { body: { amount: null, currency: "EUR" } });
     expect(await last()).toBe("Bugetul nunții a fost șters");

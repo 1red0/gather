@@ -11,7 +11,17 @@ const isTyping = (target: EventTarget | null) =>
  * The search field of a list: a × to clear it, Escape clears it too, and on
  * a computer "/" jumps to it from anywhere on the page.
  */
-export function SearchBox({ label, placeholder, value, onChange }: { label: string; placeholder: string; value: string; onChange: (value: string) => void }) {
+export function SearchBox({
+  label,
+  placeholder,
+  value,
+  onChange,
+}: {
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -58,7 +68,9 @@ export function SearchBox({ label, placeholder, value, onChange }: { label: stri
           ×
         </button>
       ) : (
-        <kbd className="search-shortcut" aria-hidden="true" title={t("Press / to search")}>/</kbd>
+        <kbd className="search-shortcut" aria-hidden="true" title={t("Press / to search")}>
+          /
+        </kbd>
       )}
     </div>
   );

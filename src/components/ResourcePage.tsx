@@ -3,17 +3,47 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
-import { drinksDifference, drinksPrice, pageData, paymentLinesFor, type PaymentLine, type VenueParty } from "@/lib/client/expenses";
+import {
+  drinksDifference,
+  drinksPrice,
+  pageData,
+  paymentLinesFor,
+  type PaymentLine,
+  type VenueParty,
+} from "@/lib/client/expenses";
 import { CLIPBOARD_WAIT_MS, copyNow, settleWithin, startClipboardWrite } from "@/lib/client/clipboard";
-import { activeFilterCount, applyFilters, LIST_FILTERS, rsvpLinkState, type FilterState, type ListFilter } from "@/lib/client/filters";
+import {
+  activeFilterCount,
+  applyFilters,
+  LIST_FILTERS,
+  rsvpLinkState,
+  type FilterState,
+  type ListFilter,
+} from "@/lib/client/filters";
 import { daysUntil, dueLabel, formatDate, formatDateTime, humanize } from "@/lib/client/format";
 import { describeChildMenus, tableNumber } from "@/lib/client/seating";
-import { choiceLabel, choices, findPartner, isSpecialGuest, paidTableOf, partnerLabel, resource, weddingPartyFirst, type ResourceKey } from "@/lib/client/resources";
+import {
+  choiceLabel,
+  choices,
+  findPartner,
+  isSpecialGuest,
+  paidTableOf,
+  partnerLabel,
+  resource,
+  weddingPartyFirst,
+  type ResourceKey,
+} from "@/lib/client/resources";
 import { recordMatches } from "@/lib/client/list-search";
 import { sortItems } from "@/lib/client/sort";
 import { pageOf } from "@/lib/client/pages";
 import { recordInRon, usesEur } from "@/lib/client/item-money";
-import { compareVenues, markOptions, pickedVenues, type EventVenues, type VenueOption } from "@/lib/client/venue-choice";
+import {
+  compareVenues,
+  markOptions,
+  pickedVenues,
+  type EventVenues,
+  type VenueOption,
+} from "@/lib/client/venue-choice";
 import { findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn, tServer } from "@/lib/i18n";
@@ -37,9 +67,28 @@ import { useAttachments } from "./useAttachments";
 import { Loading } from "./Loading";
 import { PageTitle } from "./PageTitle";
 
-const BADGE_FIELDS = new Set(["guest_type", "table_type", "decoration_type", "attire_type", "type", "category", "attire_category"]);
+const BADGE_FIELDS = new Set([
+  "guest_type",
+  "table_type",
+  "decoration_type",
+  "attire_type",
+  "type",
+  "category",
+  "attire_category",
+]);
 /** Fields holding fixed values (e.g. "guest_side": "bride"), shown as words; free text is shown as typed. */
-const ENUM_FIELDS = { guest_side: "guest_side", menu_type: "menu_type", rsvp_status: "rsvp_status", drinks_price_mode: "drinks_price_mode", guest_type: "guest_type", table_type: "table_type", decoration_type: "decoration_type", attire_type: "attire_type", category: "other_expense_category", attire_category: "attire_category" } as const;
+const ENUM_FIELDS = {
+  guest_side: "guest_side",
+  menu_type: "menu_type",
+  rsvp_status: "rsvp_status",
+  drinks_price_mode: "drinks_price_mode",
+  guest_type: "guest_type",
+  table_type: "table_type",
+  decoration_type: "decoration_type",
+  attire_type: "attire_type",
+  category: "other_expense_category",
+  attire_category: "attire_category",
+} as const;
 
 /** Label of a fixed value; the generic "type" column belongs to entertainment or photo + video. */
 function enumLabel(field: string, value: unknown): string | null {
@@ -61,8 +110,18 @@ function TeamMenusCell({ record }: { record: ApiRecord }) {
   if (standard + vegetarian === 0) return <Muted>{t("None")}</Muted>;
   return (
     <span className="team-menus">
-      {standard > 0 && <span className="menu-with-icon"><MenuIcon kind="standard" />{t("{n} standard", { n: standard })}</span>}
-      {vegetarian > 0 && <span className="menu-with-icon"><MenuIcon kind="vegetarian" />{t("{n} vegetarian", { n: vegetarian })}</span>}
+      {standard > 0 && (
+        <span className="menu-with-icon">
+          <MenuIcon kind="standard" />
+          {t("{n} standard", { n: standard })}
+        </span>
+      )}
+      {vegetarian > 0 && (
+        <span className="menu-with-icon">
+          <MenuIcon kind="vegetarian" />
+          {t("{n} vegetarian", { n: vegetarian })}
+        </span>
+      )}
     </span>
   );
 }
@@ -84,7 +143,9 @@ function CeremoniesCell({ guest }: { guest: ApiRecord }) {
   if (!guest.attends_church && !guest.attends_city_hall) return <Muted>{t("Restaurant only")}</Muted>;
   return (
     <span className="ceremony-badges">
-      {guest.attends_city_hall && <CeremonyBadge kind="city_hall" label={t("City Hall")} answer={guest.city_hall_answer} />}
+      {guest.attends_city_hall && (
+        <CeremonyBadge kind="city_hall" label={t("City Hall")} answer={guest.city_hall_answer} />
+      )}
       {guest.attends_church && <CeremonyBadge kind="church" label={t("Church")} answer={guest.church_answer} />}
     </span>
   );
@@ -94,13 +155,16 @@ function CeremoniesCell({ guest }: { guest: ApiRecord }) {
 function GuestExtras({ guest }: { guest: ApiRecord }) {
   const children = Number(guest.children_count ?? 0);
   const tags: Array<[string, string]> = [];
-  if (children > 0) tags.push(["tag-children", `${tn(children, "+{n} child", "+{n} children")} · ${describeChildMenus(guest)}`]);
+  if (children > 0)
+    tags.push(["tag-children", `${tn(children, "+{n} child", "+{n} children")} · ${describeChildMenus(guest)}`]);
   if (guest.added_by_rsvp) tags.push(["", t("Named on the RSVP link")]);
   if (!tags.length) return null;
   return (
     <span className="guest-extras">
       {tags.map(([className, label]) => (
-        <span key={label} className={`tag ${className}`.trim()}>{label}</span>
+        <span key={label} className={`tag ${className}`.trim()}>
+          {label}
+        </span>
       ))}
     </span>
   );
@@ -152,7 +216,9 @@ function PaymentCell({ line, option }: { line?: PaymentLine; option?: VenueOptio
     return (
       <span className="pay-cell">
         <span className="pay-badge">{t("Not picked")}</span>
-        {option.cost !== null && <small className="pay-left">{t("Would cost {amount}", { amount: formatMoney(option.cost) })}</small>}
+        {option.cost !== null && (
+          <small className="pay-left">{t("Would cost {amount}", { amount: formatMoney(option.cost) })}</small>
+        )}
         {line && <small className="pay-left">{t("{amount} paid", { amount: formatMoney(line.paid) })}</small>}
       </span>
     );
@@ -160,11 +226,17 @@ function PaymentCell({ line, option }: { line?: PaymentLine; option?: VenueOptio
   if (!line) return <Muted />;
   if (line.status === "paid") return <span className="pay-badge is-paid">{t("Paid")}</span>;
   const partial = line.status === "partial";
-  const due = line.due_date ? <small className={daysUntil(line.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small> : null;
+  const due = line.due_date ? (
+    <small className={daysUntil(line.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small>
+  ) : null;
   return (
     <span className="pay-cell">
-      <span className={`pay-badge${partial ? " is-partial" : ""}`}>{partial ? t("{amount} paid", { amount: formatMoney(line.paid) }) : t("Not paid")}</span>
-      {line.remaining != null && line.remaining > 0 && <small className="pay-left">{t("Left to pay: {amount}", { amount: formatMoney(line.remaining) })}</small>}
+      <span className={`pay-badge${partial ? " is-partial" : ""}`}>
+        {partial ? t("{amount} paid", { amount: formatMoney(line.paid) }) : t("Not paid")}
+      </span>
+      {line.remaining != null && line.remaining > 0 && (
+        <small className="pay-left">{t("Left to pay: {amount}", { amount: formatMoney(line.remaining) })}</small>
+      )}
       {due}
     </span>
   );
@@ -194,18 +266,44 @@ function Cell({ record, field }: { record: ApiRecord; field: string }) {
   if (field === "guest_side" && value === "none") return <span className="type-badge type-none">{t("No side")}</span>;
   if (BADGE_FIELDS.has(field)) {
     const label = enumLabel(field, value) ?? humanize(value);
-    const icons: Record<string, Record<string, string>> = { category: OTHER_EXPENSE_ICON, attire_category: ATTIRE_ICON, decoration_type: DECOR_ICON, guest_type: GUEST_ICON, type: SERVICE_ICON };
+    const icons: Record<string, Record<string, string>> = {
+      category: OTHER_EXPENSE_ICON,
+      attire_category: ATTIRE_ICON,
+      decoration_type: DECOR_ICON,
+      guest_type: GUEST_ICON,
+      type: SERVICE_ICON,
+    };
     const icon = icons[field]?.[String(value)];
-    return <span className={`type-badge type-${value}`}>{icon && <BadgeIcon name={icon} />}{label}</span>;
+    return (
+      <span className={`type-badge type-${value}`}>
+        {icon && <BadgeIcon name={icon} />}
+        {label}
+      </span>
+    );
   }
   if (field === "menu_type" && (value === "standard" || value === "vegetarian")) {
-    return <span className="menu-with-icon"><MenuIcon kind={value} />{enumLabel(field, value)}</span>;
+    return (
+      <span className="menu-with-icon">
+        <MenuIcon kind={value} />
+        {enumLabel(field, value)}
+      </span>
+    );
   }
   if (field in ENUM_FIELDS) return <>{enumLabel(field, value)}</>;
   return <>{String(value)}</>;
 }
 
-function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord; field: string; confirmedGuests: number; badge?: ReactNode }) {
+function VenueCell({
+  venue,
+  field,
+  confirmedGuests,
+  badge,
+}: {
+  venue: ApiRecord;
+  field: string;
+  confirmedGuests: number;
+  badge?: ReactNode;
+}) {
   const { formatMoney } = usePlanner();
   const money = (value: unknown) => (value == null ? <em>{t("Not set")}</em> : formatMoney(Number(value)));
   // Church and City Hall: their fees, never menus or drinks.
@@ -214,7 +312,10 @@ function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord;
     return fees.length ? (
       <div className="venue-detail-list">
         {fees.map((fee, index) => (
-          <span key={index}><small>{fee.name}</small>{formatMoney(Number(fee.amount))}</span>
+          <span key={index}>
+            <small>{fee.name}</small>
+            {formatMoney(Number(fee.amount))}
+          </span>
         ))}
       </div>
     ) : (
@@ -228,9 +329,13 @@ function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord;
           <PlaceIcon kind={venue.venue_type ?? "restaurant"} />
           <div>
             <strong>{venue.name}</strong>
-            <span className={`type-badge venue-type-badge type-${venue.venue_type ?? "restaurant"}`}>{choiceLabel("venue_type", venue.venue_type ?? "restaurant")}</span>
+            <span className={`type-badge venue-type-badge type-${venue.venue_type ?? "restaurant"}`}>
+              {choiceLabel("venue_type", venue.venue_type ?? "restaurant")}
+            </span>
             <span>{venue.address || t("Address not set")}</span>
-            <WebLink className="venue-map-link" url={venue.map_url}>{t("Open in maps")}</WebLink>
+            <WebLink className="venue-map-link" url={venue.map_url}>
+              {t("Open in maps")}
+            </WebLink>
             {badge}
           </div>
         </div>
@@ -242,19 +347,49 @@ function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord;
       const estimate = drinks.estimated;
       return (
         <div className="venue-detail-list">
-          <span><small>{t("Standard")}</small>{money(venue.price_menu_standard)}</span>
+          <span>
+            <small>{t("Standard")}</small>
+            {money(venue.price_menu_standard)}
+          </span>
           <span>
             <small>{t("Vegetarian")}</small>
-            {venue.price_menu_vegetarian == null && venue.price_menu_standard != null ? <em>{t("Same as standard")}</em> : money(venue.price_menu_vegetarian)}
+            {venue.price_menu_vegetarian == null && venue.price_menu_standard != null ? (
+              <em>{t("Same as standard")}</em>
+            ) : (
+              money(venue.price_menu_vegetarian)
+            )}
           </span>
-          {venue.price_menu_child != null && <span><small>{t("Children")}</small>{money(venue.price_menu_child)}</span>}
-          {venue.price_menu_child_vegetarian != null && <span><small>{t("Children · vegetarian")}</small>{money(venue.price_menu_child_vegetarian)}</span>}
-          {venue.price_menu_vendor != null && <span><small>{t("Vendor teams")}</small>{money(venue.price_menu_vendor)}</span>}
-          <span><small>{t("Drinks")}</small>{money(venue.price_drinks)}</span>
+          {venue.price_menu_child != null && (
+            <span>
+              <small>{t("Children")}</small>
+              {money(venue.price_menu_child)}
+            </span>
+          )}
+          {venue.price_menu_child_vegetarian != null && (
+            <span>
+              <small>{t("Children · vegetarian")}</small>
+              {money(venue.price_menu_child_vegetarian)}
+            </span>
+          )}
+          {venue.price_menu_vendor != null && (
+            <span>
+              <small>{t("Vendor teams")}</small>
+              {money(venue.price_menu_vendor)}
+            </span>
+          )}
+          <span>
+            <small>{t("Drinks")}</small>
+            {money(venue.price_drinks)}
+          </span>
           <span className={`venue-mode-badge${estimate ? " is-estimate" : ""}`}>
             {estimate ? t("Estimated average") : t("Fixed open bar")} · {t("per person")}
           </span>
-          {drinks.final != null && <span><small>{t("Drinks, final price")}</small>{formatMoney(drinks.final)}</span>}
+          {drinks.final != null && (
+            <span>
+              <small>{t("Drinks, final price")}</small>
+              {formatMoney(drinks.final)}
+            </span>
+          )}
           {drinks.realPerPerson != null && (
             <span>
               <small>{t("Drinks, real price per person")}</small>
@@ -266,9 +401,22 @@ function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord;
       );
     }
     case "contact_summary": {
-      const contacts = ([["mail", venue.contact_email], ["phone", venue.contact_phone], ["web", venue.contact_website]] as const).filter(([, contact]) => contact);
+      const contacts = (
+        [
+          ["mail", venue.contact_email],
+          ["phone", venue.contact_phone],
+          ["web", venue.contact_website],
+        ] as const
+      ).filter(([, contact]) => contact);
       return contacts.length ? (
-        <div className="venue-contact-list">{contacts.map(([icon, contact]) => <span key={icon}><NavIcon name={icon} />{contact}</span>)}</div>
+        <div className="venue-contact-list">
+          {contacts.map(([icon, contact]) => (
+            <span key={icon}>
+              <NavIcon name={icon} />
+              {contact}
+            </span>
+          ))}
+        </div>
       ) : (
         <Muted>{t("No contact details")}</Muted>
       );
@@ -278,13 +426,30 @@ function VenueCell({ venue, field, confirmedGuests, badge }: { venue: ApiRecord;
   }
 }
 
-function RsvpSelector({ guest, disabled, readOnly, onChange }: { guest: ApiRecord; disabled: boolean; readOnly: boolean; onChange: (status: string) => void }) {
+function RsvpSelector({
+  guest,
+  disabled,
+  readOnly,
+  onChange,
+}: {
+  guest: ApiRecord;
+  disabled: boolean;
+  readOnly: boolean;
+  onChange: (status: string) => void;
+}) {
   if (readOnly && !isSpecialGuest(guest.guest_type)) {
-    return <span className={`rsvp-select rsvp-${guest.rsvp_status} is-static`}>{choiceLabel("rsvp_status", guest.rsvp_status)}</span>;
+    return (
+      <span className={`rsvp-select rsvp-${guest.rsvp_status} is-static`}>
+        {choiceLabel("rsvp_status", guest.rsvp_status)}
+      </span>
+    );
   }
   if (isSpecialGuest(guest.guest_type)) {
     return (
-      <span className="status-pill" aria-label={t("{role}: RSVP is always yes", { role: choiceLabel("guest_type", guest.guest_type) })}>
+      <span
+        className="status-pill"
+        aria-label={t("{role}: RSVP is always yes", { role: choiceLabel("guest_type", guest.guest_type) })}
+      >
         {t("Yes")}
       </span>
     );
@@ -300,7 +465,9 @@ function RsvpSelector({ guest, disabled, readOnly, onChange }: { guest: ApiRecor
         aria-label={t("RSVP for {name}", { name: guest.name })}
       >
         {choices("rsvp_status").map(([value, label]) => (
-          <option key={value} value={value}>{label}</option>
+          <option key={value} value={value}>
+            {label}
+          </option>
         ))}
       </select>
     </label>
@@ -351,7 +518,10 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [records, setRecords] = useState<ApiRecord[]>([]);
   /** What a restaurant's bill depends on, loaded for the venues page only. */
   const [party, setParty] = useState<VenueParty>();
-  const confirmedGuests = useMemo(() => (party?.guests ?? []).filter((guest) => guest.rsvp_status === "yes").length, [party]);
+  const confirmedGuests = useMemo(
+    () => (party?.guests ?? []).filter((guest) => guest.rsvp_status === "yes").length,
+    [party],
+  );
   const [fetching, setLoading] = useState(true);
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
   const loading = fetching || (hasPayments && !exchangeRate && usesEur(records));
@@ -379,7 +549,12 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       listAll(config.endpoint),
       resourceKey === "guests" ? listAll("/api/v1/tables") : Promise.resolve([]),
       resourceKey === "venues"
-        ? Promise.all([listAll("/api/v1/guests"), listAll("/api/v1/entertainments"), listAll("/api/v1/photo-videos"), api<EventVenues>("/api/v1/event")])
+        ? Promise.all([
+            listAll("/api/v1/guests"),
+            listAll("/api/v1/entertainments"),
+            listAll("/api/v1/photo-videos"),
+            api<EventVenues>("/api/v1/event"),
+          ])
         : Promise.resolve(null),
     ])
       .then(([loaded, tables, bill]) => {
@@ -398,7 +573,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         const tableNumbers = new Map(tables.map((table) => [table.id, tableNumber(table)]));
         setRecords(
           resourceKey === "guests"
-            ? loaded.map((guest) => ({ ...guest, partner_label: partnerLabel(guest, loaded), table_number: tableNumbers.get(guest.table_id) ?? guest.table_id }))
+            ? loaded.map((guest) => ({
+                ...guest,
+                partner_label: partnerLabel(guest, loaded),
+                table_number: tableNumbers.get(guest.table_id) ?? guest.table_id,
+              }))
             : bill
               ? markOptions(loaded, pickedVenues(bill[3]))
               : loaded,
@@ -424,7 +603,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
 
   const payments = hasPayments ? paymentLinesFor(resourceKey, listed, party) : null;
   const venueOptions = new Map(
-    (resourceKey === "venues" ? compareVenues(pageData("venues", listed, party)) : []).flatMap(({ options }) => options.map((option) => [option.venue.id, option] as const)),
+    (resourceKey === "venues" ? compareVenues(pageData("venues", listed, party)) : []).flatMap(({ options }) =>
+      options.map((option) => [option.venue.id, option] as const),
+    ),
   );
 
   // Built on each render so the labels follow the chosen language.
@@ -449,7 +630,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [showAll, setShowAll] = useState(false);
   const [chosenPage, setChosenPage] = useState({ view, page: 1 });
   const list = useRef<HTMLDivElement>(null);
-  const shown = pageOf(filtered, chosenPage.view === view ? chosenPage.page : 1, resourceKey === "guests" && !showAll ? GUESTS_PER_PAGE : Math.max(1, filtered.length));
+  const shown = pageOf(
+    filtered,
+    chosenPage.view === view ? chosenPage.page : 1,
+    resourceKey === "guests" && !showAll ? GUESTS_PER_PAGE : Math.max(1, filtered.length),
+  );
   function goToPage(page: number) {
     setChosenPage({ view, page });
     list.current?.scrollIntoView({ block: "start" });
@@ -496,7 +681,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   async function copyRsvpLink(guest: ApiRecord) {
     if (copyingLink !== null) return;
     const rsvpUrl = (token: unknown) => `${window.location.origin}/rsvp/${token}`;
-    const sayCopied = () => showToast(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
+    const sayCopied = () =>
+      showToast(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
 
     // A link made before came with the list: copy it during the tap itself,
     // the only moment an iPhone surely allows it.
@@ -508,7 +694,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       // Handing the clipboard a promise of the link starts the copy now, inside
       // the tap, and fills it in once the link arrives. Some browsers refuse
       // that or leave it pending for good, so it is never awaited without a limit.
-      const link = api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" }).then(({ token }) => rsvpUrl(token));
+      const link = api<{ token: string }>(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "POST" }).then(
+        ({ token }) => rsvpUrl(token),
+      );
       const written = startClipboardWrite(link);
       const url = await link;
       // The guest now has a link: show it in the list straight away.
@@ -524,7 +712,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   }
 
   /** Everyone a guest's deletion takes along: whoever is linked to them, in either direction. */
-  const linkedTo = (guest: ApiRecord) => records.find((other) => other.id === guest.partner_id || other.partner_id === guest.id);
+  const linkedTo = (guest: ApiRecord) =>
+    records.find((other) => other.id === guest.partner_id || other.partner_id === guest.id);
 
   /** Unlike the rest, a deleted guest is erased from the history too, so this asks first and offers no Undo. */
   async function eraseGuest(guest: ApiRecord) {
@@ -542,7 +731,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       reload();
       reloadFiles();
       const entryId = await findDeleteEntry(id).catch(() => null);
-      showToast(config.phrases.deleted, false, entryId === null ? undefined : { label: t("Undo"), onClick: () => undoDelete(entryId) });
+      showToast(
+        config.phrases.deleted,
+        false,
+        entryId === null ? undefined : { label: t("Undo"), onClick: () => undoDelete(entryId) },
+      );
     } catch (error) {
       showToast(tServer((error as Error).message) || t("Could not delete this item."), true);
     }
@@ -574,12 +767,20 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         <div className={`heading-actions${isGuests ? " guest-actions" : ""}`}>
           {isGuests && (
             <>
-              <DownloadCsvLink href={`/api/v1/export/guests?currency=${currency}`} hasData={loading ? null : records.length > 0} />
+              <DownloadCsvLink
+                href={`/api/v1/export/guests?currency=${currency}`}
+                hasData={loading ? null : records.length > 0}
+              />
               <ExportGuestListPdfButton guests={loading ? null : records} />
             </>
           )}
           {canEdit && (
-            <button className="button button-primary" id="add-button" type="button" onClick={() => setEditing({ record: null })}>
+            <button
+              className="button button-primary"
+              id="add-button"
+              type="button"
+              onClick={() => setEditing({ record: null })}
+            >
               <span aria-hidden="true">+</span> {config.phrases.add}
             </button>
           )}
@@ -587,14 +788,21 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
       </div>
 
       <div className="toolbar">
-        <SearchBox label={t("Search this list")} placeholder={t("Search this list...")} value={search} onChange={setSearch} />
+        <SearchBox
+          label={t("Search this list")}
+          placeholder={t("Search this list...")}
+          value={search}
+          onChange={setSearch}
+        />
         {config.filterOptions && (
           <label className="filter-control">
             <span className="visually-hidden">{t("Filter list")}</span>
             <select value={category} onChange={(event) => setCategory(event.target.value)}>
               <option value="">{config.phrases.allFilter}</option>
               {config.filterOptions.map(([value, label]) => (
-                <option key={value} value={value}>{label}</option>
+                <option key={value} value={value}>
+                  {label}
+                </option>
               ))}
             </select>
           </label>
@@ -634,10 +842,14 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                 <select value={value} onChange={(event) => setFilter(filter.key, event.target.value)}>
                   <option value="">{filter.allLabel}</option>
                   {options.map(([optionValue, label]) => (
-                    <option key={optionValue} value={optionValue}>{label}</option>
+                    <option key={optionValue} value={optionValue}>
+                      {label}
+                    </option>
                   ))}
                   {/* Keep a chosen value visible even if no record has it any more (e.g. a table emptied). */}
-                  {value && !options.some(([optionValue]) => optionValue === value) && <option value={value}>{value}</option>}
+                  {value && !options.some(([optionValue]) => optionValue === value) && (
+                    <option value={value}>{value}</option>
+                  )}
                 </select>
               </label>
             );
@@ -659,7 +871,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                     aria-label={t("Remove filter {filter}", { filter: `${filter.label}: ${label}` })}
                     onClick={() => setFilter(filter.key, "")}
                   >
-                    <span>{filter.label}: <strong>{label}</strong></span>
+                    <span>
+                      {filter.label}: <strong>{label}</strong>
+                    </span>
                     <span aria-hidden="true">×</span>
                   </button>
                 </li>
@@ -689,7 +903,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                         key={field}
                         data-label={label}
                         className={`cell-${field}${isVenues ? " venue-cell" : ""}${
-                          !ALWAYS_SHOWN.has(field) && (record[field] == null || record[field] === "") && !isVenues ? " is-empty" : ""
+                          !ALWAYS_SHOWN.has(field) && (record[field] == null || record[field] === "") && !isVenues
+                            ? " is-empty"
+                            : ""
                         }`}
                       >
                         {field === "done" ? (
@@ -701,14 +917,24 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                               onChange={() => toggleTask(record)}
                             />
                             <span className="visually-hidden">
-                              {record.done ? t("Mark \"{title}\" as not done", { title: record.title }) : t("Mark \"{title}\" as done", { title: record.title })}
+                              {record.done
+                                ? t('Mark "{title}" as not done', { title: record.title })
+                                : t('Mark "{title}" as done', { title: record.title })}
                             </span>
                           </label>
                         ) : field === "rsvp_status" ? (
-                          <RsvpSelector guest={record} disabled={savingRsvp === record.id} readOnly={!canEdit} onChange={(status) => updateRsvp(record, status)} />
+                          <RsvpSelector
+                            guest={record}
+                            disabled={savingRsvp === record.id}
+                            readOnly={!canEdit}
+                            onChange={(status) => updateRsvp(record, status)}
+                          />
                         ) : isGuests && field === "name" ? (
                           <>
-                            <span className="guest-name"><NavIcon name="person" />{record.name}</span>
+                            <span className="guest-name">
+                              <NavIcon name="person" />
+                              {record.name}
+                            </span>
                             {record.partner_label && <span className="guest-partner">{record.partner_label}</span>}
                             <GuestExtras guest={record} />
                             <GuestMessage message={record.rsvp_message} />
@@ -716,69 +942,101 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
                         ) : field === "payment_status" ? (
                           <PaymentCell line={payments?.get(record.id)} option={venueOptions.get(record.id)} />
                         ) : isVenues ? (
-                          <VenueCell venue={record} field={field} confirmedGuests={confirmedGuests} badge={column === 0 && table && <FilesBadge files={files} table={table} id={record.id} />} />
+                          <VenueCell
+                            venue={record}
+                            field={field}
+                            confirmedGuests={confirmedGuests}
+                            badge={column === 0 && table && <FilesBadge files={files} table={table} id={record.id} />}
+                          />
                         ) : (
                           <Cell record={record} field={field} />
                         )}
-                        {column === 0 && table && !isVenues && <FilesBadge files={files} table={table} id={record.id} />}
-                        {column === 0 && <WebLink className="record-link" url={record.link}>{t("Open link")}</WebLink>}
+                        {column === 0 && table && !isVenues && (
+                          <FilesBadge files={files} table={table} id={record.id} />
+                        )}
+                        {column === 0 && (
+                          <WebLink className="record-link" url={record.link}>
+                            {t("Open link")}
+                          </WebLink>
+                        )}
                         {column === 0 && resourceKey !== "tasks" && <NoteLine notes={record.notes} />}
                       </td>
                     ))}
                     <td className="cell-actions">
                       <div className="row-actions">
                         {/* The couple and godparents always attend: no RSVP link for them. */}
-                        {canEdit && isGuests && !isSpecialGuest(String(record.guest_type)) && (() => {
-                          // Coloured by state: grey (no link yet), amber (link created, no reply), green (replied).
-                          const linkState = rsvpLinkState(record, records);
-                          const stateText = {
-                            none: t("No link yet"),
-                            sent: t("Link created, no online reply"),
-                            replied: t("Replied online"),
-                          }[linkState];
-                          return (
-                            <button
-                              className={`action-button icon-action rsvp-link-action is-${linkState}`}
-                              type="button"
-                              aria-label={`${t("RSVP link")}: ${stateText}`}
-                              title={
-                                linkState === "replied"
-                                  ? t("Replied {when}. Click to copy their RSVP link.", { when: formatDateTime(Number(record.rsvp_responded_at)) })
-                                  : linkState === "sent"
-                                    ? t("Link created, no reply yet. Click to copy it again.")
-                                    : t("Copy a private link the guest can use to answer")
-                              }
-                              aria-busy={copyingLink === record.id}
-                              onClick={() => copyRsvpLink(record)}
-                            >
-                              <NavIcon name="link" />
-                              {linkState === "replied" && <span className="replied" aria-hidden="true">✓</span>}
-                              <span className="action-text">{t("RSVP link")}</span>
-                            </button>
-                          );
-                        })()}
+                        {canEdit &&
+                          isGuests &&
+                          !isSpecialGuest(String(record.guest_type)) &&
+                          (() => {
+                            // Coloured by state: grey (no link yet), amber (link created, no reply), green (replied).
+                            const linkState = rsvpLinkState(record, records);
+                            const stateText = {
+                              none: t("No link yet"),
+                              sent: t("Link created, no online reply"),
+                              replied: t("Replied online"),
+                            }[linkState];
+                            return (
+                              <button
+                                className={`action-button icon-action rsvp-link-action is-${linkState}`}
+                                type="button"
+                                aria-label={`${t("RSVP link")}: ${stateText}`}
+                                title={
+                                  linkState === "replied"
+                                    ? t("Replied {when}. Click to copy their RSVP link.", {
+                                        when: formatDateTime(Number(record.rsvp_responded_at)),
+                                      })
+                                    : linkState === "sent"
+                                      ? t("Link created, no reply yet. Click to copy it again.")
+                                      : t("Copy a private link the guest can use to answer")
+                                }
+                                aria-busy={copyingLink === record.id}
+                                onClick={() => copyRsvpLink(record)}
+                              >
+                                <NavIcon name="link" />
+                                {linkState === "replied" && (
+                                  <span className="replied" aria-hidden="true">
+                                    ✓
+                                  </span>
+                                )}
+                                <span className="action-text">{t("RSVP link")}</span>
+                              </button>
+                            );
+                          })()}
                         {canEdit ? (
-                          <button className="action-button icon-action" type="button" title={t("Edit")} aria-label={t("Edit")} onClick={() => setEditing({ record: records.find(({ id }) => id === record.id) ?? record })}>
+                          <button
+                            className="action-button icon-action"
+                            type="button"
+                            title={t("Edit")}
+                            aria-label={t("Edit")}
+                            onClick={() => setEditing({ record: records.find(({ id }) => id === record.id) ?? record })}
+                          >
                             <NavIcon name="edit" />
                             <span className="action-text">{t("Edit")}</span>
                           </button>
                         ) : (
-                          <button className="action-button icon-action" type="button" title={t("Details")} aria-label={t("Details")} onClick={() => setEditing({ record: records.find(({ id }) => id === record.id) ?? record })}>
+                          <button
+                            className="action-button icon-action"
+                            type="button"
+                            title={t("Details")}
+                            aria-label={t("Details")}
+                            onClick={() => setEditing({ record: records.find(({ id }) => id === record.id) ?? record })}
+                          >
                             <NavIcon name="eye" />
                             <span className="action-text">{t("Details")}</span>
                           </button>
                         )}
                         {canEdit && (
-                        <button
-                          className="action-button icon-action delete"
-                          type="button"
-                          title={t("Delete")}
-                          aria-label={t("Delete")}
-                          onClick={() => (isGuests ? setErasing(record) : deleteRecord(record.id))}
-                        >
-                          <NavIcon name="trash" />
-                          <span className="action-text">{t("Delete")}</span>
-                        </button>
+                          <button
+                            className="action-button icon-action delete"
+                            type="button"
+                            title={t("Delete")}
+                            aria-label={t("Delete")}
+                            onClick={() => (isGuests ? setErasing(record) : deleteRecord(record.id))}
+                          >
+                            <NavIcon name="trash" />
+                            <span className="action-text">{t("Delete")}</span>
+                          </button>
                         )}
                       </div>
                     </td>
@@ -790,13 +1048,21 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         )}
         {isEmpty && (
           <div className="empty-state">
-            {records.length === 0 ? <EmptyArt plain={<span className="empty-mark" aria-hidden="true">+</span>} /> : <span className="empty-mark" aria-hidden="true"><span className="search-icon" /></span>}
+            {records.length === 0 ? (
+              <EmptyArt
+                plain={
+                  <span className="empty-mark" aria-hidden="true">
+                    +
+                  </span>
+                }
+              />
+            ) : (
+              <span className="empty-mark" aria-hidden="true">
+                <span className="search-icon" />
+              </span>
+            )}
             <h2>{records.length === 0 ? config.phrases.empty : t("No matches found")}</h2>
-            <p>
-              {records.length === 0
-                ? config.phrases.emptyHint
-                : t("Try another search or clear the filters.")}
-            </p>
+            <p>{records.length === 0 ? config.phrases.emptyHint : t("Try another search or clear the filters.")}</p>
             {records.length > 0 && (search || activeFilters > 0) && (
               <button
                 className="button button-secondary"
@@ -813,9 +1079,21 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         )}
       </div>
       {!loading && resourceKey === "guests" && filtered.length > GUESTS_PER_PAGE && (
-        <ListPages list={shown} total={filtered.length} size={GUESTS_PER_PAGE} onPick={goToPage} onToggleAll={toggleShowAll} />
+        <ListPages
+          list={shown}
+          total={filtered.length}
+          size={GUESTS_PER_PAGE}
+          onPick={goToPage}
+          onToggleAll={toggleShowAll}
+        />
       )}
-      {canEdit && <p className="page-footnote">{isGuests ? t("Changes are saved right away. All but deleting a guest can be reverted from History.") : t("Changes are saved right away. Anything can be reverted from History.")}</p>}
+      {canEdit && (
+        <p className="page-footnote">
+          {isGuests
+            ? t("Changes are saved right away. All but deleting a guest can be reverted from History.")
+            : t("Changes are saved right away. Anything can be reverted from History.")}
+        </p>
+      )}
 
       {editing && (
         <RecordEditor
@@ -841,7 +1119,10 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           title={t("Delete {name}?", { name: String(erasing.name) })}
           text={
             linkedTo(erasing)
-              ? t("{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.", { name: String(linkedTo(erasing)?.name) })
+              ? t(
+                  "{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.",
+                  { name: String(linkedTo(erasing)?.name) },
+                )
               : t("Everything about them is erased, from the history too. This can't be undone.")
           }
           action={t("Delete permanently")}

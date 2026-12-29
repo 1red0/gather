@@ -61,9 +61,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         onMouseEnter={() => clearTimeout(timer.current)}
         onMouseLeave={() => toast.visible && schedule()}
       >
-        <span className="toast-icon" aria-hidden="true">{toast.isError ? "!" : "✓"}</span>
+        <span className="toast-icon" aria-hidden="true">
+          {toast.isError ? "!" : "✓"}
+        </span>
         {/* The key replays the entry animation when a new message replaces a shown one. */}
-        <span className="toast-message" key={toast.id}>{toast.message}</span>
+        <span className="toast-message" key={toast.id}>
+          {toast.message}
+        </span>
         {action && (
           <button
             className="toast-action"

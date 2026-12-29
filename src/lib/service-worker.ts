@@ -14,7 +14,8 @@ import { paletteColors, THEME_COLORS } from "@/lib/palette";
  */
 
 const TITLE = "No connection";
-const TEXT = "Gather needs the internet to show your wedding. What you saved is safe, and this page opens by itself when the connection is back.";
+const TEXT =
+  "Gather needs the internet to show your wedding. What you saved is safe, and this page opens by itself when the connection is back.";
 const RETRY = "Try again";
 
 /** In the wedding's colours, on the menu's ground, which has a light and a dark version. */
@@ -64,7 +65,8 @@ addEventListener("online", again);
 </html>`;
 
 /** Nothing on the page comes from anywhere else. */
-const OFFLINE_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'";
+const OFFLINE_CSP =
+  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'";
 
 export const SERVICE_WORKER = `// Shows a page of its own when there is no internet. Saves nothing: see src/lib/service-worker.ts.
 const OFFLINE_PAGE = ${JSON.stringify(OFFLINE_PAGE)};

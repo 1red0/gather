@@ -58,17 +58,40 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Edited the event details$/, () => t("Edited the event details")],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
   [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],
-  [/^Set the wedding budget to ([\d.]+) (RON|EUR)$/, (m) => t("Set the wedding budget to {amount}", { amount: formatIn(Number(m[1]), m[2] as Currency) })],
-  [/^Changed the wedding colours to (\w+)$/, (m) => t("Changed the wedding colours to {colour}", { colour: t(`${m[1][0].toUpperCase()}${m[1].slice(1)}`).toLowerCase() })],
-  [/^Changed the app's material to (\w+)$/, (m) => t("Changed the app's material to {material}", { material: t(MATERIAL_NAMES[m[1] as Material] ?? m[1]) })],
-  [/^Changed the (?:title|app's) lettering to ([\w-]+)$/, (m) => t("Changed the app's lettering to {lettering}", { lettering: t(LETTERING_NAMES[m[1] as Lettering] ?? m[1]) })],
-  [/^Changed the app's look to ([\w-]+)$/, (m) => t("Changed the app's look to {look}", { look: t(LOOK_NAMES[m[1] as Look] ?? m[1]) })],
+  [
+    /^Set the wedding budget to ([\d.]+) (RON|EUR)$/,
+    (m) => t("Set the wedding budget to {amount}", { amount: formatIn(Number(m[1]), m[2] as Currency) }),
+  ],
+  [
+    /^Changed the wedding colours to (\w+)$/,
+    (m) =>
+      t("Changed the wedding colours to {colour}", {
+        colour: t(`${m[1][0].toUpperCase()}${m[1].slice(1)}`).toLowerCase(),
+      }),
+  ],
+  [
+    /^Changed the app's material to (\w+)$/,
+    (m) => t("Changed the app's material to {material}", { material: t(MATERIAL_NAMES[m[1] as Material] ?? m[1]) }),
+  ],
+  [
+    /^Changed the (?:title|app's) lettering to ([\w-]+)$/,
+    (m) =>
+      t("Changed the app's lettering to {lettering}", { lettering: t(LETTERING_NAMES[m[1] as Lettering] ?? m[1]) }),
+  ],
+  [
+    /^Changed the app's look to ([\w-]+)$/,
+    (m) => t("Changed the app's look to {look}", { look: t(LOOK_NAMES[m[1] as Look] ?? m[1]) }),
+  ],
   [
     /^Invited (\d+) guests? to the (church|City Hall) ceremony$/,
     (m) =>
       m[2] === "church"
         ? tn(Number(m[1]), "Invited {n} guest to the church ceremony", "Invited {n} guests to the church ceremony")
-        : tn(Number(m[1]), "Invited {n} guest to the City Hall ceremony", "Invited {n} guests to the City Hall ceremony"),
+        : tn(
+            Number(m[1]),
+            "Invited {n} guest to the City Hall ceremony",
+            "Invited {n} guests to the City Hall ceremony",
+          ),
   ],
   [/^Added guest (.+) with plus-one (.+)$/, (m) => t("Added guest {a} with plus-one {b}", { a: m[1], b: m[2] })],
   [/^Added guest (.+)$/, (m) => t("Added guest {a}", { a: m[1] })],
@@ -100,14 +123,22 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
         .map((note) => `; ${rsvpNote(note)}`)
         .join(""),
   ],
-  [/^Set the room size to ([\d.]+) × ([\d.]+) m$/, (m) => t("Set the room size to {width} × {length} m", { width: m[1], length: m[2] })],
-  [/^Arranged (\d+) tables on the room plan$/, (m) => tn(Number(m[1]), "Arranged {n} table on the room plan", "Arranged {n} tables on the room plan")],
+  [
+    /^Set the room size to ([\d.]+) × ([\d.]+) m$/,
+    (m) => t("Set the room size to {width} × {length} m", { width: m[1], length: m[2] }),
+  ],
+  [
+    /^Arranged (\d+) tables on the room plan$/,
+    (m) => tn(Number(m[1]), "Arranged {n} table on the room plan", "Arranged {n} tables on the room plan"),
+  ],
   [/^Cleared the table positions on the room plan$/, () => t("Cleared the table positions on the room plan")],
   [
     /^(Moved|Turned) table (\d+)(?: \((.*?)\))? on the room plan$/,
     (m) => {
       const table = `${t("Table {id}", { id: m[2] })}${m[3] ? ` (${m[3]})` : ""}`;
-      return m[1] === "Moved" ? t("Moved {table} on the room plan", { table }) : t("Turned {table} on the room plan", { table });
+      return m[1] === "Moved"
+        ? t("Moved {table} on the room plan", { table })
+        : t("Turned {table} on the room plan", { table });
     },
   ],
   [
@@ -134,7 +165,10 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   ],
   [
     /^(Added|Removed) file "([\s\S]*?)" (?:to|from) ((?:venue|attire|decor|entertainment|photo\/video|other expense) "[\s\S]*")$/,
-    (m) => (m[1] === "Added" ? t('Added file "{name}" to {what}', { name: m[2], what: named(m[3]) }) : t('Removed file "{name}" from {what}', { name: m[2], what: named(m[3]) })),
+    (m) =>
+      m[1] === "Added"
+        ? t('Added file "{name}" to {what}', { name: m[2], what: named(m[3]) })
+        : t('Removed file "{name}" from {what}', { name: m[2], what: named(m[3]) }),
   ],
   [
     /^Permanently deleted file "([\s\S]*?)" from ((?:venue|attire|decor|entertainment|photo\/video|other expense) "[\s\S]*")$/,

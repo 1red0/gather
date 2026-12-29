@@ -31,8 +31,13 @@ function report(content: Omit<BrowserReport, "visit" | "page">, page = window.lo
   // A screen shown on the home page is no visit; an error in it still counts.
   if (previewFrame() && !content.errors) return;
   // randomUUID() is missing on plain http.
-  visit ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  navigator.sendBeacon("/api/monitoring", new Blob([JSON.stringify({ visit, page, ...content })], { type: "application/json" }));
+  visit ||= Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
+  navigator.sendBeacon(
+    "/api/monitoring",
+    new Blob([JSON.stringify({ visit, page, ...content })], { type: "application/json" }),
+  );
 }
 
 /** Where the time went while the page loaded, under Faro's names. */
@@ -72,9 +77,18 @@ export function Monitoring() {
 
     const onError = (error: unknown) => {
       // Without a stack it comes from another site's script; browser extensions fail in here too.
-      if (!(error instanceof Error) || !error.stack || error.stack.includes("-extension://") || reported >= MAX_ERRORS) return;
+      if (!(error instanceof Error) || !error.stack || error.stack.includes("-extension://") || reported >= MAX_ERRORS)
+        return;
       reported += 1;
-      report({ errors: [{ name: error.name.slice(0, 100), message: error.message.slice(0, 5_000), stack: error.stack.slice(0, 20_000) }] });
+      report({
+        errors: [
+          {
+            name: error.name.slice(0, 100),
+            message: error.message.slice(0, 5_000),
+            stack: error.stack.slice(0, 20_000),
+          },
+        ],
+      });
     };
     const onErrorEvent = (event: ErrorEvent) => onError(event.error);
     const onRejection = (event: PromiseRejectionEvent) => onError(event.reason);

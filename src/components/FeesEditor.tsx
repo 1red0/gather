@@ -16,7 +16,9 @@ export interface FeeDraft {
 export const MAX_FEES = 30;
 
 export const feeDrafts = (fees: unknown): FeeDraft[] =>
-  Array.isArray(fees) ? fees.map((fee) => ({ name: String(fee?.name ?? ""), amount: fee?.amount == null ? "" : String(fee.amount) })) : [];
+  Array.isArray(fees)
+    ? fees.map((fee) => ({ name: String(fee?.name ?? ""), amount: fee?.amount == null ? "" : String(fee.amount) }))
+    : [];
 
 /** Rows with a name or an amount; a row left fully empty is dropped. */
 export const feePayload = (fees: FeeDraft[]) =>
@@ -25,8 +27,21 @@ export const feePayload = (fees: FeeDraft[]) =>
     .map((fee) => ({ name: fee.name.trim(), amount: Number(fee.amount || 0) }));
 
 /** The fees of a church or City Hall, added one by one: what it is and how much. */
-export function FeesEditor({ fees, onChange, currency, label, hint }: { fees: FeeDraft[]; onChange: (fees: FeeDraft[]) => void; currency: Currency; label: string; hint?: string }) {
-  const update = (index: number, change: Partial<FeeDraft>) => onChange(fees.map((fee, at) => (at === index ? { ...fee, ...change } : fee)));
+export function FeesEditor({
+  fees,
+  onChange,
+  currency,
+  label,
+  hint,
+}: {
+  fees: FeeDraft[];
+  onChange: (fees: FeeDraft[]) => void;
+  currency: Currency;
+  label: string;
+  hint?: string;
+}) {
+  const update = (index: number, change: Partial<FeeDraft>) =>
+    onChange(fees.map((fee, at) => (at === index ? { ...fee, ...change } : fee)));
   const viewOnly = useViewOnly();
   const total = feePayload(fees).reduce((sum, fee) => sum + (Number.isFinite(fee.amount) ? fee.amount : 0), 0);
 
@@ -59,27 +74,31 @@ export function FeesEditor({ fees, onChange, currency, label, hint }: { fees: Fe
                 value={fee.amount}
                 onChange={(event) => update(index, { amount: event.target.value })}
               />
-              {!viewOnly && <button
-                type="button"
-                className="icon-button fee-remove"
-                aria-label={t("Remove fee {n}", { n: index + 1 })}
-                onClick={() => onChange(fees.filter((_, at) => at !== index))}
-              >
-                ×
-              </button>}
+              {!viewOnly && (
+                <button
+                  type="button"
+                  className="icon-button fee-remove"
+                  aria-label={t("Remove fee {n}", { n: index + 1 })}
+                  onClick={() => onChange(fees.filter((_, at) => at !== index))}
+                >
+                  ×
+                </button>
+              )}
             </li>
           ))}
         </ol>
       )}
       <div className="fee-actions">
-        {!viewOnly && <button
-          type="button"
-          className="button button-secondary"
-          disabled={fees.length >= MAX_FEES}
-          onClick={() => onChange([...fees, { name: "", amount: "" }])}
-        >
-          + {t("Add fee")}
-        </button>}
+        {!viewOnly && (
+          <button
+            type="button"
+            className="button button-secondary"
+            disabled={fees.length >= MAX_FEES}
+            onClick={() => onChange([...fees, { name: "", amount: "" }])}
+          >
+            + {t("Add fee")}
+          </button>
+        )}
         {fees.length > 0 && <small>{t("Total fees: {amount}", { amount: formatIn(total, currency) })}</small>}
       </div>
       {hint && <small className="field-hint">{hint}</small>}

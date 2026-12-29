@@ -37,11 +37,14 @@ function weekday(iso: string): string {
 
 /** The euro's rate on each day of a BNR file. */
 export function parseBnrRates(xml: string): DailyRate[] {
-  return xml.split("<Cube ").slice(1).flatMap((cube) => {
-    const date = /^date="(\d{4}-\d{2}-\d{2})"/.exec(cube)?.[1];
-    const rate = Number(/<Rate currency="EUR">\s*([\d.]+)/.exec(cube)?.[1]);
-    return date && rate > 0 ? [{ date, rate }] : [];
-  });
+  return xml
+    .split("<Cube ")
+    .slice(1)
+    .flatMap((cube) => {
+      const date = /^date="(\d{4}-\d{2}-\d{2})"/.exec(cube)?.[1];
+      const rate = Number(/<Rate currency="EUR">\s*([\d.]+)/.exec(cube)?.[1]);
+      return date && rate > 0 ? [{ date, rate }] : [];
+    });
 }
 
 const attempts = new Map<string, { at: number; result: Promise<unknown> }>();
@@ -69,7 +72,11 @@ async function load(db: DB, url: string): Promise<void> {
     if (!rates.length) throw new Error("no euro rate in the file");
     // Not a change to the plan: it also runs when a view-only account asks.
     await runAs({ userId: null, name: "system" }, () =>
-      db.insertInto("exchange_rates").values(rates).onConflict((conflict) => conflict.column("date").doNothing()).execute(),
+      db
+        .insertInto("exchange_rates")
+        .values(rates)
+        .onConflict((conflict) => conflict.column("date").doNothing())
+        .execute(),
     );
   });
 }

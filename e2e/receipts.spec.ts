@@ -21,14 +21,18 @@ const picker = (group: Locator) => group.locator('input[type="file"]:not([data-c
 
 async function openEditor(page: Page, marker: string) {
   await page.getByRole("searchbox").fill(marker);
-  await rowWith(page, marker).getByRole("button", { name: ro("Edit") }).click();
+  await rowWith(page, marker)
+    .getByRole("button", { name: ro("Edit") })
+    .click();
   return page.getByRole("dialog", { name: phrases.edit });
 }
 
 /** An expense of this test's own, saved through the API and open in its form. */
 async function savedExpense(page: Page, request: APIRequestContext, testInfo: TestInfo, first: string) {
   const marker = uniqueName(testInfo, first);
-  expect((await request.post("/api/v1/other-expenses", { data: { category: "other", name: marker } })).ok()).toBeTruthy();
+  expect(
+    (await request.post("/api/v1/other-expenses", { data: { category: "other", name: marker } })).ok(),
+  ).toBeTruthy();
   await page.goto("/other-expenses");
   return { marker, edit: await openEditor(page, marker) };
 }
@@ -55,7 +59,9 @@ test("receipts: added with a new expense and its payment", async ({ page }, test
     await add.getByLabel(ro("Payment {n}: amount", { n })).fill(String(n * 100));
   }
   await add.getByLabel(ro("Payment {n}: date", { n: 2 })).fill("2026-11-02");
-  await picker(add.getByRole("group", { name: ro("Payment {n}: receipt", { n: 2 }) })).setInputFiles(pdf("bon-200.pdf"));
+  await picker(add.getByRole("group", { name: ro("Payment {n}: receipt", { n: 2 }) })).setInputFiles(
+    pdf("bon-200.pdf"),
+  );
   await expect(add.getByText(ro("Added when you save"))).toHaveCount(2);
   await expectNoHorizontalScroll(page);
   await add.getByRole("button", { name: ro("Save details") }).click();
@@ -64,7 +70,9 @@ test("receipts: added with a new expense and its payment", async ({ page }, test
   const edit = await openEditor(page, marker);
   await expect(rowWith(page, marker).locator(".files-badge")).toContainText("2");
   await expect(edit.getByLabel(ro("Payment {n}: amount", { n: 1 }))).toHaveValue("200");
-  await expect(edit.getByRole("group", { name: ro("Payment {n}: receipt", { n: 1 }) }).getByRole("link", { name: "bon-200.pdf" })).toBeVisible();
+  await expect(
+    edit.getByRole("group", { name: ro("Payment {n}: receipt", { n: 1 }) }).getByRole("link", { name: "bon-200.pdf" }),
+  ).toBeVisible();
 });
 
 test("receipts: added to a saved expense, opened, removed and brought back", async ({ page, request }, testInfo) => {
@@ -79,13 +87,23 @@ test("receipts: added to a saved expense, opened, removed and brought back", asy
   const response = await page.request.get((await photo.getAttribute("href"))!);
   expect(response.headers()["content-type"]).toBe("image/jpeg");
   const url = await photo.getAttribute("href");
-  const width = await page.evaluate(async (src) => (await createImageBitmap(await (await fetch(src!)).blob())).width, url);
+  const width = await page.evaluate(
+    async (src) => (await createImageBitmap(await (await fetch(src!)).blob())).width,
+    url,
+  );
   expect(width).toBe(2500);
 
-  await files(edit).getByRole("button", { name: ro("Remove file {name}", { name: "contract.pdf" }) }).click();
-  await page.getByRole("dialog", { name: ro("Delete {name}?", { name: "contract.pdf" }) }).getByRole("button", { name: ro("Delete"), exact: true }).click();
+  await files(edit)
+    .getByRole("button", { name: ro("Remove file {name}", { name: "contract.pdf" }) })
+    .click();
+  await page
+    .getByRole("dialog", { name: ro("Delete {name}?", { name: "contract.pdf" }) })
+    .getByRole("button", { name: ro("Delete"), exact: true })
+    .click();
   await expect(files(edit).getByRole("link", { name: "contract.pdf" })).toHaveCount(0);
-  await files(edit).getByRole("button", { name: ro("Undo") }).click();
+  await files(edit)
+    .getByRole("button", { name: ro("Undo") })
+    .click();
   await expect(files(edit).getByRole("link", { name: "contract.pdf" })).toBeVisible();
   await expectNoHorizontalScroll(page);
   await edit.getByRole("button", { name: ro("Cancel") }).click();
@@ -105,9 +123,14 @@ test("receipts: a file can be deleted permanently, after a warning", async ({ pa
   }
 
   // Straight away; Escape only closes the question, not the expense.
-  const remove = (name: string) => files(edit).getByRole("button", { name: ro("Remove file {name}", { name }) }).click();
+  const remove = (name: string) =>
+    files(edit)
+      .getByRole("button", { name: ro("Remove file {name}", { name }) })
+      .click();
   await remove("unu.pdf");
-  await expect(page.getByText(ro("It is deleted from the storage too. This is irreversible: nobody can bring it back."))).toBeVisible();
+  await expect(
+    page.getByText(ro("It is deleted from the storage too. This is irreversible: nobody can bring it back.")),
+  ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(permanently).toBeHidden();
   await expect(files(edit).getByRole("link", { name: "unu.pdf" })).toBeVisible();
@@ -119,14 +142,23 @@ test("receipts: a file can be deleted permanently, after a warning", async ({ pa
 
   // Or after it was removed the usual way.
   await remove("doi.pdf");
-  await page.getByRole("dialog", { name: ro("Delete {name}?", { name: "doi.pdf" }) }).getByRole("button", { name: ro("Delete"), exact: true }).click();
+  await page
+    .getByRole("dialog", { name: ro("Delete {name}?", { name: "doi.pdf" }) })
+    .getByRole("button", { name: ro("Delete"), exact: true })
+    .click();
   await permanently.click();
-  await page.getByRole("dialog", { name: ro("Delete {name} permanently?", { name: "doi.pdf" }) }).getByRole("button", { name: ro("Delete permanently") }).click();
+  await page
+    .getByRole("dialog", { name: ro("Delete {name} permanently?", { name: "doi.pdf" }) })
+    .getByRole("button", { name: ro("Delete permanently") })
+    .click();
   await expect(files(edit).getByText(ro("Deleted permanently"))).toHaveCount(2);
 
   // Nothing about them can be undone from the history.
   await page.goto("/history");
-  const entries = page.getByRole("listitem").filter({ hasText: marker }).filter({ hasText: /unu\.pdf|doi\.pdf/ });
+  const entries = page
+    .getByRole("listitem")
+    .filter({ hasText: marker })
+    .filter({ hasText: /unu\.pdf|doi\.pdf/ });
   await expect(entries).toHaveCount(5);
   await expect(entries.getByRole("button")).toHaveCount(0);
   await expect(entries.getByText(ro("Irreversible"), { exact: true })).toHaveCount(2);
@@ -147,7 +179,10 @@ test("receipts: a tap on the button opens the file picker", async ({ page, reque
     await button.scrollIntoViewIfNeeded();
     // Near its edge, where the field must reach too.
     const box = (await button.boundingBox())!;
-    const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.mouse.click(box.x + 6, box.y + box.height - 6)]);
+    const [chooser] = await Promise.all([
+      page.waitForEvent("filechooser"),
+      page.mouse.click(box.x + 6, box.y + box.height - 6),
+    ]);
     await chooser.setFiles(pdf("oferta.pdf"));
     await expect(files(edit).getByText("oferta", { exact: false }).last()).toBeVisible();
   }

@@ -16,7 +16,11 @@ import { deleteWedding, renameWedding } from "@/lib/services/weddings";
  * @add 404:errorAnswer:No such wedding.
  */
 export function PATCH(request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => renameWedding(await getDb(), parseId((await params).id), (await readJson(request, weddingNameSchema)).name), { anyWedding: true });
+  return respond(
+    async () =>
+      renameWedding(await getDb(), parseId((await params).id), (await readJson(request, weddingNameSchema)).name),
+    { anyWedding: true },
+  );
 }
 
 /**
@@ -35,5 +39,9 @@ export function PATCH(request: Request, { params }: RouteParams<"id">) {
  * @openapi-override {"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/weddingNameSchema"}}}}}
  */
 export function DELETE(request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => deleteWedding(await getDb(), parseId((await params).id), (await readJson(request, weddingNameSchema)).name), { anyWedding: true });
+  return respond(
+    async () =>
+      deleteWedding(await getDb(), parseId((await params).id), (await readJson(request, weddingNameSchema)).name),
+    { anyWedding: true },
+  );
 }

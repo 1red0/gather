@@ -37,7 +37,8 @@ interface Entry {
 
 const PAGE = 50;
 /** A file is added or removed by marking its row; the rest of the row never changes. */
-const fileLine = (file: Record<string, unknown>) => `${file.file_name}: ${file.removed_at == null ? t("added") : t("removed")}`;
+const fileLine = (file: Record<string, unknown>) =>
+  `${file.file_name}: ${file.removed_at == null ? t("added") : t("removed")}`;
 
 const HIDDEN_FIELDS = new Set(["id", "partner_id", "rsvp_responded_at", "item_table", "item_id"]);
 
@@ -58,7 +59,9 @@ function changes(entry: Entry): string[] {
       continue;
     }
     const payment = after.table === "payments" ? (after.row ?? before) : null;
-    const name = payment ? t("Payment of {amount}", { amount: formatIn(Number(payment.amount), currencyOf(payment)) }) : String(after.row?.name ?? before?.name ?? after.row?.title ?? before?.title ?? `#${after.id}`);
+    const name = payment
+      ? t("Payment of {amount}", { amount: formatIn(Number(payment.amount), currencyOf(payment)) })
+      : String(after.row?.name ?? before?.name ?? after.row?.title ?? before?.title ?? `#${after.id}`);
     if (!before && after.row) lines.push(`${name}: ${t("added")}`);
     else if (before && !after.row) lines.push(`${name}: ${t("removed")}`);
     else if (before && after.row) {
@@ -74,19 +77,31 @@ function changes(entry: Entry): string[] {
 /** Who deleted guests, and when: the guests themselves are erased. */
 const isErased = (entry: Entry) => entry.after.length === 0;
 /** Taking this back deletes a guest it added, and with them everything the history says about them. */
-const erasesGuest = (entry: Entry) => entry.after.some((after) => after.table === "guests" && after.row && !entry.before.find((before) => before.table === "guests" && before.id === after.id)?.row);
+const erasesGuest = (entry: Entry) =>
+  entry.after.some(
+    (after) =>
+      after.table === "guests" &&
+      after.row &&
+      !entry.before.find((before) => before.table === "guests" && before.id === after.id)?.row,
+  );
 
 /** Files deleted permanently, by id. */
-const goneFiles = (entries: Entry[]) => new Set(entries.flatMap((entry) => entry.after).filter((snap) => snap.table === "attachments" && !snap.row).map((snap) => snap.id));
+const goneFiles = (entries: Entry[]) =>
+  new Set(
+    entries
+      .flatMap((entry) => entry.after)
+      .filter((snap) => snap.table === "attachments" && !snap.row)
+      .map((snap) => snap.id),
+  );
 /** Only about files that are gone for good: there is nothing left to undo. */
-const isFinal = (entry: Entry, gone: Set<number>) => entry.after.length > 0 && entry.after.every((snap) => snap.table === "attachments" && gone.has(snap.id));
+const isFinal = (entry: Entry, gone: Set<number>) =>
+  entry.after.length > 0 && entry.after.every((snap) => snap.table === "attachments" && gone.has(snap.id));
 
 /** Changes made by no member in particular; everyone else is a username. */
 const ACTOR_LABELS = new Set(["RSVP link", "Master account"]);
 
 const ACTION_ICON: Record<string, string> = { create: "plus", update: "edit", delete: "trash", undo: "undo" };
 const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited", delete: "Deleted", undo: "Reverted" };
-
 
 export function History() {
   const showToast = useToast();
@@ -102,7 +117,9 @@ export function History() {
     let cancelled = false;
     api<Entry[]>(`/api/v1/history?offset=0&limit=${limit}`)
       .then((loaded) => !cancelled && setEntries(loaded))
-      .catch((error) => !cancelled && showToast(tServer((error as Error).message) || t("Could not load the history."), true));
+      .catch(
+        (error) => !cancelled && showToast(tServer((error as Error).message) || t("Could not load the history."), true),
+      );
     return () => {
       cancelled = true;
     };
@@ -135,7 +152,11 @@ export function History() {
         <div>
           <p className="eyebrow">{t("EVERY CHANGE")}</p>
           <PageTitle id="history-title">{t("History")}</PageTitle>
-          <p className="page-description">{t("Every change, who made it, and a way back. Revert works while the records are unchanged since. Deleted guests are erased from here too.")}</p>
+          <p className="page-description">
+            {t(
+              "Every change, who made it, and a way back. Revert works while the records are unchanged since. Deleted guests are erased from here too.",
+            )}
+          </p>
         </div>
       </div>
 
@@ -154,8 +175,14 @@ export function History() {
             return (
               <li key={entry.id} className={`history-item${entry.undone_at ? " is-undone" : ""}`}>
                 <span className={`history-action action-${entry.action}`}>
-                  <BadgeIcon name={entry.action === "undo" && !isUndo(entry) ? "redo" : (ACTION_ICON[entry.action] ?? "history")} />
-                  {entry.action === "undo" && !isUndo(entry) ? t("Redone") : ACTION_LABEL[entry.action] ? t(ACTION_LABEL[entry.action]) : humanize(entry.action)}
+                  <BadgeIcon
+                    name={entry.action === "undo" && !isUndo(entry) ? "redo" : (ACTION_ICON[entry.action] ?? "history")}
+                  />
+                  {entry.action === "undo" && !isUndo(entry)
+                    ? t("Redone")
+                    : ACTION_LABEL[entry.action]
+                      ? t(ACTION_LABEL[entry.action])
+                      : humanize(entry.action)}
                 </span>
                 <div className="history-body">
                   <p className="history-summary">{translateSummary(entry.summary)}</p>
@@ -174,9 +201,16 @@ export function History() {
                     </details>
                   )}
                 </div>
-                {(isErased(entry) || entry.after.some((snap) => snap.table === "attachments" && !snap.row)) && <span className="history-final">{t("Irreversible")}</span>}
+                {(isErased(entry) || entry.after.some((snap) => snap.table === "attachments" && !snap.row)) && (
+                  <span className="history-final">{t("Irreversible")}</span>
+                )}
                 {canEdit && !entry.undone_at && !isErased(entry) && !isFinal(entry, gone) && (
-                  <button className="button button-secondary history-undo" type="button" disabled={busy !== null} onClick={() => (erasesGuest(entry) ? setAsking(entry) : undo(entry))}>
+                  <button
+                    className="button button-secondary history-undo"
+                    type="button"
+                    disabled={busy !== null}
+                    onClick={() => (erasesGuest(entry) ? setAsking(entry) : undo(entry))}
+                  >
                     {busy === entry.id ? t("Reverting...") : isUndo(entry) ? t("Redo") : t("Revert")}
                   </button>
                 )}
@@ -186,7 +220,11 @@ export function History() {
         </ol>
       )}
       {entries && entries.length === limit && (
-        <button className="button button-quiet load-more" type="button" onClick={() => setLimit((current) => current + PAGE)}>
+        <button
+          className="button button-quiet load-more"
+          type="button"
+          onClick={() => setLimit((current) => current + PAGE)}
+        >
           {t("Show older changes")}
         </button>
       )}

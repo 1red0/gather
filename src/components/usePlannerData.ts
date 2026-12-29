@@ -26,7 +26,10 @@ export function usePlannerData() {
         setData({ ...loaded, venues: markOptions(loaded.venues, chosen).sort((left, right) => left.id - right.id) });
         setError(null);
       })
-      .catch((loadError) => !cancelled && setError(tServer((loadError as Error).message) || t("Could not load the planning data.")));
+      .catch(
+        (loadError) =>
+          !cancelled && setError(tServer((loadError as Error).message) || t("Could not load the planning data.")),
+      );
     return () => {
       cancelled = true;
     };

@@ -54,7 +54,11 @@ export async function addWedding(name: string, username: string): Promise<number
   const { getDb } = await import("@/lib/db");
   const { createUser } = await import("@/lib/auth/users");
   const db = await getDb();
-  const { id } = await db.insertInto("events").values({ name, created_by: null, created_at: Date.now() }).returning("id").executeTakeFirstOrThrow();
+  const { id } = await db
+    .insertInto("events")
+    .values({ name, created_by: null, created_at: Date.now() })
+    .returning("id")
+    .executeTakeFirstOrThrow();
   await createUser(db, username, TEST_USER.password, "admin", id);
   return id;
 }

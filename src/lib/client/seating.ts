@@ -4,14 +4,19 @@ import { t, tn } from "@/lib/i18n";
 
 /** Children coming with a guest: not on the list, but each takes a seat. */
 /** The number a table shows ("Table 3"), chosen by the couple; older records fall back to the id. */
-export const tableNumber = (table: { id: number; table_number?: unknown }): number => Number(table.table_number ?? table.id);
+export const tableNumber = (table: { id: number; table_number?: unknown }): number =>
+  Number(table.table_number ?? table.id);
 
 /** "Table 3 · Roses", or "Table 3" for a table without a name. */
 export const tableTitle = (table: ApiRecord, name: string | null = table.name ? String(table.name) : null): string =>
   name ? `${t("Table {id}", { id: tableNumber(table) })} · ${name}` : t("Table {id}", { id: tableNumber(table) });
 
 /** The title of the table with this id, as a guest's seat is shown. */
-export const tableTitleById = (tables: ApiRecord[], id: unknown, name?: (table: ApiRecord) => string | null): string => {
+export const tableTitleById = (
+  tables: ApiRecord[],
+  id: unknown,
+  name?: (table: ApiRecord) => string | null,
+): string => {
   const table = tables.find((item) => item.id === Number(id));
   return table ? tableTitle(table, name ? name(table) : undefined) : t("Table {id}", { id: String(id) });
 };
@@ -26,7 +31,9 @@ export const seatsFor = (guests: ApiRecord[]): number => guests.reduce((sum, gue
 export type ChildMenu = "child" | "vegetarian";
 /** Each child's menu (the children's menu when none was chosen). */
 export const childMenusOf = (guest: ApiRecord): ChildMenu[] =>
-  Array.from({ length: childrenOf(guest) }, (_, index) => (guest.children_menus?.[index] === "vegetarian" ? "vegetarian" : "child"));
+  Array.from({ length: childrenOf(guest) }, (_, index) =>
+    guest.children_menus?.[index] === "vegetarian" ? "vegetarian" : "child",
+  );
 
 export interface MenuCounts {
   /** Guests' standard and vegetarian menus. */
@@ -144,7 +151,8 @@ const CEREMONY_FIELDS = {
 
 /** A guest's answer for one place: yes, no, or not yet ("pending"); null when not invited there. */
 export function answerFor(guest: ApiRecord, place: Place): "yes" | "no" | "pending" | null {
-  if (place === "restaurant") return guest.rsvp_status === "yes" || guest.rsvp_status === "no" ? guest.rsvp_status : "pending";
+  if (place === "restaurant")
+    return guest.rsvp_status === "yes" || guest.rsvp_status === "no" ? guest.rsvp_status : "pending";
   const [invitedField, answerField] = CEREMONY_FIELDS[place];
   if (!guest[invitedField]) return null;
   const answer = guest[answerField];
@@ -162,10 +170,12 @@ export function placeHeadcounts(guests: ApiRecord[]): PlaceHeadcount[] {
   return (["city_hall", "church", "restaurant"] as const)
     .map((place) => {
       const by = (wanted: "yes" | "no" | "pending" | "any") =>
-        countPeople(guests.filter((guest) => {
-          const answer = answerFor(guest, place);
-          return answer !== null && (wanted === "any" || answer === wanted);
-        }));
+        countPeople(
+          guests.filter((guest) => {
+            const answer = answerFor(guest, place);
+            return answer !== null && (wanted === "any" || answer === wanted);
+          }),
+        );
       return { place, invited: by("any"), coming: by("yes"), awaiting: by("pending"), notComing: by("no") };
     })
     .filter((count) => count.place === "restaurant" || count.invited.adults > 0);

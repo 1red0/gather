@@ -28,5 +28,7 @@ export function GET() {
  * @add 409:errorAnswer:The username has an account.
  */
 export function POST(request: Request) {
-  return respond(async () => createAccount(await getDb(), (await readJson(request, accountCreateSchema)).username), { anyWedding: true });
+  return respond(async () => createAccount(await getDb(), (await readJson(request, accountCreateSchema)).username), {
+    anyWedding: true,
+  });
 }

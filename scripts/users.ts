@@ -33,7 +33,17 @@ import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
 import type { ReceiptAccess } from "@/lib/domain/enums";
 import { HttpError } from "@/lib/errors";
 import { passwordSchema } from "@/lib/auth/schemas";
-import { createUser, deleteUser, listUsers, parseRole, setMaster, setOwner, setPassword, setReceiptAccess, setRole } from "@/lib/auth/users";
+import {
+  createUser,
+  deleteUser,
+  listUsers,
+  parseRole,
+  setMaster,
+  setOwner,
+  setPassword,
+  setReceiptAccess,
+  setRole,
+} from "@/lib/auth/users";
 
 function usage(): never {
   console.error(
@@ -98,7 +108,9 @@ async function main() {
     switch (command) {
       case "add": {
         const user = await createUser(db, username, await readNewPassword(), viewer ? "viewer" : "editor");
-        console.log(`Created ${{ admin: "admin", editor: "user", viewer: "view-only user" }[user.role]} "${user.username}".`);
+        console.log(
+          `Created ${{ admin: "admin", editor: "user", viewer: "view-only user" }[user.role]} "${user.username}".`,
+        );
         break;
       }
       case "passwd":
@@ -132,7 +144,9 @@ async function main() {
         if (!users.length) console.log("No users yet. Add one with: pnpm user:add <username>");
         for (const user of users) {
           const lastLogin = user.lastLoginAt ? user.lastLoginAt.toISOString().slice(0, 16).replace("T", " ") : "never";
-          console.log(`  ${user.username.padEnd(24)} ${(user.role === "viewer" ? "view-only" : user.role).padEnd(10)} receipts: ${user.receipts.padEnd(7)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`);
+          console.log(
+            `  ${user.username.padEnd(24)} ${(user.role === "viewer" ? "view-only" : user.role).padEnd(10)} receipts: ${user.receipts.padEnd(7)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`,
+          );
         }
         break;
       }

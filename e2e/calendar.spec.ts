@@ -3,7 +3,10 @@ import { expect, test } from "@playwright/test";
 import { daysFromNow } from "./mock-data";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 
-test("calendar: a day shows its tasks, which are added, ticked and opened there", async ({ page, request }, testInfo) => {
+test("calendar: a day shows its tasks, which are added, ticked and opened there", async ({
+  page,
+  request,
+}, testInfo) => {
   const title = uniqueName(testInfo, "Proba rochiei");
   await page.goto("/calendar");
   const agenda = page.locator(".calendar-agenda");
@@ -11,7 +14,9 @@ test("calendar: a day shows its tasks, which are added, ticked and opened there"
   // Picking today offers today for the new task.
   await expect(async () => {
     await page.getByRole("button", { name: ro("Today"), exact: true }).click();
-    await expect(page.locator(".calendar-day[aria-current=date]")).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+    await expect(page.locator(".calendar-day[aria-current=date]")).toHaveAttribute("aria-pressed", "true", {
+      timeout: 1000,
+    });
   }).toPass();
   const dialog = page.getByRole("dialog");
   await openDialog(agenda.getByRole("button", { name: ro("Add task") }), dialog);
@@ -24,13 +29,20 @@ test("calendar: a day shows its tasks, which are added, ticked and opened there"
   await expect(row).toBeVisible();
   await row.getByRole("checkbox").check();
   await expect(row).toHaveClass(/is-done/);
-  await expect.poll(async () => {
-    const tasks = (await (await request.get("/api/v1/tasks?limit=1000")).json()) as Array<{ title: string; done: boolean }>;
-    return tasks.find((task) => task.title === title)?.done;
-  }).toBe(true);
+  await expect
+    .poll(async () => {
+      const tasks = (await (await request.get("/api/v1/tasks?limit=1000")).json()) as Array<{
+        title: string;
+        done: boolean;
+      }>;
+      return tasks.find((task) => task.title === title)?.done;
+    })
+    .toBe(true);
 
   // Hidden with its kind, and back.
-  const kind = page.getByRole("group", { name: ro("Show in the calendar") }).getByRole("button", { name: ro("To-do"), exact: true });
+  const kind = page
+    .getByRole("group", { name: ro("Show in the calendar") })
+    .getByRole("button", { name: ro("To-do"), exact: true });
   await kind.click();
   await expect(row).toBeHidden();
   await kind.click();
@@ -39,7 +51,11 @@ test("calendar: a day shows its tasks, which are added, ticked and opened there"
   await expectNoHorizontalScroll(page);
 });
 
-test("calendar: a task dragged to another day moves there, and Undo brings it back", async ({ page, request, isMobile }, testInfo) => {
+test("calendar: a task dragged to another day moves there, and Undo brings it back", async ({
+  page,
+  request,
+  isMobile,
+}, testInfo) => {
   test.skip(isMobile, "Phones show dots; a task's date is changed in its form.");
   const title = uniqueName(testInfo, "Florile");
   // A month of its own, far from what other tests add.
@@ -47,12 +63,14 @@ test("calendar: a task dragged to another day moves there, and Undo brings it ba
   const to = from.replace("-09", "-11");
   const made = await request.post("/api/v1/tasks", { data: { title, due_date: from } });
   const { id } = (await made.json()) as { id: number };
-  const dueDate = async () => ((await (await request.get(`/api/v1/tasks/${id}`)).json()) as { due_date: string }).due_date;
+  const dueDate = async () =>
+    ((await (await request.get(`/api/v1/tasks/${id}`)).json()) as { due_date: string }).due_date;
 
   await page.goto("/calendar");
   await expect(page.locator(".calendar-grid")).toBeVisible();
   const day = (date: string) => page.locator(`td:has([data-day="${date}"])`);
-  for (let clicks = 0; clicks < 60 && !(await day(from).isVisible()); clicks++) await page.getByRole("button", { name: ro("Next month") }).click();
+  for (let clicks = 0; clicks < 60 && !(await day(from).isVisible()); clicks++)
+    await page.getByRole("button", { name: ro("Next month") }).click();
   const chip = (date: string) => day(date).getByRole("button", { name: title });
   await chip(from).dragTo(day(to));
   await expect(chip(to)).toBeVisible();

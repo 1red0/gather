@@ -63,7 +63,10 @@ export interface Invitation {
 /** Longest message a guest can leave (the server's MAX_RSVP_MESSAGE_LENGTH). */
 const MESSAGE_MAX = 1000;
 
-const CHILD_MENU_LABEL: Record<ChildMenu, string> = { child: "children's standard menu", vegetarian: "children's vegetarian menu" };
+const CHILD_MENU_LABEL: Record<ChildMenu, string> = {
+  child: "children's standard menu",
+  vegetarian: "children's vegetarian menu",
+};
 
 type MenuType = "standard" | "vegetarian";
 /** The two menus a guest chooses from. */
@@ -149,7 +152,13 @@ function comingIds(invitation: Invitation, anywhere: boolean, ticked: number[]):
 }
 
 /** Sending an answer in a preview: only shown, never sent. */
-const answered = (invitation: Invitation, answer: Answer, who: number[], menus: Record<number, string>, body: Record<string, unknown>): Invitation => ({
+const answered = (
+  invitation: Invitation,
+  answer: Answer,
+  who: number[],
+  menus: Record<number, string>,
+  body: Record<string, unknown>,
+): Invitation => ({
   ...invitation,
   answered: true,
   guests: invitation.guests.map((guest) => ({
@@ -199,7 +208,9 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
         if (loaded.answered) setStatus(loaded.guests.some((guest) => guest.rsvp_status === "yes") ? "yes" : "no");
         setCeremonyAnswers(
           loaded.answered
-            ? (Object.fromEntries(Object.entries(loaded.ceremony_answers ?? {}).filter(([, answer]) => answer)) as Partial<Record<Ceremony, Answer>>)
+            ? (Object.fromEntries(
+                Object.entries(loaded.ceremony_answers ?? {}).filter(([, answer]) => answer),
+              ) as Partial<Record<Ceremony, Answer>>)
             : {},
         );
         // Who comes: everyone on a new invitation (they untick whoever can't), else everyone who comes somewhere.
@@ -250,7 +261,9 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
     const always = invitation?.guests.some((guest) => guest.always_attending);
     let answer = always ? "yes" : status;
     if (!answer || !invitation) return;
-    let ceremonies = Object.fromEntries(ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]));
+    let ceremonies = Object.fromEntries(
+      ceremoniesOf(invitation).map((kind) => [kind, always ? "yes" : ceremonyAnswers[kind]]),
+    );
     // Coming anywhere (the party or a ceremony): a plus-one and children come along to every place they said yes to.
     const anywhere = answer === "yes" || Object.values(ceremonies).includes("yes");
     const who = comingIds(invitation, anywhere, coming);
@@ -260,7 +273,13 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
       ceremonies = Object.fromEntries(Object.keys(ceremonies).map((kind) => [kind, "no"]));
     }
     const ownMenus = Object.fromEntries(Object.entries(menus).filter(([id]) => who.includes(Number(id))));
-    const body: Record<string, unknown> = { status: answer, coming: who, menus: ownMenus, ceremonies, message: message.trim() || null };
+    const body: Record<string, unknown> = {
+      status: answer,
+      coming: who,
+      menus: ownMenus,
+      ceremonies,
+      message: message.trim() || null,
+    };
     body.children_menus = who.length > 0 && bringsChildren === "yes" ? childMenus : [];
     if ((body.children_menus as ChildMenu[]).length > MAX_CHILDREN) {
       // The numbers entered for each of the two, added up: they lower them, nobody is dropped for them.
@@ -269,7 +288,10 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
     }
     if (invitation.plus_one_allowed) {
       // Only someone who comes alone brings a plus-one; with two coming there is none.
-      body.plus_one = who.length === 1 && bringsPlusOne === "yes" ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu } : null;
+      body.plus_one =
+        who.length === 1 && bringsPlusOne === "yes"
+          ? { name: plusOneName.trim().replace(/\s+/g, " "), menu_type: plusOneMenu }
+          : null;
     }
     setSaving(true);
     setError(null);
@@ -292,7 +314,11 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
       <div className="rsvp-card">
         <QuickSwitches className="card-switches" />
         <p className="eyebrow">{t("YOU'RE INVITED")}</p>
-        {error ? <p className="form-error">{error}</p> : <p className="page-description">{t("Opening your invitation…")}</p>}
+        {error ? (
+          <p className="form-error">{error}</p>
+        ) : (
+          <p className="page-description">{t("Opening your invitation…")}</p>
+        )}
       </div>
     );
   }
@@ -307,7 +333,14 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
   if (atInvitation && invitation.card) {
     return (
       <div className="inv-screen">
-        <Invitation card={{ ...invitation.card, guests: invitation.guests.map((guest) => guest.name), date: invitation.event?.event_date ?? null }} onAnswer={goToForm} />
+        <Invitation
+          card={{
+            ...invitation.card,
+            guests: invitation.guests.map((guest) => guest.name),
+            date: invitation.event?.event_date ?? null,
+          }}
+          onAnswer={goToForm}
+        />
       </div>
     );
   }
@@ -319,7 +352,11 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
       <div ref={page} className="rsvp-after-invitation" tabIndex={-1}>
         <FormMotif design={invitation.card.design} />
         {content}
-        {again && <button className="button button-quiet" type="button" onClick={() => setAtInvitation(true)}>{t("See the invitation again")}</button>}
+        {again && (
+          <button className="button button-quiet" type="button" onClick={() => setAtInvitation(true)}>
+            {t("See the invitation again")}
+          </button>
+        )}
       </div>
     ) : (
       content
@@ -356,7 +393,9 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
     return framed(
       <div className="rsvp-card rsvp-done">
         {switches}
-        <span className={`rsvp-check${coming ? "" : " is-declined"}`} aria-hidden="true">{coming ? "✓" : "✕"}</span>
+        <span className={`rsvp-check${coming ? "" : " is-declined"}`} aria-hidden="true">
+          {coming ? "✓" : "✕"}
+        </span>
         <h1>{t("Thank you, {names}!", { names })}</h1>
         <p className="page-description">
           {coming ? t("We can't wait to celebrate with you.") : t("We'll miss you. Thank you for letting us know.")}
@@ -438,7 +477,9 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
           </div>
         ) : (
           <p className="inline-notice rsvp-locked">
-            {t("You have already answered. Answers can no longer be changed here in the last 30 days before the wedding; if something has changed, please let the couple know.")}
+            {t(
+              "You have already answered. Answers can no longer be changed here in the last 30 days before the wedding; if something has changed, please let the couple know.",
+            )}
           </p>
         )}
       </div>,
@@ -446,7 +487,8 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
   }
 
   // Coming to at least one place: then they may bring a plus-one and children, who come along everywhere they said yes.
-  const comingAnywhere = fixed || status === "yes" || ceremoniesOf(invitation).some((kind) => ceremonyAnswers[kind] === "yes");
+  const comingAnywhere =
+    fixed || status === "yes" || ceremoniesOf(invitation).some((kind) => ceremonyAnswers[kind] === "yes");
   const atParty = fixed || status === "yes";
   // Two people on the invitation: each answers for themselves, and whoever comes alone may bring someone else.
   const several = invitation.guests.length > 1;
@@ -464,9 +506,13 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
       {/* No comma after the names; one guest gets the singular greeting ("Dragă"). */}
       <h1>{invitation.guests.length > 1 ? t("Dear {names}", { names }) : t("Dear {name}", { name: names })}</h1>
       <p className="page-description">
-        {invitation.answered ? t("You have already answered; you can change it here.") : t("Will you celebrate with us?")}
+        {invitation.answered
+          ? t("You have already answered; you can change it here.")
+          : t("Will you celebrate with us?")}
       </p>
-      {respondBy && <p className="rsvp-deadline">{t("You can respond until {date}.", { date: formatDate(respondBy) })}</p>}
+      {respondBy && (
+        <p className="rsvp-deadline">{t("You can respond until {date}.", { date: formatDate(respondBy) })}</p>
+      )}
       <Places invitation={invitation} />
 
       {!fixed && ceremoniesOf(invitation).length > 0 && (
@@ -474,13 +520,22 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
           {[...ceremoniesOf(invitation), "restaurant" as const].map((kind) => {
             const value = kind === "restaurant" ? status : (ceremonyAnswers[kind] ?? "");
             const set = (answer: Answer) =>
-              kind === "restaurant" ? setStatus(answer) : setCeremonyAnswers((current) => ({ ...current, [kind]: answer }));
+              kind === "restaurant"
+                ? setStatus(answer)
+                : setCeremonyAnswers((current) => ({ ...current, [kind]: answer }));
             return (
               <fieldset key={kind} className="rsvp-choice is-compact">
                 <legend>{t(PLACE_QUESTION[kind])}</legend>
                 {(["yes", "no"] as const).map((answer) => (
                   <label key={answer} className={value === answer ? "is-checked" : undefined}>
-                    <input type="radio" name={`answer-${kind}`} value={answer} checked={value === answer} onChange={() => set(answer)} required />
+                    <input
+                      type="radio"
+                      name={`answer-${kind}`}
+                      value={answer}
+                      checked={value === answer}
+                      onChange={() => set(answer)}
+                      required
+                    />
                     <span>{yesNoLabel(answer === "yes", invitation.guests.length > 1)}</span>
                   </label>
                 ))}
@@ -494,7 +549,14 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
         <fieldset className="rsvp-choice">
           <legend className="visually-hidden">{t("Your answer")}</legend>
           <label className={status === "yes" ? "is-checked" : undefined}>
-            <input type="radio" name="status" value="yes" checked={status === "yes"} onChange={() => setStatus("yes")} required />
+            <input
+              type="radio"
+              name="status"
+              value="yes"
+              checked={status === "yes"}
+              onChange={() => setStatus("yes")}
+              required
+            />
             <span>{invitation.guests.length > 1 ? t("Yes, we'll be there") : t("Yes, I'll be there")}</span>
           </label>
           <label className={status === "no" ? "is-checked" : undefined}>
@@ -511,7 +573,12 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
           <div className="rsvp-choice">
             {invitation.guests.map((guest) => (
               <label key={guest.id} className={coming.includes(guest.id) ? "is-checked" : undefined}>
-                <input type="checkbox" name={`coming_${guest.id}`} checked={coming.includes(guest.id)} onChange={() => toggleComing(guest.id)} />
+                <input
+                  type="checkbox"
+                  name={`coming_${guest.id}`}
+                  checked={coming.includes(guest.id)}
+                  onChange={() => toggleComing(guest.id)}
+                />
                 <span>{guest.name}</span>
               </label>
             ))}
@@ -527,28 +594,39 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
       {atParty && who.length > 0 && (
         <fieldset className="rsvp-menus">
           <legend>{t("Menu")}</legend>
-          {invitation.guests.filter((guest) => who.includes(guest.id)).map((guest) => (
-            <div key={guest.id} className="form-field">
-              <span>{guest.name}</span>
-              <MenuChoice
-                name={`menu_${guest.id}`}
-                label={guest.name}
-                value={(menus[guest.id] ?? "standard") as MenuType}
-                options={guestMenuOptions()}
-                onChange={(menu) => setMenus((current) => ({ ...current, [guest.id]: menu }))}
-              />
-            </div>
-          ))}
+          {invitation.guests
+            .filter((guest) => who.includes(guest.id))
+            .map((guest) => (
+              <div key={guest.id} className="form-field">
+                <span>{guest.name}</span>
+                <MenuChoice
+                  name={`menu_${guest.id}`}
+                  label={guest.name}
+                  value={(menus[guest.id] ?? "standard") as MenuType}
+                  options={guestMenuOptions()}
+                  onChange={(menu) => setMenus((current) => ({ ...current, [guest.id]: menu }))}
+                />
+              </div>
+            ))}
         </fieldset>
       )}
 
       {offerPlusOne && (
         <fieldset className="rsvp-plus-one">
-          <legend>{alone ? t("Is {name} bringing someone else?", { name: alone.name }) : t("Are you bringing a plus-one?")}</legend>
+          <legend>
+            {alone ? t("Is {name} bringing someone else?", { name: alone.name }) : t("Are you bringing a plus-one?")}
+          </legend>
           <div className="rsvp-choice is-compact">
             {(["yes", "no"] as const).map((answer) => (
               <label key={answer} className={bringsPlusOne === answer ? "is-checked" : undefined}>
-                <input type="radio" name="plus_one" value={answer} checked={bringsPlusOne === answer} onChange={() => setBringsPlusOne(answer)} required />
+                <input
+                  type="radio"
+                  name="plus_one"
+                  value={answer}
+                  checked={bringsPlusOne === answer}
+                  onChange={() => setBringsPlusOne(answer)}
+                  required
+                />
                 <span>
                   {alone
                     ? answer === "yes"
@@ -575,13 +653,21 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
                   onChange={(event) => setPlusOneName(event.target.value)}
                 />
                 {plusOneName.trim() && !FULL_NAME.test(plusOneName.trim()) && (
-                  <small className="field-hint">{t("Please write the plus-one's full name (first and last name)")}</small>
+                  <small className="field-hint">
+                    {t("Please write the plus-one's full name (first and last name)")}
+                  </small>
                 )}
               </label>
               {atParty && (
                 <div className="form-field">
                   <span>{t("Their menu")}</span>
-                  <MenuChoice name="plus_one_menu" label={t("Their menu")} value={plusOneMenu} options={guestMenuOptions()} onChange={setPlusOneMenu} />
+                  <MenuChoice
+                    name="plus_one_menu"
+                    label={t("Their menu")}
+                    value={plusOneMenu}
+                    options={guestMenuOptions()}
+                    onChange={setPlusOneMenu}
+                  />
                 </div>
               )}
             </>
@@ -595,13 +681,27 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
           <div className="rsvp-choice is-compact">
             {(["yes", "no"] as const).map((answer) => (
               <label key={answer} className={bringsChildren === answer ? "is-checked" : undefined}>
-                <input type="radio" name="children" value={answer} checked={bringsChildren === answer} onChange={() => chooseChildren(answer)} required />
+                <input
+                  type="radio"
+                  name="children"
+                  value={answer}
+                  checked={bringsChildren === answer}
+                  onChange={() => chooseChildren(answer)}
+                  required
+                />
                 <span>{answer === "yes" ? t("Yes") : t("No")}</span>
               </label>
             ))}
           </div>
           {bringsChildren === "yes" && (
-            <ChildrenPicker menus={childMenus} onChange={setChildMenus} min={1} label={t("How many children?")} idPrefix="rsvp-children" withMenus={atParty} />
+            <ChildrenPicker
+              menus={childMenus}
+              onChange={setChildMenus}
+              min={1}
+              label={t("How many children?")}
+              idPrefix="rsvp-children"
+              withMenus={atParty}
+            />
           )}
         </fieldset>
       )}
@@ -623,7 +723,11 @@ export function RsvpForm({ sample, atForm = false }: { sample?: Invitation; atFo
         />
       </label>
 
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
       <button
         className="button button-primary rsvp-submit"
         type="submit"

@@ -35,7 +35,10 @@ const contentSecurityPolicy = [
 
 /** For the demo, which holds invented data only: this site's own home page may show it in a frame. */
 const demoHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy.replace("frame-ancestors 'none'", "frame-ancestors 'self'") },
+  {
+    key: "Content-Security-Policy",
+    value: contentSecurityPolicy.replace("frame-ancestors 'none'", "frame-ancestors 'self'"),
+  },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
 ];
 
@@ -80,7 +83,10 @@ const nextConfig: NextConfig = {
       // After the rule for every page: the last one wins.
       { source: "/demo/:path*", headers: demoHeaders },
       // Private links and data never belong in a search engine, whatever the answer is (an error too).
-      ...["/rsvp/:path*", "/invite/:path*", "/api/:path*"].map((source) => ({ source, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] })),
+      ...["/rsvp/:path*", "/invite/:path*", "/api/:path*"].map((source) => ({
+        source,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      })),
     ];
   },
 };

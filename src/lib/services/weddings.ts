@@ -41,7 +41,9 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
   const { master = false } = currentActor();
   const rows = await acrossEvents(db)
     .selectFrom("events")
-    .leftJoin("event_members", (join) => join.onRef("event_members.event_id", "=", "events.id").on("event_members.user_id", "=", userId))
+    .leftJoin("event_members", (join) =>
+      join.onRef("event_members.event_id", "=", "events.id").on("event_members.user_id", "=", userId),
+    )
     .leftJoin("users", "users.id", "events.created_by")
     .select((eb) => [
       "events.id",
@@ -49,8 +51,20 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
       "events.created_by",
       "event_members.role",
       "users.username as owner",
-      eb.selectFrom("event_details").select("event_date").whereRef("event_details.event_id", "=", "events.id").orderBy("event_details.id").limit(1).as("date"),
-      eb.selectFrom("event_details").select("palette").whereRef("event_details.event_id", "=", "events.id").orderBy("event_details.id").limit(1).as("palette"),
+      eb
+        .selectFrom("event_details")
+        .select("event_date")
+        .whereRef("event_details.event_id", "=", "events.id")
+        .orderBy("event_details.id")
+        .limit(1)
+        .as("date"),
+      eb
+        .selectFrom("event_details")
+        .select("palette")
+        .whereRef("event_details.event_id", "=", "events.id")
+        .orderBy("event_details.id")
+        .limit(1)
+        .as("palette"),
     ])
     .$if(!master, (query) => query.where("event_members.id", "is not", null))
     .orderBy((eb) => eb.case().when("event_members.id", "is", null).then(1).else(0).end())
@@ -60,7 +74,17 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
   return rows.map(({ id, name, date, palette, role: given, owner, created_by }) => {
     const role = master || given === null ? "admin" : given;
     const mine = created_by === userId;
-    return { id, name, date, palette: palette ?? "green", role, mine, member: given !== null, owner, can_delete: master || mine || (created_by === null && role === "admin") };
+    return {
+      id,
+      name,
+      date,
+      palette: palette ?? "green",
+      role,
+      mine,
+      member: given !== null,
+      owner,
+      can_delete: master || mine || (created_by === null && role === "admin"),
+    };
   });
 }
 
@@ -93,8 +117,15 @@ export async function createWedding(db: DB, { name, date }: WeddingInput): Promi
   const created_at = Date.now();
   const id = await db.transaction().execute(async (trx) => {
     await checkMayMake(trx, userId);
-    const event = await trx.insertInto("events").values({ name, created_by: userId, created_at }).returning("id").executeTakeFirstOrThrow();
-    await trx.insertInto("event_members").values({ event_id: event.id, user_id: userId, role: "admin", created_at }).execute();
+    const event = await trx
+      .insertInto("events")
+      .values({ name, created_by: userId, created_at })
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    await trx
+      .insertInto("event_members")
+      .values({ event_id: event.id, user_id: userId, role: "admin", created_at })
+      .execute();
     await runAs({ ...currentActor(), eventId: event.id }, async () => {
       await ensureWeddingPartyTable(trx);
       if (date) await writeEventDetails(trx, { event_date: date, event_time: null, venue_id: null });
@@ -131,9 +162,11 @@ export async function leaveWedding(db: DB, id: number): Promise<{ ok: true }> {
   await db.transaction().execute(async (trx) => {
     const wedding = await findWedding(trx, id);
     if (!wedding.member) throw new HttpError(409, "You aren't a member of this wedding");
-    if (wedding.mine) throw new HttpError(409, "This wedding is yours: hand it over to another member before you leave it");
+    if (wedding.mine)
+      throw new HttpError(409, "This wedding is yours: hand it over to another member before you leave it");
     if (wedding.role === "admin") {
-      if (!(await hasOtherAdmin(trx, id, userId))) throw new HttpError(409, "You are the only admin of this wedding, so you can't leave it");
+      if (!(await hasOtherAdmin(trx, id, userId)))
+        throw new HttpError(409, "You are the only admin of this wedding, so you can't leave it");
     }
     await trx.deleteFrom("event_members").where("event_id", "=", id).where("user_id", "=", userId).execute();
   });

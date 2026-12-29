@@ -13,7 +13,11 @@ import type { PaidTable } from "@/lib/domain/enums";
 type Executor = Kysely<Database>;
 
 const attached = (db: Executor, table: PaidTable, itemId: number) =>
-  db.selectFrom("attachments").where("item_table", "=", table).where("item_id", "=", itemId).where("removed_at", "is", null);
+  db
+    .selectFrom("attachments")
+    .where("item_table", "=", table)
+    .where("item_id", "=", itemId)
+    .where("removed_at", "is", null);
 
 /** The history references of an item's files, its payments' included. */
 export async function attachmentRefs(db: Executor, table: PaidTable, itemId: number): Promise<RowRef[]> {
@@ -22,8 +26,18 @@ export async function attachmentRefs(db: Executor, table: PaidTable, itemId: num
 }
 
 /** Removes the files of a deleted item, or only those of some of its payments. */
-export async function detachFiles(db: Executor, table: PaidTable, itemId: number, paymentIds?: number[]): Promise<void> {
-  let query = db.updateTable("attachments").set({ removed_at: Date.now() }).where("item_table", "=", table).where("item_id", "=", itemId).where("removed_at", "is", null);
+export async function detachFiles(
+  db: Executor,
+  table: PaidTable,
+  itemId: number,
+  paymentIds?: number[],
+): Promise<void> {
+  let query = db
+    .updateTable("attachments")
+    .set({ removed_at: Date.now() })
+    .where("item_table", "=", table)
+    .where("item_id", "=", itemId)
+    .where("removed_at", "is", null);
   if (paymentIds) query = query.where("payment_id", "in", paymentIds);
   await query.execute();
 }

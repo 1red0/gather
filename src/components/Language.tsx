@@ -1,6 +1,15 @@
 "use client";
 
-import { createContext, Fragment, useCallback, useContext, useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import {
+  createContext,
+  Fragment,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 import { previewFrame } from "@/lib/client/preview";
 import { currentLang, DEFAULT_LANG, isLang, LANG_COOKIE, LANGS, setCurrentLang, t, type Lang } from "@/lib/i18n";
@@ -81,7 +90,9 @@ export function PageLanguage({ lang, children }: { lang: Lang; children: ReactNo
 
   return (
     <LanguageContext.Provider value={{ lang, setLang: stay }}>
-      <div lang={lang} onClickCapture={keepLanguage}>{children}</div>
+      <div lang={lang} onClickCapture={keepLanguage}>
+        {children}
+      </div>
     </LanguageContext.Provider>
   );
 }

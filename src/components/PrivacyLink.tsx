@@ -6,7 +6,9 @@ import { t } from "@/lib/i18n";
 export function PrivacyLink() {
   return (
     <p className="privacy-link">
-      <a href="/privacy" target="_blank" rel="noopener">{t("Your data and privacy (GDPR)")}</a>
+      <a href="/privacy" target="_blank" rel="noopener">
+        {t("Your data and privacy (GDPR)")}
+      </a>
     </p>
   );
 }

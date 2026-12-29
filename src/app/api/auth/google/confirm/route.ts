@@ -14,5 +14,10 @@ import { respond } from "@/lib/http";
  * @add 404:errorAnswer:This server has no Google sign-in.
  */
 export function POST(request: Request) {
-  return respond(async () => ({ url: await startTrip(request, { next: "/settings", purpose: "confirm", userId: currentActor().userId! }) }), { anyWedding: true });
+  return respond(
+    async () => ({
+      url: await startTrip(request, { next: "/settings", purpose: "confirm", userId: currentActor().userId! }),
+    }),
+    { anyWedding: true },
+  );
 }

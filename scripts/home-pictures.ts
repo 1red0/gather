@@ -27,12 +27,19 @@ async function main() {
     for (const theme of ["light", "dark"]) {
       for (const { name, ...size } of SIZES) {
         const context = await browser.newContext({ ...size, reducedMotion: "reduce", timezoneId: "Europe/Bucharest" });
-        await context.addCookies([{ name: "gather.lang", value: lang, url: base }, { name: "gather.theme", value: theme, url: base }, { name: "gather.palette", value: palette, url: base }]);
+        await context.addCookies([
+          { name: "gather.lang", value: lang, url: base },
+          { name: "gather.theme", value: theme, url: base },
+          { name: "gather.palette", value: palette, url: base },
+        ]);
         const page = await context.newPage();
         for (const screen of PAGES) {
           await page.goto(`${base}/demo/${screen}`, { waitUntil: "networkidle" });
           await page.locator("h1").first().waitFor();
-          await page.addStyleTag({ content: ".demo-top, .tab-bar, nextjs-portal { display: none !important; } .demo-top + .page-content.page-content { padding-top: 44px; }" });
+          await page.addStyleTag({
+            content:
+              ".demo-top, .tab-bar, nextjs-portal { display: none !important; } .demo-top + .page-content.page-content { padding-top: 44px; }",
+          });
           await page.waitForTimeout(500);
           const png = (await page.screenshot()).toString("base64");
           // The browser packs it as WebP, so no picture library is needed.
@@ -46,7 +53,10 @@ async function main() {
             canvas.getContext("2d")!.drawImage(image, 0, 0);
             return canvas.toDataURL("image/webp", 0.82).split(",")[1];
           }, png);
-          fs.writeFileSync(path.join(folder, `${screen}-${lang}-${palette}-${theme}-${name}.webp`), Buffer.from(webp, "base64"));
+          fs.writeFileSync(
+            path.join(folder, `${screen}-${lang}-${palette}-${theme}-${name}.webp`),
+            Buffer.from(webp, "base64"),
+          );
         }
         await context.close();
       }

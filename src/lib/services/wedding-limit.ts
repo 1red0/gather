@@ -32,7 +32,11 @@ async function limitReached(trx: Executor, userId: number): Promise<number | nul
     .executeTakeFirstOrThrow();
   if (account.master) return null;
   const limit = account.wedding_limit ?? (await usualLimit(trx));
-  const { total } = await trx.selectFrom("events").select((eb) => eb.fn.countAll().as("total")).where("created_by", "=", userId).executeTakeFirstOrThrow();
+  const { total } = await trx
+    .selectFrom("events")
+    .select((eb) => eb.fn.countAll().as("total"))
+    .where("created_by", "=", userId)
+    .executeTakeFirstOrThrow();
   return Number(total) >= limit ? limit : null;
 }
 
@@ -45,7 +49,8 @@ export async function checkMayMake(trx: Executor, userId: number): Promise<void>
 /** Refuses to hand a wedding to someone who owns as many as they may, or the limit could be passed that way. The master account decides for itself. */
 export async function checkMayReceive(trx: Executor, userId: number): Promise<void> {
   if (currentActor().master) return;
-  if ((await limitReached(trx, userId)) !== null) throw new HttpError(409, "They already own as many weddings as their account can have");
+  if ((await limitReached(trx, userId)) !== null)
+    throw new HttpError(409, "They already own as many weddings as their account can have");
 }
 
 export async function getOwnLimit(db: Executor): Promise<OwnWeddingLimit> {
@@ -53,7 +58,11 @@ export async function getOwnLimit(db: Executor): Promise<OwnWeddingLimit> {
   if (userId === null) throw new HttpError(401, "Authentication required");
   const { email: contact_email } = await readContact(db);
   if (master) return { limit: null, contact_email };
-  const { wedding_limit } = await db.selectFrom("users").select("wedding_limit").where("id", "=", userId).executeTakeFirstOrThrow();
+  const { wedding_limit } = await db
+    .selectFrom("users")
+    .select("wedding_limit")
+    .where("id", "=", userId)
+    .executeTakeFirstOrThrow();
   return { limit: wedding_limit ?? (await usualLimit(db)), contact_email };
 }
 

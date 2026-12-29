@@ -23,14 +23,30 @@ const millis = (value: number | string | null) => (value === null ? null : Numbe
 
 export async function listAccounts(db: DB): Promise<Account[]> {
   requireMaster();
-  const users = await db.selectFrom("users").select(["id", "username", "email", "master", "created_at", "last_login_at", "temp_password_expires_at", "wedding_limit", "blocked_at"]).orderBy("username").execute();
+  const users = await db
+    .selectFrom("users")
+    .select([
+      "id",
+      "username",
+      "email",
+      "master",
+      "created_at",
+      "last_login_at",
+      "temp_password_expires_at",
+      "wedding_limit",
+      "blocked_at",
+    ])
+    .orderBy("username")
+    .execute();
   const memberships = await db
     .selectFrom("event_members")
     .innerJoin("events", "events.id", "event_members.event_id")
     .select(["events.id", "events.name", "events.created_by", "event_members.user_id", "event_members.role"])
     .orderBy("event_members.id")
     .execute();
-  const google = new Set((await db.selectFrom("user_identities").select("user_id").execute()).map(({ user_id }) => user_id));
+  const google = new Set(
+    (await db.selectFrom("user_identities").select("user_id").execute()).map(({ user_id }) => user_id),
+  );
   const weddings = Map.groupBy(memberships, ({ user_id }) => user_id);
   return users.map((user) => ({
     id: user.id,
@@ -43,7 +59,12 @@ export async function listAccounts(db: DB): Promise<Account[]> {
     temp_password_expires_at: millis(user.temp_password_expires_at),
     wedding_limit: user.wedding_limit,
     blocked_at: millis(user.blocked_at),
-    weddings: (weddings.get(user.id) ?? []).map(({ id, name, role, created_by }) => ({ id, name, role, owner: created_by === user.id })),
+    weddings: (weddings.get(user.id) ?? []).map(({ id, name, role, created_by }) => ({
+      id,
+      name,
+      role,
+      owner: created_by === user.id,
+    })),
   }));
 }
 
@@ -61,7 +82,13 @@ export async function createAccount(db: DB, input: string): Promise<AccountPassw
   const now = Date.now();
   const created = await db
     .insertInto("users")
-    .values({ username, password_hash: await hashPassword(password), temp_password_expires_at: now + TEMP_PASSWORD_MS, created_at: now, role: "viewer" })
+    .values({
+      username,
+      password_hash: await hashPassword(password),
+      temp_password_expires_at: now + TEMP_PASSWORD_MS,
+      created_at: now,
+      role: "viewer",
+    })
     .onConflict((conflict) => conflict.doNothing())
     .returning("id")
     .executeTakeFirst();
@@ -104,7 +131,11 @@ export async function setBlocked(db: DB, id: number, blocked: boolean): Promise<
   requireMaster();
   if ((await findAccount(db, id)).master) throw new HttpError(409, "The master account can't be blocked");
   await db.transaction().execute(async (trx) => {
-    await trx.updateTable("users").set({ blocked_at: blocked ? Date.now() : null }).where("id", "=", id).execute();
+    await trx
+      .updateTable("users")
+      .set({ blocked_at: blocked ? Date.now() : null })
+      .where("id", "=", id)
+      .execute();
     if (!blocked) return;
     await trx.deleteFrom("sessions").where("user_id", "=", id).execute();
     await trx.deleteFrom("event_invites").where("created_by", "=", id).execute();
@@ -125,8 +156,10 @@ export async function deleteAccount(db: DB, id: number): Promise<{ ok: true }> {
 async function forAccess(db: DB, id: number, eventId: number): Promise<Account> {
   requireMaster();
   const account = await findAccount(db, id);
-  if (!(await db.selectFrom("events").select("id").where("id", "=", eventId).executeTakeFirst())) throw new HttpError(404, "Wedding not found");
-  if (account.weddings.some((wedding) => wedding.id === eventId && wedding.owner)) throw new HttpError(409, OWNER_STAYS);
+  if (!(await db.selectFrom("events").select("id").where("id", "=", eventId).executeTakeFirst()))
+    throw new HttpError(404, "Wedding not found");
+  if (account.weddings.some((wedding) => wedding.id === eventId && wedding.owner))
+    throw new HttpError(409, OWNER_STAYS);
   return account;
 }
 

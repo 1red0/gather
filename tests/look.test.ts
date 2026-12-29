@@ -62,7 +62,10 @@ describe("the lettering on the server", () => {
     expect(translateSummary(summary)).toBe("Scrisul aplicației a fost schimbat în „Titluri caligrafice”");
 
     cookieJar.clear();
-    expect((await call(api.login, "POST", { body: TEST_USER })).body).toMatchObject({ look: "save-the-date", lettering: "script" });
+    expect((await call(api.login, "POST", { body: TEST_USER })).body).toMatchObject({
+      look: "save-the-date",
+      lettering: "script",
+    });
     expect((await call(api.undo, "POST", { params: { id: String(saved.body.change_id) } })).status).toBe(200);
     expect((await call(api.lettering, "GET")).body.lettering).toBe("simple");
   });
@@ -83,7 +86,11 @@ describe("the app's material on the server", () => {
     expect(translateSummary(summary)).toBe("Materialul aplicației a fost schimbat în „Acuarelă”");
 
     cookieJar.clear();
-    expect((await call(api.login, "POST", { body: TEST_USER })).body).toMatchObject({ look: "save-the-date", lettering: "simple", material: "watercolour" });
+    expect((await call(api.login, "POST", { body: TEST_USER })).body).toMatchObject({
+      look: "save-the-date",
+      lettering: "simple",
+      material: "watercolour",
+    });
     expect((await call(api.undo, "POST", { params: { id: String(saved.body.change_id) } })).status).toBe(200);
     expect((await call(api.material, "GET")).body.material).toBe("smooth");
   });
@@ -93,11 +100,17 @@ describe("the app's look in the browser", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   /** A page with these cookies, and a server that has these settings saved. */
-  function browser(cookie: string, saved: { palette: string; look: string; lettering: string; material: string }, save = 200) {
+  function browser(
+    cookie: string,
+    saved: { palette: string; look: string; lettering: string; material: string },
+    save = 200,
+  ) {
     vi.stubGlobal("window", new EventTarget());
     vi.stubGlobal("document", { cookie });
     vi.stubGlobal("fetch", async (_: string, init?: RequestInit) =>
-      init?.method === "PUT" ? new Response(JSON.stringify({ ...saved, change_id: 7, detail: "Internal server error" }), { status: save }) : new Response(JSON.stringify(saved)),
+      init?.method === "PUT"
+        ? new Response(JSON.stringify({ ...saved, change_id: 7, detail: "Internal server error" }), { status: save })
+        : new Response(JSON.stringify(saved)),
     );
   }
 
@@ -106,12 +119,22 @@ describe("the app's look in the browser", () => {
     const jar = new Map<string, string>();
     browser("", { palette: "blue", look: "leaves", lettering: "script", material: "watercolour" });
     vi.stubGlobal("document", {
-      get cookie() { return [...jar].map(([name, value]) => `${name}=${value}`).join("; "); },
-      set cookie(line: string) { const [, name, value] = /^([^=]+)=([^;]*)/.exec(line)!; jar.set(name, value); },
+      get cookie() {
+        return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
+      },
+      set cookie(line: string) {
+        const [, name, value] = /^([^=]+)=([^;]*)/.exec(line)!;
+        jar.set(name, value);
+      },
     });
     expect(shownLook()).toBe("vine-numbers");
     await loadAppearance();
-    expect([shownPalette(), shownLook(), shownLettering(), shownMaterial()]).toEqual(["blue", "leaves", "script", "watercolour"]);
+    expect([shownPalette(), shownLook(), shownLettering(), shownMaterial()]).toEqual([
+      "blue",
+      "leaves",
+      "script",
+      "watercolour",
+    ]);
   });
 
   it("shows a pick at once, and goes back when the save fails", async () => {

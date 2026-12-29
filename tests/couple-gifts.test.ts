@@ -35,21 +35,32 @@ const call = (route: string, method: keyof Routes, options?: Parameters<typeof c
 type Rec = Record<string, unknown> & { id: number };
 
 async function addGuest(body: Record<string, unknown>): Promise<Rec> {
-  const result = await call("guests", "POST", { body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body } });
+  const result = await call("guests", "POST", {
+    body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body },
+  });
   expect(result.status, JSON.stringify(result.body)).toBe(200);
   return result.body;
 }
 const getGuest = async (id: number) => (await call("guest", "GET", { params: { id: String(id) } })).body as Rec;
-const patchGuest = (id: number, body: Record<string, unknown>) => call("guest", "PATCH", { params: { id: String(id) }, body });
-const pair = (id: number, partnerId: number) => call("partner", "PATCH", { params: { id: String(id) }, body: { partner_guest_id: partnerId } });
+const patchGuest = (id: number, body: Record<string, unknown>) =>
+  call("guest", "PATCH", { params: { id: String(id) }, body });
+const pair = (id: number, partnerId: number) =>
+  call("partner", "PATCH", { params: { id: String(id) }, body: { partner_guest_id: partnerId } });
 const unpair = (id: number) => call("partner", "DELETE", { params: { id: String(id) } });
 
 describe("one gift per couple", () => {
   it("is recorded on the guest who brings the plus-one, never on the plus-one", async () => {
-    const dan = await addGuest({ name: "Dan Ion", gift_amount: 500, plus_one: true, partner: { name: "Ioana Ion", menu_type: "standard" } });
+    const dan = await addGuest({
+      name: "Dan Ion",
+      gift_amount: 500,
+      plus_one: true,
+      partner: { name: "Ioana Ion", menu_type: "standard" },
+    });
     const ioanaId = dan.partner_id as number;
     expect((await patchGuest(ioanaId, { gift_amount: 100 })).status).toBe(422);
-    expect((await patchGuest(ioanaId, { gift_amount: 100 })).body.detail).toBe("A couple's gift is recorded on the guest who brings the plus-one");
+    expect((await patchGuest(ioanaId, { gift_amount: 100 })).body.detail).toBe(
+      "A couple's gift is recorded on the guest who brings the plus-one",
+    );
     // Other edits of the plus-one, and an empty amount, are fine.
     expect((await patchGuest(ioanaId, { name: "Ioana Ionescu", gift_amount: null })).status).toBe(200);
     expect((await patchGuest(dan.id, { gift_amount: 800 })).body).toMatchObject({ gift_amount: 800 });
@@ -91,7 +102,10 @@ describe("one gift per couple", () => {
 
     const mara = await addGuest({ name: "Mara Pop", gift_amount: 400 });
     const { token } = (await call("rsvpLink", "POST", { params: { id: String(mara.id) } })).body as { token: string };
-    const answer = await call("publicRsvp", "POST", { params: { token }, body: { status: "yes", menus: {}, plus_one: { name: "Vlad Ionescu", menu_type: "standard" } } });
+    const answer = await call("publicRsvp", "POST", {
+      params: { token },
+      body: { status: "yes", menus: {}, plus_one: { name: "Vlad Ionescu", menu_type: "standard" } },
+    });
     const vladId = (answer.body.plus_one as Rec).id;
     expect(await getGuest(mara.id)).toMatchObject({ gift_amount: 400 });
     expect((await patchGuest(vladId, { gift_amount: 50 })).status).toBe(422);
@@ -99,22 +113,40 @@ describe("one gift per couple", () => {
 
   it("is never recorded on the bride or groom", async () => {
     await call("tables", "POST", { body: { table_type: "wedding_party" } });
-    const couple = { name: "Maria", guest_type: "bride", guest_side: "none", menu_type: "standard", plus_one: true, partner: { name: "Andrei", menu_type: "standard" } };
+    const couple = {
+      name: "Maria",
+      guest_type: "bride",
+      guest_side: "none",
+      menu_type: "standard",
+      plus_one: true,
+      partner: { name: "Andrei", menu_type: "standard" },
+    };
     const refused = await call("guests", "POST", { body: { ...couple, gift_amount: 20 } });
     expect(refused).toMatchObject({ status: 422, body: { detail: "The bride and groom don't give gifts" } });
 
     const bride = await addGuest(couple);
     for (const id of [bride.id, bride.partner_id as number]) {
-      expect(await patchGuest(id, { gift_amount: 10 })).toMatchObject({ status: 422, body: { detail: "The bride and groom don't give gifts" } });
+      expect(await patchGuest(id, { gift_amount: 10 })).toMatchObject({
+        status: 422,
+        body: { detail: "The bride and groom don't give gifts" },
+      });
       expect((await patchGuest(id, { phone: "0712345678", gift_amount: null })).status).toBe(200);
     }
   });
 
   it("leaves out an amount recorded on the bride or groom before that, and clears it when they are saved", async () => {
     await call("tables", "POST", { body: { table_type: "wedding_party" } });
-    const bride = await addGuest({ name: "Maria", guest_type: "bride", guest_side: "none", plus_one: true, partner: { name: "Andrei", menu_type: "standard" } });
+    const bride = await addGuest({
+      name: "Maria",
+      guest_type: "bride",
+      guest_side: "none",
+      plus_one: true,
+      partner: { name: "Andrei", menu_type: "standard" },
+    });
     const db = acrossEvents(await getDb());
-    const stored = async () => (await db.selectFrom("guests").select("gift_amount").where("id", "=", bride.id).executeTakeFirstOrThrow()).gift_amount;
+    const stored = async () =>
+      (await db.selectFrom("guests").select("gift_amount").where("id", "=", bride.id).executeTakeFirstOrThrow())
+        .gift_amount;
     await db.updateTable("guests").set({ gift_amount: 500 }).where("id", "=", bride.id).execute();
 
     expect(await getGuest(bride.id)).toMatchObject({ gift_amount: null });
@@ -135,7 +167,13 @@ describe("migration", () => {
       const migrator = new Migrator({ db, provider: { getMigrations: async () => buildMigrations("sqlite") } });
       expect((await migrator.migrateTo("2026_12_17_0010_children_and_rsvp_plus_ones")).error).toBeUndefined();
       const add = async (name: string, type: string, side: string, gift: number | null) =>
-        (await sql<{ id: number }>`INSERT INTO guests (name, guest_type, guest_side, menu_type, gift_amount) VALUES (${name}, ${type}, ${side}, 'standard', ${gift}) RETURNING id`.execute(db)).rows[0].id;
+        (
+          await sql<{
+            id: number;
+          }>`INSERT INTO guests (name, guest_type, guest_side, menu_type, gift_amount) VALUES (${name}, ${type}, ${side}, 'standard', ${gift}) RETURNING id`.execute(
+            db,
+          )
+        ).rows[0].id;
       const dan = await add("Dan", "friend", "bride", 300);
       const ioana = await add("Ioana", "friend", "bride", 200);
       const radu = await add("Radu", "friend", "groom", null);

@@ -14,8 +14,14 @@ export async function createFirstEvent(db: Kysely<any>): Promise<void> {
   const users = await db.selectFrom("users").select(["id", "role", "receipts"]).orderBy("id").execute();
   const owner = users.find((user) => user.role === "admin") ?? null;
   const created_at = Date.now();
-  await db.insertInto("events").values({ id: FIRST_EVENT_ID, name: "Nunta", created_by: owner?.id ?? null, created_at }).execute();
+  await db
+    .insertInto("events")
+    .values({ id: FIRST_EVENT_ID, name: "Nunta", created_by: owner?.id ?? null, created_at })
+    .execute();
   for (const { id, role, receipts } of users) {
-    await db.insertInto("event_members").values({ event_id: FIRST_EVENT_ID, user_id: id, role, receipts, created_at }).execute();
+    await db
+      .insertInto("event_members")
+      .values({ event_id: FIRST_EVENT_ID, user_id: id, role, receipts, created_at })
+      .execute();
   }
 }

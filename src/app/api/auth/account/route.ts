@@ -15,7 +15,9 @@ import { deleteOwnAccount, getOwnAccount } from "@/lib/services/own-account";
  * @responseSet account
  */
 export function GET() {
-  return respond(async () => getOwnAccount(await getDb(), await hasConfirmed(currentActor().userId!)), { anyWedding: true });
+  return respond(async () => getOwnAccount(await getDb(), await hasConfirmed(currentActor().userId!)), {
+    anyWedding: true,
+  });
 }
 
 /**
@@ -36,7 +38,11 @@ export function DELETE(request: Request) {
   return respond(
     async () => {
       const { current_password, delete_weddings } = await readJson(request, accountDeletionSchema);
-      await deleteOwnAccount(await getDb(), { password: current_password, confirmed: await hasConfirmed(currentActor().userId!), deleteWeddings: delete_weddings });
+      await deleteOwnAccount(await getDb(), {
+        password: current_password,
+        confirmed: await hasConfirmed(currentActor().userId!),
+        deleteWeddings: delete_weddings,
+      });
       await clearSessionCookie();
       await clearConfirmed();
       await clearNewGoogleAccount();

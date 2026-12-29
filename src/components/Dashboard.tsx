@@ -6,7 +6,18 @@ import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
 import { api, type ApiRecord } from "@/lib/client/api";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
-import { countPeople, describeChildMenus, describePeople, menuCounts, placeHeadcounts, seatsFor, tableTitle, tableTitleById, type PeopleCount, type Place } from "@/lib/client/seating";
+import {
+  countPeople,
+  describeChildMenus,
+  describePeople,
+  menuCounts,
+  placeHeadcounts,
+  seatsFor,
+  tableTitle,
+  tableTitleById,
+  type PeopleCount,
+  type Place,
+} from "@/lib/client/seating";
 import { daysUntil, dueLabel, formatDate, todayIso } from "@/lib/client/format";
 import { FALLBACK_RATE } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
@@ -24,10 +35,27 @@ import { BudgetLine } from "./WeddingBudget";
 import { Loading } from "./Loading";
 import { PageTitle, PanelTitle } from "./PageTitle";
 
-function Metric({ icon, label, value, detail, art, accent = "" }: { icon: string; label: string; value: number; detail: string; art: number; accent?: string }) {
+function Metric({
+  icon,
+  label,
+  value,
+  detail,
+  art,
+  accent = "",
+}: {
+  icon: string;
+  label: string;
+  value: number;
+  detail: string;
+  art: number;
+  accent?: string;
+}) {
   return (
     <article className={`metric-card ${accent}`}>
-      <span><NavIcon name={icon} />{label}</span>
+      <span>
+        <NavIcon name={icon} />
+        {label}
+      </span>
       <strong>{value}</strong>
       <small>{detail}</small>
       <NumberArt kind={art} />
@@ -62,7 +90,13 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const upcoming = [
     ...data.tasks
       .filter((task) => !task.done)
-      .map((task) => ({ key: `task-${task.id}`, kind: "task", title: String(task.title), due: task.due_date as string | null, href: "/tasks" })),
+      .map((task) => ({
+        key: `task-${task.id}`,
+        kind: "task",
+        title: String(task.title),
+        due: task.due_date as string | null,
+        href: "/tasks",
+      })),
     ...payments.lines
       .filter((line) => line.due_date && line.status !== "paid")
       .map((line) => ({
@@ -80,21 +114,24 @@ function DashboardContent({ data }: { data: PlannerData }) {
     <>
       <div className="metric-grid">
         <Metric art={0} icon="guests" label={t("Guests")} value={everyone.total} detail={describePeople(everyone)} />
-        <Metric art={1}
+        <Metric
+          art={1}
           icon="check"
           label={t("RSVP yes")}
           value={coming.total}
           detail={`${describePeople(coming)} · ${t("{n} awaiting a reply", { n: notReplied.total })}`}
           accent="metric-green"
         />
-        <Metric art={2}
+        <Metric
+          art={2}
           icon="furniture"
           label={t("Seat capacity")}
           value={totalCapacity}
           detail={tn(seatsFor(assigned), "{n} seat assigned at tables", "{n} seats assigned at tables")}
           accent="metric-gold"
         />
-        <Metric art={3}
+        <Metric
+          art={3}
           icon="seating"
           label={t("Needs a table")}
           value={needsTable.length}
@@ -118,7 +155,9 @@ function DashboardContent({ data }: { data: PlannerData }) {
               return (
                 <li key={item.key}>
                   <PlannerLink href={item.href}>
-                    <span className={`upcoming-kind kind-${item.kind}`}>{item.kind === "task" ? t("To-do") : t("Payment")}</span>
+                    <span className={`upcoming-kind kind-${item.kind}`}>
+                      {item.kind === "task" ? t("To-do") : t("Payment")}
+                    </span>
                     <span className="upcoming-title">{item.title}</span>
                     <span className={`upcoming-due${overdue ? " is-overdue" : ""}`}>
                       {item.due ? `${formatDate(item.due)} · ${dueLabel(item.due)}` : t("No date")}
@@ -130,7 +169,8 @@ function DashboardContent({ data }: { data: PlannerData }) {
           </ul>
         ) : (
           <p className="panel-empty">
-            {t("Nothing pending.")} <PlannerLink href="/tasks">{t("Add a task")}</PlannerLink> {t("or set payment due dates on your vendors.")}
+            {t("Nothing pending.")} <PlannerLink href="/tasks">{t("Add a task")}</PlannerLink>{" "}
+            {t("or set payment due dates on your vendors.")}
           </p>
         )}
       </section>
@@ -154,7 +194,9 @@ function DashboardContent({ data }: { data: PlannerData }) {
                   <div className="seat-row" key={table.id}>
                     <div className="seat-label">
                       <strong>{tableTitle(table)}</strong>
-                      <span>{t("{available} available · {seated} / {capacity} assigned", { available, seated, capacity })}</span>
+                      <span>
+                        {t("{available} available · {seated} / {capacity} assigned", { available, seated, capacity })}
+                      </span>
                     </div>
                     <TableFill capacity={capacity} taken={seated} />
                   </div>
@@ -166,7 +208,11 @@ function DashboardContent({ data }: { data: PlannerData }) {
           )}
           {needsTable.length > 0 && (
             <p className="inline-notice">
-              {tn(needsTable.length, "{n} confirmed guest needs a table assignment.", "{n} confirmed guests need a table assignment.")}
+              {tn(
+                needsTable.length,
+                "{n} confirmed guest needs a table assignment.",
+                "{n} confirmed guests need a table assignment.",
+              )}
             </p>
           )}
         </section>
@@ -181,26 +227,67 @@ function DashboardContent({ data }: { data: PlannerData }) {
           </div>
           <YesShare percent={yesShare} />
           <div className="mix-list">
-            {([["Yes", coming, "check"], ["No", notComing, "close"], ["Awaiting reply", notReplied, "clock"]] as const).map(([label, people, icon]) => (
+            {(
+              [
+                ["Yes", coming, "check"],
+                ["No", notComing, "close"],
+                ["Awaiting reply", notReplied, "clock"],
+              ] as const
+            ).map(([label, people, icon]) => (
               <div className="mix-row" key={label}>
-                <span><NavIcon name={icon} />{t(label)}{people.children > 0 && <small className="cell-muted"> · {describePeople(people)}</small>}</span>
+                <span>
+                  <NavIcon name={icon} />
+                  {t(label)}
+                  {people.children > 0 && <small className="cell-muted"> · {describePeople(people)}</small>}
+                </span>
                 <strong>{people.total}</strong>
               </div>
             ))}
           </div>
           <p className="menu-counts-label">{t("Confirmed menu counts")}</p>
           <div className="mix-list">
-            <div className="mix-row"><span><MenuIcon kind="standard" />{t("Standard menu")}</span><strong>{menus.standard}</strong></div>
-            <div className="mix-row"><span><MenuIcon kind="vegetarian" />{t("Vegetarian menu")}</span><strong>{menus.vegetarian}</strong></div>
-            <div className="mix-row"><span><MenuIcon kind="standard" />{t("Children's standard menu")}</span><strong>{menus.child}</strong></div>
-            <div className="mix-row"><span><MenuIcon kind="vegetarian" />{t("Children's vegetarian menu")}</span><strong>{menus.childVegetarian}</strong></div>
+            <div className="mix-row">
+              <span>
+                <MenuIcon kind="standard" />
+                {t("Standard menu")}
+              </span>
+              <strong>{menus.standard}</strong>
+            </div>
+            <div className="mix-row">
+              <span>
+                <MenuIcon kind="vegetarian" />
+                {t("Vegetarian menu")}
+              </span>
+              <strong>{menus.vegetarian}</strong>
+            </div>
+            <div className="mix-row">
+              <span>
+                <MenuIcon kind="standard" />
+                {t("Children's standard menu")}
+              </span>
+              <strong>{menus.child}</strong>
+            </div>
+            <div className="mix-row">
+              <span>
+                <MenuIcon kind="vegetarian" />
+                {t("Children's vegetarian menu")}
+              </span>
+              <strong>{menus.childVegetarian}</strong>
+            </div>
             {report.teamMenus.total > 0 && (
               <div className="mix-row">
                 <span>
-                  <NavIcon name="tableware" />{t("Vendor team menus")}
+                  <NavIcon name="tableware" />
+                  {t("Vendor team menus")}
                   <small className="cell-muted team-menus">
-                    <span className="menu-with-icon"><MenuIcon kind="standard" />{t("{n} standard", { n: report.teamMenus.standard })}</span>
-                    <span className="menu-with-icon"><MenuIcon kind="vegetarian" />{t("{n} vegetarian", { n: report.teamMenus.vegetarian })}</span>
+                    <span className="menu-with-icon">
+                      <MenuIcon kind="standard" />
+                      {t("{n} standard", { n: report.teamMenus.standard })}
+                    </span>
+                    <span className="menu-with-icon">
+                      <MenuIcon kind="vegetarian" />
+                      {t("{n} vegetarian", { n: report.teamMenus.vegetarian })}
+                    </span>
                   </small>
                 </span>
                 <strong>{report.teamMenus.total}</strong>
@@ -236,7 +323,13 @@ function DashboardContent({ data }: { data: PlannerData }) {
           <div className="cost-list">
             {report.categories.map((category, index) => (
               <div className="cost-row" key={category.name}>
-                <div className="cost-label"><span><NavIcon name={CATEGORY_ICON[category.name]} />{t(category.name)}</span><strong>{formatMoney(category.amount)}</strong></div>
+                <div className="cost-label">
+                  <span>
+                    <NavIcon name={CATEGORY_ICON[category.name]} />
+                    {t(category.name)}
+                  </span>
+                  <strong>{formatMoney(category.amount)}</strong>
+                </div>
                 <CostShare percent={(category.amount / maxCost) * 100} kind={index} />
               </div>
             ))}
@@ -246,12 +339,30 @@ function DashboardContent({ data }: { data: PlannerData }) {
 
       <div className="quick-links">
         <span>{t("Plan")}</span>
-        <PlannerLink href="/venues"><NavIcon name="venues" />{t("Venues")}</PlannerLink>
-        <PlannerLink href="/attires"><NavIcon name="attire" />{t("Attire")}</PlannerLink>
-        <PlannerLink href="/decorations"><NavIcon name="decor" />{t("Decor")}</PlannerLink>
-        <PlannerLink href="/entertainments"><NavIcon name="entertainment" />{t("Entertainment")}</PlannerLink>
-        <PlannerLink href="/photo-videos"><NavIcon name="photo" />{t("Photo + video")}</PlannerLink>
-        <PlannerLink href="/other-expenses"><NavIcon name="other" />{t("Other expenses")}</PlannerLink>
+        <PlannerLink href="/venues">
+          <NavIcon name="venues" />
+          {t("Venues")}
+        </PlannerLink>
+        <PlannerLink href="/attires">
+          <NavIcon name="attire" />
+          {t("Attire")}
+        </PlannerLink>
+        <PlannerLink href="/decorations">
+          <NavIcon name="decor" />
+          {t("Decor")}
+        </PlannerLink>
+        <PlannerLink href="/entertainments">
+          <NavIcon name="entertainment" />
+          {t("Entertainment")}
+        </PlannerLink>
+        <PlannerLink href="/photo-videos">
+          <NavIcon name="photo" />
+          {t("Photo + video")}
+        </PlannerLink>
+        <PlannerLink href="/other-expenses">
+          <NavIcon name="other" />
+          {t("Other expenses")}
+        </PlannerLink>
       </div>
     </>
   );
@@ -295,7 +406,10 @@ function PlacesPanel({ guests }: { guests: ApiRecord[] }) {
           <tbody>
             {counts.map((count) => (
               <tr key={count.place}>
-                <th scope="row"><PlaceIcon kind={count.place} bare />{t(PLACE_LABEL[count.place])}</th>
+                <th scope="row">
+                  <PlaceIcon kind={count.place} bare />
+                  {t(PLACE_LABEL[count.place])}
+                </th>
                 <PeopleCell people={count.coming} label={t("Coming")} />
                 <PeopleCell people={count.awaiting} label={t("Awaiting reply")} />
                 <PeopleCell people={count.notComing} label={t("Not coming")} />
@@ -305,7 +419,11 @@ function PlacesPanel({ guests }: { guests: ApiRecord[] }) {
           </tbody>
         </table>
       </div>
-      <p className="panel-note">{t("A plus-one and children come with their guest to every place the guest said yes to. Menus are only for the restaurant.")}</p>
+      <p className="panel-note">
+        {t(
+          "A plus-one and children come with their guest to every place the guest said yes to. Menus are only for the restaurant.",
+        )}
+      </p>
     </section>
   );
 }
@@ -336,16 +454,39 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
         <div>
           <span>{t("Children coming")}</span>
           <strong>{report.coming}</strong>
-          {report.ceremonyOnly > 0 && <small className="cell-muted">{t("{n} at a ceremony only", { n: report.ceremonyOnly })}</small>}
+          {report.ceremonyOnly > 0 && (
+            <small className="cell-muted">{t("{n} at a ceremony only", { n: report.ceremonyOnly })}</small>
+          )}
         </div>
-        <div><span>{t("Awaiting reply")}</span><strong>{report.awaiting}</strong></div>
-        <div><span>{t("Not coming")}</span><strong>{report.notComing}</strong></div>
-        <div><span>{t("Families with children")}</span><strong>{report.families.length}</strong></div>
+        <div>
+          <span>{t("Awaiting reply")}</span>
+          <strong>{report.awaiting}</strong>
+        </div>
+        <div>
+          <span>{t("Not coming")}</span>
+          <strong>{report.notComing}</strong>
+        </div>
+        <div>
+          <span>{t("Families with children")}</span>
+          <strong>{report.families.length}</strong>
+        </div>
       </div>
       <p className="menu-counts-label">{t("Menus for the children coming")}</p>
       <div className="mix-list">
-        <div className="mix-row"><span><MenuIcon kind="standard" />{t("Children's standard menu")}</span><strong>{report.menus.child}</strong></div>
-        <div className="mix-row"><span><MenuIcon kind="vegetarian" />{t("Children's vegetarian menu")}</span><strong>{report.menus.vegetarian}</strong></div>
+        <div className="mix-row">
+          <span>
+            <MenuIcon kind="standard" />
+            {t("Children's standard menu")}
+          </span>
+          <strong>{report.menus.child}</strong>
+        </div>
+        <div className="mix-row">
+          <span>
+            <MenuIcon kind="vegetarian" />
+            {t("Children's vegetarian menu")}
+          </span>
+          <strong>{report.menus.vegetarian}</strong>
+        </div>
       </div>
       <p className="menu-counts-label">{t("Children per invitation")}</p>
       {report.families.length ? (
@@ -354,9 +495,20 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
             <div className="mix-row" key={family.key}>
               <span>
                 {parentNames(family)}
-                <small className={`cell-muted${family.status === "yes" ? "" : " is-pending"}`}> · {t(STATUS_LABEL[family.status])}</small>
+                <small className={`cell-muted${family.status === "yes" ? "" : " is-pending"}`}>
+                  {" "}
+                  · {t(STATUS_LABEL[family.status])}
+                </small>
                 <small className="cell-muted"> · {tableLabel(family.tableId)}</small>
-                <small className="cell-muted"> · {describeChildMenus({ ...family.parents[0], children_count: family.children, children_menus: family.menus })}</small>
+                <small className="cell-muted">
+                  {" "}
+                  ·{" "}
+                  {describeChildMenus({
+                    ...family.parents[0],
+                    children_count: family.children,
+                    children_menus: family.menus,
+                  })}
+                </small>
               </span>
               <strong>{family.children}</strong>
             </div>
@@ -370,7 +522,15 @@ function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRec
 }
 
 /** Downloads the children report as a PDF. */
-function ExportChildrenPdfButton({ guests, tables, hasData }: { guests: ApiRecord[]; tables: ApiRecord[]; hasData: boolean }) {
+function ExportChildrenPdfButton({
+  guests,
+  tables,
+  hasData,
+}: {
+  guests: ApiRecord[];
+  tables: ApiRecord[];
+  hasData: boolean;
+}) {
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
   const exportPdf = async () => {
@@ -390,7 +550,14 @@ function ExportChildrenPdfButton({ guests, tables, hasData }: { guests: ApiRecor
     }
   };
   return (
-    <button className="button button-primary" type="button" disabled={!hasData || busy} title={nothingToDownload(hasData)} aria-busy={busy} onClick={exportPdf}>
+    <button
+      className="button button-primary"
+      type="button"
+      disabled={!hasData || busy}
+      title={nothingToDownload(hasData)}
+      aria-busy={busy}
+      onClick={exportPdf}
+    >
       <NavIcon name="download" />
       {t("Export PDF")}
     </button>
@@ -402,7 +569,10 @@ function AddEmailNotice() {
   if (usePlanner().email !== null) return null;
   return (
     <p className="inline-notice add-email">
-      {t("Your account has no email yet. Add it, or link your Google account, so you don't end up with a second account.")} <PlannerLink href="/settings">{t("Open Settings")}</PlannerLink>
+      {t(
+        "Your account has no email yet. Add it, or link your Google account, so you don't end up with a second account.",
+      )}{" "}
+      <PlannerLink href="/settings">{t("Open Settings")}</PlannerLink>
     </p>
   );
 }
@@ -418,11 +588,20 @@ export function Dashboard() {
           <PageTitle id="dashboard-title">{t("Dashboard")}</PageTitle>
           <p className="page-description">{t("A quick read on your guest list, seating, and estimated costs.")}</p>
         </div>
-        <PlannerLink className="button button-primary" href="/seating"><NavIcon name="seating" />{t("Tables & seating")}</PlannerLink>
+        <PlannerLink className="button button-primary" href="/seating">
+          <NavIcon name="seating" />
+          {t("Tables & seating")}
+        </PlannerLink>
       </div>
       <AddEmailNotice />
       <div className="insight-content">
-        {error ? <div className="report-error">{error}</div> : data && readyToPrice(data, exchangeRate) ? <DashboardContent data={data} /> : <Loading variant="cards" rows={4} />}
+        {error ? (
+          <div className="report-error">{error}</div>
+        ) : data && readyToPrice(data, exchangeRate) ? (
+          <DashboardContent data={data} />
+        ) : (
+          <Loading variant="cards" rows={4} />
+        )}
       </div>
     </section>
   );

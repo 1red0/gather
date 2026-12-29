@@ -52,10 +52,20 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
         due_date: "2027-05-01",
       }),
     ],
-    attires: [record({ id: 1, attire_type: "bride", description: "Rochie de mireasă cu dantelă", price: 4000, amount_paid: 4000 })],
+    attires: [
+      record({
+        id: 1,
+        attire_type: "bride",
+        description: "Rochie de mireasă cu dantelă",
+        price: 4000,
+        amount_paid: 4000,
+      }),
+    ],
     decorations: [record({ id: 1, name: "Lumânări", price: 20, quantity: 10 })],
     entertainments: [record({ id: 1, type: "dj", description: "DJ\tnight\nset", price: null })],
-    "photo-videos": [record({ id: 1, type: "photo", description: "Fotograf", price: 3000, amount_paid: 1000, due_date: "2027-03-01" })],
+    "photo-videos": [
+      record({ id: 1, type: "photo", description: "Fotograf", price: 3000, amount_paid: 1000, due_date: "2027-03-01" }),
+    ],
     tasks: [],
     ...overrides,
   } as PlannerData;
@@ -66,7 +76,13 @@ const eurText = (ron: number) => plain(eur.format(ron / RATE));
 
 function input(data: PlannerData, currency: Currency = "RON"): ExpensesPdfInput {
   const report = buildExpenseReport(data, formatRon);
-  const figures = { report, payments: buildPaymentReport(data, report), gifts: buildGiftSummary(data, report), venues: compareVenues(data), budget: null };
+  const figures = {
+    report,
+    payments: buildPaymentReport(data, report),
+    gifts: buildGiftSummary(data, report),
+    venues: compareVenues(data),
+    budget: null,
+  };
   return {
     ...figures,
     inOther: figures,
@@ -89,7 +105,12 @@ async function pageTexts(bytes: Uint8Array): Promise<string[]> {
   for (let number = 1; number <= pdf.numPages; number++) {
     const content = await (await pdf.getPage(number)).getTextContent();
     // Non-breaking spaces (used in amounts) read back as plain spaces.
-    pages.push(content.items.map((item) => ("str" in item ? item.str : "")).join("\n").replace(/[\u00a0\u202f]/g, " "));
+    pages.push(
+      content.items
+        .map((item) => ("str" in item ? item.str : ""))
+        .join("\n")
+        .replace(/[\u00a0\u202f]/g, " "),
+    );
   }
   await task.destroy();
   return pages;
@@ -147,7 +168,15 @@ describe("budget PDF", () => {
     const text = (await pageTexts(bytes)).join("\n");
 
     expect((await PDFDocument.load(bytes)).getTitle()).toBe("Wedding budget");
-    for (const expected of ["Wedding budget", "Estimated total", "Cost breakdown", "Payments", "Cost details", "Page 1 of", "Amounts in RON, with the EUR equivalent"]) {
+    for (const expected of [
+      "Wedding budget",
+      "Estimated total",
+      "Cost breakdown",
+      "Payments",
+      "Cost details",
+      "Page 1 of",
+      "Amounts in RON, with the EUR equivalent",
+    ]) {
       expect(text).toContain(expected);
     }
     expect(text).not.toContain("Bugetul");
@@ -193,7 +222,9 @@ describe("budget PDF", () => {
     const figures = input(plannerData());
     const withBudget = async (amount: number) => {
       const budget = compareWithBudget({ amount, currency: "RON" }, figures.report.total, RATE);
-      return (await pageTexts(await buildExpensesPdf({ ...figures, budget, inOther: { ...figures.inOther, budget } }, fonts)))[0].replace(/\s+/g, " ");
+      return (
+        await pageTexts(await buildExpensesPdf({ ...figures, budget, inOther: { ...figures.inOther, budget } }, fonts))
+      )[0].replace(/\s+/g, " ");
     };
     const over = await withBudget(7000);
     expect(over).toContain("Buget total");
@@ -204,14 +235,39 @@ describe("budget PDF", () => {
 
   it("converts an item with a rate of its own at that rate, and says which", async () => {
     setCurrentLang("en");
-    const photo = record({ id: 1, type: "photo", description: "Fotograf", currency: "EUR", price: 1000, rate_on: "2026-06-10", rate: 4.8, rest_rate_on: "today", payments: [] });
-    const data = plannerData({ guests: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [photo] });
+    const photo = record({
+      id: 1,
+      type: "photo",
+      description: "Fotograf",
+      currency: "EUR",
+      price: 1000,
+      rate_on: "2026-06-10",
+      rate: 4.8,
+      rest_rate_on: "today",
+      payments: [],
+    });
+    const data = plannerData({
+      guests: [],
+      venues: [],
+      attires: [],
+      decorations: [],
+      entertainments: [],
+      "photo-videos": [photo],
+    });
     const figures = (shown: Currency) => {
       const priced = dataInRon(data, RATE, shown);
       const report = buildExpenseReport(priced, formatRon);
-      return { report, payments: buildPaymentReport(priced, report), budget: null, venues: [], gifts: buildGiftSummary(data, report) };
+      return {
+        report,
+        payments: buildPaymentReport(priced, report),
+        budget: null,
+        venues: [],
+        gifts: buildGiftSummary(data, report),
+      };
     };
-    const text = (await pageTexts(await buildExpensesPdf({ ...input(data), ...figures("RON"), inOther: figures("EUR") }, fonts))).join("\n");
+    const text = (
+      await pageTexts(await buildExpensesPdf({ ...input(data), ...figures("RON"), inOther: figures("EUR") }, fonts))
+    ).join("\n");
     // 1,000 EUR in both: 4,800 RON as a cost, 5,000 RON left to pay today.
     expect(text).toContain(ronText(4800));
     expect(text).toContain(`≈ ${plain(eur.format(1000))}`);
@@ -223,20 +279,34 @@ describe("budget PDF", () => {
   it("compares the venues of a type that has several, and leaves the section out otherwise", async () => {
     setCurrentLang("en");
     const { venues } = plannerData();
-    const options = [venues[0], record({ id: 8, name: "Lake Manor", price_menu_standard: 100, price_drinks: 0, is_option: true })];
+    const options = [
+      venues[0],
+      record({ id: 8, name: "Lake Manor", price_menu_standard: 100, price_drinks: 0, is_option: true }),
+    ];
     const text = (await pageTexts(await buildExpensesPdf(input(plannerData({ venues: options })), fonts))).join("\n");
     expect(text).toContain("Compare venues");
     expect(text.replace(/\s+/g, " ")).toContain("Conacul Bălănești (In the total)");
-    expect(text.replace(/\s+/g, " ")).toContain(`Lake Manor (the total includes ${ronText(500)} already paid to another venue)`);
+    expect(text.replace(/\s+/g, " ")).toContain(
+      `Lake Manor (the total includes ${ronText(500)} already paid to another venue)`,
+    );
     // Two menus at 100, and the total with them instead of the first one's 750, whose 500 already paid stay spent.
     expect(text).toContain(ronText(200));
     expect(text).toContain(ronText(7900));
-    expect((await pageTexts(await buildExpensesPdf(input(plannerData()), fonts))).join("\n")).not.toContain("Compare venues");
+    expect((await pageTexts(await buildExpensesPdf(input(plannerData()), fonts))).join("\n")).not.toContain(
+      "Compare venues",
+    );
   });
 
   it("works with no venue and no data at all", async () => {
     setCurrentLang("en");
-    const empty = plannerData({ guests: [], venues: [], attires: [], decorations: [], entertainments: [], "photo-videos": [] });
+    const empty = plannerData({
+      guests: [],
+      venues: [],
+      attires: [],
+      decorations: [],
+      entertainments: [],
+      "photo-videos": [],
+    });
     const bytes = await buildExpensesPdf({ ...input(empty), eventLine: null }, fonts);
     const text = (await pageTexts(bytes)).join("\n");
 
@@ -249,7 +319,12 @@ describe("budget PDF", () => {
   it("spreads long reports over pages, repeating table headers and numbering pages", async () => {
     setCurrentLang("en");
     const decorations = Array.from({ length: 120 }, (_, index) =>
-      record({ id: index + 1, name: `Decor item ${index + 1} ${"with a rather long description ".repeat(index % 3)}`, price: 10, quantity: 2 }),
+      record({
+        id: index + 1,
+        name: `Decor item ${index + 1} ${"with a rather long description ".repeat(index % 3)}`,
+        price: 10,
+        quantity: 2,
+      }),
     );
     const bytes = await buildExpensesPdf(input(plannerData({ decorations })), fonts);
     const pages = await pageTexts(bytes);
@@ -266,18 +341,29 @@ describe("budget PDF", () => {
   it("puts the short sections on the first page, under the totals", async () => {
     setCurrentLang("en");
     const pages = await pageTexts(await buildExpensesPdf(input(plannerData()), fonts));
-    for (const expected of ["Estimated total", "ONE VENUE OF EACH TYPE", "BY CATEGORY"]) expect(pages[0]).toContain(expected);
+    for (const expected of ["Estimated total", "ONE VENUE OF EACH TYPE", "BY CATEGORY"])
+      expect(pages[0]).toContain(expected);
     expect(pages.length).toBeLessThanOrEqual(2);
   });
 
   // 22 items end the first page of a table exactly before its total.
   it.each([10, 22])("never leaves a heading without rows or a total alone (%i items)", async (count) => {
     setCurrentLang("en");
-    const decorations = Array.from({ length: count }, (_, index) => record({ id: index + 1, name: `Decor item ${index + 1}`, price: 10, quantity: 2 }));
-    const only = plannerData({ guests: [], venues: [], attires: [], entertainments: [], "photo-videos": [], decorations });
+    const decorations = Array.from({ length: count }, (_, index) =>
+      record({ id: index + 1, name: `Decor item ${index + 1}`, price: 10, quantity: 2 }),
+    );
+    const only = plannerData({
+      guests: [],
+      venues: [],
+      attires: [],
+      entertainments: [],
+      "photo-videos": [],
+      decorations,
+    });
     for (const page of await pageTexts(await buildExpensesPdf(input(only), fonts))) {
       const lines = page.split("\n").map((line) => line.trim());
-      const items = (from: number, to: number) => lines.slice(from, to).filter((line) => line.startsWith("Decor item")).length;
+      const items = (from: number, to: number) =>
+        lines.slice(from, to).filter((line) => line.startsWith("Decor item")).length;
       for (const heading of ["WHAT IS OWED", "ITEMIZED"]) {
         const at = lines.indexOf(heading);
         if (at >= 0) expect(items(at, lines.length)).toBeGreaterThanOrEqual(3);

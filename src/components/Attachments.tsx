@@ -3,7 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 
 import { api } from "@/lib/client/api";
-import { FILE_ACCEPT, fileSize, fileUrl, newPaymentIds, prepareFile, uploadFile, type FileOwner } from "@/lib/client/attachments";
+import {
+  FILE_ACCEPT,
+  fileSize,
+  fileUrl,
+  newPaymentIds,
+  prepareFile,
+  uploadFile,
+  type FileOwner,
+} from "@/lib/client/attachments";
 import { undoChange } from "@/lib/client/undo";
 import type { Attachment } from "@/lib/domain/attachments";
 import type { PaidTable } from "@/lib/domain/enums";
@@ -52,7 +60,13 @@ interface PaymentSlot {
  * away, without waiting for Save; those of a new expense or payment wait for
  * it to be saved first (sendWaiting).
  */
-export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
+export function useFileEditing({
+  table,
+  itemId,
+  files,
+  onChanged,
+  onWaiting,
+}: {
   table: PaidTable | null;
   itemId: number | null;
   files: Attachment[];
@@ -62,7 +76,9 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
 }) {
   const { receipts } = usePlanner();
   const [uploads, setUploads] = useState<Upload[]>([]);
-  const [removed, setRemoved] = useState<Array<{ file: Attachment; changeId: number | null; permanently?: boolean }>>([]);
+  const [removed, setRemoved] = useState<Array<{ file: Attachment; changeId: number | null; permanently?: boolean }>>(
+    [],
+  );
   // Uploads go on when the dialog closes; their result then only refreshes the list.
   const open = useRef(true);
   useEffect(() => {
@@ -72,7 +88,8 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
     };
   }, []);
 
-  const patch = (key: string, change: Partial<Upload>) => setUploads((current) => current.map((upload) => (upload.key === key ? { ...upload, ...change } : upload)));
+  const patch = (key: string, change: Partial<Upload>) =>
+    setUploads((current) => current.map((upload) => (upload.key === key ? { ...upload, ...change } : upload)));
   const drop = (key: string) => setUploads((current) => current.filter((upload) => upload.key !== key));
   const reason = (error: unknown) => tServer((error as Error).message) || t("The file could not be added.");
 
@@ -86,7 +103,17 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
   async function add(slot: Slot, paymentId: number | null, picked: File[]) {
     if (!table) return;
     const batch = picked.map((file) => ({ key: crypto.randomUUID(), file }));
-    setUploads((current) => [...current, ...batch.map(({ key, file }) => ({ key, slot, name: file.name, file: null, status: "preparing" as const, percent: 0 }))]);
+    setUploads((current) => [
+      ...current,
+      ...batch.map(({ key, file }) => ({
+        key,
+        slot,
+        name: file.name,
+        file: null,
+        status: "preparing" as const,
+        percent: 0,
+      })),
+    ]);
     // One at a time: several big photos at once can run a phone out of memory.
     for (const { key, file } of batch) {
       try {
@@ -105,17 +132,27 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
   }
 
   /** Sends the files that waited for Save. Returns the names of those that could not be added. */
-  async function sendWaiting(saved: { id: number; payments?: Array<{ id: number }> }, payments: PaymentSlot[]): Promise<string[]> {
+  async function sendWaiting(
+    saved: { id: number; payments?: Array<{ id: number }> },
+    payments: PaymentSlot[],
+  ): Promise<string[]> {
     if (!table) return [];
     const added = payments.filter((payment) => payment.id === undefined);
-    const ids = newPaymentIds(saved.payments ?? [], payments.map((payment) => payment.id));
+    const ids = newPaymentIds(
+      saved.payments ?? [],
+      payments.map((payment) => payment.id),
+    );
     const failed: string[] = [];
     for (const { key, slot, file, status, name } of uploads) {
       if (status !== "waiting" || !file) continue;
       const index = added.findIndex((payment) => payment.key === slot);
       if (slot !== "item" && index < 0) continue; // Its payment was taken out of the form.
       try {
-        await send(key, { item_table: table, item_id: saved.id, payment_id: slot === "item" ? null : ids[index] }, file);
+        await send(
+          key,
+          { item_table: table, item_id: saved.id, payment_id: slot === "item" ? null : ids[index] },
+          file,
+        );
       } catch {
         failed.push(name);
       }
@@ -124,7 +161,9 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
   }
 
   async function remove(file: Attachment): Promise<void> {
-    const { change_id } = await api<{ change_id: number | null }>(`/api/v1/attachments/${file.id}`, { method: "DELETE" });
+    const { change_id } = await api<{ change_id: number | null }>(`/api/v1/attachments/${file.id}`, {
+      method: "DELETE",
+    });
     if (open.current) setRemoved((current) => [...current, { file, changeId: change_id }]);
     onChanged();
   }
@@ -132,7 +171,11 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
   /** Deletes the file from the storage as well, whether it was removed before or not. */
   async function deletePermanently(file: Attachment): Promise<void> {
     await api(`/api/v1/attachments/${file.id}?permanently=true`, { method: "DELETE" });
-    if (open.current) setRemoved((current) => [...current.filter((other) => other.file.id !== file.id), { file, changeId: null, permanently: true }]);
+    if (open.current)
+      setRemoved((current) => [
+        ...current.filter((other) => other.file.id !== file.id),
+        { file, changeId: null, permanently: true },
+      ]);
     onChanged();
   }
 
@@ -148,7 +191,8 @@ export function useFileEditing({ table, itemId, files, onChanged, onWaiting }: {
     canManage: receipts === "manage",
     /** A photo is still being converted: saving now would leave it out. */
     preparing: uploads.some((upload) => upload.status === "preparing" && upload.file === null),
-    filesOf: (paymentId: number | null) => files.filter((file) => file.item_table === table && file.item_id === itemId && file.payment_id === paymentId),
+    filesOf: (paymentId: number | null) =>
+      files.filter((file) => file.item_table === table && file.item_id === itemId && file.payment_id === paymentId),
     removedOf: (paymentId: number | null) => removed.filter(({ file }) => file.payment_id === paymentId),
     uploadsOf: (slot: Slot) => uploads.filter((upload) => upload.slot === slot),
     add,
@@ -186,15 +230,41 @@ function DeleteFileDialog({ file, editing, onClose }: { file: Attachment; editin
       {(close) => (
         <div className="member-form delete-file">
           <div>
-            <button className="button button-secondary" type="button" disabled={busy} aria-describedby="delete-file-hint" onClick={() => run(editing.remove)}>{t("Delete")}</button>
-            <small className="field-hint" id="delete-file-hint">{t("You can bring it back from the history for 30 days, or less if the storage fills up.")}</small>
+            <button
+              className="button button-secondary"
+              type="button"
+              disabled={busy}
+              aria-describedby="delete-file-hint"
+              onClick={() => run(editing.remove)}
+            >
+              {t("Delete")}
+            </button>
+            <small className="field-hint" id="delete-file-hint">
+              {t("You can bring it back from the history for 30 days, or less if the storage fills up.")}
+            </small>
           </div>
           <div>
-            <button className="button button-secondary discard-button" type="button" disabled={busy} aria-describedby="delete-permanently-hint" onClick={() => run(editing.deletePermanently)}>{t("Delete permanently")}</button>
-            <small className="field-hint" id="delete-permanently-hint">{irreversible()}</small>
+            <button
+              className="button button-secondary discard-button"
+              type="button"
+              disabled={busy}
+              aria-describedby="delete-permanently-hint"
+              onClick={() => run(editing.deletePermanently)}
+            >
+              {t("Delete permanently")}
+            </button>
+            <small className="field-hint" id="delete-permanently-hint">
+              {irreversible()}
+            </small>
           </div>
-          {error && <p className="form-error" role="alert">{error}</p>}
-          <button className="button button-quiet" type="button" onClick={close}>{t("Cancel")}</button>
+          {error && (
+            <p className="form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="button button-quiet" type="button" onClick={close}>
+            {t("Cancel")}
+          </button>
         </div>
       )}
     </SmallDialog>
@@ -202,7 +272,15 @@ function DeleteFileDialog({ file, editing, onClose }: { file: Attachment; editin
 }
 
 /** The files of an expense, or of one payment (`payment`): open, add, remove. */
-export function AttachmentList({ editing, payment, label }: { editing: FileEditing; payment?: PaymentSlot; label: string }) {
+export function AttachmentList({
+  editing,
+  payment,
+  label,
+}: {
+  editing: FileEditing;
+  payment?: PaymentSlot;
+  label: string;
+}) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
   const [deleting, setDeleting] = useState<{ file: Attachment; removed: boolean } | null>(null);
@@ -234,7 +312,9 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
   // tap lands on the field itself. Opening a hidden one from a script is slow
   // or ignored in some iPhone browsers.
   const fileButton = (text: string, icon: "paperclip" | "photo", fromCamera: boolean) => (
-    <span className={`${payment ? "link-button" : "button button-secondary"} file-button${fromCamera ? " take-photo" : ""}`}>
+    <span
+      className={`${payment ? "link-button" : "button button-secondary"} file-button${fromCamera ? " take-photo" : ""}`}
+    >
       <NavIcon name={icon} />
       <span aria-hidden="true">{text}</span>
       <input
@@ -257,17 +337,31 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
   );
 
   return (
-    <div className={payment ? "attachments payment-files" : "form-field is-wide attachments"} role="group" aria-label={label}>
+    <div
+      className={payment ? "attachments payment-files" : "form-field is-wide attachments"}
+      role="group"
+      aria-label={label}
+    >
       {!payment && <span>{label}</span>}
       {files.length + removed.length + uploads.length > 0 && (
         <ul className="attachment-list">
           {files.map((file) => (
             <li key={file.id} className="attachment">
               <NavIcon name={file.content_type.startsWith("image/") ? "photo" : "documents"} />
-              <a href={fileUrl(file)} target="_blank" rel="noopener">{file.file_name}</a>
-              <small>{fileSize(file.size, locale())} · {new Date(file.created_at).toLocaleDateString(locale())}</small>
+              <a href={fileUrl(file)} target="_blank" rel="noopener">
+                {file.file_name}
+              </a>
+              <small>
+                {fileSize(file.size, locale())} · {new Date(file.created_at).toLocaleDateString(locale())}
+              </small>
               {editing.canManage && (
-                <button className="icon-button" type="button" disabled={busy === file.id} aria-label={t("Remove file {name}", { name: file.file_name })} onClick={() => setDeleting({ file, removed: false })}>
+                <button
+                  className="icon-button"
+                  type="button"
+                  disabled={busy === file.id}
+                  aria-label={t("Remove file {name}", { name: file.file_name })}
+                  onClick={() => setDeleting({ file, removed: false })}
+                >
                   ×
                 </button>
               )}
@@ -279,12 +373,22 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
               <span className="attachment-name">{file.file_name}</span>
               <small role="status">{permanently ? t("Deleted permanently") : t("Removed")}</small>
               {changeId !== null && (
-                <button className="link-button" type="button" disabled={busy === file.id} onClick={() => run(file.id, () => editing.restore(file.id, changeId))}>
+                <button
+                  className="link-button"
+                  type="button"
+                  disabled={busy === file.id}
+                  onClick={() => run(file.id, () => editing.restore(file.id, changeId))}
+                >
                   {t("Undo")}
                 </button>
               )}
               {!permanently && (
-                <button className="link-button is-danger" type="button" disabled={busy === file.id} onClick={() => setDeleting({ file, removed: true })}>
+                <button
+                  className="link-button is-danger"
+                  type="button"
+                  disabled={busy === file.id}
+                  onClick={() => setDeleting({ file, removed: true })}
+                >
                   {t("Delete permanently")}
                 </button>
               )}
@@ -305,7 +409,12 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
               </small>
               {upload.status === "sending" && <progress max={100} value={upload.percent} aria-hidden="true" />}
               {(upload.status === "failed" || upload.status === "waiting") && (
-                <button className="icon-button" type="button" aria-label={t("Remove file {name}", { name: upload.name })} onClick={() => editing.drop(upload.key)}>
+                <button
+                  className="icon-button"
+                  type="button"
+                  aria-label={t("Remove file {name}", { name: upload.name })}
+                  onClick={() => editing.drop(upload.key)}
+                >
                   ×
                 </button>
               )}
@@ -313,8 +422,14 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
           ))}
         </ul>
       )}
-      {error && <small className="attachment-error" role="alert">{error}</small>}
-      {deleting && !deleting.removed && <DeleteFileDialog file={deleting.file} editing={editing} onClose={() => setDeleting(null)} />}
+      {error && (
+        <small className="attachment-error" role="alert">
+          {error}
+        </small>
+      )}
+      {deleting && !deleting.removed && (
+        <DeleteFileDialog file={deleting.file} editing={editing} onClose={() => setDeleting(null)} />
+      )}
       {deleting?.removed && (
         <ConfirmDialog
           title={t("Delete {name} permanently?", { name: deleting.file.file_name })}
@@ -336,7 +451,11 @@ export function AttachmentList({ editing, payment, label }: { editing: FileEditi
       ) : (
         !files.length && <small>{t("No files yet")}</small>
       )}
-      {!payment && editing.canManage && <small className="field-hint">{t("Contracts, offers and invoices: photos, PDF or Word, up to 8 MB each.")}</small>}
+      {!payment && editing.canManage && (
+        <small className="field-hint">
+          {t("Contracts, offers and invoices: photos, PDF or Word, up to 8 MB each.")}
+        </small>
+      )}
     </div>
   );
 }
