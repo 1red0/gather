@@ -65,7 +65,6 @@ describe("the service worker", () => {
       let answer: Promise<Response> | null = null;
       handlers.get("fetch")!({
         request: { url: `https://wedding.example.com${url}`, mode, method },
-        preloadResponse: Promise.resolve(undefined),
         respondWith: (given: Promise<Response>) => (answer = given),
       });
       return answer;
@@ -92,6 +91,23 @@ describe("the service worker", () => {
       expect(await ask({ url }), url).toBeNull();
     expect(await ask({ url: "/guests", mode: "cors" })).toBeNull();
     expect(await ask({ url: "/guests", method: "POST" })).toBeNull();
+  });
+
+  it("turns off preloading, which asks the server twice for a sign-in or a file", async () => {
+    const handlers = new Map<string, (event: unknown) => void>();
+    const navigationPreload = { enable: vi.fn(async () => {}), disable: vi.fn(async () => {}) };
+    vm.runInNewContext(await getWorker().text(), {
+      self: {
+        addEventListener: (type: string, handler: (event: unknown) => void) => handlers.set(type, handler),
+        registration: { navigationPreload },
+      },
+    });
+    const waitUntil = vi.fn();
+    handlers.get("activate")!({ waitUntil });
+    expect(navigationPreload.enable).not.toHaveBeenCalled();
+    // Browsers with an older worker still have it on.
+    expect(navigationPreload.disable).toHaveBeenCalledOnce();
+    expect(waitUntil).toHaveBeenCalledOnce();
   });
 
   it("saves nothing on the device", async () => {
