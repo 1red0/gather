@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { memberUpdateSchema } from "@/lib/domain/schemas";
-import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
-import { removeMember, updateMember } from "@/lib/services/members";
+import { getDb } from "@/server/db";
+import { memberUpdateSchema } from "@/shared/domain/schemas/weddings";
+import { parseId, readJson, respond, type RouteParams } from "@/server/http";
+import { removeMember, updateMember } from "@/features/weddings/server/members";
 
 /**
  * Change what a member may do

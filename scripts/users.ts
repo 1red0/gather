@@ -28,22 +28,15 @@ import "./load-env";
 
 import readline from "node:readline";
 
-import { createDb, migrateToLatest } from "@/lib/db";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
-import type { ReceiptAccess } from "@/lib/domain/enums";
-import { HttpError } from "@/lib/errors";
-import { passwordSchema } from "@/lib/auth/schemas";
-import {
-  createUser,
-  deleteUser,
-  listUsers,
-  parseRole,
-  setMaster,
-  setOwner,
-  setPassword,
-  setReceiptAccess,
-  setRole,
-} from "@/lib/auth/users";
+import { createDb, migrateToLatest } from "@/server/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
+import type { ReceiptAccess } from "@/shared/domain/enums";
+import { HttpError } from "@/shared/errors";
+import { passwordSchema } from "@/server/auth/schemas";
+import { createUser } from "@/server/auth/new-accounts";
+import { deleteUser, setMaster } from "@/server/auth/master";
+import { listUsers, parseRole, setOwner, setReceiptAccess, setRole } from "@/server/auth/memberships";
+import { setPassword } from "@/server/auth/change-password";
 
 function usage(): never {
   console.error(
@@ -107,7 +100,7 @@ async function main() {
 
     switch (command) {
       case "add": {
-        const user = await createUser(db, username, await readNewPassword(), viewer ? "viewer" : "editor");
+        const user = await createUser(db, username, await readNewPassword(), { role: viewer ? "viewer" : "editor" });
         console.log(
           `Created ${{ admin: "admin", editor: "user", viewer: "view-only user" }[user.role]} "${user.username}".`,
         );

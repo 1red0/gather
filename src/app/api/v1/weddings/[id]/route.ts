@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { weddingNameSchema } from "@/lib/domain/schemas";
-import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
-import { deleteWedding, renameWedding } from "@/lib/services/weddings";
+import { getDb } from "@/server/db";
+import { weddingNameSchema } from "@/shared/domain/schemas/weddings";
+import { parseId, readJson, respond, type RouteParams } from "@/server/http";
+import { deleteWedding, renameWedding } from "@/features/weddings/server/weddings";
 
 /**
  * Rename a wedding

@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { inviteCreateSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { createInvite, listInvites } from "@/lib/services/invites";
+import { getDb } from "@/server/db";
+import { inviteCreateSchema } from "@/shared/domain/schemas/weddings";
+import { readJson, respond } from "@/server/http";
+import { createInvite, listInvites } from "@/features/weddings/server/invites";
 
 /**
  * List the invite links nobody used yet

@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
-import { PLAIN_HTTP } from "./src/lib/plain-http";
-import { SITE_URL } from "./src/lib/site";
+import { PLAIN_HTTP } from "./src/server/plain-http";
+import { SITE_URL } from "./src/shared/site";
 
 const isDev = process.env.NODE_ENV === "development";
 

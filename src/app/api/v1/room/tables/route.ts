@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { tablePlacementSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { clearTablePlacements, placeTables } from "@/lib/services/room";
+import { getDb } from "@/server/db";
+import { tablePlacementSchema } from "@/shared/domain/schemas/room";
+import { readJson, respond } from "@/server/http";
+import { clearTablePlacements, placeTables } from "@/features/seating/server/room";
 
 /**
  * Move, turn or reshape tables on the plan

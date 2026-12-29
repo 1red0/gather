@@ -6,8 +6,8 @@
  */
 import "./load-env";
 
-import { createDb, migrateToLatest } from "@/lib/db";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
+import { createDb, migrateToLatest } from "@/server/db";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 
 async function main() {
   const config = resolveDatabaseConfig();

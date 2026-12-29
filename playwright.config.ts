@@ -4,7 +4,7 @@ import { defineConfig, devices, type ReporterDescription } from "@playwright/tes
 
 /**
  * End-to-end tests: a real browser against a production build made for
- * plain http://localhost (GATHER_PLAIN_HTTP, see src/lib/plain-http.ts), with
+ * plain http://localhost (GATHER_PLAIN_HTTP, see src/server/plain-http.ts), with
  * its own SQLite database that is created fresh for every run
  * (e2e/prepare-db.ts). Run with `pnpm test:e2e`; set E2E_SKIP_BUILD=1 to
  * reuse the last build while writing tests.

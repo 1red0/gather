@@ -1,5 +1,5 @@
-import { Home } from "@/components/Home";
-import { searchablePage } from "@/lib/site";
+import { Home } from "@/features/home/ui/Home";
+import { searchablePage } from "@/shared/site";
 
 export const metadata = searchablePage("/", {
   title: "Gather: invitați, mese și buget pentru nuntă",

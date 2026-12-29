@@ -1,0 +1,46 @@
+import { describe, expect, it } from "vitest";
+
+import { guestTotals } from "@/features/dashboard/model/guest-totals";
+import { upcomingItems } from "@/features/dashboard/model/upcoming";
+import type { PaymentLine } from "@/features/expenses/model/payment-report";
+import type { Guest, PlannerData, SeatingTable } from "@/shared/domain/records";
+
+type Task = PlannerData["tasks"][number];
+
+const task = (id: number, due_date: string | null, done = false) =>
+  ({ id, title: `Task ${id}`, due_date, done }) as Task;
+const bill = (id: number, due_date: string | null, status: PaymentLine["status"], remaining: number | null) =>
+  ({ resource: "attires", id, item: `Bill ${id}`, due_date, status, remaining }) as PaymentLine;
+const inRon = (amount: number) => `${amount} RON`;
+
+describe("what is coming up", () => {
+  it("puts open to-dos and unpaid bills together, soonest first and undated last", () => {
+    const items = upcomingItems(
+      [task(1, null), task(2, "2027-05-02"), task(3, "2027-01-01", true)],
+      [bill(1, "2027-05-01", "partial", 200), bill(2, null, "unpaid", 100), bill(3, "2027-01-01", "paid", 0)],
+      inRon,
+    );
+    expect(items.map(({ title }) => title)).toEqual(["Bill 1 · 200 RON", "Task 2", "Task 1"]);
+  });
+
+  it("leaves the amount out while it isn't known, and shows six at most", () => {
+    const bills = Array.from({ length: 8 }, (_, index) => bill(index, `2027-01-0${index + 1}`, "unpaid", null));
+    const items = upcomingItems([], bills, inRon);
+    expect(items).toHaveLength(6);
+    expect(items[0].title).toBe("Bill 0");
+  });
+});
+
+describe("the dashboard's guest totals", () => {
+  const guest = (id: number, rsvp_status: Guest["rsvp_status"], table_id: number | null, children_count = 0) =>
+    ({ id, rsvp_status, table_id, children_count }) as Guest;
+
+  it("counts children with their parents, and who confirmed without a table that exists", () => {
+    const guests = [guest(1, "yes", 1, 2), guest(2, "yes", null), guest(3, "yes", 9), guest(4, "no", null, 1)];
+    const totals = guestTotals(guests, [{ id: 1 }] as SeatingTable[]);
+    expect(totals.coming).toMatchObject({ adults: 3, children: 2, total: 5 });
+    expect(totals.notComing.total).toBe(2);
+    expect(totals.notReplied.total).toBe(0);
+    expect(totals.needsTable.map(({ id }) => id)).toEqual([2, 3]);
+  });
+});

@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { respond, type RouteParams } from "@/lib/http";
-import { searchGuestsByName } from "@/lib/services/guests";
+import { getDb } from "@/server/db";
+import { respond, type RouteParams } from "@/server/http";
+import { searchGuestsByName } from "@/features/guests/server/guest-queries";
 
 /**
  * List guests whose name contains a text

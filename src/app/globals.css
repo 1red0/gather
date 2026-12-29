@@ -6,7 +6,7 @@
  * Every colour is a token in the block below, named and explained in
  * docs/design-system/tokens.json; the dark theme's values follow in a block of
  * their own. Nothing else in this file or in the components writes a colour of its own:
- * tests/colour-tokens.test.ts checks it. For a lighter or see-through shade,
+ * tests/app/colour-tokens.test.ts checks it. For a lighter or see-through shade,
  * mix a token: color-mix(in srgb, var(--shade) 5%, transparent).
  */
 :root {
@@ -144,7 +144,7 @@
   --room-salt-line: #8f9ea6;
   --room-gents: #ece3d6;
   --room-gents-line: #8b735c;
-  /* The guests' invitations: white paper in every palette and theme (src/components/invitation.css) */
+  /* The guests' invitations: white paper in every palette and theme (src/features/rsvp/ui/invitation.css) */
   --invite-paper: #fefefe;
   --invite-plum: #5c1238;
   --invite-text: #3e4d44;
@@ -161,7 +161,7 @@
   --invite-envelope-flap: #ecd3d2;
   --invite-envelope-inside: #e2c4c4;
   --invite-envelope-line: #d3aeb0;
-  /* Titles and headings in calligraphic letters (src/components/plants.css, lettering.css) */
+  /* Titles and headings in calligraphic letters (src/shared/appearance/plants.css, lettering.css) */
   --plum: #5c1238;
   /* Shade: shadows and the veil behind dialogs mix these */
   --shade: #1d2b24;
@@ -198,7 +198,7 @@
 
 /*
  * Palettes: the wedding's colours, picked in Settings (data-palette, set by
- * src/lib/client/theme.ts). Green is the block above; each other palette lists
+ * src/shared/appearance/theme.ts). Green is the block above; each other palette lists
  * the brand, accent and brand-tinted neutral tokens it changes, at the same
  * lightness as green's. Danger, status tints, menus and special tables keep
  * their colours, because those carry a meaning.
@@ -360,7 +360,7 @@
 
 /*
  * Dark theme: the device's setting, or the choice in Settings
- * (src/lib/client/theme.ts sets data-theme). Only the tokens that change are
+ * (src/shared/appearance/theme.ts sets data-theme). Only the tokens that change are
  * listed; the values are the design system's. Paper stays light.
  */
 @media screen {
@@ -4035,12 +4035,6 @@ textarea.link-dialog-url {
   color: var(--muted) !important;
   text-align: center !important;
   white-space: normal !important;
-}
-.report-error {
-  padding: 16px;
-  border-radius: var(--radius-sm);
-  color: var(--danger);
-  background: var(--danger-soft);
 }
 
 /* Pages fill the screen whatever its size: on wide ones, more goes side by side

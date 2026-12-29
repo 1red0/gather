@@ -1,0 +1,30 @@
+import type { ShownGuest, Venue } from "@/shared/domain/records";
+import { t } from "@/shared/i18n";
+
+import type { ApiRecord } from "@/shared/client/api";
+import { formatDate } from "@/shared/client/format";
+import { matchesSearch } from "@/features/guests/model/guest-search";
+import type { FieldConfig, ResourceConfig } from "./resource-config";
+
+/** What a field shows on screen: a choice's label, a day as people write it. Empty for a tick box and for a link to another record. */
+function shownValue(field: FieldConfig, value: unknown): string {
+  if (value == null || value === "" || field.kind === "checkbox" || field.name.endsWith("_id")) return "";
+  const choice = field.choices?.find(([stored]) => stored === value);
+  if (choice) return choice[1];
+  if (field.kind === "date") return formatDate(String(value));
+  return typeof value === "object" ? "" : String(value);
+}
+
+/** What a record has besides its own fields: who a guest comes with and their table, a venue's fees, notes on payments. */
+function extraText(record: ApiRecord): string[] {
+  const { fees = [], payments = [] } = record as Partial<Venue>;
+  const { partner_label, table_id, table_number } = record as Partial<ShownGuest>;
+  const table = table_id == null ? "" : t("Table {id}", { id: table_number ?? table_id });
+  return [partner_label ?? "", table, ...fees.map((fee) => fee.name), ...payments.map((payment) => payment.note ?? "")];
+}
+
+/** Whether a list's record has what was typed in the search box, among the words people see and not in the stored codes. */
+export function recordMatches(record: ApiRecord, config: Pick<ResourceConfig, "fields">, query: string): boolean {
+  const shown = config.fields.map((field) => shownValue(field, record[field.name]));
+  return matchesSearch([...shown, ...extraText(record)].join(" \n "), query);
+}

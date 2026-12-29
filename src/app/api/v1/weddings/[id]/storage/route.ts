@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { storageLimitSchema } from "@/lib/domain/schemas";
-import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
-import { setStorageLimit } from "@/lib/services/storage";
+import { getDb } from "@/server/db";
+import { storageLimitSchema } from "@/shared/domain/schemas/weddings";
+import { parseId, readJson, respond, type RouteParams } from "@/server/http";
+import { setStorageLimit } from "@/features/attachments/server/storage";
 
 /**
  * Change how much a wedding's receipts may take

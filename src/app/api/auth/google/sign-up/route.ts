@@ -1,12 +1,12 @@
-import { clearNewGoogleAccount, newGoogleAccount } from "@/lib/auth/google";
-import { signUpWithGoogle, suggestUsername } from "@/lib/auth/identities";
-import { usernameChangeSchema } from "@/lib/auth/schemas";
-import { createSession, setSessionCookie } from "@/lib/auth/session";
-import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { emailTaken, usernameSchema } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { destinationAfterSignIn } from "@/lib/domain/paths";
-import { readJson, respond } from "@/lib/http";
+import { clearNewGoogleAccount, newGoogleAccount } from "@/server/auth/google";
+import { signUpWithGoogle, suggestUsername } from "@/server/auth/identities";
+import { usernameChangeSchema } from "@/server/auth/schemas";
+import { createSession, setSessionCookie } from "@/server/auth/session";
+import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
+import { emailTaken, usernameSchema } from "@/server/auth/identity-fields";
+import { getDb } from "@/server/db";
+import { destinationAfterSignIn } from "@/shared/domain/paths";
+import { readJson, respond } from "@/server/http";
 
 /**
  * Get the Google account that is waiting for an account here

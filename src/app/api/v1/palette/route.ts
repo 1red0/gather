@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { paletteSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getPalette, savePalette } from "@/lib/services/event";
+import { getDb } from "@/server/db";
+import { paletteSchema } from "@/shared/domain/schemas/appearance";
+import { readJson, respond } from "@/server/http";
+import { getPalette, savePalette } from "@/features/event/server/appearance";
 
 /**
  * Get the wedding's colours

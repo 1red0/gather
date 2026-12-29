@@ -7,14 +7,14 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { runAs } from "@/lib/audit";
-import { hashPassword } from "@/lib/auth/password";
-import { createUser } from "@/lib/auth/users";
-import { createDb, migrateToLatest } from "@/lib/db";
-import { guestCreateSchema } from "@/lib/domain/schemas";
-import { createGuest } from "@/lib/services/guests";
-import { describeDatabase, resolveDatabaseConfig } from "@/lib/db/config";
-import { FIRST_EVENT_ID } from "@/lib/db/first-event";
+import { runAs } from "@/server/actor";
+import { hashPassword } from "@/server/auth/password";
+import { createUser } from "@/server/auth/new-accounts";
+import { createDb, migrateToLatest } from "@/server/db";
+import { guestCreateSchema } from "@/shared/domain/schemas/guests";
+import { createGuest } from "@/features/guests/server/create-guest";
+import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
+import { FIRST_EVENT_ID } from "@/server/db/first-event";
 
 import { MOCK_GUESTS } from "./mock-data";
 import { E2E_MASTER, E2E_SETTINGS_USERS, E2E_USER, E2E_VIEWER } from "./user";
@@ -28,10 +28,10 @@ async function main() {
   const db = createDb(config);
   try {
     const { error } = await migrateToLatest(db, config.dialect);
-    if (error) throw error;
+    if (error) throw new Error("The migrations failed", { cause: error });
     await createUser(db, E2E_USER.username, E2E_USER.password);
-    await createUser(db, E2E_VIEWER.username, E2E_VIEWER.password, "viewer");
-    for (const user of E2E_SETTINGS_USERS) await createUser(db, user.username, user.password, "viewer");
+    await createUser(db, E2E_VIEWER.username, E2E_VIEWER.password, { role: "viewer" });
+    for (const user of E2E_SETTINGS_USERS) await createUser(db, user.username, user.password, { role: "viewer" });
     await db
       .insertInto("users")
       .values({
@@ -50,7 +50,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+main().catch((error: unknown) => {
   console.error(error);
   process.exit(1);
 });

@@ -8,7 +8,7 @@ The public home page (`/` in Romanian, `/en` in English), for people who don't h
 - **Type:** the title is the display serif, 36 to 68px with the screen's width, at most 17 characters a line; section titles 28 to 42px; text 16px, at most 62 characters a line. No eyebrows above titles.
 - **Order:** title and invitation; all the drawings; four screens of the app, each with a picture that opens the same page of the demo; the rest of the features and the questions as plain lists in columns; the two buttons again; footer.
 - **Containers** (`.home-box`): each feature in the list and each question has its own box: `surface` ground, 1px `line-dark` border, 16px radius, no shadow. Features stand three in a row, questions two; two and two up to 860px, one on phones. The section's title stays outside.
-- **Pickers:** "Luminos sau întunecat", "Culorile nunții", "Decorul aplicației", "Scrisul aplicației" and "Materialul aplicației", the same as in Settings, together in one box above the pictures of the app. A pick changes the page, the pictures below and the demo at once.
+- **Pickers:** "Luminos sau întunecat", "Culorile nunții", "Stilul aplicației", "Literele aplicației" and "Textura aplicației", the same as in Settings, together in one box above the pictures of the app. A pick changes the page, the pictures below and the demo at once.
 - **Decorations** (see Looks): the invitation is dressed like the sign-in card; from 1181px the vine climbs along the page's left edge, with 84px beside it for the text; large pale leaves lie behind the first screen; each container has the number card's small leaf, sprig or flower; the empty page's drawing stands over the last title. They never lie over text.
 - **Letters** (see Looks, Lettering): "Titluri caligrafice" sets the page's title in script, 46 to 84px, and section titles in `plum`; the next step adds every heading, the lead and the line under a title; the last one everything. The invitations and RO / EN keep their own letters.
 - **Material** (see Looks, Material): "Acuarelă" paints the page and every container as in the app.
@@ -21,4 +21,4 @@ The public home page (`/` in Romanian, `/en` in English), for people who don't h
 
 `.demo-notice`, above every page of the demo, inside the content column: `tint-blue` ground, `tint-blue-ink` text, one sentence and the link "Creează un cont". The menu ends in "Creează un cont" and "Ieși din demo" where the account is in the app.
 
-Source: `src/components/Home.tsx`, `HomeAppearance.tsx`, `HomeInvitations.tsx`, `home.css`, `DemoNotice.tsx`, `src/app/globals.css`.
+Source: `src/features/home/ui/Home.tsx`, `HomeAppearance.tsx`, `HomeInvitations.tsx`, `home.css`, `DemoNotice.tsx`, `src/app/globals.css`.

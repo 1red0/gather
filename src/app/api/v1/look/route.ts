@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { lookSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getLook, saveLook } from "@/lib/services/event";
+import { getDb } from "@/server/db";
+import { lookSchema } from "@/shared/domain/schemas/appearance";
+import { readJson, respond } from "@/server/http";
+import { getLook, saveLook } from "@/features/event/server/appearance";
 
 /**
  * Get how the app is decorated

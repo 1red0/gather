@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { eventDetailsSchema, eventVenuesSchema } from "@/lib/domain/schemas";
-import { definedFields, readJson, respond } from "@/lib/http";
-import { getEventDetails, pickEventVenues, saveEventDetails } from "@/lib/services/event";
+import { getDb } from "@/server/db";
+import { eventDetailsSchema, eventVenuesSchema } from "@/shared/domain/schemas/event";
+import { definedFields, readJson, respond } from "@/server/http";
+import { getEventDetails, pickEventVenues, saveEventDetails } from "@/features/event/server/event";
 
 /**
  * Get when and where the wedding is

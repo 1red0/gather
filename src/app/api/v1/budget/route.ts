@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { weddingBudgetSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getWeddingBudget, saveWeddingBudget } from "@/lib/services/event";
+import { getDb } from "@/server/db";
+import { weddingBudgetSchema } from "@/shared/domain/schemas/event";
+import { readJson, respond } from "@/server/http";
+import { getWeddingBudget, saveWeddingBudget } from "@/features/event/server/wedding-budget";
 
 /**
  * Get the wedding's total budget

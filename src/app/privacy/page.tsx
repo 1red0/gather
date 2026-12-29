@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { PrivacyNotice } from "@/components/PrivacyNotice";
-import { googleEnabled } from "@/lib/auth/google";
-import { getDb } from "@/lib/db";
-import { reportError } from "@/lib/monitoring";
-import { readContact, serverContact } from "@/lib/services/contact";
+import { PrivacyNotice } from "@/features/privacy/ui/PrivacyNotice";
+import { googleEnabled } from "@/server/auth/google";
+import { getDb } from "@/server/db";
+import { reportError } from "@/server/monitoring";
+import { readContact, serverContact } from "@/features/privacy/server/contact";
 
 export const metadata: Metadata = {
   title: "Confidențialitatea datelor | Gather",

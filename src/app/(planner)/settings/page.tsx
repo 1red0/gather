@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Settings } from "@/components/Settings";
+import { Settings } from "@/features/settings/ui/Settings";
 
 export const metadata: Metadata = { title: "Settings | Gather" };
 

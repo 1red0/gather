@@ -9,7 +9,7 @@ import path from "node:path";
 
 import { chromium } from "@playwright/test";
 
-import { PALETTES } from "@/lib/domain/enums";
+import { PALETTES } from "@/shared/domain/enums";
 
 const base = process.argv[2] ?? "http://localhost:3000";
 const folder = path.resolve(import.meta.dirname, "../public/home");

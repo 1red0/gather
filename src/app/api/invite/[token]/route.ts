@@ -1,8 +1,8 @@
-import { INVITE_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/lib/auth/throttle";
-import { getSessionUser, readSessionToken } from "@/lib/auth/session";
-import { getDb, type DB } from "@/lib/db";
-import { HttpError, respond, type RouteParams } from "@/lib/http";
-import { acceptInvite, getInvitation } from "@/lib/services/invites";
+import { INVITE_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
+import { getSessionUser, readSessionToken } from "@/server/auth/session";
+import { getDb, type DB } from "@/server/db";
+import { HttpError, respond, type RouteParams } from "@/server/http";
+import { acceptInvite, getInvitation } from "@/features/weddings/server/invites";
 
 const NOT_FOUND = "This invitation was already used, was cancelled or has expired. Ask for a new link.";
 

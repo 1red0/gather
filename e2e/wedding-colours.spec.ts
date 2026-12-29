@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "../src/lib/client/look-names";
-import { PALETTES, type Palette } from "../src/lib/domain/enums";
-import { THEME_COLORS } from "../src/lib/palette";
+import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "../src/shared/appearance/look-names";
+import { PALETTES, type Palette } from "../src/shared/domain/enums";
+import { THEME_COLORS } from "../src/shared/appearance/palette";
 import { addGuest, ro, rsvpLink, uniqueName } from "./helpers";
 
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;

@@ -1,6 +1,6 @@
-import { getDb } from "@/lib/db";
-import { respond } from "@/lib/http";
-import { getOwnLimit } from "@/lib/services/wedding-limit";
+import { getDb } from "@/server/db";
+import { respond } from "@/server/http";
+import { getOwnLimit } from "@/features/weddings/server/wedding-limit";
 
 /**
  * Get how many weddings you may own

@@ -51,7 +51,7 @@ export default defineConfig({
   // Not src/app/api, so the paths keep the `/api` they start with.
   apiDir: "./src/app",
   routerType: "app",
-  schemaDir: ["./src/lib/openapi", "./src/lib/domain", "./src/lib/auth"],
+  schemaDir: ["./src/server/openapi", "./src/shared/domain", "./src/server/auth"],
   schemaType: "standard-schema",
   // Parameters stand in each operation, not among the named schemas.
   excludeSchemas: ["*Params", "*Query", "*Header", "paginationSchema"],

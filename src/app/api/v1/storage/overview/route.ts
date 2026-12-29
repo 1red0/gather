@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { storageTotalSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getStorageOverview, setStorageTotal } from "@/lib/services/storage";
+import { getDb } from "@/server/db";
+import { storageTotalSchema } from "@/shared/domain/schemas/accounts";
+import { readJson, respond } from "@/server/http";
+import { getStorageOverview, setStorageTotal } from "@/features/attachments/server/storage";
 
 /**
  * Get the space of every wedding's receipts

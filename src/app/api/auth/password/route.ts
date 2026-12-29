@@ -1,9 +1,9 @@
-import { clearConfirmed, hasConfirmed } from "@/lib/auth/google";
-import { passwordChangeSchema } from "@/lib/auth/schemas";
-import { requireUser, setSessionCookie } from "@/lib/auth/session";
-import { changeOwnPassword } from "@/lib/auth/users";
-import { getDb } from "@/lib/db";
-import { readJson, respond } from "@/lib/http";
+import { clearConfirmed, hasConfirmed } from "@/server/auth/google";
+import { passwordChangeSchema } from "@/server/auth/schemas";
+import { requireUser, setSessionCookie } from "@/server/auth/session";
+import { changeOwnPassword } from "@/server/auth/change-password";
+import { getDb } from "@/server/db";
+import { readJson, respond } from "@/server/http";
 
 /**
  * Change your own password
@@ -29,10 +29,8 @@ export function PUT(request: Request) {
       const { token, expiresAt } = await changeOwnPassword(
         await getDb(),
         user.id,
-        current_password,
-        new_password,
+        { current: current_password, next: new_password, confirmed: await hasConfirmed(user.id) },
         user.event?.id ?? null,
-        await hasConfirmed(user.id),
       );
       await clearConfirmed();
       await setSessionCookie(token, expiresAt);

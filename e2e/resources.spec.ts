@@ -1,7 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { resource, type FieldConfig, type ResourceKey } from "../src/lib/client/resources";
-import { setCurrentLang } from "../src/lib/i18n";
+import { resource } from "@/features/records/model/resources";
+import { type FieldConfig, type ResourceKey } from "@/features/records/model/resource-config";
+import { setCurrentLang } from "../src/shared/i18n";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 
 // The labels the screens show, in Romanian (the default language).
@@ -20,7 +21,7 @@ const SCREENS: Array<[key: ResourceKey, path: string]> = [
   ["other-expenses", "/other-expenses"],
   ["tasks", "/tasks"],
 ];
-// Tables are added on the seating page: see planner.spec.ts.
+// Tables are added on the seating page: see seating.spec.ts.
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -30,6 +31,10 @@ function field(dialog: Locator, spec: FieldConfig): Locator {
   return dialog.getByLabel(new RegExp(`^${escape(spec.label)}( \\*)?(?!\\p{Ll})`, "u")).first();
 }
 
+/** Whether a field gets the marker. The name or description is what History shows for the record. */
+const holdsText = (spec: FieldConfig) =>
+  ["notes", "name", "description"].includes(spec.name) || (spec.required && (spec.kind ?? "text") === "text");
+
 /** Fills what the form needs, with a marker the test can search for. */
 async function fillForm(dialog: Locator, key: ResourceKey, marker: string) {
   const config = resource(key);
@@ -37,16 +42,10 @@ async function fillForm(dialog: Locator, key: ResourceKey, marker: string) {
     const input = field(dialog, spec);
     // Some fields only show for some choices (a church's fees, say).
     if (!(await input.isVisible())) continue;
-    // The name or description is what History shows for the record.
-    if (["notes", "name", "description"].includes(spec.name)) {
-      await input.fill(marker);
-    } else if (spec.required && (spec.kind ?? "text") === "text") {
-      await input.fill(marker);
-    } else if (spec.required && spec.kind === "select" && !(await input.inputValue())) {
+    if (holdsText(spec)) await input.fill(marker);
+    else if (spec.name === "price") await input.fill("1234");
+    else if (spec.required && spec.kind === "select" && !(await input.inputValue()))
       await input.selectOption({ index: 1 });
-    } else if (spec.name === "price") {
-      await input.fill("1234");
-    }
   }
 }
 

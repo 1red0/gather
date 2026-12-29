@@ -1,7 +1,9 @@
-import { getDb } from "@/lib/db";
-import { guestUpdateSchema } from "@/lib/domain/schemas";
-import { parseId, readJson, respond, type RouteParams } from "@/lib/http";
-import { deleteGuest, getGuest, updateGuest } from "@/lib/services/guests";
+import { getDb } from "@/server/db";
+import { guestUpdateSchema } from "@/shared/domain/schemas/guests";
+import { parseId, readJson, respond, type RouteParams } from "@/server/http";
+import { deleteGuest } from "@/features/guests/server/delete-guest";
+import { getGuest } from "@/features/guests/server/guest-store";
+import { updateGuest } from "@/features/guests/server/update-guest";
 
 /**
  * Get a guest

@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { memberCreateSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { addMember, listMembers } from "@/lib/services/members";
+import { getDb } from "@/server/db";
+import { memberCreateSchema } from "@/shared/domain/schemas/weddings";
+import { readJson, respond } from "@/server/http";
+import { addMember, listMembers } from "@/features/weddings/server/members";
 
 /**
  * List the wedding's members

@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-import { SESSION_COOKIE } from "@/lib/auth/cookie";
-import { ROUTE_HEADER, routePattern } from "@/lib/domain/route-pattern";
+import { SESSION_COOKIE } from "@/server/auth/cookie";
+import { ROUTE_HEADER, routePattern } from "@/shared/domain/route-pattern";
 
 /**
  * Sends visitors without a session cookie to the login page (or answers 401
  * for API calls). This is only a fast first check: every API route verifies
- * the session against the database (see `respond()` in src/lib/http.ts), and
+ * the session against the database (see `respond()` in src/server/http.ts), and
  * pages hold no data of their own.
  */
 const PUBLIC_PATHS = new Set([

@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { roomSizeSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getRoomPlan, saveRoomSize } from "@/lib/services/room";
+import { getDb } from "@/server/db";
+import { roomSizeSchema } from "@/shared/domain/schemas/room";
+import { readJson, respond } from "@/server/http";
+import { getRoomPlan, saveRoomSize } from "@/features/seating/server/room";
 
 /**
  * Get the room and the things in it

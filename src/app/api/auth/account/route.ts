@@ -1,10 +1,10 @@
-import { currentActor } from "@/lib/audit";
-import { clearConfirmed, clearNewGoogleAccount, hasConfirmed } from "@/lib/auth/google";
-import { accountDeletionSchema } from "@/lib/auth/schemas";
-import { clearSessionCookie } from "@/lib/auth/session";
-import { getDb } from "@/lib/db";
-import { readJson, respond } from "@/lib/http";
-import { deleteOwnAccount, getOwnAccount } from "@/lib/services/own-account";
+import { currentActor } from "@/server/actor";
+import { clearConfirmed, clearNewGoogleAccount, hasConfirmed } from "@/server/auth/google";
+import { accountDeletionSchema } from "@/server/auth/schemas";
+import { clearSessionCookie } from "@/server/auth/session";
+import { getDb } from "@/server/db";
+import { readJson, respond } from "@/server/http";
+import { deleteOwnAccount, getOwnAccount } from "@/features/accounts/server/own-account";
 
 /**
  * Get what deleting your account would take along

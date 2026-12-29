@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { translator } from "../src/lib/i18n";
+import { translator } from "../src/shared/i18n";
 import { STORAGE_STATE } from "../playwright.config";
 import { expectNoHorizontalScroll, ro } from "./helpers";
 
@@ -71,7 +71,7 @@ test("what a visitor picks changes the page, its pictures and the demo", async (
   // No picture has this look: the demo's own screen stands in, in the page's language, and follows the next choices too.
   await page.locator(".home-window").first().scrollIntoViewIfNeeded();
   await expect(page.locator(".home-live").first()).toHaveAttribute("data-ready", "");
-  const screen = page.frameLocator(".home-live").first();
+  const screen = page.locator(".home-live").first().contentFrame();
   await expect(screen.locator("h1")).toHaveText(t("Guests"));
   const shows = async (choices: Record<string, string>) => {
     for (const [name, value] of Object.entries(choices))

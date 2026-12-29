@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { weddingLimitSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getUsualLimit, setUsualLimit } from "@/lib/services/wedding-limit";
+import { getDb } from "@/server/db";
+import { weddingLimitSchema } from "@/shared/domain/schemas/accounts";
+import { readJson, respond } from "@/server/http";
+import { getUsualLimit, setUsualLimit } from "@/features/weddings/server/wedding-limit";
 
 /**
  * Get how many weddings an account may usually own

@@ -1,0 +1,119 @@
+"use client";
+
+import { useAttachments } from "@/features/attachments/hooks/useAttachments";
+import { FilesBadge } from "@/features/attachments/ui/FilesBadge";
+import { paidTableOf } from "@/features/records/model/resources";
+import { daysUntil, dueLabel, formatDate } from "@/shared/client/format";
+import { sortItems } from "@/shared/client/sort";
+import type { Attachment } from "@/shared/domain/attachments";
+import { t } from "@/shared/i18n";
+import { PanelHeading } from "@/shared/ui/Panel";
+import { usePlanner } from "@/shared/ui/PlannerContext";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
+import { useSort } from "@/shared/ui/Sortable";
+import { SortableTable } from "@/shared/ui/SortableTable";
+
+import type { PaymentLine } from "../model/payment-report";
+import { Money } from "./Money";
+
+const COLUMNS = ["item", "due_date", "cost", "paid", "remaining"] as const;
+type Column = (typeof COLUMNS)[number];
+
+/** What a column sorts by; a paid item has no due date to sort by. */
+const sortValue = (line: PaymentLine, column: Column) =>
+  column === "due_date" && line.status === "paid" ? null : line[column];
+
+function ItemCell({ line, files }: { line: PaymentLine; files: Attachment[] }) {
+  const table = paidTableOf(line.resource);
+  return (
+    <td data-label={t("Item")}>
+      <PlannerLink className="item-link" href={`/${line.resource}`}>
+        <small>
+          {t(line.category)}
+          {line.subcategory && ` · ${line.subcategory}`}
+        </small>
+        {line.item}
+        {line.rates.map((rate) => (
+          <small key={rate} className="rate-value">
+            {rate}
+          </small>
+        ))}
+      </PlannerLink>
+      {table && <FilesBadge files={files} table={table} id={line.id} />}
+    </td>
+  );
+}
+
+function DueDate({ date }: { date: string | null }) {
+  if (!date) return <span className="cell-muted">{t("No date")}</span>;
+  return (
+    <>
+      {formatDate(date)}
+      <small className={daysUntil(date) < 0 ? "is-overdue" : undefined}>{dueLabel(date)}</small>
+    </>
+  );
+}
+
+function DueCell({ line }: { line: PaymentLine }) {
+  if (line.status === "paid") return <span className="pay-badge is-paid">{t("Paid")}</span>;
+  return (
+    <span className="due-cell">
+      {line.status === "partial" && <span className="pay-badge is-partial">{t("Partly paid")}</span>}
+      <DueDate date={line.due_date} />
+    </span>
+  );
+}
+
+function PaymentRow({ line, files }: { line: PaymentLine; files: Attachment[] }) {
+  const { formatMoney } = usePlanner();
+  return (
+    <tr className={line.status === "paid" ? "is-done" : undefined}>
+      <ItemCell line={line} files={files} />
+      <td data-label={t("Next due")}>
+        <DueCell line={line} />
+      </td>
+      <td data-label={t("Cost")} className="amount-cell">
+        <Money amount={line.cost} />
+      </td>
+      <td data-label={t("Paid")} className="amount-cell">
+        {formatMoney(line.paid)}
+      </td>
+      <td data-label={t("Remaining")} className="amount-cell">
+        {line.remaining == null ? "—" : formatMoney(line.remaining)}
+      </td>
+    </tr>
+  );
+}
+
+/** Every vendor and item with what it costs, what is paid and what is still owed. */
+export function PaymentsTable({ lines }: { lines: PaymentLine[] }) {
+  const { files } = useAttachments();
+  const sorting = useSort();
+  const labels: Record<Column, string> = {
+    item: t("Item"),
+    due_date: t("Next due"),
+    cost: t("Cost"),
+    paid: t("Paid"),
+    remaining: t("Remaining"),
+  };
+  return (
+    <section className="insight-panel expense-lines">
+      <PanelHeading
+        eyebrow={t("WHAT IS OWED")}
+        icon="wallet"
+        title={t("Payments")}
+        aside={<span>{t("Add payments and the next due date when editing a vendor.")}</span>}
+      />
+      <SortableTable
+        className="payments-table"
+        columns={COLUMNS.map((column) => [column, labels[column]] as const)}
+        sorting={sorting}
+        empty={t("No vendors or items yet.")}
+      >
+        {sortItems(lines, sorting.sort, (line, column) => sortValue(line, column as Column)).map((line) => (
+          <PaymentRow key={`${line.resource}-${line.id}`} line={line} files={files} />
+        ))}
+      </SortableTable>
+    </section>
+  );
+}

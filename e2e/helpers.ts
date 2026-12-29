@@ -2,7 +2,7 @@ import fs from "node:fs";
 
 import { type APIRequestContext, type Browser, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 
-import { ro as romanian } from "../src/lib/i18n/ro";
+import { ro as romanian } from "../src/shared/i18n/ro";
 
 /**
  * A made-up, realistic-length name no other test (or browser) uses, so tests
@@ -120,21 +120,15 @@ export async function inviteLink(request: APIRequestContext, role = "viewer"): P
   return `/invite/${((await response.json()) as { token: string }).token}`;
 }
 
-/** Someone with a new account and a browser of their own, who joined the wedding open for `request`. */
-export async function joinWedding(
-  browser: Browser,
-  testInfo: TestInfo,
-  request: APIRequestContext,
-  username: string,
-  role = "viewer",
-) {
+/** Someone with a new account and a browser of their own, who joined, only to look, the wedding open for `request`. */
+export async function joinWedding(browser: Browser, testInfo: TestInfo, request: APIRequestContext, username: string) {
   const context = await otherBrowser(browser, testInfo);
   const made = await context.request.post("/api/auth/sign-up", {
     data: { username, email: `${username}@example.com`, password: OWN_PASSWORD },
   });
   expect(made.ok(), await made.text()).toBeTruthy();
   const { id } = (await made.json()) as { id: number };
-  const joined = await context.request.post(`/api${await inviteLink(request, role)}`);
+  const joined = await context.request.post(`/api${await inviteLink(request)}`);
   expect(joined.ok(), await joined.text()).toBeTruthy();
   return { id, username, context };
 }

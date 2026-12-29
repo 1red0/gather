@@ -1,7 +1,7 @@
-import { getDb } from "@/lib/db";
-import { contactSchema } from "@/lib/domain/schemas";
-import { readJson, respond } from "@/lib/http";
-import { getContact, setContact } from "@/lib/services/contact";
+import { getDb } from "@/server/db";
+import { contactSchema } from "@/shared/domain/schemas/accounts";
+import { readJson, respond } from "@/server/http";
+import { getContact, setContact } from "@/features/privacy/server/contact";
 
 /**
  * Get who the privacy notice names

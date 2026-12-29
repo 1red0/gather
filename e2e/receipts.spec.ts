@@ -2,9 +2,9 @@ import path from "node:path";
 
 import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 
-import { resource } from "../src/lib/client/resources";
-import { PRICE_NEEDED } from "../src/lib/domain/price";
-import { setCurrentLang } from "../src/lib/i18n";
+import { resource } from "@/features/records/model/resources";
+import { PRICE_NEEDED } from "../src/shared/domain/price";
+import { setCurrentLang } from "../src/shared/i18n";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 
 setCurrentLang("ro");
@@ -176,12 +176,11 @@ test("receipts: a tap on the button opens the file picker", async ({ page, reque
   // The camera button is there on phones only.
   await expect(actions).toHaveCount(testInfo.project.name === "iphone-safari" ? 2 : 1);
   for (const button of await actions.all()) {
-    await button.scrollIntoViewIfNeeded();
-    // Near its edge, where the field must reach too.
-    const box = (await button.boundingBox())!;
+    // Near its edge, where the field must reach too. click() waits for the opening dialog to stop moving.
+    const height = await button.evaluate((element) => element.clientHeight);
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"),
-      page.mouse.click(box.x + 6, box.y + box.height - 6),
+      button.click({ position: { x: 6, y: height - 6 } }),
     ]);
     await chooser.setFiles(pdf("oferta.pdf"));
     await expect(files(edit).getByText("oferta", { exact: false }).last()).toBeVisible();

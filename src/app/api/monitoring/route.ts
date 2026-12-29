@@ -1,5 +1,5 @@
-import { HttpError, readJson, respondWith } from "@/lib/http";
-import { browserReportSchema, passOnReport } from "@/lib/monitoring/browser-reports";
+import { HttpError, readJson, respondWith } from "@/server/http";
+import { browserReportSchema, passOnReport } from "@/shared/monitoring/browser-reports";
 
 /** Public: pages report visits, loading times and errors here (components/Monitoring.tsx), signed in or not. */
 export function POST(request: Request) {

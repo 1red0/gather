@@ -1,4 +1,5 @@
-import { itemRoutes, tasksResource } from "@/lib/services/simple-resource";
+import { itemRoutes } from "@/features/records/server/resource-routes";
+import { tasksResource } from "@/features/records/server/resources";
 
 const routes = itemRoutes(tasksResource);
 

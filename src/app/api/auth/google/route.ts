@@ -1,6 +1,6 @@
-import { googleEnabled, startTrip } from "@/lib/auth/google";
-import { pathAfterSignIn, withNext } from "@/lib/domain/paths";
-import { redirectTo, respondWith } from "@/lib/http";
+import { googleEnabled, startTrip } from "@/server/auth/google";
+import { pathAfterSignIn, withNext } from "@/shared/domain/paths";
+import { redirectTo, respondWith } from "@/server/http";
 
 /**
  * Send the browser to Google to sign in
