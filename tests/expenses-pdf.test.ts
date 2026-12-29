@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { buildExpenseReport, buildGiftSummary, buildPaymentReport } from "@/lib/client/expenses";
 import { compareVenues } from "@/lib/client/venue-choice";
-import { buildExpensesPdf, type ExpensesPdfInput } from "@/lib/client/expenses-pdf";
+import { buildExpensesPdf, type ExpensesPdfInput } from "@/features/expenses/pdf/expenses-pdf";
 import { dataInRon } from "@/lib/client/item-money";
 import { compareWithBudget } from "@/lib/client/wedding-budget";
 import type { Currency } from "@/lib/domain/currency";
@@ -96,7 +96,7 @@ function input(data: PlannerData, currency: Currency = "RON"): ExpensesPdfInput 
     currency,
     ronPerEur: RATE,
     rateNote: "Curs EUR/RON: 1 EUR = 5 RON",
-    eventLine: "sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
+    eventLine: "Sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
     generatedOn: "2026-12-17",
   };
 }
@@ -144,7 +144,7 @@ describe("budget PDF", () => {
     for (const expected of [
       "Bugetul nunții",
       "Generat pe",
-      "sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
+      "Sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
       "Total estimat",
       ronText(7950),
       "Plătit până acum",

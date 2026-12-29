@@ -28,14 +28,14 @@ describe("startClipboardWrite", () => {
   });
 
   it("copies the link once it arrives, and reports a refusal", async () => {
-    class FakeItem {
-      constructor(public items: Record<string, Promise<Blob>>) {}
-    }
+    type Items = Record<string, Promise<Blob>>;
     let written: Blob | undefined;
-    const write = vi.fn(async (items: FakeItem[]) => {
-      written = await items[0].items["text/plain"];
+    const write = vi.fn(async (clipboardItems: Array<{ items: Items }>) => {
+      written = await clipboardItems[0].items["text/plain"];
     });
-    vi.stubGlobal("ClipboardItem", FakeItem);
+    vi.stubGlobal("ClipboardItem", function ClipboardItem(items: Items) {
+      return { items };
+    });
     vi.stubGlobal("navigator", { clipboard: { write } });
     await expect(startClipboardWrite(Promise.resolve("https://x/rsvp/abc"))).resolves.toBe(true);
     expect(await written?.text()).toBe("https://x/rsvp/abc");
@@ -50,7 +50,7 @@ describe("copyText", () => {
   function page(works: boolean, writeText: () => Promise<void>) {
     const field = { setAttribute: vi.fn(), focus: vi.fn(), setSelectionRange: vi.fn(), remove: vi.fn(), value: "" };
     const execCommand = vi.fn(() => works);
-    vi.stubGlobal("HTMLElement", class {});
+    vi.stubGlobal("HTMLElement", function HTMLElement() {});
     vi.stubGlobal("document", {
       activeElement: null,
       querySelectorAll: () => [],

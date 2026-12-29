@@ -33,6 +33,19 @@ const SCREENS = [
   },
 ];
 
+/** What runs in the browser. */
+const BROWSER = ["src/components/**", "src/lib/client/**", "src/shared/**", "src/features/*/{ui,hooks,model,pdf}/**"];
+const SERVER_ONLY = {
+  group: ["@/lib/services/*", "@/lib/db", "@/lib/db/*", "@/lib/http", "@/lib/audit", "@/lib/pdf/*"],
+  message: "This runs in the browser: call the API (src/lib/client/api.ts) instead of the server's code.",
+  allowTypeImports: true,
+};
+/** What features share knows none of them. */
+const ABOVE_SHARED = {
+  group: ["@/features/*", "@/components/*", "@/app/*"],
+  message: "src/shared is what features are built from: it can't use one.",
+};
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -73,23 +86,16 @@ const eslintConfig = defineConfig([
   },
   {
     // What runs in the browser asks the API; it never reaches into the server.
-    files: ["src/components/**", "src/lib/client/**"],
+    files: BROWSER,
     ignores: ["src/lib/client/leave.ts"],
     rules: {
       "no-restricted-syntax": ["error", ...FUNCTIONAL, ...SCREENS],
-      "@typescript-eslint/no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              group: ["@/lib/services/*", "@/lib/db", "@/lib/db/*", "@/lib/http", "@/lib/audit", "@/lib/pdf/*"],
-              message: "This runs in the browser: call the API (src/lib/client/api.ts) instead of the server's code.",
-              allowTypeImports: true,
-            },
-          ],
-        },
-      ],
+      "@typescript-eslint/no-restricted-imports": ["error", { patterns: [SERVER_ONLY] }],
     },
+  },
+  {
+    files: ["src/shared/**"],
+    rules: { "@typescript-eslint/no-restricted-imports": ["error", { patterns: [SERVER_ONLY, ABOVE_SHARED] }] },
   },
   ...SIZE_RULES,
   {

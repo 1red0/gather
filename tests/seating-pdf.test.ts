@@ -14,7 +14,8 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { buildSeatingPdf, seatingSummary, type SeatingPdfInput } from "@/lib/client/seating-pdf";
+import { seatingSummary } from "@/features/seating/model/seated";
+import { buildSeatingPdf, type SeatingPdfInput } from "@/features/seating/pdf/seating-pdf";
 import { setCurrentLang } from "@/lib/i18n";
 import { aGuest, aTable } from "./records";
 

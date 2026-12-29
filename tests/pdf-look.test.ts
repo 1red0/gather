@@ -9,9 +9,9 @@ import path from "node:path";
 import { getDocument, OPS } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { loadPdfArt } from "@/lib/client/pdf-art";
-import { PDF_PIECES, type PdfArt } from "@/lib/client/pdf-look";
-import { buildSeatingPdf } from "@/lib/client/seating-pdf";
+import { loadPdfArt } from "@/shared/pdf/art/files";
+import { PDF_PIECES, type PdfArt } from "@/shared/pdf/art/pieces";
+import { buildSeatingPdf } from "@/features/seating/pdf/seating-pdf";
 import { LOOKS, type Lettering, type Look } from "@/lib/domain/enums";
 import { aGuest, aTable } from "./records";
 
@@ -147,7 +147,7 @@ describe("the looks in the PDFs", () => {
 
   it("gives a plain PDF when a drawing can't be loaded, and none without its fonts", async () => {
     vi.resetModules();
-    const { loadPdfAssets } = await import("@/lib/client/pdf-kit");
+    const { loadPdfAssets } = await import("@/shared/pdf/files");
     vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
     await expect(loadPdfAssets()).rejects.toThrow("DejaVuSans");
     vi.stubGlobal("fetch", async (address?: string) =>

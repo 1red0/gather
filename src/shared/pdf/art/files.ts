@@ -1,23 +1,23 @@
 /**
- * The files behind the PDFs' decorations (pdf-look.ts): the painted leaves,
+ * The files behind the PDFs' decorations (decorate.ts): the painted leaves,
  * blooms and heart of the invitations, and the script of their titles.
  */
 import type { Lettering, Look } from "@/lib/domain/enums";
 
-import bloom10 from "../../components/invitation-art/bloom-10.webp";
-import bloom12 from "../../components/invitation-art/bloom-12.webp";
-import bloom13 from "../../components/invitation-art/bloom-13.webp";
-import bloom4 from "../../components/invitation-art/bloom-4.webp";
-import bloom6 from "../../components/invitation-art/bloom-6.webp";
-import bloom8 from "../../components/invitation-art/bloom-8.webp";
-import bloom9 from "../../components/invitation-art/bloom-9.webp";
-import heart from "../../components/invitation-art/heart.webp";
-import leaf0 from "../../components/invitation-art/leaf-0.webp";
-import leaf1 from "../../components/invitation-art/leaf-1.webp";
-import leaf2 from "../../components/invitation-art/leaf-2.webp";
-import leaf3 from "../../components/invitation-art/leaf-3.webp";
-import leaf4 from "../../components/invitation-art/leaf-4.webp";
-import { PDF_PIECES, type PdfArt, type Piece } from "./pdf-look";
+import bloom10 from "../../../components/invitation-art/bloom-10.webp";
+import bloom12 from "../../../components/invitation-art/bloom-12.webp";
+import bloom13 from "../../../components/invitation-art/bloom-13.webp";
+import bloom4 from "../../../components/invitation-art/bloom-4.webp";
+import bloom6 from "../../../components/invitation-art/bloom-6.webp";
+import bloom8 from "../../../components/invitation-art/bloom-8.webp";
+import bloom9 from "../../../components/invitation-art/bloom-9.webp";
+import heart from "../../../components/invitation-art/heart.webp";
+import leaf0 from "../../../components/invitation-art/leaf-0.webp";
+import leaf1 from "../../../components/invitation-art/leaf-1.webp";
+import leaf2 from "../../../components/invitation-art/leaf-2.webp";
+import leaf3 from "../../../components/invitation-art/leaf-3.webp";
+import leaf4 from "../../../components/invitation-art/leaf-4.webp";
+import { PDF_PIECES, type PdfArt, type Piece } from "./pieces";
 
 const FILES: Record<Piece, { src: string }> = {
   "leaf-0": leaf0,
@@ -50,7 +50,9 @@ async function png(address: string): Promise<Uint8Array> {
   const canvas = document.createElement("canvas");
   canvas.width = picture.width;
   canvas.height = picture.height;
-  canvas.getContext("2d")!.drawImage(picture, 0, 0);
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("This browser can't draw pictures");
+  context.drawImage(picture, 0, 0);
   const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, "image/png"));
   if (!blob) throw new Error(`${address} could not be drawn`);
   return new Uint8Array(await blob.arrayBuffer());

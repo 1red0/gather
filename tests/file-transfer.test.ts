@@ -14,7 +14,7 @@ const blob = vi.hoisted(() => ({
   copy: vi.fn(),
   head: vi.fn(),
   list: vi.fn(),
-  BlobNotFoundError: class extends Error {},
+  BlobNotFoundError: vi.fn(),
 }));
 vi.mock("@vercel/blob", () => blob);
 
@@ -134,24 +134,22 @@ describe("uploading", () => {
         );
       }),
     );
-    vi.stubGlobal(
-      "XMLHttpRequest",
-      class {
-        status = 0;
-        upload: { onprogress?: (event: object) => void } = {};
-        onload?: () => void;
-        onerror?: () => void;
-        open(method: string, url: string) {
-          calls.push(`${method} ${url}`);
-        }
+    vi.stubGlobal("XMLHttpRequest", function XMLHttpRequest() {
+      const request = {
+        status: 0,
+        upload: {} as { onprogress?: (event: object) => void },
+        onload: () => {},
+        onerror: () => {},
+        open: (method: string, url: string) => calls.push(`${method} ${url}`),
         send() {
-          this.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 4 });
-          if (outcome === "error") return this.onerror?.();
-          this.status = outcome;
-          this.onload?.();
-        }
-      },
-    );
+          request.upload.onprogress?.({ lengthComputable: true, loaded: 1, total: 4 });
+          if (outcome === "error") return request.onerror();
+          request.status = outcome;
+          request.onload();
+        },
+      };
+      return request;
+    });
     return calls;
   }
 

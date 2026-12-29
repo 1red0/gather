@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { GET as getManifest } from "@/app/manifest.webmanifest/route";
 import { GET as getWorker } from "@/app/sw.js/route";
 import { fetchFile, fileNameOf, handOver, inIphoneApp, onFileReady } from "@/lib/client/installed";
-import { downloadPdfFile } from "@/lib/client/pdf-kit";
+import { downloadPdfFile } from "@/shared/pdf/files";
 import { metadata as home } from "@/app/page";
 import { metadata as login } from "@/app/login/page";
 import { metadata as planner } from "@/app/(planner)/layout";

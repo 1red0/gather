@@ -38,7 +38,10 @@ function ExportPdfButton({ data, budget }: { data: PlannerData | null; budget: W
   async function make() {
     if (!data || !exchangeRate) return;
     // Loaded on demand: the PDF library is only needed for this button.
-    const [{ downloadExpensesPdf }, line] = await Promise.all([import("@/lib/client/expenses-pdf"), pdfEventLine()]);
+    const [{ downloadExpensesPdf }, line] = await Promise.all([
+      import("@/features/expenses/pdf/expenses-pdf"),
+      pdfEventLine(),
+    ]);
     const figuresIn = (shown: Currency) => {
       const priced = dataInRon(data, exchangeRate.rate, shown);
       const report = buildExpenseReport(priced, formatMoney);

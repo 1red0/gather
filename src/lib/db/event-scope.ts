@@ -23,9 +23,6 @@ import {
   type KyselyPlugin,
   type OperationNode,
   type PluginTransformQueryArgs,
-  type PluginTransformResultArgs,
-  type QueryResult,
-  type RootOperationNode,
   type SelectQueryNode,
   type UnknownRow,
   type UpdateQueryNode,
@@ -165,26 +162,25 @@ class EventScoper extends OperationNodeTransformer {
   }
 }
 
-export class EventScope implements KyselyPlugin {
-  readonly #scoped = new WeakSet<PluginTransformQueryArgs["queryId"]>();
+/** Takes the column off a row again: neither the services nor the API know it. */
+function withoutEvent(row: UnknownRow): UnknownRow {
+  const rest = { ...row };
+  delete rest[EVENT_COLUMN];
+  return rest;
+}
 
-  transformQuery({ node, queryId }: PluginTransformQueryArgs): RootOperationNode {
-    const scoper = new EventScoper();
-    const scoped = scoper.transformNode(node, queryId);
-    if (scoper.used) this.#scoped.add(queryId);
-    return scoped;
-  }
-
-  /** Takes the column off the rows again: neither the services nor the API know it. */
-  async transformResult({ result, queryId }: PluginTransformResultArgs): Promise<QueryResult<UnknownRow>> {
-    if (!this.#scoped.has(queryId)) return result;
-    return {
-      ...result,
-      rows: result.rows.map((row) => {
-        const rest = { ...row };
-        delete rest[EVENT_COLUMN];
-        return rest;
-      }),
-    };
-  }
+export function eventScope(): KyselyPlugin {
+  /** The queries that read or wrote one of EVENT_TABLES. */
+  const scoped = new WeakSet<PluginTransformQueryArgs["queryId"]>();
+  return {
+    transformQuery({ node, queryId }) {
+      const scoper = new EventScoper();
+      const query = scoper.transformNode(node, queryId);
+      if (scoper.used) scoped.add(queryId);
+      return query;
+    },
+    transformResult({ result, queryId }) {
+      return Promise.resolve(scoped.has(queryId) ? { ...result, rows: result.rows.map(withoutEvent) } : result);
+    },
+  };
 }

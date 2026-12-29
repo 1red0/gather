@@ -9,7 +9,7 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import type { ShownGuest } from "@/lib/domain/records";
-import { buildChildrenPdf } from "@/lib/client/children-pdf";
+import { buildChildrenPdf } from "@/features/guests/pdf/children-pdf";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
 import { buildExpenseReport, buildGiftSummary } from "@/lib/client/expenses";
 import { countPeople, describePeople } from "@/lib/client/seating";

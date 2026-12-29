@@ -17,16 +17,10 @@ describe("a demo screen shown on the home page", () => {
     const page = { title: false, busy: true };
     let changed = () => {};
     const disconnect = vi.fn();
-    vi.stubGlobal(
-      "MutationObserver",
-      class {
-        constructor(callback: () => void) {
-          changed = callback;
-        }
-        observe() {}
-        disconnect = disconnect;
-      },
-    );
+    vi.stubGlobal("MutationObserver", function MutationObserver(callback: () => void) {
+      changed = callback;
+      return { observe: vi.fn(), disconnect };
+    });
     const root = { dataset: {} as Record<string, string> };
     vi.stubGlobal("document", {
       documentElement: root,

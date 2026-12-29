@@ -532,7 +532,10 @@ function ExportChildrenPdfButton({
 }) {
   async function make() {
     // Loaded on demand: the PDF library is only needed for this button.
-    const [{ downloadChildrenPdf }, line] = await Promise.all([import("@/lib/client/children-pdf"), pdfEventLine()]);
+    const [{ downloadChildrenPdf }, line] = await Promise.all([
+      import("@/features/guests/pdf/children-pdf"),
+      pdfEventLine(),
+    ]);
     await downloadChildrenPdf({ guests, tables, eventLine: line, generatedOn: todayIso() });
   }
   return <PdfButton hasData={hasData} make={make} />;
