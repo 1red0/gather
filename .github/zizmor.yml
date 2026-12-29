@@ -1,0 +1,5 @@
+# Settings of zizmor, which looks for unsafe habits in the workflows (the "Workflows" job in workflows/ci.yml).
+rules:
+  # Wants "$/" instead of "./" for our own actions, which actionlint 1.7.12 doesn't know yet.
+  self-repository:
+    disable: true

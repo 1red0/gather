@@ -27,14 +27,17 @@ concurrency:
   group: release
   cancel-in-progress: false
 
-permissions:
-  contents: write
-  pull-requests: write
-  issues: write
+permissions: {}
 
 jobs:
   release-please:
+    name: Release PR or release
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # tag the release and update the release PR's branch
+      pull-requests: write # open and change the release PR
+      issues: write # label it
     steps:
       - id: release
         uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4

@@ -12,7 +12,8 @@ name: Release report
 # the report to an existing release.
 
 on:
-  workflow_run:
+  # Safe here: it only follows CI on main (never a PR's), and runs main's own scripts.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
     workflows: [CI]
     types: [completed]
     branches: [main]
@@ -26,14 +27,18 @@ concurrency:
   group: release-report-${{ github.event.workflow_run.head_sha || inputs.tag }}
   cancel-in-progress: false
 
-permissions:
-  contents: write # edit the release and upload its assets
-  actions: read # download the CI run's artifacts
+permissions: {}
 
 jobs:
   report:
+    name: Add the test report
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # edit the release and upload its assets
+      actions: read # download the CI run's artifacts
+      pull-requests: read # the PR a commit on main came from
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
