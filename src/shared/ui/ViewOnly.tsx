@@ -14,7 +14,7 @@ export function useViewOnly(): boolean {
  * (which also blocks selecting text), fields read `useViewOnly()`: text
  * fields become read-only, so their value can still be selected and copied,
  * and choices (selects, checkboxes, menu buttons) are disabled. Both look
- * locked (see `.form-field` in globals.css).
+ * locked (see `.form-field` in styles/forms.css).
  */
 export function ViewOnlyFields({ viewOnly, children }: { viewOnly: boolean; children: ReactNode }) {
   return (

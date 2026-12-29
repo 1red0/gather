@@ -1,0 +1,102 @@
+/* Heart leaves: one ink, from the wedding's own green, blue, red or orange */
+.heart-leaves {
+  --line-ink: color-mix(in srgb, var(--leaf) 42%, var(--paper));
+  --leaf-fill: color-mix(in srgb, var(--leaf) 11%, var(--paper));
+  overflow: visible;
+  pointer-events: none;
+}
+:where(:root[data-theme="dark"]) .heart-leaves {
+  --line-ink: color-mix(in srgb, var(--leaf) 34%, var(--paper));
+}
+.heart-leaf-edge,
+.heart-leaf-veins {
+  stroke: var(--line-ink);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.heart-leaf-edge {
+  fill: var(--leaf-fill);
+}
+.heart-leaf-veins {
+  fill: none;
+}
+.page-leaves {
+  position: absolute;
+  top: 0;
+  right: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+/* Art drawn once for a wide screen and once for a phone. Not .is-wide: form fields use that name. */
+.art-narrow {
+  display: none;
+}
+.menu-leaves {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 252px;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  background: var(--sidebar);
+  pointer-events: none;
+}
+.menu-leaves > .heart-leaves {
+  --line-ink: color-mix(in srgb, var(--on-forest) 15%, var(--sidebar));
+  --leaf-fill: color-mix(in srgb, var(--on-forest) 3%, var(--sidebar));
+  flex: none;
+}
+:root[data-look="leaves"] .brand-mark {
+  border-radius: 0;
+  font-size: 0;
+  rotate: -14deg;
+  mask: url("../invitation-art/heart-leaf.svg") center / contain no-repeat;
+}
+.number-leaf {
+  --leaf-accent: var(--metric-neutral);
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.metric-green .number-leaf {
+  --leaf-accent: var(--leaf);
+}
+.metric-gold .number-leaf {
+  --leaf-accent: var(--gold);
+}
+.metric-coral .number-leaf {
+  --leaf-accent: var(--coral);
+}
+.heart-leaves.number-leaf {
+  --line-ink: var(--leaf-accent);
+  --leaf-fill: color-mix(in srgb, var(--leaf-accent) 22%, var(--surface));
+}
+.heart-leaves.empty-leaves {
+  --line-ink: var(--leaf);
+  --leaf-fill: color-mix(in srgb, var(--leaf) 14%, var(--surface));
+}
+:root[data-look="leaves"] .login-page {
+  position: relative;
+}
+:root[data-look="leaves"] .login-page > * {
+  position: relative;
+}
+.login-page .corner-leaves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.corner-leaves > * {
+  position: absolute;
+}
+.corner-leaves > .at-top {
+  top: 0;
+  left: 0;
+}
+.corner-leaves > .at-foot {
+  right: 0;
+  bottom: 0;
+}

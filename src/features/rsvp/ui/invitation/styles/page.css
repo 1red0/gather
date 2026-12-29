@@ -1,0 +1,47 @@
+/* The drawing's page: its size, its colours and what is on every invitation. */
+.inv-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  overflow: hidden;
+  color: var(--invite-text);
+  background: var(--invite-paper);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.inv-layer {
+  --W: min(100cqw, 62cqh, 540px);
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  text-align: center;
+}
+.inv-paper {
+  background: var(--invite-paper);
+}
+.inv-paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--wash-art) center / 100% 100%;
+}
+.inv-paper > * {
+  position: relative;
+}
+.inv-stage img {
+  display: block;
+  max-width: none;
+}
+.inv-still *,
+.inv-still *::before {
+  animation: none !important;
+  transition: none !important;
+}

@@ -4,7 +4,7 @@ import { partnerLabel } from "@/features/guests/model/pairs";
 import { type ResourceKey } from "./resource-config";
 import { tableNumber } from "@/features/seating/model/seating";
 import { markOptions, pickedVenues, type EventVenues } from "@/features/expenses/model/venue-choice";
-import type { SeatingTable, ShownGuest, Task } from "@/shared/domain/records";
+import type { PlannerData, SeatingTable, ShownGuest, Task } from "@/shared/domain/records";
 
 /** What a list's page shows: its records, and for the venues who a restaurant's bill depends on. */
 export interface ListData {
@@ -25,11 +25,8 @@ async function guestList(): Promise<ShownGuest[]> {
 
 /** The venues, those that don't count marked as options, with who comes and which vendor teams the restaurant feeds. */
 async function venueList(): Promise<ListData> {
-  const [venues, guests, entertainments, photoVideos, event] = await Promise.all([
-    listAll("venues"),
-    listAll("guests"),
-    listAll("entertainments"),
-    listAll("photo-videos"),
+  const [{ venues, guests, entertainments, "photo-videos": photoVideos }, event] = await Promise.all([
+    api<PlannerData>("/api/v1/overview"),
     api<EventVenues>("/api/v1/event"),
   ]);
   return {

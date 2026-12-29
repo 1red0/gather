@@ -1,0 +1,67 @@
+/*
+ * What wins over a screen's own styles, so it comes last: keyboard focus, late dates, where a guest can be
+ * dropped, and sizes for fingers on phones.
+ */
+.is-overdue {
+  color: var(--danger) !important;
+  font-weight: 650;
+}
+.is-drop-target {
+  border-color: var(--leaf) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--leaf) 25%, transparent) !important;
+  transform: scale(1.01);
+}
+@media (max-width: 1080px) {
+  .insight-grid,
+  .expense-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 860px) {
+  .view-switch button,
+  .segmented button {
+    min-height: 42px;
+  }
+}
+@media (max-width: 640px) {
+  .insight-panel {
+    padding: 16px;
+  }
+}
+/* Softer, rounder focus ring. */
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.form-field.is-invalid :is(input, select, textarea)[aria-invalid],
+.form-field.is-invalid .menu-choice label {
+  border-color: var(--danger-line-strong) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 10%, transparent);
+}
+@media (max-width: 640px) {
+  /* 16px text in fields: iPhone Safari zooms into anything smaller. */
+  .form-field input:not([type="checkbox"]):not([type="radio"]),
+  .form-field select,
+  .form-field textarea,
+  .search-box input,
+  .filter-control select,
+  .filter-field select,
+  .seat-action-controls select,
+  .rsvp-select,
+  .rsvp-message textarea,
+  .link-dialog-url {
+    font-size: 16px;
+  }
+  .filter-chips button,
+  .filter-chip,
+  .lang-switch button {
+    min-height: 40px;
+  }
+}
+/* The smallest phones: page buttons stack instead of pushing the page sideways. */
+@media (max-width: 380px) {
+  .heading-actions {
+    grid-auto-flow: row;
+    grid-template-columns: 1fr;
+  }
+}

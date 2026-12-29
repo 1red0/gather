@@ -1,0 +1,127 @@
+/* Dialogs: the frame, the heading and the row of buttons. */
+.link-dialog > p {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+textarea.link-dialog-url {
+  display: block;
+  line-height: 1.5;
+  resize: none;
+}
+.editor-dialog,
+.link-dialog {
+  overscroll-behavior: contain;
+}
+.dialog-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.dialog-heading h2 {
+  font-size: 28px;
+}
+.link-dialog {
+  width: min(480px, calc(100% - 28px));
+  padding: 20px 22px 22px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+}
+.link-dialog::backdrop {
+  background: var(--overlay);
+}
+.link-dialog .dialog-heading h2 {
+  font-size: 20px;
+}
+.link-dialog-url {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 16px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 16px;
+}
+.link-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* The text being copied: there for an instant, never seen. 16px keeps iPhones from zooming in on it. */
+.copy-source {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+}
+@media (max-width: 640px) {
+  .dialog-heading h2 {
+    font-size: 24px;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Dialogs grow in from the centre; the backdrop fades. */
+.editor-dialog[open],
+.link-dialog[open],
+.invitation-preview[open] {
+  animation: dialog-in var(--medium) var(--ease) both;
+}
+.editor-dialog[open]::backdrop,
+.link-dialog[open]::backdrop {
+  animation: fade var(--medium) ease both;
+}
+.editor-dialog.is-closing::backdrop,
+.link-dialog.is-closing::backdrop {
+  animation: fade-out 180ms ease-in both;
+}
+.link-dialog::backdrop {
+  backdrop-filter: blur(2px);
+}
+.dialog-heading .icon-button {
+  transition:
+    background-color var(--fast) ease,
+    color var(--fast) ease,
+    transform var(--medium) var(--ease);
+}
+.dialog-heading .icon-button:hover {
+  transform: rotate(90deg);
+}
+.discard-button:hover {
+  background: var(--danger-soft);
+}
+@media (max-width: 640px) {
+  .dialog-heading .icon-button {
+    width: 42px;
+    height: 42px;
+  }
+}

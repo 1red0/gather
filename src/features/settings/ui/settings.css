@@ -1,0 +1,17 @@
+/* The settings page. */
+.settings-steps {
+  margin: 0;
+  color: var(--muted);
+}
+.google-account {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+.google-account span {
+  min-width: 0;
+}

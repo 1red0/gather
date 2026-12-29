@@ -31,4 +31,4 @@ export const SIZE_RULES = [
 ];
 
 /** Lines a style sheet may have; ESLint doesn't read them. */
-export const MAX_CSS_LINES = 400;
+export const MAX_CSS_LINES = 300;

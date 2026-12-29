@@ -1,5 +1,6 @@
 "use client";
 
+import type { WeddingDates } from "@/shared/client/event-details";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -8,7 +9,6 @@ import { usePlannerData } from "@/features/records/hooks/usePlannerData";
 import type { ApiRecord } from "@/shared/client/api";
 import { todayIso } from "@/shared/client/format";
 import type { PlannerData } from "@/shared/domain/records";
-import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
@@ -19,7 +19,7 @@ import { useCalendarItems } from "../hooks/useCalendarItems";
 import { useItemMove } from "../hooks/useItemMove";
 import { useShownMonth } from "../hooks/useShownMonth";
 import { useTicks } from "../hooks/useTicks";
-import { monthOf, nearestDay, type CalendarItem, type WeddingDates } from "../model/calendar";
+import { monthOf, nearestDay, type CalendarItem } from "../model/calendar";
 import { AgendaPanel, EmptyAgenda } from "./AgendaPanel";
 import { CalendarAgenda } from "./CalendarAgenda";
 import { CalendarBar } from "./CalendarBar";
@@ -101,8 +101,7 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
 }
 
 export function Calendar() {
-  const { data, error, reload } = usePlannerData();
-  const event = useLoaded<WeddingDates>("/api/v1/event", t("Could not load the planning data."));
+  const { data, event, error, reload } = usePlannerData();
   const { exchangeRate } = usePlanner();
   return (
     <section className="page-content" aria-labelledby="calendar-title">
@@ -115,10 +114,10 @@ export function Calendar() {
           </p>
         </div>
       </div>
-      {data && event.data && readyToPrice(data, exchangeRate) ? (
-        <CalendarContent data={data} event={event.data} reload={reload} />
+      {data && event && readyToPrice(data, exchangeRate) ? (
+        <CalendarContent data={data} event={event} reload={reload} />
       ) : (
-        <Loading variant="cards" rows={4} error={error ?? event.error} onRetry={error ? reload : event.reload} />
+        <Loading variant="cards" rows={4} error={error} onRetry={reload} />
       )}
     </section>
   );

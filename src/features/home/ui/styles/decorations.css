@@ -1,0 +1,51 @@
+/* The decorations: the vine climbs along the page's edge, and the invitation is dressed like the sign-in card. */
+/* Cut off at the page's edge, which must not get wider for them. */
+.home {
+  position: relative;
+  overflow-x: clip;
+}
+.home > :is(.home-top, main, .home-foot) {
+  position: relative;
+}
+.home .menu-vine {
+  left: 4px;
+}
+.home .menu-branch.plant,
+.home .menu-leaves {
+  display: none;
+}
+.home > .decor-leaves > .corner-leaves {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 980px;
+  overflow: hidden;
+  pointer-events: none;
+  mask: linear-gradient(#000 78%, transparent);
+}
+.home-invitation-card {
+  position: relative;
+}
+/* Room for what grows over the card and under it. */
+:root[data-look="numbers"] .home-invitation-card {
+  margin-top: 100px;
+}
+:root:is([data-look^="vine"], [data-look="save-the-date"]) .home-invitation figcaption {
+  margin-top: 38px;
+}
+:root[data-look="leaves"] .home-invitation figcaption {
+  color: var(--text);
+}
+:root[data-look="numbers"] .home-texts dd {
+  padding-right: 34px;
+}
+@media (min-width: 1181px) {
+  :root[data-look^="vine"] .home {
+    padding-inline: 84px;
+  }
+}
+.home-art:empty {
+  display: none;
+}
+.home-art {
+  margin-bottom: 18px;
+}

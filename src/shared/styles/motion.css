@@ -1,0 +1,217 @@
+/* Movement and states that many screens share. All of it stops for whoever asked for less motion. */
+@media (max-width: 900px) {
+  .account-list.list-frame,
+  .invite-list.list-frame {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+}
+.rsvp-page:has(> .inv-screen) > .privacy-link {
+  visibility: hidden;
+}
+@media (max-width: 900px) {
+  .venue-detail-list,
+  .venue-contact-list,
+  .pay-cell,
+  .due-cell {
+    align-items: flex-end;
+  }
+}
+@media (max-width: 640px) {
+  .records-table td.cell-name .record-note,
+  .records-table td.cell-name .guest-message {
+    flex-basis: 100%;
+    max-width: none;
+  }
+}
+/* The seating plan and the budget are exported as PDF files; a printed page
+   only drops the navigation and buttons. */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+}
+@keyframes dialog-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+.metric-grid > *,
+.insight-grid > *,
+.insight-content > *,
+.table-grid > *,
+.children-stats > *,
+.event-layout > *,
+.ceremony-guests-grid > * {
+  animation: rise 320ms var(--ease) backwards;
+}
+.records-table tbody tr,
+.history-item,
+.unseated-panel .party-list > * {
+  animation: rise 280ms var(--ease) backwards;
+}
+:is(
+    .metric-grid,
+    .insight-grid,
+    .insight-content,
+    .table-grid,
+    .children-stats,
+    .event-layout,
+    .ceremony-guests-grid,
+    .records-table tbody,
+    .history-list
+  )
+  > :nth-child(2) {
+  animation-delay: 40ms;
+}
+:is(
+    .metric-grid,
+    .insight-grid,
+    .insight-content,
+    .table-grid,
+    .children-stats,
+    .event-layout,
+    .ceremony-guests-grid,
+    .records-table tbody,
+    .history-list
+  )
+  > :nth-child(3) {
+  animation-delay: 80ms;
+}
+:is(
+    .metric-grid,
+    .insight-grid,
+    .insight-content,
+    .table-grid,
+    .children-stats,
+    .event-layout,
+    .ceremony-guests-grid,
+    .records-table tbody,
+    .history-list
+  )
+  > :nth-child(4) {
+  animation-delay: 120ms;
+}
+:is(
+    .metric-grid,
+    .insight-grid,
+    .insight-content,
+    .table-grid,
+    .children-stats,
+    .event-layout,
+    .ceremony-guests-grid,
+    .records-table tbody,
+    .history-list
+  )
+  > :nth-child(5) {
+  animation-delay: 160ms;
+}
+:is(
+    .metric-grid,
+    .insight-grid,
+    .insight-content,
+    .table-grid,
+    .children-stats,
+    .event-layout,
+    .ceremony-guests-grid,
+    .records-table tbody,
+    .history-list
+  )
+  > :nth-child(n + 6) {
+  animation-delay: 200ms;
+}
+.action-button,
+.icon-button,
+.link-button,
+.filter-chip,
+.filter-chips button,
+.lang-switch button,
+.partner-mode-toggle span,
+.stepper-button,
+.seating-tabs button,
+.sign-out,
+.menu-button {
+  transition:
+    background-color var(--fast) ease,
+    border-color var(--fast) ease,
+    color var(--fast) ease,
+    box-shadow var(--fast) ease,
+    transform var(--fast) var(--ease);
+}
+:is(.action-button, .icon-button, .filter-chip, .filter-chips button, .stepper-button, .menu-button):active:not(
+    :disabled
+  ) {
+  transform: scale(0.94);
+}
+.sidebar :focus-visible,
+.seat-action-bar :focus-visible,
+.toast :focus-visible,
+.expense-total-panel :focus-visible {
+  outline-color: var(--lime);
+}
+.form-field input,
+.form-field select,
+.form-field textarea,
+.search-box,
+.filter-control select,
+.filter-field select,
+.rsvp-select {
+  transition:
+    border-color var(--fast) ease,
+    box-shadow var(--fast) ease,
+    background-color var(--fast) ease;
+}
+.checkbox-field,
+.rsvp-choice label,
+.menu-choice label,
+.ceremony-guest-list label,
+.party-chip {
+  transition:
+    border-color var(--fast) ease,
+    background-color var(--fast) ease,
+    box-shadow var(--fast) ease,
+    transform var(--fast) var(--ease);
+}
+.checkbox-field:hover:not(:has(input:disabled)),
+.rsvp-choice label:hover,
+.menu-choice label:hover:not(:has(input:disabled)) {
+  border-color: var(--line-strong);
+}
+
+/* Things you can open lift a little under the pointer. */
+.upcoming-list a,
+.quick-links a,
+.panel-heading > a,
+.item-link,
+.venue-map-link,
+.record-link {
+  transition:
+    background-color var(--fast) ease,
+    color var(--fast) ease,
+    border-color var(--fast) ease,
+    transform var(--fast) var(--ease);
+}
+.editor-dialog.is-closing,
+.link-dialog.is-closing,
+.invitation-preview.is-closing {
+  animation: dialog-out 180ms ease-in both;
+}
+.rsvp-card > * {
+  animation: rise 360ms var(--ease) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::backdrop {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

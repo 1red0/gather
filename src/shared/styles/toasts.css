@@ -1,0 +1,120 @@
+/* Toasts: what just happened, with Undo. */
+.toast {
+  position: fixed;
+  z-index: 50;
+  right: 24px;
+  bottom: 24px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 13px 17px;
+  transform: translateY(12px);
+  opacity: 0;
+  border-radius: var(--radius-sm);
+  color: var(--on-forest);
+  background: var(--forest);
+  box-shadow: var(--shadow-toast);
+  font-size: 14px;
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+@media (max-width: 640px) {
+  .toast {
+    right: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    left: 12px;
+    max-width: none;
+  }
+}
+
+/* Messages: slide in with a mark, an Undo button when there is one, and a ×. */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  transform: translateY(16px) scale(0.98);
+  transition:
+    opacity 200ms ease,
+    transform 280ms var(--ease-spring);
+  pointer-events: none;
+}
+.toast-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--forest);
+  background: var(--lime);
+  font-size: 13px;
+  font-weight: 800;
+}
+.toast.error .toast-icon {
+  color: var(--danger-fill);
+  background: var(--on-forest);
+}
+.toast-message {
+  flex: 1;
+  min-width: 0;
+  animation: fade 200ms ease both;
+}
+.toast-action {
+  min-height: 32px;
+  flex: 0 0 auto;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--forest);
+  background: var(--lime);
+  font-size: 13px;
+  font-weight: 750;
+  transition:
+    background-color var(--fast) ease,
+    transform var(--fast) var(--ease);
+}
+.toast-action:hover {
+  background: var(--lime-light);
+}
+.toast-action:active {
+  transform: scale(0.95);
+}
+.toast-close {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--on-forest) 70%, transparent);
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+}
+.toast-close:hover {
+  color: var(--on-forest);
+  background: color-mix(in srgb, var(--on-forest) 12%, transparent);
+}
+@media (max-width: 860px) {
+  .toast {
+    bottom: calc(var(--tab-bar) + 10px);
+  }
+}
+@media (max-width: 640px) {
+  .toast {
+    right: 10px;
+    left: 10px;
+  }
+  /* Bigger targets for thumbs. */
+  .toast-action {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+  .toast-close {
+    width: 36px;
+    height: 36px;
+  }
+}

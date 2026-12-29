@@ -7,4 +7,4 @@ Shapes of one-of-many choice, all with `aria-checked`:
 - `.filter-chips`: pills that fill forest when on.
 - `.palette-picker`: the wedding's colours in Settings, one card per palette with its name under a swatch of that palette's own light `forest`, `leaf` and `lime` (the same swatch whatever the page shows). The chosen card has a `forest-ink` border on `selected`. Four across, two on phones.
 
-Source: `src/app/globals.css` (Room plan, Settings, Language switch, Seating), `src/shared/appearance/QuickSwitches.tsx`, `CurrencySwitch.tsx`.
+Source: `src/shared/styles/switches.css`, `settings.css`, `src/shared/appearance/QuickSwitches.tsx`, `CurrencySwitch.tsx`.

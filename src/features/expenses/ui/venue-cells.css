@@ -1,0 +1,135 @@
+/* A venue's row in its list. */
+.venue-type-badge {
+  margin: 2px 0;
+}
+.venue-main-cell,
+.venue-detail-list,
+.venue-contact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+/* The venue's type drawing, as on the Event page, beside its name and address. */
+.venue-main-cell {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+}
+.venue-main-cell > div {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.venue-main-cell strong {
+  color: var(--ink);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.venue-contact-list > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+.venue-main-cell > div > span,
+.venue-contact-list span {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.venue-detail-list > span:not(.venue-mode-badge) {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  color: var(--text);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.venue-detail-list .venue-drinks-difference {
+  font-size: 12px;
+  white-space: normal;
+}
+.venue-detail-list small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.venue-detail-list em {
+  color: var(--muted);
+  font-style: normal;
+}
+.venue-mode-badge {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  justify-self: start;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 10px;
+  color: var(--tint-green-ink);
+  background: var(--tint-green);
+  font-size: 12px;
+  font-weight: 600;
+}
+.venue-mode-badge.is-estimate {
+  color: var(--tint-sand-ink);
+  background: var(--tint-sand);
+}
+.drinks-comparison {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--soft);
+}
+.drinks-comparison dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.drinks-comparison dt {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.drinks-comparison dd {
+  margin: 2px 0 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+.drinks-comparison strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+.item-link {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--ink);
+}
+.item-link small {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.item-link:hover {
+  color: var(--link);
+}
+@media (max-width: 900px) {
+  .records-table td:first-child .venue-main-cell > div {
+    align-items: flex-start;
+  }
+  .venue-mode-badge {
+    align-self: flex-end;
+    text-align: right;
+  }
+  .records-table td .item-link {
+    align-items: flex-start;
+    text-align: left;
+  }
+}

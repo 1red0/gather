@@ -1,0 +1,56 @@
+/* The invitation shown in a window from Settings. */
+.invitation-preview {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: var(--surface);
+}
+.invitation-preview[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.invitation-preview-page {
+  position: relative;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.invitation-preview-page .rsvp-page {
+  min-height: 100%;
+}
+.invitation-preview-page .inv-screen {
+  position: absolute;
+}
+.invitation-preview-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line-dark);
+  background: var(--surface);
+}
+@media (max-width: 720px) {
+  .invitation-preview-bar .segmented,
+  .invitation-preview-bar .button-primary {
+    flex: 1 0 100%;
+  }
+  .invitation-preview-bar .button,
+  .invitation-preview-bar .segmented button {
+    flex: 1;
+  }
+}
+/* The couple's invitation fills the screen until the guest goes on to the form (components/invitation.css). */
+.inv-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--invite-paper);
+}

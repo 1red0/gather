@@ -37,6 +37,15 @@ describe("the app's look on the server", () => {
   });
 });
 
+it("the app's whole look comes in one answer", async () => {
+  expect((await call("appearance", "GET")).status).toBe(401);
+  await signIn();
+  await call("look", "PUT", { body: { look: "leaves" } });
+  await call("palette", "PUT", { body: { palette: "blue" } });
+  const look = { palette: "blue", look: "leaves", lettering: "simple", material: "smooth" };
+  expect((await call("appearance", "GET")).body).toEqual(look);
+});
+
 describe("the lettering on the server", () => {
   it("is simple until somebody picks the other one, whatever the look, and can be undone", async () => {
     expect((await call("lettering", "GET")).status).toBe(401);

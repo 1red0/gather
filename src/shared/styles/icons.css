@@ -1,0 +1,94 @@
+/* Sizes and colours of the small icons beside text. */
+.nav-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--sidebar-icon);
+}
+.actions-menu .nav-icon {
+  color: inherit;
+  stroke-width: 2;
+}
+.event-line .nav-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  margin-top: 1px;
+  fill: none;
+  stroke: var(--forest-ink);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.panel-title .nav-icon {
+  --size: 0.84em;
+  width: var(--size);
+  height: var(--size);
+  flex: 0 0 var(--size);
+  margin-top: calc((1.45em - var(--size)) / 2);
+  color: var(--icon-leaf);
+}
+.page-title .nav-icon {
+  --size: 0.76em;
+  width: var(--size);
+  height: var(--size);
+  flex: 0 0 var(--size);
+  margin-top: calc((1.1em - var(--size)) / 2);
+  color: var(--forest-ink);
+}
+.icon-action .nav-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  color: currentColor;
+}
+.button .nav-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  color: currentColor;
+}
+.button-primary .nav-icon {
+  color: var(--lime);
+}
+.metric-card > span .nav-icon {
+  margin-top: calc((1lh - 16px) / 2);
+}
+.cost-label .nav-icon,
+.quick-links .nav-icon,
+.metric-card .nav-icon,
+.mix-row .nav-icon,
+.venue-contact-list .nav-icon,
+.wedding-day .nav-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  color: var(--icon-leaf);
+}
+.attachment .nav-icon,
+.attachment-actions .link-button .nav-icon,
+.files-badge .nav-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  color: currentColor;
+}
+/* A button with an icon (the exports) keeps its label: the spinner takes the
+   icon's 16px place, so the button keeps its size while it works. */
+.button[aria-busy="true"]:has(> .nav-icon)::before {
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+}
+.action-button[aria-busy="true"] > .nav-icon {
+  display: none;
+}
+.button-primary[aria-busy="true"]:has(> .nav-icon)::before {
+  border-color: var(--lime);
+  border-right-color: transparent;
+}

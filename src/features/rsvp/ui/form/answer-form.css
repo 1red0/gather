@@ -1,0 +1,191 @@
+/* The form a guest answers with. */
+.rsvp-done .invitation-places {
+  justify-self: stretch;
+}
+.rsvp-done .event-info {
+  justify-self: stretch;
+}
+.rsvp-check.is-declined {
+  color: var(--tint-clay-ink);
+  background: var(--tint-clay);
+}
+.rsvp-answer {
+  justify-self: stretch;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+}
+.rsvp-answer-title {
+  margin: 0;
+}
+.rsvp-message {
+  margin-top: 18px;
+  text-align: left;
+}
+.rsvp-message > span {
+  font-weight: 650;
+}
+.rsvp-message-sent {
+  justify-self: stretch;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+}
+.rsvp-message-sent blockquote {
+  margin: 6px 0 0;
+  padding-left: 10px;
+  border-left: 2px solid var(--leaf);
+  color: var(--muted);
+  font-size: 14px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.rsvp-answer ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.rsvp-change {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.rsvp-change small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.rsvp-deadline {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.rsvp-locked {
+  justify-self: stretch;
+  text-align: left;
+}
+.rsvp-who,
+.rsvp-plus-one,
+.rsvp-children {
+  display: grid;
+  gap: 10px;
+  margin: 18px 0 0;
+  padding: 0;
+  border: 0;
+}
+.rsvp-who legend,
+.rsvp-plus-one legend,
+.rsvp-children legend {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+/* Who is coming: a tick per person on a two-person invitation; the hints must be read, so muted, not faint. */
+.rsvp-who .field-hint {
+  margin: -6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.rsvp-who .rsvp-choice label {
+  line-height: 1.25;
+  padding-block: 8px;
+}
+.rsvp-answer li.is-declined {
+  color: var(--tint-clay-ink);
+}
+.rsvp-after-invitation {
+  width: min(420px, 100%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 8px;
+}
+/* Room for the cats, who are taller than the rest. */
+.rsvp-after-invitation:has(.inv-sitting) {
+  padding-top: calc(min(420px, 100%) * 0.14);
+}
+.rsvp-after-invitation:focus {
+  outline: 0;
+}
+.rsvp-choice,
+.rsvp-menus {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rsvp-menus legend {
+  margin-bottom: 8px;
+  color: var(--text);
+  font-weight: 650;
+}
+.rsvp-choice label {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-weight: 600;
+}
+.rsvp-choice label.is-checked {
+  border-color: var(--forest-ink);
+  background: var(--selected);
+}
+.rsvp-choice input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--forest-ink);
+}
+.rsvp-places-choice {
+  display: grid;
+  gap: 14px;
+}
+.rsvp-choice.is-compact {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.rsvp-choice.is-compact legend {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+  padding: 0;
+  color: var(--forest-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rsvp-choice.is-compact label {
+  min-height: 46px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.rsvp-answer-places {
+  list-style: none;
+  padding-left: 0 !important;
+}
+.rsvp-answer-places li.is-declined strong {
+  color: var(--tint-clay-ink);
+}
+.rsvp-done {
+  justify-items: center;
+  text-align: center;
+}
+.rsvp-check {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--forest);
+  background: var(--lime);
+  font-size: 26px;
+}
+.rsvp-check {
+  animation: pop 420ms var(--ease-spring) both;
+}

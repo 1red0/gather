@@ -1,5 +1,6 @@
 "use client";
 
+import type { WeddingDates } from "@/shared/client/event-details";
 import { useState } from "react";
 
 import { useBudgetFigures } from "@/features/expenses/hooks/useBudgetFigures";
@@ -7,7 +8,7 @@ import { FALLBACK_RATE } from "@/shared/domain/currency";
 import type { PlannerData } from "@/shared/domain/records";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
-import { calendarItems, type CalendarKind, type WeddingDates } from "../model/calendar";
+import { calendarItems, type CalendarKind } from "../model/calendar";
 
 /** Everything with a date, without the kinds that are hidden. */
 export function useCalendarItems(data: PlannerData, event: WeddingDates) {

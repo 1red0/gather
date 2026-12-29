@@ -3,6 +3,7 @@
  * the real API: a screen that works in the app must not find a field missing there.
  */
 import { beforeEach, describe, expect, it } from "vitest";
+import * as appearanceRoute from "@/app/api/v1/appearance/route";
 import * as budgetRoute from "@/app/api/v1/budget/route";
 import * as eventRoute from "@/app/api/v1/event/route";
 import * as invitationRoute from "@/app/api/v1/invitation/route";
@@ -56,6 +57,7 @@ describe("the demo's answers", () => {
       for (const row of demo[list]) expect(Object.keys(row).sort(), list).toEqual(Object.keys(rows[0]).sort());
     }
     for (const [path, route] of [
+      ["appearance", appearanceRoute],
       ["event", eventRoute],
       ["budget", budgetRoute],
       ["invitation", invitationRoute],

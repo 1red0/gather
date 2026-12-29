@@ -1,0 +1,95 @@
+/* The pictures in Settings */
+.look-preview {
+  position: relative;
+  height: 104px;
+  display: grid;
+  place-items: center;
+  place-content: center;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+}
+.look-preview > .empty-art {
+  max-width: none;
+  margin: 0 -40px;
+  scale: 0.66;
+}
+.look-preview > .answer-wreath {
+  margin: -46px;
+  scale: 0.5;
+}
+.look-preview.is-vine-numbers > .empty-art {
+  margin: -14px -40px -18px;
+  scale: 0.58;
+}
+.look-preview.is-vine-numbers > .seat-stem {
+  width: 124px;
+}
+.look-preview[class*="lettering-"] {
+  height: auto;
+  min-height: 124px;
+  gap: 6px;
+  padding: 10px 6px;
+  color: var(--ink);
+  text-align: center;
+  font: 400 14px/1.3 var(--plain-body);
+  -webkit-text-stroke: 0;
+}
+.look-preview[class*="lettering-"] > b {
+  font: 400 28px/1.1 var(--plain-display);
+}
+.look-preview[class*="lettering-"] > i {
+  font: 400 18px/1.2 var(--plain-display);
+}
+.look-preview[class*="lettering-script"] > b {
+  color: var(--plum);
+  font:
+    400 38px/1.1 "Gather Script",
+    cursive;
+}
+.look-preview:is(.lettering-script-more, .lettering-script-all) > i {
+  color: var(--plum);
+  font-family: "Gather Script Text", cursive;
+}
+.look-preview.lettering-script-all > span {
+  font-family: "Gather Script Text", cursive;
+}
+:root .look-preview[class*="lettering-"] > * {
+  -webkit-text-stroke-width: 0 !important;
+}
+:root .look-preview.lettering-script-all > span {
+  -webkit-text-stroke-width: 0.3px !important;
+}
+.material-card {
+  width: 104px;
+  display: grid;
+  gap: 8px;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 75%, transparent);
+  box-shadow: var(--shadow);
+}
+.material-card > span {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--leaf);
+}
+.material-card > span:last-child {
+  width: 62%;
+  background: var(--line-dark);
+}
+.look-bar {
+  width: 100px;
+  height: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--soft-strong);
+}
+.look-bar > span {
+  width: 64%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--leaf);
+}

@@ -1,0 +1,158 @@
+/* How the pieces move. */
+@keyframes inv-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes inv-bloom {
+  from {
+    transform: scale(0) rotate(-50deg);
+  }
+}
+@keyframes inv-unfold {
+  from {
+    transform: translate(-50%, -100%) rotate(calc(var(--r) + var(--in, 30deg))) scale(0);
+  }
+}
+@keyframes inv-wipe {
+  from {
+    mask-position: 0 100%;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+@keyframes inv-paint {
+  from {
+    mask-size: 0% 0%;
+    opacity: 0.3;
+  }
+  to {
+    mask-size: 330% 330%;
+    opacity: 1;
+  }
+}
+@keyframes inv-tip {
+  0%,
+  100% {
+    transform: none;
+  }
+  30%,
+  62% {
+    transform: translate(1.6%, -3.2%) rotate(12deg);
+  }
+}
+@keyframes inv-sway {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: rotate(3deg);
+  }
+  70% {
+    transform: rotate(-3.5deg);
+  }
+}
+@keyframes inv-blink {
+  0%,
+  4.5%,
+  100% {
+    opacity: 0;
+  }
+  .5%,
+  4% {
+    opacity: 1;
+  }
+}
+@keyframes inv-write {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0 0;
+  }
+}
+@keyframes inv-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes inv-fall {
+  from {
+    transform: translate(calc(-50% + var(--sway)), -110cqh) rotate(calc(var(--r) - 70deg));
+  }
+  55% {
+    transform: translate(calc(-50% - var(--sway)), -38cqh) rotate(calc(var(--r) + 25deg));
+  }
+}
+@keyframes inv-peek {
+  from {
+    transform: translateY(102%);
+  }
+}
+@keyframes inv-grab {
+  0% {
+    transform: translateY(36%);
+  }
+  20% {
+    transform: translateY(-2%);
+  }
+  27% {
+    transform: translateY(4%) scale(0.97);
+  }
+  40% {
+    transform: none;
+  }
+  90%,
+  100% {
+    transform: translate(var(--off), 14%) rotate(var(--tilt));
+  }
+}
+@keyframes inv-land {
+  from {
+    transform: translateY(40cqh);
+    opacity: 0;
+  }
+}
+@keyframes inv-letter-out {
+  from {
+    transform: translateY(12%) scale(0.7);
+    clip-path: inset(-40px -40px 62%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  45% {
+    clip-path: inset(-40px -40px 40%);
+  }
+  to {
+    clip-path: inset(-40px);
+  }
+}
+@keyframes inv-throw {
+  from {
+    transform: translate(35%, 120cqh) rotate(24deg);
+  }
+}
+@keyframes inv-thunk {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(1.7);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(0.96);
+  }
+}
+@keyframes inv-sit {
+  from {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+}

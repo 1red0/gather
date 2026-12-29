@@ -1,0 +1,31 @@
+/* Growing numbers: sprigs on the cards, flowers on the sign-in card */
+:root:is([data-look="leaves"], [data-look="numbers"], [data-look="save-the-date"]) .metric-card::before {
+  display: none;
+}
+:root:is([data-look="leaves"], [data-look="numbers"], [data-look="save-the-date"]) .metric-card > span:first-child {
+  padding-right: 40px;
+}
+.number-sprig.plant {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+}
+.plant-pot {
+  fill: var(--tint-peach);
+  stroke: var(--text);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.card-flowers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.card-flowers > div {
+  position: absolute;
+  bottom: 100%;
+}
+/* Room above the card for the tallest flower */
+:root[data-look="numbers"] .login-page:has(.login-card) {
+  padding-top: 140px;
+}

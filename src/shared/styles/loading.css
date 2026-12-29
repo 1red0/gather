@@ -1,0 +1,43 @@
+/* Grey shapes where the content will be. */
+/* Loading: grey shapes where the content will be, with a soft shimmer. */
+.skeleton {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.skeleton-cards {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  padding: 0;
+}
+.skeleton-item {
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  animation: fade 300ms var(--ease) both;
+}
+.skeleton-rows .skeleton-item {
+  padding: 12px 4px;
+  border-radius: 0;
+}
+.skeleton-rows .skeleton-item + .skeleton-item {
+  border-top: 1px solid var(--line);
+}
+.skeleton-cards .skeleton-item {
+  min-height: 120px;
+  align-content: center;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.skeleton-line {
+  height: 12px;
+  width: 38%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--soft-strong) 0%, var(--soft) 50%, var(--soft-strong) 100%) 0 0 / 220% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+.skeleton-line.is-wide {
+  height: 16px;
+  width: 62%;
+}

@@ -1,0 +1,76 @@
+/* Picking the invitation, with a small picture of each. */
+.invitation-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.invitation-picker button {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  padding: 6px 6px 10px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 600;
+}
+.invitation-picker button:hover {
+  border-color: var(--line-strong);
+}
+.invitation-picker button[aria-pressed="true"] {
+  border-color: var(--forest-ink);
+  color: var(--ink);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--forest-ink);
+}
+.invitation-picture {
+  display: block;
+  aspect-ratio: 9 / 15;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--invite-paper);
+  pointer-events: none;
+}
+.invitation-picture.is-none {
+  display: grid;
+  place-items: center;
+  padding: 14px;
+  color: var(--muted);
+  background: var(--soft);
+  font-weight: 400;
+}
+@media (min-width: 901px) and (max-width: 1360px) {
+  .invitation-picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .invitation-picker {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .invitation-picker button {
+    padding: 4px 4px 8px;
+    font-size: 12px;
+  }
+  .invitation-picture.is-none {
+    padding: 6px;
+  }
+}
+.invitation-places {
+  display: grid;
+  gap: 10px;
+}
+@media (min-width: 2100px) {
+  .invitation-picker {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,41 @@
+/* The cats */
+.inv-cats img {
+  position: absolute;
+  width: 100%;
+}
+.inv-sketch {
+  mask: linear-gradient(#000 45%, transparent 55%) 0 0 / 100% 230%;
+  animation: inv-wipe 0.9s linear var(--d) backwards;
+}
+.inv-paint {
+  mask: radial-gradient(ellipse at 48% 78%, #000 45%, transparent 70%) 50% 72% / 330% 330% no-repeat;
+  animation: inv-paint 1.3s ease-out var(--d) backwards;
+}
+.inv-hat {
+  transform-origin: 67% 57%;
+}
+.inv-tail {
+  transform-origin: 29.5% 91%;
+}
+.is-live > .inv-hat {
+  animation: inv-tip 1.5s ease-in-out var(--hat);
+}
+.is-live > .inv-tail {
+  animation: inv-sway 2.6s ease-in-out var(--sway) 3;
+}
+.inv-lid {
+  opacity: 0;
+  animation: inv-blink 3.4s linear var(--d) 3;
+}
+.inv-lid ellipse {
+  fill: var(--invite-paper);
+}
+.inv-lid.is-yellow ellipse {
+  fill: var(--invite-cat);
+}
+.inv-lid path {
+  fill: none;
+  stroke: var(--invite-ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}

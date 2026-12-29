@@ -1,0 +1,234 @@
+/* The window that adds or changes a record. */
+.editor-dialog {
+  width: min(640px, calc(100% - 28px));
+  max-height: min(92vh, 860px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow-dialog);
+}
+.editor-dialog::backdrop {
+  background: var(--overlay);
+  backdrop-filter: blur(2px);
+}
+.editor-dialog form {
+  padding: 24px 26px 0;
+}
+.ceremony-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.ceremony-choice .checkbox-field {
+  display: flex;
+}
+.ceremony-choice .checkbox-field.is-checked {
+  border-color: var(--line-strong);
+  background: var(--soft);
+}
+@media (max-width: 560px) {
+  .ceremony-choice {
+    grid-template-columns: 1fr;
+  }
+}
+.partner-details {
+  grid-column: 1 / -1;
+  margin-top: 2px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.partner-heading {
+  margin-bottom: 12px;
+}
+.partner-heading h3 {
+  font-size: 20px;
+}
+.partner-heading p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pair-card {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--selected);
+}
+.pair-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.pair-card .pair-names {
+  margin-bottom: 3px;
+  color: var(--text);
+  font-size: 15px;
+}
+.pair-card strong {
+  color: var(--ink);
+}
+.unlink-button {
+  color: var(--danger-muted);
+}
+.couple-rsvp-fixed {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  color: var(--tint-green-ink);
+  background: var(--tint-green);
+  font-size: 14px;
+}
+.partner-mode-toggle {
+  width: fit-content;
+  display: inline-flex;
+  gap: 3px;
+  margin: 0 0 14px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+.partner-mode-toggle label {
+  cursor: pointer;
+}
+.partner-mode-toggle input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.partner-mode-toggle span {
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 13px;
+  border-radius: 5px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.partner-mode-toggle input:checked + span {
+  color: var(--on-forest);
+  background: var(--forest);
+}
+.partner-mode-toggle input:focus-visible + span {
+  outline: 2px solid var(--focus-soft);
+  outline-offset: 2px;
+}
+.dialog-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 -26px;
+  padding: 14px 26px 18px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+@media (max-width: 640px) {
+  /* Dialogs become full-screen sheets with the buttons always in reach. */
+  .editor-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+  }
+  .editor-dialog form {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px 0;
+  }
+  .form-field.is-wide,
+  .partner-details {
+    grid-column: auto;
+  }
+  .dialog-actions {
+    margin: auto -16px 0;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .dialog-actions .button {
+    flex: 1;
+  }
+}
+@keyframes sheet-out {
+  to {
+    transform: translateY(100%);
+  }
+}
+@keyframes nudge {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+/* A tap outside a form with unsaved typing: a small shake instead of closing. */
+.editor-dialog.is-nudged {
+  animation: nudge 360ms ease both;
+}
+
+/* Phones: dialogs are sheets that slide up from the bottom. */
+@media (max-width: 640px) {
+  .editor-dialog[open] {
+    animation: sheet-in 320ms var(--ease) both;
+  }
+  .editor-dialog.is-closing {
+    animation: sheet-out 220ms ease-in both;
+  }
+}
+/* Unsaved typing and a tap outside: the dialog says so and offers a way out. */
+.dialog-actions.is-asking {
+  align-items: center;
+  background: var(--warning-soft);
+  animation: fade 200ms ease both;
+}
+.dialog-actions {
+  flex-wrap: wrap;
+}
+.dialog-actions .form-error {
+  flex: 1 0 100%;
+  margin: 0 0 2px;
+}
+.discard-question {
+  flex: 1;
+  margin: 0;
+  color: var(--tint-amber-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  /* The unsaved-changes question gets its own line above the two buttons. */
+  .dialog-actions.is-asking {
+    flex-wrap: wrap;
+  }
+  .dialog-actions.is-asking .dialog-actions {
+    flex-wrap: wrap;
+  }
+  .dialog-actions .form-error {
+    flex: 1 0 100%;
+    margin: 0 0 2px;
+  }
+  .discard-question {
+    flex: 1 0 100%;
+    text-align: center;
+  }
+}

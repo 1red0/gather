@@ -1,9 +1,9 @@
 /**
  * Shared test setup (loaded by vitest.config.mts):
  *
- * - Points DATABASE_URL at a throwaway SQLite file, or at TEST_DATABASE_URL
- *   (PostgreSQL) when set. Every table is emptied before each test, so never
- *   use a database whose data you want to keep.
+ * - Points DATABASE_URL at a throwaway SQLite file, or, when TEST_DATABASE_URL
+ *   is set, at this worker's own PostgreSQL database (postgres-databases.ts).
+ *   Every table is emptied before each test.
  * - Replaces `next/headers`: cookies() with an in-memory cookie jar and
  *   headers() with those of the last call(), since the route handlers run
  *   outside a real Next.js request.
@@ -18,10 +18,14 @@ import { afterAll, beforeEach, vi } from "vitest";
 
 import { MASTER_USERNAME, TEST_EVENT_ID } from "./accounts";
 import { cookieJar, sentHeaders } from "./api";
+import { workerDatabase } from "./worker-database";
 
 const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "wedding-planner-test-"));
 process.env.ATTACHMENTS_DIR = path.join(tempDir, "attachments");
-process.env.DATABASE_URL = process.env.TEST_DATABASE_URL || `file:${path.join(tempDir, "test.db")}`;
+const postgres = process.env.TEST_DATABASE_URL;
+process.env.DATABASE_URL = postgres
+  ? workerDatabase(postgres, process.env.VITEST_POOL_ID ?? 1)
+  : `file:${path.join(tempDir, "test.db")}`;
 
 vi.mock("next/headers", async () => {
   const { cookieJar: jar, sentHeaders } = await import("./api");

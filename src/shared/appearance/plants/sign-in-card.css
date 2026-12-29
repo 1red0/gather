@@ -1,0 +1,45 @@
+/* Around the sign-in card */
+.card-side.plant {
+  position: absolute;
+  top: 14px;
+  bottom: 14px;
+  left: -25px;
+  width: 24px;
+}
+.card-top.plant {
+  position: absolute;
+  top: -46px;
+  left: -25px;
+}
+.card-foot.plant {
+  position: absolute;
+  bottom: -26px;
+  left: -25px;
+}
+@media (max-width: 640px) {
+  /* No room beside the card: only its corner. */
+  .card-side.plant {
+    bottom: auto;
+    left: -13px;
+    height: 200px;
+  }
+  :root[data-look^="vine"] .login-page:has(.login-card) {
+    padding-top: 56px;
+  }
+  .card-side > :nth-child(n + 8) {
+    display: none;
+  }
+  .card-side > svg {
+    height: 44%;
+  }
+  .card-top.plant {
+    left: -13px;
+  }
+  .card-foot.plant {
+    display: none;
+  }
+}
+
+.empty-art.plant {
+  max-width: 100%;
+}

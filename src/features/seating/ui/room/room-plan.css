@@ -1,0 +1,232 @@
+/* The plan of the room. */
+.room-plan {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.room-plan.is-loading {
+  min-height: 320px;
+  background: linear-gradient(90deg, var(--soft), var(--surface), var(--soft));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+.room-stage {
+  position: relative;
+}
+.room-canvas {
+  overflow: auto;
+  max-height: 80vh;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+.room-svg {
+  display: block;
+  margin: 0 auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.room-floor {
+  fill: var(--room-floor);
+}
+.room-grid-line {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.room-walls {
+  fill: none;
+  stroke: var(--forest-ink);
+  stroke-width: 3;
+}
+.room-dimension {
+  fill: var(--muted);
+  font-family: var(--body);
+  font-weight: 600;
+}
+.room-feature,
+.room-table {
+  cursor: pointer;
+  outline: none;
+}
+.room-svg.is-editable .room-feature,
+.room-svg.is-editable .room-table {
+  cursor: grab;
+  touch-action: none;
+}
+.room-svg.is-editable .is-dragging {
+  cursor: grabbing;
+}
+.room-feature-shape {
+  fill: var(--room-item);
+  stroke: var(--room-item-line);
+  stroke-width: 1.5;
+}
+.room-feature-label {
+  fill: var(--text);
+  font-family: var(--body);
+  font-weight: 650;
+  pointer-events: none;
+}
+.kind-dance_floor .room-feature-shape {
+  fill: var(--room-dance);
+  stroke: var(--gold);
+}
+.kind-stage .room-feature-shape,
+.kind-dj .room-feature-shape {
+  fill: var(--room-stage);
+  stroke: var(--room-stage-line);
+}
+.kind-bar .room-feature-shape,
+.kind-buffet .room-feature-shape {
+  fill: var(--room-bar);
+  stroke: var(--room-bar-line);
+}
+.kind-cake .room-feature-shape {
+  fill: var(--room-cake);
+  stroke: var(--room-cake-line);
+}
+.kind-photo_corner .room-feature-shape {
+  fill: var(--room-photo);
+  stroke: var(--leaf);
+}
+.kind-entrance .room-feature-shape {
+  fill: var(--surface);
+  stroke: var(--forest-ink);
+  stroke-dasharray: 4 3;
+}
+.kind-candy_bar .room-feature-shape {
+  fill: var(--room-candy);
+  stroke: var(--room-candy-line);
+}
+.kind-salt_bar .room-feature-shape {
+  fill: var(--room-salt);
+  stroke: var(--room-salt-line);
+}
+.kind-gentlemens_corner .room-feature-shape {
+  fill: var(--room-gents);
+  stroke: var(--room-gents-line);
+}
+.kind-wall .room-feature-shape {
+  fill: var(--forest-ink);
+  stroke: var(--forest-ink);
+}
+.room-chair {
+  fill: var(--surface);
+  stroke: var(--room-chair-line);
+  stroke-width: 1.2;
+}
+.room-chair.is-taken {
+  fill: var(--leaf);
+  stroke: var(--leaf);
+}
+.room-tabletop {
+  fill: var(--surface);
+  stroke: var(--forest-ink);
+  stroke-width: 1.8;
+}
+/* Wedding party red, parents blue (TABLE_TYPE_COLORS in room-plan.ts, also in the PDF). */
+.room-table.type-wedding_party .room-tabletop {
+  fill: var(--table-red-soft);
+  stroke: var(--table-red);
+}
+.room-table.type-parents .room-tabletop {
+  fill: var(--table-blue-soft);
+  stroke: var(--table-blue);
+}
+.room-table.type-wedding_party .room-table-number {
+  fill: var(--table-red);
+}
+.room-table.type-parents .room-table-number {
+  fill: var(--table-blue);
+}
+.room-table-label {
+  pointer-events: none;
+}
+.room-table-number {
+  fill: var(--forest-ink);
+  font-family: var(--figures);
+  font-weight: 700;
+  pointer-events: none;
+}
+.room-table-count {
+  fill: var(--muted);
+  font-family: var(--body);
+  font-weight: 650;
+  pointer-events: none;
+  font-variant-numeric: tabular-nums;
+}
+.room-table.is-full .room-table-count {
+  fill: var(--tint-green-ink);
+}
+.room-table.is-over .room-table-count {
+  fill: var(--danger);
+}
+.room-table.is-unplaced .room-tabletop {
+  stroke-dasharray: 5 3;
+}
+.room-table.is-clash .room-tabletop {
+  fill: var(--room-clash);
+  stroke: var(--coral);
+}
+.room-table.can-seat .room-tabletop {
+  fill: var(--room-can-seat);
+  stroke: var(--leaf);
+  stroke-width: 2.5;
+}
+.room-table.is-drop-target .room-tabletop {
+  fill: var(--room-drop);
+  stroke: var(--forest-ink);
+  stroke-width: 3;
+}
+.room-table.is-selected .room-tabletop,
+.room-feature.is-selected .room-feature-shape {
+  stroke: var(--forest-ink);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--shade) 25%, transparent));
+}
+.room-table:focus-visible .room-tabletop,
+.room-feature:focus-visible .room-feature-shape {
+  stroke: var(--focus-ring);
+  stroke-width: 3.5;
+  stroke-dasharray: none;
+}
+.room-table.is-dragging,
+.room-feature.is-dragging {
+  opacity: 0.85;
+}
+.room-plan {
+  scroll-margin-top: 130px;
+}
+.room-seat-here {
+  width: 100%;
+  justify-content: center;
+}
+.room-feature.is-outside .room-feature-shape {
+  fill: var(--room-clash);
+  stroke: var(--coral);
+  stroke-dasharray: 4 3;
+}
+.room-feature-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 860px) {
+  /* Room plan on phones: the selected table or item opens as a sheet above the tab bar. */
+  .room-plan {
+    padding: 10px;
+  }
+}
+
+/* The room plan draws its own focus ring: an outline on SVG shapes is measured in metres. */
+.room-svg .room-table:focus-visible,
+.room-svg .room-feature:focus-visible {
+  outline: none;
+}

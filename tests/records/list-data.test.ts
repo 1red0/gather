@@ -36,8 +36,7 @@ describe("the page of a list", () => {
 
   it("has who a restaurant feeds, for the venues only", async () => {
     serve({
-      venues: [aVenue({ id: 1 })],
-      guests: [aGuest()],
+      overview: { venues: [aVenue({ id: 1 })], guests: [aGuest()], entertainments: [], "photo-videos": [] },
       event: { venue_id: 1, church: { venue_id: null }, city_hall: { venue_id: null } },
     });
     const venues = await loadList("venues");

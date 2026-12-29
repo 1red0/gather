@@ -3,7 +3,7 @@ name: Release report
 # Adds a test report to a release's notes: when CI finishes on main for a
 # commit that has a vX.Y.Z tag (the merge of a release-please PR), this
 # appends the results of each test suite, unit test coverage and the
-# SonarQube quality gate (scripts/ci/markdown-report.ts) to that release, and
+# SonarQube quality gate (scripts/ci/release-report.ts) to that release, and
 # attaches the CI run's full reports as zip files, which outlive the run's
 # 30-day artifacts. Running it again replaces the report instead of adding a
 # second one.
@@ -49,57 +49,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: scripts/ci
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-          package-manager-cache: false
+          sparse-checkout: |
+            .github/actions
+            scripts/ci
+      - uses: ./.github/actions/scripts
 
       - name: Find the release and its CI run
         id: find
         run: node scripts/ci/main.ts find-release >> "$GITHUB_OUTPUT"
 
-      - name: Download the CI run's reports
-        if: steps.find.outputs.tag
-        env:
-          RUN_ID: ${{ steps.find.outputs.run_id }}
-        # Not the run's other artifacts: the shards' partial results and
-        # the copy of the reports made for GitHub Pages.
-        run: |
-          gh run download "$RUN_ID" --repo "$REPO" --dir reports \
-            --pattern 'test-report-*' --pattern e2e-report
-
-      - name: Quality gate from SonarQube Cloud
-        if: steps.find.outputs.tag
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
-        run: |
-          # The CI run's SonarQube job analysed this commit on main, so main's
-          # current gate is this release's. Not fatal: the report says
-          # "not available" instead.
-          curl -sf -u "$SONAR_TOKEN:" -o sonar.json \
-            "https://sonarcloud.io/api/qualitygates/project_status?projectKey=1red0_gather&branch=main" \
-            || echo "::warning::Couldn't read the quality gate from SonarQube Cloud."
-
       - name: Add the report to the release
         if: steps.find.outputs.tag
         env:
           TAG: ${{ steps.find.outputs.tag }}
+          RUN_ID: ${{ steps.find.outputs.run_id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.find.outputs.run_id }}
-          SERVER_URL: ${{ github.server_url }}
-        run: |
-          gh release view "$TAG" --repo "$REPO" --json body --jq .body > notes.md
-          node scripts/ci/main.ts release-notes reports sonar.json notes.md
-          gh release edit "$TAG" --repo "$REPO" --notes-file notes.md
-
-          # The full reports, kept with the release.
-          for dir in reports/*/; do
-            name=$(basename "$dir")
-            (cd "$dir" && zip -qr "../../$name-$TAG.zip" .)
-          done
-          gh release upload "$TAG" --repo "$REPO" --clobber ./*-"$TAG".zip
-
-          {
-            echo "### Test report added to $TAG"
-            echo "$SERVER_URL/$REPO/releases/tag/$TAG"
-          } >> "$GITHUB_STEP_SUMMARY"
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: node scripts/ci/main.ts release-report >> "$GITHUB_STEP_SUMMARY"

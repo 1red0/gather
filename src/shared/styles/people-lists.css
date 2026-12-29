@@ -1,0 +1,182 @@
+/* Lists of people and accounts, with the menu of what can be done to each. */
+.member {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px minmax(0, 270px);
+  align-items: start;
+  gap: 14px 24px;
+  padding: 18px 22px;
+}
+.member + .member {
+  border-top: 1px solid var(--line);
+}
+.member-name .is-expired,
+.account-name .is-expired {
+  color: var(--danger);
+}
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 18px 22px;
+}
+.invite + .invite {
+  border-top: 1px solid var(--line);
+}
+.account {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.4fr) 36px;
+  align-items: center;
+  gap: 10px 16px;
+  padding: 16px 20px;
+}
+.account + .account {
+  border-top: 1px solid var(--line);
+}
+.account-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  min-width: 0;
+}
+.account-name strong {
+  min-width: 0;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.account-name small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* The ⋯ button of a card or row, and the list it opens. */
+.actions-menu {
+  position: relative;
+  flex: none;
+}
+.actions-menu .icon-button {
+  display: grid;
+  place-items: center;
+}
+.actions-menu .icon-button[aria-expanded="true"] {
+  color: var(--ink);
+  background: var(--soft);
+}
+.actions-menu-list {
+  position: absolute;
+  z-index: 8;
+  right: 0;
+  min-width: 190px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+}
+.actions-menu-list.is-below {
+  top: calc(100% + 4px);
+}
+.actions-menu-list.is-above {
+  bottom: calc(100% + 4px);
+}
+.actions-menu-list button {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--text);
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+.actions-menu-list button:hover {
+  background: var(--soft);
+}
+.actions-menu-list button.is-danger {
+  color: var(--danger);
+}
+.actions-menu-list button.is-danger:hover {
+  background: var(--danger-soft);
+}
+.member-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+@media (max-width: 900px) {
+  .member {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}
+.icon-button {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  color: var(--muted);
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+}
+.icon-button:hover {
+  color: var(--ink);
+  background: var(--soft);
+}
+.list-frame {
+  scroll-margin-top: 72px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.status-pill {
+  gap: 6px;
+  color: var(--tint-green-ink);
+  background: var(--tint-green);
+}
+
+/* Pages fill the screen whatever its size: on wide ones, more goes side by side
+   instead of everything stretching. */
+@media (min-width: 1600px) {
+  .member {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .account {
+    grid-template-columns: 40px minmax(0, 1fr) 44px;
+    gap: 12px;
+    padding: 16px;
+  }
+  .account .actions-menu {
+    grid-area: 1 / 3;
+  }
+  .actions-menu .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+  .actions-menu-list button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 900px) {
+  /* Table rows become cards: each cell shows its column name. */
+  .list-frame {
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}

@@ -30,11 +30,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: scripts/ci
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-          package-manager-cache: false
+          sparse-checkout: |
+            .github/actions
+            scripts/ci
+      - uses: ./.github/actions/scripts
       - id: scope
         run: node scripts/ci/main.ts scope >> "$GITHUB_OUTPUT"
         env:
@@ -296,11 +295,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: scripts/ci
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-          package-manager-cache: false
+          sparse-checkout: |
+            .github/actions
+            scripts/ci
+      - uses: ./.github/actions/scripts
       - id: marker
         run: node scripts/ci/main.ts tested-marker >> "$GITHUB_OUTPUT"
         env:
@@ -334,11 +332,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: scripts/ci
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version-file: package.json
-          package-manager-cache: false
+          sparse-checkout: |
+            .github/actions
+            scripts/ci
+      - uses: ./.github/actions/scripts
       - name: Download the reports
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

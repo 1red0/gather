@@ -9,7 +9,17 @@ import { CHOICES, LISTS, type DemoList } from "./demo-lists";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, unpairGuests } from "./guests";
 import { deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
-import { budget, choice, event, invitation, saveBudget, saveChoice, saveEvent, saveInvitation } from "./settings";
+import {
+  appearance,
+  budget,
+  choice,
+  event,
+  invitation,
+  saveBudget,
+  saveChoice,
+  saveEvent,
+  saveInvitation,
+} from "./settings";
 import { readableHistory, undo, type DemoStore, type Values } from "./store";
 import { allTables, deleteTable, saveTable } from "./tables";
 
@@ -42,6 +52,7 @@ const PAGES: Record<string, Answer> = {
   "GET exchange-rate": () => ({ rate: DEMO_RATE, date: dayFromNow(0), source: "Demo" }) satisfies ExchangeRate,
   "GET history": readableHistory,
   "POST history": (store, { key }) => undo(store, Number(key)),
+  "GET appearance": appearance,
   "GET event": event,
   "PATCH event": saveEventOrCeremony,
   "PUT event": saveEventOrCeremony,
