@@ -11,9 +11,9 @@ export default defineConfig({
     // e2e/ holds the Playwright tests (pnpm test:e2e).
     include: ["tests/**/*.test.ts"],
     setupFiles: ["tests/support/setup.ts"],
-    // On SQLite every test file has a database of its own (tests/support/setup.ts), so they run side by side.
-    // On PostgreSQL they share one, so they run one after another.
-    fileParallelism: !process.env.TEST_DATABASE_URL,
+    // The test files run side by side: on SQLite each has a database of its own (tests/support/setup.ts), on
+    // PostgreSQL each worker has.
+    globalSetup: ["tests/support/postgres-databases.ts"],
     // On CI (GitHub Actions sets CI=true): annotate failures on the PR, add a
     // summary to the run page, and write a JUnit file plus a self-contained
     // HTML report to test-results/, which the workflow uploads as an artifact.
