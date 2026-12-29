@@ -2,6 +2,7 @@
 import { Leaf, Vine } from "./PlantPieces";
 import { type Bloom, POT } from "./plant-shapes";
 import type { Point } from "./vine-lines";
+import { itemAt } from "@/shared/item-at";
 
 /** One repeat of the vine by the menu. The line starts and ends one step outside it, so that the repeats join. */
 const REPEAT = 496;
@@ -132,7 +133,7 @@ export const NumberSprig = ({ kind }: { kind: number }) => (
     count={5}
     from={17}
     to={21}
-    blooms={SPRIG_BLOOMS[kind % SPRIG_BLOOMS.length]}
+    blooms={itemAt(SPRIG_BLOOMS, kind % SPRIG_BLOOMS.length)}
   />
 );
 

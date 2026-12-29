@@ -2,6 +2,7 @@
 
 /** What grows along the top edge of the form's card. */
 import { type Point, smoothLine } from "@/shared/appearance/vine-lines";
+import { itemAt } from "@/shared/item-at";
 
 import { type Bloom, type Leaf, LeavesAlong, Stem } from "./growth";
 
@@ -31,8 +32,8 @@ const edgeLeaves = (count: number): Leaf[] =>
     return [
       (index + 0.5) / count,
       up ? -1 : 1,
-      [0, 3, 1, 4, 2][(index * 2) % 5],
-      up ? [38, 31, 35, 28][index % 4] : 20,
+      itemAt([0, 3, 1, 4, 2], (index * 2) % 5),
+      up ? itemAt([38, 31, 35, 28], index % 4) : 20,
       up ? 12 : 0,
     ];
   });

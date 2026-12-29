@@ -21,6 +21,7 @@ import { metadata as everyPage } from "@/app/layout";
 import { metadata as demo } from "@/app/demo/layout";
 import { metadata as rsvp } from "@/app/rsvp/[token]/page";
 import { metadata as invite } from "@/app/invite/[token]/page";
+import { itemAt } from "@/shared/item-at";
 
 const root = path.resolve(import.meta.dirname, "../..");
 afterEach(() => vi.unstubAllGlobals());
@@ -187,6 +188,6 @@ describe("files on an iPhone's Home Screen", () => {
     const share = vi.fn<(data: { files: File[] }) => Promise<void>>(async () => {});
     vi.stubGlobal("navigator", { userAgent: "iPhone", maxTouchPoints: 5, standalone: true, share });
     await downloadPdfFile(new Uint8Array([1]), "buget.pdf");
-    expect(share.mock.calls[0][0].files[0]).toMatchObject({ name: "buget.pdf", type: "application/pdf" });
+    expect(itemAt(share.mock.calls, 0)[0].files[0]).toMatchObject({ name: "buget.pdf", type: "application/pdf" });
   });
 });

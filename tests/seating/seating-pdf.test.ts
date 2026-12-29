@@ -14,6 +14,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { seatingSummary } from "@/features/seating/model/seated";
 import { buildSeatingPdf, type SeatingPdfInput } from "@/features/seating/pdf/seating-pdf";
 import { setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 import { aGuest, aTable } from "../support/records";
 import { FONTS, pageTexts, pdfText } from "../support/pdf";
 
@@ -102,8 +103,8 @@ describe("seating plan PDF", () => {
   it("draws the room plan with the room items and every table's number", async () => {
     setCurrentLang("ro");
     const input = plan();
-    input.tables[1] = { ...input.tables[1], plan_x: 6, plan_y: 6 };
-    input.tables[2] = { ...input.tables[2], plan_shape: "long", plan_rotation: 90 };
+    input.tables[1] = { ...itemAt(input.tables, 1), plan_x: 6, plan_y: 6 };
+    input.tables[2] = { ...itemAt(input.tables, 2), plan_shape: "long", plan_rotation: 90 };
     input.room = {
       width: 18,
       length: 12,
@@ -240,7 +241,7 @@ describe("seating plan PDF", () => {
       const index = pages.findIndex((page) => page.includes(eyebrow));
       expect(index).toBe(number + 1);
       // The section heading is the first thing on its page.
-      expect(pages[index].trimStart().startsWith(eyebrow)).toBe(true);
+      expect(itemAt(pages, index).trimStart().startsWith(eyebrow)).toBe(true);
     });
     expect(pages).toHaveLength(4);
   });

@@ -17,8 +17,9 @@ async function releaseOfTag(tag: string): Promise<Release> {
   const { workflow_runs: runs } = await github<{ workflow_runs: Array<{ id: number }> }>(
     `actions/workflows/ci.yml/runs?branch=main&head_sha=${sha}&per_page=1`,
   );
-  if (runs.length === 0) throw new Error(`No CI run on main for ${tag} (${sha}).`);
-  return { tag, runId: String(runs[0].id) };
+  const [run] = runs;
+  if (!run) throw new Error(`No CI run on main for ${tag} (${sha}).`);
+  return { tag, runId: String(run.id) };
 }
 
 async function tagOf(sha: string): Promise<string | undefined> {

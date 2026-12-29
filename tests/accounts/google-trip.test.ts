@@ -10,6 +10,7 @@ import { getDb } from "@/server/db";
 import { copyAllData } from "@/server/db/copy";
 import { pathAfterSignIn } from "@/shared/domain/paths";
 import { proxy } from "@/proxy";
+import { itemAt } from "@/shared/item-at";
 import {
   ANA,
   CLIENT_ID,
@@ -48,8 +49,8 @@ describe("going to Google", () => {
     const sent = googleSays(claimsFor(last, ANA));
     await visit("googleCallback", new URLSearchParams({ state: last.get("state")!, code: "a-code" }));
     expect(sent).toHaveLength(1);
-    expect(sent[0].get("code")).toBe("a-code");
-    expect(createHash("sha256").update(sent[0].get("code_verifier")!).digest("base64url")).toBe(
+    expect(itemAt(sent, 0).get("code")).toBe("a-code");
+    expect(createHash("sha256").update(itemAt(sent, 0).get("code_verifier")!).digest("base64url")).toBe(
       last.get("code_challenge"),
     );
   });

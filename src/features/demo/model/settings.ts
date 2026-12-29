@@ -1,13 +1,14 @@
 /** The demo wedding's own settings: when and where, the budget, the invitation and its look. */
 import type { ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
+import { itemAt } from "@/shared/item-at";
 
 import { CHOICES } from "./demo-lists";
 import { change, find, type DemoStore, type Values } from "./store";
 
 type EventVenueIds = Record<"venue_id" | "church_venue_id" | "city_hall_venue_id", number | null>;
 
-const settings = ({ rows }: DemoStore) => rows.event_details[0];
+const settings = ({ rows }: DemoStore) => itemAt(rows.event_details, 0);
 
 const setSettings = (store: DemoStore, summary: string, values: Values) =>
   change(store, {

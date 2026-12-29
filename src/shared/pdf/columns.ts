@@ -6,6 +6,7 @@
  */
 import { CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN } from "./page";
 import { newPage, type Pdf } from "./pdf";
+import { itemAt } from "@/shared/item-at";
 
 export interface Columns {
   readonly gap: number;
@@ -41,7 +42,7 @@ export function startColumns(
 export const columnLeft = ({ column, width, gap }: Columns): number => MARGIN + column * (width + gap);
 
 /** Room left in the column being filled. */
-export const columnSpace = ({ ys, column }: Columns): number => ys[column] - CONTENT_BOTTOM;
+export const columnSpace = ({ ys, column }: Columns): number => itemAt(ys, column) - CONTENT_BOTTOM;
 
 /** Nothing is in this column yet. */
 export const atColumnTop = ({ ys, column, top }: Columns): boolean => ys[column] === top;
@@ -53,9 +54,9 @@ export function pickEmptiest(columns: Columns): void {
 
 /** Reserves `height` points of the column being filled; returns the top of the block. */
 export function takeRoom(columns: Columns, height: number): number {
-  const top = columns.ys[columns.column];
-  columns.ys[columns.column] -= height;
-  columns.lowest = Math.min(columns.lowest, columns.ys[columns.column]);
+  const top = itemAt(columns.ys, columns.column);
+  columns.ys[columns.column] = top - height;
+  columns.lowest = Math.min(columns.lowest, top - height);
   return top;
 }
 

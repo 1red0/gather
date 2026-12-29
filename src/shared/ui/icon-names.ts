@@ -1,14 +1,5 @@
 /** Which icon marks each kind of thing, so the same drawing means the same everywhere. */
-
-/** Sidebar icon of each budget category, so the same drawing marks it everywhere. */
-export const CATEGORY_ICON: Record<string, string> = {
-  Venue: "venues",
-  Attire: "attire",
-  Decor: "decor",
-  Entertainment: "entertainment",
-  "Photo + video": "photo",
-  Other: "other",
-};
+import type { GuestType } from "@/shared/domain/enums";
 
 /** Icon of each other-expense category. */
 export const OTHER_EXPENSE_ICON: Record<string, string> = {
@@ -57,7 +48,7 @@ export const SERVICE_ICON: Record<string, string> = {
 };
 
 /** Icon of each kind of guest. */
-export const GUEST_ICON: Record<string, string> = {
+export const GUEST_ICON: Record<GuestType, string> = {
   family: "family",
   friend: "heart",
   godparent: "candles",

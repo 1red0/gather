@@ -17,6 +17,7 @@ import { buildPaymentReport } from "@/features/expenses/model/payment-report";
 import { dataInRon } from "@/features/expenses/model/item-money";
 import { setCurrentLang } from "@/shared/i18n";
 import type { Currency } from "@/shared/domain/currency";
+import { itemAt } from "@/shared/item-at";
 
 import { anAttire, aTask, aVenue } from "../support/records";
 
@@ -118,13 +119,14 @@ describe("what is on the calendar", () => {
   });
 
   it("is late only when still to be done or paid, and only due dates can be moved", () => {
-    const [done, open] = items({
+    const both = items({
       tasks: [
         aTask({ id: 1, title: "A", due_date: "2027-01-01", done: true }),
         aTask({ id: 2, title: "B", due_date: "2027-01-01", done: false }),
       ],
     });
-    expect([done, open].map((item) => isLate(item, "2027-01-02"))).toEqual([false, true]);
+    const open = itemAt(both, 1);
+    expect(both.map((item) => isLate(item, "2027-01-02"))).toEqual([false, true]);
     expect(isLate(open, "2027-01-01")).toBe(false);
     expect(canMove(open)).toBe(true);
     expect(items({}, { event_date: "2027-06-12" }).some(canMove)).toBe(false);
@@ -134,7 +136,7 @@ describe("what is on the calendar", () => {
 describe("months", () => {
   it("are whole weeks from Monday", () => {
     const january = weeksOf("2027-01");
-    expect([january[0][0], january.at(-1)!.at(-1), january.length]).toEqual(["2026-12-28", "2027-01-31", 5]);
+    expect([itemAt(january, 0)[0], january.at(-1)!.at(-1), january.length]).toEqual(["2026-12-28", "2027-01-31", 5]);
     // Four weeks exactly, and one that spreads over six.
     expect(weeksOf("2027-02")).toHaveLength(4);
     expect(weeksOf("2027-05")).toHaveLength(6);

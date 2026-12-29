@@ -2,11 +2,12 @@
 import { expect, test } from "@playwright/test";
 import { expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
 import { MOCK_VENUES } from "./mock-data";
+import { itemAt } from "../src/shared/item-at";
 
 test("budget: totals include the venues, and download as a PDF", async ({ page }) => {
   await page.goto("/expenses");
   // The church and City Hall fees are in the cost details.
-  for (const fee of [MOCK_VENUES.church.fees[0].name, MOCK_VENUES.cityHall.fees[0].name]) {
+  for (const fee of [itemAt(MOCK_VENUES.church.fees, 0).name, itemAt(MOCK_VENUES.cityHall.fees, 0).name]) {
     await expect(page.getByText(fee).first()).toBeVisible();
   }
   const total = page.getByText(/RON$/).first();

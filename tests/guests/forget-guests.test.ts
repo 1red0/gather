@@ -7,6 +7,7 @@ import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
 import { SUMMARY_LENGTH, forget, type StoredChange } from "@/server/db/forget-guests";
 import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import { ok, at } from "../support/api";
 import { signIn } from "../support/accounts";
@@ -54,7 +55,7 @@ describe("deleting a guest", () => {
     await ok("guest", "DELETE", at(vlad.id));
 
     expect(await stored()).not.toContain("Vlad");
-    const [, deletion] = (await ok("history", "GET", { query: "limit=100" })) as unknown as Rec[];
+    const deletion = itemAt((await ok("history", "GET", { query: "limit=100" })) as unknown as Rec[], 1);
     expect(deletion.summary).toMatch(/^Deleted table .*2 guests unseated$/);
     await ok("undo", "POST", at(deletion.id));
     expect(await ok("guest", "GET", at(ana.id))).toMatchObject({
@@ -66,7 +67,7 @@ describe("deleting a guest", () => {
 
   it("happens too when the change that added them is reverted", async () => {
     await addGuest("Dan Pop");
-    const [added] = (await ok("history", "GET")) as unknown as Rec[];
+    const added = itemAt((await ok("history", "GET")) as unknown as Rec[], 0);
     expect(await ok("undo", "POST", at(added.id))).toMatchObject({ undone_at: expect.any(Number) });
     expect(await ok("guests", "GET")).toEqual([]);
     expect(await stored()).not.toContain("Dan Pop");
@@ -85,7 +86,7 @@ describe("deleting a guest", () => {
       "Mara Pop replied through their RSVP link: will attend; removed plus-one (deleted guest)",
       "Mara Pop replied through their RSVP link: will attend; brings plus-one (deleted guest)",
     ]);
-    const [latest] = (await ok("history", "GET")) as unknown as Rec[];
+    const latest = itemAt((await ok("history", "GET")) as unknown as Rec[], 0);
     await ok("undo", "POST", at(latest.id));
     expect(await ok("guest", "GET", at(mara.id))).toMatchObject({
       partner_id: null,

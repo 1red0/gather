@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { runAs } from "@/server/actor";
 import { firstEventId } from "@/server/auth/memberships";
 import { getDb, getDialect } from "@/server/db";
+import { itemAt } from "@/shared/item-at";
 
 import { convert, type LegacyData } from "../../scripts/legacy/convert";
 import { writeLegacy } from "../../scripts/legacy/write";
@@ -114,7 +115,7 @@ describe("writing them", () => {
   });
 
   it("writes nothing when a row is refused", async () => {
-    const broken = { ...data, guests: [...data.guests, { ...data.guests[0], id: 3, table_id: 99 }] };
+    const broken = { ...data, guests: [...data.guests, { ...itemAt(data.guests, 0), id: 3, table_id: 99 }] };
     await expect(write(broken)).rejects.toThrow();
     expect(await stored("tables")).toEqual([]);
   });

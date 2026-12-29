@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { STORAGE_STATE } from "../playwright.config";
 import { addGuest, rsvpLink, uniqueName } from "./helpers";
+import { itemAt } from "../src/shared/item-at";
 
 // What the server really sends to a robot: signed out, before any script runs.
 test.use({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false });
@@ -9,7 +10,7 @@ test.use({ storageState: { cookies: [], origins: [] }, javaScriptEnabled: false 
 test("search engines get the public pages, with their address and one heading", async ({ page, request }) => {
   expect(await (await request.get("/robots.txt")).text()).toMatch(/^Sitemap: \S+\/sitemap\.xml$/m);
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+  const addresses = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => new URL(itemAt(match, 1)).pathname);
   expect(addresses).toEqual(expect.arrayContaining(["/", "/en", "/login"]));
 
   for (const address of addresses) {
@@ -36,7 +37,7 @@ test("an RSVP link shows an invitation in a chat, and no names, and stays out of
 
   // As WhatsApp asks for it.
   const chat = await playwright.request.newContext({
-    baseURL,
+    ...(baseURL !== undefined && { baseURL }),
     userAgent: "WhatsApp/2.23.20.0",
     storageState: { cookies: [], origins: [] },
   });
@@ -48,7 +49,7 @@ test("an RSVP link shows an invitation in a chat, and no names, and stays out of
   expect(head).toContain('<meta property="og:title" content="Invitație la nuntă"/>');
   expect(html).not.toContain(name);
 
-  const picture = await chat.get(new URL(/property="og:image" content="([^"]+)"/.exec(head)![1]).pathname);
+  const picture = await chat.get(new URL(itemAt(/property="og:image" content="([^"]+)"/.exec(head)!, 1)).pathname);
   expect(picture.headers()["content-type"]).toBe("image/jpeg");
   await chat.dispose();
 });

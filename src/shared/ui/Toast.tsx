@@ -23,7 +23,7 @@ interface ToastState {
   message: string;
   isError: boolean;
   visible: boolean;
-  action?: ToastAction;
+  action?: ToastAction | undefined;
 }
 
 export function ToastProvider({ children }: { children: ReactNode }) {

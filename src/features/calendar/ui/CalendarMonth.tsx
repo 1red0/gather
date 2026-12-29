@@ -3,6 +3,7 @@
 import { useRef } from "react";
 
 import { locale } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 import { useDayFocus } from "../hooks/useDayFocus";
 import { useItemDrag } from "../hooks/useItemDrag";
@@ -61,7 +62,7 @@ export function CalendarMonth({
 
   return (
     <table className="calendar-grid" ref={table}>
-      <WeekdayNames week={weeks[0]} />
+      <WeekdayNames week={itemAt(weeks, 0)} />
       <tbody>
         {weeks.map((week) => (
           <tr key={week[0]}>

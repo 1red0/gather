@@ -2,11 +2,21 @@
 
 import { CostShare } from "@/shared/appearance/Look";
 import { t } from "@/shared/i18n";
-import { CATEGORY_ICON } from "@/shared/ui/icon-names";
 import { NavIcon } from "@/shared/ui/Icons";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import type { ExpenseReport } from "../model/expense-report";
+import type { ExpenseCategory } from "../model/priced-items";
+
+/** Sidebar icon of each budget category, so the same drawing marks it everywhere. */
+export const CATEGORY_ICON: Record<ExpenseCategory, string> = {
+  Venue: "venues",
+  Attire: "attire",
+  Decor: "decor",
+  Entertainment: "entertainment",
+  "Photo + video": "photo",
+  Other: "other",
+};
 
 /** Each category's cost, with a bar measured against the biggest one. */
 export function CostShares({

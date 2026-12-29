@@ -15,6 +15,7 @@ import { signIn } from "../support/accounts";
 import { migratorOf, withDatabaseFile, withOldDatabase } from "../support/databases";
 import { migrateToLatest } from "@/server/db";
 import { buildMigrations } from "@/server/db/migrations";
+import { itemAt } from "@/shared/item-at";
 
 const money = (value: number) => `${value} RON`;
 const restaurant = (fields: Partial<VenueChoice> = {}) =>
@@ -72,7 +73,7 @@ describe("vendor team menus in the budget", () => {
     ]);
     expect(report.teamMenus).toEqual({ standard: 6, vegetarian: 1, total: 7 });
     // Restaurant: 1 guest × 300 + team menus 2050 (no drinks rate).
-    expect(report.venues[0].cost).toBe(2350);
+    expect(itemAt(report.venues, 0).cost).toBe(2350);
     expect(report.total).toBe(2350 + 8000 + 6000);
     // Paid to the restaurant, so its payment line includes them.
     expect(buildPaymentReport(plannerData(), report).lines.find((line) => line.resource === "venues")?.cost).toBe(2350);

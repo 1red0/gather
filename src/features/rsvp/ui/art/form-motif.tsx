@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { hasCats, type Point, smoothLine } from "@/shared/appearance/vine-lines";
 import type { InvitationDesign } from "@/shared/domain/enums";
+import { itemAt } from "@/shared/item-at";
 
 import { EDGE, EDGE_FLOWERS, EDGE_FLOWERS_RIGHT, EDGE_HEARTS, EdgeVine } from "./card-edge";
 import { Cats } from "./cats";
@@ -97,7 +98,7 @@ export function FormMotif({ design }: { design: InvitationDesign }) {
         </svg>
         {EDGE_STALKS.map(([x, tall, lean, bloom, wide, leaves]) => {
           const points = edgeStalk(x, tall, lean);
-          const top = points[points.length - 1];
+          const top = itemAt(points, points.length - 1);
           const each = { ...growth, start: 0.5 + (x % 4) * 0.15, lasts: 1.1 };
           return (
             <div key={x}>

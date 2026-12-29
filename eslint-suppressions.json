@@ -196,9 +196,6 @@
     "@typescript-eslint/no-non-null-assertion": {
       "count": 1
     },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
     "no-nested-ternary": {
       "count": 1
     }
@@ -210,11 +207,6 @@
   },
   "src/features/demo/model/demo.ts": {
     "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
-  "src/features/expenses/model/venue-choice.ts": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },
@@ -290,7 +282,7 @@
   },
   "src/features/history/model/history-text.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 4
+      "count": 3
     },
     "no-nested-ternary": {
       "count": 1
@@ -316,7 +308,7 @@
       "count": 1
     },
     "no-nested-ternary": {
-      "count": 3
+      "count": 2
     }
   },
   "src/features/home/ui/Home.tsx": {
@@ -329,11 +321,6 @@
       "count": 3
     },
     "jsx-a11y/iframe-has-title": {
-      "count": 1
-    }
-  },
-  "src/features/insights/ui/Monitoring.tsx": {
-    "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
     }
   },

@@ -15,6 +15,7 @@ import { dataInRon } from "@/features/expenses/model/item-money";
 import { compareWithBudget } from "@/features/expenses/model/wedding-budget";
 import type { Currency } from "@/shared/domain/currency";
 import { setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 import { aDecoration, aPhotoVideo, aVenue } from "../support/records";
 import { FONTS, plainSpaces, pageTexts, pdfText } from "../support/pdf";
 import { RATE, eur, eurText, formatRon, input, plannerData, ronText } from "./pdf-input";
@@ -125,9 +126,10 @@ describe("budget PDF", () => {
     const figures = input(plannerData());
     const withBudget = async (amount: number) => {
       const budget = compareWithBudget({ amount, currency: "RON" }, figures.report.total, RATE);
-      return (
-        await pageTexts(await buildExpensesPdf({ ...figures, budget, inOther: { ...figures.inOther, budget } }, FONTS))
-      )[0].replace(/\s+/g, " ");
+      return itemAt(
+        await pageTexts(await buildExpensesPdf({ ...figures, budget, inOther: { ...figures.inOther, budget } }, FONTS)),
+        0,
+      ).replace(/\s+/g, " ");
     };
     const over = await withBudget(7000);
     expect(over).toContain("Buget total");
@@ -183,7 +185,7 @@ describe("budget PDF", () => {
     setCurrentLang("en");
     const { venues } = plannerData();
     const options = [
-      venues[0],
+      itemAt(venues, 0),
       aVenue({ id: 8, name: "Lake Manor", price_menu_standard: 100, price_drinks: 0, is_option: true }),
     ];
     const text = await pdfText(await buildExpensesPdf(input(plannerData({ venues: options })), FONTS));

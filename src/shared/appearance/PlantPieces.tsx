@@ -43,7 +43,7 @@ export const Flower = ({
   turn = -8,
   delay = 0,
 }: {
-  kind?: Bloom;
+  kind?: Bloom | undefined;
   left: string;
   top: string;
   size: number;

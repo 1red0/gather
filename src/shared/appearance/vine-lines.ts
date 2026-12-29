@@ -1,4 +1,5 @@
 /** Measures behind the animated invitations (src/features/rsvp/ui/Invitation.tsx): curves for the vines, and lettering that fits whatever the names are. */
+import { itemAt } from "@/shared/item-at";
 
 export type Point = readonly [x: number, y: number];
 
@@ -14,24 +15,25 @@ export function smoothLine(points: readonly Point[]): {
   d: string;
   at: (share: number) => { x: number; y: number; angle: number };
 } {
-  const near = (index: number) => points[Math.min(points.length - 1, Math.max(0, index))];
-  const samples: Array<{ x: number; y: number; length: number }> = [{ x: points[0][0], y: points[0][1], length: 0 }];
-  let d = `M${points[0].join(",")}`;
+  const near = (index: number) => itemAt(points, Math.min(points.length - 1, Math.max(0, index)));
+  const [startX, startY] = itemAt(points, 0);
+  const samples: Array<{ x: number; y: number; length: number }> = [{ x: startX, y: startY, length: 0 }];
+  let d = `M${startX},${startY}`;
   for (let index = 0; index < points.length - 1; index++) {
-    const [before, from, to, after] = [near(index - 1), near(index), near(index + 1), near(index + 2)];
+    const [before, from, to, after] = [near(index - 1), near(index), near(index + 1), near(index + 2)] as const;
     const first: Point = [from[0] + (to[0] - before[0]) / 6, from[1] + (to[1] - before[1]) / 6];
     const second: Point = [to[0] - (after[0] - from[0]) / 6, to[1] - (after[1] - from[1]) / 6];
     d += `C${[...first, ...second, ...to].map((value) => Math.round(value * 10) / 10).join(",")}`;
     for (let step = 1; step <= STEPS; step++) {
       const u = step / STEPS;
-      const [a, b, c, e] = [(1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3];
+      const [a, b, c, e] = [(1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3] as const;
       const x = a * from[0] + b * first[0] + c * second[0] + e * to[0];
       const y = a * from[1] + b * first[1] + c * second[1] + e * to[1];
-      const last = samples[samples.length - 1];
+      const last = itemAt(samples, samples.length - 1);
       samples.push({ x, y, length: last.length + Math.hypot(x - last.x, y - last.y) });
     }
   }
-  const total = samples[samples.length - 1].length;
+  const total = itemAt(samples, samples.length - 1).length;
   return {
     d,
     at(share) {
@@ -40,7 +42,7 @@ export function smoothLine(points: readonly Point[]): {
         1,
         samples.findIndex((sample) => sample.length >= wanted),
       );
-      const [from, to] = [samples[next - 1], samples[next]];
+      const [from, to] = [itemAt(samples, next - 1), itemAt(samples, next)] as const;
       const part = to.length === from.length ? 0 : (wanted - from.length) / (to.length - from.length);
       return {
         x: from.x + (to.x - from.x) * part,
@@ -79,7 +81,7 @@ export function coupleLines(names: string): [first: string, and: string, second:
   const at = words.findIndex((word) => /^(&|\+|și|si|and)$/i.test(word));
   const [first, second] = [words.slice(0, at).join(" "), words.slice(at + 1).join(" ")];
   if (at < 1 || !second || /[&+]/.test(first + second)) return null;
-  return [first, words[at], second];
+  return [first, itemAt(words, at), second];
 }
 
 /** The guests one under the other: "Maria Pop", "& Ion Pop". */

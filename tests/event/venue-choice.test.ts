@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildExpenseReport } from "@/features/expenses/model/expense-report";
 import { buildPaymentReport } from "@/features/expenses/model/payment-report";
 import { compareVenues, markOptions, pickVenue, type PickedVenues } from "@/features/expenses/model/venue-choice";
+import { itemAt } from "@/shared/item-at";
 import { aGuest, aVenue, anEntertainment } from "../support/records";
 import { sentJson } from "../support/requests";
 
@@ -87,11 +88,11 @@ describe("comparing venues", () => {
   });
 
   it("has nothing to compare with one venue of each type, and says when a price is missing", () => {
-    expect(compareVenues(wedding({}, [VENUES[0], VENUES[2], VENUES[4]]))).toEqual([]);
+    expect(compareVenues(wedding({}, [itemAt(VENUES, 0), itemAt(VENUES, 2), itemAt(VENUES, 4)]))).toEqual([]);
     const unpriced = compareVenues(
-      wedding({}, [VENUES[0], aVenue({ id: 6, name: "Fără preț", venue_type: "restaurant" })]),
+      wedding({}, [itemAt(VENUES, 0), aVenue({ id: 6, name: "Fără preț", venue_type: "restaurant" })]),
     );
-    expect(unpriced[0].options.map(({ cost }) => cost)).toEqual([800, null]);
+    expect(itemAt(unpriced, 0).options.map(({ cost }) => cost)).toEqual([800, null]);
   });
 
   it("keeps counting what was paid to a venue that isn't picked, but owes it nothing more", () => {
@@ -101,7 +102,7 @@ describe("comparing venues", () => {
     const line = buildPaymentReport(data, report(data)).lines.find(({ item }) => item === "Lac");
     expect(line).toMatchObject({ cost: 250, paid: 250, remaining: 0, status: "paid" });
     // Back at the first restaurant, the deposit is part of its cost again.
-    expect(compareVenues(data)[0].options.map(({ total, paidElsewhere }) => [total, paidElsewhere])).toEqual([
+    expect(itemAt(compareVenues(data), 0).options.map(({ total, paidElsewhere }) => [total, paidElsewhere])).toEqual([
       [2450, 0],
       [2400, 250],
     ]);

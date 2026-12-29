@@ -16,7 +16,7 @@ export const AfterInvitation = ({
 }: {
   design: InvitationDesign;
   page: Ref<HTMLDivElement>;
-  onAgain?: () => void;
+  onAgain?: (() => void) | undefined;
   children: ReactNode;
 }) => (
   <div ref={page} className="rsvp-after-invitation" tabIndex={-1}>

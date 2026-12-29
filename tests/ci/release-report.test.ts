@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MARKER } from "../../scripts/ci/markdown-report";
 import { addReleaseReport, type Command } from "../../scripts/ci/release-report";
+import { itemAt } from "@/shared/item-at";
 
 describe("adding the test report to a release", () => {
   beforeEach(() => {
@@ -27,7 +28,7 @@ describe("adding the test report to a release", () => {
     const run: Command = (command, args) => {
       commands.push([command, ...args].join(" "));
       if (args[1] === "download") {
-        const report = path.join(args[args.indexOf("--dir") + 1], "test-report-sqlite");
+        const report = path.join(itemAt(args, args.indexOf("--dir") + 1), "test-report-sqlite");
         fs.mkdirSync(report);
         fs.writeFileSync(path.join(report, "junit.xml"), '<testsuite tests="3" failures="0" errors="0" time="2">');
       }

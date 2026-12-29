@@ -13,6 +13,7 @@ import {
 
 import { previewFrame } from "@/shared/client/preview";
 import { currentLang, DEFAULT_LANG, isLang, LANG_COOKIE, LANGS, setCurrentLang, t, type Lang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 const LanguageContext = createContext<{ lang: Lang; setLang: (lang: Lang) => void } | null>(null);
 
@@ -24,7 +25,7 @@ function savedLang(): Lang {
 
 function readCookie(): Lang {
   const match = new RegExp(`(?:^|; )${LANG_COOKIE.replace(".", "\\.")}=([^;]*)`).exec(document.cookie);
-  const value = match ? decodeURIComponent(match[1]) : null;
+  const value = match ? decodeURIComponent(itemAt(match, 1)) : null;
   return isLang(value) ? value : DEFAULT_LANG;
 }
 

@@ -7,13 +7,14 @@ import { call } from "../support/api";
 import { signIn } from "../support/accounts";
 import { type Rec, getGuest, allGuests, linkFor, openLink, answerLink } from "../support/guests";
 import { plusOne, setUp } from "./invited-pair";
+import { itemAt } from "@/shared/item-at";
 
 beforeEach(signIn);
 
 const guestExists = async (id: number) => (await call("guest", "GET", { params: { id: String(id) } })).status === 200;
 
 const lastEntry = async () =>
-  ((await call("history", "GET", { query: "limit=1" })).body as Array<{ id: number; summary: string }>)[0];
+  itemAt((await call("history", "GET", { query: "limit=1" })).body as Array<{ id: number; summary: string }>, 0);
 
 describe("an RSVP link for a pair", () => {
   it("lets one come alone: the other is unlinked, marked no and stays on the link", async () => {

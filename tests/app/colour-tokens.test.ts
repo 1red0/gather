@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 
 import { PALETTES, type Palette } from "@/shared/domain/enums";
 import { paletteColors, THEME_COLORS } from "@/shared/appearance/palette";
+import { itemAt } from "@/shared/item-at";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
@@ -47,7 +48,11 @@ const FUNCTION = /\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(/gi;
 const NAMED = /(?<=[:\s,(])(?:white|black|red|green|blue|gr[ae]y|orange|yellow|purple|pink|brown)(?=[\s;,)])/gi;
 
 const colours = (block: string) =>
-  new Map([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]+);/gi)].map((match) => [match[1], match[2].toLowerCase()]));
+  new Map(
+    [...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]+);/gi)].map(
+      (match) => [itemAt(match, 1), itemAt(match, 2).toLowerCase()] as const,
+    ),
+  );
 type Mode = "light" | "dark";
 /** The colours of the token block with exactly this selector. */
 function tokenBlock(selector: string): Map<string, string> {
@@ -79,16 +84,16 @@ interface Token {
 const tokens = JSON.parse(read("docs/design-system/tokens.json")).color.tokens as Token[];
 
 function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((at) => {
+  const light = (at: number) => {
     const channel = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  return 0.2126 * light(1) + 0.7152 * light(3) + 0.0722 * light(5);
 }
 
 function contrast(one: string, other: string): number {
-  const [light, dark] = [luminance(one), luminance(other)].sort((a, b) => b - a);
-  return (light + 0.05) / (dark + 0.05);
+  const both = [luminance(one), luminance(other)];
+  return (Math.max(...both) + 0.05) / (Math.min(...both) + 0.05);
 }
 
 describe("colour tokens", () => {
@@ -125,9 +130,9 @@ describe("colour tokens", () => {
       "font-script",
       "font-pen",
     ]);
-    for (const match of `${css}${rules}`.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
+    for (const match of `${css}${rules}`.matchAll(/--([\w-]+)\s*:/g)) defined.add(itemAt(match, 1));
     const missing = [...`${css}${rules}`.matchAll(/var\(--([\w-]+)/g)]
-      .map((match) => match[1])
+      .map((match) => itemAt(match, 1))
       .filter((name) => !defined.has(name));
     expect(missing).toEqual([]);
   });
@@ -214,11 +219,11 @@ describe("colour tokens", () => {
   it("never use a fill colour for text", () => {
     const fills = [...rules.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter(
-        ([, selector, body]) =>
+        ([, selector = "", body = ""]) =>
           /(?:^|[;\s])color:\s*var\(--(?:leaf|coral)\)/.test(body) ||
           (/-(?:count|number)\b/.test(selector) && /fill:\s*var\(--(?:leaf|coral)\)/.test(body)),
       )
-      .map(([, selector]) => selector.trim());
+      .map((match) => itemAt(match, 1).trim());
     expect(fills).toEqual([]);
   });
 });

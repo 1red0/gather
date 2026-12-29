@@ -155,9 +155,12 @@ export function guestFilters(): ListFilter[] {
 
 /** The records matching every chosen filter. */
 export function applyFilters(records: ShownGuest[], filters: ListFilter[], state: FilterState): ShownGuest[] {
-  const active = filters.filter((filter) => state[filter.key]);
-  if (active.length === 0) return records;
-  return records.filter((record) => active.every((filter) => filter.matches(record, state[filter.key], records)));
+  const chosen = filters.flatMap((filter) => {
+    const value = state[filter.key];
+    return value ? [{ filter, value }] : [];
+  });
+  if (chosen.length === 0) return records;
+  return records.filter((record) => chosen.every(({ filter, value }) => filter.matches(record, value, records)));
 }
 
 /** How many filters have a value chosen. */

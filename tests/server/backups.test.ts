@@ -4,6 +4,7 @@ import { call } from "../support/api";
 import { TEST_USER, signIn } from "../support/accounts";
 import { addGuest } from "../support/guests";
 import { withBackup } from "../support/databases";
+import { itemAt } from "@/shared/item-at";
 
 beforeEach(signIn);
 
@@ -21,7 +22,7 @@ describe("backups", () => {
       expect(counts).toMatchObject({ users: 2, guests: 2, tasks: 1 });
       expect(counts.audit_log).toBeGreaterThan(0);
       const copied = await backup.selectFrom("guests").selectAll().orderBy("id").execute();
-      expect(copied[0].partner_id).toBe(copied[1].id);
+      expect(itemAt(copied, 0).partner_id).toBe(itemAt(copied, 1).id);
 
       // Restore over changed data.
       await call("tasks", "POST", { body: { title: "Extra" } });

@@ -46,7 +46,7 @@ export async function setPassword(
 export async function changeOwnPassword(
   db: DB,
   userId: number,
-  { current, next, confirmed }: { current?: string; next: string; confirmed: boolean },
+  { current, next, confirmed }: { current?: string | undefined; next: string; confirmed: boolean },
   eventId: number | null,
 ): Promise<{ token: string; expiresAt: number }> {
   passwordSchema.parse(next);

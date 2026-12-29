@@ -1,4 +1,5 @@
 import { refuse } from "@/shared/errors";
+import { itemAt } from "@/shared/item-at";
 import type { DB } from "../db";
 
 import type { GoogleAccount } from "./google";
@@ -123,8 +124,7 @@ export async function signUpWithGoogle(db: DB, username: string, google: GoogleA
 
 /** A free username made from the email's first part, to start from; empty when there is none. */
 export async function suggestUsername(db: DB, email: string): Promise<string> {
-  const base = email
-    .split("@")[0]
+  const base = itemAt(email.split("@"), 0)
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
     .toLowerCase()

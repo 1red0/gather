@@ -19,7 +19,7 @@ export const NothingYet = ({ phrases }: { phrases: ResourcePhrases }) => (
 );
 
 /** A search or filter that leaves nothing; `onClear` takes them off. */
-export const NothingFound = ({ onClear }: { onClear?: () => void }) => (
+export const NothingFound = ({ onClear }: { onClear?: (() => void) | undefined }) => (
   <div className="empty-state">
     <span className="empty-mark" aria-hidden="true">
       <span className="search-icon" />

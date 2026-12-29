@@ -18,7 +18,7 @@ export interface PdfAssets {
   regular: ArrayBuffer | Uint8Array;
   bold: ArrayBuffer | Uint8Array;
   /** The drawings of the wedding's look and the script of its titles; without them the PDF is plain. */
-  art?: PdfArt;
+  art?: PdfArt | undefined;
 }
 
 export interface Pdf {
@@ -27,7 +27,7 @@ export interface Pdf {
   readonly regular: PDFFont;
   readonly bold: PDFFont;
   /** What the pages are decorated with, in the room the content leaves free. */
-  readonly art?: EmbeddedArt;
+  readonly art?: EmbeddedArt | undefined;
   page: PDFPage;
   /** The top of whatever is drawn next, from the foot of the page. */
   y: number;

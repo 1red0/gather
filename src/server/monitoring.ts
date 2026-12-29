@@ -31,7 +31,7 @@ interface Watch {
   queryCount: number;
   queryMs: number;
   errors: Line[];
-  eventId?: number;
+  eventId?: number | undefined;
   sent: boolean;
 }
 
@@ -42,7 +42,7 @@ const id = (bytes: number) => randomBytes(bytes).toString("hex");
 
 /** `select guests`, from the SQL. */
 function queryName(sql: string): string {
-  const verb = /^\s*(\w+)/.exec(sql)?.[1].toLowerCase() ?? "query";
+  const verb = /^\s*(\w+)/.exec(sql)?.[1]?.toLowerCase() ?? "query";
   const table = /\b(?:from|into|update)\s+["`]?(\w+)/i.exec(sql)?.[1];
   return table ? `${verb} ${table}` : verb;
 }

@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { received, sent, reportToMadeUpGrafana } from "../support/grafana";
 import { sentJson } from "../support/requests";
+import { itemAt } from "@/shared/item-at";
 
 type Json = Record<string, unknown>;
 
@@ -55,9 +56,9 @@ describe("browser reports", () => {
     );
     expect(response.status).toBe(204);
     expect(sent.map(({ url }) => url)).toEqual(["https://faro.test/collect/key"]);
-    expect(sent[0].init.headers).toEqual({ "Content-Type": "application/json", "x-faro-session-id": VISIT });
+    expect(itemAt(sent, 0).init.headers).toEqual({ "Content-Type": "application/json", "x-faro-session-id": VISIT });
     const page = "http://test.local/rsvp/:id";
-    expect(sentJson(sent[0].init)).toMatchObject({
+    expect(sentJson(itemAt(sent, 0).init)).toMatchObject({
       meta: {
         sdk: { version: "2.18.0" },
         app: { name: "gather-web" },
@@ -93,7 +94,7 @@ describe("browser reports", () => {
       { "user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" },
     );
     expect(sent).toHaveLength(1);
-    expect(sentJson(sent[0].init).events).toMatchObject([{ name: "session_start" }]);
+    expect(sentJson(itemAt(sent, 0).init).events).toMatchObject([{ name: "session_start" }]);
   });
 
   it("go nowhere when Faro isn't set up", async () => {

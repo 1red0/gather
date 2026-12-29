@@ -11,6 +11,7 @@ import { loadPdfArt } from "@/shared/pdf/art/files";
 import { PDF_PIECES, type PdfArt } from "@/shared/pdf/art/pieces";
 import { buildSeatingPdf } from "@/features/seating/pdf/seating-pdf";
 import { LOOKS, type Lettering, type Look } from "@/shared/domain/enums";
+import { itemAt } from "@/shared/item-at";
 import { aGuest, aTable } from "../support/records";
 import { FONTS, fontFile, readPages, placedText } from "../support/pdf";
 
@@ -70,8 +71,8 @@ describe("the looks in the PDFs", () => {
     const content = (page: (typeof plain)[number]) =>
       page.items.filter(({ y }) => y < 740).map(({ text, x, y }) => `${text} ${x} ${y}`);
     decorated.forEach((page, index) => {
-      expect(content(page)).toEqual(content(plain[index]));
-      expect(page.operations).toBeGreaterThan(plain[index].operations);
+      expect(content(page)).toEqual(content(itemAt(plain, index)));
+      expect(page.operations).toBeGreaterThan(itemAt(plain, index).operations);
       expect(page.pictures > 0).toBe(look !== "leaves");
     });
   });
@@ -86,8 +87,8 @@ describe("the looks in the PDFs", () => {
     const titles = /^(?:[A-ZĂÂÎȘȚ ]+|Mese|Mesele pe scurt|Așezarea la mese|Invitații de la A la Z) \d+ \d+$/;
     const rest = (page: (typeof simple)[number]) =>
       page.items.map(({ text, x, y }) => `${text} ${x} ${y}`).filter((line) => !titles.test(line));
-    script.forEach((page, index) => expect(rest(page)).toEqual(rest(simple[index])));
-    expect(script[0].items).not.toEqual(simple[0].items);
+    script.forEach((page, index) => expect(rest(page)).toEqual(rest(itemAt(simple, index))));
+    expect(itemAt(script, 0).items).not.toEqual(itemAt(simple, 0).items);
   });
 
   it("wraps a table's menus inside its card", async () => {

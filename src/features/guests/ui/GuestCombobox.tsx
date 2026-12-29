@@ -6,6 +6,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { searchGuests } from "../model/guest-search";
 import { choiceLabel } from "@/features/records/model/choices";
 import { t } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 
 interface GuestComboboxProps {
   label: string;
@@ -115,7 +116,7 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
             // A name typed in full (one match left) counts as picked.
             if (!selected && query.trim()) {
               const found = searchGuests(guests, query);
-              if (found.length === 1) pick(found[0]);
+              if (found.length === 1) pick(itemAt(found, 0));
             }
           }}
           onKeyDown={handleKeyDown}

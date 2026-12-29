@@ -37,6 +37,7 @@ import { createUser } from "@/server/auth/new-accounts";
 import { deleteUser, setMaster } from "@/server/auth/master";
 import { listUsers, parseRole, setOwner, setReceiptAccess, setRole } from "@/server/auth/memberships";
 import { setPassword } from "@/server/auth/change-password";
+import { itemAt } from "../src/shared/item-at";
 
 function usage(): never {
   console.error(
@@ -66,7 +67,7 @@ function promptHidden(question: string): Promise<string> {
 async function readPiped(): Promise<string> {
   let data = "";
   for await (const chunk of process.stdin) data += chunk;
-  return data.split(/\r?\n/)[0];
+  return itemAt(data.split(/\r?\n/), 0);
 }
 
 async function readNewPassword(): Promise<string> {
@@ -75,7 +76,7 @@ async function readNewPassword(): Promise<string> {
     const first = await promptHidden("New password: ");
     const check = passwordSchema.safeParse(first);
     if (!check.success) {
-      console.error(check.error.issues[0].message);
+      console.error(itemAt(check.error.issues, 0).message);
       continue;
     }
     if ((await promptHidden("Repeat password: ")) === first) return first;
@@ -86,7 +87,7 @@ async function readNewPassword(): Promise<string> {
 async function main() {
   const args = process.argv.slice(2);
   const viewer = args.includes("--viewer");
-  const [command, username, roleArg] = args.filter((arg) => arg !== "--viewer");
+  const [command, username = "", roleArg = ""] = args.filter((arg) => arg !== "--viewer");
   if (!command || (command !== "list" && !username)) usage();
   if (viewer && command !== "add") usage();
   if ((command === "role" || command === "receipts") && !roleArg) usage();

@@ -14,6 +14,7 @@ import {
 } from "@/features/records/model/filters";
 import { rsvpLinkState } from "@/features/guests/model/rsvp-link-state";
 import { setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 import { aGuest } from "../support/records";
 import { call } from "../support/api";
 import { signIn } from "../support/accounts";
@@ -166,15 +167,18 @@ describe("guest filter labels", () => {
     setCurrentLang("en");
     const english = guestFilters().find((item) => item.key === "company")!;
     expect(english.label).toBe("Plus-one");
-    expect(english.options([])[0][1]).toBe("Comes alone");
+    expect(itemAt(english.options([]), 0)[1]).toBe("Comes alone");
     setCurrentLang("ro");
     const romanian = guestFilters().find((item) => item.key === "company")!;
     expect(romanian.label).toBe("Însoțitor");
     expect(guestFilters().find((item) => item.key === "guest_side")!.allLabel).toBe("Toate părțile");
     expect(
-      guestFilters()
-        .find((item) => item.key === "table_id")!
-        .options([guest({ table_id: 3 })])[0][1],
+      itemAt(
+        guestFilters()
+          .find((item) => item.key === "table_id")!
+          .options([guest({ table_id: 3 })]),
+        0,
+      )[1],
     ).toBe("Masa 3");
   });
 });

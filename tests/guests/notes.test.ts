@@ -5,6 +5,7 @@ import { call, ok } from "../support/api";
 import type { RouteName } from "../support/routes";
 import { signIn } from "../support/accounts";
 import type { Rec } from "../support/guests";
+import { itemAt } from "@/shared/item-at";
 
 beforeEach(signIn);
 
@@ -32,7 +33,7 @@ describe("private notes", () => {
     expect((await patch({ notes: "Call her mother first" })).body).toMatchObject({ notes: "Call her mother first" });
     expect((await patch({ notes: "   " })).body).toMatchObject({ notes: null });
 
-    const [entry] = (await call("history", "GET", { query: "limit=1" })).body as Rec[];
+    const entry = itemAt((await call("history", "GET", { query: "limit=1" })).body as Rec[], 0);
     expect((await call("undo", "POST", { params: { id: String(entry.id) } })).status).toBe(200);
     expect((await call("guest", "GET", { params: { id: String(ana.id) } })).body).toMatchObject({
       notes: "Call her mother first",

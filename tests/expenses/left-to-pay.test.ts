@@ -6,6 +6,7 @@ import { buildExpenseReport } from "@/features/expenses/model/expense-report";
 import { buildPaymentReport, paymentLinesFor } from "@/features/expenses/model/payment-report";
 import type { Currency } from "@/shared/domain/currency";
 import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
+import { itemAt } from "@/shared/item-at";
 import { aDecoration, aGuest, anAttire, anEntertainment, aPlanner, aVenue } from "../support/records";
 import { signIn } from "../support/accounts";
 import { type Attires } from "./payments";
@@ -45,7 +46,7 @@ describe("paid and left to pay", () => {
   it("Andrei's example: 500 EUR, half paid in RON, still leaves 250 EUR after the rate moves", () => {
     const item = dress({ price: 500, currency: "EUR", payments: [paid(1250, "RON", 5)] });
     for (const today of [5, 5.3]) {
-      const [line] = reports({ attires: [item] }, today).payments.lines;
+      const line = itemAt(reports({ attires: [item] }, today).payments.lines, 0);
       expect(line.remaining! / today).toBeCloseTo(250, 6);
       expect(line.remaining).toBeCloseTo(250 * today, 6);
       expect(line.status).toBe("partial");
@@ -54,7 +55,8 @@ describe("paid and left to pay", () => {
 
   it("a RON item keeps its RON remainder, also when part was paid in EUR", () => {
     const item = dress({ price: 4000, currency: "RON", payments: [paid(1000, "RON", 5), paid(100, "EUR", 5)] });
-    for (const today of [5, 5.3]) expect(reports({ attires: [item] }, today).payments.lines[0].remaining).toBe(2500);
+    for (const today of [5, 5.3])
+      expect(itemAt(reports({ attires: [item] }, today).payments.lines, 0).remaining).toBe(2500);
   });
 
   it("adds items in both currencies at today's rate", () => {
@@ -107,14 +109,14 @@ describe("paid and left to pay", () => {
       },
       5,
     );
-    expect(report.venues[0].cost).toBe((60 + 20 + 2 * 30) * 5);
+    expect(itemAt(report.venues, 0).cost).toBe((60 + 20 + 2 * 30) * 5);
     expect(report.total).toBe(700 + 8000);
   });
 
   it("counts an item as paid when only a rounded cent is missing", () => {
     // 333.33 EUR at 5.0977 is 1699.216 RON, and nobody can pay a tenth of a ban.
     const item = dress({ price: 333.33, currency: "EUR", payments: [paid(1699.21, "RON", 5.0977)] });
-    const [line] = reports({ attires: [item] }, 5.2).payments.lines;
+    const line = itemAt(reports({ attires: [item] }, 5.2).payments.lines, 0);
     expect(line).toMatchObject({ status: "paid", remaining: 0 });
   });
 

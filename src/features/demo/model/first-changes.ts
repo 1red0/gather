@@ -2,6 +2,7 @@
 import { LISTS } from "./demo-lists";
 import { pair, partnerOf } from "./pairs";
 import { change, get, type DemoStore } from "./store";
+import { itemAt } from "@/shared/item-at";
 
 const HOUR = 3_600_000;
 const hoursAgo = (hours: number, actor: string) => ({ actor, at: Date.now() - hours * HOUR });
@@ -39,7 +40,7 @@ function guestAnswered(store: DemoStore): void {
 function pairSeated(store: DemoStore): void {
   const guest = guestNamed(store, "Mirela Oprea");
   const both = [guest, partnerOf(store, guest)].filter((one) => !!one);
-  const table = store.rows.tables[7];
+  const table = itemAt(store.rows.tables, 7);
   for (const one of both) one.table_id = null;
   change(store, {
     action: "update",

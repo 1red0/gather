@@ -17,7 +17,7 @@ export function MenuQuestion({ link, answers: { menus }, change, who }: Question
             <MenuChoice
               name={`menu_${guest.id}`}
               label={guest.name}
-              value={menus[guest.id]}
+              value={menus[guest.id] ?? ""}
               options={guestMenus()}
               onChange={(menu) => change({ menus: { ...menus, [guest.id]: menu } })}
             />

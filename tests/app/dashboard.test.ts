@@ -4,6 +4,7 @@ import { guestTotals } from "@/features/dashboard/model/guest-totals";
 import { upcomingItems } from "@/features/dashboard/model/upcoming";
 import type { PaymentLine } from "@/features/expenses/model/payment-report";
 import type { Guest, PlannerData, SeatingTable } from "@/shared/domain/records";
+import { itemAt } from "@/shared/item-at";
 
 type Task = PlannerData["tasks"][number];
 
@@ -27,7 +28,7 @@ describe("what is coming up", () => {
     const bills = Array.from({ length: 8 }, (_, index) => bill(index, `2027-01-0${index + 1}`, "unpaid", null));
     const items = upcomingItems([], bills, inRon);
     expect(items).toHaveLength(6);
-    expect(items[0].title).toBe("Bill 0");
+    expect(itemAt(items, 0).title).toBe("Bill 0");
   });
 });
 

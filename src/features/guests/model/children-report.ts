@@ -5,6 +5,7 @@
  */
 import type { Guest } from "@/shared/domain/records";
 import { answerFor, buildParties, childMenusOf, childrenOf, type ChildMenu } from "@/features/seating/model/seating";
+import { itemAt } from "@/shared/item-at";
 
 /** "ceremony": not at the party, but at a ceremony (no menus needed). */
 export type RsvpStatus = "yes" | "ceremony" | "no" | "pending";
@@ -50,7 +51,7 @@ export function buildChildrenReport(guests: Guest[]): ChildrenReport {
     // Children are recorded on one guest of the pair; that guest's answer counts.
     const withChildren = party.members.filter((member) => childrenOf(member) > 0);
     if (!withChildren.length) continue;
-    const holder = withChildren[0];
+    const holder = itemAt(withChildren, 0);
     families.push({
       key: party.key,
       parents: [holder, ...party.members.filter((member) => member !== holder)],
@@ -61,7 +62,9 @@ export function buildChildrenReport(guests: Guest[]): ChildrenReport {
     });
   }
   families.sort(
-    (a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.parents[0].name.localeCompare(b.parents[0].name),
+    (a, b) =>
+      STATUS_ORDER[a.status] - STATUS_ORDER[b.status] ||
+      itemAt(a.parents, 0).name.localeCompare(itemAt(b.parents, 0).name),
   );
 
   const sum = (status: RsvpStatus) =>

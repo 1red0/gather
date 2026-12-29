@@ -44,7 +44,7 @@ export async function findRow(db: Executor, id: number): Promise<Row> {
 /** The item (and payment) a file belongs to must exist. Returns the item's name for the history. */
 export async function describeOwner(
   db: Executor,
-  owner: { item_table: PaidTable; item_id: number; payment_id?: number | null },
+  owner: { item_table: PaidTable; item_id: number; payment_id?: number | null | undefined },
 ): Promise<string> {
   const resource = PAID_RESOURCES[owner.item_table];
   const item = await db.selectFrom(owner.item_table).selectAll().where("id", "=", owner.item_id).executeTakeFirst();

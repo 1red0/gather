@@ -7,6 +7,7 @@ import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
+import { itemAt } from "@/shared/item-at";
 
 import { useGuestDrop } from "../../hooks/useGuestDrop";
 import { usePlanControls } from "../../hooks/usePlanControls";
@@ -69,7 +70,7 @@ function OpenRoomPlan({
   const space = usePlanSpace(canvas);
   const layout = useRoomLayout(data, tables, moving);
   const { room, positions, features } = layout;
-  const view = planView(planBounds(tables, positions, features, room), room, ZOOMS[zoom], space);
+  const view = planView(planBounds(tables, positions, features, room), room, itemAt(ZOOMS, zoom), space);
   const changes = useRoomChanges(seating, data, layout, changeRoom);
   const selection = useSelectedItem(svg, panel);
   const { selected } = selection;

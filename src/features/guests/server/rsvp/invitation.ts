@@ -56,7 +56,7 @@ export interface Invitation {
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
   places: InvitationPlace[];
   /** Their answer for each ceremony on the invitation (null: not answered yet). */
-  ceremony_answers: Partial<Record<Ceremony, CeremonyAnswer | null>>;
+  ceremony_answers: Partial<Record<Ceremony, CeremonyAnswer | null | undefined>>;
   /** Children coming: what the couple entered, or the guests' own answer. */
   children_count: number;
   /** Each child's menu, one per child. */

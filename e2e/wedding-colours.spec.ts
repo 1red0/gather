@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "../src/shared/appearance/look-names";
 import { PALETTES, type Palette } from "../src/shared/domain/enums";
 import { THEME_COLORS } from "../src/shared/appearance/palette";
-import { addGuest, ro, rsvpLink, uniqueName } from "./helpers";
+import { deviceOf, addGuest, ro, rsvpLink, uniqueName } from "./helpers";
 
 const rgb = (hex: string) => `rgb(${[1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
 const palette = (page: Page) => page.locator("html").getAttribute("data-palette");
@@ -41,7 +41,7 @@ test("the couple picks the wedding's colours, and guests see them", async ({ pag
 
   // A guest's own phone, dark, not signed in: it has never seen the colours.
   const context = await browser.newContext({
-    ...testInfo.project.use,
+    ...deviceOf(testInfo),
     storageState: { cookies: [], origins: [] },
     colorScheme: "dark",
   });

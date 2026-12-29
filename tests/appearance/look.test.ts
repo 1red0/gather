@@ -120,7 +120,7 @@ describe("the app's look in the browser", () => {
         return [...jar].map(([name, value]) => `${name}=${value}`).join("; ");
       },
       set cookie(line: string) {
-        const [, name, value] = /^([^=]+)=([^;]*)/.exec(line)!;
+        const [, name = "", value = ""] = /^([^=]+)=([^;]*)/.exec(line)!;
         jar.set(name, value);
       },
     });

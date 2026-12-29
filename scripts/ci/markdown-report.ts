@@ -96,7 +96,7 @@ export const releaseReport = (reports: string, runUrl: string, gate: Gate | null
 
 /** A release's notes with this report in place of an earlier one. */
 export const withReport = (notes: string, report: string): string =>
-  `${notes.split(MARKER)[0].trimEnd()}\n\n${report}\n`;
+  `${(notes.split(MARKER)[0] ?? "").trimEnd()}\n\n${report}\n`;
 
 /** Prints the unit tests' coverage, for the run's page. */
 export function coverageSummary(folder: string): void {

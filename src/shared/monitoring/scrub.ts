@@ -9,7 +9,7 @@ const NAMES_CODE = /\b(column|relation|table|constraint|index|function|type|prop
 /** An address without its host, and without what identifies someone. */
 function scrubUrl(url: string): string {
   const [, path = "/", position = ""] = /^[a-z]+:\/\/[^/]*(\/.*?)?((?::\d+){0,2})$/i.exec(url) ?? [];
-  return (path.startsWith("/_next/") ? path.split(/[?#]/, 1)[0] : routePattern(path)) + position;
+  return (path.startsWith("/_next/") ? path.replace(/[?#].*/, "") : routePattern(path)) + position;
 }
 
 const scrubUrls = (text: string) => text.replace(/\bhttps?:\/\/[^\s)"'<>]+/g, scrubUrl);

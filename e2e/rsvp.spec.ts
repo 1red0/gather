@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
+import { deviceOf, addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
 
 /**
  * A guest opens their private link (signed out, like on their own phone),
@@ -12,7 +12,7 @@ test("a guest says yes with a message, and the couple sees it", async ({ page, r
   const link = await rsvpLink(request, guest.id);
 
   const guestContext = await browser.newContext({
-    ...testInfo.project.use,
+    ...deviceOf(testInfo),
     storageState: { cookies: [], origins: [] },
   });
   const guestPage = await guestContext.newPage();
@@ -57,7 +57,7 @@ test("a guest says no", async ({ request, browser }, testInfo) => {
   const link = await rsvpLink(request, guest.id);
 
   const guestContext = await browser.newContext({
-    ...testInfo.project.use,
+    ...deviceOf(testInfo),
     storageState: { cookies: [], origins: [] },
   });
   const guestPage = await guestContext.newPage();
@@ -71,7 +71,7 @@ test("a guest says no", async ({ request, browser }, testInfo) => {
 });
 
 test("a wrong link shows no invitation", async ({ browser }, testInfo) => {
-  const context = await browser.newContext({ ...testInfo.project.use, storageState: { cookies: [], origins: [] } });
+  const context = await browser.newContext({ ...deviceOf(testInfo), storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   await page.goto("/rsvp/not-a-real-token");
   await expect(page.getByText(ro("This RSVP link is not valid. Please ask the couple for a new one."))).toBeVisible();
@@ -89,7 +89,7 @@ test("a guest invited to the church brings a plus-one and two children, then cha
   const link = await rsvpLink(request, guest.id);
 
   const guestContext = await browser.newContext({
-    ...testInfo.project.use,
+    ...deviceOf(testInfo),
     storageState: { cookies: [], origins: [] },
   });
   const page = await guestContext.newPage();
@@ -172,7 +172,7 @@ test("on a two-person invitation the plus-one comes without the guest and brings
   const link = await rsvpLink(request, guest.id);
 
   const guestContext = await browser.newContext({
-    ...testInfo.project.use,
+    ...deviceOf(testInfo),
     storageState: { cookies: [], origins: [] },
   });
   const page = await guestContext.newPage();

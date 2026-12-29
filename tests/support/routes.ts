@@ -105,5 +105,8 @@ export type RouteName = keyof typeof ADDRESSES;
 const files = import.meta.glob<Routes>("../../src/app/api/**/route.ts");
 
 /** Loads the route when a test calls it, so the mocks a test makes are in place by then. */
-export const routeNamed = (name: RouteName): Promise<Routes> =>
-  files[`../../src/app/api/${ADDRESSES[name]}/route.ts`]();
+export function routeNamed(name: RouteName): Promise<Routes> {
+  const load = files[`../../src/app/api/${ADDRESSES[name]}/route.ts`];
+  if (!load) throw new Error(`No route file for ${name}`);
+  return load();
+}

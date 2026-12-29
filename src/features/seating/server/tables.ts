@@ -10,6 +10,7 @@ import {
   WEDDING_PARTY_TABLE_NUMBER,
 } from "@/shared/domain/enums";
 import { type TableCreate, tableCreateSchema, type TableUpdate } from "@/shared/domain/schemas/tables";
+import { itemAt } from "@/shared/item-at";
 
 import { countSeated, type Executor, getTable, summarizeTables, tableLabel, type TableSummary } from "./table-summary";
 import { seatWeddingParty, weddingPartyGuests } from "./wedding-party";
@@ -77,7 +78,7 @@ export async function addTable(trx: Executor, input: TableCreate): Promise<Table
       party.seats,
     );
     return {
-      result: (await summarizeTables(trx, [table]))[0],
+      result: itemAt(await summarizeTables(trx, [table]), 0),
       summary: `Added ${tableLabel(table)}`,
       entityId: table.id,
       created: [{ table: "tables", id: table.id }],
@@ -146,7 +147,7 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
           party.refs.map((ref) => ref.id),
           party.seats,
         );
-        return { result: (await summarizeTables(trx, [updated]))[0], summary: `Edited ${tableLabel(updated)}` };
+        return { result: itemAt(await summarizeTables(trx, [updated]), 0), summary: `Edited ${tableLabel(updated)}` };
       },
     );
   });

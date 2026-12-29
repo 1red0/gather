@@ -19,7 +19,7 @@ export const paymentDrafts = (payments: unknown): PaymentDraft[] =>
   Array.isArray(payments)
     ? (payments as PaymentRecord[]).map((payment) => ({
         key: `saved-${payment.id}`,
-        id: payment.id,
+        ...(payment.id !== undefined && { id: payment.id }),
         paid_on: payment.paid_on,
         amount: String(payment.amount),
         currency: payment.currency,

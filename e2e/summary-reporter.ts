@@ -20,7 +20,7 @@ function countLines(tests: TestCase[]): string[] {
 
 /** The first line of an error, without its colours, safe inside a table. */
 function shortError(result: TestResult): string {
-  const [message] = (result.error?.message ?? "").split("\n");
+  const [message = ""] = (result.error?.message ?? "").split("\n");
   return message.replace(/\u001b\[[0-9;]*m/g, "").replace(/[\\|]/g, "\\$&");
 }
 

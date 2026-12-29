@@ -5,6 +5,7 @@ import type { Database, DB } from "@/server/db";
 import type { RoomFeatureRow, TableRow } from "@/server/db/tables/seating";
 import type { RoomFeatureCreate, RoomFeatureUpdate, RoomSize, TablePlacement } from "@/shared/domain/schemas/room";
 import { refuse } from "@/shared/errors";
+import { itemAt } from "@/shared/item-at";
 
 import { summarizeTables, tableLabel, type TableSummary } from "./table-summary";
 
@@ -127,7 +128,7 @@ export async function placeTables(db: DB, input: TablePlacement): Promise<WithCh
     if (items.length === 0) throw refuse(404, "tableNotFound");
 
     const ids = items.map((item) => item.id);
-    const first = byId.get(ids[0]) as TableRow;
+    const first = byId.get(itemAt(ids, 0)) as TableRow;
     const only = items.length === 1 ? items[0] : null;
     const summary = !only
       ? `Arranged ${items.length} tables on the room plan`

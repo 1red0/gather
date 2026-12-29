@@ -11,6 +11,7 @@ import { setCurrentLang, t, tn } from "@/shared/i18n";
 import { ro, RO_FILES } from "@/shared/i18n/ro";
 import { history } from "@/shared/i18n/ro/history";
 import { translateSummary } from "@/features/history/model/history-text";
+import { itemAt } from "@/shared/item-at";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const LITERAL = String.raw`"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'`;
@@ -29,7 +30,7 @@ function unescape(text: string): string {
 /** The English texts used as keys in the UI code and the screen configuration. */
 function usedKeys(): Set<string> {
   const keys = new Set<string>();
-  const literal = (match: RegExpExecArray, index: number) => unescape(match[index] ?? match[index + 1]);
+  const literal = (match: RegExpExecArray, index: number) => unescape(match[index] ?? itemAt(match, index + 1));
   for (const file of [...sourceFiles("src/features"), ...sourceFiles("src/shared")]) {
     const source = fs.readFileSync(file, "utf8");
     for (const match of source.matchAll(new RegExp(String.raw`\bt\(\s*(?:${LITERAL})`, "g")))
@@ -48,9 +49,9 @@ function usedKeys(): Set<string> {
   for (const match of configPart.matchAll(
     /(?:label|title|navLabel|eyebrow|description|filterLabel|hint|add|edit|added|updated|deleted|empty|emptyHint|allFilter|details): "([^"]+)"/g,
   )) {
-    keys.add(match[1]);
+    keys.add(itemAt(match, 1));
   }
-  for (const match of configPart.matchAll(/\["[a-z_0-9]+", "([^"]+)"\]/g)) keys.add(match[1]);
+  for (const match of configPart.matchAll(/\["[a-z_0-9]+", "([^"]+)"\]/g)) keys.add(itemAt(match, 1));
   return keys;
 }
 

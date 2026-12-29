@@ -48,7 +48,7 @@ test("in the iPhone's Home Screen app a list goes to the share sheet, and the ap
       value: async ({ files }: { files: File[] }) => {
         asked += 1;
         if (asked === 1) throw new DOMException("Needs a tap", "NotAllowedError");
-        shared.push(files[0].name);
+        shared.push(...files.map((file) => file.name));
       },
     });
   });

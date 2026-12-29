@@ -3,6 +3,7 @@ import { choiceLabel } from "@/features/records/model/choices";
 import type { VenueComparison } from "../model/venue-choice";
 import { t, tn } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
+import { itemAt } from "@/shared/item-at";
 
 import { inBoth, mainAmount, money, moneyOr, type ExpensesPdfInput, type Figures } from "./figures";
 import type { MoneyTable, TableRow } from "./money-table";
@@ -24,7 +25,7 @@ function countedRows(input: ExpensesPdfInput): TableRow[] {
       clean(counted.venue.name),
       choiceLabel("venue_type", counted.type),
       pricedBy(counted, guestCount),
-      moneyOr(counted.cost, input.inOther.report.venues[index].cost, t("Not priced")),
+      moneyOr(counted.cost, itemAt(input.inOther.report.venues, index).cost, t("Not priced")),
     ],
     muted: counted.cost == null,
   }));
@@ -67,7 +68,7 @@ export const comparisonTable = (input: ExpensesPdfInput): MoneyTable => ({
   ],
   rows: input.venues.flatMap(({ type, options }, group) =>
     options.map((option, index) => {
-      const other = input.inOther.venues[group].options[index];
+      const other = itemAt(itemAt(input.inOther.venues, group).options, index);
       const unpriced = option.cost == null;
       return {
         cells: [

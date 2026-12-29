@@ -20,7 +20,7 @@ export function receiptsOf({ role, receipts }: { role: UserRole; receipts: Recei
 }
 
 /** What may be changed about it; the rest stays as it is. */
-export type MemberChange = Partial<Pick<Member, "role" | "receipts">>;
+export type MemberChange = { [Field in "role" | "receipts"]?: Member[Field] | undefined };
 
 export type NewMember = Pick<Member, "username" | "role" | "receipts"> & {
   /** They have an account already, and the admin knows it is this person's. */

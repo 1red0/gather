@@ -1,5 +1,6 @@
 import { Flower, Leaf, px } from "./PlantPieces";
 import { onWreath, wreath, WREATH } from "./plant-shapes";
+import { itemAt } from "@/shared/item-at";
 
 /** The share of guests who said yes, as a wreath that closes at 100%. The number goes in its middle; without a label there is only the wreath. */
 export function AnswerWreath({ percent, label }: { percent: number; label?: string }) {
@@ -25,7 +26,13 @@ export function AnswerWreath({ percent, label }: { percent: number; label?: stri
           />
         ))}
         {hearts.map(({ x, y }, index) => (
-          <Flower key={index} left={px(x)} top={px(y)} size={[22, 16, 19, 16][index]} delay={200 + index * 175} />
+          <Flower
+            key={index}
+            left={px(x)}
+            top={px(y)}
+            size={itemAt([22, 16, 19, 16], index)}
+            delay={200 + index * 175}
+          />
         ))}
         {percent > 8 && percent < 100 && (
           <Flower kind={12} turn={40} left={px(end.x)} top={px(end.y)} size={26} delay={100 + percent * 7} />

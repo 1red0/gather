@@ -1,4 +1,5 @@
 import type { InvitationResponse } from "@/shared/domain/schemas/rsvp";
+import { itemAt } from "@/shared/item-at";
 
 import { insertPlusOne, linkGuests } from "../create-guest";
 import type { Guest } from "../guest-model";
@@ -39,7 +40,7 @@ async function separate(trx: Executor, { coming, away }: WhoComes): Promise<void
 /** Two who answered apart earlier and both come again are linked again: the first (the holder when coming) brings the other. */
 async function reunite(trx: Executor, coming: Guest[]): Promise<string[]> {
   if (coming.length !== 2) return [];
-  const [first, second] = [await getGuest(trx, coming[0].id), await getGuest(trx, coming[1].id)];
+  const [first, second] = [await getGuest(trx, itemAt(coming, 0).id), await getGuest(trx, itemAt(coming, 1).id)];
   if ((await findLinkedGuest(trx, first)) ?? (await findLinkedGuest(trx, second))) return [];
   await linkGuests(trx, first, second);
   return [`${first.name} and ${second.name} come together`];

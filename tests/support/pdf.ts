@@ -28,7 +28,7 @@ export async function placedText(page: PDFPageProxy) {
   const { items } = await page.getTextContent();
   return items.flatMap((item) => {
     if (!("str" in item) || !item.str.trim()) return [];
-    const [, , , , x, y] = item.transform as number[];
+    const [, , , , x = 0, y = 0] = item.transform as number[];
     return [{ text: item.str, x, y, right: x + item.width }];
   });
 }

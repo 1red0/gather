@@ -105,6 +105,11 @@ const ACTOR_LABELS = new Set(["RSVP link", "Master account"]);
 const ACTION_ICON: Record<string, string> = { create: "plus", update: "edit", delete: "trash", undo: "undo" };
 const ACTION_LABEL: Record<string, string> = { create: "Added", update: "Edited", delete: "Deleted", undo: "Reverted" };
 
+function actionLabel(action: string): string {
+  const label = ACTION_LABEL[action];
+  return label === undefined ? humanize(action) : t(label);
+}
+
 export function History() {
   const showToast = useToast();
   const canEdit = useCanEdit();
@@ -168,11 +173,7 @@ export function History() {
                   <BadgeIcon
                     name={entry.action === "undo" && !isUndo(entry) ? "redo" : (ACTION_ICON[entry.action] ?? "history")}
                   />
-                  {entry.action === "undo" && !isUndo(entry)
-                    ? t("Redone")
-                    : ACTION_LABEL[entry.action]
-                      ? t(ACTION_LABEL[entry.action])
-                      : humanize(entry.action)}
+                  {entry.action === "undo" && !isUndo(entry) ? t("Redone") : actionLabel(entry.action)}
                 </span>
                 <div className="history-body">
                   <p className="history-summary">{translateSummary(entry.summary)}</p>

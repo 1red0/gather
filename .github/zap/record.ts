@@ -33,7 +33,10 @@ const RESOURCES: Array<[endpoint: string, body: Record<string, unknown>]> = [
 async function send(page: Page, method: "POST" | "PUT" | "PATCH" | "GET", path: string, data?: unknown) {
   const { ok, text } = await page.evaluate(
     async ({ method, path, body }) => {
-      const response = await fetch(path, { method, body, headers: body ? { "Content-Type": "application/json" } : {} });
+      const response = await fetch(path, {
+        method,
+        ...(body !== undefined && { body, headers: { "Content-Type": "application/json" } }),
+      });
       return { ok: response.ok, text: await response.text() };
     },
     { method, path, body: data === undefined ? undefined : JSON.stringify(data) },
@@ -67,7 +70,9 @@ function dropRepeats(file: string) {
 }
 
 async function main(file: string) {
-  const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM_PATH });
+  const browser = await chromium.launch(
+    process.env.E2E_CHROMIUM_PATH ? { executablePath: process.env.E2E_CHROMIUM_PATH } : {},
+  );
   try {
     // The app's service worker is kept out: Playwright waits forever for its requests when it writes the file.
     const options = { baseURL: BASE_URL, locale: "ro-RO", serviceWorkers: "block" as const };
@@ -86,8 +91,7 @@ async function main(file: string) {
     const added: Record<string, number> = {};
     for (const [endpoint, body] of RESOURCES) {
       const { id } = await send(page, "POST", endpoint, body);
-      const [field, value] = Object.entries(body)[0];
-      await send(page, "PATCH", `${endpoint}/${id}`, { [field]: value });
+      await send(page, "PATCH", `${endpoint}/${id}`, Object.fromEntries(Object.entries(body).slice(0, 1)));
       added[endpoint] = id;
     }
     await send(page, "PUT", "/api/v1/event", {
@@ -119,7 +123,7 @@ async function main(file: string) {
   dropRepeats(file);
 }
 
-main(process.argv[2]).catch((error) => {
+main(process.argv[2] ?? "").catch((error) => {
   console.error(error);
   process.exit(1);
 });

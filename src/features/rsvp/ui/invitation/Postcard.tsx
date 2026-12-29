@@ -35,7 +35,15 @@ const Front = ({ card }: { card: GuestCard }) => (
 );
 
 /** A postcard thrown on the table: the drawing on the front, a few handwritten words on the back. */
-export function Postcard({ card, still, onAnswer }: { card: GuestCard; still?: boolean; onAnswer?: () => void }) {
+export function Postcard({
+  card,
+  still,
+  onAnswer,
+}: {
+  card: GuestCard;
+  still?: boolean | undefined;
+  onAnswer?: (() => void) | undefined;
+}) {
   const [flipped, setFlipped] = useState(false);
 
   useEffect(() => {

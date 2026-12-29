@@ -56,7 +56,7 @@ export function MenuChoice<Kind extends MenuKind>({
   required = false,
   disabled = false,
 }: {
-  required?: boolean;
+  required?: boolean | undefined;
   disabled?: boolean;
   /** The radio group's form name (made unique on the page, so two pickers never share one group). */
   name: string;

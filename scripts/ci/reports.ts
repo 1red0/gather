@@ -60,7 +60,7 @@ export function readCoverage(folder: string): Array<readonly [string, string, st
   if (json === null) return null;
   const { total } = JSON.parse(json) as { total: Coverage };
   return (["lines", "statements", "functions", "branches"] as const).map((key) => [
-    `${key[0].toUpperCase()}${key.slice(1)}`,
+    `${key.charAt(0).toUpperCase()}${key.slice(1)}`,
     `${total[key].pct}%`,
     `${total[key].covered} / ${total[key].total}`,
   ]);

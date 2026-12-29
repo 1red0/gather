@@ -21,10 +21,11 @@ function weddingSetting<T extends string>(name: string, shown: () => T, show: (v
   let lastSave: Promise<unknown> = Promise.resolve();
 
   /** Called before asking the server: shows its answer, unless something was picked here in between. */
-  function awaiting(): (saved: Record<string, T>) => void {
+  function awaiting(): (saved: Partial<Record<string, T>>) => void {
     const before = picks;
     return (saved) => {
-      if (before === picks) show(saved[name]);
+      const value = saved[name];
+      if (before === picks && value !== undefined) show(value);
     };
   }
 

@@ -1,6 +1,6 @@
 import type { CeremonyMoment, WeddingDates } from "@/shared/client/event-details";
 import type { PaidRecord, PlannerData } from "@/shared/domain/records";
-import { answerChangeDeadline } from "@/shared/domain/dates";
+import { answerChangeDeadline, dateParts } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 
@@ -141,10 +141,9 @@ export const itemClass = (item: CalendarItem, today: string): string =>
 export const canMove = (item: CalendarItem): boolean => item.kind === "task" || item.kind === "due";
 
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
-const parts = (day: string) => day.split("-").map(Number);
 
 export function addDays(day: string, days: number): string {
-  const [year, month, date] = parts(day);
+  const [year, month, date] = dateParts(day);
   return iso(Date.UTC(year, month - 1, date + days));
 }
 
@@ -152,7 +151,7 @@ export function addDays(day: string, days: number): string {
 export const monthOf = (day: string): string => day.slice(0, 7);
 
 export function addMonths(month: string, months: number): string {
-  const [year, number] = parts(month);
+  const [year, number] = dateParts(month);
   return monthOf(iso(Date.UTC(year, number - 1 + months, 1)));
 }
 
@@ -166,7 +165,7 @@ export function sameDayIn(month: string, day: string): string {
 /** The whole weeks, Monday first, that a month touches. */
 export function weeksOf(month: string): string[][] {
   const first = `${month}-01`;
-  const [year, number] = parts(month);
+  const [year, number] = dateParts(month);
   const sinceMonday = (new Date(Date.UTC(year, number - 1, 1)).getUTCDay() + 6) % 7;
   const weeks: string[][] = [];
   for (let monday = addDays(first, -sinceMonday); monday < `${addMonths(month, 1)}-01`; monday = addDays(monday, 7)) {

@@ -10,7 +10,15 @@ import { Envelope, PawDoors } from "./covers";
 import { calm, settle } from "./motion";
 
 /** An invitation closed until it is tapped. */
-export function Closed({ card, still, onAnswer }: { card: GuestCard; still?: boolean; onAnswer?: () => void }) {
+export function Closed({
+  card,
+  still,
+  onAnswer,
+}: {
+  card: GuestCard;
+  still?: boolean | undefined;
+  onAnswer?: (() => void) | undefined;
+}) {
   const [state, setState] = useState<"closed" | "opening" | "open">("closed");
   const doors = card.design === "cats-paws";
   const cover = doors ? <PawDoors guests={card.guests} /> : <Envelope guests={card.guests} />;

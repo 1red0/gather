@@ -3,14 +3,8 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  ATTIRE_ICON,
-  CATEGORY_ICON,
-  DECOR_ICON,
-  GUEST_ICON,
-  OTHER_EXPENSE_ICON,
-  SERVICE_ICON,
-} from "@/shared/ui/icon-names";
+import { ATTIRE_ICON, DECOR_ICON, GUEST_ICON, OTHER_EXPENSE_ICON, SERVICE_ICON } from "@/shared/ui/icon-names";
+import { CATEGORY_ICON } from "@/features/expenses/ui/CostShares";
 import { enumChoices } from "@/features/records/model/choices";
 
 const SRC = path.join(__dirname, "../../src");

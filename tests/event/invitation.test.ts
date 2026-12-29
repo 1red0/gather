@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { coupleLines, fittingSize, handwriting, smoothLine } from "@/shared/appearance/vine-lines";
+import { itemAt } from "@/shared/item-at";
 
 import { call, cookieJar } from "../support/api";
 import { signIn } from "../support/accounts";
@@ -95,7 +96,7 @@ describe("lettering on an invitation", () => {
     const long = handwriting(["Dragă Ana,", words], 0.72, 0.6, 0.09);
     expect(short).toEqual({ size: 0.09, paragraphs: [["Dragă Ana,"]] });
     expect(long.size).toBeLessThan(0.09);
-    expect(long.paragraphs[1].join(" ")).toBe(words);
+    expect(itemAt(long.paragraphs, 1).join(" ")).toBe(words);
     // A word wider than the card can't make it search for ever.
     expect(handwriting(["a".repeat(160)], 0.72, 0.6, 0.09).paragraphs).toEqual([["a".repeat(160)]]);
   });

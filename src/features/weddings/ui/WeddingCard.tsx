@@ -32,7 +32,7 @@ function WeddingFacts({
   storage,
 }: {
   wedding: Wedding;
-  storage?: StorageOverview["weddings"][number];
+  storage?: StorageOverview["weddings"][number] | undefined;
 }) {
   const left = date && countdown(date);
   return (
@@ -69,7 +69,7 @@ export function WeddingCard({
   wedding: Wedding;
   isOpen: boolean;
   busy: boolean;
-  storage?: StorageOverview["weddings"][number];
+  storage?: StorageOverview["weddings"][number] | undefined;
   actions: MenuAction[];
   onOpen: () => void;
 }) {

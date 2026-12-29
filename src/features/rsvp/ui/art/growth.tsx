@@ -4,6 +4,7 @@ import type { CSSProperties } from "react";
 
 import { BLOOMS, HEARTS, LEAVES } from "@/shared/appearance/invitation-art";
 import { type Point, smoothLine } from "@/shared/appearance/vine-lines";
+import { itemAt } from "@/shared/item-at";
 import "../invitation.css";
 
 /*
@@ -29,8 +30,8 @@ export const Piece = ({
   style,
 }: {
   art: { src: string };
-  className?: string;
-  style?: CSSProperties;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
 }) => (
   // eslint-disable-next-line @next/next/no-img-element
   <img src={art.src} alt="" className={className} style={style} draggable={false} />
@@ -68,7 +69,7 @@ export function LeavesAlong({
   const line = smoothLine(points);
   return leaves.map(([share, side, leaf, tall, turn = 0], index) => {
     const { x, y, angle } = line.at(share);
-    const art = LEAVES[leaf];
+    const art = itemAt(LEAVES, leaf);
     return (
       <Piece
         key={index}
@@ -98,7 +99,7 @@ export const Blooms = ({
   blooms.map(([bloom, x, y, wide, share], index) => (
     <Piece
       key={index}
-      art={hearts ? HEARTS[bloom] : BLOOMS[bloom]}
+      art={itemAt(hearts ? HEARTS : BLOOMS, bloom)}
       className="inv-bloom"
       style={vars({
         left: percent(x, width),

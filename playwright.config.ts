@@ -2,6 +2,8 @@ import { randomUUID } from "node:crypto";
 
 import { defineConfig, devices, type ReporterDescription } from "@playwright/test";
 
+import { itemAt } from "./src/shared/item-at";
+
 /**
  * End-to-end tests: a real browser against a production build made for
  * plain http://localhost (GATHER_PLAIN_HTTP, see src/server/plain-http.ts), with
@@ -51,7 +53,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 1 : 0,
-  workers: CI ? 2 : undefined,
+  ...(CI && { workers: 2 }),
   // On CI: annotate failures on the PR and list tests in the log. A whole
   // run also writes the reports below; a shard (E2E_SHARD, one of the CI
   // machines that each run part of the tests) writes a blob report instead,
@@ -62,7 +64,7 @@ export default defineConfig({
         ["list"],
         ...(process.env.E2E_SHARD ? [["blob", { outputDir: "e2e-results/blob" }] as const] : REPORTS),
       ]
-    : [["list"], REPORTS[0]],
+    : [["list"], itemAt(REPORTS, 0)],
   use: {
     baseURL,
     trace: "retain-on-failure",

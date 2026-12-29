@@ -5,6 +5,7 @@ import { t } from "@/shared/i18n";
 import { PanelHeading } from "@/shared/ui/Panel";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { usePlanner } from "@/shared/ui/PlannerContext";
+import { itemAt } from "@/shared/item-at";
 
 import { useVenuePick } from "../hooks/useVenuePick";
 import type { PickedVenues, VenueComparison } from "../model/venue-choice";
@@ -29,7 +30,7 @@ function TypeComparison({
   onPick: ReturnType<typeof useVenuePick>["pick"];
 }) {
   const { canEdit } = usePlanner();
-  const counted = options.find((option) => option.counted) ?? options[0];
+  const counted = options.find((option) => option.counted) ?? itemAt(options, 0);
   const isPicked = counted.venue.id === picked[type];
   return (
     <div className="venue-comparison-type">

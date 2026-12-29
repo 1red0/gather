@@ -10,7 +10,7 @@ import { countedVenues, paidOptions, paidShown, venueType, type VenueType } from
 export interface ExpenseRow {
   category: ExpenseCategory;
   /** For other expenses and attire: their own category ("Rings", "Dress"), shown next to the main one. */
-  subcategory?: string;
+  subcategory?: string | undefined;
   item: string;
   basis: string;
   amount: number | null;

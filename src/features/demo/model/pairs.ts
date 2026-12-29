@@ -29,7 +29,7 @@ export function ensureChildrenFit(total: number): void {
 const CEREMONY_ANSWERS = [
   ["attends_church", "church_answer"],
   ["attends_city_hall", "city_hall_answer"],
-];
+] as const;
 const SHARED_BY_A_PAIR = ["guest_type", "guest_side", "rsvp_status", "table_id", "attends_church", "attends_city_hall"];
 
 /** What always holds for a guest, and what their plus-one shares with them. */

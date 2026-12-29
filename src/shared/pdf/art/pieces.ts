@@ -23,7 +23,7 @@ export interface PdfArt {
   /** PNG files. */
   pieces: Partial<Record<Piece, Uint8Array>>;
   /** The font of the titles, when they are in script. */
-  script?: ArrayBuffer | Uint8Array;
+  script?: ArrayBuffer | Uint8Array | undefined;
 }
 
 /** The same, inside a document. */
@@ -31,7 +31,7 @@ export interface EmbeddedArt {
   readonly look: Look;
   readonly pieces: Partial<Record<Piece, PDFImage>>;
   /** What titles are written in, instead of the app's bold. */
-  readonly script?: PDFFont;
+  readonly script?: PDFFont | undefined;
 }
 
 export async function embedArt(doc: PDFDocument, { look, pieces, script }: PdfArt): Promise<EmbeddedArt> {

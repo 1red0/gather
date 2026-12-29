@@ -6,7 +6,7 @@ import path from "node:path";
 import { Migrator, type Migration } from "kysely/migration";
 import { expect } from "vitest";
 
-import { createDb, migrateToLatest } from "@/server/db";
+import { createDb, getDialect, migrateToLatest } from "@/server/db";
 import { buildMigrations } from "@/server/db/migrations";
 import type { AnyDb } from "@/server/db/migrations/ddl";
 
@@ -30,6 +30,13 @@ export const withBackup = <T>(work: (backup: Database, folder: string) => Promis
     expect((await migrateToLatest(backup, "sqlite")).error).toBeUndefined();
     return work(backup, folder);
   });
+
+/** One of the app's migrations, with the way back it must have. */
+export function migrationNamed(name: string): Required<Migration> {
+  const migration = buildMigrations(getDialect())[name];
+  if (!migration?.down) throw new Error(`No migration ${name} that can be taken back`);
+  return migration as Required<Migration>;
+}
 
 /** Runs these migrations on a database. */
 export const migratorOf = (db: AnyDb, migrations: Record<string, Migration>) =>

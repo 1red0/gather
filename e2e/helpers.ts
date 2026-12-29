@@ -1,8 +1,17 @@
 import fs from "node:fs";
 
-import { type APIRequestContext, type Browser, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
+import {
+  type APIRequestContext,
+  type Browser,
+  type BrowserContextOptions,
+  expect,
+  type Locator,
+  type Page,
+  type TestInfo,
+} from "@playwright/test";
 
 import { ro as romanian } from "../src/shared/i18n/ro";
+import { itemAt } from "../src/shared/item-at";
 
 /**
  * A made-up, realistic-length name no other test (or browser) uses, so tests
@@ -87,10 +96,13 @@ export async function expectDownload(page: Page, click: () => Promise<unknown>, 
   if (kind === "pdf") expect(bytes.subarray(0, 5).toString()).toBe("%PDF-");
   else
     expect(
-      bytes
-        .toString("utf8")
-        .replace(/^\uFEFF/, "")
-        .split("\r\n")[0].length,
+      itemAt(
+        bytes
+          .toString("utf8")
+          .replace(/^\uFEFF/, "")
+          .split("\r\n"),
+        0,
+      ).length,
     ).toBeGreaterThan(0);
   return bytes;
 }
@@ -98,16 +110,21 @@ export async function expectDownload(page: Page, click: () => Promise<unknown>, 
 /** The password of the accounts tests make for themselves. */
 export const OWN_PASSWORD = "a password of my own";
 
+/** The settings of the device a test runs on, for a browser it opens itself. */
+export function deviceOf({ project }: TestInfo): BrowserContextOptions {
+  const { viewport, userAgent, hasTouch, isMobile, baseURL, deviceScaleFactor, locale, timezoneId } = project.use;
+  return Object.fromEntries(
+    Object.entries({ viewport, userAgent, hasTouch, isMobile, baseURL, deviceScaleFactor, locale, timezoneId }).filter(
+      ([, value]) => value !== undefined,
+    ),
+  );
+}
+
 /** Another person's browser, signed out. With an address of its own: one address may only make a few accounts. */
 export async function otherBrowser(browser: Browser, testInfo: TestInfo) {
-  const { viewport, userAgent, hasTouch, isMobile, baseURL } = testInfo.project.use;
   const address = `e2e-${testInfo.testId}-${testInfo.project.name}-${testInfo.retry}-${Math.random()}`;
   return browser.newContext({
-    viewport,
-    userAgent,
-    hasTouch,
-    isMobile,
-    baseURL,
+    ...deviceOf(testInfo),
     storageState: { cookies: [], origins: [] },
     extraHTTPHeaders: { "x-forwarded-for": address },
   });

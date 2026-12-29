@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { getDb } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
+import { itemAt } from "@/shared/item-at";
 
 import { call, refusedWith } from "../support/api";
 import { signIn } from "../support/accounts";
@@ -43,7 +44,7 @@ describe("one gift per couple", () => {
     expect(await getGuest(ioana.id)).toMatchObject({ gift_amount: null });
 
     // Undo splits them again.
-    const [entry] = (await call("history", "GET", { query: "limit=1" })).body as Rec[];
+    const entry = itemAt((await call("history", "GET", { query: "limit=1" })).body as Rec[], 0);
     expect((await call("undo", "POST", { params: { id: String(entry.id) } })).status).toBe(200);
     expect(await getGuest(dan.id)).toMatchObject({ gift_amount: 300, partner_id: null });
     expect(await getGuest(ioana.id)).toMatchObject({ gift_amount: 200 });
@@ -129,13 +130,16 @@ describe("migration", () => {
     if (process.env.TEST_DATABASE_URL) return;
     await withOldDatabase("2026_12_17_0010_children_and_rsvp_plus_ones", async ({ db, finish }) => {
       const add = async (name: string, type: string, side: string, gift: number | null) =>
-        (
-          await sql<{
-            id: number;
-          }>`INSERT INTO guests (name, guest_type, guest_side, menu_type, gift_amount) VALUES (${name}, ${type}, ${side}, 'standard', ${gift}) RETURNING id`.execute(
-            db,
-          )
-        ).rows[0].id;
+        itemAt(
+          (
+            await sql<{
+              id: number;
+            }>`INSERT INTO guests (name, guest_type, guest_side, menu_type, gift_amount) VALUES (${name}, ${type}, ${side}, 'standard', ${gift}) RETURNING id`.execute(
+              db,
+            )
+          ).rows,
+          0,
+        ).id;
       const dan = await add("Dan", "friend", "bride", 300);
       const ioana = await add("Ioana", "friend", "bride", 200);
       const radu = await add("Radu", "friend", "groom", null);

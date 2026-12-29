@@ -38,7 +38,7 @@ export function RateEditor({
   rate: RateDraft;
   onChange: (rate: RateDraft) => void;
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   /** Offers the item's own rate too: for what is left to pay. */
   canFollowItem?: boolean;
 }) {

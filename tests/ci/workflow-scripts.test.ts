@@ -13,6 +13,7 @@ import { suiteResult } from "../../scripts/ci/reports";
 import { appFiles, contentsOf, scope, testedRun } from "../../scripts/ci/scope";
 import { issueBody } from "../../scripts/ci/zap-findings";
 import { routeOf, toSarif, type ZapReport } from "../../scripts/ci/zap-sarif";
+import { itemAt } from "@/shared/item-at";
 
 const JUNIT = `<testsuites tests="9"><testsuite name="a" tests="5" failures="1" errors="0" skipped="1" time="61.2">
   <testcase name="x" time="3"/></testsuite><testsuite name="b" tests="4" failures="0" errors="1" skipped="0" time="8.9"/></testsuites>`;
@@ -244,15 +245,16 @@ describe("ZAP's findings", () => {
     instances: [instance, { ...instance, uri: "http://localhost/api/v1/guests/8" }, { ...instance, param: "y" }],
   };
   const routes = [routeOf("src/app/(planner)/guests/page.tsx"), routeOf("src/app/api/v1/guests/[id]/route.ts")];
-  const convert = (...alerts: ZapReport["site"][number]["alerts"]) => toSarif({ site: [{ alerts }] }, routes).runs[0];
+  const convert = (...alerts: ZapReport["site"][number]["alerts"]) =>
+    itemAt(toSarif({ site: [{ alerts }] }, routes).runs, 0);
 
   it("point at the route that answers, once per rule, file, method and parameter", () => {
     const { results, tool } = convert(alert);
-    expect(results.map(({ locations }) => locations[0].physicalLocation.artifactLocation.uri)).toEqual([
+    expect(results.map(({ locations }) => itemAt(locations, 0).physicalLocation.artifactLocation.uri)).toEqual([
       "src/app/api/v1/guests/[id]/route.ts",
       "src/app/api/v1/guests/[id]/route.ts",
     ]);
-    expect(results[0].message.text).toBe("Rule: GET /api/v1/guests/7\nParameter: x\nEvidence: e");
+    expect(itemAt(results, 0).message.text).toBe("Rule: GET /api/v1/guests/7\nParameter: x\nEvidence: e");
     expect(tool.driver.rules).toMatchObject([
       { id: "zap/1-2", fullDescription: { text: "What\n\nit is" }, help: { text: "Rule" } },
     ]);
@@ -264,8 +266,8 @@ describe("ZAP's findings", () => {
 
   it("fall back to the app's settings, and to a page by its address without groups", () => {
     const at = (uri: string) =>
-      convert({ ...alert, instances: [{ ...instance, uri }] }).results[0].locations[0].physicalLocation.artifactLocation
-        .uri;
+      itemAt(itemAt(convert({ ...alert, instances: [{ ...instance, uri }] }).results, 0).locations, 0).physicalLocation
+        .artifactLocation.uri;
     expect(at("http://localhost/nowhere")).toBe("next.config.ts");
     expect(at("http://localhost/guests")).toBe("src/app/(planner)/guests/page.tsx");
   });

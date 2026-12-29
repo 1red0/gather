@@ -11,7 +11,7 @@ import { drawingOf } from "./drawings";
 import { invite } from "./words";
 
 /** The guest's way on to the form; only its looks in a preview. */
-export const Answer = ({ start, onAnswer }: { start: number; onAnswer?: () => void }) =>
+export const Answer = ({ start, onAnswer }: { start: number; onAnswer?: (() => void) | undefined }) =>
   onAnswer ? (
     <button
       className="button button-primary inv-answer inv-fade"
@@ -35,8 +35,8 @@ export function Opened({
 }: {
   card: GuestCard;
   start: number;
-  still?: boolean;
-  onAnswer?: () => void;
+  still?: boolean | undefined;
+  onAnswer?: (() => void) | undefined;
 }) {
   const { drawing, done, className = "" } = drawingOf(card, start);
   return (

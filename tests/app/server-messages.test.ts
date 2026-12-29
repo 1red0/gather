@@ -49,7 +49,7 @@ it("has a Romanian text for each code", () => {
 
 it("fills the same values into both languages", () => {
   const names = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
-  expect(Object.values(REFUSALS).filter((text) => String(names(text)) !== String(names(ro[text])))).toEqual([]);
+  expect(Object.values(REFUSALS).filter((text) => String(names(text)) !== String(names(ro[text] ?? "")))).toEqual([]);
 });
 
 it("uses every code", () => {
