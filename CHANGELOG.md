@@ -5,6 +5,32 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [3.0.0](https://github.com/1red0/gather/compare/v2.12.0...v3.0.0) (2026-12-29)
+
+
+### Features
+
+* make the wedding party table when the couple or godparents are added without one ([#260](https://github.com/1red0/gather/issues/260)) ([f8d09d7](https://github.com/1red0/gather/commit/f8d09d7ed2e45df4c1b5045f9ec0b11f85e650b0929aaa676aa1b9ab89c936f7))
+* remove the gift field for the bride and groom ([#261](https://github.com/1red0/gather/issues/261)) ([b90ee50](https://github.com/1red0/gather/commit/b90ee505475453dff1311ea5342dcba5c6780033de03b2104f3401eb45d78115))
+* say why a page couldn't load and offer to try again ([#273](https://github.com/1red0/gather/issues/273)) ([49e7053](https://github.com/1red0/gather/commit/49e70538c06d5cc0b3b630d179a54758d91e17dd2121c37e3bc8d7e80519f4f8))
+
+
+### Bug fixes
+
+* **deps:** bump the minor-and-patch group across 1 directory with 2 updates ([#272](https://github.com/1red0/gather/issues/272)) ([6fecb4c](https://github.com/1red0/gather/commit/6fecb4cd0bb7ac2d2e82dbc0d349b394dab773d33bec6f67eae1b7c40a913ed8))
+* find guests without diacritics and show every error in Romanian ([#263](https://github.com/1red0/gather/issues/263)) ([edb0fce](https://github.com/1red0/gather/commit/edb0fcea4c85f33f150d71c3e5a3a2bc170f3b945a32ae3d6db0d0ea33d20ef9))
+* **i18n:** clearer and consistent Romanian wording in the whole app ([#293](https://github.com/1red0/gather/issues/293)) ([436c3c5](https://github.com/1red0/gather/commit/436c3c5ca8d922ab92c92f36a24da4155ccaf0a22ac0a81e19a410556d783b51))
+
+
+### Performance
+
+* open every page with about half the requests ([#296](https://github.com/1red0/gather/issues/296)) ([e01e883](https://github.com/1red0/gather/commit/e01e88375be044c1021787d331ab5cc8cd1b3506d40717d9152d70e2a46113c9))
+
+
+### Tests
+
+* hold the test coverage where it is ([#304](https://github.com/1red0/gather/issues/304)) ([224a189](https://github.com/1red0/gather/commit/224a189fb769c632a70fa2575a07ff940bf3a77e70bcbe25dc8b67b741fe6d26))
+
 ## [2.12.0](https://github.com/1red0/gather/compare/v2.11.0...v2.12.0) (2026-12-28)
 
 
