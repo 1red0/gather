@@ -3,7 +3,8 @@ import { RSVP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/ser
 import { getDb } from "@/server/db";
 import { invitationResponseSchema } from "@/shared/domain/schemas";
 import { HttpError, readJson, respond, type RouteParams } from "@/server/http";
-import { getInvitation, invitationEventId, respondToInvitation } from "@/features/guests/server/guests";
+import { getInvitation, invitationEventId } from "@/features/guests/server/rsvp/invitation";
+import { respondToInvitation } from "@/features/guests/server/rsvp/respond";
 
 /*
  * Public: guests answer their invitation through a private link, without an

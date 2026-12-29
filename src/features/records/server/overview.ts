@@ -1,6 +1,6 @@
 import type { DB } from "@/server/db";
 
-import { listGuests } from "@/features/guests/server/guests";
+import { listGuests } from "@/features/guests/server/guest-queries";
 import { loadPayments } from "@/features/expenses/server/payments";
 import {
   attiresResource,

@@ -12,7 +12,7 @@ import { hashPassword } from "@/server/auth/password";
 import { createUser } from "@/server/auth/users";
 import { createDb, migrateToLatest } from "@/server/db";
 import { guestCreateSchema } from "@/shared/domain/schemas";
-import { createGuest } from "@/features/guests/server/guests";
+import { createGuest } from "@/features/guests/server/create-guest";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 import { FIRST_EVENT_ID } from "@/server/db/first-event";
 

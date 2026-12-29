@@ -1,9 +1,12 @@
 import type { GuestRow } from "@/server/db/types";
 import {
+  CEREMONY_ANSWER_COLUMN,
+  CEREMONY_COLUMN,
   CHILD_MENU_TYPES,
   childMenusFor,
   isCoupleType,
   type ChildMenu,
+  type Ceremony,
   type CeremonyAnswer,
   type GuestSide,
   type GuestType,
@@ -91,3 +94,8 @@ export function toGuest(row: GuestRow): Guest {
     rsvp_group_id: row.rsvp_group_id ?? null,
   };
 }
+
+/** Whether a guest is invited to a ceremony, and what they answered. */
+export const attends = (guest: Guest, ceremony: Ceremony): boolean => guest[CEREMONY_COLUMN[ceremony]];
+export const ceremonyAnswerOf = (guest: Guest, ceremony: Ceremony): CeremonyAnswer | null =>
+  guest[CEREMONY_ANSWER_COLUMN[ceremony]];
