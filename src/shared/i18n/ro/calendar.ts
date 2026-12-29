@@ -7,6 +7,7 @@ export const calendar = {
   "Last day for RSVP answers": "Ultima zi pentru răspunsurile invitaților",
   "Previous month": "Luna anterioară",
   "Next month": "Luna următoare",
+  "Go to date": "Mergi la data",
   "Show in the calendar": "Arată în calendar",
   Wedding: "Nunta",
   "Payments due": "Plăți de făcut",

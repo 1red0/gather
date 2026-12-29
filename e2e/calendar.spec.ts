@@ -1,7 +1,15 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { daysFromNow } from "./mock-data";
 import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
+
+/** Types the day in the date field, again until the page has woken up and picked it. */
+async function goToDate(page: Page, date: string) {
+  await expect(async () => {
+    await page.getByLabel(ro("Go to date")).fill(date);
+    await expect(page.locator(`[data-day="${date}"]`)).toHaveAttribute("aria-pressed", "true", { timeout: 1000 });
+  }).toPass();
+}
 
 test("calendar: a day shows its tasks, which are added, ticked and opened there", async ({
   page,
@@ -69,8 +77,7 @@ test("calendar: a task dragged to another day moves there, and Undo brings it ba
   await page.goto("/calendar");
   await expect(page.locator(".calendar-grid")).toBeVisible();
   const day = (date: string) => page.locator(`td:has([data-day="${date}"])`);
-  for (let clicks = 0; clicks < 60 && !(await day(from).isVisible()); clicks++)
-    await page.getByRole("button", { name: ro("Next month") }).click();
+  await goToDate(page, from);
   const chip = (date: string) => day(date).getByRole("button", { name: title });
   await chip(from).dragTo(day(to));
   await expect(chip(to)).toBeVisible();
@@ -78,4 +85,16 @@ test("calendar: a task dragged to another day moves there, and Undo brings it ba
   await page.getByRole("button", { name: ro("Undo"), exact: true }).click();
   await expect(chip(from)).toBeVisible();
   expect(await dueDate()).toBe(from);
+});
+
+test("calendar: the date field goes straight to a day years away, and the arrows go on from there", async ({
+  page,
+}) => {
+  await page.goto("/calendar");
+  const year = Number(daysFromNow(0).slice(0, 4)) + 4;
+  await goToDate(page, `${year}-06-15`);
+  await page.getByRole("button", { name: ro("Next month") }).click();
+  await expect(page.locator(`[data-day="${year}-07-31"]`)).toBeVisible();
+  await expect(page.getByLabel(ro("Go to date"))).toHaveValue(`${year}-07-01`);
+  await expectNoHorizontalScroll(page);
 });

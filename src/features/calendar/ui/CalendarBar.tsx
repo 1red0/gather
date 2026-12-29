@@ -5,7 +5,8 @@ import { locale, t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 
 import type { ShownMonth } from "../hooks/useShownMonth";
-import { addMonths, CALENDAR_KINDS, type CalendarKind } from "../model/calendar";
+import { addMonths, CALENDAR_KINDS, monthOf, type CalendarKind } from "../model/calendar";
+import { DateJump } from "./DateJump";
 
 const KIND_ICON: Record<CalendarKind, string> = { event: "rings", task: "tasks", due: "clock", paid: "check" };
 
@@ -22,7 +23,7 @@ function MonthButton({ label, arrow, onClick }: { label: string; arrow: string; 
 
 /** The month on screen and the way to others, and which kinds of items are shown. */
 export function CalendarBar({
-  shown: { month, showMonth, showDay },
+  shown: { month, selected, showMonth, showDay },
   today,
   hidden,
   onToggleKind,
@@ -44,6 +45,7 @@ export function CalendarBar({
         <MonthButton label={t("Previous month")} arrow="‹" onClick={() => showMonth(addMonths(month, -1))} />
         <h2 aria-live="polite">{monthName(month)}</h2>
         <MonthButton label={t("Next month")} arrow="›" onClick={() => showMonth(addMonths(month, 1))} />
+        <DateJump day={selected ?? (monthOf(today) === month ? today : `${month}-01`)} onPick={showDay} />
         <button className="button button-secondary" type="button" onClick={() => showDay(today)}>
           {t("Today")}
         </button>
