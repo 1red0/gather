@@ -13420,7 +13420,7 @@
       "post": {
         "operationId": "createGuest",
         "summary": "Add a guest",
-        "description": "With `plus_one: true`, `partner` describes the plus-one, who is added too. The bride and groom are added as a pair,\nonce the wedding party table exists.",
+        "description": "With `plus_one: true`, `partner` describes the plus-one, who is added too. The bride and groom are added as a pair.\nThey and the godparents sit at the wedding party table, which is made if there is none.",
         "tags": [
           "Guests"
         ],
@@ -13467,7 +13467,7 @@
             "$ref": "#/components/responses/403"
           },
           "409": {
-            "description": "The table is full or missing; or there is a bride or groom already.",
+            "description": "The table is full; or there is a bride or groom already.",
             "content": {
               "application/json": {
                 "schema": {

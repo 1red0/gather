@@ -152,7 +152,8 @@ Guest tables of 2 to 15 seats (10 unless you pick another number), plus one
 parents table and one wedding party table (4 seats unless changed, also 2 to
 15; the couple and godparents always sit at the wedding party table, and a
 new wedding party table seats them at once). A new wedding starts with its
-wedding party table, which you can change or delete. The wedding party table is
+wedding party table, which you can change or delete; adding or editing the couple
+or a godparent makes it again if it is missing. The wedding party table is
 always listed first and the parents table second, whenever they were added.
 Each table has a number: the wedding party table is always table 1, and the
 others get the lowest free number or one you choose (no two tables share one). On the seating plan
@@ -754,7 +755,7 @@ otherwise. Errors look like
 - There is at most one bride and one groom. They are created as a pair, are
   each other's plus-one, and cannot be unpaired.
 - The bride, groom and godparents always RSVP yes and sit at the wedding party
-  table, which must exist before they are added.
+  table, which is made for them when there is none.
 - A plus-one is a guest of their own. They follow their guest's type, side,
   table and RSVP, and they are deleted together with that guest.
 - When a table is deleted, the guests seated at it become unassigned.

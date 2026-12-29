@@ -5,14 +5,14 @@ import { openInSession } from "@/lib/auth/session";
 import type { DB } from "@/lib/db";
 import { EVENT_TABLES, acrossEvents } from "@/lib/db/event-scope";
 import type { Database } from "@/lib/db/types";
-import { tableCreateSchema, type WeddingInput } from "@/lib/domain/schemas";
+import type { WeddingInput } from "@/lib/domain/schemas";
 import type { OpenedWedding, Wedding } from "@/lib/domain/weddings";
 import { HttpError } from "@/lib/errors";
 import { getFileStore, hasFileStore } from "@/lib/file-store";
 import { reportError } from "@/lib/monitoring";
 
 import { getAppearance, writeEventDetails } from "./event";
-import { addTable } from "./tables";
+import { ensureWeddingPartyTable } from "./tables";
 import { everyCopy, weddingFolder } from "./wedding-files";
 import { checkMayMake } from "./wedding-limit";
 
@@ -85,8 +85,8 @@ export async function openWedding(db: DB, id: number): Promise<OpenedWedding> {
 
 /**
  * Makes a wedding, with the signed-in person as its admin, and opens it. All it
- * holds is the wedding party table, which the couple and godparents need before
- * they can be added. Refused at the person's limit (wedding-limit.ts).
+ * holds is the wedding party table, where the couple and godparents will sit.
+ * Refused at the person's limit (wedding-limit.ts).
  */
 export async function createWedding(db: DB, { name, date }: WeddingInput): Promise<OpenedWedding> {
   const userId = me();
@@ -96,7 +96,7 @@ export async function createWedding(db: DB, { name, date }: WeddingInput): Promi
     const event = await trx.insertInto("events").values({ name, created_by: userId, created_at }).returning("id").executeTakeFirstOrThrow();
     await trx.insertInto("event_members").values({ event_id: event.id, user_id: userId, role: "admin", created_at }).execute();
     await runAs({ ...currentActor(), eventId: event.id }, async () => {
-      await addTable(trx, tableCreateSchema.parse({ table_type: "wedding_party" }));
+      await ensureWeddingPartyTable(trx);
       if (date) await writeEventDetails(trx, { event_date: date, event_time: null, venue_id: null });
     });
     return event.id;

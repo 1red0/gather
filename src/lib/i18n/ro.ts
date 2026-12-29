@@ -1216,7 +1216,6 @@ export const ro: Record<string, string> = {
   "Password must be at least 10 characters": "Parola trebuie să aibă cel puțin 10 caractere",
   "Password must be at most 256 characters": "Parola poate avea cel mult 256 de caractere",
   "History entry not found": "Modificarea nu a fost găsită",
-  "A Wedding Party table must exist before seating the couple or godparents": "Adaugă întâi masa mirilor, apoi așază mirii și nașii",
   "Guest already has a plus-one": "Invitatul are deja un însoțitor",
   "Guest is already another guest's plus-one": "Invitatul este deja însoțitorul altcuiva",
   "Pair the bride and groom before assigning a couple role": "Leagă întâi mireasa de mire",

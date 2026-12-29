@@ -38,7 +38,7 @@ import { HttpError, notFound } from "@/lib/http";
 
 import { getEventDetails, getInvitationCard, getPalette, invitationPlaces, type EventDetails, type InvitationCard, type InvitationPlace } from "./event";
 import { toGuest, type Guest } from "./guest-model";
-import { getTable, tableExists } from "./tables";
+import { ensureWeddingPartyTable, getTable, tableExists } from "./tables";
 
 export type { Guest } from "./guest-model";
 
@@ -48,7 +48,7 @@ export type { Guest } from "./guest-model";
  * - There is at most one bride and one groom. They are created as a pair,
  *   are each other's plus-one, have side "none", and can't be unpaired.
  * - Bride, groom and godparents always RSVP "yes" and sit at the single
- *   wedding party table, which must exist before they are added.
+ *   wedding party table, which is made for them when there is none.
  * - A plus-one is another guest row. The guest who brings them holds
  *   `partner_id`; the plus-one follows the guest's type, side, table and RSVP.
  * - Deleting a guest also deletes their partner.
@@ -230,16 +230,9 @@ async function ensureUniqueCoupleType(db: Executor, type: GuestType, excludeGues
   }
 }
 
+/** The wedding party table, which ensureWeddingPartyTable() has made sure there is. */
 async function getWeddingPartyTableId(db: Executor): Promise<number> {
-  const table = await db
-    .selectFrom("tables")
-    .select("id")
-    .where("table_type", "=", "wedding_party")
-    .executeTakeFirst();
-  if (!table) {
-    throw new HttpError(409, "A Wedding Party table must exist before seating the couple or godparents");
-  }
-  return table.id;
+  return (await db.selectFrom("tables").select("id").where("table_type", "=", "wedding_party").executeTakeFirstOrThrow()).id;
 }
 
 /**
@@ -362,6 +355,8 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
     }
 
     const special = requiresConfirmedRsvp(input.guest_type);
+    const children = changedChildMenus([], input.children_count, input.children_menus) ?? [];
+    if (special) await ensureWeddingPartyTable(trx, 1 + children.length + (input.partner ? 1 : 0));
     const weddingPartyTableId = special ? await getWeddingPartyTableId(trx) : null;
     const tableId = special ? weddingPartyTableId : input.table_id;
     if (tableId !== null && !(await tableExists(trx, tableId))) {
@@ -384,7 +379,7 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
       rsvp_status: special ? "yes" : input.rsvp_status,
       table_id: tableId,
       gift_amount: input.gift_amount,
-      ...childrenValues(changedChildMenus([], input.children_count, input.children_menus) ?? []),
+      ...childrenValues(children),
       notes: input.notes,
     });
     let partnerId: number | null = null;
@@ -418,6 +413,10 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
 
 export async function assignGuestPartner(db: DB, guestId: number, assignment: GuestPartnerAssignment): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
+    for (const id of [guestId, assignment.partner_guest_id]) {
+      const one = id === null ? null : await findGuest(trx, id);
+      if (one && requiresConfirmedRsvp(one.guest_type)) await ensureWeddingPartyTable(trx, 1);
+    }
     const before = await snapshotPair(trx, guestId, [assignment.partner_guest_id]);
     const guest = await getGuest(trx, guestId);
     let weddingPartyTableId: number | null = null;
@@ -517,6 +516,8 @@ export async function removeGuestPartner(db: DB, guestId: number): Promise<{ ok:
 /** Sets a guest's RSVP; their linked partner gets the same answer. */
 export async function updateGuestRsvp(db: DB, guestId: number, status: RsvpStatus): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
+    const { guest_type } = await getGuest(trx, guestId);
+    if (requiresConfirmedRsvp(guest_type)) await ensureWeddingPartyTable(trx);
     const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
     const previous = guest.rsvp_status;
@@ -573,6 +574,8 @@ async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus): Promi
 
 export async function updateGuest(db: DB, guestId: number, update: GuestUpdate): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
+    const { guest_type } = await getGuest(trx, guestId);
+    const madeTable = requiresConfirmedRsvp(update.guest_type ?? guest_type) && (await ensureWeddingPartyTable(trx));
     const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
 
@@ -624,7 +627,8 @@ export async function updateGuest(db: DB, guestId: number, update: GuestUpdate):
     let tableId = has("table_id") ? (update.table_id ?? null) : guest.table_id;
     if (special) {
       const weddingPartyTableId = await getWeddingPartyTableId(trx);
-      if (has("table_id") && tableId !== weddingPartyTableId) {
+      // The form sends no table when there was none to show.
+      if (has("table_id") && tableId !== weddingPartyTableId && !(madeTable && tableId === null)) {
         throw new HttpError(422, "Bride, groom, and godparents must use the Wedding Party table");
       }
       tableId = weddingPartyTableId;
