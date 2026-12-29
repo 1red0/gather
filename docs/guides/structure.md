@@ -2,6 +2,8 @@
 
 Read this before adding, moving or splitting a file.
 
+What each folder and feature holds, and a change followed through them, is in the README's [Project structure](../../README.md#project-structure): read it first when you don't know the code. When you add, rename or remove a feature or a folder it names, correct it there in the same PR.
+
 - One folder per feature, `src/features/<name>/`: `ui` (components), `hooks`, `model` (rules and calculations, no React), `pdf`, and `server` (business rules on the server). Leave out the folders a feature doesn't need, and add no other kind.
 - Imports go one way: `src/app` (addresses only) → `src/features` → `src/shared` and, from a feature's `server` folder, `src/server`. `src/shared` runs in the browser and knows no feature. `model` and `pdf` know no screens. A feature may use another's `model`, `ui` or `server`, never in a circle. Import files of the same feature by relative path, the rest through `@/`. ESLint checks all of it (`eslint.config.mjs`).
 - `src/app/api/v1/**/route.ts` are thin: parse params/body, call a service, wrap with `respond()` from `src/server/http.ts`. Keep URL paths stable; they are the public API contract (shared with the old FastAPI version).

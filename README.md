@@ -774,27 +774,168 @@ otherwise. Errors look like
 | `POST /api/auth/google/confirm` | For an account without a password: answers with the `url` where they confirm it's them, before choosing one. |
 | `DELETE /api/auth/google/link` | Unlinks it; 409 for an account without a password. |
 
-## Project layout
+## Project structure
 
-```text
-src/app/(planner)/…      pages: dashboard, expenses, one per resource
-src/app/api/v1/…         route handlers (thin: parse input, call a service)
-src/features/<name>/     one folder per feature (guests, seating, expenses, rsvp, …):
-  ui/                    its React components
-  hooks/                 what its components share
-  model/                 its rules and calculations, without React
-  pdf/                   its PDF
-  server/                its business rules on the server
-src/shared/              what several features use; it knows none of them:
-                         ui, hooks, client (API client, formats), domain (enums and zod schemas),
-                         appearance (looks, colours, plants), i18n, pdf, monitoring
-src/server/              what every request needs: HTTP answers, change history, files, monitoring,
-  auth/                  password hashing, users, sessions
-  db/                    Kysely setup, SQLite/Postgres selection, migrations, table types,
-                         keeping each wedding's data apart (event-scope.ts)
-  openapi/               the API's OpenAPI definition: its operations and answers
-src/proxy.ts             sends signed-out visitors to /login
-scripts/                 migrate, backup/restore and user-management CLIs
-tests/                   API tests (Vitest)
-e2e/                     end-to-end browser tests (Playwright) and their mock data
+What each folder holds and what happens in it, for people and for coding agents. The rules for adding, moving or
+splitting a file are in [docs/guides/structure.md](docs/guides/structure.md); this is the map they refer to.
+
+### The idea
+
+The code is split **by feature, then by kind**. Everything about seating is in `src/features/seating/`, and inside it
+the screen, the rules, the PDF and the server's part each have a folder. What several features need is outside them:
+in `src/shared/` when it can run in the browser, in `src/server/` when only the server may run it.
+
+```mermaid
+flowchart TD
+  app["src/app<br>addresses: pages and API routes"] --> features["src/features<br>what the app does"]
+  app --> server
+  app --> shared
+  features --> shared["src/shared<br>what several features use, browser-safe"]
+  features -- "only from a feature's server folder" --> server["src/server<br>database, sign-in, history"]
+  server --> shared
 ```
+
+An arrow means "may import". Nothing goes the other way, and ESLint fails when it does (`eslint.config.mjs`): only
+types may be borrowed against the arrows. The browser never runs the server's code; it asks the API.
+
+### The top folders
+
+| Folder | What is in it |
+| --- | --- |
+| `src/` | The app itself, explained below |
+| `tests/` | Vitest tests of rules, calculations and the API, in folders named like the features. `tests/support/` has what they share: signing in, calling a route, making a database |
+| `e2e/` | Playwright tests that click through the app in a real browser, and their made-up wedding |
+| `scripts/` | The commands behind `pnpm db:…`, `pnpm user:…`, `pnpm quality` and `pnpm home:pictures`. `scripts/ci/` has the logic of the GitHub workflows, `scripts/legacy/` the import of an older database |
+| `docs/` | `guides/` (how to work on the code, one guide for each kind of work), `design-system/` (how the app looks) and `openapi.json` (the API, written by `pnpm api:definition`) |
+| `public/` | Files served as they are: the installed app's icons, the PDFs' fonts, the home page's pictures, link previews |
+| `.github/` | The workflows (checks, releases, security scans) and what they use |
+| `data/`, `backups/` | Made on your computer and never committed: the local SQLite database, receipts and backups |
+
+The files beside them set up one tool each, and are named after it (`next.config.ts`, `vitest.config.mts`,
+`playwright.config.ts`, `eslint.config.mjs`). `quality.config.mjs` holds the size limits of files and functions.
+`AGENTS.md` and `CLAUDE.md` are the instructions for coding agents.
+
+### `src/app`: the addresses
+
+Next.js turns each folder here into an address: `src/app/login/page.tsx` is `/login`. A folder in round brackets isn't
+part of the address, and one in square brackets stands for a value, such as the token of an RSVP link. These files hold
+no logic: a page shows a feature's screen, and a route reads the request and calls a feature's service.
+
+| Folder | What is in it |
+| --- | --- |
+| `(planner)/` | The pages behind sign-in. They share a frame (`layout.tsx`) with the menu |
+| `demo/` | Most of the same pages over an invented wedding, for visitors without an account |
+| `page.tsx`, `en/` | The public home page, in Romanian and in English |
+| `login/`, `sign-up/`, `new-password/` | Getting into the app |
+| `rsvp/[token]/`, `invite/[token]/` | What a guest's RSVP link opens, and a link that invites someone to help plan |
+| `privacy/` | The privacy notice |
+| `api/v1/` | The API of the planner, one folder for each address |
+| `api/auth/` | Signing in and out, Google, and one's own account |
+| `api/rsvp/`, `api/invite/` | What the two kinds of links ask for. They open signed out; joining a wedding needs an account |
+| `api/health/`, `api/monitoring/` | Whether the app and its database work, and the reports that browsers send |
+| `globals.css` | The list of every style sheet, in order |
+
+`src/proxy.ts` runs before all of them: it sends whoever has no session to `/login`. It is only a quick first check.
+The API routes that need an account check the session for real.
+
+### `src/features`: what the app does
+
+A feature has only the folders it needs, out of these five:
+
+| Folder | What goes in it | Example |
+| --- | --- | --- |
+| `ui/` | React components and their styles: what people see | `seating/ui/Seating.tsx` |
+| `hooks/` | What a screen remembers, loads and saves | `seating/hooks/useSeating.ts` |
+| `model/` | Rules and calculations without React, easy to test | `expenses/model/venue-choice.ts` |
+| `pdf/` | How its PDF is drawn (in the browser) | `guests/pdf/guest-list-pdf.ts` |
+| `server/` | What only the server does: checks, queries, saving | `guests/server/create-guest.ts` |
+
+The features:
+
+| Feature | What it does |
+| --- | --- |
+| `records` | **The lists**: Guests, Venues, Attire, Decor, Entertainment, Photo + video, Other expenses and To-do are all one screen, `ResourcePage`. Each list is described by a file in `model/resources/` (its columns, fields and filters). It also has the form that edits a record, the server's create, read, update and delete for the lists without rules of their own, the CSV files, and the overview that loads all lists at once |
+| `guests` | What is special about guests: couples and plus-ones, children, who comes to which ceremony, the guest list and children PDFs. The server's side of RSVP links is here too, in `server/rsvp/` |
+| `rsvp` | What a guest sees on their link: the animated invitation (`ui/invitation/`, drawn with `ui/art/`) and the form (`ui/form/`) |
+| `seating` | Tables, who sits where, the plan of the room (`model/room/`, `ui/room/`) and the seating PDF |
+| `event` | The event page: date, times, places and who is invited to the ceremonies. Its server part also keeps the wedding's settings: colours, look, invitation and total budget |
+| `expenses` | The budget: what everything costs, which venue counts, payments, the BNR exchange rate, the budget PDF |
+| `attachments` | Receipts and photos of expenses: uploading, who may see them, storage limits |
+| `calendar` | The month with to-dos, payments and the wedding's own dates |
+| `dashboard` | The summary people land on |
+| `history` | The list of changes, in words. Recording and undoing them is in `src/server/audit/` |
+| `weddings` | Several weddings for each account, their members and roles, invite links |
+| `accounts` | The sign-in and sign-up screens, the master account's list of accounts, deleting one's own |
+| `settings` | The Settings page: password, username, email, Google, colours and look |
+| `planner` | The frame around every page: menu, phone bars, the installed app |
+| `home` | The public home page |
+| `demo` | Stands in for the server at `/demo`: answers the same requests from an invented wedding in the page's memory |
+| `privacy` | The privacy notice and the contact address in it |
+| `insights` | Page addresses without private links, for Vercel's analytics and for the monitoring |
+
+A feature may use another one, but never in a circle, and nothing that runs in the browser may use a `server` folder.
+
+### `src/shared`: what several features use
+
+It runs in the browser (much of it on the server too) and knows no feature.
+
+| Folder | What is in it |
+| --- | --- |
+| `domain/` | The words and rules that the browser and the server must agree on: fixed lists (`enums.ts`), what a request may contain (`schemas/`, with zod), the shape of the records, and every reason the app refuses something (`refusals.ts`) |
+| `client/` | The browser's tools: calling the API (`api.ts`), formats, currency, sorting, copying, undo |
+| `hooks/` | The one way to load (`useLoaded`), to run an action (`useAction`), to offer Undo (`useUndo`) |
+| `ui/` | Common components: panels, dialogs, messages, icons, and who is signed in (`PlannerContext.tsx`) |
+| `styles/` | Common style sheets. Colours and sizes are in `tokens.css` |
+| `appearance/` | Themes, palettes, looks and the plants drawn around the pages |
+| `i18n/` | The languages. The code is written in English, and `ro/` has the Romanian for each text |
+| `pdf/` | What every PDF is built from: pages, blocks, columns, decorations |
+| `monitoring/` | What is sent to Grafana, and removing private data from it first |
+| `errors.ts`, `site.ts`, `item-at.ts`, `nothing.ts` | Refusing something (`refuse()`), the app's address and link previews, and two tiny helpers |
+
+### `src/server`: what every request needs
+
+| Folder or file | What is in it |
+| --- | --- |
+| `http.ts` | `respond()`, which wraps every API route: checks the session, runs the work, turns errors into answers |
+| `actor.ts` | Who the request is for, and in which wedding |
+| `auth/` | Passwords, sessions, Google, roles, and slowing down whoever guesses |
+| `db/` | The connection (SQLite or PostgreSQL), the tables' types (`tables/`), each change of the schema (`migrations/`), and two guards on every query: `event-scope.ts` keeps each wedding's data apart, `read-only.ts` refuses changes from a view-only account |
+| `audit/` | The history: the rows before and after each change, and undoing it |
+| `openapi/` | The API's answers and parameters, for `docs/openapi.json` |
+| `file-store.ts` | Where receipts are kept: Vercel Blob, or a local folder |
+| `monitoring.ts` | Errors and timings, sent to Grafana |
+| `app-settings.ts` | What the master account chose for the whole app |
+| `refused-fields.ts`, `backup-files.ts`, `process-wide.ts`, `plain-http.ts` | Small helpers: which fields a request got wrong, the receipts in a backup, keeping one of something for the whole server, and running without HTTPS in the browser tests |
+
+### Following one change through the folders
+
+What happens when someone adds a guest:
+
+1. `src/app/(planner)/guests/page.tsx` shows `ResourcePage` from `src/features/records/ui/`, set up by
+   `src/features/records/model/resources/guests.ts`.
+2. The form's **Save** calls `saveRecord()` (`src/features/records/hooks/save-record.ts`), which sends the guest through
+   `api()` (`src/shared/client/api.ts`) to `POST /api/v1/guests`.
+3. `src/proxy.ts` lets the request through, and `src/app/api/v1/guests/route.ts` answers it. `respond()` checks the
+   session and `readJson()` checks the fields against `src/shared/domain/schemas/guests.ts`.
+4. `createGuest()` (`src/features/guests/server/create-guest.ts`) applies the rules, such as adding the bride and groom
+   together, and saves in one transaction. The database adds the open wedding to each query by itself.
+5. In the same transaction, `src/server/audit/` records the change for the History page.
+6. The list loads again. If the server refused, its answer has a code, and `errorText()`
+   (`src/shared/client/error-text.ts`) says it in the reader's language.
+
+In the demo, step 2 ends in `src/features/demo/model/`, and nothing reaches the server.
+
+### Where to look
+
+| To change… | Start in |
+| --- | --- |
+| a column, field or filter of a list | `src/features/records/model/resources/` |
+| a rule about guests, pairs or RSVP answers | `src/features/guests/server/` |
+| how a cost is worked out | `src/features/expenses/model/` |
+| the RSVP page or the invitation | `src/features/rsvp/ui/` |
+| the menu | `src/features/planner/model/navigation.ts` |
+| a Romanian text | `src/shared/i18n/ro/` |
+| a colour or a size | `src/shared/styles/tokens.css` and the palettes beside it |
+| what a request may contain | `src/shared/domain/schemas/` |
+| the database's tables | `src/server/db/migrations/` and `src/server/db/tables/` |
+| who may do what | `src/server/auth/` and `src/features/weddings/server/members.ts` |
