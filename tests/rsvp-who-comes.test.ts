@@ -368,7 +368,7 @@ describe("guests who answered apart from their pair", () => {
   });
 
   it("count as having an RSVP link in the guest list filter", async () => {
-    const { rsvpLinkState } = await import("@/features/records/model/filters");
+    const { rsvpLinkState } = await import("@/features/guests/model/rsvp-link-state");
     const separated = aGuest({ id: 2, rsvp_group_id: 1 });
     const theirPlusOne = aGuest({ id: 3 });
     const records = [{ ...separated, partner_id: 3 }, theirPlusOne];

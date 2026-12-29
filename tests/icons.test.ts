@@ -11,7 +11,7 @@ import {
   OTHER_EXPENSE_ICON,
   SERVICE_ICON,
 } from "@/shared/ui/Icons";
-import { enumChoices } from "@/features/records/model/resources";
+import { enumChoices } from "@/features/records/model/choices";
 
 const SRC = path.join(__dirname, "../src");
 const drawn = new Set(

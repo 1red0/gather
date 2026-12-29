@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 
 import { api } from "@/shared/client/api";
 import { matchesSearch } from "@/features/guests/model/guest-search";
-import { choiceLabel, findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/features/records/model/resources";
+import { choiceLabel } from "@/features/records/model/choices";
+import { findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/features/guests/model/pairs";
 import { countPeople, describePeople } from "@/features/seating/model/seating";
 import { t, tn } from "@/shared/i18n";
 

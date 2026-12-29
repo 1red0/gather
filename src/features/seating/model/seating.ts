@@ -1,5 +1,5 @@
 import type { Guest, SeatingTable, ShownGuest } from "@/shared/domain/records";
-import { isSpecialGuest } from "@/features/records/model/resources";
+import { isSpecialGuest } from "@/features/guests/model/pairs";
 import { t, tn } from "@/shared/i18n";
 
 /** Children coming with a guest: not on the list, but each takes a seat. */

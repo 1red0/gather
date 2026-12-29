@@ -1,0 +1,175 @@
+import type { ReactNode } from "react";
+
+import { FilesBadge } from "@/features/attachments/ui/FilesBadge";
+import { VenueCell } from "@/features/expenses/ui/VenueCell";
+import type { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
+import { isSpecialGuest } from "@/features/guests/model/pairs";
+import { GuestName, RsvpSelector } from "@/features/guests/ui/GuestCells";
+import { RsvpLinkButton } from "@/features/guests/ui/RsvpLinkButton";
+import type { ApiRecord } from "@/shared/client/api";
+import { plainText } from "@/shared/client/format";
+import type { Guest, ShownGuest, Task, VenueChoice } from "@/shared/domain/records";
+import { t } from "@/shared/i18n";
+import { NavIcon } from "@/shared/ui/Icons";
+import { usePlanner } from "@/shared/ui/PlannerContext";
+
+import type { ResourceList } from "../../hooks/useResourceList";
+import type { RowActions } from "../../hooks/useRowActions";
+import { isEmpty } from "../../model/record-text";
+import type { ResourceConfig } from "../../model/resource-config";
+import { Cell, NoteLine, PaymentCell, WebLink } from "../ListCells";
+
+/** What every row of a list needs to know and do. */
+export interface RowsProps {
+  config: ResourceConfig;
+  list: ResourceList;
+  actions: RowActions;
+  links: ReturnType<typeof useRsvpLinks>;
+  onOpen: (record: ApiRecord) => void;
+  onDelete: (record: ApiRecord) => void;
+}
+type RowProps = RowsProps & { record: ApiRecord };
+
+/** Columns that render something meaningful even without a value. */
+const ALWAYS_SHOWN = ["payment_status", "due_date", "done", "rsvp_status", "ceremonies", "team_menus"];
+
+function TaskCheck({ task, saving, onToggle }: { task: Task; saving: boolean; onToggle: () => void }) {
+  const { canEdit } = usePlanner();
+  const { title, done } = task;
+  return (
+    <label className="task-check">
+      <input type="checkbox" checked={done} disabled={!canEdit || saving} onChange={onToggle} />
+      <span className="visually-hidden">
+        {done ? t('Mark "{title}" as not done', { title }) : t('Mark "{title}" as done', { title })}
+      </span>
+    </label>
+  );
+}
+
+function RsvpCell({ record, actions }: RowProps) {
+  const { canEdit } = usePlanner();
+  return (
+    <RsvpSelector
+      guest={record as Guest}
+      disabled={actions.savingId === record.id}
+      readOnly={!canEdit}
+      onChange={(status) => actions.updateRsvp(record as Guest, status)}
+    />
+  );
+}
+
+const Files = ({ record, list: { files, table } }: RowProps) =>
+  table && <FilesBadge files={files} table={table} id={record.id} />;
+
+/** The columns with something to press, or that need more than the record itself. */
+const OWN_CELLS: Partial<Record<string, (props: RowProps) => ReactNode>> = {
+  done: ({ record, actions }) => (
+    <TaskCheck
+      task={record as Task}
+      saving={actions.savingId === record.id}
+      onToggle={() => void actions.toggleTask(record as Task)}
+    />
+  ),
+  rsvp_status: RsvpCell,
+  payment_status: ({ record, list }) => (
+    <PaymentCell line={list.payments?.get(record.id)} option={list.venueOptions?.get(record.id)} />
+  ),
+};
+
+function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFirst: boolean }) {
+  const { config, record, list } = row;
+  const Own = OWN_CELLS[field];
+  if (Own) return <Own {...row} />;
+  if (config.key === "guests" && field === "name") return <GuestName guest={record as ShownGuest} />;
+  if (config.key !== "venues") return <Cell record={record} field={field} />;
+  return (
+    <VenueCell
+      venue={record as VenueChoice}
+      field={field}
+      confirmedGuests={list.confirmedGuests}
+      badge={isFirst && <Files {...row} />}
+    />
+  );
+}
+
+/** Under the first column: the record's files, link and notes. */
+const RowExtras = (row: RowProps) => (
+  <>
+    {/* A venue's are on its name. */}
+    {row.config.key !== "venues" && <Files {...row} />}
+    <WebLink className="record-link" url={row.record.link}>
+      {t("Open link")}
+    </WebLink>
+    {row.config.key !== "tasks" && <NoteLine notes={row.record.notes} />}
+  </>
+);
+
+const IconAction = ({
+  icon,
+  text,
+  className = "",
+  onClick,
+}: {
+  icon: "edit" | "eye" | "trash";
+  text: string;
+  className?: string;
+  onClick: () => void;
+}) => (
+  <button
+    className={`action-button icon-action${className}`}
+    type="button"
+    title={text}
+    aria-label={text}
+    onClick={onClick}
+  >
+    <NavIcon name={icon} />
+    <span className="action-text">{text}</span>
+  </button>
+);
+
+function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps) {
+  const { canEdit } = usePlanner();
+  if (!canEdit)
+    return (
+      <div className="row-actions">
+        <IconAction icon="eye" text={t("Details")} onClick={() => onOpen(record)} />
+      </div>
+    );
+  return (
+    <div className="row-actions">
+      {/* The couple and godparents always attend: no RSVP link for them. */}
+      {config.key === "guests" && !isSpecialGuest(record.guest_type) && (
+        <RsvpLinkButton
+          guest={record as Guest}
+          guests={list.records as Guest[]}
+          busy={links.copying === record.id}
+          onCopy={() => void links.copy(record as Guest)}
+        />
+      )}
+      <IconAction icon="edit" text={t("Edit")} onClick={() => onOpen(record)} />
+      <IconAction icon="trash" text={t("Delete")} className=" delete" onClick={() => onDelete(record)} />
+    </div>
+  );
+}
+
+function cellClass({ config, record }: RowProps, field: string): string {
+  if (config.key === "venues") return `cell-${field} venue-cell`;
+  return `cell-${field}${isEmpty(record[field]) && !ALWAYS_SHOWN.includes(field) ? " is-empty" : ""}`;
+}
+
+/** One record of a list, a column each. */
+export function RecordRow(row: RowProps) {
+  return (
+    <tr className={plainText(row.record.done) === "true" ? "is-done" : undefined}>
+      {row.config.columns.map(([field, label], column) => (
+        <td key={field} data-label={label} className={cellClass(row, field)}>
+          <FieldCell {...row} field={field} isFirst={column === 0} />
+          {column === 0 && <RowExtras {...row} />}
+        </td>
+      ))}
+      <td className="cell-actions">
+        <ActionsCell {...row} />
+      </td>
+    </tr>
+  );
+}

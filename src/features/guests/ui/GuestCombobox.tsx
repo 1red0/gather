@@ -4,7 +4,7 @@ import type { Guest } from "@/shared/domain/records";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
 import { searchGuests } from "../model/guest-search";
-import { choiceLabel } from "@/features/records/model/resources";
+import { choiceLabel } from "@/features/records/model/choices";
 import { t } from "@/shared/i18n";
 
 interface GuestComboboxProps {

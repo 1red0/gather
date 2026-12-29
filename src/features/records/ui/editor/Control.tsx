@@ -1,0 +1,148 @@
+import type { ReactNode } from "react";
+
+import { t } from "@/shared/i18n";
+import { MenuChoice, MenuIcon } from "@/shared/ui/MenuIcon";
+import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
+
+import type { Choice, FieldConfig } from "../../model/resource-config";
+
+export interface ControlProps {
+  field: FieldConfig;
+  value: string | boolean;
+  onChange: (value: string | boolean) => void;
+  choices?: readonly Choice[];
+  disabled?: boolean;
+  /** The empty option, when it can be picked (e.g. "No table assigned"). */
+  emptyLabel?: string;
+}
+
+const className = (field: FieldConfig, more = "") => `form-field${more}${field.wide ? " is-wide" : ""}`;
+
+/** The label above, the hint under; the field itself in between. */
+function FormField({ field, children }: { field: FieldConfig; children: ReactNode }) {
+  return (
+    <label className={className(field)}>
+      <span className={field.menuIcon ? "menu-with-icon" : undefined}>
+        {field.menuIcon && <MenuIcon kind={field.menuIcon} />}
+        {field.label}
+        {field.required ? " *" : ""}
+      </span>
+      {children}
+      {field.hint && <small className="field-hint">{field.hint}</small>}
+    </label>
+  );
+}
+
+/** Choices can't be read-only, so they are disabled for view-only accounts. */
+const useLocked = (disabled = false) => useViewOnly() || disabled;
+
+function Checkbox({ field, value, onChange, disabled }: ControlProps) {
+  return (
+    <label className={className(field, " checkbox-field")}>
+      <input
+        type="checkbox"
+        name={field.name}
+        checked={Boolean(value)}
+        disabled={useLocked(disabled)}
+        onChange={(event) => onChange(event.target.checked)}
+      />
+      <span>{field.label}</span>
+    </label>
+  );
+}
+
+const isGuestMenu = (value: unknown): value is "standard" | "vegetarian" =>
+  value === "standard" || value === "vegetarian";
+
+/** Menus: a button per menu with its icon, like on the RSVP link. */
+function MenuField({ field, value, onChange, choices = field.choices, disabled }: ControlProps) {
+  return (
+    <div className={className(field)}>
+      <span>
+        {field.label}
+        {field.required ? " *" : ""}
+      </span>
+      <MenuChoice
+        name={field.name}
+        label={field.label}
+        value={isGuestMenu(value) ? value : ""}
+        options={(choices ?? []).flatMap(([menu, label]) => (isGuestMenu(menu) ? [[menu, label] as const] : []))}
+        onChange={onChange}
+        required={field.required}
+        disabled={useLocked(disabled)}
+      />
+      {field.hint && <small className="field-hint">{field.hint}</small>}
+    </div>
+  );
+}
+
+function Select({ field, value, onChange, choices = field.choices, disabled, emptyLabel }: ControlProps) {
+  return (
+    <FormField field={field}>
+      <select
+        name={field.name}
+        required={field.required}
+        disabled={useLocked(disabled)}
+        value={String(value)}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <option value="" disabled={field.required && !emptyLabel}>
+          {emptyLabel ?? t("Choose {label}", { label: field.label.toLowerCase() })}
+        </option>
+        {choices?.map(([option, label]) => (
+          <option key={option} value={option}>
+            {label}
+          </option>
+        ))}
+      </select>
+    </FormField>
+  );
+}
+
+function TextArea({ field, value, onChange, disabled }: ControlProps) {
+  return (
+    <FormField field={field}>
+      <textarea
+        name={field.name}
+        rows={3}
+        required={field.required}
+        {...lockProps(useViewOnly(), disabled)}
+        value={String(value)}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </FormField>
+  );
+}
+
+const numberProps = ({ integer, step, min, max }: FieldConfig) => ({
+  step: integer ? "1" : step,
+  min: min ?? 0,
+  max,
+  inputMode: integer ? ("numeric" as const) : ("decimal" as const),
+});
+
+function TextInput({ field, value, onChange, disabled }: ControlProps) {
+  const viewOnly = useViewOnly();
+  return (
+    <FormField field={field}>
+      <input
+        type={field.kind ?? "text"}
+        name={field.name}
+        required={field.required}
+        // Date pickers can still open on a read-only field (iOS), so lock them fully.
+        {...lockProps(viewOnly, disabled === true || (viewOnly && field.kind === "date"))}
+        {...(field.kind === "number" && numberProps(field))}
+        value={String(value)}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </FormField>
+  );
+}
+
+/** A field of a form, drawn by its kind. */
+export function Control(props: ControlProps) {
+  const { kind, name } = props.field;
+  if (kind === "checkbox") return <Checkbox {...props} />;
+  if (kind === "select") return name.endsWith("menu_type") ? <MenuField {...props} /> : <Select {...props} />;
+  return kind === "textarea" ? <TextArea {...props} /> : <TextInput {...props} />;
+}

@@ -5,29 +5,12 @@ import { useCallback } from "react";
 import { api } from "@/shared/client/api";
 import { todayIso } from "@/shared/client/format";
 import type { ExchangeRate } from "@/shared/domain/currency";
+import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
-
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
-import { useLoaded } from "@/shared/hooks/useLoaded";
 
-/** The rate something is converted at, as edited: today's, a chosen day's or, for what is left to pay, the item's own. */
-export interface RateDraft {
-  mode: "same" | "today" | "day";
-  /** YYYY-MM-DD; only counts for a chosen day. */
-  day: string;
-}
-
-/** `unset` is what no stored day means: today's rate for an item, the item's own for what is left to pay. */
-export const rateDraft = (stored: unknown, unset: "same" | "today"): RateDraft =>
-  typeof stored !== "string" || !stored
-    ? { mode: unset, day: "" }
-    : stored === "today"
-      ? { mode: "today", day: "" }
-      : { mode: "day", day: stored };
-
-export const ratePayload = ({ mode, day }: RateDraft, unset: "same" | "today") =>
-  mode === unset ? null : mode === "day" ? day : mode;
+import type { RateDraft } from "../model/rate-drafts";
 
 /** The BNR rate of a day: undefined while it is looked up, null when it can't be had. */
 function useRateOf(day: string | null): ExchangeRate | null | undefined {

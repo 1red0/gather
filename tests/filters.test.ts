@@ -10,9 +10,9 @@ import {
   applyFilters,
   guestFilters,
   LIST_FILTERS,
-  rsvpLinkState,
   type FilterState,
 } from "@/features/records/model/filters";
+import { rsvpLinkState } from "@/features/guests/model/rsvp-link-state";
 import { setCurrentLang } from "@/shared/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";

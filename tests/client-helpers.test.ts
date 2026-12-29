@@ -18,17 +18,9 @@ import {
 import { translateSummary } from "@/features/history/model/history-text";
 import { pageNumbers, pageOf } from "@/shared/client/pages";
 import { findChangeEntry, findDeleteEntry, undoChange } from "@/shared/client/undo";
-import {
-  choiceLabel,
-  choices,
-  findPartner,
-  isCouple,
-  isSpecialGuest,
-  partnerLabel,
-  resource,
-  resourceKeys,
-  weddingPartyFirst,
-} from "@/features/records/model/resources";
+import { choiceLabel, choices } from "@/features/records/model/choices";
+import { findPartner, isCouple, isSpecialGuest, partnerLabel, weddingPartyFirst } from "@/features/guests/model/pairs";
+import { resource, resourceKeys } from "@/features/records/model/resources";
 import { setCurrentLang } from "@/shared/i18n";
 
 import { aGuest } from "./records";
@@ -261,7 +253,6 @@ describe("resource screens", () => {
       }
     }
     setCurrentLang("en");
-    expect(resource("guests").partnerFields?.length).toBeGreaterThan(0);
   });
 
   it("label fixed lists", () => {

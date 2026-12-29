@@ -1,6 +1,7 @@
 import { api, listAll, type ApiRecord } from "@/shared/client/api";
 import type { VenueParty } from "@/features/expenses/model/expenses";
-import { partnerLabel, type ResourceKey } from "./resources";
+import { partnerLabel } from "@/features/guests/model/pairs";
+import { type ResourceKey } from "./resource-config";
 import { tableNumber } from "@/features/seating/model/seating";
 import { markOptions, pickedVenues, type EventVenues } from "@/features/expenses/model/venue-choice";
 import type { SeatingTable, ShownGuest, Task } from "@/shared/domain/records";

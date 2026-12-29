@@ -4,7 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { api, showsWedding } from "@/shared/client/api";
-import { resource, type ResourceKey } from "@/features/records/model/resources";
+import { resource } from "@/features/records/model/resources";
+import { type ResourceKey } from "@/features/records/model/resource-config";
 import { loadAppearance } from "@/shared/appearance/wedding-appearance";
 import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";

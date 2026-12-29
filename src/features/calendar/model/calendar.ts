@@ -5,7 +5,7 @@ import { t } from "@/shared/i18n";
 
 import type { PaymentReport } from "@/features/expenses/model/expenses";
 import { recordInRon } from "@/features/expenses/model/item-money";
-import type { ResourceKey } from "@/features/records/model/resources";
+import type { ResourceKey } from "@/features/records/model/resource-config";
 
 /** What the calendar shows, each of which can be hidden. */
 export const CALENDAR_KINDS = ["event", "task", "due", "paid"] as const;

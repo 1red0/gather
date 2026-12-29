@@ -1,0 +1,37 @@
+import { nextSort } from "@/shared/client/sort";
+import { t } from "@/shared/i18n";
+import { SortHeader } from "@/shared/ui/Sortable";
+
+import type { ListView } from "../../hooks/useListView";
+import { RecordRow, type RowsProps } from "./RecordRow";
+
+/** The records on this page of the list; cards on a phone (globals.css). */
+export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) {
+  const { config } = rows;
+  const { sort } = view.choice;
+  return (
+    <div className="table-scroll">
+      <table className={`records-table records-${config.key}${config.key === "venues" ? " venue-table" : ""}`}>
+        <thead>
+          <tr>
+            {config.columns.map(([field, label]) => (
+              <SortHeader
+                key={field}
+                field={field}
+                label={label}
+                sort={sort}
+                onToggle={(column) => view.change({ sort: nextSort(sort, column) })}
+              />
+            ))}
+            <th scope="col">{t("Actions")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {view.page.items.map((record) => (
+            <RecordRow key={record.id} {...rows} record={record} />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -18,7 +18,8 @@ import {
 import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
 import { capitalize, formatDate, todayIso } from "@/shared/client/format";
 import { dataInRon, readyToPrice } from "@/features/expenses/model/item-money";
-import { resource, type ResourceKey } from "@/features/records/model/resources";
+import { resource } from "@/features/records/model/resources";
+import { type ResourceKey } from "@/features/records/model/resource-config";
 import { findChangeEntry } from "@/shared/client/undo";
 import { FALLBACK_RATE } from "@/shared/domain/currency";
 import { locale, t, tn } from "@/shared/i18n";
