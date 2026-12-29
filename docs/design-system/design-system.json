@@ -612,8 +612,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-29T10:54:58Z",
-  "via": "GitHub · 1red0/gather (branch feature/calendar-date-picker)",
-  "note": "The calendar has a date field that goes straight to a day"
+  "at": "2026-12-29T12:06:54Z",
+  "via": "GitHub · 1red0/gather (branch feature/sign-in-home-link)",
+  "note": "The sign-in card has a link to the home page"
  }
 }

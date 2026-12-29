@@ -38,6 +38,7 @@ export function NewPassword() {
 
   return (
     <SignInCard
+      signedIn
       eyebrow={t("ONE LAST STEP")}
       title={t("Choose your password")}
       description={t("Replace the temporary password with one only you know.")}

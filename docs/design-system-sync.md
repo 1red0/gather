@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798541702-0dfd` |
+| Artifact version | `1798546020-db24` |
 | Synced on | 2026-12-29 |
-| Direction | repo → artifact (the calendar has a date field that goes straight to a day) |
-| App code it describes | branch `feature/calendar-date-picker`, from `main@12f0dfc` |
+| Direction | repo → artifact (the sign-in card has a link to the home page) |
+| App code it describes | branch `feature/sign-in-home-link`, from `main@c048cb9` |
 
 Update this table every time you sync, in either direction.
 
