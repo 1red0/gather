@@ -244,9 +244,10 @@ deadlines; the dashboard shows what is overdue or coming up.
 
 Every date of the wedding, past and coming, a month at a time: the ceremonies and
 the party, the last day guests can answer their RSVP link, to-dos, payments due and
-payments made. Each kind can be hidden. Picking a day lists what is on it; from
-there a to-do is ticked off or added on that day, and any item opens for changes.
-With a mouse, a to-do or a payment due is dragged to another day.
+payments made. The arrows go from month to month and a date field goes straight to
+any day. Each kind can be hidden. Picking a day lists what is on it; from there a
+to-do is ticked off or added on that day, and any item opens for changes. With a
+mouse, a to-do or a payment due is dragged to another day.
 
 ### History
 

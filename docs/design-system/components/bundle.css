@@ -488,7 +488,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .calendar-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 14px; }
 .calendar-months { display: flex; align-items: center; gap: 8px; }
 .calendar-months h2 { min-width: 9em; font-size: 24px; text-align: center; }
-.calendar-months .button { margin-left: 6px; }
+.calendar-jump { width: 150px; margin-left: 6px; }
+.calendar-jump.form-field input[type="date"] { height: 42px; min-height: 0; padding-block: 6px; }
 .calendar-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 .calendar-kinds button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 12px; border: 1px solid var(--line-dark); border-radius: 999px; color: var(--text); background: var(--surface); font-size: 13px; font-weight: 600; }
 .calendar-kinds .nav-icon { width: 16px; height: 16px; flex-basis: 16px; color: var(--item-ink); }
@@ -551,10 +552,11 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 }
 /* Phones: the month fits the screen, a dot for each item; the list under it says what they are. */
 @media (max-width: 640px) {
-  .calendar-months { width: 100%; }
-  .calendar-months h2 { flex: 1; min-width: 0; font-size: 21px; }
+  .calendar-months { width: 100%; flex-wrap: wrap; }
+  .calendar-months h2 { flex: 1 0 calc(100% - 104px); min-width: 0; font-size: 21px; }
   .calendar-months .icon-button { width: 44px; height: 44px; }
-  .calendar-months .button { min-height: 44px; margin-left: 0; }
+  .calendar-jump { flex: 1; margin-left: 0; }
+  .calendar-months .button, .calendar-jump.form-field input[type="date"] { height: 44px; }
   .calendar-kinds { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calendar-kinds button { min-height: 40px; }
   .calendar-grid td { height: 52px; }

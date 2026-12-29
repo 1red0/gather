@@ -612,8 +612,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-29T10:08:52Z",
-  "via": "GitHub · 1red0/gather (branch feature/look-logos)",
-  "note": "Each look draws the brand's mark in its own plant"
+  "at": "2026-12-29T10:54:58Z",
+  "via": "GitHub · 1red0/gather (branch feature/calendar-date-picker)",
+  "note": "The calendar has a date field that goes straight to a day"
  }
 }

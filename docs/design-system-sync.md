@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798538979-9ea6` |
+| Artifact version | `1798541702-0dfd` |
 | Synced on | 2026-12-29 |
-| Direction | repo → artifact (each look draws the brand's mark in its own plant) |
-| App code it describes | branch `feature/look-logos`, from `main@e6e5b41` |
+| Direction | repo → artifact (the calendar has a date field that goes straight to a day) |
+| App code it describes | branch `feature/calendar-date-picker`, from `main@12f0dfc` |
 
 Update this table every time you sync, in either direction.
 
