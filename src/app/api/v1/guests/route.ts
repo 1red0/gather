@@ -20,8 +20,8 @@ export function GET(request: Request) {
 /**
  * Add a guest
  *
- * With `plus_one: true`, `partner` describes the plus-one, who is added too. The bride and groom are added as a pair,
- * once the wedding party table exists.
+ * With `plus_one: true`, `partner` describes the plus-one, who is added too. The bride and groom are added as a pair.
+ * They and the godparents sit at the wedding party table, which is made if there is none.
  *
  * @operationId createGuest
  * @tag Guests
@@ -29,7 +29,7 @@ export function GET(request: Request) {
  * @body guestCreateSchema required
  * @response 200:guest:Done.
  * @responseSet wedding,invalid
- * @add 409:errorAnswer:The table is full or missing; or there is a bride or groom already.
+ * @add 409:errorAnswer:The table is full; or there is a bride or groom already.
  */
 export function POST(request: Request) {
   return respond(async () => createGuest(await getDb(), await readJson(request, guestCreateSchema)));

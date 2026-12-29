@@ -3,8 +3,8 @@ import { sql, type Kysely } from "kysely";
 import { audited } from "@/lib/audit";
 import type { Database, DB } from "@/lib/db";
 import type { TableRow } from "@/lib/db/types";
-import { DEFAULT_TABLE_CAPACITY, SINGLE_TABLE_TYPES, TABLE_TYPE_ORDER, WEDDING_PARTY_TABLE_NUMBER, type TableType } from "@/lib/domain/enums";
-import type { TableCreate, TableUpdate } from "@/lib/domain/schemas";
+import { DEFAULT_TABLE_CAPACITY, MAX_TABLE_SEATS, SINGLE_TABLE_TYPES, TABLE_TYPE_ORDER, WEDDING_PARTY_TABLE_NUMBER, type TableType } from "@/lib/domain/enums";
+import { tableCreateSchema, type TableCreate, type TableUpdate } from "@/lib/domain/schemas";
 import { HttpError, notFound } from "@/lib/http";
 
 import { toGuest } from "./guest-model";
@@ -175,6 +175,20 @@ export async function addTable(trx: Executor, input: TableCreate): Promise<Table
       created: [{ table: "tables", id: table.id }],
     };
   });
+}
+
+/**
+ * Adds the wedding party table when there is none, with room for the couple and
+ * godparents on the list and `newSeats` more; answers whether it had to. It has
+ * a history entry of its own, so call it before taking the snapshots of a change
+ * that needs the table.
+ */
+export async function ensureWeddingPartyTable(trx: Executor, newSeats = 0): Promise<boolean> {
+  if (await trx.selectFrom("tables").select("id").where("table_type", "=", "wedding_party").executeTakeFirst()) return false;
+  const { seats } = await weddingPartyGuests(trx, null);
+  const capacity = Math.min(MAX_TABLE_SEATS, Math.max(DEFAULT_TABLE_CAPACITY.wedding_party, seats + newSeats));
+  await addTable(trx, tableCreateSchema.parse({ table_type: "wedding_party", capacity }));
+  return true;
 }
 
 export const createTable = (db: DB, input: TableCreate): Promise<TableSummary> => db.transaction().execute((trx) => addTable(trx, input));

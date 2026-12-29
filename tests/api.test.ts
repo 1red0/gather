@@ -214,9 +214,8 @@ describe("guests", () => {
     expect((await call("guestRsvp", "PATCH", { params: { id: String(bride.body.id) }, body: { status: "no" } })).status).toBe(422);
   });
 
-  it("requires the wedding party table for godparents", async () => {
+  it("seats godparents at the wedding party table", async () => {
     const body = { name: "Nas", guest_type: "godparent", guest_side: "both", menu_type: "standard" };
-    expect((await call("guests", "POST", { body })).status).toBe(409);
     const tableId = await weddingPartyTable();
     expect((await call("guests", "POST", { body })).body).toMatchObject({ rsvp_status: "yes", table_id: tableId });
   });

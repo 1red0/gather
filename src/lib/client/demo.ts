@@ -5,7 +5,7 @@
  * page starts over. Whatever isn't here says that it needs a wedding of one's own.
  */
 import type { ExchangeRate } from "@/lib/domain/currency";
-import { childMenusFor, compareTables, DEFAULT_TABLE_CAPACITY, isCoupleType, MAX_CHILDREN, requiresConfirmedRsvp, SINGLE_TABLE_TYPES, tooManyChildren, WEDDING_PARTY_TABLE_NUMBER, type PaidTable, type TableType } from "@/lib/domain/enums";
+import { childMenusFor, compareTables, DEFAULT_TABLE_CAPACITY, isCoupleType, MAX_TABLE_SEATS, MAX_CHILDREN, requiresConfirmedRsvp, SINGLE_TABLE_TYPES, tooManyChildren, WEDDING_PARTY_TABLE_NUMBER, type PaidTable, type TableType } from "@/lib/domain/enums";
 import { addsUnpricedPayment, PRICE_NEEDED } from "@/lib/domain/price";
 import { undoSummary } from "@/lib/domain/undo-summary";
 import { currentLang, t } from "@/lib/i18n";
@@ -123,6 +123,7 @@ export function demoApi(): ApiStandIn {
   const partnerOf = (guest: ApiRecord) => rows.guests.find((other) => other.id === guest.partner_id || other.partner_id === guest.id);
   const pair = (guest: ApiRecord): Array<[DemoTable, number]> => [guest, partnerOf(guest)].filter((one) => !!one).map((one) => ["guests", one.id]);
   const partyTable = () => rows.tables.find((table) => table.table_type === "wedding_party")?.id ?? null;
+  const partyGuests = () => rows.guests.filter((guest) => requiresConfirmedRsvp(guest.guest_type));
   const taken = (tableId: number) => rows.guests.filter((guest) => guest.table_id === tableId).reduce((sum, guest) => sum + 1 + guest.children_count, 0);
   const summarize = (table: ApiRecord) => ({ ...table, occupied: taken(table.id), available_seats: Math.max(0, table.capacity - taken(table.id)) });
 
@@ -160,6 +161,10 @@ export function demoApi(): ApiStandIn {
     const partner = plusOne ? newRow("guests", plusOne as Values) : null;
     const children = (menus as unknown[] | undefined)?.length ?? 0;
     if (children > guest.children_count) ensureChildrenFit(children + (id === null ? 0 : (partnerOf(guest)?.children_count ?? 0)));
+    if (requiresConfirmedRsvp((values.guest_type ?? guest.guest_type) as "bride") && partyTable() === null) {
+      const seats = partyGuests().reduce((sum, one) => sum + 1 + one.children_count, id === null ? 1 + children + (partner ? 1 : 0) : 0);
+      saveTable(null, { table_type: "wedding_party", capacity: Math.min(MAX_TABLE_SEATS, Math.max(DEFAULT_TABLE_CAPACITY.wedding_party, seats)) });
+    }
     const seated = Object.keys(body).every((field) => field === "table_id");
     const summary = () => {
       if (id === null) return partner ? `Added guest ${guest.name} with plus-one ${partner.name}` : `Added guest ${guest.name}`;
@@ -199,7 +204,12 @@ export function demoApi(): ApiStandIn {
     else if (!number) for (number = 2; others.some((other) => other.table_number === number); ) number++;
     if (type !== "wedding_party" && number === WEDDING_PARTY_TABLE_NUMBER) throw new Error(`Table ${number} is kept for the wedding party table`);
     if (others.some((other) => other.table_number === number)) throw new Error(`Table ${number} already exists`);
-    change(id === null ? "create" : "update", () => `${id === null ? "Added" : "Edited"} ${LISTS.tables.describe(table)}`, [["tables", table.id]], () => {
+    // The couple and godparents always sit at the wedding party table.
+    const party = type === "wedding_party" ? partyGuests() : [];
+    const needed = party.reduce((sum, guest) => sum + 1 + guest.children_count, 0);
+    if (needed > capacity) throw new Error(`The wedding party table needs at least ${needed} seats for the couple and godparents`);
+    change(id === null ? "create" : "update", () => `${id === null ? "Added" : "Edited"} ${LISTS.tables.describe(table)}`, [["tables", table.id], ...party.map((guest): [DemoTable, number] => ["guests", guest.id])], () => {
+      for (const guest of party) guest.table_id = table.id;
       Object.assign(table, body, { table_type: type, capacity, table_number: number });
       if (id === null) put("tables", table.id, table);
     });

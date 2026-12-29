@@ -193,6 +193,17 @@ describe("changes in the demo", () => {
     expect(new Set(invited.map(({ guest_type }) => guest_type))).toEqual(new Set(["bride", "groom", "godparent"]));
   });
 
+  it("make the wedding party table again when godparents are added without one", async () => {
+    const party = (await get("tables")).find(({ table_type }) => table_type === "wedding_party")!;
+    await send("DELETE", `tables/${party.id}`);
+    const godparent = await send("POST", "guests", { name: "Nașa Nouă", guest_type: "godparent", guest_side: "bride", menu_type: "standard", table_id: null, children_menus: [] });
+    const made = (await get("tables")).find(({ table_type }) => table_type === "wedding_party")!;
+    expect(made).toMatchObject({ table_number: 1 });
+    expect(godparent).toMatchObject({ table_id: made.id });
+    // The couple and godparents who had lost their table sit there too.
+    for (const { guest_type, table_id } of await get("guests")) if (["bride", "groom", "godparent"].includes(guest_type)) expect(table_id).toBe(made.id);
+  });
+
   it("say what needs a wedding of one's own", async () => {
     const { id } = await guest("Cosmin Albu");
     await expect(send("POST", `guests/${id}/rsvp-link`)).rejects.toThrow("Demo-ul nu are linkuri");
