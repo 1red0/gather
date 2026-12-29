@@ -50,4 +50,4 @@ What pages and cards look made of, with any look and lettering. `data-material` 
 - **Text first:** the menu, the total panel, dialogs, fields, tables' heads and coloured notices stay plain. Every text keeps 4.5:1 (3:1 from 24px), measured on the darkest and lightest points under it in all four palettes, light and dark. Measure again before making the paint stronger.
 - Both pickers have the look picker's cards two in a row (`.look-picker.is-pair`): a title, a heading and a line of text in each lettering, a small card on a page in each material.
 
-Source: `src/shared/appearance/Look.tsx`, `Plants.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `StylePickers.tsx`, `plants.css`, `lettering.css`, `material-art/`, `src/shared/appearance/plant-shapes.ts`; for the PDFs `src/shared/pdf/art/`.
+Source: `src/shared/appearance/Look.tsx`, `PageVines.tsx`, `CardVines.tsx`, `GrowingNumbers.tsx`, `AnswerWreath.tsx`, `LaidFlowers.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `StylePickers.tsx`, `plants.css`, `lettering.css`, `material-art/`, `src/shared/appearance/plant-shapes.ts`; for the PDFs `src/shared/pdf/art/`.

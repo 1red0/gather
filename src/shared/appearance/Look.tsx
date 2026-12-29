@@ -7,23 +7,11 @@ import type { Look } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 
 import { CornerLeaves, EmptyLeaves, MenuLeaves, NumberLeaf, PageLeaves } from "./HeartLeaves";
-import {
-  AnswerWreath,
-  CardFlowers,
-  CardVine,
-  CornerBranch,
-  CornerFlowers,
-  CostStem,
-  EmptyFlowers,
-  EmptySprig,
-  MenuVine,
-  NumberFlower,
-  NumberSprig,
-  PageFlowers,
-  Seedling,
-  SeatLeaves,
-  SeatStem,
-} from "./Plants";
+import { AnswerWreath } from "./AnswerWreath";
+import { CardFlowers, CardVine } from "./CardVines";
+import { CornerBranch, EmptySprig, MenuVine, NumberSprig, Seedling } from "./PageVines";
+import { CornerFlowers, EmptyFlowers, NumberFlower, PageFlowers } from "./LaidFlowers";
+import { CostStem, SeatLeaves, SeatStem } from "./GrowingNumbers";
 
 /*
  * The app's decorations by the look the couple picked in Settings. Screens use

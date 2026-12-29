@@ -9,7 +9,10 @@ import { translator } from "@/shared/i18n";
 
 import { EmptyLeaves } from "./HeartLeaves";
 import { useLanguage } from "./Language";
-import { AnswerWreath, EmptyFlowers, EmptySprig, SeatStem } from "./Plants";
+import { AnswerWreath } from "./AnswerWreath";
+import { EmptyFlowers } from "./LaidFlowers";
+import { EmptySprig } from "./PageVines";
+import { SeatStem } from "./GrowingNumbers";
 
 /** A small piece of each look, drawn with its own parts. */
 const PREVIEWS: Record<Look, ReactNode> = {

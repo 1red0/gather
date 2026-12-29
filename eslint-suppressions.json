@@ -297,25 +297,6 @@
       "count": 3
     }
   },
-  "src/features/event/ui/CeremonyGuests.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/event/ui/EventSettings.tsx": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-condition": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "src/features/expenses/model/venue-choice.ts": {
     "@typescript-eslint/no-unnecessary-condition": {
       "count": 1
@@ -449,19 +430,7 @@
     }
   },
   "src/features/planner/ui/PlannerShell.tsx": {
-    "@typescript-eslint/no-empty-function": {
-      "count": 1
-    },
-    "@typescript-eslint/no-non-null-assertion": {
-      "count": 1
-    },
     "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
       "count": 1
     }
   },
@@ -688,11 +657,6 @@
       "count": 1
     }
   },
-  "src/shared/appearance/Plants.tsx": {
-    "max-lines": {
-      "count": 1
-    }
-  },
   "src/shared/appearance/vine-lines.ts": {
     "@typescript-eslint/no-misused-spread": {
       "count": 1
@@ -803,14 +767,6 @@
   },
   "src/shared/ui/EventInfo.tsx": {
     "complexity": {
-      "count": 1
-    }
-  },
-  "src/shared/ui/Icons.tsx": {
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
       "count": 1
     }
   },
