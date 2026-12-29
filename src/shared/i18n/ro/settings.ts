@@ -9,8 +9,8 @@ export const settings = {
   "Your username": "Numele tău de utilizator",
   "3-64 characters: letters, digits, dot, dash or underscore. The people in your weddings see it. If you sign in with a password, use the new one from then on.":
     "3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos. Îl văd și ceilalți din nunțile tale. Dacă te conectezi cu parolă, îl folosești pe cel nou de acum înainte.",
-  "Save username": "Salvează utilizatorul",
-  "Username saved.": "Utilizatorul a fost salvat.",
+  "Save username": "Salvează numele",
+  "Username saved.": "Numele de utilizator a fost salvat.",
   "Google confirmed it's you. You can now choose a password or delete your account.":
     "Google a confirmat că ești tu. Acum poți alege o parolă sau îți poți șterge contul.",
   "You have no password: you sign in with Google. To add one, first confirm with Google that it's you.":
@@ -39,7 +39,7 @@ export const settings = {
   "Choose a password": "Alege o parolă",
   "Password saved. Other devices were signed out.": "Parola a fost salvată. Celelalte dispozitive au fost deconectate.",
   "You can then also sign in with your username, {username}, and this password. Your other devices are signed out.":
-    "Apoi te poți conecta și cu utilizatorul tău, {username}, și această parolă. Celelalte dispozitive sunt deconectate.",
+    "Apoi te poți conecta și cu numele tău de utilizator, {username}, și această parolă. Celelalte dispozitive sunt deconectate.",
   "System follows your phone's or computer's setting. The choice is kept only on this device.":
     "Sistem urmează setarea telefonului sau a calculatorului. Alegerea se păstrează doar pe acest dispozitiv.",
   "Everyone sees them: in the app, on your guests' invitations and in the PDFs.":
@@ -47,16 +47,16 @@ export const settings = {
   "Wedding colours changed.": "Culorile nunții au fost schimbate.",
   "Everyone in this wedding sees it. Your guests' invitation has its own drawing.":
     "Îl vede toată lumea din această nuntă. Invitația pentru oaspeți are desenul ei.",
-  "The app's look was changed.": "Decorul aplicației a fost schimbat.",
+  "The app's look was changed.": "Stilul aplicației a fost schimbat.",
   "How much is in calligraphic letters, with any look. In the PDFs only the titles are. Everyone in this wedding sees it.":
-    "Cât din text e cu litere caligrafice, cu orice decor. În PDF-uri, doar titlurile. Îl vede toată lumea din această nuntă.",
+    "Cât din text e cu litere caligrafice, cu orice stil. În PDF-uri, doar titlurile. Îl vede toată lumea din această nuntă.",
   "What the pages and the cards look made of, with any look. Everyone in this wedding sees it.":
-    "Din ce par făcute paginile și cardurile, cu orice decor. Îl vede toată lumea din această nuntă.",
-  "The app's material was changed.": "Materialul aplicației a fost schimbat.",
-  "The app's lettering was changed.": "Scrisul aplicației a fost schimbat.",
+    "Din ce par făcute paginile și cardurile, cu orice stil. Îl vede toată lumea din această nuntă.",
+  "The app's material was changed.": "Textura aplicației a fost schimbată.",
+  "The app's lettering was changed.": "Literele aplicației au fost schimbate.",
   "Change password": "Schimbă parola",
   "You stay signed in here. Every other device using this account is signed out and needs the new password.":
-    "Aici rămâi conectat. Orice alt dispozitiv care folosește acest cont este deconectat și are nevoie de parola nouă.",
+    "Aici rămâi în cont. Orice alt dispozitiv care folosește acest cont este deconectat și are nevoie de parola nouă.",
   "Password changed. Other devices were signed out.":
     "Parola a fost schimbată. Celelalte dispozitive au fost deconectate.",
   "Contact in the privacy notice": "Contactul din nota de confidențialitate",

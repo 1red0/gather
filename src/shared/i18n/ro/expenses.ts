@@ -83,7 +83,7 @@ export const expenses = {
   Cost: "Cost",
   "Not priced": "Fără preț",
   "No vendors or items yet.": "Încă nu sunt furnizori.",
-  "BY CATEGORY": "PE CATEGORII",
+  "BY CATEGORY": "CUM SE ÎMPART",
   "Cost breakdown": "Costuri pe categorii",
   "HOW IT IS CALCULATED": "CUM SE CALCULEAZĂ",
   "Estimate basis": "Baza estimării",
@@ -116,10 +116,10 @@ export const expenses = {
   "wedding-budget-{date}.pdf": "buget-nunta-{date}.pdf",
   "Venues in the total": "Locații incluse în total",
   "Paid to a venue that isn't picked": "Plătit unei locații care nu e aleasă",
-  "BEFORE YOU DECIDE": "ÎNAINTE SĂ ALEGEȚI",
+  "BEFORE YOU DECIDE": "ÎNAINTE SĂ ALEGI",
   "Compare venues": "Compară locațiile",
   "Only one venue of each type is in the total: the one picked here or on the Event page, which is also the one guests see on their RSVP links.":
-    "În total intră o singură locație de fiecare fel: cea aleasă aici sau pe pagina Evenimentul, pe care o văd și invitații în linkurile lor de confirmare.",
+    "În total intră o singură locație de fiecare fel: cea aleasă aici sau pe pagina Evenimentul, pe care o văd și invitații în linkurile lor de răspuns.",
   "None is picked yet, so the first one added counts for now.":
     "Nu e aleasă niciuna încă, așa că deocamdată intră în total prima adăugată.",
   "Its cost": "Costul ei",

@@ -26,7 +26,7 @@ export const seating = {
   "Guests without a table": "Invitați fără masă",
   "Filter by RSVP": "Filtrează după răspuns",
   All: "Toți",
-  "No unseated guest matches.": "Niciun invitat fără masă nu corespunde.",
+  "No unseated guest matches.": "Niciun invitat fără masă nu se potrivește.",
   "Everyone who is coming has a seat.": "Toți cei care vin au loc.",
   "{n} declined invitation not shown.": "{n} invitație refuzată nu este afișată.",
   "{n} declined invitations not shown.": "{n} {de}invitații refuzate nu sunt afișate.",

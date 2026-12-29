@@ -26,7 +26,7 @@ export const event = {
   "Choose a City Hall": "Alege o primărie",
   "No City Hall yet": "Nicio primărie încă",
   "Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.":
-    "Unde și când are loc nunta. Toți invitații vin la restaurant; la biserică și la primărie vin doar invitații pe care îi bifezi. Fiecare invitat își vede locurile în linkul de confirmare.",
+    "Unde și când are loc nunta. Toți invitații vin la restaurant; la biserică și la primărie vin doar invitații pe care îi bifezi. Fiecare invitat își vede locurile în linkul de răspuns.",
   "Empty: the same day as the party.": "Necompletat: aceeași zi cu petrecerea.",
   "Add one on the Venues page, with this venue type.": "Adaug-o pe pagina Locații, cu acest tip de locație.",
   "Each guest only sees the ceremonies they are ticked for.": "Fiecare invitat vede doar cununiile la care e bifat.",

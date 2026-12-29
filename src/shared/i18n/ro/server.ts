@@ -20,12 +20,12 @@ export const server = {
     "Spațiul nunții pentru chitanțe este plin. Șterge definitiv fișierele de care nu mai ai nevoie sau cere mai mult spațiu la {1}.",
   "This account isn't part of any wedding": "Acest cont nu face parte din nicio nuntă",
   "Username must be 3-64 characters: letters, digits, dot, dash or underscore":
-    "Utilizatorul trebuie să aibă 3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos",
-  "This username is taken. Choose another one.": "Acest utilizator este deja folosit. Alege altul.",
+    "Numele de utilizator trebuie să aibă 3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos",
+  "This username is taken. Choose another one.": "Acest nume de utilizator este deja folosit. Alege altul.",
   "This temporary password has expired. Ask for a new one.": "Parola temporară a expirat. Cere una nouă.",
   "Deleted guests are erased for good and can't be brought back":
     "Invitații șterși sunt șterși definitiv și nu mai pot fi recuperați",
-  "Incorrect username or password": "Utilizator sau parolă greșite",
+  "Incorrect username or password": "Numele de utilizator sau parola sunt greșite",
   "The new password must be different from the current one": "Parola nouă trebuie să fie diferită de cea actuală",
   "Password must be at most 256 characters": "Parola poate avea cel mult 256 de caractere",
   "History entry not found": "Modificarea nu a fost găsită",
@@ -59,8 +59,8 @@ export const server = {
   "A table number is from 1 to {1}": "Numărul mesei e între 1 și {1}",
   "The wedding party table needs at least {1} seats for the couple and godparents":
     "Masa mirilor are nevoie de cel puțin {1} locuri pentru miri și nași",
-  "This change conflicts with an existing record": "Modificarea intră în conflict cu o înregistrare existentă",
-  "A referenced record does not exist": "O înregistrare legată nu există",
+  "This change conflicts with an existing record": "Există deja ceva cu aceleași date",
+  "A referenced record does not exist": "Ceva la care se face referire nu mai există",
   "Internal server error": "Eroare de server",
   "Request body must be valid JSON": "Cererea nu este validă",
   "That makes {1} children, and a guest and their plus-one can bring at most {2} together. Lower the number of children first.":

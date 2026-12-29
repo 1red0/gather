@@ -21,14 +21,14 @@ export const home = {
   "Together, each with their own account": "Împreună, fiecare cu contul lui",
   "Invite your partner, your parents or your godparents with a link. You choose who can change things and who only looks.":
     "Îți inviți partenerul, părinții sau nașii printr-un link. Tu alegi cine poate modifica și cine doar se uită.",
-  "See who changed what, and take a change back.": "Vezi cine ce a schimbat și poți anula o modificare.",
+  "See who changed what, and take a change back.": "Vezi cine ce a schimbat și poți revoca o modificare.",
   "The look you like": "Aspectul care vă place",
   "Four sets of colours, vines, flowers or plain pages, calligraphic letters, light or dark.":
-    "Patru palete de culori, viță, flori sau pagini simple, scris caligrafic, temă deschisă sau închisă.",
+    "Patru palete de culori, lujeri, flori sau pagini simple, scris caligrafic, temă deschisă sau închisă.",
   "Do guests need an account?": "Au nevoie invitații de cont?",
   "No. Each guest gets a link from you, opens the invitation and answers there.":
     "Nu. Fiecare invitat primește de la tine un link, deschide invitația și răspunde acolo.",
-  "Does it work on a phone?": "Merge pe telefon?",
+  "Does it work on a phone?": "Funcționează pe telefon?",
   "Yes. Gather opens in the browser, on a phone, a tablet or a computer, with nothing to install.":
     "Da. Gather se deschide în browser, pe telefon, tabletă sau calculator, fără să instalezi nimic.",
   "What happens to what I change in the demo?": "Ce se întâmplă cu ce schimb în demo?",
@@ -72,8 +72,8 @@ export const home = {
   "Menus and drinks are counted for those who said yes, so the total changes with every answer. You see what you paid, what is left and when the next payment is due.":
     "Meniurile și băuturile se calculează pentru cei care vin, așa că totalul se schimbă cu fiecare răspuns. Vezi ce ai plătit, ce a rămas și când e următoarea scadență.",
   "What comes next, at a glance": "Ce urmează, dintr-o privire",
-  "Open the dashboard": "Deschide panoul principal",
-  "The dashboard, with the next tasks and payments": "Panoul principal, cu următoarele sarcini și plăți",
+  "Open the dashboard": "Deschide panoul",
+  "The dashboard, with the next tasks and payments": "Panoul, cu următoarele sarcini și plăți",
   "Tasks and payments stand together, in the order they are due, next to how many guests have answered and how many still need a table.":
     "Sarcinile și plățile stau împreună, în ordinea datei, lângă câți invitați au răspuns și câți nu au încă masă.",
   "And the rest of the work": "Și restul pregătirilor",

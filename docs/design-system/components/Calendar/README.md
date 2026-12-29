@@ -6,7 +6,7 @@ The wedding's dates, a month at a time: a `surface` grid with `line` borders and
 - **A day** shows up to three items, or two and "încă 2". The whole square picks the day, which turns `selected-strong`; picked again, the month's list comes back. Today's number is on a `lime` disc with `forest` text, days gone by are `muted`, days of the months around lie on `soft`.
 - **The list** has each item's drawing in a 30px tinted disc, or a checkbox for a to-do, the name at 650 and a `muted` line: what it is, the amount or the hour and place, and when it is due (`danger` once late). Tapping it opens the same form as on its own page. "Adaugă sarcină" is in the panel's heading and offers the picked day.
 - **Kinds** (`.calendar-kinds`) are pills with the kind's drawing in its ink; one that is hidden has a dashed border, no ground and `muted` text.
-- With a mouse, a to-do or a payment due is dragged to another day, which gets a `leaf` ring; the toast offers "Anulează".
+- With a mouse, a to-do or a payment due is dragged to another day, which gets a `leaf` ring; the toast offers "Revocă".
 - On phones (640px) the squares are 52px tall with a 6px dot for each item, up to four, in its ink; the list says what they are. The kinds stand two by two.
 
 Source: `src/features/calendar/ui/` (`CalendarBar.tsx` the buttons, `CalendarMonth.tsx` and `CalendarDay.tsx` the month, `CalendarAgenda.tsx` and `AgendaRow.tsx` the list), `src/app/globals.css` (Calendar).
