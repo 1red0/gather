@@ -44,6 +44,7 @@ jobs:
 
   # Checks the workflows themselves, on every PR and quiet ones too: their mistakes
   # (actionlint, with shellcheck for the scripts in them) and unsafe habits (zizmor).
+  # And the guides for agents, which name files that may have moved (scripts/ci/guides.ts).
   workflows:
     name: Workflows
     runs-on: ubuntu-latest
@@ -59,6 +60,8 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/checkers"
           "$RUNNER_TEMP/checkers/bin/pip" install --quiet --require-hashes --requirement .github/requirements.txt
           echo "$RUNNER_TEMP/checkers/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/scripts
+      - run: node scripts/ci/main.ts guides
       - run: actionlint
       - run: shellcheck .github/scripts/*.sh
       - run: zizmor --persona=pedantic .github
@@ -274,8 +277,8 @@ jobs:
           exit 1
 
   # Marks a PR's code as tested once everything above passed, for the Scope job
-  # of its merge: an artifact named after the Git tree (the id of the exact
-  # contents of all files) of what this run checked out, the PR merged into main.
+  # of its merge: an artifact named after the exact contents of what this run
+  # checked out (the PR merged into main), texts such as this repository's .md files apart.
   # SonarQube is skipped on Dependabot's PRs.
   tested:
     name: Mark the code as tested

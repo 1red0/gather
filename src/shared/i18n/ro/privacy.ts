@@ -1,4 +1,4 @@
-/** The privacy notice. Andrei approves every change to it (AGENTS.md, "Privacy notice"). */
+/** The privacy notice. Andrei approves every change to it (docs/guides/privacy.md). */
 export const privacy = {
   "Only the master account can change the contact": "Doar contul principal poate schimba contactul",
   "YOUR DATA": "DATELE TALE",

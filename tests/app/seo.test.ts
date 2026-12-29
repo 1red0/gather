@@ -1,6 +1,6 @@
 /**
- * What search engines and link previews may see: the rules in AGENTS.md
- * ("Search engines and link previews"). A page that fails here is either open
+ * What search engines and link previews may see: the rules in docs/guides/seo.md.
+ * A page that fails here is either open
  * to search engines by mistake or missing something they need.
  */
 import fs from "node:fs";

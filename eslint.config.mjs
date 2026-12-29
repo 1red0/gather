@@ -14,12 +14,12 @@ const FUNCTIONAL = [
   {
     // The two that a library asks for: an error to throw, and Kysely's plugin.
     selector: "ClassDeclaration:not([id.name=/^(HttpError|EventScoper)$/]), ClassExpression",
-    message: "Write functions, not classes (AGENTS.md, Code style).",
+    message: "Write functions, not classes (docs/guides/code-style.md).",
   },
   { selector: "TSEnumDeclaration", message: "Use a list `as const` (src/shared/domain/enums.ts) instead of an enum." },
 ];
 
-/** How a screen loads and what it says when something fails (AGENTS.md, Screens). */
+/** How a screen loads and what it says when something fails (docs/guides/screens.md). */
 const SCREENS = [
   {
     selector: "TSAsExpression[typeAnnotation.typeName.name='Error']",
