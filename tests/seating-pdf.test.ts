@@ -6,6 +6,7 @@
  * that does not fit whole to the next page (only a card taller than a page
  * is split).
  */
+import type { ShownGuest } from "@/lib/domain/records";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -13,9 +14,9 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
 import { buildSeatingPdf, seatingSummary, type SeatingPdfInput } from "@/lib/client/seating-pdf";
 import { setCurrentLang } from "@/lib/i18n";
+import { aGuest, aTable } from "./records";
 
 const fontDir = path.resolve(import.meta.dirname, "../public/fonts");
 const fonts = {
@@ -23,14 +24,13 @@ const fonts = {
   bold: fs.readFileSync(path.join(fontDir, "DejaVuSans-Bold.ttf")),
 };
 
-const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
-const guest = (id: number, name: string, fields: Partial<ApiRecord> = {}) =>
-  record({
+const guest = (id: number, name: string, fields: Partial<ShownGuest> = {}) =>
+  aGuest({
     id,
     name,
     rsvp_status: "yes",
     menu_type: "standard",
-    guest_type: "guest",
+    guest_type: "friend",
     table_id: null,
     partner_id: null,
     ...fields,
@@ -39,9 +39,9 @@ const guest = (id: number, name: string, fields: Partial<ApiRecord> = {}) =>
 function plan(): SeatingPdfInput {
   return {
     tables: [
-      record({ id: 1, name: "Prezidiu", table_type: "wedding_party", capacity: 4 }),
-      record({ id: 2, name: null, table_type: "guests", capacity: 10 }),
-      record({ id: 3, name: "Familia", table_type: "guests", capacity: 8 }),
+      aTable({ id: 1, name: "Prezidiu", table_type: "wedding_party", capacity: 4 }),
+      aTable({ id: 2, name: null, table_type: "guests", capacity: 10 }),
+      aTable({ id: 3, name: "Familia", table_type: "guests", capacity: 8 }),
     ],
     guests: [
       guest(1, "Ștefan Țurcanu", { table_id: 2, partner_id: 2 }),
@@ -153,9 +153,9 @@ describe("seating plan PDF", () => {
 
   it("puts the wedding party table first and the parents' table second, whatever their numbers", () => {
     const tables = [
-      record({ id: 2, name: "Prieteni", table_type: "guests", capacity: 10 }),
-      record({ id: 5, name: null, table_type: "parents", capacity: 4 }),
-      record({ id: 7, name: null, table_type: "wedding_party", capacity: 4 }),
+      aTable({ id: 2, name: "Prieteni", table_type: "guests", capacity: 10 }),
+      aTable({ id: 5, name: null, table_type: "parents", capacity: 4 }),
+      aTable({ id: 7, name: null, table_type: "wedding_party", capacity: 4 }),
     ];
     const guests = [
       guest(1, "Ana Mireasa", { table_id: 7, guest_type: "bride" }),
@@ -219,7 +219,7 @@ describe("seating plan PDF", () => {
   it("spreads a big plan over numbered pages with every guest once per section", async () => {
     setCurrentLang("en");
     const tables = Array.from({ length: 30 }, (_, index) =>
-      record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }),
+      aTable({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }),
     );
     const guests = Array.from({ length: 300 }, (_, index) =>
       guest(index + 1, `Guest${String(index + 1).padStart(3, "0")} ${"Longname ".repeat(index % 4)}`, {
@@ -268,7 +268,7 @@ describe("seating plan PDF", () => {
   it("moves a table card that does not fit whole to the next page", async () => {
     setCurrentLang("en");
     const tables = Array.from({ length: 30 }, (_, index) =>
-      record({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }),
+      aTable({ id: index + 1, name: `T${index + 1}`, table_type: "guests", capacity: 10 }),
     );
     const guests = Array.from({ length: 300 }, (_, index) =>
       guest(index + 1, `Guest${String(index + 1).padStart(3, "0")}`, { table_id: (index % 30) + 1 }),
@@ -281,15 +281,13 @@ describe("seating plan PDF", () => {
       const cardPage = pages.slice(1).find((page) => page.includes(`Table ${table.id} · T${table.id}\n`));
       expect(cardPage).toBeDefined();
       // Every guest of the table is on the same page as its title.
-      guests
-        .filter((entry) => entry.table_id === table.id)
-        .forEach((entry) => expect(cardPage).toContain(String(entry.name)));
+      guests.filter((entry) => entry.table_id === table.id).forEach((entry) => expect(cardPage).toContain(entry.name));
     }
   });
 
   it("splits a table too long for one column, repeating its title", async () => {
     setCurrentLang("en");
-    const tables = [record({ id: 1, name: "Huge", table_type: "guests", capacity: 120 })];
+    const tables = [aTable({ id: 1, name: "Huge", table_type: "guests", capacity: 120 })];
     const guests = Array.from({ length: 120 }, (_, index) =>
       guest(index + 1, `Person${String(index + 1).padStart(3, "0")}`, { table_id: 1 }),
     );

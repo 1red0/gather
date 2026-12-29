@@ -3,6 +3,7 @@
  * keeps Romanian diacritics, follows the chosen language and currency, and
  * spreads long reports over several pages with numbered footers.
  */
+import type { PlannerData } from "@/lib/domain/records";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -10,14 +11,14 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { PDFDocument } from "pdf-lib";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
-import { buildExpenseReport, buildGiftSummary, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildGiftSummary, buildPaymentReport } from "@/lib/client/expenses";
 import { compareVenues } from "@/lib/client/venue-choice";
 import { buildExpensesPdf, type ExpensesPdfInput } from "@/lib/client/expenses-pdf";
 import { dataInRon } from "@/lib/client/item-money";
 import { compareWithBudget } from "@/lib/client/wedding-budget";
 import type { Currency } from "@/lib/domain/currency";
 import { setCurrentLang } from "@/lib/i18n";
+import { aDecoration, aGuest, aPhotoVideo, aVenue, anAttire, anEntertainment } from "./records";
 
 const fontDir = path.resolve(import.meta.dirname, "../public/fonts");
 const fonts = {
@@ -30,30 +31,28 @@ const eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" 
 const formatRon = (value: number) => ron.format(value);
 const ronText = (value: number) => plain(formatRon(value));
 
-const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
-
 function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
   return {
     guests: [
-      record({ id: 1, name: "Ștefan Țurcanu", rsvp_status: "yes", menu_type: "standard", gift_amount: 1000 }),
-      record({ id: 2, name: "Ana", rsvp_status: "yes", menu_type: "vegetarian" }),
-      record({ id: 3, name: "Mihai", rsvp_status: "pending", menu_type: "standard" }),
+      aGuest({ id: 1, name: "Ștefan Țurcanu", rsvp_status: "yes", menu_type: "standard", gift_amount: 1000 }),
+      aGuest({ id: 2, name: "Ana", rsvp_status: "yes", menu_type: "vegetarian" }),
+      aGuest({ id: 3, name: "Mihai", rsvp_status: "pending", menu_type: "standard" }),
     ],
     tables: [],
     venues: [
-      record({
+      aVenue({
         id: 7,
         name: "Conacul Bălănești",
         price_menu_standard: 300,
         price_menu_vegetarian: 250,
         price_drinks: 100,
-        drinks_price_mode: "fixed_open_bar",
+        drinks_price_mode: "fixed_per_person",
         amount_paid: 500,
         due_date: "2027-05-01",
       }),
     ],
     attires: [
-      record({
+      anAttire({
         id: 1,
         attire_type: "bride",
         description: "Rochie de mireasă cu dantelă",
@@ -61,14 +60,22 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
         amount_paid: 4000,
       }),
     ],
-    decorations: [record({ id: 1, name: "Lumânări", price: 20, quantity: 10 })],
-    entertainments: [record({ id: 1, type: "dj", description: "DJ\tnight\nset", price: null })],
+    decorations: [aDecoration({ id: 1, name: "Lumânări", price: 20, quantity: 10 })],
+    entertainments: [anEntertainment({ id: 1, type: "music", description: "DJ\tnight\nset", price: null })],
     "photo-videos": [
-      record({ id: 1, type: "photo", description: "Fotograf", price: 3000, amount_paid: 1000, due_date: "2027-03-01" }),
+      aPhotoVideo({
+        id: 1,
+        type: "photography",
+        description: "Fotograf",
+        price: 3000,
+        amount_paid: 1000,
+        due_date: "2027-03-01",
+      }),
     ],
+    "other-expenses": [],
     tasks: [],
     ...overrides,
-  } as PlannerData;
+  };
 }
 
 const RATE = 5;
@@ -235,9 +242,9 @@ describe("budget PDF", () => {
 
   it("converts an item with a rate of its own at that rate, and says which", async () => {
     setCurrentLang("en");
-    const photo = record({
+    const photo = aPhotoVideo({
       id: 1,
-      type: "photo",
+      type: "photography",
       description: "Fotograf",
       currency: "EUR",
       price: 1000,
@@ -281,7 +288,7 @@ describe("budget PDF", () => {
     const { venues } = plannerData();
     const options = [
       venues[0],
-      record({ id: 8, name: "Lake Manor", price_menu_standard: 100, price_drinks: 0, is_option: true }),
+      aVenue({ id: 8, name: "Lake Manor", price_menu_standard: 100, price_drinks: 0, is_option: true }),
     ];
     const text = (await pageTexts(await buildExpensesPdf(input(plannerData({ venues: options })), fonts))).join("\n");
     expect(text).toContain("Compare venues");
@@ -319,7 +326,7 @@ describe("budget PDF", () => {
   it("spreads long reports over pages, repeating table headers and numbering pages", async () => {
     setCurrentLang("en");
     const decorations = Array.from({ length: 120 }, (_, index) =>
-      record({
+      aDecoration({
         id: index + 1,
         name: `Decor item ${index + 1} ${"with a rather long description ".repeat(index % 3)}`,
         price: 10,
@@ -350,7 +357,7 @@ describe("budget PDF", () => {
   it.each([10, 22])("never leaves a heading without rows or a total alone (%i items)", async (count) => {
     setCurrentLang("en");
     const decorations = Array.from({ length: count }, (_, index) =>
-      record({ id: index + 1, name: `Decor item ${index + 1}`, price: 10, quantity: 2 }),
+      aDecoration({ id: index + 1, name: `Decor item ${index + 1}`, price: 10, quantity: 2 }),
     );
     const only = plannerData({
       guests: [],
@@ -376,7 +383,7 @@ describe("budget PDF", () => {
 
   it("does not fail on characters the font lacks or on very long words", async () => {
     setCurrentLang("ro");
-    const decorations = [record({ id: 1, name: `🎉 Baloane ${"x".repeat(300)}`, price: 5, quantity: 1 })];
+    const decorations = [aDecoration({ id: 1, name: `🎉 Baloane ${"x".repeat(300)}`, price: 5, quantity: 1 })];
     const bytes = await buildExpensesPdf(input(plannerData({ decorations })), fonts);
     const text = (await pageTexts(bytes)).join("");
     expect(text).toContain("Baloane");

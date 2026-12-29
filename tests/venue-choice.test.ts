@@ -2,28 +2,28 @@
  * One venue of each type counts in the budget: the one picked for the event,
  * or the first added. The others are compared with it.
  */
+import type { PlannerData } from "@/lib/domain/records";
 import { describe, expect, it, vi } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
 import { compareVenues, markOptions, pickVenue, type PickedVenues } from "@/lib/client/venue-choice";
+import { aGuest, aVenue, anEntertainment } from "./records";
 
-const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
 const NONE: PickedVenues = { restaurant: null, church: null, city_hall: null };
 
 const VENUES = [
-  record({ id: 1, name: "Lac", venue_type: "restaurant", price_menu_standard: 300, price_menu_vendor: 100 }),
-  record({ id: 2, name: "Deal", venue_type: "restaurant", price_menu_standard: 200, price_menu_vendor: 50 }),
-  record({ id: 3, name: "Sf. Ana", venue_type: "church", fees: [{ name: "Slujba", amount: 500 }] }),
-  record({ id: 4, name: "Sf. Ion", venue_type: "church", fees: [{ name: "Slujba", amount: 900 }] }),
-  record({ id: 5, name: "Sector 1", venue_type: "city_hall", fees: [{ name: "Taxa", amount: 150 }] }),
+  aVenue({ id: 1, name: "Lac", venue_type: "restaurant", price_menu_standard: 300, price_menu_vendor: 100 }),
+  aVenue({ id: 2, name: "Deal", venue_type: "restaurant", price_menu_standard: 200, price_menu_vendor: 50 }),
+  aVenue({ id: 3, name: "Sf. Ana", venue_type: "church", fees: [{ name: "Slujba", amount: 500 }] }),
+  aVenue({ id: 4, name: "Sf. Ion", venue_type: "church", fees: [{ name: "Slujba", amount: 900 }] }),
+  aVenue({ id: 5, name: "Sector 1", venue_type: "city_hall", fees: [{ name: "Taxa", amount: 150 }] }),
 ];
 
 function wedding(picked: Partial<PickedVenues> = {}, venues = VENUES): PlannerData {
   return {
     guests: [
-      record({ id: 1, rsvp_status: "yes", menu_type: "standard" }),
-      record({ id: 2, rsvp_status: "yes", menu_type: "standard" }),
+      aGuest({ id: 1, rsvp_status: "yes", menu_type: "standard" }),
+      aGuest({ id: 2, rsvp_status: "yes", menu_type: "standard" }),
     ],
     tables: [],
     attires: [],
@@ -31,7 +31,9 @@ function wedding(picked: Partial<PickedVenues> = {}, venues = VENUES): PlannerDa
     "photo-videos": [],
     "other-expenses": [],
     tasks: [],
-    entertainments: [record({ id: 1, type: "band", description: "Trupa", price: 1000, team_menus_standard: 2 })],
+    entertainments: [
+      anEntertainment({ id: 1, type: "music", description: "Trupa", price: 1000, team_menus_standard: 2 }),
+    ],
     venues: markOptions(venues, { ...NONE, ...picked }),
   };
 }
@@ -85,7 +87,7 @@ describe("comparing venues", () => {
   it("has nothing to compare with one venue of each type, and says when a price is missing", () => {
     expect(compareVenues(wedding({}, [VENUES[0], VENUES[2], VENUES[4]]))).toEqual([]);
     const unpriced = compareVenues(
-      wedding({}, [VENUES[0], record({ id: 6, name: "Fără preț", venue_type: "restaurant" })]),
+      wedding({}, [VENUES[0], aVenue({ id: 6, name: "Fără preț", venue_type: "restaurant" })]),
     );
     expect(unpriced[0].options.map(({ cost }) => cost)).toEqual([800, null]);
   });

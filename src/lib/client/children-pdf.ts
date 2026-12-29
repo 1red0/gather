@@ -5,7 +5,7 @@
  * Sections follow one another on the same page, so the short ones don't leave
  * pages mostly empty.
  */
-import type { ApiRecord } from "@/lib/client/api";
+import type { Guest, SeatingTable } from "@/lib/domain/records";
 import { buildChildrenReport, parentNames, type ChildrenFamily } from "@/lib/client/children-report";
 import {
   countPeople,
@@ -32,8 +32,8 @@ import {
 } from "./pdf-kit";
 
 export interface ChildrenPdfInput {
-  guests: ApiRecord[];
-  tables: ApiRecord[];
+  guests: Guest[];
+  tables: SeatingTable[];
   /** "Saturday, 12 September 2027 at 17:00 · Restaurant", when known. */
   eventLine?: string | null;
   /** YYYY-MM-DD. */
@@ -58,9 +58,9 @@ function menuSummary(counts: Record<ChildMenu, number>): string {
   return parts.length ? parts.join(", ") : "—";
 }
 
-const tableLabel = (tables: ApiRecord[], id: number | null) => {
+const tableLabel = (tables: SeatingTable[], id: number | null) => {
   if (id == null) return t("No table");
-  return tableTitleById(tables, id, (table) => (table.name ? clean(String(table.name)) : null));
+  return tableTitleById(tables, id, (table) => (table.name ? clean(table.name) : null));
 };
 
 // Column widths: parents, answer, table, children, menus.
@@ -83,7 +83,7 @@ function drawHeader(w: PdfWriter) {
 }
 
 /** A family's row, wrapped to its columns, and the height it takes. */
-function measureFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]) {
+function measureFamily(w: PdfWriter, family: ChildrenFamily, tables: SeatingTable[]) {
   const menusWidth = CONTENT_WIDTH - COLUMNS.reduce((sum, width) => sum + width, 0);
   const cells = [
     w.wrap(parentNames(family), w.regular, SIZE, COLUMNS[0] - 8),
@@ -97,7 +97,7 @@ function measureFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]
   return { cells, height: Math.max(...cells.map((lines) => lines.length)) * LINE + 8 };
 }
 
-function drawFamily(w: PdfWriter, family: ChildrenFamily, tables: ApiRecord[]) {
+function drawFamily(w: PdfWriter, family: ChildrenFamily, tables: SeatingTable[]) {
   const { cells, height } = measureFamily(w, family, tables);
   if (w.y - height < CONTENT_BOTTOM) {
     w.newPage();
@@ -119,7 +119,7 @@ const PLACE_LABEL: Record<Place, string> = { city_hall: "City Hall", church: "Ch
 const PLACE_COLUMNS = [120, 110, 110, 85] as const;
 
 /** How many people come to each place, children included. */
-function drawPlaces(w: PdfWriter, guests: ApiRecord[]) {
+function drawPlaces(w: PdfWriter, guests: Guest[]) {
   // Room for the whole table: its headings, a row per place (counts may wrap) and the note.
   w.flowSection(t("HEAD COUNT"), t("Who comes where"), 160);
   const labels = [t("Place"), t("Coming"), t("Awaiting reply"), t("Not coming"), t("Invited")];

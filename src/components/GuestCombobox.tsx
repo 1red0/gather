@@ -1,8 +1,8 @@
 "use client";
 
+import type { Guest } from "@/lib/domain/records";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 
-import type { ApiRecord } from "@/lib/client/api";
 import { searchGuests } from "@/lib/client/guest-search";
 import { choiceLabel } from "@/lib/client/resources";
 import { t } from "@/lib/i18n";
@@ -10,7 +10,7 @@ import { t } from "@/lib/i18n";
 interface GuestComboboxProps {
   label: string;
   /** The guests that can be picked. */
-  guests: ApiRecord[];
+  guests: Guest[];
   /** The picked guest's id, or "" for none. */
   value: string;
   onChange: (id: string) => void;
@@ -23,12 +23,12 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
   const listId = `${id}-list`;
   const inputRef = useRef<HTMLInputElement>(null);
   const selected = guests.find((guest) => String(guest.id) === value);
-  const [query, setQuery] = useState(selected ? String(selected.name) : "");
+  const [query, setQuery] = useState(selected ? selected.name : "");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
 
   // While a guest is picked and the text still shows their name, list everyone.
-  const showingSelection = selected !== undefined && query === String(selected.name);
+  const showingSelection = query === selected?.name;
   const matches = searchGuests(guests, showingSelection ? "" : query);
   const activeIndex = Math.min(active, matches.length - 1);
   const unpicked = !selected && query.trim() !== "";
@@ -39,9 +39,9 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
     if (activeId) document.getElementById(activeId)?.scrollIntoView({ block: "nearest" });
   }, [activeId]);
 
-  function pick(guest: ApiRecord) {
+  function pick(guest: Guest) {
     onChange(String(guest.id));
-    setQuery(String(guest.name));
+    setQuery(guest.name);
     setOpen(false);
   }
 
@@ -147,8 +147,8 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
                   onMouseMove={() => index !== activeIndex && setActive(index)}
                   onClick={() => pick(guest)}
                 >
-                  <span className="combobox-name">{String(guest.name)}</span>
-                  {guest.guest_side && guest.guest_side !== "none" && (
+                  <span className="combobox-name">{guest.name}</span>
+                  {guest.guest_side !== "none" && (
                     <span className="combobox-meta">{choiceLabel("guest_side", guest.guest_side)}</span>
                   )}
                 </li>

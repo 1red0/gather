@@ -1,8 +1,9 @@
 "use client";
 
+import type { Guest, Venue, VenueChoice } from "@/lib/domain/records";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { api, listAll, type ApiRecord } from "@/lib/client/api";
+import { api, listAll } from "@/lib/client/api";
 import { t, tServer } from "@/lib/i18n";
 
 import { CeremonyGuests } from "./CeremonyGuests";
@@ -38,11 +39,11 @@ const text = (value: string | number | null | undefined) => (value == null ? "" 
 
 const toForm = (event: PlannerEvent): EventForm => ({
   restaurant: { date: text(event.event_date), time: text(event.event_time), venue_id: text(event.venue_id) },
-  church: { date: text(event.church?.date), time: text(event.church?.time), venue_id: text(event.church?.venue_id) },
+  church: { date: text(event.church.date), time: text(event.church.time), venue_id: text(event.church.venue_id) },
   city_hall: {
-    date: text(event.city_hall?.date),
-    time: text(event.city_hall?.time),
-    venue_id: text(event.city_hall?.venue_id),
+    date: text(event.city_hall.date),
+    time: text(event.city_hall.time),
+    venue_id: text(event.city_hall.venue_id),
   },
 });
 
@@ -87,7 +88,7 @@ const SLOTS: Array<{ slot: Slot; title: string; who: string; choose: string; non
   },
 ];
 
-const typeOf = (venue: ApiRecord) => String(venue.venue_type ?? "restaurant");
+const typeOf = (venue: VenueChoice) => venue.venue_type;
 
 /**
  * The wedding's places: the restaurant (everyone) and the church and City
@@ -100,13 +101,13 @@ export function EventSettings() {
   const canEdit = useCanEdit();
   const [form, setForm] = useState<EventForm | null>(null);
   const [saved, setSaved] = useState<PlannerEvent | null>(null);
-  const [venues, setVenues] = useState<ApiRecord[]>([]);
-  const [guests, setGuests] = useState<ApiRecord[]>([]);
+  const [venues, setVenues] = useState<Venue[]>([]);
+  const [guests, setGuests] = useState<Guest[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    Promise.all([api<PlannerEvent>("/api/v1/event"), listAll("/api/v1/venues"), listAll("/api/v1/guests")])
+    Promise.all([api<PlannerEvent>("/api/v1/event"), listAll("venues"), listAll("guests")])
       .then(([loaded, loadedVenues, loadedGuests]) => {
         setVenues(loadedVenues);
         setGuests(loadedGuests);
@@ -138,7 +139,7 @@ export function EventSettings() {
 
   // Take the saved guests as the server returns them: unticked guests lose
   // their answer for that ceremony, so no stale "Confirmed" stays behind.
-  function guestsSaved(column: "attends_church" | "attends_city_hall", attending: ApiRecord[]) {
+  function guestsSaved(column: "attends_church" | "attends_city_hall", attending: Guest[]) {
     const answer = column === "attends_church" ? "church_answer" : "city_hall_answer";
     const saved = new Map(attending.map((guest) => [guest.id, guest]));
     setGuests((current) =>

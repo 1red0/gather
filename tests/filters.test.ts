@@ -4,7 +4,7 @@
  */
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
+import type { ShownGuest } from "@/lib/domain/records";
 import {
   activeFilterCount,
   applyFilters,
@@ -16,31 +16,13 @@ import {
 import { setCurrentLang } from "@/lib/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
+import { aGuest } from "./records";
 
 let nextId = 1;
-function guest(fields: Partial<ApiRecord>): ApiRecord {
-  return {
-    id: nextId++,
-    name: "Guest",
-    guest_type: "friend",
-    guest_side: "bride",
-    phone: null,
-    partner_id: null,
-    plus_one: false,
-    rsvp_status: "pending",
-    table_id: null,
-    menu_type: "standard",
-    gift_amount: null,
-    rsvp_token: null,
-    rsvp_responded_at: null,
-    attends_church: false,
-    attends_city_hall: false,
-    ...fields,
-  };
-}
+const guest = (fields: Partial<ShownGuest>) => aGuest({ id: nextId++, name: "Guest", guest_side: "bride", ...fields });
 
-const names = (records: ApiRecord[]) => records.map((record) => record.name).sort();
-const filter = (records: ApiRecord[], state: FilterState) => names(applyFilters(records, guestFilters(), state));
+const names = (records: ShownGuest[]) => records.map((record) => record.name).sort();
+const filter = (records: ShownGuest[], state: FilterState) => names(applyFilters(records, guestFilters(), state));
 
 describe("guest filters (unit)", () => {
   const ana = guest({
@@ -219,7 +201,7 @@ describe("guest filters on guests from the API", () => {
         body: { guest_side: "bride", guest_type: "friend", menu_type: "standard", ...body },
       });
       expect(result.status).toBe(200);
-      return result.body as ApiRecord;
+      return result.body as ShownGuest;
     };
     await add({ name: "Ana", phone: "+40 712 345 678", gift_amount: 300, table_id: table.body.id });
     const dan = await add({
@@ -235,7 +217,7 @@ describe("guest filters on guests from the API", () => {
     const answered = await call("publicRsvp", "POST", { params: { token }, body: { status: "no" } });
     expect(answered.status).toBe(200);
 
-    const guests = (await call("guests", "GET")).body as ApiRecord[];
+    const guests = (await call("guests", "GET")).body as ShownGuest[];
     expect(guests).toHaveLength(4);
     expect(filter(guests, { phone: "yes" })).toEqual(["Ana"]);
     expect(filter(guests, { gift_amount: "yes" })).toEqual(["Ana"]);

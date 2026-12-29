@@ -1,8 +1,9 @@
 "use client";
 
+import type { Guest, ShownGuest } from "@/lib/domain/records";
 import { useMemo, useState } from "react";
 
-import { api, type ApiRecord } from "@/lib/client/api";
+import { api } from "@/lib/client/api";
 import { matchesSearch } from "@/lib/client/guest-search";
 import { choiceLabel, findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/lib/client/resources";
 import { countPeople, describePeople } from "@/lib/client/seating";
@@ -25,7 +26,7 @@ const ANSWER: Record<Ceremony, "church_answer" | "city_hall_answer"> = {
 };
 
 /** The couple first, then godparents, then everyone else by name. */
-const rank = (guest: ApiRecord) => (isCouple(guest.guest_type) ? 0 : guest.guest_type === "godparent" ? 1 : 2);
+const rank = (guest: Guest) => (isCouple(guest.guest_type) ? 0 : guest.guest_type === "godparent" ? 1 : 2);
 
 /** The same text for the same guests, whatever order they were picked in. */
 const idsKey = (ids: Iterable<number>) => [...ids].sort((a, b) => a - b).join(",");
@@ -41,8 +42,8 @@ export function CeremonyGuests({
   onSaved,
 }: {
   ceremony: Ceremony;
-  guests: ApiRecord[];
-  onSaved: (saved: ApiRecord[]) => void;
+  guests: Guest[];
+  onSaved: (saved: Guest[]) => void;
 }) {
   const showToast = useToast();
   const canEdit = useCanEdit();
@@ -68,14 +69,13 @@ export function CeremonyGuests({
   const sorted = useMemo(
     () =>
       guests
-        .map((guest): ApiRecord => ({ ...guest, partner_label: partnerLabel(guest, guests) }))
-        .sort((a, b) => rank(a) - rank(b) || String(a.name).localeCompare(String(b.name))),
+        .map((guest): ShownGuest => ({ ...guest, partner_label: partnerLabel(guest, guests) }))
+        .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name)),
     [guests],
   );
   const shown = sorted.filter(
     (guest) =>
-      matchesSearch(String(guest.name), search) &&
-      (!onlyPicked || picked.has(guest.id) || isSpecialGuest(guest.guest_type)),
+      matchesSearch(guest.name, search) && (!onlyPicked || picked.has(guest.id) || isSpecialGuest(guest.guest_type)),
   );
   const count = guests.filter((guest) => picked.has(guest.id) || isSpecialGuest(guest.guest_type)).length;
   // Children come along with their guest: they count among those coming.
@@ -85,7 +85,7 @@ export function CeremonyGuests({
   const changed = currentKey !== idsKey(picked);
 
   // A guest and their plus-one are ticked and unticked together.
-  function toggle(guest: ApiRecord) {
+  function toggle(guest: Guest) {
     const partner = findPartner(guest, guests);
     setPicked((current) => {
       const next = new Set(current);
@@ -102,7 +102,7 @@ export function CeremonyGuests({
     setSaving(true);
     setError(null);
     try {
-      const saved = await api<ApiRecord[]>("/api/v1/event/ceremony-guests", {
+      const saved = await api<Guest[]>("/api/v1/event/ceremony-guests", {
         method: "PUT",
         body: { ceremony, guest_ids: [...picked] },
       });

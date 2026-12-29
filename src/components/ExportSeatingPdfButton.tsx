@@ -1,8 +1,9 @@
 "use client";
 
+import type { Guest, SeatingTable } from "@/lib/domain/records";
 import { useState } from "react";
 
-import { api, type ApiRecord } from "@/lib/client/api";
+import { api } from "@/lib/client/api";
 import { hasSeatingPlan } from "@/lib/client/downloads";
 import { todayIso } from "@/lib/client/format";
 import type { RoomPlanData } from "@/lib/client/room-plan";
@@ -14,7 +15,7 @@ import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";
 
 /** Downloads the seating plan, as the page shows it, as a PDF. */
-export function ExportSeatingPdfButton({ tables, guests }: { tables: ApiRecord[] | null; guests: ApiRecord[] }) {
+export function ExportSeatingPdfButton({ tables, guests }: { tables: SeatingTable[] | null; guests: Guest[] }) {
   const showToast = useToast();
   const [busy, setBusy] = useState(false);
   const hasData = tables && hasSeatingPlan(tables, guests);

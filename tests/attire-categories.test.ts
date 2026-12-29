@@ -9,11 +9,11 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
 import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
 
 import { call, signIn, type Routes } from "./helpers";
+import { anAttire } from "./records";
 
 let attires: Routes;
 beforeAll(async () => {
@@ -36,21 +36,20 @@ describe("attire categories", () => {
   });
 
   it("name an item in the budget in the current language, without repeating the details", () => {
-    const record = (fields: Partial<ApiRecord>) => ({ id: 1, ...fields }) as ApiRecord;
     const data = {
       guests: [],
       tables: [],
       venues: [],
       attires: [
-        record({ id: 1, attire_type: "bride", attire_category: "dress", description: null, price: 5000 }),
-        record({ id: 2, attire_type: "groom", attire_category: "shoes", description: "Pantofi Oxford", price: 600 }),
+        anAttire({ id: 1, attire_type: "bride", attire_category: "dress", description: null, price: 5000 }),
+        anAttire({ id: 2, attire_type: "groom", attire_category: "shoes", description: "Pantofi Oxford", price: 600 }),
       ],
       decorations: [],
       entertainments: [],
       "photo-videos": [],
       "other-expenses": [],
       tasks: [],
-    } as PlannerData;
+    };
     const rows = (lang: "en" | "ro") => {
       setCurrentLang(lang);
       const report = buildExpenseReport(data, String);

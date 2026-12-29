@@ -1,9 +1,9 @@
 "use client";
 
+import type { PlannerData } from "@/lib/domain/records";
 import { useCallback, useEffect, useState } from "react";
 
 import { api } from "@/lib/client/api";
-import type { PlannerData } from "@/lib/client/expenses";
 import { markOptions, pickedVenues, type EventVenues, type PickedVenues } from "@/lib/client/venue-choice";
 import { t, tServer } from "@/lib/i18n";
 

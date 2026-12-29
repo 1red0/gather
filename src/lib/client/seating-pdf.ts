@@ -7,8 +7,8 @@
  * Built in the browser with pdf-lib from the same guests and tables the
  * Seating page shows, in the chosen language.
  */
+import type { Guest, SeatingTable } from "@/lib/domain/records";
 import { degrees } from "pdf-lib";
-import type { ApiRecord } from "@/lib/client/api";
 import { choiceLabel } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
 import {
@@ -54,8 +54,8 @@ import {
 } from "./pdf-kit";
 
 export interface SeatingPdfInput {
-  tables: ApiRecord[];
-  guests: ApiRecord[];
+  tables: SeatingTable[];
+  guests: Guest[];
   /** "Saturday, 12 September 2027 at 17:00 · Restaurant, Street 1", when known. */
   eventLine?: string | null;
   /** YYYY-MM-DD. */
@@ -65,13 +65,13 @@ export interface SeatingPdfInput {
 }
 
 export interface SeatedTable {
-  table: ApiRecord;
+  table: SeatingTable;
   title: string;
-  guests: ApiRecord[];
+  guests: Guest[];
 }
 
 /** What the PDF shows: who sits where, leaving out guests who declined. */
-export function seatingSummary(tables: ApiRecord[], guests: ApiRecord[]) {
+export function seatingSummary(tables: SeatingTable[], guests: Guest[]) {
   const parties = buildParties(guests);
   const attending = (party: Party) => party.members.filter((member) => member.rsvp_status !== "no");
   const seated: SeatedTable[] = [...tables]
@@ -86,12 +86,12 @@ export function seatingSummary(tables: ApiRecord[], guests: ApiRecord[]) {
   return { seated, unseated };
 }
 
-const tableTitle = (table: ApiRecord) => seatingTableTitle(table, table.name ? clean(String(table.name)) : null);
+const tableTitle = (table: SeatingTable) => seatingTableTitle(table, table.name ? clean(table.name) : null);
 
-const isVeg = (guest: ApiRecord) => guest.menu_type === "vegetarian";
-const isPending = (guest: ApiRecord) => guest.rsvp_status === "pending";
+const isVeg = (guest: Guest) => guest.menu_type === "vegetarian";
+const isPending = (guest: Guest) => guest.rsvp_status === "pending";
 /** The menus a table needs, its children's included. */
-const menus = (guests: ApiRecord[]) => {
+const menus = (guests: Guest[]) => {
   const counts = menuCounts(guests);
   const text = t("{standard} standard, {veg} vegetarian menus", { standard: counts.standard, veg: counts.vegetarian });
   const children = [
@@ -103,7 +103,7 @@ const menus = (guests: ApiRecord[]) => {
   return [text, ...children].join(", ");
 };
 /** The guest's name, with the children who come with them (they have no name on the list). */
-const nameWithChildren = (guest: ApiRecord) => {
+const nameWithChildren = (guest: Guest) => {
   const children = childrenOf(guest);
   return children > 0
     ? `${clean(guest.name)} + ${tn(children, "{n} child", "{n} children")} (${describeChildMenus(guest)})`
@@ -206,7 +206,7 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
   const nameWidth = flow.width - CARD.padX * 2 - CARD.numberWidth - vegWidth - 14;
 
   for (const entry of seated) {
-    const capacity = Number(entry.table.capacity);
+    const capacity = entry.table.capacity;
     const rows = entry.guests.map((guest, index) => {
       const lines = w.wrap(nameWithChildren(guest), regular, CARD.size, nameWidth);
       return { guest, number: index + 1, lines, height: lines.length * CARD.line };
@@ -249,7 +249,7 @@ function drawTableCards(w: PdfWriter, seated: SeatedTable[]) {
         borderColor: COLORS.line,
         borderWidth: 0.75,
       });
-      const special = TABLE_TYPE_COLORS[String(entry.table.table_type)];
+      const special = TABLE_TYPE_COLORS[entry.table.table_type];
       page.drawRectangle({
         x,
         y: top - CARD.header,
@@ -391,7 +391,7 @@ const FEATURE_FILL: Record<string, PaletteColor> = {
  * grid, the dance floor and other items, and every table with its chairs
  * (taken chairs filled) and its number, matching the table cards.
  */
-function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], data: RoomPlanData) {
+function drawRoomPlan(w: PdfWriter, tables: SeatingTable[], guests: Guest[], data: RoomPlanData) {
   const planTables = tables as unknown as PlanTable[];
   const room = roomFor(data, planTables);
   const positions = layoutTables(planTables, room, data.features);
@@ -476,7 +476,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
     const plan = table as unknown as PlanTable;
     const at = positions.get(table.id);
     if (!at) continue;
-    const rotation = Number(table.plan_rotation ?? 0);
+    const rotation = table.plan_rotation ?? 0;
     // As on the table cards: guests who declined are left out.
     const taken = seatsFor(guests.filter((guest) => guest.table_id === table.id && guest.rsvp_status !== "no"));
     const chairRadius = Math.max(1, 0.21 * scale);
@@ -493,7 +493,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
     });
     const { shape, width: tableWidth, depth } = tableSize(plan);
     const center = px(at);
-    const special = TABLE_TYPE_COLORS[String(table.table_type)];
+    const special = TABLE_TYPE_COLORS[table.table_type];
     const fill = special ? hex(special.fill) : COLORS.white;
     const stroke = special ? hex(special.stroke) : COLORS.forest;
     if (shape === "round") {
@@ -532,7 +532,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
       });
       if (withCount) {
         w.text(count, center.x - w.regular.widthOfTextAtSize(count, small) / 2, small, {
-          color: taken > Number(table.capacity) ? COLORS.coral : COLORS.muted,
+          color: taken > table.capacity ? COLORS.coral : COLORS.muted,
           top: center.y + block / 2 - size - 1,
         });
       }
@@ -555,7 +555,7 @@ function drawRoomPlan(w: PdfWriter, tables: ApiRecord[], guests: ApiRecord[], da
 }
 
 /** Every table as a small tile (its colour, title and seats taken), four to a row, for the first page. */
-function drawTableOverview(w: PdfWriter, tables: ApiRecord[], seated: SeatedTable[]) {
+function drawTableOverview(w: PdfWriter, tables: SeatingTable[], seated: SeatedTable[]) {
   const columns = 4;
   const gap = 8;
   const height = 34;
@@ -568,9 +568,9 @@ function drawTableOverview(w: PdfWriter, tables: ApiRecord[], seated: SeatedTabl
       w.ensure(height);
     }
     const x = MARGIN + column * (width + gap);
-    const special = TABLE_TYPE_COLORS[String(table.table_type)];
+    const special = TABLE_TYPE_COLORS[table.table_type];
     const seats = taken.get(table.id) ?? 0;
-    const capacity = Number(table.capacity);
+    const capacity = table.capacity;
     w.page.drawRectangle({
       x,
       y: w.y - height,

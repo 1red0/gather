@@ -1,5 +1,6 @@
 "use client";
 
+import type { PlannerData } from "@/lib/domain/records";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -14,7 +15,7 @@ import {
   type CalendarKind,
   type WeddingDates,
 } from "@/lib/client/calendar";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
 import { capitalize, formatDate, todayIso } from "@/lib/client/format";
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
 import { resource, type ResourceKey } from "@/lib/client/resources";
@@ -106,7 +107,10 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
 
   function open({ record }: CalendarItem) {
     if (!record) return router.push(demo ? `${DEMO}/event` : "/event");
-    setEditing({ key: record.resource, record: data[record.resource].find(({ id }) => id === record.id) ?? null });
+    setEditing({
+      key: record.resource,
+      record: (data[record.resource] as ApiRecord[]).find(({ id }) => id === record.id) ?? null,
+    });
   }
 
   async function tick({ record, done }: CalendarItem) {

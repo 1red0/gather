@@ -23,6 +23,8 @@ import {
 } from "@/lib/client/resources";
 import { setCurrentLang } from "@/lib/i18n";
 
+import { aGuest } from "./records";
+
 afterEach(() => {
   setCurrentLang("ro");
   vi.useRealTimers();
@@ -112,7 +114,7 @@ describe("API client", () => {
 
   it("reads without a body", async () => {
     const fetchMock = respond(200, []);
-    await expect(listAll("/api/v1/tasks")).resolves.toEqual([]);
+    await expect(listAll("tasks")).resolves.toEqual([]);
     expect(fetchMock).toHaveBeenCalledWith("/api/v1/tasks?offset=0&limit=1000", {
       method: "GET",
       headers: undefined,
@@ -268,11 +270,11 @@ describe("resource screens", () => {
   it("find and describe a guest's partner", () => {
     setCurrentLang("en");
     const guests = [
-      { id: 1, name: "Ana", guest_type: "friend", partner_id: 2 },
-      { id: 2, name: "Mihai", guest_type: "friend", partner_id: null },
-      { id: 3, name: "Maria", guest_type: "bride", partner_id: 4 },
-      { id: 4, name: "Ion", guest_type: "groom", partner_id: null },
-      { id: 5, name: "Dan", guest_type: "family", partner_id: null },
+      aGuest({ id: 1, name: "Ana", guest_type: "friend", partner_id: 2 }),
+      aGuest({ id: 2, name: "Mihai", guest_type: "friend", partner_id: null }),
+      aGuest({ id: 3, name: "Maria", guest_type: "bride", partner_id: 4 }),
+      aGuest({ id: 4, name: "Ion", guest_type: "groom", partner_id: null }),
+      aGuest({ id: 5, name: "Dan", guest_type: "family", partner_id: null }),
     ];
     expect(findPartner(guests[0], guests)?.name).toBe("Mihai");
     expect(findPartner(guests[1], guests)?.name).toBe("Ana");
@@ -289,8 +291,8 @@ describe("resource screens", () => {
 
 describe("the guest list's order and pages", () => {
   it("puts the bride, the groom and the godparents first and keeps the others' order", () => {
-    const guests = ["friend", "godparent", "groom", "family", "godparent", "bride", "friend"].map(
-      (guest_type, index) => ({ id: index + 1, guest_type }),
+    const guests = (["friend", "godparent", "groom", "family", "godparent", "bride", "friend"] as const).map(
+      (guest_type, index) => aGuest({ id: index + 1, guest_type }),
     );
     expect(weddingPartyFirst(guests).map(({ id }) => id)).toEqual([6, 3, 2, 5, 1, 4, 7]);
   });

@@ -1,5 +1,7 @@
 "use client";
 
+import type { Guest, SeatingTable } from "@/lib/domain/records";
+import { plainText } from "@/lib/client/format";
 import { Fragment, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { api, listAll, type ApiRecord } from "@/lib/client/api";
@@ -82,7 +84,7 @@ function initialValues(fields: FieldConfig[], record: ApiRecord | null): Values 
   const values: Values = {};
   for (const field of fields) {
     const raw = record?.[field.name] ?? field.default ?? (field.kind === "checkbox" ? false : "");
-    values[field.name] = field.kind === "checkbox" ? Boolean(raw) : raw == null ? "" : String(raw);
+    values[field.name] = field.kind === "checkbox" ? Boolean(raw) : plainText(raw);
   }
   return values;
 }
@@ -293,7 +295,7 @@ export function RecordEditor({
   const [payments, setPayments] = useState<PaymentDraft[]>(() => paymentDrafts(record?.payments));
   const [rate, setRate] = useState<RateDraft>(() => rateDraft(record?.rate_on, "today"));
   const [restRate, setRestRate] = useState<RateDraft>(() => rateDraft(record?.rest_rate_on, "same"));
-  const [tables, setTables] = useState<ApiRecord[]>([]);
+  const [tables, setTables] = useState<SeatingTable[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   // New guest's plus-one.
@@ -302,14 +304,16 @@ export function RecordEditor({
   const [partnerGuestId, setPartnerGuestId] = useState("");
   const [newPartner, setNewPartner] = useState<Values>({});
   // Existing couple: edit the other half alongside.
-  const partner = isGuests && record ? findPartner(record, records) : undefined;
+  const guest = isGuests ? (record as Guest | null) : null;
+  const guests = isGuests ? (records as Guest[]) : [];
+  const partner = guest ? findPartner(guest, guests) : undefined;
   const [coupleValues, setCoupleValues] = useState<Values>(() => ({
     name: partner?.name ?? "",
     menu_type: partner?.menu_type ?? "standard",
     phone: partner?.phone ?? "",
   }));
 
-  const candidates = isGuests && record && !partner ? pairingCandidates(record, records) : [];
+  const candidates = guest && !partner ? pairingCandidates(guest, guests) : [];
   const [partnerMode, setPartnerMode] = useState<"existing" | "new">(candidates.length ? "existing" : "new");
 
   // Typing in the form: a stray tap outside or Escape then shakes the dialog
@@ -348,7 +352,7 @@ export function RecordEditor({
 
   useEffect(() => {
     if (!isGuests) return;
-    listAll("/api/v1/tables")
+    listAll("tables")
       .then(setTables)
       .catch((loadError) =>
         showToast(tServer((loadError as Error).message) || t("Could not load existing tables."), true),
@@ -358,8 +362,7 @@ export function RecordEditor({
   // ---- Derived guest rules -------------------------------------------------
   const guestType = values.guest_type;
   // The message is kept on the guest who holds the link; their plus-one sees it too.
-  const guestMessage =
-    isGuests && record ? ((record.rsvp_message ?? partner?.rsvp_message) as string | null | undefined) : null;
+  const guestMessage = guest?.rsvp_message ?? partner?.rsvp_message;
   const couple = isGuests && isCouple(guestType);
   const special = isGuests && isSpecialGuest(guestType);
   const weddingPartyTable = tables.find((table) => table.table_type === "wedding_party");
@@ -371,8 +374,7 @@ export function RecordEditor({
   const otherIsBride = guestType === "groom";
   // Only a single guest names a plus-one on their link (or one who already did).
   // A pair gives one gift, recorded on the guest who brings the plus-one.
-  const giftHolder =
-    isGuests && record && partner && !isCouple(record.guest_type) && record.partner_id == null ? partner : undefined;
+  const giftHolder = guest && partner && !isCouple(guest.guest_type) && guest.partner_id === null ? partner : undefined;
   const pairingNow =
     editing &&
     isGuests &&
@@ -381,7 +383,7 @@ export function RecordEditor({
       (partnerMode === "new" && Boolean(String(newPartner.name ?? "").trim())));
   const pickedPartner =
     partnerMode === "existing" && partnerGuestId
-      ? records.find((item) => String(item.id) === partnerGuestId)
+      ? guests.find((item) => String(item.id) === partnerGuestId)
       : undefined;
   // The children limit is for the two of them together.
   const companion = partner ?? pickedPartner;
@@ -487,7 +489,7 @@ export function RecordEditor({
   function isDisabled(field: FieldConfig): boolean {
     if (config.key === "tables" && field.name === "table_number") return values.table_type === "wedding_party";
     if (isGuests && field.name === "guest_side") return couple;
-    if (isGuests && field.name === "guest_type") return editing && isCouple(record?.guest_type);
+    if (isGuests && field.name === "guest_type") return editing && isCouple(guest?.guest_type);
     if (isGuests && field.name === "table_id") return special;
     if (isGuests && field.name === "gift_amount") return Boolean(giftHolder);
     if (isGuests && field.name === "plus_one") return couple;
@@ -542,13 +544,13 @@ export function RecordEditor({
     setError(null);
     try {
       const payload = buildPayload();
-      if (pairingNow) {
+      if (guest && pairingNow) {
         // Pairing adds the plus-one's gift to this guest's: save a changed amount first, then leave it alone.
         const gift = payload.gift_amount ?? null;
         const first: Record<string, unknown> = {};
-        if (gift !== (record.gift_amount == null ? null : Number(record.gift_amount))) first.gift_amount = gift;
+        if (gift !== guest.gift_amount) first.gift_amount = gift;
         // Fewer children may be what lets the two be paired.
-        if (childMenus.length < childrenOf(record)) first.children_menus = childMenus;
+        if (childMenus.length < childrenOf(guest)) first.children_menus = childMenus;
         if (Object.keys(first).length) await api(`${config.endpoint}/${record.id}`, { method: "PATCH", body: first });
         delete payload.gift_amount;
       }
@@ -572,7 +574,7 @@ export function RecordEditor({
       if (editing && partner && isCouple(record.guest_type)) {
         await api(`/api/v1/guests/${partner.id}`, { method: "PATCH", body: personPayload(coupleValues) });
       }
-      const failed = await fileEditing.sendWaiting(saved as { id: number; payments?: Array<{ id: number }> }, payments);
+      const failed = await fileEditing.sendWaiting(saved, payments);
       // The record itself is saved: saving again would add it twice, so close and say what is missing.
       if (failed.length)
         await onSaved(
@@ -590,15 +592,15 @@ export function RecordEditor({
   }
 
   async function unlinkPartner() {
-    if (!record || !partner) return;
+    if (!guest || !partner) return;
     if (
       !window.confirm(
-        t("Unlink {a} and {b}? Both stay on the guest list as separate guests.", { a: record.name, b: partner.name }),
+        t("Unlink {a} and {b}? Both stay on the guest list as separate guests.", { a: guest.name, b: partner.name }),
       )
     )
       return;
     try {
-      await api(`/api/v1/guests/${record.id}/partner`, { method: "DELETE" });
+      await api(`/api/v1/guests/${guest.id}/partner`, { method: "DELETE" });
       await onSaved(t("Guest pairing removed."));
     } catch (unlinkError) {
       setError(tServer((unlinkError as Error).message) || t("Could not unlink these guests."));
@@ -637,7 +639,7 @@ export function RecordEditor({
             <p className="eyebrow">{config.phrases.details}</p>
             <h2 id="dialog-title">
               {readOnly
-                ? String(record?.name ?? record?.title ?? config.phrases.details)
+                ? plainText(record?.name ?? record?.title) || config.phrases.details
                 : editing
                   ? config.phrases.edit
                   : config.phrases.add}
@@ -812,22 +814,22 @@ export function RecordEditor({
               </section>
             )}
 
-            {isGuests && record && partner && (
+            {guest && partner && (
               <section className="partner-details">
                 <div className="partner-heading">
                   <h3>{t("Plus-one")}</h3>
-                  {isCouple(record.guest_type) ? (
+                  {isCouple(guest.guest_type) ? (
                     <p>{t("The bride and groom are each other's plus-one.")}</p>
                   ) : (
                     <div className="pair-card">
                       <p className="pair-names">
-                        <strong>{record.name}</strong> {t("comes with")} <strong>{partner.name}</strong>
+                        <strong>{guest.name}</strong> {t("comes with")} <strong>{partner.name}</strong>
                       </p>
                       <p>{t("They sit together and share the same RSVP.")}</p>
                     </div>
                   )}
                 </div>
-                {isCouple(record.guest_type) ? (
+                {isCouple(guest.guest_type) ? (
                   <div className="couple-edit-grid">
                     <Control
                       field={{
@@ -867,13 +869,13 @@ export function RecordEditor({
               </section>
             )}
 
-            {isGuests && record && !partner && !readOnly && (
+            {guest && !partner && !readOnly && (
               <section className="partner-details">
                 <div className="partner-heading">
                   <h3>{t("Plus-one")}</h3>
                   <p>
-                    {isCouple(record.guest_type)
-                      ? record.guest_type === "bride"
+                    {isCouple(guest.guest_type)
+                      ? guest.guest_type === "bride"
                         ? t("Add the groom or select the existing one.")
                         : t("Add the bride or select the existing one.")
                       : t("Add a new guest or select someone already on the list.")}{" "}
@@ -1004,7 +1006,7 @@ function NewPartnerFields({ values, onChange }: { values: Values; onChange: (nam
   );
 }
 
-function pairingCandidates(guest: ApiRecord, guests: ApiRecord[]): ApiRecord[] {
+function pairingCandidates(guest: Guest, guests: Guest[]): Guest[] {
   const opposite = guest.guest_type === "bride" ? "groom" : "bride";
   return guests.filter((other) => {
     const owned = guests.some((owner) => owner.partner_id === other.id);

@@ -6,6 +6,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { call as callRoute, cookieJar, signIn, type Routes } from "./helpers";
+import { aGuest, aPlanner, aVenue } from "./records";
 
 let routes: Record<string, Routes>;
 
@@ -431,16 +432,7 @@ describe("client totals", () => {
     const { buildExpenseReport } = await import("@/lib/client/expenses");
     const { setCurrentLang, DEFAULT_LANG } = await import("@/lib/i18n");
     setCurrentLang("en");
-    const guest = (fields: Record<string, unknown>) =>
-      ({
-        guest_type: "friend",
-        rsvp_status: "yes",
-        menu_type: "standard",
-        partner_id: null,
-        table_id: null,
-        children_count: 0,
-        ...fields,
-      }) as unknown as Rec;
+    const guest = (fields: Parameters<typeof aGuest>[0]) => aGuest({ rsvp_status: "yes", ...fields });
     const ana = guest({ id: 1, name: "Ana", children_count: 2 });
     const dan = guest({ id: 2, name: "Dan", partner_id: 3 });
     const ioana = guest({ id: 3, name: "Ioana", menu_type: "vegetarian" });
@@ -454,7 +446,7 @@ describe("client totals", () => {
     ]);
     expect(seatsFor([ana, dan, ioana, radu])).toBe(7);
 
-    const venue = {
+    const venue = aVenue({
       id: 1,
       name: "Hall",
       venue_type: "restaurant",
@@ -462,20 +454,14 @@ describe("client totals", () => {
       price_menu_vegetarian: 90,
       price_drinks: 50,
       drinks_price_mode: "fixed_per_person",
-    };
-    const data = {
+    });
+    const data = aPlanner({
       guests: [ana, dan, ioana, radu],
       venues: [venue],
-      attires: [],
-      decorations: [],
-      entertainments: [],
-      "photo-videos": [],
-      tables: [],
-      tasks: [],
-    };
+    });
     const money = (value: number) => String(value);
     // Only confirmed guests' children: 2, at the standard rate while no children's price is set; no drinks for them.
-    let report = buildExpenseReport(data as never, money);
+    let report = buildExpenseReport(data, money);
     expect(report.childrenCount).toBe(2);
     expect(report.rows.map((row) => [row.item, row.amount])).toEqual([
       ["Hall: Standard menus", 200],
@@ -483,12 +469,12 @@ describe("client totals", () => {
       ["Hall: Children's menus", 200],
       ["Hall: Drinks", 150],
     ]);
-    report = buildExpenseReport({ ...data, venues: [{ ...venue, price_menu_child: 40 }] } as never, money);
+    report = buildExpenseReport({ ...data, venues: [{ ...venue, price_menu_child: 40 }] }, money);
     expect(report.rows.find((row) => row.item === "Hall: Children's menus")?.amount).toBe(80);
     expect(report.total).toBe(200 + 90 + 80 + 150);
 
     // Without children there is no children's row.
-    report = buildExpenseReport({ ...data, guests: [dan, ioana] } as never, money);
+    report = buildExpenseReport({ ...data, guests: [dan, ioana] }, money);
     expect(report.rows.some((row) => row.item.includes("Children"))).toBe(false);
     setCurrentLang(DEFAULT_LANG);
   });

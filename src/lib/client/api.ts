@@ -1,9 +1,9 @@
+import type { RecordsByKey } from "@/lib/domain/records";
 import { CHOOSE_PASSWORD_MESSAGE } from "@/lib/domain/members";
 import { WEDDING_HEADER } from "@/lib/domain/weddings";
 
-// Records come back from the API as plain JSON objects.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type ApiRecord = Record<string, any> & { id: number };
+/** A record of any list, for what works on all of them: each field has to be checked before it is used. */
+export type ApiRecord = Record<string, unknown> & { id: number };
 
 function readError(data: unknown): string {
   const detail = (data as { detail?: unknown } | null)?.detail;
@@ -78,6 +78,7 @@ export async function api<T = unknown>(
   return data as T;
 }
 
-export function listAll(endpoint: string): Promise<ApiRecord[]> {
-  return api<ApiRecord[]>(`${endpoint}?offset=0&limit=1000`);
+/** All records of a list. */
+export function listAll<Key extends keyof RecordsByKey>(key: Key): Promise<Array<RecordsByKey[Key]>> {
+  return api<Array<RecordsByKey[Key]>>(`/api/v1/${key}?offset=0&limit=1000`);
 }

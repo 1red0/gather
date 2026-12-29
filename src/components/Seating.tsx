@@ -1,13 +1,14 @@
 "use client";
 
+import type { Guest, SeatingTable } from "@/lib/domain/records";
 import { useCallback, useEffect, useMemo, useState, type DragEvent } from "react";
 
-import { api, listAll, type ApiRecord } from "@/lib/client/api";
+import { api, listAll } from "@/lib/client/api";
 import { hasSeatedGuests } from "@/lib/client/downloads";
 import { matchesSearch } from "@/lib/client/guest-search";
 import { choiceLabel, resource } from "@/lib/client/resources";
 import { compareTables } from "@/lib/domain/enums";
-import { buildParties, menuCounts, seatsFor, tableTitle, type Party } from "@/lib/client/seating";
+import { buildParties, menuCounts, seatsFor, tableTitle, tableTitleById, type Party } from "@/lib/client/seating";
 import { findChangeEntry, findDeleteEntry, undoChange } from "@/lib/client/undo";
 import { t, tn, tServer } from "@/lib/i18n";
 
@@ -91,8 +92,8 @@ function PartyChip({
 export function Seating() {
   const showToast = useToast();
   const canEdit = useCanEdit();
-  const [tables, setTables] = useState<ApiRecord[] | null>(null);
-  const [guests, setGuests] = useState<ApiRecord[]>([]);
+  const [tables, setTables] = useState<SeatingTable[] | null>(null);
+  const [guests, setGuests] = useState<Guest[]>([]);
   const [selected, setSelected] = useState<Party | null>(null);
   const [dropTarget, setDropTarget] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -116,14 +117,14 @@ export function Seating() {
   const [pickedTable, setPickedTable] = useState("");
   const [busy, setBusy] = useState(false);
   // The table being added (record null) or edited.
-  const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
+  const [editing, setEditing] = useState<{ record: SeatingTable | null } | null>(null);
   const tablesConfig = resource("tables");
   const [reloadCount, setReloadCount] = useState(0);
   const reload = useCallback(() => setReloadCount((count) => count + 1), []);
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([listAll("/api/v1/tables"), listAll("/api/v1/guests")])
+    Promise.all([listAll("tables"), listAll("guests")])
       .then(([loadedTables, loadedGuests]) => {
         if (cancelled) return;
         setTables(loadedTables.sort(compareTables));
@@ -146,8 +147,8 @@ export function Seating() {
   const unseatedAll = parties.filter((party) => party.tableId == null && !party.declined);
   const unseated = unseatedAll.filter((party) => matches(party) && matchesRsvp(party));
   const unseatedCount = unseatedAll.reduce((sum, party) => sum + party.seats, 0);
-  const freeSeats = (table: ApiRecord) =>
-    Number(table.capacity) - seatsFor(guests.filter((guest) => guest.table_id === table.id));
+  const freeSeats = (table: SeatingTable) =>
+    table.capacity - seatsFor(guests.filter((guest) => guest.table_id === table.id));
   const toggleTable = (id: number) =>
     setOpenTables((current) => {
       const next = new Set(current);
@@ -197,7 +198,7 @@ export function Seating() {
     }
   }
 
-  async function deleteTable(table: ApiRecord) {
+  async function deleteTable(table: SeatingTable) {
     const seated = parties.filter((party) => party.tableId === table.id).reduce((sum, party) => sum + party.seats, 0);
     const warning =
       seated > 0
@@ -390,7 +391,7 @@ export function Seating() {
                     const seatedParties = parties.filter((party) => party.tableId === table.id);
                     const seatedGuests = guests.filter((guest) => guest.table_id === table.id);
                     const taken = seatsFor(seatedGuests);
-                    const capacity = Number(table.capacity);
+                    const capacity = table.capacity;
                     const over = taken > capacity;
                     const attending = seatedGuests.filter((guest) => guest.rsvp_status !== "no");
                     const menus = menuCounts(attending);
@@ -400,7 +401,7 @@ export function Seating() {
                     return (
                       <article
                         key={table.id}
-                        className={`seat-table type-${String(table.table_type)}${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`}
+                        className={`seat-table type-${table.table_type}${open ? " is-open" : ""}${dropTarget === target ? " is-drop-target" : ""}${over ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`}
                         {...(canEdit ? dropProps(target, table.id) : {})}
                       >
                         <button
@@ -531,9 +532,7 @@ export function Seating() {
                   {selected.tableId == null
                     ? `${t("Not seated")} · ${tn(selected.seats, "needs {n} seat", "needs {n} seats")}`
                     : t("Now at {table}", {
-                        table: tableTitle(
-                          tables.find((table) => table.id === selected.tableId) ?? { id: selected.tableId },
-                        ),
+                        table: tableTitleById(tables, selected.tableId),
                       })}
                 </span>
               </div>

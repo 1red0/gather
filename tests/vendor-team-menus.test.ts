@@ -2,6 +2,7 @@
  * Vendor teams (band, photographers) eat at the restaurant: their menus go
  * on the restaurant's bill in the budget. Other expenses have a category.
  */
+import type { PlannerData, VenueChoice } from "@/lib/domain/records";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -9,16 +10,15 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
 import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
 
 import { call as callRoute, signIn, type Routes } from "./helpers";
+import { aGuest, aPhotoVideo, aVenue, anEntertainment, anOtherExpense } from "./records";
 
 const money = (value: number) => `${value} RON`;
-const record = (fields: Partial<ApiRecord>): ApiRecord => ({ id: 1, ...fields }) as ApiRecord;
-const restaurant = (fields: Partial<ApiRecord> = {}) =>
-  record({
+const restaurant = (fields: Partial<VenueChoice> = {}) =>
+  aVenue({
     id: 1,
     name: "Restaurant Lac",
     venue_type: "restaurant",
@@ -29,13 +29,13 @@ const restaurant = (fields: Partial<ApiRecord> = {}) =>
 
 function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
   return {
-    guests: [record({ id: 1, rsvp_status: "yes", menu_type: "standard" })],
+    guests: [aGuest({ id: 1, rsvp_status: "yes", menu_type: "standard" })],
     tables: [],
     venues: [restaurant()],
     attires: [],
     decorations: [],
     entertainments: [
-      record({
+      anEntertainment({
         id: 1,
         type: "music",
         description: "Formația Doina",
@@ -45,7 +45,7 @@ function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
       }),
     ],
     "photo-videos": [
-      record({ id: 1, type: "photo_video", description: "Studio Foto", price: 6000, team_menus_standard: 2 }),
+      aPhotoVideo({ id: 1, type: "photo_video", description: "Studio Foto", price: 6000, team_menus_standard: 2 }),
     ],
     "other-expenses": [],
     tasks: [],
@@ -104,7 +104,7 @@ describe("vendor team menus in the budget", () => {
   it("leaves vendors without team menus out", () => {
     const report = buildExpenseReport(
       plannerData({
-        entertainments: [record({ type: "music", price: 100, team_menus_standard: 0 })],
+        entertainments: [anEntertainment({ type: "music", price: 100, team_menus_standard: 0 })],
         "photo-videos": [],
       }),
       money,
@@ -121,10 +121,10 @@ describe("other expense categories in the budget", () => {
         entertainments: [],
         "photo-videos": [],
         "other-expenses": [
-          record({ id: 1, name: "Taxi", category: "transport", price: 200 }),
-          record({ id: 2, name: "Diverse", category: "other", price: 50 }),
-          record({ id: 3, name: "Verighete aur", category: "rings", price: 2400 }),
-          record({ id: 4, name: "", category: "beauty", price: 600 }),
+          anOtherExpense({ id: 1, name: "Taxi", category: "transport", price: 200 }),
+          anOtherExpense({ id: 2, name: "Diverse", category: "other", price: 50 }),
+          anOtherExpense({ id: 3, name: "Verighete aur", category: "rings", price: 2400 }),
+          anOtherExpense({ id: 4, name: "", category: "beauty", price: 600 }),
         ],
       }),
       money,

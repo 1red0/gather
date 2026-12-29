@@ -1,10 +1,11 @@
 "use client";
 
+import type { Guest, SeatingTable, PlannerData } from "@/lib/domain/records";
 import { useState } from "react";
 
 import { dataInRon, readyToPrice } from "@/lib/client/item-money";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
-import { api, type ApiRecord } from "@/lib/client/api";
+import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
+import { api } from "@/lib/client/api";
 import { buildChildrenReport, parentNames } from "@/lib/client/children-report";
 import {
   countPeople,
@@ -69,10 +70,10 @@ function DashboardContent({ data }: { data: PlannerData }) {
   const confirmed = guests.filter((guest) => guest.rsvp_status === "yes");
   const declined = guests.filter((guest) => guest.rsvp_status === "no");
   const awaiting = guests.filter((guest) => guest.rsvp_status === "pending");
-  const totalCapacity = tables.reduce((sum, table) => sum + Number(table.capacity || 0), 0);
+  const totalCapacity = tables.reduce((sum, table) => sum + (table.capacity || 0), 0);
   const assigned = guests.filter((guest) => guest.table_id != null);
   const tableIds = new Set(tables.map((table) => table.id));
-  const needsTable = confirmed.filter((guest) => !tableIds.has(guest.table_id));
+  const needsTable = confirmed.filter((guest) => guest.table_id === null || !tableIds.has(guest.table_id));
   // Menus for everyone who confirmed, their children's included.
   const menus = menuCounts(confirmed);
   // Children are not on the list, but they count as guests: they come with their parents and take seats.
@@ -93,8 +94,8 @@ function DashboardContent({ data }: { data: PlannerData }) {
       .map((task) => ({
         key: `task-${task.id}`,
         kind: "task",
-        title: String(task.title),
-        due: task.due_date as string | null,
+        title: task.title,
+        due: task.due_date,
         href: "/tasks",
       })),
     ...payments.lines
@@ -107,7 +108,7 @@ function DashboardContent({ data }: { data: PlannerData }) {
         href: "/expenses",
       })),
   ]
-    .sort((a, b) => String(a.due ?? "9999").localeCompare(String(b.due ?? "9999")))
+    .sort((a, b) => (a.due ?? "9999").localeCompare(b.due ?? "9999"))
     .slice(0, 6);
 
   return (
@@ -188,8 +189,8 @@ function DashboardContent({ data }: { data: PlannerData }) {
             <div className="seat-list">
               {tables.map((table) => {
                 const seated = seatsFor(assigned.filter((guest) => guest.table_id === table.id));
-                const capacity = Number(table.capacity || 0);
-                const available = table.available_seats ?? Math.max(0, capacity - seated);
+                const capacity = table.capacity || 0;
+                const available = table.available_seats;
                 return (
                   <div className="seat-row" key={table.id}>
                     <div className="seat-label">
@@ -381,7 +382,7 @@ function PeopleCell({ people, label }: { people: PeopleCount; label: string }) {
 }
 
 /** How many people come to each place: guests and the children they bring. */
-function PlacesPanel({ guests }: { guests: ApiRecord[] }) {
+function PlacesPanel({ guests }: { guests: Guest[] }) {
   const counts = placeHeadcounts(guests);
   return (
     <section className="insight-panel places-panel">
@@ -431,7 +432,7 @@ function PlacesPanel({ guests }: { guests: ApiRecord[] }) {
 const STATUS_LABEL = { yes: "Coming", ceremony: "Ceremony only", pending: "Awaiting reply", no: "Not coming" } as const;
 
 /** Children and their parents: counts, menus and one row per family, with the report downloads. */
-function ChildrenPanel({ guests, tables }: { guests: ApiRecord[]; tables: ApiRecord[] }) {
+function ChildrenPanel({ guests, tables }: { guests: Guest[]; tables: SeatingTable[] }) {
   const report = buildChildrenReport(guests);
   const hasChildren = report.families.length > 0;
   const tableLabel = (id: number | null) => {
@@ -527,8 +528,8 @@ function ExportChildrenPdfButton({
   tables,
   hasData,
 }: {
-  guests: ApiRecord[];
-  tables: ApiRecord[];
+  guests: Guest[];
+  tables: SeatingTable[];
   hasData: boolean;
 }) {
   const showToast = useToast();

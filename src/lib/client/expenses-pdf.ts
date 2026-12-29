@@ -18,7 +18,7 @@ import { describePeople } from "@/lib/client/seating";
 import { formatRonIn, type Currency } from "@/lib/domain/currency";
 import { t, tn } from "@/lib/i18n";
 
-import { venueFees, type ExpenseReport, type GiftSummary, type PaymentReport } from "./expenses";
+import type { ExpenseReport, GiftSummary, PaymentReport } from "./expenses";
 import type { VenueComparison } from "./venue-choice";
 import type { BudgetComparison } from "./wedding-budget";
 import {
@@ -369,8 +369,8 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, fonts: PdfAssets
               choiceLabel("venue_type", type),
               type === "restaurant"
                 ? tn(report.guestCount, "Menus and drinks, {n} guest", "Menus and drinks, {n} guests")
-                : venueFees(venue).length
-                  ? tn(venueFees(venue).length, "{n} fee", "{n} fees")
+                : venue.fees.length
+                  ? tn(venue.fees.length, "{n} fee", "{n} fees")
                   : t("No fees"),
               cost == null ? t("Not priced") : money(cost, inOther.report.venues[index].cost ?? 0),
             ],

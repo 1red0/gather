@@ -1,6 +1,6 @@
+import type { Guest, ShownGuest } from "@/lib/domain/records";
 import { t } from "@/lib/i18n";
 
-import type { ApiRecord } from "./api";
 import { choices, findPartner, isCouple, type Choice, type ResourceKey } from "./resources";
 
 /**
@@ -16,29 +16,22 @@ export interface ListFilter {
   /** The empty choice, e.g. "All sides". */
   allLabel: string;
   /** The choices; may depend on the loaded records (e.g. which tables exist). */
-  options: (records: ApiRecord[]) => Choice[];
+  options: (records: ShownGuest[]) => Choice[];
   /** Whether a record matches the chosen value. */
-  matches: (record: ApiRecord, value: string, records: ApiRecord[]) => boolean;
+  matches: (record: ShownGuest, value: string, records: ShownGuest[]) => boolean;
 }
 
 /** The chosen value of each filter; a missing or empty value means "all". */
 export type FilterState = Record<string, string>;
 
 /** Filter on a field holding a fixed value (guest_type, rsvp_status, ...). */
-function fieldFilter(key: string, label: string, allLabel: string, list: () => Choice[]): ListFilter {
+function fieldFilter(key: keyof Guest, label: string, allLabel: string, list: () => Choice[]): ListFilter {
   return { key, label, allLabel, options: list, matches: (record, value) => String(record[key]) === value };
 }
 
 /** Filter on whether a field has a value ("has a phone" / "no phone"). */
-function presenceFilter(
-  key: string,
-  label: string,
-  allLabel: string,
-  yes: string,
-  no: string,
-  field = key,
-): ListFilter {
-  const has = (record: ApiRecord) => record[field] != null && record[field] !== "" && record[field] !== 0;
+function presenceFilter(key: keyof Guest, label: string, allLabel: string, yes: string, no: string): ListFilter {
+  const has = (record: ShownGuest) => record[key] != null && record[key] !== "" && record[key] !== 0;
   return {
     key,
     label,
@@ -61,10 +54,10 @@ const tableFilter = (): ListFilter => ({
     const numbers = new Map(
       records
         .filter((record) => record.table_id != null)
-        .map((record) => [record.table_id, Number(record.table_number ?? record.table_id)]),
+        .map((record) => [record.table_id, Number(record.table_number ?? record.table_id)] as const),
     );
     const ids = [...numbers.keys()].sort((a, b) => Number(numbers.get(a)) - Number(numbers.get(b)));
-    const options: Choice[] = ids.map((id) => [String(id), t("Table {id}", { id: numbers.get(id) ?? id })]);
+    const options: Choice[] = ids.map((id) => [String(id), t("Table {id}", { id: Number(numbers.get(id)) })]);
     if (records.some((record) => record.table_id == null)) options.push(["unassigned", t("Unassigned")]);
     return options;
   },
@@ -85,7 +78,7 @@ const companyFilter = (): ListFilter => ({
   matches: (record, value, records) => {
     const partner = findPartner(record, records);
     if (value === "alone") return !partner;
-    if (value === "from_link") return Boolean(record.added_by_rsvp);
+    if (value === "from_link") return record.added_by_rsvp;
     if (!partner) return false;
     // The bride and groom are each other's partner: both count as bringing someone, neither as a plus-one.
     const brings = isCouple(record.guest_type) || record.partner_id === partner.id;
@@ -103,7 +96,7 @@ const childrenFilter = (): ListFilter => ({
     ["none", t("No children")],
   ],
   matches: (record, value) => {
-    const coming = Number(record.children_count ?? 0) > 0;
+    const coming = record.children_count > 0;
     return value === "coming" ? coming : !coming;
   },
 });
@@ -120,8 +113,8 @@ const ceremonyFilter = (): ListFilter => ({
     ["none", t("Restaurant only")],
   ],
   matches: (record, value) => {
-    const church = Boolean(record.attends_church);
-    const hall = Boolean(record.attends_city_hall);
+    const church = record.attends_church;
+    const hall = record.attends_city_hall;
     const kind = church && hall ? "both" : church ? "church" : hall ? "city_hall" : "none";
     return kind === value;
   },
@@ -135,7 +128,7 @@ export type RsvpLinkState = "none" | "sent" | "replied";
  * partner's token counts too. Someone who answered apart from their pair stays
  * on that link (`rsvp_group_id`), and so does the plus-one they bring.
  */
-export function rsvpLinkState(record: ApiRecord, records: ApiRecord[]): RsvpLinkState {
+export function rsvpLinkState(record: Guest, records: Guest[]): RsvpLinkState {
   if (record.rsvp_responded_at != null) return "replied";
   const partner = findPartner(record, records);
   if (
@@ -179,7 +172,7 @@ export function guestFilters(): ListFilter[] {
 }
 
 /** The records matching every chosen filter. */
-export function applyFilters(records: ApiRecord[], filters: ListFilter[], state: FilterState): ApiRecord[] {
+export function applyFilters(records: ShownGuest[], filters: ListFilter[], state: FilterState): ShownGuest[] {
   const active = filters.filter((filter) => state[filter.key]);
   if (active.length === 0) return records;
   return records.filter((record) => active.every((filter) => filter.matches(record, state[filter.key], records)));

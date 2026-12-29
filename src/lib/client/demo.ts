@@ -24,10 +24,22 @@ import { undoSummary } from "@/lib/domain/undo-summary";
 import { currentLang, t } from "@/lib/i18n";
 
 import type { ApiRecord, ApiStandIn } from "./api";
-import { BLANK, DEMO_RATE, dayFromNow, demoWedding, type DemoRows, type DemoTable } from "./demo-wedding";
+import { CHOICES, FEATURE, LISTS } from "./demo-lists";
+import {
+  BLANK,
+  DEMO_RATE,
+  dayFromNow,
+  demoWedding,
+  type DemoGuest,
+  type DemoRows,
+  type DemoSeatingTable,
+  type DemoTable,
+} from "./demo-wedding";
+import { plainText } from "./format";
 import { shownLettering, shownLook, shownMaterial, shownPalette } from "./theme";
 
 type Values = Record<string, unknown>;
+type EventVenueIds = Record<"venue_id" | "church_venue_id" | "city_hall_venue_id", number | null>;
 interface Snap {
   table: DemoTable;
   id: number;
@@ -45,34 +57,6 @@ interface Change {
   after: Snap[];
   undone_at: number | null;
 }
-
-/** The lists that are plain rows, by their part of the address. */
-const LISTS: Record<string, { table: DemoTable; describe: (row: ApiRecord) => string }> = {
-  guests: { table: "guests", describe: (row) => `guest ${row.name}` },
-  tables: { table: "tables", describe: (row) => `table ${row.table_number}${row.name ? ` (${row.name})` : ""}` },
-  venues: { table: "venues", describe: (row) => `venue "${row.name}"` },
-  attires: {
-    table: "attires",
-    describe: (row) => `attire "${row.description || `${row.attire_category} (${row.attire_type})`}"`,
-  },
-  decorations: { table: "decorations", describe: (row) => `decor "${row.name || row.decoration_type}"` },
-  entertainments: { table: "entertainments", describe: (row) => `entertainment "${row.description || row.type}"` },
-  "photo-videos": {
-    table: "photo_videos",
-    describe: (row) => `photo/video "${row.description || String(row.type).replace("_", " ")}"`,
-  },
-  "other-expenses": { table: "other_expenses", describe: (row) => `other expense "${row.name || row.category}"` },
-  tasks: { table: "tasks", describe: (row) => `task "${row.title}"` },
-};
-const FEATURE = (row: ApiRecord) => `room item ${row.kind}${row.label ? ` "${row.label}"` : ""}`;
-
-/** The wedding's settings that are one word each, and what their history entry says. */
-const CHOICES: Record<string, string> = {
-  palette: "Changed the wedding colours to",
-  look: "Changed the app's look to",
-  lettering: "Changed the app's lettering to",
-  material: "Changed the app's material to",
-};
 
 const same = (left: unknown, right: unknown) => JSON.stringify(left) === JSON.stringify(right);
 
@@ -106,8 +90,9 @@ export function demoApi(): ApiStandIn {
   let lastId = 1000;
   let lastChange = 0;
 
-  const find = (table: DemoTable, id: number | null) => rows[table].find((row) => row.id === id);
-  const get = (table: DemoTable, id: number) => {
+  const find = <Name extends DemoTable>(table: Name, id: number | null): DemoRows[Name][number] | undefined =>
+    (rows[table] as ApiRecord[]).find((row) => row.id === id);
+  const get = <Name extends DemoTable>(table: Name, id: number): DemoRows[Name][number] => {
     const row = find(table, id);
     if (!row) throw new Error("Not found");
     return row;
@@ -141,10 +126,14 @@ export function demoApi(): ApiStandIn {
   }
 
   function put(table: DemoTable, id: number, row: ApiRecord | null): void {
-    const at = rows[table].findIndex((one) => one.id === id);
-    if (!row) rows[table].splice(at, at < 0 ? 0 : 1);
-    else if (at < 0) rows[table] = [...rows[table], row].sort((a, b) => a.id - b.id);
-    else rows[table][at] = row;
+    const list: ApiRecord[] = rows[table];
+    const at = list.findIndex((one) => one.id === id);
+    if (!row) list.splice(at, at < 0 ? 0 : 1);
+    else if (at >= 0) list[at] = row;
+    else {
+      list.push(row);
+      list.sort((a, b) => a.id - b.id);
+    }
   }
 
   function undo(id: number): Change {
@@ -169,15 +158,15 @@ export function demoApi(): ApiStandIn {
   // Guests and tables
   // -------------------------------------------------------------------------
 
-  const partnerOf = (guest: ApiRecord) =>
+  const partnerOf = (guest: DemoGuest) =>
     rows.guests.find((other) => other.id === guest.partner_id || other.partner_id === guest.id);
-  const pair = (guest: ApiRecord): Array<[DemoTable, number]> =>
+  const pair = (guest: DemoGuest): Array<[DemoTable, number]> =>
     [guest, partnerOf(guest)].filter((one) => !!one).map((one) => ["guests", one.id]);
   const partyTable = () => rows.tables.find((table) => table.table_type === "wedding_party")?.id ?? null;
   const partyGuests = () => rows.guests.filter((guest) => requiresConfirmedRsvp(guest.guest_type));
   const taken = (tableId: number) =>
     rows.guests.filter((guest) => guest.table_id === tableId).reduce((sum, guest) => sum + 1 + guest.children_count, 0);
-  const summarize = (table: ApiRecord) => ({
+  const summarize = (table: DemoSeatingTable) => ({
     ...table,
     occupied: taken(table.id),
     available_seats: Math.max(0, table.capacity - taken(table.id)),
@@ -188,7 +177,7 @@ export function demoApi(): ApiStandIn {
   }
 
   /** What always holds for a guest, and what their plus-one shares with them. */
-  function settle(guest: ApiRecord): void {
+  function settle(guest: DemoGuest): void {
     guest.children_count = guest.children_menus.length;
     if (requiresConfirmedRsvp(guest.guest_type)) {
       Object.assign(guest, {
@@ -209,14 +198,11 @@ export function demoApi(): ApiStandIn {
       partner[field] = guest[field];
   }
 
-  const newRow = (table: DemoTable, values: Values): ApiRecord => ({
-    id: ++lastId,
-    ...structuredClone(BLANK[table]),
-    ...values,
-  });
+  const newRow = <Name extends DemoTable>(table: Name, values: Values) =>
+    ({ id: ++lastId, ...structuredClone(BLANK[table]), ...values }) as DemoRows[Name][number];
 
   /** Links a plus-one, new or already on the list, to a guest. */
-  function link(guest: ApiRecord, partner: ApiRecord): void {
+  function link(guest: DemoGuest, partner: DemoGuest): void {
     if (!find("guests", partner.id)) put("guests", partner.id, partner);
     if (partner.gift_amount != null)
       Object.assign(guest, { gift_amount: (guest.gift_amount ?? 0) + partner.gift_amount });
@@ -229,7 +215,7 @@ export function demoApi(): ApiStandIn {
     const { partner: plusOne, children_menus: menus, ...values } = body;
     const guest = id === null ? newRow("guests", {}) : get("guests", id);
     if (id === null && isCoupleType(values.guest_type as "bride"))
-      throw new Error(`Only one ${values.guest_type} can be added`);
+      throw new Error(`Only one ${plainText(values.guest_type)} can be added`);
     const partner = plusOne ? newRow("guests", plusOne as Values) : null;
     const children = (menus as unknown[] | undefined)?.length ?? 0;
     if (children > guest.children_count)
@@ -339,7 +325,7 @@ export function demoApi(): ApiStandIn {
   function setCeremony({ ceremony, guest_ids }: { ceremony: "church" | "city_hall"; guest_ids: number[] }) {
     const [ticked, answer] =
       ceremony === "church" ? ["attends_church", "church_answer"] : ["attends_city_hall", "city_hall_answer"];
-    const comes = (guest: ApiRecord) =>
+    const comes = (guest: DemoGuest) =>
       requiresConfirmedRsvp(guest.guest_type) ||
       guest_ids.includes(guest.id) ||
       guest_ids.includes(partnerOf(guest)?.id ?? 0);
@@ -410,7 +396,7 @@ export function demoApi(): ApiStandIn {
     };
   }
   function event() {
-    const saved = settings();
+    const saved = settings() as ApiRecord & EventVenueIds;
     return {
       event_date: saved.event_date,
       event_time: saved.event_time,
@@ -492,7 +478,9 @@ export function demoApi(): ApiStandIn {
       case "PUT budget": {
         const { amount, currency } = body;
         const change_id = setSettings(
-          amount === null ? "Removed the wedding budget" : `Set the wedding budget to ${amount} ${currency}`,
+          amount === null
+            ? "Removed the wedding budget"
+            : `Set the wedding budget to ${plainText(amount)} ${plainText(currency)}`,
           { budget_amount: amount, budget_currency: amount === null ? null : currency },
         );
         return { ...body, change_id };
@@ -513,7 +501,7 @@ export function demoApi(): ApiStandIn {
         if (second === "tables") return placeTables(body.tables as Parameters<typeof placeTables>[0]);
         const change_id = change(
           "update",
-          `Set the room size to ${body.width} × ${body.length} m`,
+          `Set the room size to ${plainText(body.width)} × ${plainText(body.length)} m`,
           [["room_plan", 1]],
           () => Object.assign(rows.room_plan[0], body),
         );
@@ -549,13 +537,13 @@ export function demoApi(): ApiStandIn {
     }
     if (first in CHOICES) {
       if (method === "GET") return { [first]: settings()[first] };
-      return { ...body, change_id: setSettings(`${CHOICES[first]} ${body[first]}`, body) };
+      return { ...body, change_id: setSettings(`${CHOICES[first]} ${plainText(body[first])}`, body) };
     }
     if (list && method === "GET" && !second)
       return first === "tables" ? [...rows.tables].sort(compareTables).map(summarize) : rows[list.table];
     if (first === "guests" && third === "rsvp") {
       const guest = get("guests", id);
-      change("update", `Set RSVP of ${guest.name} to ${body.status}`, pair(guest), () =>
+      change("update", `Set RSVP of ${plainText(guest.name)} to ${plainText(body.status)}`, pair(guest), () =>
         settle(Object.assign(guest, { rsvp_status: body.status })),
       );
       return guest;

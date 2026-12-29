@@ -4,7 +4,7 @@
  * top. Guests who declined are left out. Built in the browser from the guests
  * the Guests page shows.
  */
-import type { ApiRecord } from "@/lib/client/api";
+import type { Guest, ShownGuest } from "@/lib/domain/records";
 import { statusOf } from "@/lib/client/children-report";
 import { choiceLabel, isCouple, isSpecialGuest } from "@/lib/client/resources";
 import { buildParties, childrenOf, countPeople, describePeople } from "@/lib/client/seating";
@@ -25,7 +25,7 @@ import {
 
 export interface GuestListPdfInput {
   /** Every guest, with their table's number as `table_number`. */
-  guests: ApiRecord[];
+  guests: Guest[];
   /** "Saturday, 12 September 2027 at 17:00 · Restaurant", when known. */
   eventLine?: string | null;
   /** YYYY-MM-DD. */
@@ -43,18 +43,18 @@ export interface ListedGuest {
 const ROLE_ORDER = ["groom", "bride", "godparent"];
 
 /** Who is on the list: the groom, the bride and the godparents, then everyone else by name. */
-export function buildGuestList(guests: ApiRecord[]) {
+export function buildGuestList(guests: ShownGuest[]) {
   // Plus-ones sit where their guest does.
   const tables = new Map<number, number | null>();
   for (const party of buildParties(guests)) {
-    const table = party.tableId == null ? null : Number(party.holder.table_number ?? party.tableId);
+    const table = party.tableId == null ? null : (party.holder.table_number ?? party.tableId);
     for (const member of party.members) tables.set(member.id, table);
   }
   const collator = new Intl.Collator(locale());
   const listed = guests
     .filter((guest) => statusOf(guest) !== "no")
     .sort((a, b) => collator.compare(clean(a.name), clean(b.name)));
-  const entry = (guest: ApiRecord): ListedGuest => {
+  const entry = (guest: Guest): ListedGuest => {
     const children = childrenOf(guest);
     const notes = [
       isCouple(guest.guest_type) ? choiceLabel("guest_type", guest.guest_type) : null,
@@ -62,7 +62,7 @@ export function buildGuestList(guests: ApiRecord[]) {
     ].filter(Boolean);
     return { name: clean(guest.name), note: notes.join(" · ") || null, table: tables.get(guest.id) ?? null };
   };
-  const role = (guest: ApiRecord) => ROLE_ORDER.indexOf(String(guest.guest_type));
+  const role = (guest: Guest) => ROLE_ORDER.indexOf(guest.guest_type);
   return {
     listed,
     weddingParty: listed

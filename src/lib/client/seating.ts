@@ -1,4 +1,4 @@
-import type { ApiRecord } from "@/lib/client/api";
+import type { Guest, SeatingTable, ShownGuest } from "@/lib/domain/records";
 import { isSpecialGuest } from "@/lib/client/resources";
 import { t, tn } from "@/lib/i18n";
 
@@ -8,31 +8,31 @@ export const tableNumber = (table: { id: number; table_number?: unknown }): numb
   Number(table.table_number ?? table.id);
 
 /** "Table 3 · Roses", or "Table 3" for a table without a name. */
-export const tableTitle = (table: ApiRecord, name: string | null = table.name ? String(table.name) : null): string =>
+export const tableTitle = (table: SeatingTable, name: string | null = table.name ? table.name : null): string =>
   name ? `${t("Table {id}", { id: tableNumber(table) })} · ${name}` : t("Table {id}", { id: tableNumber(table) });
 
 /** The title of the table with this id, as a guest's seat is shown. */
 export const tableTitleById = (
-  tables: ApiRecord[],
+  tables: SeatingTable[],
   id: unknown,
-  name?: (table: ApiRecord) => string | null,
+  name?: (table: SeatingTable) => string | null,
 ): string => {
   const table = tables.find((item) => item.id === Number(id));
   return table ? tableTitle(table, name ? name(table) : undefined) : t("Table {id}", { id: String(id) });
 };
 
-export const childrenOf = (guest: ApiRecord): number => Number(guest.children_count ?? 0);
+export const childrenOf = (guest: Guest): number => guest.children_count;
 /** Seats a guest takes: themselves and their children. */
-export const seatsOf = (guest: ApiRecord): number => 1 + childrenOf(guest);
+export const seatsOf = (guest: Guest): number => 1 + childrenOf(guest);
 /** Seats a group of guests takes. */
-export const seatsFor = (guests: ApiRecord[]): number => guests.reduce((sum, guest) => sum + seatsOf(guest), 0);
+export const seatsFor = (guests: Guest[]): number => guests.reduce((sum, guest) => sum + seatsOf(guest), 0);
 
 /** A child's menu: the children's standard ("child") or vegetarian menu. */
 export type ChildMenu = "child" | "vegetarian";
 /** Each child's menu (the children's menu when none was chosen). */
-export const childMenusOf = (guest: ApiRecord): ChildMenu[] =>
+export const childMenusOf = (guest: Guest): ChildMenu[] =>
   Array.from({ length: childrenOf(guest) }, (_, index) =>
-    guest.children_menus?.[index] === "vegetarian" ? "vegetarian" : "child",
+    guest.children_menus[index] === "vegetarian" ? "vegetarian" : "child",
   );
 
 export interface MenuCounts {
@@ -46,7 +46,7 @@ export interface MenuCounts {
 }
 
 /** The menus a group of guests needs, their children's included. */
-export function menuCounts(guests: ApiRecord[]): MenuCounts {
+export function menuCounts(guests: Guest[]): MenuCounts {
   const counts: MenuCounts = { standard: 0, vegetarian: 0, child: 0, childVegetarian: 0 };
   for (const guest of guests) {
     if (guest.menu_type === "vegetarian") counts.vegetarian++;
@@ -60,7 +60,7 @@ export function menuCounts(guests: ApiRecord[]): MenuCounts {
 }
 
 /** "2 children's standard menus, 1 vegetarian": what a guest's children eat. */
-export function describeChildMenus(guest: ApiRecord): string {
+export function describeChildMenus(guest: Guest): string {
   const menus = childMenusOf(guest);
   const count = (menu: ChildMenu) => menus.filter((item) => item === menu).length;
   return [
@@ -75,9 +75,9 @@ export function describeChildMenus(guest: ApiRecord): string {
 export interface Party {
   key: number;
   /** The guest whose table change moves the whole party. */
-  holder: ApiRecord;
+  holder: ShownGuest;
   /** Holder first, then their plus-one. */
-  members: ApiRecord[];
+  members: ShownGuest[];
   tableId: number | null;
   locked: boolean;
   declined: boolean;
@@ -88,7 +88,7 @@ export interface Party {
 }
 
 /** Groups guests with their plus-ones, sorted by name. */
-export function buildParties(guests: ApiRecord[]): Party[] {
+export function buildParties(guests: ShownGuest[]): Party[] {
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
   const seen = new Set<number>();
   const parties: Party[] = [];
@@ -122,7 +122,7 @@ export interface PeopleCount {
   total: number;
 }
 
-export function countPeople(guests: ApiRecord[]): PeopleCount {
+export function countPeople(guests: Guest[]): PeopleCount {
   const children = guests.reduce((sum, guest) => sum + childrenOf(guest), 0);
   return { adults: guests.length, children, total: guests.length + children };
 }
@@ -150,7 +150,7 @@ const CEREMONY_FIELDS = {
 } as const;
 
 /** A guest's answer for one place: yes, no, or not yet ("pending"); null when not invited there. */
-export function answerFor(guest: ApiRecord, place: Place): "yes" | "no" | "pending" | null {
+export function answerFor(guest: Guest, place: Place): "yes" | "no" | "pending" | null {
   if (place === "restaurant")
     return guest.rsvp_status === "yes" || guest.rsvp_status === "no" ? guest.rsvp_status : "pending";
   const [invitedField, answerField] = CEREMONY_FIELDS[place];
@@ -166,7 +166,7 @@ export function answerFor(guest: ApiRecord, place: Place): "yes" | "no" | "pendi
  * children they bring (children and a plus-one go wherever their guest goes).
  * City Hall and the church only when someone is invited there.
  */
-export function placeHeadcounts(guests: ApiRecord[]): PlaceHeadcount[] {
+export function placeHeadcounts(guests: Guest[]): PlaceHeadcount[] {
   return (["city_hall", "church", "restaurant"] as const)
     .map((place) => {
       const by = (wanted: "yes" | "no" | "pending" | "any") =>

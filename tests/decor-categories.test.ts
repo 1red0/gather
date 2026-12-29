@@ -10,11 +10,11 @@ import path from "node:path";
 import { Migrator } from "kysely/migration";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import type { ApiRecord } from "@/lib/client/api";
-import { buildExpenseReport, buildPaymentReport, type PlannerData } from "@/lib/client/expenses";
+import { buildExpenseReport, buildPaymentReport } from "@/lib/client/expenses";
 import { DEFAULT_LANG, setCurrentLang } from "@/lib/i18n";
 
 import { call, signIn, type Routes } from "./helpers";
+import { aDecoration } from "./records";
 
 let decorations: Routes;
 beforeAll(async () => {
@@ -37,21 +37,20 @@ describe("decor categories", () => {
   });
 
   it("name an item in the budget in the current language, grouped by category, without repeating the name", () => {
-    const record = (fields: Partial<ApiRecord>) => ({ id: 1, ...fields }) as ApiRecord;
     const data = {
       guests: [],
       tables: [],
       venues: [],
       attires: [],
       decorations: [
-        record({ id: 1, decoration_type: "textiles", name: "Fețe de masă albe", quantity: 10, price: 30 }),
-        record({ id: 2, decoration_type: "candles", name: "", quantity: 20, price: 15 }),
+        aDecoration({ id: 1, decoration_type: "textiles", name: "Fețe de masă albe", quantity: 10, price: 30 }),
+        aDecoration({ id: 2, decoration_type: "candles", name: "", quantity: 20, price: 15 }),
       ],
       entertainments: [],
       "photo-videos": [],
       "other-expenses": [],
       tasks: [],
-    } as PlannerData;
+    };
     const rows = (lang: "en" | "ro") => {
       setCurrentLang(lang);
       return buildExpenseReport(data, String).rows.map((row) => [row.subcategory, row.item, row.amount]);
