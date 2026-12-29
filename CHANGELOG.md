@@ -5,6 +5,18 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [3.2.0](https://github.com/1red0/gather/compare/v3.1.0...v3.2.0) (2026-12-29)
+
+
+### Features
+
+* jump straight to a date in the calendar ([#310](https://github.com/1red0/gather/issues/310)) ([4b9ce83](https://github.com/1red0/gather/commit/4b9ce83b0c2ea955b5b0feb14e0cff9f4f0144e79496759ac371df63647239c5))
+
+
+### Bug fixes
+
+* keep the browser from sending Google sign-ins twice ([#311](https://github.com/1red0/gather/issues/311)) ([16b6657](https://github.com/1red0/gather/commit/16b6657048537c4f76ea77a448a1b5fc493d0183c7b32d66d8cea095dad7e153))
+
 ## [3.1.0](https://github.com/1red0/gather/compare/v3.0.0...v3.1.0) (2026-12-29)
 
 
