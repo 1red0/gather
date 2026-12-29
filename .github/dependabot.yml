@@ -77,6 +77,11 @@ updates:
       timezone: Europe/Bucharest
     cooldown:
       default-days: 7
+    ignore:
+      # The same major version as production's database (Neon, PostgreSQL 18).
+      # Bump it by hand together with that one.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
     commit-message:
       prefix: ci
       include: scope
