@@ -1,5 +1,5 @@
 /**
- * Where the leaves of the app's plants grow, on the screen (src/shared/appearance/Plants.tsx,
+ * Where the leaves of the app's plants grow, on the screen (PageVines.tsx, GrowingNumbers.tsx,
  * HeartLeaves.tsx) and in the PDFs (src/shared/pdf/art): a vine, a leaf per seat, a
  * wreath of yes answers, a stem per cost.
  */

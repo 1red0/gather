@@ -10,14 +10,15 @@ import {
   GUEST_ICON,
   OTHER_EXPENSE_ICON,
   SERVICE_ICON,
-} from "@/shared/ui/Icons";
+} from "@/shared/ui/icon-names";
 import { enumChoices } from "@/features/records/model/choices";
 
 const SRC = path.join(__dirname, "../src");
+const ICONS = path.join(SRC, "shared/ui/icons");
 const drawn = new Set(
-  [...readFileSync(path.join(SRC, "shared/ui/Icons.tsx"), "utf8").matchAll(/<symbol id="icon-([\w-]+)"/g)].map(
-    ([, name]) => name,
-  ),
+  readdirSync(ICONS)
+    .flatMap((file) => [...readFileSync(path.join(ICONS, file), "utf8").matchAll(/<symbol id="icon-([\w-]+)"/g)])
+    .map(([, name]) => name),
 );
 
 /** An icon that isn't drawn shows as an empty gap, with no error anywhere. */

@@ -2,7 +2,8 @@
 
 import { CostShare } from "@/shared/appearance/Look";
 import { t } from "@/shared/i18n";
-import { CATEGORY_ICON, NavIcon } from "@/shared/ui/Icons";
+import { CATEGORY_ICON } from "@/shared/ui/icon-names";
+import { NavIcon } from "@/shared/ui/Icons";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import type { ExpenseReport } from "../model/expense-report";

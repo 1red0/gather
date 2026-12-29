@@ -1,6 +1,6 @@
 /*
  * The looks the couple picks from in Settings (Look.tsx): the vine beside the
- * menu, the numbers that grow, the flowers (Plants.tsx) and the heart-shaped
+ * menu, the numbers that grow, the flowers (PlantPieces.tsx) and the heart-shaped
  * leaves (HeartLeaves.tsx). data-look on <html> says which one is shown. Sizes
  * come from --h (a piece's height), its turn from --r. Pieces only animate in;
  * without motion they are simply there.
