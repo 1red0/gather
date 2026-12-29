@@ -5,6 +5,7 @@ import { describeChildMenus } from "@/features/seating/model/seating";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 
+import { Options } from "@/shared/ui/Options";
 import { NavIcon } from "@/shared/ui/Icons";
 
 /** Children coming, and whether this plus-one was named on their guest's RSVP link. */
@@ -92,11 +93,7 @@ export function RsvpSelector({
         onChange={(event) => onChange(event.target.value)}
         aria-label={t("RSVP for {name}", { name: guest.name })}
       >
-        {choices("rsvp_status").map(([value, label]) => (
-          <option key={value} value={value}>
-            {label}
-          </option>
-        ))}
+        <Options choices={choices("rsvp_status")} />
       </select>
     </label>
   );

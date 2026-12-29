@@ -54,74 +54,31 @@
   animation: rise 280ms var(--ease) backwards;
 }
 :is(
-    .metric-grid,
-    .insight-grid,
-    .insight-content,
-    .table-grid,
-    .children-stats,
-    .event-layout,
-    .ceremony-guests-grid,
-    .records-table tbody,
-    .history-list
-  )
+  .metric-grid,
+  .insight-grid,
+  .insight-content,
+  .table-grid,
+  .children-stats,
+  .event-layout,
+  .ceremony-guests-grid,
+  .records-table tbody,
+  .history-list
+) {
   > :nth-child(2) {
-  animation-delay: 40ms;
-}
-:is(
-    .metric-grid,
-    .insight-grid,
-    .insight-content,
-    .table-grid,
-    .children-stats,
-    .event-layout,
-    .ceremony-guests-grid,
-    .records-table tbody,
-    .history-list
-  )
+    animation-delay: 40ms;
+  }
   > :nth-child(3) {
-  animation-delay: 80ms;
-}
-:is(
-    .metric-grid,
-    .insight-grid,
-    .insight-content,
-    .table-grid,
-    .children-stats,
-    .event-layout,
-    .ceremony-guests-grid,
-    .records-table tbody,
-    .history-list
-  )
+    animation-delay: 80ms;
+  }
   > :nth-child(4) {
-  animation-delay: 120ms;
-}
-:is(
-    .metric-grid,
-    .insight-grid,
-    .insight-content,
-    .table-grid,
-    .children-stats,
-    .event-layout,
-    .ceremony-guests-grid,
-    .records-table tbody,
-    .history-list
-  )
+    animation-delay: 120ms;
+  }
   > :nth-child(5) {
-  animation-delay: 160ms;
-}
-:is(
-    .metric-grid,
-    .insight-grid,
-    .insight-content,
-    .table-grid,
-    .children-stats,
-    .event-layout,
-    .ceremony-guests-grid,
-    .records-table tbody,
-    .history-list
-  )
+    animation-delay: 160ms;
+  }
   > :nth-child(n + 6) {
-  animation-delay: 200ms;
+    animation-delay: 200ms;
+  }
 }
 .action-button,
 .icon-button,

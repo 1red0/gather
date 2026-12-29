@@ -9,7 +9,7 @@ import { useAction } from "@/shared/hooks/useAction";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { DialogActions } from "@/shared/ui/DialogActions";
-import { DialogField } from "@/shared/ui/DialogField";
+import { NewUsernameField } from "@/shared/ui/NewUsernameField";
 import { SmallDialog } from "@/shared/ui/SmallDialog";
 
 import { AccessFields } from "./AccessFields";
@@ -44,14 +44,8 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
     <SmallDialog title={t("Add member")} isDirty={() => saving || username.trim() !== ""} onClose={onClose}>
       {(close) => (
         <form className="member-form" noValidate onSubmit={save}>
-          <DialogField
-            label={t("Username")}
-            hint={t("Lowercase letters, digits, dot, dash or underscore. They sign in with it.")}
-            name="username"
-            value={username}
-            autoComplete="off"
-            autoCapitalize="none"
-            spellCheck={false}
+          <NewUsernameField
+            username={username}
             invalid={error !== null}
             onChange={(typed) => {
               setUsername(typed);

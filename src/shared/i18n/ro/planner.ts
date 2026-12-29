@@ -7,7 +7,6 @@ export const planner = {
   "Quick links": "Scurtături",
   "Skip to content": "Sari la conținut",
   More: "Mai mult",
-  "Gather home": "Gather, pagina principală",
   "Main navigation": "Navigare principală",
   "Sign out": "Deconectare",
   Account: "Cont",

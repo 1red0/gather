@@ -6,7 +6,7 @@ The rules are in `eslint.config.mjs` and `quality.config.mjs`, all of them error
 
 - **Functions only.** No classes, except the two a library asks for (`EventScoper` for Kysely, `HttpError`). Pass what a function needs as arguments, and return a new value instead of changing the one you got.
 - **Small pieces.** A file has at most 300 lines, a function 60, a component 150, with a complexity of at most 10. Split by what a piece does, and give it a name that says it.
-- **Never worse.** No problem is left on a list of exceptions, so ESLint's `--suppress-all` and an `eslint-suppressions.json` are not a way out. `pnpm quality` compares the sizes, the exceptions and the style sheets with `main`, and fails when any of them grew.
+- **Never worse.** No problem is left on a list of exceptions, so ESLint's `--suppress-all` and an `eslint-suppressions.json` are not a way out. `pnpm quality` compares the sizes, the exceptions, the style sheets, the lines written twice and the `as unknown as` with `main`, and fails when any of them grew.
 - **No way around.** Don't write `eslint-disable` or `@ts-expect-error` to get through: `pnpm quality` counts them too.
 - `pnpm format` lays the code out, and `pnpm unused` finds what nothing uses: delete it.
 

@@ -27,13 +27,19 @@ for (const [path, title] of PAGES) {
   test(`${path} opens`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
+    const asked: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().includes("/api/")) asked.push(`${request.method()} ${request.url()}`);
+    });
 
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro(title));
     const menuIcon = await page.locator(".sidebar a[aria-current=page] use").first().getAttribute("href");
     await expect(page.locator("h1 use")).toHaveAttribute("href", menuIcon!);
     await expectNoHorizontalScroll(page);
+    await page.waitForLoadState("networkidle");
     expect(errors, "JavaScript errors on the page").toEqual([]);
+    expect(asked, "requests, each made once").toEqual([...new Set(asked)]);
   });
 }
 

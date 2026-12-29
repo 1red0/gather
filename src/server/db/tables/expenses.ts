@@ -61,17 +61,20 @@ export interface DecorationsTable extends PaidItemColumns {
   decoration_type: DecorationType;
 }
 
-export interface EntertainmentsTable extends PaidItemColumns {
-  id: Generated<number>;
-  type: EntertainmentType;
-  description: string | null;
-  price: number | null;
-  /** Menus the restaurant serves this vendor's team. */
+/** Menus the restaurant serves a vendor's team. */
+interface TeamMenuColumns {
   team_menus_standard: ColumnType<number | null, number | null | undefined, number | null>;
   team_menus_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
-export interface PhotoVideosTable extends PaidItemColumns {
+export interface EntertainmentsTable extends PaidItemColumns, TeamMenuColumns {
+  id: Generated<number>;
+  type: EntertainmentType;
+  description: string | null;
+  price: number | null;
+}
+
+export interface PhotoVideosTable extends PaidItemColumns, TeamMenuColumns {
   id: Generated<number>;
   type: PhotoVideoType;
   description: string | null;
@@ -79,9 +82,6 @@ export interface PhotoVideosTable extends PaidItemColumns {
   contact_phone: string | null;
   contact_website: string | null;
   price: number | null;
-  /** Menus the restaurant serves this vendor's team. */
-  team_menus_standard: ColumnType<number | null, number | null | undefined, number | null>;
-  team_menus_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
 /** Costs that fit none of the vendor categories. */

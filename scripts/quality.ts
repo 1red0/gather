@@ -7,6 +7,7 @@
  */
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 
@@ -17,12 +18,16 @@ import { MAX_CSS_LINES, SIZE_RULES } from "../quality.config.mjs";
 
 /** What each figure counts, by name. Less is always better. */
 type Figures = Record<string, number>;
+interface Copies {
+  statistics: { total: { duplicatedLines: number } };
+}
 type Suppressions = Record<string, Record<string, { count: number }>>;
 
 const SOURCES = ["src", "scripts", "tests", "e2e"];
 /** Whole addresses, so nothing else on the PATH can stand in for them. */
 const GIT = "/usr/bin/git";
 const TAR = "/usr/bin/tar";
+const JSCPD = createRequire(import.meta.url).resolve("jscpd/run-jscpd.js");
 const SUPPRESSIONS = "eslint-suppressions.json";
 const SIZE_CONFIG: Linter.Config[] = [
   // Only the sizes: no types are needed, so this takes seconds.
@@ -79,6 +84,27 @@ function exceptions(root: string): Figures {
   return { "comments that switch a check off": count.length };
 }
 
+/** Places where a value is given another type without a check. */
+function casts(root: string): Figures {
+  const count = filesOf(root)
+    .filter((file) => /\.(ts|tsx|mts)$/.test(file))
+    .flatMap((file) => fs.readFileSync(file, "utf8").match(/\bas unknown as\b/g) ?? []);
+  return { "types changed without a check": count.length };
+}
+
+/** Lines of the app and its scripts that are written twice. */
+function copies(root: string): Figures {
+  const report = fs.mkdtempSync(path.join(os.tmpdir(), "gather-copies-"));
+  try {
+    const folders = ["src", "scripts"].map((folder) => path.join(root, folder));
+    execFileSync(process.execPath, [JSCPD, ...folders, "--reporters", "json", "--output", report, "--silent"]);
+    const { statistics } = JSON.parse(fs.readFileSync(path.join(report, "jscpd-report.json"), "utf8")) as Copies;
+    return { "copied lines": statistics.total.duplicatedLines };
+  } finally {
+    fs.rmSync(report, { recursive: true, force: true });
+  }
+}
+
 /** The problems each ESLint rule was told to live with. There are none, and the file that would list them is gone. */
 function suppressed(root: string): Figures {
   const file = path.join(root, SUPPRESSIONS);
@@ -93,6 +119,8 @@ function suppressed(root: string): Figures {
 const measure = async (root: string): Promise<Figures> => ({
   ...(await sizes(root)),
   ...exceptions(root),
+  ...casts(root),
+  ...copies(root),
   ...suppressed(root),
 });
 

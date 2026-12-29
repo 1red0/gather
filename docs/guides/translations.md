@@ -8,6 +8,7 @@ Read this before adding or changing any text people read.
 - The planner says "tu" (`Încearcă din nou`). A guest's page says "tu" to one guest and "voi" to two. The privacy notice is formal.
 - Don't guess whether someone is a man or a woman: `Scoți din nuntă contul {name}?`, not `Îl scoți pe {name}?`.
 - One thing has one name. Look the word up in `src/shared/i18n/ro/` before choosing another. Settled ones: `invitați` (`oaspeți` only beside `invitație`), `link de răspuns` (for RSVP links), `nume de utilizator`, `Editează` on buttons (not `Modifică`), `Revocă` for undo and `Anulează` for cancel.
+- `tests/app/wording.test.ts` checks what a program can of the above. Settled a new word? Add it there.
 - Short, whole sentences that say what to do next. No exclamation marks, no technical words.
 - `tn(n, one, many)` picks the form by the number; Romanian's `de` (`20 de invitați`) is added by itself where the text has `{de}`: look at a neighbour for the pattern.
 - Changing the English text changes its key: change it in the Romanian file too.
