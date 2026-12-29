@@ -1,5 +1,5 @@
 import type { FileEditing } from "@/features/attachments/hooks/useFileEditing";
-import { drinksPrice } from "@/features/expenses/model/expenses";
+import { drinksPrice } from "@/features/expenses/model/restaurant-prices";
 import { currencyOf } from "@/features/expenses/model/item-money";
 import { DrinksComparison } from "@/features/expenses/ui/DrinksComparison";
 import { FeesEditor } from "@/features/expenses/ui/FeesEditor";

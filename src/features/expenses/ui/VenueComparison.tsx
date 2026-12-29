@@ -1,15 +1,73 @@
 "use client";
 
 import { choiceLabel } from "@/features/records/model/choices";
-import { pickVenue, type PickedVenues, type VenueComparison, type VenueOption } from "../model/venue-choice";
-import type { BudgetComparison } from "../model/wedding-budget";
 import { t } from "@/shared/i18n";
-
+import { PanelHeading } from "@/shared/ui/Panel";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
-import { PanelTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
-import { useToastAction } from "@/shared/hooks/useAction";
-import { useUndoToast } from "@/shared/hooks/useUndo";
+
+import { useVenuePick } from "../hooks/useVenuePick";
+import type { PickedVenues, VenueComparison } from "../model/venue-choice";
+import type { BudgetComparison } from "../model/wedding-budget";
+import { VenueOptionRow } from "./VenueOptionRow";
+
+/** A total against the wedding's budget; null without a budget. */
+type CompareTotal = (total: number) => BudgetComparison | null;
+
+/** The venues of one type, and what each would cost. */
+function TypeComparison({
+  comparison: { type, options },
+  picked,
+  compare,
+  busy,
+  onPick,
+}: {
+  comparison: VenueComparison;
+  picked: PickedVenues;
+  compare: CompareTotal;
+  busy: boolean;
+  onPick: ReturnType<typeof useVenuePick>["pick"];
+}) {
+  const { canEdit } = usePlanner();
+  const counted = options.find((option) => option.counted) ?? options[0];
+  const isPicked = counted.venue.id === picked[type];
+  return (
+    <div className="venue-comparison-type">
+      <h3>
+        <PlaceIcon kind={type} />
+        {choiceLabel("venue_type", type)}
+      </h3>
+      {!isPicked && (
+        <p className="venue-comparison-note">{t("None is picked yet, so the first one added counts for now.")}</p>
+      )}
+      <div className="table-scroll">
+        <table className="records-table expense-table">
+          <thead>
+            <tr>
+              <th scope="col">{t("Venue")}</th>
+              <th scope="col">{t("Its cost")}</th>
+              <th scope="col">{t("Wedding total with it")}</th>
+              {canEdit && <th scope="col">{t("Actions")}</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {options.map((option) => (
+              <VenueOptionRow
+                key={option.venue.id}
+                option={option}
+                counted={counted}
+                isPicked={isPicked}
+                against={compare(option.total)}
+                busy={busy}
+                onPick={() => void onPick(type, option.venue)}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
 
 /** The budget page's panel for weddings with several venues of a type: what each would cost, and which one counts. */
 export function VenueComparisonPanel({
@@ -20,148 +78,29 @@ export function VenueComparisonPanel({
 }: {
   comparisons: VenueComparison[];
   picked: PickedVenues;
-  /** A total against the wedding's budget; null without a budget. */
-  compare: (total: number) => BudgetComparison | null;
+  compare: CompareTotal;
   onPicked: () => void;
 }) {
-  const { canEdit, formatMoney } = usePlanner();
-  const { busy: saving, run } = useToastAction();
-  const sayUndo = useUndoToast();
+  const { busy, pick } = useVenuePick(picked, onPicked);
   if (!comparisons.length) return null;
-
-  async function choose(type: VenueComparison["type"], id: number | null) {
-    await pickVenue(type, id);
-    onPicked();
-  }
-
-  const pick = (type: VenueComparison["type"], id: number | null, message: string, before: number | null) =>
-    run(async () => {
-      await choose(type, id);
-      sayUndo(message, () => choose(type, before));
-    });
-
-  const difference = (option: VenueOption, counted: VenueOption) => {
-    const amount = option.total - counted.total;
-    if (option === counted || counted.cost === null || Math.abs(amount) < 0.5) return null;
-    return t(amount > 0 ? "{amount} more" : "{amount} less", { amount: formatMoney(Math.abs(amount)) });
-  };
-
   return (
     <section className="insight-panel expense-lines venue-comparison">
-      <div className="panel-heading">
-        <div>
-          <p className="eyebrow">{t("BEFORE YOU DECIDE")}</p>
-          <PanelTitle icon="venues">{t("Compare venues")}</PanelTitle>
-        </div>
-      </div>
+      <PanelHeading eyebrow={t("BEFORE YOU DECIDE")} icon="venues" title={t("Compare venues")} />
       <p className="venue-comparison-note">
         {t(
           "Only one venue of each type is in the total: the one picked here or on the Event page, which is also the one guests see on their RSVP links.",
         )}
       </p>
-      {comparisons.map(({ type, options }) => {
-        const counted = options.find((option) => option.counted)!;
-        const isPicked = counted.venue.id === picked[type];
-        return (
-          <div className="venue-comparison-type" key={type}>
-            <h3>
-              <PlaceIcon kind={type} />
-              {choiceLabel("venue_type", type)}
-            </h3>
-            {!isPicked && (
-              <p className="venue-comparison-note">{t("None is picked yet, so the first one added counts for now.")}</p>
-            )}
-            <div className="table-scroll">
-              <table className="records-table expense-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t("Venue")}</th>
-                    <th scope="col">{t("Its cost")}</th>
-                    <th scope="col">{t("Wedding total with it")}</th>
-                    {canEdit && <th scope="col">{t("Actions")}</th>}
-                  </tr>
-                </thead>
-                <tbody>
-                  {options.map((option) => {
-                    const against = compare(option.total);
-                    const apart = difference(option, counted);
-                    return (
-                      <tr key={option.venue.id}>
-                        <td data-label={t("Venue")}>
-                          <span className="venue-option-name">
-                            {option.venue.name}
-                            {option.counted && (
-                              <span className={`pay-badge ${isPicked ? "is-paid" : "is-partial"}`}>
-                                {isPicked ? t("In the total") : t("Counts for now")}
-                              </span>
-                            )}
-                          </span>
-                        </td>
-                        <td data-label={t("Its cost")}>
-                          {option.cost === null ? (
-                            <span className="cell-muted">{t("Not priced")}</span>
-                          ) : (
-                            formatMoney(option.cost)
-                          )}
-                        </td>
-                        <td data-label={t("Wedding total with it")}>
-                          {option.cost === null ? (
-                            <span className="cell-muted">{t("Not known yet")}</span>
-                          ) : (
-                            <span className="venue-option-total">
-                              <strong>{formatMoney(option.total)}</strong>
-                              {apart && <small>{apart}</small>}
-                              {option.paidElsewhere > 0 && (
-                                <small>
-                                  {t("Includes {amount} already paid to another venue", {
-                                    amount: formatMoney(option.paidElsewhere),
-                                  })}
-                                </small>
-                              )}
-                              {against && (
-                                <small className={against.over > 0 ? "is-over" : undefined}>
-                                  {against.over > 0
-                                    ? t("Over budget by {amount}", { amount: formatMoney(against.over) })
-                                    : t("{amount} left in the budget", { amount: formatMoney(against.left) })}
-                                </small>
-                              )}
-                            </span>
-                          )}
-                        </td>
-                        {canEdit && (
-                          <td
-                            className={`cell-actions${option.counted && isPicked ? " is-empty" : ""}`}
-                            data-label={t("Actions")}
-                          >
-                            {!(option.counted && isPicked) && (
-                              <button
-                                className="button button-secondary"
-                                type="button"
-                                disabled={saving}
-                                aria-label={t("Pick {name}", { name: option.venue.name })}
-                                onClick={() =>
-                                  pick(
-                                    type,
-                                    option.venue.id,
-                                    t("{name} is now in the total.", { name: option.venue.name }),
-                                    picked[type],
-                                  )
-                                }
-                              >
-                                {t("Pick")}
-                              </button>
-                            )}
-                          </td>
-                        )}
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        );
-      })}
+      {comparisons.map((comparison) => (
+        <TypeComparison
+          key={comparison.type}
+          comparison={comparison}
+          picked={picked}
+          compare={compare}
+          busy={busy}
+          onPick={pick}
+        />
+      ))}
     </section>
   );
 }

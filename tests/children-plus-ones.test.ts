@@ -429,7 +429,7 @@ describe("plus-ones named on the RSVP link", () => {
 describe("client totals", () => {
   it("count children in the seating parties, the dashboard and the budget", async () => {
     const { buildParties, seatsFor } = await import("@/features/seating/model/seating");
-    const { buildExpenseReport } = await import("@/features/expenses/model/expenses");
+    const { buildExpenseReport } = await import("@/features/expenses/model/expense-report");
     const { setCurrentLang, DEFAULT_LANG } = await import("@/shared/i18n");
     setCurrentLang("en");
     const guest = (fields: Parameters<typeof aGuest>[0]) => aGuest({ rsvp_status: "yes", ...fields });

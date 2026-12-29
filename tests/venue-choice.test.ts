@@ -5,7 +5,8 @@
 import type { PlannerData } from "@/shared/domain/records";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
+import { buildExpenseReport } from "@/features/expenses/model/expense-report";
+import { buildPaymentReport } from "@/features/expenses/model/payment-report";
 import { compareVenues, markOptions, pickVenue, type PickedVenues } from "@/features/expenses/model/venue-choice";
 import { aGuest, aVenue, anEntertainment } from "./records";
 

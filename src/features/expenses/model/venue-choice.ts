@@ -6,7 +6,8 @@
 import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 
 import { api } from "@/shared/client/api";
-import { buildExpenseReport, paidShown, VENUE_ORDER, venueType, type VenueType } from "./expenses";
+import { buildExpenseReport } from "./expense-report";
+import { paidShown, VENUE_ORDER, venueType, type VenueType } from "./venues";
 
 /** The venue picked for each type on the Event page; null while there is none. */
 export type PickedVenues = Record<VenueType, number | null>;
