@@ -17,8 +17,14 @@
   font-size: 24px;
   text-align: center;
 }
-.calendar-months .button {
+.calendar-jump {
+  width: 150px;
   margin-left: 6px;
+}
+.calendar-jump.form-field input[type="date"] {
+  height: 42px;
+  min-height: 0;
+  padding-block: 6px;
 }
 .calendar-kinds {
   display: flex;
@@ -206,9 +212,11 @@
 @media (max-width: 640px) {
   .calendar-months {
     width: 100%;
+    flex-wrap: wrap;
   }
+  /* The month between its arrows, and the way to any day under them. */
   .calendar-months h2 {
-    flex: 1;
+    flex: 1 0 calc(100% - 104px);
     min-width: 0;
     font-size: 21px;
   }
@@ -216,9 +224,13 @@
     width: 44px;
     height: 44px;
   }
-  .calendar-months .button {
-    min-height: 44px;
+  .calendar-jump {
+    flex: 1;
     margin-left: 0;
+  }
+  .calendar-months .button,
+  .calendar-jump.form-field input[type="date"] {
+    height: 44px;
   }
   .calendar-kinds {
     width: 100%;
