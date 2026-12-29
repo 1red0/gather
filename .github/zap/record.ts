@@ -69,7 +69,8 @@ function dropRepeats(file: string) {
 async function main(file: string) {
   const browser = await chromium.launch({ executablePath: process.env.E2E_CHROMIUM_PATH });
   try {
-    const options = { baseURL: BASE_URL, locale: "ro-RO" };
+    // The app's service worker is kept out: Playwright waits forever for its requests when it writes the file.
+    const options = { baseURL: BASE_URL, locale: "ro-RO", serviceWorkers: "block" as const };
 
     // The master account first, or the couple becomes it. Not recorded: an
     // attack with its rights could lock the couple out halfway.

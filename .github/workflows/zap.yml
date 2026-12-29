@@ -59,6 +59,7 @@ jobs:
           curl -sf --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:3100/api/health
 
       - name: Record the app's requests
+        timeout-minutes: 5 # it takes under one
         run: |
           mkdir -m 777 .github/zap/work
           pnpm exec tsx .github/zap/record.ts .github/zap/work/app.har
