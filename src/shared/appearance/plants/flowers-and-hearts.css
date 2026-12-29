@@ -1,0 +1,64 @@
+/* Flowers and hearts */
+.bloom-heart {
+  --art: url("../invitation-art/heart.webp");
+}
+.bloom-4 {
+  --art: url("../invitation-art/bloom-4.webp");
+}
+.bloom-5 {
+  --art: url("../invitation-art/bloom-5.webp");
+}
+.bloom-6 {
+  --art: url("../invitation-art/bloom-6.webp");
+}
+.bloom-7 {
+  --art: url("../invitation-art/bloom-7.webp");
+}
+.bloom-8 {
+  --art: url("../invitation-art/bloom-8.webp");
+}
+.bloom-9 {
+  --art: url("../invitation-art/bloom-9.webp");
+}
+.bloom-10 {
+  --art: url("../invitation-art/bloom-10.webp");
+}
+.bloom-12 {
+  --art: url("../invitation-art/bloom-12.webp");
+}
+.bloom-13 {
+  --art: url("../invitation-art/bloom-13.webp");
+}
+.bloom-14 {
+  --art: url("../invitation-art/bloom-14.webp");
+}
+
+:root[data-look^="vine"] .primary-nav a.active::after {
+  content: "";
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  margin-right: 12px;
+  rotate: -8deg;
+  background: url("../invitation-art/heart.webp") center / contain no-repeat;
+}
+@media (min-width: 1181px) {
+  :root[data-look^="vine"] .page-content {
+    padding-left: 64px;
+  }
+}
+@media (max-width: 1180px) {
+  .menu-vine,
+  .menu-branch.plant {
+    display: none;
+  }
+  .corner-branch.plant {
+    display: block;
+  }
+}
+@media (max-width: 380px) {
+  .corner-branch.plant {
+    transform: scale(0.8);
+    transform-origin: 100% 0;
+  }
+}

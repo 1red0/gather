@@ -1,0 +1,15 @@
+/* Hearts that fall and gather at the bottom */
+.inv-hearts {
+  position: absolute !important;
+  inset: 0;
+  pointer-events: none;
+}
+.inv-falling {
+  position: absolute;
+  width: calc(var(--W) * var(--size));
+  transform: translate(-50%, -50%) rotate(var(--r));
+  animation: inv-fall var(--t) cubic-bezier(0.35, 0.1, 0.5, 1) var(--d) backwards;
+}
+.is-high {
+  padding-bottom: calc(var(--W) * 0.14);
+}

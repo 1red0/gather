@@ -1,0 +1,166 @@
+/* The postcards */
+.inv-postcard {
+  flex: none;
+  width: calc(var(--W) * 0.86);
+  aspect-ratio: 0.7071;
+  padding: 0;
+  border: 0;
+  background: none;
+  perspective: 1600px;
+  text-align: left;
+  transform: rotate(-2deg);
+  animation: inv-throw 0.95s cubic-bezier(0.2, 0.9, 0.3, 1) 0.15s backwards;
+}
+button.inv-postcard {
+  cursor: pointer;
+}
+.inv-turn {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.5, 0.05, 0.25, 1);
+}
+.is-flipped .inv-turn {
+  transform: rotateY(180deg);
+}
+.inv-side {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--shade) 20%, transparent),
+    0 10px 26px color-mix(in srgb, var(--shade) 15%, transparent);
+}
+.inv-front {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--invite-paper);
+}
+.inv-front .inv-drawing {
+  width: 92%;
+}
+.inv-front .inv-wreath {
+  width: 88%;
+  margin: 0 0 calc(var(--W) * 0.05);
+}
+.inv-back {
+  transform: rotateY(180deg);
+  color: var(--invite-pen);
+  background: var(--invite-card);
+  font-family: var(--font-pen), cursive;
+  line-height: 1.1;
+}
+.inv-back .inv-written {
+  animation-play-state: paused;
+}
+.is-flipped .inv-back .inv-written {
+  animation-play-state: running;
+}
+.inv-stamp {
+  --hole: calc(var(--W) * 0.0215);
+  position: absolute;
+  right: 6.5%;
+  top: 4.5%;
+  width: 27%;
+  aspect-ratio: 0.84;
+  padding: 2.2%;
+  background: var(--invite-paper);
+  filter: drop-shadow(0 0 0.8px color-mix(in srgb, var(--shade) 60%, transparent));
+}
+.inv-stamp::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--hole) * -0.5);
+  background: radial-gradient(circle, var(--invite-card) 34%, transparent 38%) 0 0 / var(--hole) var(--hole) round;
+  clip-path: polygon(
+    evenodd,
+    0 0,
+    100% 0,
+    100% 100%,
+    0 100%,
+    0 0,
+    var(--hole) var(--hole),
+    calc(100% - var(--hole)) var(--hole),
+    calc(100% - var(--hole)) calc(100% - var(--hole)),
+    var(--hole) calc(100% - var(--hole)),
+    var(--hole) var(--hole)
+  );
+}
+.inv-stamp > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  background: var(--invite-stamp);
+}
+.inv-stamp .inv-cats {
+  position: absolute;
+  inset: auto;
+  left: -45%;
+  top: -37%;
+  width: 186%;
+  height: auto;
+  aspect-ratio: 1680 / 1550;
+}
+.inv-stamp .inv-wreath {
+  position: absolute;
+  left: 6%;
+  top: 13%;
+  width: 88%;
+  margin: 0;
+}
+.inv-postmark {
+  position: absolute;
+  right: 20%;
+  top: 9.5%;
+  width: 41%;
+  transform: rotate(-9deg);
+  opacity: 0.72;
+  fill: none;
+  stroke: var(--invite-mark);
+  stroke-width: 2.6;
+}
+.inv-postmark text {
+  fill: var(--invite-mark);
+  stroke: none;
+  font-family: var(--display);
+  text-anchor: middle;
+}
+.is-flipped .inv-postmark {
+  animation: inv-thunk 0.32s cubic-bezier(0.3, 0, 0.5, 1) var(--d) backwards;
+}
+.inv-note {
+  position: absolute;
+  left: 8%;
+  right: 4%;
+  top: 28%;
+  white-space: nowrap;
+}
+.inv-note > span {
+  display: block;
+  margin-bottom: 0.34em;
+}
+.inv-note > span > span {
+  display: block;
+}
+.inv-address {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 6%;
+  white-space: nowrap;
+}
+.inv-address > span {
+  height: calc(var(--W) * 0.1);
+  display: flex;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--invite-rule);
+}

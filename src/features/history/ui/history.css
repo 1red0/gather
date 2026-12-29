@@ -1,0 +1,108 @@
+/* The history of changes. */
+.load-more {
+  margin: 16px auto 0;
+  display: flex;
+}
+.history-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.history-item {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  padding: 14px 18px;
+}
+.history-item + .history-item {
+  border-top: 1px solid var(--line);
+}
+.history-item.is-undone {
+  background: var(--surface-hover);
+}
+.history-item.is-undone .history-summary {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.history-action {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  margin-top: 1px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--soft-strong);
+  font-size: 12px;
+  font-weight: 650;
+}
+.action-create {
+  color: var(--tint-success-ink);
+  background: var(--tint-success);
+}
+.action-delete {
+  color: var(--danger-muted);
+  background: var(--tint-red);
+}
+.action-update {
+  color: var(--tint-blue-ink);
+  background: var(--tint-blue);
+}
+.history-body {
+  min-width: 0;
+}
+.history-summary {
+  margin: 0;
+  color: var(--ink);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.history-meta {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.history-details {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.history-details summary {
+  width: fit-content;
+  color: var(--link);
+  font-weight: 600;
+  cursor: pointer;
+}
+.history-details ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: var(--text);
+}
+.history-undo {
+  min-height: 36px;
+  padding: 0 14px;
+}
+.history-final {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  .history-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 14px;
+  }
+  .history-undo {
+    width: 100%;
+  }
+}
+.history-details[open] ul {
+  animation: rise 200ms var(--ease) backwards;
+}

@@ -1,0 +1,71 @@
+/* The real screen over its picture: laid out as wide as the picture was taken, then shrunk to it. */
+.home-live {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 860px;
+  border: 0;
+  transform: scale(var(--fit, 1));
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.home-live[data-ready] {
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .home-live {
+    width: 390px;
+    height: 520px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-live {
+    transition: none;
+  }
+}
+.home-screen {
+  display: block;
+}
+.home-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.home-screen.is-dark,
+:root[data-theme="dark"] .home-screen.is-light {
+  display: none;
+}
+:root[data-theme="dark"] .home-screen.is-dark {
+  display: block;
+}
+
+.home-texts dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+  margin: 28px 0 0;
+}
+.home-questions dl {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.home-texts .home-box {
+  position: relative;
+  padding: clamp(18px, 1.8vw, 28px);
+}
+:root:is([data-look="leaves"], [data-look="numbers"], [data-look="save-the-date"]) .home-texts dt {
+  padding-right: 40px;
+}
+.home-texts dt {
+  color: var(--ink);
+  font: 20px/1.3 var(--display);
+}
+.home :is(.home-rest, .home-questions) dd {
+  margin-top: 6px;
+}
+.home-questions dd a {
+  display: inline-block;
+  padding: 6px 0;
+}

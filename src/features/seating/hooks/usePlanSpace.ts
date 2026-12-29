@@ -4,7 +4,7 @@ import { useLayoutEffect, useState, type RefObject } from "react";
 
 import type { PlanSpace } from "../model/room/view";
 
-/** The width under which the app has its phone layout (globals.css). */
+/** The width under which the app has its phone layout. */
 const PHONE_WIDTH = 860;
 export const isPhone = () => window.innerWidth <= PHONE_WIDTH;
 

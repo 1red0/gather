@@ -1,0 +1,30 @@
+/* The app's mark and name. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+}
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--forest);
+  background: var(--lime);
+  font: 20px var(--display);
+}
+.brand-name {
+  font: 26px var(--display);
+}
+.brand-name span {
+  color: var(--gold);
+}
+@media (min-width: 1181px) and (max-height: 1150px) {
+  .sidebar .brand-mark {
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+}

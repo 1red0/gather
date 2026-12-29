@@ -1,0 +1,158 @@
+/* Panels, their headings and the cards with one number. */
+.cost-total .budget-line {
+  color: var(--forest-ink);
+  font-weight: 650;
+}
+.cost-total .budget-line.is-over {
+  color: var(--danger);
+}
+/* A panel's title, the same way but quieter. */
+.panel-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.36em;
+}
+.panel-title > span {
+  min-width: 0;
+}
+.panel-empty {
+  margin: 12px 0 4px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.panel-empty a {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.panel-note {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.insight-content {
+  display: grid;
+  gap: 18px;
+}
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.metric-card {
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.metric-card::before {
+  content: "";
+  width: 28px;
+  height: 4px;
+  margin-bottom: 4px;
+  border-radius: 4px;
+  background: var(--metric-neutral);
+}
+.metric-card.metric-green::before {
+  background: var(--leaf);
+}
+.metric-card.metric-gold::before {
+  background: var(--gold);
+}
+.metric-card.metric-coral::before {
+  background: var(--coral);
+}
+.metric-card > span {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.metric-card strong {
+  color: var(--ink);
+  font: 30px/1.1 var(--figures);
+  font-variant-numeric: tabular-nums;
+}
+.metric-card small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.insight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: start;
+}
+.insight-panel {
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.panel-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-bottom: 16px;
+}
+.panel-heading h2 {
+  font-size: 24px;
+}
+.panel-heading > a {
+  flex: 0 0 auto;
+  color: var(--link);
+  font-size: 14px;
+  font-weight: 650;
+}
+.panel-heading > a:hover,
+.quick-links a:hover {
+  color: var(--forest-ink);
+}
+.panel-heading > span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.kind-task {
+  color: var(--tint-blue-ink);
+  background: var(--tint-blue);
+}
+.kind-payment {
+  color: var(--tint-amber-ink);
+  background: var(--tint-amber);
+}
+@media (max-width: 1080px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .metric-grid {
+    gap: 10px;
+  }
+  .metric-card {
+    min-height: 0;
+    padding: 14px;
+  }
+  .metric-card strong {
+    font-size: 24px;
+  }
+  .panel-heading h2 {
+    font-size: 21px;
+  }
+  .panel-heading > a {
+    padding: 8px 0;
+  }
+}

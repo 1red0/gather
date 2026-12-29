@@ -1,0 +1,70 @@
+/*
+ * Watercolour, the painted material, picked apart from the look (data-material):
+ * the washes and the paper of the couple's save the date, in the wedding's own
+ * colours. The page has the washes around its edges; cards have the paper and a
+ * breath of colour in two corners, faint enough for text to keep its contrast.
+ * The menu stays plain: its small headings have none to spare.
+ */
+.material-watercolour,
+:root[data-material="watercolour"] {
+  --grain-art: url("../material-art/grain.webp");
+  --paint: color-mix(in srgb, var(--leaf) 9%, transparent);
+  --paint-light: color-mix(in srgb, var(--lime) 16%, transparent);
+  --painted:
+    var(--grain-art) 0 0 / 200px, radial-gradient(70% 90% at 100% 0, var(--paint), transparent),
+    radial-gradient(60% 80% at 0 100%, var(--paint-light), transparent);
+}
+.look-preview.material-watercolour {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--painted), var(--paper);
+}
+.look-preview.material-watercolour::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf));
+  mask: url("../material-art/wash.webp") center / 100% 100%;
+}
+@media screen {
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page) {
+    position: relative;
+    z-index: 0;
+  }
+  :root[data-material="watercolour"] .login-page {
+    background: var(--paper);
+  }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::before,
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::after {
+    content: "";
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+  }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::before {
+    background: linear-gradient(120deg, var(--leaf), var(--lime) 55%, var(--leaf));
+    mask: url("../material-art/wash.webp") center / 100% 100%;
+    opacity: 0.5;
+  }
+  :root[data-material="watercolour"] :is(.app-shell, .home, .login-page)::after {
+    background: var(--grain-art) 0 0 / 200px;
+  }
+  :root[data-material="watercolour"]
+    :is(
+      .metric-card,
+      .insight-panel:not(.expense-total-panel),
+      .seat-table,
+      .list-frame,
+      .unseated-panel,
+      .wedding-card,
+      .room-plan,
+      .history-list,
+      .login-card,
+      .home-box
+    ) {
+    background: var(--painted), var(--surface);
+  }
+}

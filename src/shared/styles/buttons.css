@@ -1,0 +1,197 @@
+/* Buttons: main, secondary, round, small and the ones that look like links. */
+.settings-form > .button {
+  grid-column: 2;
+}
+@media (max-width: 640px) {
+  .settings-control > .button {
+    width: 100%;
+  }
+}
+.list-pages > .button {
+  min-height: 40px;
+}
+.button {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition:
+    transform 120ms ease,
+    background-color 120ms ease,
+    border-color 120ms ease;
+}
+.button:active {
+  transform: translateY(1px);
+}
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.button-primary {
+  color: var(--on-forest);
+  background: var(--forest);
+}
+.button-primary:hover {
+  background: var(--forest-light);
+}
+.button-primary > span {
+  color: var(--lime);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 0;
+}
+.button-secondary {
+  color: var(--forest-ink);
+  border-color: var(--line-dark);
+  background: var(--surface);
+}
+.button-secondary:hover {
+  border-color: var(--line-strong);
+}
+.button-quiet {
+  color: var(--muted);
+  background: transparent;
+}
+.button-quiet:hover {
+  background: var(--soft);
+}
+.action-button {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.action-button:hover {
+  border-color: var(--line-dark);
+  background: var(--soft);
+}
+.action-button.delete {
+  color: var(--danger-muted);
+}
+.action-button.delete:hover {
+  color: var(--danger);
+  border-color: var(--danger-line);
+  background: var(--danger-soft);
+}
+.link-button {
+  padding: 4px 2px;
+  border: 0;
+  color: var(--link);
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.rsvp-link-action {
+  gap: 4px;
+  width: auto;
+  min-width: 34px;
+  padding: 0 8px;
+}
+.icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  padding: 0;
+}
+.icon-action .action-text {
+  display: none;
+}
+.link-dialog-actions .button {
+  flex: 1;
+}
+.attachment .link-button {
+  padding: 9px 8px;
+}
+.attachment .link-button.is-danger {
+  color: var(--danger);
+}
+@media (max-width: 900px) {
+  .icon-action .action-text {
+    display: inline;
+  }
+}
+@media (max-width: 640px) {
+  .heading-actions .button {
+    width: 100%;
+  }
+  .list-pages > .button {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    min-height: 44px;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Everything pressable answers the press. */
+.button {
+  transition:
+    transform var(--fast) var(--ease),
+    background-color var(--fast) ease,
+    border-color var(--fast) ease,
+    box-shadow var(--fast) ease,
+    color var(--fast) ease;
+}
+.button:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+.button-primary:hover:not(:disabled) {
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--forest) 18%, transparent);
+}
+.button-secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--shade) 6%, transparent);
+}
+/* A busy button shows a small spinner beside its "Saving..." text. */
+.button[aria-busy="true"]::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+.button[aria-busy="true"] {
+  opacity: 0.85;
+  cursor: progress;
+}
+.action-button[aria-busy="true"]::before {
+  content: "";
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 700ms linear infinite;
+}
+.discard-button {
+  color: var(--danger);
+}
+@media (max-width: 380px) {
+  .heading-actions .button {
+    white-space: normal;
+  }
+}

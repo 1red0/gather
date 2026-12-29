@@ -1,0 +1,95 @@
+/* The list of weddings. */
+/* Weddings: a card each, with a ribbon in the wedding's own colours. */
+.wedding-lists {
+  display: grid;
+  gap: 32px;
+}
+.wedding-list-title {
+  margin: 0 0 12px;
+  font-size: 21px;
+}
+.wedding-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wedding-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 20px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.wedding-card.is-open {
+  border-color: var(--forest-ink);
+  box-shadow:
+    inset 0 0 0 1px var(--forest-ink),
+    var(--shadow);
+}
+.wedding-ribbon {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 8px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  overflow: hidden;
+  border-radius: calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0;
+}
+.wedding-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wedding-card-heading h3 {
+  min-width: 0;
+  padding-top: 3px;
+  font-size: 24px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.wedding-day,
+.wedding-owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin: 8px 0 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.wedding-day span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.wedding-owner {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.wedding-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+.wedding-card-foot .status-pill {
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  .wedding-card-foot .button {
+    flex: 1;
+  }
+}

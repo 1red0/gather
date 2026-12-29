@@ -1,0 +1,117 @@
+/* Save the Date: the flowers of the couple's own card */
+:root[data-look="save-the-date"] .login-page:has(.login-card) {
+  position: relative;
+  overflow: clip;
+}
+:root[data-look="save-the-date"] .card-switches {
+  margin-top: 10px;
+  margin-right: 26px;
+}
+.page-flowers.plant {
+  position: absolute;
+  top: 0;
+  right: 40px;
+  width: 330px;
+  height: 110px;
+}
+.number-flower.plant {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+}
+.empty-flowers {
+  width: 170px;
+  height: 70px;
+}
+.card-corner.plant {
+  position: absolute;
+}
+.card-corner.is-foot {
+  left: -36px;
+  bottom: -28px;
+  width: 124px;
+  height: 140px;
+}
+.card-corner.is-top {
+  top: -20px;
+  right: -14px;
+  width: 130px;
+  height: 160px;
+}
+
+@media (max-width: 1180px) {
+  .menu-leaves {
+    display: none;
+  }
+}
+@media (min-width: 1181px) {
+  /* The menu's leaves are its ground. */
+  :root[data-look="leaves"] .sidebar {
+    z-index: 1;
+    background: none;
+  }
+}
+@media (max-width: 860px) {
+  .art-wide {
+    display: none;
+  }
+  .art-narrow {
+    display: block;
+  }
+  /* Cut off by the edge of the screen, which must not get wider for it. */
+  .page-flowers.plant {
+    right: 0;
+    width: 126px;
+    overflow: hidden;
+  }
+  .number-sprig.plant {
+    top: 10px;
+    right: 6px;
+    scale: 0.85;
+    transform-origin: 100% 0;
+  }
+  .number-flower.plant {
+    top: 8px;
+    right: 8px;
+    scale: 0.85;
+  }
+  .number-leaf {
+    top: 10px;
+    right: 10px;
+  }
+  :root[data-lettering^="script"] :is(.page-heading h1, .login-card h1) {
+    font-size: 46px;
+  }
+  :root[data-lettering^="script"] .empty-state h2 {
+    font-size: 40px;
+  }
+  .card-corner.is-foot {
+    left: -22px;
+    scale: 0.8;
+    transform-origin: 0 100%;
+  }
+  /* Clear of the link under the card */
+  .card-corner.is-foot > :nth-child(3) {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  /* Long titles come close to the flowers. */
+  :root[data-lettering^="script"] .page-heading h1 {
+    font-size: 40px;
+  }
+  .page-flowers.art-narrow > :is(.bloom-heart, .bloom-4, .bloom-9) {
+    display: none;
+  }
+  /* The switches need the card's whole width: under fewer flowers. */
+  :root[data-look="save-the-date"] .card-switches {
+    margin-top: 28px;
+    margin-right: -12px;
+  }
+  .card-corner.is-top > :is(:nth-child(3), :nth-child(n + 5)) {
+    display: none;
+  }
+}

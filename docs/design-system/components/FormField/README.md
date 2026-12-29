@@ -41,4 +41,4 @@ A list the couple adds to one by one (a church's fees, an item's payments) is on
 - A payment's receipts sit under it (see Attachments).
 - View-only accounts see the rows locked, without × or the add button.
 
-Source: `src/app/globals.css` (Dialogs and forms).
+Source: `src/shared/styles/forms.css`, `dialogs.css`.

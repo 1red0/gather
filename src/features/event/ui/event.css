@@ -1,0 +1,103 @@
+/* The wedding's day and its places. */
+/* Event details: settings page and the block on RSVP links */
+.event-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.event-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.event-preview {
+  position: sticky;
+  top: 24px;
+}
+.event-preview .eyebrow {
+  margin-bottom: 12px;
+}
+.event-slot legend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.event-slot {
+  padding-left: 14px !important;
+  border-left: 4px solid transparent !important;
+}
+.event-slot.is-restaurant {
+  border-left-color: var(--tint-green-line) !important;
+}
+.event-slot.is-church {
+  border-left-color: var(--tint-purple-line) !important;
+}
+.event-slot.is-city_hall {
+  border-left-color: var(--tint-blue-line) !important;
+}
+.event-slot {
+  margin: 0 0 18px;
+  padding: 0 0 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.event-slot:last-of-type {
+  margin-bottom: 10px;
+}
+.event-slot legend {
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 19px;
+}
+.event-slot > .field-hint {
+  margin: 2px 0 12px;
+}
+@media (max-width: 860px) {
+  .event-layout {
+    grid-template-columns: 1fr;
+  }
+  .event-preview {
+    position: static;
+  }
+}
+/* Event page: the Save bar stays in view while something is unsaved. */
+.event-actions {
+  align-items: center;
+}
+.event-actions.is-pending {
+  position: sticky;
+  z-index: 12;
+  bottom: calc(var(--tab-bar) + 12px);
+  justify-content: space-between;
+  padding: 10px 10px 10px 16px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  box-shadow: var(--shadow-lift);
+  animation: rise 220ms var(--ease) backwards;
+}
+.event-actions-note {
+  color: var(--tint-amber-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  .event-actions.is-pending {
+    margin: 18px -4px 0;
+    padding: 8px 8px 8px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+  .event-actions.is-pending .event-actions-note {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+  .event-actions.is-pending .button {
+    min-height: 40px;
+    padding: 0 14px;
+  }
+}

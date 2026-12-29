@@ -1,0 +1,145 @@
+/* The places of the wedding and what is known about each. */
+.event-info {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--soft);
+  text-align: left;
+}
+.event-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin: 0;
+  color: var(--text);
+}
+.event-line > div {
+  display: grid;
+  gap: 3px;
+}
+.event-place-title {
+  margin: 0;
+  color: var(--forest-ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* One colour and drawing per place: green restaurant, purple church, blue City Hall. */
+.place-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.place-icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.place-restaurant {
+  color: var(--tint-green-ink);
+  background: var(--tint-green-strong);
+}
+.place-church {
+  color: var(--tint-purple-ink);
+  background: var(--tint-purple-strong);
+}
+.place-city_hall {
+  color: var(--tint-blue-ink);
+  background: var(--tint-blue-strong);
+}
+.event-place-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.event-info.is-church {
+  background: var(--tint-purple-soft);
+}
+.event-info.is-city_hall {
+  background: var(--tint-blue-soft);
+}
+.ceremony-guests.is-church {
+  border-top: 4px solid var(--tint-purple-line);
+}
+.ceremony-guests.is-city_hall {
+  border-top: 4px solid var(--tint-blue-line);
+}
+.event-when {
+  font-weight: 650;
+}
+.event-when::first-letter {
+  text-transform: uppercase;
+}
+.event-address {
+  color: var(--muted);
+  font-size: 14px;
+  white-space: pre-line;
+}
+.event-map-link {
+  justify-self: start;
+  margin-top: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  color: var(--on-forest);
+  background: var(--forest);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.event-map-link:hover {
+  background: var(--forest-light);
+}
+.ceremony-guests {
+  display: grid;
+  gap: 12px;
+}
+.venue-map-link,
+.record-link {
+  width: fit-content;
+  color: var(--forest-ink);
+  font-size: 13px;
+  font-weight: 650;
+}
+.type-restaurant {
+  color: var(--tint-green-ink);
+  background: var(--tint-green);
+}
+.type-church {
+  color: var(--tint-purple-ink);
+  background: var(--tint-purple);
+}
+.type-city_hall {
+  color: var(--tint-blue-ink);
+  background: var(--tint-blue);
+}
+/* Line drawings inside badges and buttons, in the text colour. */
+.place-glyph {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.type-badge .place-glyph,
+.history-action .place-glyph {
+  margin-right: 5px;
+}
+.places-table .place-glyph {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  vertical-align: -3px;
+  color: var(--icon-leaf);
+}

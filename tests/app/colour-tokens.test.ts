@@ -1,7 +1,7 @@
 /**
  * Every colour comes from a token, so the dark theme and other palettes only
  * have to change token values. The tokens live in three places that must
- * agree: globals.css (light, then dark), src/shared/appearance/palette.ts (PDFs, theme
+ * agree: src/shared/styles/ (tokens.css, palettes.css, dark.css), src/shared/appearance/palette.ts (PDFs, theme
  * colour) and the design system's tokens.json. Each palette has a light and a
  * dark set of its own.
  */
@@ -17,23 +17,30 @@ const root = path.resolve(import.meta.dirname, "../..");
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
 const withoutComments = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, "");
 
-const css = withoutComments(read("src/app/globals.css"));
-const rootStart = css.indexOf(":root {");
-const rootEnd = css.indexOf("\n}", rootStart);
-const rootBlock = css.slice(rootStart, rootEnd);
-const darkStart = css.indexOf("@media screen {");
-const darkEnd = css.indexOf("\n}", darkStart);
-/** Everything a screen uses: not the token blocks (the palettes' stand between :root and dark), nor paper printing (always black on white). */
-const rules = (css.slice(0, rootStart) + css.slice(darkEnd)).replace(/@media print \{[\s\S]*?\n\}/, "");
+/** Every file under `dir` whose name ends like that. */
+function filesUnder(dir: string, ending: RegExp): string[] {
+  return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+    const file = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) return filesUnder(file, ending);
+    return ending.test(entry.name) ? [file] : [];
+  });
+}
 
-/** The app's plants: vines, and numbers that grow. */
-const plants = withoutComments(read("src/shared/appearance/plants.css"));
+/** Where the tokens get their values, in the order the page reads them. */
+const TOKEN_FILES = ["tokens", "palettes", "dark", "palettes-dark"].map((name) => `src/shared/styles/${name}.css`);
+const css = withoutComments(TOKEN_FILES.map(read).join("\n"));
+const rootBlock = css.slice(css.indexOf(":root {"), css.indexOf("\n}"));
 
-/** The RSVP invitations' own stylesheet; its #000 and #fff are masks (what shows and what doesn't), not colours. */
-const invitation = withoutComments(read("src/features/rsvp/ui/invitation.css")).replace(
-  /(?:\bmask: |stroke: #fff)[^;]*;/g,
-  "",
-);
+/**
+ * Every other style sheet, without what only paper gets (always black on white) and without masks, whose #000
+ * and #fff are what shows and what doesn't, not colours.
+ */
+const rules = filesUnder("src", /\.css$/)
+  .filter((file) => !TOKEN_FILES.includes(file))
+  .map((file) => withoutComments(read(file)))
+  .join("\n")
+  .replace(/@media print \{[\s\S]*?\n\}/g, "")
+  .replace(/(?:\bmask: |stroke: #fff)[^;]*;/g, "");
 
 const HEX = /#[0-9a-f]{3,8}\b/gi;
 const FUNCTION = /\b(?:rgb|hsl|hwb|lab|lch|oklab|oklch)a?\(/gi;
@@ -45,7 +52,7 @@ type Mode = "light" | "dark";
 /** The colours of the token block with exactly this selector. */
 function tokenBlock(selector: string): Map<string, string> {
   const start = css.indexOf(`${selector} {`);
-  expect(start, `no ${selector} block in globals.css`).toBeGreaterThan(-1);
+  expect(start, `no ${selector} block in src/shared/styles`).toBeGreaterThan(-1);
   return colours(css.slice(start, css.indexOf("}", start)));
 }
 
@@ -71,14 +78,6 @@ interface Token {
 }
 const tokens = JSON.parse(read("docs/design-system/tokens.json")).color.tokens as Token[];
 
-function sourceFiles(dir: string): string[] {
-  return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
-    const file = `${dir}/${entry.name}`;
-    if (entry.isDirectory()) return sourceFiles(file);
-    return /\.tsx?$/.test(entry.name) ? [file] : [];
-  });
-}
-
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((at) => {
     const channel = Number.parseInt(hex.slice(at, at + 2), 16) / 255;
@@ -94,12 +93,12 @@ function contrast(one: string, other: string): number {
 
 describe("colour tokens", () => {
   it("are the only colours in the stylesheet", () => {
-    const found = [HEX, FUNCTION, NAMED].flatMap((pattern) => `${rules}${invitation}${plants}`.match(pattern) ?? []);
-    expect(found, "use a token from the top of globals.css, or add one there and to tokens.json").toEqual([]);
+    const found = [HEX, FUNCTION, NAMED].flatMap((pattern) => rules.match(pattern) ?? []);
+    expect(found, "use a token from src/shared/styles/tokens.css, or add one there and to tokens.json").toEqual([]);
   });
 
   it("are the only colours in the components and the PDFs", () => {
-    const found = sourceFiles("src")
+    const found = filesUnder("src", /\.tsx?$/)
       .filter((file) => file !== "src/shared/appearance/palette.ts")
       .flatMap((file) =>
         (read(file).match(/(["'`])(?:#(?:[0-9a-f]{6}|[0-9a-f]{3})|rgba?\([^)]*\))\1/gi) ?? []).map(
@@ -110,17 +109,24 @@ describe("colour tokens", () => {
   });
 
   it("all exist when a rule uses them", () => {
-    const defined = new Set([...css.matchAll(/--([\w-]+)\s*:/g)].map((match) => match[1]));
-    // Set by the components on the bars themselves.
-    defined.add("bar-width");
-    // Set by the invitation's drawings on each piece, or by its own stylesheet.
-    for (const name of ["d", "t", "r", "in", "hat", "sway", "size", "wash-art", "font-script", "font-pen"])
-      defined.add(name);
-    for (const match of invitation.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
-    // Set by the plants on each leaf, or by their own stylesheet.
-    defined.add("h");
-    for (const match of plants.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
-    const missing = [...`${css}${invitation}${plants}`.matchAll(/var\(--([\w-]+)/g)]
+    // The names the components set on a piece themselves.
+    const defined = new Set([
+      "bar-width",
+      "d",
+      "t",
+      "r",
+      "in",
+      "hat",
+      "sway",
+      "size",
+      "h",
+      "fit",
+      "wash-art",
+      "font-script",
+      "font-pen",
+    ]);
+    for (const match of `${css}${rules}`.matchAll(/--([\w-]+)\s*:/g)) defined.add(match[1]);
+    const missing = [...`${css}${rules}`.matchAll(/var\(--([\w-]+)/g)]
       .map((match) => match[1])
       .filter((name) => !defined.has(name));
     expect(missing).toEqual([]);

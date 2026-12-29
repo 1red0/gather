@@ -1,0 +1,224 @@
+/* The expenses page. */
+.budget-panel .panel-empty {
+  margin: 0;
+}
+.budget-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 10px;
+}
+/* Money figures are long: scale them with the screen so four fit in a row. */
+.money-grid .metric-card {
+  min-width: 0;
+}
+.money-grid .metric-card strong {
+  font-size: clamp(20px, 1.75vw, 30px);
+  overflow-wrap: anywhere;
+}
+.cost-label > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.cost-label strong {
+  color: var(--ink);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.expense-total-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 28px;
+  border-radius: var(--radius);
+  color: var(--on-forest-soft);
+  background: var(--forest);
+}
+.expense-total-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.expense-total-copy .eyebrow {
+  color: var(--on-forest-accent);
+}
+.expense-total-copy strong {
+  color: var(--on-forest);
+  font: 40px/1.1 var(--figures);
+  font-variant-numeric: tabular-nums;
+}
+.expense-total-copy > span {
+  color: var(--on-forest-muted);
+  font-size: 14px;
+}
+.venue-included {
+  width: min(360px, 48%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--sidebar-text);
+  font-size: 13px;
+  font-weight: 650;
+}
+.venue-included ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.venue-included li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--on-forest) 8%, transparent);
+}
+.venue-included li > span:not(.place-icon) {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  color: var(--on-forest);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.venue-included li small {
+  color: var(--on-forest-accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+.venue-included li strong {
+  color: var(--on-forest);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.venue-included p {
+  margin: 0;
+  color: var(--on-forest-muted);
+  font-weight: 400;
+}
+.calculation-note,
+.exchange-rate-status {
+  margin: -6px 2px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.exchange-rate-status.is-fallback {
+  color: var(--warning-ink);
+}
+.expense-grid {
+  grid-template-columns: 1.05fr 0.95fr;
+}
+.expense-breakdown {
+  display: grid;
+  gap: 14px;
+}
+.expense-assumptions p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.expense-assumptions p + p {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.expense-lines {
+  padding: 0;
+  overflow: hidden;
+}
+.expense-lines .panel-heading {
+  margin: 0;
+  padding: 18px 22px 14px;
+}
+.payments-table th:nth-last-child(-n + 3) {
+  text-align: right;
+}
+.venue-comparison {
+  padding-bottom: 6px;
+}
+.venue-comparison .panel-heading {
+  padding-bottom: 6px;
+}
+.venue-comparison-note {
+  margin: 0;
+  padding: 0 22px 12px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.venue-comparison-type h3 {
+  margin: 0;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 15px;
+}
+.venue-comparison .expense-table {
+  table-layout: fixed;
+}
+.venue-comparison .expense-table td {
+  font-variant-numeric: tabular-nums;
+}
+.venue-comparison .cell-actions {
+  text-align: right;
+}
+.venue-comparison th:first-child {
+  width: 36%;
+}
+.venue-option-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  overflow-wrap: anywhere;
+}
+.venue-option-total {
+  display: grid;
+  gap: 2px;
+}
+.venue-option-total small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.venue-option-total .is-over {
+  color: var(--danger);
+}
+@media (max-width: 900px) {
+  .expense-lines .phone-sort {
+    margin-bottom: 12px;
+  }
+  .records-table .amount-cell {
+    text-align: right;
+  }
+  .expense-lines .records-table tr {
+    box-shadow: none;
+  }
+  .expense-lines .table-scroll {
+    padding: 0 12px 12px;
+  }
+}
+@media (max-width: 640px) {
+  .expense-total-panel {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 18px;
+    padding: 20px;
+  }
+  .expense-total-copy strong {
+    font-size: 34px;
+  }
+  .venue-included {
+    width: 100%;
+  }
+}

@@ -1,0 +1,28 @@
+/* The end of the page. */
+.home-start {
+  padding: clamp(40px, 5vw, 72px) 0;
+  border-top: 1px solid var(--line-dark);
+}
+.home-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 24px;
+  padding: 20px 0 32px;
+  border-top: 1px solid var(--line-dark);
+  color: var(--muted);
+  font-size: 14px;
+}
+.home-foot .brand-name {
+  margin-right: auto;
+  color: var(--forest-ink);
+}
+.home-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.home-foot a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}

@@ -1,0 +1,242 @@
+/* The dashboard. */
+.upcoming-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.upcoming-list li + li {
+  border-top: 1px solid var(--line);
+}
+.upcoming-list a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 4px;
+  border-radius: var(--radius-sm);
+}
+.upcoming-list a:hover {
+  background: var(--soft);
+}
+.upcoming-kind {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.upcoming-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+}
+.upcoming-due {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.seat-list {
+  display: grid;
+  gap: 14px;
+}
+.seat-label strong {
+  color: var(--text);
+  font-size: 14px;
+}
+.add-email a {
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.inline-notice.add-email {
+  margin: 0 0 18px;
+}
+.mix-list {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.mix-row {
+  color: var(--text);
+  font-size: 14px;
+}
+/* In running text, on the same 22px as the menus' drawings under them. */
+.mix-row .nav-icon {
+  margin: 0 5px 0 1px;
+  vertical-align: -3px;
+}
+.mix-row strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.menu-counts-label {
+  margin: 18px 0 -4px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.cost-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.3fr);
+  gap: 24px;
+  align-items: center;
+}
+.cost-total {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-right: 22px;
+  border-right: 1px solid var(--line);
+}
+.cost-total strong {
+  color: var(--forest-ink);
+  font: 34px/1.1 var(--figures);
+  font-variant-numeric: tabular-nums;
+}
+.cost-total span {
+  color: var(--text);
+  font-size: 14px;
+}
+.cost-total small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.cost-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 24px;
+}
+.quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.quick-links > span {
+  margin-right: 4px;
+  color: var(--eyebrow);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.quick-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--link);
+  background: var(--surface);
+  font-weight: 600;
+}
+@media (min-width: 1700px) {
+  .seat-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 28px;
+  }
+}
+.mix-row .team-menus {
+  display: flex;
+  margin-top: 2px;
+}
+@media (max-width: 900px) {
+  .cost-overview-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cost-total {
+    padding: 0 0 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+}
+@media (max-width: 640px) {
+  .cost-overview-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .cost-total {
+    padding: 0 0 14px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .cost-list {
+    grid-template-columns: 1fr;
+  }
+  .upcoming-list a {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .upcoming-due {
+    grid-column: 2;
+    margin-top: -8px;
+  }
+}
+
+/* Dashboard: children and parents */
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.children-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.children-stats > div {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+}
+.children-stats span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.children-stats small {
+  font-size: 12px;
+}
+.children-stats strong {
+  font-family: var(--display);
+  font-size: 26px;
+  font-weight: 400;
+}
+.children-panel .cell-muted.is-pending {
+  color: var(--eyebrow) !important;
+}
+@media (max-width: 720px) {
+  .children-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phones: the head-count table becomes one card per place, with the four
+   counts in a 2 x 2 grid, so it never runs past the panel. */
+@media (max-width: 640px) {
+  .places-panel .table-scroll {
+    overflow-x: auto;
+  }
+}
+.quick-links a:hover {
+  border-color: var(--line-dark);
+  transform: translateY(-1px);
+}
+@media (max-width: 640px) {
+  .upcoming-list a:active,
+  .quick-links a:active {
+    background: var(--soft);
+  }
+}

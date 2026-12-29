@@ -1,0 +1,161 @@
+/* Rows of settings: the text on the left, what changes it on the right. */
+/* Settings: a card per group, a row per setting: what it is, then its controls,
+   which start on the same line all the way down. */
+.settings-group + .settings-group {
+  margin-top: 36px;
+}
+.settings-group > h2 {
+  font-size: 24px;
+}
+.insight-panel.settings-panel {
+  padding: 0 24px;
+}
+.settings-row {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  align-items: start;
+  gap: 16px 40px;
+  padding: 26px 0;
+}
+.settings-row + .settings-row {
+  border-top: 1px solid var(--line);
+}
+.settings-about h3 {
+  font-size: 19px;
+  line-height: 1.25;
+}
+.settings-about p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.settings-control {
+  min-width: 0;
+}
+.settings-control:empty {
+  display: none;
+}
+/* Fields in one column, buttons in another beside the last field, at the right edge. */
+.settings-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  align-items: end;
+  gap: 16px 12px;
+}
+.settings-form > * {
+  grid-column: 1;
+}
+.settings-form + .segmented {
+  margin-top: 20px;
+}
+.segmented.theme-switch {
+  width: calc(100% - 222px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.look-picker {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.look-picker.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.palette-picker {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+:is(.palette-picker, .look-picker) button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 650;
+  transition: border-color var(--fast) ease;
+}
+:is(.palette-picker, .look-picker) button:hover {
+  border-color: var(--line-strong);
+}
+:is(.palette-picker, .look-picker) button[aria-checked="true"] {
+  border-color: var(--forest-ink);
+  color: var(--ink);
+  background: var(--selected);
+  box-shadow: inset 0 0 0 1px var(--forest-ink);
+}
+.palette-swatch {
+  height: 44px;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+}
+@media (max-width: 640px) {
+  .palette-picker,
+  .look-picker {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .settings-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .settings-group + .settings-group {
+    margin-top: 28px;
+  }
+  .insight-panel.settings-panel {
+    padding: 0 16px;
+  }
+  .settings-row {
+    gap: 14px;
+    padding: 20px 0;
+  }
+  .settings-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-form > *,
+  .settings-form > .button {
+    grid-column: 1;
+  }
+  .segmented.theme-switch {
+    width: 100%;
+  }
+}
+@media (min-width: 2100px) {
+  .look-picker {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .look-picker.is-pair {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--segment);
+}
+.segmented button {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 5px;
+  color: var(--text);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 650;
+}
+.segmented button[aria-checked="true"] {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}

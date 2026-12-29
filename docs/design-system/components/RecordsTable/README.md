@@ -13,4 +13,4 @@ Every resource list: a `list-frame` card holding a table with 44px uppercase 12p
 - The tag with a guest's children and their menus wraps on two lines rather than widen the list.
 - RSVP is an inline select tinted by its answer.
 
-Source: `src/features/records/ui/list/RecordsTable.tsx`, `RecordRow.tsx`, `src/app/globals.css` (Lists).
+Source: `src/features/records/ui/list/RecordsTable.tsx`, `RecordRow.tsx`, `list.css`, `src/shared/styles/tables.css`.

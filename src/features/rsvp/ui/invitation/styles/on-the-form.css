@@ -1,0 +1,43 @@
+/* On the form: something of the drawing along the card's top edge, which runs at 100/120 of the motif's height */
+.inv-motif {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  aspect-ratio: 420 / 120;
+  margin-bottom: calc(100% * -20 / 420 - 8px);
+  pointer-events: none;
+}
+.inv-motif.is-behind {
+  z-index: 0;
+}
+.inv-motif.is-behind + .rsvp-card {
+  position: relative;
+  z-index: 1;
+}
+.inv-motif img {
+  display: block;
+  max-width: none;
+}
+.inv-motif > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* On the page's own ground, which is dark in the dark theme. */
+.inv-motif .inv-stem {
+  stroke: var(--text);
+}
+/* Clear of the tail, which hangs over the edge. */
+.inv-motif:has(.inv-sitting) + .rsvp-card:has(.card-switches) {
+  padding-top: 44px;
+}
+.inv-sitting {
+  position: absolute;
+  right: -14%;
+  bottom: -13%;
+  width: 92%;
+  aspect-ratio: 1680 / 1550;
+  animation: inv-sit 0.6s var(--ease-spring) 0.45s backwards;
+}

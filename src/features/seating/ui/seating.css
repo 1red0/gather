@@ -1,0 +1,198 @@
+/* The seating page. */
+.seating-layout {
+  display: grid;
+  grid-template-columns: 290px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.seating-actions {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.seating-tabs {
+  display: none;
+}
+.seat-action-bar {
+  position: sticky;
+  z-index: 15;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  color: var(--on-forest-soft);
+  background: var(--forest);
+  box-shadow: var(--shadow-bar);
+}
+.seat-action-who {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.seat-action-who strong {
+  overflow: hidden;
+  color: var(--on-forest);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.seat-action-who span {
+  color: var(--on-forest-muted);
+  font-size: 13px;
+}
+.seat-action-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.seat-action-controls select {
+  min-width: 210px;
+  height: 42px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  background: var(--surface);
+  font-size: 15px;
+}
+.seat-action-controls .button-primary {
+  color: var(--forest);
+  background: var(--lime);
+}
+.seat-action-controls .button-secondary {
+  color: var(--on-forest);
+  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
+  background: transparent;
+}
+.seat-action-controls .icon-button {
+  color: var(--on-forest);
+  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
+}
+.seat-action-plan-hint {
+  display: none;
+}
+@media (max-width: 1080px) {
+  .seating-layout {
+    grid-template-columns: 250px minmax(0, 1fr);
+  }
+}
+@media (max-width: 860px) {
+  /* Seating: one list at a time, compact tables that open on tap. */
+  .seating-tabs {
+    position: sticky;
+    z-index: 10;
+    top: 66px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    margin-bottom: 12px;
+    padding: 4px;
+    border-radius: var(--radius);
+    background: var(--segment-tabs);
+  }
+  .seating-tabs button {
+    min-height: 42px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    background: transparent;
+    font-weight: 650;
+  }
+  .seating-tabs button[aria-selected="true"] {
+    color: var(--ink);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .seating-tabs span {
+    margin-left: 4px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .seating-layout {
+    grid-template-columns: 1fr;
+  }
+  .seating-layout.show-guests .seating-main,
+  .seating-layout.show-tables .unseated-panel {
+    display: none;
+  }
+  .seating-layout.has-selection {
+    padding-bottom: 150px;
+  }
+  .seat-action-bar {
+    position: fixed;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 10px;
+    margin: 0;
+  }
+  .seating-page:has(.room-panel) .seat-action-bar {
+    display: none;
+  }
+  .seating-page:has(.room-panel) .seating-layout {
+    padding-bottom: 50vh;
+  }
+  .seat-action-bar.on-plan .seat-action-plan-hint {
+    display: block;
+    color: var(--lime);
+  }
+  .seat-action-bar.on-plan #seat-picker,
+  .seat-action-bar.on-plan .seat-action-controls > .button-primary {
+    display: none;
+  }
+  .seat-action-bar.on-plan .seat-action-controls {
+    display: flex;
+  }
+  .seat-action-controls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .seat-action-controls select {
+    min-width: 0;
+    grid-column: 1 / -1;
+  }
+  .seat-action-controls .icon-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+  }
+  .seat-action-who {
+    padding-right: 40px;
+  }
+  .seat-action-controls:has(.button-secondary) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .seating-actions {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seating-actions > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 860px) {
+  .seat-action-bar {
+    z-index: 26;
+    bottom: calc(var(--tab-bar) + 8px);
+  }
+  .seating-layout.has-selection {
+    padding-bottom: 170px;
+  }
+}
+
+/* Phones on their side: the seating tabs scroll away so the plan has room. */
+@media (max-width: 860px) and (max-height: 500px) {
+  .seating-tabs {
+    position: static;
+  }
+  .seating-page:has(.room-panel) .seating-layout {
+    padding-bottom: 0;
+  }
+}

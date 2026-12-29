@@ -1,0 +1,38 @@
+/* The letters: titles in script, then headings and leads, then everything; the invitations keep their own. */
+:root[data-lettering^="script"] .home-hero > div h1 {
+  max-width: 19ch;
+  color: var(--plum);
+  font:
+    400 clamp(46px, 5.6vw, 84px)/1.05 "Gather Script",
+    cursive;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+}
+:root[data-lettering^="script"] .home section > h2 {
+  color: var(--plum);
+}
+:root:is([data-lettering="script-more"], [data-lettering="script-all"])
+  .home
+  :is(.home-feature h3, .home-appearance h3, .home-texts dt) {
+  color: var(--plum);
+  letter-spacing: 0;
+}
+:root[data-lettering="script-more"] .home :is(.home-lead, section > h2 + p) {
+  font:
+    20px/1.4 "Gather Script Text",
+    cursive;
+  -webkit-text-stroke: 0.3px;
+}
+:root[data-lettering="script-all"]
+  .home
+  :is(
+    .button,
+    .home-link,
+    .home-texts dd a,
+    .segmented button,
+    .palette-picker button,
+    .look-picker button,
+    .home-invitation figcaption button
+  ):not(.home-invitation-frame *, .invitation-preview-page *) {
+  -webkit-text-stroke-width: 0.55px;
+}

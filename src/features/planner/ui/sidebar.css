@@ -1,0 +1,270 @@
+/* The menu beside the page. */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 24px 14px 18px;
+  overflow-y: auto;
+  color: var(--on-forest-soft);
+  background: var(--sidebar);
+}
+/* The open wedding's name, which leads to the others. */
+.wedding-link {
+  min-height: 40px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--on-forest) 20%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--on-forest);
+  font-size: 14px;
+  font-weight: 600;
+  transition:
+    background-color var(--fast) ease,
+    color var(--fast) ease;
+}
+.wedding-link span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wedding-link:hover {
+  background: color-mix(in srgb, var(--on-forest) 8%, transparent);
+}
+.wedding-link.active {
+  border-color: transparent;
+  color: var(--forest);
+  background: var(--lime);
+}
+.wedding-link.active .nav-icon {
+  color: var(--forest-light);
+}
+.accounts-link {
+  margin-top: -14px;
+}
+.primary-nav {
+  display: grid;
+  gap: 18px;
+}
+.nav-group {
+  display: grid;
+  gap: 2px;
+}
+.nav-group-title {
+  margin: 0 0 4px;
+  padding: 0 12px;
+  color: var(--sidebar-heading);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.primary-nav a {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  color: var(--sidebar-text);
+  font-size: 14px;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.primary-nav a:hover {
+  color: var(--on-forest);
+  background: color-mix(in srgb, var(--on-forest) 8%, transparent);
+}
+.primary-nav a.active {
+  color: var(--forest);
+  background: var(--lime);
+  font-weight: 650;
+}
+.primary-nav a.active .nav-icon {
+  color: var(--forest-light);
+}
+.sidebar-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding: 14px 10px 0;
+  border-top: 1px solid color-mix(in srgb, var(--on-forest) 12%, transparent);
+  font-size: 14px;
+}
+.user-avatar {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--forest);
+  background: var(--avatar);
+  font-weight: 700;
+  font-size: 13px;
+}
+.user-name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--on-forest-soft);
+}
+.user-role {
+  display: block;
+  font-size: 11px;
+  color: var(--on-forest-muted);
+}
+/* Read-only details dialog: a fieldset that only disables its fields. */
+.view-only-fields {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.sign-out {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid color-mix(in srgb, var(--on-forest) 22%, transparent);
+  border-radius: var(--radius-sm);
+  color: var(--on-forest-soft);
+  background: transparent;
+  font-size: 13px;
+}
+.sign-out:hover {
+  background: color-mix(in srgb, var(--on-forest) 10%, transparent);
+}
+.sidebar-switches {
+  margin: auto 10px 12px;
+}
+.sidebar-switches .lang-switch {
+  border-color: color-mix(in srgb, var(--on-forest) 20%, transparent);
+  background: transparent;
+}
+.sidebar-switches button {
+  min-width: 32px;
+  padding: 0 8px;
+  color: var(--on-forest-muted);
+}
+.sidebar-switches button:hover {
+  color: var(--on-forest);
+}
+.sidebar-switches button.is-active {
+  color: var(--forest);
+  background: var(--on-forest-soft);
+}
+.sidebar-switches + .sidebar-user {
+  margin-top: 0;
+}
+.account .user-avatar {
+  width: 40px;
+  height: 40px;
+  font-size: 16px;
+}
+@media (max-width: 1180px) {
+  .wedding-link {
+    min-height: 46px;
+    font-size: 15px;
+  }
+  .sidebar {
+    position: fixed;
+    z-index: 40;
+    top: 0;
+    left: 0;
+    width: min(300px, 84vw);
+    height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform 200ms ease;
+    box-shadow: 10px 0 40px color-mix(in srgb, var(--shade-deep) 20%, transparent);
+  }
+  .primary-nav a {
+    min-height: 46px;
+    font-size: 15px;
+  }
+}
+@media print {
+  .sidebar,
+  .mobile-bar,
+  .nav-backdrop,
+  .no-print,
+  .toast {
+    display: none !important;
+  }
+}
+
+/* Sidebar: a lime marker slides to the page you are on. */
+.primary-nav a {
+  position: relative;
+  transition:
+    background-color var(--fast) ease,
+    color var(--fast) ease,
+    transform var(--fast) var(--ease);
+}
+.primary-nav a:hover:not(.active) {
+  transform: translateX(2px);
+}
+.primary-nav a .nav-icon {
+  transition: color var(--fast) ease;
+}
+.primary-nav a:hover .nav-icon {
+  color: var(--lime);
+}
+.primary-nav a.active {
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--shade-deep) 12%, transparent);
+}
+/* Shorter screens: the whole menu, the open wedding, its switches and sign-out fit from 800px up; the 15 links share the height left (a sixteenth each, for a little to spare). */
+@media (min-width: 1181px) and (max-height: 1150px) {
+  .sidebar {
+    gap: 8px;
+    padding-top: 10px;
+    padding-bottom: 8px;
+  }
+  .wedding-link {
+    min-height: 28px;
+  }
+  .accounts-link {
+    margin-top: -4px;
+  }
+  .primary-nav {
+    gap: 6px;
+  }
+  .nav-group {
+    gap: 1px;
+  }
+  .primary-nav a {
+    min-height: clamp(26px, calc(26px + (100vh - 800px) / 16), 40px);
+  }
+  /* The master account's extra link takes its height from the others. */
+  .accounts-link ~ .primary-nav a {
+    min-height: clamp(24px, calc(24px + (100vh - 800px) / 16), 40px);
+  }
+  .nav-group-title {
+    margin-bottom: 2px;
+  }
+  .sidebar-switches {
+    gap: 6px 8px;
+    margin-bottom: 6px;
+  }
+  .sidebar-switches button {
+    min-height: 25px;
+  }
+}
+/* The closed phone menu is out of reach of Tab and screen readers too. */
+@media (max-width: 1180px) {
+  .sidebar {
+    visibility: hidden;
+    transition:
+      transform 240ms var(--ease),
+      visibility 0s linear 240ms;
+  }
+}
