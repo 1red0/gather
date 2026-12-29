@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { storageLimitSchema } from "@/shared/domain/schemas";
+import { storageLimitSchema } from "@/shared/domain/schemas/weddings";
 import { parseId, readJson, respond, type RouteParams } from "@/server/http";
 import { setStorageLimit } from "@/features/attachments/server/storage";
 

@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 
 import type { ApiRecord } from "@/shared/client/api";
-import type { PaymentLine } from "@/features/expenses/model/expenses";
+import type { PaymentLine } from "@/features/expenses/model/payment-report";
 import type { VenueOption } from "@/features/expenses/model/venue-choice";
 import { daysUntil, dueLabel, formatDate, humanize, plainText } from "@/shared/client/format";
 import { enumLabel, isEmpty, isPriceField } from "../model/record-text";
@@ -10,7 +10,8 @@ import type { Guest, Task } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
-import { ATTIRE_ICON, BadgeIcon, DECOR_ICON, GUEST_ICON, OTHER_EXPENSE_ICON, SERVICE_ICON } from "@/shared/ui/Icons";
+import { ATTIRE_ICON, DECOR_ICON, GUEST_ICON, OTHER_EXPENSE_ICON, SERVICE_ICON } from "@/shared/ui/icon-names";
+import { BadgeIcon } from "@/shared/ui/Icons";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 

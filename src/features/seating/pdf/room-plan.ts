@@ -3,7 +3,9 @@
  * grid, the dance floor and other items, and every table with its chairs
  * (taken chairs filled) and its number, matching the table cards.
  */
-import { layoutTables, roomFor, type PlanTable, type Point, type Room, type RoomPlanData } from "../model/room-plan";
+import { layoutTables } from "../model/room/arrange";
+import { roomFor } from "../model/room/room-size";
+import { type PlanTable, type Point, type Room, type RoomPlanData } from "../model/room/types";
 import { seatsFor } from "../model/seating";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { locale, t } from "@/shared/i18n";

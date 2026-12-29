@@ -1,7 +1,9 @@
 /** A table on the room plan: its chairs, the taken ones filled, its number and how many sit at it. */
 import type { RGB } from "pdf-lib";
 
-import { chairOffsets, placePoint, tableSize, TABLE_TYPE_COLORS, type Point } from "../model/room-plan";
+import { chairOffsets, tableSize, TABLE_TYPE_COLORS } from "../model/room/table-size";
+import { placePoint } from "../model/room/geometry";
+import { type Point } from "../model/room/types";
 import { tableNumber } from "../model/seating";
 import type { SeatingTable } from "@/shared/domain/records";
 import { COLORS, hex, paletteColor } from "@/shared/pdf/colors";

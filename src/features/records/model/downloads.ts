@@ -5,7 +5,7 @@
  */
 import type { Guest, PlannerData, SeatingTable } from "@/shared/domain/records";
 import { statusOf } from "@/features/guests/model/children-report";
-import type { WeddingBudget } from "@/shared/domain/schemas";
+import type { WeddingBudget } from "@/shared/domain/schemas/event";
 
 /** The guest list PDF leaves out whoever declined; the CSV has everyone. */
 export const hasGuestsToList = (guests: Guest[]): boolean => guests.some((guest) => statusOf(guest) !== "no");

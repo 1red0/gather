@@ -1,8 +1,8 @@
 import type { Guest, SeatingTable, ShownGuest } from "@/shared/domain/records";
+import { matchesSearch } from "@/features/guests/model/guest-search";
 import { isSpecialGuest } from "@/features/guests/model/pairs";
 import { t, tn } from "@/shared/i18n";
 
-/** Children coming with a guest: not on the list, but each takes a seat. */
 /** The number a table shows ("Table 3"), chosen by the couple; older records fall back to the id. */
 export const tableNumber = (table: { id: number; table_number?: unknown }): number =>
   Number(table.table_number ?? table.id);
@@ -21,11 +21,17 @@ export const tableTitleById = (
   return table ? tableTitle(table, name ? name(table) : undefined) : t("Table {id}", { id: String(id) });
 };
 
+/** Children coming with a guest: not on the list, but each takes a seat. */
 export const childrenOf = (guest: Guest): number => guest.children_count;
 /** Seats a guest takes: themselves and their children. */
 export const seatsOf = (guest: Guest): number => 1 + childrenOf(guest);
 /** Seats a group of guests takes. */
 export const seatsFor = (guests: Guest[]): number => guests.reduce((sum, guest) => sum + seatsOf(guest), 0);
+
+/** Seats taken at a table, and how many are left. */
+export const seatsTaken = (guests: Guest[], tableId: number): number =>
+  seatsFor(guests.filter((guest) => guest.table_id === tableId));
+export const freeSeats = (guests: Guest[], { id, capacity }: SeatingTable): number => capacity - seatsTaken(guests, id);
 
 /** A child's menu: the children's standard ("child") or vegetarian menu. */
 export type ChildMenu = "child" | "vegetarian";
@@ -86,6 +92,23 @@ export interface Party {
   /** Seats the party needs: guests and children. */
   seats: number;
 }
+
+/** "Ana & Dan": everyone in the party. */
+export const partyNames = ({ members }: Party): string => members.map(({ name }) => name).join(" & ");
+
+/** Whether a party that is coming still has no table. */
+export const isWaiting = ({ tableId, declined }: Party): boolean => tableId === null && !declined;
+export const seatsNeeded = (parties: Party[]): number => parties.reduce((sum, { seats }) => sum + seats, 0);
+
+export type RsvpFilter = "all" | "yes" | "pending";
+
+/** Parties with a member whose name matches, and one with this answer. */
+export const matchingParties = (parties: Party[], query: string, rsvp: RsvpFilter): Party[] =>
+  parties.filter(
+    ({ members }) =>
+      members.some(({ name }) => matchesSearch(name, query)) &&
+      (rsvp === "all" || members.some(({ rsvp_status }) => rsvp_status === rsvp)),
+  );
 
 /** Groups guests with their plus-ones, sorted by name. */
 export function buildParties(guests: ShownGuest[]): Party[] {

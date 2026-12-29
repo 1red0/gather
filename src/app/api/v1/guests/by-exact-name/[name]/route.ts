@@ -1,6 +1,6 @@
 import { getDb } from "@/server/db";
 import { respond, type RouteParams } from "@/server/http";
-import { findGuestByExactName } from "@/features/guests/server/guests";
+import { findGuestByExactName } from "@/features/guests/server/guest-queries";
 
 /**
  * Get the guest with exactly this name

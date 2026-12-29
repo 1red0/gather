@@ -2,16 +2,10 @@ import type { DB } from "../db";
 import { HttpError } from "@/shared/errors";
 
 import type { GoogleAccount } from "./google";
-import {
-  NO_PASSWORD,
-  emailTaken,
-  hasPassword,
-  insertSignedUp,
-  mustChange,
-  refuseBlocked,
-  usernameSchema,
-  type PublicUser,
-} from "./users";
+import { NO_PASSWORD, hasPassword, refuseBlocked } from "./check-password";
+import { emailTaken, usernameSchema } from "./identity-fields";
+import { insertSignedUp } from "./new-accounts";
+import { mustChange, type PublicUser } from "./temporary-password";
 
 /*
  * Which Google account opens which of ours. An account is found by Google's id

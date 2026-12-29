@@ -1,5 +1,5 @@
 import { getDb } from "@/server/db";
-import { tablePlacementSchema } from "@/shared/domain/schemas";
+import { tablePlacementSchema } from "@/shared/domain/schemas/room";
 import { readJson, respond } from "@/server/http";
 import { clearTablePlacements, placeTables } from "@/features/seating/server/room";
 

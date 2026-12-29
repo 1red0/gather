@@ -1,12 +1,12 @@
 import type { Kysely } from "kysely";
 
-import { audited } from "@/server/audit";
+import { audited } from "@/server/audit/record";
 import type { Database, DB } from "@/server/db";
-import type { RoomFeatureRow, TableRow } from "@/server/db/types";
-import type { RoomFeatureCreate, RoomFeatureUpdate, RoomSize, TablePlacement } from "@/shared/domain/schemas";
+import type { RoomFeatureRow, TableRow } from "@/server/db/tables/seating";
+import type { RoomFeatureCreate, RoomFeatureUpdate, RoomSize, TablePlacement } from "@/shared/domain/schemas/room";
 import { HttpError, notFound } from "@/server/http";
 
-import { summarizeTables, tableLabel, type TableSummary } from "./tables";
+import { summarizeTables, tableLabel, type TableSummary } from "./table-summary";
 
 /*
  * The room plan: the room's size, the things in it (dance floor, stage, bar…)

@@ -176,12 +176,11 @@ test("receipts: a tap on the button opens the file picker", async ({ page, reque
   // The camera button is there on phones only.
   await expect(actions).toHaveCount(testInfo.project.name === "iphone-safari" ? 2 : 1);
   for (const button of await actions.all()) {
-    await button.scrollIntoViewIfNeeded();
-    // Near its edge, where the field must reach too.
-    const box = (await button.boundingBox())!;
+    // Near its edge, where the field must reach too. click() waits for the opening dialog to stop moving.
+    const height = await button.evaluate((element) => element.clientHeight);
     const [chooser] = await Promise.all([
       page.waitForEvent("filechooser"),
-      page.mouse.click(box.x + 6, box.y + box.height - 6),
+      button.click({ position: { x: 6, y: height - 6 } }),
     ]);
     await chooser.setFiles(pdf("oferta.pdf"));
     await expect(files(edit).getByText("oferta", { exact: false }).last()).toBeVisible();

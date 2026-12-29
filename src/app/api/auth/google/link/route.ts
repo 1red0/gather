@@ -1,8 +1,8 @@
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import { googleEnabled, hasConfirmed, startTrip } from "@/server/auth/google";
 import { signInMethods, unlinkGoogle } from "@/server/auth/identities";
 import { passwordConfirmationSchema } from "@/server/auth/schemas";
-import { confirmPassword } from "@/server/auth/users";
+import { confirmPassword } from "@/server/auth/check-password";
 import { getDb } from "@/server/db";
 import { readJson, respond } from "@/server/http";
 

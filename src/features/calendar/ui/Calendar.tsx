@@ -1,196 +1,52 @@
 "use client";
 
-import type { PlannerData } from "@/shared/domain/records";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { api, type ApiRecord } from "@/shared/client/api";
-import {
-  addMonths,
-  CALENDAR_KINDS,
-  calendarItems,
-  monthOf,
-  nearestDay,
-  type CalendarItem,
-  type CalendarKind,
-  type WeddingDates,
-} from "../model/calendar";
-import { buildExpenseReport, buildPaymentReport } from "@/features/expenses/model/expenses";
-import { capitalize, formatDate, todayIso } from "@/shared/client/format";
-import { dataInRon, readyToPrice } from "@/features/expenses/model/item-money";
-import { resource } from "@/features/records/model/resources";
-import { type ResourceKey } from "@/features/records/model/resource-config";
-import { findChangeEntry } from "@/shared/client/undo";
-import { FALLBACK_RATE } from "@/shared/domain/currency";
-import { locale, t, tn } from "@/shared/i18n";
-
-import { CalendarAgenda } from "./CalendarAgenda";
-import { CalendarMonth } from "./CalendarMonth";
-import { longDate } from "@/shared/client/event-details";
-import { NavIcon } from "@/shared/ui/Icons";
-import { Loading } from "@/shared/ui/Loading";
-import { PageTitle, PanelTitle } from "@/shared/ui/PageTitle";
-import { usePlanner } from "@/shared/ui/PlannerContext";
-import { DEMO, PlannerLink } from "@/shared/ui/PlannerLink";
-import { RecordEditor } from "@/features/records/ui/RecordEditor";
-import { useToast } from "@/shared/ui/Toast";
-import { useAttachments } from "@/features/attachments/hooks/useAttachments";
+import { readyToPrice } from "@/features/expenses/model/item-money";
 import { usePlannerData } from "@/features/records/hooks/usePlannerData";
-import { useToastAction } from "@/shared/hooks/useAction";
+import type { ApiRecord } from "@/shared/client/api";
+import { todayIso } from "@/shared/client/format";
+import type { PlannerData } from "@/shared/domain/records";
 import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useUndoChange } from "@/shared/hooks/useUndo";
+import { t } from "@/shared/i18n";
+import { Loading } from "@/shared/ui/Loading";
+import { PageTitle } from "@/shared/ui/PageTitle";
+import { usePlanner } from "@/shared/ui/PlannerContext";
+import { DEMO } from "@/shared/ui/PlannerLink";
 
-const KIND_ICON: Record<CalendarKind, string> = { event: "rings", task: "tasks", due: "clock", paid: "check" };
-
-const monthName = (month: string) =>
-  capitalize(new Date(`${month}-01T12:00:00`).toLocaleDateString(locale(), { month: "long", year: "numeric" }));
-
-/** What the form is open for: a record, or a new task. */
-interface Editing {
-  key: ResourceKey;
-  record: ApiRecord | null;
-}
+import { useCalendarItems } from "../hooks/useCalendarItems";
+import { useItemMove } from "../hooks/useItemMove";
+import { useShownMonth } from "../hooks/useShownMonth";
+import { useTicks } from "../hooks/useTicks";
+import { monthOf, nearestDay, type CalendarItem, type WeddingDates } from "../model/calendar";
+import { AgendaPanel, EmptyAgenda } from "./AgendaPanel";
+import { CalendarAgenda } from "./CalendarAgenda";
+import { CalendarBar } from "./CalendarBar";
+import { CalendarEditor, type Editing } from "./CalendarEditor";
+import { CalendarMonth } from "./CalendarMonth";
 
 function CalendarContent({ data, event, reload }: { data: PlannerData; event: WeddingDates; reload: () => void }) {
-  const { currency, exchangeRate, formatMoney, canEdit, demo } = usePlanner();
-  const showToast = useToast();
-  const { run } = useToastAction();
-  const sayUndo = useUndoChange(reload);
+  const { canEdit, demo } = usePlanner();
   const router = useRouter();
-  const { files, reload: reloadFiles } = useAttachments();
   const today = todayIso();
-  const [month, setMonth] = useState(() => monthOf(today));
-  const [selected, setSelected] = useState<string | null>(null);
-  const [hidden, setHidden] = useState<ReadonlySet<CalendarKind>>(new Set());
+  const shown = useShownMonth(today);
+  const { month, selected } = shown;
+  const { items, hidden, toggleKind } = useCalendarItems(data, event);
+  const { ticking, tick } = useTicks(data.tasks, reload);
+  const move = useItemMove(reload);
   const [editing, setEditing] = useState<Editing | null>(null);
-  const [ticking, setTicking] = useState<ReadonlyMap<number, boolean>>(new Map());
-
-  const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
-  const priced = dataInRon(data, rate, currency);
-  const payments = buildPaymentReport(priced, buildExpenseReport(priced, formatMoney));
-  const items = calendarItems(data, payments, event, { currency, rate, format: formatMoney }).filter(
-    (item) => !hidden.has(item.kind),
-  );
   const listed = items.filter((item) => (selected ? item.date === selected : monthOf(item.date) === month));
-  const undated = data.tasks.filter((task) => !task.due_date && !task.done).length;
-  const nearest = nearestDay(items, month);
-
-  /** Another month, as a whole. */
-  function showMonth(next: string) {
-    setMonth(next);
-    setSelected(null);
-  }
-
-  function select(day: string) {
-    setSelected(day === selected ? null : day);
-    setMonth(monthOf(day));
-  }
-
-  function toggleKind(kind: CalendarKind) {
-    const next = new Set(hidden);
-    if (!next.delete(kind)) next.add(kind);
-    setHidden(next);
-  }
 
   function open({ record }: CalendarItem) {
     if (!record) return router.push(demo ? `${DEMO}/event` : "/event");
-    setEditing({
-      key: record.resource,
-      record: (data[record.resource] as ApiRecord[]).find(({ id }) => id === record.id) ?? null,
-    });
+    const records: ApiRecord[] = data[record.resource];
+    setEditing({ key: record.resource, record: records.find(({ id }) => id === record.id) ?? null });
   }
-
-  async function tick({ record, done }: CalendarItem) {
-    const { id } = record!;
-    // Shown at once; the list has it for good after the reload.
-    setTicking((current) => new Map(current).set(id, !done));
-    const ticked = await run(
-      () => api(`${resource("tasks").endpoint}/${id}`, { method: "PATCH", body: { done: !done } }),
-      t("Could not update the task."),
-    );
-    if (ticked) reload();
-    else forget(id);
-  }
-
-  function forget(id: number) {
-    setTicking((current) => new Map([...current].filter(([other]) => other !== id)));
-  }
-
-  async function move({ record }: CalendarItem, day: string) {
-    const { resource: key, id } = record!;
-    await run(async () => {
-      await api(`${resource(key).endpoint}/${id}`, { method: "PATCH", body: { due_date: day } });
-      reload();
-      sayUndo(t("Moved to {date}.", { date: formatDate(day) }), await findChangeEntry("update", id));
-    }, t("Could not move this item."));
-  }
-
-  // Reloaded data that already has the tick.
-  const settled = [...ticking].filter(([id, done]) => data.tasks.find((task) => task.id === id)?.done === done);
-  if (settled.length) setTicking(new Map([...ticking].filter(([id]) => !settled.some(([other]) => other === id))));
-
-  const kindLabel: Record<CalendarKind, string> = {
-    event: t("Wedding"),
-    task: t("To-do"),
-    due: t("Payments due"),
-    paid: t("Payments made"),
-  };
-  const config = editing && resource(editing.key);
-  // A new task is for the day that is picked, or else today.
-  const newTask = editing && !editing.record;
-  const fields = config?.fields.map((field) =>
-    newTask && field.name === "due_date" ? { ...field, default: selected ?? today } : field,
-  );
 
   return (
     <>
-      <div className="calendar-bar">
-        <div className="calendar-months">
-          <button
-            className="icon-button"
-            type="button"
-            aria-label={t("Previous month")}
-            title={t("Previous month")}
-            onClick={() => showMonth(addMonths(month, -1))}
-          >
-            ‹
-          </button>
-          <h2 aria-live="polite">{monthName(month)}</h2>
-          <button
-            className="icon-button"
-            type="button"
-            aria-label={t("Next month")}
-            title={t("Next month")}
-            onClick={() => showMonth(addMonths(month, 1))}
-          >
-            ›
-          </button>
-          <button
-            className="button button-secondary"
-            type="button"
-            onClick={() => {
-              setMonth(monthOf(today));
-              setSelected(today);
-            }}
-          >
-            {t("Today")}
-          </button>
-        </div>
-        <div className="calendar-kinds" role="group" aria-label={t("Show in the calendar")}>
-          {CALENDAR_KINDS.map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              className={`is-${kind}`}
-              aria-pressed={!hidden.has(kind)}
-              onClick={() => toggleKind(kind)}
-            >
-              <NavIcon name={KIND_ICON[kind]} />
-              {kindLabel[kind]}
-            </button>
-          ))}
-        </div>
-      </div>
+      <CalendarBar shown={shown} today={today} hidden={hidden} onToggleKind={toggleKind} />
       <div className="calendar-layout">
         <CalendarMonth
           month={month}
@@ -198,75 +54,44 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
           today={today}
           selected={selected}
           canEdit={canEdit}
-          onSelect={select}
-          onMonth={showMonth}
+          onSelect={shown.toggleDay}
+          onMonth={shown.showMonth}
           onOpen={open}
-          onMove={move}
+          onMove={(item, day) => void move(item, day)}
         />
-        <section className="insight-panel calendar-agenda" aria-labelledby="agenda-title">
-          <div className="panel-heading">
-            <div>
-              <PanelTitle icon={selected ? "calendar" : "list"} id="agenda-title">
-                {selected ? capitalize(longDate(selected)) : t("The whole month")}
-              </PanelTitle>
-              {selected && (
-                <button className="link-button" type="button" onClick={() => setSelected(null)}>
-                  {t("Show the whole month")}
-                </button>
-              )}
-            </div>
-            {canEdit && (
-              <button
-                className="button button-primary"
-                type="button"
-                onClick={() => setEditing({ key: "tasks", record: null })}
-              >
-                <span aria-hidden="true">+</span> {t("Add task")}
-              </button>
-            )}
-          </div>
-          <CalendarAgenda
-            items={listed}
-            today={today}
-            day={selected}
-            canEdit={canEdit}
-            ticking={ticking}
-            onOpen={open}
-            onTick={tick}
-          >
-            <p className="panel-empty">
-              {selected ? t("Nothing on this day.") : t("Nothing this month.")}{" "}
-              {!selected && nearest && (
-                <button className="link-button" type="button" onClick={() => select(nearest)}>
-                  {nearest > today
-                    ? t("Next: {date}", { date: formatDate(nearest) })
-                    : t("Latest: {date}", { date: formatDate(nearest) })}
-                </button>
-              )}
-            </p>
-          </CalendarAgenda>
-          {!selected && undated > 0 && (
-            <p className="panel-note">
-              {tn(undated, "{n} to-do has no date, so it isn't here.", "{n} to-dos have no date, so they aren't here.")}{" "}
-              <PlannerLink href="/tasks">{t("All tasks")}</PlannerLink>
-            </p>
+        <AgendaPanel
+          selected={selected}
+          undated={data.tasks.filter((task) => !task.due_date && !task.done).length}
+          onWholeMonth={() => shown.showDay(null)}
+          onAddTask={() => setEditing({ key: "tasks", record: null })}
+        >
+          {listed.length ? (
+            <CalendarAgenda
+              items={listed}
+              today={today}
+              day={selected}
+              ticking={ticking}
+              onOpen={open}
+              onTick={(item) => void tick(item)}
+            />
+          ) : (
+            <EmptyAgenda
+              selected={selected}
+              nearest={nearestDay(items, month)}
+              today={today}
+              onShow={shown.toggleDay}
+            />
           )}
-        </section>
+        </AgendaPanel>
       </div>
-      {editing && config && (
-        <RecordEditor
-          config={{ ...config, fields: fields! }}
-          record={editing.record}
-          records={data[editing.key]}
-          confirmedGuests={data.guests.filter((guest) => guest.rsvp_status === "yes").length}
-          readOnly={!canEdit}
+      {editing && (
+        <CalendarEditor
+          editing={editing}
+          data={data}
+          day={selected ?? today}
           onClose={() => setEditing(null)}
-          files={files}
-          onFilesChanged={reloadFiles}
-          onSaved={(message, isError) => {
+          onSaved={() => {
             setEditing(null);
-            showToast(message, isError);
-            reloadFiles();
             reload();
           }}
         />

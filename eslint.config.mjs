@@ -122,7 +122,7 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-empty-function": "off",
     },
   },
-  { files: ["scripts/**"], rules: { "no-console": "off" } },
+  { files: ["scripts/**", "e2e/prepare-db.ts"], rules: { "no-console": "off" } },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

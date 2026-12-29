@@ -1,0 +1,180 @@
+import type { ResourceKey } from "@/features/records/model/resource-config";
+import { formatDate } from "@/shared/client/format";
+import type { PaidInRon, PaidRecord, PlannerData, VenueChoice } from "@/shared/domain/records";
+import { t } from "@/shared/i18n";
+
+import { buildExpenseReport, type ExpenseReport } from "./expense-report";
+import { ownRate, restRate, ROUNDING_RON } from "./item-money";
+import { itemCost, pricedItems, type ExpenseCategory } from "./priced-items";
+import { paidOptions, paidShown } from "./venues";
+
+export interface PaymentLine {
+  resource: ResourceKey;
+  id: number;
+  category: ExpenseCategory;
+  /** For other expenses: their own category ("Rings"). */
+  subcategory?: string;
+  item: string;
+  /** Estimated cost, or null when not priced. */
+  cost: number | null;
+  /** What was handed over, each payment at the rate of its day. */
+  paid: number;
+  /** The part of the cost not covered yet, at the rate chosen for the rest, never negative; null when not priced. */
+  remaining: number | null;
+  due_date: string | null;
+  /** Its exchange rates in words, when any was chosen: one line each. */
+  rates: string[];
+  /**
+   * "paid" only when the whole known cost is paid; "partial" when some money
+   * was paid but the cost is not (or not yet known to be) covered.
+   */
+  status: PaymentStatus;
+}
+
+export type PaymentStatus = "paid" | "partial" | "unpaid";
+
+export interface PaymentReport {
+  lines: PaymentLine[];
+  totalPaid: number;
+  totalRemaining: number;
+}
+
+/** The rate chosen for what is left to pay, in words; none while it follows the item's own. */
+function restRateText(record: PaidRecord, own: number | null): string[] {
+  if (!record.rest_rate_on) return [];
+  if (record.rest_rate_on === "today") return own === null ? [] : [t("Left to pay: today's rate")];
+  const rest = restRate(record);
+  if (rest === null) return [];
+  const date = formatDate(record.rest_rate_on);
+  return [t("Left to pay: 1 EUR = {rate} RON, from {date}", { rate: rest.toFixed(4), date })];
+}
+
+/** The exchange rates chosen for an item, in words; none while it follows today's. */
+function chosenRates(record: PaidRecord): string[] {
+  const own = ownRate(record);
+  const date = formatDate(record.rate_on);
+  return [
+    ...(own === null ? [] : [t("1 EUR = {rate} RON, from {date}", { rate: own.toFixed(4), date })]),
+    ...restRateText(record, own),
+  ];
+}
+
+interface Payable extends Pick<PaymentLine, "resource" | "category" | "subcategory" | "item" | "cost"> {
+  record: PaidRecord & PaidInRon;
+  /** True while the cost can still grow, so that it can't be called paid. */
+  open?: boolean;
+}
+
+/** What is not covered yet, at the rate chosen for the rest. */
+function leftToPay(cost: number, record: PaidRecord & PaidInRon) {
+  const left = cost - (record.amount_paid ?? 0);
+  return left < ROUNDING_RON ? 0 : left * (record.rest_scale ?? 1);
+}
+
+function paymentLine({ record, open = false, ...shown }: Payable): PaymentLine {
+  const { cost } = shown;
+  const remaining = cost == null ? null : leftToPay(cost, record);
+  const settled = cost != null && cost > 0 && remaining === 0 && !open;
+  const unsettled = (record.amount_paid ?? 0) > 0 ? "partial" : "unpaid";
+  return {
+    ...shown,
+    id: record.id,
+    paid: paidShown(record),
+    remaining,
+    due_date: record.due_date ?? null,
+    rates: chosenRates(record),
+    status: settled ? "paid" : unsettled,
+  };
+}
+
+/** What was paid is all it costs: nothing more is owed to a venue that isn't picked. */
+const paidOptionLine = (venue: VenueChoice): PaymentLine => ({
+  resource: "venues",
+  id: venue.id,
+  category: "Venue",
+  subcategory: t("Not picked"),
+  item: venue.name,
+  cost: paidShown(venue),
+  paid: paidShown(venue),
+  remaining: 0,
+  due_date: null,
+  rates: [],
+  status: "paid",
+});
+
+/** Open payments by due date first, then those without a date, then the paid ones. */
+function sortKey({ status, due_date }: PaymentLine) {
+  if (status === "paid") return "2";
+  return due_date ? `0${due_date}` : "1";
+}
+
+/**
+ * What each vendor costs, what has been paid and what is still owed. A
+ * venue's cost is its estimate (menus and drinks, or its fee).
+ */
+export function buildPaymentReport(data: PlannerData, report: ExpenseReport): PaymentReport {
+  // The restaurant's estimate counts only guests who replied yes, so while
+  // others have not answered it can sit below what was already paid.
+  const awaitingReplies = data.guests.some((guest) => guest.rsvp_status === "pending");
+  const lines = [
+    ...report.venues.map(({ venue, type, cost }) =>
+      paymentLine({
+        resource: "venues",
+        category: "Venue",
+        item: venue.name,
+        cost,
+        record: venue,
+        open: type === "restaurant" && awaitingReplies,
+      }),
+    ),
+    ...paidOptions(data).map(paidOptionLine),
+    ...pricedItems(data).map((item) =>
+      paymentLine({
+        resource: item.resource,
+        category: item.category,
+        subcategory: item.subcategory,
+        item: item.item,
+        cost: itemCost(item),
+        record: item.record,
+      }),
+    ),
+  ].sort((left, right) => sortKey(left).localeCompare(sortKey(right)));
+  return {
+    lines,
+    totalPaid: lines.reduce((sum, line) => sum + line.paid, 0),
+    totalRemaining: lines.reduce((sum, line) => sum + (line.remaining ?? 0), 0),
+  };
+}
+
+/** What a restaurant's cost depends on besides its own prices: who comes, and the vendor teams it feeds. */
+export type VenueParty = Pick<PlannerData, "guests" | "entertainments" | "photo-videos">;
+
+/** The planner's data with only one page's records (and who the restaurant feeds) in it. */
+export const pageData = <Key extends ResourceKey>(
+  resource: Key,
+  records: PlannerData[Key],
+  party?: VenueParty,
+): PlannerData => ({
+  guests: [],
+  tables: [],
+  venues: [],
+  attires: [],
+  decorations: [],
+  entertainments: [],
+  "photo-videos": [],
+  "other-expenses": [],
+  tasks: [],
+  ...party,
+  [resource]: records,
+});
+
+/** The payments of one page's records (in RON, see recordInRon), by record id, worked out as on the budget page. */
+export function paymentLinesFor<Key extends ResourceKey>(
+  resource: Key,
+  records: PlannerData[Key],
+  party?: VenueParty,
+): Map<number, PaymentLine> {
+  const data = pageData(resource, records, party);
+  const { lines } = buildPaymentReport(data, buildExpenseReport(data, String));
+  return new Map(lines.filter((line) => line.resource === resource).map((line) => [line.id, line]));
+}

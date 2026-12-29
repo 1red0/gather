@@ -1,7 +1,8 @@
 import { passwordSchema, signUpSchema } from "@/server/auth/schemas";
 import { createSession, setSessionCookie } from "@/server/auth/session";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
-import { emailSchema, signUp, usernameSchema } from "@/server/auth/users";
+import { emailSchema, usernameSchema } from "@/server/auth/identity-fields";
+import { signUp } from "@/server/auth/new-accounts";
 import { getDb } from "@/server/db";
 import { readJson, respond } from "@/server/http";
 

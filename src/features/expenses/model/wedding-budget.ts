@@ -1,4 +1,4 @@
-import type { WeddingBudget } from "@/shared/domain/schemas";
+import type { WeddingBudget } from "@/shared/domain/schemas/event";
 
 import { convert, ROUNDING_RON } from "./item-money";
 

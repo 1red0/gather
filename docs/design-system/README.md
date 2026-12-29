@@ -2,14 +2,14 @@
 
 Gather is a private web app for planning a wedding (or several, each kept apart): guests and their RSVP links, the ceremonies and the reception, seating, vendors, budget and PDF exports. Its look is **one calm palette (green, unless the couple picks another), readable type (nothing under 12px), soft cards, and layouts that turn into single columns, cards and a slide-in menu on phones** (the stylesheet's own opening line).
 
-This system is extracted from the app's code (`src/app/globals.css`, the components in `src/features/*/ui/` and `src/shared/ui/`, the icons in `Icons.tsx`, `PlaceIcon.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
+This system is extracted from the app's code (`src/app/globals.css`, the components in `src/features/*/ui/` and `src/shared/ui/`, the icons in `src/shared/ui/icons/`, `PlaceIcon.tsx` and `MenuIcon.tsx`, and `src/app/icon.svg`) at `main@905c0f5`. Token names match the app's CSS custom properties where it has them (`--ink`, `--forest`, `--radius-sm`, `--shadow` …); every colour in the app is a token, and `tests/app/colour-tokens.test.ts` fails when a rule or component writes a colour of its own or when the values here and in the stylesheet differ.
 
 ## Content fundamentals
 
-- **Romanian first.** The interface is Romanian by default with an RO/EN switch; code holds the English and `src/shared/i18n/ro.ts` the Romanian. Write UI text in plain, warm Romanian with full diacritics (ă, â, î, ș, ț): "Adaugă invitat", "Încă nu sunt invitați", "Pleci fără să salvezi modificările?".
+- **Romanian first.** The interface is Romanian by default with an RO/EN switch; code holds the English and `src/shared/i18n/ro/` the Romanian. Write UI text in plain, warm Romanian with full diacritics (ă, â, î, ș, ț): "Adaugă invitat", "Încă nu sunt invitați", "Pleci fără să salvezi modificările?".
 - **Plain verbs, sentence case.** Buttons start with the verb ("Salvează", "Așază aici", "Exportă PDF"). No exclamation marks, no emoji, no jargon.
 - **Say what happens next.** Empty states and errors tell the person what to do ("Completează câmpurile marcate cu roșu."), not that something failed.
-- **Undo over confirm.** Changes are recorded in the history; a toast offers "Anulează" rather than an "Are you sure?" for most actions. Deleting a guest does ask, in a small dialog with "Șterge definitiv", because they are erased from the history too and can't come back. On the History page the same step is called "Revocă" ("Revert"), and a reverted change "Revocat".
+- **Undo over confirm.** Changes are recorded in the history; a toast offers "Revocă" rather than an "Are you sure?" for most actions. Deleting a guest does ask, in a small dialog with "Șterge definitiv", because they are erased from the history too and can't come back. On the History page the same step is called "Revocă" ("Revert"), and a reverted change "Revocat".
 - **Numbers are first-class.** Counts, seats and money use tabular numerals; money is shown in RON or EUR, chosen with the switch in the menu.
 - **Eyebrows are uppercase**, short, and name the section ("BUGET", "INVITAȚI").
 
@@ -29,7 +29,7 @@ The places of the day each have a colour and a drawing: restaurant green (wine g
 
 **Looks.** The couple also picks how the app is decorated: painted vines with red hearts, numbers drawn as growing plants, both (the default), large heart-shaped leaves, the flowers of their Save the Date, or nothing. `data-look` on `<html>` holds it. Decoration is hand-drawn, stays behind or beside the text and never carries a meaning of its own; see Looks for each one's rules. 
 
-**Lettering and material.** Two more choices of the couple's, each apart from the look and from each other, so any look goes with any of them. *Scrisul aplicației* (`data-lettering`): how much is in Pinyon Script: nothing (the default), the titles, the headings and the lines under titles too, or all text. Titles and headings in script are `plum`; `plum` is used nowhere else. *Materialul aplicației* (`data-material`): smooth (the default, plain `paper` and `surface`) or watercolour, the paper and washes of the couple's save the date painted in the palette's own `leaf` and `lime`. The material never changes a colour's meaning, stays off the menu, dialogs and fields, and leaves every text at 4.5:1 or more (3:1 from 24px) in every palette, light and dark. See Looks.
+**Lettering and material.** Two more choices of the couple's, each apart from the look and from each other, so any look goes with any of them. *Literele aplicației* (`data-lettering`): how much is in Pinyon Script: nothing (the default), the titles, the headings and the lines under titles too, or all text. Titles and headings in script are `plum`; `plum` is used nowhere else. *Textura aplicației* (`data-material`): smooth (the default, plain `paper` and `surface`) or watercolour, the paper and washes of the couple's save the date painted in the palette's own `leaf` and `lime`. The material never changes a colour's meaning, stays off the menu, dialogs and fields, and leaves every text at 4.5:1 or more (3:1 from 24px) in every palette, light and dark. See Looks.
 
 **Light and dark.** Each palette has a light and a dark theme. The app, the sign-in page and the RSVP page follow the device's setting unless the person picks Light or Dark in Settings or beside the RO / EN switch (System is the default); `data-theme` on `<html>` holds the result. PDFs and printed pages are always light (`src/shared/appearance/palette.ts`). A few tokens share a value in light and part ways in dark, so pick by role:
 
@@ -73,7 +73,7 @@ The app icon is a forest rounded square with two interlocking rings, the left on
 
 ## Accessibility notes
 
-Every text and status pair reaches WCAG AA (4.5:1) in every palette, light and dark; `tests/colour-tokens.test.ts` checks them. In dark the lowest are `faint` on `soft` (4.6:1), `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1).
+Every text and status pair reaches WCAG AA (4.5:1) in every palette, light and dark; `tests/app/colour-tokens.test.ts` checks them. In dark the lowest are `faint` on `soft` (4.6:1), `muted` on `selected-strong` (4.7:1) and `table-red` on its table top (5.1:1).
 
 In light (green's values; the other palettes match them to within a tenth or so, except orange's brand, which is lighter):
 

@@ -1,6 +1,6 @@
 # Looks
 
-What decorates the app: plants, vines and hearts. The couple picks one in Settings, under "Decorul aplicației"; it is saved on the wedding, applies at once for everyone and can be undone. `data-look` on `<html>` holds it. The guests' invitation has its own drawing and doesn't follow it. Visitors can try the looks, the letterings and the materials on the public home page (see Home).
+What decorates the app: plants, vines and hearts. The couple picks one in Settings, under "Stilul aplicației"; it is saved on the wedding, applies at once for everyone and can be undone. `data-look` on `<html>` holds it. The guests' invitation has its own drawing and doesn't follow it. Visitors can try the looks, the letterings and the materials on the public home page (see Home).
 
 | Look | Pages | Numbers | Sign-in | Empty page |
 | --- | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ What decorates the app: plants, vines and hearts. The couple picks one in Settin
 - **The picker** is six cards, three in a row (two on phones): a 104px picture on `paper` made of the look's own pieces, its name under it, and the chosen one outlined in `forest-ink` on `selected`, like the palette picker.
 - A screen uses `Look.tsx` (`EmptyArt`, `NumberArt`, `TableFill`, `TableSeats`, `CostShare`, `YesShare`) and never asks which look it is.
 
-## Lettering: "Scrisul aplicației"
+## Lettering: "Literele aplicației"
 
 How much of the app is in calligraphic letters (Pinyon Script), with any look. `data-lettering` on `<html>` holds it; a look never changes it.
 
@@ -37,17 +37,17 @@ Small text in script (`src/shared/appearance/lettering.css`) must stay readable:
 - **Never in capitals** and never letter-spaced: eyebrows and table heads take normal case.
 - **Always plain:** emails, passwords, usernames being typed at sign-in and links to copy, the RO/EN and RON/EUR switches, signs that are buttons (×), the room plan, the privacy notice, guests' pages and the PDFs' text below the title.
 
-## Material: "Materialul aplicației"
+## Material: "Textura aplicației"
 
 What pages and cards look made of, with any look and lettering. `data-material` on `<html>` holds it. On screens only, never printed or in the PDFs.
 
 | Material | Page | Cards |
 | --- | --- | --- |
-| **Neted** (`smooth`, the default) | `paper` | `surface` |
+| **Netedă** (`smooth`, the default) | `paper` | `surface` |
 | **Acuarelă** (`watercolour`) | `paper` with a fine paper grain and the save the date's washes around its edges, painted from `leaf` to `lime` at half strength | `surface` with the same grain, `leaf` at 9% in the top right corner and `lime` at 16% in the bottom left |
 
 - It follows the palette and the theme, so the colour scheme stays the couple's.
 - **Text first:** the menu, the total panel, dialogs, fields, tables' heads and coloured notices stay plain. Every text keeps 4.5:1 (3:1 from 24px), measured on the darkest and lightest points under it in all four palettes, light and dark. Measure again before making the paint stronger.
 - Both pickers have the look picker's cards two in a row (`.look-picker.is-pair`): a title, a heading and a line of text in each lettering, a small card on a page in each material.
 
-Source: `src/shared/appearance/Look.tsx`, `Plants.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `StylePickers.tsx`, `plants.css`, `lettering.css`, `material-art/`, `src/shared/appearance/plant-shapes.ts`; for the PDFs `src/shared/pdf/art/`.
+Source: `src/shared/appearance/Look.tsx`, `PageVines.tsx`, `CardVines.tsx`, `GrowingNumbers.tsx`, `AnswerWreath.tsx`, `LaidFlowers.tsx`, `HeartLeaves.tsx`, `LookPicker.tsx`, `StylePickers.tsx`, `plants.css`, `lettering.css`, `material-art/`, `src/shared/appearance/plant-shapes.ts`; for the PDFs `src/shared/pdf/art/`.

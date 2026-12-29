@@ -5,7 +5,7 @@ import { waitUntil } from "@vercel/functions";
 import type { LogEvent } from "kysely";
 import { headers } from "next/headers";
 
-import { currentActor } from "./audit";
+import { currentActor } from "./actor";
 import { ROUTE_HEADER } from "@/shared/domain/route-pattern";
 import { shared } from "./process-wide";
 

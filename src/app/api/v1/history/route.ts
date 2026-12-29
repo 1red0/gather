@@ -1,4 +1,5 @@
-import { currentActor, listHistory } from "@/server/audit";
+import { currentActor } from "@/server/actor";
+import { listHistory } from "@/server/audit/history";
 import { getDb } from "@/server/db";
 import { parsePagination, respond } from "@/server/http";
 

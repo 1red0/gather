@@ -2,13 +2,14 @@ import { clearNewGoogleAccount, newGoogleAccount } from "@/server/auth/google";
 import { linkGoogle } from "@/server/auth/identities";
 import { loginSchema } from "@/server/auth/schemas";
 import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
-import { authenticate, countEvents } from "@/server/auth/users";
+import { authenticate } from "@/server/auth/check-password";
+import { countEvents } from "@/server/auth/memberships";
 import { actorFor, createSession, getSessionUser, setSessionCookie } from "@/server/auth/session";
-import { runAs } from "@/server/audit";
+import { runAs } from "@/server/actor";
 import { getDb } from "@/server/db";
 import { DEFAULT_LOOK } from "@/shared/domain/enums";
 import { HttpError, readJson, respond } from "@/server/http";
-import { getAppearance } from "@/features/event/server/event";
+import { getAppearance } from "@/features/event/server/appearance";
 
 /**
  * Sign in with a username and password

@@ -1,7 +1,7 @@
 import { getDb } from "@/server/db";
-import { invitationSchema } from "@/shared/domain/schemas";
+import { invitationSchema } from "@/shared/domain/schemas/appearance";
 import { readJson, respond } from "@/server/http";
-import { getInvitationSettings, saveInvitationSettings } from "@/features/event/server/event";
+import { getInvitationSettings, saveInvitationSettings } from "@/features/event/server/invitation-settings";
 
 /**
  * Get the invitation RSVP links open with

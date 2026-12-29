@@ -1,0 +1,173 @@
+import { choiceLabel } from "@/features/records/model/choices";
+import { resource } from "@/features/records/model/resources";
+import { TableSeats } from "@/shared/appearance/Look";
+import type { SeatingTable } from "@/shared/domain/records";
+import { t, tn } from "@/shared/i18n";
+import { NavIcon } from "@/shared/ui/Icons";
+import { MenuIcon } from "@/shared/ui/MenuIcon";
+
+import type { GuestDrop } from "../../hooks/useGuestDrop";
+import type { LoadedSeating } from "../../hooks/useSeating";
+import { freeSeats, menuCounts, seatsFor, tableTitle, type MenuCounts } from "../../model/seating";
+import { PartyChip } from "./PartyChip";
+
+interface CardProps {
+  table: SeatingTable;
+  seating: LoadedSeating;
+  canEdit: boolean;
+  onEdit: (table: SeatingTable) => void;
+}
+
+const MenusInShort = ({ menus }: { menus: MenuCounts }) => {
+  const children = menus.child + menus.childVegetarian;
+  return (
+    <span className="seat-table-menus">
+      {" "}
+      · {menus.standard} {t("std")} · {menus.vegetarian} {t("veg")}
+      {children > 0 && ` · ${children} ${t("kids")}`}
+    </span>
+  );
+};
+
+/** The table's name, menus and seats; on a phone it opens and closes the card. */
+function CardHeading({
+  table,
+  menus,
+  taken,
+  open,
+  onToggle,
+}: {
+  table: SeatingTable;
+  menus: MenuCounts;
+  taken: number;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const { capacity, notes } = table;
+  return (
+    <button type="button" className="seat-table-heading" aria-expanded={open} onClick={onToggle}>
+      <span>
+        <strong className="seat-table-name">{tableTitle(table)}</strong>
+        <span>
+          {choiceLabel("table_type", table.table_type)}
+          <MenusInShort menus={menus} />
+        </span>
+        {notes && (
+          <span className="record-note" title={notes}>
+            {notes}
+          </span>
+        )}
+      </span>
+      <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken, capacity })}>
+        {taken}/{capacity}
+      </strong>
+      <span className="chevron" aria-hidden="true" />
+    </button>
+  );
+}
+
+const Menu = ({ kind, text }: { kind: "standard" | "vegetarian"; text: string }) => (
+  <span className="menu-with-icon">
+    <MenuIcon kind={kind} />
+    {text}
+  </span>
+);
+
+const Menus = ({ menus }: { menus: MenuCounts }) => (
+  <span className="team-menus">
+    <Menu kind="standard" text={`${menus.standard} ${t("standard")}`} />
+    <Menu kind="vegetarian" text={`${menus.vegetarian} ${t("vegetarian")}`} />
+    {menus.child > 0 && (
+      <Menu kind="standard" text={tn(menus.child, "{n} children's standard menu", "{n} children's standard menus")} />
+    )}
+    {menus.childVegetarian > 0 && (
+      <Menu
+        kind="vegetarian"
+        text={tn(menus.childVegetarian, "{n} children's vegetarian menu", "{n} children's vegetarian menus")}
+      />
+    )}
+  </span>
+);
+
+function SeatHere({ table, seating: { guests, selected, busy, move } }: CardProps) {
+  if (!selected || selected.tableId === table.id) return null;
+  const isFull = freeSeats(guests, table) < selected.seats;
+  return (
+    <button
+      className="button button-primary seat-here"
+      type="button"
+      disabled={busy || isFull}
+      onClick={() => move(selected.holder.id, table.id)}
+    >
+      {isFull ? t("No room") : t("Seat here")}
+    </button>
+  );
+}
+
+const EditButtons = ({ table, seating, onEdit }: CardProps) => (
+  <>
+    <button
+      className="action-button icon-action"
+      type="button"
+      title={resource("tables").phrases.edit}
+      aria-label={`${t("Edit")}: ${tableTitle(table)}`}
+      onClick={() => onEdit(table)}
+    >
+      <NavIcon name="edit" />
+    </button>
+    <button
+      className="action-button icon-action delete"
+      type="button"
+      title={t("Delete")}
+      aria-label={`${t("Delete")}: ${tableTitle(table)}`}
+      onClick={() => seating.deleteTable(table)}
+    >
+      <NavIcon name="trash" />
+    </button>
+  </>
+);
+
+/** A table with who sits at it. Guests can be dropped on it. */
+export function TableCard({
+  drop,
+  open,
+  onToggle,
+  ...card
+}: CardProps & { drop: GuestDrop; open: boolean; onToggle: () => void }) {
+  const { table, seating, canEdit } = card;
+  const { id, capacity } = table;
+  const place = `table-${id}`;
+  const parties = seating.parties.filter(({ tableId }) => tableId === id);
+  const guests = seating.guests.filter(({ table_id }) => table_id === id);
+  const taken = seatsFor(guests);
+  const menus = menuCounts(guests.filter(({ rsvp_status }) => rsvp_status !== "no"));
+  const state = `${taken > capacity ? " is-over" : ""}${taken >= capacity ? " is-full" : ""}`;
+  return (
+    <article
+      className={`seat-table type-${table.table_type}${open ? " is-open" : ""}${drop.over === place ? " is-drop-target" : ""}${state}`}
+      {...drop.dropProps(place, id)}
+    >
+      <CardHeading table={table} menus={menus} taken={taken} open={open} onToggle={onToggle} />
+      <TableSeats capacity={capacity} taken={taken} />
+      <div className="party-list">
+        {parties.map((party) => (
+          <PartyChip
+            key={party.key}
+            party={party}
+            selected={seating.selected?.key === party.key}
+            onSelect={seating.toggleParty}
+            readOnly={!canEdit}
+          />
+        ))}
+        {parties.length === 0 && <p className="panel-empty">{t("Empty table")}</p>}
+      </div>
+      <footer className="seat-table-footer">
+        <Menus menus={menus} />
+        <span className="seat-table-actions no-print">
+          <SeatHere {...card} />
+          {canEdit && <EditButtons {...card} />}
+        </span>
+      </footer>
+    </article>
+  );
+}

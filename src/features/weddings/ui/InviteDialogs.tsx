@@ -8,7 +8,7 @@ import { receiptsOf, type Member } from "@/shared/domain/members";
 import { locale, t } from "@/shared/i18n";
 
 import { CopyButton } from "@/shared/ui/CopyButton";
-import { AccessFields } from "./MemberDialogs";
+import { AccessFields } from "./AccessFields";
 import { ConfirmDialog, SmallDialog } from "@/shared/ui/SmallDialog";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { useSaving } from "@/shared/hooks/useSaving";

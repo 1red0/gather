@@ -2,11 +2,11 @@ import { headers } from "next/headers";
 import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
-import { runAs, type Actor } from "./audit";
+import { runAs, type Actor } from "./actor";
 import { HttpError, isUniqueViolation } from "@/shared/errors";
 import { actorFor, requireUser } from "./auth/session";
 import { CHOOSE_PASSWORD_MESSAGE } from "@/shared/domain/members";
-import { paginationSchema } from "@/shared/domain/schemas";
+import { paginationSchema } from "@/shared/domain/schemas/fields";
 import { OTHER_WEDDING_MESSAGE, WEDDING_HEADER } from "@/shared/domain/weddings";
 import { reportError, watched } from "./monitoring";
 

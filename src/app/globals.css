@@ -6,7 +6,7 @@
  * Every colour is a token in the block below, named and explained in
  * docs/design-system/tokens.json; the dark theme's values follow in a block of
  * their own. Nothing else in this file or in the components writes a colour of its own:
- * tests/colour-tokens.test.ts checks it. For a lighter or see-through shade,
+ * tests/app/colour-tokens.test.ts checks it. For a lighter or see-through shade,
  * mix a token: color-mix(in srgb, var(--shade) 5%, transparent).
  */
 :root {

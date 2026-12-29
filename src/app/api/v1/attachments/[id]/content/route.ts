@@ -1,6 +1,7 @@
 import { getDb } from "@/server/db";
 import { parseId, respond, respondWith, type RouteParams } from "@/server/http";
-import { openAttachment, receiveFile } from "@/features/attachments/server/attachments";
+import { openAttachment } from "@/features/attachments/server/attachments";
+import { receiveFile } from "@/features/attachments/server/upload";
 
 /**
  * Download a file

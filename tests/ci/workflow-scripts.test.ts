@@ -5,6 +5,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { installBrowsers } from "../../scripts/ci/browsers";
 import { gateSection, MARKER, releaseReport, withReport } from "../../scripts/ci/markdown-report";
 import { titleProblem } from "../../scripts/ci/pr-title";
 import { reportSite } from "../../scripts/ci/report-site";
@@ -112,6 +113,51 @@ describe("the scope of a CI run", () => {
   it("knows the files that aren't the app's", () => {
     const quietFiles = ["docs/a.png", "AGENTS.md", ".github/workflows/ci.yml", "vercel.json", "LICENSE"];
     expect(appFiles([...quietFiles, "package.json", "src/docs/x.ts"])).toEqual(["package.json", "src/docs/x.ts"]);
+  });
+});
+
+describe("installing the browsers", () => {
+  beforeEach(() => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  /** The commands that were run, without their time limit; the first `failures` of those that match fail. */
+  const commandsOf = (failing: RegExp, failures: number) => {
+    const commands: string[] = [];
+    let left = failures;
+    const run = (command: string, args: string[]) => {
+      const line = [command, ...args].join(" ").replace(/ ?timeout --kill-after=10 180 \S+ \S+cli.js/, "");
+      commands.push(line.trim());
+      return !(failing.test(line) && left-- > 0);
+    };
+    return { commands, run };
+  };
+
+  it("installs the system packages as root, then the browsers", () => {
+    const { commands, run } = commandsOf(/never/, 0);
+    installBrowsers(["chromium", "webkit"], run);
+    expect(commands).toEqual(["sudo install-deps chromium webkit", "install chromium webkit"]);
+  });
+
+  it("starts again after a try that failed or hung, from Ubuntu's own server, once the packages are put right", () => {
+    const { commands, run } = commandsOf(/install-deps/, 1);
+    installBrowsers(["webkit"], run);
+    expect(commands).toEqual([
+      "sudo install-deps webkit",
+      "sudo dpkg --configure -a",
+      "sudo sed --in-place /azure/d /etc/apt/apt-mirrors.txt",
+      "sudo install-deps webkit",
+      "install webkit",
+    ]);
+  });
+
+  it("fails the step after the last try", () => {
+    const { commands, run } = commandsOf(/install chromium/, 9);
+    expect(() => installBrowsers(["chromium"], run)).toThrow("in 4 tries");
+    expect(commands).toHaveLength(5);
   });
 });
 

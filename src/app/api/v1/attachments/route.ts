@@ -1,8 +1,9 @@
 import { getDb } from "@/server/db";
 import { PAID_TABLES } from "@/shared/domain/enums";
-import { attachmentSchema } from "@/shared/domain/schemas";
+import { attachmentSchema } from "@/shared/domain/schemas/payments";
 import { parseEnum, parseId, readJson, respond } from "@/server/http";
-import { listAttachments, startUpload } from "@/features/attachments/server/attachments";
+import { listAttachments } from "@/features/attachments/server/attachments";
+import { startUpload } from "@/features/attachments/server/upload";
 import { moveOldFilesOnce } from "@/features/attachments/server/wedding-files";
 
 /**

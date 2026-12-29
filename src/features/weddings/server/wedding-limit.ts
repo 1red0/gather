@@ -1,6 +1,6 @@
 import type { Kysely } from "kysely";
 
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import type { Database } from "@/server/db/types";
 import {
   DEFAULT_WEDDINGS_PER_ACCOUNT,
@@ -15,7 +15,7 @@ import { readContact } from "@/features/privacy/server/contact";
 /*
  * How many weddings an account may own, since each brings storage of its own.
  * The master account changes the usual number and gives an account another one
- * (services/accounts.ts); it has no limit itself. A lower limit takes nothing
+ * (features/accounts/server/accounts.ts); it has no limit itself. A lower limit takes nothing
  * away: whoever is above it only can't make or be handed another wedding.
  */
 

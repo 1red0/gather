@@ -1,7 +1,7 @@
 import { getDb } from "@/server/db";
-import { guestRsvpUpdateSchema } from "@/shared/domain/schemas";
+import { guestRsvpUpdateSchema } from "@/shared/domain/schemas/guests";
 import { parseId, readJson, respond, type RouteParams } from "@/server/http";
-import { updateGuestRsvp } from "@/features/guests/server/guests";
+import { updateGuestRsvp } from "@/features/guests/server/guest-rsvp";
 
 /**
  * Set a guest's answer

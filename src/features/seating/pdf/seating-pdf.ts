@@ -7,7 +7,7 @@
  * Built in the browser with pdf-lib from the same guests and tables the
  * Seating page shows, in the chosen language.
  */
-import type { RoomPlanData } from "../model/room-plan";
+import type { RoomPlanData } from "../model/room/types";
 import { menuCounts } from "../model/seating";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";

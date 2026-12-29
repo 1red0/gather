@@ -1,7 +1,7 @@
-import { currentActor } from "@/server/audit";
+import { currentActor } from "@/server/actor";
 import { usernameChangeSchema } from "@/server/auth/schemas";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
-import { changeUsername, usernameSchema } from "@/server/auth/users";
+import { changeUsername, usernameSchema } from "@/server/auth/identity-fields";
 import { getDb } from "@/server/db";
 import { HttpError, readJson, respond } from "@/server/http";
 

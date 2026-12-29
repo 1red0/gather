@@ -37,7 +37,7 @@ Assets (pictures) are stored in the artifact's asset store and named by
   app's own `src/app/icon.svg` and `src/app/apple-icon.png`; when those
   change, copy them here and upload them to the artifact.
 - **Icons** (80 SVGs) are not copied. They are drawn from the app's
-  `src/shared/ui/Icons.tsx`, `EventInfo.tsx`, `MenuIcon.tsx` and `ThemeSwitch.tsx`, which stay
+  `src/shared/ui/icons/`, `EventInfo.tsx`, `MenuIcon.tsx` and `ThemeSwitch.tsx`, which stay
   the source. When an icon is added or changed in the app, upload the new SVG
   to the artifact's Icons group (24×24 viewBox, stroke `#203a2f`, width 1.7,
   round caps and joins, no fill) and list it in

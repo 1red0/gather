@@ -7,12 +7,12 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { runAs } from "@/server/audit";
+import { runAs } from "@/server/actor";
 import { hashPassword } from "@/server/auth/password";
-import { createUser } from "@/server/auth/users";
+import { createUser } from "@/server/auth/new-accounts";
 import { createDb, migrateToLatest } from "@/server/db";
-import { guestCreateSchema } from "@/shared/domain/schemas";
-import { createGuest } from "@/features/guests/server/guests";
+import { guestCreateSchema } from "@/shared/domain/schemas/guests";
+import { createGuest } from "@/features/guests/server/create-guest";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 import { FIRST_EVENT_ID } from "@/server/db/first-event";
 
@@ -28,10 +28,10 @@ async function main() {
   const db = createDb(config);
   try {
     const { error } = await migrateToLatest(db, config.dialect);
-    if (error) throw error;
+    if (error) throw new Error("The migrations failed", { cause: error });
     await createUser(db, E2E_USER.username, E2E_USER.password);
-    await createUser(db, E2E_VIEWER.username, E2E_VIEWER.password, "viewer");
-    for (const user of E2E_SETTINGS_USERS) await createUser(db, user.username, user.password, "viewer");
+    await createUser(db, E2E_VIEWER.username, E2E_VIEWER.password, { role: "viewer" });
+    for (const user of E2E_SETTINGS_USERS) await createUser(db, user.username, user.password, { role: "viewer" });
     await db
       .insertInto("users")
       .values({
@@ -50,7 +50,7 @@ async function main() {
   }
 }
 
-main().catch((error) => {
+main().catch((error: unknown) => {
   console.error(error);
   process.exit(1);
 });

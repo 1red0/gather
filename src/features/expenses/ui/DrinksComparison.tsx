@@ -1,6 +1,6 @@
 "use client";
 
-import { drinksDifference, type DrinksPrice } from "../model/expenses";
+import { drinksDifference, type DrinksPrice } from "../model/restaurant-prices";
 import { formatIn } from "../model/item-money";
 import type { Currency } from "@/shared/domain/currency";
 import { t, tn } from "@/shared/i18n";

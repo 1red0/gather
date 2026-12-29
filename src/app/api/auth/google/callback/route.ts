@@ -10,7 +10,7 @@ import {
 import { authenticateWithGoogle, isLinkedTo, linkGoogle } from "@/server/auth/identities";
 import { createSession, getSessionUser, requireUser, setSessionCookie } from "@/server/auth/session";
 import { LOGIN_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
-import { countEvents } from "@/server/auth/users";
+import { countEvents } from "@/server/auth/memberships";
 import { getDb, type DB } from "@/server/db";
 import { destinationAfterSignIn, withNext } from "@/shared/domain/paths";
 import { HttpError, redirectTo, respondWith } from "@/server/http";

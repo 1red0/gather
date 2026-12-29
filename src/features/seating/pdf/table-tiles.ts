@@ -1,5 +1,5 @@
 /** Every table as a small tile (its colour, title and seats taken), four to a row, for the first page. */
-import { TABLE_TYPE_COLORS } from "../model/room-plan";
+import { TABLE_TYPE_COLORS } from "../model/room/table-size";
 import { seatsFor } from "../model/seating";
 import { compareTables } from "@/shared/domain/enums";
 import type { SeatingTable } from "@/shared/domain/records";
