@@ -5,6 +5,18 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [3.3.0](https://github.com/1red0/gather/compare/v3.2.0...v3.3.0) (2026-12-29)
+
+
+### Features
+
+* link the sign-in page to the home page ([#314](https://github.com/1red0/gather/issues/314)) ([27256d8](https://github.com/1red0/gather/commit/27256d88c1ec1970c4de54dd671de0d42eead4d1cdb9e32a39a62afbd396abd1))
+
+
+### Bug fixes
+
+* show even a little used space on the storage bar for receipts ([#313](https://github.com/1red0/gather/issues/313)) ([8b01ca0](https://github.com/1red0/gather/commit/8b01ca0db5583353627b7f5870774768cfb8627a5b581deba36b75213a0da919))
+
 ## [3.2.0](https://github.com/1red0/gather/compare/v3.1.0...v3.2.0) (2026-12-29)
 
 
