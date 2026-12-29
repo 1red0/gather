@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent } from "react";
+import { type SubmitEvent } from "react";
 
 import { api } from "@/shared/client/api";
 import { readNext, useNext } from "@/shared/client/next-param";
@@ -12,21 +12,21 @@ import { leaveFor } from "@/shared/client/leave";
 
 import { SignInCard } from "./SignInCard";
 import { useAction } from "@/shared/hooks/useAction";
+import { fieldText } from "@/shared/client/form-text";
 
 /** Where anyone makes an account; it opens on the Weddings page, to make the first wedding. */
 export function SignUpForm({ google }: { google: boolean }) {
   const next = useNext();
   const { busy, error, setError, run } = useAction();
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     // As on the sign-in form: what was typed before the script ran is only in the fields.
     const fields = new FormData(event.currentTarget);
-    const username = String(fields.get("username") ?? "");
-    const email = String(fields.get("email") ?? "");
-    const password = String(fields.get("password") ?? "");
-    if (password !== String(fields.get("repeat_password") ?? ""))
-      return setError(t("The two passwords are not the same."));
+    const username = fieldText(fields, "username");
+    const email = fieldText(fields, "email");
+    const password = fieldText(fields, "password");
+    if (password !== fieldText(fields, "repeat_password")) return setError(t("The two passwords are not the same."));
     await run(async () => {
       await api("/api/auth/sign-up", { method: "POST", body: { username, email, password }, redirectOn401: false });
       showAppearance();

@@ -1,3 +1,4 @@
+import type { AnyDb } from "@/server/db/any-db";
 import type { Kysely } from "kysely";
 
 import { attachmentRefs, detachFiles } from "@/features/attachments/server/attachment-rows";
@@ -17,7 +18,7 @@ import { addsUnpricedPayment } from "@/shared/domain/price";
 import type { PaymentInput } from "@/shared/domain/schemas/payments";
 import { refuse } from "@/shared/errors";
 
-import { anyDb, type AnyDb, findById, paidTable, shape, tableOf, typed } from "./resource-rows";
+import { anyDb, findById, paidTable, shape, tableOf, typed } from "./resource-rows";
 import type { SimpleResource } from "./resources";
 
 type Values = Record<string, unknown>;

@@ -28,16 +28,16 @@ import "./load-env";
 
 import readline from "node:readline";
 
-import { createDb, migrateToLatest } from "@/server/db";
+import { createDb, type DB, migrateToLatest, throwIfFailed } from "@/server/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 import type { ReceiptAccess } from "@/shared/domain/enums";
-import { HttpError } from "@/shared/errors";
 import { passwordSchema } from "@/server/auth/schemas";
 import { createUser } from "@/server/auth/new-accounts";
 import { deleteUser, setMaster } from "@/server/auth/master";
 import { listUsers, parseRole, setOwner, setReceiptAccess, setRole } from "@/server/auth/memberships";
 import { setPassword } from "@/server/auth/change-password";
 import { itemAt } from "../src/shared/item-at";
+import { runScript } from "./run-script";
 
 function usage(): never {
   console.error(
@@ -66,7 +66,7 @@ function promptHidden(question: string): Promise<string> {
 
 async function readPiped(): Promise<string> {
   let data = "";
-  for await (const chunk of process.stdin) data += chunk;
+  for await (const chunk of process.stdin) data += String(chunk);
   return itemAt(data.split(/\r?\n/), 0);
 }
 
@@ -84,77 +84,107 @@ async function readNewPassword(): Promise<string> {
   }
 }
 
-async function main() {
-  const args = process.argv.slice(2);
-  const viewer = args.includes("--viewer");
-  const [command, username = "", roleArg = ""] = args.filter((arg) => arg !== "--viewer");
-  if (!command || (command !== "list" && !username)) usage();
-  if (viewer && command !== "add") usage();
-  if ((command === "role" || command === "receipts") && !roleArg) usage();
+interface Asked {
+  db: DB;
+  username: string;
+  /** What comes after the username: a role, or what they may do with receipts. */
+  choice: string;
+  viewer: boolean;
+}
 
+const MADE = { admin: "admin", editor: "user", viewer: "view-only user" };
+
+async function add({ db, username, viewer }: Asked): Promise<string> {
+  const user = await createUser(db, username, await readNewPassword(), { role: viewer ? "viewer" : "editor" });
+  return `Created ${MADE[user.role]} "${user.username}".`;
+}
+
+async function changeRole({ db, username, choice }: Asked): Promise<string> {
+  const role = parseRole(choice);
+  await setRole(db, username, role);
+  return `"${username.toLowerCase()}" is now ${role === "viewer" ? "view-only" : `an ${role}`}.`;
+}
+
+async function list({ db }: Asked): Promise<string> {
+  const users = await listUsers(db);
+  if (!users.length) return "No users yet. Add one with: pnpm user:add <username>";
+  return users
+    .map((user) => {
+      const lastLogin = user.lastLoginAt ? user.lastLoginAt.toISOString().slice(0, 16).replace("T", " ") : "never";
+      const role = user.role === "viewer" ? "view-only" : user.role;
+      return `  ${user.username.padEnd(24)} ${role.padEnd(10)} receipts: ${user.receipts.padEnd(7)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`;
+    })
+    .join("\n");
+}
+
+/** What each command does, and then says. */
+const COMMANDS = new Map<string, (asked: Asked) => Promise<string>>([
+  ["add", add],
+  ["role", changeRole],
+  ["list", list],
+  [
+    "passwd",
+    async ({ db, username }) => {
+      await setPassword(db, username, await readNewPassword());
+      return `Password changed for "${username.toLowerCase()}". Existing sessions were signed out.`;
+    },
+  ],
+  [
+    "owner",
+    async ({ db, username }) => {
+      await setOwner(db, username);
+      return `The wedding now belongs to "${username.toLowerCase()}".`;
+    },
+  ],
+  [
+    "master",
+    async ({ db, username }) => {
+      await setMaster(db, username);
+      return `"${username.toLowerCase()}" is now the master account.`;
+    },
+  ],
+  [
+    "receipts",
+    async ({ db, username, choice }) => {
+      await setReceiptAccess(db, username, choice as ReceiptAccess);
+      return `Receipts for "${username.toLowerCase()}": ${choice}.`;
+    },
+  ],
+  [
+    "remove",
+    async ({ db, username }) => {
+      await deleteUser(db, username);
+      return `Removed user "${username.toLowerCase()}".`;
+    },
+  ],
+]);
+
+const NEED_A_CHOICE = new Set(["role", "receipts"]);
+
+type Words = [command: string, username: string, choice: string];
+
+/** The command line, or how to write it when something is missing. */
+function readCommand(args: string[]) {
+  const viewer = args.includes("--viewer");
+  const [name, username, choice] = [0, 1, 2].map((at) => args.filter((arg) => arg !== "--viewer")[at] ?? "") as Words;
+  const run = COMMANDS.get(name) ?? usage();
+  const isComplete = name === "list" || (username && (choice || !NEED_A_CHOICE.has(name)));
+  if (!isComplete || (viewer && name !== "add")) usage();
+  return { run, username, choice, viewer };
+}
+
+async function main() {
+  const { run, ...asked } = readCommand(process.argv.slice(2));
   const config = resolveDatabaseConfig();
   console.log(`Database: ${describeDatabase(config)}`);
   const db = createDb(config);
   try {
     const { error } = await migrateToLatest(db, config.dialect);
-    if (error) throw error;
-
-    switch (command) {
-      case "add": {
-        const user = await createUser(db, username, await readNewPassword(), { role: viewer ? "viewer" : "editor" });
-        console.log(
-          `Created ${{ admin: "admin", editor: "user", viewer: "view-only user" }[user.role]} "${user.username}".`,
-        );
-        break;
-      }
-      case "passwd":
-        await setPassword(db, username, await readNewPassword());
-        console.log(`Password changed for "${username.toLowerCase()}". Existing sessions were signed out.`);
-        break;
-      case "role": {
-        const role = parseRole(roleArg);
-        await setRole(db, username, role);
-        console.log(`"${username.toLowerCase()}" is now ${role === "viewer" ? "view-only" : `an ${role}`}.`);
-        break;
-      }
-      case "owner":
-        await setOwner(db, username);
-        console.log(`The wedding now belongs to "${username.toLowerCase()}".`);
-        break;
-      case "master":
-        await setMaster(db, username);
-        console.log(`"${username.toLowerCase()}" is now the master account.`);
-        break;
-      case "receipts":
-        await setReceiptAccess(db, username, roleArg as ReceiptAccess);
-        console.log(`Receipts for "${username.toLowerCase()}": ${roleArg}.`);
-        break;
-      case "remove":
-        await deleteUser(db, username);
-        console.log(`Removed user "${username.toLowerCase()}".`);
-        break;
-      case "list": {
-        const users = await listUsers(db);
-        if (!users.length) console.log("No users yet. Add one with: pnpm user:add <username>");
-        for (const user of users) {
-          const lastLogin = user.lastLoginAt ? user.lastLoginAt.toISOString().slice(0, 16).replace("T", " ") : "never";
-          console.log(
-            `  ${user.username.padEnd(24)} ${(user.role === "viewer" ? "view-only" : user.role).padEnd(10)} receipts: ${user.receipts.padEnd(7)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`,
-          );
-        }
-        break;
-      }
-      default:
-        usage();
-    }
+    throwIfFailed(error);
+    console.log(await run({ db, ...asked }));
   } finally {
     await db.destroy();
   }
 }
 
-main().catch((error) => {
-  if (error instanceof HttpError) console.error(error.detail);
-  else if (error?.issues) console.error(error.issues.map((issue: { message: string }) => issue.message).join("\n"));
-  else console.error(error);
-  process.exit(1);
-});
+runScript(main);

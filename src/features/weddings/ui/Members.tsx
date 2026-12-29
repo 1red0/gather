@@ -115,13 +115,18 @@ type Open =
   | { dialog: "question"; question: MemberQuestion }
   | { dialog: "password"; made: MemberPassword };
 
-/** Everyone with an account and what they may do. Only for admins. */
-export function Members() {
+/** Adding a member, a question about one, or the password that was just made. */
+function MemberDialogs({
+  open,
+  setOpen,
+  loaded: { members, put, newPassword, handOver, remove },
+}: {
+  open: Open | null;
+  setOpen: (open: Open | null) => void;
+  loaded: ReturnType<typeof useMembers>;
+}) {
   const showToast = useToast();
-  const { isAdmin, username } = usePlanner();
-  const loaded = useMembers();
-  const { members, put, newPassword, handOver, remove } = loaded;
-  const [open, setOpen] = useState<Open | null>(null);
+  const { username } = usePlanner();
   const close = () => setOpen(null);
 
   /** Shows the password in place of the dialog that made it. */
@@ -134,6 +139,30 @@ export function Members() {
     showToast(t("{name} was added.", { name: member.username }));
   }
 
+  if (open?.dialog === "add") return <AddMemberDialog onAdded={added} onClose={close} />;
+  if (open?.dialog === "password")
+    return <PasswordDialog username={open.made.member.username} password={open.made.password} onClose={close} />;
+  if (open?.dialog !== "question") return null;
+  return (
+    <MemberQuestionDialog
+      question={open.question}
+      own={members?.some((member) => member.owner && member.username === username) ?? false}
+      onConfirm={{
+        password: async (member) => showPassword(await newPassword(member)),
+        owner: (member) => handOver(member).then(close),
+        remove: (member) => remove(member).then(close),
+      }}
+      onClose={close}
+    />
+  );
+}
+
+/** Everyone with an account and what they may do. Only for admins. */
+export function Members() {
+  const { isAdmin, username } = usePlanner();
+  const loaded = useMembers();
+  const [open, setOpen] = useState<Open | null>(null);
+
   return (
     <section className="page-content" aria-labelledby="members-title">
       <MembersHeading onInvite={() => setOpen({ dialog: "invite" })} onAdd={() => setOpen({ dialog: "add" })} />
@@ -142,23 +171,8 @@ export function Members() {
       ) : (
         <MemberList loaded={loaded} onAsk={(question) => setOpen({ dialog: "question", question })} />
       )}
-      {isAdmin && <Invites inviting={open?.dialog === "invite"} onClose={close} />}
-      {open?.dialog === "add" && <AddMemberDialog onAdded={added} onClose={close} />}
-      {open?.dialog === "question" && (
-        <MemberQuestionDialog
-          question={open.question}
-          own={members?.some((member) => member.owner && member.username === username) ?? false}
-          onConfirm={{
-            password: async (member) => showPassword(await newPassword(member)),
-            owner: (member) => handOver(member).then(close),
-            remove: (member) => remove(member).then(close),
-          }}
-          onClose={close}
-        />
-      )}
-      {open?.dialog === "password" && (
-        <PasswordDialog username={open.made.member.username} password={open.made.password} onClose={close} />
-      )}
+      {isAdmin && <Invites inviting={open?.dialog === "invite"} onClose={() => setOpen(null)} />}
+      <MemberDialogs open={open} setOpen={setOpen} loaded={loaded} />
     </section>
   );
 }

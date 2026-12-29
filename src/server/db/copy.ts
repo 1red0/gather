@@ -1,8 +1,10 @@
-import { sql } from "kysely";
+import { sql, type Insertable, type Transaction } from "kysely";
+
+import { doNothing } from "@/shared/nothing";
 
 import type { DB } from ".";
 import type { DialectName } from "./config";
-import { acrossEvents } from "./event-scope";
+import { acrossEvents, type AcrossEvents } from "./event-scope";
 import { createFirstEvent } from "./first-event";
 import { chooseMaster } from "./master";
 import type { Database } from "./types";
@@ -41,14 +43,14 @@ export type BackupTable = (typeof BACKUP_TABLES)[number];
 
 type Row = Record<string, unknown>;
 
-/** SQLite cannot bind booleans; Postgres accepts 0/1 for booleans. */
-function normalize(row: Row): Row {
-  const out: Row = {};
-  for (const [key, value] of Object.entries(row)) {
-    out[key] = typeof value === "boolean" ? (value ? 1 : 0) : value instanceof Date ? value.getTime() : value;
-  }
-  return out;
+/** SQLite cannot bind booleans or dates; Postgres accepts 0/1 for booleans. */
+function plainValue(value: unknown): unknown {
+  if (typeof value === "boolean") return value ? 1 : 0;
+  return value instanceof Date ? value.getTime() : value;
 }
+
+const normalize = (row: Row): Row =>
+  Object.fromEntries(Object.entries(row).map(([key, value]) => [key, plainValue(value)]));
 
 export async function countRows(
   db: DB,
@@ -65,6 +67,66 @@ export async function countRows(
   return counts;
 }
 
+/** The rows of every table, read before anything is written, so a failing read never leaves the target half-written. */
+interface Source {
+  rows: Record<BackupTable, Row[]>;
+  /** From before there were several weddings: all of it is the first one's. */
+  isOneWedding: boolean;
+  /** From before one account managed them all. */
+  hasNoMaster: boolean;
+}
+
+async function readAll(sourceDb: DB): Promise<Source> {
+  const source = acrossEvents(sourceDb);
+  // A source on an older schema may lack newer tables; those are copied empty.
+  const present = new Set((await source.introspection.getTables()).map((table) => table.name));
+  const rows = Object.fromEntries(BACKUP_TABLES.map((table) => [table, []])) as unknown as Source["rows"];
+  for (const table of BACKUP_TABLES.filter((name) => present.has(name))) {
+    const found: Row[] = await source.selectFrom(table).selectAll().orderBy("id").execute();
+    rows[table] = found.map(normalize);
+  }
+  return {
+    rows,
+    isOneWedding: !present.has("events"),
+    hasNoMaster: !rows.users.some((user) => "master" in user),
+  };
+}
+
+type Target = Transaction<AcrossEvents>;
+
+async function emptyAll(trx: Target): Promise<void> {
+  await trx.updateTable("guests").set({ partner_id: null }).execute();
+  for (const table of [...BACKUP_TABLES].reverse()) await trx.deleteFrom(table).execute();
+}
+
+async function insertAll(trx: Target, table: BackupTable, rows: Row[]): Promise<void> {
+  // They come from the same table of the other database, so they have its columns.
+  const values = rows as unknown as Array<Insertable<Database[BackupTable]>>;
+  for (let start = 0; start < values.length; start += 200)
+    await trx
+      .insertInto(table)
+      .values(values.slice(start, start + 200))
+      .execute();
+}
+
+/** Partners reference other guests, so they are linked once every guest exists. */
+async function linkPartners(trx: Target, guests: Row[]): Promise<void> {
+  for (const { id, partner_id } of guests.filter((guest) => (guest.partner_id ?? null) !== null))
+    await trx
+      .updateTable("guests")
+      .set({ partner_id: Number(partner_id) })
+      .where("id", "=", Number(id))
+      .execute();
+}
+
+/** IDs were inserted explicitly; moves each identity sequence of Postgres past them. */
+async function moveSequences(trx: Target): Promise<void> {
+  for (const table of BACKUP_TABLES)
+    await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(
+      trx,
+    );
+}
+
 /**
  * Copies every row of BACKUP_TABLES, of every wedding, from one database to another, keeping IDs.
  * Both databases must be on the same schema version. The target tables are
@@ -74,59 +136,23 @@ export async function copyAllData(
   sourceDb: DB,
   targetDb: DB,
   targetDialect: DialectName,
-  log: (line: string) => void = () => {},
+  log: (line: string) => void = doNothing,
 ): Promise<Record<string, number>> {
-  const [source, target] = [acrossEvents(sourceDb), acrossEvents(targetDb)];
-  // Read everything first so a failing read never leaves the target half-written.
-  // A source on an older schema may lack newer tables; those are copied empty.
-  const present = new Set((await source.introspection.getTables()).map((table) => table.name));
-  const data = new Map<BackupTable, Row[]>();
-  for (const table of BACKUP_TABLES) {
-    const rows = present.has(table)
-      ? ((await source.selectFrom(table).selectAll().orderBy("id").execute()) as Row[])
-      : [];
-    data.set(table, rows.map(normalize));
-  }
-
-  const counts: Record<string, number> = {};
-  await target.transaction().execute(async (trx) => {
-    await trx.updateTable("guests").set({ partner_id: null }).execute();
-    for (const table of [...BACKUP_TABLES].reverse()) {
-      await trx.deleteFrom(table).execute();
-    }
-    for (const table of BACKUP_TABLES) {
-      const rows = data.get(table)!;
-      // Partners reference other guests, so link them once every guest exists.
-      const insertRows = table === "guests" ? rows.map((row) => ({ ...row, partner_id: null })) : rows;
-      for (let index = 0; index < insertRows.length; index += 200) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const chunk = insertRows.slice(index, index + 200) as any;
-        await trx.insertInto(table).values(chunk).execute();
-      }
-      // A source from before there were several weddings: all of it is the first one's.
-      if (table === "event_members" && !present.has("events")) await createFirstEvent(trx);
-      // Or from before one account managed them all.
-      if (table === "event_members" && !data.get("users")!.some((user) => "master" in user)) await chooseMaster(trx);
-      counts[table] = rows.length;
-      log(`  ${table.padEnd(15)} ${rows.length}`);
-    }
-    for (const guest of data.get("guests")!) {
-      if (guest.partner_id !== null && guest.partner_id !== undefined) {
-        await trx
-          .updateTable("guests")
-          .set({ partner_id: Number(guest.partner_id) })
-          .where("id", "=", Number(guest.id))
-          .execute();
-      }
-    }
-    if (targetDialect === "postgres") {
-      // IDs were inserted explicitly; move each identity sequence past them.
+  const { rows, isOneWedding, hasNoMaster } = await readAll(sourceDb);
+  await acrossEvents(targetDb)
+    .transaction()
+    .execute(async (trx) => {
+      await emptyAll(trx);
       for (const table of BACKUP_TABLES) {
-        await sql`SELECT setval(pg_get_serial_sequence(${table}, 'id'), COALESCE((SELECT MAX(id) FROM ${sql.table(table)}), 0) + 1, false)`.execute(
-          trx,
-        );
+        const unlinked =
+          table === "guests" ? rows.guests.map((guest) => ({ ...guest, partner_id: null })) : rows[table];
+        await insertAll(trx, table, unlinked);
+        if (table === "event_members" && isOneWedding) await createFirstEvent(trx);
+        if (table === "event_members" && hasNoMaster) await chooseMaster(trx);
+        log(`  ${table.padEnd(15)} ${unlinked.length}`);
       }
-    }
-  });
-  return counts;
+      await linkPartners(trx, rows.guests);
+      if (targetDialect === "postgres") await moveSequences(trx);
+    });
+  return Object.fromEntries(BACKUP_TABLES.map((table) => [table, rows[table].length]));
 }

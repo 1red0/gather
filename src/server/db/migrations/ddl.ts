@@ -1,10 +1,9 @@
-import { sql, type ColumnDefinitionBuilder, type Kysely, type RawBuilder } from "kysely";
+import { sql, type ColumnDefinitionBuilder, type RawBuilder } from "kysely";
 
+import type { AnyDb } from "../any-db";
 import type { DialectName } from "../config";
 
-/** The database while it is being changed: its tables are not the ones the app's types describe. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export type AnyDb = Kysely<any>;
+export type { AnyDb };
 
 /** What SQLite and PostgreSQL write differently when a table is made or changed. */
 export interface Ddl {

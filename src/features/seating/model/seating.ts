@@ -110,29 +110,36 @@ export const matchingParties = (parties: Party[], query: string, rsvp: RsvpFilte
       (rsvp === "all" || members.some(({ rsvp_status }) => rsvp_status === rsvp)),
   );
 
+/** A guest and their plus-one as one party; whoever brought the plus-one holds it. */
+function partyOf(guest: ShownGuest, partner: ShownGuest | undefined): Party {
+  const isBrought = partner?.partner_id === guest.id && guest.partner_id === null;
+  const holder = isBrought ? partner : guest;
+  const members = [holder, isBrought ? guest : partner].filter((member) => member !== undefined);
+  return {
+    key: Math.min(...members.map((member) => member.id)),
+    holder,
+    members,
+    tableId: holder.table_id,
+    locked: members.some((member) => isSpecialGuest(member.guest_type)),
+    declined: members.every((member) => member.rsvp_status === "no"),
+    children: members.reduce((sum, member) => sum + childrenOf(member), 0),
+    seats: seatsFor(members),
+  };
+}
+
 /** Groups guests with their plus-ones, sorted by name. */
 export function buildParties(guests: ShownGuest[]): Party[] {
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
+  const partnerOf = ({ id, partner_id }: ShownGuest) =>
+    partner_id === null ? guests.find((other) => other.partner_id === id) : byId.get(partner_id);
   const seen = new Set<number>();
   const parties: Party[] = [];
   for (const guest of [...guests].sort((a, b) => a.name.localeCompare(b.name))) {
     if (seen.has(guest.id)) continue;
-    const partner =
-      guest.partner_id != null ? byId.get(guest.partner_id) : guests.find((other) => other.partner_id === guest.id);
-    const members = partner && !seen.has(partner.id) ? [guest, partner] : [guest];
-    members.forEach((member) => seen.add(member.id));
-    // Whoever brought the plus-one holds the pair.
-    const holder = partner && partner.partner_id === guest.id && guest.partner_id == null ? partner : guest;
-    parties.push({
-      key: Math.min(...members.map((member) => member.id)),
-      holder,
-      members: holder === guest ? members : [...members].reverse(),
-      tableId: holder.table_id ?? null,
-      locked: members.some((member) => isSpecialGuest(member.guest_type)),
-      declined: members.every((member) => member.rsvp_status === "no"),
-      children: members.reduce((sum, member) => sum + childrenOf(member), 0),
-      seats: seatsFor(members),
-    });
+    const partner = partnerOf(guest);
+    const party = partyOf(guest, partner && !seen.has(partner.id) ? partner : undefined);
+    party.members.forEach((member) => seen.add(member.id));
+    parties.push(party);
   }
   return parties;
 }

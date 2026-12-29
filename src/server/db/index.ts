@@ -81,7 +81,7 @@ async function appliedMigrations(db: DB): Promise<string[]> {
  * share the database with production), and Kysely would refuse to run anything.
  */
 async function knownMigrations(db: DB, dialect: DialectName): Promise<Record<string, Migration>> {
-  const others = (await appliedMigrations(db)).map((name) => [name, { up: async () => {} }] as const);
+  const others = (await appliedMigrations(db)).map((name) => [name, { up: () => Promise.resolve() }] as const);
   return { ...Object.fromEntries(others), ...buildMigrations(dialect) };
 }
 
@@ -91,12 +91,17 @@ export async function migrateToLatest(db: DB, dialect: DialectName): Promise<Mig
   const migrator = new Migrator({
     // Migrations change every wedding, and tables that don't have them yet.
     db: db.withoutPlugins(),
-    provider: { getMigrations: async () => migrations },
+    provider: { getMigrations: () => Promise.resolve(migrations) },
     // Preview builds share the database with production, so a branch's
     // migration can run before one that sorts earlier: run whatever is missing.
     allowUnorderedMigrations: true,
   });
   return migrator.migrateToLatest();
+}
+
+/** Kysely gives a failed migration's error back instead of throwing it. */
+export function throwIfFailed(error: unknown): void {
+  if (error !== undefined) throw error instanceof Error ? error : new Error("A migration failed", { cause: error });
 }
 
 /**
@@ -120,7 +125,7 @@ async function ensureMigrated(db: DB, config: DatabaseConfig): Promise<void> {
   const migrationDb = direct ? createDb({ ...config, location: direct }) : db;
   try {
     const { error } = await migrateToLatest(migrationDb, config.dialect);
-    if (error) throw error;
+    throwIfFailed(error);
   } finally {
     if (migrationDb !== db) await migrationDb.destroy();
   }

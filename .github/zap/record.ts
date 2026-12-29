@@ -30,7 +30,12 @@ const RESOURCES: Array<[endpoint: string, body: Record<string, unknown>]> = [
 ];
 
 /** Calls the API from the open page: the HAR file only has what pages send. */
-async function send(page: Page, method: "POST" | "PUT" | "PATCH" | "GET", path: string, data?: unknown) {
+async function send(
+  page: Page,
+  method: "POST" | "PUT" | "PATCH" | "GET",
+  path: string,
+  data?: unknown,
+): Promise<unknown> {
   const { ok, text } = await page.evaluate(
     async ({ method, path, body }) => {
       const response = await fetch(path, {
@@ -90,7 +95,7 @@ async function main(file: string) {
 
     const added: Record<string, number> = {};
     for (const [endpoint, body] of RESOURCES) {
-      const { id } = await send(page, "POST", endpoint, body);
+      const { id } = (await send(page, "POST", endpoint, body)) as { id: number };
       await send(page, "PATCH", `${endpoint}/${id}`, Object.fromEntries(Object.entries(body).slice(0, 1)));
       added[endpoint] = id;
     }
@@ -109,7 +114,8 @@ async function main(file: string) {
     });
     await send(page, "GET", "/api/v1/guests?offset=0&limit=10");
     await send(page, "GET", "/api/v1/guests/by-name/Vlad");
-    const { token } = await send(page, "POST", `/api/v1/guests/${added["/api/v1/guests"]}/rsvp-link`);
+    const link = await send(page, "POST", `/api/v1/guests/${added["/api/v1/guests"]}/rsvp-link`);
+    const { token } = link as { token: string };
     await send(page, "POST", `/api/rsvp/${token}`, { status: "yes", message: "Abia așteptăm!" });
 
     await visit(page, `/rsvp/${token}`);
@@ -123,7 +129,7 @@ async function main(file: string) {
   dropRepeats(file);
 }
 
-main(process.argv[2] ?? "").catch((error) => {
+main(process.argv[2] ?? "").catch((error: unknown) => {
   console.error(error);
   process.exit(1);
 });

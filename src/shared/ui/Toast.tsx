@@ -30,6 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastState>({ id: 0, message: "", isError: false, visible: false });
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const duration = useRef(SHOW_FOR);
+  const box = useRef<HTMLDivElement>(null);
 
   const hide = useCallback(() => setToast((current) => ({ ...current, visible: false })), []);
   const schedule = useCallback(() => {
@@ -48,6 +49,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => () => clearTimeout(timer.current), []);
 
+  // Keep the message while the pointer rests on it, so Undo stays in reach.
+  useEffect(() => {
+    const element = box.current;
+    if (!element || !toast.visible) return;
+    const stay = () => clearTimeout(timer.current);
+    element.addEventListener("mouseenter", stay);
+    element.addEventListener("mouseleave", schedule);
+    return () => {
+      element.removeEventListener("mouseenter", stay);
+      element.removeEventListener("mouseleave", schedule);
+    };
+  }, [toast.visible, schedule]);
+
   const action = toast.visible ? toast.action : undefined;
 
   return (
@@ -57,9 +71,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         className={`toast${toast.visible ? " visible" : ""}${toast.isError ? " error" : ""}${action ? " has-action" : ""}`}
         role="status"
         aria-live="polite"
-        // Keep the message while the pointer rests on it, so Undo stays in reach.
-        onMouseEnter={() => clearTimeout(timer.current)}
-        onMouseLeave={() => toast.visible && schedule()}
+        ref={box}
       >
         <span className="toast-icon" aria-hidden="true">
           {toast.isError ? "!" : "✓"}

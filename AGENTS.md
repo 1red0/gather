@@ -36,9 +36,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 The rules are in `eslint.config.mjs` and `quality.config.mjs`, all of them errors. CI fails on any of them.
 
-- **Functions only.** No classes, except where a library asks for one (Kysely's plugins, `HttpError`). Pass what a function needs as arguments, and return a new value instead of changing the one you got.
+- **Functions only.** No classes, except the two a library asks for (`EventScoper` for Kysely, `HttpError`). Pass what a function needs as arguments, and return a new value instead of changing the one you got.
 - **Small pieces.** A file has at most 300 lines, a function 60, a component 150, with a complexity of at most 10. Split by what a piece does, and give it a name that says it.
-- **Never worse.** `eslint-suppressions.json` lists the problems that were there before the rules. It only shrinks: never add to it, run `pnpm lint --prune-suppressions` after fixing one. `pnpm quality` compares the sizes and the list with `main`, and fails when any of them grew.
+- **Never worse.** No problem is left on a list of exceptions, so ESLint's `--suppress-all` and an `eslint-suppressions.json` are not a way out. `pnpm quality` compares the sizes, the exceptions and the style sheets with `main`, and fails when any of them grew.
 - **No way around.** Don't write `eslint-disable` or `@ts-expect-error` to get through: `pnpm quality` counts them too.
 - `pnpm format` lays the code out, and `pnpm unused` finds what nothing uses: delete it.
 
@@ -164,7 +164,7 @@ Strict rules, for every task that adds, moves or changes a page, a public text o
 
 ## Privacy notice
 
-The page at `/privacy` (`src/features/privacy/ui/PrivacyNotice.tsx`, Romanian text in `src/shared/i18n/ro/privacy.ts`) tells people, as GDPR requires, what the app does with their data. It must always match what the app really does.
+The page at `/privacy` (`src/features/privacy/ui/PrivacyNotice.tsx`, its parts in `ui/notice/`, Romanian text in `src/shared/i18n/ro/privacy.ts`) tells people, as GDPR requires, what the app does with their data. It must always match what the app really does.
 
 - In every task, check whether your change makes it wrong or incomplete. Review the whole notice when a change:
   - stores, shows, exports or shares something new about a person (guests, members, suppliers), or stops doing so;

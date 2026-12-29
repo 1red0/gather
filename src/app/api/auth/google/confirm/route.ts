@@ -1,4 +1,4 @@
-import { currentActor } from "@/server/actor";
+import { signedInId } from "@/server/actor";
 import { startTrip } from "@/server/auth/google";
 import { respond } from "@/server/http";
 
@@ -16,7 +16,7 @@ import { respond } from "@/server/http";
 export function POST(request: Request) {
   return respond(
     async () => ({
-      url: await startTrip(request, { next: "/settings", purpose: "confirm", userId: currentActor().userId! }),
+      url: await startTrip(request, { next: "/settings", purpose: "confirm", userId: signedInId() }),
     }),
     { anyWedding: true },
   );

@@ -1,7 +1,7 @@
 /**
- * Compares the code with main's: `pnpm quality` fails when any figure got worse. ESLint stops new
- * problems; this stops the ones it was told to live with (eslint-suppressions.json) from growing, so
- * every change leaves the code as good as it was, or better.
+ * Compares the code with main's: `pnpm quality` fails when any figure got worse. ESLint stops a
+ * problem; this stops the ways around it (a comment, a list of exceptions) and what ESLint doesn't
+ * read, so every change leaves the code as good as it was, or better.
  *
  *   pnpm quality [the commit to compare with, origin/main when left out]
  */
@@ -79,7 +79,7 @@ function exceptions(root: string): Figures {
   return { "comments that switch a check off": count.length };
 }
 
-/** The problems each ESLint rule was told to live with; none are listed before the rules came. */
+/** The problems each ESLint rule was told to live with. There are none, and the file that would list them is gone. */
 function suppressed(root: string): Figures {
   const file = path.join(root, SUPPRESSIONS);
   const figures: Figures = {};
@@ -109,17 +109,20 @@ async function withFilesOf<T>(commit: string, run: (root: string) => Promise<T>)
   }
 }
 
-function report(before: Figures, now: Figures, hadRules: boolean): string[] {
+function verdict(was: number, is: number): string {
+  if (is === was) return "";
+  return is > was ? "worse" : "better";
+}
+
+function report(before: Figures, now: Figures): string[] {
   const names = [...new Set([...Object.keys(before), ...Object.keys(now)])].sort((left, right) =>
     left.localeCompare(right),
   );
   const worse: string[] = [];
   const rows = names.map((name) => {
     const [was, is] = [before[name] ?? 0, now[name] ?? 0];
-    // The change that brings the rules lists what they found; from then on the lists only shrink.
-    const isNew = !hadRules && name.endsWith(": places");
-    if (is > was && !isNew) worse.push(name);
-    return `| ${name} | ${isNew ? "new" : was} | ${is} | ${is > was && !isNew ? "worse" : is < was ? "better" : ""} |`;
+    if (is > was) worse.push(name);
+    return `| ${name} | ${was} | ${is} | ${verdict(was, is)} |`;
   });
   const table = [
     "## Code quality, compared with main",
@@ -134,11 +137,8 @@ function report(before: Figures, now: Figures, hadRules: boolean): string[] {
 }
 
 async function main(base: string): Promise<void> {
-  const [before, now, hadRules] = await withFilesOf(base, async (root) => {
-    const [was, is] = await Promise.all([measure(root), measure(process.cwd())]);
-    return [was, is, fs.existsSync(path.join(root, SUPPRESSIONS))] as const;
-  });
-  const worse = report(before, now, hadRules);
+  const [before, now] = await withFilesOf(base, (root) => Promise.all([measure(root), measure(process.cwd())]));
+  const worse = report(before, now);
   if (worse.length === 0) return;
   console.error(
     `\nWorse than ${base}: ${worse.join("; ")}.\nSplit or simplify what you changed until none of these grew.`,

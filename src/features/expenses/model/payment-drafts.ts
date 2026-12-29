@@ -1,4 +1,4 @@
-import type { Currency } from "@/shared/domain/currency";
+import type { Currency, ExchangeRate } from "@/shared/domain/currency";
 
 import type { PaymentRecord } from "./item-money";
 
@@ -36,3 +36,13 @@ export const paymentPayload = (payments: PaymentDraft[]) =>
     currency,
     note: note.trim() || null,
   }));
+
+/** The rate a payment counts at: its own day's, or today's for one made today; null when only the server knows it. */
+export function rateOfPayment(
+  { saved, paid_on }: PaymentDraft,
+  today: string,
+  rate: ExchangeRate | null,
+): number | null {
+  if (saved?.paid_on === paid_on) return saved.rate;
+  return paid_on === today && rate?.source === "BNR" ? rate.rate : null;
+}

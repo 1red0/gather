@@ -75,12 +75,9 @@ export interface SessionUser extends PublicUser {
   master?: true;
 }
 
-/** The user for a session token, or null if the session is unknown or expired, or the account is blocked. */
-export async function getSessionUser(
-  db: DB,
-  token: string,
-): Promise<(SessionUser & { expiresAt: number; renewed: boolean }) | null> {
-  const row = await db
+/** A session with its account, and the wedding it has open or, when there is none (any more), the first one they joined. */
+const findSession = (db: DB, token: string) =>
+  db
     .selectFrom("sessions")
     .innerJoin("users", "users.id", "sessions.user_id")
     .leftJoin("event_members", "event_members.user_id", "sessions.user_id")
@@ -95,50 +92,60 @@ export async function getSessionUser(
       "event_members.receipts as eventReceipts",
     ])
     .where("sessions.id", "=", hashToken(token))
-    // The wedding this session has open or, when there is none (any more), the first one they joined.
     .orderBy((eb) => eb.case().when("event_members.event_id", "=", eb.ref("sessions.event_id")).then(0).else(1).end())
     .orderBy("event_members.id")
     .limit(1)
     .executeTakeFirst();
-  // Blocking ends the sessions there are; one that was just starting then opens nothing either.
-  if (!row || row.blocked_at != null) return null;
 
+type FoundSession = NonNullable<Awaited<ReturnType<typeof findSession>>>;
+
+/** Until when the session lasts now: longer once it is in its second half. Null when it is over, which deletes it. */
+async function keepAlive(
+  db: DB,
+  { sessionId, expires_at }: FoundSession,
+): Promise<{ expiresAt: number; renewed: boolean } | null> {
   const now = Date.now();
-  let expiresAt = Number(row.expires_at);
-  let renewed = false;
+  const expiresAt = Number(expires_at);
   if (expiresAt <= now) {
-    await db.deleteFrom("sessions").where("id", "=", row.sessionId).execute();
+    await db.deleteFrom("sessions").where("id", "=", sessionId).execute();
     return null;
   }
-  if (expiresAt - now < SESSION_TTL_MS / 2) {
-    expiresAt = now + SESSION_TTL_MS;
-    renewed = true;
-    await db.updateTable("sessions").set({ expires_at: expiresAt }).where("id", "=", row.sessionId).execute();
-  }
-  const { event_id: id, eventName: name, eventRole: role } = row;
-  if (row.master)
-    return {
-      id: row.id,
-      username: row.username,
-      email: row.email ?? null,
-      event: await masterEvent(db, row.openId ?? id, id),
-      master: true,
-      ...mustChange(row),
-      expiresAt,
-      renewed,
-    };
-  const event =
-    id === null || name === null || role === null
-      ? null
-      : { id, name, role, receipts: receiptsOf({ role, receipts: row.eventReceipts ?? "none" }) };
+  if (expiresAt - now >= SESSION_TTL_MS / 2) return { expiresAt, renewed: false };
+  const later = now + SESSION_TTL_MS;
+  await db.updateTable("sessions").set({ expires_at: later }).where("id", "=", sessionId).execute();
+  return { expiresAt: later, renewed: true };
+}
+
+/** The wedding a member has open, and what they may do in it. */
+function memberEvent({
+  event_id: id,
+  eventName: name,
+  eventRole: role,
+  eventReceipts,
+}: FoundSession): OpenEvent | null {
+  if (id === null || name === null || role === null) return null;
+  return { id, name, role, receipts: receiptsOf({ role, receipts: eventReceipts ?? "none" }) };
+}
+
+/** The user for a session token, or null if the session is unknown or expired, or the account is blocked. */
+export async function getSessionUser(
+  db: DB,
+  token: string,
+): Promise<(SessionUser & { expiresAt: number; renewed: boolean }) | null> {
+  const row = await findSession(db, token);
+  // Blocking ends the sessions there are; one that was just starting then opens nothing either.
+  if (!row || row.blocked_at != null) return null;
+  const lasting = await keepAlive(db, row);
+  if (!lasting) return null;
+  const event = row.master ? await masterEvent(db, row.openId ?? row.event_id, row.event_id) : memberEvent(row);
   return {
     id: row.id,
     username: row.username,
     email: row.email ?? null,
     event,
+    ...(row.master && { master: true }),
     ...mustChange(row),
-    expiresAt,
-    renewed,
+    ...lasting,
   };
 }
 

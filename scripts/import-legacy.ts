@@ -16,7 +16,7 @@ import BetterSqlite3 from "better-sqlite3";
 
 import { runAs } from "@/server/actor";
 import { firstEventId } from "@/server/auth/memberships";
-import { createDb, migrateToLatest } from "@/server/db";
+import { createDb, migrateToLatest, throwIfFailed } from "@/server/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
 
 import { convert } from "./legacy/convert";
@@ -54,7 +54,7 @@ async function main() {
   const db = createDb(config);
   try {
     const { error } = await migrateToLatest(db, config.dialect);
-    if (error) throw error;
+    throwIfFailed(error);
     // The old version had one wedding: it goes into the first one here.
     await runAs({ userId: null, name: "import", eventId: await firstEventId(db) }, () =>
       writeLegacy(db, data, { replace, dialect: config.dialect }),

@@ -1,6 +1,6 @@
-import type { Kysely } from "kysely";
-
 import { ERASED_NAME } from "@/shared/domain/erased-guest";
+
+import type { AnyDb } from "./any-db";
 
 /*
  * Whoever leaves the guest list leaves the wedding's history too, at once and
@@ -9,10 +9,12 @@ import { ERASED_NAME } from "@/shared/domain/erased-guest";
  * guests stays, and can still be undone.
  */
 
+type Row = Record<string, unknown>;
+
 interface Snap {
   table: string;
   id: number;
-  row: Record<string, unknown> | null;
+  row: Row | null;
 }
 
 export interface StoredChange {
@@ -23,6 +25,12 @@ export interface StoredChange {
   summary: string;
   before: Snap[];
   after: Snap[];
+}
+
+/** The same as the table holds it. */
+interface StoredRow extends Omit<StoredChange, "before" | "after"> {
+  before_rows: string;
+  after_rows: string;
 }
 
 /** recordChange() cuts a summary here, perhaps in the middle of a name. */
@@ -61,6 +69,75 @@ function withoutNames(summary: string, erased: Set<string>, others: Set<string>)
   return text;
 }
 
+/** Who is off the list, and the names they had. */
+interface Erased {
+  gone: (id: unknown) => boolean;
+  names: Set<string>;
+  /** Those that nobody on the list has or had. */
+  onlyTheirs: Set<string>;
+  others: Set<string>;
+}
+
+function whoIsGone(changes: StoredChange[], present: ReadonlyMap<number, string>): Erased {
+  const gone = (id: unknown) => typeof id === "number" && !present.has(id);
+  const names = namesIn(changes, gone);
+  const others = new Set([...namesIn(changes, (id) => present.has(id)), ...present.values()]);
+  return { gone, names, others, onlyTheirs: new Set([...names].filter((name) => !others.has(name))) };
+}
+
+/** A guest's row without what ties it to someone who is gone. */
+function untied(row: Row, gone: Erased["gone"]): Row {
+  return {
+    ...row,
+    // The plus-one flag goes with the link, as when a pair is unlinked.
+    ...(gone(row.partner_id) && { partner_id: null, plus_one: 0 }),
+    ...(gone(row.rsvp_group_id) && { rsvp_group_id: null }),
+  };
+}
+
+const withoutGone = (snaps: Snap[], gone: Erased["gone"]): Snap[] =>
+  snaps
+    .filter((snap) => !(isGuest(snap) && gone(snap.id)))
+    .map((snap) => (isGuest(snap) && snap.row ? { ...snap, row: untied(snap.row, gone) } : snap));
+
+/** Leaves only the records that differ from before to after. */
+function onlyDifferent(before: Snap[], after: Snap[]): Pick<StoredChange, "before" | "after"> {
+  const rowIn = (snaps: Snap[], { table, id }: Snap) =>
+    snaps.find((snap) => snap.table === table && snap.id === id)?.row;
+  const differs = (snap: Snap) => !same(rowIn(before, snap), rowIn(after, snap));
+  return { before: before.filter(differs), after: after.filter(differs) };
+}
+
+/** Who deleted how many, and when; not whom. */
+const deletedGuests = (count: number) => ({
+  entity_id: null,
+  summary: `Deleted ${count} ${count === 1 ? "guest" : "guests"}`,
+});
+
+/** What a change was about, without who is gone. */
+function untitled({ entity, entity_id, summary }: StoredChange, isAboutGone: boolean, erased: Erased) {
+  if (entity !== "guests") return { entity_id, summary };
+  return {
+    entity_id: erased.gone(entity_id) ? null : entity_id,
+    // A name two guests share is only taken out where the erased one was involved.
+    summary: withoutNames(summary, isAboutGone ? erased.names : erased.onlyTheirs, erased.others),
+  };
+}
+
+/** A change without the guests who are gone; null when it was about nobody else and goes altogether. */
+function forgetIn(change: StoredChange, erased: Erased): StoredChange | null {
+  const isGone = (snap: Snap) => isGuest(snap) && erased.gone(snap.id);
+  const about = new Set([...change.before, ...change.after].filter(isGone).map((snap) => snap.id));
+  const before = withoutGone(change.before, erased.gone);
+  const after = withoutGone(change.after, erased.gone);
+  if (about.size === 0 && same(before, change.before) && same(after, change.after))
+    return { ...change, ...untitled(change, false, erased) };
+  const left = onlyDifferent(before, after);
+  if (left.before.length || left.after.length)
+    return { ...change, ...left, ...untitled(change, about.size > 0, erased) };
+  return change.action === "delete" ? { ...change, ...left, ...deletedGuests(about.size) } : null;
+}
+
 /**
  * What the history becomes without these guests: the changes to rewrite, and
  * the ids of those that were about nobody else and go altogether.
@@ -69,72 +146,23 @@ export function forget(
   changes: StoredChange[],
   present: ReadonlyMap<number, string>,
 ): { rewritten: StoredChange[]; removed: number[] } {
-  const gone = (id: unknown) => typeof id === "number" && !present.has(id);
-  const erased = namesIn(changes, gone);
-  const others = new Set([...namesIn(changes, (id) => present.has(id)), ...present.values()]);
-  const onlyErased = new Set([...erased].filter((name) => !others.has(name)));
-  const rewritten: StoredChange[] = [];
-  const removed: number[] = [];
-
-  const clean = (snaps: Snap[]): Snap[] =>
-    snaps
-      .filter((snap) => !(isGuest(snap) && gone(snap.id)))
-      .map((snap) => {
-        if (!isGuest(snap) || !snap.row) return snap;
-        const row = { ...snap.row };
-        // The plus-one flag goes with the link, as when a pair is unlinked.
-        if (gone(row.partner_id)) Object.assign(row, { partner_id: null, plus_one: 0 });
-        if (gone(row.rsvp_group_id)) row.rsvp_group_id = null;
-        return { ...snap, row };
-      });
-
-  for (const change of changes) {
-    const about = new Set(
-      [...change.before, ...change.after].filter((snap) => isGuest(snap) && gone(snap.id)).map((snap) => snap.id),
-    );
-    let before = clean(change.before);
-    let after = clean(change.after);
-    const touched = about.size > 0 || !same(before, change.before) || !same(after, change.after);
-    if (touched) {
-      const rowIn = (snaps: Snap[], { table, id }: Snap) =>
-        snaps.find((snap) => snap.table === table && snap.id === id)?.row;
-      const differs = (snap: Snap) => !same(rowIn(before, snap), rowIn(after, snap));
-      [before, after] = [before.filter(differs), after.filter(differs)];
-      if (!before.length && !after.length) {
-        if (change.action === "delete") {
-          // Who deleted how many, and when; not whom.
-          rewritten.push({
-            ...change,
-            entity_id: null,
-            summary: `Deleted ${about.size} ${about.size === 1 ? "guest" : "guests"}`,
-            before,
-            after,
-          });
-        } else {
-          removed.push(change.id);
-        }
-        continue;
-      }
-    }
-    // A name two guests share is only taken out where the erased one was involved.
-    const summary =
-      change.entity === "guests"
-        ? withoutNames(change.summary, about.size ? erased : onlyErased, others)
-        : change.summary;
-    if (touched || summary !== change.summary) {
-      const entity_id = change.entity === "guests" && gone(change.entity_id) ? null : change.entity_id;
-      rewritten.push({ ...change, entity_id, summary, before, after });
-    }
-  }
-  return { rewritten, removed };
+  const erased = whoIsGone(changes, present);
+  const forgotten = changes.map((change) => [change, forgetIn(change, erased)] as const);
+  return {
+    rewritten: forgotten.flatMap(([change, left]) => (left && !same(left, change) ? [left] : [])),
+    removed: forgotten.flatMap(([change, left]) => (left ? [] : [change.id])),
+  };
 }
 
 /** Erases from a wedding's history every guest who is no longer on its list. Run it in the transaction that deletes them. */
 // The migration that erases earlier deletions runs it too, outside the app's typed database.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function forgetGoneGuests(db: Kysely<any>, eventId: number): Promise<void> {
-  const guests = await db.selectFrom("guests").select(["id", "name"]).where("event_id", "=", eventId).execute();
-  const rows = await db
+export async function forgetGoneGuests(db: AnyDb, eventId: number): Promise<void> {
+  const guests: Array<{ id: number; name: string }> = await db
+    .selectFrom("guests")
+    .select(["id", "name"])
+    .where("event_id", "=", eventId)
+    .execute();
+  const rows: StoredRow[] = await db
     .selectFrom("audit_log")
     .select(["id", "action", "entity", "entity_id", "summary", "before_rows", "after_rows"])
     .where("event_id", "=", eventId)
@@ -148,8 +176,8 @@ export async function forgetGoneGuests(db: Kysely<any>, eventId: number): Promis
     .execute();
   const changes = rows.map(({ before_rows, after_rows, ...row }) => ({
     ...row,
-    before: JSON.parse(before_rows),
-    after: JSON.parse(after_rows),
+    before: JSON.parse(before_rows) as Snap[],
+    after: JSON.parse(after_rows) as Snap[],
   }));
   const { rewritten, removed } = forget(changes, new Map(guests.map(({ id, name }) => [id, name])));
 

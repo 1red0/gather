@@ -13,6 +13,20 @@ import { loadArt } from "./invitation/load-art";
 import { settle } from "./invitation/motion";
 import { InPage } from "./invitation/words";
 
+interface Drawing {
+  card: GuestCard;
+  still?: boolean | undefined;
+  onAnswer?: (() => void) | undefined;
+}
+
+/** The drawing of the design it has. */
+function Drawn(drawing: Drawing) {
+  const { design } = drawing.card;
+  if (opensOnTap(design)) return <Closed {...drawing} />;
+  if (design.endsWith("postcard")) return <Postcard {...drawing} />;
+  return <Opened {...drawing} start={0.3} />;
+}
+
 /**
  * The invitation a guest's link opens with. It plays once; a tap shows it
  * finished. `still` draws only how it looks, for the picker's small pictures.
@@ -46,7 +60,6 @@ export function Invitation({
     if (stage.current) settle(stage.current);
   }
 
-  const View = opensOnTap(card.design) ? Closed : card.design.endsWith("postcard") ? Postcard : null;
   return (
     // Only a shortcut for impatient taps: with a keyboard the button is there to press from the start.
     <div
@@ -56,14 +69,7 @@ export function Invitation({
       data-design={card.design}
       onClick={finish}
     >
-      <InPage value={!!inPage}>
-        {ready &&
-          (View ? (
-            <View card={card} still={still} onAnswer={onAnswer} />
-          ) : (
-            <Opened card={card} start={0.3} still={still} onAnswer={onAnswer} />
-          ))}
-      </InPage>
+      <InPage value={!!inPage}>{ready && <Drawn card={card} still={still} onAnswer={onAnswer} />}</InPage>
     </div>
   );
 }

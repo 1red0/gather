@@ -1,6 +1,14 @@
 /** How long to wait for the browser to confirm a copy started on the tap. */
 export const CLIPBOARD_WAIT_MS = 600;
 
+/** Out of date for TypeScript, but still the only copy that every iPhone browser does at once. */
+interface CopyCommand {
+  execCommand: (command: "copy") => boolean;
+}
+
+/** Older browsers, and pages without HTTPS, have none of it or only a part. */
+const clipboard = (): Partial<Clipboard> | undefined => (navigator as { clipboard?: Partial<Clipboard> }).clipboard;
+
 /**
  * Copies text at once, before this call returns, with the browser's older copy
  * command. It is the way that works everywhere on an iPhone: Chrome there holds
@@ -20,7 +28,7 @@ export function copyNow(text: string): boolean {
   try {
     field.focus({ preventScroll: true });
     field.setSelectionRange(0, text.length);
-    return document.execCommand("copy");
+    return (document as CopyCommand).execCommand("copy");
   } catch {
     return false;
   } finally {
@@ -48,7 +56,7 @@ export async function copyText(text: string): Promise<boolean> {
  * confirms, false when it refuses or the API is missing.
  */
 export function startClipboardWrite(link: Promise<string>): Promise<boolean> {
-  if (typeof ClipboardItem === "undefined" || !navigator.clipboard?.write) return Promise.resolve(false);
+  if (typeof ClipboardItem === "undefined" || !clipboard()?.write) return Promise.resolve(false);
   try {
     return navigator.clipboard
       .write([new ClipboardItem({ "text/plain": link.then((url) => new Blob([url], { type: "text/plain" })) })])

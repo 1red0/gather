@@ -39,14 +39,16 @@ function startDemo(): DemoStore {
   return store;
 }
 
-/** A new invented wedding, and what answers for it. */
+function answerTo(store: DemoStore, path: string, method: string, body: unknown): unknown {
+  const [part, ...rest] = itemAt(path.split("?"), 0).split("/").slice(2);
+  if (part === "auth") return rest[0] === "me" ? demoAccount() : null;
+  const [list = "", key, detail] = rest;
+  // A copy, as from a server: a screen may change what it was given.
+  return structuredClone(answer(store, { method, list, key, part: detail, body: (body ?? {}) as Values }));
+}
+
+/** A new invented wedding, and what answers for it: later, as a server does, a refusal too. */
 export function demoApi(): ApiStandIn {
   const store = startDemo();
-  return async (path, method, body) => {
-    const [part, ...rest] = itemAt(path.split("?"), 0).split("/").slice(2);
-    if (part === "auth") return rest[0] === "me" ? demoAccount() : null;
-    const [list = "", key, detail] = rest;
-    // A copy, as from a server: a screen may change what it was given.
-    return structuredClone(answer(store, { method, list, key, part: detail, body: (body ?? {}) as Values }));
-  };
+  return (path, method, body) => Promise.resolve().then(() => answerTo(store, path, method, body));
 }

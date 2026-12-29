@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
+import { doNothing } from "@/shared/nothing";
 
-const noSubscription = () => () => {};
+const noSubscription = () => doNothing;
 
 /**
  * False in the server's HTML, true once React runs in the browser. Password

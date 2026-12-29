@@ -35,9 +35,13 @@ export function csvResponse(filename: string, csv: string): Response {
 }
 
 const label = (value: string) => value.replaceAll("_", " ");
+const CEREMONY_LABEL = new Map<string | null, string>([
+  ["yes", "Yes"],
+  ["no", "No"],
+]);
 /** Empty when not invited; otherwise the guest's answer, or "Invited" until they answer. */
 const ceremonyCell = (invited: boolean, answer: string | null) =>
-  !invited ? "" : answer === "yes" ? "Yes" : answer === "no" ? "No" : "Invited";
+  invited ? (CEREMONY_LABEL.get(answer) ?? "Invited") : "";
 /** "child, vegetarian": each child's menu, in order. */
 const childMenusCell = (guest: Guest) => guest.children_menus.join(", ");
 const RSVP_LABEL: Record<string, string> = { yes: "Yes", no: "No", pending: "Awaiting reply" };
@@ -61,10 +65,9 @@ export async function guestListCsv(db: DB, currency: Currency): Promise<string> 
     ]),
   );
   const byId = new Map(guests.map((guest) => [guest.id, guest]));
-  const partnerOf = (guestId: number) => {
-    const guest = byId.get(guestId)!;
+  const partnerOf = (guest: Guest) => {
     if (guest.partner_id !== null) return byId.get(guest.partner_id)?.name;
-    return guests.find((other) => other.partner_id === guestId)?.name;
+    return guests.find((other) => other.partner_id === guest.id)?.name;
   };
   return toCsv(
     [
@@ -93,7 +96,7 @@ export async function guestListCsv(db: DB, currency: Currency): Promise<string> 
       guest.table_id === null ? "" : tableName.get(guest.table_id),
       ceremonyCell(guest.attends_church, guest.church_answer),
       ceremonyCell(guest.attends_city_hall, guest.city_hall_answer),
-      partnerOf(guest.id),
+      partnerOf(guest),
       guest.children_count || "",
       childMenusCell(guest),
       guest.phone,

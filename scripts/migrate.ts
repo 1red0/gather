@@ -6,8 +6,10 @@
  */
 import "./load-env";
 
-import { createDb, migrateToLatest } from "@/server/db";
+import { createDb, migrateToLatest, throwIfFailed } from "@/server/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
+
+import { runScript } from "./run-script";
 
 async function main() {
   const config = resolveDatabaseConfig();
@@ -18,14 +20,11 @@ async function main() {
     for (const result of results ?? []) {
       console.log(`  ${result.status.padEnd(11)} ${result.migrationName}`);
     }
-    if (error) throw error;
+    throwIfFailed(error);
     if (!results?.length) console.log("  Already up to date.");
   } finally {
     await db.destroy();
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+runScript(main);

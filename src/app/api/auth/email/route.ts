@@ -1,4 +1,4 @@
-import { currentActor } from "@/server/actor";
+import { signedInId } from "@/server/actor";
 import { setEmail } from "@/server/auth/identities";
 import { emailChangeSchema } from "@/server/auth/schemas";
 import { SIGN_UP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/server/auth/throttle";
@@ -27,7 +27,7 @@ export function PUT(request: Request) {
       const address = clientAddress(request);
       await assertNotThrottled(db, SIGN_UP_RULE, address);
       try {
-        await setEmail(db, currentActor().userId!, email);
+        await setEmail(db, signedInId(), email);
       } catch (error) {
         // It tells which emails have an account, as signing up does: not for trying many.
         if (error instanceof HttpError && error.status === 409) await noteFailure(db, SIGN_UP_RULE, address);

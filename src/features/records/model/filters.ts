@@ -33,7 +33,10 @@ function fieldFilter(key: keyof Guest, label: string, allLabel: string, list: ()
 }
 
 /** Filter on whether a field has a value ("has a phone" / "no phone"). */
-function presenceFilter(key: keyof Guest, label: string, allLabel: string, yes: string, no: string): ListFilter {
+function presenceFilter(
+  key: keyof Guest,
+  { label, allLabel, yes, no }: { label: string; allLabel: string; yes: string; no: string },
+): ListFilter {
   const has = (record: ShownGuest) => record[key] != null && record[key] !== "" && record[key] !== 0;
   return {
     key,
@@ -116,10 +119,9 @@ const ceremonyFilter = (): ListFilter => ({
     ["none", t("Restaurant only")],
   ],
   matches: (record, value) => {
-    const church = record.attends_church;
-    const hall = record.attends_city_hall;
-    const kind = church && hall ? "both" : church ? "church" : hall ? "city_hall" : "none";
-    return kind === value;
+    const church = value === "both" || value === "church";
+    const hall = value === "both" || value === "city_hall";
+    return record.attends_church === church && record.attends_city_hall === hall;
   },
 });
 
@@ -147,8 +149,18 @@ export function guestFilters(): ListFilter[] {
     ceremonyFilter(),
     companyFilter(),
     childrenFilter(),
-    presenceFilter("phone", t("Phone"), t("With or without a phone"), t("Has a phone number"), t("No phone number")),
-    presenceFilter("gift_amount", t("Gift"), t("With or without a gift"), t("Gift recorded"), t("No gift recorded")),
+    presenceFilter("phone", {
+      label: t("Phone"),
+      allLabel: t("With or without a phone"),
+      yes: t("Has a phone number"),
+      no: t("No phone number"),
+    }),
+    presenceFilter("gift_amount", {
+      label: t("Gift"),
+      allLabel: t("With or without a gift"),
+      yes: t("Gift recorded"),
+      no: t("No gift recorded"),
+    }),
     rsvpLinkFilter(),
   ];
 }

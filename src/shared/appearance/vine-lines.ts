@@ -60,11 +60,13 @@ const SCRIPT: Lettering = [0.75, 0.41, 0.27];
 /** The handwriting on the postcard. */
 const PEN: Lettering = [0.45, 0.275, 0.18];
 
-const widthOf = (line: string, [capital, small, space]: Lettering): number =>
-  [...line].reduce(
-    (sum, letter) => sum + (letter === " " ? space : letter === letter.toUpperCase() ? capital : small),
-    0,
-  );
+function letterWidth(letter: string, [capital, small, space]: Lettering): number {
+  if (letter === " ") return space;
+  return letter === letter.toUpperCase() ? capital : small;
+}
+
+const widthOf = (line: string, lettering: Lettering): number =>
+  Array.from(line).reduce((sum, letter) => sum + letterWidth(letter, lettering), 0);
 
 const fitted = (lines: readonly string[], lettering: Lettering, max: number, width: number): number =>
   Math.round(Math.min(max, width / Math.max(0.1, ...lines.map((line) => widthOf(line, lettering)))) * 1000) / 1000;

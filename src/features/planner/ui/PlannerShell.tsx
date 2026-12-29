@@ -22,6 +22,9 @@ import { MobileBar } from "./MobileBar";
 import { Sidebar } from "./Sidebar";
 import { TabBar } from "./TabBar";
 
+const shellClass = (menuOpen: boolean, demo: boolean) =>
+  ["app-shell", menuOpen && "menu-open", demo && "is-demo"].filter(Boolean).join(" ");
+
 /** The frame around the planner's pages. The demo is the same planner, for a visitor without an account. */
 export function PlannerShell({ demo = false, children }: { demo?: boolean; children: ReactNode }) {
   const address = usePathname();
@@ -50,13 +53,12 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
     if (current) document.title = `${current.label} | Gather`;
   }, [current]);
 
-  const classes = ["app-shell", menuOpen && "menu-open", demo && "is-demo"].filter(Boolean).join(" ");
   return (
     <PlannerProvider {...account} demo={demo} reloadAccount={reload}>
       <ToastProvider>
         <IconLibrary />
         {!demo && <InstalledApp />}
-        <div className={classes}>
+        <div className={shellClass(menuOpen, demo)}>
           <a className="skip-link" href="#main-content">
             {t("Skip to content")}
           </a>

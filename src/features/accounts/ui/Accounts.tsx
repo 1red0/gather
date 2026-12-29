@@ -49,14 +49,46 @@ function OnlyForMaster() {
   );
 }
 
-function AllAccounts() {
-  const { isMaster } = usePlanner();
-  const { accounts, error, reload, ...actions } = useAccounts();
-  const usual = useUsualLimit();
-  const [open, setOpen] = useState<Open | null>(null);
+/** The dialog that is open, if any. */
+function AccountDialogs({
+  open,
+  setOpen,
+  loaded: { accounts, ...actions },
+  usualLimit,
+}: {
+  open: Open | null;
+  setOpen: (open: Open | null) => void;
+  loaded: ReturnType<typeof useAccounts>;
+  usualLimit: number | null;
+}) {
   const close = () => setOpen(null);
   /** Shows the password in place of the dialog that made it. */
   const showPassword = (made: AccountPassword) => setOpen({ dialog: "password", made });
+
+  if (open?.dialog === "add")
+    return <NewAccountDialog onMake={(username) => actions.make(username).then(showPassword)} onClose={close} />;
+  if (open?.dialog === "password")
+    return <PasswordDialog username={open.made.account.username} password={open.made.password} onClose={close} />;
+  if (!open || usualLimit === null) return null;
+  return (
+    <AccountQuestionDialog
+      about={open.about}
+      // As it is now: its access changes while the dialog is open.
+      account={accounts?.find(({ id }) => id === open.account.id) ?? open.account}
+      actions={actions}
+      usualLimit={usualLimit}
+      onPassword={showPassword}
+      onClose={close}
+    />
+  );
+}
+
+function AllAccounts() {
+  const { isMaster } = usePlanner();
+  const loaded = useAccounts();
+  const { accounts, error, reload, unblock } = loaded;
+  const usual = useUsualLimit();
+  const [open, setOpen] = useState<Open | null>(null);
 
   return (
     <>
@@ -70,27 +102,11 @@ function AllAccounts() {
             accounts={accounts}
             usualLimit={usual.limit}
             onAsk={(about, account) => setOpen({ dialog: "question", about, account })}
-            onUnblock={(account) => void actions.unblock(account)}
+            onUnblock={(account) => void unblock(account)}
           />
         </>
       )}
-      {open?.dialog === "add" && (
-        <NewAccountDialog onMake={(username) => actions.make(username).then(showPassword)} onClose={close} />
-      )}
-      {open?.dialog === "question" && usual.limit !== null && (
-        <AccountQuestionDialog
-          about={open.about}
-          // As it is now: its access changes while the dialog is open.
-          account={accounts?.find(({ id }) => id === open.account.id) ?? open.account}
-          actions={actions}
-          usualLimit={usual.limit}
-          onPassword={showPassword}
-          onClose={close}
-        />
-      )}
-      {open?.dialog === "password" && (
-        <PasswordDialog username={open.made.account.username} password={open.made.password} onClose={close} />
-      )}
+      <AccountDialogs open={open} setOpen={setOpen} loaded={loaded} usualLimit={usual.limit} />
     </>
   );
 }

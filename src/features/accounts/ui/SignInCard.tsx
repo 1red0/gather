@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from "react";
+import type { SubmitEvent, ReactNode } from "react";
 
 import { GoogleButton } from "./GoogleSignIn";
 import { CardDecor, SignInDecor } from "@/shared/appearance/Look";
@@ -24,7 +24,7 @@ export function SignInCard({
   eyebrow: string;
   title: string;
   description: string;
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   error: string | null;
   busy: boolean;
   /** The button's text, and what it says while `busy`; without them there is no button. */

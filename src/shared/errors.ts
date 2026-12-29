@@ -28,6 +28,6 @@ export const refuse = (status: number, code: RefusalCode, values?: RefusalValues
 
 /** Whether the database refused a duplicate of something unique, on both SQLite and Postgres. */
 export function isUniqueViolation(error: unknown): boolean {
-  const code = (error as { code?: unknown })?.code;
+  const code = (error as { code?: unknown } | null | undefined)?.code;
   return code === "23505" || code === "SQLITE_CONSTRAINT_UNIQUE";
 }

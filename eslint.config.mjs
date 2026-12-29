@@ -11,7 +11,11 @@ const TESTS = ["tests/**", "e2e/**"];
 
 /** What a file may not contain, so that the whole app is written one way: with functions. */
 const FUNCTIONAL = [
-  { selector: "ClassDeclaration, ClassExpression", message: "Write functions, not classes (AGENTS.md, Code style)." },
+  {
+    // The two that a library asks for: an error to throw, and Kysely's plugin.
+    selector: "ClassDeclaration:not([id.name=/^(HttpError|EventScoper)$/]), ClassExpression",
+    message: "Write functions, not classes (AGENTS.md, Code style).",
+  },
   { selector: "TSEnumDeclaration", message: "Use a list `as const` (src/shared/domain/enums.ts) instead of an enum." },
 ];
 
@@ -122,7 +126,17 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-empty-function": "off",
     },
   },
-  { files: ["scripts/**", "e2e/prepare-db.ts"], rules: { "no-console": "off" } },
+  {
+    // Commands talk to whoever runs them, and the monitoring writes the server's log.
+    files: [
+      "scripts/**",
+      ".github/zap/**",
+      "e2e/prepare-db.ts",
+      "src/server/monitoring.ts",
+      "src/shared/monitoring/**",
+    ],
+    rules: { "no-console": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

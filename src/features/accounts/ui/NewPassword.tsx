@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type FormEvent } from "react";
+import { useEffect, type SubmitEvent } from "react";
 
 import { api } from "@/shared/client/api";
 import { readNext } from "@/shared/client/next-param";
@@ -11,6 +11,7 @@ import { leaveFor } from "@/shared/client/leave";
 import { SignInCard } from "./SignInCard";
 import { useAction } from "@/shared/hooks/useAction";
 import { useLoaded } from "@/shared/hooks/useLoaded";
+import { fieldText } from "@/shared/client/form-text";
 
 /** Where someone who signed in with a temporary password chooses their own; until then the rest of the app is closed to them. */
 export function NewPassword() {
@@ -23,11 +24,11 @@ export function NewPassword() {
     if (user && !user.must_change_password) window.location.replace(pathAfterSignIn(readNext()));
   }, [user]);
 
-  async function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
-    const password = String(fields.get("new_password") ?? "");
-    if (password !== String(fields.get("repeat_password") ?? ""))
+    const password = fieldText(fields, "new_password");
+    if (password !== fieldText(fields, "repeat_password"))
       return setError(t("The two new passwords are not the same."));
     await run(async () => {
       await api("/api/auth/password", { method: "PUT", body: { new_password: password } });

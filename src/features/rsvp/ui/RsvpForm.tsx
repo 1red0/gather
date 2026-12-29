@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 
 import { QuickSwitches } from "@/shared/appearance/QuickSwitches";
 import { showPalette } from "@/shared/appearance/theme";
@@ -28,7 +28,7 @@ const Invitation = dynamic(() => import("./Invitation").then((module) => module.
  * invitation and sends nothing; `atForm` starts it at the form.
  */
 export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm?: boolean }) {
-  const token = String(useParams<{ token: string }>().token);
+  const { token } = useParams<{ token: string }>();
   const open = useCallback(async () => {
     if (sample) return sample;
     const link = await linkRequest(token);
@@ -52,6 +52,56 @@ export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm
       onSent={setLink}
       isPreview={!!sample}
       atForm={atForm}
+    />
+  );
+}
+
+/** The couple's invitation over the whole screen, with this link's guests on it. */
+function InvitationFirst({
+  link,
+  card,
+  onAnswer,
+}: {
+  link: RsvpLink;
+  card: NonNullable<RsvpLink["card"]>;
+  onAnswer: () => void;
+}) {
+  const guests = link.guests.map((guest) => guest.name);
+  return (
+    <div className="inv-screen">
+      <Invitation card={{ ...card, guests, date: link.event?.event_date ?? null }} onAnswer={onAnswer} />
+    </div>
+  );
+}
+
+/** The form, the answer already given, or that it is too late for one. */
+function Answer({
+  link,
+  switches,
+  form,
+  editing,
+  setEditing,
+  submit,
+}: {
+  link: RsvpLink;
+  switches: ReactNode;
+  form: Omit<ReturnType<typeof useSending>, "submit">;
+  editing: boolean;
+  setEditing: (editing: boolean) => void;
+  submit: () => Promise<void>;
+}) {
+  if (!link.answered && !link.can_change) return <TooLate link={link} switches={switches} />;
+  if (!editing) return <AnswerSent link={link} switches={switches} onChange={() => setEditing(true)} />;
+  return (
+    <AnswerForm
+      link={link}
+      switches={switches}
+      {...form}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+      onKeep={() => setEditing(false)}
     />
   );
 }
@@ -94,41 +144,22 @@ function OpenLink({
     });
   }
 
-  if (atInvitation && link.card)
-    return (
-      <div className="inv-screen">
-        <Invitation
-          card={{
-            ...link.card,
-            guests: link.guests.map((guest) => guest.name),
-            date: link.event?.event_date ?? null,
-          }}
-          onAnswer={goToForm}
-        />
-      </div>
-    );
+  if (atInvitation && link.card) return <InvitationFirst link={link} card={link.card} onAnswer={goToForm} />;
 
-  const switches = !isPreview && <QuickSwitches className="card-switches" />;
-  const card = () => {
-    if (!link.answered && !link.can_change) return <TooLate link={link} switches={switches} />;
-    if (!editing) return <AnswerSent link={link} switches={switches} onChange={() => setEditing(true)} />;
-    return (
-      <AnswerForm
-        link={link}
-        switches={switches}
-        {...form}
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
-        onKeep={() => setEditing(false)}
-      />
-    );
-  };
-  if (!link.card) return card();
+  const answer = (
+    <Answer
+      link={link}
+      switches={!isPreview && <QuickSwitches className="card-switches" />}
+      form={form}
+      editing={editing}
+      setEditing={setEditing}
+      submit={submit}
+    />
+  );
+  if (!link.card) return answer;
   return (
     <AfterInvitation design={link.card.design} page={page} onAgain={editing ? () => setAtInvitation(true) : undefined}>
-      {card()}
+      {answer}
     </AfterInvitation>
   );
 }

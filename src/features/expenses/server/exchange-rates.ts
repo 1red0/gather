@@ -7,6 +7,8 @@
 import { runAs } from "@/server/actor";
 import type { DB } from "@/server/db";
 import { FALLBACK_RATE, type ExchangeRate } from "@/shared/domain/currency";
+import { todayInRomania } from "@/shared/domain/dates";
+import { reportOutage } from "@/server/monitoring";
 
 export interface DailyRate {
   date: string;
@@ -27,12 +29,13 @@ const MAX_AGE_DAYS = 10;
 
 const addDays = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86_400_000).toISOString().slice(0, 10);
 
-const today = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Bucharest" }).format(new Date());
-
 /** The day itself, or the Friday before a weekend. */
 function weekday(iso: string): string {
+  const [SATURDAY, SUNDAY] = [6, 0];
   const day = new Date(iso).getUTCDay();
-  return day === 6 ? addDays(iso, -1) : day === 0 ? addDays(iso, -2) : iso;
+  if (day === SATURDAY) return addDays(iso, -1);
+  if (day === SUNDAY) return addDays(iso, -2);
+  return iso;
 }
 
 /** The euro's rate on each day of a BNR file. */
@@ -58,7 +61,7 @@ function occasionally<T>(url: string, read: (response: Response) => Promise<T>):
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return read(response);
   })().catch((error: unknown) => {
-    console.warn(`No exchange rates from ${url}: ${String(error)}`);
+    reportOutage(`No exchange rates from ${url}`, error);
     return null;
   });
   attempts.set(url, { at: Date.now(), result });
@@ -99,7 +102,7 @@ async function stored(db: DB, day: string): Promise<DailyRate | null> {
  * read BNR's files first.
  */
 export async function rateOn(db: DB, isoDate: string): Promise<DailyRate | null> {
-  const now = today();
+  const now = todayInRomania();
   const day = weekday(isoDate > now ? now : isoDate);
   const known = await stored(db, day);
   if (known?.date === day) return known;
@@ -117,12 +120,12 @@ export async function rateOn(db: DB, isoDate: string): Promise<DailyRate | null>
 
 /** Today's rate for showing amounts: BNR's or, when it can't be reached, the European Central Bank's. */
 export async function currentRate(db: DB): Promise<ExchangeRate> {
-  const bnr = await rateOn(db, today());
+  const bnr = await rateOn(db, todayInRomania());
   if (bnr) return { ...bnr, source: "BNR" };
   const ecb = await occasionally(ECB, async (response): Promise<ExchangeRate> => {
-    const data = await response.json();
+    const data = (await response.json()) as { rates?: { RON?: unknown }; date?: unknown } | null;
     const rate = Number(data?.rates?.RON);
-    if (!(rate > 0) || typeof data.date !== "string") throw new Error("unexpected answer");
+    if (!(rate > 0) || typeof data?.date !== "string") throw new Error("unexpected answer");
     return { rate, date: data.date, source: "ECB" };
   });
   return ecb ?? FALLBACK_RATE;

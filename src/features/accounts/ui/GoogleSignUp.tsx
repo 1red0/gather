@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent } from "react";
+import { type SubmitEvent } from "react";
 
 import { api } from "@/shared/client/api";
 import { showAppearance } from "@/shared/appearance/theme";
@@ -12,6 +12,7 @@ import { leaveFor } from "@/shared/client/leave";
 import { SignInCard } from "./SignInCard";
 import { useAction } from "@/shared/hooks/useAction";
 import { useLoaded } from "@/shared/hooks/useLoaded";
+import { fieldText } from "@/shared/client/form-text";
 
 const URL = "/api/auth/google/sign-up";
 
@@ -33,9 +34,9 @@ export function GoogleSignUp() {
   const { data: google, error: gone } = useLoaded(loadGoogleAccount);
   const { busy, error, run } = useAction();
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const username = String(new FormData(event.currentTarget).get("username") ?? "");
+    const username = fieldText(new FormData(event.currentTarget), "username");
     await run(async () => {
       const { next } = await api<{ next: string }>(URL, { method: "POST", body: { username }, redirectOn401: false });
       showAppearance();
@@ -45,7 +46,7 @@ export function GoogleSignUp() {
 
   const card = {
     eyebrow: t("ONE LAST STEP"),
-    onSubmit: (event: FormEvent) => event.preventDefault(),
+    onSubmit: (event: SubmitEvent) => event.preventDefault(),
     error: null,
     busy: false,
   };

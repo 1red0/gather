@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 
 import { api } from "@/shared/client/api";
 import { readNext, useNext } from "@/shared/client/next-param";
@@ -15,6 +15,7 @@ import { failedWith } from "@/shared/client/error-text";
 import { GoogleResult, googleProblem } from "./GoogleSignIn";
 import { SignInCard } from "./SignInCard";
 import { useAction } from "@/shared/hooks/useAction";
+import { fieldText } from "@/shared/client/form-text";
 
 export function LoginForm({ google }: { google: boolean }) {
   const next = useNext();
@@ -23,14 +24,14 @@ export function LoginForm({ google }: { google: boolean }) {
   const linking = googleResult === "link";
   const { busy, error, run } = useAction();
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     // Read the fields themselves: what was typed or autofilled before the
     // page's script ran is in them, never in React state.
     const form = event.currentTarget;
     const fields = new FormData(form);
-    const username = String(fields.get("username") ?? "");
-    const password = String(fields.get("password") ?? "");
+    const username = fieldText(fields, "username");
+    const password = fieldText(fields, "password");
     if (!linking) setGoogleResult(null);
     await run(async () => {
       const {

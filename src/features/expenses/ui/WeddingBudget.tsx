@@ -42,20 +42,49 @@ function BudgetFigures({ compared, total }: { compared: BudgetComparison; total:
   );
 }
 
-/** The budget page's panel for the wedding's total budget. */
-export function WeddingBudgetPanel({ budget, error, reload, total }: LoadedBudget & { total: number }) {
-  const { canEdit, exchangeRate } = usePlanner();
-  const sayUndo = useUndoChange(reload);
-  const [editing, setEditing] = useState(false);
-  const compared = budget && compareWithBudget(budget, total, exchangeRate?.rate ?? FALLBACK_RATE.rate);
-  if (!compared && !canEdit && !error) return null;
+type Compared = NonNullable<ReturnType<typeof compareWithBudget>>;
 
+/** How the total stands against the budget, or what the panel is for while there is none. */
+function BudgetSoFar({ compared, total }: { compared: Compared | null; total: number }) {
+  if (compared) return <BudgetFigures compared={compared} total={total} />;
+  return (
+    <p className="panel-empty">
+      {t("Set how much you want to spend in all. You will see here how much is left, or how far over you are.")}
+    </p>
+  );
+}
+
+const EditButton = ({ isSet, onClick }: { isSet: boolean; onClick: () => void }) => (
+  <button className="button button-secondary" type="button" onClick={onClick}>
+    {isSet ? t("Change the budget") : t("Set the budget")}
+  </button>
+);
+
+/** Changes the budget in a dialog, and says so with a way back. */
+function EditBudget({ budget, reload, onClose }: { budget: WeddingBudget; reload: () => void; onClose: () => void }) {
+  const sayUndo = useUndoChange(reload);
   async function save(next: WeddingBudget) {
     const { change_id } = await api<{ change_id: number | null }>(BUDGET_PATH, { method: "PUT", body: next });
-    setEditing(false);
+    onClose();
     reload();
     sayUndo(next.amount === null ? t("Budget removed.") : t("Budget saved."), change_id);
   }
+
+  return <BudgetDialog budget={budget} onSave={save} onClose={onClose} />;
+}
+
+/** How the total stands against the budget; null while there is none. */
+function useCompared(budget: WeddingBudget | null, total: number) {
+  const { exchangeRate } = usePlanner();
+  return budget && compareWithBudget(budget, total, exchangeRate?.rate ?? FALLBACK_RATE.rate);
+}
+
+/** The budget page's panel for the wedding's total budget. */
+export function WeddingBudgetPanel({ budget, error, reload, total }: LoadedBudget & { total: number }) {
+  const { canEdit } = usePlanner();
+  const compared = useCompared(budget, total);
+  const [editing, setEditing] = useState(false);
+  if (!compared && !canEdit && !error) return null;
 
   return (
     <section className="insight-panel budget-panel">
@@ -63,23 +92,11 @@ export function WeddingBudgetPanel({ budget, error, reload, total }: LoadedBudge
         eyebrow={t("WHAT YOU PLANNED")}
         icon="balance"
         title={t("Total budget")}
-        aside={
-          canEdit &&
-          budget && (
-            <button className="button button-secondary" type="button" onClick={() => setEditing(true)}>
-              {compared ? t("Change the budget") : t("Set the budget")}
-            </button>
-          )
-        }
+        aside={canEdit && budget && <EditButton isSet={compared !== null} onClick={() => setEditing(true)} />}
       />
       <ErrorMessage error={error} onRetry={reload} />
-      {compared && <BudgetFigures compared={compared} total={total} />}
-      {budget && !compared && (
-        <p className="panel-empty">
-          {t("Set how much you want to spend in all. You will see here how much is left, or how far over you are.")}
-        </p>
-      )}
-      {editing && budget && <BudgetDialog budget={budget} onSave={save} onClose={() => setEditing(false)} />}
+      {budget && <BudgetSoFar compared={compared} total={total} />}
+      {editing && budget && <EditBudget budget={budget} reload={reload} onClose={() => setEditing(false)} />}
     </section>
   );
 }

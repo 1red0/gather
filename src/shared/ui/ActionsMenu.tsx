@@ -30,30 +30,29 @@ export function ActionsMenu({ label, actions }: { label: string; actions: MenuAc
       setOpen(null);
       buttonRef.current?.focus();
     };
+    // Tab went on to something else.
+    const onFocus = (event: FocusEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(null);
+    };
+    document.addEventListener("focusin", onFocus);
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKey);
     return () => {
+      document.removeEventListener("focusin", onFocus);
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKey);
     };
   }, [open]);
 
   function toggle() {
-    if (open) return setOpen(null);
-    const { top, bottom } = buttonRef.current!.getBoundingClientRect();
+    if (open || !buttonRef.current) return setOpen(null);
+    const { top, bottom } = buttonRef.current.getBoundingClientRect();
     setOpen(window.innerHeight - bottom < ROOM_BELOW && top > ROOM_BELOW ? "above" : "below");
   }
 
   if (!actions.length) return null;
   return (
-    <div
-      className="actions-menu"
-      ref={rootRef}
-      onBlur={(event) => {
-        // Tab went on to something else; Safari gives no target when a button is only clicked.
-        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(null);
-      }}
-    >
+    <div className="actions-menu" ref={rootRef}>
       <button
         ref={buttonRef}
         className="icon-button"

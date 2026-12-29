@@ -23,6 +23,21 @@ function noteScrollbarWidth() {
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/** Plays the exit animation, then calls `onEnd` once. */
+function playExit(dialog: HTMLDialogElement, onEnd: () => void) {
+  const ended = new AbortController();
+  const finish = () => {
+    if (ended.signal.aborted) return;
+    ended.abort();
+    dialog.classList.remove("is-closing");
+    onEnd();
+  };
+  dialog.classList.add("is-closing");
+  dialog.addEventListener("animationend", (event) => event.target === dialog && finish(), { signal: ended.signal });
+  // The animation ends the close; the timer covers a browser that skips it.
+  setTimeout(finish, 260);
+}
+
 /**
  * Opens a native <dialog> as a modal when it mounts and closes it with a
  * short exit animation. The page behind doesn't scroll meanwhile
@@ -50,20 +65,10 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
       return;
     }
     closing.current = true;
-    dialog.classList.add("is-closing");
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      dialog.removeEventListener("animationend", onEnd);
+    playExit(dialog, () => {
       closing.current = false;
-      dialog.classList.remove("is-closing");
       if (dialog.open) dialog.close();
-    };
-    // The animation ends the close; the timer covers a browser that skips it.
-    const onEnd = (event: AnimationEvent) => event.target === dialog && finish();
-    dialog.addEventListener("animationend", onEnd);
-    setTimeout(finish, 260);
+    });
   }, [ref]);
 
   const nudge = useCallback(() => {

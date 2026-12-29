@@ -58,8 +58,11 @@ function onOffer(listener: () => void) {
 export type WayToInstall = "button" | "iphone" | "menu";
 
 /** How this browser installs the app; null in the installed app. */
-export const wayToInstall = (): WayToInstall | null =>
-  isInstalledApp() ? null : offer ? "button" : isIos() ? "iphone" : "menu";
+export function wayToInstall(): WayToInstall | null {
+  if (isInstalledApp()) return null;
+  if (offer) return "button";
+  return isIos() ? "iphone" : "menu";
+}
 
 /** The same for a screen; null too until the page's script runs. */
 export const useWayToInstall = (): WayToInstall | null => useSyncExternalStore(onOffer, wayToInstall, () => null);
