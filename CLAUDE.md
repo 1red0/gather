@@ -115,6 +115,10 @@ When editing workflows:
 - Pin every third-party action to a full commit SHA with the version in a
   trailing comment (`uses: owner/action@<sha> # vX.Y.Z`); Dependabot
   (`.github/dependabot.yml`) keeps them current.
+- A step with a decision in it (an `if`, a loop, reading JSON) is a function in
+  `scripts/ci/`, run with `node scripts/ci/main.ts <command>` and tested in
+  `tests/ci/`; the workflow only calls it. Those scripts use nothing but what
+  comes with Node.js, so they run without installing the packages.
 - Keep `permissions:` minimal, pass `${{ … }}` values to `run:` steps
   through `env:` rather than inline, and keep `persist-credentials: false`
   on checkouts that don't push.

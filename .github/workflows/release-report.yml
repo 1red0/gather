@@ -3,7 +3,7 @@ name: Release report
 # Adds a test report to a release's notes: when CI finishes on main for a
 # commit that has a vX.Y.Z tag (the merge of a release-please PR), this
 # appends the results of each test suite, unit test coverage and the
-# SonarQube quality gate (.github/scripts/test-report.py) to that release, and
+# SonarQube quality gate (scripts/ci/markdown-report.ts) to that release, and
 # attaches the CI run's full reports as zip files, which outlive the run's
 # 30-day artifacts. Running it again replaces the report instead of adding a
 # second one.
@@ -49,44 +49,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: .github/scripts
+          sparse-checkout: scripts/ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
 
       - name: Find the release and its CI run
         id: find
-        run: |
-          if [[ -n "$TAG" ]]; then
-            # By hand: the tag's commit, and the last CI run on main for it.
-            SHA=$(gh api "repos/$REPO/commits/$TAG" --jq .sha)
-            RUN_ID=$(gh run list --repo "$REPO" --workflow CI --branch main --commit "$SHA" \
-              --limit 1 --json databaseId --jq '.[0].databaseId // empty')
-            if [[ -z "$RUN_ID" ]]; then
-              echo "::error::No CI run on main for $TAG ($SHA)."
-              exit 1
-            fi
-          else
-            # release-please tags the merge right after it lands, while CI is
-            # still running, so the tag is normally there already; wait a
-            # little in case it isn't.
-            for _ in 1 2 3 4 5 6; do
-              TAG=$(gh api "repos/$REPO/git/matching-refs/tags/v" \
-                --jq "[.[] | select(.object.sha == \"$SHA\") | .ref | sub(\"refs/tags/\"; \"\")][0] // empty")
-              [[ -n "$TAG" ]] && break
-              # Most CI runs on main aren't releases: only wait if a release
-              # PR was merged here.
-              grep -q '^release-please--' <<< "$(gh api "repos/$REPO/commits/$SHA/pulls" \
-                --jq '.[] | select(.merged_at != null) | .head.ref')" || break
-              sleep 20
-            done
-            if [[ -z "$TAG" ]]; then
-              echo "Commit $SHA isn't a release: nothing to do."
-              exit 0
-            fi
-          fi
-          echo "Release $TAG, commit $SHA, CI run $RUN_ID."
-          {
-            echo "tag=$TAG"
-            echo "run_id=$RUN_ID"
-          } >> "$GITHUB_OUTPUT"
+        run: node scripts/ci/main.ts find-release
 
       - name: Download the CI run's reports
         if: steps.find.outputs.tag
@@ -117,13 +88,8 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.find.outputs.run_id }}
           SERVER_URL: ${{ github.server_url }}
         run: |
-          python3 -I .github/scripts/test-report.py reports "$RUN_URL" sonar.json > report.md
-
-          # The notes without an earlier report (everything from the marker on;
-          # $(...) also drops the trailing blank lines), then the new report.
-          notes=$(gh release view "$TAG" --repo "$REPO" --json body --jq .body \
-            | awk '/^<!-- test-report -->$/ { exit } { print }')
-          printf '%s\n\n%s\n' "$notes" "$(cat report.md)" > notes.md
+          gh release view "$TAG" --repo "$REPO" --json body --jq .body > notes.md
+          node scripts/ci/main.ts release-notes reports sonar.json notes.md
           gh release edit "$TAG" --repo "$REPO" --notes-file notes.md
 
           # The full reports, kept with the release.

@@ -74,7 +74,7 @@ jobs:
             echo "::error::ZAP didn't finish the scan."
             exit 1
           fi
-          python3 -I .github/scripts/zap-sarif.py .github/zap/work/report.json zap.sarif
+          node scripts/ci/main.ts zap-sarif .github/zap/work/report.json zap.sarif
           echo "ZAP scanned the app." | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Send the findings to code scanning
@@ -82,20 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          SHA: ${{ github.sha }}
-        run: |
-          gzip -c zap.sarif | base64 -w0 > zap.b64
-          id=$(jq -n --arg sha "$SHA" --rawfile sarif zap.b64 \
-            '{commit_sha: $sha, ref: "refs/heads/main", sarif: $sarif, tool_name: "ZAP"}' \
-            | gh api "repos/$REPO/code-scanning/sarifs" --input - --jq .id)
-          for _ in $(seq 1 30); do
-            status=$(gh api "repos/$REPO/code-scanning/sarifs/$id" --jq .processing_status || true)
-            [[ "$status" == complete ]] && exit 0
-            [[ "$status" == failed ]] && break
-            sleep 5
-          done
-          echo "::error::Code scanning didn't take the findings (${status:-no answer})."
-          exit 1
+        run: node scripts/ci/main.ts zap-send zap.sarif
 
   issue:
     name: Open or close the issue
@@ -104,42 +91,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      contents: read # the script
       security-events: read # which findings are open
       issues: write # open, change or close the issue
-    env:
-      GH_TOKEN: ${{ github.token }}
-      GH_REPO: ${{ github.repository }}
-      OWNER: ${{ github.repository_owner }}
-      REPO_URL: ${{ github.server_url }}/${{ github.repository }}
-      TITLE: Look at what the ZAP security scan found
     steps:
-      - run: |
-          # Only links: they open for people who can push, and say nothing to others.
-          gh api "repos/$GH_REPO/code-scanning/alerts?tool_name=ZAP&state=open&ref=refs/heads/main&per_page=100" --jq '
-            .[] | select(.rule.security_severity_level != "low") | "- \(.html_url)"' > findings.md
-          issue=$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100" \
-            --jq "[.[] | select(.title == env.TITLE)][0].number // empty")
-
-          if [[ ! -s findings.md ]]; then
-            echo "No open medium or high findings." | tee -a "$GITHUB_STEP_SUMMARY"
-            if [[ -n "$issue" ]]; then
-              gh issue close "$issue" --comment "The last scan found nothing open."
-            fi
-            exit 0
-          fi
-
-          {
-            echo "ZAP attacked a test copy of the app and found something to look at:"
-            echo
-            cat findings.md
-            echo
-            echo "The details are only on those pages, as this repository is public: please don't describe them here before they are fixed."
-            echo "Fix each one, or dismiss it on its page with a reason. The next scan then closes this issue."
-            echo
-            echo "All of them: $REPO_URL/security/code-scanning?query=is%3Aopen+tool%3AZAP"
-          } > body.md
-          if [[ -n "$issue" ]]; then
-            gh issue edit "$issue" --body-file body.md
-          else
-            gh issue create --title "$TITLE" --label bug --assignee "$OWNER" --body-file body.md
-          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/ci
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+          package-manager-cache: false
+      - run: node scripts/ci/main.ts zap-issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
