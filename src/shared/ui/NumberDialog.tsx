@@ -4,6 +4,7 @@ import { useRef, useState, type ReactNode } from "react";
 
 import { t } from "@/shared/i18n";
 
+import { DialogActions } from "./DialogActions";
 import { SmallDialog } from "./SmallDialog";
 import { useSaving } from "@/shared/hooks/useSaving";
 import { ErrorMessage } from "./ErrorMessage";
@@ -77,19 +78,7 @@ export function NumberDialog({
             </div>
           )}
           <ErrorMessage error={error} />
-          <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>
-              {t("Cancel")}
-            </button>
-            <button
-              className="button button-primary"
-              type="submit"
-              disabled={saving || typed === start}
-              aria-busy={saving}
-            >
-              {t("Save")}
-            </button>
-          </div>
+          <DialogActions action={t("Save")} saving={saving} disabled={typed === start} onCancel={close} />
         </form>
       )}
     </SmallDialog>
