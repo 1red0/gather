@@ -10,7 +10,7 @@ import { gateSection, MARKER, releaseReport, withReport } from "../../scripts/ci
 import { titleProblem } from "../../scripts/ci/pr-title";
 import { reportSite } from "../../scripts/ci/report-site";
 import { suiteResult } from "../../scripts/ci/reports";
-import { appFiles, scope, testedRun } from "../../scripts/ci/scope";
+import { appFiles, contentsOf, scope, testedRun } from "../../scripts/ci/scope";
 import { issueBody } from "../../scripts/ci/zap-findings";
 import { routeOf, toSarif, type ZapReport } from "../../scripts/ci/zap-sarif";
 
@@ -91,12 +91,32 @@ describe("the scope of a CI run", () => {
     expect(process.exitCode).toBe(1);
   });
 
+  const file = (path: string, sha = "1") => ({ path, sha, type: "blob", mode: "100644" });
+  const files = (...tree: Array<ReturnType<typeof file>>) => ({ "git/trees/abc": { truncated: false, tree } });
+  /** The marker of a commit with these files. */
+  async function markerOf(answer: Record<string, unknown>) {
+    vi.stubEnv("REPO", "o/r").stubEnv("GH_TOKEN", "t");
+    vi.stubGlobal("fetch", () => Promise.resolve(Response.json(answer["git/trees/abc"])));
+    return `name=tested-${await contentsOf("abc")}`;
+  }
+
+  it("skips a PR brought up to date with nothing but texts", async () => {
+    const marker = { [await markerOf(files(file("src/a.ts"), file("README.md")))]: artifacts };
+    const updated = (...tree: Array<ReturnType<typeof file>>) =>
+      quiet(pull("feature/x"), { ...files(...tree), ...marker });
+    expect(await updated(file("src/a.ts"), file("README.md", "2"), file("docs/new.md"))).toBe("quiet=true");
+    expect(await updated(file("src/a.ts", "2"), file("README.md"))).toBe("quiet=false");
+    expect(await updated(file("src/a.ts"), file("docs/openapi.json"))).toBe("quiet=false");
+    // Too many files for GitHub to list.
+    const cut = { "git/trees/abc": { truncated: true, tree: [file("src/a.ts")] } };
+    expect(await quiet(pull("feature/x"), { ...cut, ...marker })).toBe("quiet=false");
+  });
+
   it("skips a merge only when its exact files were tested, and never a release", async () => {
-    const tested = { "git/commits/abc": { tree: { sha: "tree" } }, "name=tested-tree": artifacts };
+    const marker = await markerOf(files(file("src/a.ts")));
+    const tested = { ...files(file("src/a.ts")), [marker]: artifacts };
     expect(await quiet(push, { ...merged("feature/x"), ...tested })).toBe("quiet=true");
-    expect(await quiet(push, { ...merged("feature/x"), ...tested, "name=tested-tree": { artifacts: [] } })).toBe(
-      "quiet=false",
-    );
+    expect(await quiet(push, { ...merged("feature/x"), ...tested, [marker]: { artifacts: [] } })).toBe("quiet=false");
     // GitHub can't say what was tested.
     expect(await quiet(push, merged("feature/x"))).toBe("quiet=false");
     expect(await quiet(push, { ...merged("release-please--main"), ...tested })).toBe("quiet=false");
