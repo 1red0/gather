@@ -1,0 +1,111 @@
+/** Which function of the demo answers which request of the planner's API. */
+import type { ExchangeRate } from "@/shared/domain/currency";
+import { t } from "@/shared/i18n";
+
+import { DEMO_RATE } from "./blank-rows";
+import { setCeremony } from "./ceremonies";
+import { dayFromNow } from "./dates";
+import { CHOICES, LISTS, type DemoList } from "./demo-lists";
+import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, unpairGuests } from "./guests";
+import { deleteRow, saveRow } from "./plain-rows";
+import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
+import { budget, choice, event, invitation, saveBudget, saveChoice, saveEvent, saveInvitation } from "./settings";
+import { readableHistory, undo, type DemoStore, type Values } from "./store";
+import { allTables, deleteTable, saveTable } from "./tables";
+
+/** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
+interface Request {
+  method: string;
+  list: string;
+  key: string | undefined;
+  part: string | undefined;
+  /** What the screen sent. */
+  body: Values;
+}
+type Answer = (store: DemoStore, request: Request) => unknown;
+
+const listed = (store: DemoStore, name: string, { table }: DemoList) =>
+  name === "tables" ? allTables(store) : store.rows[table];
+
+const overview: Answer = (store) =>
+  Object.fromEntries(Object.entries(LISTS).map(([name, list]) => [name, listed(store, name, list)]));
+
+const saveEventOrCeremony: Answer = (store, { key, body }) =>
+  key === "ceremony-guests" ? setCeremony(store, body) : saveEvent(store, body);
+
+const saveRoomOrTables: Answer = (store, { key, body }) =>
+  key === "tables" ? placeTables(store, body.tables as Parameters<typeof placeTables>[1]) : saveRoom(store, body);
+
+/** The parts of the API that aren't lists of rows, by method and first part of the address. */
+const PAGES: Record<string, Answer> = {
+  "GET overview": overview,
+  "GET exchange-rate": () => ({ rate: DEMO_RATE, date: dayFromNow(0), source: "Demo" }) satisfies ExchangeRate,
+  "GET history": readableHistory,
+  "POST history": (store, { key }) => undo(store, Number(key)),
+  "GET event": event,
+  "PATCH event": saveEventOrCeremony,
+  "PUT event": saveEventOrCeremony,
+  "GET budget": budget,
+  "PUT budget": (store, { body }) => saveBudget(store, body),
+  "GET invitation": invitation,
+  "PUT invitation": (store, { body }) => saveInvitation(store, body),
+  "GET room": room,
+  "PUT room": saveRoomOrTables,
+  "POST room": (store, { body }) => addFeature(store, body),
+  "PATCH room": (store, { part, body }) => editFeature(store, Number(part), body),
+  "DELETE room": (store, { part }) => deleteFeature(store, Number(part)),
+};
+
+/** What can be asked about one guest, besides the guest: /guests/12/rsvp. */
+const GUEST_PARTS: Record<string, Answer> = {
+  rsvp: (store, { key, body }) => setRsvp(store, Number(key), body.status),
+  partner: (store, { method, key, body }) =>
+    method === "DELETE" ? unpairGuests(store, Number(key)) : pairGuests(store, Number(key), body),
+  "rsvp-link": () => {
+    throw new Error(t("The demo has no links to send. In a wedding of your own, each guest gets one."));
+  },
+};
+
+interface ListActions {
+  add: (store: DemoStore, body: Values) => unknown;
+  edit: (store: DemoStore, id: number, body: Values) => unknown;
+  remove: (store: DemoStore, id: number) => unknown;
+}
+
+const plainActions = (list: DemoList): ListActions => ({
+  add: (store, body) => saveRow(store, list, null, body),
+  edit: (store, id, body) => saveRow(store, list, id, body),
+  remove: (store, id) => deleteRow(store, list, id),
+});
+
+/** The lists with rules of their own. */
+const RULED_LISTS: Partial<Record<string, ListActions>> = {
+  guests: { add: addGuest, edit: editGuest, remove: deleteGuest },
+  tables: { add: (store, body) => saveTable(store, null, body), edit: saveTable, remove: deleteTable },
+};
+
+function answerList(store: DemoStore, list: DemoList, { method, list: name, key, body }: Request): unknown {
+  if (method === "GET" && !key) return listed(store, name, list);
+  const actions = RULED_LISTS[name] ?? plainActions(list);
+  if (method === "POST") return actions.add(store, body);
+  if (method === "DELETE") return actions.remove(store, Number(key));
+  return actions.edit(store, Number(key), body);
+}
+
+const answerChoice: Answer = (store, { method, list, body }) =>
+  method === "GET" ? choice(store, list) : saveChoice(store, list, body);
+
+function answerFor({ method, list, part }: Request): Answer | undefined {
+  const page = `${method} ${list}`;
+  if (page in PAGES) return PAGES[page];
+  if (list in CHOICES) return answerChoice;
+  if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
+  return list in LISTS ? (store, request) => answerList(store, LISTS[list], request) : undefined;
+}
+
+/** Whatever isn't here says that it needs a wedding of one's own. */
+export function answer(store: DemoStore, request: Request): unknown {
+  const answering = answerFor(request);
+  if (!answering) throw new Error(t("This works in a wedding of your own. Make an account to try it."));
+  return answering(store, request);
+}

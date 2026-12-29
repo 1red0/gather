@@ -1,10 +1,16 @@
 /** What the demo (demo.ts) calls each thing a visitor changes, in its history, in the words of the real one. */
 import type { ApiRecord } from "@/shared/client/api";
-import type { DemoTable } from "./demo-wedding";
+import type { DemoTable } from "./blank-rows";
 import { plainText } from "@/shared/client/format";
 
+export interface DemoList {
+  table: DemoTable;
+  /** A row's name in the history. */
+  describe: (row: ApiRecord) => string;
+}
+
 /** The lists that are plain rows, by their part of the address. */
-export const LISTS: Record<string, { table: DemoTable; describe: (row: ApiRecord) => string }> = {
+export const LISTS: Record<string, DemoList> = {
   guests: { table: "guests", describe: (row) => `guest ${plainText(row.name)}` },
   tables: {
     table: "tables",
@@ -31,7 +37,8 @@ export const LISTS: Record<string, { table: DemoTable; describe: (row: ApiRecord
   },
   tasks: { table: "tasks", describe: (row) => `task "${plainText(row.title)}"` },
 };
-export const FEATURE = (row: ApiRecord) =>
+
+export const describeFeature = (row: ApiRecord) =>
   `room item ${plainText(row.kind)}${row.label ? ` "${plainText(row.label)}"` : ""}`;
 
 /** The wedding's settings that are one word each, and what their history entry says. */
