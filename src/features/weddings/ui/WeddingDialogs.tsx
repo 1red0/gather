@@ -1,0 +1,123 @@
+"use client";
+
+import { StorageLimitDialog, StorageTotalDialog } from "@/features/attachments/ui/StorageDialogs";
+import type { OwnWeddingLimit } from "@/shared/domain/wedding-limit";
+import type { Wedding } from "@/shared/domain/weddings";
+import { t } from "@/shared/i18n";
+import { usePlanner } from "@/shared/ui/PlannerContext";
+import { ConfirmDialog } from "@/shared/ui/SmallDialog";
+
+import type { StorageLimits } from "../hooks/useStorageLimits";
+import type { WeddingActions } from "../hooks/useWeddings";
+import { NameDialog } from "./NameDialog";
+import { LimitReachedDialog, NewWeddingDialog } from "./NewWedding";
+
+/** What is asked before something is done to the weddings, or to one of them. */
+export type WeddingQuestion =
+  { about: "new" | "total" } | { about: "rename" | "storage" | "leave" | "delete"; wedding: Wedding };
+
+function LeaveDialog({
+  wedding,
+  onLeave,
+  onClose,
+}: {
+  wedding: Wedding;
+  onLeave: () => Promise<void>;
+  onClose: () => void;
+}) {
+  const { isMaster } = usePlanner();
+  return (
+    <ConfirmDialog
+      title={t("Leave {name}?", { name: wedding.name })}
+      text={
+        isMaster
+          ? t("You are no longer one of its members. As the master account you can still open it.")
+          : t(
+              "You no longer see this wedding. To come back, one of its admins has to add you again. What you changed in the plan stays.",
+            )
+      }
+      action={t("Leave")}
+      danger
+      onConfirm={onLeave}
+      onClose={onClose}
+    />
+  );
+}
+
+/** The dialogs about one wedding: its name, its space, leaving it and deleting it. */
+function AboutOne({
+  question: { about, wedding },
+  actions,
+  limits,
+  onClose,
+}: {
+  question: Extract<WeddingQuestion, { wedding: Wedding }>;
+  actions: WeddingActions;
+  limits: StorageLimits;
+  onClose: () => void;
+}) {
+  if (about === "rename")
+    return (
+      <NameDialog
+        wedding={wedding}
+        title={t("Rename the wedding")}
+        action={t("Save")}
+        onSave={(name) => actions.rename(wedding, name).then(onClose)}
+        onClose={onClose}
+      />
+    );
+  if (about === "leave")
+    return <LeaveDialog wedding={wedding} onLeave={() => actions.leave(wedding).then(onClose)} onClose={onClose} />;
+  if (about === "delete")
+    return (
+      <NameDialog
+        wedding={wedding}
+        title={t("Delete {name}?", { name: wedding.name })}
+        text={t(
+          "Its guests, tables, budget, receipts and history are deleted for everyone, and RSVP links stop working. This can't be undone.",
+        )}
+        action={t("Delete for good")}
+        deleting
+        onSave={(name) => actions.remove(wedding, name).then(onClose)}
+        onClose={onClose}
+      />
+    );
+  if (!limits.storage) return null;
+  return (
+    <StorageLimitDialog
+      wedding={wedding}
+      overview={limits.storage}
+      onSave={(mb) => limits.saveLimit(wedding.id, mb).then(onClose)}
+      onClose={onClose}
+    />
+  );
+}
+
+/** The dialog for what was asked; it closes once that is done. */
+export function WeddingDialogs({
+  question,
+  actions,
+  limits,
+  reached,
+  onClose,
+}: {
+  question: WeddingQuestion;
+  actions: WeddingActions;
+  limits: StorageLimits;
+  /** Set once they own as many weddings as they may. */
+  reached: OwnWeddingLimit | null;
+  onClose: () => void;
+}) {
+  if ("wedding" in question)
+    return <AboutOne question={question} actions={actions} limits={limits} onClose={onClose} />;
+  if (question.about === "new")
+    return reached ? <LimitReachedDialog limit={reached} onClose={onClose} /> : <NewWeddingDialog onClose={onClose} />;
+  if (!limits.storage) return null;
+  return (
+    <StorageTotalDialog
+      overview={limits.storage}
+      onSave={(mb) => limits.saveTotal(mb).then(onClose)}
+      onClose={onClose}
+    />
+  );
+}

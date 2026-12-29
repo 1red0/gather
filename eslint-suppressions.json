@@ -189,23 +189,6 @@
     }
   },
   "src/features/accounts/ui/Accounts.tsx": {
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 2
-    },
-    "complexity": {
-      "count": 2
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
-  "src/features/accounts/ui/DeleteAccount.tsx": {
     "complexity": {
       "count": 1
     }
@@ -279,11 +262,6 @@
   },
   "src/features/attachments/server/wedding-files.ts": {
     "@typescript-eslint/use-unknown-in-catch-callback-variable": {
-      "count": 1
-    }
-  },
-  "src/features/attachments/ui/Storage.tsx": {
-    "no-nested-ternary": {
       "count": 1
     }
   },
@@ -700,39 +678,13 @@
       "count": 1
     }
   },
-  "src/features/weddings/ui/MemberDialogs.tsx": {
-    "@typescript-eslint/no-deprecated": {
-      "count": 1
-    },
-    "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 2
-    }
-  },
   "src/features/weddings/ui/Members.tsx": {
     "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
   "src/features/weddings/ui/Weddings.tsx": {
-    "@typescript-eslint/prefer-optional-chain": {
-      "count": 3
-    },
     "complexity": {
-      "count": 1
-    },
-    "max-lines": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },

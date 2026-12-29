@@ -14,6 +14,8 @@ import { SettingsRow } from "@/shared/ui/SettingsRow";
 import { SmallDialog } from "@/shared/ui/SmallDialog";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { useSaving } from "@/shared/hooks/useSaving";
+import { DialogActions } from "@/shared/ui/DialogActions";
+import { DialogField } from "@/shared/ui/DialogField";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 
 /** The last of the account's settings: leaving the app for good. */
@@ -40,6 +42,62 @@ export function DeleteAccount() {
       )}
       {asking && <DeleteAccountDialog onClose={() => setAsking(false)} />}
     </SettingsRow>
+  );
+}
+
+/** The weddings that are theirs, to tick those that go with the account. One nobody else can run always goes. */
+function OwnWeddings({
+  weddings,
+  chosen,
+  disabled,
+  onToggle,
+}: {
+  weddings: OwnAccount["weddings"];
+  chosen: readonly number[];
+  disabled: boolean;
+  onToggle: (id: number) => void;
+}) {
+  return (
+    <fieldset className="own-weddings">
+      <legend>{t("Your weddings to delete too")}</legend>
+      {weddings.map(({ id, name, can_stay }) => (
+        <label className="form-field checkbox-field" key={id}>
+          <input
+            type="checkbox"
+            checked={!can_stay || chosen.includes(id)}
+            disabled={!can_stay || disabled}
+            onChange={() => onToggle(id)}
+          />
+          <span>{name}</span>
+        </label>
+      ))}
+      <small className="field-hint">
+        {t(
+          "A ticked wedding is deleted for everyone, with its guests, receipts and history, and its RSVP links stop working.",
+        )}
+      </small>
+      {weddings.some(({ can_stay }) => can_stay) && (
+        <small className="field-hint">{t("One that isn't ticked stays with its other admins.")}</small>
+      )}
+      {weddings.some(({ can_stay }) => !can_stay) && (
+        <small className="field-hint">
+          {t("One you can't untick has no other admin. To keep it, first make another of its members an admin.")}
+        </small>
+      )}
+    </fieldset>
+  );
+}
+
+function ConfirmFirst() {
+  return (
+    <>
+      <small className="field-hint">
+        {t(
+          "You have no password: you sign in with Google. First confirm with Google that it's you, then come back here.",
+        )}
+      </small>
+      <ConfirmWithGoogleButton />
+    </>
   );
 }
 
@@ -82,74 +140,28 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
               )}
             </p>
             {weddings.length > 0 && (
-              <fieldset className="own-weddings">
-                <legend>{t("Your weddings to delete too")}</legend>
-                {weddings.map(({ id, name, can_stay }) => (
-                  <label className="form-field checkbox-field" key={id}>
-                    <input
-                      type="checkbox"
-                      checked={!can_stay || chosen.includes(id)}
-                      disabled={!can_stay || saving}
-                      onChange={() => toggle(id)}
-                    />
-                    <span>{name}</span>
-                  </label>
-                ))}
-                <small className="field-hint">
-                  {t(
-                    "A ticked wedding is deleted for everyone, with its guests, receipts and history, and its RSVP links stop working.",
-                  )}
-                </small>
-                {weddings.some(({ can_stay }) => can_stay) && (
-                  <small className="field-hint">{t("One that isn't ticked stays with its other admins.")}</small>
-                )}
-                {weddings.some(({ can_stay }) => !can_stay) && (
-                  <small className="field-hint">
-                    {t(
-                      "One you can't untick has no other admin. To keep it, first make another of its members an admin.",
-                    )}
-                  </small>
-                )}
-              </fieldset>
+              <OwnWeddings weddings={weddings} chosen={chosen} disabled={saving} onToggle={toggle} />
             )}
-            {account.has_password ? (
-              <label className={`form-field${error ? " is-invalid" : ""}`}>
-                <span>{t("Current password")}</span>
-                <input
-                  name="delete_password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  aria-invalid={error !== null || undefined}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-              </label>
-            ) : (
-              !account.confirmed && (
-                <>
-                  <small className="field-hint">
-                    {t(
-                      "You have no password: you sign in with Google. First confirm with Google that it's you, then come back here.",
-                    )}
-                  </small>
-                  <ConfirmWithGoogleButton />
-                </>
-              )
+            {account.has_password && (
+              <DialogField
+                label={t("Current password")}
+                name="delete_password"
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                invalid={error !== null}
+                onChange={setPassword}
+              />
             )}
+            {!account.has_password && !account.confirmed && <ConfirmFirst />}
             <ErrorMessage error={error} />
-            <div className="link-dialog-actions">
-              <button className="button button-secondary" type="button" onClick={close}>
-                {t("Cancel")}
-              </button>
-              <button
-                className="button button-secondary discard-button"
-                type="submit"
-                disabled={saving || (!account.has_password && !account.confirmed)}
-                aria-busy={saving}
-              >
-                {t("Delete my account")}
-              </button>
-            </div>
+            <DialogActions
+              action={t("Delete my account")}
+              saving={saving}
+              disabled={!account.has_password && !account.confirmed}
+              danger
+              onCancel={close}
+            />
           </form>
         )
       }

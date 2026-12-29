@@ -1,6 +1,6 @@
 "use client";
 
-import { WeddingStoragePanel } from "@/features/attachments/ui/Storage";
+import { WeddingStoragePanel } from "@/features/attachments/ui/WeddingStoragePanel";
 import { PrivacyLink } from "@/features/privacy/ui/PrivacyLink";
 import { InvitationSettings } from "@/features/rsvp/ui/InvitationSettings";
 import { ThemeSwitch } from "@/shared/appearance/ThemeSwitch";
