@@ -1,4 +1,5 @@
 /** The files a PDF needs before it can be made, and the one that comes out of it. */
+import { reach } from "@/shared/client/connection";
 import { saveFile } from "@/shared/client/download";
 import { shownLettering, shownLook } from "@/shared/appearance/theme";
 
@@ -11,7 +12,7 @@ type Fonts = Pick<PdfAssets, "regular" | "bold">;
 const fontCache = new Map<string, Promise<Fonts>>();
 
 async function font(name: string): Promise<ArrayBuffer> {
-  const response = await fetch(`/fonts/${name}`);
+  const response = await reach(`/fonts/${name}`);
   if (!response.ok) throw new Error(`Font ${name} could not be loaded (${response.status})`);
   return response.arrayBuffer();
 }

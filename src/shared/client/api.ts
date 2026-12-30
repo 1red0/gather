@@ -1,6 +1,8 @@
 import { HttpError } from "@/shared/errors";
+import { reach } from "./connection";
 import { failedWith } from "./error-text";
 import { leaveFor } from "./leave";
+import { afterSessionEnd } from "./session-end";
 import type { RecordsByKey } from "@/shared/domain/records";
 import type { Refusal } from "@/shared/domain/refusals";
 import { SAVE_HEADER, WEDDING_HEADER } from "@/shared/domain/weddings";
@@ -14,18 +16,14 @@ export function refusedAnswer(status: number, data: unknown): HttpError {
   return new HttpError(status, detail ?? "", refusals);
 }
 
-/** Sends the browser to the login page, returning here afterwards. */
-export function redirectToLogin(): void {
-  const here = `${window.location.pathname}${window.location.search}`;
-  void leaveFor(`/login?next=${encodeURIComponent(here)}`);
-}
-
 let shownWedding: number | null = null;
 
 /** Says which wedding this page shows: the server then refuses it any other (see WEDDING_HEADER). Kept until the page loads again. */
 export function showsWedding(id: number): void {
   shownWedding ??= id;
 }
+
+export const weddingOfPage = (): number | null => shownWedding;
 
 /** Answers instead of the server: the demo (demo.ts). */
 export type ApiStandIn = (path: string, method: string, body: unknown) => Promise<unknown>;
@@ -77,12 +75,14 @@ async function jsonOf(response: Response): Promise<unknown> {
 
 /**
  * What the API answers, for this page's wedding; throws an Error with the
- * server's message on failure. A 401 (session expired or signed out elsewhere)
- * goes to the login page unless `redirectOn401` is false.
+ * server's message on failure. After a 401 (session expired or signed out
+ * elsewhere) the person signs in again and the request is sent once more,
+ * unless `redirectOn401` is false.
  */
 export async function apiResponse(path: string, init: ApiInit = {}): Promise<Response> {
-  const response = await fetch(path, requestOf(init));
-  if (response.status === 401 && init.redirectOn401 !== false) redirectToLogin();
+  const response = await reach(path, requestOf(init));
+  if (response.status === 401 && init.redirectOn401 !== false && (await afterSessionEnd()))
+    return apiResponse(path, init);
   if (response.ok) return response;
   const refused = refusedAnswer(response.status, await jsonOf(response));
   // Like the login page: nothing works until they choose a password.
