@@ -101,4 +101,6 @@ export const rsvp = {
   "A message for the couple (optional)": "Un mesaj pentru miri (opțional)",
   "Wishes, a question, anything you'd like us to know": "Urări, o întrebare, orice vreți să ne spuneți",
   "Your message": "Mesajul vostru",
+  "There is no internet, so your answer was NOT sent. It stays filled in here: send it again once you have signal.":
+    "Nu aveți internet, așa că răspunsul NU a fost trimis. Rămâne completat aici: trimiteți-l din nou când aveți semnal.",
 };

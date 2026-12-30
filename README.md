@@ -549,6 +549,8 @@ in use. After 5 wrong passwords an account is locked for 15 minutes. Unknown
 usernames get the same answer as wrong passwords, so signing in reveals
 nothing about which accounts exist; signing up, and changing your username or email,
 have to say when one is taken.
+When one ends under an open page, the page stays as it is and asks for the password
+(or for signing in with Google in another tab), then does what was asked of it.
 
 ### Emails
 
