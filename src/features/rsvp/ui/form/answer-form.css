@@ -5,9 +5,9 @@
 .rsvp-done .event-info {
   justify-self: stretch;
 }
-.rsvp-check.is-declined {
-  color: var(--tint-clay-ink);
-  background: var(--tint-clay);
+.rsvp-check.is-heart {
+  color: var(--forest-ink);
+  background: var(--selected);
 }
 .rsvp-answer {
   justify-self: stretch;
@@ -139,6 +139,10 @@
 }
 .rsvp-card .is-missing label {
   border-color: var(--danger-line-strong);
+}
+.rsvp-to-follow {
+  margin: 0;
+  font-size: 0.875rem;
 }
 .rsvp-choice .field-problem {
   grid-column: 1 / -1;

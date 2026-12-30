@@ -83,7 +83,11 @@ export function Postcard({
           <PostcardBack card={card} note={note} />
         </span>
       </button>
-      {flipped ? <Answer start={note.written + 0.9} onAnswer={onAnswer} /> : <span className="inv-answer-space" />}
+      {flipped ? (
+        <Answer card={card} start={note.written + 0.9} onAnswer={onAnswer} />
+      ) : (
+        <span className="inv-answer-space" />
+      )}
     </div>
   );
 }
