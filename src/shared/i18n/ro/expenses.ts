@@ -138,6 +138,8 @@ export const expenses = {
   Share: "Din total",
   "wedding-budget-{date}.pdf": "buget-nunta-{date}.pdf",
   "Venues in the budget so far": "Locații incluse în bugetul de până acum",
+  "Not booked": "Nerezervat",
+  "Paid for something that isn't booked": "Plătit pentru ceva nerezervat",
   "Paid to a venue that isn't picked": "Plătit unei locații care nu e aleasă",
   "BEFORE YOU DECIDE": "ÎNAINTE SĂ ALEGI",
   "Compare venues": "Compară locațiile",
