@@ -2,9 +2,11 @@ import type { ReactNode } from "react";
 
 import { FilesBadge } from "@/features/attachments/ui/FilesBadge";
 import { VenueCell } from "@/features/expenses/ui/VenueCell";
+import type { GuestPicks } from "@/features/guests/hooks/useGuestPicks";
 import type { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
 import { isSpecialGuest } from "@/features/guests/model/pairs";
 import { GuestName, RsvpSelector } from "@/features/guests/ui/GuestCells";
+import { PickCheck } from "@/features/guests/ui/picked/PickCheck";
 import { RsvpLinkButton } from "@/features/guests/ui/RsvpLinkButton";
 import type { ApiRecord } from "@/shared/client/api";
 import type { Guest, ShownGuest, Task, VenueChoice } from "@/shared/domain/records";
@@ -24,6 +26,8 @@ export interface RowsProps {
   list: ResourceList;
   actions: RowActions;
   links: ReturnType<typeof useRsvpLinks>;
+  /** While several guests are being picked. */
+  picks?: GuestPicks | undefined;
   /** The record that was just pointed out. */
   pointedId?: number | undefined;
   onOpen: (record: ApiRecord) => void;
@@ -170,6 +174,7 @@ export function RecordRow(row: RowProps) {
     <tr className={className.join(" ") || undefined} data-record={record.id}>
       {row.config.columns.map(([field, label], column) => (
         <td key={field} data-label={label} className={cellClass(row, field)}>
+          {column === 0 && row.picks && <PickCheck picks={row.picks} record={record} />}
           <FieldCell {...row} field={field} isFirst={column === 0} />
           {column === 0 && <RowExtras {...row} />}
         </td>

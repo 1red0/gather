@@ -1316,6 +1316,35 @@
         ],
         "additionalProperties": false
       },
+      "changedGuests": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many people it was about, plus-ones included."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "changed",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "chosenAppearance": {
         "type": "object",
         "properties": {
@@ -2684,6 +2713,7 @@
                     "tooManyChildren",
                     "alwaysComes",
                     "guestFieldsNeeded",
+                    "partyOneByOne",
                     "guestsNotFound",
                     "rsvpLinkNotValid",
                     "rsvpClosed",
@@ -3691,6 +3721,14 @@
                     "no",
                     "pending"
                   ]
+                },
+                "attends_church": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "attends_city_hall": {
+                  "default": false,
+                  "type": "boolean"
                 },
                 "notes": {
                   "anyOf": [
@@ -8083,6 +8121,125 @@
             ]
           }
         },
+        "additionalProperties": false
+      },
+      "pickedGuestsChangeSchema": {
+        "type": "object",
+        "properties": {
+          "guest_ids": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "rsvp_status": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no",
+                      "pending"
+                    ]
+                  }
+                },
+                "required": [
+                  "rsvp_status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "guest_type": {
+                    "type": "string",
+                    "enum": [
+                      "family",
+                      "friend"
+                    ]
+                  }
+                },
+                "required": [
+                  "guest_type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "guest_side": {
+                    "type": "string",
+                    "enum": [
+                      "bride",
+                      "groom",
+                      "both"
+                    ]
+                  }
+                },
+                "required": [
+                  "guest_side"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "table_id": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "table_id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "attends_church": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "attends_church"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "attends_city_hall": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "attends_city_hall"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "guest_ids",
+          "change"
+        ],
         "additionalProperties": false
       },
       "placedTables": {
@@ -14867,6 +15024,129 @@
           },
           "422": {
             "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/guests/picked": {
+      "patch": {
+        "operationId": "changePickedGuests",
+        "summary": "Change several guests",
+        "description": "Changes one thing for up to 500 guests at once: their answer, type, side, table or a ceremony. Their plus-ones follow.\nIt is a single change in the history: all of them change, or none.",
+        "tags": [
+          "Guests"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/pickedGuestsChangeSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/changedGuests"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "The table has too few chairs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePickedGuests",
+        "summary": "Delete several guests",
+        "description": "For good, from the history too: up to 500 at once. A plus-one who isn't among them stays on the list.",
+        "tags": [
+          "Guests"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/pickedGuestsDeleteSchema"
+              }
+            }
           }
         }
       }

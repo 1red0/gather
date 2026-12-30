@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 
+import { useGuestPicks } from "@/features/guests/hooks/useGuestPicks";
 import { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
 import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
 import { ImportGuestsButton } from "@/features/guests/ui/import/ImportGuestsButton";
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
+import { PickedBar, PickGuestsButton } from "@/features/guests/ui/picked/PickedBar";
 import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
@@ -58,7 +60,7 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
       </div>
       <div className="heading-actions">
         {isGuests && <GuestDownloads list={list} />}
-        {isGuests && canEdit && <ImportGuestsButton onChanged={list.reloadAll} />}
+        {isGuests && canEdit && <ImportGuestsButton guests={list.records as Guest[]} onChanged={list.reloadAll} />}
         {canEdit && (
           <button className="button button-primary" id="add-button" type="button" onClick={onAdd}>
             <span aria-hidden="true">+</span> {config.phrases.add}
@@ -133,6 +135,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   /** What was asked to be deleted, while the page asks whether to. */
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
   const isGuests = resourceKey === "guests";
+  const picks = useGuestPicks(records as Guest[], reloadAll);
+  const canPick = isGuests && canEdit && records.length > 0;
 
   async function erase({ id }: ApiRecord, keepPlusOne: boolean) {
     if (isGuests) {
@@ -153,7 +157,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   return (
     <section className="page-content" aria-labelledby="page-title">
       <Heading config={config} list={list} onAdd={() => setEditing({ record: null })} />
-      <ListToolbar config={config} view={view} records={records as ShownGuest[]} />
+      <ListToolbar config={config} view={view} records={records as ShownGuest[]}>
+        {canPick && !picks.on && <PickGuestsButton onClick={picks.start} />}
+      </ListToolbar>
       <div className="list-frame" ref={frame}>
         <ListBody
           view={view}
@@ -161,6 +167,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           list={list}
           actions={actions}
           links={links}
+          picks={picks.on ? picks : undefined}
           // As stored, not with its amounts in RON.
           onOpen={({ id }) => setEditing({ record: records.find((record) => record.id === id) ?? null })}
           onDelete={(record) =>
@@ -177,6 +184,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           onToggleAll={view.toggleShowAll}
         />
       )}
+      {picks.on && <PickedBar picks={picks} guests={records as Guest[]} shown={view.found} />}
       {canEdit && (
         <p className="page-footnote">
           {isGuests

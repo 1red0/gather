@@ -66,7 +66,45 @@ function rsvpReply(a: string, answer: string): string {
 /** What a look, a lettering or a material is called; one that no longer exists is shown as stored. */
 const nameIn = (names: Record<string, string>, value: string) => t(names[value] ?? value);
 
+const guestsChanged = (count: string | undefined, one: string, many: string, vars?: Record<string, string | number>) =>
+  tn(Number(count), one, many, vars);
+
+/** What was changed for several guests at once (src/features/guests/model/picked-summary.ts). */
+const PICKED_PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
+  [
+    /^Set (RSVP|the type|the side) of (\d+) guests? to (\w+)$/,
+    (m) => {
+      const lists = { RSVP: "rsvp_status", "the type": "guest_type", "the side": "guest_side" } as const;
+      const list = lists[m[1] as keyof typeof lists];
+      return guestsChanged(m[2], "{n} guest changed: {value}", "{n} guests changed: {value}", {
+        value: choiceLabel(list, itemAt(m, 3)),
+      });
+    },
+  ],
+  [
+    /^Seated (\d+) guests? at table (\d+)$/,
+    (m) =>
+      guestsChanged(m[1], "Seated {n} guest at table {table}", "Seated {n} guests at table {table}", {
+        table: itemAt(m, 2),
+      }),
+  ],
+  [
+    /^Took (\d+) guests? off their tables$/,
+    (m) => guestsChanged(m[1], "Took {n} guest off their table", "Took {n} guests off their tables"),
+  ],
+  [
+    /^(Added|Took) (\d+) guests? (?:to|off) the (church|City Hall) list$/,
+    (m) => {
+      const place = m[3] === "church" ? t("Church") : t("City Hall");
+      return m[1] === "Added"
+        ? guestsChanged(m[2], "{place}: {n} guest added", "{place}: {n} guests added", { place })
+        : guestsChanged(m[2], "{place}: {n} guest taken off", "{place}: {n} guests taken off", { place });
+    },
+  ],
+];
+
 const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
+  ...PICKED_PATTERNS,
   [/^Edited the event details$/, () => t("Edited the event details")],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
   [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],

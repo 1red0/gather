@@ -105,6 +105,7 @@
 }
 .sidebar :focus-visible,
 .seat-action-bar :focus-visible,
+.picked-bar :focus-visible,
 .toast :focus-visible,
 .expense-total-panel :focus-visible {
   outline-color: var(--lime);

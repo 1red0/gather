@@ -38,6 +38,10 @@ export const event = {
   "{n} guests ticked": "{n} {de}invitați bifați",
   "Only ticked": "Doar cei bifați",
   "Save list": "Salvează lista",
+  "Tick all {n}": "Bifează toți ({n})",
+  "Untick all {n}": "Debifează toți ({n})",
+  "Everyone is ticked, so the form for a new guest starts ticked too.":
+    "Toți sunt bifați, așa că și un invitat nou va fi bifat de la început.",
   "Church guest list saved.": "Lista pentru biserică a fost salvată.",
   "City Hall guest list saved.": "Lista pentru primărie a fost salvată.",
   "The event venue must be a restaurant": "Locația petrecerii trebuie să fie un restaurant",
