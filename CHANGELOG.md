@@ -5,6 +5,20 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [3.6.0](https://github.com/1red0/gather/compare/v3.5.1...v3.6.0) (2026-12-30)
+
+
+### Features
+
+* find, move and swap guests who already have a table ([#459](https://github.com/1red0/gather/issues/459)) ([102a167](https://github.com/1red0/gather/commit/102a167b3cd3a8acd3ed318e70406fef85b1ebd6047b7420aa13daa40c968ac4))
+* **guests:** add many guests faster, one after another ([#454](https://github.com/1red0/gather/issues/454)) ([9ed1b11](https://github.com/1red0/gather/commit/9ed1b116107884dfafed9eba1a6ae21934af27cf9c1557907149c0e9590dafea))
+* keep language, currency and sign-out in sight in low windows ([#451](https://github.com/1red0/gather/issues/451)) ([99f13af](https://github.com/1red0/gather/commit/99f13af1bf8b36a1ab215583fe796243d02de3c4bcdf197b21ae5690a5b4a1ef))
+* keep vendor offers out of the budget until they are booked ([#453](https://github.com/1red0/gather/issues/453)) ([e7d6f20](https://github.com/1red0/gather/commit/e7d6f20e0dc78c43ab1e2260f94898f8feb33f9a9b1c6ac6f4031fd25d98f133))
+* make the seating PDF enough to set the room up from ([#450](https://github.com/1red0/gather/issues/450)) ([d4ea769](https://github.com/1red0/gather/commit/d4ea76987de281af921e624d1ed267910fbe360e7a6f61846ab8341ecd23dd79))
+* plan payments in instalments and mark them as paid in one step ([#461](https://github.com/1red0/gather/issues/461)) ([bad83f8](https://github.com/1red0/gather/commit/bad83f8c941df92da797055f89a2d16bf8e96004aaeb40d419c240234761dbc4))
+* **rsvp:** decline with one tap, and show what is still missing when sending ([#449](https://github.com/1red0/gather/issues/449)) ([38de7b6](https://github.com/1red0/gather/commit/38de7b6979b3fce1f20b070a8386b2fda9681977114d45af6fa96f2823311c24))
+* say when the internet or the session is the problem, and keep what was typed ([#455](https://github.com/1red0/gather/issues/455)) ([e8aea9a](https://github.com/1red0/gather/commit/e8aea9a687be7d3fa4a3ff7b464b7e5932c1cfe44910e26fd8e85c0fc235f364))
+
 ## [3.5.1](https://github.com/1red0/gather/compare/v3.5.0...v3.5.1) (2026-12-30)
 
 
