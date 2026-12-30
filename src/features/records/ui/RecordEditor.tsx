@@ -12,6 +12,7 @@ import { t } from "@/shared/i18n";
 import { ViewOnlyFields } from "@/shared/ui/ViewOnly";
 
 import { saveRecord } from "../hooks/save-record";
+import { useAddOnce } from "../hooks/useAddOnce";
 import { useEditorDialog } from "../hooks/useEditorDialog";
 import { useRecordForm } from "../hooks/useRecordForm";
 import { shownField } from "../model/editor/form-rules";
@@ -68,6 +69,7 @@ export function RecordEditor(props: RecordEditorProps) {
   const dialog = useEditorDialog(dialogRef, () => setError(t("Fill in the fields marked in red.")));
   const editor = useRecordForm({ config, record, records });
   const { form, rules, subject, facts } = editor;
+  const addOnce = useAddOnce();
   const files = useFileEditing({
     table: paidTableOf(config.key),
     itemId: record?.id ?? null,
@@ -77,7 +79,9 @@ export function RecordEditor(props: RecordEditorProps) {
   });
 
   async function save() {
-    const saved = await saveRecord(subject, form, rules);
+    const saved = await saveRecord(subject, form, rules, addOnce);
+    if (!saved)
+      return onSaved(t("It was saved the first time, without your last changes. Open it again to make them."), true);
     const failed = await files.sendWaiting(saved, form.payments);
     if (failed.length === 0) return onSaved(record ? config.phrases.updated : config.phrases.added);
     // The record itself is saved: saving again would add it twice, so close and say what is missing.

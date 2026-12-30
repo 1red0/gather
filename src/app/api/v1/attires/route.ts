@@ -24,7 +24,7 @@ export const GET = routes.GET;
  *
  * @operationId createAttire
  * @tag Attire
- * @header openWeddingHeader
+ * @header newRecordHeaders
  * @body attireCreateSchema required
  * @response 200:attire:Done.
  * @responseSet wedding,invalid

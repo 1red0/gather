@@ -97,6 +97,8 @@ export const records = {
   None: "Niciunul",
   "Open link": "Deschide linkul",
   Files: "Fișiere",
+  "It was saved the first time, without your last changes. Open it again to make them.":
+    "S-a salvat de prima dată, fără ultimele tale modificări. Deschide din nou și fă-le acolo.",
   "Saved, but these files could not be added: {names}. Open it again to add them.":
     "S-a salvat, dar aceste fișiere nu au putut fi adăugate: {names}. Deschide din nou ca să le adaugi.",
 };

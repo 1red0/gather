@@ -4,6 +4,7 @@ import { type SubmitEvent, useState } from "react";
 
 import { api } from "@/shared/client/api";
 import { useAction } from "@/shared/hooks/useAction";
+import { useUnsavedWarning } from "@/shared/hooks/useUnsavedWarning";
 import { t } from "@/shared/i18n";
 import { useToast } from "@/shared/ui/Toast";
 
@@ -16,7 +17,6 @@ import {
   toForm,
   toPayload,
 } from "../model/event-form";
-import { useUnsavedWarning } from "./useUnsavedWarning";
 
 /** The dates, times and venues as typed, and saving them. */
 export function useEventForm(loaded: PlannerEvent) {
