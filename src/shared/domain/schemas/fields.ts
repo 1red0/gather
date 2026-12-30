@@ -21,6 +21,9 @@ export const phoneSchema = z
 
 export const requiredText = z.string().trim().min(1, REFUSALS.empty);
 
+/** A person's name, with one space between its words however it was typed. */
+export const personName = requiredText.overwrite((value) => value.replace(/\s+/g, " "));
+
 export const optionalText = z
   .string()
   .trim()

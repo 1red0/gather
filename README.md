@@ -87,6 +87,9 @@ each family with their children and menus, and exports to PDF or CSV.
   add a new person. They share their guest's type, side, table and RSVP, and
   can be unlinked later. When the two had different answers, the form asks which
   one they keep. The bride and groom are added as a pair.
+- **Adding many**: "Save and add another" keeps the form open with the type,
+  side, menu and ceremonies of the guest before. The menu starts as standard. A
+  name that is on the list already is asked about before it is added again.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
   standard or vegetarian). A guest and their plus-one bring at most 10 together;

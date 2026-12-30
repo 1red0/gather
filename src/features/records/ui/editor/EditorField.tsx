@@ -21,6 +21,7 @@ import { CEREMONY_FIELDS } from "../../model/editor/guest-rules";
 import { withAmounts } from "../../model/editor/values";
 import type { FieldConfig } from "../../model/resource-config";
 import { Control } from "./Control";
+import { NewPlusOne } from "./NewPlusOne";
 
 export interface EditorFieldProps extends RecordForm {
   field: FieldConfig;
@@ -147,6 +148,7 @@ const OWN_EDITORS: Partial<Record<string, (props: EditorFieldProps) => React.Rea
   attends_church: Ceremonies,
   // Beside the church, in the same group.
   attends_city_hall: () => null,
+  plus_one: NewPlusOne,
   children_count: Children,
   payments: Payments,
   planned_payments: Planned,
