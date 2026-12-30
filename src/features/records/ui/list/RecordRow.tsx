@@ -7,7 +7,6 @@ import { isSpecialGuest } from "@/features/guests/model/pairs";
 import { GuestName, RsvpSelector } from "@/features/guests/ui/GuestCells";
 import { RsvpLinkButton } from "@/features/guests/ui/RsvpLinkButton";
 import type { ApiRecord } from "@/shared/client/api";
-import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest, Task, VenueChoice } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
@@ -25,6 +24,8 @@ export interface RowsProps {
   list: ResourceList;
   actions: RowActions;
   links: ReturnType<typeof useRsvpLinks>;
+  /** The record that was just pointed out. */
+  pointedId?: number | undefined;
   onOpen: (record: ApiRecord) => void;
   onDelete: (record: ApiRecord) => void;
 }
@@ -163,8 +164,10 @@ function cellClass({ config, record }: RowProps, field: string): string {
 
 /** One record of a list, a column each. */
 export function RecordRow(row: RowProps) {
+  const { record, pointedId } = row;
+  const className = [record.done === true && "is-done", record.id === pointedId && "is-pointed"].filter(Boolean);
   return (
-    <tr className={plainText(row.record.done) === "true" ? "is-done" : undefined}>
+    <tr className={className.join(" ") || undefined} data-record={record.id}>
       {row.config.columns.map(([field, label], column) => (
         <td key={field} data-label={label} className={cellClass(row, field)}>
           <FieldCell {...row} field={field} isFirst={column === 0} />

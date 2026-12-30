@@ -11,7 +11,7 @@ import {
   MENU_TYPES,
   RSVP_STATUSES,
 } from "../enums";
-import { money, optionalId, optionalMoney, optionalNotes, optionalPhone, phoneSchema, requiredText } from "./fields";
+import { money, optionalId, optionalMoney, optionalNotes, optionalPhone, personName, phoneSchema } from "./fields";
 
 // ---------------------------------------------------------------------------
 // Guests
@@ -27,17 +27,18 @@ export const fullNameSchema = z
   .string()
   .trim()
   .max(120)
+  .overwrite((value) => value.replace(/\s+/g, " "))
   .refine((value) => /^\S+(\s+\S+)+$/.test(value), REFUSALS.fullNameNeeded);
 
 export const guestPartnerCreateSchema = z.strictObject({
-  name: requiredText,
+  name: personName,
   phone: optionalPhone,
   menu_type: z.enum(MENU_TYPES),
 });
 
 export const guestCreateSchema = z
   .strictObject({
-    name: requiredText,
+    name: personName,
     guest_type: z.enum(GUEST_TYPES),
     guest_side: z.enum(GUEST_SIDES),
     phone: optionalPhone,
@@ -68,7 +69,7 @@ export const guestCreateSchema = z
   });
 
 export const guestUpdateSchema = z.strictObject({
-  name: requiredText.nullish(),
+  name: personName.nullish(),
   guest_type: z.enum(GUEST_TYPES).nullish(),
   guest_side: z.enum(GUEST_SIDES).nullish(),
   phone: phoneSchema.nullish(),

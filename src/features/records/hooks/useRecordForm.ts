@@ -8,7 +8,7 @@ import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import { changed, pricing, rulesOf } from "../model/editor/form-rules";
-import { initialState, type FormState, type Subject } from "../model/editor/form-state";
+import { initialState, nextState, type FormState, type Subject } from "../model/editor/form-state";
 import { guestFacts, unlinked } from "../model/editor/pairing";
 
 const loadTables = () => listAll("tables");
@@ -16,10 +16,11 @@ const loadTables = () => listAll("tables");
 /** What is typed in a record's form, and what follows from it. */
 export function useRecordForm(about: Omit<Subject, "tables">) {
   const { currency, formatMoney } = usePlanner();
-  const { data: tables, error } = useLoaded(
-    about.config.key === "guests" ? loadTables : null,
-    t("Could not load existing tables."),
-  );
+  const {
+    data: tables,
+    error,
+    reload: reloadTables,
+  } = useLoaded(about.config.key === "guests" ? loadTables : null, t("Could not load existing tables."));
   useErrorToast(error);
   const [isUnlinked, setUnlinked] = useState(false);
   const subject: Subject = { ...(isUnlinked ? unlinked(about) : about), tables: tables ?? [] };
@@ -36,6 +37,11 @@ export function useRecordForm(about: Omit<Subject, "tables">) {
     unlink: () => {
       setUnlinked(true);
       setForm((current) => ({ ...current, partnerMode: "existing" }));
+    },
+    /** The same form again, for the next guest. */
+    startNext: () => {
+      setForm(nextState(subject, form));
+      reloadTables();
     },
     /** Types in a field of the record. */
     setValue: (name: string, value: string | boolean) =>

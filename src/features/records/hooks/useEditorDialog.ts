@@ -55,6 +55,16 @@ export function useEditorDialog(ref: RefObject<HTMLDialogElement | null>, say: (
         unmarkField(event.target as Element);
       },
     },
+    /** The form is empty again, for the next record: nothing is unsaved, and typing starts at the top. */
+    startNext: () => {
+      dirty.current = false;
+      marked.current = false;
+      // After the question about a name on the list, which gives the focus back to the button.
+      setTimeout(() => {
+        ref.current?.scrollTo({ top: 0 });
+        ref.current?.querySelector<HTMLElement>(".form-grid input")?.focus({ preventScroll: true });
+      });
+    },
     /** Back to the form after "Discard?": the bar goes away with its button, so the focus goes back in. */
     keepEditing: () => {
       modal.keepEditing();

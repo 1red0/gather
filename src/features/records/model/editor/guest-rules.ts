@@ -1,4 +1,5 @@
 import { isCouple, isSpecialGuest } from "@/features/guests/model/pairs";
+import { looksTooShort } from "@/features/guests/model/phone-numbers";
 import { tableTitle } from "@/features/seating/model/seating";
 import { plainText } from "@/shared/client/format";
 import { knownAmount } from "@/shared/client/money";
@@ -35,6 +36,8 @@ export function guestRules(subject: Subject, form: FormState, money: GiftMoney):
     hints: {
       gift_amount: [giftInEuros(form.values, facts, money), giftHint(facts)].filter(Boolean).join(" ") || undefined,
       guest_type: typeHint(form.values.guest_type, facts),
+      phone: phoneHint(plainText(form.values.phone)),
+      menu_type: menuHint(facts),
       ...(leavesParty && { rsvp_status: t("A godparent's answer is always yes. As an ordinary guest, what is it?") }),
     },
   };
@@ -65,6 +68,16 @@ function guestChoices({ config, tables }: Subject, { couple, guest }: GuestFacts
     guest_type: guest && !isCouple(guest.guest_type) ? types.filter(([type]) => !isCouple(type)) : types,
   };
 }
+
+/** A new guest's menu is a guess; the couple and godparents have no link to change it on. */
+const menuHint = ({ guest, special }: GuestFacts): string | undefined =>
+  guest || special ? undefined : t("They can change it when they answer on their RSVP link.");
+
+/** Too short to be a phone number at all is refused when it is saved; this one could be a slip. */
+const phoneHint = (phone: string): string | undefined =>
+  phone.replace(/\D/g, "").length >= 7 && looksTooShort(phone)
+    ? t("This number looks incomplete: a mobile number has 10 digits.")
+    : undefined;
 
 /** What picking a type changes besides it. */
 function typeHint(type: unknown, { addingCouple, joinsParty, guest, companion }: GuestFacts): string | undefined {
