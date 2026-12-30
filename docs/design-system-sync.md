@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798546020-db24` |
-| Synced on | 2026-12-29 |
-| Direction | repo → artifact (the sign-in card has a link to the home page) |
-| App code it describes | branch `feature/sign-in-home-link`, from `main@8b01ca0` |
+| Artifact version | `1798637913-abf2` |
+| Synced on | 2026-12-30 |
+| Direction | repo → artifact (Invitations: long names, the names on the answer form) |
+| App code it describes | branch `bugfix/invitation-names`, from `main@1c34b35` |
 
 Update this table every time you sync, in either direction.
 
