@@ -1,5 +1,13 @@
 /** Who sits where on paper: the seating plan leaves out guests who declined. */
-import { buildParties, childrenOf, describeChildMenus, menuCounts, tableTitle, type Party } from "./seating";
+import {
+  buildParties,
+  childrenOf,
+  countPeople,
+  describeChildMenus,
+  menuCounts,
+  tableTitle,
+  type Party,
+} from "./seating";
 import { compareTables } from "@/shared/domain/enums";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
@@ -31,10 +39,16 @@ export function seatingSummary(tables: SeatingTable[], guests: Guest[]) {
 
 export const isPending = (guest: Guest): boolean => guest.rsvp_status === "pending";
 
-/** The menus a table needs, its children's included. */
+/** How many of a table's menus are for people who haven't answered yet. */
+function unsureMenus(guests: Guest[]): string {
+  const { total } = countPeople(guests.filter(isPending));
+  return total ? ` (${tn(total, "{n} menu not confirmed", "{n} menus not confirmed")})` : "";
+}
+
+/** The menus a table needs, its children's included, and how many of them aren't sure. */
 export function menusOf(guests: Guest[]): string {
   const { standard, vegetarian, child, childVegetarian } = menuCounts(guests);
-  return [
+  const menus = [
     t("{standard} standard, {veg} vegetarian menus", { standard, veg: vegetarian }),
     child > 0 ? tn(child, "{n} children's standard menu", "{n} children's standard menus") : null,
     childVegetarian > 0
@@ -43,6 +57,7 @@ export function menusOf(guests: Guest[]): string {
   ]
     .filter(Boolean)
     .join(", ");
+  return menus + unsureMenus(guests);
 }
 
 /** The guest's name, with the children who come with them (they have no name on the list). */

@@ -8,7 +8,7 @@
  * Seating page shows, in the chosen language.
  */
 import type { RoomPlanData } from "../model/room/types";
-import { menuCounts } from "../model/seating";
+import { countPeople, describePeople, menuCounts, type MenuCounts } from "../model/seating";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 import { eventTitleLine, finish, numberBoxes, paragraph, section, sectionHere, titleBlock } from "@/shared/pdf/blocks";
@@ -16,7 +16,7 @@ import { COLORS } from "@/shared/pdf/colors";
 import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
 import { createPdf, type Pdf, type PdfAssets } from "@/shared/pdf/pdf";
 
-import { isPending, menusOf, nameWithChildren, seatingSummary, type SeatedTable } from "../model/seated";
+import { isPending, nameWithChildren, seatingSummary, type SeatedTable } from "../model/seated";
 import { drawGuestIndex } from "./guest-index";
 import { drawRoomPlan } from "./room-plan";
 import { drawTableCards } from "./table-cards";
@@ -39,40 +39,64 @@ interface Seating {
   seated: SeatedTable[];
   seatedGuests: Guest[];
   unseated: Guest[];
-  /** How many of them haven't answered yet. */
-  pending: number;
+  /** Those of them who haven't answered yet. */
+  pending: Guest[];
 }
 
 function seatingOf(tables: SeatingTable[], guests: Guest[]): Seating {
   const { seated, unseated } = seatingSummary(tables, guests);
   const seatedGuests = seated.flatMap((entry) => entry.guests);
-  const pending = [...seatedGuests, ...unseated].filter(isPending).length;
+  const pending = [...seatedGuests, ...unseated].filter(isPending);
   return { tables, seated, seatedGuests, unseated, pending };
 }
 
+/** How many are sure, for the restaurant to cook by; nothing when everyone has answered. */
+const sureNote = (all: number, waiting: number, pending: Guest[]) =>
+  pending.length ? t("{sure} confirmed, {waiting} awaiting reply", { sure: all - waiting, waiting }) : undefined;
+
+/** The people count with their children, as chairs and plates are counted. */
 function drawNumbers(pdf: Pdf, { tables, seated, seatedGuests, unseated, pending }: Seating): void {
   const empty = tables.length - seated.length;
+  const [atTables, noTable, waiting] = [countPeople(seatedGuests), countPeople(unseated), countPeople(pending)];
   numberBoxes(pdf, [
-    { label: t("Guests seated"), value: String(seatedGuests.length), note: menusOf(seatedGuests) },
+    { label: t("Guests seated"), value: String(atTables.total), note: describePeople(atTables) },
     {
       label: t("Tables in use"),
       value: t("{used} of {total}", { used: seated.length, total: tables.length }),
       note: empty > 0 ? tn(empty, "{n} empty table", "{n} empty tables") : undefined,
     },
-    { label: t("Without a table"), value: String(unseated.length), note: t("Coming or not replied yet") },
+    {
+      label: t("Without a table"),
+      value: String(noTable.total),
+      note: noTable.total ? `${describePeople(noTable)}. ${t("Coming or not replied yet")}` : undefined,
+    },
   ]);
-  const { standard, vegetarian, child, childVegetarian } = menuCounts([...seatedGuests, ...unseated]);
+  const all = menuCounts([...seatedGuests, ...unseated]);
+  const unsure = menuCounts(pending);
+  const children = ({ child, childVegetarian }: MenuCounts) => child + childVegetarian;
   numberBoxes(pdf, [
-    { label: t("Standard menus"), value: String(standard) },
-    { label: t("Vegetarian menus"), value: String(vegetarian) },
-    { label: t("Children's menus"), value: String(child + childVegetarian) },
-    { label: t("Awaiting reply"), value: String(pending), note: pending ? t("marked * in this plan") : undefined },
+    { label: t("Standard menus"), value: String(all.standard), note: sureNote(all.standard, unsure.standard, pending) },
+    {
+      label: t("Vegetarian menus"),
+      value: String(all.vegetarian),
+      note: sureNote(all.vegetarian, unsure.vegetarian, pending),
+    },
+    {
+      label: t("Children's menus"),
+      value: String(children(all)),
+      note: sureNote(children(all), children(unsure), pending),
+    },
+    {
+      label: t("Awaiting reply"),
+      value: String(waiting.total),
+      note: waiting.total ? `${describePeople(waiting)}, ${t("marked * in this plan")}` : undefined,
+    },
   ]);
 }
 
 function drawUnseated(pdf: Pdf, unseated: Guest[]): void {
   if (!unseated.length) return;
-  sectionHere(pdf, t("STILL TO SEAT"), `${t("Without a table")} (${unseated.length})`);
+  sectionHere(pdf, t("STILL TO SEAT"), `${t("Without a table")} (${countPeople(unseated).total})`);
   const names = unseated.map((guest) => `${nameWithChildren(guest)}${isPending(guest) ? " *" : ""}`);
   paragraph(pdf, names.join(", "), { color: COLORS.ink });
 }
@@ -81,7 +105,7 @@ function drawTables(pdf: Pdf, { tables, seated, pending }: Seating): void {
   section(pdf, t("AT THE TABLES"), t("Tables"));
   if (seated.length) drawTableCards(pdf, seated);
   else paragraph(pdf, tables.length ? t("No one is seated yet.") : t("No tables yet"));
-  if (!pending) return;
+  if (!pending.length) return;
   pdf.y -= 2;
   paragraph(pdf, `* ${t("has not replied yet")}`, { size: 7.5 });
 }
