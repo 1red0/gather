@@ -138,6 +138,54 @@ describe("tables on the room plan", () => {
     ).toBe(422);
   });
 
+  it("keeps the plan someone else made when an older screen moves one table", async () => {
+    const [a, b, c] = [await addTable(), await addTable(), await addTable()];
+    await call("room", "PUT", { body: { width: 30, length: 20 } });
+    await call("roomTables", "PUT", { body: { tables: [{ id: a.id, x: 25, y: 15 }] } });
+
+    // The older screen knows no room and no placed table: it sends the size it suggests and where it shows the rest.
+    const moved = await call("roomTables", "PUT", {
+      body: {
+        tables: [{ id: b.id, x: 6, y: 6 }],
+        unplaced: [
+          { id: a.id, x: 3, y: 3 },
+          { id: c.id, x: 9, y: 3 },
+        ],
+        room: { width: 20, length: 14 },
+      },
+    });
+    expect(moved.status, JSON.stringify(moved.body)).toBe(200);
+    expect((await call("room", "GET")).body).toMatchObject({ width: 30, length: 20 });
+    expect(moved.body).toMatchObject({
+      room: { width: 30, length: 20 },
+      tables: [
+        { id: a.id, plan_x: 25, plan_y: 15 },
+        { id: b.id, plan_x: 6, plan_y: 6 },
+        { id: c.id, plan_x: null },
+      ],
+    });
+    expect(itemAt(await history(), 0).summary).toBe(`Moved table ${b.table_number} on the room plan`);
+  });
+
+  it("places the tables nobody placed yet with the one that is moved", async () => {
+    const [a, b, c] = [await addTable(), await addTable(), await addTable()];
+    await call("roomTables", "PUT", { body: { tables: [{ id: a.id, x: 8, y: 8 }] } });
+    const moved = await call("roomTables", "PUT", {
+      body: {
+        tables: [{ id: b.id, x: 6, y: 6 }],
+        unplaced: [
+          { id: a.id, x: 3, y: 3 },
+          { id: c.id, x: 9, y: 3 },
+        ],
+      },
+    });
+    expect(moved.body.tables).toMatchObject([
+      { id: a.id, plan_x: 8 },
+      { id: b.id, plan_x: 6 },
+      { id: c.id, plan_x: 9 },
+    ]);
+  });
+
   it("answers with the history entry of the change, and none when nothing changed", async () => {
     const table = await addTable();
     const first = await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4, y: 4 }] } });

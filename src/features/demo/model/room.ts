@@ -31,6 +31,12 @@ interface TablePlace {
   shape?: string | null;
 }
 
+interface PlacedTables {
+  tables: TablePlace[];
+  /** Placed too, unless they were already. */
+  unplaced?: TablePlace[];
+}
+
 const placed = ({ x, y, rotation, shape }: TablePlace) => ({
   plan_x: x,
   plan_y: y,
@@ -38,7 +44,9 @@ const placed = ({ x, y, rotation, shape }: TablePlace) => ({
   ...(shape !== undefined && { plan_shape: shape }),
 });
 
-export function placeTables(store: DemoStore, places: TablePlace[]) {
+export function placeTables(store: DemoStore, { tables = [], unplaced = [] }: Partial<PlacedTables>) {
+  const isLoose = ({ id }: TablePlace) => get(store, "tables", id).plan_x === null;
+  const places = [...tables, ...unplaced.filter(isLoose)];
   const change_id = change(store, {
     action: "update",
     summary:
@@ -48,7 +56,12 @@ export function placeTables(store: DemoStore, places: TablePlace[]) {
     refs: places.map(({ id }) => ["tables", id]),
     work: () => places.forEach((one) => Object.assign(get(store, "tables", one.id), placed(one))),
   });
-  return { tables: places.map(({ id }) => summarize(store, get(store, "tables", id))), change_id };
+  const { width, length } = room(store);
+  return {
+    tables: places.map(({ id }) => summarize(store, get(store, "tables", id))),
+    room: { width, length },
+    change_id,
+  };
 }
 
 export function addFeature(store: DemoStore, body: Values) {
