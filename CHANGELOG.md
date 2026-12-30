@@ -5,6 +5,37 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [3.5.0](https://github.com/1red0/gather/compare/v3.4.0...v3.5.0) (2026-12-30)
+
+
+### Features
+
+* ask before a guest's message is deleted with their old answer ([#427](https://github.com/1red0/gather/issues/427)) ([2968da2](https://github.com/1red0/gather/commit/2968da2c2028696c8015adb8df48f8e063af773d1f7f227b02c1e6144be28db7))
+* choose a layout for the tables from previews and lock tables in place ([#441](https://github.com/1red0/gather/issues/441)) ([8cc85a0](https://github.com/1red0/gather/commit/8cc85a08c77f2d72bbb3d48e32bbe70db21001496b147976cdc547f4027093c5))
+* choose whether the plus-one goes too when a guest is deleted ([#430](https://github.com/1red0/gather/issues/430)) ([3657ab8](https://github.com/1red0/gather/commit/3657ab8b74b6c5c5495450b445179ff7bc50ee07bd02cb28709606ac4e3199d0))
+* choose who sees the budget and the gifts ([#437](https://github.com/1red0/gather/issues/437)) ([d661d88](https://github.com/1red0/gather/commit/d661d888fa2e2cdbda3ff3a0c75f6c503e0e89f0250062ee7a2bfaf9acd2ab54))
+* show the budget so far and an estimate with everyone who may come ([#444](https://github.com/1red0/gather/issues/444)) ([e3993b9](https://github.com/1red0/gather/commit/e3993b99034ad079476bb3bc82355806f7892ec5eaaa2b96229a193ea00991ec))
+
+
+### Bug fixes
+
+* ask which answer a new pair keeps, and keep what was typed when a pair is taken apart ([#436](https://github.com/1red0/gather/issues/436)) ([3f82cc9](https://github.com/1red0/gather/commit/3f82cc969352f08908f027f89444ecb3d32b378824c30590d36ce796c1a30dbc))
+* catch mistyped years and make the calendar easier on phones ([#435](https://github.com/1red0/gather/issues/435)) ([15eaad8](https://github.com/1red0/gather/commit/15eaad8aefcb30a621aacf2b3c69dacf4aaedf6a3e22eed1155282ecf8b121b9))
+* keep a chair for everyone at a table, and none for guests who said no ([#439](https://github.com/1red0/gather/issues/439)) ([274f4a8](https://github.com/1red0/gather/commit/274f4a8d3d757728f830d710cc0ab7707d63ca41896948b2547edb8224d26760))
+* keep newer changes when an older form is saved ([#424](https://github.com/1red0/gather/issues/424)) ([4666e11](https://github.com/1red0/gather/commit/4666e11ad3165422ba58f015d88dc67b1ee9e1af56d572d8ec918b039cd48621))
+* keep the room plan when a table is moved on an older screen ([#425](https://github.com/1red0/gather/issues/425)) ([7be9935](https://github.com/1red0/gather/commit/7be9935345dd7cb9d6f3b8787c1252a28e08f4264c4b6371e394c4e7f5f0e6e1))
+* keep the seating bar in reach and count the PDF's chairs and menus ([#426](https://github.com/1red0/gather/issues/426)) ([8662df6](https://github.com/1red0/gather/commit/8662df6cd67c810e7143760a6c105a4ff8ddb578e52c81a258dd5f8d32be7ea0))
+* keep what was typed in forms and say what is wrong in them ([#429](https://github.com/1red0/gather/issues/429)) ([387b6b2](https://github.com/1red0/gather/commit/387b6b2b4c98485d5207e64b6b278904ef0c7ad0120db38ead6677fe62250679))
+* make text, fields and focus easier to see, and the keyboard easier to use ([#442](https://github.com/1red0/gather/issues/442)) ([ae9f9db](https://github.com/1red0/gather/commit/ae9f9db161b6dc9f327e28e8d0d5a00141fcf91d3aa76d6d4d9d939876610794))
+* make the room plan easier to use on phones, by keyboard and in full rooms ([#434](https://github.com/1red0/gather/issues/434)) ([23904b3](https://github.com/1red0/gather/commit/23904b34860c2dd7b40ab863beae839ff3e606ef50d88bf147161656e1be8cd8))
+* open the planner again when the internet is really back ([#445](https://github.com/1red0/gather/issues/445)) ([d19d4d9](https://github.com/1red0/gather/commit/d19d4d9d603d421a377f8aa3349585a0a5ee0b4271cba661f57b37acba5136f8))
+* read and show money the way it is written ([#431](https://github.com/1red0/gather/issues/431)) ([b3c5422](https://github.com/1red0/gather/commit/b3c5422cac805e764ef6dd88d444e878963721e7d6adf0bf2d8ba9cabf2ef86e))
+* refuse an undo that no longer fits, and write the history in words ([#433](https://github.com/1red0/gather/issues/433)) ([73d815e](https://github.com/1red0/gather/commit/73d815ed4c8ac3722a73902077a985e8e607501c9925b480c7170d31ba5d303e))
+* **rsvp:** keep long names readable on every invitation and word it one way ([#438](https://github.com/1red0/gather/issues/438)) ([16a2a3a](https://github.com/1red0/gather/commit/16a2a3a6379c49a649cc0329aab7713e84cf1f0cd3be1c943d2d866a7511b54e))
+* **rsvp:** keep one guest's answer from erasing another's and repair the answer form ([#432](https://github.com/1red0/gather/issues/432)) ([1c34b35](https://github.com/1red0/gather/commit/1c34b35798046fdf7c511cc8f1de1a1db3e364d2e33ad2c733a5884573cad61a))
+* say things in one clear way, show the app first and settle the look ([#446](https://github.com/1red0/gather/issues/446)) ([dc4e05b](https://github.com/1red0/gather/commit/dc4e05b7b3c0004888820d00ac2074e503bb4bc847038b18d363afb46730ec3f))
+* write the CSVs in Romanian, make the counts agree and keep long lists fast ([#440](https://github.com/1red0/gather/issues/440)) ([fc92dd3](https://github.com/1red0/gather/commit/fc92dd313d1af46c38e898bf8cd3eb9daa9ced8ce64111829926e4ba911cd2ba))
+
 ## [3.4.0](https://github.com/1red0/gather/compare/v3.3.0...v3.4.0) (2026-12-29)
 
 
