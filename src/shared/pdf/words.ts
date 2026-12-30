@@ -1,7 +1,11 @@
 import type { PDFFont } from "pdf-lib";
 
+/** Emoji, flags and what joins them: the fonts have none, and print an empty box for each. */
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{E0020}-\u{E007F}]|\u200D|\u20E3|\uFE0F/gu;
+
 /** User text on one line, each accent in its letter: PDF text has no line breaks or tabs, and prints a loose accent beside. */
-export const clean = (value: string | null | undefined) => (value ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
+export const clean = (value: string | null | undefined) =>
+  (value ?? "").normalize("NFC").replace(EMOJI, "").replace(/\s+/g, " ").trim();
 
 type Fits = (text: string) => boolean;
 
@@ -27,6 +31,17 @@ function cutWord(word: string, fits: Fits): string[] {
     rest = rest.slice(cut);
   }
   return [...pieces, rest];
+}
+
+/** Text on one line, cut with "…" where it is longer than `width`. */
+export function shortened(value: string, font: PDFFont, size: number, width: number): string {
+  const fits: Fits = (text) => font.widthOfTextAtSize(text, size) <= width;
+  if (fits(value)) return value;
+  const cut = value.slice(
+    0,
+    lettersThatFit(value, (text) => fits(`${text}…`)),
+  );
+  return `${cut.trimEnd()}…`;
 }
 
 /** The size at which one line fits: the one asked for, or smaller for a long figure. */
