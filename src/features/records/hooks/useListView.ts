@@ -50,6 +50,8 @@ export function useListView(resourceKey: ResourceKey, { listed: records, loading
       /** Keeps these records where they are, whatever becomes of them. */
       keep,
       total: found.length,
+      /** How many of them are what was chosen. */
+      fitting: found.length - staying.size,
       ...pages,
       /** Goes to a record in the whole list, which may still be loading. */
       showRecord: (id: number) => {

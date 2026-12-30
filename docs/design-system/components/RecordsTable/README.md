@@ -7,6 +7,8 @@ Every resource list: a `list-frame` card holding a table with 44px uppercase 12p
 - Picking several guests ("Alege invitați", secondary, in the toolbar): an 18px box takes the place of the person icon, so nothing moves; the couple and the godparents have none. A picked row is `selected`. The bar is `forest` and sticks to the bottom (above the tab bar on phones): how many are picked, "Alege-i pe toți (62)" in `lime`, one select with everything that can be changed, "Aplică" in `lime`, "Șterge" and ×. Messages go to the top while it is there.
 - After a guest is added, the message has "Vezi în listă": it goes to their page and their row, which is `selected` until another page, search or filter is picked.
 - Sorting: one column at a time, a small arrow beside the header.
+- A row changed under a filter, or a ticked task, stays in its place on `soft`, its text in `muted`, until another search, filter, order or part is picked. The message names it and has "Revocă": "Ana Pop și Dan Pop: Vin".
+- To-do: "De făcut (5)", "Întârziate (1)", "Terminate (3)" as chips over the list, one always chosen. What is still to do has a heading for what is late, each month and what has no day: 13px/700 in `ink` on `soft`, on phones a line of its own between the cards. No headings when sorted by another column.
 - Done rows fade to `faint` with a line-through title.
 - An expense with receipts or photos shows a paperclip tag with their number under its name (see Attachments).
 - Another expense's link: "Deschide linkul ↗" under its category, 13px/650 in `forest-ink`, like a venue's "Deschide în hărți ↗". It opens in a new tab.

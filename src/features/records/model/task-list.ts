@@ -38,9 +38,10 @@ function headingOf(task: Task): string {
   return daysUntil(task.due_date) < 0 ? t("Late") : formatMonth(task.due_date.slice(0, 7));
 }
 
-/** The headings of the open tasks, by the task that each stands above; none when they aren't in the order of their days. */
+/** The headings of the open tasks, by the task that each stands above; none when they aren't in the order of their days, or have none. */
 export function monthHeadings(records: ApiRecord[], { category, sort }: ListChoice): Map<number, string> {
   if (category !== "" || (sort && sort.field !== "due_date")) return new Map();
   const headings = (records as Task[]).map((task) => [task.id, headingOf(task)] as const);
+  if (headings.every(([, heading]) => heading === t("No due date"))) return new Map();
   return new Map(headings.filter(([, heading], index) => heading !== headings[index - 1]?.[1]));
 }
