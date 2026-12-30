@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { INVITATION_DESIGNS, MAX_COUPLE_NAMES, MAX_INVITATION_MESSAGE } from "@/shared/domain/enums";
-import { t } from "@/shared/i18n";
+import { t, tn } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { SettingsRow } from "@/shared/ui/SettingsRow";
 
@@ -21,6 +21,19 @@ type Invitation = ReturnType<typeof useInvitation>;
 
 /** What stands on the invitation, whichever drawing it has. */
 const cardOf = ({ words, date }: Invitation) => ({ names: words.names ?? SAMPLE_NAMES, message: words.message, date });
+
+/** How much more fits, once little does: past the limit the browser cuts off what is typed or pasted. */
+function RoomLeft({ text, max }: { text: string; max: number }) {
+  const left = max - text.length;
+  if (left > max / 4) return null;
+  return (
+    <small className="field-hint" role="status">
+      {left > 0
+        ? tn(left, "{n} letter left", "{n} letters left")
+        : t("No more fits: the most is {max} letters. Check how it ends.", { max })}
+    </small>
+  );
+}
 
 /** The couple's names and their words for the guests. */
 function WordsForm({
@@ -49,6 +62,7 @@ function WordsForm({
           aria-invalid={error ? true : undefined}
           onChange={(event) => type({ names: event.target.value })}
         />
+        <RoomLeft text={names} max={MAX_COUPLE_NAMES} />
       </label>
       <label className="form-field">
         <span>{t("A few words for your guests (optional)")}</span>
@@ -60,6 +74,7 @@ function WordsForm({
           value={message}
           onChange={(event) => type({ message: event.target.value })}
         />
+        <RoomLeft text={message} max={MAX_INVITATION_MESSAGE} />
       </label>
       {changedWords && (
         <button className="button button-primary" type="submit" disabled={saving} aria-busy={saving}>

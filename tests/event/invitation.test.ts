@@ -1,7 +1,7 @@
 /** The invitation RSVP links open with: saved for the wedding, shown to guests, undoable; and lettering that fits any names. */
 import { describe, expect, it } from "vitest";
 
-import { coupleLines, fittingSize, handwriting, smoothLine } from "@/shared/appearance/vine-lines";
+import { coupleLines, fittingNames, handwriting, smoothLine } from "@/shared/appearance/vine-lines";
 import { itemAt } from "@/shared/item-at";
 
 import { call, cookieJar } from "../support/api";
@@ -36,7 +36,7 @@ describe("the guests' invitation on the server", () => {
     for (const body of [
       { ...NOTHING, design: "fireworks", names: "Ana" },
       { ...NOTHING, design: "hearts", names: " " },
-      { ...NOTHING, names: "a".repeat(61) },
+      { ...NOTHING, names: "a".repeat(81) },
       { ...NOTHING, message: "a".repeat(161) },
     ]) {
       expect((await call("invitation", "PUT", { body })).status, JSON.stringify(body)).toBe(422);
@@ -77,10 +77,25 @@ describe("the guests' invitation on the server", () => {
 
 describe("lettering on an invitation", () => {
   it("shrinks for long names only", () => {
-    expect(fittingSize(["Ana"], 0.11, 0.9)).toBe(0.11);
-    const long = fittingSize(["Ana", "& Bogdan-Mihai Constantinescu"], 0.11, 0.6);
-    expect(long).toBeLessThan(0.06);
-    expect(fittingSize(["BOGDAN CONSTANTINESCU"], 1, 0.6)).toBeLessThan(fittingSize(["Bogdan Constantinescu"], 1, 0.6));
+    const sizeOf = (names: string[], max = 0.11) => fittingNames(names, max, 0.6).size;
+    expect(sizeOf(["Ana"])).toBe(0.11);
+    expect(sizeOf(["Ana", "& Bogdan Constantinescu"])).toBeLessThan(0.08);
+    expect(sizeOf(["BOGDAN CONSTANTINESCU"], 1)).toBeLessThan(sizeOf(["Bogdan Constantinescu"], 1));
+  });
+
+  it("breaks a long name after a space or a hyphen before it gets too small to read", () => {
+    expect(fittingNames(["Ana", "& Bogdan Constantinescu"], 0.11, 0.6).lines).toEqual([
+      "Ana",
+      "& Bogdan Constantinescu",
+    ]);
+    const { size, lines } = fittingNames(["Ana", "& Ana-Maria-Ștefania Exemplescu-Fictivescu"], 0.11, 0.6);
+    expect(lines).toEqual(["Ana", "& Ana-Maria-Ștefania ", "Exemplescu-Fictivescu"]);
+    expect(size).toBeGreaterThanOrEqual(0.05);
+    // Only the long one is broken.
+    const pair = ["Alexandra-Maria Constantinescu", "& Mihai Popescu"];
+    expect(fittingNames(pair, 0.067, 0.62).lines).toEqual(["Alexandra-Maria ", "Constantinescu", "& Mihai Popescu"]);
+    // Nowhere to break: smaller, but whole.
+    expect(fittingNames(["A".repeat(40)], 0.11, 0.5).lines).toEqual(["A".repeat(40)]);
   });
 
   it("stacks two names, and leaves anything else whole", () => {
