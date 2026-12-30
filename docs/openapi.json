@@ -3531,6 +3531,9 @@
               "no",
               "pending"
             ]
+          },
+          "keep_message": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -14336,7 +14339,7 @@
       "patch": {
         "operationId": "setGuestRsvp",
         "summary": "Set a guest's answer",
-        "description": "",
+        "description": "Their plus-one gets the same answer. The message they left on their link stays, unless `keep_message` is false.",
         "tags": [
           "Guests"
         ],

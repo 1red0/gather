@@ -94,6 +94,8 @@ export const guestPartnerAssignmentSchema = z
 
 export const guestRsvpUpdateSchema = z.strictObject({
   status: z.enum(RSVP_STATUSES),
+  /** False deletes the message that the guest or their plus-one left with the old answer. Left out, it stays. */
+  keep_message: z.boolean().optional(),
 });
 
 /** Who attends a ceremony: exactly these guests (the couple always does). */
@@ -109,5 +111,7 @@ export type GuestCreate = z.infer<typeof guestCreateSchema>;
 export type GuestUpdate = z.infer<typeof guestUpdateSchema>;
 
 export type GuestPartnerCreate = z.infer<typeof guestPartnerCreateSchema>;
+
+export type GuestRsvpUpdate = z.infer<typeof guestRsvpUpdateSchema>;
 
 export type GuestPartnerAssignment = z.infer<typeof guestPartnerAssignmentSchema>;

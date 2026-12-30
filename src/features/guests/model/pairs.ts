@@ -8,6 +8,11 @@ export function findPartner(guest: Guest, guests: Guest[]): Guest | undefined {
   return guests.find((other) => other.partner_id === guest.id);
 }
 
+/** Who of a guest and their plus-one left a message with the answer they share. */
+export function messageWriters(guest: Guest, guests: Guest[]): Guest[] {
+  return [guest, findPartner(guest, guests)].filter((one) => one !== undefined).filter((one) => one.rsvp_message);
+}
+
 /** "Comes with X" on both guests of a pair, or for the couple "Partner of X". */
 export function partnerLabel(guest: Guest, guests: Guest[]): string | null {
   const partner = findPartner(guest, guests);
