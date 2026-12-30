@@ -91,6 +91,8 @@ const ADDRESSES = {
   tables: "v1/tables",
   task: "v1/tasks/[id]",
   tasks: "v1/tasks",
+  manyTasks: "v1/tasks/many",
+  firstSteps: "v1/first-steps",
   venue: "v1/venues/[id]",
   venues: "v1/venues",
   leaveWedding: "v1/weddings/[id]/leave",

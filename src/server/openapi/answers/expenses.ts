@@ -136,6 +136,8 @@ export const task = z.strictObject({
   notes: text,
 }) satisfies z.ZodType<Selectable<TasksTable>>;
 
+export const addedTasks = z.strictObject({ added: z.int(), change_id: changeId });
+
 export const overview = z.strictObject({
   guests: z.array(guest),
   tables: z.array(table),

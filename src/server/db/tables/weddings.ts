@@ -93,6 +93,8 @@ export interface EventDetailsTable {
   budget_amount: ColumnType<number | null, number | null | undefined, number | null>;
   /** What it was typed in; null without a budget. */
   budget_currency: ColumnType<Currency | null, Currency | null | undefined, Currency | null>;
+  /** The couple put the dashboard's list of first steps away. Written as 0/1, like every DbBoolean. */
+  first_steps_hidden: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
 }
 
 export interface TasksTable {
