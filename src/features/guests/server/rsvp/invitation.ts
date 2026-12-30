@@ -1,5 +1,6 @@
 import { getEventDetails, type EventDetails } from "@/features/event/server/event";
 import {
+  coupleOnTheList,
   getInvitationCard,
   invitationPlaces,
   type InvitationCard,
@@ -51,6 +52,8 @@ export interface Invitation {
   palette: Palette;
   /** What the link opens with before the form; null opens the form. */
   card: InvitationCard | null;
+  /** Whose wedding it is, as they wrote it on the invitation or from the guest list; null while neither says. */
+  couple: string | null;
   /** When and where the party is: the same for every invitation. */
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
@@ -123,6 +126,7 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
   const event = await getEventDetails(db);
   const answered = holder.rsvp_responded_at !== null && holder.rsvp_status !== "pending";
   const deadline = answerChangeDeadline(event.event_date);
+  const card = await getInvitationCard(db);
   const places = invitationPlaces(event, {
     church: members.some((guest) => guest.attends_church),
     city_hall: members.some((guest) => guest.attends_city_hall),
@@ -135,7 +139,8 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
     // After the deadline only the couple changes answers, in the guest editor.
     can_change: deadline === null || eventToday() <= deadline,
     palette: await getPalette(db),
-    card: await getInvitationCard(db),
+    card,
+    couple: card?.names ?? (await coupleOnTheList(db)),
     event: guestEventView(event),
     places,
     ceremony_answers: Object.fromEntries(ceremoniesIn(places).map((kind) => [kind, sharedAnswer(members, kind)])),

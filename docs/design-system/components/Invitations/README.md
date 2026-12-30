@@ -14,6 +14,10 @@ What a guest's RSVP link opens with, before the answer form: the couple's names,
 
 The card after an invitation (the form and the thank-you) carries something of its drawing along its top edge (`.inv-motif`), outside the card so nothing sits on the text: a vine, flowers, hearts, or a meadow growing behind it; one red heart after the envelope. The cats sit on the edge only after an invitation that has them. Without an invitation the card stays plain.
 
+- **Whose wedding:** the couple's names stand above the greeting ("Ana & Mihai vă invită la nuntă") and on the thank-you ("Nunta Ana & Mihai"), in the serif display at 19px, `forest-ink` (`.rsvp-couple`). They come from the invitation's words or the guest list; while neither has them, the eyebrow says "VĂ INVITĂM".
+- **Each card starts from its top**, with the focus on its title, so that a screen reader says it. The phone's Back button goes from the form to the invitation.
+- **Someone else was quicker** on the same link: a card shows their answer, with "Păstrați răspunsul acesta" first and "Înlocuiți-l cu al meu" as the secondary button.
+
 ## Choosing one, in Settings
 
 - A row of the "Nunta" group (see InsightPanel): the names and the few words (FormField), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of equal height, six across (four on narrow desktops, three on phones, all twelve from 2100px), with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
