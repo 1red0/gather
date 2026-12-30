@@ -7,6 +7,8 @@ import { CURRENCIES, type ExchangeRate } from "../../../shared/domain/currency";
 import {
   ATTIRE_CATEGORIES,
   ATTIRE_TYPES,
+  BOOKING_STATUSES,
+  type BookingStatus,
   DECORATION_TYPES,
   DRINKS_PRICE_MODES,
   ENTERTAINMENT_TYPES,
@@ -46,13 +48,32 @@ const paidShape = {
     .nullable()
     .describe("The same for what is left to pay; null for the rate above."),
   rest_rate: rate,
-  due_date: day.nullable(),
+  planned_payments: z
+    .array(z.strictObject({ due_on: day, amount: z.number(), note: text }))
+    .describe("The instalments still to pay, soonest first, in its own currency."),
+  due_date: day.nullable().describe("When what the instalments don't cover is due."),
   notes: text,
   payments: z.array(payment),
 };
 
+const purchaseShape = {
+  booking_status: z.enum(BOOKING_STATUSES).describe("Only what is booked counts in the budget."),
+  ...paidShape,
+};
+
+/** An instalment that isn't paid yet. */
+interface PlannedPayment {
+  due_on: string;
+  amount: number;
+  note: string | null;
+}
+
 /** A stored row as features/records/server returns it. */
-type Paid<Table> = Omit<Selectable<Table>, "amount_paid" | "fees"> & { payments: Payment[] };
+type Paid<Table> = Omit<Selectable<Table>, "amount_paid" | "fees" | "planned_payments"> & {
+  payments: Payment[];
+  planned_payments: PlannedPayment[];
+};
+type Purchase<Table> = Omit<Paid<Table>, "booking_status"> & { booking_status: BookingStatus };
 
 export const venue = z.strictObject({
   id,
@@ -82,8 +103,8 @@ export const attire = z.strictObject({
   attire_category: z.enum(ATTIRE_CATEGORIES),
   description: text,
   price: number,
-  ...paidShape,
-}) satisfies z.ZodType<Paid<Db.AttiresTable>>;
+  ...purchaseShape,
+}) satisfies z.ZodType<Purchase<Db.AttiresTable>>;
 
 export const decoration = z.strictObject({
   id,
@@ -92,8 +113,8 @@ export const decoration = z.strictObject({
   price: number,
   quantity: count,
   decoration_type: z.enum(DECORATION_TYPES),
-  ...paidShape,
-}) satisfies z.ZodType<Paid<Db.DecorationsTable>>;
+  ...purchaseShape,
+}) satisfies z.ZodType<Purchase<Db.DecorationsTable>>;
 
 const teamMenus = { team_menus_standard: count, team_menus_vegetarian: count };
 
@@ -103,8 +124,8 @@ export const entertainment = z.strictObject({
   description: text,
   price: number,
   ...teamMenus,
-  ...paidShape,
-}) satisfies z.ZodType<Paid<Db.EntertainmentsTable>>;
+  ...purchaseShape,
+}) satisfies z.ZodType<Purchase<Db.EntertainmentsTable>>;
 
 export const photoVideo = z.strictObject({
   id,
@@ -115,8 +136,8 @@ export const photoVideo = z.strictObject({
   contact_website: text,
   price: number,
   ...teamMenus,
-  ...paidShape,
-}) satisfies z.ZodType<Paid<Db.PhotoVideosTable>>;
+  ...purchaseShape,
+}) satisfies z.ZodType<Purchase<Db.PhotoVideosTable>>;
 
 export const otherExpense = z.strictObject({
   id,
@@ -125,8 +146,8 @@ export const otherExpense = z.strictObject({
   description: text,
   link: text,
   price: number,
-  ...paidShape,
-}) satisfies z.ZodType<Paid<Db.OtherExpensesTable>>;
+  ...purchaseShape,
+}) satisfies z.ZodType<Purchase<Db.OtherExpensesTable>>;
 
 export const task = z.strictObject({
   id,

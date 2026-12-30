@@ -1,14 +1,14 @@
 import { t } from "@/shared/i18n";
 
+import { Asked } from "./Asked";
 import type { QuestionProps } from "./question";
 
 /** Two people on the invitation: which of them come. */
-export function WhoQuestion({ link, answers: { coming }, change }: QuestionProps) {
+export function WhoQuestion({ link, answers: { coming }, change, missing }: QuestionProps) {
   const toggle = (id: number) =>
     change({ coming: coming.includes(id) ? coming.filter((other) => other !== id) : [...coming, id] });
   return (
-    <fieldset className="rsvp-who">
-      <legend>{t("Who is coming?")}</legend>
+    <Asked question="coming" missing={missing} className="rsvp-who" legend={t("Who is coming?")}>
       <p className="field-hint">{t("Untick whoever can't make it.")}</p>
       <div className="rsvp-choice">
         {link.guests.map((guest) => (
@@ -28,6 +28,6 @@ export function WhoQuestion({ link, answers: { coming }, change }: QuestionProps
           {t("Tick at least one of you, or answer above that you can't make it.")}
         </p>
       )}
-    </fieldset>
+    </Asked>
   );
 }

@@ -62,7 +62,7 @@ function scaleFor(currency: Currency, own: number | null, ronPerEur: number, sho
 }
 
 /**
- * A record with its prices, fees and `amount_paid` in RON, scaled to be shown
+ * A record with its prices, fees, planned payments and `amount_paid` in RON, scaled to be shown
  * in `shown` (see scaleFor). `amount_paid` is the part of the price that is
  * covered; `paid_shown` is the money that was handed over, which never moves.
  * `rest_scale` turns what is left into the same at the rate chosen for it, and
@@ -78,10 +78,11 @@ export function recordInRon<R extends PaidRecord>(
   const inRon = (value: number | null) => (value === null ? null : value * factor);
   const prices = Object.entries(record)
     .filter(([field]) => isPrice(field))
-    .map(([field, value]): [string, number | null] => [field, inRon(value as number | null)]);
+    .map(([field, value]): [string, unknown] => [field, inRon(value as number | null)]);
+  const planned = record.planned_payments.map((due) => ({ ...due, amount: due.amount * factor }));
   return {
     ...record,
-    ...Object.fromEntries<number | null>(prices),
+    ...Object.fromEntries([...prices, ["planned_payments", planned]]),
     ...("fees" in record && { fees: record.fees.map((fee) => ({ ...fee, amount: fee.amount * factor })) }),
     amount_paid: paidIn(record, currency, ronPerEur) * factor,
     paid_shown: convert(paidIn(record, shown, ronPerEur), shown, "RON", ronPerEur),

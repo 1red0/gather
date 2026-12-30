@@ -3,7 +3,14 @@ import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
 import { paidAboveRows } from "./overpaid";
-import { EXPENSE_CATEGORIES, itemCost, pricedItems, type ExpenseCategory, type PricedItem } from "./priced-items";
+import {
+  EXPENSE_CATEGORIES,
+  isBooked,
+  itemCost,
+  pricedItems,
+  type ExpenseCategory,
+  type PricedItem,
+} from "./priced-items";
 import { teamMenuTotals, vendorTeams, type VendorTeam } from "./vendor-teams";
 import { venueRows } from "./venue-rows";
 import { countedVenues, paidOptions, paidShown, venueType, type VenueType } from "./venues";
@@ -44,8 +51,15 @@ export interface ExpenseReport {
 
 const totalOf = (rows: ExpenseRow[]) => rows.reduce((sum, row) => sum + (row.amount ?? 0), 0);
 
+/** An offer costs nothing; what was already paid for it is spent all the same. */
+function offerRows({ category, subcategory, item, record }: PricedItem): ExpenseRow[] {
+  const amount = paidShown(record);
+  return amount > 0 ? [{ category, subcategory, item, basis: t("Paid for something that isn't booked"), amount }] : [];
+}
+
 /** What an item costs, and what was paid beyond that. */
 function itemRows(item: PricedItem, formatMoney: (value: number) => string): ExpenseRow[] {
+  if (!isBooked(item.record)) return offerRows(item);
   const { category, subcategory, price, quantity } = item;
   const listed =
     quantity === undefined || price == null
@@ -91,7 +105,7 @@ function venueCost(venue: VenueChoice, rows: ExpenseRow[]): VenueCost {
  * options, see venue-choice.ts; only what was already paid to them counts): the
  * restaurant charges menus and drinks for every guest who replied yes (or the
  * final drinks bill, once entered), the church and City Hall the fees listed on them. Other expenses are added as listed.
- * Whatever was paid beyond a cost is added too: it is already spent.
+ * Offers that aren't booked cost nothing. Whatever was paid beyond a cost is added too: it is already spent.
  */
 export function buildExpenseReport(data: PlannerData, formatMoney: (value: number) => string): ExpenseReport {
   const guests = data.guests.filter((guest) => guest.rsvp_status === "yes");

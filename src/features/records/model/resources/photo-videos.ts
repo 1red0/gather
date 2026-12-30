@@ -1,6 +1,6 @@
 import { enumChoices } from "../choices";
 import type { ResourceConfig } from "../resource-config";
-import { currencyField, rateField, paymentFields, teamMenuFields, notesField } from "./shared-fields";
+import { bookingField, currencyField, rateField, paymentFields, teamMenuFields, notesField } from "./shared-fields";
 
 export const photoVideos: ResourceConfig = {
   key: "photo-videos",
@@ -34,11 +34,18 @@ export const photoVideos: ResourceConfig = {
   ],
   fields: [
     { name: "type", label: "Service type", kind: "select", choices: enumChoices.photo_video_type, required: true },
-    { name: "description", label: "Description", kind: "textarea", wide: true },
+    {
+      name: "description",
+      label: "Description",
+      kind: "textarea",
+      wide: true,
+      requiredWhen: { field: "type", value: "other", hint: "What it is." },
+    },
     { name: "contact_email", label: "Contact email", kind: "email" },
     { name: "contact_phone", label: "Contact phone", kind: "tel" },
     { name: "contact_website", label: "Website", kind: "url", wide: true },
     ...teamMenuFields,
+    bookingField,
     currencyField,
     rateField,
     { name: "price", label: "Price", kind: "amount", money: true },
