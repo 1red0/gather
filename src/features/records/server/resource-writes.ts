@@ -103,7 +103,13 @@ export async function updateRecord(resource: SimpleResource, id: number, body: V
   });
 }
 
-export async function deleteRecord(resource: SimpleResource, id: number): Promise<{ ok: true }> {
+/** What a delete answers: `files` says how many went with the item, when it had any. */
+interface Deleted {
+  ok: true;
+  files?: number;
+}
+
+export async function deleteRecord(resource: SimpleResource, id: number): Promise<Deleted> {
   const db = await anyDb();
   return db.transaction().execute(async (trx) => {
     const existing = await findById(trx, resource, id);
@@ -114,12 +120,11 @@ export async function deleteRecord(resource: SimpleResource, id: number): Promis
       ...((await resource.changedByDeleting?.(typed(trx), id)) ?? []),
     ];
     return audited(typed(trx), { action: "delete", entity: resource.table, refs }, async () => {
-      if (table) {
-        await detachFiles(typed(trx), table, id);
-        await replacePayments(typed(trx), { table, id }, [], new Map());
-      }
+      const files = table ? await detachFiles(typed(trx), table, id) : 0;
+      if (table) await replacePayments(typed(trx), { table, id }, [], new Map());
       await trx.deleteFrom(tableOf(resource)).where("id", "=", id).execute();
-      return { result: { ok: true as const }, summary: `Deleted ${resource.describe(existing)}` };
+      const result: Deleted = files ? { ok: true, files } : { ok: true };
+      return { result, summary: `Deleted ${resource.describe(existing)}` };
     });
   });
 }

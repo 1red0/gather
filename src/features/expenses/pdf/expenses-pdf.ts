@@ -70,6 +70,6 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, assets: PdfAsset
 
 /** Builds the PDF and saves it through the browser's download. */
 export async function downloadExpensesPdf(input: ExpensesPdfInput): Promise<void> {
-  const bytes = await buildExpensesPdf(input, await loadPdfAssets());
+  const bytes = await buildExpensesPdf(input, await loadPdfAssets(input));
   await downloadPdfFile(bytes, t("wedding-budget-{date}.pdf", { date: input.generatedOn }));
 }

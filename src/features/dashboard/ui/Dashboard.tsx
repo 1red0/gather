@@ -32,7 +32,7 @@ function DashboardPanels({ data }: { data: PlannerData }) {
       <GuestMetrics totals={totals} tables={tables} />
       <ComingUp items={upcomingItems(data.tasks, payments.lines, formatMoney)} />
       <div className="insight-grid">
-        <TablePlan tables={tables} guests={guests} needsTable={totals.needsTable.length} />
+        <TablePlan tables={tables} guests={guests} needsTable={totals.needsTable.total} />
         <RsvpSummary totals={totals} teamMenus={report.teamMenus} />
       </div>
       <PlacesPanel guests={guests} />

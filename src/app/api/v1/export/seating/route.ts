@@ -1,17 +1,15 @@
-import { getDb } from "@/server/db";
-import { respondWith } from "@/server/http";
-import { csvResponse, seatingCsv } from "@/features/records/server/exports";
+import { csvRoute } from "@/features/records/server/csv-route";
+import { seatingCsv } from "@/features/records/server/exports";
 
 /**
  * Download the seating plan
  *
  * @operationId exportSeating
  * @tag Overview and exports
+ * @query exportQuery
  * @header openWeddingHeader
  * @response 200:csvFile:The file.
  * @responseContentType text/csv
- * @responseSet wedding
+ * @responseSet wedding,invalid
  */
-export function GET() {
-  return respondWith(async () => csvResponse("seating-plan.csv", await seatingCsv(await getDb())));
-}
+export const GET = csvRoute({ en: "seating-plan.csv", ro: "asezare-la-mese.csv" }, seatingCsv);

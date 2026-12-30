@@ -71,6 +71,29 @@ test("the guest list shows 25 at a time, the wedding party first", async ({ page
   await expect(pages).toHaveCount(0);
 });
 
+test("a very long list on a phone draws only the cards near the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.route("**/api/v1/guests?*", async (route) => {
+    const response = await route.fetch();
+    const guests = (await response.json()) as Array<{ id: number; name: string }>;
+    const like = guests.at(-1);
+    const many = Array.from({ length: 300 }, (_, n) => ({ ...like, id: 100_000 + n, name: `Rând ${1000 + n}` }));
+    await route.fulfill({ response, json: many });
+  });
+  await page.goto("/guests");
+  await page.getByRole("button", { name: ro("Show all") }).click();
+  const names = page.locator("td.cell-name");
+  await expect(names.filter({ hasText: "Rând 1000" })).toBeVisible();
+  expect(await names.count()).toBeLessThan(60);
+
+  // The end of the list is there once it is scrolled to, and the start when coming back.
+  await page.getByRole("navigation", { name: ro("List pages") }).scrollIntoViewIfNeeded();
+  await expect(names.filter({ hasText: "Rând 1299" })).toBeVisible();
+  await expect(names.filter({ hasText: "Rând 1000" })).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(names.filter({ hasText: "Rând 1000" })).toBeVisible();
+});
+
 test("the couple renames a guest and then deletes them", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Gelu");
   const guest = await addGuest(request, name);
@@ -107,7 +130,7 @@ test("the couple renames a guest and then deletes them", async ({ page, request 
 
 test("the guest list downloads as a CSV", async ({ page }) => {
   await page.goto("/guests");
-  const csv = await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+  const csv = await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
   expect(csv.toString("utf8")).toContain("Ioana Exemplu");
 });
 

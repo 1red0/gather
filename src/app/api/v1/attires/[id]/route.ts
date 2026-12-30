@@ -42,7 +42,7 @@ export const PATCH = routes.PATCH;
  * @tag Attire
  * @path idParams
  * @header openWeddingHeader
- * @response 200:ok:Done.
+ * @response 200:deleted:Done.
  * @responseSet wedding,invalid
  * @add 404:errorAnswer:No such attire item.
  */

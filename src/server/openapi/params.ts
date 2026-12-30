@@ -12,6 +12,7 @@ import {
   PHOTO_VIDEO_TYPES,
 } from "../../shared/domain/enums";
 import { WEDDING_HEADER } from "../../shared/domain/weddings";
+import { LANGS } from "../../shared/i18n";
 
 /*
  * The parameters in the addresses of the API, for its OpenAPI definition: the
@@ -45,7 +46,15 @@ export const googleCallbackQuery = z.object({
 export const attachmentsQuery = z.object({ item_table: z.enum(PAID_TABLES).optional(), item_id: id.optional() });
 export const deletionQuery = z.object({ permanently: z.boolean().optional() });
 export const rateQuery = z.object({ date: z.iso.date().optional() });
-export const giftCurrencyQuery = z.object({ currency: z.enum(CURRENCIES).default("RON").describe("For the gifts.") });
+const fileLanguage = z
+  .enum(LANGS)
+  .default("en")
+  .describe("The file's language; a Romanian one has ; between its cells and a decimal comma.");
+export const exportQuery = z.object({ lang: fileLanguage });
+export const guestExportQuery = z.object({
+  currency: z.enum(CURRENCIES).default("RON").describe("For the gifts."),
+  lang: fileLanguage,
+});
 
 export const openWeddingHeader = z.object({
   [WEDDING_HEADER]: z

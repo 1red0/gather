@@ -98,6 +98,8 @@ export const records = {
   None: "Niciunul",
   "Open link": "Deschide linkul",
   Files: "Fișiere",
+  "Its {n} file was deleted too.": "S-a șters și {n} fișier atașat.",
+  "Its {n} files were deleted too.": "S-au șters și {n} {de}fișiere atașate.",
   "Saved, but these files could not be added: {names}. Open it again to add them.":
     "S-a salvat, dar aceste fișiere nu au putut fi adăugate: {names}. Deschide din nou ca să le adaugi.",
 };

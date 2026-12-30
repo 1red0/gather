@@ -13,7 +13,7 @@ export function guestTotals(guests: Guest[], tables: SeatingTable[]) {
     notReplied: countPeople(answered("pending")),
     confirmed,
     seated: guests.filter((guest) => guest.table_id != null),
-    needsTable: confirmed.filter((guest) => guest.table_id === null || !tableIds.has(guest.table_id)),
+    needsTable: countPeople(confirmed.filter((guest) => guest.table_id === null || !tableIds.has(guest.table_id))),
   };
 }
 

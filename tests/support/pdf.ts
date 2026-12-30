@@ -8,7 +8,7 @@ export const fontFile = (name: string) =>
   fs.readFileSync(path.resolve(import.meta.dirname, "../../public/fonts", name));
 
 /** The fonts every PDF is written with. */
-export const FONTS = { regular: fontFile("DejaVuSans.ttf"), bold: fontFile("DejaVuSans-Bold.ttf") };
+export const FONTS = { regular: fontFile("DejaVuSans-common.ttf"), bold: fontFile("DejaVuSans-Bold-common.ttf") };
 
 /** Reads every page of a PDF. */
 export async function readPages<T>(bytes: Uint8Array, read: (page: PDFPageProxy) => Promise<T>): Promise<T[]> {

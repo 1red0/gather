@@ -4,6 +4,7 @@ import { SortHeader } from "@/shared/ui/Sortable";
 
 import type { ListView } from "../../hooks/useListView";
 import { RecordRow, type RowsProps } from "./RecordRow";
+import { RowGroups } from "./RowGroups";
 
 /** The records on this page of the list; cards on a phone (tables.css). */
 export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) {
@@ -26,11 +27,10 @@ export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) 
             <th scope="col">{t("Actions")}</th>
           </tr>
         </thead>
-        <tbody>
-          {view.page.items.map((record) => (
-            <RecordRow key={record.id} {...rows} record={record} />
-          ))}
-        </tbody>
+        <RowGroups
+          records={view.page.items}
+          row={(record) => <RecordRow key={record.id} {...rows} record={record} />}
+        />
       </table>
     </div>
   );
