@@ -78,8 +78,6 @@ export interface PhotoVideosTable extends PurchaseColumns, TeamMenuColumns {
   id: Generated<number>;
   type: PhotoVideoType;
   description: string | null;
-  contact_email: string | null;
-  contact_phone: string | null;
   contact_website: string | null;
   price: number | null;
 }

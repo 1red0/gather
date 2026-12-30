@@ -844,6 +844,25 @@
             ],
             "description": "Only what is booked counts in the budget."
           },
+          "vendor_name": {
+            "description": "The supplier or the shop.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -1006,6 +1025,9 @@
           "description",
           "price",
           "booking_status",
+          "vendor_name",
+          "contact_phone",
+          "contact_email",
           "currency",
           "rate_on",
           "rate",
@@ -1079,6 +1101,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -1288,6 +1334,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -1682,6 +1752,25 @@
             ],
             "description": "Only what is booked counts in the budget."
           },
+          "vendor_name": {
+            "description": "The supplier or the shop.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -1845,6 +1934,9 @@
           "quantity",
           "decoration_type",
           "booking_status",
+          "vendor_name",
+          "contact_phone",
+          "contact_email",
           "currency",
           "rate_on",
           "rate",
@@ -1929,6 +2021,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -2146,6 +2262,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -2397,6 +2537,25 @@
             ],
             "description": "Only what is booked counts in the budget."
           },
+          "vendor_name": {
+            "description": "The supplier or the shop.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -2560,6 +2719,9 @@
           "team_menus_standard",
           "team_menus_vegetarian",
           "booking_status",
+          "vendor_name",
+          "contact_phone",
+          "contact_email",
           "currency",
           "rate_on",
           "rate",
@@ -2643,6 +2805,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -2863,6 +3049,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -5513,6 +5723,25 @@
             ],
             "description": "Only what is booked counts in the budget."
           },
+          "vendor_name": {
+            "description": "The supplier or the shop.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -5676,6 +5905,9 @@
           "link",
           "price",
           "booking_status",
+          "vendor_name",
+          "contact_phone",
+          "contact_email",
           "currency",
           "rate_on",
           "rate",
@@ -5758,6 +5990,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -5973,6 +6229,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -6822,6 +7102,25 @@
                   ],
                   "description": "Only what is booked counts in the budget."
                 },
+                "vendor_name": {
+                  "description": "The supplier or the shop.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -6984,6 +7283,9 @@
                 "description",
                 "price",
                 "booking_status",
+                "vendor_name",
+                "contact_phone",
+                "contact_email",
                 "currency",
                 "rate_on",
                 "rate",
@@ -7057,6 +7359,25 @@
                     "declined"
                   ],
                   "description": "Only what is booked counts in the budget."
+                },
+                "vendor_name": {
+                  "description": "The supplier or the shop.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "currency": {
                   "type": "string",
@@ -7221,6 +7542,9 @@
                 "quantity",
                 "decoration_type",
                 "booking_status",
+                "vendor_name",
+                "contact_phone",
+                "contact_email",
                 "currency",
                 "rate_on",
                 "rate",
@@ -7298,6 +7622,25 @@
                   ],
                   "description": "Only what is booked counts in the budget."
                 },
+                "vendor_name": {
+                  "description": "The supplier or the shop.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -7461,6 +7804,9 @@
                 "team_menus_standard",
                 "team_menus_vegetarian",
                 "booking_status",
+                "vendor_name",
+                "contact_phone",
+                "contact_email",
                 "currency",
                 "rate_on",
                 "rate",
@@ -7494,18 +7840,6 @@
                   ]
                 },
                 "description": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "contact_email": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "contact_phone": {
                   "type": [
                     "string",
                     "null"
@@ -7557,6 +7891,25 @@
                   ],
                   "description": "Only what is booked counts in the budget."
                 },
+                "vendor_name": {
+                  "description": "The supplier or the shop.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -7716,13 +8069,14 @@
                 "id",
                 "type",
                 "description",
-                "contact_email",
-                "contact_phone",
                 "contact_website",
                 "price",
                 "team_menus_standard",
                 "team_menus_vegetarian",
                 "booking_status",
+                "vendor_name",
+                "contact_phone",
+                "contact_email",
                 "currency",
                 "rate_on",
                 "rate",
@@ -7788,6 +8142,25 @@
                     "declined"
                   ],
                   "description": "Only what is booked counts in the budget."
+                },
+                "vendor_name": {
+                  "description": "The supplier or the shop.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "contact_email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
                 },
                 "currency": {
                   "type": "string",
@@ -7952,6 +8325,9 @@
                 "link",
                 "price",
                 "booking_status",
+                "vendor_name",
+                "contact_phone",
+                "contact_email",
                 "currency",
                 "rate_on",
                 "rate",
@@ -8175,18 +8551,6 @@
               "null"
             ]
           },
-          "contact_email": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "contact_phone": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "contact_website": {
             "type": [
               "string",
@@ -8232,6 +8596,25 @@
               "declined"
             ],
             "description": "Only what is booked counts in the budget."
+          },
+          "vendor_name": {
+            "description": "The supplier or the shop.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "currency": {
             "type": "string",
@@ -8392,13 +8775,14 @@
           "id",
           "type",
           "description",
-          "contact_email",
-          "contact_phone",
           "contact_website",
           "price",
           "team_menus_standard",
           "team_menus_vegetarian",
           "booking_status",
+          "vendor_name",
+          "contact_phone",
+          "contact_email",
           "currency",
           "rate_on",
           "rate",
@@ -8424,24 +8808,6 @@
             ]
           },
           "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "contact_email": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "email",
-                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "contact_phone": {
             "type": [
               "string",
               "null"
@@ -8507,6 +8873,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {
@@ -8674,24 +9064,6 @@
               "null"
             ]
           },
-          "contact_email": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "email",
-                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "contact_phone": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
           "contact_website": {
             "type": [
               "string",
@@ -8752,6 +9124,30 @@
               "offer",
               "booked",
               "declined"
+            ]
+          },
+          "vendor_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contact_email": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "email",
+                "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+              },
+              {
+                "type": "null"
+              }
             ]
           },
           "currency": {

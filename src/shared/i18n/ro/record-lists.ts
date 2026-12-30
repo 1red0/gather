@@ -237,8 +237,12 @@ export const recordLists = {
   "Linens & textiles": "Textile și fețe de masă",
   "Arches & backdrops": "Arcade și panouri foto",
   "Signs & table numbers": "Plăcuțe și numere de masă",
-  "Optional, such as the model, colour or supplier. Leave empty if the category says it all.":
-    "Opțional, de exemplu modelul, culoarea sau furnizorul. Lasă gol dacă ajunge categoria.",
+  "Optional, such as the model or colour. Leave empty if the category says it all.":
+    "Opțional, de exemplu modelul sau culoarea. Lasă gol dacă ajunge categoria.",
+  "Supplier's name": "Nume furnizor",
+  Call: "Sună",
+  "Call {phone}": "Sună la {phone}",
+  "Write a message": "Trimite mesaj",
   Dress: "Rochie",
   Suit: "Costum",
   Shirt: "Cămașă",
@@ -246,6 +250,4 @@ export const recordLists = {
   Accessories: "Accesorii",
   Jewelry: "Bijuterii",
   Alterations: "Croitorie și ajustări",
-  "Optional, such as the shop, model or colour. Leave empty if the category says it all.":
-    "Opțional, de exemplu magazinul, modelul sau culoarea. Lasă gol dacă ajunge categoria.",
 };
