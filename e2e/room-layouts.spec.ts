@@ -1,6 +1,6 @@
 /** Choosing a layout for the tables from its preview, and the lock that keeps a table where it is. */
 import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
-import { openDialog, ro, showTables, uniqueName } from "./helpers";
+import { openDialog, ro, showPlan, showRoomTools, uniqueName } from "./helpers";
 
 interface Row {
   plan_x: number;
@@ -21,8 +21,8 @@ async function placedTable(request: APIRequestContext, testInfo: TestInfo) {
 
 async function openPlan(page: Page, name: string) {
   await page.goto("/seating");
-  await showTables(page);
-  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  await showPlan(page);
+  await showRoomTools(page);
   const table = page
     .getByRole("group", { name: ro("Room plan") })
     .getByRole("button", { name: new RegExp(`· ${name},`) });

@@ -232,4 +232,8 @@ export const seating = {
     "O masă blocată rămâne la locul ei când le aranjezi pe celelalte.",
   "{table} stays where it is.": "{table} rămâne la locul ei.",
   "{table} can be moved again.": "{table} poate fi mutată din nou.",
+  "Floor plan": "Plan",
+  "Edit the plan": "Editează planul",
+  "Full screen": "Tot ecranul",
+  "Leave full screen": "Ieși din tot ecranul",
 };
