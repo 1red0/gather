@@ -2649,6 +2649,7 @@
                     "hasPlusOne",
                     "isPlusOne",
                     "alreadyPaired",
+                    "answerChangedSince",
                     "notOwnPlusOne",
                     "tooManyChildren",
                     "alwaysComes",
@@ -3650,6 +3651,14 @@
                 "type": "null"
               }
             ]
+          },
+          "rsvp_status": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "pending"
+            ]
           }
         },
         "additionalProperties": false
@@ -3796,6 +3805,14 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "rsvp_status": {
+            "type": "string",
+            "enum": [
+              "yes",
+              "no",
+              "pending"
             ]
           }
         },
@@ -14282,7 +14299,7 @@
       "patch": {
         "operationId": "updateGuest",
         "summary": "Change a guest",
-        "description": "Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.\nA guest and their plus-one bring at most 10 children together.",
+        "description": "Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.\nA guest and their plus-one bring at most 10 children together. A godparent who becomes an ordinary guest loses the\nseat at the wedding party's table, and both go on with `rsvp_status` (\"pending\" when left out).",
         "tags": [
           "Guests"
         ],
@@ -14350,7 +14367,7 @@
             }
           },
           "409": {
-            "description": "The table is full or the couple would come apart.",
+            "description": "The table is full or the couple would come apart or `rsvp_status` is given for someone who is no godparent.",
             "content": {
               "application/json": {
                 "schema": {
@@ -14437,7 +14454,7 @@
       "patch": {
         "operationId": "setGuestPartner",
         "summary": "Give a guest a plus-one",
-        "description": "Either another guest (`partner_guest_id`) or someone new (`new_partner`).\nThe two bring at most 10 children together.",
+        "description": "Either another guest (`partner_guest_id`) or someone new (`new_partner`).\nThe two bring at most 10 children together. When their answers differ, `rsvp_status` says which of the two\nthey keep; left out, a yes or a no goes before \"pending\", then the guest's own.",
         "tags": [
           "Guests"
         ],
@@ -14505,7 +14522,7 @@
             }
           },
           "409": {
-            "description": "One of them is paired already or the table is full.",
+            "description": "One of them is paired already or neither gave the answer to keep.",
             "content": {
               "application/json": {
                 "schema": {

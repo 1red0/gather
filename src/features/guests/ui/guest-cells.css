@@ -42,6 +42,7 @@
 }
 .rsvp-cell {
   display: flex;
+  flex-direction: column;
   min-width: 128px;
 }
 .rsvp-select {
@@ -63,7 +64,7 @@
   color: var(--tint-olive-ink);
   background: var(--tint-olive);
 }
-.rsvp-select:disabled {
+.rsvp-select[aria-busy="true"] {
   opacity: 0.6;
 }
 .rsvp-select.is-static {
@@ -101,6 +102,6 @@
     min-width: 150px;
   }
 }
-.rsvp-select:hover:not(:disabled) {
+.rsvp-select:hover:not([aria-busy="true"]) {
   filter: brightness(0.97);
 }

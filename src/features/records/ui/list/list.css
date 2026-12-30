@@ -52,11 +52,6 @@
   width: 100%;
   min-width: 0;
   padding: 0 10px;
-  border: 1px solid var(--field-line);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  background: var(--surface);
-  font-size: 0.875rem;
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;

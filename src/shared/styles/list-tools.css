@@ -110,7 +110,8 @@
   background: transparent;
   font-size: 0.9375rem;
 }
-.filter-control select {
+.filter-control select,
+.filter-field select {
   height: 42px;
   min-width: 150px;
   padding: 0 12px;

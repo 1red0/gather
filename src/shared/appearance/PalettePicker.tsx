@@ -12,10 +12,11 @@ import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 const NAMES: Record<Palette, string> = { green: "Green", blue: "Blue", red: "Red", orange: "Orange" };
 
-function Swatch({ palette }: { palette: Palette }) {
+/** Three stripes in the light colours of a palette. */
+export function PaletteStripes({ palette, className }: { palette: Palette; className: string }) {
   const colours = paletteColors(palette);
   return (
-    <span className="palette-swatch" aria-hidden="true">
+    <span className={className} aria-hidden="true">
       <span style={{ background: colours.forest }} />
       <span style={{ background: colours.leaf }} />
       <span style={{ background: colours.lime }} />
@@ -37,7 +38,7 @@ export function PalettePicker({ labelledBy, onPick }: { labelledBy: string; onPi
         value: palette,
         content: (
           <>
-            <Swatch palette={palette} />
+            <PaletteStripes className="palette-swatch" palette={palette} />
             {t(NAMES[palette])}
           </>
         ),

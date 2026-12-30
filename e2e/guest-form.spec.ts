@@ -1,8 +1,18 @@
 /** Adding and changing a guest through the form, and what it refuses. */
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { addGuest, expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 import { REFUSALS } from "../src/shared/domain/refusals";
+
+/** Opens the form of the guest with this name, from the list. */
+async function openGuest(page: Page, name: string) {
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
+  const row = page.getByRole("row").filter({ hasText: name }).first();
+  await openDialog(row.getByRole("button", { name: ro("Edit") }), dialog);
+  return dialog;
+}
 
 const tooMany = (total: number) => ro(REFUSALS.tooManyChildren, { total, most: 10 });
 
@@ -284,4 +294,84 @@ test("saving a guest keeps what was changed elsewhere while the form was open", 
   await dialog.getByRole("button", { name: ro("Save changes") }).click();
   await expect(dialog).toBeHidden();
   expect(await (await request.get(`/api/v1/guests/${id}`)).json()).toMatchObject({ ...newer, notes: "Vine târziu" });
+});
+
+test("a new pair keeps the answer that is picked, and a name nobody was picked for isn't lost", async ({
+  page,
+  request,
+}, testInfo) => {
+  const [name, other] = [uniqueName(testInfo, "Bianca"), uniqueName(testInfo, "Răzvan")];
+  await addGuest(request, name);
+  const { id } = await addGuest(request, other, { rsvp_status: "no" });
+  const dialog = await openGuest(page, name);
+  const plusOne = dialog.getByRole("combobox", { name: ro("Plus-one") });
+  const save = dialog.getByRole("button", { name: ro("Save changes") });
+
+  await plusOne.fill("Nimeni Cunoscut");
+  await save.click();
+  await expect(dialog.getByRole("alert")).toHaveText(ro("Check the fields marked in red."));
+
+  await plusOne.fill(other);
+  await dialog.getByRole("option", { name: other }).click();
+  const kept = dialog.getByLabel(ro("Which answer do they keep?"));
+  await expectNoHorizontalScroll(page);
+  await save.click();
+  await expect(kept).toHaveAttribute("aria-invalid", "true");
+  await kept.selectOption("no");
+  await save.click();
+  await expect(dialog).toBeHidden();
+  const paired = await request.get(`/api/v1/guests/by-exact-name/${encodeURIComponent(name)}`);
+  expect(await paired.json()).toMatchObject({ rsvp_status: "no", partner_id: id });
+});
+
+test("a name that isn't on the list is added as a new guest", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Corina");
+  await addGuest(request, name);
+  const dialog = await openGuest(page, name);
+  await dialog.getByRole("combobox", { name: ro("Plus-one") }).fill("Sever Exemplu");
+  await dialog.getByRole("option", { name: ro('Add "{name}" as a new guest', { name: "Sever Exemplu" }) }).click();
+  const added = dialog.locator('[name="new_partner_name"]');
+  await expect(added).toHaveValue("Sever Exemplu");
+  await expect(added).toBeFocused();
+});
+
+test("taking a pair apart keeps what was typed in the form", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Ioana");
+  await addGuest(request, name, { plus_one: true, partner: { name: "Bogdan Exemplu", menu_type: "standard" } });
+  const dialog = await openGuest(page, name);
+  await dialog.getByLabel(ro("Notes")).fill("Stă lângă ușă");
+  await dialog.getByRole("button", { name: ro("Unlink {name}", { name: "Bogdan Exemplu" }) }).click();
+  const question = page.getByRole("dialog", { name: ro("Unlink {a} and {b}?", { a: name, b: "Bogdan Exemplu" }) });
+  await question.getByRole("button", { name: ro("Unlink"), exact: true }).click();
+  await expect(question).toBeHidden();
+  await expect(dialog.getByRole("combobox", { name: ro("Plus-one") })).toBeVisible();
+  await expect(dialog.getByLabel(ro("Notes"))).toHaveValue("Stă lângă ușă");
+  await dialog.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("an answer reached with the arrow keys is saved with Enter, not on the way", async ({
+  page,
+  request,
+}, testInfo) => {
+  const name = uniqueName(testInfo, "Cezar");
+  await addGuest(request, name, { rsvp_status: "yes" });
+  const sent: unknown[] = [];
+  page.on("request", (one) => one.url().endsWith("/rsvp") && sent.push(one.postDataJSON()));
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const answer = page.getByRole("combobox", { name: ro("RSVP for {name}", { name }) });
+  await answer.focus();
+  await answer.press("ArrowDown");
+  // On a Mac the arrow opens the list instead of changing the answer.
+  test.skip((await answer.inputValue()) === "yes", "the arrow keys don't change a closed list here");
+  await expect(page.getByText(ro("Not saved yet: Enter saves it, Esc takes it back."))).toBeVisible();
+  await answer.press("Escape");
+  await expect(answer).toHaveValue("yes");
+  expect(sent).toEqual([]);
+  await answer.press("ArrowDown");
+  await answer.press("Enter");
+  await expect(page.getByRole("status")).toContainText(ro("RSVP updated for the guest and their plus-one."));
+  expect(sent).toEqual([{ status: "no" }]);
+  await expect(answer).toBeFocused();
 });
