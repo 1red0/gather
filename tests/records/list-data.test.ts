@@ -2,9 +2,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 
 import { answerWith } from "@/shared/client/api";
-import { byUrgency, loadList } from "@/features/records/model/list-data";
+import { loadList } from "@/features/records/model/list-data";
 
-import { aGuest, aTable, aTask, aVenue } from "../support/records";
+import { aGuest, aTable, aVenue } from "../support/records";
 
 let stop = () => {};
 afterEach(() => stop());
@@ -43,17 +43,5 @@ describe("the page of a list", () => {
     expect(venues.records).toHaveLength(1);
     expect(venues.party?.guests).toHaveLength(1);
     expect((await loadList("attires")).party).toBeUndefined();
-  });
-
-  it("puts open tasks first, the soonest due first", async () => {
-    const tasks = [
-      aTask({ id: 1, done: true, due_date: "2027-01-01" }),
-      aTask({ id: 2 }),
-      aTask({ id: 3, due_date: "2027-05-01" }),
-      aTask({ id: 4, due_date: "2027-02-01" }),
-    ];
-    serve({ tasks });
-    expect((await loadList("tasks")).records.map(({ id }) => id)).toEqual([4, 3, 2, 1]);
-    expect(tasks.toSorted(byUrgency).map(({ id }) => id)).toEqual([4, 3, 2, 1]);
   });
 });

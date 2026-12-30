@@ -30,6 +30,8 @@ export interface RowsProps {
   picks?: GuestPicks | undefined;
   /** The record that was just pointed out. */
   pointedId?: number | undefined;
+  /** The records that no longer fit what was chosen, until something else is. */
+  staying?: ReadonlySet<number> | undefined;
   onOpen: (record: ApiRecord) => void;
   onDelete: (record: ApiRecord) => void;
 }
@@ -172,8 +174,12 @@ function cellClass({ config, record }: RowProps, field: string): string {
 
 /** One record of a list, a column each. */
 export function RecordRow(row: RowProps) {
-  const { record, pointedId } = row;
-  const className = [record.done === true && "is-done", record.id === pointedId && "is-pointed"].filter(Boolean);
+  const { record, pointedId, staying } = row;
+  const className = [
+    record.done === true && "is-done",
+    record.id === pointedId && "is-pointed",
+    staying?.has(record.id) && "is-staying",
+  ].filter(Boolean);
   return (
     <tr className={className.join(" ") || undefined} data-record={record.id}>
       {row.config.columns.map(([field, label], column) => (
