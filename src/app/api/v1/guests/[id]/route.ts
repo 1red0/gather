@@ -24,7 +24,8 @@ export function GET(_request: Request, { params }: RouteParams<"id">) {
  * Change a guest
  *
  * Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.
- * A guest and their plus-one bring at most 10 children together.
+ * A guest and their plus-one bring at most 10 children together. A godparent who becomes an ordinary guest loses the
+ * seat at the wedding party's table, and both go on with `rsvp_status` ("pending" when left out).
  *
  * @operationId updateGuest
  * @tag Guests
@@ -34,7 +35,7 @@ export function GET(_request: Request, { params }: RouteParams<"id">) {
  * @response 200:guest:Done.
  * @responseSet wedding,invalid
  * @add 404:errorAnswer:No such guest.
- * @add 409:errorAnswer:The table is full or the couple would come apart.
+ * @add 409:errorAnswer:The table is full or the couple would come apart or `rsvp_status` is given for someone who is no godparent.
  */
 export function PATCH(request: Request, { params }: RouteParams<"id">) {
   return respond(async () => {

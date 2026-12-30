@@ -204,3 +204,23 @@ describe("changes in the demo", () => {
     await expect(send("POST", "invites", {})).rejects.toThrow("Creează un cont");
   });
 });
+
+describe("pairs and godparents in the demo", () => {
+  const alone = (extra: object) => ({ guest_type: "friend", guest_side: "bride", menu_type: "standard", ...extra });
+
+  it("keep a real answer, every ceremony and the table either had", async () => {
+    const first = await send("POST", "guests", alone({ name: "Ana Pop", attends_church: true }));
+    const second = await send("POST", "guests", alone({ name: "Dan Pop", rsvp_status: "no", attends_city_hall: true }));
+    await send("PATCH", `guests/${first.id}/partner`, { partner_guest_id: second.id });
+    const shared = { rsvp_status: "no", attends_church: true, attends_city_hall: true };
+    expect(await guest("Ana Pop")).toMatchObject(shared);
+    expect(await guest("Dan Pop")).toMatchObject(shared);
+  });
+
+  it("ask a godparent who becomes an ordinary guest for an answer and a seat", async () => {
+    const godparent = await send("POST", "guests", alone({ name: "Ana Pop", guest_type: "godparent" }));
+    expect(await guest("Ana Pop")).toMatchObject({ rsvp_status: "yes" });
+    await send("PATCH", `guests/${godparent.id}`, { guest_type: "family", rsvp_status: "no" });
+    expect(await guest("Ana Pop")).toMatchObject({ rsvp_status: "no", table_id: null });
+  });
+});
