@@ -42,9 +42,15 @@ export const tablePlacementSchema = z.strictObject({
     .min(1)
     .max(500)
     .refine((list) => new Set(list.map((item) => item.id)).size === list.length, REFUSALS.tableTwice),
-  /** Which of them were moved, for the history; the others only keep the place they were shown at. Left out, all were. */
-  moved: z.array(z.number().int().positive()).min(1).max(500).optional(),
-  /** The room's size, saved in the same change (the plan shows a suggested size until one is saved). */
+  /** Tables nobody placed yet, and where the plan shows them. One that was placed meanwhile stays there. */
+  unplaced: z
+    .array(z.strictObject({ id: z.number().int().positive(), x: planCoordinate, y: planCoordinate }))
+    .max(500)
+    .optional(),
+  /**
+   * The size the plan suggested, saved in the same change when none is saved yet. When one is, this comes from an
+   * older screen: that size stays, and the tables under `unplaced` aren't placed.
+   */
   room: z.strictObject({ width: roomSize, length: roomSize }).optional(),
 });
 

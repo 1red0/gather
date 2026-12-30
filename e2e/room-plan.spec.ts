@@ -110,3 +110,37 @@ test("room plan: a table can be dragged after someone else deleted another one",
   await expect(page.getByText(ro("Table not found"))).toBeVisible();
   await expect(onPlan(kept.name)).toHaveCount(0);
 });
+
+test("room plan: moving one table on an older screen leaves the plan someone else made", async ({
+  page,
+  request,
+}, testInfo) => {
+  const add = async (label: string) => {
+    const name = uniqueName(testInfo, label);
+    const created = await request.post("/api/v1/tables", { data: { table_type: "guests", capacity: 8, name } });
+    expect(created.ok(), await created.text()).toBeTruthy();
+    return { name, id: ((await created.json()) as { id: number }).id };
+  };
+  const moved = await add("Old");
+  const placed = await add("New");
+  const spotOf = async (id: number) => {
+    const { plan_x, plan_y } = (await (await request.get(`/api/v1/tables/${id}`)).json()) as Record<string, number>;
+    return { plan_x, plan_y };
+  };
+  await page.goto("/seating");
+  await showTables(page);
+  await page.getByRole("radio", { name: ro("Room plan") }).click();
+  const table = page
+    .getByRole("group", { name: ro("Room plan") })
+    .getByRole("button", { name: new RegExp(`· ${moved.name},`) });
+  await expect(table).toBeVisible();
+
+  // Meanwhile the other table is placed on another screen.
+  const spot = { id: placed.id, x: 5.5, y: 6.5 };
+  expect((await request.put("/api/v1/room/tables", { data: { tables: [spot] } })).ok()).toBeTruthy();
+
+  await dragALittle(page, table);
+  await expect(page.getByRole("status").filter({ hasText: moved.name })).toBeVisible();
+  await expect.poll(async () => (await spotOf(moved.id)).plan_x).not.toBeNull();
+  expect(await spotOf(placed.id)).toEqual({ plan_x: 5.5, plan_y: 6.5 });
+});
