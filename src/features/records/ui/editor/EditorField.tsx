@@ -1,9 +1,11 @@
 import type { FileEditing } from "@/features/attachments/hooks/useFileEditing";
+import { paidDraft } from "@/features/expenses/model/payment-drafts";
 import { drinksPrice } from "@/features/expenses/model/restaurant-prices";
 import { currencyOf } from "@/features/expenses/model/item-money";
 import { DrinksComparison } from "@/features/expenses/ui/DrinksComparison";
 import { FeesEditor } from "@/features/expenses/ui/FeesEditor";
 import { PaymentsEditor } from "@/features/expenses/ui/PaymentsEditor";
+import { PlannedEditor } from "@/features/expenses/ui/PlannedEditor";
 import { RateEditor } from "@/features/expenses/ui/RateEditor";
 import { ChildrenPicker } from "@/features/guests/ui/ChildrenPicker";
 import { childrenOf } from "@/features/seating/model/seating";
@@ -19,6 +21,7 @@ import { CEREMONY_FIELDS } from "../../model/editor/guest-rules";
 import { withAmounts } from "../../model/editor/values";
 import type { FieldConfig } from "../../model/resource-config";
 import { Control } from "./Control";
+import { NewPlusOne } from "./NewPlusOne";
 
 export interface EditorFieldProps extends RecordForm {
   field: FieldConfig;
@@ -107,6 +110,27 @@ const Payments = ({ field, form, change, pricing, files }: EditorFieldProps) => 
   />
 );
 
+/** What is still to be paid, by date; one that is paid goes to the payments above, with today's date. */
+const Planned = ({ field, form, change, pricing }: EditorFieldProps) => {
+  const currency = currencyOf(form.values);
+  return (
+    <PlannedEditor
+      planned={form.planned}
+      onChange={(planned) => change({ planned })}
+      onPaid={(paid) =>
+        change({
+          planned: form.planned.filter((one) => one !== paid),
+          payments: [...form.payments, paidDraft(paid, currency)],
+        })
+      }
+      currency={currency}
+      priced={pricing.priced}
+      label={field.label}
+      hint={field.hint}
+    />
+  );
+};
+
 /** The final price of the drinks, and what it means for each guest. */
 const DrinksTotal = (props: EditorFieldProps) => (
   <>
@@ -124,8 +148,10 @@ const OWN_EDITORS: Partial<Record<string, (props: EditorFieldProps) => React.Rea
   attends_church: Ceremonies,
   // Beside the church, in the same group.
   attends_city_hall: () => null,
+  plus_one: NewPlusOne,
   children_count: Children,
   payments: Payments,
+  planned_payments: Planned,
   price_drinks_total: DrinksTotal,
   fees: ({ field, form, change }) => (
     <FeesEditor

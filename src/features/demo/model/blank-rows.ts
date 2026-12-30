@@ -38,6 +38,7 @@ const PAID = {
   rate: null,
   rest_rate_on: null,
   rest_rate: null,
+  planned_payments: [],
   due_date: null,
   notes: null,
   payments: [],

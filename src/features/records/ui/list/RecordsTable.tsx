@@ -37,7 +37,7 @@ export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) 
         </thead>
         <RowGroups
           records={view.page.items}
-          row={(record) => <RecordRow key={record.id} {...rows} record={record} />}
+          row={(record) => <RecordRow key={record.id} {...rows} pointedId={view.pointedId} record={record} />}
         />
       </table>
     </div>

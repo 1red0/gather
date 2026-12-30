@@ -22,7 +22,7 @@ test("each wrong field of an expense says why, until it is right", async ({ page
   const day = dialog.locator('input[type="date"][max]').first();
   await day.fill("2099-06-01");
   await price.fill("33,3333");
-  await dialog.getByRole("button", { name: ro("Save details") }).click();
+  await dialog.getByRole("button", { name: ro("Save details"), exact: true }).click();
 
   await expect(dialog.getByRole("alert")).toHaveText(summary);
   await expectProblem(price, ro("Write the amount as 5000 or 5.000,50."));
@@ -41,7 +41,7 @@ test("a wrong phone number is marked, with one sentence", async ({ page }) => {
   await openDialog(page.getByRole("button", { name: ro("Add guest") }), dialog);
   const phone = dialog.locator('input[name="phone"]');
   await phone.fill("abc");
-  await dialog.getByRole("button", { name: ro("Save details") }).click();
+  await dialog.getByRole("button", { name: ro("Save details"), exact: true }).click();
   await expectProblem(phone, ro(REFUSALS.phoneDigits));
 });
 
@@ -54,7 +54,7 @@ test("a venue's links are saved without typing https://", async ({ page, request
   await dialog.locator('select[name="venue_type"]').selectOption("city_hall");
   await dialog.locator('input[name="contact_website"]').fill("www.conac.example.ro");
   await dialog.locator('input[name="map_url"]').fill("Conac Model https://maps.app.goo.gl/abc123");
-  await dialog.getByRole("button", { name: ro("Save details") }).click();
+  await dialog.getByRole("button", { name: ro("Save details"), exact: true }).click();
   await expect(dialog).toBeHidden();
   const venues = (await (await request.get("/api/v1/venues?limit=1000")).json()) as Array<Record<string, unknown>>;
   const saved = venues.find((venue) => venue.name === name);

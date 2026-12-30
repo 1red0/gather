@@ -30,12 +30,12 @@ import { WeddingBudgetPanel } from "./WeddingBudget";
 function BudgetReport({
   data,
   picked,
-  onPicked,
+  onChanged,
   loaded,
 }: {
   data: PlannerData;
   picked: PickedVenues;
-  onPicked: () => void;
+  onChanged: () => void;
   loaded: LoadedBudget;
 }) {
   const { exchangeRate } = usePlanner();
@@ -49,10 +49,10 @@ function BudgetReport({
         comparisons={compareVenues(priced)}
         picked={picked}
         compare={(total) => loaded.budget && compareWithBudget(loaded.budget, total, rate)}
-        onPicked={onPicked}
+        onPicked={onChanged}
       />
       <MoneyMetrics payments={payments} gifts={buildGiftSummary(data, report)} />
-      <PaymentsTable lines={payments.lines} />
+      <PaymentsTable lines={payments.lines} onPaid={onChanged} />
       <div className="insight-grid expense-grid">
         <section className="insight-panel">
           <PanelHeading eyebrow={t("BY CATEGORY")} icon="chart" title={t("Cost breakdown")} />
@@ -103,7 +103,7 @@ function BudgetContent() {
       </BudgetHeading>
       <div className="insight-content">
         {ready ? (
-          <BudgetReport data={data} picked={picked} onPicked={reload} loaded={loaded} />
+          <BudgetReport data={data} picked={picked} onChanged={reload} loaded={loaded} />
         ) : (
           <Loading variant="cards" rows={4} error={error} onRetry={reload} />
         )}

@@ -6,6 +6,17 @@ import { choices } from "../../model/choices";
 import type { PersonValues } from "../../model/editor/values";
 import { Control } from "./Control";
 
+/** A part of the form about somebody else. */
+export const Section = ({ title, about, children }: { title: string; about: ReactNode; children?: ReactNode }) => (
+  <section className="partner-details">
+    <div className="partner-heading">
+      <h3>{title}</h3>
+      {about}
+    </div>
+    {children}
+  </section>
+);
+
 /** Fields for another person beside the guest (plus-one, partner): name, menu and phone. */
 export function PersonFields({
   prefix = "",

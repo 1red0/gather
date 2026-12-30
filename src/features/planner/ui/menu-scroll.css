@@ -1,0 +1,62 @@
+/* Only the menu's links scroll, so the switches and the way out stay in sight in a low window. */
+.sidebar .primary-nav {
+  flex: 0 1 auto;
+  min-height: 0;
+  align-content: start;
+  /* Room for the open page's shadow and a focused link's outline, which scrolling would cut. */
+  margin: -4px -6px;
+  padding: 4px 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--on-forest) 30%, transparent) transparent;
+}
+.sidebar > :not(.primary-nav) {
+  flex: none;
+}
+/* The links fade out at the edge that hides more of them. Without scroll timelines they are simply cut there. */
+@property --hidden-above {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hidden-below {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes links-pass {
+  from {
+    --hidden-above: 0px;
+    --hidden-below: 32px;
+  }
+  10%,
+  90% {
+    --hidden-above: 32px;
+    --hidden-below: 32px;
+  }
+  to {
+    --hidden-above: 32px;
+    --hidden-below: 0px;
+  }
+}
+@supports (animation-timeline: scroll(self)) {
+  .sidebar .primary-nav {
+    mask-image: linear-gradient(
+      transparent,
+      var(--forest) var(--hidden-above),
+      var(--forest) calc(100% - var(--hidden-below)),
+      transparent
+    );
+    animation: links-pass linear;
+    animation-timeline: scroll(self);
+  }
+}
+/* A window only a few lines high, or very large text: nothing would be left for the links, so the whole menu scrolls. */
+@media (max-height: 26em) {
+  .sidebar .primary-nav {
+    flex: none;
+    overflow-y: visible;
+    mask-image: none;
+  }
+}

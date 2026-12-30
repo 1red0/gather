@@ -12,7 +12,14 @@ type Task = PlannerData["tasks"][number];
 const task = (id: number, due_date: string | null, done = false) =>
   ({ id, title: `Task ${id}`, due_date, done }) as Task;
 const bill = (id: number, due_date: string | null, status: PaymentLine["status"], remaining: number | null) =>
-  ({ resource: "attires", id, item: `Bill ${id}`, due_date, status, remaining, confirmed_so_far: null }) as PaymentLine;
+  ({
+    resource: "attires",
+    id,
+    item: `Bill ${id}`,
+    status,
+    confirmed_so_far: null,
+    dues: [{ date: due_date, amount: remaining, own: null, note: null, planned: null }],
+  }) as Partial<PaymentLine> as PaymentLine;
 const inRon = (amount: number) => `${amount} RON`;
 
 describe("what is coming up", () => {
@@ -23,6 +30,16 @@ describe("what is coming up", () => {
       inRon,
     );
     expect(items.map(({ title }) => title)).toEqual(["Bill 1 · 200 RON", "Task 2", "Task 1"]);
+  });
+
+  it("shows each instalment with its own amount and note, and leads to its line on the Budget page", () => {
+    const line = bill(1, "2027-06-01", "partial", 500);
+    line.dues.unshift({ date: "2027-05-01", amount: 200, own: null, note: "Second", planned: 0 });
+    const items = upcomingItems([], [line], inRon);
+    expect(items.map(({ title, note, due, href }) => [title, note, due, href])).toEqual([
+      ["Bill 1 · 200 RON", "Second", "2027-05-01", "/expenses#pay-attires-1"],
+      ["Bill 1 · 500 RON", undefined, "2027-06-01", "/expenses#pay-attires-1"],
+    ]);
   });
 
   it("leaves the amount out while it isn't known, and shows six at most", () => {

@@ -11,10 +11,9 @@ import { useAction } from "@/shared/hooks/useAction";
 import { t } from "@/shared/i18n";
 import { ViewOnlyFields } from "@/shared/ui/ViewOnly";
 
-import { saveRecord } from "../hooks/save-record";
-import { useAddOnce } from "../hooks/useAddOnce";
 import { useEditorDialog } from "../hooks/useEditorDialog";
 import { useRecordForm } from "../hooks/useRecordForm";
+import { useRecordSaving, type OnSaved } from "../hooks/useRecordSaving";
 import { shownField } from "../model/editor/form-rules";
 import { fieldsOf } from "../model/editor/form-state";
 import type { GuestFacts } from "../model/editor/pairing";
@@ -23,6 +22,7 @@ import { paidTableOf } from "../model/resources";
 import { EditorActions } from "./editor/EditorActions";
 import { EditorField } from "./editor/EditorField";
 import { PartnerSection } from "./editor/PartnerSection";
+import { SameNameDialog } from "./editor/SameNameDialog";
 
 interface RecordEditorProps {
   config: ResourceConfig;
@@ -34,7 +34,7 @@ interface RecordEditorProps {
   /** Show the record's details without letting them be changed (view-only accounts). */
   readOnly?: boolean;
   onClose: () => void;
-  onSaved: (message: string, isError?: boolean) => void | Promise<void>;
+  onSaved: OnSaved;
   /** Something was saved, and the form stays open. */
   onChanged?: () => void;
   /** Receipts of every expense, and what to call when this form changed them. */
@@ -63,12 +63,11 @@ function GuestMessage({ guest, partner }: GuestFacts) {
 /** The dialog that adds, changes or shows one record of a list. */
 export function RecordEditor(props: RecordEditorProps) {
   const { config, record, records, confirmedGuests = 0, readOnly = false, onClose, onSaved } = props;
-  const { busy: saving, error, setError, run } = useAction();
+  const action = useAction();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const dialog = useEditorDialog(dialogRef, setError);
+  const dialog = useEditorDialog(dialogRef, action.setError);
   const editor = useRecordForm({ config, record, records });
   const { form, rules, subject, facts } = editor;
-  const addOnce = useAddOnce();
   const files = useFileEditing({
     table: paidTableOf(config.key),
     itemId: record?.id ?? null,
@@ -77,23 +76,17 @@ export function RecordEditor(props: RecordEditorProps) {
     onWaiting: dialog.markDirty,
   });
 
-  async function save() {
-    const saved = await saveRecord(subject, editor, addOnce);
-    if (!saved)
-      return onSaved(t("It was saved the first time, without your last changes. Open it again to make them."), true);
-    const failed = await files.sendWaiting(saved, form.payments);
-    if (failed.length === 0) return onSaved(record ? config.phrases.updated : config.phrases.added);
-    // The record itself is saved: saving again would add it twice, so close and say what is missing.
-    const names = failed.join(", ");
-    return onSaved(
-      t("Saved, but these files could not be added: {names}. Open it again to add them.", { names }),
-      true,
-    );
-  }
+  const { asked, added, stopAsking, saveAsked, submit } = useRecordSaving(action, {
+    editor,
+    dialog,
+    files,
+    onSaved,
+    onChanged: () => props.onChanged?.(),
+  });
 
-  async function submit(event: SubmitEvent<HTMLFormElement>) {
+  function onSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!readOnly && !dialog.hasWrongFields(event.currentTarget)) await run(save, t("Could not save these details."));
+    if (!readOnly) void submit(event.currentTarget, false);
   }
 
   const fields = fieldsOf(subject)
@@ -107,7 +100,7 @@ export function RecordEditor(props: RecordEditorProps) {
       onClose={onClose}
       {...dialog.dialogProps}
     >
-      <form onSubmit={submit} {...dialog.formProps}>
+      <form onSubmit={onSubmit} {...dialog.formProps}>
         <div className="dialog-heading">
           <div>
             <p className="eyebrow">{config.phrases.details}</p>
@@ -146,14 +139,17 @@ export function RecordEditor(props: RecordEditorProps) {
         <EditorActions
           readOnly={readOnly}
           asking={dialog.askedToDiscard}
-          error={error}
-          saving={saving}
+          error={action.error}
+          added={added}
+          saving={action.busy}
           notYet={files.preparing}
           saveLabel={record ? t("Save changes") : t("Save details")}
+          onSaveNext={config.key === "guests" && !record ? (form) => void submit(form, true) : undefined}
           onClose={dialog.close}
           onKeepEditing={dialog.keepEditing}
         />
       </form>
+      {asked && <SameNameDialog names={asked.names} onConfirm={saveAsked} onClose={stopAsking} />}
     </dialog>
   );
 }

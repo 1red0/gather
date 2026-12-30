@@ -2,7 +2,7 @@
 import { refuse } from "@/shared/errors";
 import type { ApiRecord } from "@/shared/client/api";
 import type { PaidTable } from "@/shared/domain/enums";
-import { addsUnpricedPayment } from "@/shared/domain/price";
+import { addsUnpricedPayment, addsUnpricedPlan } from "@/shared/domain/price";
 
 import { DEMO_RATE } from "./blank-rows";
 import type { DemoList } from "./demo-lists";
@@ -26,7 +26,11 @@ export function saveRow(store: DemoStore, { table, describe }: DemoList, id: num
   const isNew = id === null;
   const row: ApiRecord = isNew ? newRow(store, table, {}) : get(store, table, id);
   const payments = Array.isArray(body.payments) ? (body.payments as Values[]) : null;
-  if (payments && addsUnpricedPayment(table as PaidTable, { ...row, ...body }, payments))
+  const after = { ...row, ...body };
+  if (
+    addsUnpricedPayment(table as PaidTable, after, payments ?? []) ||
+    addsUnpricedPlan(table as PaidTable, row, after)
+  )
     throw refuse(422, "priceNeeded");
   const values = {
     ...body,

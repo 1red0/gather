@@ -3,7 +3,9 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { fetchFile, handOver, inIphoneApp, isInstalledApp, onFileReady, shareFile } from "@/shared/client/installed";
+import { downloadFromApi } from "@/shared/client/download";
+import { errorText } from "@/shared/client/error-text";
+import { inIphoneApp, isInstalledApp, onFileReady, shareFile } from "@/shared/client/installed";
 import { t } from "@/shared/i18n";
 
 import { SmallDialog } from "@/shared/ui/SmallDialog";
@@ -74,9 +76,9 @@ function IphoneFiles() {
       const link = event.target.closest<HTMLAnchorElement>('a[href^="/api/v1/"]');
       if (!link) return;
       event.preventDefault();
-      fetchFile(link.href)
-        .then(handOver)
-        .catch(() => showToast(t("The file could not be opened. Please try again."), true));
+      downloadFromApi(link.href).catch((error: unknown) =>
+        showToast(errorText(error, t("The file could not be opened. Please try again.")), true),
+      );
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

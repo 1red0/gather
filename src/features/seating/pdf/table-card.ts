@@ -6,7 +6,7 @@ import { t } from "@/shared/i18n";
 import { COLORS, hex } from "@/shared/pdf/colors";
 import { line, text, textRight } from "@/shared/pdf/draw";
 import type { Pdf } from "@/shared/pdf/pdf";
-import { wrapText } from "@/shared/pdf/words";
+import { shortened } from "@/shared/pdf/words";
 import { itemAt } from "@/shared/item-at";
 
 import { isPending } from "../model/seated";
@@ -84,7 +84,7 @@ function drawHead(pdf: Pdf, { table, title, taken, first }: Card, { x, top, widt
   const count = `${taken}/${table.capacity}`;
   const room = width - CARD.padX * 2 - pdf.bold.widthOfTextAtSize(count, 10) - 10;
   const shown = first ? title : t("{table} (continued)", { table: title });
-  text(pdf, itemAt(wrapText(shown, pdf.bold, 10, room), 0), x + CARD.padX, { ...style, color: COLORS.white });
+  text(pdf, shortened(shown, pdf.bold, 10, room), x + CARD.padX, { ...style, color: COLORS.white });
   textRight(pdf, count, x + width - CARD.padX, {
     ...style,
     color: countColor(taken > table.capacity, Boolean(special)),

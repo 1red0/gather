@@ -30,7 +30,7 @@ test("the couple adds a guest and sets their answer", async ({ page, request }, 
     .getByLabel(ro("Standard"))
     .check();
   await expectNoHorizontalScroll(page);
-  await dialog.getByRole("button", { name: ro("Save details") }).click();
+  await dialog.getByRole("button", { name: ro("Save details"), exact: true }).click();
   await expect(dialog).toBeHidden();
 
   await page.getByRole("searchbox").fill(name);
@@ -54,7 +54,7 @@ test("a field that gets locked is no longer marked as missing", async ({ page })
   await page.goto("/guests");
   await page.getByRole("button", { name: ro("Add guest") }).click();
   const dialog = page.getByRole("dialog", { name: ro("Add guest") });
-  const save = dialog.getByRole("button", { name: ro("Save details") });
+  const save = dialog.getByRole("button", { name: ro("Save details"), exact: true });
   const side = dialog.getByLabel(ro("Side"));
   const marked = (label: string) => dialog.locator(".is-invalid").filter({ hasText: ro(label) });
 
@@ -85,7 +85,7 @@ test("only the required field of a payment is marked, not its note", async ({ pa
   // Payments can only be added once there is a price.
   await dialog.locator('input[name="price"]').fill("500");
   await dialog.getByRole("button", { name: ro("Add payment") }).click();
-  await dialog.getByRole("button", { name: ro("Save details") }).click();
+  await dialog.getByRole("button", { name: ro("Save details"), exact: true }).click();
 
   const amount = dialog.getByLabel(ro("Payment {n}: amount", { n: 1 }));
   const note = dialog.getByLabel(ro("Payment {n}: note", { n: 1 }));
@@ -125,7 +125,7 @@ test("the couple adds a guest with a plus-one through the form", async ({ page, 
     .getByRole("radiogroup", { name: ro("Menu") })
     .getByLabel(ro("Vegetarian"))
     .check();
-  await dialog.getByRole("button", { name: ro("Save details") }).click();
+  await dialog.getByRole("button", { name: ro("Save details"), exact: true }).click();
   await expect(dialog).toBeHidden();
 
   const guests = (await (await request.get("/api/v1/guests?limit=1000")).json()) as Array<Record<string, unknown>>;
@@ -169,7 +169,7 @@ for (const { type, other } of [
     const partner = dialog.locator(".partner-details");
     await expect(partner.getByRole("heading", { name: ro(other), exact: true })).toBeVisible();
     const name = partner.getByLabel(ro(`${other}'s name`));
-    await dialog.getByRole("button", { name: ro("Save details") }).click();
+    await dialog.getByRole("button", { name: ro("Save details"), exact: true }).click();
     await expect(dialog.getByRole("alert")).toHaveText(ro("Check the fields marked in red."));
     await expect(name).toHaveAttribute("aria-invalid", "true");
     await expectNoHorizontalScroll(page);
@@ -180,7 +180,7 @@ for (const { type, other } of [
       .getByRole("radiogroup", { name: ro("Menu") })
       .getByLabel(ro("Vegetarian"))
       .check();
-    await dialog.getByRole("button", { name: ro("Save details") }).click();
+    await dialog.getByRole("button", { name: ro("Save details"), exact: true }).click();
     await expect(dialog).toBeHidden();
     expect(sent).toMatchObject([
       {

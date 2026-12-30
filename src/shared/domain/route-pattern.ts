@@ -82,6 +82,7 @@ const FIXED = new Set([
   "sign-up",
   "storage",
   "sw.js",
+  "swap-seats",
   "tables",
   "tasks",
   "undo",
