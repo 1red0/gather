@@ -73,7 +73,7 @@ export function placeTables(store: DemoStore, { tables = [], unplaced = [], off 
   const change_id = change(store, {
     action: "update",
     summary:
-      places.length === 1 ? placedOne(store, itemAt(places, 0)) : `Arranged ${places.length} tables on the room plan`,
+      tables.length === 1 ? placedOne(store, itemAt(tables, 0)) : `Arranged ${places.length} tables on the room plan`,
     refs: [...places.map(({ id }) => id), ...off].map((id) => ["tables", id]),
     work: () => {
       for (const one of places) Object.assign(get(store, "tables", one.id), placed(one));

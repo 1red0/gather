@@ -2,6 +2,7 @@ import { formatDateTime, humanize } from "@/shared/client/format";
 import { t, tn } from "@/shared/i18n";
 import { BadgeIcon } from "@/shared/ui/Icons";
 
+import type { Names } from "../model/field-text";
 import { changeLines, deletesFile, type Entry, isErased, isUndo } from "../model/changes";
 import { translateSummary } from "../model/history-text";
 
@@ -28,8 +29,8 @@ function ActionBadge({ entry }: { entry: Entry }) {
 }
 
 /** Each field that was edited; what was added or deleted has none worth listing. */
-function Details({ entry }: { entry: Entry }) {
-  const lines = entry.action === "create" || entry.action === "delete" ? [] : changeLines(entry);
+function Details({ entry, names }: { entry: Entry; names: Names | null }) {
+  const lines = !names || entry.action === "create" || entry.action === "delete" ? [] : changeLines(entry, names);
   if (lines.length === 0) return null;
   return (
     <details className="history-details">
@@ -51,17 +52,26 @@ function undoLabel(entry: Entry, busy: boolean): string {
 /** One change: what, who, when, and taking it back. */
 export function HistoryItem({
   entry,
+  names,
   busy,
+  isFirst,
   onUndo,
 }: {
   entry: Entry;
+  /** What the ids in it stand for; null until known, and until then it has no details. */
+  names: Names | null;
   /** The entry being taken back now, by id. */
   busy: number | null;
+  /** It has to be taken back before the one that was just refused. */
+  isFirst: boolean;
   /** Left out when it can't be taken back. */
   onUndo: (() => void) | undefined;
 }) {
   return (
-    <li className={`history-item${entry.undone_at ? " is-undone" : ""}`}>
+    <li
+      id={`change-${entry.id}`}
+      className={["history-item", entry.undone_at && "is-undone", isFirst && "is-first"].filter(Boolean).join(" ")}
+    >
       <ActionBadge entry={entry} />
       <div className="history-body">
         <p className="history-summary">{translateSummary(entry.summary)}</p>
@@ -69,7 +79,8 @@ export function HistoryItem({
           {formatDateTime(entry.at)} · {ACTOR_LABELS.has(entry.actor) ? t(entry.actor) : entry.actor}
           {entry.undone_at ? ` · ${t("reverted")}` : ""}
         </p>
-        <Details entry={entry} />
+        {isFirst && <p className="history-first">{t("Revert this one first.")}</p>}
+        <Details entry={entry} names={names} />
       </div>
       {(isErased(entry) || deletesFile(entry)) && <span className="history-final">{t("Irreversible")}</span>}
       {onUndo && (

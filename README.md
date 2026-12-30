@@ -258,7 +258,10 @@ mouse, a to-do or a payment due is dragged to another day.
 
 Every change is recorded with who made it, including answers that came through
 RSVP links. Any change can be reverted there as long as the records have not changed
-again since.
+again since; otherwise the page says what changed and marks the newer change to revert
+first. Nor is a change reverted when it no longer fits: a plus-one who comes with
+someone else now, a table whose number another table has, a table or venue deleted
+since. Bringing back a deleted venue puts it back on the event too.
 
 Guests are the exception: deleting one (their linked plus-one goes too) asks first,
 because everything about them is erased at once, from the history as well. What is
