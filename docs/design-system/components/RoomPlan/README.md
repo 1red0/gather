@@ -8,7 +8,8 @@ The room seen from above, drawn to scale in metres. Not in the static previews: 
 - **Moving:** a mouse drags at once; a finger lifts a table after a 250 ms hold and scrolls the page before that; two fingers zoom. With the keyboard the plan is one Tab stop: arrows walk from thing to thing, Space picks up and puts down, Escape puts back.
 - **Turning:** ↺, the angle as a number, ↻, in one row of the panel.
 - **A locked table** carries a `forest` disc with a lock at its top left; its panel says "Unlock" and hides the shape and the turning.
-- **Choosing a layout** (`arrange/`): a wide dialog with the big picture of the chosen layout and a card for each way. Tables that would move are `lime`, the ones that stay are white, and a line under the picture says so in words. Which tables fit is a tag on the card: green when all do, amber when some don't, then with what would help. Nothing is saved before "Keep this layout". On a phone the order is question, picture, cards, notes, and the cards scroll sideways.
+- **Choosing a layout** (`arrange/`): a wide dialog with the big picture of the chosen layout and a card for each way. Tables that would move are `lime`, the ones that stay are white, and a line under the picture says so in words. Which tables fit is a tag on the card: green when all do, amber when some don't, then with what would help. Nothing is saved before "Keep this layout". The button and the dialog are called "Preset layouts".
+- **Choosing a layout on a phone:** no dialog. The plan itself shows the chosen layout, as wide as the screen and with zoom. Under it a panel that stays in reach over the tab bar holds the three ways side by side, which tables to place, "Cancel" and "Keep this layout"; the words come after the plan.
 - Buttons that have reached their end (zoom) use `aria-disabled`, so the keyboard keeps its place.
 
 Source: `src/features/seating/ui/room/`.

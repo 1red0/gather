@@ -38,7 +38,10 @@ export interface PlanView {
  * The width at which a drawing of these proportions fits the box's width and most of the screen's
  * height; on a phone, the height left between the top bar and the tab bar.
  */
-function fitWidth({ width, screenHeight, phone }: PlanSpace, drawing: { width: number; height: number }): number {
+export function fittingWidth(
+  { width, screenHeight, phone }: PlanSpace,
+  drawing: { width: number; height: number },
+): number {
   const height = Math.max(180, phone ? screenHeight - 150 : screenHeight * 0.62);
   return Math.max(120, Math.min(width || 320, (height * drawing.width) / drawing.height));
 }
@@ -53,11 +56,11 @@ export function planView(bounds: Box, room: Room, zoom: number, space: PlanSpace
   // The margin holds the room's size labels: at least DIMENSION_ROOM_PX on screen, whatever the zoom.
   const baseMargin = Math.max(1.2, longest / 25);
   const rough = sizeWith(baseMargin);
-  const roughPxPerMetre = (fitWidth(space, rough) * zoom) / rough.width;
+  const roughPxPerMetre = (fittingWidth(space, rough) * zoom) / rough.width;
   const margin = Math.max(baseMargin, DIMENSION_ROOM_PX / roughPxPerMetre);
 
   const drawing = sizeWith(margin);
-  const width = fitWidth(space, drawing) * zoom;
+  const width = fittingWidth(space, drawing) * zoom;
   const pxPerMetre = width / drawing.width;
   const size = 12 / pxPerMetre;
   return {

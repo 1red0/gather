@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type RefObject } from "react";
 
 import { doorZones } from "../../../model/arranging/floor";
 import type { Layout } from "../../../model/arranging/layouts";
@@ -60,6 +60,7 @@ export function LayoutPreview({
   features,
   width,
   isSmall = false,
+  svg,
 }: {
   layout: Layout;
   room: Room;
@@ -68,11 +69,14 @@ export function LayoutPreview({
   width: number;
   /** A small one has no texts. */
   isSmall?: boolean;
+  /** For what zooms it. */
+  svg?: RefObject<SVGSVGElement | null>;
 }) {
   const pxPerMetre = width / (room.width + MARGIN * 2);
   const minLabel = LABEL_PX / pxPerMetre;
   return (
     <svg
+      ref={svg}
       className={classes({ "arrange-room": true, "is-small": isSmall })}
       viewBox={`${-MARGIN} ${-MARGIN} ${room.width + MARGIN * 2} ${room.length + MARGIN * 2}`}
       aria-hidden="true"

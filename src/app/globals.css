@@ -58,6 +58,7 @@
 @import "../features/seating/ui/room/room-plan.css";
 @import "../features/seating/ui/room/room-tools.css";
 @import "../features/seating/ui/room/arrange/arrange.css";
+@import "../features/seating/ui/room/arrange/arrange-on-plan.css";
 @import "../features/seating/ui/seating.css";
 @import "../features/planner/ui/tab-bar.css";
 @import "../features/seating/ui/tables/parties.css";

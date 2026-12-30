@@ -1,0 +1,113 @@
+/* On a phone the plan itself shows the layouts. */
+.room-plan[hidden] {
+  display: none;
+}
+.arrange-canvas {
+  margin: 0 auto;
+}
+.arrange-canvas .arrange-room {
+  touch-action: pan-x pan-y;
+}
+.room-plan > .room-toolbar > .page-description {
+  flex: 1;
+  margin: 0;
+}
+/* Always in reach over the tab bar, and never over the end of what it is about. */
+.arrange-sheet {
+  position: sticky;
+  z-index: 5;
+  bottom: calc(var(--tab-bar) + 8px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+}
+.arrange-sheet:focus {
+  outline: none;
+}
+.arrange-sheet:focus-visible {
+  outline: 2px solid var(--focus-ring);
+}
+.arrange-sheet select {
+  width: 100%;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--field-line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 1rem;
+}
+/* One row that scrolls sideways: the plan above stays in sight. */
+.arrange-sheet .arrange-tables {
+  min-height: 44px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  margin: 0;
+  padding-inline-end: 28px;
+  mask-image: linear-gradient(to left, transparent, var(--surface) 28px);
+}
+.arrange-sheet .arrange-tables label {
+  flex: none;
+}
+.arrange-sheet .link-dialog-actions {
+  flex-wrap: nowrap;
+}
+.arrange-sheet .link-dialog-actions .button {
+  flex: 1 1 auto;
+  padding-inline: 10px;
+}
+.arrange-switch {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.arrange-switch label {
+  position: relative;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 7px 4px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-small);
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+.arrange-switch label:has(input:checked) {
+  border-color: var(--forest-ink);
+  background: var(--soft);
+}
+.arrange-switch label:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.arrange-switch .arrange-fit {
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+@media (max-width: 380px) {
+  .arrange-switch .arrange-fit {
+    padding-inline: 0;
+    background: none;
+    white-space: normal;
+  }
+  .arrange-sheet .link-dialog-actions .button {
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: var(--text-small);
+    line-height: 1.2;
+    white-space: normal;
+  }
+}
