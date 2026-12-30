@@ -2,6 +2,7 @@ import type { Selectable } from "kysely";
 
 import { type HttpError, refuse } from "@/shared/errors";
 
+import { readContact } from "../contact";
 import type { DB } from "../db";
 import type { UsersTable } from "../db/tables/accounts";
 import { usernameSchema } from "./identity-fields";
@@ -13,8 +14,10 @@ export const MAX_FAILED_LOGINS = 5;
 export const LOCKOUT_MS = 15 * 60 * 1000;
 
 /** Throws 403 for an account the master account blocked. Only for someone who has shown that it is theirs. */
-export function refuseBlocked(user: { blocked_at?: number | string | null }): void {
-  if (user.blocked_at != null) throw refuse(403, "accountBlocked");
+export async function refuseBlocked(db: DB, user: { blocked_at?: number | string | null }): Promise<void> {
+  if (user.blocked_at == null) return;
+  const { email } = await readContact(db);
+  throw email ? refuse(403, "accountBlockedWrite", { email }) : refuse(403, "accountBlocked");
 }
 
 /** Kept in place of a hash for an account that only signs in with Google: no password matches it. */
@@ -69,7 +72,7 @@ export async function authenticate(db: DB, username: string, password: string): 
 
   await checkPassword(db, user, password, refuse(401, "wrongSignIn"));
   // Both only said to someone who knows the password.
-  refuseBlocked(user);
+  await refuseBlocked(db, user);
   if (user.temp_password_expires_at != null && Number(user.temp_password_expires_at) <= Date.now()) {
     throw refuse(403, "temporaryPasswordExpired");
   }

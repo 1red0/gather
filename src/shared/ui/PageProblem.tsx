@@ -44,6 +44,9 @@ export function PageNotFound() {
       <a className="button button-primary" href="/">
         {t("To the home page")}
       </a>
+      <a className="button button-secondary" href="/demo/dashboard">
+        {t("Try the demo")}
+      </a>
     </ProblemCard>
   );
 }

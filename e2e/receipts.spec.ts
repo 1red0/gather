@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page, type Tes
 
 import { resource } from "@/features/records/model/resources";
 import { setCurrentLang } from "../src/shared/i18n";
-import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
+import { expectNoHorizontalScroll, openDialog, popupsClosed, ro, uniqueName } from "./helpers";
 import { REFUSALS } from "../src/shared/domain/refusals";
 
 setCurrentLang("ro");
@@ -109,6 +109,7 @@ test("receipts: added to a saved expense, opened, removed and brought back", asy
   await edit.getByRole("button", { name: ro("Cancel") }).click();
   await expect(edit).toBeHidden();
   await expect(rowWith(page, marker).locator(".files-badge")).toContainText("2");
+  await popupsClosed(page);
 
   await page.goto("/expenses");
   await expect(rowWith(page, marker).locator(".files-badge")).toContainText("2");
@@ -152,6 +153,7 @@ test("receipts: a file can be deleted permanently, after a warning", async ({ pa
     .getByRole("button", { name: ro("Delete permanently") })
     .click();
   await expect(files(edit).getByText(ro("Deleted permanently"))).toHaveCount(2);
+  await popupsClosed(page, 1);
 
   // Nothing about them can be undone from the history.
   await page.goto("/history");

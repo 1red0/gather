@@ -4,7 +4,7 @@ The weddings a person is part of, reached from the open wedding's name at the to
 
 ## Weddings page
 
-- Groups, each a 21px serif title over a grid of cards (`.wedding-cards`, 280px or wider): "Nunțile mele" (the ones they made) and "Partajate cu mine". The master account also gets "Toate celelalte": every other wedding. A group with nothing in it isn't shown.
+- Groups, each a 21px serif title over a grid of cards (`.wedding-cards`, 280px or wider): "Nunțile mele" (the ones they made) and "Nunțile altora". The master account also gets "Toate celelalte": every other wedding. A group with nothing in it isn't shown.
 - One `.wedding-card` per wedding. An 8px ribbon on its top edge shows the wedding's own palette (`forest`, `leaf`, `lime` in their light values, like the swatches in Settings), so weddings are told apart at a glance. Then the name in 24px serif, the date after a 16px calendar in `icon-leaf`, with "Peste 167 de zile" in `muted`, and for a wedding someone else owns its owner and your role as a `.tag`.
 - One button per card: "Deschide" (secondary). The open wedding comes first in its group, with a `forest-ink` outline, a green "Deschisă acum" `.status-pill` and "Mergi la plan" as the only primary button in the list.
 - Everything else is in the card's ⋯ menu (see below): "Redenumește" for admins, "Ieși din nuntă" for shared weddings, "Șterge" for its owner.

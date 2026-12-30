@@ -1,7 +1,8 @@
 /** The list of weddings, their members and invite links. */
 export const weddings = {
   "WHO CAN DO WHAT": "CINE CE POATE FACE",
-  "Everyone with an account, and what they can see and change.": "Toți cei care au cont și ce pot vedea sau schimba.",
+  "Who works on this plan, and what each of them can see and change.":
+    "Cine lucrează la acest plan și ce poate vedea sau schimba fiecare.",
   You: "Tu",
   "Only for admins": "Doar pentru administratori",
   "Ask an admin to add people or change what they can do.":
@@ -28,15 +29,15 @@ export const weddings = {
     "Primește o parolă temporară, pe care i-o trimiți tu. Își alege parola lui când se conectează.",
   "Temporary password, works until {date}": "Parolă temporară, valabilă până la {date}",
   "Temporary password expired": "Parola temporară a expirat",
-  "Remove {name}?": "Îl scoți pe {name} din nuntă?",
+  "Stop the access of {name}?": "Oprești accesul pentru {name}?",
   "They no longer see this wedding. Their account and what they changed in the plan stay. To come back, they need a new invitation.":
     "Nu mai vede această nuntă. Contul și ce a schimbat în plan rămân. Ca să revină, are nevoie de o invitație nouă.",
   "{name} already has an account. If this is the person you mean, add them: they keep their password and find this wedding on their Weddings page.":
     "{name} are deja cont. Dacă este persoana la care te gândești, adaug-o: își păstrează parola și găsește nunta în pagina Nunți.",
   "Yes, add them": "Da, adaugă",
   "{name} was added.": "{name} face acum parte din nuntă.",
-  "Remove from the wedding": "Scoate din nuntă",
-  "{name} was removed.": "{name} nu mai face parte din nuntă.",
+  "Stop their access": "Oprește accesul",
+  "{name} was removed.": "{name} nu mai are acces la nuntă.",
   "Password for {name}": "Parola pentru {name}",
   "Send this message to them now: the password can't be shown again.":
     "Trimite-i acum mesajul: parola nu mai poate fi afișată.",
@@ -48,12 +49,11 @@ export const weddings = {
   "Temporary password: {password}": "Parolă temporară: {password}",
   "You choose your own password when you sign in. This one works for 30 days.":
     "Îți alegi parola ta când te conectezi. Aceasta este valabilă 30 de zile.",
-  "Hand over the wedding": "Predă nunta",
-  "Hand the wedding over to {name}?": "Îi predai nunta lui {name}?",
-  "It becomes theirs with everything in it: only they can delete it or hand it over again. You stay an admin, and you can leave it from the Weddings page.":
-    "Nunta îi aparține, cu tot ce conține: doar noul proprietar o poate șterge sau preda mai departe. Tu rămâi administrator și poți ieși din ea din pagina Nunți.",
-  "Hand over": "Predă",
-  "The wedding is now {name}'s.": "Nunta îi aparține acum lui {name}.",
+  "Make them the owner": "Numește proprietar",
+  "Make {name} the wedding's owner?": "{name} devine proprietarul nunții?",
+  "Only the new owner can delete the wedding or name another owner. You stay an admin, and you can leave it from the Weddings page.":
+    "Doar noul proprietar poate șterge nunta sau poate numi alt proprietar. Tu rămâi administrator și poți ieși din ea din pagina Nunți.",
+  "{name} is now the wedding's owner.": "{name} e acum proprietarul nunții.",
   "Invite by link": "Invită cu link",
   "Whoever opens the link first signs in or makes an account, and joins the wedding. It works once, for 7 days.":
     "Persoana care deschide linkul se conectează sau își face cont și intră în nuntă. Linkul funcționează o singură dată, timp de 7 zile.",
@@ -66,8 +66,15 @@ export const weddings = {
   "Works until {when}": "Valabilă până la {when}",
   "Cancel the invitation": "Anulează invitația",
   "Cancel the invitation?": "Anulezi invitația?",
-  "The link stops working at once. You can make a new one at any time.":
-    "Linkul nu mai funcționează din acest moment. Poți crea oricând altul.",
+  "The link will stop working. You can make a new one at any time.":
+    "Linkul nu va mai funcționa. Poți crea oricând altul.",
+  "Stop the link": "Oprește linkul",
+  "Keep the invitation": "Păstrează invitația",
+  "You are already in this wedding": "Ești deja în această nuntă",
+  "You joined with this link as {name}. Next time you can open Gather directly.":
+    "Ai intrat cu acest link ca {name}. Data viitoare poți deschide direct Gather.",
+  "Did you join a wedding with this link before? Then you don't need a new one.":
+    "Ai intrat deja cu acest link într-o nuntă? Atunci nu ai nevoie de altul.",
   "The invitation was cancelled.": "Invitația a fost anulată.",
   "This invitation was already used or cancelled": "Invitația a fost deja folosită sau anulată",
   "Only the master account can do this. Invite people with a link":
@@ -75,12 +82,15 @@ export const weddings = {
   "YOU ARE INVITED": "AI PRIMIT O INVITAȚIE",
   "Opening the invitation...": "Se deschide invitația...",
   "This link doesn't work": "Linkul nu funcționează",
+  "{name} invites you to help plan this wedding.": "{name} te invită să ajuți la planificarea acestei nunți.",
+  "Who is it for? (optional)": "Pentru cine este? (opțional)",
+  "Tells your links apart here. They don't see it.":
+    "Ca să deosebești linkurile între ele. Cine primește linkul nu vede numele.",
   "You were invited to help plan this wedding.": "Cineva te invită să ajuți la planificarea acestei nunți.",
   "As an admin you can change everything and manage members.":
     "Ca administrator poți schimba tot și poți gestiona membrii.",
   "As an editor you can change everything in the plan.": "Ca editor poți schimba tot planul.",
-  "As a viewer you can see everything, without changing it.": "Ca vizitator poți vedea tot, fără să schimbi ceva.",
-  "Open Gather": "Deschide Gather",
+  "As a viewer you can see everything, without changing it.": "Poți vedea tot, fără să schimbi ceva.",
   "You can already open this wedding as {name}. The link still works for someone else.":
     "Poți deschide deja această nuntă cu contul {name}. Linkul rămâne valabil pentru altcineva.",
   "You can already open this wedding": "Poți deschide deja această nuntă",
@@ -90,15 +100,16 @@ export const weddings = {
   "Use another account": "Folosește alt cont",
   "I already have an account": "Am deja cont",
   "The link works once, until {date}.": "Linkul funcționează o singură dată, până la {date}.",
-  "Your account has reached its limit of weddings ({n}). To make another, delete one or hand it over to one of its members.":
-    "Contul tău a ajuns la limita de nunți ({n}). Ca să creezi alta, șterge una sau predă-o unuia dintre membrii ei.",
+  "Your account has reached its limit of weddings ({n}). To make another, delete one or make another of its members the owner.":
+    "Contul tău a ajuns la limita de nunți ({n}). Ca să creezi alta, șterge una sau numește proprietar alt membru al ei.",
   "Need more weddings? Write to": "Ai nevoie de mai multe nunți? Scrie la",
   "Need more weddings? Ask whoever runs the app.":
     "Ai nevoie de mai multe nunți? Cere-i celui care administrează aplicația.",
   "More weddings": "Mai multe nunți",
-  "They already own as many weddings as their account can have": "Are deja atâtea nunți câte poate avea contul lui",
-  "It becomes theirs with everything in it, and they become an admin. The owner before stays an admin.":
-    "Devine a lui, cu tot ce conține, și primește rolul de administrator. Proprietarul de dinainte rămâne administrator.",
+  "They already own as many weddings as their account can have":
+    "Are deja atâtea nunți câte poate avea un astfel de cont",
+  "They become an admin too, and only they can delete the wedding. The owner before stays an admin.":
+    "Primește și rolul de administrator. Doar noul proprietar poate șterge nunta. Proprietarul de dinainte rămâne administrator.",
   "All the others": "Toate celelalte",
   "You aren't a member of this wedding": "Nu ești membru al acestei nunți",
   "You are no longer one of its members. As the master account you can still open it.":
@@ -111,7 +122,7 @@ export const weddings = {
   "Make a new one, or ask someone to add you to theirs.":
     "Creează una nouă sau roagă pe cineva să te adauge la nunta lui.",
   "My events": "Nunțile mele",
-  "Shared with me": "Partajate cu mine",
+  "Other people's weddings": "Nunțile altora",
   "Open now": "Deschisă acum",
   "Go to the plan": "Mergi la plan",
   "Search weddings": "Caută în nunți",
@@ -143,9 +154,9 @@ export const weddings = {
   "To confirm, type its name: {name}": "Pentru confirmare, scrie numele ei: {name}",
   "Only an admin can rename the wedding": "Doar un administrator poate redenumi nunta",
   "This wedding is yours: hand it over to another member before you leave it":
-    "Nunta este a ta: predă-o altui membru înainte să ieși din ea",
-  "Only the wedding's owner can hand it over": "Doar proprietarul nunții o poate preda",
-  "Choose someone else to hand the wedding over to": "Alege pe altcineva căruia să-i predai nunta",
+    "Nunta este a ta: numește proprietar alt membru înainte să ieși din ea",
+  "Only the wedding's owner can hand it over": "Doar proprietarul nunții poate numi alt proprietar",
+  "Choose someone else to hand the wedding over to": "Alege pe altcineva ca proprietar",
   "They have to sign in and choose their own password first":
     "Mai întâi trebuie să se conecteze și să își aleagă parola",
   "You are the only admin of this wedding, so you can't leave it":

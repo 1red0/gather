@@ -135,9 +135,6 @@
   }
 }
 @media (max-width: 640px) {
-  .heading-actions .button {
-    width: 100%;
-  }
   .list-pages > .button {
     grid-column: 1 / -1;
     grid-row: 3;

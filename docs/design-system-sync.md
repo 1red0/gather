@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798641915-fd85` |
+| Artifact version | `1798646665-b8cc` |
 | Synced on | 2026-12-30 |
-| Direction | repo → artifact (Button: a CSV download is always a button) |
-| App code it describes | branch `bugfix/lists-and-exports`, from `main@16a2a3a` |
+| Direction | repo → artifact (fields and focus, text sizes, one primary button, quiet notices, invitations) |
+| App code it describes | branch `bugfix/clearer-words`, from `main@d19d4d9` |
 
 Update this table every time you sync, in either direction.
 

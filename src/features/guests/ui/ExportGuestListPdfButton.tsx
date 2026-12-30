@@ -14,5 +14,5 @@ export function ExportGuestListPdfButton({ guests }: { guests: Guest[] | null })
     const [{ downloadGuestListPdf }, line] = await Promise.all([import("../pdf/guest-list-pdf"), pdfEventLine()]);
     await downloadGuestListPdf({ guests, eventLine: line, generatedOn: todayIso() });
   }
-  return <PdfButton primary={false} hasData={guests && hasGuestsToList(guests)} make={make} />;
+  return <PdfButton hasData={guests && hasGuestsToList(guests)} make={make} />;
 }

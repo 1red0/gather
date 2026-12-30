@@ -37,6 +37,7 @@ const everythingElse = (t: Say): Array<[title: string, text: string]> => [
 ];
 
 const questions = (t: Say): Array<[question: string, answer: ReactNode]> => [
+  [t("What does it cost?"), t("Nothing. Gather is free.")],
   [t("Do guests need an account?"), t("No. Each guest gets a link from you, opens the invitation and answers there.")],
   [
     t("Does it work on a phone?"),

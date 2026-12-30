@@ -68,11 +68,11 @@ describe("exports", () => {
       .trim()
       .split("\r\n");
     expect(header).toBe(
-      "Nume;Tip;Parte;Răspuns;Meniu;Masă;Biserică;Primărie;Însoțitor / partener;Copii;Meniuri copii;Telefon;Dar (RON);Note;Mesajul invitatului",
+      "Nume;Tip;Din partea cui;Răspuns;Meniu;Masă;Biserică;Primărie;Însoțitor / partener;Copii;Meniuri copii;Telefon;Dar de nuntă (RON);Note;Mesajul invitatului",
     );
     // Ș comes after S, before Z.
     expect(rows.map((row) => row.split(";")[0])).toEqual(["Sorin", "Ștefan", "Zoe"]);
-    expect(rows[1]).toContain(";Da;Standard;");
+    expect(rows[1]).toContain(";Vin;Standard;");
     // Phones keep their zero and get no apostrophe; the note stays in its row.
     expect(rows[1]).toContain(";+40 722 496 179;");
     expect(rows[2]).toContain(';0722 496 179;12,5;"Vine târziu; sigur";');

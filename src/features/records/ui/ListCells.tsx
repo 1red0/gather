@@ -7,7 +7,7 @@ import type { PaymentLine } from "@/features/expenses/model/payment-report";
 import type { VenueOption } from "@/features/expenses/model/venue-choice";
 import { daysUntil, dueLabel, formatDate, humanize, plainText } from "@/shared/client/format";
 import { enumLabel, isEmpty, isPriceField } from "../model/record-text";
-import type { Guest, Task } from "@/shared/domain/records";
+import type { ShownGuest, Guest, Task } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
@@ -60,7 +60,7 @@ function TeamMenusCell({ record }: { record: ApiRecord }) {
 
 /** What a guest's answer about a ceremony reads as; anything else is no answer yet. */
 const ANSWERS = new Map<unknown, { mark: string; title: () => string }>([
-  ["yes", { mark: " ✓", title: () => t("Confirmed") }],
+  ["yes", { mark: " ✓", title: () => t("Coming") }],
   ["no", { mark: " ✕", title: () => t("Not coming") }],
 ]);
 
@@ -215,16 +215,22 @@ const SideCell = ({ value }: { value: unknown }) =>
     <>{enumLabel("guest_side", value)}</>
   );
 
+/** Who doesn't come has no place to wait for. */
+function TableCell({ guest: { table_id, table_number, rsvp_status } }: { guest: ShownGuest }) {
+  if (table_id !== null) return <>{t("Table {id}", { id: table_number ?? table_id })}</>;
+  return <Muted>{rsvp_status === "no" ? "—" : t("No table")}</Muted>;
+}
+
 /** Columns that say something about the whole record, also when their own field is empty. */
 const RECORD_CELLS = new Map<string, (record: ApiRecord) => ReactNode>([
   ["ceremonies", (record) => <CeremoniesCell guest={record as Guest} />],
+  ["table_id", (record) => <TableCell guest={record as ShownGuest} />],
   ["team_menus", (record) => <TeamMenusCell record={record} />],
   ["due_date", (record) => <DueCell record={record as Task} />],
 ]);
 
 /** Columns with a look of their own once they hold a value. */
 const VALUE_CELLS = new Map<string, (value: unknown, record: ApiRecord) => ReactNode>([
-  ["table_id", (value, record) => t("Table {id}", { id: Number(record.table_number ?? value) })],
   ["notes", (value) => <LongTextCell value={value} />],
   ["description", (value) => <LongTextCell value={value} />],
   ["guest_side", (value) => <SideCell value={value} />],

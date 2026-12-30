@@ -21,6 +21,15 @@
   size-adjust: 112%;
   unicode-range: U+20-40, U+5B-60, U+7B-7E, U+A0-BF, U+D7, U+2010-2026;
 }
+/* Only its letters, for "script-all": figures and signs come from the app's own letters, to be read at a glance. */
+@font-face {
+  font-family: "Gather Script Letters";
+  src: url("./invitation-art/pinyon-script.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 100 900;
+  size-adjust: 142%;
+  unicode-range: U+41-5A, U+61-7A, U+C0-D6, U+D8-24F;
+}
 
 /*
  * Guests' pages have the invitation's letters and the privacy notice stays plain,
@@ -46,9 +55,9 @@
 }
 
 :root[data-lettering="script-all"] :is(.app-shell, .home, .login-page:not(:has(.privacy-card)), .toast) {
-  --display: "Gather Script Text", cursive;
-  --body: var(--display);
-  --figures: var(--display);
+  --display: "Gather Script Letters", var(--plain-display);
+  --body: "Gather Script Letters", var(--plain-body);
+  --figures: var(--plain-display);
   --muted: var(--text);
   font-family: var(--body);
   -webkit-text-stroke: 0.3px;
@@ -59,8 +68,6 @@
   :is(
     strong,
     b,
-    button,
-    .button,
     th,
     label,
     .active,
@@ -77,9 +84,6 @@
 }
 :root[data-lettering="script-all"] :is(.app-shell, .login-page) :is(p, li, .field-hint) {
   line-height: 1.6;
-}
-:root[data-lettering="script-all"] .money-grid .metric-card strong {
-  font-size: clamp(1.0625rem, 1.45vw, 1.625rem);
 }
 /* Lines cut short when they don't fit also cut the tail of a last letter: room for it. */
 :root[data-lettering="script-all"]
@@ -115,6 +119,10 @@
   -webkit-text-stroke: 0;
 }
 
+/* What is pressed, filled in or added up is plain even with everything else in script. */
+:root[data-lettering="script-all"]
+  :is(.app-shell, .home, .login-page:not(:has(.privacy-card)), .toast)
+  :is(button, .button, input, select, textarea, .amount-cell),
 /* Plain whatever is picked: what has to be read or copied letter by letter, signs that are buttons, the switches' codes, the room plan's tiny labels, and the guests' invitation. */
 :root[data-lettering^="script-"]
   :is(

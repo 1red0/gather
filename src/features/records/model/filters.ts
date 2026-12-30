@@ -141,7 +141,7 @@ const rsvpLinkFilter = (): ListFilter => ({
 /** Every filter of the guest list, in the order they are shown. Built per call so labels follow the language. */
 export function guestFilters(): ListFilter[] {
   return [
-    fieldFilter("guest_type", t("Type"), t("All guest types"), () => choices("guest_type")),
+    fieldFilter("guest_type", t("Type"), t("All guests"), () => choices("guest_type")),
     fieldFilter("guest_side", t("Side"), t("All sides"), () => choices("guest_side")),
     fieldFilter("rsvp_status", t("RSVP"), t("All RSVP answers"), () => choices("rsvp_status")),
     fieldFilter("menu_type", t("Menu"), t("All menus"), () => choices("menu_type")),

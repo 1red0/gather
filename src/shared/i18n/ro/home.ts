@@ -8,7 +8,7 @@ export const home = {
   "Your guests say how many children come, what they eat, and who they bring.":
     "Invitații spun câți copii vin, ce mănâncă și cu cine vin.",
   "Venues, attire, decor, music, photo and video: prices, contact details, payments and the next due date.":
-    "Locații, ținute, decor, muzică, foto și video: prețuri, date de contact, plăți și următoarea scadență.",
+    "Locații, ținute, decor, muzică, foto și video: prețuri, date de contact, plăți și următorul termen.",
   "RON and EUR": "Lei și euro",
   "Write each price in the currency you owe it in and see everything in either, at the National Bank of Romania's rate.":
     "Scrii fiecare preț în moneda în care îl plătești și vezi totul în lei sau în euro, la cursul BNR.",
@@ -25,6 +25,10 @@ export const home = {
   "The look you like": "Aspectul care vă place",
   "Four sets of colours, vines, flowers or plain pages, calligraphic letters, light or dark.":
     "Patru palete de culori, lujeri, flori sau pagini simple, scris caligrafic, temă deschisă sau închisă.",
+  "What does it cost?": "Cât costă?",
+  "Nothing. Gather is free.": "Nimic. Gather este gratuit.",
+  "Made by Andrei": "Făcut de Andrei",
+  "Write to Andrei": "Scrie-i lui Andrei",
   "Do guests need an account?": "Au nevoie invitații de cont?",
   "No. Each guest gets a link from you, opens the invitation and answers there.":
     "Nu. Fiecare invitat primește de la tine un link, deschide invitația și răspunde acolo.",
@@ -48,8 +52,9 @@ export const home = {
   "Pick a drawing, write your names and a few words, and send each guest their link. They watch the invitation, then say whether they come, with whom and what they eat. Tap one to open it as a guest would; nothing you answer here is sent.":
     "Alegi un desen, scrii numele voastre și câteva cuvinte, apoi trimiți fiecărui invitat linkul lui. Invitatul vede invitația, apoi spune dacă vine, cu cine și ce mănâncă. Atinge una ca să o deschizi ca un invitat; răspunsurile de aici nu se trimit nicăieri.",
   "Light or dark": "Luminos sau întunecat",
-  "Pick what you like: this page and the pictures below change at once, and the demo opens the same way.":
-    "Alege ce îți place: pagina și imaginile de mai jos se schimbă pe loc, iar demo-ul se deschide la fel.",
+  "Make it look like your wedding": "Potrivește-l cu nunta voastră",
+  "Pick what you like: this page and its pictures change at once, and the demo opens the same way.":
+    "Alege ce îți place: pagina și imaginile ei se schimbă pe loc, iar demo-ul se deschide la fel.",
   "Walk through a wedding that is already planned": "Vezi o nuntă aproape gata",
   "Ana and Mihai don't exist, but their wedding is almost ready. Open any screen and change what you like.":
     "Ana și Mihai nu există, dar nunta lor e aproape gata. Deschide orice ecran și schimbă ce vrei.",
@@ -70,7 +75,7 @@ export const home = {
   "The budget, with the total, what was paid and what is left to pay":
     "Bugetul, cu totalul, ce s-a plătit și ce a rămas de plată",
   "Menus and drinks are counted for those who said yes, so the total changes with every answer. You see what you paid, what is left and when the next payment is due.":
-    "Meniurile și băuturile se calculează pentru cei care vin, așa că totalul se schimbă cu fiecare răspuns. Vezi ce ai plătit, ce a rămas și când e următoarea scadență.",
+    "Meniurile și băuturile se calculează pentru cei care vin, așa că totalul se schimbă cu fiecare răspuns. Vezi ce ai plătit, ce a rămas și când e următorul termen.",
   "What comes next, at a glance": "Ce urmează, dintr-o privire",
   "Open the dashboard": "Deschide panoul",
   "The dashboard, with the next tasks and payments": "Panoul, cu următoarele sarcini și plăți",

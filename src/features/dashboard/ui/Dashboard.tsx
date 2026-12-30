@@ -1,5 +1,7 @@
 "use client";
 
+import { useState } from "react";
+
 import { useBudgetFigures } from "@/features/expenses/hooks/useBudgetFigures";
 import { readyToPrice } from "@/features/expenses/model/item-money";
 import { usePlannerData } from "@/features/records/hooks/usePlannerData";
@@ -43,16 +45,30 @@ function DashboardPanels({ data }: { data: PlannerData }) {
   );
 }
 
+/** Closed for this visit: nothing about it is kept in the browser. */
+let hintClosed = false;
+
 /** For accounts from before there were emails; it goes away once theirs has one. */
-function AddEmailNotice() {
-  if (usePlanner().email !== null) return null;
+function AddEmailHint() {
+  const { email } = usePlanner();
+  const [closed, setClosed] = useState(hintClosed);
+  if (email !== null || closed) return null;
+  const close = () => {
+    hintClosed = true;
+    setClosed(true);
+  };
   return (
-    <p className="inline-notice add-email">
-      {t(
-        "Your account has no email yet. Add it, or link your Google account, so you don't end up with a second account.",
-      )}{" "}
-      <PlannerLink href="/settings">{t("Open Settings")}</PlannerLink>
-    </p>
+    <div className="inline-notice is-quiet add-email">
+      <p>
+        {t(
+          "Your account has no email yet. Add it, or link your Google account, so you don't end up with a second account.",
+        )}{" "}
+        <PlannerLink href="/settings">{t("Open Settings")}</PlannerLink>
+      </p>
+      <button className="icon-button" type="button" aria-label={t("Dismiss message")} onClick={close}>
+        ×
+      </button>
+    </div>
   );
 }
 
@@ -72,7 +88,7 @@ export function Dashboard() {
           {t("Tables & seating")}
         </PlannerLink>
       </div>
-      <AddEmailNotice />
+      <AddEmailHint />
       <div className="insight-content">
         {data && readyToPrice(data, exchangeRate) ? (
           <DashboardPanels data={data} />

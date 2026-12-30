@@ -30,7 +30,7 @@ test("weddings: a member makes their own, switches between the two and deletes i
 
   // The wedding they were added to is the only one, shared with them.
   await (await weddingLink(other)).click();
-  const shared = other.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem");
+  const shared = other.getByRole("region", { name: ro("Other people's weddings") }).getByRole("listitem");
   await expect(shared).toHaveCount(1);
   await expect(shared).toContainText(ro("Viewer"));
   await expect(shared).toContainText(ro("Open now"));

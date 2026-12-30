@@ -25,6 +25,11 @@ export function Keeping({ google }: { google: boolean }) {
           </li>
           <li>
             {t(
+              "An invitation to plan the wedding together: if whoever makes it writes who it is for, that name is kept until the link is used, stopped or expires. Whoever opens the link sees the username of the person who made it.",
+            )}
+          </li>
+          <li>
+            {t(
               "The history of a wedding also keeps what else was changed or deleted, so that it can be undone, until the wedding is deleted. You can ask for your data to be taken out of it sooner.",
             )}
           </li>

@@ -2,7 +2,7 @@
  * The master account: who becomes it, that it reaches every wedding and every
  * account, and that nobody else does or can get at it.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createSession, getSessionUser } from "@/server/auth/session";
 import { createUser } from "@/server/auth/new-accounts";
@@ -228,6 +228,11 @@ describe("every account", () => {
       status: 403,
       body: refusedWith("accountBlocked"),
     });
+    vi.stubEnv("SUPPORT_EMAIL", "help@example.com");
+    expect((await call("login", "POST", { body: { username: "irina", password: TEST_USER.password } })).body).toEqual(
+      refusedWith("accountBlockedWrite", { email: "help@example.com" }),
+    );
+    vi.unstubAllEnvs();
     // Whoever doesn't know the password isn't told.
     expect((await call("login", "POST", { body: { username: "irina", password: "not her password" } })).status).toBe(
       401,

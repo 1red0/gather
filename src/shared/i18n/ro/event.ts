@@ -1,7 +1,7 @@
 /** The Event page: the venues, the ceremonies and who attends them. */
 export const event = {
   "Leave without saving your changes?": "Pleci fără să salvezi modificările?",
-  "SAVE THE DATE": "SALVAȚI DATA",
+  "SAVE THE DATE": "ZIUA CEA MARE",
   "Could not load the event details.": "Detaliile evenimentului nu au putut fi încărcate.",
   "Event details saved.": "Detaliile evenimentului au fost salvate.",
   "This day has passed: guests can't answer on their links any more. Is the date right?":
@@ -30,7 +30,7 @@ export const event = {
   "Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.":
     "Unde și când are loc nunta. Toți invitații vin la restaurant; la biserică și la primărie vin doar invitații pe care îi bifezi. Fiecare invitat își vede locurile în linkul de răspuns.",
   "Empty: the same day as the party.": "Necompletat: aceeași zi cu petrecerea.",
-  "Add one on the Venues page, with this venue type.": "Adaug-o pe pagina Locații, cu acest tip de locație.",
+  "Add one on the Venues page, with this venue type.": "Adaugă o locație de acest tip pe pagina Locații.",
   "Each guest only sees the ceremonies they are ticked for.": "Fiecare invitat vede doar cununiile la care e bifat.",
   "Coming to the church": "Vin la biserică",
   "Coming to City Hall": "Vin la primărie",

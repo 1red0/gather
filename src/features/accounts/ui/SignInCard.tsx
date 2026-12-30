@@ -1,8 +1,8 @@
-import { BrandName, CardBrand } from "@/shared/ui/BrandName";
+import { CardBrand } from "@/shared/ui/BrandName";
 import type { SubmitEvent, ReactNode } from "react";
 
 import { GoogleButton } from "./GoogleSignIn";
-import { HomeLink } from "./HomeLink";
+import { HomeBrand, HomeLink } from "@/shared/appearance/HomeLink";
 import { CardDecor, SignInDecor } from "@/shared/appearance/Look";
 import { PrivacyLink } from "@/features/privacy/ui/PrivacyLink";
 import { QuickSwitches } from "@/shared/appearance/QuickSwitches";
@@ -64,13 +64,7 @@ export function SignInCard({
       >
         <CardDecor />
         <QuickSwitches className="card-switches" />
-        {signedIn ? (
-          <CardBrand />
-        ) : (
-          <HomeLink className="brand login-brand">
-            <BrandName />
-          </HomeLink>
-        )}
+        {signedIn ? <CardBrand /> : <HomeBrand />}
         <p className="eyebrow">{eyebrow}</p>
         <h1>{title}</h1>
         <p className="page-description">{description}</p>

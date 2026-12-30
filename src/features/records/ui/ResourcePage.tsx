@@ -54,7 +54,7 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
         <PageTitle id="page-title">{config.title}</PageTitle>
         <p className="page-description">{config.description}</p>
       </div>
-      <div className={`heading-actions${isGuests ? " guest-actions" : ""}`}>
+      <div className="heading-actions">
         {isGuests && <GuestDownloads list={list} />}
         {canEdit && (
           <button className="button button-primary" id="add-button" type="button" onClick={onAdd}>

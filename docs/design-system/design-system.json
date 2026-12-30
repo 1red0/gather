@@ -619,8 +619,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-30T14:45:00Z",
-  "via": "GitHub · 1red0/gather (branch bugfix/lists-and-exports)",
-  "note": "Button: a CSV download is always a button"
+  "at": "2026-12-30T16:04:00Z",
+  "via": "GitHub · 1red0/gather (branch bugfix/clearer-words)",
+  "note": "Field borders and focus, text sizes, one primary button per heading, quiet notices, invitations that say who they are for"
  }
 }

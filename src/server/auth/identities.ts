@@ -29,7 +29,7 @@ export async function authenticateWithGoogle(db: DB, { subject }: GoogleAccount)
     .where("subject", "=", subject)
     .executeTakeFirst();
   if (!user) return null;
-  refuseBlocked(user);
+  await refuseBlocked(db, user);
   await db.updateTable("users").set({ last_login_at: Date.now() }).where("id", "=", user.id).execute();
   return { id: user.id, username: user.username, ...mustChange(user) };
 }

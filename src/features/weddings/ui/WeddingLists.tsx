@@ -45,7 +45,7 @@ export function WeddingLists({
   const { mine, shared, others } = groupWeddings(weddings, search, openId);
   const groups = [
     { id: "my-weddings", title: t("My events"), items: mine },
-    { id: "shared-weddings", title: t("Shared with me"), items: shared },
+    { id: "shared-weddings", title: t("Other people's weddings"), items: shared },
     { id: "other-weddings", title: t("All the others"), items: others },
   ].filter(({ items }) => items.length > 0);
 

@@ -39,7 +39,7 @@ export interface EventMembersTable {
   created_at: Millis;
 }
 
-/** A link that makes whoever signs in through it first a member of a wedding. The row is deleted once it is used. */
+/** A link that makes whoever signs in through it first a member of a wedding. */
 export interface EventInvitesTable {
   id: Generated<number>;
   event_id: number;
@@ -48,10 +48,14 @@ export interface EventInvitesTable {
   role: UserRole;
   receipts: ReceiptAccess;
   budget: BudgetAccess;
+  /** Who it is for, until it is used. */
+  name: string | null;
   /** The link works only while they manage the wedding (features/weddings/server/invites.ts). */
   created_by: number;
   created_at: Millis;
   expires_at: Millis;
+  /** Who used it, as a member (event_members): it works for nobody else, and goes when they leave. */
+  member_id: number | null;
 }
 
 /** The wedding's date, time and venue (a single row per wedding). */

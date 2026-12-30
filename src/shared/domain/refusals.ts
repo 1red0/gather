@@ -12,6 +12,7 @@ export const REFUSALS = {
   tooManyTriesOneMinute: "Too many failed attempts. Try again in 1 minute.",
   tooManyTriesFromNetwork: "Too many attempts from your network. Please wait a few minutes and try again.",
   accountBlocked: "This account is blocked. Ask whoever runs the app.",
+  accountBlockedWrite: "This account is blocked. Write to {email}.",
   temporaryPasswordExpired: "This temporary password has expired. Ask for a new one.",
   chooseOwnPassword: "Choose your own password first",
   passwordTooShort: "Password must be at least 10 characters",

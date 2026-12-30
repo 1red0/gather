@@ -49,7 +49,7 @@ export function WeddingStoragePanel() {
             total={storage.limit}
             figures={[
               [t("Used"), storage.used],
-              [t("Remaining"), storage.limit - storage.used],
+              [t("Free"), storage.limit - storage.used],
               [t("Total"), storage.limit],
             ]}
           />

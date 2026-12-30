@@ -15,7 +15,7 @@ export const entertainments: ResourceConfig = {
     deleted: "Entertainment deleted.",
     empty: "No entertainment yet",
     emptyHint: "Add your first entertainment item to get things moving.",
-    allFilter: "All entertainment types",
+    allFilter: "All entertainment",
     details: "ENTERTAINMENT DETAILS",
   },
   endpoint: "/api/v1/entertainments",

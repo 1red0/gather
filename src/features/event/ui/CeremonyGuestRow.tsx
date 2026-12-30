@@ -8,7 +8,7 @@ import { GUEST_ICON } from "@/shared/ui/icon-names";
 
 const AnswerTag = ({ answer }: { answer: CeremonyAnswer }) => (
   <span className={`answer-tag${answer === "no" ? " is-declined" : ""}`}>
-    {answer === "yes" ? t("Confirmed") : t("Not coming")}
+    {answer === "yes" ? t("Coming") : t("Not coming")}
   </span>
 );
 

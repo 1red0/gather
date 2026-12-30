@@ -7,9 +7,8 @@ export const records = {
   "Not paid": "Neplătit",
   "{amount} paid": "{amount} plătit",
   "Left to pay: {amount}": "Rămas de plată: {amount}",
-  "{n} record": "{n} înregistrare",
-  "{n} records": "{n} {de}înregistrări",
-  "{n} available": "{n} libere",
+  "{n} record": "{n} în listă",
+  "{n} records": "{n} în listă",
   "Plus-one": "Însoțitor",
   "Could not load this list.": "Lista nu a putut fi încărcată.",
   "RSVP updated for the guest and their plus-one.": "Răspuns actualizat pentru invitat și însoțitor.",
@@ -32,14 +31,14 @@ export const records = {
   "Comes alone": "Fără însoțitor",
   "Brings a plus-one": "Vine cu însoțitor",
   "Is a plus-one": "Este însoțitor",
-  "Any RSVP link state": "Orice stare a linkului",
+  "Any RSVP link state": "Cu sau fără link de răspuns",
   "With or without a phone": "Cu sau fără telefon",
   "Has a phone number": "Are număr de telefon",
   "No phone number": "Fără număr de telefon",
-  Gift: "Dar",
-  "With or without a gift": "Cu sau fără dar",
-  "Gift recorded": "Dar înregistrat",
-  "No gift recorded": "Fără dar înregistrat",
+  Gift: "Dar de nuntă",
+  "With or without a gift": "Cu sau fără dar de nuntă",
+  "Gift recorded": "Cu dar trecut",
+  "No gift recorded": "Fără dar trecut",
   "Changes are saved right away. All but deleting a guest can be reverted from History.":
     "Modificările se salvează imediat. Din Istoric se poate revoca orice, în afară de ștergerea unui invitat.",
   "Changes are saved right away. Anything can be reverted from History.":
@@ -53,13 +52,13 @@ export const records = {
   "Which answer do they keep?": "Ce răspuns păstrează?",
   "They answered differently, and a pair has one answer.":
     "Au răspunsuri diferite, iar o pereche are un singur răspuns.",
-  "{name} moves to {other}'s table.": "{name} se mută la masa lui {other}.",
+  "{name} moves to {other}'s table.": "{name} se mută la aceeași masă cu {other}.",
   "Godparents always come: the answer becomes yes, at the wedding table.":
     "Nașii vin mereu: răspunsul devine „da”, cu loc la masa mirilor.",
   "Godparents always come: the answer of both becomes yes, at the wedding table.":
     "Nașii vin mereu: răspunsul amândurora devine „da”, cu loc la masa mirilor.",
   "A godparent's answer is always yes. As an ordinary guest, what is it?":
-    "Ca naș, răspunsul era mereu „da”. Ca invitat obișnuit, care este?",
+    "Nașii au mereu răspunsul „da”. Ca invitat obișnuit, care este?",
   "No table assigned": "Fără masă",
   "Plus-one details": "Detalii însoțitor",
   "They will be added as a guest and seated with you.": "Va fi adăugat ca invitat și așezat la aceeași masă.",
@@ -94,13 +93,13 @@ export const records = {
   "Typed in RON, which is {amount} at today's rate.": "Se trece în RON, adică {amount} la cursul de azi.",
   "Would cost {amount}": "Ar costa {amount}",
   "At most {max} children for the two of them, and {name} already brings {n}.":
-    "Cel mult {max} copii pentru amândoi, iar la {name} sunt deja trecuți {n}.",
+    "Cel mult {max} {de}copii pentru amândoi, iar la {name} sunt deja trecuți {n}.",
   "With or without children": "Cu sau fără copii",
   "Bringing children": "Vin cu copii",
   "A couple gives one gift: it is recorded on {name}, who brings them. Unlink them to record a separate gift.":
     "Un cuplu dă un singur dar: se trece la {name}, care îl aduce. Separă-i ca să treci câte un dar pentru fiecare.",
   "The gift of the couple ({name} included).": "Darul cuplului (inclusiv {name}).",
-  "{name}'s gift will be added to this one when you save.": "Darul lui {name} se adaugă la acesta când salvezi.",
+  "{name}'s gift will be added to this one when you save.": "Când salvezi, se adaugă aici și darul trecut la {name}.",
   "Not on the guest list, but each takes a seat at this guest's table. Shown on their RSVP link, where they can change it.":
     "Nu apar pe lista de invitați, dar fiecare ocupă un loc la masa acestui invitat. Apar pe linkul lor de răspuns, unde le pot schimba.",
   "Left with their RSVP answer. Only they can change it, on their link.":

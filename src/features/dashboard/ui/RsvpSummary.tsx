@@ -75,15 +75,15 @@ export function RsvpSummary({ totals, teamMenus }: { totals: GuestTotals; teamMe
   return (
     <section className="insight-panel">
       <PanelHeading
-        eyebrow={t("GUEST DETAILS")}
+        eyebrow={t("WHO IS COMING")}
         icon="invitations"
         title={t("RSVP summary")}
         aside={<PlannerLink href="/guests">{t("View guests")}</PlannerLink>}
       />
       <YesShare percent={everyone.total ? (coming.total / everyone.total) * 100 : 0} />
       <div className="mix-list">
-        <AnswerRow icon="check" label={t("Yes")} people={coming} />
-        <AnswerRow icon="close" label={t("No")} people={notComing} />
+        <AnswerRow icon="check" label={t("Coming")} people={coming} />
+        <AnswerRow icon="close" label={t("Not coming")} people={notComing} />
         <AnswerRow icon="clock" label={t("Awaiting reply")} people={notReplied} />
       </div>
       <p className="menu-counts-label">{t("Confirmed menu counts")}</p>

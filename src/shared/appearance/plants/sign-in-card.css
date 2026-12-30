@@ -17,7 +17,7 @@
   left: -25px;
 }
 @media (max-width: 640px) {
-  /* No room beside the card: only its corner. */
+  /* No room beside the card: only its corner, above the logo. */
   .card-side.plant {
     bottom: auto;
     left: -13px;
@@ -26,11 +26,12 @@
   :root[data-look^="vine"] .login-page:has(.login-card) {
     padding-top: 56px;
   }
-  .card-side > :nth-child(n + 8) {
+  .card-side > :nth-child(n + 4) {
     display: none;
   }
   .card-side > svg {
     height: 44%;
+    clip-path: inset(0 0 45%);
   }
   .card-top.plant {
     left: -13px;

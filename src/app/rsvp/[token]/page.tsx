@@ -6,7 +6,7 @@ import { RsvpForm } from "@/features/rsvp/ui/RsvpForm";
 import { linkPreview } from "@/shared/site";
 
 export const metadata: Metadata = {
-  title: "RSVP | Gather",
+  title: "Invitație la nuntă | Gather",
   // Private links: keep them out of search engines.
   robots: { index: false, follow: false },
   // What the guest sees in the chat where they get the link.

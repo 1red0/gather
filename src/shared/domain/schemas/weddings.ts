@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { REFUSALS } from "../refusals";
 import { BUDGET_ACCESS, RECEIPT_ACCESS, USER_ROLES } from "../enums";
+import { MAX_INVITE_NAME } from "../invites";
 import { MAX_STORAGE_MB } from "../storage";
 import { optionalDate, requiredText } from "./fields";
 
@@ -23,8 +24,14 @@ export const memberCreateSchema = z.strictObject({
   existing_account: z.boolean().default(false),
 });
 
-/** What the person who uses an invite link may do. */
+/** What the person who uses an invite link may do, and who that is, to tell the links apart. */
 export const inviteCreateSchema = z.strictObject({
+  name: z
+    .string()
+    .trim()
+    .max(MAX_INVITE_NAME)
+    .nullish()
+    .transform((value) => value || null),
   role: z.enum(USER_ROLES),
   receipts: z.enum(RECEIPT_ACCESS).default("none"),
   budget: z.enum(BUDGET_ACCESS).default("none"),

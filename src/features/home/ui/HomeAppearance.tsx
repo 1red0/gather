@@ -124,9 +124,6 @@ export function HomeAppearance({ lang }: { lang: Lang }) {
         <h3 id="home-material">{t("The app's material")}</h3>
         <MaterialPicker labelledBy="home-material" onPick={showMaterial} />
       </div>
-      <p>
-        {t("Pick what you like: this page and the pictures below change at once, and the demo opens the same way.")}
-      </p>
     </div>
   );
 }

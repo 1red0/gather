@@ -51,6 +51,8 @@ test("seating: a guest dropped on a table of the room plan sits there", async ({
   const table = await addTable(request, title);
   const guest = await addGuest(request, name, { rsvp_status: "yes" });
 
+  // Tall enough for the whole plan: a table below the window's edge can't be dropped on.
+  await page.setViewportSize({ width: 1280, height: 1600 });
   await page.goto("/seating");
   await page.getByRole("radio", { name: ro("Room plan") }).click();
   const target = page.getByRole("group", { name: ro("Room plan") }).getByRole("button", { name: new RegExp(title) });

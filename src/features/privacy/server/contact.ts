@@ -1,34 +1,14 @@
 import type { Kysely } from "kysely";
 
 import { currentActor } from "@/server/actor";
+import { readContact, type Contact } from "@/server/contact";
 import type { Database } from "@/server/db/types";
 import type { ContactInput } from "@/shared/domain/schemas/accounts";
 import { refuse } from "@/shared/errors";
 
-/*
- * Who runs the app and where to write to them: shown in the privacy notice,
- * and to whoever needs more storage or weddings. The master account sets
- * both; until then the email is the server's SUPPORT_EMAIL.
- */
+/* The master account says who runs the app and where to write to them (src/server/contact.ts). */
 
 type Executor = Kysely<Database>;
-
-export interface Contact {
-  name: string | null;
-  email: string | null;
-}
-
-export const serverContact = (): Contact => ({ name: null, email: process.env.SUPPORT_EMAIL?.trim() || null });
-
-export async function readContact(db: Executor): Promise<Contact> {
-  const rows = await db
-    .selectFrom("app_texts")
-    .select(["name", "value"])
-    .where("name", "in", ["contact_name", "contact_email"])
-    .execute();
-  const chosen = new Map(rows.map(({ name, value }) => [name, value]));
-  return { name: chosen.get("contact_name") ?? null, email: chosen.get("contact_email") ?? serverContact().email };
-}
 
 function requireMaster(): void {
   if (!currentActor().master) throw refuse(403, "masterOnlyContact");

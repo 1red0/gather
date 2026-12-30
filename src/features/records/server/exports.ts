@@ -27,7 +27,8 @@ function wordsIn(lang: Lang) {
     lang === "en"
       ? value.replaceAll("_", " ")
       : t((enumChoices[name] as readonly Choice[]).find(([option]) => option === value)?.[1] ?? value);
-  const answers: Record<string, string> = { yes: t("Yes"), no: t("No"), pending: t("Awaiting reply") };
+  const [yes, no] = lang === "en" ? ["Yes", "No"] : [t("Coming"), t("Not coming")];
+  const answers: Record<string, string> = { yes, no, pending: t("Awaiting reply") };
   return {
     t,
     choice,

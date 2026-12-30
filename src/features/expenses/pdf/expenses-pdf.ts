@@ -9,7 +9,6 @@
  * Sections follow one another on the same page, so the short tables don't
  * leave pages mostly empty (the seating plan starts each section on a new page).
  */
-import { describePeople } from "@/features/seating/model/seating";
 import { t, tn } from "@/shared/i18n";
 import { eventTitleLine, finish, titleBlock } from "@/shared/pdf/blocks";
 import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
@@ -17,6 +16,7 @@ import { createPdf, type PdfAssets } from "@/shared/pdf/pdf";
 
 import { categoriesTable, detailsTable, paymentsTable } from "./cost-tables";
 import { otherCurrency, type ExpensesPdfInput, type Figures } from "./figures";
+import { billedGuests } from "../model/billed-guests";
 import { drawMoneyTable } from "./money-table";
 import { drawTotals } from "./totals";
 import { comparisonTable, venuesTable } from "./venue-tables";
@@ -32,12 +32,9 @@ function currencyNote({ currency, rateNote }: ExpensesPdfInput): string {
 }
 
 /** Whom the restaurant's bill is for: the guests who come and the vendors' teams. */
-function guestsNote({ guestCount, confirmedCount, childrenCount, teamMenus }: Figures["report"]): string {
-  const people = describePeople({ adults: confirmedCount, children: childrenCount, total: guestCount });
-  const guests = t(
-    "One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.",
-    { n: guestCount, people },
-  );
+function guestsNote(report: Figures["report"]): string {
+  const { teamMenus } = report;
+  const guests = billedGuests(report);
   if (teamMenus.total <= 0) return guests;
   const teams = tn(
     teamMenus.total,

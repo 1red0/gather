@@ -1,6 +1,15 @@
 import { type Browser, expect, type Page, test, type TestInfo } from "@playwright/test";
 
-import { expectNoHorizontalScroll, openMenu, otherBrowser, OWN_PASSWORD, pickAction, ro, uniqueName } from "./helpers";
+import {
+  expectNoHorizontalScroll,
+  openMenu,
+  otherBrowser,
+  OWN_PASSWORD,
+  pickAction,
+  popupsClosed,
+  ro,
+  uniqueName,
+} from "./helpers";
 import { E2E_MASTER } from "./user";
 
 /** Fills in and sends the sign-in page that is open. */
@@ -137,7 +146,7 @@ test("master account: blocks an account and unblocks it", async ({ browser }, te
   await other.goto("/guests");
   await expect(other).toHaveURL(/\/login/);
   await signIn(other, username, OWN_PASSWORD);
-  await expect(other.getByText(ro("This account is blocked. Ask whoever runs the app."))).toBeVisible();
+  await expect(other.getByText(/^Acest cont este blocat\./)).toBeVisible();
   await pickAction(row, username, ro("Unblock the account"));
   await expect(row).not.toContainText(ro("Blocked"));
   await signIn(other, username, OWN_PASSWORD);
@@ -167,6 +176,7 @@ test("master account: changes a wedding's storage and the contact in the privacy
     .click();
   await expect(card).toContainText("64 MB");
   await expectNoHorizontalScroll(page);
+  await popupsClosed(page);
   await page.goto("/settings");
   await expect(page.getByRole("region", { name: ro("Storage for receipts") })).toContainText("64 MB");
 

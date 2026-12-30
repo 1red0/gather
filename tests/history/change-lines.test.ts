@@ -38,7 +38,7 @@ describe("the details of a change", () => {
     const dan = await addGuest({ name: "Dan" });
     await patchGuest(dan.id, { guest_side: "groom", children_menus: ["child", "vegetarian"] });
     expect(await latest()).toEqual([
-      "Dan: Parte: Partea miresei → Partea mirelui",
+      "Dan: Din partea cui: Partea miresei → Partea mirelui",
       "Dan: Copii: 0 copii → 2 copii (1 vegetarian)",
     ]);
   });

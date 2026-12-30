@@ -14,7 +14,6 @@ export type Lang = "ro" | "en";
 
 export const LANGS: readonly Lang[] = ["ro", "en"];
 export const DEFAULT_LANG: Lang = "ro";
-export const LANG_COOKIE = "gather.lang";
 
 // The language being rendered. Set by <LanguageProvider> before its children
 // render; the server always renders the default language.
@@ -39,9 +38,20 @@ export function locale(): string {
 
 type Vars = Record<string, string | number>;
 
+/** "de " after a number of 20 and more: "20 de invitați", "101 invitați". */
+function deAfter(count: number): string {
+  const rest = count % 100;
+  return rest >= 20 || (rest === 0 && count !== 0) ? "de " : "";
+}
+
+/** In Romanian, `{de}` goes by the number right before it. */
 function fill(text: string, vars?: Vars): string {
   if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
+  const whole = text.replace(
+    /(\{(\w+)\} )\{de\}/g,
+    (_, before: string, name: string) => before + deAfter(Number(vars[name])),
+  );
+  return whole.replace(/\{(\w+)\}/g, (match, name: string) => (name in vars ? String(vars[name]) : match));
 }
 
 /** Translates an English message; `{name}` placeholders are filled from `vars`. */
@@ -56,11 +66,9 @@ export const translator =
     lang === "ro" ? (ro[text] ?? text) : text;
 
 /**
- * A counted phrase: `tn(n, "{n} guest", "{n} guests")`. Romanian adds "de"
- * after 20 and more ("20 de invitați"): its plural entries use `{de}`.
+ * A counted phrase: `tn(n, "{n} guest", "{n} guests")`. Romanian's plural
+ * entries hold `{de}` after the number, for "20 de invitați".
  */
 export function tn(count: number, one: string, many: string, vars?: Vars): string {
-  const rest = count % 100;
-  const de = current === "ro" && (rest >= 20 || (rest === 0 && count !== 0)) ? "de " : "";
-  return t(count === 1 ? one : many, { ...vars, n: count, de });
+  return t(count === 1 ? one : many, { ...vars, n: count });
 }

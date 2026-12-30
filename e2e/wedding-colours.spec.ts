@@ -118,13 +118,14 @@ test("the couple picks the letters of the titles and the material, apart from th
   await expect(card).toHaveCSS("background-image", painted);
   await expect(page.getByRole("heading", { level: 2 }).first()).not.toHaveCSS("font-family", script);
 
-  // More text, then all of it. What has to be copied letter by letter stays plain.
-  const button = page.getByRole("button", { name: ro("Save email") });
+  // More text, then all of it. What is pressed or filled in stays plain.
+  const link = page.getByRole("link", { name: ro("Guests"), exact: true }).first();
   await pick(LETTERING_NAMES["script-more"]);
   await expect(page.getByRole("heading", { level: 2 }).first()).toHaveCSS("font-family", script);
-  await expect(button).not.toHaveCSS("font-family", script);
+  await expect(link).not.toHaveCSS("font-family", script);
   await pick(LETTERING_NAMES["script-all"]);
-  await expect(button).toHaveCSS("font-family", script);
+  await expect(link).toHaveCSS("font-family", script);
+  await expect(page.getByRole("button", { name: ro("Save email") })).not.toHaveCSS("font-family", script);
   await expect(page.locator('input[type="email"]').first()).not.toHaveCSS("font-family", script);
 
   // Kept on other pages, before the server answers.

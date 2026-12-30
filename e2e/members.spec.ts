@@ -7,17 +7,19 @@ import {
   otherBrowser,
   OWN_PASSWORD,
   pickAction,
+  popupsClosed,
   ro,
   uniqueName,
 } from "./helpers";
+import { E2E_USER } from "./user";
 
 /** Removes someone from the wedding on the Members page. */
 async function removeMember(page: Page, username: string) {
   const row = page.getByRole("listitem", { name: username });
-  await row.getByRole("button", { name: ro("Remove from the wedding") }).click();
+  await row.getByRole("button", { name: ro("Stop their access") }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: ro("Remove from the wedding") })
+    .getByRole("button", { name: ro("Stop their access") })
     .click();
   await expect(row).toHaveCount(0);
 }
@@ -31,6 +33,8 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   await expect(page.getByRole("button", { name: ro("Add member") })).toHaveCount(0);
   await page.getByRole("button", { name: ro("Invite by link") }).click();
   const dialog = page.getByRole("dialog");
+  const forWhom = `Nașa ${testInfo.project.name}`;
+  await dialog.getByLabel(ro("Who is it for? (optional)")).fill(forWhom);
   await dialog.getByLabel(ro("Role")).selectOption("editor");
   // An editor usually sees the budget; this one doesn't.
   await expect(dialog.getByLabel(ro("Can see the budget and gifts"))).toBeChecked();
@@ -45,6 +49,10 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   const other = await theirs.newPage();
   await other.goto(link);
   await expectNoHorizontalScroll(other);
+  await expect(
+    other.getByText(ro("{name} invites you to help plan this wedding.", { name: E2E_USER.username })),
+  ).toBeVisible();
+  await expect(page.getByText(forWhom)).toBeVisible();
   // By way of the sign-in page: the invitation isn't lost between the two.
   await other.getByRole("link", { name: ro("I already have an account") }).click();
   await expect(other).toHaveURL(/\/login\?next=/);
@@ -63,6 +71,17 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   // An editor has no Members page.
   await other.goto("/members");
   await expect(other.getByRole("heading", { name: ro("Only for admins") })).toBeVisible();
+
+  // Opened again: they are in already, and signed out they are asked to sign in.
+  await other.goto(link);
+  await expect(other.getByRole("heading", { name: ro("You are already in this wedding") })).toBeVisible();
+  await expect(other.getByRole("link", { name: ro("Go to your weddings") })).toBeVisible();
+  await expectNoHorizontalScroll(other);
+  const signedOut = await otherBrowser(browser, testInfo);
+  const stranger = await signedOut.newPage();
+  await stranger.goto(link);
+  await expect(stranger.getByRole("link", { name: ro("Sign in") })).toBeVisible();
+  await signedOut.close();
 
   await page.reload();
   const row = page.getByRole("listitem", { name: username });
@@ -123,11 +142,11 @@ test("members: an invitation nobody used is cancelled", async ({ page, browser }
   await expect(waiting.getByRole("listitem")).toHaveCount(1);
   await expectNoHorizontalScroll(theirs);
   await waiting.getByRole("button", { name: ro("Cancel the invitation") }).click();
-  await theirs
-    .getByRole("dialog")
-    .getByRole("button", { name: ro("Cancel the invitation") })
-    .click();
+  const question = theirs.getByRole("dialog");
+  await expect(question.getByRole("button", { name: ro("Keep the invitation") })).toBeVisible();
+  await question.getByRole("button", { name: ro("Stop the link") }).click();
   await expect(waiting).toHaveCount(0);
+  await popupsClosed(theirs);
   await theirs.goto(link);
   await expect(theirs.getByRole("heading", { name: ro("This link doesn't work") })).toBeVisible();
   await context.close();
@@ -147,17 +166,18 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
   const theirs = await before.context.newPage();
   await theirs.goto("/members");
   const row = theirs.getByRole("listitem", { name: next.username });
-  await row.getByRole("button", { name: ro("Hand over the wedding") }).click();
+  await row.getByRole("button", { name: ro("Make them the owner") }).click();
   await expectNoHorizontalScroll(theirs);
   await theirs
     .getByRole("dialog")
-    .getByRole("button", { name: ro("Hand over"), exact: true })
+    .getByRole("button", { name: ro("Make them the owner"), exact: true })
     .click();
   await expect(row.getByText(ro("Owner"), { exact: true })).toBeVisible();
-  await expect(theirs.getByRole("button", { name: ro("Hand over the wedding") })).toHaveCount(0);
+  await expect(theirs.getByRole("button", { name: ro("Make them the owner") })).toHaveCount(0);
+  await popupsClosed(theirs);
 
   await theirs.goto("/weddings");
-  const wedding = theirs.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem", { name });
+  const wedding = theirs.getByRole("region", { name: ro("Other people's weddings") }).getByRole("listitem", { name });
   await pickAction(wedding, name, ro("Leave"));
   await theirs
     .getByRole("dialog")

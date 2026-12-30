@@ -59,10 +59,3 @@
     min-height: 40px;
   }
 }
-/* The smallest phones: page buttons stack instead of pushing the page sideways. */
-@media (max-width: 380px) {
-  .heading-actions {
-    grid-auto-flow: row;
-    grid-template-columns: 1fr;
-  }
-}

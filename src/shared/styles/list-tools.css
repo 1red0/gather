@@ -120,6 +120,7 @@
   color: var(--text);
   background: var(--surface);
   font-size: 0.875rem;
+  text-overflow: ellipsis;
 }
 .filter-chips {
   display: flex;

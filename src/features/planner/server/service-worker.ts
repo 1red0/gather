@@ -1,6 +1,7 @@
 import { THEME_SCRIPT } from "@/shared/appearance/theme";
 import { PALETTES } from "@/shared/domain/enums";
-import { LANG_COOKIE, LANGS, translator } from "@/shared/i18n";
+import { LANGS, translator } from "@/shared/i18n";
+import { LANG_COOKIE } from "@/shared/i18n/cookie";
 import { paletteColors, THEME_COLORS } from "@/shared/appearance/palette";
 
 /**

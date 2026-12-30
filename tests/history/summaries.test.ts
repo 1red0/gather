@@ -57,7 +57,7 @@ describe("history summaries", () => {
 
   it("are translated to Romanian", () => {
     setCurrentLang("ro");
-    expect(translateSummary("Set RSVP of Ana to pending")).toBe("Răspunsul lui Ana: În așteptare");
+    expect(translateSummary("Set RSVP of Ana to pending")).toBe("Răspuns pentru Ana: Fără răspuns");
     expect(translateSummary("Invited 1 guest to the church ceremony")).not.toBe(
       "Invited 1 guest to the church ceremony",
     );

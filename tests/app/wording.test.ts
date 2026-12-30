@@ -23,10 +23,22 @@ it("has one name for each thing", () => {
   ).toEqual([]);
   expect(textsWith(/^Modifică(?!\p{L})/u), "say: Editează").toEqual([]);
   expect(textsWith(/^Utilizator$/), "say: Nume de utilizator").toEqual([]);
+  expect(textsWith(/scaden/i), "say: termen").toEqual([]);
+  expect(textsWith(/restul de plată/i), "say: rămas de plată").toEqual([]);
 });
 
 it('says "tu" in the planner', () => {
   const planner = Object.keys(APP).filter((file) => !FOR_GUESTS.has(file));
   const formal = /(^|[^\p{L}])(vă rugăm|încercați|puteți|aveți|sunteți|doriți|alegeți|scrieți|apăsați)(?!\p{L})/iu;
   expect(textsWith(formal, planner)).toEqual([]);
+});
+
+it("writes 20 de locuri, not 20 locuri", () => {
+  const counted =
+    /\{\w+\} (?!\{de\})\p{L}*(locuri|invitați|persoane|minute|caractere|scaune|zile|mese|copii|fișiere|litere)(?!\p{L})/u;
+  expect(textsWith(counted), "write {de} after the number").toEqual([]);
+});
+
+it("doesn't guess whether someone is a man or a woman", () => {
+  expect(textsWith(/lui \{(name|a|b|other)\}|(?<!\p{L})(îl|îi) scoți/iu), "say: Răspuns: {name}").toEqual([]);
 });

@@ -9,7 +9,7 @@ import {
 } from "@/shared/domain/wedding-limit";
 
 import { readSetting, saveSetting } from "@/server/app-settings";
-import { readContact } from "@/features/privacy/server/contact";
+import { readContact } from "@/server/contact";
 import { refuse } from "@/shared/errors";
 
 /*

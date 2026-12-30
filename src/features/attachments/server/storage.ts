@@ -6,7 +6,7 @@ import type { Database } from "@/server/db/types";
 import { DEFAULT_WEDDING_LIMIT_MB, MB, type StorageOverview, type WeddingStorage } from "@/shared/domain/storage";
 
 import { readSetting, saveSetting } from "@/server/app-settings";
-import { readContact } from "@/features/privacy/server/contact";
+import { readContact } from "@/server/contact";
 import { refuse, type HttpError } from "@/shared/errors";
 
 /*

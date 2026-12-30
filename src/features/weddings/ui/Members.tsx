@@ -26,7 +26,7 @@ function MembersHeading({ onInvite, onAdd }: { onInvite: () => void; onAdd: () =
       <div>
         <p className="eyebrow">{t("WHO CAN DO WHAT")}</p>
         <PageTitle id="members-title">{t("Members")}</PageTitle>
-        <p className="page-description">{t("Everyone with an account, and what they can see and change.")}</p>
+        <p className="page-description">{t("Who works on this plan, and what each of them can see and change.")}</p>
       </div>
       {isAdmin && (
         <div className="heading-actions">

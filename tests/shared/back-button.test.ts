@@ -1,7 +1,8 @@
 /** Back closes popups, over a made-up browser history. */
-import { beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-const tick = () => new Promise((done) => setTimeout(done, 5));
+/** Until every step the browser was asked for is done. */
+const tick = () => vi.runAllTimersAsync();
 
 /** A browser with a page before this one. */
 function browser() {
@@ -37,7 +38,11 @@ function browser() {
   return { back: () => go(-1), router, depth: () => at - 1 };
 }
 
-beforeEach(() => vi.resetModules());
+beforeEach(() => {
+  vi.resetModules();
+  vi.useFakeTimers();
+});
+afterEach(() => vi.useRealTimers());
 
 const load = async () => (await import("@/shared/client/back-button")).closeOnBack;
 

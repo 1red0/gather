@@ -1,7 +1,7 @@
 /** The Guests page and its PDFs. */
 export const guests = {
   "{role}: RSVP is always yes": "{role}: răspunsul este mereu „da”",
-  "RSVP for {name}": "Răspunsul lui {name}",
+  "RSVP for {name}": "Răspuns: {name}",
   "RSVP link for {name} copied. Send it by message or email.":
     "Linkul de răspuns pentru {name} a fost copiat. Trimite-l prin mesaj sau email.",
   "RSVP link for {name}:": "Linkul de răspuns pentru {name}:",
@@ -13,7 +13,7 @@ export const guests = {
   "Link created, no reply yet. Click to copy it again.":
     "Link creat, încă fără răspuns. Apasă pentru a-l copia din nou.",
   "Copy a private link the guest can use to answer": "Copiază un link privat prin care invitatul poate răspunde",
-  "Partner of {name}": "Partener cu {name}",
+  "Partner of {name}": "Pereche cu {name}",
   "Comes with {name}": "Vine cu {name}",
   Clear: "Golește",
   "Pick a guest from the list to link them.": "Alege un invitat din listă ca să-i asociezi.",
@@ -48,7 +48,7 @@ export const guests = {
   "Bride, groom, and godparent RSVP is always yes": "Mirii și nașii au mereu răspunsul „da”",
   "Bride, groom, and godparents must use the Wedding Party table": "Mirii și nașii stau la masa mirilor",
   "Guest fields cannot be null": "Detaliile obligatorii ale invitatului nu pot lipsi",
-  "No side is reserved for bride and groom guests": "„Fără parte” este doar pentru miri",
+  "No side is reserved for bride and groom guests": "Doar mirii pot fi trecuți fără o parte",
   "Selected table does not exist": "Masa aleasă nu există",
   "The bride and groom must be created as a pair": "Mirii se adaugă împreună",
   "The bride, groom and godparents don't need an RSVP link": "Mirii și nașii nu au nevoie de link de răspuns",
@@ -57,7 +57,7 @@ export const guests = {
   "Some of the selected guests do not exist": "Unii dintre invitații aleși nu există",
   Menus: "Meniuri",
   "Guests coming": "Invitați care vin",
-  "{adults} adults, {children} children": "{adults} adulți, {children} copii",
+  "{adults} adults, {children} children": "{adults} {de}adulți, {children} {de}copii",
   MENUS: "MENIURI",
   FAMILIES: "FAMILII",
   "children-{date}.pdf": "copii-{date}.pdf",

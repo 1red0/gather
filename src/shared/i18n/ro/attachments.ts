@@ -70,4 +70,5 @@ export const attachments = {
     "Se șterge și din spațiul de stocare. Acțiunea este ireversibilă: nimeni nu îl mai poate aduce înapoi.",
   "The file could not be deleted from the storage. Try again.":
     "Fișierul nu a putut fi șters din spațiul de stocare. Încearcă din nou.",
+  Free: "Liber",
 };

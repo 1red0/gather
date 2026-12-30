@@ -54,7 +54,7 @@ describe("format", () => {
     expect(dueLabel("2027-01-14")).toBe("1 day overdue");
     expect(dueLabel("2027-01-12")).toBe("3 days overdue");
     setCurrentLang("ro");
-    expect(dueLabel("2027-01-15")).toBe("Scadent azi");
+    expect(dueLabel("2027-01-15")).toBe("Termen azi");
     expect(dueLabel("2027-02-14")).toBe("Peste 30 de zile");
   });
 

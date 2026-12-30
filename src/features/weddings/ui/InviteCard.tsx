@@ -28,13 +28,20 @@ const WHAT_THEY_MAY: Record<Invitation["role"], string> = {
 const JOINING = "gather.joining";
 
 function titleOf(invitation: Invitation | null, error: string | null): string {
-  if (invitation) return invitation.wedding;
+  if (invitation) return invitation.used ? t("You are already in this wedding") : invitation.wedding;
   return error ? t("This link doesn't work") : t("Opening the invitation...");
+}
+
+function About({ used, wedding, role, from }: Invitation) {
+  const invited = from
+    ? t("{name} invites you to help plan this wedding.", { name: from })
+    : t("You were invited to help plan this wedding.");
+  return <p className="page-description">{used ? wedding : `${invited} ${t(WHAT_THEY_MAY[role])}`}</p>;
 }
 
 /** What they can do with the invitation: join, or first sign in or up; nothing more for one who is in already. */
 function NextSteps({
-  invitation: { username, joined },
+  invitation: { username, joined, used },
   next,
   busy,
   onJoin,
@@ -65,7 +72,11 @@ function NextSteps({
     return (
       <>
         <p className="inline-notice">
-          {t("You can already open this wedding as {name}. The link still works for someone else.", { name: username })}
+          {used
+            ? t("You joined with this link as {name}. Next time you can open Gather directly.", { name: username })
+            : t("You can already open this wedding as {name}. The link still works for someone else.", {
+                name: username,
+              })}
         </p>
         <Link className="button button-primary login-submit" href="/weddings">
           {t("Go to your weddings")}
@@ -80,6 +91,25 @@ function NextSteps({
       <button className="button button-secondary" type="button" disabled={busy} onClick={onSwitch}>
         {t("Use another account")}
       </button>
+    </>
+  );
+}
+
+/** Who is signed in here; refused when nobody is, which is no reason to leave the page. */
+const whoIsHere = () => api<{ username: string }>("/api/auth/me", { redirectOn401: false });
+
+/** A link that doesn't work: whoever used it before finds their wedding here, once they are signed in. */
+function BrokenLink({ next }: { next: string }) {
+  const { data: session, error } = useLoaded(whoIsHere);
+  if (!session && !error) return null;
+  return (
+    <>
+      <p className="page-description">
+        {t("Did you join a wedding with this link before? Then you don't need a new one.")}
+      </p>
+      <Link className="button button-primary login-submit" href={session ? "/weddings" : `/login${next}`}>
+        {session ? t("Go to your weddings") : t("Sign in")}
+      </Link>
     </>
   );
 }
@@ -126,17 +156,9 @@ export function InviteCard() {
       <CardBrand />
       <p className="eyebrow">{t("YOU ARE INVITED")}</p>
       <h1 id="invite-title">{titleOf(invitation, error)}</h1>
-      {invitation && (
-        <p className="page-description">
-          {t("You were invited to help plan this wedding.")} {t(WHAT_THEY_MAY[invitation.role])}
-        </p>
-      )}
+      {invitation && <About {...invitation} />}
       <ErrorMessage error={error} />
-      {error && !invitation && (
-        <Link className="button button-secondary login-submit" href="/dashboard">
-          {t("Open Gather")}
-        </Link>
-      )}
+      {error && !invitation && <BrokenLink next={next} />}
       {invitation && (
         <NextSteps
           invitation={invitation}

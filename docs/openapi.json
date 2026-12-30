@@ -2600,6 +2600,7 @@
                     "tooManyTriesOneMinute",
                     "tooManyTriesFromNetwork",
                     "accountBlocked",
+                    "accountBlockedWrite",
                     "temporaryPasswordExpired",
                     "chooseOwnPassword",
                     "passwordTooShort",
@@ -4258,6 +4259,13 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "name": {
+            "description": "Who it is for.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -4292,6 +4300,7 @@
         },
         "required": [
           "id",
+          "name",
           "role",
           "receipts",
           "budget",
@@ -4302,6 +4311,17 @@
       "inviteCreateSchema": {
         "type": "object",
         "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -4339,6 +4359,13 @@
           "wedding": {
             "type": "string"
           },
+          "from": {
+            "description": "Who made the link; null for someone who isn't a member.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -4363,14 +4390,20 @@
           "joined": {
             "type": "boolean",
             "description": "They can open this wedding already."
+          },
+          "used": {
+            "type": "boolean",
+            "description": "They joined it through this link."
           }
         },
         "required": [
           "wedding",
+          "from",
           "role",
           "expires_at",
           "username",
-          "joined"
+          "joined",
+          "used"
         ],
         "additionalProperties": false
       },
@@ -4828,6 +4861,13 @@
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
               },
+              "name": {
+                "description": "Who it is for.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "role": {
                 "type": "string",
                 "enum": [
@@ -4862,6 +4902,7 @@
             },
             "required": [
               "id",
+              "name",
               "role",
               "receipts",
               "budget",

@@ -12,7 +12,8 @@ import {
 } from "react";
 
 import { previewFrame } from "@/shared/client/preview";
-import { currentLang, DEFAULT_LANG, isLang, LANG_COOKIE, LANGS, setCurrentLang, t, type Lang } from "@/shared/i18n";
+import { currentLang, DEFAULT_LANG, isLang, LANGS, setCurrentLang, t, type Lang } from "@/shared/i18n";
+import { LANG_COOKIE } from "@/shared/i18n/cookie";
 import { itemAt } from "@/shared/item-at";
 import { doNothing } from "@/shared/nothing";
 

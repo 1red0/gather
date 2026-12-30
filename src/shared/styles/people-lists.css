@@ -179,4 +179,14 @@
     background: transparent;
     box-shadow: none;
   }
+  :is(.member-list, .invite-list, .account-list).list-frame {
+    display: grid;
+    gap: 10px;
+  }
+  :is(.member, .invite, .account) {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
 }

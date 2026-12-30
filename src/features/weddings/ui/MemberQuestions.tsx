@@ -35,15 +35,15 @@ function HandOverQuestion({ member: { username: name }, own, ...dialog }: Questi
   const { isMaster } = usePlanner();
   return (
     <ConfirmDialog
-      title={t("Hand the wedding over to {name}?", { name })}
+      title={t("Make {name} the wedding's owner?", { name })}
       text={
         isMaster && !own
-          ? t("It becomes theirs with everything in it, and they become an admin. The owner before stays an admin.")
+          ? t("They become an admin too, and only they can delete the wedding. The owner before stays an admin.")
           : t(
-              "It becomes theirs with everything in it: only they can delete it or hand it over again. You stay an admin, and you can leave it from the Weddings page.",
+              "Only the new owner can delete the wedding or name another owner. You stay an admin, and you can leave it from the Weddings page.",
             )
       }
-      action={t("Hand over")}
+      action={t("Make them the owner")}
       {...dialog}
     />
   );
@@ -52,11 +52,11 @@ function HandOverQuestion({ member: { username: name }, own, ...dialog }: Questi
 function RemoveQuestion({ member: { username: name }, ...dialog }: QuestionProps) {
   return (
     <ConfirmDialog
-      title={t("Remove {name}?", { name })}
+      title={t("Stop the access of {name}?", { name })}
       text={t(
         "They no longer see this wedding. Their account and what they changed in the plan stay. To come back, they need a new invitation.",
       )}
-      action={t("Remove from the wedding")}
+      action={t("Stop their access")}
       danger
       {...dialog}
     />
