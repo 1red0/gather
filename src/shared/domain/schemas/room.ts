@@ -51,7 +51,7 @@ export const tablePlacementSchema = z.strictObject({
    * The size the plan suggested, saved in the same change when none is saved yet. When one is, this comes from an
    * older screen: that size stays, and the tables under `unplaced` aren't placed.
    */
-  room: z.strictObject({ width: roomSize, length: roomSize }).optional(),
+  room: roomSizeSchema.optional(),
 });
 
 export const roomFeatureCreateSchema = z.strictObject({
@@ -67,6 +67,8 @@ export const roomFeatureCreateSchema = z.strictObject({
   width: featureSize,
   length: featureSize,
   rotation: rotation.optional(),
+  /** The size the plan suggested, saved in the same change when none is saved yet. */
+  room: roomSizeSchema.optional(),
 });
 
 export const roomFeatureUpdateSchema = z.strictObject({
