@@ -4,7 +4,7 @@ import type { KeyboardEvent, MouseEvent, PointerEvent, RefObject } from "react";
 
 import type { SeatingTable } from "@/shared/domain/records";
 
-import { halfExtentOf, isSame, type Item, type Moving } from "../model/room/items";
+import { halfExtentOf, isLocked, isSame, type Item, type Moving } from "../model/room/items";
 import type { PlanFeature, Point } from "../model/room/types";
 import type { Stop } from "../model/room/walk";
 import { tableNumber } from "../model/seating";
@@ -13,7 +13,7 @@ import { useItemDrag, type ItemMoves } from "./useItemDrag";
 import { usePlanFocus } from "./usePlanFocus";
 import type { useSelectedItem } from "./useSelectedItem";
 
-interface Plan extends Omit<ItemMoves, "halfOf"> {
+interface Plan extends Omit<ItemMoves, "halfOf" | "isFixed"> {
   tables: SeatingTable[];
   features: PlanFeature[];
   positions: Map<number, Point>;
@@ -36,7 +36,14 @@ function keysOf(
   { type, id, at }: Moving,
   canEdit: boolean,
   { toggle, clear }: ReturnType<typeof useSelectedItem>,
-  { arrows, onRemove }: { arrows: ReturnType<typeof useArrowMoves>; onRemove: (item: Item) => void },
+  {
+    arrows,
+    isFixed,
+    onRemove,
+  }: Pick<ItemMoves, "isFixed"> & {
+    arrows: ReturnType<typeof useArrowMoves>;
+    onRemove: (item: Item) => void;
+  },
 ): Partial<Record<string, () => void>> {
   const item = { type, id };
   const isHeld = arrows.isHeld(item);
@@ -44,7 +51,7 @@ function keysOf(
   const remove = () => onRemove(item);
   return {
     Enter: isHeld ? arrows.save : open,
-    " ": canEdit ? () => (isHeld ? arrows.save() : arrows.pickUp(item, at)) : open,
+    " ": canEdit && !isFixed(item) ? () => (isHeld ? arrows.save() : arrows.pickUp(item, at)) : open,
     Escape: isHeld ? arrows.putBack : clear,
     ...(canEdit && type === "feature" && { Delete: remove, Backspace: remove }),
   };
@@ -58,10 +65,18 @@ export function usePlanControls(
   plan: Plan,
 ) {
   const { selected, toggle, clear } = selection;
-  const moves: ItemMoves = { ...plan, halfOf: (item) => halfExtentOf(item, plan.tables, plan.features) };
+  const isFixed = ({ type, id }: Item) =>
+    type === "table" && plan.tables.some((table) => table.id === id && isLocked(table));
+  const moves: ItemMoves = {
+    ...plan,
+    isFixed,
+    halfOf: (item) => halfExtentOf(item, plan.tables, plan.features),
+  };
   const drag = useItemDrag(svg, moves, { onTap: (item) => toggle(item), onTapFloor: clear });
   const arrows = useArrowMoves(moves);
   const { stop, onFocus, walk } = usePlanFocus(svg, stopsOn(plan));
+
+  const movesWithArrows = (item: Item) => canEdit && !isFixed(item) && (arrows.isHeld(item) || isSame(selected, item));
 
   return {
     /** For the plan itself. */
@@ -88,10 +103,10 @@ export function usePlanControls(
       },
       onKey(event: KeyboardEvent, item: Item, at: Point) {
         if (event.ctrlKey || event.metaKey || event.altKey) return;
-        const act = keysOf({ ...item, at }, canEdit, selection, { arrows, onRemove: plan.onRemove })[event.key];
-        const movesIt = canEdit && (arrows.isHeld(item) || isSame(selected, item));
+        const keys = keysOf({ ...item, at }, canEdit, selection, { arrows, isFixed, onRemove: plan.onRemove });
+        const act = keys[event.key];
         if (act) act();
-        else if (!(movesIt && arrows.nudge(event, item, at)) && !walk(event.key, at)) return;
+        else if (!(movesWithArrows(item) && arrows.nudge(event, item, at)) && !walk(event.key, at)) return;
         event.preventDefault();
       },
     },

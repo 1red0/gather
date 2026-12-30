@@ -11,6 +11,9 @@ export interface Item {
   id: number;
 }
 
+/** Whether a table stays where it is until somebody unlocks it. */
+export const isLocked = ({ plan_locked }: Pick<PlanTable, "plan_locked">): boolean => Boolean(plan_locked);
+
 /** An item on its way, and where it is now (saved when let go). */
 export type Moving = Item & { at: Point };
 
@@ -51,12 +54,29 @@ export interface TableChange extends Point {
   id: number;
   rotation?: number | null;
   shape?: TableShape | null;
+  locked?: boolean;
 }
 
 export const withTableChange = (
   table: SeatingTable,
-  { x, y, rotation = table.plan_rotation, shape = table.plan_shape }: TableChange,
-): SeatingTable => ({ ...table, plan_x: x, plan_y: y, plan_rotation: rotation, plan_shape: shape });
+  { x, y, rotation = table.plan_rotation, shape = table.plan_shape, locked = table.plan_locked }: TableChange,
+): SeatingTable => ({
+  ...table,
+  plan_x: x,
+  plan_y: y,
+  plan_rotation: rotation,
+  plan_shape: shape,
+  plan_locked: locked,
+});
+
+/** A table without a place on the plan. */
+export const offThePlan = (table: SeatingTable): SeatingTable => ({
+  ...table,
+  plan_x: null,
+  plan_y: null,
+  plan_rotation: null,
+  plan_locked: false,
+});
 
 /** Any angle as 0 to 359 degrees. */
 export const turnTo = (degrees: number): number => ((degrees % 360) + 360) % 360;

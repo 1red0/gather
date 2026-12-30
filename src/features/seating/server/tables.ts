@@ -1,7 +1,9 @@
+import type { Updateable } from "kysely";
+
 import { refuse } from "@/shared/errors";
 import { audited } from "@/server/audit/record";
 import type { DB } from "@/server/db";
-import type { TableRow } from "@/server/db/tables/seating";
+import type { TableRow, TablesTable } from "@/server/db/tables/seating";
 import {
   DEFAULT_TABLE_CAPACITY,
   MAX_TABLE_SEATS,
@@ -139,7 +141,7 @@ export async function updateTable(db: DB, id: number, changes: TableUpdate): Pro
     const party = targetType === "wedding_party" ? await weddingPartyGuests(trx, id) : { refs: [], seats: 0 };
 
     const table_number = await pickTableNumber(trx, targetType, changes.table_number, table);
-    const patch: Partial<TableRow> = { table_type: targetType, capacity, table_number };
+    const patch: Updateable<TablesTable> = { table_type: targetType, capacity, table_number };
     if (changes.name !== undefined) patch.name = changes.name || null;
     if (changes.notes !== undefined) patch.notes = changes.notes;
     return audited(

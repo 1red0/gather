@@ -18,6 +18,8 @@ export interface TablesTable {
   plan_rotation: ColumnType<number | null, number | null | undefined, number | null>;
   /** Round or long; null takes the default for the table type. */
   plan_shape: ColumnType<TableShape | null, TableShape | null | undefined, TableShape | null>;
+  /** Stays where it is when the others are arranged. Written as 0/1, like every DbBoolean. */
+  plan_locked: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
 }
 
 /** The room the tables stand in (a single row per wedding), in metres. */

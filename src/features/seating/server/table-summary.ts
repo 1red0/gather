@@ -13,6 +13,7 @@ export interface TableSummary {
   table_type: TableType;
   capacity: number;
   notes: string | null;
+  plan_locked: boolean;
   occupied: number;
   available_seats: number;
 }
@@ -59,7 +60,12 @@ export async function summarizeTables(db: Executor, tables: TableRow[]): Promise
   const occupancy = new Map(rows.map((row) => [row.table_id, Number(row.count)]));
   return tables.map((table) => {
     const occupied = occupancy.get(table.id) ?? 0;
-    return { ...table, occupied, available_seats: Math.max(0, table.capacity - occupied) };
+    return {
+      ...table,
+      plan_locked: Boolean(table.plan_locked),
+      occupied,
+      available_seats: Math.max(0, table.capacity - occupied),
+    };
   });
 }
 

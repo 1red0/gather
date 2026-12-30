@@ -1,6 +1,8 @@
+import type { Updateable } from "kysely";
+
 import { audited } from "@/server/audit/record";
 import type { DB } from "@/server/db";
-import type { RoomFeatureRow, TableRow } from "@/server/db/tables/seating";
+import type { RoomFeatureRow, TableRow, TablesTable } from "@/server/db/tables/seating";
 import type { RoomSize, TablePlacement } from "@/shared/domain/schemas/room";
 import { refuse } from "@/shared/errors";
 import { itemAt } from "@/shared/item-at";
@@ -87,12 +89,18 @@ export async function saveRoomSize(db: DB, size: RoomSize): Promise<WithChange<R
 
 type Placement = TablePlacement["tables"][number];
 
+/** Whether a placement locks or unlocks a table: nothing else changes with it. */
+const changesLock = ({ locked }: Placement, table: TableRow) =>
+  locked !== undefined && locked !== Boolean(table.plan_locked);
+
 /** What happened to one table, in the words of the history. */
 function placedOne(item: Placement, table: TableRow): string {
   if (item.shape !== undefined && item.shape !== table.plan_shape) return `Changed the shape of ${tableLabel(table)}`;
+  const onPlan = `${tableLabel(table)} on the room plan`;
+  if (changesLock(item, table)) return `${item.locked ? "Locked" : "Unlocked"} ${onPlan}`;
   const isTurned = item.rotation !== undefined && item.rotation !== (table.plan_rotation ?? 0);
   const isMoved = item.x !== table.plan_x || item.y !== table.plan_y;
-  return `${isTurned && !isMoved ? "Turned" : "Moved"} ${tableLabel(table)} on the room plan`;
+  return `${isTurned && !isMoved ? "Turned" : "Moved"} ${onPlan}`;
 }
 
 const placementSummary = (items: Placement[], tables: TableRow[]): string =>
@@ -113,10 +121,19 @@ function placementsOf({ tables, unplaced = [], room }: TablePlacement, existing:
   return [...tables.filter(({ id }) => byId.has(id)), ...(isOlder ? [] : unplaced.filter(isLoose))];
 }
 
-async function placeTable(trx: Executor, { id, x, y, rotation, shape }: Placement): Promise<void> {
-  const patch: Partial<TableRow> = { plan_x: x, plan_y: y };
+/** Tables this takes off the plan, unless they are placed in the same change. */
+const takenOff = ({ tables, off = [] }: TablePlacement, existing: TableRow[]): number[] =>
+  existing
+    .filter(({ id, plan_x }) => plan_x !== null && off.includes(id) && !tables.some((one) => one.id === id))
+    .map(({ id }) => id);
+
+const OFF_THE_PLAN = { plan_x: null, plan_y: null, plan_rotation: null, plan_locked: 0 } as const;
+
+async function placeTable(trx: Executor, { id, x, y, rotation, shape, locked }: Placement): Promise<void> {
+  const patch: Updateable<TablesTable> = { plan_x: x, plan_y: y };
   if (rotation !== undefined) patch.plan_rotation = rotation;
   if (shape !== undefined) patch.plan_shape = shape;
+  if (locked !== undefined) patch.plan_locked = locked ? 1 : 0;
   await trx.updateTable("tables").set(patch).where("id", "=", id).execute();
 }
 
@@ -124,25 +141,27 @@ async function placeTable(trx: Executor, { id, x, y, rotation, shape }: Placemen
 type Placed = WithChange<{ tables: TableSummary[]; room: RoomSize | null }>;
 
 /**
- * Moves, turns or reshapes tables on the plan, as one change. Tables deleted
+ * Moves, turns, reshapes or locks tables on the plan, as one change. Tables deleted
  * meanwhile (by someone else, while the plan was open) are left out. The
  * answer lists every table named in the request that still exists, where it
  * stands now. Refused only when there is none to place.
  */
 export async function placeTables(db: DB, input: TablePlacement): Promise<Placed> {
   return tracked(db, async (trx, change) => {
-    const named = [...input.tables, ...(input.unplaced ?? [])].map(({ id }) => id);
+    const named = [...input.tables, ...(input.unplaced ?? [])].map(({ id }) => id).concat(input.off ?? []);
     const find = () => trx.selectFrom("tables").selectAll().where("id", "in", named).orderBy("id").execute();
     const existing = await find();
     const saved = await findRoom(trx);
     const items = placementsOf(input, existing, saved !== undefined);
     if (items.length === 0) throw refuse(404, "tableNotFound");
 
-    const refs = items.map(({ id }) => refTo("tables", id));
+    const off = takenOff(input, existing);
+    const refs = [...items.map(({ id }) => id), ...off].map((id) => refTo("tables", id));
     await audited(trx, { action: "update", entity: "tables", refs, onRecorded: change.record }, async () => {
       // The room's size the tables were laid out in, saved with them.
       const written = input.room && !saved ? await writeRoomSize(trx, input.room) : null;
       for (const item of items) await placeTable(trx, item);
+      if (off.length) await trx.updateTable("tables").set(OFF_THE_PLAN).where("id", "in", off).execute();
       const summary = placementSummary(
         items,
         existing.filter(({ id }) => id === items[0]?.id),
@@ -160,11 +179,7 @@ export async function clearTablePlacements(db: DB): Promise<WithChange<{ ok: tru
     if (placed.length === 0) return { ok: true as const };
     const refs = placed.map((table) => ({ table: "tables" as const, id: table.id }));
     await audited(trx, { action: "update", entity: "tables", refs, onRecorded: change.record }, async () => {
-      await trx
-        .updateTable("tables")
-        .set({ plan_x: null, plan_y: null, plan_rotation: null })
-        .where("plan_x", "is not", null)
-        .execute();
+      await trx.updateTable("tables").set(OFF_THE_PLAN).where("plan_x", "is not", null).execute();
       return { result: undefined, summary: "Cleared the table positions on the room plan" };
     });
     return { ok: true as const };

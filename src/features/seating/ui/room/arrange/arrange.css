@@ -1,0 +1,216 @@
+/* The window that shows ways to lay the tables out. */
+.arrange-dialog {
+  width: min(1180px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+}
+.arrange-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.arrange-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 0;
+}
+.arrange-top {
+  display: grid;
+  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
+  gap: 24px;
+  margin: 14px 0 18px;
+}
+.arrange-scope {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.arrange-scope fieldset,
+.arrange-cards {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.arrange-scope legend,
+.arrange-about h3 {
+  margin: 0 0 4px;
+  padding: 0;
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 700;
+}
+.arrange-about p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.arrange-scope fieldset > label {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.arrange-scope label:has(input:disabled) {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.arrange-scope input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--forest-ink);
+}
+.arrange-tables {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.arrange-tables label {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.arrange-preview {
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 8px;
+}
+.arrange-preview > div {
+  max-width: 100%;
+}
+.arrange-legend {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+.arrange-room {
+  display: block;
+  width: 100%;
+}
+.arrange-room :is(.room-table, .room-feature) {
+  cursor: inherit;
+}
+.arrange-room.is-small :is(.room-tabletop, .room-feature-shape, .room-chair) {
+  stroke-width: 1;
+}
+.arrange-room.is-small .room-walls {
+  stroke-width: 2;
+}
+/* The couple's and the parents' tables keep their colour. */
+.arrange-room .is-moving.type-guests .room-tabletop {
+  fill: var(--room-drop);
+}
+.arrange-free {
+  fill: var(--tint-green);
+}
+.arrange-free-label {
+  fill: var(--tint-green-ink);
+  font-family: var(--body);
+  font-weight: 650;
+}
+.arrange-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.arrange-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.arrange-card:has(input:checked) {
+  border-color: var(--forest-ink);
+  background: var(--soft);
+}
+.arrange-card:has(input:focus-visible) {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.arrange-card .arrange-room {
+  height: 150px;
+}
+.arrange-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin-top: auto;
+}
+.arrange-fit {
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: var(--tint-green-ink);
+  background: var(--tint-green);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.arrange-fit.is-short {
+  color: var(--tint-amber-ink);
+  background: var(--tint-amber);
+}
+.arrange-card-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+.arrange-dialog .link-dialog-actions {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+/* The lock on a table that stays. */
+.room-lock {
+  pointer-events: none;
+}
+.room-lock circle {
+  fill: var(--forest-ink);
+}
+.room-lock use {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.room-svg.is-editable .room-table.is-locked {
+  cursor: pointer;
+}
+.room-lock-button .nav-icon {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 860px) {
+  .arrange-top {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .arrange-cards {
+    grid-template-columns: repeat(3, minmax(170px, 1fr));
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+  }
+  .arrange-card {
+    scroll-snap-align: start;
+  }
+  .arrange-card .arrange-room {
+    height: 110px;
+  }
+}

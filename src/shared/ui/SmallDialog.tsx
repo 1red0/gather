@@ -11,11 +11,14 @@ import { useAction } from "@/shared/hooks/useAction";
 /** A small dialog with a title and ×: a question, or a few fields. It can open over the editor. */
 export function SmallDialog({
   title,
+  className = "",
   isDirty,
   onClose,
   children,
 }: {
   title: string;
+  /** For one that is bigger, or looks different inside. */
+  className?: string;
   isDirty?: () => boolean;
   onClose: () => void;
   children: (close: () => void) => ReactNode;
@@ -26,7 +29,7 @@ export function SmallDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="link-dialog"
+      className={`link-dialog ${className}`.trim()}
       aria-labelledby={titleId}
       onClose={(event) => {
         // React passes a dialog's close on to the dialog around it, unlike the browser.
