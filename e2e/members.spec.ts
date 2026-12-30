@@ -203,7 +203,10 @@ test("members: someone who may not see the budget finds no amount anywhere", asy
   // The admin shows it to them.
   await page.goto("/members");
   const member = page.getByRole("listitem", { name: username });
-  await member.getByLabel(ro("Can see the budget and gifts")).check();
+  const seesBudget = member.getByLabel(ro("Can see the budget and gifts"));
+  // It is ticked once it is saved, so check(), which wants it at once, would fail.
+  await seesBudget.click();
+  await expect(seesBudget).toBeChecked();
   await expect(page.getByText(ro("Permissions of {name} changed.", { name: username }))).toBeVisible();
   await theirs.goto("/other-expenses");
   await expect(theirs.getByRole("row").filter({ hasText: item })).toContainText("7.311");
