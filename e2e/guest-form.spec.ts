@@ -160,7 +160,7 @@ for (const { type, other } of [
     await expect(partner.getByRole("heading", { name: ro(other), exact: true })).toBeVisible();
     const name = partner.getByLabel(ro(`${other}'s name`));
     await dialog.getByRole("button", { name: ro("Save details") }).click();
-    await expect(dialog.getByRole("alert")).toHaveText(ro("Fill in the fields marked in red."));
+    await expect(dialog.getByRole("alert")).toHaveText(ro("Check the fields marked in red."));
     await expect(name).toHaveAttribute("aria-invalid", "true");
     await expectNoHorizontalScroll(page);
     expect(sent).toEqual([]);

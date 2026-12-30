@@ -120,6 +120,17 @@
   color: var(--muted);
   font-size: 12px;
 }
+/* What is wrong with the field above (client/field-problems.ts). */
+.field-problem {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+}
+.password-field > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
 .checkbox-field {
   min-height: 44px;
   flex-direction: row;

@@ -66,7 +66,7 @@ export function RecordEditor(props: RecordEditorProps) {
   const { config, record, records, confirmedGuests = 0, readOnly = false, onClose, onSaved } = props;
   const { busy: saving, error, setError, run } = useAction();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const dialog = useEditorDialog(dialogRef, () => setError(t("Fill in the fields marked in red.")));
+  const dialog = useEditorDialog(dialogRef, setError);
   const editor = useRecordForm({ config, record, records });
   const { form, rules, subject, facts } = editor;
   const addOnce = useAddOnce();
@@ -92,9 +92,9 @@ export function RecordEditor(props: RecordEditorProps) {
     );
   }
 
-  async function submit(event: SubmitEvent) {
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!readOnly) await run(save, t("Could not save these details."));
+    if (!readOnly && !dialog.hasWrongFields(event.currentTarget)) await run(save, t("Could not save these details."));
   }
 
   async function unlinkPartner() {

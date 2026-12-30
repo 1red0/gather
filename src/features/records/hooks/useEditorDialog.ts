@@ -2,34 +2,20 @@
 
 import { useEffect, useRef, type RefObject, type SyntheticEvent } from "react";
 
+import { markWrongFields, unmarkField, unmarkRight } from "@/shared/client/field-problems";
 import { useModalDialog } from "@/shared/hooks/useModalDialog";
-
-/** Takes the red mark off a field; its group (a list of payments) keeps its own while another field in it is marked. */
-function unmark(field: Element) {
-  field.removeAttribute("aria-invalid");
-  const marked = field.closest(".is-invalid");
-  if (!marked?.querySelector("[aria-invalid]")) marked?.classList.remove("is-invalid");
-}
-
-/** Marks a required field left empty; true for the first of them, which gets the focus. */
-function markMissing(form: HTMLFormElement, field: HTMLElement): boolean {
-  field.setAttribute("aria-invalid", "true");
-  field.closest(".form-field")?.classList.add("is-invalid");
-  // The first empty field (a fieldset around it counts as invalid too, so skip those).
-  if (form.querySelector("input:invalid, select:invalid, textarea:invalid") !== field) return false;
-  field.focus({ preventScroll: true });
-  field.scrollIntoView({ block: "center", behavior: "smooth" });
-  return true;
-}
+import { t } from "@/shared/i18n";
 
 /**
  * The dialog around a form. Once something is typed, a stray tap outside or
- * Escape shakes it instead of closing it and losing the typing. Fields left
- * empty are marked in red, in the app's own way instead of the browser's
- * bubble in English; `onMissing` says so.
+ * Escape shakes it instead of closing it and losing the typing. Fields that
+ * are wrong are marked, each with its reason (field-problems.ts), and `say`
+ * tells beside Save that there are some, until none is left.
  */
-export function useEditorDialog(ref: RefObject<HTMLDialogElement | null>, onMissing: () => void) {
+export function useEditorDialog(ref: RefObject<HTMLDialogElement | null>, say: (error: string | null) => void) {
   const dirty = useRef(false);
+  /** Some fields are marked. */
+  const marked = useRef(false);
   const modal = useModalDialog(ref, () => dirty.current);
   const markDirty = () => {
     dirty.current = true;
@@ -44,25 +30,29 @@ export function useEditorDialog(ref: RefObject<HTMLDialogElement | null>, onMiss
   }, [ref]);
 
   // One field can lock or fill in another (the bride and groom have no side):
-  // after every change, take the red mark off fields that no longer miss anything.
+  // after every change, take the mark off fields that are right by now.
   useEffect(() => {
-    ref.current?.querySelectorAll(".is-invalid [aria-invalid]").forEach((field) => {
-      if (!field.matches(":invalid")) unmark(field);
-    });
+    if (!marked.current || !ref.current || !unmarkRight(ref.current)) return;
+    marked.current = false;
+    say(null);
   });
 
   return {
     ...modal,
     markDirty,
+    /** Marks the fields that are wrong; true when there is any. */
+    hasWrongFields: (form: HTMLFormElement) => {
+      marked.current = markWrongFields(form);
+      if (marked.current) say(t("Check the fields marked in red."));
+      return marked.current;
+    },
     formProps: {
+      // The browser's own bubbles are in its language, one at a time.
+      noValidate: true,
       onInput: markDirty,
       onChange: (event: SyntheticEvent<HTMLFormElement>) => {
         markDirty();
-        unmark(event.target as Element);
-      },
-      onInvalidCapture: (event: SyntheticEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (markMissing(event.currentTarget, event.target as HTMLElement)) onMissing();
+        unmarkField(event.target as Element);
       },
     },
     /** Back to the form after "Discard?": the bar goes away with its button, so the focus goes back in. */

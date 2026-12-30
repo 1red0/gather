@@ -5,7 +5,7 @@ import type { FormRules, FormState, Subject } from "../model/editor/form-state";
 import { guestFacts, newPairing } from "../model/editor/pairing";
 import { beforePairing, changesOf, onlyChanged, payloadOf } from "../model/editor/payload";
 import { personPayload } from "../model/editor/values";
-import type { AddOnce } from "./useAddOnce";
+import type { AddOnce } from "../model/add-once";
 
 const patch = (path: string, body: unknown) => api<ApiRecord>(path, { method: "PATCH", body });
 

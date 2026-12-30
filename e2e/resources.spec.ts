@@ -186,7 +186,7 @@ test("an expense in the Other category can't be saved without details", async ({
 
   await expect(category).toHaveValue("other");
   await save.click();
-  await expect(add.getByRole("alert")).toHaveText(ro("Fill in the fields marked in red."));
+  await expect(add.getByRole("alert")).toHaveText(ro("Check the fields marked in red."));
   await expect(details).toHaveAttribute("aria-invalid", "true");
 
   // A category that says what it is asks for nothing more, and the red goes away.

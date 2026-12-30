@@ -6,6 +6,7 @@ import { HomeLink } from "./HomeLink";
 import { CardDecor, SignInDecor } from "@/shared/appearance/Look";
 import { PrivacyLink } from "@/features/privacy/ui/PrivacyLink";
 import { QuickSwitches } from "@/shared/appearance/QuickSwitches";
+import { markWrongFields, unmarkField } from "@/shared/client/field-problems";
 import { useHydrated } from "@/shared/hooks/useHydrated";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { t } from "@/shared/i18n";
@@ -28,6 +29,7 @@ export function SignInCard({
   eyebrow: string;
   title: string;
   description: string;
+  /** Once no field is wrong. */
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void;
   error: string | null;
   busy: boolean;
@@ -50,7 +52,16 @@ export function SignInCard({
       {/* Until the page's script runs, the browser would send the form by
           itself, putting the password in the address: the button waits, and
           method="post" keeps it out of the address even then. */}
-      <form className="login-card" method="post" onSubmit={onSubmit}>
+      <form
+        className="login-card"
+        method="post"
+        noValidate
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!markWrongFields(event.currentTarget)) onSubmit(event);
+        }}
+        onInput={(event) => unmarkField(event.target as Element)}
+      >
         <CardDecor />
         <QuickSwitches className="card-switches" />
         {signedIn ? (
