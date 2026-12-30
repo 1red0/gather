@@ -47,6 +47,13 @@ export const roomPlan = z.strictObject(roomPlanShape) satisfies z.ZodType<RoomPl
 
 export const savedRoomPlan = z.strictObject({ ...roomPlanShape, change_id: changeId });
 
-export const placedTables = z.strictObject({ tables: z.array(table), change_id: changeId });
+export const placedTables = z.strictObject({
+  tables: z.array(table).describe("Every table named in the request that still exists, where it stands now."),
+  room: z
+    .strictObject({ width: roomPlanShape.width, length: roomPlanShape.length })
+    .nullable()
+    .describe("The room's saved size; null without one."),
+  change_id: changeId,
+});
 
 export const savedRoomFeature = z.strictObject({ feature: roomFeature, change_id: changeId });
