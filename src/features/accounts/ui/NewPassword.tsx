@@ -8,9 +8,9 @@ import { pathAfterSignIn } from "@/shared/domain/paths";
 import { t } from "@/shared/i18n";
 import { leaveFor } from "@/shared/client/leave";
 
+import { ChosenPassword } from "./ChosenPassword";
 import { SignInCard } from "./SignInCard";
 import { useAction } from "@/shared/hooks/useAction";
-import { PasswordField } from "@/shared/ui/PasswordField";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { fieldText } from "@/shared/client/form-text";
 
@@ -48,21 +48,11 @@ export function NewPassword() {
     >
       {/* Tells password managers which account to save. */}
       <input name="username" type="text" autoComplete="username" value={username} readOnly hidden />
-      <PasswordField
+      <ChosenPassword
         name="new_password"
         label={t("New password")}
+        repeatLabel={t("Repeat the new password")}
         hint={t("At least 10 characters.")}
-        autoComplete="new-password"
-        pattern=".{10,}"
-        data-problem={t("At least 10 characters.")}
-        required
-      />
-      <PasswordField
-        name="repeat_password"
-        label={t("Repeat the new password")}
-        autoComplete="new-password"
-        data-repeats="new_password"
-        required
       />
     </SignInCard>
   );

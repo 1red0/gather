@@ -12,9 +12,9 @@ import { destinationAfterSignIn, isInvitation, withNext } from "@/shared/domain/
 import { t } from "@/shared/i18n";
 import { leaveFor } from "@/shared/client/leave";
 
+import { ChosenPassword } from "./ChosenPassword";
 import { SignInCard } from "./SignInCard";
 import { useAction } from "@/shared/hooks/useAction";
-import { PasswordField } from "@/shared/ui/PasswordField";
 import { fieldText } from "@/shared/client/form-text";
 
 /** The field that each refusal is about, to mark it. */
@@ -34,13 +34,11 @@ export function SignUpForm({ google }: { google: boolean }) {
     // As on the sign-in form: what was typed before the script ran is only in the fields.
     const form = event.currentTarget;
     const fields = new FormData(form);
-    const username = fieldText(fields, "username");
-    const email = fieldText(fields, "email");
-    const password = fieldText(fields, "password");
+    const typed = (name: string) => fieldText(fields, name);
     await run(async () => {
       await api("/api/auth/sign-up", {
         method: "POST",
-        body: { username, email, password },
+        body: { username: typed("username"), email: typed("email"), password: typed("password") },
         redirectOn401: false,
       }).catch((refused: unknown) => {
         const wrong = WRONG_FIELDS.find(([code]) => failedWith(refused, code));
@@ -111,21 +109,11 @@ export function SignUpForm({ google }: { google: boolean }) {
           {t("Nothing is sent to it. It makes sure each person has only one account.")}
         </small>
       </label>
-      <PasswordField
+      <ChosenPassword
         name="password"
         label={t("Password")}
+        repeatLabel={t("Repeat the password")}
         hint={t("At least 10 characters. Keep it somewhere safe: the app can't send you a new one.")}
-        autoComplete="new-password"
-        pattern=".{10,}"
-        data-problem={t("At least 10 characters.")}
-        required
-      />
-      <PasswordField
-        name="repeat_password"
-        label={t("Repeat the password")}
-        autoComplete="new-password"
-        data-repeats="password"
-        required
       />
     </SignInCard>
   );
