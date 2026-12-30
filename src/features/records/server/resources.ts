@@ -1,6 +1,7 @@
 import type { Kysely } from "kysely";
 import { z } from "zod";
 
+import type { RowRef } from "@/server/audit/snapshots";
 import type { Database } from "@/server/db";
 import {
   ATTIRE_TYPES,
@@ -46,6 +47,8 @@ export interface SimpleResource {
   toApi?: (row: Record<string, unknown>) => Record<string, unknown>;
   /** A short name for one record, used in the change history. */
   describe: (row: Record<string, unknown>) => string;
+  /** What else changes when a record is deleted, so that undoing it puts that back too. */
+  changedByDeleting?: (db: Kysely<Database>, id: number) => Promise<RowRef[]>;
   /** Rejects an update (by throwing an HttpError) that would break this record or another. */
   checkUpdate?: (
     db: Kysely<Database>,
@@ -69,6 +72,16 @@ function parseFees(value: unknown): Array<{ name: string; amount: number }> {
 const text = (value: unknown, fallback: string) => (typeof value === "string" && value !== "" ? value : fallback);
 const humanType = (value: unknown) => text(value, "").replaceAll("_", " ");
 
+/** The event, when one of its places is this venue. */
+async function eventAt(db: Kysely<Database>, id: number): Promise<RowRef[]> {
+  const events = await db
+    .selectFrom("event_details")
+    .select("id")
+    .where((eb) => eb.or([eb("venue_id", "=", id), eb("church_venue_id", "=", id), eb("city_hall_venue_id", "=", id)]))
+    .execute();
+  return events.map((event) => ({ table: "event_details", id: event.id }));
+}
+
 export const venuesResource: SimpleResource = {
   table: "venues",
   missing: "venueNotFound",
@@ -76,18 +89,11 @@ export const venuesResource: SimpleResource = {
   updateSchema: venueUpdateSchema,
   toApi: (row) => ({ ...row, fees: parseFees(row.fees) }),
   describe: (row) => `venue "${text(row.name, "unnamed")}"`,
+  changedByDeleting: eventAt,
   // The event's restaurant, church and City Hall must keep their type.
   checkUpdate: async (db, existing, changes) => {
     if (changes.venue_type === undefined || changes.venue_type === existing.venue_type) return;
-    const id = Number(existing.id);
-    const used = await db
-      .selectFrom("event_details")
-      .select("id")
-      .where((eb) =>
-        eb.or([eb("venue_id", "=", id), eb("church_venue_id", "=", id), eb("city_hall_venue_id", "=", id)]),
-      )
-      .executeTakeFirst();
-    if (used) throw refuse(409, "venueInUse");
+    if ((await eventAt(db, Number(existing.id))).length > 0) throw refuse(409, "venueInUse");
   },
 };
 
