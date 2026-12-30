@@ -22,7 +22,7 @@
 .upcoming-kind {
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 650;
 }
 .upcoming-title {
@@ -34,7 +34,7 @@
 }
 .upcoming-due {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   white-space: nowrap;
 }
 .seat-list {
@@ -43,7 +43,7 @@
 }
 .seat-label strong {
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .add-email a {
   color: inherit;
@@ -62,7 +62,7 @@
 }
 .mix-row {
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 /* In running text, on the same 22px as the menus' drawings under them. */
 .mix-row .nav-icon {
@@ -76,7 +76,7 @@
 .menu-counts-label {
   margin: 18px 0 -4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -96,16 +96,16 @@
 }
 .cost-total strong {
   color: var(--forest-ink);
-  font: 34px/1.1 var(--figures);
+  font: 2.125rem/1.1 var(--figures);
   font-variant-numeric: tabular-nums;
 }
 .cost-total span {
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .cost-total small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .cost-list {
   display: grid;
@@ -118,12 +118,12 @@
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .quick-links > span {
   margin-right: 4px;
   color: var(--eyebrow);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -170,6 +170,7 @@
   .upcoming-due {
     grid-column: 2;
     margin-top: -8px;
+    white-space: normal;
   }
 }
 
@@ -195,14 +196,14 @@
 }
 .children-stats span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .children-stats small {
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .children-stats strong {
   font-family: var(--display);
-  font-size: 26px;
+  font-size: 1.625rem;
   font-weight: 400;
 }
 .children-panel .cell-muted.is-pending {

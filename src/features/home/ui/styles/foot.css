@@ -11,7 +11,7 @@
   padding: 20px 0 32px;
   border-top: 1px solid var(--line-dark);
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .home-foot .brand-name {
   margin-right: auto;

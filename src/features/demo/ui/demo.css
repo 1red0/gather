@@ -30,7 +30,7 @@
   border-radius: var(--radius-sm);
   color: var(--tint-blue-ink);
   background: var(--tint-blue);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .demo-notice a {
   display: inline-flex;

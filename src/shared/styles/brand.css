@@ -13,10 +13,10 @@
   border-radius: 50%;
   color: var(--forest);
   background: var(--lime);
-  font: 20px var(--display);
+  font: 1.25rem var(--display);
 }
 .brand-name {
-  font: 26px var(--display);
+  font: 1.625rem var(--display);
 }
 .brand-name span {
   color: var(--gold);
@@ -25,6 +25,6 @@
   .sidebar .brand-mark {
     width: 30px;
     height: 30px;
-    font-size: 18px;
+    font-size: 1.125rem;
   }
 }

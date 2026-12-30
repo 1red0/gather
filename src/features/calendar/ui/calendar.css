@@ -14,7 +14,7 @@
 }
 .calendar-months h2 {
   min-width: 9em;
-  font-size: 24px;
+  font-size: 1.5rem;
   text-align: center;
 }
 .calendar-jump {
@@ -41,7 +41,7 @@
   border-radius: 999px;
   color: var(--text);
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .calendar-kinds .nav-icon {
@@ -79,7 +79,7 @@
   padding: 9px 4px;
   color: var(--muted);
   background: var(--table-head);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 650;
   text-align: center;
 }
@@ -127,7 +127,7 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -162,7 +162,7 @@
   border-radius: 6px;
   color: var(--item-ink);
   background: var(--item);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 600;
   text-align: left;
   pointer-events: auto;
@@ -218,7 +218,7 @@
   .calendar-months h2 {
     flex: 1 0 calc(100% - 104px);
     min-width: 0;
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .calendar-months .icon-button {
     width: 44px;

@@ -13,7 +13,7 @@
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   background: var(--table-head);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -24,7 +24,7 @@
   padding: 10px 12px;
   border-bottom: 1px solid var(--soft-strong);
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
   white-space: nowrap;
   vertical-align: middle;
 }
@@ -49,7 +49,7 @@
   display: block;
   margin-top: 2px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 500;
 }
 .records-table td.cell-actions {
@@ -92,7 +92,7 @@
   margin-top: 4px;
   overflow: hidden;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-style: italic;
   font-weight: 400;
   white-space: pre-line;
@@ -125,7 +125,7 @@
   border-radius: 4px;
 }
 .sort-arrow {
-  font-size: 10px;
+  font-size: 0.625rem;
   opacity: 0.45;
 }
 .sort-header.is-sorted .sort-arrow {
@@ -179,13 +179,13 @@
     content: attr(data-label);
     flex: 0 0 auto;
     color: var(--muted);
-    font-size: 13px;
+    font-size: var(--text-small);
     font-weight: 600;
     text-align: left;
   }
   .records-table td:first-child {
     padding-top: 0;
-    font-size: 16px;
+    font-size: 1rem;
     text-align: left;
   }
   .records-table td:first-child::before {

@@ -12,12 +12,12 @@
   padding: 0 0.1em;
   color: var(--plum);
   font-family: "Gather Script", cursive;
-  font-size: 58px;
+  font-size: 3.625rem;
   line-height: 1.1;
   letter-spacing: 0;
 }
 :root[data-lettering^="script"] .empty-state h2 {
-  font-size: 46px;
+  font-size: 2.875rem;
 }
 :root[data-lettering^="script"] .page-heading .page-title {
   padding-left: 0;

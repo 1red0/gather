@@ -27,7 +27,7 @@
 }
 .fee-actions small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 520px) {
@@ -65,7 +65,7 @@
 .payment-worth {
   grid-column: 1 / -1;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-variant-numeric: tabular-nums;
 }
 .payment-actions {
@@ -76,7 +76,7 @@
 }
 .payment-actions small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
 .payment-actions small.is-over {
@@ -125,7 +125,7 @@
 .rate-value {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 640px) {

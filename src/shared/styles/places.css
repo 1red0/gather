@@ -21,7 +21,7 @@
 .event-place-title {
   margin: 0;
   color: var(--forest-ink);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -81,7 +81,7 @@
 }
 .event-address {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   white-space: pre-line;
 }
 .event-map-link {
@@ -91,7 +91,7 @@
   border-radius: 999px;
   color: var(--on-forest);
   background: var(--forest);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
   text-decoration: none;
 }
@@ -106,7 +106,7 @@
 .record-link {
   width: fit-content;
   color: var(--forest-ink);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 .type-restaurant {

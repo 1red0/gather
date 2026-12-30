@@ -20,6 +20,8 @@ export const metadata: Metadata = {
   ...ABOUT,
   metadataBase: new URL(SITE_URL),
   openGraph: linkPreview(ABOUT),
+  // Text takes the size picked in the phone's settings where the browser can (every size is in rem).
+  other: { "text-scale": "scale" },
   // Private unless a page says otherwise: only searchablePage() (src/shared/site.ts) opens one to search engines.
   robots: { index: false, follow: false },
   // Proves to Google Search Console whose site this is.

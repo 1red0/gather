@@ -34,7 +34,7 @@
 .eyebrow {
   margin: 0 0 8px;
   color: var(--eyebrow);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 700;
   letter-spacing: 0.08em;
 }
@@ -42,7 +42,7 @@
   max-width: 620px;
   margin: 10px 0 0;
   color: var(--muted);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .empty-state {
   min-height: 220px;
@@ -55,7 +55,7 @@
   text-align: center;
 }
 .empty-state h2 {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .empty-state p {
   margin: 0 0 10px;
@@ -76,7 +76,7 @@
   border-radius: var(--radius-sm);
   color: var(--tint-peach-ink);
   background: var(--danger-soft);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .empty-table-cell {
   padding: 26px !important;
@@ -116,7 +116,7 @@
     margin-bottom: 18px;
   }
   .page-description {
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   /* minmax(0, 1fr): one button's label can never widen the whole row. */
   .heading-actions {
@@ -134,7 +134,7 @@
 .places-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .places-table th,
 .places-table td {
@@ -145,7 +145,7 @@
 }
 .places-table thead th {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 650;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -159,11 +159,11 @@
 }
 .places-table td strong {
   display: block;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .places-table td small {
   display: block;
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .places-table tbody tr:last-child > * {
   border-bottom: 0;
@@ -194,13 +194,13 @@
   }
   .places-table tbody th {
     grid-column: 1 / -1;
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
   .places-table td::before {
     content: attr(data-label);
     display: block;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--text-tiny);
     font-weight: 600;
   }
 }

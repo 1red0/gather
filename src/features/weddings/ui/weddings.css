@@ -6,7 +6,7 @@
 }
 .wedding-list-title {
   margin: 0 0 12px;
-  font-size: 21px;
+  font-size: 1.3125rem;
 }
 .wedding-cards {
   display: grid;
@@ -52,7 +52,7 @@
 .wedding-card-heading h3 {
   min-width: 0;
   padding-top: 3px;
-  font-size: 24px;
+  font-size: 1.5rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -68,11 +68,11 @@
 }
 .wedding-day span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .wedding-owner {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 .wedding-card-foot {

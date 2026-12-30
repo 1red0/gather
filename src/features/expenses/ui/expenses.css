@@ -12,12 +12,12 @@
   min-width: 0;
 }
 .money-grid .metric-card strong {
-  font-size: clamp(20px, 1.75vw, 30px);
+  font-size: clamp(1.25rem, 1.75vw, 1.875rem);
   overflow-wrap: anywhere;
 }
 @media (max-width: 400px) {
   .money-grid .metric-card strong {
-    font-size: clamp(13px, 4.2vw, 20px);
+    font-size: clamp(0.8125rem, 4.2vw, 1.25rem);
   }
 }
 .cost-label > span {
@@ -28,7 +28,7 @@
 }
 .cost-label strong {
   color: var(--ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
 }
 .expense-total-panel {
@@ -52,12 +52,12 @@
 }
 .expense-total-copy strong {
   color: var(--on-forest);
-  font: 40px/1.1 var(--figures);
+  font: 2.5rem/1.1 var(--figures);
   font-variant-numeric: tabular-nums;
 }
 .expense-total-copy > span {
   color: var(--on-forest-muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .venue-included {
   width: min(360px, 48%);
@@ -65,7 +65,7 @@
   flex-direction: column;
   gap: 8px;
   color: var(--sidebar-text);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 .venue-included ul {
@@ -90,17 +90,17 @@
   display: grid;
   gap: 1px;
   color: var(--on-forest);
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .venue-included li small {
   color: var(--on-forest-accent);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 650;
 }
 .venue-included li strong {
   color: var(--on-forest);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -113,7 +113,7 @@
 .exchange-rate-status {
   margin: -6px 2px 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .exchange-rate-status.is-fallback {
   color: var(--warning-ink);
@@ -128,7 +128,7 @@
 .expense-assumptions p {
   margin: 0;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.6;
 }
 .expense-assumptions p + p {
@@ -157,7 +157,7 @@
   margin: 0;
   padding: 0 22px 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
   line-height: 1.5;
 }
 .venue-comparison-type h3 {
@@ -167,7 +167,7 @@
   align-items: center;
   gap: 10px;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .venue-comparison .expense-table {
   table-layout: fixed;
@@ -194,13 +194,13 @@
 }
 .venue-option-total small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 /* Under an amount: that more was paid than it costs, or what is left in the item's own currency. */
 .amount-note {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .venue-option-total .is-over {
   color: var(--danger);
@@ -227,7 +227,7 @@
     padding: 20px;
   }
   .expense-total-copy strong {
-    font-size: clamp(24px, 9vw, 34px);
+    font-size: min(2.125rem, 9vw);
   }
   .venue-included {
     width: 100%;

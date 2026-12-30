@@ -1,7 +1,7 @@
 /* Finding a guest by typing. */
 .guest-combobox > label {
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 .combobox-control {
@@ -24,7 +24,7 @@
   border-radius: 50%;
   color: var(--muted);
   background: transparent;
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1;
   cursor: pointer;
 }
@@ -60,7 +60,7 @@
   color: var(--ink);
   background: none;
   font: inherit;
-  font-size: 15px;
+  font-size: 0.9375rem;
   text-align: left;
   cursor: pointer;
 }
@@ -73,7 +73,7 @@
 .combobox-meta {
   flex-shrink: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .combobox-list .combobox-empty {
   color: var(--muted);

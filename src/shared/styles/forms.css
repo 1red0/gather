@@ -24,7 +24,7 @@
 }
 .form-field > span {
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 .form-field input:not([type="checkbox"]):not([type="radio"]),
@@ -33,12 +33,11 @@
   width: 100%;
   min-height: 44px;
   padding: 10px 12px;
-  border: 1px solid var(--line-dark);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
-  outline: 0;
   color: var(--ink);
   background: var(--surface);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .form-field textarea {
   min-height: 84px;
@@ -65,8 +64,9 @@
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
-  border-color: var(--line-focus);
-  box-shadow: var(--focus-glow);
+  border-color: var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 /* Locked fields: a value fixed by a rule (disabled) or shown to a view-only
    account (read-only, so it can still be selected and copied). Both get the
@@ -118,12 +118,12 @@
 }
 .field-hint {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 /* What is wrong with the field above (client/field-problems.ts). */
 .field-problem {
   color: var(--danger);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .password-field > span {
@@ -138,7 +138,7 @@
   align-items: center;
   gap: 10px;
   padding: 0 12px;
-  border: 1px solid var(--line-dark);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   cursor: pointer;
@@ -150,7 +150,7 @@
   accent-color: var(--forest-ink);
 }
 .checkbox-field > span {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .partner-field-grid {
@@ -164,7 +164,7 @@
   border-radius: var(--radius-sm);
   color: var(--danger);
   background: var(--danger-soft);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .link-dialog-actions .form-error {
   flex: 1 0 100%;
@@ -201,7 +201,7 @@
 /* How a typed amount was read, under its field. */
 .amount-read {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-variant-numeric: tabular-nums;
 }
 .amount-read.is-wrong {

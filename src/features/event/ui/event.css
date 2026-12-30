@@ -51,7 +51,7 @@
   padding: 0;
   color: var(--ink);
   font-family: var(--display);
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 .event-slot > .field-hint {
   margin: 2px 0 12px;
@@ -82,7 +82,7 @@
 }
 .event-actions-note {
   color: var(--tint-amber-ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 @media (max-width: 640px) {
@@ -93,7 +93,7 @@
     flex-wrap: nowrap;
   }
   .event-actions.is-pending .event-actions-note {
-    font-size: 13px;
+    font-size: var(--text-small);
     line-height: 1.25;
   }
   .event-actions.is-pending .button {

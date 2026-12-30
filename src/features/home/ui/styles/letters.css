@@ -3,7 +3,7 @@
   max-width: 19ch;
   color: var(--plum);
   font:
-    400 clamp(46px, 5.6vw, 84px)/1.05 "Gather Script",
+    400 clamp(2.875rem, 5.6vw, 5.25rem)/1.05 "Gather Script",
     cursive;
   letter-spacing: 0;
   -webkit-text-stroke: 0;
@@ -19,7 +19,7 @@
 }
 :root[data-lettering="script-more"] .home :is(.home-lead, section > h2 + p) {
   font:
-    20px/1.4 "Gather Script Text",
+    1.25rem/1.4 "Gather Script Text",
     cursive;
   -webkit-text-stroke: 0.3px;
 }

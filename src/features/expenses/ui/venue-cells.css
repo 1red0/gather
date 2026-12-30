@@ -23,7 +23,7 @@
 }
 .venue-main-cell strong {
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
   overflow-wrap: anywhere;
 }
 .venue-contact-list > span {
@@ -34,7 +34,7 @@
 .venue-main-cell > div > span,
 .venue-contact-list span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   overflow-wrap: anywhere;
 }
 .venue-detail-list > span:not(.venue-mode-badge) {
@@ -42,17 +42,18 @@
   flex-direction: column;
   gap: 1px;
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .venue-detail-list .venue-drinks-difference {
-  font-size: 12px;
+  font-size: var(--text-tiny);
   white-space: normal;
 }
 .venue-detail-list small {
+  white-space: normal;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 600;
 }
 .venue-detail-list em {
@@ -69,7 +70,7 @@
   border-radius: 10px;
   color: var(--tint-green-ink);
   background: var(--tint-green);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 600;
 }
 .venue-mode-badge.is-estimate {
@@ -94,16 +95,16 @@
 }
 .drinks-comparison dt {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 600;
 }
 .drinks-comparison dd {
   margin: 2px 0 0;
-  font-size: 16px;
+  font-size: 1rem;
   font-variant-numeric: tabular-nums;
 }
 .drinks-comparison strong {
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 .item-link {
@@ -114,7 +115,7 @@
 }
 .item-link small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 600;
 }
 .item-link:hover {
