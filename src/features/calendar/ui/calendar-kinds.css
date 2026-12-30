@@ -1,0 +1,80 @@
+/* Which kinds of things the calendar shows, and what its dots mean. */
+.calendar-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.calendar-kinds button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-dark);
+  border-radius: 999px;
+  color: var(--text);
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+}
+.calendar-kinds .nav-icon {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  color: var(--item-ink);
+}
+.calendar-kinds button[aria-pressed="false"] {
+  color: var(--muted);
+  background: transparent;
+  border-style: dashed;
+}
+.calendar-kinds button[aria-pressed="false"] .nav-icon {
+  color: currentColor;
+}
+/* Only on phones, where the kinds fold away and the days have dots. */
+.calendar-kinds-toggle,
+.calendar-legend {
+  display: none;
+}
+@media (hover: hover) {
+  .calendar-kinds button:hover {
+    border-color: var(--leaf);
+  }
+}
+@media (max-width: 640px) {
+  .calendar-kinds-toggle {
+    width: 100%;
+    display: flex;
+  }
+  .calendar-kinds-toggle > span {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .calendar-kinds {
+    width: 100%;
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .calendar-kinds.is-open {
+    display: grid;
+  }
+  .calendar-kinds button {
+    min-height: 40px;
+  }
+  .calendar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .calendar-legend li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+}

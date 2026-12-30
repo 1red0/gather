@@ -24,5 +24,12 @@ export function useCalendarItems(data: PlannerData, event: WeddingDates) {
     setHidden(next);
   }
 
-  return { items: all.filter((item) => !hidden.has(item.kind)), hidden, toggleKind };
+  return {
+    items: all.filter((item) => !hidden.has(item.kind)),
+    /** What the hidden kinds keep off the screen. */
+    hiddenItems: all.filter((item) => hidden.has(item.kind)),
+    hidden,
+    toggleKind,
+    showKinds: (kinds: CalendarKind[]) => setHidden(new Set([...hidden].filter((kind) => !kinds.includes(kind)))),
+  };
 }
