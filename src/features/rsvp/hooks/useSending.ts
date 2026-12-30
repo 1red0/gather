@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import { MAX_CHILDREN } from "@/shared/domain/enums";
 import { useAction } from "@/shared/hooks/useAction";
+import { isNoConnection } from "@/shared/client/connection";
 import { failedWith, refusalText } from "@/shared/client/error-text";
 import { t } from "@/shared/i18n";
 
@@ -37,6 +38,13 @@ export function useSending(
     try {
       finish(await send({ ...body, seen_responded_at: seen.responded_at }));
     } catch (failure) {
+      if (isNoConnection(failure))
+        throw new Error(
+          t(
+            "There is no internet, so your answer was NOT sent. It stays filled in here: send it again once you have signal.",
+          ),
+          { cause: failure },
+        );
       if (!failedWith(failure, "rsvpAnsweredMeanwhile")) throw failure;
       setMeanwhile(await reopen());
     }
