@@ -6,7 +6,8 @@ import { locale } from "@/shared/i18n";
 import { itemAt } from "@/shared/item-at";
 
 import { useDayFocus } from "../hooks/useDayFocus";
-import { useItemDrag } from "../hooks/useItemDrag";
+import type { ItemDrag } from "../hooks/useItemDrag";
+import { useSwipe } from "../hooks/useSwipe";
 import { byDay, weeksOf, type CalendarItem } from "../model/calendar";
 import { CalendarDay } from "./CalendarDay";
 
@@ -35,9 +36,10 @@ export function CalendarMonth({
   selected,
   canEdit,
   onSelect,
+  drag,
   onMonth,
+  onStep,
   onOpen,
-  onMove,
 }: {
   month: string;
   items: CalendarItem[];
@@ -45,15 +47,17 @@ export function CalendarMonth({
   selected: string | null;
   canEdit: boolean;
   onSelect: (day: string) => void;
+  drag: ItemDrag;
   onMonth: (month: string) => void;
+  /** To the next month, or back to the one before. */
+  onStep: (step: 1 | -1) => void;
   onOpen: (item: CalendarItem) => void;
-  onMove: (item: CalendarItem, day: string) => void;
 }) {
   const days = byDay(items);
   const weeks = weeksOf(month);
   const table = useRef<HTMLTableElement>(null);
   const { reachable, setReached, onKeyDown } = useDayFocus(table, { month, preferred: [selected, today], onMonth });
-  const drag = useItemDrag(onMove);
+  const swipe = useSwipe(onStep);
 
   function select(day: string) {
     setReached(day);
@@ -61,7 +65,7 @@ export function CalendarMonth({
   }
 
   return (
-    <table className="calendar-grid" ref={table}>
+    <table className="calendar-grid" ref={table} {...swipe}>
       <WeekdayNames week={itemAt(weeks, 0)} />
       <tbody>
         {weeks.map((week) => (

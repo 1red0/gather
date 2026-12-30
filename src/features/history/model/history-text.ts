@@ -29,8 +29,18 @@ function verb(action: string, what: string): string {
   return t("Deleted {what}", { what });
 }
 
+/** Notes that hold nobody's name, translated as they are. */
+const PLAIN_NOTES = [
+  "left a message",
+  "removed their message",
+  "earlier answer: will attend",
+  "earlier answer: can't attend",
+  "earlier answer: will attend the ceremony only",
+];
+
 /** What else an RSVP answer said: children, who of the invitation stays home, the plus-one they named. */
 function rsvpNote(note: string): string {
+  if (PLAIN_NOTES.includes(note)) return t(note);
   let match = /^(\d+) (?:child|children)$/.exec(note);
   if (match) return tn(Number(match[1]), "{n} child", "{n} children");
   match = /^brings plus-one (.+)$/.exec(note);
@@ -43,8 +53,6 @@ function rsvpNote(note: string): string {
   if (match) return t("{a} and {b} come together", { a: itemAt(match, 1), b: itemAt(match, 2) });
   match = /^(.+) can't attend$/.exec(note);
   if (match) return t("{name} can't attend", { name: itemAt(match, 1) });
-  if (note === "left a message") return t("left a message");
-  if (note === "removed their message") return t("removed their message");
   return note;
 }
 

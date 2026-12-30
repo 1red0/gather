@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { QuickSwitches } from "@/shared/appearance/QuickSwitches";
 import { showPalette } from "@/shared/appearance/theme";
@@ -11,10 +11,13 @@ import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 
 import { linkRequest } from "../hooks/link-request";
-import { useSending } from "../hooks/useSending";
-import { asIfSent, type RsvpBody } from "../model/rsvp-answers";
+import { useSending, type Post } from "../hooks/useSending";
+import { useFromTheTop, useInvitationStep } from "../hooks/useSteps";
+import { draftOf, keepDraft } from "../model/draft";
+import { asIfSent } from "../model/rsvp-answers";
 import type { RsvpLink } from "../model/rsvp-link";
 import { AfterInvitation } from "./form/AfterInvitation";
+import { AnsweredMeanwhile } from "./form/AnsweredMeanwhile";
 import { AnswerForm } from "./form/AnswerForm";
 import { AnswerSent } from "./form/AnswerSent";
 import { TooLate } from "./form/TooLate";
@@ -31,6 +34,9 @@ export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm
   const { token } = useParams<{ token: string }>();
   const open = useCallback(async () => {
     if (sample) return sample;
+    // The page starts afresh in another language: they go on where they were.
+    const draft = draftOf(token);
+    if (draft) return draft.link;
     const link = await linkRequest(token);
     showPalette(link.palette);
     return link;
@@ -48,9 +54,12 @@ export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm
   return (
     <OpenLink
       link={link}
-      send={async (body) => (sample ? asIfSent(link, body) : linkRequest(token, body))}
+      token={sample ? null : token}
+      post={{
+        send: async (body) => (sample ? asIfSent(link, body) : linkRequest(token, body)),
+        reopen: () => linkRequest(token),
+      }}
       onSent={setLink}
-      isPreview={!!sample}
       atForm={atForm}
     />
   );
@@ -74,24 +83,56 @@ function InvitationFirst({
   );
 }
 
-/** The form, the answer already given, or that it is too late for one. */
+/** Nobody answered yet, and it isn't too late. */
+const canAnswer = (link: RsvpLink) => !link.answered && link.can_change;
+
+type Card = "form" | "meanwhile" | "answer" | "late";
+
+/** What there is to see past the invitation. */
+function cardOf(link: RsvpLink, editing: boolean, meanwhile: RsvpLink | null): Card {
+  if (!link.answered && !link.can_change) return "late";
+  if (!editing) return "answer";
+  return meanwhile ? "meanwhile" : "form";
+}
+
+/** The form, the answer already given, somebody else's, or that it is too late for one. */
 function Answer({
   link,
-  switches,
-  form,
-  editing,
+  card,
+  isPreview,
+  form: { meanwhile, submit, startOver, leaveTheirs, ...form },
   setEditing,
-  submit,
 }: {
   link: RsvpLink;
-  switches: ReactNode;
-  form: Omit<ReturnType<typeof useSending>, "submit">;
-  editing: boolean;
+  card: Card;
+  isPreview: boolean;
+  form: ReturnType<typeof useSending>;
   setEditing: (editing: boolean) => void;
-  submit: () => Promise<void>;
 }) {
-  if (!link.answered && !link.can_change) return <TooLate link={link} switches={switches} />;
-  if (!editing) return <AnswerSent link={link} switches={switches} onChange={() => setEditing(true)} />;
+  const switches = !isPreview && <QuickSwitches className="card-switches" />;
+  if (card === "late") return <TooLate link={link} switches={switches} />;
+  if (card === "meanwhile" && meanwhile)
+    return (
+      <AnsweredMeanwhile
+        link={meanwhile}
+        switches={switches}
+        sending={form.sending}
+        error={form.error}
+        onReplace={() => void submit()}
+        onLeave={leaveTheirs}
+      />
+    );
+  if (card === "answer")
+    return (
+      <AnswerSent
+        link={link}
+        switches={switches}
+        onChange={() => {
+          startOver();
+          setEditing(true);
+        }}
+      />
+    );
   return (
     <AnswerForm
       link={link}
@@ -106,60 +147,48 @@ function Answer({
   );
 }
 
+/** The answer being given on an open link: written, sent, changed again. */
+function useAnswer(link: RsvpLink, token: string | null, post: Post, onSent: (link: RsvpLink) => void) {
+  const [draft] = useState(() => (token === null ? null : draftOf(token)));
+  // Guests who already answered see their answer first, and edit on request.
+  const [editing, setEditing] = useState(canAnswer(link) || !!draft);
+  const form = useSending(link, draft?.answers, post, (sent) => {
+    onSent(sent);
+    setEditing(false);
+  });
+  const { answers } = form;
+  useEffect(() => {
+    if (token !== null) keepDraft(editing ? { token, link, answers } : null);
+  }, [token, editing, link, answers]);
+  return { form, editing, setEditing };
+}
+
 /** The invitation first, when there is one; then the form, or the answer already given. */
 function OpenLink({
   link,
-  send,
+  token,
+  post,
   onSent,
-  isPreview,
   atForm,
 }: {
   link: RsvpLink;
-  send: (body: RsvpBody) => Promise<RsvpLink>;
+  /** Null in a preview. */
+  token: string | null;
+  post: Post;
   onSent: (link: RsvpLink) => void;
-  isPreview: boolean;
   atForm: boolean;
 }) {
-  // Past the deadline the link only shows the answer; nothing to fill in.
-  const toAnswer = !link.answered && link.can_change;
-  // Guests who already answered see their answer first, and edit on request.
-  const [editing, setEditing] = useState(toAnswer);
+  const isPreview = token === null;
+  const { form, editing, setEditing } = useAnswer(link, token, post, onSent);
   // The couple's invitation comes before the form, until the guest goes on to answer.
-  const [atInvitation, setAtInvitation] = useState(!!link.card && toAnswer && !atForm);
-  const page = useRef<HTMLDivElement>(null);
-  const { submit, ...form } = useSending(link, send, (sent) => {
-    onSent(sent);
-    setEditing(false);
-    // The thank-you card is short: show it from the top, not half scrolled.
-    if (isPreview) page.current?.scrollIntoView({ behavior: "smooth" });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  const { atInvitation, toForm, toInvitation } = useInvitationStep(canAnswer(link) && !atForm, isPreview);
+  const card = cardOf(link, editing, form.meanwhile);
+  const page = useFromTheTop(link.card && atInvitation ? "invitation" : card, isPreview);
 
-  /** From the invitation to the form: from its top, with the keyboard there too. */
-  function goToForm() {
-    setAtInvitation(false);
-    requestAnimationFrame(() => {
-      if (!isPreview) window.scrollTo({ top: 0 });
-      page.current?.focus({ preventScroll: true });
-    });
-  }
-
-  if (atInvitation && link.card) return <InvitationFirst link={link} card={link.card} onAnswer={goToForm} />;
-
-  const answer = (
-    <Answer
-      link={link}
-      switches={!isPreview && <QuickSwitches className="card-switches" />}
-      form={form}
-      editing={editing}
-      setEditing={setEditing}
-      submit={submit}
-    />
-  );
-  if (!link.card) return answer;
+  if (atInvitation && link.card) return <InvitationFirst link={link} card={link.card} onAnswer={toForm} />;
   return (
-    <AfterInvitation design={link.card.design} page={page} onAgain={editing ? () => setAtInvitation(true) : undefined}>
-      {answer}
+    <AfterInvitation design={link.card?.design} page={page} onAgain={link.card && editing ? toInvitation : undefined}>
+      <Answer link={link} card={card} isPreview={isPreview} form={form} setEditing={setEditing} />
     </AfterInvitation>
   );
 }

@@ -106,6 +106,8 @@ export const REFUSALS = {
   rsvpLinkNotValid: "This RSVP link is not valid. Please ask the couple for a new one.",
   rsvpClosed: "Your answer can no longer be changed here. If something has changed, please let the couple know.",
   rsvpTooLate: "The date to answer here has passed. Please let the couple know whether you can come.",
+  rsvpAnsweredMeanwhile:
+    "Someone has answered on this link since you opened it. Look at that answer before you replace it.",
   notOnInvitation: "Some of these guests are not on this invitation",
   plusOneOnlyAlone: "Only a guest who comes alone can bring a plus-one",
   noRsvpLink: "The bride, groom and godparents don't need an RSVP link",
@@ -146,6 +148,7 @@ export const REFUSALS = {
   priceNeeded: "Enter the price first: payments can't be added while it is 0",
   detailsNeeded: 'Fill in the details of an expense in the "Other" category',
   tooManyFees: "At most {most} fees per venue",
+  yearNotLikely: "Check the year: a date must be between 2000 and 2100",
   rateInFuture: "The exchange rate can't be from a future day",
   paymentInFuture: "A payment can't be dated in the future",
   paymentsChanged: "These payments were changed elsewhere. Reload the page and try again.",

@@ -7,9 +7,9 @@ import { CLIPBOARD_WAIT_MS, copyNow, settleWithin, startClipboardWrite } from "@
 import type { Guest } from "@/shared/domain/records";
 import { useToastAction } from "@/shared/hooks/useAction";
 import { t } from "@/shared/i18n";
-import { useToast } from "@/shared/ui/Toast";
 
 import { findPartner } from "../model/pairs";
+import { useNoInvitationHint } from "./useNoInvitationHint";
 
 const rsvpUrl = (token: string) => `${window.location.origin}/rsvp/${token}`;
 
@@ -20,7 +20,7 @@ const newLink = async (guest: Guest): Promise<string> => {
 
 /** Copies guests' RSVP links, making the ones that aren't there yet. */
 export function useRsvpLinks(guests: Guest[], onMade: () => void) {
-  const showToast = useToast();
+  const say = useNoInvitationHint();
   const { run } = useToastAction();
   /** The guest whose link is being fetched. */
   const [copying, setCopying] = useState<number | null>(null);
@@ -46,7 +46,7 @@ export function useRsvpLinks(guests: Guest[], onMade: () => void) {
   async function copy(guest: Guest) {
     if (copying !== null) return;
     const sayCopied = () =>
-      showToast(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
+      void say(t("RSVP link for {name} copied. Send it by message or email.", { name: guest.name }));
 
     // A link made before came with the list: copy it during the tap itself,
     // the only moment an iPhone surely allows it.
@@ -60,5 +60,10 @@ export function useRsvpLinks(guests: Guest[], onMade: () => void) {
     setCopying(null);
   }
 
-  return { copying, copy, shown, hideShown: () => setShown(null) };
+  function hideShown() {
+    setShown(null);
+    void say();
+  }
+
+  return { copying, copy, shown, hideShown };
 }
