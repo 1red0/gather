@@ -77,7 +77,7 @@ export function QuestionDialog({
         <div className="member-form">
           {children}
           <ErrorMessage error={error} />
-          <div className="link-dialog-actions">
+          <div className={`link-dialog-actions${answers.length > 1 ? " has-choices" : ""}`}>
             <button className="button button-secondary" type="button" onClick={close}>
               {t("Cancel")}
             </button>

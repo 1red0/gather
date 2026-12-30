@@ -50,4 +50,32 @@ describe("exports", () => {
     cookieJar.clear();
     expect((await call("exportGuests", "GET")).status).toBe(401);
   });
+
+  it("writes the files the way a Romanian spreadsheet reads them", async () => {
+    await addGuest({
+      name: "Zoe",
+      guest_type: "family",
+      phone: "0722-496 179",
+      gift_amount: 12.5,
+      notes: "Vine\ntârziu; sigur",
+    });
+    await addGuest({ name: "Ștefan", phone: "+40722496179", rsvp_status: "yes" });
+    await addGuest({ name: "Sorin" });
+
+    const list = (await call("exportGuests", "GET", { query: "lang=ro" })).body as string;
+    const [header, ...rows] = list
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split("\r\n");
+    expect(header).toBe(
+      "Nume;Tip;Parte;Răspuns;Meniu;Masă;Biserică;Primărie;Însoțitor / partener;Copii;Meniuri copii;Telefon;Dar (RON);Note;Mesajul invitatului",
+    );
+    // Ș comes after S, before Z.
+    expect(rows.map((row) => row.split(";")[0])).toEqual(["Sorin", "Ștefan", "Zoe"]);
+    expect(rows[1]).toContain(";Da;Standard;");
+    // Phones keep their zero and get no apostrophe; the note stays in its row.
+    expect(rows[1]).toContain(";+40 722 496 179;");
+    expect(rows[2]).toContain(';0722 496 179;12,5;"Vine târziu; sigur";');
+    expect((await call("exportSeating", "GET", { query: "lang=de" })).status).toBe(422);
+  });
 });

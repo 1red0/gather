@@ -1,6 +1,6 @@
 /** The guest list: its pages, renaming and deleting, and its downloads. */
 import { expect, test } from "@playwright/test";
-import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, openDialog, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
 
 test("the guest list shows the mock guests", async ({ page }) => {
   await page.goto("/guests");
@@ -71,6 +71,29 @@ test("the guest list shows 25 at a time, the wedding party first", async ({ page
   await expect(pages).toHaveCount(0);
 });
 
+test("a very long list on a phone draws only the cards near the screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.route("**/api/v1/guests?*", async (route) => {
+    const response = await route.fetch();
+    const guests = (await response.json()) as Array<{ id: number; name: string }>;
+    const like = guests.at(-1);
+    const many = Array.from({ length: 300 }, (_, n) => ({ ...like, id: 100_000 + n, name: `Rând ${1000 + n}` }));
+    await route.fulfill({ response, json: many });
+  });
+  await page.goto("/guests");
+  await page.getByRole("button", { name: ro("Show all") }).click();
+  const names = page.locator("td.cell-name");
+  await expect(names.filter({ hasText: "Rând 1000" })).toBeVisible();
+  expect(await names.count()).toBeLessThan(60);
+
+  // The end of the list is there once it is scrolled to, and the start when coming back.
+  await page.getByRole("navigation", { name: ro("List pages") }).scrollIntoViewIfNeeded();
+  await expect(names.filter({ hasText: "Rând 1299" })).toBeVisible();
+  await expect(names.filter({ hasText: "Rând 1000" })).toHaveCount(0);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(names.filter({ hasText: "Rând 1000" })).toBeVisible();
+});
+
 test("the couple renames a guest and then deletes them", async ({ page, request }, testInfo) => {
   const name = uniqueName(testInfo, "Gelu");
   const guest = await addGuest(request, name);
@@ -105,9 +128,35 @@ test("the couple renames a guest and then deletes them", async ({ page, request 
   expect(await (await request.get("/api/v1/history?limit=100")).text()).not.toContain(name);
 });
 
+test("deleting one of a pair asks whether the plus-one goes too", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Gina");
+  const partnerName = uniqueName(testInfo, "Horia");
+  const partner = { name: partnerName, menu_type: "vegetarian" };
+  const guest = await addGuest(request, name, { plus_one: true, partner });
+  const { partner_id } = (await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { partner_id: number };
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const question = page.getByRole("dialog", { name: ro("Delete {name}?", { name }) });
+  await openDialog(
+    page
+      .getByRole("row")
+      .filter({ has: page.getByText(name, { exact: true }) })
+      .getByRole("button", { name: ro("Delete") }),
+    question,
+  );
+  await expect(question).toContainText(partnerName);
+  await expect(question.getByRole("button", { name: ro("Delete both") })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await question.getByRole("button", { name: ro("Delete only {name}", { name }) }).click();
+  await expect(page.getByRole("status")).toContainText(ro("Guest deleted."));
+  expect((await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(404);
+  const kept: unknown = await (await request.get(`/api/v1/guests/${partner_id}`)).json();
+  expect(kept).toMatchObject({ name: partnerName, partner_id: null, menu_type: "vegetarian" });
+});
+
 test("the guest list downloads as a CSV", async ({ page }) => {
   await page.goto("/guests");
-  const csv = await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+  const csv = await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
   expect(csv.toString("utf8")).toContain("Ioana Exemplu");
 });
 

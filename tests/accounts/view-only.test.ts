@@ -76,6 +76,7 @@ describe("view-only account", () => {
       email: null,
       role: "viewer",
       receipts: "none",
+      budget: "see",
       wedding: { id: TEST_EVENT_ID, name: "Nunta" },
       weddings: 1,
     });

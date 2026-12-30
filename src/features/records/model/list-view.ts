@@ -19,8 +19,13 @@ export interface ListChoice {
 
 export const EVERYTHING: ListChoice = { search: "", category: "", filters: {}, sort: null };
 
+const GIFT = "gift_amount";
+
 /** The filters of a list that has several. Built on each call so the labels follow the chosen language. */
-export const filtersOf = ({ key }: ResourceConfig): ListFilter[] => LIST_FILTERS[key]?.() ?? [];
+export const filtersOf = ({ key, fields }: ResourceConfig): ListFilter[] => {
+  const seesGifts = fields.some((field) => field.name === GIFT);
+  return (LIST_FILTERS[key]?.() ?? []).filter((filter) => seesGifts || filter.key !== GIFT);
+};
 
 /** The records to list, in order. */
 export function chosenRecords(records: ApiRecord[], config: ResourceConfig, choice: ListChoice): ApiRecord[] {

@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798638800-debe` |
+| Artifact version | `1798641915-fd85` |
 | Synced on | 2026-12-30 |
-| Direction | repo → artifact (the room plan: choosing a layout, locked tables, the lock icon) |
-| App code it describes | branch `feature/table-layouts`, from `main@3f82cc9`; Members from `feature/budget-access` and Invitations from `bugfix/invitation-names`, both still open |
+| Direction | repo → artifact (Button: a CSV download is always a button) |
+| App code it describes | branch `bugfix/lists-and-exports`, from `main@16a2a3a` |
 
 Update this table every time you sync, in either direction.
 

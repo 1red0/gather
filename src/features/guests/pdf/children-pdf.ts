@@ -90,6 +90,6 @@ export async function buildChildrenPdf(input: ChildrenPdfInput, assets: PdfAsset
 
 /** Builds the PDF and saves it through the browser's download. */
 export async function downloadChildrenPdf(input: ChildrenPdfInput): Promise<void> {
-  const bytes = await buildChildrenPdf(input, await loadPdfAssets());
+  const bytes = await buildChildrenPdf(input, await loadPdfAssets(input));
   await downloadPdfFile(bytes, t("children-{date}.pdf", { date: input.generatedOn }));
 }

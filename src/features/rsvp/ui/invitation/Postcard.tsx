@@ -25,7 +25,7 @@ const Front = ({ card }: { card: GuestCard }) => (
       <>
         <Wreath start={0}>
           <div className="inv-in-wreath">
-            <StackedNames names={card.names} start={0} size={0.115} width={0.36} />
+            <StackedNames names={card.names} start={0} size={0.115} width={0.44} />
           </div>
         </Wreath>
         <WeddingDate date={card.date} start={0} size={0.08} />

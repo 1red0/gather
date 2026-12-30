@@ -36,7 +36,7 @@ describe("deleting one's own account", () => {
       .executeTakeFirstOrThrow();
     await db
       .insertInto("event_members")
-      .values({ event_id: other, user_id: id, role: "admin", created_at: 1 })
+      .values({ event_id: other, user_id: id, role: "admin", budget: "see", created_at: 1 })
       .execute();
     await call("tasks", "POST", { body: { title: "Flori" } });
 

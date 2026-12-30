@@ -43,6 +43,6 @@ export const guests: ResourceConfig = {
     { name: "attends_city_hall", label: "Comes to City Hall", kind: "checkbox", default: false },
     { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },
     { name: "children_count", label: "Children coming", kind: "number", integer: true, default: 0 },
-    { ...notesField, hint: "Only you see these; never shown on their RSVP link." },
+    { ...notesField, hint: "Everyone with access to this wedding reads these; never shown on the guest's RSVP link." },
   ],
 };

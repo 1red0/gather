@@ -1,4 +1,5 @@
-import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
+import type { UserRole } from "@/shared/domain/enums";
+import type { Access } from "@/shared/domain/members";
 import { HttpError, refuse } from "@/shared/errors";
 
 import type { DB } from "../db";
@@ -27,7 +28,7 @@ export async function insertAccount(
     password_hash,
     temp_password_expires_at = null,
   }: { username: string; password_hash: string; temp_password_expires_at?: number | null },
-  membership: { event_id: number; role: UserRole; receipts?: ReceiptAccess },
+  membership: Access & { event_id: number },
 ): Promise<number> {
   const created_at = Date.now();
   return db.transaction().execute(async (trx) => {
@@ -81,7 +82,11 @@ export async function createUser(
     .limit(1)
     .executeTakeFirst());
   const given = first ? "admin" : parseRole(role);
-  const id = await insertAccount(db, { username: name, password_hash: passwordHash }, { event_id, role: given });
+  const id = await insertAccount(
+    db,
+    { username: name, password_hash: passwordHash },
+    { event_id, role: given, receipts: "none", budget: "see" },
+  );
   return { id, username: name, role: given };
 }
 

@@ -4,8 +4,9 @@ import { useState } from "react";
 
 import { t, tn } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
+import { usePlanner } from "@/shared/ui/PlannerContext";
 
-import { CALENDAR_KINDS, type CalendarKind } from "../model/calendar";
+import { kindsFor, type CalendarKind } from "../model/calendar";
 
 const KIND_ICON: Record<CalendarKind, string> = { event: "rings", task: "tasks", due: "clock", paid: "check" };
 
@@ -24,6 +25,7 @@ export function CalendarKinds({
   hidden: ReadonlySet<CalendarKind>;
   onToggle: (kind: CalendarKind) => void;
 }) {
+  const { seesBudget } = usePlanner();
   const [open, setOpen] = useState(false);
   const labels = kindLabels();
   return (
@@ -44,7 +46,7 @@ export function CalendarKinds({
         role="group"
         aria-label={t("Show in the calendar")}
       >
-        {CALENDAR_KINDS.map((kind) => (
+        {kindsFor(seesBudget).map((kind) => (
           <button
             key={kind}
             type="button"
@@ -63,15 +65,18 @@ export function CalendarKinds({
 
 /** What the dots on the days mean, on phones. */
 export function DotLegend({ hidden }: { hidden: ReadonlySet<CalendarKind> }) {
+  const { seesBudget } = usePlanner();
   const labels = kindLabels();
   return (
     <ul className="calendar-legend">
-      {CALENDAR_KINDS.filter((kind) => !hidden.has(kind)).map((kind) => (
-        <li key={kind}>
-          <span className={`is-${kind}`} aria-hidden="true" />
-          {labels[kind]}
-        </li>
-      ))}
+      {kindsFor(seesBudget)
+        .filter((kind) => !hidden.has(kind))
+        .map((kind) => (
+          <li key={kind}>
+            <span className={`is-${kind}`} aria-hidden="true" />
+            {labels[kind]}
+          </li>
+        ))}
     </ul>
   );
 }

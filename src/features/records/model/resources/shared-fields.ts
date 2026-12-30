@@ -51,11 +51,11 @@ export const teamMenuFields: FieldConfig[] = [
   },
 ];
 
-/** Private notes: only the couple sees them, never a guest. */
+/** Private notes: for everyone with access to the wedding, never a guest. */
 export const notesField: FieldConfig = {
   name: "notes",
   label: "Private notes",
   kind: "textarea",
   wide: true,
-  hint: "Only you see these.",
+  hint: "Everyone with access to this wedding reads these; guests never do.",
 };

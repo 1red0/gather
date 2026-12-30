@@ -1,5 +1,5 @@
 import { findPartner, isCouple, isSpecialGuest, partnerLabel } from "@/features/guests/model/pairs";
-import { countPeople, describePeople } from "@/features/seating/model/seating";
+import { answerFor, countPeople, describePeople } from "@/features/seating/model/seating";
 import { type Ceremony, CEREMONY_ANSWER_COLUMN, CEREMONY_COLUMN } from "@/shared/domain/enums";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
 
@@ -32,12 +32,14 @@ export function toggleWithPartner(picked: ReadonlySet<number>, guest: Guest, gue
   return picked.has(guest.id) ? new Set([...picked].filter((id) => !pair.includes(id))) : new Set([...picked, ...pair]);
 }
 
-/** How many said they come (children count too) and how many don't. */
+/** How many come and how many don't, children included: the same numbers as the dashboard's "Who comes where". */
 export function countAnswers(guests: Guest[], ceremony: Ceremony): { yes: string; no: number } {
-  const coming = countPeople(guests.filter((guest) => answerOf(guest, ceremony) === "yes"));
+  const answered = (answer: "yes" | "no") =>
+    countPeople(guests.filter((guest) => answerFor(guest, ceremony) === answer));
+  const coming = answered("yes");
   return {
     yes: coming.children ? `${coming.total} (${describePeople(coming)})` : String(coming.total),
-    no: guests.filter((guest) => answerOf(guest, ceremony) === "no").length,
+    no: answered("no").total,
   };
 }
 

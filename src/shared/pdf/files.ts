@@ -1,10 +1,14 @@
 /** The files a PDF needs before it can be made, and the one that comes out of it. */
-import { handOver, inIphoneApp } from "@/shared/client/installed";
+import { saveFile } from "@/shared/client/download";
 import { shownLettering, shownLook } from "@/shared/appearance/theme";
 
+import { hasCommonLetters } from "./letters";
 import type { PdfAssets } from "./pdf";
 
-let fontCache: Promise<PdfAssets> | null = null;
+type Fonts = Pick<PdfAssets, "regular" | "bold">;
+
+/** The fonts fetched so far, by the ending of their files. */
+const fontCache = new Map<string, Promise<Fonts>>();
 
 async function font(name: string): Promise<ArrayBuffer> {
   const response = await fetch(`/fonts/${name}`);
@@ -12,38 +16,31 @@ async function font(name: string): Promise<ArrayBuffer> {
   return response.arrayBuffer();
 }
 
-/** The DejaVu fonts from public/fonts, fetched once. */
-function loadFonts(): Promise<PdfAssets> {
-  fontCache ??= Promise.all([font("DejaVuSans.ttf"), font("DejaVuSans-Bold.ttf")])
+/** The DejaVu fonts from public/fonts, fetched once: the small ones, or the whole ones ("") for other alphabets. */
+function loadFonts(ending: "-common" | ""): Promise<Fonts> {
+  const cached = fontCache.get(ending);
+  if (cached) return cached;
+  const fonts = Promise.all([font(`DejaVuSans${ending}.ttf`), font(`DejaVuSans-Bold${ending}.ttf`)])
     .then(([regular, bold]) => ({ regular, bold }))
     .catch((error: unknown) => {
-      fontCache = null;
+      fontCache.delete(ending);
       throw error;
     });
-  return fontCache;
+  fontCache.set(ending, fonts);
+  return fonts;
 }
 
-/** The fonts, the drawings of the look this browser shows and the script of its titles. */
-export async function loadPdfAssets(): Promise<PdfAssets> {
+/** The fonts for what the PDF says, the drawings of the look this browser shows and the script of its titles. */
+export async function loadPdfAssets(input: object): Promise<PdfAssets> {
   const { loadPdfArt } = await import("./art/files");
   // Without the drawings (a lost connection, say) a plain PDF is still better than none.
   const [fonts, art] = await Promise.all([
-    loadFonts(),
+    loadFonts(hasCommonLetters(JSON.stringify(input)) ? "-common" : ""),
     loadPdfArt(shownLook(), shownLettering()).catch(() => undefined),
   ]);
   return { ...fonts, art };
 }
 
-/** Saves PDF bytes through the browser's download, or the share sheet in the iPhone's Home Screen app. */
-export async function downloadPdfFile(bytes: Uint8Array, filename: string): Promise<void> {
-  if (inIphoneApp()) return handOver(new File([bytes as BlobPart], filename, { type: "application/pdf" }));
-  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: "application/pdf" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Give the browser time to start the download before releasing the file.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
+/** Saves a PDF made in the browser. */
+export const downloadPdfFile = (bytes: Uint8Array, filename: string): Promise<void> =>
+  saveFile(new File([bytes as BlobPart], filename, { type: "application/pdf" }));

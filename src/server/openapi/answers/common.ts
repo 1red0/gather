@@ -6,6 +6,8 @@ import { REFUSALS, type RefusalCode } from "../../../shared/domain/refusals";
 import { changeId, count, id, millis, text } from "./fields";
 
 export const ok = z.strictObject({ ok: z.literal(true) });
+/** After deleting something that can have files: how many went with it, left out when it had none. */
+export const deleted = z.strictObject({ ok: z.literal(true), files: z.int().positive().optional() });
 
 export const okWithChange = z.strictObject({ ok: z.literal(true), change_id: changeId });
 

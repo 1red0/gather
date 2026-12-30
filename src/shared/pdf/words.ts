@@ -1,7 +1,7 @@
 import type { PDFFont } from "pdf-lib";
 
-/** User text on one line: PDF text has no line breaks or tabs. */
-export const clean = (value: string | null | undefined) => (value ?? "").replace(/\s+/g, " ").trim();
+/** User text on one line, each accent in its letter: PDF text has no line breaks or tabs, and prints a loose accent beside. */
+export const clean = (value: string | null | undefined) => (value ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
 
 type Fits = (text: string) => boolean;
 

@@ -77,7 +77,7 @@ export const INVITATION_DESIGNS = [
   "flower-postcard",
 ] as const;
 export type InvitationDesign = (typeof INVITATION_DESIGNS)[number];
-export const MAX_COUPLE_NAMES = 60;
+export const MAX_COUPLE_NAMES = 80;
 export const MAX_INVITATION_MESSAGE = 160;
 
 /**
@@ -111,6 +111,10 @@ export type UserRole = (typeof USER_ROLES)[number];
 /** What an account may do with receipts: nothing, open them, or also add and remove them. */
 export const RECEIPT_ACCESS = ["none", "see", "manage"] as const;
 export type ReceiptAccess = (typeof RECEIPT_ACCESS)[number];
+
+/** Whether an account sees what things cost: prices, payments, the budget and the guests' gifts. */
+export const BUDGET_ACCESS = ["none", "see"] as const;
+export type BudgetAccess = (typeof BUDGET_ACCESS)[number];
 
 export type GuestType = (typeof GUEST_TYPES)[number];
 export type GuestSide = (typeof GUEST_SIDES)[number];

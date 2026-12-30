@@ -8,7 +8,7 @@ import { findDeleteEntry } from "@/shared/client/undo";
 import type { Guest, Task } from "@/shared/domain/records";
 import { useToastAction } from "@/shared/hooks/useAction";
 import { useUndoChange } from "@/shared/hooks/useUndo";
-import { t } from "@/shared/i18n";
+import { t, tn } from "@/shared/i18n";
 import { useToast } from "@/shared/ui/Toast";
 
 import type { ResourceConfig } from "../model/resource-config";
@@ -74,9 +74,10 @@ export function useRowActions(config: ResourceConfig, { records, reload, reloadA
     // No "are you sure?" box: the delete happens at once and the message
     // offers Undo, which restores it (the same as Undo on the History page).
     await run(async () => {
-      await api(`${config.endpoint}/${id}`, { method: "DELETE" });
+      const { files = 0 } = await api<{ files?: number }>(`${config.endpoint}/${id}`, { method: "DELETE" });
       reloadAll();
-      sayUndo(config.phrases.deleted, await findDeleteEntry(id));
+      const went = files && tn(files, "Its {n} file was deleted too.", "Its {n} files were deleted too.");
+      sayUndo([config.phrases.deleted, went].filter(Boolean).join(" "), await findDeleteEntry(id));
     }, t("Could not delete this item."));
   }
 

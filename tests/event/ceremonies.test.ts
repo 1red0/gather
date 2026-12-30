@@ -233,6 +233,6 @@ describe("who attends which ceremony", () => {
   it("adds the ceremonies to the guest list CSV", async () => {
     await addGuest({ name: "Ioana", attends_city_hall: true });
     const csv = (await call("exportGuests", "GET")).body as string;
-    expect(csv).toContain("Ioana,friend,bride,Awaiting reply,standard,,,Invited,,,");
+    expect(csv).toContain("Ioana,friend,bride,Awaiting reply,standard,,,Invited (no answer yet),,,");
   });
 });

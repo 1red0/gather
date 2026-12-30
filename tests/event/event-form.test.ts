@@ -74,6 +74,9 @@ describe("the guests of a ceremony", () => {
   it("counts the answers of those ticked", () => {
     expect(idsKey(attending(guests, "church"))).toBe("1,2");
     expect(countAnswers(guests, "church")).toEqual({ yes: "1", no: 1 });
+    // The godparents come without answering, as on the dashboard.
+    const invited = [{ ...nasa, attends_church: true }, ana, { ...barbu, children_count: 2 }];
+    expect(countAnswers(invited, "church")).toEqual({ yes: "2", no: 3 });
   });
 
   it("drops the answer of a guest who was unticked", () => {
