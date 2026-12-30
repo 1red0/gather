@@ -74,7 +74,11 @@ const OWN_CELLS: Partial<Record<string, (props: RowProps) => ReactNode>> = {
   ),
   rsvp_status: RsvpCell,
   payment_status: ({ record, list }) => (
-    <PaymentCell line={list.payments?.get(record.id)} option={list.venueOptions?.get(record.id)} />
+    <PaymentCell
+      line={list.payments?.get(record.id)}
+      option={list.venueOptions?.get(record.id)}
+      booking={record.booking_status}
+    />
   ),
 };
 

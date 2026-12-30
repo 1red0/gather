@@ -225,8 +225,6 @@ export const common = {
   "Children coming": "Copii care vin",
   "Named on the RSVP link": "Adăugat prin link",
   "No children": "Fără copii",
-  "Please write the plus-one's full name (first and last name)":
-    "Vă rugăm să scrieți numele complet al însoțitorului (prenume și nume)",
   "{n} child": "{n} copil",
   "{n} children": "{n} {de}copii",
   "Children's menus": "Meniuri copii",

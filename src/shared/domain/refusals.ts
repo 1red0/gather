@@ -115,7 +115,6 @@ export const REFUSALS = {
   notOnInvitation: "Some of these guests are not on this invitation",
   plusOneOnlyAlone: "Only a guest who comes alone can bring a plus-one",
   noRsvpLink: "The bride, groom and godparents don't need an RSVP link",
-  fullNameNeeded: "Please write the plus-one's full name (first and last name)",
 
   // Tables and the room
   tableNotFound: "Table not found",

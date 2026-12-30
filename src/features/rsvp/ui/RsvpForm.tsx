@@ -138,10 +138,7 @@ function Answer({
       link={link}
       switches={switches}
       {...form}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit();
-      }}
+      onSubmit={() => void submit()}
       onKeep={() => setEditing(false)}
     />
   );
