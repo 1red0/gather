@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
 
+import { pairingCandidates } from "@/features/guests/model/pairs";
 import { changed, pricing, rulesOf, shownField } from "@/features/records/model/editor/form-rules";
 import { initialState, type FormState, type Subject } from "@/features/records/model/editor/form-state";
-import { guestFacts } from "@/features/records/model/editor/pairing";
+import { guestFacts, newPairing, unlinked } from "@/features/records/model/editor/pairing";
 import { beforePairing, changesOf, payloadOf } from "@/features/records/model/editor/payload";
+import { pickedHint } from "@/features/records/model/editor/picked-hint";
 import type { ResourceKey } from "@/features/records/model/resource-config";
 import { resource } from "@/features/records/model/resources";
 import type { ApiRecord } from "@/shared/client/api";
-import type { SeatingTable } from "@/shared/domain/records";
+import type { Guest, SeatingTable } from "@/shared/domain/records";
 
 const aGuest = (id: number, more: object = {}): ApiRecord => ({
   id,
@@ -43,7 +45,7 @@ describe("the form of a guest", () => {
     const form = filled(subject, { values, plusOne: { name: " Dan ", menu_type: "standard", phone: "" } });
     const rules = rulesOf(subject, form, money);
     expect(rules.locked).toEqual(expect.arrayContaining(["guest_side", "plus_one", "table_id", "attends_church"]));
-    expect(rules.hidden).toEqual(["gift_amount"]);
+    expect(rules.hidden).toEqual(["gift_amount", "rsvp_status"]);
     const payload = save(subject, form);
     expect(payload).toMatchObject({ guest_side: "none", plus_one: true, table_id: 7, attends_church: true });
     expect(payload).toMatchObject({ partner: { name: "Dan", menu_type: "standard", phone: null } });
@@ -101,6 +103,55 @@ describe("saving a record that is on the list already", () => {
       attends_church: true,
       attends_city_hall: true,
     });
+  });
+
+  it("brings back what was typed when godparent was picked by mistake", () => {
+    const guest = aGuest(1, { rsvp_status: "no", attends_city_hall: true });
+    const subject = about("guests", guest, [guest]);
+    const form = filled(subject);
+    const slipped = changed(subject, form.values, "guest_type", "godparent");
+    expect(rulesOf(subject, { ...form, values: slipped }, money).hints.guest_type).toContain("Nașii vin mereu");
+    expect(changes(subject, { ...form, values: changed(subject, slipped, "guest_type", "friend") })).toEqual({});
+  });
+
+  it("asks for the answer and the seat of a godparent who becomes an ordinary guest", () => {
+    const guest = aGuest(1, { guest_type: "godparent", rsvp_status: "yes", table_id: 7, attends_church: true });
+    const subject = about("guests", guest, [guest]);
+    const form = filled(subject);
+    expect(rulesOf(subject, form, money).hidden).toContain("rsvp_status");
+    const family = changed(subject, form.values, "guest_type", "family");
+    expect(rulesOf(subject, { ...form, values: family }, money).hidden).not.toContain("rsvp_status");
+    expect(changes(subject, { ...form, values: family })).toEqual({
+      guest_type: "family",
+      rsvp_status: "pending",
+      table_id: null,
+    });
+    // The same answer and table as before are said too: the server would clear them otherwise.
+    const kept = { ...form, values: { ...family, rsvp_status: "yes", table_id: "7" } };
+    expect(changes(subject, kept)).toEqual({ guest_type: "family", rsvp_status: "yes", table_id: 7 });
+  });
+
+  it("asks which answer a new pair keeps only when the two differ, and says who moves", () => {
+    const [ana, dan, eva] = [
+      aGuest(1, { rsvp_status: "pending" }),
+      aGuest(2, { rsvp_status: "no", table_id: 3 }),
+      aGuest(3, { rsvp_status: "pending" }),
+    ];
+    const subject = about("guests", ana, [ana, dan, eva]);
+    const picking = (id: string, pairAnswer = "") =>
+      filled(subject, { partnerMode: "existing", partnerGuestId: id, pairAnswer });
+    expect(guestFacts(subject, picking("3")).answersDiffer).toBe(false);
+    expect(guestFacts(subject, picking("2")).answersDiffer).toBe(true);
+    expect(pickedHint(picking("2"), guestFacts(subject, picking("2")))).toBe("Guest 1 se mută la masa lui Guest 2.");
+    expect(newPairing(picking("2", "no"))).toEqual({ partner_guest_id: 2, rsvp_status: "no" });
+    expect(newPairing(picking("3"))).toEqual({ partner_guest_id: 3 });
+  });
+
+  it("goes on with what was typed once a pair is taken apart", () => {
+    const [ana, dan] = [aGuest(1, { partner_id: 2, plus_one: true }), aGuest(2)];
+    const apart = unlinked(about("guests", ana, [ana, dan]));
+    expect(guestFacts(apart, filled(apart)).partner).toBeUndefined();
+    expect(pairingCandidates(apart.record as Guest, apart.records as Guest[]).map(({ id }) => id)).toEqual([2]);
   });
 
   it("leaves an expense's payments alone unless they were changed", () => {

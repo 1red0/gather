@@ -6,24 +6,28 @@ import type { Guest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
 import { useGuestCombobox } from "../hooks/useGuestCombobox";
-import { GuestOptions } from "./GuestOptions";
+import { GuestOptions, NobodyFree } from "./GuestOptions";
 
 interface GuestComboboxProps {
   label: string;
   /** The guests that can be picked. */
   guests: Guest[];
+  /** Everyone whose name fits what is typed but who can't be picked, each with the reason. */
+  takenFor: (query: string) => string[];
   /** The picked guest's id, or "" for none. */
   value: string;
   onChange: (id: string) => void;
+  /** Adds the name that is typed as somebody new. */
+  onAddNew: (name: string) => void;
   hint?: string;
 }
 
 /** One field to type a name and pick the guest from the matches below it. */
-export function GuestCombobox({ label, guests, value, onChange, hint }: GuestComboboxProps) {
+export function GuestCombobox({ label, guests, takenFor, value, onChange, onAddNew, hint }: GuestComboboxProps) {
   const id = useId();
   const listId = `${id}-list`;
   const optionId = (guest: Guest) => `${id}-option-${guest.id}`;
-  const { inputRef, ...box } = useGuestCombobox({ guests, value, onChange }, optionId);
+  const { inputRef, ...box } = useGuestCombobox({ guests, value, onChange, onAddNew }, optionId);
   const needsPick = box.unpicked && !box.open;
 
   return (
@@ -41,7 +45,7 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
           aria-expanded={box.open}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={box.activeId}
+          aria-activedescendant={box.open && box.isNew ? `${id}-new` : box.activeId}
           aria-invalid={needsPick ? true : undefined}
           value={box.query}
           onChange={(event) => box.type(event.target.value)}
@@ -73,7 +77,14 @@ export function GuestCombobox({ label, guests, value, onChange, hint }: GuestCom
             activeIndex={box.activeIndex}
             onHover={box.setActive}
             onPick={box.pick}
-          />
+          >
+            <NobodyFree
+              id={`${id}-new`}
+              reasons={takenFor(box.query)}
+              newName={box.isNew ? box.query.trim() : ""}
+              onAddNew={box.addNew}
+            />
+          </GuestOptions>
         )}
       </div>
       {needsPick ? (

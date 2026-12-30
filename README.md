@@ -85,7 +85,8 @@ each family with their children and menus, and exports to PDF or CSV.
   and private notes that only you see.
 - **Plus-ones** are guests of their own: pick someone already on the list or
   add a new person. They share their guest's type, side, table and RSVP, and
-  can be unlinked later. The bride and groom are added as a pair.
+  can be unlinked later. When the two had different answers, the form asks which
+  one they keep. The bride and groom are added as a pair.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
   standard or vegetarian). A guest and their plus-one bring at most 10 together;
@@ -771,9 +772,12 @@ otherwise. Errors look like
 - There is at most one bride and one groom. They are created as a pair, are
   each other's plus-one, and cannot be unpaired.
 - The bride, groom and godparents always RSVP yes and sit at the wedding party
-  table, which is made for them when there is none.
+  table, which is made for them when there is none. A godparent who becomes an
+  ordinary guest leaves that table, and their answer is asked again.
 - A plus-one is a guest of their own. They follow their guest's type, side,
-  table and RSVP, and they are deleted together with that guest.
+  table and RSVP, and they are deleted together with that guest. Two people paired
+  with different answers keep the one picked for them; without a pick, a yes or a no
+  goes before "pending". Without a table of their own, the guest joins the plus-one's.
 - When a table is deleted, the guests seated at it become unassigned.
 
 ### Google

@@ -208,6 +208,6 @@
   color: var(--danger);
 }
 /* The same sentence stands under the field once the form was sent (.field-problem). */
-.form-field:has(.field-problem) .amount-read.is-wrong {
+.form-field:has(.field-problem) :is(.amount-read.is-wrong, .combobox-warning) {
   display: none;
 }
