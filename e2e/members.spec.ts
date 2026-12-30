@@ -7,6 +7,7 @@ import {
   otherBrowser,
   OWN_PASSWORD,
   pickAction,
+  popupsClosed,
   ro,
   uniqueName,
 } from "./helpers";
@@ -172,6 +173,7 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
     .click();
   await expect(row.getByText(ro("Owner"), { exact: true })).toBeVisible();
   await expect(theirs.getByRole("button", { name: ro("Make them the owner") })).toHaveCount(0);
+  await popupsClosed(theirs);
 
   await theirs.goto("/weddings");
   const wedding = theirs.getByRole("region", { name: ro("Other people's weddings") }).getByRole("listitem", { name });

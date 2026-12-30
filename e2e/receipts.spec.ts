@@ -4,7 +4,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page, type Tes
 
 import { resource } from "@/features/records/model/resources";
 import { setCurrentLang } from "../src/shared/i18n";
-import { expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
+import { expectNoHorizontalScroll, openDialog, popupsClosed, ro, uniqueName } from "./helpers";
 import { REFUSALS } from "../src/shared/domain/refusals";
 
 setCurrentLang("ro");
@@ -152,8 +152,7 @@ test("receipts: a file can be deleted permanently, after a warning", async ({ pa
     .getByRole("button", { name: ro("Delete permanently") })
     .click();
   await expect(files(edit).getByText(ro("Deleted permanently"))).toHaveCount(2);
-  // The question takes its step out of the browser's history as it closes, which would stop a page that is opening.
-  await page.waitForFunction(() => ((history.state as { popups?: number } | null)?.popups ?? 0) <= 1);
+  await popupsClosed(page, 1);
 
   // Nothing about them can be undone from the history.
   await page.goto("/history");

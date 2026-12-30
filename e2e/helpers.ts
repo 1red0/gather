@@ -169,3 +169,10 @@ export async function openMenu(page: Page) {
   }
   return menu;
 }
+
+/**
+ * Waits until a closed popup has taken its step out of the browser's history, which would stop a page that is opening.
+ * `left`: how many popups are still open.
+ */
+export const popupsClosed = (page: Page, left = 0) =>
+  page.waitForFunction((most) => ((history.state as { popups?: number } | null)?.popups ?? 0) <= most, left);
