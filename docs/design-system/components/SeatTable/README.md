@@ -6,6 +6,9 @@ A table card on the seating page: serif name and seat count (`tint-green-ink` wh
 - `.party-chip` is a draggable guest (or couple) with its tags; selected, it turns lime-tinted with a forest ✓ badge. Who declined has the name struck through in `muted` and a clay tag, never a faded chip.
 - The foot of the card counts the menus, each after its own drawing (`.menu-with-icon`, 12px apart).
 - A drop target gets a `leaf` border and glow.
+- **Swapping:** "Swap seats" in the bar turns lime and the next guest that is picked changes places with this one. A guest dropped on somebody at a full table gets a toast with the same button.
+- **Found at their table:** a search lists guests who have a table under a "Seated" heading, each a white row with the plan's icon and the table's name in `forest-ink`; it opens the table on the plan.
+- **No wedding-party table:** an amber note (`.missing-table`, `tint-amber`) over the guests without a table, with "Add it back".
 - With the keyboard, Enter on a guest goes to the list of tables in the bar, Escape lets go of the guest, and once seated the next guest has the focus. Each table's name is a heading.
 - On phones tables collapse to a heading that opens on tap.
 
