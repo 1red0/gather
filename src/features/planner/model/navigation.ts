@@ -8,6 +8,8 @@ export interface NavItem {
   icon: string;
   /** Only shown to admins. */
   adminsOnly?: boolean;
+  /** Only shown to who sees the budget. */
+  aboutMoney?: boolean;
   /** Works without a wedding too. */
   anyWedding?: boolean;
 }
@@ -32,7 +34,7 @@ const buildGroups = (): NavGroup[] => [
       { href: "/event", label: t("The event"), icon: "event" },
       { href: "/calendar", label: t("Calendar"), icon: "calendar" },
       resourceItem("tasks"),
-      { href: "/expenses", label: t("Budget"), icon: "expenses" },
+      { href: "/expenses", label: t("Budget"), icon: "expenses", aboutMoney: true },
     ],
   },
   {
@@ -74,7 +76,7 @@ const buildTabs = (): NavItem[] => [
   { href: "/dashboard", label: t("Dashboard"), icon: "dashboard" },
   { href: "/guests", label: resource("guests").navLabel, icon: resource("guests").icon },
   { href: "/seating", label: t("Tables"), icon: "seating" },
-  { href: "/expenses", label: t("Budget"), icon: "expenses" },
+  { href: "/expenses", label: t("Budget"), icon: "expenses", aboutMoney: true },
 ];
 
 export interface Menu {
@@ -98,13 +100,20 @@ export const currentItem = ({ groups, weddings, accounts }: Menu, pathname: stri
     (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
   );
 
-/** The groups someone sees: admins have a page more, and without a wedding only their account's are left. */
-export const shownGroups = (groups: NavGroup[], who: { isAdmin: boolean; noWedding: boolean }): NavGroup[] =>
-  groups
-    .map((group) => ({
-      ...group,
-      items: group.items.filter(
-        (item) => (!item.adminsOnly || who.isAdmin) && (!who.noWedding || Boolean(item.anyWedding)),
-      ),
-    }))
-    .filter((group) => group.items.length > 0);
+interface Viewer {
+  isAdmin: boolean;
+  seesBudget: boolean;
+  noWedding: boolean;
+}
+
+/** The links someone sees: admins have a page more, and without a wedding only their account's are left. */
+export const shownItems = (items: NavItem[], who: Viewer): NavItem[] =>
+  items.filter(
+    (item) =>
+      (!item.adminsOnly || who.isAdmin) &&
+      (!item.aboutMoney || who.seesBudget) &&
+      (!who.noWedding || Boolean(item.anyWedding)),
+  );
+
+export const shownGroups = (groups: NavGroup[], who: Viewer): NavGroup[] =>
+  groups.map((group) => ({ ...group, items: shownItems(group.items, who) })).filter((group) => group.items.length > 0);

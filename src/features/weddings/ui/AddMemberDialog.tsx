@@ -4,7 +4,7 @@ import { type SubmitEvent, useState } from "react";
 
 import { api } from "@/shared/client/api";
 import { failedWith } from "@/shared/client/error-text";
-import { type AddedMember, type Member, receiptsOf } from "@/shared/domain/members";
+import type { AddedMember } from "@/shared/domain/members";
 import { useAction } from "@/shared/hooks/useAction";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
@@ -12,12 +12,13 @@ import { DialogActions } from "@/shared/ui/DialogActions";
 import { NewUsernameField } from "@/shared/ui/NewUsernameField";
 import { SmallDialog } from "@/shared/ui/SmallDialog";
 
+import { useAccess } from "../hooks/useAccess";
 import { AccessFields } from "./AccessFields";
 
 /** A new account or, once the admin says it is the person they mean, someone who has one. */
 export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMember) => void; onClose: () => void }) {
   const [username, setUsername] = useState("");
-  const [access, setAccess] = useState<Pick<Member, "role" | "receipts">>({ role: "viewer", receipts: "none" });
+  const { access, change, chosen } = useAccess();
   const { busy: saving, error, setError, run } = useAction();
   /** The username typed belongs to someone. */
   const [existing, setExisting] = useState(false);
@@ -30,7 +31,7 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
         onAdded(
           await api<AddedMember>("/api/v1/members", {
             method: "POST",
-            body: { username, role: access.role, receipts: receiptsOf(access), existing_account: existing },
+            body: { username, ...chosen, existing_account: existing },
           }),
         );
       } catch (refused) {
@@ -52,7 +53,7 @@ export function AddMemberDialog({ onAdded, onClose }: { onAdded: (added: AddedMe
               setExisting(false);
             }}
           />
-          <AccessFields {...access} onChange={(change) => setAccess((current) => ({ ...current, ...change }))} />
+          <AccessFields {...access} onChange={change} />
           <div role="status">
             {existing ? (
               <p className="inline-notice">

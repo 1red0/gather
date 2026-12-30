@@ -15,7 +15,8 @@ import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import { loadList, type ListData } from "../model/list-data";
 import type { ResourceKey } from "../model/resource-config";
-import { paidTableOf, resource } from "../model/resources";
+import { paidTableOf } from "../model/resources";
+import { useResource } from "./useResource";
 
 const NOT_YET: ListData = { records: [] };
 
@@ -34,7 +35,7 @@ const confirmedIn = (party: ListData["party"]): number =>
 export function useResourceList(resourceKey: ResourceKey) {
   const { currency, exchangeRate } = usePlanner();
   const { rate } = exchangeRate ?? FALLBACK_RATE;
-  const hasPayments = resource(resourceKey).fields.some((field) => field.name === "payments");
+  const hasPayments = useResource(resourceKey).fields.some((field) => field.name === "payments");
   const table = paidTableOf(resourceKey);
   const { files, reload: reloadFiles } = useAttachments(table !== null);
   const load = useCallback(() => loadList(resourceKey), [resourceKey]);

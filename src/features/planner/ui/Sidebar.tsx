@@ -22,7 +22,7 @@ export function Sidebar({
   current: NavItem | undefined;
   account: KnownAccount;
 }) {
-  const { demo } = usePlanner();
+  const { demo, seesBudget } = usePlanner();
   return (
     <aside className="sidebar" aria-label={t("Main navigation")}>
       <Brand />
@@ -45,9 +45,7 @@ export function Sidebar({
           </div>
         ))}
       </nav>
-      <QuickSwitches className="sidebar-switches">
-        <CurrencySwitch />
-      </QuickSwitches>
+      <QuickSwitches className="sidebar-switches">{seesBudget && <CurrencySwitch />}</QuickSwitches>
       {demo ? <DemoExit /> : <SidebarUser account={account} />}
     </aside>
   );

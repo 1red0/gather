@@ -267,7 +267,8 @@ first. Nor is a change reverted when it no longer fits: a plus-one who comes wit
 someone else now, a table whose number another table has, a table or venue deleted
 since. Bringing back a deleted venue puts it back on the event too.
 
-Guests are the exception: deleting one (their linked plus-one goes too) asks first,
+Guests are the exception: deleting one asks first (and, for a pair, whether the plus-one
+goes too or the two are separated and the other stays),
 because everything about them is erased at once, from the history as well. What is
 left is who deleted how many guests, and when. Changes that also involved other
 guests stay, with "(deleted guest)" instead of the name, and can still be reverted.
@@ -313,12 +314,19 @@ wedding. There are three roles, and an admin can give any of them:
 
 | Role | What they can do |
 | --- | --- |
-| Admin | Everything, including the members and all receipts |
+| Admin | Everything, including the members, the budget and all receipts |
 | Editor | See and change the whole plan |
-| Viewer | See every page and download every export, change nothing (for the godparents) |
+| Viewer | See the plan and download its exports, change nothing (for the godparents) |
 
 Editors and viewers can also be allowed to see receipts, and editors to add and
 remove them; both are off until an admin turns them on.
+
+Who sees the budget and the gifts is chosen in the same place. It starts on for a
+new editor and off for a new viewer, and the admin can change it either way.
+Without it there is no Budget page, and prices, payments and the guests' gifts are
+missing everywhere else too: on the dashboard, in the calendar, the lists, the
+history and the CSV of the guest list. The server leaves them out of its answers
+and refuses changes to them, so a member without it can still edit everything else.
 
 "Invite by link" makes a link for the role the admin picks. Whoever opens it
 first signs in or makes an account and is then a member. A link lets in one
@@ -502,7 +510,7 @@ admin. The master account can also make accounts in the app. The commands
 below do the same against
 whatever database `DATABASE_URL` points to (your local file, or production on
 Vercel), for instance when the only admin has forgotten their password. Roles and the
-receipts permission set or listed this way are those of the oldest wedding, and
+receipts and budget permissions set or listed this way are those of the oldest wedding, and
 new accounts join it.
 
 | Command | What it does |
@@ -511,6 +519,7 @@ new accounts join it.
 | `pnpm user:add <name> --viewer` | Create a view-only account (for the godparents): it sees every page and can download every export, but can't change anything. |
 | `pnpm user:role <name> admin\|editor\|viewer` | Change what an existing account may do. |
 | `pnpm user:receipts <name> none\|see\|manage` | Choose whether an account sees the receipts and photos of expenses, or can also add and remove them. View-only accounts can only see them; admins always do both. |
+| `pnpm user:budget <name> none\|see` | Choose whether an account sees the budget, prices, payments and gifts. Admins always do. |
 | `pnpm user:owner <name>` | Hand the wedding over to one of its members, when its owner can't do it from the Members page. |
 | `pnpm user:master <name>` | Make this the [master account](#master-account), in place of the one there is, and unblock it if it was blocked. |
 | `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout and unlinks their Google account. To change your own password while signed in, use the Settings page. |
@@ -723,7 +732,8 @@ in no wedding yet, and signs it in. For Google, see [below](#google). `POST /api
 `GET /api/auth/me` returns the signed-in user, with their `email` (null until they add one), the `wedding` they have open
 (`{ id, name }`, null when they are in none), how many `weddings` they can open, `master` (true, only for the master account), and
 their `role` and `receipts` (`none`, `see` or `manage`: what they may do with the
-files of expenses) in the open one.
+files of expenses) and `budget` (`none` or `see`: whether they see prices, payments, the budget and gifts) in the open one.
+To a member whose `budget` is `none`, every answer comes without its amounts (null, or an empty list), and a change that holds one is refused (403).
 `PUT /api/auth/email` (`email`) changes your own; 409 when another account has it or
 Google is linked. `PUT /api/auth/username` (`username`) changes your own; 409 when it is taken. `GET /api/auth/account` lists the `weddings` that are yours to delete (`can_stay`: whether another admin could keep it) and
 `DELETE /api/auth/account` (`current_password`, and in `delete_weddings` the ids to delete, those that can't stay included) deletes your account. Every other endpoint is about the open wedding. A request may name the one it is
@@ -740,7 +750,7 @@ otherwise. Errors look like
 
 | Resource | Endpoints |
 | --- | --- |
-| Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}`, `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp` (`status`, and `keep_message`: false deletes the message the guest left with the old answer), `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
+| Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}` (deletes the plus-one too, unless `?keep_plus_one=true` separates them first), `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp` (`status`, and `keep_message`: false deletes the message the guest left with the old answer), `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
 | Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left; `unplaced` and `room` are only written where nothing is saved yet; answers with every table named, as it stands now, and the saved `room`), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
@@ -749,7 +759,7 @@ otherwise. Errors look like
 | Storage | In bytes. `GET /storage` (the open wedding's admins): `used`, `removed` (the part of it that can still be brought back), `limit`, `contact_email`. The master account only: `GET /storage/overview` (`total`, `used`, and each wedding's `used` and `limit`), `PUT /storage/overview` (`total_mb`), `PUT /weddings/{id}/storage` (`limit_mb`); both answer with the new overview. |
 | Contact | The master account only: `GET /contact`, `PUT /contact` (`name` or null, `email`): who the privacy notice names. Until it is set, the email is `SUPPORT_EMAIL`. |
 | Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, their `weddings`, and their `wedding_limit`, null for the usual one), `PATCH /accounts/{id}` with `email` (null to remove it; 409 while Google is linked) or `wedding_limit` (null for the usual one) or `blocked` (true or false; 409 for the master account; the account then has `blocked_at`), `GET/PUT /accounts/limit` (`limit`: how many weddings an account may usually own), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
-| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). `POST /members/{id}/owner` hands the wedding over (its owner only; 409 when they own as many as they may) and answers with the members. |
+| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`, `budget?` = `none` or `see`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`, `budget`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). `POST /members/{id}/owner` hands the wedding over (its owner only; 409 when they own as many as they may) and answers with the members. |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
 | Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`) |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). |
@@ -763,7 +773,7 @@ otherwise. Errors look like
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
 | History | `GET /history` (newest first), `POST /history/{id}/undo`. Deleted guests are erased from it. |
-| Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `receipts?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
+| Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `receipts?`, `budget?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
 | RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV; `?lang=ro` writes it in Romanian, with `;` between cells and a decimal comma, as a Romanian Excel opens it). The PDFs are built in the browser. |
 

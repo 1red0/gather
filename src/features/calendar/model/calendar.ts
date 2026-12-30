@@ -12,6 +12,10 @@ import type { ResourceKey } from "@/features/records/model/resource-config";
 export const CALENDAR_KINDS = ["event", "task", "due", "paid"] as const;
 export type CalendarKind = (typeof CALENDAR_KINDS)[number];
 
+/** The kinds there are for someone: without the payments when they don't see the budget. */
+export const kindsFor = (seesBudget: boolean): CalendarKind[] =>
+  CALENDAR_KINDS.filter((kind) => seesBudget || (kind !== "due" && kind !== "paid"));
+
 export interface CalendarItem {
   key: string;
   kind: CalendarKind;

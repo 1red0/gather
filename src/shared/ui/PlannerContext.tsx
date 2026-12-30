@@ -28,6 +28,8 @@ interface PlannerPreferences {
   isMaster: boolean;
   /** What this account may do with receipts; "none" until it is known. */
   receipts: ReceiptAccess;
+  /** Sees prices, payments, the budget and gifts. True until it is known: the server leaves them out anyway. */
+  seesBudget: boolean;
   /** The signed-in account's name; null until it is known. */
   username: string | null;
   /** The account's email, null while it has none; undefined until it is known. */
@@ -56,7 +58,16 @@ export function rateNote({ rate, date, source }: ExchangeRate): string {
 
 type Account = Pick<
   PlannerPreferences,
-  "canEdit" | "isAdmin" | "isMaster" | "receipts" | "username" | "email" | "wedding" | "demo" | "reloadAccount"
+  | "canEdit"
+  | "isAdmin"
+  | "isMaster"
+  | "receipts"
+  | "seesBudget"
+  | "username"
+  | "email"
+  | "wedding"
+  | "demo"
+  | "reloadAccount"
 >;
 
 /** Today's BNR rate, or an old one when it can't be had. */
@@ -68,6 +79,7 @@ export function PlannerProvider({
   isAdmin,
   isMaster,
   receipts,
+  seesBudget,
   username,
   email,
   wedding,
@@ -93,13 +105,27 @@ export function PlannerProvider({
       isAdmin,
       isMaster,
       receipts,
+      seesBudget,
       username,
       email,
       wedding,
       demo,
       reloadAccount,
     }),
-    [currency, exchangeRate, canEdit, isAdmin, isMaster, receipts, username, email, wedding, demo, reloadAccount],
+    [
+      currency,
+      exchangeRate,
+      canEdit,
+      isAdmin,
+      isMaster,
+      receipts,
+      seesBudget,
+      username,
+      email,
+      wedding,
+      demo,
+      reloadAccount,
+    ],
   );
 
   return <PlannerContext.Provider value={value}>{children}</PlannerContext.Provider>;

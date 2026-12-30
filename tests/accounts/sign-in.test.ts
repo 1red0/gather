@@ -49,6 +49,7 @@ describe("sessions", () => {
       email: null,
       role: "admin",
       receipts: "manage",
+      budget: "see",
       wedding: { id: TEST_EVENT_ID, name: "Nunta" },
       weddings: 1,
     });

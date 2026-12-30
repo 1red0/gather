@@ -9,6 +9,7 @@ import { activeFilterCount } from "../model/filters";
 import { chosenRecords, EVERYTHING, filtersOf, type ListChoice } from "../model/list-view";
 import type { ResourceKey } from "../model/resource-config";
 import { resource } from "../model/resources";
+import { useResource } from "./useResource";
 
 /** Guests shown at a time; the other lists are short and show everything. */
 export const GUESTS_PER_PAGE = 25;
@@ -35,7 +36,7 @@ export function useListView(resourceKey: ResourceKey, records: ApiRecord[]) {
     frame.current?.scrollIntoView({ block: "start" });
   }
 
-  const filters = filtersOf(resource(resourceKey));
+  const filters = filtersOf(useResource(resourceKey));
   return {
     frame,
     view: {

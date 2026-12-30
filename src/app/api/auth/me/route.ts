@@ -21,6 +21,7 @@ export function GET() {
         email,
         role: event?.role ?? "viewer",
         receipts: event?.receipts ?? "none",
+        budget: event?.budget ?? "none",
         wedding: event && { id: event.id, name: event.name },
         weddings: await countEvents(await getDb(), id, master),
         ...(master && { master }),

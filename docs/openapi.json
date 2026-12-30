@@ -472,6 +472,14 @@
                 ],
                 "description": "What they may do with the files of expenses."
               },
+              "budget": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "see"
+                ],
+                "description": "Whether they see prices, payments, the budget and the guests' gifts; the answers leave them out otherwise."
+              },
               "last_login_at": {
                 "anyOf": [
                   {
@@ -505,6 +513,7 @@
               "owner",
               "role",
               "receipts",
+              "budget",
               "last_login_at",
               "temp_password_expires_at"
             ],
@@ -2644,6 +2653,8 @@
                     "ownerOnlyHandOver",
                     "handOverToOther",
                     "theyChoosePassword",
+                    "noBudgetAccess",
+                    "noBudgetUndo",
                     "viewerSeesReceipts",
                     "invitationGone",
                     "invitationNotValid",
@@ -4264,6 +4275,14 @@
             ],
             "description": "What they may do with the files of expenses."
           },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "none",
+              "see"
+            ],
+            "description": "Whether they see prices, payments, the budget and the guests' gifts; the answers leave them out otherwise."
+          },
           "expires_at": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -4275,6 +4294,7 @@
           "id",
           "role",
           "receipts",
+          "budget",
           "expires_at"
         ],
         "additionalProperties": false
@@ -4297,6 +4317,14 @@
               "none",
               "see",
               "manage"
+            ]
+          },
+          "budget": {
+            "default": "none",
+            "type": "string",
+            "enum": [
+              "none",
+              "see"
             ]
           }
         },
@@ -4463,6 +4491,14 @@
             ],
             "description": "What they may do with the files of expenses."
           },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "none",
+              "see"
+            ],
+            "description": "Whether they see prices, payments, the budget and the guests' gifts; the answers leave them out otherwise."
+          },
           "wedding": {
             "anyOf": [
               {
@@ -4507,6 +4543,7 @@
           "email",
           "role",
           "receipts",
+          "budget",
           "wedding",
           "weddings"
         ],
@@ -4543,6 +4580,14 @@
             ],
             "description": "What they may do with the files of expenses."
           },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "none",
+              "see"
+            ],
+            "description": "Whether they see prices, payments, the budget and the guests' gifts; the answers leave them out otherwise."
+          },
           "last_login_at": {
             "anyOf": [
               {
@@ -4576,6 +4621,7 @@
           "owner",
           "role",
           "receipts",
+          "budget",
           "last_login_at",
           "temp_password_expires_at"
         ],
@@ -4603,6 +4649,14 @@
               "none",
               "see",
               "manage"
+            ]
+          },
+          "budget": {
+            "default": "none",
+            "type": "string",
+            "enum": [
+              "none",
+              "see"
             ]
           },
           "existing_account": {
@@ -4650,6 +4704,14 @@
                 ],
                 "description": "What they may do with the files of expenses."
               },
+              "budget": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "see"
+                ],
+                "description": "Whether they see prices, payments, the budget and the guests' gifts; the answers leave them out otherwise."
+              },
               "last_login_at": {
                 "anyOf": [
                   {
@@ -4683,6 +4745,7 @@
               "owner",
               "role",
               "receipts",
+              "budget",
               "last_login_at",
               "temp_password_expires_at"
             ],
@@ -4716,6 +4779,13 @@
               "none",
               "see",
               "manage"
+            ]
+          },
+          "budget": {
+            "type": "string",
+            "enum": [
+              "none",
+              "see"
             ]
           }
         },
@@ -4775,6 +4845,14 @@
                 ],
                 "description": "What they may do with the files of expenses."
               },
+              "budget": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "see"
+                ],
+                "description": "Whether they see prices, payments, the budget and the guests' gifts; the answers leave them out otherwise."
+              },
               "expires_at": {
                 "type": "integer",
                 "minimum": -9007199254740991,
@@ -4786,6 +4864,7 @@
               "id",
               "role",
               "receipts",
+              "budget",
               "expires_at"
             ],
             "additionalProperties": false
@@ -13426,7 +13505,14 @@
             "$ref": "#/components/responses/401"
           },
           "403": {
-            "$ref": "#/components/responses/403"
+            "description": "They may not see the budget.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
           "409": {
             "$ref": "#/components/responses/409"
@@ -13480,7 +13566,14 @@
             "$ref": "#/components/responses/401"
           },
           "403": {
-            "$ref": "#/components/responses/403"
+            "description": "They may not see or change the budget.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
           "409": {
             "$ref": "#/components/responses/409"
@@ -14403,11 +14496,20 @@
       "delete": {
         "operationId": "deleteGuest",
         "summary": "Delete a guest and their plus-one",
-        "description": "For good: they are erased from the history too.",
+        "description": "For good: they are erased from the history too. With `keep_plus_one` the two are separated first and only this guest\nis deleted; the other keeps their answer and seat, and the RSVP link and the gift of the two.",
         "tags": [
           "Guests"
         ],
         "parameters": [
+          {
+            "in": "query",
+            "name": "keep_plus_one",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true
+          },
           {
             "in": "path",
             "name": "id",
@@ -14461,7 +14563,14 @@
             }
           },
           "409": {
-            "$ref": "#/components/responses/409"
+            "description": "The bride and groom can't be separated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
           "422": {
             "$ref": "#/components/responses/422"
@@ -15263,7 +15372,7 @@
             "$ref": "#/components/responses/401"
           },
           "403": {
-            "description": "They may not do this with receipts.",
+            "description": "They may not do this with receipts or amounts.",
             "content": {
               "application/json": {
                 "schema": {

@@ -1,5 +1,12 @@
-import { RECEIPT_ACCESS, type ReceiptAccess, USER_ROLES, type UserRole } from "@/shared/domain/enums";
-import { receiptsOf } from "@/shared/domain/members";
+import {
+  BUDGET_ACCESS,
+  type BudgetAccess,
+  RECEIPT_ACCESS,
+  type ReceiptAccess,
+  USER_ROLES,
+  type UserRole,
+} from "@/shared/domain/enums";
+import { type MemberChange, budgetOf, receiptsOf } from "@/shared/domain/members";
 import { HttpError } from "@/shared/errors";
 
 import type { DB } from "../db";
@@ -41,11 +48,7 @@ export async function countEvents(db: DB, userId: number, master = false): Promi
 }
 
 /** Changes an account's membership of the first wedding. */
-async function updateMembership(
-  db: DB,
-  username: string,
-  change: { role: UserRole } | { receipts: ReceiptAccess },
-): Promise<void> {
+async function updateMembership(db: DB, username: string, change: MemberChange): Promise<void> {
   const name = usernameSchema.parse(username);
   const result = await db
     .updateTable("event_members")
@@ -66,6 +69,12 @@ export async function setReceiptAccess(db: DB, username: string, access: Receipt
   if (!RECEIPT_ACCESS.includes(access))
     throw new HttpError(422, `Receipts must be one of: ${RECEIPT_ACCESS.join(", ")}`);
   await updateMembership(db, username, { receipts: access });
+}
+
+/** Lets an account see the budget and the gifts, or not. */
+export async function setBudgetAccess(db: DB, username: string, access: BudgetAccess): Promise<void> {
+  if (!BUDGET_ACCESS.includes(access)) throw new HttpError(422, `Budget must be one of: ${BUDGET_ACCESS.join(", ")}`);
+  await updateMembership(db, username, { budget: access });
 }
 
 /** Makes a member of a wedding its owner, and so one of its admins; the owner before stays an admin. */
@@ -106,6 +115,7 @@ export async function listUsers(db: DB) {
       "username",
       "event_members.role",
       "event_members.receipts",
+      "event_members.budget",
       "users.created_at",
       "last_login_at",
       "locked_until",
@@ -118,6 +128,7 @@ export async function listUsers(db: DB) {
     username: row.username,
     role: row.role,
     receipts: receiptsOf(row),
+    budget: budgetOf(row),
     createdAt: new Date(Number(row.created_at)),
     lastLoginAt: row.last_login_at == null ? null : new Date(Number(row.last_login_at)),
     locked: row.locked_until != null && Number(row.locked_until) > Date.now(),

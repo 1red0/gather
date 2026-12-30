@@ -15,7 +15,7 @@ describe("the members of a wedding", () => {
   const join = async (username: string, eventId: number, role: "admin" | "editor" | "viewer") =>
     (await getDb())
       .insertInto("event_members")
-      .values({ event_id: eventId, user_id: await idOf(username), role, created_at: Date.now() })
+      .values({ event_id: eventId, user_id: await idOf(username), role, budget: "see", created_at: Date.now() })
       .execute();
   const use = async (eventId: number | null) =>
     (await getDb()).updateTable("sessions").set({ event_id: eventId }).execute();
