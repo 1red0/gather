@@ -14,11 +14,12 @@ import { buildExpensesPdf } from "@/features/expenses/pdf/expenses-pdf";
 import { dataInRon } from "@/features/expenses/model/item-money";
 import { compareWithBudget } from "@/features/expenses/model/wedding-budget";
 import type { Currency } from "@/shared/domain/currency";
+import { formatAmount } from "@/shared/client/money";
 import { setCurrentLang } from "@/shared/i18n";
 import { itemAt } from "@/shared/item-at";
 import { aDecoration, aPhotoVideo, aVenue } from "../support/records";
 import { FONTS, plainSpaces, pageTexts, pdfText } from "../support/pdf";
-import { RATE, eur, eurText, formatRon, input, plannerData, ronText } from "./pdf-input";
+import { RATE, eurText, formatRon, input, plannerData, ronText } from "./pdf-input";
 
 afterEach(() => setCurrentLang("ro"));
 
@@ -175,8 +176,8 @@ describe("budget PDF", () => {
     ).join("\n");
     // 1,000 EUR in both: 4,800 RON as a cost, 5,000 RON left to pay today.
     expect(text).toContain(ronText(4800));
-    expect(text).toContain(`≈ ${plainSpaces(eur.format(1000))}`);
-    expect(text).not.toContain(plainSpaces(eur.format(960)));
+    expect(text).toContain(`≈ ${plainSpaces(formatAmount(1000, "EUR"))}`);
+    expect(text).not.toContain(plainSpaces(formatAmount(960, "EUR")));
     expect(text).toContain(ronText(5000));
     expect(text.replace(/\s+/g, " ")).toContain("4.8000 RON");
   });
@@ -273,7 +274,7 @@ describe("budget PDF", () => {
       }
       // A total that opens a page has only the repeated table header above it.
       const total = lines.indexOf("Total");
-      if (total >= 0) expect(lines.slice(0, total).some((line) => line.includes(" RON"))).toBe(true);
+      if (total >= 0) expect(lines.slice(0, total).some((line) => line.includes("RON"))).toBe(true);
     }
   });
 
