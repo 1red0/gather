@@ -1,5 +1,5 @@
 # Toast
 
-A short message at the bottom right (above the tab bar on phones): forest with a lime ✓ disc, or `danger-fill` with a white ! disc. Carries an Undo button (forest on lime) when the action can be undone (not after deleting a guest, who is erased for good), and a ×. Slides up with a soft spring; nothing else loops.
+A short message at the bottom right (above the tab bar on phones): forest with a lime ✓ disc, or `danger-fill` with a white ! disc. Carries an Undo button (forest on lime) when the action can be undone (not after deleting a guest, who is erased for good), and a ×. While something is fixed at the bottom of the seating page (the bar that seats a guest, the room plan's panel on a phone), it shows at the top instead. Slides up with a soft spring; nothing else loops.
 
 Source: `src/shared/ui/Toast.tsx`.
