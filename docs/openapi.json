@@ -7711,7 +7711,33 @@
                 "available_seats"
               ],
               "additionalProperties": false
-            }
+            },
+            "description": "Every table named in the request that still exists, where it stands now."
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "description": "In metres, like every length here."
+                  },
+                  "length": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "width",
+                  "length"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The room's saved size; null without one."
           },
           "change_id": {
             "anyOf": [
@@ -7729,6 +7755,7 @@
         },
         "required": [
           "tables",
+          "room",
           "change_id"
         ],
         "additionalProperties": false
@@ -9218,6 +9245,36 @@
                       "type": "null"
                     }
                   ]
+                }
+              },
+              "required": [
+                "id",
+                "x",
+                "y"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unplaced": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "x": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
+                },
+                "y": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 200
                 }
               },
               "required": [
@@ -17869,7 +17926,7 @@
       "put": {
         "operationId": "placeTables",
         "summary": "Move, turn or reshape tables on the plan",
-        "description": "Positions are the tables' centres, in metres from the room's top-left corner. Tables that no longer exist are left\nout.",
+        "description": "Positions are the tables' centres, in metres from the room's top-left corner. Tables that no longer exist are left\nout. `unplaced` and `room` only fill in what nobody has saved yet, so an older screen can't move the rest of the plan\nback.",
         "tags": [
           "Room plan"
         ],

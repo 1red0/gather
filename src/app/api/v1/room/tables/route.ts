@@ -7,7 +7,8 @@ import { clearTablePlacements, placeTables } from "@/features/seating/server/roo
  * Move, turn or reshape tables on the plan
  *
  * Positions are the tables' centres, in metres from the room's top-left corner. Tables that no longer exist are left
- * out.
+ * out. `unplaced` and `room` only fill in what nobody has saved yet, so an older screen can't move the rest of the plan
+ * back.
  *
  * @operationId placeTables
  * @tag Room plan
