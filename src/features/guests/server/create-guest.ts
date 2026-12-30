@@ -7,7 +7,7 @@ import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp, type RsvpStatu
 import type { GuestCreate, GuestPartnerCreate } from "@/shared/domain/schemas/guests";
 
 import { changedChildMenus } from "./guest-children";
-import { recordGuestChange } from "./guest-history";
+import { changeSeated, recordGuestChange } from "./guest-history";
 import type { Guest } from "./guest-model";
 import { asPair } from "./guest-pair";
 import {
@@ -84,7 +84,7 @@ function newGuestValues({ partner, partner_id, children_count, children_menus, .
 }
 
 export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
-  return db.transaction().execute(async (trx) => {
+  return changeSeated(db, async (trx) => {
     checkNewGuest(input);
     await ensureUniqueCoupleType(trx, input.guest_type);
     const { partner } = input;
