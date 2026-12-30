@@ -44,10 +44,12 @@ interface ApiInit {
   method?: string;
   body?: unknown;
   redirectOn401?: boolean;
+  /** Finishes even when the page is left meanwhile; for bodies under 64 KB. */
+  keepalive?: boolean;
 }
 
 /** What goes along with a request: the body as JSON, and which wedding the page shows. */
-function requestOf({ method = "GET", body }: ApiInit): RequestInit {
+function requestOf({ method = "GET", body, keepalive = false }: ApiInit): RequestInit {
   const headers = {
     ...(body !== undefined && { "Content-Type": "application/json" }),
     ...(shownWedding !== null && { [WEDDING_HEADER]: String(shownWedding) }),
@@ -57,6 +59,7 @@ function requestOf({ method = "GET", body }: ApiInit): RequestInit {
     ...(Object.keys(headers).length > 0 && { headers }),
     ...(body !== undefined && { body: JSON.stringify(body) }),
     cache: "no-store",
+    ...(keepalive && { keepalive }),
   };
 }
 

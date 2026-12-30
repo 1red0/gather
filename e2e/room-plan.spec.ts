@@ -8,7 +8,8 @@ import { expectDownload, expectNoHorizontalScroll, ro, showTables, uniqueName } 
  * further and it can land under another test's table, where a tap can't reach it.
  */
 async function dragALittle(page: Page, table: Locator) {
-  await table.scrollIntoViewIfNeeded();
+  // Clear of the bars at the top and bottom of a phone.
+  await table.evaluate((element) => element.scrollIntoView({ block: "center" }));
   const box = (await table.boundingBox())!;
   const start = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await page.mouse.move(start.x, start.y);

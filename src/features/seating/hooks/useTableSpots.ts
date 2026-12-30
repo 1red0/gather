@@ -10,6 +10,7 @@ import { withTableChange, type TableChange } from "../model/room/items";
 import type { Room, RoomPlanData } from "../model/room/types";
 import type { LoadedSeating } from "./useSeating";
 import type { RoomLayout } from "./useRoomLayout";
+import { useUnconfirmed, type SaveQueue } from "./useSaveQueue";
 
 /** The server's answer: the tables as they stand now, and the room's saved size. */
 interface Placed {
@@ -19,6 +20,12 @@ interface Placed {
 }
 
 export type ChangeRoom = (change: (data: RoomPlanData) => RoomPlanData) => void;
+
+/** How the plan's saves show, and the queue they share. */
+export interface Saving {
+  changeRoom: ChangeRoom;
+  queue: SaveQueue;
+}
 
 /** Tables nobody placed yet are saved where they stand, so nothing jumps around afterwards. */
 const looseTables = ({ spots }: RoomLayout, changes: TableChange[]): TableChange[] =>
@@ -35,15 +42,15 @@ function isAsSent(answer: Placed, sent: TableChange[], room: Room | undefined): 
 
 /**
  * Saves where tables stand, shown at once. The room's suggested size is saved
- * with them. Only the tables this save touches are put back if it fails. When
- * the plan was changed on another screen meanwhile, that stays and the plan
- * reloads.
+ * with them. Only the tables this save touches are put back if it fails, and
+ * only when they weren't moved again meanwhile. When the plan was changed on
+ * another screen meanwhile, that stays and the plan reloads.
  */
 export function useTableSpots(
   { tables, setTables, reload }: LoadedSeating,
   layout: RoomLayout,
   saved: boolean,
-  changeRoom: ChangeRoom,
+  { changeRoom, queue }: Saving,
 ) {
   const showToast = useToast();
   const sayUndo = useUndoChange(reload);
@@ -53,12 +60,13 @@ export function useTableSpots(
     const byId = new Map(rows.map((row) => [row.id, row]));
     setTables((current) => current.map((table) => ({ ...table, ...byId.get(table.id) })));
   };
+  const unconfirmed = useUnconfirmed(show);
 
   return async function saveTables(changes: TableChange[], message: string): Promise<void> {
     const unplaced = looseTables(layout, changes);
     const body = [...changes, ...unplaced];
     const byId = new Map(body.map((change) => [change.id, change]));
-    const before = tables.filter(({ id }) => byId.has(id));
+    const settle = unconfirmed(tables.filter(({ id }) => byId.has(id)));
     setTables((current) =>
       current.map((table) => {
         const change = byId.get(table.id);
@@ -66,19 +74,23 @@ export function useTableSpots(
       }),
     );
     const room = saved ? undefined : { width: layout.room.width, length: layout.room.length };
-    const result = await api<Placed>("/api/v1/room/tables", {
-      method: "PUT",
-      body: { tables: changes, unplaced, ...(room && { room }) },
-    }).catch((failure: unknown) => {
-      show(before);
-      if (failedWith(failure, "tableNotFound")) reload();
+    const send = () =>
+      api<Placed>("/api/v1/room/tables", {
+        method: "PUT",
+        body: { tables: changes, unplaced, ...(room && { room }) },
+        keepalive: true,
+      });
+    const result = await queue.inTurn(send).catch((failure: unknown) => {
+      settle([]);
+      if (failedWith(failure, "tableNotFound")) queue.afterAll(reload);
       throw failure;
     });
-    show(result.tables);
+    settle(result.tables);
     if (result.room) changeRoom((data) => ({ ...data, ...result.room, saved: true }));
     const isSaved = ({ id }: TableChange) => result.tables.some((table) => table.id === id);
-    if (changes.some(isSaved)) sayUndo(message, result.change_id);
-    else showToast(refusalText({ code: "tableNotFound" }), true);
-    if (!isAsSent(result, body, room)) reload();
+    if (changes.some(isSaved)) {
+      if (!queue.justFailed()) sayUndo(message, result.change_id);
+    } else showToast(refusalText({ code: "tableNotFound" }), true);
+    if (!isAsSent(result, body, room)) queue.afterAll(reload);
   };
 }

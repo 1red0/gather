@@ -529,6 +529,115 @@
         ],
         "additionalProperties": false
       },
+      "addedRoomFeature": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "dance_floor",
+                  "stage",
+                  "dj",
+                  "bar",
+                  "buffet",
+                  "cake",
+                  "candy_bar",
+                  "salt_bar",
+                  "gentlemens_corner",
+                  "photo_corner",
+                  "entrance",
+                  "wall",
+                  "other"
+                ]
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "length": {
+                "type": "number"
+              },
+              "rotation": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "label",
+              "x",
+              "y",
+              "width",
+              "length",
+              "rotation"
+            ],
+            "additionalProperties": false
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "description": "In metres, like every length here."
+                  },
+                  "length": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "width",
+                  "length"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The room's saved size; null without one."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "feature",
+          "room",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "apiDefinition": {
         "type": "object",
         "propertyNames": {
@@ -7846,6 +7955,26 @@
             "type": "integer",
             "minimum": -3600,
             "maximum": 3600
+          },
+          "room": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "number",
+                "minimum": 3,
+                "maximum": 200
+              },
+              "length": {
+                "type": "number",
+                "minimum": 3,
+                "maximum": 200
+              }
+            },
+            "required": [
+              "width",
+              "length"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -17850,7 +17979,7 @@
       "put": {
         "operationId": "setRoomSize",
         "summary": "Change the room's size",
-        "description": "",
+        "description": "What stands at a wall stays at that wall, and nothing is left outside: the\ntables and things that have to move do so in the same change.",
         "tags": [
           "Room plan"
         ],
@@ -17944,7 +18073,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/savedRoomFeature"
+                  "$ref": "#/components/schemas/addedRoomFeature"
                 }
               }
             }
