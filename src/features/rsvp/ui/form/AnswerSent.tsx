@@ -7,8 +7,9 @@ import { t, tn } from "@/shared/i18n";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 
 import { ceremoniesOf, isForSeveral, namesOn, sentAnswer, type RsvpLink } from "../../model/rsvp-link";
+import { type Phase, phaseOf } from "../../model/wedding-day";
 import { Places } from "./Places";
-import { onlyAnswer, placeAnswer } from "./words";
+import { dearGuests, onlyAnswer, placeAnswer, weddingDay } from "./words";
 
 const CHILD_MENU_LABEL: Record<ChildMenu, string> = {
   child: "children's standard menu",
@@ -42,10 +43,10 @@ function Children({ link, withMenus }: { link: RsvpLink; withMenus: boolean }) {
 
 /** Whether they come, at each place when there are ceremonies. */
 function WhereTheyCome({ link, title }: { link: RsvpLink; title: string }) {
-  const { comesTo, toParty } = sentAnswer(link);
+  const { comesTo, toParty, anywhere } = sentAnswer(link);
   const ceremonies = ceremoniesOf(link);
   const several = isForSeveral(link);
-  if (ceremonies.length === 0)
+  if (ceremonies.length === 0 || !anywhere)
     return (
       <p className="rsvp-answer-title">
         {title}: <strong>{onlyAnswer(toParty, several)}</strong>
@@ -128,6 +129,50 @@ function ChangeAnswer({ link, onChange }: { link: RsvpLink; onChange: () => void
   );
 }
 
+/** What the card says first: to who comes and who doesn't, before the wedding, on the day and after it. */
+function headline(link: RsvpLink, phase: Phase): { title: string; text: string } {
+  const { anywhere } = sentAnswer(link);
+  if (phase === "after")
+    return {
+      title: dearGuests(link),
+      text: anywhere
+        ? t("Thank you for being there with us.")
+        : t("The wedding took place on {date}. We missed you.", { date: weddingDay(link) }),
+    };
+  if (phase === "today" && anywhere)
+    return { title: t("See you today, {names}!", { names: namesOn(link) }), text: t("Here is where we meet.") };
+  if (link.answered_by_couple)
+    return {
+      title: dearGuests(link),
+      text: anywhere ? t("We noted that you are coming.") : t("We noted that you can't come."),
+    };
+  return {
+    title: t("Thank you, {names}!", { names: namesOn(link) }),
+    text: anywhere ? t("We can't wait to celebrate with you.") : t("We'll miss you. Thank you for letting us know."),
+  };
+}
+
+/** The answer, the message left with it, the places and whether it can be changed; on the day the places come first. */
+function Details({ link, phase, onChange }: { link: RsvpLink; phase: Phase; onChange: () => void }) {
+  // Whoever doesn't come has no use for a map.
+  const places = sentAnswer(link).anywhere && <Places link={link} />;
+  if (phase === "after") return places;
+  return (
+    <>
+      {phase === "today" && places}
+      <GivenAnswer link={link} title={t("Your answer")} />
+      {link.message && (
+        <div className="rsvp-message-sent">
+          <p className="rsvp-answer-title">{t("Your message")}:</p>
+          <blockquote>{link.message}</blockquote>
+        </div>
+      )}
+      {phase !== "today" && places}
+      <ChangeAnswer link={link} onChange={onChange} />
+    </>
+  );
+}
+
 /** Guests who already answered see their answer first, and change it on request. */
 export function AnswerSent({
   link,
@@ -138,27 +183,20 @@ export function AnswerSent({
   switches: ReactNode;
   onChange: () => void;
 }) {
-  const { anywhere } = sentAnswer(link);
+  const phase = phaseOf(link);
+  const isThanks = sentAnswer(link).anywhere && phase !== "after";
+  const { title, text } = headline(link, phase);
   return (
     <div className="rsvp-card rsvp-done">
       {switches}
-      <span className={`rsvp-check${anywhere ? "" : " is-declined"}`} aria-hidden="true">
-        {anywhere ? "✓" : "✕"}
+      <span className={`rsvp-check${isThanks ? "" : " is-heart"}`} aria-hidden="true">
+        {/* The second sign asks for a letter-like heart, not the red emoji. */}
+        {isThanks ? "✓" : "\u2665\uFE0E"}
       </span>
       {link.couple && <p className="rsvp-couple">{t("The wedding of {names}", { names: link.couple })}</p>}
-      <h1 tabIndex={-1}>{t("Thank you, {names}!", { names: namesOn(link) })}</h1>
-      <p className="page-description">
-        {anywhere ? t("We can't wait to celebrate with you.") : t("We'll miss you. Thank you for letting us know.")}
-      </p>
-      <GivenAnswer link={link} title={t("Your answer")} />
-      {link.message && (
-        <div className="rsvp-message-sent">
-          <p className="rsvp-answer-title">{t("Your message")}:</p>
-          <blockquote>{link.message}</blockquote>
-        </div>
-      )}
-      <Places link={link} />
-      <ChangeAnswer link={link} onChange={onChange} />
+      <h1 tabIndex={-1}>{title}</h1>
+      <p className="page-description">{text}</p>
+      <Details link={link} phase={phase} onChange={onChange} />
     </div>
   );
 }

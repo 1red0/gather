@@ -15,6 +15,7 @@ export type Names = Record<"tables" | "guests" | "venues", ReadonlyMap<number, s
 const HIDDEN_FIELDS = new Set([
   "id",
   "rsvp_responded_at",
+  "rsvp_by_link",
   "rsvp_group_id",
   "item_table",
   "item_id",

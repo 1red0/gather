@@ -44,6 +44,8 @@ export interface Invitation {
   responded_at: number | null;
   /** The invitation has a yes or no answer (from the link or set by the couple). */
   answered: boolean;
+  /** The couple set that answer: nobody on the invitation has answered here. */
+  answered_by_couple: boolean;
   /** Last day (YYYY-MM-DD) the link takes an answer; null without an event date. */
   change_deadline: string | null;
   /** False once the deadline has passed: the link then only shows the answer the couple has. */
@@ -123,6 +125,7 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
     guests: guestsOn(found, answered),
     responded_at: holder.rsvp_responded_at,
     answered,
+    answered_by_couple: answered && !members.some((guest) => guest.rsvp_by_link),
     change_deadline: deadline,
     // After the deadline only the couple changes answers, in the guest editor.
     can_change: deadline === null || earliestToday() <= deadline,
