@@ -31,8 +31,8 @@ export interface OpenedWedding {
 
 /**
  * Which wedding the page that asks is showing. All the tabs of a browser share
- * one session, so without it a tab left open on one wedding would add its
- * guests to whichever wedding another tab opened since.
+ * one session, which only knows the wedding opened last: with this, each tab
+ * goes on with its own.
  */
 export const WEDDING_HEADER = "X-Wedding";
 

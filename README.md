@@ -323,9 +323,10 @@ The open wedding's name is at the top of the menu and leads to the Weddings page
 which lists the ones you made ("My events") and the ones you were added to
 ("Shared with me"), each as a card with its colours, its day and how far away it
 is. The less used actions (rename, leave, delete) are in the card's ⋯ menu. Anyone can make a new wedding there, view-only members
-included; they become its admin. Opening another wedding does so in every tab of
-the browser: a tab that still shows the one before is refused until it is
-reloaded, so nothing lands in the wrong plan. After signing in, someone in several
+included; they become its admin. Each tab of the browser keeps
+its own wedding, also when it is reloaded, so two can be open side by side; a new
+tab shows the one opened last. With several weddings, the tab's title says whose it is.
+Someone taken out of a wedding while it is open is told so, over the page they were on. After signing in, someone in several
 weddings chooses which to open.
 
 An account can own up to 3 weddings, unless the [master account](#master-account) says
@@ -776,7 +777,7 @@ To a member whose `budget` is `none`, every answer comes without its amounts (nu
 `PUT /api/auth/email` (`email`) changes your own; 409 when another account has it or
 Google is linked. `PUT /api/auth/username` (`username`) changes your own; 409 when it is taken. `GET /api/auth/account` lists the `weddings` that are yours to delete (`can_stay`: whether another admin could keep it) and
 `DELETE /api/auth/account` (`current_password`, and in `delete_weddings` the ids to delete, those that can't stay included) deletes your account. Every other endpoint is about the open wedding. A request may name the one it is
-meant for in an `X-Wedding: <id>` header: it gets 409 when another is open. `PUT /api/auth/password`
+meant for in an `X-Wedding: <id>` header (without it, it is the one opened last); it gets 403 when the account can't open that one. `PUT /api/auth/password`
 (`{ "current_password", "new_password" }`) changes your own password and signs
 your other devices out. After signing in with a temporary password, login and
 `me` answer with `must_change_password: true` and everything else answers 403

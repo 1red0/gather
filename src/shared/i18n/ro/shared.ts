@@ -26,8 +26,7 @@ export const shared = {
   Watercolour: "Acuarelă",
   "An invitation needs the couple's names": "Invitația are nevoie de numele mirilor",
   "Fill in a whole number from 1 to {n}.": "Completează un număr întreg de la 1 la {n}.",
-  "Another wedding was opened in this browser. Reload the page to continue":
-    "În acest browser s-a deschis altă nuntă. Reîncarcă pagina ca să continui",
+  "You no longer have access to this wedding": "Nu mai ai acces la această nuntă",
   "Choose your own password first": "Alege-ți întâi parola",
   "Download CSV": "Descarcă pentru Excel",
   "The file could not be downloaded. Please try again.": "Fișierul nu a putut fi descărcat. Încearcă din nou.",
