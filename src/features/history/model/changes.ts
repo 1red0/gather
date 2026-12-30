@@ -1,5 +1,6 @@
-import { currencyOf, formatIn } from "@/features/expenses/model/item-money";
+import { currencyOf } from "@/features/expenses/model/item-money";
 import { humanize, plainText } from "@/shared/client/format";
+import { formatAmount } from "@/shared/client/money";
 import { t } from "@/shared/i18n";
 
 type Row = Record<string, unknown>;
@@ -43,7 +44,8 @@ function fileLines(before: Row | null, file: Row | null): string[] {
 
 /** What a record is called: a payment by its amount, the others by their name or title. */
 function nameOf({ table, id }: Snapshot, row: Row): string {
-  if (table === "payments") return t("Payment of {amount}", { amount: formatIn(Number(row.amount), currencyOf(row)) });
+  if (table === "payments")
+    return t("Payment of {amount}", { amount: formatAmount(Number(row.amount), currencyOf(row)) });
   return plainText(row.name ?? row.title) || `#${id}`;
 }
 

@@ -79,6 +79,13 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+.payment-actions small.is-over {
+  color: var(--danger);
+}
+.payment-row .amount-read,
+.fee-row .amount-read {
+  grid-column: 1 / -1;
+}
 @media (max-width: 640px) {
   .payment-rows {
     gap: 12px;

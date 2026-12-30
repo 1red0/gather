@@ -8,11 +8,10 @@ import { compareVenues } from "@/features/expenses/model/venue-choice";
 import { type ExpensesPdfInput } from "@/features/expenses/pdf/expenses-pdf";
 import type { Currency } from "@/shared/domain/currency";
 import { aDecoration, aGuest, aPhotoVideo, aVenue, anAttire, anEntertainment } from "../support/records";
+import { formatAmount } from "@/shared/client/money";
 import { plainSpaces } from "../support/pdf";
 
-const ron = new Intl.NumberFormat("ro-RO", { style: "currency", currency: "RON" });
-export const eur = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
-export const formatRon = (value: number) => ron.format(value);
+export const formatRon = (value: number) => formatAmount(value, "RON");
 export const ronText = (value: number) => plainSpaces(formatRon(value));
 
 export function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
@@ -63,7 +62,7 @@ export function plannerData(overrides: Partial<PlannerData> = {}): PlannerData {
 }
 
 export const RATE = 5;
-export const eurText = (ron: number) => plainSpaces(eur.format(ron / RATE));
+export const eurText = (ron: number) => plainSpaces(formatAmount(ron / RATE, "EUR"));
 
 export function input(data: PlannerData, currency: Currency = "RON"): ExpensesPdfInput {
   const report = buildExpenseReport(data, formatRon);

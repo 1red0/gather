@@ -2,11 +2,12 @@
 
 import type { FileEditing } from "@/features/attachments/hooks/useFileEditing";
 import { AttachmentList } from "@/features/attachments/ui/AttachmentList";
+import { formatAmount, formatRate } from "@/shared/client/money";
 import { CURRENCIES, type Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
+import { AmountInput, AmountRead } from "@/shared/ui/AmountInput";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
-import { formatIn } from "../model/item-money";
 import type { PaymentDraft } from "../model/payment-drafts";
 
 interface PaymentRowProps {
@@ -44,18 +45,15 @@ export function PaymentRow({
         value={payment.paid_on}
         onChange={(event) => onChange({ paid_on: event.target.value })}
       />
-      <input
-        type="number"
+      <AmountInput
         className="payment-amount"
         aria-label={t("Payment {n}: amount", { n })}
         placeholder={t("Amount")}
         required
-        min={0.01}
-        step="0.01"
-        inputMode="decimal"
+        aboveZero
         {...lockProps(viewOnly)}
         value={payment.amount}
-        onChange={(event) => onChange({ amount: event.target.value })}
+        onChange={(amount) => onChange({ amount })}
       />
       <select
         className="payment-currency"
@@ -90,13 +88,14 @@ export function PaymentRow({
           ×
         </button>
       )}
+      {!viewOnly && <AmountRead typed={payment.amount} currency={payment.currency} aboveZero />}
       {payment.currency !== currency && (
         <small className="payment-worth">
           {worth === null || rate === null
             ? t("Counted at the BNR rate of that day once you save.")
             : t("Counts as {amount} · 1 EUR = {rate} RON", {
-                amount: formatIn(worth, currency),
-                rate: rate.toFixed(4),
+                amount: formatAmount(worth, currency),
+                rate: formatRate(rate),
               })}
         </small>
       )}

@@ -28,7 +28,7 @@ export const decorations: ResourceConfig = {
     ["decoration_type", "Category"],
     ["name", "Details"],
     ["quantity", "Quantity"],
-    ["price", "Unit price"],
+    ["price", "Price per piece"],
     ["payment_status", "Payment"],
   ],
   fields: [
@@ -49,7 +49,7 @@ export const decorations: ResourceConfig = {
     { name: "quantity", label: "Quantity", kind: "number", integer: true },
     currencyField,
     rateField,
-    { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
+    { name: "price", label: "Price per piece", kind: "amount", money: true },
     ...paymentFields,
     notesField,
   ],

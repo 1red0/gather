@@ -2,7 +2,7 @@ import { ERASED_NAME } from "@/shared/domain/erased-guest";
 import type { Currency } from "@/shared/domain/currency";
 import { t, tn } from "@/shared/i18n";
 
-import { formatIn } from "@/features/expenses/model/item-money";
+import { formatAmount } from "@/shared/client/money";
 import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "@/shared/appearance/look-names";
 import { featureName } from "@/features/seating/model/room/features";
 import { itemAt } from "@/shared/item-at";
@@ -71,7 +71,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],
   [
     /^Set the wedding budget to ([\d.]+) (RON|EUR)$/,
-    (m) => t("Set the wedding budget to {amount}", { amount: formatIn(Number(m[1]), m[2] as Currency) }),
+    (m) => t("Set the wedding budget to {amount}", { amount: formatAmount(Number(m[1]), m[2] as Currency) }),
   ],
   [
     /^Changed the wedding colours to (\w+)$/,
