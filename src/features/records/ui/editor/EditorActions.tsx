@@ -18,7 +18,7 @@ interface EditorActionsProps {
   onKeepEditing: () => void;
 }
 
-const DiscardQuestion = ({ onClose, onKeepEditing }: Pick<EditorActionsProps, "onClose" | "onKeepEditing">) => (
+export const DiscardQuestion = ({ onClose, onKeepEditing }: Pick<EditorActionsProps, "onClose" | "onKeepEditing">) => (
   <>
     <p className="discard-question" role="alert">
       {t("You have unsaved changes.")}

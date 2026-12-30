@@ -90,6 +90,11 @@ each family with their children and menus, and exports to PDF or CSV.
 - **Adding many**: "Save and add another" keeps the form open with the type,
   side, menu and ceremonies of the guest before. The menu starts as standard. A
   name that is on the list already is asked about before it is added again.
+- **Importing a list**: paste names from a chat or a note, cells copied from a
+  spreadsheet, or open a CSV file (the app's own guest list too). Gather finds
+  the columns, phones, plus-ones and children, shows everyone before adding them,
+  and leaves out who is on the list already until you tick them. What it doesn't
+  understand goes to the guest's notes. The whole list is one change, with one undo.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
   standard or vegetarian). A guest and their plus-one bring at most 10 together;
