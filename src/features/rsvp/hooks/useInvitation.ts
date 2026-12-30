@@ -79,6 +79,8 @@ export function useInvitation() {
     words,
     /** The words matter only on an invitation. */
     changedWords: design !== null && changed,
+    /** Something was typed that isn't saved, on an invitation or before one is picked. */
+    hasUnsavedTyping: changed && Object.keys(typed).length > 0,
     type: (change: Typed) => setTyped((current) => ({ ...current, ...change })),
     shown,
     setShown,

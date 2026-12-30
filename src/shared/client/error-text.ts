@@ -23,3 +23,9 @@ export function errorText(error: unknown, otherwise: string = t("The request cou
 /** Whether the server refused for exactly this reason. */
 export const failedWith = (error: unknown, code: RefusalCode): boolean =>
   error instanceof HttpError && error.refusals.some((refusal) => refusal.code === code);
+
+/** A value of the server's refusal, when it refused for this reason. */
+export function refusalValue(error: unknown, code: RefusalCode, name: string): string | number | undefined {
+  if (!(error instanceof HttpError)) return undefined;
+  return error.refusals.find((refusal) => refusal.code === code)?.values?.[name];
+}

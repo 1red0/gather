@@ -5,6 +5,7 @@ import type { FormRules, FormState, Subject } from "../model/editor/form-state";
 import { guestFacts, newPairing } from "../model/editor/pairing";
 import { beforePairing, changesOf, onlyChanged, payloadOf } from "../model/editor/payload";
 import { personPayload } from "../model/editor/values";
+import type { AddOnce } from "../model/add-once";
 
 const patch = (path: string, body: unknown) => api<ApiRecord>(path, { method: "PATCH", body });
 
@@ -29,11 +30,15 @@ async function patchChanges(path: string, record: ApiRecord, changes: Record<str
   return Object.keys(changes).length > 0 ? patch(path, changes) : record;
 }
 
-/** Saves the form, with a guest's plus-one before the guest and the other half of the couple after. */
-export async function saveRecord(subject: Subject, { form, opened, rules }: Filled): Promise<ApiRecord> {
+/** Saves the form (null: see AddOnce), with a guest's plus-one before the guest and the other half of the couple after. */
+export async function saveRecord(
+  subject: Subject,
+  { form, opened, rules }: Filled,
+  addOnce: AddOnce,
+): Promise<ApiRecord | null> {
   const { config, record } = subject;
   const payload = payloadOf(subject, form, rules);
-  if (!record) return api<ApiRecord>(config.endpoint, { method: "POST", body: payload });
+  if (!record) return addOnce(config.endpoint, payload);
 
   const path = `${config.endpoint}/${record.id}`;
   const changes = changesOf(subject, form, opened, rules);

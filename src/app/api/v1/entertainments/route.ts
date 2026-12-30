@@ -24,7 +24,7 @@ export const GET = routes.GET;
  *
  * @operationId createEntertainment
  * @tag Entertainment
- * @header openWeddingHeader
+ * @header newRecordHeaders
  * @body entertainmentCreateSchema required
  * @response 200:entertainment:Done.
  * @responseSet wedding,invalid

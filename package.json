@@ -60,6 +60,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-jsx-a11y": "^6.10.2",
+    "happy-dom": "^21.0.4",
     "jscpd": "^5.4.4",
     "knip": "^6.59.0",
     "next-openapi-gen": "1.13.0",

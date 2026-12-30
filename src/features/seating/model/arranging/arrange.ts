@@ -143,7 +143,7 @@ function placeGroup(progress: Progress, group: PlanTable[], pattern: Pattern, ta
     (now, [table, at]) => stand(now, table, at),
     progress,
   );
-  return group.slice(spots.length).reduce(miss, standing);
+  return group.slice(spots.length).reduce((now, table) => miss(now, table), standing);
 }
 
 /** Gives those the pattern left out any free spot, the nearest to the party first. */
