@@ -142,7 +142,9 @@ describe("saving a record that is on the list already", () => {
       filled(subject, { partnerMode: "existing", partnerGuestId: id, pairAnswer });
     expect(guestFacts(subject, picking("3")).answersDiffer).toBe(false);
     expect(guestFacts(subject, picking("2")).answersDiffer).toBe(true);
-    expect(pickedHint(picking("2"), guestFacts(subject, picking("2")))).toBe("Guest 1 se mută la aceeași masă cu Guest 2.");
+    expect(pickedHint(picking("2"), guestFacts(subject, picking("2")))).toBe(
+      "Guest 1 se mută la aceeași masă cu Guest 2.",
+    );
     expect(newPairing(picking("2", "no"))).toEqual({ partner_guest_id: 2, rsvp_status: "no" });
     expect(newPairing(picking("3"))).toEqual({ partner_guest_id: 3 });
   });

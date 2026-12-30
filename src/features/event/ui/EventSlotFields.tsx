@@ -113,7 +113,7 @@ export function EventSlotFields({
         </p>
       )}
       {canEdit && cantBeFound && (
-        <p className="inline-notice">
+        <p className="inline-notice is-quiet">
           {t("This venue has no address or map link yet. Add them on the Venues page so guests can find it.")}
         </p>
       )}

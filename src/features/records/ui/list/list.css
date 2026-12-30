@@ -219,6 +219,10 @@
   .guest-actions > :nth-child(3) {
     grid-column: 1 / -1;
   }
+  /* The demo hides the first export. */
+  .is-demo .guest-actions > :nth-child(3) {
+    grid-column: auto;
+  }
   .record-count {
     width: 100%;
     margin: 0;
@@ -233,10 +237,10 @@
     justify-content: flex-start;
     gap: 4px 8px;
   }
-  .records-table td:has(.record-link) {
+  .records-table td:is(:has(.record-link), :has(.venue-main-cell)) {
     flex-wrap: wrap;
   }
-  .records-table td:has(.record-link) .record-note {
+  .records-table td:is(:has(.record-link), :has(.venue-main-cell)) .record-note {
     flex-basis: 100%;
     max-width: none;
   }

@@ -17,6 +17,8 @@ export const dashboard = {
   SEATING: "MESE",
   "Table plan": "Planul meselor",
   "{seated} / {capacity} assigned": "{seated} / {capacity} ocupate",
+  "Full tables: {numbers}": "Mese pline: {numbers}",
+  "Empty tables: {numbers}": "Mese goale: {numbers}",
   "No tables added yet.": "Încă nu sunt mese.",
   "{n} confirmed guest needs a table assignment.": "{n} invitat confirmat nu are masă.",
   "{n} confirmed guests need a table assignment.": "{n} {de}invitați confirmați nu au masă.",

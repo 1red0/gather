@@ -32,7 +32,7 @@ export const recordLists = {
   "Guest updated.": "Invitat actualizat.",
   "Guest deleted.": "Invitat șters.",
   "Add your first guest to get things moving.": "Adaugă primul invitat ca să începi.",
-  "All guest types": "Toate tipurile de invitați",
+  "All guests": "Toți invitații",
   "Guest type": "Tip invitat",
   "Full name": "Nume complet",
   Side: "Din partea cui",
@@ -97,7 +97,7 @@ export const recordLists = {
   "Decor item deleted.": "Decor șters.",
   "No decor yet": "Încă nu există decor",
   "Add your first decor item to get things moving.": "Adaugă primul element de decor ca să începi.",
-  "All decor types": "Toate tipurile de decor",
+  "All decor": "Tot decorul",
   "DECOR DETAILS": "DETALII DECOR",
   "MAKE THE SPACE YOURS": "UN LOC CARE VĂ SEAMĂNĂ",
   "Keep flowers, lighting, and finishing touches in one place.":
@@ -112,7 +112,7 @@ export const recordLists = {
   "Entertainment deleted.": "Divertisment șters.",
   "No entertainment yet": "Încă nu există divertisment",
   "Add your first entertainment item to get things moving.": "Adaugă primul divertisment ca să începi.",
-  "All entertainment types": "Toate tipurile de divertisment",
+  "All entertainment": "Tot divertismentul",
   "ENTERTAINMENT DETAILS": "DETALII DIVERTISMENT",
   "GIVE THE DAY ITS RHYTHM": "RITMUL ZILEI",
   "Organize music and all the little moments in between.": "Muzica și toate momentele mici dintre ele.",
@@ -168,7 +168,7 @@ export const recordLists = {
   "Map link": "Link hartă",
   "Share link from Google Maps or Waze. Guests open it from their RSVP link when this venue hosts the event.":
     "Linkul de distribuire din Google Maps sau Waze. Invitații îl deschid din linkul de răspuns când nunta are loc aici.",
-  "All venue types": "Toate tipurile de locații",
+  "All venues": "Toate locațiile",
   "The restaurant hosts the party; the church and City Hall host the ceremonies.":
     "La restaurant are loc petrecerea; la biserică și la primărie au loc cununiile.",
   Ceremonies: "Cununii",

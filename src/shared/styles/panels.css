@@ -20,7 +20,8 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
-.panel-empty a {
+/* A link in a line of text, everywhere the same. */
+:is(.panel-empty, .panel-note, .field-hint, .inline-notice) a {
   color: var(--link);
   font-weight: 600;
   text-decoration: underline;

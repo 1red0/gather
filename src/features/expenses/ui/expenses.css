@@ -136,7 +136,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--line);
 }
-.expense-lines {
+.insight-panel.expense-lines {
   padding: 0;
   overflow: hidden;
 }
@@ -206,8 +206,13 @@
   color: var(--danger);
 }
 @media (max-width: 900px) {
+  /* One edge for the title, the sorting and the cards. */
+  .expense-lines :is(.panel-heading, .venue-comparison-note, .venue-comparison-type h3) {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
   .expense-lines .phone-sort {
-    margin-bottom: 12px;
+    margin: 0 16px 12px;
   }
   .records-table .amount-cell {
     text-align: right;
@@ -216,7 +221,7 @@
     box-shadow: none;
   }
   .expense-lines .table-scroll {
-    padding: 0 12px 12px;
+    padding: 0 16px 16px;
   }
 }
 @media (max-width: 640px) {

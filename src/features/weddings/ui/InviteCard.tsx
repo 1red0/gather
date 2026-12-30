@@ -95,8 +95,11 @@ function NextSteps({
 }
 
 /** A link that doesn't work: whoever used it before finds their wedding here, once they are signed in. */
+/** Who is signed in here; refused when nobody is, which is no reason to leave the page. */
+const whoIsHere = () => api<{ username: string }>("/api/auth/me", { redirectOn401: false });
+
 function BrokenLink({ next }: { next: string }) {
-  const { data: session, error } = useLoaded<{ username: string }>("/api/auth/me");
+  const { data: session, error } = useLoaded(whoIsHere);
   if (!session && !error) return null;
   return (
     <>

@@ -101,6 +101,18 @@ function DrinksPrices({ venue, confirmedGuests }: { venue: VenueChoice; confirme
   );
 }
 
+/** An address too long for its column breaks before the @, not in its last letters. */
+const EmailText = ({ email }: { email: string }) => {
+  const at = email.lastIndexOf("@");
+  return (
+    <span>
+      {email.slice(0, at)}
+      <wbr />
+      {email.slice(at)}
+    </span>
+  );
+};
+
 function ContactCell({ venue }: { venue: VenueChoice }) {
   const contacts = (
     [
@@ -115,7 +127,7 @@ function ContactCell({ venue }: { venue: VenueChoice }) {
       {contacts.map(([icon, contact]) => (
         <span key={icon}>
           <NavIcon name={icon} />
-          {contact}
+          {icon === "mail" ? <EmailText email={contact ?? ""} /> : contact}
         </span>
       ))}
     </div>

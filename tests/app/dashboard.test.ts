@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { guestTotals } from "@/features/dashboard/model/guest-totals";
+import { tableGroups } from "@/features/dashboard/model/table-groups";
 import { upcomingItems } from "@/features/dashboard/model/upcoming";
 import type { PaymentLine } from "@/features/expenses/model/payment-report";
 import type { Guest, PlannerData, SeatingTable } from "@/shared/domain/records";
@@ -43,5 +44,29 @@ describe("the dashboard's guest totals", () => {
     expect(totals.notComing.total).toBe(2);
     expect(totals.notReplied.total).toBe(0);
     expect(totals.needsTable.map(({ id }) => id)).toEqual([2, 3]);
+  });
+});
+
+describe("how full the tables are", () => {
+  const tables = (count: number) =>
+    Array.from({ length: count }, (_, index) => ({
+      id: index + 1,
+      table_number: index + 1,
+      capacity: 2,
+    })) as SeatingTable[];
+  const at = (table_id: number) => ({ table_id, children_count: 0 }) as Guest;
+  const guests = [at(1), at(1), at(2)];
+
+  it("draws every table while there are few", () => {
+    const { drawn, full, empty } = tableGroups(tables(6), guests);
+    expect(drawn.map(({ seated }) => seated)).toEqual([2, 1, 0, 0, 0, 0]);
+    expect([full, empty]).toEqual([[], []]);
+  });
+
+  it("draws only the ones partly taken when there are many", () => {
+    const { drawn, full, empty } = tableGroups(tables(7), guests);
+    expect(drawn.map(({ table }) => table.id)).toEqual([2]);
+    expect(full).toEqual([1]);
+    expect(empty).toEqual([3, 4, 5, 6, 7]);
   });
 });

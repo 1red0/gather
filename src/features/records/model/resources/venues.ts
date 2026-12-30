@@ -15,7 +15,7 @@ export const venues: ResourceConfig = {
     deleted: "Venue deleted.",
     empty: "No venues yet",
     emptyHint: "Add your first venue to get things moving.",
-    allFilter: "All venue types",
+    allFilter: "All venues",
     details: "VENUE DETAILS",
   },
   endpoint: "/api/v1/venues",

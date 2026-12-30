@@ -17,12 +17,10 @@ export const pdfEventLine = async () => eventLine(await api<EventDetails>("/api/
 export function PdfButton({
   hasData,
   ready = true,
-  primary = true,
   make,
 }: {
   hasData: boolean | null;
   ready?: boolean;
-  primary?: boolean;
   make: () => Promise<void>;
 }) {
   const showToast = useToast();
@@ -43,7 +41,7 @@ export function PdfButton({
 
   return (
     <button
-      className={`button ${primary ? "button-primary" : "button-secondary"}`}
+      className="button button-secondary"
       type="button"
       disabled={!hasData || !ready || busy}
       title={nothingToDownload(hasData)}

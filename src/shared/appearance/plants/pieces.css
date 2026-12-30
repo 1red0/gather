@@ -87,7 +87,7 @@
   z-index: 1;
   top: 0;
   bottom: 0;
-  left: 233px;
+  left: 242px;
   width: 40px;
   display: flex;
   flex-direction: column-reverse;
@@ -101,7 +101,7 @@
   position: absolute;
   z-index: 1;
   top: 0;
-  left: 241px;
+  left: 250px;
 }
 .corner-branch.plant {
   position: absolute;

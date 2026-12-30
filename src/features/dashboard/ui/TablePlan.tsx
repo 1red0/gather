@@ -1,6 +1,6 @@
 "use client";
 
-import { seatsTaken, tableTitle } from "@/features/seating/model/seating";
+import { tableTitle } from "@/features/seating/model/seating";
 import { TableFill } from "@/shared/appearance/Look";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
@@ -8,6 +8,7 @@ import { PanelHeading } from "@/shared/ui/Panel";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import { crowdedTables, type CrowdedTable } from "../model/crowded-tables";
+import { tableGroups } from "../model/table-groups";
 
 function TableSeats({ table, seated }: { table: SeatingTable; seated: number }) {
   const capacity = table.capacity || 0;
@@ -22,6 +23,24 @@ function TableSeats({ table, seated }: { table: SeatingTable; seated: number }) 
       </div>
       <TableFill capacity={capacity} taken={seated} />
     </div>
+  );
+}
+
+/** How full each table is; with many of them, the full and the empty ones are lines of numbers. */
+function TableList({ tables, guests }: { tables: SeatingTable[]; guests: Guest[] }) {
+  const { drawn, full, empty } = tableGroups(tables, guests);
+  return (
+    <>
+      {full.length > 0 && <p className="table-numbers">{t("Full tables: {numbers}", { numbers: full.join(", ") })}</p>}
+      {empty.length > 0 && (
+        <p className="table-numbers">{t("Empty tables: {numbers}", { numbers: empty.join(", ") })}</p>
+      )}
+      <div className="seat-list">
+        {drawn.map((one) => (
+          <TableSeats key={one.table.id} {...one} />
+        ))}
+      </div>
+    </>
   );
 }
 
@@ -56,11 +75,7 @@ export function TablePlan({
         <Crowded key={crowded.table.id} {...crowded} />
       ))}
       {tables.length ? (
-        <div className="seat-list">
-          {tables.map((table) => (
-            <TableSeats key={table.id} table={table} seated={seatsTaken(guests, table.id)} />
-          ))}
-        </div>
+        <TableList tables={tables} guests={guests} />
       ) : (
         <p className="panel-empty">{t("No tables added yet.")}</p>
       )}

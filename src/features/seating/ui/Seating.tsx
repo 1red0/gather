@@ -42,13 +42,13 @@ function Heading({ seating: { tables, guests }, onAdd }: { seating: SeatingData;
         </p>
       </div>
       <div className="heading-actions seating-actions no-print">
+        <DownloadCsvLink href="/api/v1/export/seating" hasData={tables && hasSeatedGuests(tables, guests)} />
+        <ExportSeatingPdfButton tables={tables} guests={guests} />
         {canEdit && (
           <button className="button button-primary" type="button" onClick={onAdd}>
             <span aria-hidden="true">+</span> {resource("tables").phrases.add}
           </button>
         )}
-        <DownloadCsvLink href="/api/v1/export/seating" hasData={tables && hasSeatedGuests(tables, guests)} />
-        <ExportSeatingPdfButton tables={tables} guests={guests} />
       </div>
     </div>
   );

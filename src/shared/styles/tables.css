@@ -28,8 +28,11 @@
   white-space: nowrap;
   vertical-align: middle;
 }
-.records-table tbody tr:last-child td {
-  border-bottom: 0;
+/* Not on phones, where the last row is a card with rows of its own. */
+@media (min-width: 901px) {
+  .records-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
 }
 .records-table tbody tr:hover {
   background: var(--surface-hover);

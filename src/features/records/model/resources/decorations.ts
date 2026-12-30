@@ -15,7 +15,7 @@ export const decorations: ResourceConfig = {
     deleted: "Decor item deleted.",
     empty: "No decor yet",
     emptyHint: "Add your first decor item to get things moving.",
-    allFilter: "All decor types",
+    allFilter: "All decor",
     details: "DECOR DETAILS",
   },
   endpoint: "/api/v1/decorations",

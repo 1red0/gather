@@ -15,7 +15,7 @@ export const guests: ResourceConfig = {
     deleted: "Guest deleted.",
     empty: "No guests yet",
     emptyHint: "Add your first guest to get things moving.",
-    allFilter: "All guest types",
+    allFilter: "All guests",
     details: "GUEST DETAILS",
   },
   endpoint: "/api/v1/guests",

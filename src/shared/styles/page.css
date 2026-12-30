@@ -78,6 +78,17 @@
   background: var(--danger-soft);
   font-size: 0.875rem;
 }
+.inline-notice a {
+  color: inherit;
+}
+/* Good to know, with nothing wrong. */
+.inline-notice.is-quiet {
+  color: var(--text);
+  background: var(--soft-strong);
+}
+.inline-notice.is-quiet a {
+  color: var(--link);
+}
 .empty-table-cell {
   padding: 26px !important;
   color: var(--muted) !important;
