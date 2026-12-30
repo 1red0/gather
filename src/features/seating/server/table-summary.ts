@@ -2,6 +2,7 @@ import { type Kysely, sql } from "kysely";
 
 import { toGuest } from "@/features/guests/server/guest-model";
 import type { Database, DB } from "@/server/db";
+import { peopleAt, seatsTaken } from "@/server/db/seats";
 import type { TableRow } from "@/server/db/tables/seating";
 import { TABLE_TYPE_ORDER, type TableType } from "@/shared/domain/enums";
 import { refuse } from "@/shared/errors";
@@ -33,9 +34,6 @@ export async function tableExists(db: Executor, id: number): Promise<boolean> {
 /** Orders tables as every list shows them: wedding party, parents, then the rest (TABLE_TYPE_ORDER). */
 export const tableTypeOrder = sql<number>`case table_type when 'wedding_party' then ${TABLE_TYPE_ORDER.wedding_party} when 'parents' then ${TABLE_TYPE_ORDER.parents} else ${TABLE_TYPE_ORDER.guests} end`;
 
-/** Seats the guests at a table take: each guest and the children they bring. */
-const seatsTaken = sql<number | string | null>`sum(1 + children_count)`;
-
 export async function countSeated(db: Executor, tableId: number): Promise<number> {
   const row = await db
     .selectFrom("guests")
@@ -47,17 +45,7 @@ export async function countSeated(db: Executor, tableId: number): Promise<number
 
 export async function summarizeTables(db: Executor, tables: TableRow[]): Promise<TableSummary[]> {
   if (tables.length === 0) return [];
-  const rows = await db
-    .selectFrom("guests")
-    .select(["table_id", seatsTaken.as("count")])
-    .where(
-      "table_id",
-      "in",
-      tables.map((table) => table.id),
-    )
-    .groupBy("table_id")
-    .execute();
-  const occupancy = new Map(rows.map((row) => [row.table_id, Number(row.count)]));
+  const occupancy = await peopleAt(db);
   return tables.map((table) => {
     const occupied = occupancy.get(table.id) ?? 0;
     return {
@@ -93,7 +81,7 @@ export async function listAvailableTables(db: DB, offset: number, limit: number)
         ">",
         eb
           .selectFrom("guests")
-          .select(sql<number>`coalesce(sum(1 + guests.children_count), 0)`.as("count"))
+          .select(seatsTaken.$castTo<number>().as("count"))
           .whereRef("guests.table_id", "=", "tables.id"),
       ),
     )
