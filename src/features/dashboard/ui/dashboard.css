@@ -1,4 +1,15 @@
 /* The dashboard. */
+.upcoming-late + .upcoming-list {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.upcoming-late .link-button {
+  min-height: 40px;
+  color: var(--danger);
+}
+.upcoming-more {
+  min-height: 40px;
+}
 .upcoming-list {
   display: grid;
   margin: 0;
@@ -8,15 +19,19 @@
 .upcoming-list li + li {
   border-top: 1px solid var(--line);
 }
-.upcoming-list a {
+.upcoming-list :is(a, button) {
+  width: 100%;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   padding: 11px 4px;
+  border: 0;
   border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
 }
-.upcoming-list a:hover {
+.upcoming-list :is(a, button):hover {
   background: var(--soft);
 }
 .upcoming-kind {
@@ -79,6 +94,14 @@
 .mix-row {
   color: var(--text);
   font-size: 0.875rem;
+}
+a.mix-row > span {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+a.mix-row:hover > span {
+  color: var(--forest-ink);
 }
 /* In running text, on the same 22px as the menus' drawings under them. */
 .mix-row .nav-icon {
@@ -186,7 +209,7 @@
   .cost-list {
     grid-template-columns: 1fr;
   }
-  .upcoming-list a {
+  .upcoming-list :is(a, button) {
     grid-template-columns: auto minmax(0, 1fr);
   }
   .upcoming-due {
@@ -249,7 +272,7 @@
   transform: translateY(-1px);
 }
 @media (max-width: 640px) {
-  .upcoming-list a:active,
+  .upcoming-list :is(a, button):active,
   .quick-links a:active {
     background: var(--soft);
   }

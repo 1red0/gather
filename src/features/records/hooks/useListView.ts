@@ -6,9 +6,10 @@ import type { ApiRecord } from "@/shared/client/api";
 import { pageOf } from "@/shared/client/pages";
 
 import { activeFilterCount } from "../model/filters";
-import { chosenRecords, EVERYTHING, filtersOf, type ListChoice } from "../model/list-view";
+import { chosenRecords, filtersOf, type ListChoice } from "../model/list-view";
 import type { ResourceKey } from "../model/resource-config";
 import { resource } from "../model/resources";
+import { useOpenedFilters } from "./useOpenedFilters";
 import { useResource } from "./useResource";
 
 /** Guests shown at a time; the other lists are short and show everything. */
@@ -16,8 +17,10 @@ export const GUESTS_PER_PAGE = 25;
 
 /** What of a list is on the screen: searched, filtered, sorted, and one page of it. */
 export function useListView(resourceKey: ResourceKey, records: ApiRecord[]) {
-  const [choice, setChoice] = useState<ListChoice>(EVERYTHING);
-  const change = (some: Partial<ListChoice>) => setChoice((current) => ({ ...current, ...some }));
+  const opened = useOpenedFilters(resourceKey);
+  const [picked, setPicked] = useState<ListChoice | null>(null);
+  const choice = picked ?? opened;
+  const change = (some: Partial<ListChoice>) => setPicked((current) => ({ ...(current ?? opened), ...some }));
   const found = useMemo(() => chosenRecords(records, resource(resourceKey), choice), [records, resourceKey, choice]);
 
   // Another search, filter or order starts from its first page; clearing it goes back to the page before.
