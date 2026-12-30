@@ -1,4 +1,7 @@
+import { useRef } from "react";
+
 import { nextSort } from "@/shared/client/sort";
+import { useFocusInList } from "@/shared/hooks/useFocusPlace";
 import { t } from "@/shared/i18n";
 import { SortHeader } from "@/shared/ui/Sortable";
 
@@ -9,6 +12,8 @@ import { RecordRow, type RowsProps } from "./RecordRow";
 export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) {
   const { config } = rows;
   const { sort } = view.choice;
+  const body = useRef<HTMLTableSectionElement>(null);
+  useFocusInList(body);
   return (
     <div className="table-scroll">
       <table className={`records-table records-${config.key}${config.key === "venues" ? " venue-table" : ""}`}>
@@ -26,7 +31,7 @@ export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) 
             <th scope="col">{t("Actions")}</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody ref={body}>
           {view.page.items.map((record) => (
             <RecordRow key={record.id} {...rows} record={record} />
           ))}

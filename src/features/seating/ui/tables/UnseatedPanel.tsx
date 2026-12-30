@@ -6,7 +6,8 @@ import { SearchBox } from "@/shared/ui/SearchBox";
 import type { GuestDrop } from "../../hooks/useGuestDrop";
 import type { SeatingData } from "../../hooks/useSeating";
 import { isWaiting, matchingParties, seatsNeeded, type RsvpFilter } from "../../model/seating";
-import { PartyChip } from "./PartyChip";
+import { PartyList } from "./PartyList";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 const RSVP_FILTERS: Array<[RsvpFilter, string]> = [
   ["all", "All"],
@@ -15,25 +16,18 @@ const RSVP_FILTERS: Array<[RsvpFilter, string]> = [
 ];
 
 const RsvpFilters = ({ value, onPick }: { value: RsvpFilter; onPick: (value: RsvpFilter) => void }) => (
-  <div className="filter-chips" role="radiogroup" aria-label={t("Filter by RSVP")}>
-    {RSVP_FILTERS.map(([filter, label]) => (
-      <button key={filter} type="button" role="radio" aria-checked={value === filter} onClick={() => onPick(filter)}>
-        {t(label)}
-      </button>
-    ))}
-  </div>
+  <RadioGroup
+    className="filter-chips"
+    aria-label={t("Filter by RSVP")}
+    chosen={value}
+    onPick={onPick}
+    options={RSVP_FILTERS.map(([filter, label]) => ({ value: filter, content: t(label) }))}
+  />
 );
 
 /** The guests without a table. Dropping someone here takes them from theirs. */
-export function UnseatedPanel({
-  seating: { parties, selected, toggleParty },
-  drop,
-  canEdit,
-}: {
-  seating: SeatingData;
-  drop: GuestDrop;
-  canEdit: boolean;
-}) {
+export function UnseatedPanel({ seating, drop, canEdit }: { seating: SeatingData; drop: GuestDrop; canEdit: boolean }) {
+  const { parties } = seating;
   const [search, setSearch] = useState("");
   const [rsvp, setRsvp] = useState<RsvpFilter>("all");
   const waiting = parties.filter(isWaiting);
@@ -52,22 +46,12 @@ export function UnseatedPanel({
       </div>
       <RsvpFilters value={rsvp} onPick={setRsvp} />
       <SearchBox label={t("Find a guest")} placeholder={t("Find a guest...")} value={search} onChange={setSearch} />
-      <div className="party-list">
-        {shown.map((party) => (
-          <PartyChip
-            key={party.key}
-            party={party}
-            selected={selected?.key === party.key}
-            onSelect={toggleParty}
-            readOnly={!canEdit}
-          />
-        ))}
-        {shown.length === 0 && (
-          <p className="panel-empty">
-            {isFiltered ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}
-          </p>
-        )}
-      </div>
+      <PartyList
+        parties={shown}
+        seating={seating}
+        canEdit={canEdit}
+        empty={isFiltered ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}
+      />
       {declined > 0 && (
         <p className="panel-note">
           {tn(declined, "{n} declined invitation not shown.", "{n} declined invitations not shown.")}

@@ -1,22 +1,26 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 
+import { useUndoKey } from "@/shared/hooks/useUndoKey";
+import { useToastTimer } from "@/shared/hooks/useToastTimer";
 import { t } from "@/shared/i18n";
 
 /** A button on the message, such as Undo after a delete. */
 export interface ToastAction {
   label: string;
   onClick: () => void | Promise<void>;
+  /** Ctrl+Z does it too while the message shows. */
+  isUndo?: boolean;
 }
 
 type ShowToast = (message: string, isError?: boolean, action?: ToastAction) => void;
 
 const ToastContext = createContext<ShowToast | null>(null);
 
-/** Long enough to read; longer when there is a button to reach. */
+/** Long enough to read; much longer when there is a button to reach, by keyboard too. */
 const SHOW_FOR = 3200;
-const SHOW_WITH_ACTION_FOR = 7000;
+const SHOW_WITH_ACTION_FOR = 20_000;
 
 interface ToastState {
   id: number;
@@ -26,43 +30,42 @@ interface ToastState {
   action?: ToastAction | undefined;
 }
 
+function ActionButton({ action, onClick }: { action: ToastAction; onClick: () => void }) {
+  const canUndo = action.isUndo === true;
+  useUndoKey(canUndo, onClick);
+  return (
+    <button
+      className="toast-action"
+      type="button"
+      title={canUndo ? "Ctrl+Z" : undefined}
+      aria-keyshortcuts={canUndo ? "Control+Z Meta+Z" : undefined}
+      onClick={onClick}
+    >
+      {action.label}
+    </button>
+  );
+}
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toast, setToast] = useState<ToastState>({ id: 0, message: "", isError: false, visible: false });
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const duration = useRef(SHOW_FOR);
   const box = useRef<HTMLDivElement>(null);
 
   const hide = useCallback(() => setToast((current) => ({ ...current, visible: false })), []);
-  const schedule = useCallback(() => {
-    clearTimeout(timer.current);
-    timer.current = setTimeout(hide, duration.current);
-  }, [hide]);
+  const hideAfter = useToastTimer(box, toast.visible, hide);
 
   const show = useCallback<ShowToast>(
     (message, isError = false, action) => {
-      duration.current = action ? SHOW_WITH_ACTION_FOR : SHOW_FOR;
       setToast((current) => ({ id: current.id + 1, message, isError, visible: true, action }));
-      schedule();
+      hideAfter(action ? SHOW_WITH_ACTION_FOR : SHOW_FOR);
     },
-    [schedule],
+    [hideAfter],
   );
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  // Keep the message while the pointer rests on it, so Undo stays in reach.
-  useEffect(() => {
-    const element = box.current;
-    if (!element || !toast.visible) return;
-    const stay = () => clearTimeout(timer.current);
-    element.addEventListener("mouseenter", stay);
-    element.addEventListener("mouseleave", schedule);
-    return () => {
-      element.removeEventListener("mouseenter", stay);
-      element.removeEventListener("mouseleave", schedule);
-    };
-  }, [toast.visible, schedule]);
-
   const action = toast.visible ? toast.action : undefined;
+  const act = () => {
+    hide();
+    void action?.onClick();
+  };
 
   return (
     <ToastContext.Provider value={show}>
@@ -72,6 +75,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         role="status"
         aria-live="polite"
         ref={box}
+        data-about-row
       >
         <span className="toast-icon" aria-hidden="true">
           {toast.isError ? "!" : "✓"}
@@ -80,18 +84,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         <span className="toast-message" key={toast.id}>
           {toast.message}
         </span>
-        {action && (
-          <button
-            className="toast-action"
-            type="button"
-            onClick={() => {
-              hide();
-              void action.onClick();
-            }}
-          >
-            {action.label}
-          </button>
-        )}
+        {action && <ActionButton action={action} onClick={act} />}
         {toast.visible && (
           <button className="toast-close" type="button" aria-label={t("Dismiss message")} onClick={hide}>
             ×

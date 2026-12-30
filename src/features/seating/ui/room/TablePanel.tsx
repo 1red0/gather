@@ -9,6 +9,7 @@ import { tableShape } from "../../model/room/table-size";
 import { partyNames, seatsTaken, tableTitle, type Party } from "../../model/seating";
 import { RoomPanel, type PanelFrame } from "./RoomPanel";
 import { TurnButton } from "./TurnButton";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 function SeatHere({ table, seating, free }: { table: SeatingTable; seating: LoadedSeating; free: number }) {
   const { selected, busy, move } = seating;
@@ -52,21 +53,18 @@ function TableActions({ table, changes, onEdit }: EditProps) {
   const shape = tableShape(table);
   return (
     <div className="room-panel-actions">
-      <span className="segmented" role="radiogroup" aria-label={t("Shape")}>
-        {(["round", "long"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={shape === value}
-            onClick={() => {
-              if (shape !== value) changes.reshapeTable(table, value);
-            }}
-          >
-            {value === "round" ? t("Round") : t("Long")}
-          </button>
-        ))}
-      </span>
+      <RadioGroup
+        className="segmented"
+        aria-label={t("Shape")}
+        chosen={shape}
+        onPick={(value) => {
+          if (shape !== value) changes.reshapeTable(table, value);
+        }}
+        options={[
+          { value: "round", content: t("Round") },
+          { value: "long", content: t("Long") },
+        ]}
+      />
       {shape === "long" && (
         <>
           <TurnButton arrow="↺" text={t("Turn left")} onClick={() => changes.turnTable(table, -45)} />

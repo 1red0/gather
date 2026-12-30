@@ -33,6 +33,10 @@
 .seat-table.is-over .seat-count {
   color: var(--danger);
 }
+.seat-table-title {
+  font: inherit;
+  letter-spacing: normal;
+}
 .seat-table-heading {
   display: flex;
   align-items: flex-start;

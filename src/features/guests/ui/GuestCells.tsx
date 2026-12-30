@@ -57,12 +57,13 @@ export function GuestName({ guest }: { guest: ShownGuest }) {
 
 export function RsvpSelector({
   guest,
-  disabled,
+  saving,
   readOnly,
   onChange,
 }: {
   guest: Guest;
-  disabled: boolean;
+  /** Not disabled meanwhile: that would take the focus off it. */
+  saving: boolean;
   readOnly: boolean;
   onChange: (status: string) => void;
 }) {
@@ -89,7 +90,7 @@ export function RsvpSelector({
       <select
         className={`rsvp-select rsvp-${guest.rsvp_status}`}
         value={guest.rsvp_status}
-        disabled={disabled}
+        aria-busy={saving}
         onChange={(event) => onChange(event.target.value)}
         aria-label={t("RSVP for {name}", { name: guest.name })}
       >

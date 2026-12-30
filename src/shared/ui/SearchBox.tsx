@@ -2,10 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import { hasDialog, isTyping } from "@/shared/client/keyboard";
 import { t } from "@/shared/i18n";
-
-const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
 /**
  * The search field of a list: a × to clear it, Escape clears it too, and on
@@ -28,7 +26,7 @@ export function SearchBox({
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey || isTyping(event.target)) return;
       // Not while a dialog is open over the list.
-      if (document.querySelector("dialog[open]")) return;
+      if (hasDialog()) return;
       event.preventDefault();
       inputRef.current?.focus();
     };

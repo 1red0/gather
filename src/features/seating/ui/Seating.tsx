@@ -24,6 +24,7 @@ import { RoomPlan } from "./room/RoomPlan";
 import { SeatActionBar } from "./tables/SeatActionBar";
 import { TableCard } from "./tables/TableCard";
 import { UnseatedPanel } from "./tables/UnseatedPanel";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 function Heading({ seating: { tables, guests }, onAdd }: { seating: SeatingData; onAdd: () => void }) {
   const canEdit = useCanEdit();
@@ -62,14 +63,21 @@ const NoTables = () => (
 );
 
 const ViewSwitch = ({ view, onChoose }: { view: TablesView; onChoose: (view: TablesView) => void }) => (
-  <div className="view-switch no-print" role="radiogroup" aria-label={t("Show tables as")}>
-    {(["list", "plan"] as const).map((value) => (
-      <button key={value} type="button" role="radio" aria-checked={view === value} onClick={() => onChoose(value)}>
-        <NavIcon name={value} />
-        {value === "list" ? t("Table list") : t("Room plan")}
-      </button>
-    ))}
-  </div>
+  <RadioGroup
+    className="view-switch no-print"
+    aria-label={t("Show tables as")}
+    chosen={view}
+    onPick={onChoose}
+    options={(["list", "plan"] as const).map((value) => ({
+      value,
+      content: (
+        <>
+          <NavIcon name={value} />
+          {value === "list" ? t("Table list") : t("Room plan")}
+        </>
+      ),
+    }))}
+  />
 );
 
 interface EditTable {

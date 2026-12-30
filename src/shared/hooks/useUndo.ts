@@ -17,7 +17,7 @@ export function useUndoToast(): (message: string, undo: (() => Promise<unknown>)
       const onClick = async () => {
         if (undo && (await run(undo, t("Could not undo this change.")))) showToast(t("Change undone."));
       };
-      showToast(message, false, undo ? { label: t("Undo"), onClick } : undefined);
+      showToast(message, false, undo ? { label: t("Undo"), onClick, isUndo: true } : undefined);
     },
     [run, showToast],
   );
