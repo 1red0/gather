@@ -33,6 +33,10 @@
 .seat-table.is-over .seat-count {
   color: var(--danger);
 }
+.seat-table-title {
+  font: inherit;
+  letter-spacing: normal;
+}
 .seat-table-heading {
   display: flex;
   align-items: flex-start;
@@ -41,15 +45,15 @@
 }
 .seat-table-name {
   color: var(--ink);
-  font: 19px var(--display);
+  font: 1.1875rem var(--display);
 }
 .seat-table-heading span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .seat-count {
   color: var(--ink);
-  font: 22px var(--figures);
+  font: 1.375rem var(--figures);
   font-variant-numeric: tabular-nums;
 }
 .seat-table-footer {
@@ -62,7 +66,7 @@
   padding-top: 10px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .seat-here {
   min-height: 36px;
@@ -108,7 +112,7 @@
     cursor: pointer;
   }
   .seat-table-name {
-    font-size: 18px;
+    font-size: 1.125rem;
   }
   .seat-table-menus {
     display: inline;

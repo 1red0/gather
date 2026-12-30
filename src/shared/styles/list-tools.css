@@ -11,7 +11,7 @@
   flex-basis: 100%;
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -30,7 +30,7 @@
   min-width: 40px;
   height: 40px;
   padding: 0 6px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -55,7 +55,7 @@
   cursor: default;
 }
 .page-arrows .page-button {
-  font-size: 20px;
+  font-size: 1.25rem;
   line-height: 1;
 }
 .page-gap {
@@ -75,13 +75,14 @@
   align-items: center;
   gap: 10px;
   padding: 0 13px;
-  border: 1px solid var(--line-dark);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   background: var(--surface);
 }
 .search-box:focus-within {
-  border-color: var(--line-focus);
-  box-shadow: var(--focus-glow);
+  border-color: var(--focus-ring);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 .search-icon {
   width: 14px;
@@ -107,17 +108,18 @@
   border: 0;
   outline: 0;
   background: transparent;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
-.filter-control select {
+.filter-control select,
+.filter-field select {
   height: 42px;
   min-width: 150px;
   padding: 0 12px;
-  border: 1px solid var(--line-dark);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   color: var(--text);
   background: var(--surface);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .filter-chips {
   display: flex;
@@ -139,7 +141,7 @@
   border-radius: 999px;
   color: var(--text);
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .filter-chips button[aria-checked="true"] {
@@ -231,7 +233,7 @@
   border-radius: 50%;
   color: var(--muted);
   background: var(--soft);
-  font-size: 18px;
+  font-size: 1.125rem;
   line-height: 1;
   animation: pop 200ms var(--ease) both;
 }
@@ -250,7 +252,7 @@
   border-radius: 5px;
   color: var(--faint);
   background: var(--soft);
-  font: 600 12px var(--body);
+  font: 600 var(--text-tiny) var(--body);
 }
 .search-box:focus-within .search-shortcut {
   opacity: 0;

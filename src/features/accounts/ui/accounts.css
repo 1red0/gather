@@ -11,7 +11,7 @@
   margin-bottom: 8px;
   padding: 0;
   color: var(--text);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 .own-weddings .checkbox-field > span {
@@ -31,11 +31,11 @@
   flex: 1 1 260px;
   margin: 0;
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .accounts-count {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .account-list {
   margin: 0;
@@ -57,7 +57,7 @@
   margin: 0;
   padding: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   list-style: none;
 }
 .account-weddings li {
@@ -74,7 +74,7 @@
 }
 .account-weddings small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .tag-blocked {
   color: var(--tint-clay-ink);

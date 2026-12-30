@@ -1,0 +1,100 @@
+/* What changes where little fits: much larger text, and windows only a few lines high. */
+/*
+ * A phone whose reader picked much larger text. An em in a media query is the size they picked, so this counts how
+ * many letters fit beside each other: what stands side by side goes one under the other, and nothing is cut short.
+ */
+@media (max-width: 18em) {
+  :root {
+    --tab-bar: calc(48px + 1rem + env(safe-area-inset-bottom));
+  }
+  body {
+    overflow-wrap: anywhere;
+  }
+  .button,
+  .action-button,
+  .tag,
+  .answer-tag,
+  .type-badge,
+  .pay-badge,
+  .ceremony-guest-name,
+  .ceremony-guest-name *,
+  .records-table td,
+  .venue-included li strong,
+  .venue-detail-list > span:not(.venue-mode-badge),
+  .upcoming-list :is(.upcoming-title, .upcoming-due) {
+    white-space: normal;
+  }
+  .records-table .cell-actions .action-button {
+    flex: 1 1 100%;
+  }
+  .toolbar .filter-control {
+    flex-basis: 100%;
+  }
+  .button,
+  .action-button {
+    height: auto;
+    padding-block: 6px;
+  }
+  /* The name of the page is its title too. */
+  .mobile-title {
+    display: none;
+  }
+  .login-page,
+  .rsvp-page,
+  .main-content {
+    padding-inline: 8px;
+  }
+  .login-card,
+  .rsvp-card,
+  .metric-grid,
+  .insight-grid,
+  .insight-content,
+  .children-stats,
+  .form-grid,
+  .upcoming-list a {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .login-card,
+  .rsvp-card {
+    padding-inline: 14px;
+  }
+  .upcoming-kind {
+    justify-self: start;
+  }
+  .upcoming-due {
+    grid-column: 1;
+    margin-top: 0;
+  }
+  .venue-included li {
+    flex-wrap: wrap;
+  }
+  .venue-included li > span:not(.place-icon) {
+    flex-basis: 60%;
+  }
+  .records-table td,
+  .venue-table td.venue-cell {
+    flex-wrap: wrap;
+    text-align: left;
+  }
+  .records-table td > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+/* A window a few lines high, such as a laptop's at 400%: the bars scroll away with the page and never cover a field. */
+@media (max-height: 400px) {
+  :root {
+    --tab-bar: 0px;
+  }
+  .mobile-bar,
+  .tab-bar,
+  .dialog-actions,
+  .seat-action-bar,
+  .seating-tabs {
+    position: static;
+  }
+  .tab-bar {
+    height: auto;
+  }
+}

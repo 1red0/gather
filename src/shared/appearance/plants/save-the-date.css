@@ -82,10 +82,10 @@
     right: 10px;
   }
   :root[data-lettering^="script"] :is(.page-heading h1, .login-card h1) {
-    font-size: 46px;
+    font-size: min(2.875rem, 15vw);
   }
   :root[data-lettering^="script"] .empty-state h2 {
-    font-size: 40px;
+    font-size: min(2.5rem, 13vw);
   }
   .card-corner.is-foot {
     left: -22px;
@@ -101,7 +101,7 @@
 @media (max-width: 380px) {
   /* Long titles come close to the flowers. */
   :root[data-lettering^="script"] .page-heading h1 {
-    font-size: 40px;
+    font-size: min(2.5rem, 13vw);
   }
   .page-flowers.art-narrow > :is(.bloom-heart, .bloom-4, .bloom-9) {
     display: none;

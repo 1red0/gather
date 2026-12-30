@@ -13,6 +13,7 @@ import { AnswerWreath } from "./AnswerWreath";
 import { EmptyFlowers } from "./LaidFlowers";
 import { EmptySprig } from "./PageVines";
 import { SeatStem } from "./GrowingNumbers";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 /** A small piece of each look, drawn with its own parts. */
 const PREVIEWS: Record<Look, ReactNode> = {
@@ -38,15 +39,22 @@ export function LookPicker({ labelledBy, onPick }: { labelledBy: string; onPick:
   const t = translator(useLanguage().lang);
   const chosen = useSyncExternalStore(onThemeChoice, shownLook, () => null);
   return (
-    <div className="look-picker" role="radiogroup" aria-labelledby={labelledBy}>
-      {LOOKS.map((look) => (
-        <button key={look} type="button" role="radio" aria-checked={chosen === look} onClick={() => onPick(look)}>
-          <span className={`look-preview is-${look}`} aria-hidden="true">
-            {PREVIEWS[look]}
-          </span>
-          {t(LOOK_NAMES[look])}
-        </button>
-      ))}
-    </div>
+    <RadioGroup
+      className="look-picker"
+      aria-labelledby={labelledBy}
+      chosen={chosen}
+      onPick={onPick}
+      options={LOOKS.map((look) => ({
+        value: look,
+        content: (
+          <>
+            <span className={`look-preview is-${look}`} aria-hidden="true">
+              {PREVIEWS[look]}
+            </span>
+            {t(LOOK_NAMES[look])}
+          </>
+        ),
+      }))}
+    />
   );
 }

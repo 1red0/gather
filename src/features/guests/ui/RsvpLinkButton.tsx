@@ -34,7 +34,7 @@ export function RsvpLinkButton({
     <button
       className={`action-button icon-action rsvp-link-action is-${state}`}
       type="button"
-      aria-label={`${t("RSVP link")}: ${t(STATE_TEXT[state])}`}
+      aria-label={`${t("RSVP link")}: ${guest.name}. ${t(STATE_TEXT[state])}`}
       title={whatItDoes(state, guest)}
       aria-busy={busy}
       onClick={onCopy}

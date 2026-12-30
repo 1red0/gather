@@ -6,6 +6,7 @@ import { onThemeChoice, saveThemeChoice, THEME_CHOICES, themeChoice, type ThemeC
 import { translator } from "@/shared/i18n";
 
 import { useLanguage } from "./Language";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 const NAMES: Record<ThemeChoice, string> = { system: "System", light: "Light", dark: "Dark" };
 
@@ -42,19 +43,13 @@ export function ThemeSwitch({ labelledBy }: { labelledBy: string }) {
   const t = useT();
   const chosen = useThemeChoice();
   return (
-    <div className="segmented theme-switch" role="radiogroup" aria-labelledby={labelledBy}>
-      {THEME_CHOICES.map((choice) => (
-        <button
-          key={choice}
-          type="button"
-          role="radio"
-          aria-checked={chosen === choice}
-          onClick={() => saveThemeChoice(choice)}
-        >
-          {t(NAMES[choice])}
-        </button>
-      ))}
-    </div>
+    <RadioGroup
+      className="segmented theme-switch"
+      aria-labelledby={labelledBy}
+      chosen={chosen}
+      onPick={saveThemeChoice}
+      options={THEME_CHOICES.map((choice) => ({ value: choice, content: t(NAMES[choice]) }))}
+    />
   );
 }
 
@@ -63,23 +58,20 @@ export function ThemeIconSwitch() {
   const t = useT();
   const chosen = useThemeChoice();
   return (
-    <div className="lang-switch" role="radiogroup" aria-label={t("Appearance")}>
-      {THEME_CHOICES.map((choice) => (
-        <button
-          key={choice}
-          type="button"
-          role="radio"
-          aria-checked={chosen === choice}
-          aria-label={t(NAMES[choice])}
-          title={t(NAMES[choice])}
-          className={chosen === choice ? "is-active" : undefined}
-          onClick={() => saveThemeChoice(choice)}
-        >
+    <RadioGroup
+      className="lang-switch"
+      aria-label={t("Appearance")}
+      chosen={chosen}
+      onPick={saveThemeChoice}
+      options={THEME_CHOICES.map((choice) => ({
+        value: choice,
+        name: t(NAMES[choice]),
+        content: (
           <svg className="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
             {ICONS[choice]}
           </svg>
-        </button>
-      ))}
-    </div>
+        ),
+      }))}
+    />
   );
 }

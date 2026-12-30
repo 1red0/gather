@@ -20,11 +20,11 @@
 }
 .answer-wreath strong {
   color: var(--ink);
-  font: 34px/1.1 var(--figures);
+  font: 2.125rem/1.1 var(--figures);
   font-variant-numeric: tabular-nums;
 }
 .answer-wreath p span {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 600;
 }

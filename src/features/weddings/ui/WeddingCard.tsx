@@ -3,7 +3,7 @@
 import Link from "next/link";
 
 import { storageSize } from "@/features/attachments/ui/StorageBar";
-import { paletteColors } from "@/shared/appearance/palette";
+import { PaletteStripes } from "@/shared/appearance/PalettePicker";
 import { formatDate } from "@/shared/client/format";
 import type { StorageOverview } from "@/shared/domain/storage";
 import type { Wedding } from "@/shared/domain/weddings";
@@ -14,18 +14,6 @@ import { NavIcon } from "@/shared/ui/Icons";
 import { countdown } from "../model/wedding-list";
 
 const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };
-
-/** A ribbon in the wedding's own colours. */
-function Ribbon({ palette }: Pick<Wedding, "palette">) {
-  const colours = paletteColors(palette);
-  return (
-    <span className="wedding-ribbon" aria-hidden="true">
-      <span style={{ background: colours.forest }} />
-      <span style={{ background: colours.leaf }} />
-      <span style={{ background: colours.lime }} />
-    </span>
-  );
-}
 
 function WeddingFacts({
   wedding: { date, mine, owner, member, role },
@@ -75,7 +63,7 @@ export function WeddingCard({
 }) {
   return (
     <li className={`wedding-card${isOpen ? " is-open" : ""}`} aria-label={wedding.name}>
-      <Ribbon palette={wedding.palette} />
+      <PaletteStripes className="wedding-ribbon" palette={wedding.palette} />
       <div className="wedding-card-heading">
         <h3>{wedding.name}</h3>
         <ActionsMenu label={t("More for {name}", { name: wedding.name })} actions={actions} />

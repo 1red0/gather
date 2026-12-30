@@ -15,14 +15,14 @@
 .member-name strong {
   min-width: 0;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .member-name small {
   flex-basis: 100%;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .member-permissions {
   display: grid;

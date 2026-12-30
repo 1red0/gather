@@ -45,12 +45,12 @@ test("a first RSVP link shows up even when the browser never finishes the copy",
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
   const row = page.getByRole("row").filter({ hasText: name });
-  await row.getByRole("button", { name: `${ro("RSVP link")}: ${ro("No link yet")}` }).click();
+  await row.getByRole("button", { name: `${ro("RSVP link")}: ${name}. ${ro("No link yet")}` }).click();
   const dialog = page.getByRole("dialog", { name: ro("RSVP link for {name}:", { name }) });
   await expect(dialog.getByRole("textbox", { name: ro("RSVP link") })).toHaveValue(/\/rsvp\/[\w-]{20,}$/);
   await dialog.getByRole("button", { name: ro("Close dialog") }).click();
   await expect(
-    row.getByRole("button", { name: `${ro("RSVP link")}: ${ro("Link created, no online reply")}` }),
+    row.getByRole("button", { name: `${ro("RSVP link")}: ${name}. ${ro("Link created, no online reply")}` }),
   ).toBeVisible();
 });
 

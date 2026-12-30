@@ -14,7 +14,7 @@
   border-radius: 999px;
   color: var(--text);
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .calendar-kinds .nav-icon {
@@ -70,7 +70,7 @@
     padding: 0;
     list-style: none;
     color: var(--muted);
-    font-size: 12px;
+    font-size: var(--text-tiny);
   }
   .calendar-legend li {
     display: flex;

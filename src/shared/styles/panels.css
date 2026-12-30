@@ -18,7 +18,7 @@
 .panel-empty {
   margin: 12px 0 4px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .panel-empty a {
   color: var(--link);
@@ -29,7 +29,7 @@
 .panel-note {
   margin: 12px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .insight-content {
   display: grid;
@@ -74,17 +74,17 @@
   align-items: flex-start;
   gap: 7px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .metric-card strong {
   color: var(--ink);
-  font: 30px/1.1 var(--figures);
+  font: 1.875rem/1.1 var(--figures);
   font-variant-numeric: tabular-nums;
 }
 .metric-card small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .insight-grid {
   display: grid;
@@ -109,12 +109,12 @@
   margin-bottom: 16px;
 }
 .panel-heading h2 {
-  font-size: 24px;
+  font-size: 1.5rem;
 }
 .panel-heading > a {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   color: var(--link);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 .panel-heading > a:hover,
@@ -123,7 +123,7 @@
 }
 .panel-heading > span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .kind-task {
   color: var(--tint-blue-ink);
@@ -147,10 +147,10 @@
     padding: 14px;
   }
   .metric-card strong {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
   .panel-heading h2 {
-    font-size: 21px;
+    font-size: 1.3125rem;
   }
   .panel-heading > a {
     padding: 8px 0;

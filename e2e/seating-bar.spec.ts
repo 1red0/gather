@@ -28,7 +28,7 @@ test("seating: the message about the last guest doesn't cover the bar for the ne
 
   await page.goto("/seating");
   await chip(page, first).click();
-  await seatBar(page).getByLabel(ro("Table")).selectOption(String(table));
+  await seatBar(page).getByRole("combobox").selectOption(String(table));
   await seatBar(page)
     .getByRole("button", { name: ro("Seat"), exact: true })
     .click();

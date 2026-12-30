@@ -1,7 +1,7 @@
 /** What the list columns say and are sorted by. */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-import { enumLabel, sortValue } from "@/features/records/model/record-text";
+import { enumLabel, recordName, sortValue } from "@/features/records/model/record-text";
 import { sortItems } from "@/shared/client/sort";
 import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 
@@ -56,5 +56,20 @@ describe("a list is sorted", () => {
     const sorted = sortItems(guests, { field: "rsvp_status", dir: "asc" }, sortValue);
     const words = sorted.map(({ rsvp_status }) => enumLabel("rsvp_status", rsvp_status));
     expect(words).toEqual(words.toSorted());
+  });
+});
+
+describe("a record's name", () => {
+  const columns = [
+    ["attire_category", "Category"],
+    ["description", "Details"],
+  ] as const;
+
+  it("is what it was called, or else its kind", () => {
+    expect(recordName(aTask({ title: "Order the cake" }), columns)).toBe("Order the cake");
+    const dress = { id: 1, attire_category: "dress", description: "" };
+    expect(recordName({ ...dress, description: "Lace" }, columns)).toBe("Lace");
+    expect(recordName(dress, columns)).toBe(enumLabel("attire_category", "dress"));
+    expect(recordName(dress, [])).toBe("");
   });
 });

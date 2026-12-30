@@ -135,7 +135,7 @@
 .checkbox-field:hover:not(:has(input:disabled)),
 .rsvp-choice label:hover,
 .menu-choice label:hover:not(:has(input:disabled)) {
-  border-color: var(--line-strong);
+  border-color: var(--icon-muted);
 }
 
 /* Things you can open lift a little under the pointer. */

@@ -41,6 +41,7 @@ export function useRowActions(config: ResourceConfig, { records, reload, reloadA
   }
 
   async function updateRsvp(guest: Guest, status: string) {
+    if (savingId === guest.id) return;
     const writers = messageWriters(guest, records as Guest[]);
     if (writers.length > 0) return setAsking({ guest, status, writers });
     setSavingId(guest.id);
@@ -58,6 +59,7 @@ export function useRowActions(config: ResourceConfig, { records, reload, reloadA
   }
 
   async function toggleTask({ id, done }: Task) {
+    if (savingId === id) return;
     // Tick the box right away; undo the tick if saving fails.
     showChange(id, { done: !done });
     setSavingId(id);

@@ -11,12 +11,12 @@
 }
 .storage-figures dt {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .storage-figures dd {
   margin: 2px 0 0;
   color: var(--ink);
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -35,7 +35,7 @@
 .storage-more {
   margin: 14px 0 0;
   color: var(--text);
-  font-size: 14px;
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .storage-more a {
@@ -66,7 +66,7 @@
 .seat-label span,
 .cost-label {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .seat-track,
 .cost-track,
@@ -99,11 +99,11 @@
   justify-content: space-between;
   margin: 4px 0 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .mix-summary strong {
   color: var(--forest-ink);
-  font: 26px var(--figures);
+  font: 1.625rem var(--figures);
 }
 .mix-track {
   margin-bottom: 18px;

@@ -82,7 +82,7 @@
   opacity: 0;
 }
 .inv-hint {
-  font: 15px / 1.4 var(--display);
+  font: 0.9375rem / 1.4 var(--display);
   transition: opacity 0.2s;
 }
 .inv-doors .inv-hint {

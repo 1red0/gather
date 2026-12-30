@@ -19,7 +19,7 @@
   border-radius: var(--radius);
   color: var(--text);
   background: var(--surface);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .invitation-picker button:hover {
@@ -59,7 +59,7 @@
   }
   .invitation-picker button {
     padding: 4px 4px 8px;
-    font-size: 12px;
+    font-size: var(--text-tiny);
   }
   .invitation-picture.is-none {
     padding: 6px;

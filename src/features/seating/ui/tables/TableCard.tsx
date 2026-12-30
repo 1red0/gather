@@ -9,7 +9,7 @@ import { MenuIcon } from "@/shared/ui/MenuIcon";
 import type { GuestDrop } from "../../hooks/useGuestDrop";
 import type { LoadedSeating } from "../../hooks/useSeating";
 import { freeSeats, menuCounts, seatsFor, tableTitle, type MenuCounts } from "../../model/seating";
-import { PartyChip } from "./PartyChip";
+import { PartyList } from "./PartyList";
 
 interface CardProps {
   table: SeatingTable;
@@ -45,24 +45,26 @@ function CardHeading({
 }) {
   const { capacity, notes } = table;
   return (
-    <button type="button" className="seat-table-heading" aria-expanded={open} onClick={onToggle}>
-      <span>
-        <strong className="seat-table-name">{tableTitle(table)}</strong>
+    <h2 className="seat-table-title">
+      <button type="button" className="seat-table-heading" aria-expanded={open} onClick={onToggle}>
         <span>
-          {choiceLabel("table_type", table.table_type)}
-          <MenusInShort menus={menus} />
-        </span>
-        {notes && (
-          <span className="record-note" title={notes}>
-            {notes}
+          <strong className="seat-table-name">{tableTitle(table)}</strong>
+          <span>
+            {choiceLabel("table_type", table.table_type)}
+            <MenusInShort menus={menus} />
           </span>
-        )}
-      </span>
-      <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken, capacity })}>
-        {taken}/{capacity}
-      </strong>
-      <span className="chevron" aria-hidden="true" />
-    </button>
+          {notes && (
+            <span className="record-note" title={notes}>
+              {notes}
+            </span>
+          )}
+        </span>
+        <strong className="seat-count" aria-label={t("{taken} of {capacity} seats taken", { taken, capacity })}>
+          {taken}/{capacity}
+        </strong>
+        <span className="chevron" aria-hidden="true" />
+      </button>
+    </h2>
   );
 }
 
@@ -97,6 +99,9 @@ function SeatHere({ table, seating: { guests, selected, busy, move } }: CardProp
       className="button button-primary seat-here"
       type="button"
       disabled={busy || isFull}
+      data-about-row
+      // Whichever words it shows, it says of which table.
+      aria-label={`${isFull ? t("No room") : t("Seat here")}: ${tableTitle(table)}`}
       onClick={() => move(selected.holder.id, table.id)}
     >
       {isFull ? t("No room") : t("Seat here")}
@@ -149,18 +154,7 @@ export function TableCard({
     >
       <CardHeading table={table} menus={menus} taken={taken} open={open} onToggle={onToggle} />
       <TableSeats capacity={capacity} taken={taken} />
-      <div className="party-list">
-        {parties.map((party) => (
-          <PartyChip
-            key={party.key}
-            party={party}
-            selected={seating.selected?.key === party.key}
-            onSelect={seating.toggleParty}
-            readOnly={!canEdit}
-          />
-        ))}
-        {parties.length === 0 && <p className="panel-empty">{t("Empty table")}</p>}
-      </div>
+      <PartyList parties={parties} seating={seating} canEdit={canEdit} empty={t("Empty table")} />
       <footer className="seat-table-footer">
         <Menus menus={menus} />
         <span className="seat-table-actions no-print">

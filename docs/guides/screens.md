@@ -35,7 +35,17 @@ Many people use the app on an iPhone, in Safari or in Chrome. Check every change
 - A busy button keeps its size: the spinner takes the icon's place.
 - Every table sorts by one column with `useSort()` and `SortHeader`, and with `PhoneSort` on phones.
 
+## Text and room
+
+- Write every font size in `rem`, or with `--text-small` and `--text-tiny`, never in `px` (`tests/app/text-sizes.test.ts` checks it): the text follows the size people chose in their browser. The room plan's drawing and the small samples of the looks are pictures and keep theirs.
+- Check a screen at 200% text and 320 px wide, and in a window 400 px tall. What doesn't fit there goes under each other or stops being fixed in `src/shared/styles/little-room.css`.
+
 ## Accessible
+
+- Focus is never lost. `useModalDialog()` gives it back to what opened the dialog, and a list whose rows can go away has `useFocusInList(list)`. Don't put `disabled` on a control while it saves: use `aria-busy` and ignore a second press.
+- A choice between a few buttons is a `RadioGroup`: one stop for Tab, and the arrows choose.
+- A button that every row has says whose it is: `Editează: Ana Pop`.
+- A question starts on Cancel (`QuestionDialog`), and its text is read out with it.
 
 - `e2e/accessibility.spec.ts` checks every page against WCAG 2.1 AA with axe, on a computer and on a phone. Add a new page to its list.
 - What someone sees written on a link or button is in its name too: add words with `visually-hidden` instead of replacing them with an `aria-label`.
