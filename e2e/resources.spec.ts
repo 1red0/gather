@@ -236,7 +236,7 @@ test("an item keeps the exchange rate of a chosen day, and the rest can follow t
   await expect(add.getByRole("combobox", { name: rate, exact: true })).toHaveValue("today");
   await add.getByRole("combobox", { name: rate, exact: true }).selectOption("day");
   await add.getByLabel(ro("{label}: day", { label: rate }), { exact: true }).fill("2026-06-10");
-  await expect(add.getByText("1 EUR = 4.9000 RON · BNR · 2026-06-10")).toBeVisible();
+  await expect(add.getByText("1 EUR = 4,9000 RON · BNR · 10 iun. 2026")).toBeVisible();
   await expect(add.getByRole("combobox", { name: rest, exact: true })).toHaveValue("same");
   await add.getByRole("combobox", { name: rest, exact: true }).selectOption("today");
   await expectNoHorizontalScroll(page);
@@ -266,7 +266,7 @@ test("an item in EUR takes payments one by one, and keeps them when edited", asy
   await add.getByLabel(ro("Payment {n}: amount", { n: 1 })).fill("200");
   await add.getByRole("button", { name: ro("Add payment") }).click();
   await add.getByLabel(ro("Payment {n}: amount", { n: 2 })).fill("50");
-  await expect(add.getByText(/250,00\sEUR/)).toBeVisible();
+  await expect(add.getByText(/250,00\s€/)).toBeVisible();
   await expectNoHorizontalScroll(page);
   await add.getByRole("button", { name: ro("Save details") }).click();
   await expect(add).toBeHidden();
@@ -284,4 +284,26 @@ test("an item in EUR takes payments one by one, and keeps them when edited", asy
   await expect(edit).toBeHidden();
   // The whole price is covered.
   await expect(rowWith(page, marker).getByText(ro("Paid"), { exact: true })).toBeVisible();
+});
+
+test("a price is read the way it is written, and paying more than it is said", async ({ page }, testInfo) => {
+  const marker = uniqueName(testInfo, "Suma");
+  const { phrases } = resource("other-expenses");
+  await page.goto("/other-expenses");
+  const add = page.getByRole("dialog", { name: phrases.add });
+  await openDialog(page.getByRole("button", { name: phrases.add }), add);
+  await add.getByLabel(new RegExp(`^${ro("Details")}`)).fill(marker);
+  const price = add.getByLabel(`${ro("Price")} (RON)`);
+  await price.fill("cinci mii");
+  await expect(add.getByText(ro("Write the amount as 5000 or 5.000,50."))).toBeVisible();
+  await price.fill("5.000");
+  await expect(add.getByText(/= 5\.000,00\sRON/)).toBeVisible();
+
+  await add.getByRole("button", { name: ro("Add payment") }).click();
+  await add.getByLabel(ro("Payment {n}: amount", { n: 1 })).fill("5.500,50");
+  await expect(add.getByText(/500,50\sRON mai mult decât prețul/)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await add.getByRole("button", { name: ro("Save details") }).click();
+  await expect(add).toBeHidden();
+  await expect(rowWith(page, marker).getByText(/500,50\sRON peste cost/)).toBeVisible();
 });

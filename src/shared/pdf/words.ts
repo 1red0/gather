@@ -29,6 +29,11 @@ function cutWord(word: string, fits: Fits): string[] {
   return [...pieces, rest];
 }
 
+/** The size at which one line fits: the one asked for, or smaller for a long figure. */
+export function fittingSize(value: string, font: PDFFont, size: number, width: number): number {
+  return size * Math.min(1, width / font.widthOfTextAtSize(value, size));
+}
+
 /** Splits text into lines no wider than `width`; very long words are cut. */
 export function wrapText(value: string, font: PDFFont, size: number, width: number): string[] {
   const fits: Fits = (text) => font.widthOfTextAtSize(text, size) <= width;

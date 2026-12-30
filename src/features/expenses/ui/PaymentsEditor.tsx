@@ -2,6 +2,7 @@
 
 import type { FileEditing } from "@/features/attachments/hooks/useFileEditing";
 import { todayIso } from "@/shared/client/format";
+import { formatAmount, knownAmount } from "@/shared/client/money";
 import type { Currency } from "@/shared/domain/currency";
 import { MAX_PAYMENTS } from "@/shared/domain/price";
 import { refusalText } from "@/shared/client/error-text";
@@ -9,16 +10,34 @@ import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { useViewOnly } from "@/shared/ui/ViewOnly";
 
-import { convert, formatIn } from "../model/item-money";
+import { convert } from "../model/item-money";
 import { rateOfPayment, type PaymentDraft } from "../model/payment-drafts";
 import { PaymentRow } from "./PaymentRow";
 
-/** What the payments add up to, once it is known for all of them. */
-function PaidSoFar({ worth, currency }: { worth: Array<number | null>; currency: Currency }) {
+/** What the payments add up to, once it is known for all of them, and whether that is more than the price. */
+function PaidSoFar({
+  worth,
+  currency,
+  price,
+}: {
+  worth: Array<number | null>;
+  currency: Currency;
+  price: number | null;
+}) {
   const known = worth.filter((value) => value !== null);
   if (known.length === 0 || known.length < worth.length) return null;
   const total = known.reduce((sum, value) => sum + value, 0);
-  return <small>{t("Paid so far: {amount}", { amount: formatIn(total, currency) })}</small>;
+  const above = price === null ? 0 : total - price;
+  return (
+    <>
+      <small>{t("Paid so far: {amount}", { amount: formatAmount(total, currency) })}</small>
+      {above > 0.075 && (
+        <small className="is-over">
+          {t("{amount} more than the price", { amount: formatAmount(above, currency) })}
+        </small>
+      )}
+    </>
+  );
 }
 
 /** The payments made for a venue, vendor or item, one by one: when, how much, in which currency. */
@@ -27,6 +46,7 @@ export function PaymentsEditor({
   onChange,
   currency,
   priced,
+  price,
   label,
   hint,
   files,
@@ -37,6 +57,8 @@ export function PaymentsEditor({
   currency: Currency;
   /** Whether the item has a price above 0: without one, no payment can be added. */
   priced: boolean;
+  /** What all of it costs; null when that isn't known here. */
+  price: number | null;
   label: string;
   hint?: string | undefined;
   /** Each payment's receipts. */
@@ -52,7 +74,7 @@ export function PaymentsEditor({
   /** What it is worth in the item's currency; null when that isn't known yet. */
   const worthOf = (payment: PaymentDraft) => {
     const rate = payment.currency === currency ? 1 : rateOf(payment);
-    return rate === null ? null : convert(Number(payment.amount) || 0, payment.currency, currency, rate);
+    return rate === null ? null : convert(knownAmount(payment.amount) ?? 0, payment.currency, currency, rate);
   };
 
   const addPayment = () =>
@@ -89,7 +111,7 @@ export function PaymentsEditor({
             + {t("Add payment")}
           </button>
         )}
-        <PaidSoFar worth={payments.map(worthOf)} currency={currency} />
+        <PaidSoFar worth={payments.map(worthOf)} currency={currency} price={price} />
         {viewOnly && !payments.length && <small>{t("No payments yet")}</small>}
       </div>
       {!priced && !viewOnly && (

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { REFUSALS } from "../refusals";
 import { CURRENCIES } from "../currency";
+import { MAX_AMOUNT } from "../price";
 import { optionalDate, optionalId, optionalTime } from "./fields";
 
 /** The restaurant (venue_id) is where everyone goes; the ceremonies are optional. */
@@ -30,7 +31,7 @@ export type EventVenuesInput = z.infer<typeof eventVenuesSchema>;
 
 /** The most the couple wants to spend in all; an amount of null takes the budget away. */
 export const weddingBudgetSchema = z.strictObject({
-  amount: z.number().positive(REFUSALS.budgetAboveZero).nullable(),
+  amount: z.number().positive(REFUSALS.budgetAboveZero).max(MAX_AMOUNT).nullable(),
   currency: z.enum(CURRENCIES),
 });
 

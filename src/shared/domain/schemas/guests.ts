@@ -11,7 +11,7 @@ import {
   MENU_TYPES,
   RSVP_STATUSES,
 } from "../enums";
-import { optionalId, optionalMoney, optionalNotes, optionalPhone, phoneSchema, requiredText } from "./fields";
+import { money, optionalId, optionalMoney, optionalNotes, optionalPhone, phoneSchema, requiredText } from "./fields";
 
 // ---------------------------------------------------------------------------
 // Guests
@@ -74,7 +74,7 @@ export const guestUpdateSchema = z.strictObject({
   phone: phoneSchema.nullish(),
   table_id: z.number().int().positive().nullish(),
   menu_type: z.enum(MENU_TYPES).nullish(),
-  gift_amount: z.number().min(0).nullish(),
+  gift_amount: money.nullish(),
   attends_church: z.boolean().optional(),
   attends_city_hall: z.boolean().optional(),
   children_count: childrenCount.optional(),
@@ -94,6 +94,8 @@ export const guestPartnerAssignmentSchema = z
 
 export const guestRsvpUpdateSchema = z.strictObject({
   status: z.enum(RSVP_STATUSES),
+  /** False deletes the message that the guest or their plus-one left with the old answer. Left out, it stays. */
+  keep_message: z.boolean().optional(),
 });
 
 /** Who attends a ceremony: exactly these guests (the couple always does). */
@@ -109,5 +111,7 @@ export type GuestCreate = z.infer<typeof guestCreateSchema>;
 export type GuestUpdate = z.infer<typeof guestUpdateSchema>;
 
 export type GuestPartnerCreate = z.infer<typeof guestPartnerCreateSchema>;
+
+export type GuestRsvpUpdate = z.infer<typeof guestRsvpUpdateSchema>;
 
 export type GuestPartnerAssignment = z.infer<typeof guestPartnerAssignmentSchema>;

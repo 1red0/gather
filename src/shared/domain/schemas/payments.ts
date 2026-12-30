@@ -4,7 +4,7 @@ import { REFUSALS } from "../refusals";
 import { ATTACHMENT_TYPE_LIST, MAX_ATTACHMENT_BYTES } from "../attachments";
 import { CURRENCIES } from "../currency";
 import { PAID_TABLES } from "../enums";
-import { MAX_PAYMENTS } from "../price";
+import { MAX_AMOUNT, MAX_PAYMENTS } from "../price";
 import { optionalDate } from "./fields";
 
 /** One payment as the couple enters it; the server adds that day's rate. */
@@ -12,7 +12,7 @@ export const paymentSchema = z.strictObject({
   /** An existing payment of this item; left out for a new one. */
   id: z.number().int().positive().optional(),
   paid_on: z.iso.date(),
-  amount: z.number().positive(REFUSALS.paymentAboveZero),
+  amount: z.number().positive(REFUSALS.paymentAboveZero).max(MAX_AMOUNT),
   currency: z.enum(CURRENCIES),
   note: z
     .string()

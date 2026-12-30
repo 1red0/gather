@@ -893,7 +893,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -968,7 +969,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -1049,7 +1051,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -1124,7 +1127,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -1568,7 +1572,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -1670,7 +1675,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -1733,7 +1739,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -1834,7 +1841,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -2119,7 +2127,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -2218,7 +2227,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -2286,7 +2296,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -2385,7 +2396,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -3386,7 +3398,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -3531,6 +3544,9 @@
               "no",
               "pending"
             ]
+          },
+          "keep_message": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3621,7 +3637,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -4938,7 +4955,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -5013,7 +5031,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -5100,7 +5119,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -5175,7 +5195,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -7269,7 +7290,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -7368,7 +7390,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -7461,7 +7484,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -7560,7 +7584,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -9885,7 +9910,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -9896,7 +9922,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -9907,7 +9934,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -9918,7 +9946,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -9929,7 +9958,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -9940,7 +9970,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -9959,7 +9990,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -9981,7 +10013,8 @@
                     },
                     "amount": {
                       "type": "number",
-                      "minimum": 0
+                      "minimum": 0,
+                      "maximum": 10000000
                     }
                   },
                   "required": [
@@ -10064,7 +10097,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -10184,7 +10218,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -10195,7 +10230,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -10206,7 +10242,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -10217,7 +10254,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -10228,7 +10266,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -10239,7 +10278,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -10257,7 +10297,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "minimum": 0
+                "minimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -10279,7 +10320,8 @@
                     },
                     "amount": {
                       "type": "number",
-                      "minimum": 0
+                      "minimum": 0,
+                      "maximum": 10000000
                     }
                   },
                   "required": [
@@ -10362,7 +10404,8 @@
                 },
                 "amount": {
                   "type": "number",
-                  "exclusiveMinimum": 0
+                  "exclusiveMinimum": 0,
+                  "maximum": 10000000
                 },
                 "currency": {
                   "type": "string",
@@ -10508,7 +10551,8 @@
             "anyOf": [
               {
                 "type": "number",
-                "exclusiveMinimum": 0
+                "exclusiveMinimum": 0,
+                "maximum": 10000000
               },
               {
                 "type": "null"
@@ -14336,7 +14380,7 @@
       "patch": {
         "operationId": "setGuestRsvp",
         "summary": "Set a guest's answer",
-        "description": "",
+        "description": "Their plus-one gets the same answer. The message they left on their link stays, unless `keep_message` is false.",
         "tags": [
           "Guests"
         ],

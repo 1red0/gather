@@ -128,6 +128,19 @@ function NotPickedCell({ line, option }: { line?: PaymentLine | undefined; optio
   );
 }
 
+function PaidAbove({ line: { above } }: { line: PaymentLine }) {
+  const { formatMoney } = usePlanner();
+  if (above === 0) return null;
+  return <small className="pay-left">{t("{amount} above the cost", { amount: formatMoney(above) })}</small>;
+}
+
+const PaidCell = ({ line }: { line: PaymentLine }) => (
+  <span className="pay-cell">
+    <span className="pay-badge is-paid">{t("Paid")}</span>
+    <PaidAbove line={line} />
+  </span>
+);
+
 /** What was paid and what is left to pay, with the due date. */
 function LeftToPayCell({ line }: { line: PaymentLine }) {
   const { formatMoney } = usePlanner();
@@ -140,6 +153,7 @@ function LeftToPayCell({ line }: { line: PaymentLine }) {
       {line.remaining != null && line.remaining > 0 && (
         <small className="pay-left">{t("Left to pay: {amount}", { amount: formatMoney(line.remaining) })}</small>
       )}
+      <PaidAbove line={line} />
       {line.due_date && (
         <small className={daysUntil(line.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small>
       )}
@@ -151,8 +165,7 @@ function LeftToPayCell({ line }: { line: PaymentLine }) {
 export function PaymentCell({ line, option }: { line?: PaymentLine | undefined; option?: VenueOption | undefined }) {
   if (option && !option.counted) return <NotPickedCell line={line} option={option} />;
   if (!line) return <Muted />;
-  if (line.status === "paid") return <span className="pay-badge is-paid">{t("Paid")}</span>;
-  return <LeftToPayCell line={line} />;
+  return line.status === "paid" ? <PaidCell line={line} /> : <LeftToPayCell line={line} />;
 }
 
 export function DueCell({ record }: { record: Pick<Task, "due_date"> & Partial<Task> }) {
