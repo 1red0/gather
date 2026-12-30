@@ -1,5 +1,5 @@
 import { locale, t, tn } from "@/shared/i18n";
-import { dateParts } from "@/shared/domain/dates";
+import { dateParts, FIRST_DAY } from "@/shared/domain/dates";
 
 export function humanize(value: unknown): string {
   if (value === null || value === undefined || value === "") return t("Not set");
@@ -23,6 +23,9 @@ export function todayIso(): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+/** A day before today; not one whose year is still being typed. */
+export const isPast = (day: string): boolean => day >= FIRST_DAY && day < todayIso();
 
 /** "15 Jan 2027" for a YYYY-MM-DD date. */
 export function formatDate(iso: string | null | undefined): string {

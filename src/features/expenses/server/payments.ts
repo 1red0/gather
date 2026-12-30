@@ -4,7 +4,7 @@ import { currentActor } from "@/server/actor";
 import { type RowRef } from "@/server/audit/snapshots";
 import type { Database } from "@/server/db/types";
 import type { PaymentsTable } from "@/server/db/tables/expenses";
-import { todayInRomania } from "@/shared/domain/dates";
+import { latestToday } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import type { PaidTable } from "@/shared/domain/enums";
 import type { PaymentInput } from "@/shared/domain/schemas/payments";
@@ -92,7 +92,7 @@ const isDay = (value: unknown): value is string => typeof value === "string" && 
 /** The rates of the days chosen for an item. Called before the transaction opens, like ratesForPayments. */
 export async function ratesForItem(db: Executor, chosen: ChosenDays): Promise<ItemRates> {
   const days = rateDays.filter((column) => chosen[column] !== undefined);
-  const today = todayInRomania();
+  const today = latestToday();
   if (days.some((column) => isDay(chosen[column]) && chosen[column] > today)) throw refuse(422, "rateInFuture");
   const rates = await ratesFor(db, days.map((column) => chosen[column]).filter(isDay));
   return Object.fromEntries(
@@ -169,7 +169,7 @@ export async function paymentRefs(db: Executor, table: PaidTable, itemId: number
  * because it may have to ask BNR.
  */
 export async function ratesForPayments(db: Executor, payments: PaymentInput[]): Promise<Map<string, number>> {
-  const today = todayInRomania();
+  const today = latestToday();
   if (payments.some((payment) => payment.paid_on > today)) throw refuse(422, "paymentInFuture");
   return ratesFor(
     db,
