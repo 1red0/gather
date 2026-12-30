@@ -29,7 +29,7 @@ test("the currency picked in the menu holds on every page and after a reload", a
   await expect(total).toContainText("€");
   // Other tests add costs meanwhile, but this page was loaded once.
   expect(await value()).toBeCloseTo(inRon / 5, 1);
-  await expect(page.locator(".exchange-rate-status")).toContainText("1 EUR = 5.0000 RON · BNR · 2026-12-22");
+  await expect(page.locator(".exchange-rate-status")).toContainText("1 EUR = 5,0000 RON · BNR · 22 dec. 2026");
 
   await page.goto("/dashboard");
   await expect(page.locator(".cost-label strong").first()).toContainText("€");

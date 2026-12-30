@@ -37,7 +37,7 @@ export const guests: ResourceConfig = {
     { name: "menu_type", label: "Menu", kind: "select", choices: enumChoices.menu_type, required: true },
     { name: "phone", label: "Phone", kind: "tel" },
     { name: "table_id", label: "Table", kind: "select" },
-    { name: "gift_amount", label: "Gift received (RON)", kind: "number", step: "0.01" },
+    { name: "gift_amount", label: "Gift received (RON)", kind: "amount" },
     { name: "attends_church", label: "Comes to the church", kind: "checkbox", default: false },
     { name: "attends_city_hall", label: "Comes to City Hall", kind: "checkbox", default: false },
     { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },

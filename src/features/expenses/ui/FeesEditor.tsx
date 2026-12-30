@@ -1,11 +1,12 @@
 "use client";
 
+import { formatAmount } from "@/shared/client/money";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
+import { AmountInput, AmountRead } from "@/shared/ui/AmountInput";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
 import { type FeeDraft, feePayload, MAX_FEES } from "../model/fee-drafts";
-import { formatIn } from "../model/item-money";
 
 /** The fees of a church or City Hall, added one by one: what it is and how much. */
 export function FeesEditor({
@@ -43,17 +44,13 @@ export function FeesEditor({
                 value={fee.name}
                 onChange={(event) => update(index, { name: event.target.value })}
               />
-              <input
-                type="number"
+              <AmountInput
                 aria-label={t("Fee {n}: amount ({currency})", { n: index + 1, currency })}
                 placeholder={currency}
                 required
-                min={0}
-                step="0.01"
-                inputMode="decimal"
                 {...lockProps(viewOnly)}
                 value={fee.amount}
-                onChange={(event) => update(index, { amount: event.target.value })}
+                onChange={(amount) => update(index, { amount })}
               />
               {!viewOnly && (
                 <button
@@ -65,6 +62,7 @@ export function FeesEditor({
                   ×
                 </button>
               )}
+              {!viewOnly && <AmountRead typed={fee.amount} currency={currency} />}
             </li>
           ))}
         </ol>
@@ -80,7 +78,7 @@ export function FeesEditor({
             + {t("Add fee")}
           </button>
         )}
-        {fees.length > 0 && <small>{t("Total fees: {amount}", { amount: formatIn(total, currency) })}</small>}
+        {fees.length > 0 && <small>{t("Total fees: {amount}", { amount: formatAmount(total, currency) })}</small>}
       </div>
       {hint && <small className="field-hint">{hint}</small>}
     </div>

@@ -50,7 +50,7 @@ export function EstimatedTotal({ report }: { report: ExpenseReport }) {
         <div className="expense-total-copy">
           <p className="eyebrow">{t("ESTIMATED TOTAL")}</p>
           <strong>{formatMoney(report.total)}</strong>
-          <span>{t("Known costs only; unpriced items are excluded.")}</span>
+          <span>{t("Known costs and money already paid; no unpriced items.")}</span>
         </div>
         <div className="venue-included">
           <span>{t("Venues in the total")}</span>

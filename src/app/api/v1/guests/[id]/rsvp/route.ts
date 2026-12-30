@@ -6,6 +6,8 @@ import { updateGuestRsvp } from "@/features/guests/server/guest-rsvp";
 /**
  * Set a guest's answer
  *
+ * Their plus-one gets the same answer. The message they left on their link stays, unless `keep_message` is false.
+ *
  * @operationId setGuestRsvp
  * @tag Guests
  * @path idParams
@@ -18,7 +20,7 @@ import { updateGuestRsvp } from "@/features/guests/server/guest-rsvp";
 export function PATCH(request: Request, { params }: RouteParams<"id">) {
   return respond(async () => {
     const id = parseId((await params).id);
-    const { status } = await readJson(request, guestRsvpUpdateSchema);
-    return updateGuestRsvp(await getDb(), id, status);
+    const answer = await readJson(request, guestRsvpUpdateSchema);
+    return updateGuestRsvp(await getDb(), id, answer);
   });
 }

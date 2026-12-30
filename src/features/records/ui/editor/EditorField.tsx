@@ -16,6 +16,7 @@ import type { RecordForm } from "../../hooks/useRecordForm";
 import { valueOf } from "../../model/editor/form-rules";
 import { fieldsOf } from "../../model/editor/form-state";
 import { CEREMONY_FIELDS } from "../../model/editor/guest-rules";
+import { withAmounts } from "../../model/editor/values";
 import type { FieldConfig } from "../../model/resource-config";
 import { Control } from "./Control";
 
@@ -34,6 +35,7 @@ const PlainField = ({ field, form, rules, setValue }: EditorFieldProps) => (
     onChange={(value) => setValue(field.name, value)}
     choices={rules.choices[field.name]}
     disabled={rules.locked.includes(field.name)}
+    currency={field.money ? currencyOf(form.values) : "RON"}
     emptyLabel={field.name === "table_id" ? t("No table assigned") : undefined}
   />
 );
@@ -93,13 +95,13 @@ function Children({ form, facts: { companion }, change }: EditorFieldProps) {
   );
 }
 
-const Payments = ({ field, form, change, priced, files }: EditorFieldProps) => (
+const Payments = ({ field, form, change, pricing, files }: EditorFieldProps) => (
   <PaymentsEditor
     files={files}
     payments={form.payments}
     onChange={(payments) => change({ payments })}
     currency={currencyOf(form.values)}
-    priced={priced}
+    {...pricing}
     label={field.label}
     hint={field.hint}
   />
@@ -110,7 +112,7 @@ const DrinksTotal = (props: EditorFieldProps) => (
   <>
     <PlainField {...props} />
     <DrinksComparison
-      drinks={drinksPrice(props.form.values, props.confirmedGuests)}
+      drinks={drinksPrice(withAmounts(props.subject.config.fields, props.form.values), props.confirmedGuests)}
       guests={props.confirmedGuests}
       currency={currencyOf(props.form.values)}
     />

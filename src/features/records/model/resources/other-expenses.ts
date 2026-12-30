@@ -48,7 +48,7 @@ export const otherExpenses: ResourceConfig = {
     },
     currencyField,
     rateField,
-    { name: "price", label: "Price", kind: "number", step: "0.01", money: true },
+    { name: "price", label: "Price", kind: "amount", money: true },
     { name: "description", label: "Description", kind: "textarea", wide: true },
     {
       name: "link",
