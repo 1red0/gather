@@ -358,6 +358,8 @@ h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); fon
 .party-chip.is-selected { border-color: var(--forest-ink); background: var(--selected-strong); box-shadow: 0 0 0 2px color-mix(in srgb, var(--forest-ink) 18%, transparent), 0 6px 16px color-mix(in srgb, var(--shade) 8%, transparent); }
 .party-chip.is-selected::after { content: "✓"; position: absolute; top: 8px; right: 10px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 50%; color: var(--lime); background: var(--forest); font-size: 12px; font-weight: 800; }
 .party-name { color: var(--ink); font-size: 14px; font-weight: 600; }
+.party-chip.is-declined .party-name { color: var(--muted); text-decoration: line-through; }
+.tag-declined { color: var(--tint-clay-ink); background: var(--tint-clay); }
 .party-meta { display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* Navigation */

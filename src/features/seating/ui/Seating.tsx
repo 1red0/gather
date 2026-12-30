@@ -17,7 +17,7 @@ import { useToast } from "@/shared/ui/Toast";
 
 import { useGuestDrop, type GuestDrop } from "../hooks/useGuestDrop";
 import { useSeating, type LoadedSeating, type SeatingData } from "../hooks/useSeating";
-import { useTablesView, type TablesView } from "../hooks/useTablesView";
+import { useTablesView, type SeatingTab, type TablesView } from "../hooks/useTablesView";
 import { isWaiting, seatsNeeded } from "../model/seating";
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { RoomPlan } from "./room/RoomPlan";
@@ -100,10 +100,15 @@ function TableCards({ seating, drop, onEditTable }: EditTable & { seating: Loade
   );
 }
 
-/** Phones show one of the two at a time. */
-type Tab = "guests" | "tables";
-
-function PhoneTabs({ seating, tab, onPick }: { seating: LoadedSeating; tab: Tab; onPick: (tab: Tab) => void }) {
+function PhoneTabs({
+  seating,
+  tab,
+  onPick,
+}: {
+  seating: LoadedSeating;
+  tab: SeatingTab;
+  onPick: (tab: SeatingTab) => void;
+}) {
   return (
     <div className="seating-tabs no-print" role="tablist" aria-label={t("Show")}>
       <button type="button" role="tab" aria-selected={tab === "guests"} onClick={() => onPick("guests")}>
@@ -119,7 +124,7 @@ function PhoneTabs({ seating, tab, onPick }: { seating: LoadedSeating; tab: Tab;
 function SeatingPlan({ seating, onEditTable }: EditTable & { seating: LoadedSeating }) {
   const canEdit = useCanEdit();
   const { selected, move } = seating;
-  const [tab, setTab] = useState<Tab>("guests");
+  const [tab, setTab] = useState<SeatingTab>("guests");
   const [view, chooseView] = useTablesView();
   const drop = useGuestDrop(canEdit, move);
   return (
@@ -130,7 +135,7 @@ function SeatingPlan({ seating, onEditTable }: EditTable & { seating: LoadedSeat
         <div className="seating-main">
           <ViewSwitch view={view} onChoose={chooseView} />
           {view === "plan" ? (
-            <RoomPlan seating={seating} onEditTable={onEditTable} />
+            <RoomPlan seating={seating} tab={tab} onEditTable={onEditTable} />
           ) : (
             <TableCards seating={seating} drop={drop} onEditTable={onEditTable} />
           )}

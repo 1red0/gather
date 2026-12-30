@@ -112,13 +112,15 @@ export function titleBlock(pdf: Pdf, name: string, generatedOn: string, lines: T
   pdf.y -= 12;
 }
 
-/** The space around a number box, and its height. */
-export const BOX = { gap: 10, height: 50, pad: 10 };
+/** The space around a number box, its height with a note of one line, and what each line more takes. */
+export const BOX = { gap: 10, height: 50, pad: 10, noteLine: 9 };
 
-/** Label/value boxes in one row, in the app's soft colour. */
+/** Label/value boxes in one row, in the app's soft colour, as tall as the longest note needs. */
 export function numberBoxes(pdf: Pdf, items: Array<{ label: string; value: string; note?: string | undefined }>): void {
-  const { gap, height, pad } = BOX;
+  const { gap, pad, noteLine } = BOX;
   const width = (CONTENT_WIDTH - gap * (items.length - 1)) / items.length;
+  const notes = items.map(({ note }) => (note ? wrapText(note, pdf.regular, 7, width - pad * 2) : []));
+  const height = BOX.height + Math.max(0, ...notes.map((lines) => lines.length - 1)) * noteLine;
   /** One line of it, cut to the box. */
   const inBox = (value: string, font: PDFFont, size: number) => itemAt(wrapText(value, font, size, width - pad * 2), 0);
   ensure(pdf, height + gap);
@@ -130,8 +132,9 @@ export function numberBoxes(pdf: Pdf, items: Array<{ label: string; value: strin
     decorateNumber(pdf, { turn: index, right: x + width, width, used: pdf.bold.widthOfTextAtSize(value, 15) });
     text(pdf, inBox(item.label, pdf.regular, 8), x + pad, { size: 8, color: COLORS.muted, top: top - 8 });
     text(pdf, value, x + pad, { size: 15, font: pdf.bold, top: top - 21 });
-    if (item.note)
-      text(pdf, inBox(item.note, pdf.regular, 7), x + pad, { size: 7, color: COLORS.muted, top: top - 39 });
+    itemAt(notes, index).forEach((words, row) =>
+      text(pdf, words, x + pad, { size: 7, color: COLORS.muted, top: top - 39 - row * noteLine }),
+    );
   });
   pdf.y -= height + gap;
 }
