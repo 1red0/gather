@@ -1,6 +1,5 @@
 /** Seating one guest after another: the bar that asks for a table stays in reach, and a drop on the plan counts. */
-import { expect, test, type Locator, type Page } from "@playwright/test";
-import type { APIRequestContext } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { addGuest, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
 
 const seatBar = (page: Page) => page.getByRole("region", { name: ro("Seat the selected guest") });
