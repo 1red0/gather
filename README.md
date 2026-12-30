@@ -112,14 +112,19 @@ Each invitation gets a private link (one click copies it) that the guest opens
 without an account. It greets them by name, shows the date, time and map link
 of every venue they are invited to, and lets them:
 
-- answer yes or no for the party and for each ceremony they are invited to;
+- answer yes or no: one no declines everything, and after a yes they answer for
+  the party and for each ceremony they are invited to;
 - say who comes when two people are invited: both, one of them, or nobody.
   The one who stays home is marked "no" (everywhere) and unpaired, but stays
   on the link, and the two are paired again when both come;
 - choose their menu (and their partner's);
 - name a plus-one with their menu, if they come alone (also instead of the
-  partner the couple invited them with);
+  partner the couple invited them with); a first name is enough;
 - say how many children they bring and pick each child's menu.
+
+Sent before everything is answered, the form goes to the first question that is
+missing and marks it. It doesn't ask who of them goes to which place: a hint says
+to write that in the message.
 
 Before the form, the link can open with an animated invitation the couple picks
 in Settings: their names, the date, a greeting and a short message, in one of
@@ -202,6 +207,10 @@ Hall fees, attire, decor (unit price × quantity), entertainment and
 photo/video. For each vendor it shows what is paid, what is still owed and the
 next due date, then the gifts received and gifts minus costs. The pages of the
 venues, vendors and expenses show what is left to pay on each one too.
+
+A vendor is asked, offered, booked or turned down. Only booked ones count in the
+budget, the payments and the restaurant's team menus, so several offers can stand
+side by side; what was already paid for an offer counts as spent.
 
 Each venue, vendor and expense has its own currency, RON or EUR: the one it
 must be paid in. Payments are entered one by one with their date, amount and
@@ -771,7 +780,7 @@ otherwise. Errors look like
 | Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left; `unplaced` and `room` are only written where nothing is saved yet; answers with every table named, as it stands now, and the saved `room`), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
-| Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. Other expenses also take `link` (http or https), and need a `name` in the category `other`. |
+| Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Each takes `booking_status` (`asked`, `offer`, `booked` or `declined`; `booked` when left out): only `booked` counts in the budget. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. Other expenses also take `link` (http or https), and need a `name` in the category `other`. |
 | Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it (409 at your limit), `GET /weddings/limit` (`limit`, how many you may own, null for the master account; `contact_email`), `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
 | Storage | In bytes. `GET /storage` (the open wedding's admins): `used`, `removed` (the part of it that can still be brought back), `limit`, `contact_email`. The master account only: `GET /storage/overview` (`total`, `used`, and each wedding's `used` and `limit`), `PUT /storage/overview` (`total_mb`), `PUT /weddings/{id}/storage` (`limit_mb`); both answer with the new overview. |
 | Contact | The master account only: `GET /contact`, `PUT /contact` (`name` or null, `email`): who the privacy notice names. Until it is set, the email is `SUPPORT_EMAIL`. |

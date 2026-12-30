@@ -1,6 +1,6 @@
 import { enumChoices } from "../choices";
 import type { ResourceConfig } from "../resource-config";
-import { currencyField, rateField, paymentFields, teamMenuFields, notesField } from "./shared-fields";
+import { bookingField, currencyField, rateField, paymentFields, teamMenuFields, notesField } from "./shared-fields";
 
 export const entertainments: ResourceConfig = {
   key: "entertainments",
@@ -33,8 +33,15 @@ export const entertainments: ResourceConfig = {
   ],
   fields: [
     { name: "type", label: "Category", kind: "select", choices: enumChoices.entertainment_type, required: true },
-    { name: "description", label: "Description", kind: "textarea", wide: true },
+    {
+      name: "description",
+      label: "Description",
+      kind: "textarea",
+      wide: true,
+      requiredWhen: { field: "type", value: "other", hint: "What it is." },
+    },
     ...teamMenuFields,
+    bookingField,
     currencyField,
     rateField,
     { name: "price", label: "Price", kind: "amount", money: true },
