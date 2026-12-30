@@ -69,7 +69,7 @@ const PAGES: Record<string, Answer> = {
 
 /** What can be asked about one guest, besides the guest: /guests/12/rsvp. */
 const GUEST_PARTS: Record<string, Answer> = {
-  rsvp: (store, { key, body }) => setRsvp(store, Number(key), body.status),
+  rsvp: (store, { key, body }) => setRsvp(store, Number(key), body),
   partner: (store, { method, key, body }) =>
     method === "DELETE" ? unpairGuests(store, Number(key)) : pairGuests(store, Number(key), body),
   "rsvp-link": () => {

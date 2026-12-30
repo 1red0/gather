@@ -4,7 +4,7 @@ import { t } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
 import { itemAt } from "@/shared/item-at";
 
-import { inBoth, money, moneyOr, type ExpensesPdfInput, type Figures } from "./figures";
+import { inBoth, mainAmount, money, moneyOr, type ExpensesPdfInput, type Figures, type Printed } from "./figures";
 import type { MoneyTable, TableRow } from "./money-table";
 
 type PaymentLine = Figures["payments"]["lines"][number];
@@ -45,12 +45,16 @@ function nextDue({ status, due_date }: PaymentLine): string {
   return status === "partial" ? `${t("Partly paid")} · ${date}` : date;
 }
 
-function paymentRow(line: PaymentLine, otherLines: PaymentLine[]): TableRow {
+const paidAboveText = (line: PaymentLine, other: PaymentLine, printed: Printed): string[] =>
+  line.above > 0 ? [t("{amount} above the cost", { amount: mainAmount(money(line.above, other.above), printed) })] : [];
+
+function paymentRow(line: PaymentLine, input: ExpensesPdfInput): TableRow {
+  const otherLines = input.inOther.payments.lines;
   // Matched by item: a rounded cent can settle an item in one currency only, and settled items sort last.
   const other = otherLines.find(({ resource, id }) => resource === line.resource && id === line.id) ?? line;
   return {
     cells: [
-      [clean(line.item), ...line.rates].join(" · "),
+      [clean(line.item), ...line.rates, ...paidAboveText(line, other, input)].join(" · "),
       categoryOf(line),
       nextDue(line),
       moneyOr(line.cost, other.cost, t("Not priced")),
@@ -69,10 +73,7 @@ function paymentRows(input: ExpensesPdfInput): TableRow[] {
     inBoth(input, ({ payments }) => payments.totalPaid),
     inBoth(input, ({ payments }) => payments.totalRemaining),
   ];
-  return [
-    ...lines.map((line) => paymentRow(line, input.inOther.payments.lines)),
-    { cells: [t("Total"), "", "", ...totals], bold: true },
-  ];
+  return [...lines.map((line) => paymentRow(line, input)), { cells: [t("Total"), "", "", ...totals], bold: true }];
 }
 
 export const paymentsTable = (input: ExpensesPdfInput): MoneyTable => ({

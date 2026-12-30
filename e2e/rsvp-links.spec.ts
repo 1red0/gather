@@ -1,6 +1,6 @@
 /** Getting a guest's private RSVP link, also where the browser's copy fails. */
 import { expect, test } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 
 test("the couple gets a guest's private RSVP link", async ({ page, request }, testInfo) => {
@@ -95,4 +95,47 @@ test("the couple and godparents get no RSVP link", async ({ page }) => {
   await expect(rows).toHaveCount(2);
   await expect(rows.getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })).toHaveCount(0);
   await expect(rows.first().getByRole("button", { name: ro("Edit") })).toBeVisible();
+});
+
+test("changing an answer by hand asks what happens to the guest's message", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Tudora");
+  const guest = await addGuest(request, name);
+  const link = await rsvpLink(request, guest.id);
+  const message = "Fără gluten, vă rog";
+  const reply = { status: "yes", plus_one: null, menus: {}, children_menus: [], message };
+  const replied = await request.post(`/api${new URL(link, "http://localhost").pathname}`, { data: reply });
+  expect(replied.ok(), await replied.text()).toBeTruthy();
+  const saved = async () => (await request.get(`/api/v1/guests/${guest.id}`)).json() as Promise<unknown>;
+
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const answer = page.getByRole("combobox", { name: ro("RSVP for {name}", { name }) });
+  const dialog = page.getByRole("dialog", { name: ro("Keep the guest's message?") });
+  await expect(answer).toHaveValue("yes");
+
+  // Closing the question changes nothing.
+  await answer.selectOption("no");
+  await expect(dialog.getByText(message)).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await dialog.getByRole("button", { name: ro("Cancel") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(answer).toHaveValue("yes");
+
+  await answer.selectOption("no");
+  await dialog.getByRole("button", { name: ro("Keep the message") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(answer).toHaveValue("no");
+  expect(await saved()).toMatchObject({ rsvp_status: "no", rsvp_message: message });
+
+  await answer.selectOption("pending");
+  await dialog.getByRole("button", { name: ro("Delete the message") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(answer).toHaveValue("pending");
+  expect(await saved()).toMatchObject({ rsvp_status: "pending", rsvp_message: null });
+
+  // Without a message there is nothing to ask.
+  await answer.selectOption("yes");
+  await expect(answer).toHaveValue("yes");
+  await expect.poll(saved).toMatchObject({ rsvp_status: "yes" });
+  await expect(dialog).toBeHidden();
 });

@@ -1,3 +1,4 @@
+import { readAmount, typedAmount } from "@/shared/client/money";
 import type { Currency, ExchangeRate } from "@/shared/domain/currency";
 
 import type { PaymentRecord } from "./item-money";
@@ -21,7 +22,7 @@ export const paymentDrafts = (payments: unknown): PaymentDraft[] =>
         key: `saved-${payment.id}`,
         ...(payment.id !== undefined && { id: payment.id }),
         paid_on: payment.paid_on,
-        amount: String(payment.amount),
+        amount: typedAmount(payment.amount),
         currency: payment.currency,
         note: payment.note ?? "",
         saved: payment.rate == null ? null : { rate: payment.rate, paid_on: payment.paid_on },
@@ -32,7 +33,7 @@ export const paymentPayload = (payments: PaymentDraft[]) =>
   payments.map(({ id, paid_on, amount, currency, note }) => ({
     id,
     paid_on,
-    amount: Number(amount),
+    amount: readAmount(amount),
     currency,
     note: note.trim() || null,
   }));

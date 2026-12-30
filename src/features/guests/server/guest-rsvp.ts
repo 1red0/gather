@@ -10,6 +10,8 @@ import {
   type RsvpStatus,
 } from "@/shared/domain/enums";
 
+import type { GuestRsvpUpdate } from "@/shared/domain/schemas/guests";
+
 import { recordGuestChange, snapshotPair } from "./guest-history";
 import { attends, type Guest } from "./guest-model";
 import {
@@ -62,17 +64,22 @@ export async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus)
   for (const ceremony of CEREMONIES) await setCeremonyAnswer(trx, pair, ceremony, isPending ? null : status);
 }
 
-/** Sets a guest's RSVP; their linked partner gets the same answer. */
-export async function updateGuestRsvp(db: DB, guestId: number, status: RsvpStatus): Promise<Guest> {
+/**
+ * Sets a guest's RSVP; their linked partner gets the same answer. The message
+ * they left stays unless the couple said to delete it.
+ */
+export async function updateGuestRsvp(
+  db: DB,
+  guestId: number,
+  { status, keep_message: keepMessage = true }: GuestRsvpUpdate,
+): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
     const { guest_type } = await getGuest(trx, guestId);
     if (requiresConfirmedRsvp(guest_type)) await ensureWeddingPartyTable(trx);
     const before = await snapshotPair(trx, guestId);
     const guest = await getGuest(trx, guestId);
     await applyRsvp(trx, guest, status);
-    // A message belongs to the guest's own answer: once the couple changes
-    // the answer by hand it goes; the guest can leave a new one on their link.
-    if (guest.rsvp_status !== status) {
+    if (!keepMessage) {
       await setOnGuests(
         trx,
         before.map(({ id }) => id),

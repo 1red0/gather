@@ -1,13 +1,14 @@
 import { feePayload } from "@/features/expenses/model/fee-drafts";
 import { currencyOf } from "@/features/expenses/model/item-money";
-import { hasPrice } from "@/shared/domain/price";
+import { hasPrice, wholePrice } from "@/shared/domain/price";
 
 import type { FieldConfig } from "../resource-config";
 import { paidTableOf } from "../resources";
+import { decorRules } from "./decor-rules";
 import type { FormRules, FormState, GiftMoney, Subject } from "./form-state";
 import { followGuest, guestRules } from "./guest-rules";
 import { followTable, tableRules } from "./table-rules";
-import type { Values } from "./values";
+import { withAmounts, type Values } from "./values";
 import { venueRules } from "./venue-rules";
 
 const NO_RULES: FormRules = { hidden: [], fixed: {}, locked: [], choices: {}, hints: {} };
@@ -18,6 +19,7 @@ export function rulesOf(subject: Subject, form: FormState, money: GiftMoney): Fo
     guests: () => guestRules(subject, form, money),
     tables: () => tableRules(subject, form.values),
     venues: () => venueRules(form.values),
+    decorations: () => decorRules(withAmounts(subject.config.fields, form.values)),
   };
   const { key } = subject.config;
   return { ...NO_RULES, ...(key in own && own[key as keyof typeof own]()) };
@@ -34,10 +36,12 @@ export function changed(subject: Subject, before: Values, name: string, value: s
 export const valueOf = (rules: FormRules, values: Values, name: string): string | boolean =>
   rules.fixed[name] ?? values[name] ?? "";
 
-/** Whether what is filled in has a price above 0, so payments can be added. */
-export function isPriced({ config }: Subject, { values, fees }: FormState): boolean {
+/** What the price filled in means for the payments: whether there is one, so that they can be added, and what it all comes to. */
+export function pricing({ config }: Subject, { values, fees }: FormState): { priced: boolean; price: number | null } {
   const table = paidTableOf(config.key);
-  return table !== null && hasPrice(table, { ...values, fees: feePayload(fees) });
+  if (table === null) return { priced: false, price: null };
+  const item = { ...withAmounts(config.fields, values), fees: feePayload(fees) };
+  return { priced: hasPrice(table, item), price: wholePrice(table, item) };
 }
 
 /** The field as the form shows it now: some are required, or explained, only for one choice of another. */

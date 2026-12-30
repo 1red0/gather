@@ -1,5 +1,8 @@
 import type { PaidTable } from "./enums";
 
+/** The most an amount can be, in RON or EUR: past it, a finger slipped on the zero. */
+export const MAX_AMOUNT = 10_000_000;
+
 /** Most payments one item can list. */
 export const MAX_PAYMENTS = 60;
 
@@ -35,6 +38,16 @@ export function hasPrice(table: PaidTable, item: Record<string, unknown>): boole
     MENU_AND_DRINKS_PRICES.some((name) => above0(item[name])) ||
     (item.drinks_price_mode === "average_per_person" && above0(item.price_drinks_total))
   );
+}
+
+/** What the whole item costs as it is filled in; null when that depends on the guests, or there is no price. */
+export function wholePrice(table: PaidTable, item: Record<string, unknown>): number | null {
+  if (!hasPrice(table, item)) return null;
+  if (table === "venues") {
+    if (item.venue_type !== "church" && item.venue_type !== "city_hall") return null;
+    return feeAmounts(item.fees).reduce((sum: number, fee) => sum + (Number(fee) || 0), 0);
+  }
+  return Number(item.price) * (table === "decorations" ? Number(item.quantity || 1) : 1);
 }
 
 /** Whether a list of payments adds one to an item without a price. Those already saved can still be corrected or removed. */
