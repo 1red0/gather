@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { errorText } from "@/shared/client/error-text";
 import { api, listAll } from "@/shared/client/api";
+import { askToSignInWith } from "@/shared/client/session-end";
 import { setCurrentLang } from "@/shared/i18n";
 
 afterEach(() => {
@@ -62,6 +63,26 @@ describe("API client", () => {
     respond(401, { detail: "Authentication required" });
     await expect(api("/x")).rejects.toThrow("Authentication required");
     expect(assign).toHaveBeenCalledWith("/login?next=%2Fguests%3Fq%3Dana");
+  });
+
+  it("sends the request again once a page has had the person sign in", async () => {
+    const answers = [new Response("{}", { status: 401 }), Response.json({ id: 1 })];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => answers.shift()),
+    );
+    const stop = askToSignInWith(async () => true);
+    await expect(api("/x", { method: "POST", body: {} })).resolves.toEqual({ id: 1 });
+    stop();
+    expect(assign).not.toHaveBeenCalled();
+  });
+
+  it("refuses what waited when they don't sign in", async () => {
+    respond(401, { detail: "Authentication required" });
+    const stop = askToSignInWith(async () => false);
+    await expect(api("/x")).rejects.toThrow("Authentication required");
+    stop();
+    expect(assign).not.toHaveBeenCalled();
   });
 
   it("stays on the page for a 401 when asked to", async () => {

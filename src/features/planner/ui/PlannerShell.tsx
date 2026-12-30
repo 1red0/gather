@@ -17,7 +17,7 @@ import { ToastProvider } from "@/shared/ui/Toast";
 import { useAccount } from "../hooks/useAccount";
 import { useMenuOpen } from "../hooks/useMenuOpen";
 import { buildMenu, currentItem, shownItems } from "../model/navigation";
-import { InstalledApp } from "./InstalledApp";
+import { BehindThePages } from "./BehindThePages";
 import { MobileBar } from "./MobileBar";
 import { Sidebar } from "./Sidebar";
 import { TabBar } from "./TabBar";
@@ -57,7 +57,7 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
     <PlannerProvider {...account} demo={demo} reloadAccount={reload}>
       <ToastProvider>
         <IconLibrary />
-        {!demo && <InstalledApp />}
+        {!demo && <BehindThePages account={account} />}
         <div className={shellClass(menuOpen, demo)}>
           <a className="skip-link" href="#main-content">
             {t("Skip to content")}
