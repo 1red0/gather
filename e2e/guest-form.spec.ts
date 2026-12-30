@@ -268,7 +268,13 @@ test("saving a guest keeps what was changed elsewhere while the form was open", 
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
   const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
-  await openDialog(page.getByRole("button", { name: ro("Edit") }), dialog);
+  await openDialog(
+    page
+      .getByRole("row")
+      .filter({ hasText: name })
+      .getByRole("button", { name: ro("Edit") }),
+    dialog,
+  );
 
   // Meanwhile the menu and the children change, as when the guest answers on their link.
   const newer = { menu_type: "vegetarian", children_menus: ["child", "child"] };
