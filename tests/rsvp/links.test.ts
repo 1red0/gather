@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { call, cookieJar } from "../support/api";
 import { TEST_USER, signIn } from "../support/accounts";
-import { addGuest } from "../support/guests";
+import { addGuest, answerLink, getGuest, openLink } from "../support/guests";
 import { history } from "../support/history";
 
 beforeEach(signIn);
@@ -51,6 +51,15 @@ describe("RSVP links", () => {
     expect(answered.body.rsvp_responded_at).toEqual(expect.any(Number));
     const partner = await call("guest", "GET", { params: { id: String(guest.partner_id) } });
     expect(partner.body).toMatchObject({ rsvp_status: "no", rsvp_responded_at: expect.any(Number) });
+
+    // On their link it isn't taken for their own answer, until they give one.
+    const { token } = (await call("rsvpLink", "POST", { params: { id } })).body as { token: string };
+    expect(await openLink(token)).toMatchObject({ answered: true, answered_by_couple: true });
+    expect((await answerLink(token, { status: "no" })).body).toMatchObject({ answered_by_couple: false });
+    await call("guestRsvp", "PATCH", { params: { id }, body: { status: "yes" } });
+    expect(await openLink(token)).toMatchObject({ answered_by_couple: true });
+    await call("guestRsvp", "PATCH", { params: { id }, body: { status: "no" } });
+    answered.body = await getGuest(guest.id);
 
     // Saving the same answer again keeps the original reply time.
     const again = await call("guestRsvp", "PATCH", { params: { id }, body: { status: "no" } });

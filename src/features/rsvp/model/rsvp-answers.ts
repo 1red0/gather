@@ -191,6 +191,7 @@ export function bodyOf(link: RsvpLink, answers: RsvpAnswers): RsvpBody | null {
 export const asIfSent = (link: RsvpLink, body: RsvpBody): RsvpLink => ({
   ...link,
   answered: true,
+  answered_by_couple: false,
   guests: link.guests.map((guest) => ({
     ...guest,
     rsvp_status: body.coming.includes(guest.id) ? body.status : "no",

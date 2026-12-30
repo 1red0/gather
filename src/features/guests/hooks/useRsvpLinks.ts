@@ -9,7 +9,7 @@ import { useToastAction } from "@/shared/hooks/useAction";
 import { t } from "@/shared/i18n";
 
 import { findPartner } from "../model/pairs";
-import { useNoInvitationHint } from "./useNoInvitationHint";
+import { useFirstLinkHint } from "./useFirstLinkHint";
 
 const rsvpUrl = (token: string) => `${window.location.origin}/rsvp/${token}`;
 
@@ -20,7 +20,7 @@ const newLink = async (guest: Guest): Promise<string> => {
 
 /** Copies guests' RSVP links, making the ones that aren't there yet. */
 export function useRsvpLinks(guests: Guest[], onMade: () => void) {
-  const say = useNoInvitationHint();
+  const say = useFirstLinkHint();
   const { run } = useToastAction();
   /** The guest whose link is being fetched. */
   const [copying, setCopying] = useState<number | null>(null);
