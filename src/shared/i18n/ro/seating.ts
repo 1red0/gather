@@ -17,6 +17,8 @@ export const seating = {
   "Could not move the guest.": "Invitatul nu a putut fi mutat.",
   "Add your tables, then drag guests onto them, or tap a guest and choose a table. Plus-ones always move together.":
     "Adaugă mesele, apoi trage invitații pe ele sau atinge un invitat și alege o masă. Însoțitorii se mută mereu împreună.",
+  "Add your tables, then tap a guest and choose a table. Plus-ones always move together.":
+    "Adaugă mesele, apoi atinge un invitat și alege o masă. Însoțitorii se mută mereu împreună.",
   "{n} guest from it has no table now.": "{n} invitat de la ea nu mai are masă.",
   "{n} guests from it have no table now.": "{n} {de}invitați de la ea nu mai au masă.",
   "Add tables first, then seat your guests here.": "Adaugă întâi mese, apoi așază invitații aici.",
@@ -127,6 +129,23 @@ export const seating = {
   "{item} turned.": "{item}: rotit.",
   "{item}: the change could not be saved.": "{item}: modificarea nu a putut fi salvată.",
   "Seat {name} here": "Așază aici: {name}",
+  "+ Seat someone here": "+ Așază pe cineva",
+  "Swap seats": "Schimbă locurile",
+  "{a} and {b} swapped seats.": "{a} și {b} au schimbat locurile.",
+  "No room at {table}. Swap {a} with {b}?": "La {table} nu e loc. Schimbi locurile între {a} și {b}?",
+  "No room for {name}. Swap with someone?": "Nu e loc pentru {name}. Schimbi locurile cu cineva?",
+  "Pick who swaps seats with {name}.": "Alege cine schimbă locurile cu {name}.",
+  "Pick who they swap seats with.": "Alege cu cine schimbă locurile.",
+  "Open a table on the plan, then pick who they swap seats with.":
+    "Deschide o masă pe plan, apoi alege cu cine schimbă locurile.",
+  "The wedding party table is missing, so the couple and godparents have no seat.":
+    "Masa mirilor lipsește, așa că mirii și nașii nu au loc.",
+  "Add it back": "Adaug-o înapoi",
+  "The wedding party table is back, with everyone who sits there.":
+    "Masa mirilor este din nou aici, cu toți cei care stau la ea.",
+  Seated: "La mese",
+  "Show on the plan": "Arată pe plan",
+  "See who sits there": "Vezi cine stă acolo",
   Shape: "Formă",
   Round: "Rotundă",
   Long: "Dreptunghiulară",
@@ -148,8 +167,8 @@ export const seating = {
   Wall: "Perete",
   Entrance: "Intrare",
   "Fit the room": "Toată sala pe ecran",
-  "Hold your finger on a table until it lifts, then drag it. Zoom with two fingers. Tap a table to see who sits there; to seat someone, tap them under Not seated first, then tap a table here.":
-    "Ține degetul pe o masă până se ridică, apoi trage-o. Mărește planul cu două degete. Atinge o masă ca să vezi cine stă la ea; ca să așezi pe cineva, atinge-l întâi la Fără masă, apoi atinge o masă aici.",
+  "Hold your finger on a table until it lifts, then drag it. Zoom with two fingers. Tap a table to see who sits there or to seat someone.":
+    "Ține degetul pe o masă până se ridică, apoi trage-o. Mărește planul cu două degete. Atinge o masă ca să vezi cine stă la ea sau ca să așezi pe cineva.",
   "Tap a table on the plan to seat them.": "Atinge o masă pe plan ca să-i așezi.",
   "1 square = {n} m": "1 pătrat = {n} m",
   "Taken chair": "Scaun ocupat",

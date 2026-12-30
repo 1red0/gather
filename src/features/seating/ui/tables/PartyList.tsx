@@ -2,19 +2,20 @@ import { useRef, type ReactNode } from "react";
 
 import { useFocusInList } from "@/shared/hooks/useFocusPlace";
 
-import type { SeatingData } from "../../hooks/useSeating";
 import type { Party } from "../../model/seating";
 import { PartyChip } from "./PartyChip";
 
 /** Guests at a table or without one; `empty` says why there are none. Once one is moved, the next has the focus. */
 export function PartyList({
   parties,
-  seating: { selected, toggleParty },
+  selected,
+  onPick,
   canEdit,
   empty,
 }: {
   parties: Party[];
-  seating: SeatingData;
+  selected: Party | null;
+  onPick: (party: Party) => void;
   canEdit: boolean;
   empty: ReactNode;
 }) {
@@ -27,7 +28,7 @@ export function PartyList({
           key={party.key}
           party={party}
           selected={selected?.key === party.key}
-          onSelect={toggleParty}
+          onSelect={onPick}
           readOnly={!canEdit}
         />
       ))}

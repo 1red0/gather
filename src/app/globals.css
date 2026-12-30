@@ -63,6 +63,7 @@
 @import "../features/seating/ui/seating.css";
 @import "../features/planner/ui/tab-bar.css";
 @import "../features/seating/ui/tables/parties.css";
+@import "../features/seating/ui/tables/finding-guests.css";
 @import "../features/seating/ui/tables/table-cards.css";
 @import "../features/settings/ui/settings.css";
 @import "../features/weddings/ui/members.css";

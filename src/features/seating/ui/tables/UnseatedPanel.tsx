@@ -5,8 +5,10 @@ import { SearchBox } from "@/shared/ui/SearchBox";
 
 import type { GuestDrop } from "../../hooks/useGuestDrop";
 import type { SeatingData } from "../../hooks/useSeating";
-import { isWaiting, matchingParties, seatsNeeded, type RsvpFilter } from "../../model/seating";
+import { isWaiting, matchingParties, seatsNeeded, type Party, type RsvpFilter } from "../../model/seating";
+import { MissingPartyTable } from "./MissingPartyTable";
 import { PartyList } from "./PartyList";
+import { SeatedMatches } from "./SeatedMatches";
 import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 const RSVP_FILTERS: Array<[RsvpFilter, string]> = [
@@ -25,13 +27,32 @@ const RsvpFilters = ({ value, onPick }: { value: RsvpFilter; onPick: (value: Rsv
   />
 );
 
-/** The guests without a table. Dropping someone here takes them from theirs. */
-export function UnseatedPanel({ seating, drop, canEdit }: { seating: SeatingData; drop: GuestDrop; canEdit: boolean }) {
+/** The guests without a table; a search finds those who have one as well. Dropping someone here takes them from theirs. */
+export function UnseatedPanel({
+  seating,
+  drop,
+  canEdit,
+  onPick,
+  onShowTable,
+}: {
+  seating: SeatingData;
+  drop: GuestDrop;
+  canEdit: boolean;
+  onPick: (party: Party) => void;
+  onShowTable: (id: number) => void;
+}) {
   const { parties } = seating;
   const [search, setSearch] = useState("");
   const [rsvp, setRsvp] = useState<RsvpFilter>("all");
   const waiting = parties.filter(isWaiting);
   const shown = matchingParties(waiting, search.trim(), rsvp);
+  const seated = search.trim()
+    ? matchingParties(
+        parties.filter(({ tableId }) => tableId !== null),
+        search.trim(),
+        rsvp,
+      )
+    : [];
   const declined = parties.filter((party) => party.tableId === null && party.declined).length;
   const isFiltered = search.trim() !== "" || rsvp !== "all";
   return (
@@ -44,14 +65,19 @@ export function UnseatedPanel({ seating, drop, canEdit }: { seating: SeatingData
         <h2>{t("Not seated")}</h2>
         <span className="count-pill">{seatsNeeded(shown)}</span>
       </div>
+      {canEdit && <MissingPartyTable seating={seating} />}
       <RsvpFilters value={rsvp} onPick={setRsvp} />
       <SearchBox label={t("Find a guest")} placeholder={t("Find a guest...")} value={search} onChange={setSearch} />
-      <PartyList
-        parties={shown}
-        seating={seating}
-        canEdit={canEdit}
-        empty={isFiltered ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}
-      />
+      <div className="unseated-results">
+        <PartyList
+          parties={shown}
+          selected={seating.selected}
+          onPick={onPick}
+          canEdit={canEdit}
+          empty={isFiltered ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}
+        />
+        <SeatedMatches parties={seated} tables={seating.tables} onShowTable={onShowTable} />
+      </div>
       {declined > 0 && (
         <p className="panel-note">
           {tn(declined, "{n} declined invitation not shown.", "{n} declined invitations not shown.")}
