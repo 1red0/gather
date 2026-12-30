@@ -7,14 +7,17 @@ import { setCeremony } from "./ceremonies";
 import { dayFromNow } from "./dates";
 import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, unpairGuests } from "./guests";
-import { deleteRow, saveRow } from "./plain-rows";
+import { addTasks, deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
 import {
   appearance,
   budget,
   choice,
   event,
+  firstSteps,
+  hideFirstSteps,
   invitation,
+  moveEvent,
   saveBudget,
   saveChoice,
   saveEvent,
@@ -56,8 +59,11 @@ const PAGES: Record<string, Answer> = {
   "POST history": (store, { key }) => undo(store, Number(key)),
   "GET appearance": appearance,
   "GET event": event,
+  "POST event": (store, { body }) => moveEvent(store, body),
   "PATCH event": saveEventOrCeremony,
   "PUT event": saveEventOrCeremony,
+  "GET first-steps": firstSteps,
+  "PUT first-steps": (store, { body }) => hideFirstSteps(store, body),
   "GET budget": budget,
   "PUT budget": (store, { body }) => saveBudget(store, body),
   "GET invitation": invitation,
@@ -108,10 +114,11 @@ function answerList(store: DemoStore, list: DemoList, { method, list: name, key,
 const answerChoice: Answer = (store, { method, list, body }) =>
   method === "GET" ? choice(store, list) : saveChoice(store, list, body);
 
-function answerFor({ method, list, part }: Request): Answer | undefined {
+function answerFor({ method, list, key, part }: Request): Answer | undefined {
   const page = `${method} ${list}`;
   if (page in PAGES) return PAGES[page];
   if (list in CHOICES) return answerChoice;
+  if (key === "many") return (store, { body }) => addTasks(store, body);
   if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
   const plain = listNamed(list);
   return plain && ((store, request) => answerList(store, plain, request));

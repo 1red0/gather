@@ -4,6 +4,16 @@ export function dateParts(iso: string): [year: number, month: number, day: numbe
   return [year, month, day];
 }
 
+/** The day this many days after another. */
+export function addDays(day: string, days: number): string {
+  const [year, month, date] = dateParts(day);
+  return new Date(Date.UTC(year, month - 1, date + days)).toISOString().slice(0, 10);
+}
+
+/** How many days it is from one day to another; negative when it is earlier. */
+export const daysBetween = (from: string, to: string): number =>
+  Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
+
 /** The days the app takes; any other is a mistyped year. */
 export const FIRST_DAY = "2000-01-01";
 export const LAST_DAY = "2100-12-31";
@@ -29,6 +39,5 @@ export const ANSWER_CHANGE_DAYS = 30;
 /** The last day the link takes an answer: the event date minus ANSWER_CHANGE_DAYS. */
 export function answerChangeDeadline(eventDate: string | null): string | null {
   if (!eventDate) return null;
-  const [year, month, day] = dateParts(eventDate);
-  return new Date(Date.UTC(year, month - 1, day - ANSWER_CHANGE_DAYS)).toISOString().slice(0, 10);
+  return addDays(eventDate, -ANSWER_CHANGE_DAYS);
 }

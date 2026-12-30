@@ -66,13 +66,20 @@ function uniqueRefs(refs: Array<RowRef | null | undefined>): RowRef[] {
   return [...seen.values()];
 }
 
+/** How many rows one query asks for. */
+const AT_ONCE = 500;
+
 export async function snapshot(db: Executor, refs: Array<RowRef | null | undefined>): Promise<Snapshot[]> {
-  const out: Snapshot[] = [];
-  for (const ref of uniqueRefs(refs)) {
-    const row = await untyped(db).selectFrom(ref.table).selectAll().where("id", "=", ref.id).executeTakeFirst();
-    out.push({ ...ref, row: row ? normalizeRow(row) : null });
+  const wanted = uniqueRefs(refs);
+  const found = new Map<string, Row>();
+  for (const [table, ofTable] of Map.groupBy(wanted, (ref) => ref.table)) {
+    for (let start = 0; start < ofTable.length; start += AT_ONCE) {
+      const ids = ofTable.slice(start, start + AT_ONCE).map(({ id }) => id);
+      const rows: Row[] = await untyped(db).selectFrom(table).selectAll().where("id", "in", ids).execute();
+      for (const row of rows) found.set(refKey({ table, id: Number(row.id) }), normalizeRow(row));
+    }
   }
-  return out;
+  return wanted.map((ref) => ({ ...ref, row: found.get(refKey(ref)) ?? null }));
 }
 
 export const sameRow = (left: Row | null, right: Row | null) => JSON.stringify(left) === JSON.stringify(right);

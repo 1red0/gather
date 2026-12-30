@@ -45,6 +45,18 @@ export function saveRow(store: DemoStore, { table, describe }: DemoList, id: num
   return row;
 }
 
+/** Several tasks as one change. */
+export function addTasks(store: DemoStore, { tasks }: Values) {
+  const rows = (tasks as Values[]).map((task) => newRow(store, "tasks", task));
+  const change_id = change(store, {
+    action: "create",
+    summary: `Added ${rows.length} ${rows.length === 1 ? "task" : "tasks"}`,
+    refs: rows.map(({ id }) => ["tasks", id]),
+    work: () => rows.forEach((row) => put(store, ["tasks", row.id], row)),
+  });
+  return { added: rows.length, change_id };
+}
+
 export function deleteRow(store: DemoStore, { table, describe }: DemoList, id: number) {
   change(store, {
     action: "delete",

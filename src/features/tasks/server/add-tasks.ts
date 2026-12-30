@@ -5,7 +5,7 @@ import type { NewTask } from "@/shared/domain/schemas/tasks";
 /** Adds several tasks as one change, so that one Undo takes them all off again. */
 export async function addTasks(db: DB, tasks: NewTask[]): Promise<{ added: number; change_id: number | null }> {
   let change_id: number | null = null;
-  const onRecorded = (id: number) => {
+  const onRecorded = (id: number | null) => {
     change_id = id;
   };
   const added = await db.transaction().execute((trx) =>

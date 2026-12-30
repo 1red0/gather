@@ -80,6 +80,12 @@ describe("changes in the demo", () => {
     await send("PUT", "event/ceremony-guests", { ceremony: "city_hall", guest_ids: [cosmin] });
     await send("PUT", "event", { event_time: "18:30" });
 
+    await send("POST", "event/move", { event_date: "2099-05-30", move_due_dates: true, ask_again: true });
+
+    await send("PUT", "first-steps", { hidden: true });
+    await send("PUT", "first-steps", { hidden: false });
+    await send("POST", "tasks/many", { tasks: [{ title: "Lumânări" }, { title: "Flori", due_date: "2099-05-01" }] });
+
     const table = await send("POST", "tables", { table_type: "guests" });
     await send("PATCH", `guests/${added.id}`, { table_id: table.id });
     await send("PATCH", `tables/${table.id}`, { name: "Colegii" });

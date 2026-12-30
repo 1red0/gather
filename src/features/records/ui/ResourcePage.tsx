@@ -7,6 +7,7 @@ import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
 import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
+import { UsualTasksButton } from "@/features/tasks/ui/UsualTasks";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
@@ -56,6 +57,9 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
       </div>
       <div className="heading-actions">
         {isGuests && <GuestDownloads list={list} />}
+        {canEdit && config.key === "tasks" && !list.loading && (
+          <UsualTasksButton tasks={list.records} onAdded={list.reload} />
+        )}
         {canEdit && (
           <button className="button button-primary" id="add-button" type="button" onClick={onAdd}>
             <span aria-hidden="true">+</span> {config.phrases.add}

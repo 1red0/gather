@@ -135,7 +135,7 @@ export const recordLists = {
   "Task updated.": "Sarcină actualizată.",
   "Task deleted.": "Sarcină ștearsă.",
   "No tasks yet": "Încă nu sunt sarcini",
-  "Add your first task to get things moving.": "Adaugă prima sarcină ca să începi.",
+  "Add your first task, or start from the usual list.": "Adaugă prima sarcină sau pornește de la lista obișnuită.",
   "TASK DETAILS": "DETALII SARCINĂ",
   "ONE THING AT A TIME": "PE RÂND, LUCRU CU LUCRU",
   "Everything still to book, send or decide, with its deadline.":

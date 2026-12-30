@@ -64,23 +64,65 @@ function VenueField({
   );
 }
 
+const afterPartyText = (slot: Slot): string =>
+  slot === "church"
+    ? t("The religious ceremony is after the party. Is that right?")
+    : t("The civil ceremony is after the party. Is that right?");
+
+/** What looks odd or is still missing about a place. */
+function Notices({
+  slot,
+  form,
+  venue,
+  afterParty,
+}: {
+  slot: Slot;
+  form: SlotForm;
+  venue: Venue | undefined;
+  afterParty: boolean;
+}) {
+  const cantBeFound = venue !== undefined && !venue.address && !venue.map_url;
+  return (
+    <>
+      {isPast(form.date) && (
+        <p className="inline-notice" role="status">
+          {slot === "restaurant"
+            ? t("This day has passed: guests can't answer on their links any more. Is the date right?")
+            : t("This day has passed. Is the date right?")}
+        </p>
+      )}
+      {afterParty && (
+        <p className="inline-notice" role="status">
+          {afterPartyText(slot)}
+        </p>
+      )}
+      {cantBeFound && (
+        <p className="inline-notice is-quiet">
+          {t("This venue has no address or map link yet. Add them on the Venues page so guests can find it.")}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** The date, time and venue of one place. */
 export function EventSlotFields({
   slot,
   form,
   venues,
+  afterParty,
   onChange,
 }: {
   slot: Slot;
   form: SlotForm;
   venues: Venue[];
+  /** This ceremony is only after the party. */
+  afterParty: boolean;
   onChange: (values: Partial<SlotForm>) => void;
 }) {
   const canEdit = useCanEdit();
   const { title, who, choose, none } = slotTexts(slot);
   const options = venuesFor(slot, form, venues);
-  const venue = chosenVenue(form, venues);
-  const cantBeFound = venue !== undefined && !venue.address && !venue.map_url;
   return (
     <fieldset className={`event-slot is-${slot}`}>
       <legend>
@@ -105,18 +147,7 @@ export function EventSlotFields({
           onChange={(venue_id) => onChange({ venue_id })}
         />
       </div>
-      {canEdit && isPast(form.date) && (
-        <p className="inline-notice" role="status">
-          {slot === "restaurant"
-            ? t("This day has passed: guests can't answer on their links any more. Is the date right?")
-            : t("This day has passed. Is the date right?")}
-        </p>
-      )}
-      {canEdit && cantBeFound && (
-        <p className="inline-notice is-quiet">
-          {t("This venue has no address or map link yet. Add them on the Venues page so guests can find it.")}
-        </p>
-      )}
+      {canEdit && <Notices slot={slot} form={form} venue={chosenVenue(form, venues)} afterParty={afterParty} />}
     </fieldset>
   );
 }

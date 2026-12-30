@@ -2,13 +2,14 @@
 
 import type { AnyDb, Ddl } from "./ddl";
 
-export async function up(db: AnyDb, ddl: Ddl): Promise<void> {
-  await db.schema
-    .alterTable("event_details")
-    .addColumn("first_steps_hidden", ddl.booleanType, (column) => column.notNull().defaultTo(ddl.no))
+const event = (db: AnyDb) => db.schema.alterTable("event_details");
+
+export async function up(db: AnyDb, { booleanType, no }: Ddl): Promise<void> {
+  await event(db)
+    .addColumn("first_steps_hidden", booleanType, (column) => column.notNull().defaultTo(no))
     .execute();
 }
 
 export async function down(db: AnyDb): Promise<void> {
-  await db.schema.alterTable("event_details").dropColumn("first_steps_hidden").execute();
+  await event(db).dropColumn("first_steps_hidden").execute();
 }
