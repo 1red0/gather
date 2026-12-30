@@ -67,12 +67,12 @@ export function refuseMoney(body: unknown): void {
 const moneyIn = (snaps: Snapshot[]): string =>
   JSON.stringify(
     snaps
+      .toSorted((left, right) => left.table.localeCompare(right.table) || left.id - right.id)
       .map(({ table, id, row }) => [
         `${table}:${id}`,
         Object.entries(row ?? {}).filter(([field]) => table === "payments" || isAmount(field) || isAboutMoney(field)),
       ])
-      .filter(([, fields]) => fields?.length)
-      .sort(),
+      .filter(([, fields]) => fields?.length),
   );
 
 const changesMoney = ({ action, before, after }: HistoryEntry): boolean =>

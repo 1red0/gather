@@ -77,6 +77,7 @@ export const rsvpInvitation = z.strictObject({
     .strictObject({ design: z.enum(INVITATION_DESIGNS), names: z.string(), message: text })
     .nullable()
     .describe("What the link opens with; null opens the form."),
+  couple: text.describe("Whose wedding it is; null while the couple is not on the guest list."),
   event: z.strictObject({ event_date: day.nullable(), event_time: time, ...placeShape }),
   places: z
     .array(z.strictObject({ kind: z.enum(["restaurant", ...CEREMONIES]), date: day.nullable(), time, ...placeShape }))

@@ -28,6 +28,37 @@ describe("room plan API", () => {
     expect((await call("room", "GET")).body).toMatchObject({ width: 20, length: 14, saved: false });
   });
 
+  it("moves a door with its wall and brings tables inside, as one change that is undone together", async () => {
+    await call("room", "PUT", { body: { width: 20, length: 14 } });
+    const door = (
+      await call("roomFeatures", "POST", { body: { kind: "entrance", x: 10, y: 13.8, width: 2, length: 0.4 } })
+    ).body.feature;
+    const table = (await call("tables", "POST", { body: { table_type: "guests", capacity: 10 } })).body;
+    await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 18, y: 12 }] } });
+    const spots = async () => {
+      const { plan_x, plan_y } = (await call("table", "GET", { params: { id: String(table.id) } })).body;
+      return { door: itemAt((await call("room", "GET")).body.features as Array<{ y: number }>, 0).y, plan_x, plan_y };
+    };
+
+    const resized = await call("room", "PUT", { body: { width: 15, length: 10 } });
+    expect(resized.body.features).toEqual([{ ...door, y: 9.8 }]);
+    expect(await spots()).toEqual({ door: 9.8, plan_x: 13.53, plan_y: 8.53 });
+    expect((await undo(resized.body.change_id)).status).toBe(200);
+    expect(await spots()).toEqual({ door: 13.8, plan_x: 18, plan_y: 12 });
+  });
+
+  it("saves the room an item was put in, only while none is saved", async () => {
+    const add = (width: number) =>
+      call("roomFeatures", "POST", {
+        body: { kind: "bar", x: 5, y: 5, width: 4, length: 1, room: { width, length: 16 } },
+      });
+    const first = await add(24);
+    expect(first.body.room).toEqual({ width: 24, length: 16 });
+    expect((await add(30)).body.room).toEqual({ width: 24, length: 16 });
+    expect((await undo(first.body.change_id)).status).toBe(200);
+    expect((await call("room", "GET")).body).toMatchObject({ saved: false });
+  });
+
   it("refuses rooms that are too small, too big or not numbers", async () => {
     for (const body of [
       { width: 2, length: 10 },

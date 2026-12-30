@@ -32,6 +32,7 @@ describe("history summaries", () => {
       "Ana replied through their RSVP link: will attend the ceremony only; removed plus-one Mihai Pop",
       "Ana replied through their RSVP link: can't attend; plus-one renamed to Dan Pop; removed their message",
       "Ana replied through their RSVP link: will attend; 1 child; something new",
+      "Ana replied through their RSVP link: can't attend; earlier answer: will attend",
       'Added venue "Hall"',
       'Edited task "Book the band"',
       'Deleted other expense "Rings"',
@@ -65,6 +66,9 @@ describe("history summaries", () => {
     );
     expect(translateSummary("Ana replied through their RSVP link: can't attend; 2 children")).toMatch(
       /^Ana .*; 2 copii$/,
+    );
+    expect(translateSummary("Ana replied through their RSVP link: will attend; earlier answer: can't attend")).toBe(
+      "Ana a răspuns prin link: vine; răspunsul dinainte: nu poate veni",
     );
     expect(translateSummary("Added table 3")).not.toBe("Added table 3");
     expect(translateSummary('Added photo/video "Studio"')).toMatch(/„Studio”$/);

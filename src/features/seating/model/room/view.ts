@@ -2,6 +2,14 @@ import type { Box, Room } from "./types";
 
 /** Zoom steps; 100% shows the whole room in the space the screen has. */
 export const ZOOMS = [1, 1.5, 2, 3, 4] as const;
+/** The next step in or out from any zoom (a pinch stops between two). */
+export function zoomStep(zoom: number, way: "in" | "out"): number {
+  const steps = way === "in" ? ZOOMS.filter((step) => step > zoom + 0.01) : ZOOMS.filter((step) => step < zoom - 0.01);
+  return (way === "in" ? steps[0] : steps.at(-1)) ?? zoom;
+}
+/** Kept between the whole room and the closest step. */
+export const clampZoom = (zoom: number): number => Math.min(Math.max(...ZOOMS), Math.max(1, zoom));
+
 /** Table numbers never get smaller than this on screen, in pixels. */
 const MIN_LABEL_PX = 11;
 /** Room kept around the walls for the size labels, in screen pixels. */

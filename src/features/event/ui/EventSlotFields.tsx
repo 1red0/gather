@@ -1,5 +1,7 @@
+import { isPast } from "@/shared/client/format";
 import type { Venue } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
+import { DateInput } from "@/shared/ui/DateInput";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
@@ -89,7 +91,7 @@ export function EventSlotFields({
       <div className="form-grid">
         <label className="form-field">
           <span>{t("Date")}</span>
-          <input type="date" value={form.date} onChange={(event) => onChange({ date: event.target.value })} />
+          <DateInput value={form.date} onChange={(date) => onChange({ date })} />
           {slot !== "restaurant" && <small className="field-hint">{t("Empty: the same day as the party.")}</small>}
         </label>
         <label className="form-field">
@@ -103,6 +105,13 @@ export function EventSlotFields({
           onChange={(venue_id) => onChange({ venue_id })}
         />
       </div>
+      {canEdit && isPast(form.date) && (
+        <p className="inline-notice" role="status">
+          {slot === "restaurant"
+            ? t("This day has passed: guests can't answer on their links any more. Is the date right?")
+            : t("This day has passed. Is the date right?")}
+        </p>
+      )}
       {canEdit && cantBeFound && (
         <p className="inline-notice">
           {t("This venue has no address or map link yet. Add them on the Venues page so guests can find it.")}

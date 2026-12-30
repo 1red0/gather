@@ -8,6 +8,7 @@ import type { RoomChanges } from "../../hooks/useRoomChanges";
 import { tableShape } from "../../model/room/table-size";
 import { partyNames, seatsTaken, tableTitle, type Party } from "../../model/seating";
 import { RoomPanel, type PanelFrame } from "./RoomPanel";
+import { TurnButton } from "./TurnButton";
 
 function SeatHere({ table, seating, free }: { table: SeatingTable; seating: LoadedSeating; free: number }) {
   const { selected, busy, move } = seating;
@@ -40,12 +41,6 @@ function WhoSits({ parties }: { parties: Party[] }) {
     </ul>
   );
 }
-
-const TurnButton = ({ arrow, text, onClick }: { arrow: string; text: string; onClick: () => void }) => (
-  <button className="button button-secondary room-turn" type="button" onClick={onClick} aria-label={text} title={text}>
-    {arrow}
-  </button>
-);
 
 interface EditProps {
   table: SeatingTable;

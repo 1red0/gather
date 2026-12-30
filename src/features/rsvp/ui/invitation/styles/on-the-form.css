@@ -33,6 +33,10 @@
 .inv-motif:has(.inv-sitting) + .rsvp-card:has(.card-switches) {
   padding-top: 44px;
 }
+/* The cats' tail reaches past the card, on a phone past the screen: that doesn't make the page wider. */
+.rsvp-page:has(.inv-sitting) {
+  overflow-x: clip;
+}
 .inv-sitting {
   position: absolute;
   right: -14%;

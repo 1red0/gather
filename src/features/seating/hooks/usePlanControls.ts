@@ -2,30 +2,79 @@
 
 import type { KeyboardEvent, MouseEvent, PointerEvent, RefObject } from "react";
 
-import { halfExtentOf, type Item, type Moving } from "../model/room/items";
-import type { PlanFeature, PlanTable, Point } from "../model/room/types";
+import type { SeatingTable } from "@/shared/domain/records";
+
+import { halfExtentOf, isSame, type Item, type Moving } from "../model/room/items";
+import type { PlanFeature, Point } from "../model/room/types";
+import type { Stop } from "../model/room/walk";
+import { tableNumber } from "../model/seating";
 import { useArrowMoves } from "./useArrowMoves";
 import { useItemDrag, type ItemMoves } from "./useItemDrag";
+import { usePlanFocus } from "./usePlanFocus";
 import type { useSelectedItem } from "./useSelectedItem";
+
+interface Plan extends Omit<ItemMoves, "halfOf"> {
+  tables: SeatingTable[];
+  features: PlanFeature[];
+  positions: Map<number, Point>;
+  moving: Moving | null;
+  onRemove: (item: Item) => void;
+}
+
+const stopsOn = ({ tables, features, positions }: Plan): Stop[] => [
+  ...tables.map((table) => ({
+    type: "table" as const,
+    id: table.id,
+    at: positions.get(table.id) ?? { x: 0, y: 0 },
+    number: tableNumber(table),
+  })),
+  ...features.map(({ id, x, y }) => ({ type: "feature" as const, id, at: { x, y } })),
+];
+
+/** What each key does to the thing it is pressed on; the arrows and digits are apart. */
+function keysOf(
+  { type, id, at }: Moving,
+  canEdit: boolean,
+  { toggle, clear }: ReturnType<typeof useSelectedItem>,
+  { arrows, onRemove }: { arrows: ReturnType<typeof useArrowMoves>; onRemove: (item: Item) => void },
+): Partial<Record<string, () => void>> {
+  const item = { type, id };
+  const isHeld = arrows.isHeld(item);
+  const open = () => toggle(item, true);
+  const remove = () => onRemove(item);
+  return {
+    Enter: isHeld ? arrows.save : open,
+    " ": canEdit ? () => (isHeld ? arrows.save() : arrows.pickUp(item, at)) : open,
+    Escape: isHeld ? arrows.putBack : clear,
+    ...(canEdit && type === "feature" && { Delete: remove, Backspace: remove }),
+  };
+}
 
 /** Selecting and moving what is on the plan, by mouse, finger or keyboard. */
 export function usePlanControls(
   svg: RefObject<SVGSVGElement | null>,
   canEdit: boolean,
-  { selected, toggle, clear }: ReturnType<typeof useSelectedItem>,
-  plan: Omit<ItemMoves, "halfOf"> & { tables: PlanTable[]; features: PlanFeature[]; moving: Moving | null },
+  selection: ReturnType<typeof useSelectedItem>,
+  plan: Plan,
 ) {
+  const { selected, toggle, clear } = selection;
   const moves: ItemMoves = { ...plan, halfOf: (item) => halfExtentOf(item, plan.tables, plan.features) };
-  const drag = useItemDrag(svg, canEdit, moves, { onTap: (item) => toggle(item), onTapFloor: clear });
+  const drag = useItemDrag(svg, moves, { onTap: (item) => toggle(item), onTapFloor: clear });
   const arrows = useArrowMoves(moves);
+  const { stop, onFocus, walk } = usePlanFocus(svg, stopsOn(plan));
 
   return {
     /** For the plan itself. */
     handlers: drag.handlers,
+    isMovingByKeys: arrows.isMoving,
     /** For each thing on it. */
     controls: {
       selected,
       moving: plan.moving,
+      stop,
+      onFocus,
+      /** What was picked up stays where it was left. */
+      onBlur: arrows.save,
       onPress(event: PointerEvent, item: Item, at: Point) {
         if (!canEdit || event.button !== 0) return;
         arrows.save();
@@ -38,11 +87,12 @@ export function usePlanControls(
         toggle(item);
       },
       onKey(event: KeyboardEvent, item: Item, at: Point) {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          toggle(item, true);
-        } else if (event.key === "Escape") clear();
-        else if (canEdit) arrows.onKey(event, item, at);
+        if (event.ctrlKey || event.metaKey || event.altKey) return;
+        const act = keysOf({ ...item, at }, canEdit, selection, { arrows, onRemove: plan.onRemove })[event.key];
+        const movesIt = canEdit && (arrows.isHeld(item) || isSame(selected, item));
+        if (act) act();
+        else if (!(movesIt && arrows.nudge(event, item, at)) && !walk(event.key, at)) return;
+        event.preventDefault();
       },
     },
   };

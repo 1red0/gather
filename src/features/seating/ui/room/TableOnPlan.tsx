@@ -4,6 +4,8 @@ import { t } from "@/shared/i18n";
 import type { GuestDrop } from "../../hooks/useGuestDrop";
 import type { Spot } from "../../model/room/arrange";
 import { tableDrawing, type TableDrawing } from "../../model/room/labels";
+import { tableFootprint } from "../../model/room/overlaps";
+import { placeText, turnText } from "../../model/room/spoken";
 import type { Point } from "../../model/room/types";
 import type { PlanView } from "../../model/room/view";
 import { tableNumber, tableTitle } from "../../model/seating";
@@ -63,7 +65,7 @@ export function TableOnPlan({
   at,
   spot,
   taken,
-  isClash,
+  problems,
   canSeat,
   view,
   controls,
@@ -73,7 +75,8 @@ export function TableOnPlan({
   at: Point;
   spot: Spot | undefined;
   taken: number;
-  isClash: boolean;
+  /** What is wrong with it, in words. */
+  problems: string[];
   /** Whether the selected guests fit here. */
   canSeat: boolean;
   view: PlanView;
@@ -93,13 +96,22 @@ export function TableOnPlan({
         "room-table": true,
         [`type-${table.table_type}`]: true,
         "is-unplaced": !spot?.placed,
-        "is-clash": isClash,
+        "is-clash": problems.length > 0,
         "is-over": taken > capacity,
         "is-full": taken >= capacity,
         "is-drop-target": drop.over === place,
         "can-seat": canSeat,
       })}
-      label={`${tableTitle(table)}, ${t("{taken} of {capacity} seats taken", { taken, capacity })}`}
+      label={[
+        tableTitle(table),
+        t("{taken} of {capacity} seats taken", { taken, capacity }),
+        ...(drawing.shape === "long" ? [t("long"), ...turnText(table.plan_rotation)] : []),
+        placeText(at),
+        ...(spot?.placed ? [] : [t("not placed yet")]),
+        ...problems,
+      ].join(", ")}
+      shape={tableFootprint({ table, at })}
+      alertSize={problems.length ? view.minLabel : null}
       title={`${tableTitle(table)} · ${texts.count}`}
       controls={controls}
       dropProps={drop.dropProps(place, id)}

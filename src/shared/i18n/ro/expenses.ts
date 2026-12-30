@@ -31,6 +31,7 @@ export const expenses = {
   "1 EUR = {rate} RON, from {date}": "1 EUR = {rate} RON, din {date}",
   "Left to pay: today's rate": "Restul de plată: cursul de azi",
   "Left to pay: 1 EUR = {rate} RON, from {date}": "Restul de plată: 1 EUR = {rate} RON, din {date}",
+  "That is years ago. Is the date right?": "E de acum câțiva ani. Data e corectă?",
   "The exchange rate can't be from a future day": "Cursul valutar nu poate fi dintr-o zi viitoare",
   "Payment {n}: date": "Plata {n}: data",
   "Payment {n}: amount": "Plata {n}: suma",
