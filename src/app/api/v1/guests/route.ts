@@ -26,7 +26,7 @@ export function GET(request: Request) {
  *
  * @operationId createGuest
  * @tag Guests
- * @header openWeddingHeader
+ * @header newRecordHeaders
  * @body guestCreateSchema required
  * @response 200:guest:Done.
  * @responseSet wedding,invalid

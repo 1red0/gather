@@ -9,7 +9,6 @@ export const accounts = {
   "3-64 characters: letters, digits, dot, dash or underscore.":
     "3-64 de caractere: litere, cifre, punct, cratimă sau liniuță jos.",
   "Repeat the password": "Repetă parola",
-  "The two passwords are not the same.": "Cele două parole nu sunt la fel.",
   "Create account": "Creează contul",
   "Creating the account...": "Se creează contul...",
   "Already have an account?": "Ai deja cont?",
