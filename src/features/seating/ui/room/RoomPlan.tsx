@@ -23,6 +23,7 @@ import { placeText, problemTexts } from "../../model/room/spoken";
 import type { PlanFeature, RoomPlanData } from "../../model/room/types";
 import { planView } from "../../model/room/view";
 import { ArrangeDialog } from "./arrange/ArrangeDialog";
+import { ArrangeOnPlan } from "./arrange/ArrangeOnPlan";
 import { PlanDrawing } from "./PlanDrawing";
 import { RoomHint, RoomStatus, RoomVoice } from "./RoomNotes";
 import { RoomProblems } from "./RoomProblems";
@@ -104,55 +105,58 @@ function OpenRoomPlan({
 
   const saying =
     moving && isMovingByKeys ? [placeText(moving.at), ...problemTexts(moving, layout.problems, named)].join(", ") : "";
+  const arranging = isArranging && {
+    seating,
+    layout,
+    selected: selection.selected,
+    changes,
+    onClose: () => setIsArranging(false),
+  };
+  // Hidden, not gone, while a phone shows the layouts in its place: it keeps its zoom and its listeners.
+  const isCovered = isArranging && space.phone;
   return (
-    <div className="room-plan" ref={plan}>
-      <RoomToolbar
-        canEdit={canEdit}
-        room={room}
-        hasTables={tables.length > 0}
-        onArrange={() => setIsArranging(true)}
-        changes={changes}
-        onAdded={({ id }) => selection.open({ type: "feature", id })}
-        {...zooming}
-      />
-      <RoomStatus layout={layout} sizeIsSaved={data.saved} canEdit={canEdit} />
-      <div className="room-stage">
-        <div className="room-canvas" ref={canvas}>
-          <PlanDrawing
-            svg={svg}
+    <>
+      {arranging && (space.phone ? <ArrangeOnPlan {...arranging} /> : <ArrangeDialog {...arranging} />)}
+      <div className="room-plan" ref={plan} hidden={isCovered}>
+        <RoomToolbar
+          canEdit={canEdit}
+          room={room}
+          hasTables={tables.length > 0}
+          onArrange={() => setIsArranging(true)}
+          changes={changes}
+          onAdded={({ id }) => selection.open({ type: "feature", id })}
+          {...zooming}
+        />
+        <RoomStatus layout={layout} sizeIsSaved={data.saved} canEdit={canEdit} />
+        <div className="room-stage">
+          <div className="room-canvas" ref={canvas}>
+            <PlanDrawing
+              svg={svg}
+              seating={seating}
+              layout={layout}
+              view={view}
+              canEdit={canEdit}
+              controls={controls}
+              handlers={handlers}
+            />
+          </div>
+          <SelectedPanel
+            selected={selection.selected}
             seating={seating}
-            layout={layout}
-            view={view}
+            features={data.features}
+            spots={spots}
+            room={room}
             canEdit={canEdit}
-            controls={controls}
-            handlers={handlers}
+            changes={changes}
+            onEditTable={onEditTable}
+            onRemove={remove}
+            frame={{ left: selection.panelLeft, panelRef: panel, onClose: selection.clear }}
           />
         </div>
-        <SelectedPanel
-          selected={selection.selected}
-          seating={seating}
-          features={data.features}
-          spots={spots}
-          room={room}
-          canEdit={canEdit}
-          changes={changes}
-          onEditTable={onEditTable}
-          onRemove={remove}
-          frame={{ left: selection.panelLeft, panelRef: panel, onClose: selection.clear }}
-        />
+        {canEdit && <RoomProblems {...resting} named={named} onShow={selection.open} />}
+        {!selection.selected && <RoomHint canEdit={canEdit} />}
+        <RoomVoice canEdit={canEdit} saying={saying} />
       </div>
-      {canEdit && <RoomProblems {...resting} named={named} onShow={selection.open} />}
-      {!selection.selected && <RoomHint canEdit={canEdit} />}
-      {isArranging && (
-        <ArrangeDialog
-          seating={seating}
-          layout={layout}
-          selected={selection.selected}
-          changes={changes}
-          onClose={() => setIsArranging(false)}
-        />
-      )}
-      <RoomVoice canEdit={canEdit} saying={saying} />
-    </div>
+    </>
   );
 }

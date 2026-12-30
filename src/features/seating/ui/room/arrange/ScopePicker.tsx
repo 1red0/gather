@@ -35,11 +35,37 @@ const PickTables = ({ choices, picked, pick }: Arranging) => (
   </div>
 );
 
+/** Picking starts from none. */
+const canChoose = ({ counts, choices }: Arranging, scope: Scope): boolean =>
+  scope === "picked" ? choices.length > 0 : counts[scope] > 0;
+
+/** Which tables are arranged, in the little room a phone has. */
+export function ScopeMenu({ arranging }: { arranging: Arranging }) {
+  const { scope, setScope, counts } = arranging;
+  return (
+    <>
+      <select
+        aria-label={t("What do you arrange?")}
+        value={scope}
+        onChange={({ target }) => {
+          const wanted = SCOPES.find((one) => one === target.value);
+          if (wanted) setScope(wanted);
+        }}
+      >
+        {SCOPES.map((one) => (
+          <option key={one} value={one} disabled={!canChoose(arranging, one)}>
+            {scopeText(one, counts[one])}
+          </option>
+        ))}
+      </select>
+      {scope === "picked" && <PickTables {...arranging} />}
+    </>
+  );
+}
+
 /** Which tables are arranged. */
 export function ScopePicker({ arranging }: { arranging: Arranging }) {
-  const { scope, setScope, counts, choices } = arranging;
-  // Picking starts from none.
-  const canChoose = (one: Scope) => (one === "picked" ? choices.length > 0 : counts[one] > 0);
+  const { scope, setScope, counts } = arranging;
   return (
     <fieldset className="arrange-scope">
       <legend>{t("What do you arrange?")}</legend>
@@ -49,7 +75,7 @@ export function ScopePicker({ arranging }: { arranging: Arranging }) {
             type="radio"
             name="arrange-scope"
             checked={scope === one}
-            disabled={!canChoose(one)}
+            disabled={!canChoose(arranging, one)}
             onChange={() => setScope(one)}
           />
           {scopeText(one, counts[one])}

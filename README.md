@@ -177,9 +177,10 @@ switch a table between round and long, and drop guests from the list onto a
 table. Set the room's size and add the dance floor, stage, DJ, bar, buffet, cake
 table, candy bar, salt bar, gentlemen's corner, photo corner, entrance, walls
 (drawn without a name, to shape the room) or anything else, each with its own
-size and label. "Arrange tables" shows ways to lay
+size and label. "Preset layouts" shows ways to lay
 them out, each drawn before anything moves: around the dance floor, in straight
-rows or staggered. Choose whether it places only the tables without a place yet,
+rows or staggered. On a phone the plan itself shows them, one at a time and as
+wide as the screen. Choose whether it places only the tables without a place yet,
 the ones you pick, or all but the locked ones; a table is locked in its place
 from its panel. Each way says how many tables fit, how wide the aisles are and,
 when some don't fit, what would help. The couple sits by the stage or at a wall

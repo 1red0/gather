@@ -1,5 +1,5 @@
 /** Choosing a layout for the tables from its preview, and the lock that keeps a table where it is. */
-import { expect, test, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { openDialog, ro, showTables, uniqueName } from "./helpers";
 
 interface Row {
@@ -30,15 +30,27 @@ async function openPlan(page: Page, name: string) {
   return table;
 }
 
+/** The choice of a layout: a window on a computer, under the plan itself on a phone. */
+const chooser = (page: Page) => {
+  const name = { name: ro("Preset layouts"), exact: true };
+  return page.getByRole("dialog", name).or(page.getByRole("region", name));
+};
+
+async function pickTables(choices: Locator) {
+  const menu = choices.getByRole("combobox");
+  if (await menu.isVisible()) await menu.selectOption("picked");
+  else await choices.getByRole("radio", { name: ro("The tables I pick") }).check();
+}
+
 test("room plan: nothing moves until a layout is kept, and Undo puts it back", async ({ page, request }, testInfo) => {
   const { name, table_number, saved } = await placedTable(request, testInfo);
   await openPlan(page, name);
-  const dialog = page.getByRole("dialog", { name: ro("Choose a layout") });
-  const open = page.getByRole("button", { name: ro("Arrange tables") });
+  const dialog = chooser(page);
+  const open = page.getByRole("button", { name: ro("Preset layouts") });
   /** Only this test's table: the others belong to other tests. */
   const pickMine = async () => {
     await openDialog(open, dialog);
-    await dialog.getByRole("radio", { name: ro("The tables I pick") }).check();
+    await pickTables(dialog);
     await dialog.getByRole("checkbox", { name: ro("Table {id}", { id: table_number }), exact: true }).check();
     await dialog.getByText(ro("Straight rows")).click();
   };
@@ -73,12 +85,30 @@ test("room plan: a locked table can't be moved or arranged until it is unlocked"
   await table.focus();
   await page.keyboard.press("Shift+ArrowUp");
   await expect(table).toHaveAttribute("transform", String(at));
-  const dialog = page.getByRole("dialog", { name: ro("Choose a layout") });
-  await openDialog(page.getByRole("button", { name: ro("Arrange tables") }), dialog);
-  await dialog.getByRole("radio", { name: ro("The tables I pick") }).check();
+  const dialog = chooser(page);
+  await openDialog(page.getByRole("button", { name: ro("Preset layouts") }), dialog);
+  await pickTables(dialog);
   await expect(dialog.getByRole("checkbox", { name: ro("Table {id}", { id: table_number }), exact: true })).toHaveCount(
     0,
   );
   await dialog.getByRole("button", { name: ro("Cancel") }).click();
   await expect(dialog).toBeHidden();
+});
+
+test("room plan: every layout can be seen whole and big, on a phone too", async ({ page, request }, testInfo) => {
+  const { name } = await placedTable(request, testInfo);
+  await openPlan(page, name);
+  const choices = chooser(page);
+  await openDialog(page.getByRole("button", { name: ro("Preset layouts") }), choices);
+  const picture = page.locator(".arrange-room:not(.is-small)");
+  for (const pattern of [ro("Straight rows"), ro("Staggered")]) {
+    await choices.getByText(pattern).click();
+    await expect(choices.getByRole("radio", { name: pattern })).toBeChecked();
+    await expect(picture).toBeInViewport({ ratio: 0.75 });
+    const { width, height } = (await picture.boundingBox()) ?? { width: 0, height: 0 };
+    expect(Math.min(width, height)).toBeGreaterThan(200);
+  }
+  await page.keyboard.press("Escape");
+  await expect(choices).toBeHidden();
+  await expect(page.getByRole("group", { name: ro("Room plan") })).toBeVisible();
 });

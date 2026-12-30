@@ -78,7 +78,7 @@ test("seating: the room plan shows, without tools to change it", async ({ page }
   const plan = page.getByRole("group", { name: ro("Room plan") });
   await expect(plan).toBeVisible();
   await expect(page.getByLabel(ro("Add to the room"))).toHaveCount(0);
-  await expect(page.getByRole("button", { name: ro("Arrange tables") })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: ro("Preset layouts") })).toHaveCount(0);
   await plan.getByRole("button", { name: /^Masa 1,/ }).click();
   await expect(page.getByRole("region", { name: "Masa 1", exact: true })).toBeVisible();
   await expect(page.getByRole("radiogroup", { name: ro("Shape") })).toHaveCount(0);

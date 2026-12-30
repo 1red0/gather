@@ -21,10 +21,10 @@
   grid-area: intro;
   margin: 0;
 }
-.arrange-scope {
+.arrange-body > .arrange-scope {
   grid-area: scope;
 }
-.arrange-about {
+.arrange-body > .arrange-about {
   grid-area: about;
 }
 .arrange-scope,
@@ -209,25 +209,4 @@
 .room-lock-button .nav-icon {
   width: 16px;
   height: 16px;
-}
-@media (max-width: 860px) {
-  .arrange-preview {
-    position: static;
-  }
-  .arrange-body {
-    grid-template: "intro" auto "scope" auto "preview" auto "cards" auto "about" auto / minmax(0, 1fr);
-    row-gap: 12px;
-  }
-  .arrange-cards {
-    grid-template-columns: repeat(3, minmax(170px, 1fr));
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding-bottom: 4px;
-  }
-  .arrange-card {
-    scroll-snap-align: start;
-  }
-  .arrange-card .arrange-room {
-    height: 110px;
-  }
 }

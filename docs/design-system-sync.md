@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798646665-b8cc` |
+| Artifact version | `1798651964-9fa9` |
 | Synced on | 2026-12-30 |
-| Direction | repo → artifact (fields and focus, text sizes, one primary button, quiet notices, invitations) |
-| App code it describes | branch `bugfix/clearer-words`, from `main@d19d4d9` |
+| Direction | repo → artifact (preset layouts in the room plan itself on phones) |
+| App code it describes | branch `bugfix/phone-layout-previews`, from `main@0242fe5` |
 
 Update this table every time you sync, in either direction.
 
