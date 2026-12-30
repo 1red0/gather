@@ -3,7 +3,7 @@ import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import { tableExists } from "@/features/seating/server/table-summary";
 import type { DB } from "@/server/db";
 import { HttpError } from "@/server/http";
-import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp } from "@/shared/domain/enums";
+import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp, type RsvpStatus } from "@/shared/domain/enums";
 import type { GuestCreate, GuestPartnerCreate } from "@/shared/domain/schemas/guests";
 
 import { changedChildMenus } from "./guest-children";
@@ -61,14 +61,14 @@ export async function insertPlusOne(
   });
 }
 
-/** Links two guests, the first bringing the other, and saves both. */
+/** Links two guests, the first bringing the other, and saves both; `kept` is the answer picked for them. */
 export async function linkGuests(
   trx: Executor,
   guest: Guest,
   partner: Guest,
-  weddingPartyTableId: number | null = null,
+  { partyTableId = null, kept }: { partyTableId?: number | null; kept?: RsvpStatus | undefined } = {},
 ): Promise<void> {
-  for (const one of asPair(guest, partner, weddingPartyTableId)) await saveGuest(trx, one);
+  for (const one of asPair(guest, partner, partyTableId, kept)) await saveGuest(trx, one);
 }
 
 /** What is stored of a new guest: the couple and godparents always come, to both ceremonies too. */
@@ -96,7 +96,7 @@ export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
     const table_id = await tableForNew(trx, input, 1 + children + (partner ? 1 : 0));
     const guest = await insertGuest(trx, { ...values, table_id });
     const plusOne = partner && (await insertPlusOne(trx, guest, partner));
-    if (plusOne) await linkGuests(trx, guest, plusOne, table_id);
+    if (plusOne) await linkGuests(trx, guest, plusOne, { partyTableId: table_id });
 
     const summary = `Added guest ${guest.name}${plusOne ? ` with plus-one ${plusOne.name}` : ""}`;
     await recordGuestChange(trx, { action: "create", entityId: guest.id, summary, before: [] }, [

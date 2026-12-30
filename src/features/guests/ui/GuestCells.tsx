@@ -1,5 +1,10 @@
+"use client";
+
 /** A guest's columns in the guest list. */
+import { useId } from "react";
+
 import { choiceLabel, choices } from "@/features/records/model/choices";
+import { useAnswerDraft } from "../hooks/useAnswerDraft";
 import { isSpecialGuest } from "../model/pairs";
 import { describeChildMenus } from "@/features/seating/model/seating";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
@@ -83,18 +88,38 @@ export function RsvpSelector({
       </span>
     );
   }
+  return <AnswerSelect guest={guest} saving={disabled} onChange={onChange} />;
+}
+
+/** While it saves, the field isn't disabled: that would take the focus out of the list. */
+function AnswerSelect({
+  guest,
+  saving,
+  onChange,
+}: {
+  guest: Guest;
+  saving: boolean;
+  onChange: (status: string) => void;
+}) {
+  const hintId = useId();
+  const { value, isDraft, fieldProps } = useAnswerDraft(guest.rsvp_status, saving, onChange);
   return (
-    <label className="rsvp-cell">
-      <span className="visually-hidden">{t("RSVP for {name}", { name: guest.name })}</span>
+    <div className="rsvp-cell">
       <select
-        className={`rsvp-select rsvp-${guest.rsvp_status}`}
-        value={guest.rsvp_status}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
+        className={`rsvp-select rsvp-${value}`}
+        value={value}
+        aria-busy={saving}
         aria-label={t("RSVP for {name}", { name: guest.name })}
+        aria-describedby={isDraft ? hintId : undefined}
+        {...fieldProps}
       >
         <Options choices={choices("rsvp_status")} />
       </select>
-    </label>
+      {isDraft && (
+        <small className="field-hint" id={hintId} role="status">
+          {t("Not saved yet: Enter saves it, Esc takes it back.")}
+        </small>
+      )}
+    </div>
   );
 }

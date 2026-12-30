@@ -11,7 +11,7 @@ import { followTable, tableRules } from "./table-rules";
 import { withAmounts, type Values } from "./values";
 import { venueRules } from "./venue-rules";
 
-const NO_RULES: FormRules = { hidden: [], fixed: {}, locked: [], choices: {}, hints: {} };
+const NO_RULES: FormRules = { hidden: [], fixed: {}, locked: [], choices: {}, hints: {}, always: [] };
 
 /** The rules of the form as it is filled in now. */
 export function rulesOf(subject: Subject, form: FormState, money: GiftMoney): FormRules {
@@ -29,7 +29,7 @@ export function rulesOf(subject: Subject, form: FormState, money: GiftMoney): Fo
 export function changed(subject: Subject, before: Values, name: string, value: string | boolean): Values {
   const values = { ...before, [name]: value };
   if (subject.config.key === "tables" && name === "table_type") return followTable(values, before);
-  if (subject.config.key === "guests" && name === "guest_type") return followGuest(values);
+  if (subject.config.key === "guests" && name === "guest_type") return followGuest(values, before, subject);
   return values;
 }
 
