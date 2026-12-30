@@ -30,6 +30,12 @@ export function useAnswerDraft(answer: string, saving: boolean, onSave: (answer:
     else setDraft(null);
   }
 
+  // Safari tells of no change when the arrows reach the same answer again after Escape.
+  function onKeyUp(event: KeyboardEvent<HTMLSelectElement>) {
+    const reached = event.currentTarget.value;
+    if (reached !== (draft ?? answer)) pick(reached);
+  }
+
   return {
     value: draft ?? answer,
     isDraft,
@@ -37,6 +43,7 @@ export function useAnswerDraft(answer: string, saving: boolean, onSave: (answer:
       onChange: (event: { target: { value: string } }) => pick(event.target.value),
       onBlur: save,
       onKeyDown,
+      onKeyUp,
       onWheel: () => {
         isStepping.current = true;
       },
