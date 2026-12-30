@@ -23,9 +23,7 @@ export const event = {
   "Everyone on the guest list.": "Toți invitații de pe listă.",
   "Only the guests ticked below.": "Doar invitații bifați mai jos.",
   "Choose a restaurant": "Alege un restaurant",
-  "Choose a church": "Alege o biserică",
   "No church yet": "Nicio biserică încă",
-  "Choose a City Hall": "Alege o primărie",
   "No City Hall yet": "Nicio primărie încă",
   "Where and when the wedding takes place. Everyone comes to the restaurant; the church and City Hall are only for the guests you tick. Guests see their places on their RSVP link.":
     "Unde și când are loc nunta. Toți invitații vin la restaurant; la biserică și la primărie vin doar invitații pe care îi bifezi. Fiecare invitat își vede locurile în linkul de răspuns.",

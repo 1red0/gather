@@ -57,7 +57,14 @@ describe("the venue that counts", () => {
   });
 
   it("ignores a picked venue that is gone or of another type", () => {
-    expect(counted(wedding({ restaurant: 99, church: 1 }))).toEqual(["Lac", "Sector 1", "Sf. Ana"]);
+    expect(counted(wedding({ restaurant: 99, church: 5 }))).toEqual(["Lac", "Sector 1", "Sf. Ana"]);
+  });
+
+  it("is no church when the religious ceremony is held at a restaurant, whose menus count only for the party", () => {
+    const data = wedding({ restaurant: 2, church: 1 });
+    expect(counted(data)).toEqual(["Deal", "Sector 1"]);
+    expect(report(data).total).toBe(2 * 200 + 2 * 50 + 1000 + 150);
+    expect(compareVenues(data).map(({ type }) => type)).toEqual(["restaurant"]);
   });
 });
 
