@@ -1,5 +1,6 @@
 "use client";
 
+import { PaidButton } from "@/features/expenses/ui/PaidButton";
 import { daysUntil, dueLabel, formatDate } from "@/shared/client/format";
 import { t } from "@/shared/i18n";
 import { PanelHeading } from "@/shared/ui/Panel";
@@ -7,10 +8,16 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import type { UpcomingItem } from "../model/upcoming";
 
-function UpcomingRow({ kind, title, note, due, href }: Omit<UpcomingItem, "key">) {
+function UpcomingRow({
+  item: { kind, title, note, due, href, toPay },
+  onPaid,
+}: {
+  item: UpcomingItem;
+  onPaid: () => void;
+}) {
   const overdue = due !== null && daysUntil(due) < 0;
   return (
-    <li>
+    <li className={toPay && "has-paid"}>
       <PlannerLink href={href}>
         <span className={`upcoming-kind kind-${kind}`}>{kind === "task" ? t("To-do") : t("Payment")}</span>
         <span className="upcoming-title">
@@ -21,12 +28,13 @@ function UpcomingRow({ kind, title, note, due, href }: Omit<UpcomingItem, "key">
           {due ? `${formatDate(due)} · ${dueLabel(due)}` : t("No date")}
         </span>
       </PlannerLink>
+      {toPay && <PaidButton toPay={toPay} onSaved={onPaid} />}
     </li>
   );
 }
 
 /** The next to-dos and payments. */
-export function ComingUp({ items }: { items: UpcomingItem[] }) {
+export function ComingUp({ items, onPaid }: { items: UpcomingItem[]; onPaid: () => void }) {
   return (
     <section className="insight-panel">
       <PanelHeading
@@ -37,8 +45,8 @@ export function ComingUp({ items }: { items: UpcomingItem[] }) {
       />
       {items.length ? (
         <ul className="upcoming-list">
-          {items.map(({ key, ...item }) => (
-            <UpcomingRow key={key} {...item} />
+          {items.map((item) => (
+            <UpcomingRow key={item.key} item={item} onPaid={onPaid} />
           ))}
         </ul>
       ) : (
