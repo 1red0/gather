@@ -72,6 +72,12 @@ function drawRound(table: PlanTable, { number }: TableTexts, view: LabelSpace): 
   return { shape: "round", width: radius * 2, depth: radius * 2, chairs, textSize, showsCount };
 }
 
+/** Whether a long table lies about level, so a text can go along it. */
+export function liesLevel({ plan_rotation }: Pick<PlanTable, "plan_rotation">): boolean {
+  const turn = (((plan_rotation ?? 0) % 180) + 180) % 180;
+  return turn < 45 || turn > 135;
+}
+
 /** Long tables are shallow: number and seats stand side by side on one line. */
 function drawLong(table: PlanTable, { number, count }: TableTexts, view: LabelSpace): TableDrawing {
   const size = tableSize(table);
@@ -83,8 +89,7 @@ function drawLong(table: PlanTable, { number, count }: TableTexts, view: LabelSp
     y: y + Math.sign(y) * ((depth - size.depth) / 2),
   }));
   // Labels stay upright: across a turned long table, only its depth is left for them.
-  const turn = (((table.plan_rotation ?? 0) % 180) + 180) % 180;
-  const across = turn < 45 || turn > 135 ? width : depth;
+  const across = liesLevel(table) ? width : depth;
   const textWidth = (number.length + 0.7 + count.length * 0.75) * EM_PER_CHARACTER * textSize;
   return { shape: "long", width, depth, chairs, textSize, showsCount: textWidth <= across * 0.92 };
 }
