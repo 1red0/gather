@@ -3357,6 +3357,10 @@
               }
             ]
           },
+          "rsvp_by_link": {
+            "type": "boolean",
+            "description": "They answered through their RSVP link; false when the couple set the answer."
+          },
           "attends_church": {
             "type": "boolean",
             "description": "Invited to the church ceremony."
@@ -3456,6 +3460,7 @@
           "gift_amount",
           "rsvp_token",
           "rsvp_responded_at",
+          "rsvp_by_link",
           "attends_church",
           "attends_city_hall",
           "church_answer",
@@ -5654,6 +5659,10 @@
                     }
                   ]
                 },
+                "rsvp_by_link": {
+                  "type": "boolean",
+                  "description": "They answered through their RSVP link; false when the couple set the answer."
+                },
                 "attends_church": {
                   "type": "boolean",
                   "description": "Invited to the church ceremony."
@@ -5753,6 +5762,7 @@
                 "gift_amount",
                 "rsvp_token",
                 "rsvp_responded_at",
+                "rsvp_by_link",
                 "attends_church",
                 "attends_city_hall",
                 "church_answer",
@@ -8415,6 +8425,10 @@
           "answered": {
             "type": "boolean"
           },
+          "answered_by_couple": {
+            "type": "boolean",
+            "description": "The couple set the answer; nobody has answered on this link."
+          },
           "change_deadline": {
             "anyOf": [
               {
@@ -8713,6 +8727,7 @@
           "guests",
           "responded_at",
           "answered",
+          "answered_by_couple",
           "change_deadline",
           "can_change",
           "palette",
