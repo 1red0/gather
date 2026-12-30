@@ -21,7 +21,7 @@ import {
   saveEvent,
   saveInvitation,
 } from "./settings";
-import { readableHistory, undo, type DemoStore, type Values } from "./store";
+import { get, readableHistory, undo, type DemoStore, type Values } from "./store";
 import { allTables, deleteTable, saveTable } from "./tables";
 
 /** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
@@ -99,7 +99,7 @@ const RULED_LISTS: Partial<Record<string, ListActions>> = {
 };
 
 function answerList(store: DemoStore, list: DemoList, { method, list: name, key, query, body }: Request): unknown {
-  if (method === "GET" && !key) return listed(store, name, list);
+  if (method === "GET") return key ? get(store, list.table, Number(key)) : listed(store, name, list);
   const actions = RULED_LISTS[name] ?? plainActions(list);
   if (method === "POST") return actions.add(store, body);
   if (method === "DELETE") return actions.remove(store, Number(key), query);

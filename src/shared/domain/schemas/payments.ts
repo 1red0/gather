@@ -4,7 +4,7 @@ import { REFUSALS } from "../refusals";
 import { ATTACHMENT_TYPE_LIST, MAX_ATTACHMENT_BYTES } from "../attachments";
 import { CURRENCIES } from "../currency";
 import { PAID_TABLES } from "../enums";
-import { MAX_AMOUNT, MAX_PAYMENTS } from "../price";
+import { MAX_AMOUNT, MAX_PAYMENTS, MAX_PLANNED_PAYMENTS } from "../price";
 import { day, optionalDate } from "./fields";
 
 /** One payment as the couple enters it; the server adds that day's rate. */
@@ -21,6 +21,27 @@ export const paymentSchema = z.strictObject({
     .nullish()
     .transform((value) => value || null),
 });
+
+/** One instalment that isn't paid yet, in the item's currency. */
+const plannedPaymentSchema = z.strictObject({
+  due_on: day,
+  amount: z.number().positive(REFUSALS.paymentAboveZero).max(MAX_AMOUNT),
+  note: z
+    .string()
+    .trim()
+    .max(200)
+    .nullish()
+    .transform((value) => value || null),
+});
+
+/** Stored as a JSON list in the planned_payments column, soonest first; an empty list is stored as null. */
+const plannedPaymentsSchema = z
+  .array(plannedPaymentSchema)
+  .max(MAX_PLANNED_PAYMENTS)
+  .nullish()
+  .transform((planned) =>
+    planned?.length ? JSON.stringify(planned.toSorted((left, right) => left.due_on.localeCompare(right.due_on))) : null,
+  );
 
 export type PaymentInput = z.infer<typeof paymentSchema>;
 
@@ -48,5 +69,8 @@ export const paymentShape = {
     .optional(),
   /** Every payment: the list replaces the stored one. Left out, the payments stay as they are. */
   payments: z.array(paymentSchema).max(MAX_PAYMENTS).optional(),
+  /** Every instalment still to pay: the list replaces the stored one. */
+  planned_payments: plannedPaymentsSchema,
+  /** When what the instalments don't cover is due. */
   due_date: optionalDate,
 };

@@ -14,7 +14,7 @@ import { audited } from "@/server/audit/record";
 import type { RowRef } from "@/server/audit/snapshots";
 import type { Database } from "@/server/db";
 import type { PaidTable } from "@/shared/domain/enums";
-import { addsUnpricedPayment } from "@/shared/domain/price";
+import { addsUnpricedPayment, addsUnpricedPlan } from "@/shared/domain/price";
 import type { PaymentInput } from "@/shared/domain/schemas/payments";
 import { refuse } from "@/shared/errors";
 
@@ -28,9 +28,11 @@ async function paidRefs(db: Kysely<Database>, table: PaidTable, id: number): Pro
   return [...(await paymentRefs(db, table, id)), ...(await attachmentRefs(db, table, id))];
 }
 
-/** Refuses new payments for an item that has no price. */
-function checkPriced(table: PaidTable | null, item: Values, payments: PaymentInput[]): void {
-  if (table && addsUnpricedPayment(table, item, payments)) throw refuse(422, "priceNeeded");
+/** Refuses new payments, made or planned, for an item that has no price. */
+function checkPriced(resource: SimpleResource, before: Values, item: Values, payments: PaymentInput[]): void {
+  const table = paidTable(resource);
+  if (table && (addsUnpricedPayment(table, item, payments) || addsUnpricedPlan(table, before, item)))
+    throw refuse(422, "priceNeeded");
 }
 
 /** Splits a request body into the row's own columns, its payments (undefined: left as they are) and the days of its rates. */
@@ -57,7 +59,7 @@ async function writeValues(trx: AnyDb, resource: SimpleResource, existing: Value
 export async function createRecord(resource: SimpleResource, body: Values): Promise<Values> {
   const { entered, payments = [], rateDays } = splitBody(body);
   const table = paidTable(resource);
-  checkPriced(table, entered, payments);
+  checkPriced(resource, {}, entered, payments);
   const db = await anyDb();
   // BNR's rates are asked for before the transaction, which must not wait for another server.
   const rates = await ratesForPayments(typed(db), payments);
@@ -93,7 +95,7 @@ export async function updateRecord(resource: SimpleResource, id: number, body: V
     const changes: Values = { ...entered, ...rateChanges(chosenRates, existing) };
     if (Object.keys(changes).length === 0 && !payments) return shape(typed(trx), resource, existing);
     await resource.checkUpdate?.(typed(trx), existing, changes);
-    checkPriced(table, { ...existing, ...changes }, payments ?? []);
+    checkPriced(resource, existing, { ...existing, ...changes }, payments ?? []);
     const refs = [{ table: resource.table, id }, ...(table ? await paidRefs(typed(trx), table, id) : [])];
     return audited(typed(trx), { action: "update", entity: resource.table, refs }, async () => {
       const row = await writeValues(trx, resource, existing, changes);

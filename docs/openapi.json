@@ -900,6 +900,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -910,7 +939,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -981,6 +1011,7 @@
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -1136,6 +1167,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -1303,6 +1376,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -1623,6 +1738,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -1633,7 +1777,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -1705,6 +1850,7 @@
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -1871,6 +2017,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -2046,6 +2234,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -2223,6 +2453,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -2233,7 +2492,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -2305,6 +2565,7 @@
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -2470,6 +2731,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -2648,6 +2951,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -5372,6 +5717,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -5382,7 +5756,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -5454,6 +5829,7 @@
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -5618,6 +5994,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -5791,6 +6209,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -6326,6 +6786,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -6336,7 +6825,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -6419,6 +6909,7 @@
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -6535,6 +7026,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -6545,7 +7065,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -6616,6 +7137,7 @@
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -6740,6 +7262,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -6750,7 +7301,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -6822,6 +7374,7 @@
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -6949,6 +7502,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -6959,7 +7541,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -7031,6 +7614,7 @@
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -7177,6 +7761,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -7187,7 +7800,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -7262,6 +7876,7 @@
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -7378,6 +7993,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -7388,7 +8032,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -7460,6 +8105,7 @@
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -7791,6 +8437,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -7801,7 +8476,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -7876,6 +8552,7 @@
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -8066,6 +8743,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -8269,6 +8988,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -10443,6 +11204,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -10453,7 +11243,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -10536,6 +11327,7 @@
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -10832,6 +11624,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -11139,6 +11973,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
