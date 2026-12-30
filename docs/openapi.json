@@ -2004,6 +2004,24 @@
         },
         "additionalProperties": false
       },
+      "deleted": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "files": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      },
       "email": {
         "type": "object",
         "properties": {
@@ -12395,7 +12413,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -12859,7 +12877,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -13329,7 +13347,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -16547,7 +16565,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -16729,6 +16747,22 @@
         ],
         "parameters": [
           {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+            "example": "ro"
+          },
+          {
             "in": "header",
             "name": "X-Wedding",
             "required": false,
@@ -16761,6 +16795,9 @@
           },
           "409": {
             "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           }
         }
       }
@@ -16789,6 +16826,22 @@
             },
             "description": "For the gifts.",
             "example": "RON"
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+            "example": "ro"
           },
           {
             "in": "header",
@@ -16840,6 +16893,22 @@
         ],
         "parameters": [
           {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+            "example": "ro"
+          },
+          {
             "in": "header",
             "name": "X-Wedding",
             "required": false,
@@ -16872,6 +16941,9 @@
           },
           "409": {
             "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           }
         }
       }
@@ -17524,7 +17596,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -20708,7 +20780,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }

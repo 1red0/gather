@@ -144,9 +144,10 @@ export const recordLists = {
   Due: "Termen",
   Notes: "Note",
   "Private notes": "Note private",
-  "Only you see these.": "Doar tu le vezi.",
-  "Only you see these; never shown on their RSVP link.":
-    "Doar tu le vezi; nu apar niciodată pe linkul de răspuns al invitatului.",
+  "Everyone with access to this wedding reads these; guests never do.":
+    "Le citesc toți cei cu acces la această nuntă, niciodată invitații.",
+  "Everyone with access to this wedding reads these; never shown on the guest's RSVP link.":
+    "Le citesc toți cei cu acces la această nuntă; nu apar niciodată pe linkul de răspuns al invitatului.",
   "Due date": "Termen",
   "RON · lei": "RON · lei",
   "EUR · euro": "EUR · euro",

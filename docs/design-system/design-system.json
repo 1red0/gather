@@ -612,8 +612,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-30T13:39:00Z",
-  "via": "GitHub · 1red0/gather (branch bugfix/invitation-names)",
-  "note": "Invitations: long names go on several lines, the couple's names stand on the answer form"
+  "at": "2026-12-30T14:45:00Z",
+  "via": "GitHub · 1red0/gather (branch bugfix/lists-and-exports)",
+  "note": "Button: a CSV download is always a button"
  }
 }

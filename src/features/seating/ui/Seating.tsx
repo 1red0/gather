@@ -8,7 +8,7 @@ import { RecordEditor } from "@/features/records/ui/RecordEditor";
 import { EmptyArt } from "@/shared/appearance/Look";
 import type { SeatingTable } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
-import { DownloadCsvLink } from "@/shared/ui/DownloadCsvLink";
+import { DownloadCsvButton } from "@/shared/ui/DownloadCsvButton";
 import { NavIcon } from "@/shared/ui/Icons";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
@@ -46,7 +46,7 @@ function Heading({ seating: { tables, guests }, onAdd }: { seating: SeatingData;
             <span aria-hidden="true">+</span> {resource("tables").phrases.add}
           </button>
         )}
-        <DownloadCsvLink href="/api/v1/export/seating" hasData={tables && hasSeatedGuests(tables, guests)} />
+        <DownloadCsvButton path="/api/v1/export/seating" hasData={tables && hasSeatedGuests(tables, guests)} />
         <ExportSeatingPdfButton tables={tables} guests={guests} />
       </div>
     </div>

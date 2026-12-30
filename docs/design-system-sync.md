@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798637913-abf2` |
+| Artifact version | `1798641915-fd85` |
 | Synced on | 2026-12-30 |
-| Direction | repo → artifact (Invitations: long names, the names on the answer form) |
-| App code it describes | branch `bugfix/invitation-names`, from `main@1c34b35` |
+| Direction | repo → artifact (Button: a CSV download is always a button) |
+| App code it describes | branch `bugfix/lists-and-exports`, from `main@16a2a3a` |
 
 Update this table every time you sync, in either direction.
 

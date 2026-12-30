@@ -11,7 +11,7 @@ import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
-import { DownloadCsvLink } from "@/shared/ui/DownloadCsvLink";
+import { DownloadCsvButton } from "@/shared/ui/DownloadCsvButton";
 import { ListPages } from "@/shared/ui/ListPages";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
@@ -34,8 +34,9 @@ function GuestDownloads({ list: { loading, records } }: { list: ResourceList }) 
   const { currency } = usePlanner();
   return (
     <>
-      <DownloadCsvLink
-        href={`/api/v1/export/guests?currency=${currency}`}
+      <DownloadCsvButton
+        path="/api/v1/export/guests"
+        query={{ currency }}
         hasData={loading ? null : records.length > 0}
       />
       <ExportGuestListPdfButton guests={loading ? null : (records as Guest[])} />
