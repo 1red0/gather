@@ -82,7 +82,7 @@ each family with their children and menus, and exports to PDF or CSV.
 
 - Each guest has a type (bride, groom, godparent, family, friend), a side
   (bride's, groom's, both, none), a menu, a phone number, a table, a money gift
-  and private notes that only you see.
+  and private notes that guests never see.
 - **Plus-ones** are guests of their own: pick someone already on the list or
   add a new person. They share their guest's type, side, table and RSVP, and
   can be unlinked later. When the two had different answers, the form asks which
