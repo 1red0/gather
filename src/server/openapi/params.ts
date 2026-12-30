@@ -44,6 +44,7 @@ export const googleCallbackQuery = z.object({
 });
 export const attachmentsQuery = z.object({ item_table: z.enum(PAID_TABLES).optional(), item_id: id.optional() });
 export const deletionQuery = z.object({ permanently: z.boolean().optional() });
+export const guestDeletionQuery = z.object({ keep_plus_one: z.boolean().optional() });
 export const rateQuery = z.object({ date: z.iso.date().optional() });
 export const giftCurrencyQuery = z.object({ currency: z.enum(CURRENCIES).default("RON").describe("For the gifts.") });
 

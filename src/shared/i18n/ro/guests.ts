@@ -16,6 +16,12 @@ export const guests = {
   "Pick a guest from the list to link them.": "Alege un invitat din listă ca să-i asociezi.",
   "{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.":
     "Odată cu invitatul se șterge și {name}. Tot ce ține de amândoi se șterge, și din istoric. Nu se poate reveni.",
+  "Delete both": "Șterge ambele persoane",
+  "Delete only {name}": "Șterge doar pe {name}",
+  "They come with {name}. You can delete both, or separate them and keep {name} on the list, with their answer, seat and RSVP link.":
+    "Vine împreună cu {name}. Poți să ștergi ambele persoane sau să le separi: atunci {name} rămâne în listă, cu răspunsul, locul la masă și linkul de răspuns.",
+  "Everything about whoever is deleted is erased, from the history too. This can't be undone.":
+    "Tot ce ține de cine se șterge dispare, și din istoric. Nu se poate reveni.",
   "Keep the guest's message?": "Păstrezi mesajul invitatului?",
   "It came with the answer you are changing. It may say something you still need, such as an allergy.":
     "A venit cu răspunsul pe care îl schimbi. Poate spune ceva de care mai ai nevoie, de exemplu o alergie.",

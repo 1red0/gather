@@ -75,20 +75,24 @@ export async function assignGuestPartner(
   });
 }
 
+/** Unlinks a guest and their plus-one. `alongside` is what else changes with it, as one change in the history. */
+export async function separatePair(trx: Executor, guestId: number, alongside?: () => Promise<void>): Promise<void> {
+  const before = await snapshotPair(trx, guestId);
+  const guest = await getGuest(trx, guestId);
+  if (isCoupleType(guest.guest_type)) throw refuse(409, "coupleStaysPaired");
+  const holder = guest.partner_id === null ? ((await findPartnerOwner(trx, guest.id)) ?? guest) : guest;
+  await saveGuest(trx, { ...holder, partner_id: null, plus_one: false });
+  // Once unlinked, a plus-one named on an RSVP link is an ordinary guest.
+  // Nor does either stay on a link they answered on apart from a former pair.
+  const ids = before.map(({ id }) => id);
+  await setOnGuests(trx, ids, { added_by_rsvp: 0 });
+  await leaveRsvpGroups(trx, ids);
+  await alongside?.();
+  const summary = `Unpaired ${guest.name} from their plus-one`;
+  await recordGuestChange(trx, { action: "update", entityId: guest.id, summary, before });
+}
+
 export async function removeGuestPartner(db: DB, guestId: number): Promise<{ ok: true }> {
-  await db.transaction().execute(async (trx) => {
-    const before = await snapshotPair(trx, guestId);
-    const guest = await getGuest(trx, guestId);
-    if (isCoupleType(guest.guest_type)) throw refuse(409, "coupleStaysPaired");
-    const holder = guest.partner_id === null ? ((await findPartnerOwner(trx, guest.id)) ?? guest) : guest;
-    await saveGuest(trx, { ...holder, partner_id: null, plus_one: false });
-    // Once unlinked, a plus-one named on an RSVP link is an ordinary guest.
-    // Nor does either stay on a link they answered on apart from a former pair.
-    const ids = before.map(({ id }) => id);
-    await setOnGuests(trx, ids, { added_by_rsvp: 0 });
-    await leaveRsvpGroups(trx, ids);
-    const summary = `Unpaired ${guest.name} from their plus-one`;
-    await recordGuestChange(trx, { action: "update", entityId: guest.id, summary, before });
-  });
+  await db.transaction().execute((trx) => separatePair(trx, guestId));
   return { ok: true };
 }

@@ -29,6 +29,8 @@ interface Request {
   list: string;
   key: string | undefined;
   part: string | undefined;
+  /** What follows the ? in the address. */
+  query: URLSearchParams;
   /** What the screen sent. */
   body: Values;
 }
@@ -80,7 +82,7 @@ const GUEST_PARTS: Record<string, Answer> = {
 interface ListActions {
   add: (store: DemoStore, body: Values) => unknown;
   edit: (store: DemoStore, id: number, body: Values) => unknown;
-  remove: (store: DemoStore, id: number) => unknown;
+  remove: (store: DemoStore, id: number, query: URLSearchParams) => unknown;
 }
 
 const plainActions = (list: DemoList): ListActions => ({
@@ -95,11 +97,11 @@ const RULED_LISTS: Partial<Record<string, ListActions>> = {
   tables: { add: (store, body) => saveTable(store, null, body), edit: saveTable, remove: deleteTable },
 };
 
-function answerList(store: DemoStore, list: DemoList, { method, list: name, key, body }: Request): unknown {
+function answerList(store: DemoStore, list: DemoList, { method, list: name, key, query, body }: Request): unknown {
   if (method === "GET" && !key) return listed(store, name, list);
   const actions = RULED_LISTS[name] ?? plainActions(list);
   if (method === "POST") return actions.add(store, body);
-  if (method === "DELETE") return actions.remove(store, Number(key));
+  if (method === "DELETE") return actions.remove(store, Number(key), query);
   return actions.edit(store, Number(key), body);
 }
 

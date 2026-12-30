@@ -88,8 +88,8 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [erasing, setErasing] = useState<Guest | null>(null);
   const isGuests = resourceKey === "guests";
 
-  async function erase(guest: Guest) {
-    await api(`${config.endpoint}/${guest.id}`, { method: "DELETE" });
+  async function erase(guest: Guest, keepPlusOne: boolean) {
+    await api(`${config.endpoint}/${guest.id}${keepPlusOne ? "?keep_plus_one=true" : ""}`, { method: "DELETE" });
     setErasing(null);
     reload();
     showToast(config.phrases.deleted);
@@ -157,7 +157,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         <EraseGuestDialog
           guest={erasing}
           guests={records as Guest[]}
-          onConfirm={() => erase(erasing)}
+          onConfirm={(keepPlusOne) => erase(erasing, keepPlusOne)}
           onClose={() => setErasing(null)}
         />
       )}

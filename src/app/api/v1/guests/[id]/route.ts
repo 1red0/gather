@@ -46,16 +46,22 @@ export function PATCH(request: Request, { params }: RouteParams<"id">) {
 /**
  * Delete a guest and their plus-one
  *
- * For good: they are erased from the history too.
+ * For good: they are erased from the history too. With `keep_plus_one` the two are separated first and only this guest
+ * is deleted; the other keeps their answer and seat, and the RSVP link and the gift of the two.
  *
  * @operationId deleteGuest
  * @tag Guests
  * @path idParams
+ * @query guestDeletionQuery
  * @header openWeddingHeader
  * @response 200:ok:Done.
  * @responseSet wedding,invalid
  * @add 404:errorAnswer:No such guest.
+ * @add 409:errorAnswer:The bride and groom can't be separated.
  */
-export function DELETE(_request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => deleteGuest(await getDb(), parseId((await params).id)));
+export function DELETE(request: Request, { params }: RouteParams<"id">) {
+  return respond(async () => {
+    const keepPlusOne = new URL(request.url).searchParams.get("keep_plus_one") === "true";
+    return deleteGuest(await getDb(), parseId((await params).id), keepPlusOne);
+  });
 }

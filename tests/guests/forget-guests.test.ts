@@ -9,7 +9,7 @@ import { SUMMARY_LENGTH, forget, type StoredChange } from "@/server/db/forget-gu
 import { DEFAULT_LANG, setCurrentLang } from "@/shared/i18n";
 import { itemAt } from "@/shared/item-at";
 
-import { ok, at } from "../support/api";
+import { at, call, ok } from "../support/api";
 import { signIn } from "../support/accounts";
 import type { Rec } from "../support/guests";
 import { withOldDatabase } from "../support/databases";
@@ -63,6 +63,43 @@ describe("deleting a guest", () => {
       partner_id: null,
       plus_one: false,
     });
+  });
+
+  it("leaves their plus-one on the list when the couple keeps them, from either side of the pair", async () => {
+    const table = (await ok("tables", "POST", { body: { table_type: "guests" } })) as Rec;
+    for (const goes of ["guest", "plus-one"]) {
+      const ana = await addGuest("Ana Mica", { gift_amount: 500 });
+      const dan = await addGuest("Dan Mare", { menu_type: "vegetarian", children_menus: ["child"], children_count: 1 });
+      await ok("guestPartner", "PATCH", at(ana.id, { partner_guest_id: dan.id }));
+      await ok("guest", "PATCH", at(ana.id, { table_id: table.id, attends_church: true }));
+      const { token } = (await ok("rsvpLink", "POST", at(ana.id))) as unknown as { token: string };
+      await ok("guestRsvp", "PATCH", at(ana.id, { status: "yes" }));
+
+      const [gone, stays] = goes === "guest" ? [ana, dan] : [dan, ana];
+      const was = await ok("guest", "GET", at(stays.id));
+      await ok("guest", "DELETE", { ...at(gone.id), query: "keep_plus_one=true" });
+
+      expect((await call("guest", "GET", at(gone.id))).status).toBe(404);
+      const now = await ok("guest", "GET", at(stays.id));
+      expect(now).toEqual({ ...was, partner_id: null, plus_one: false, gift_amount: 500, rsvp_token: token });
+      const invitation = (await ok("publicRsvp", "GET", { params: { token } })) as unknown as { guests: Rec[] };
+      expect(invitation.guests.map(({ name }) => name)).toEqual([stays.name]);
+      expect(await stored()).not.toContain(gone.name);
+      expect(await summaries()).toContain("Deleted 1 guest");
+      await ok("guest", "DELETE", at(stays.id));
+    }
+  });
+
+  it("never separates the bride and groom", async () => {
+    const bride = await addGuest("Mireasa", {
+      guest_type: "bride",
+      guest_side: "none",
+      plus_one: true,
+      partner: { name: "Mirele", menu_type: "standard" },
+    });
+    const refused = await call("guest", "DELETE", { ...at(bride.id), query: "keep_plus_one=true" });
+    expect(refused.status).toBe(409);
+    expect(await ok("guests", "GET")).toHaveLength(2);
   });
 
   it("happens too when the change that added them is reverted", async () => {

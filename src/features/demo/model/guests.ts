@@ -90,8 +90,14 @@ export function editGuest(store: DemoStore, id: number, body: Values): DemoGuest
   return guest;
 }
 
-export function deleteGuest(store: DemoStore, id: number) {
-  const gone = new Set(pair(store, get(store, "guests", id)).map(([, guestId]) => guestId));
+export function deleteGuest(store: DemoStore, id: number, query: URLSearchParams) {
+  const guest = get(store, "guests", id);
+  const partner = partnerOf(store, guest);
+  if (partner && query.get("keep_plus_one") === "true") {
+    partner.gift_amount ??= guest.gift_amount;
+    unpairGuests(store, id);
+  }
+  const gone = new Set(pair(store, guest).map(([, guestId]) => guestId));
   store.rows.guests = store.rows.guests.filter((guest) => !gone.has(guest.id));
   forgetGuests(store, gone);
   return { ok: true };
