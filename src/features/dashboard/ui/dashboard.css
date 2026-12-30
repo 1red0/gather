@@ -115,7 +115,7 @@
 .cost-total span + .eyebrow {
   margin-top: 10px;
 }
-.cost-total .cost-estimate {
+.cost-total .estimated-value {
   font-size: 24px;
 }
 .cost-total span {

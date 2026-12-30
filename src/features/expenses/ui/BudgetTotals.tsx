@@ -6,8 +6,8 @@ import { t, tn } from "@/shared/i18n";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 
-import { estimateText, soFarText } from "../model/guests-counted";
 import type { ExpenseReport, VenueCost } from "../model/expense-report";
+import { BothTotals } from "./BothTotals";
 
 function VenueInTotal({ venue, type, cost }: VenueCost) {
   const { formatMoney } = usePlanner();
@@ -45,17 +45,12 @@ function CalculationNote({ report }: { report: ExpenseReport }) {
 
 /** The budget page's two big numbers, the venues in them, and what they were worked out from. */
 export function BudgetTotals({ report, estimate }: { report: ExpenseReport; estimate: ExpenseReport }) {
-  const { exchangeRate, formatMoney } = usePlanner();
+  const { exchangeRate } = usePlanner();
   return (
     <>
       <div className="expense-total-panel">
         <div className="expense-total-copy">
-          <p className="eyebrow">{t("BUDGET SO FAR")}</p>
-          <strong>{formatMoney(report.total)}</strong>
-          <span>{soFarText(report)}</span>
-          <p className="eyebrow">{t("ESTIMATED VALUE")}</p>
-          <strong className="expense-estimate">{formatMoney(estimate.total)}</strong>
-          <span>{estimateText(estimate, report)}</span>
+          <BothTotals report={report} estimate={estimate} />
         </div>
         <div className="venue-included">
           <span>{t("Venues in the budget so far")}</span>

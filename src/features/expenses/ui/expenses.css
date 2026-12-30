@@ -55,7 +55,7 @@
   font: 40px/1.1 var(--figures);
   font-variant-numeric: tabular-nums;
 }
-.expense-total-copy .expense-estimate {
+.expense-total-copy .estimated-value {
   font-size: 28px;
 }
 .expense-total-copy > span + .eyebrow {
@@ -235,7 +235,7 @@
   .expense-total-copy strong {
     font-size: clamp(24px, 9vw, 34px);
   }
-  .expense-total-copy .expense-estimate {
+  .expense-total-copy .estimated-value {
     font-size: clamp(20px, 7vw, 26px);
   }
   .venue-included {
