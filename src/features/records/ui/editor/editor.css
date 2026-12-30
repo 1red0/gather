@@ -4,6 +4,8 @@
   max-height: min(92vh, 860px);
   padding: 0;
   overflow: auto;
+  /* A field reached with Tab stops above the bar with Save. */
+  scroll-padding-bottom: 8.5rem;
   border: 0;
   border-radius: 14px;
   color: var(--ink);
@@ -33,6 +35,12 @@
   .ceremony-choice {
     grid-template-columns: 1fr;
   }
+}
+/* The tick, why to leave it, and who they are, one under the other. */
+.plus-one-choice {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
 }
 .partner-details {
   grid-column: 1 / -1;
@@ -211,6 +219,16 @@
 .dialog-actions .form-error {
   flex: 1 0 100%;
   margin: 0 0 2px;
+}
+.next-guest:empty {
+  display: none;
+}
+.next-guest {
+  flex: 1 0 100%;
+  margin: 0 0 2px;
+  color: var(--tint-green-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
 }
 .discard-question {
   flex: 1;

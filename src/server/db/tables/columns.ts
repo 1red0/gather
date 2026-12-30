@@ -24,6 +24,8 @@ export interface PaidItemColumns {
   /** Not used any more: what was paid is in the payments table. Kept as it was before that table. */
   amount_paid: ColumnType<number | null, number | null | undefined, number | null>;
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
+  /** The instalments still to pay, as JSON: see planned_payments in shared/domain/schemas/payments.ts. */
+  planned_payments: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
   notes: ColumnType<string | null, string | null | undefined, string | null>;
 }

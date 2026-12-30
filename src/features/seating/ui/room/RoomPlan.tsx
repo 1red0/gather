@@ -9,13 +9,14 @@ import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
 
 import { usePlanControls } from "../../hooks/usePlanControls";
-import { isPhone, usePlanSpace } from "../../hooks/usePlanSpace";
+import { usePhoneView } from "../../hooks/usePhoneView";
+import { usePlanSpace } from "../../hooks/usePlanSpace";
 import { usePlanZoom } from "../../hooks/usePlanZoom";
 import { useRoomChanges } from "../../hooks/useRoomChanges";
+import { seatByTap } from "../../hooks/seat-by-tap";
 import { useRoomLayout } from "../../hooks/useRoomLayout";
 import type { LoadedSeating } from "../../hooks/useSeating";
-import { useSelectedItem } from "../../hooks/useSelectedItem";
-import type { SeatingTab } from "../../hooks/useTablesView";
+import { useSelectedItem, type ShownOnPlan } from "../../hooks/useSelectedItem";
 import type { ChangeRoom } from "../../hooks/useTableSpots";
 import type { Moving } from "../../model/room/items";
 import { planBounds } from "../../model/room/room-size";
@@ -32,7 +33,7 @@ import { SelectedPanel } from "./SelectedPanel";
 
 interface RoomPlanProps {
   seating: LoadedSeating;
-  tab: SeatingTab;
+  show: ShownOnPlan;
   onEditTable: (table: SeatingTable) => void;
 }
 
@@ -56,7 +57,7 @@ export function RoomPlan(props: RoomPlanProps) {
 
 function OpenRoomPlan({
   seating,
-  tab,
+  show,
   onEditTable,
   data,
   changeRoom,
@@ -76,7 +77,7 @@ function OpenRoomPlan({
   // The edges stay where they are while something moves.
   const view = planView(planBounds(tables, spots, resting.features, room), room, zooming.zoom, space);
   const changes = useRoomChanges(seating, data, layout, changeRoom);
-  const selection = useSelectedItem(svg, panel, tab);
+  const selection = useSelectedItem(svg, panel, show);
   const named = { tables, features: data.features };
 
   /** The plan takes the keyboard back from the panel of what was removed. */
@@ -85,7 +86,7 @@ function OpenRoomPlan({
       selection.clear();
       svg.current?.focus({ preventScroll: true });
     });
-  const { controls, handlers, isMovingByKeys } = usePlanControls(svg, canEdit, selection, {
+  const { controls, handlers, isMovingByKeys } = usePlanControls(svg, canEdit, seatByTap(seating, selection), {
     ...named,
     room,
     positions,
@@ -98,10 +99,7 @@ function OpenRoomPlan({
     },
   });
 
-  // On a phone the plan comes into view when it opens.
-  useEffect(() => {
-    if (isPhone()) plan.current?.scrollIntoView({ block: "start" });
-  }, []);
+  usePhoneView(plan, canvas, show, seating.selected);
 
   const saying =
     moving && isMovingByKeys ? [placeText(moving.at), ...problemTexts(moving, layout.problems, named)].join(", ") : "";

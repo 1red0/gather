@@ -19,7 +19,8 @@ import { usePlanner } from "@/shared/ui/PlannerContext";
 import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 import { useToast } from "@/shared/ui/Toast";
 
-import { GUESTS_PER_PAGE, useListView, type ListView } from "../hooks/useListView";
+import { useListView, type ListView } from "../hooks/useListView";
+import { GUESTS_PER_PAGE } from "../hooks/usePages";
 import { useResource } from "../hooks/useResource";
 import { useResourceList, type ResourceList } from "../hooks/useResourceList";
 import { useRowActions } from "../hooks/useRowActions";
@@ -142,6 +143,13 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     setErasing(null);
   }
 
+  /** A new guest is on the last page of the list: the message leads there. */
+  const sayAdded = ({ id, name }: ApiRecord) =>
+    showToast(t("Added to the list: {name}.", { name: plainText(name) }), false, {
+      label: t("Show in the list"),
+      onClick: () => view.showRecord(id),
+    });
+
   return (
     <section className="page-content" aria-labelledby="page-title">
       <Heading config={config} list={list} onAdd={() => setEditing({ record: null })} />
@@ -191,8 +199,10 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           onFilesChanged={list.reloadFiles}
           onSaved={(message, isError, added) => {
             setEditing(null);
-            if (resourceKey !== "venues" || !added || !venue.offer(added)) showToast(message, isError);
             reloadAll();
+            if (isGuests && added) return sayAdded(added);
+            if (resourceKey === "venues" && added && venue.offer(added)) return;
+            showToast(message, isError);
           }}
         />
       )}

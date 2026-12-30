@@ -154,7 +154,13 @@ export function TableCard({
     >
       <CardHeading table={table} menus={menus} taken={taken} open={open} onToggle={onToggle} />
       <TableSeats capacity={capacity} taken={taken} />
-      <PartyList parties={parties} seating={seating} canEdit={canEdit} empty={t("Empty table")} />
+      <PartyList
+        parties={parties}
+        selected={seating.selected}
+        onPick={seating.pickParty}
+        canEdit={canEdit}
+        empty={t("Empty table")}
+      />
       <footer className="seat-table-footer">
         <Menus menus={menus} />
         <span className="seat-table-actions no-print">

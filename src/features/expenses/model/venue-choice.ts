@@ -30,6 +30,10 @@ export const pickedVenues = (event: EventVenues): PickedVenues => ({
 const ofType = <T extends VenueChoice>(venues: T[], type: VenueType): T[] =>
   venues.filter((venue) => venueType(venue) === type).sort((left, right) => left.id - right.id);
 
+/** Whether an added venue is the first of its type, with none picked for its place. */
+export const isFirstOfType = (added: VenueChoice, others: VenueChoice[], picked: PickedVenues): boolean =>
+  picked[venueType(added)] === null && ofType(others, venueType(added)).length === 0;
+
 /** The venue of a type that counts; none when that ceremony is held at a restaurant. */
 function countedOf(venues: VenueChoice[], type: VenueType, picked: PickedVenues): VenueChoice | undefined {
   const place = venues.find((venue) => venue.id === picked[type]);

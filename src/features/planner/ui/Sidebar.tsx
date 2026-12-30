@@ -5,6 +5,7 @@ import { NavIcon } from "@/shared/ui/Icons";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import type { KnownAccount } from "../hooks/useAccount";
+import { useInSight } from "../hooks/useInSight";
 import { type Menu, type NavItem, shownGroups } from "../model/navigation";
 import { Brand } from "./Brand";
 import { CurrencySwitch } from "./CurrencySwitch";
@@ -23,6 +24,8 @@ export function Sidebar({
   account: KnownAccount;
 }) {
   const { demo, seesBudget } = usePlanner();
+  // Who is signed in decides which links there are.
+  const links = useInSight<HTMLElement>(current?.href, account.username);
   return (
     <aside className="sidebar" aria-label={t("Main navigation")}>
       <Brand />
@@ -33,7 +36,7 @@ export function Sidebar({
           <span>{accounts.label}</span>
         </NavLink>
       )}
-      <nav className="primary-nav">
+      <nav className="primary-nav" ref={links}>
         {shownGroups(groups, account).map(({ title, items }) => (
           <div className="nav-group" key={title}>
             <p className="nav-group-title">{title}</p>

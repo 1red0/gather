@@ -105,3 +105,13 @@
 .rsvp-select:hover:not([aria-busy="true"]) {
   filter: brightness(0.97);
 }
+.table-link {
+  color: var(--forest-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line-dark);
+  text-underline-offset: 3px;
+}
+.table-link:hover {
+  text-decoration-color: currentColor;
+}

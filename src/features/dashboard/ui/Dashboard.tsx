@@ -24,7 +24,7 @@ import { QuickLinks } from "./QuickLinks";
 import { RsvpSummary } from "./RsvpSummary";
 import { TablePlan } from "./TablePlan";
 
-function DashboardPanels({ data }: { data: PlannerData }) {
+function DashboardPanels({ data, reload }: { data: PlannerData; reload: () => void }) {
   const { formatMoney, seesBudget } = usePlanner();
   const { guests, tables } = data;
   const { report, estimate, payments } = useBudgetFigures(data);
@@ -32,7 +32,7 @@ function DashboardPanels({ data }: { data: PlannerData }) {
   return (
     <>
       <GuestMetrics totals={totals} tables={tables} />
-      <ComingUp items={upcomingItems(data.tasks, seesBudget ? payments.lines : [], formatMoney)} />
+      <ComingUp items={upcomingItems(data.tasks, seesBudget ? payments.lines : [], formatMoney)} onPaid={reload} />
       <div className="insight-grid">
         <TablePlan tables={tables} guests={guests} needsTable={totals.needsTable.total} />
         <RsvpSummary totals={totals} teamMenus={report.teamMenus} />
@@ -91,7 +91,7 @@ export function Dashboard() {
       <AddEmailHint />
       <div className="insight-content">
         {data && readyToPrice(data, exchangeRate) ? (
-          <DashboardPanels data={data} />
+          <DashboardPanels data={data} reload={reload} />
         ) : (
           <Loading variant="cards" rows={4} error={error} onRetry={reload} />
         )}

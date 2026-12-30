@@ -1,5 +1,6 @@
 import { findPartner, isCouple, isSpecialGuest } from "@/features/guests/model/pairs";
 import type { ApiRecord } from "@/shared/client/api";
+import { plainText } from "@/shared/client/format";
 import type { Guest } from "@/shared/domain/records";
 
 import { guestOf, guestsOf, type FormState, type Subject } from "./form-state";
@@ -79,6 +80,15 @@ export function guestFacts(subject: Subject, form: FormState): GuestFacts {
 
 /** Came along with another guest, who holds the pair's gift. */
 const isPlusOne = (guest: Guest | null): boolean => !!guest && !isCouple(guest.guest_type) && guest.partner_id === null;
+
+/** Everyone this form puts on the guest list. */
+export function addedNames(subject: Subject, form: FormState): string[] {
+  if (subject.config.key !== "guests") return [];
+  const { guest, partner, bringsPlusOne } = guestFacts(subject, form);
+  if (!guest) return [plainText(form.values.name), ...(bringsPlusOne ? [form.plusOne.name] : [])];
+  const pairing = partner ? null : newPairing(form);
+  return pairing?.new_partner ? [pairing.new_partner.name] : [];
+}
 
 /** The plus-one to add to a guest who has none, or null: what the server is told. */
 export function newPairing({ partnerMode, partnerGuestId, pairAnswer, newPartner }: FormState) {

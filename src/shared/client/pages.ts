@@ -17,6 +17,15 @@ export function pageOf<T>(list: readonly T[], page: number, size: number): ListP
   return { items, page: shown, pages, from: items.length ? start + 1 : 0, to: start + items.length };
 }
 
+/** The page that a record is on, from 1. */
+export const pageWith = (list: ReadonlyArray<{ id: number }>, id: number, size: number): number =>
+  Math.floor(
+    Math.max(
+      0,
+      list.findIndex((item) => item.id === id),
+    ) / size,
+  ) + 1;
+
 /**
  * The page numbers to offer: all of them up to seven, otherwise the first, the
  * last and those around the current page. Null marks the pages left out. Always

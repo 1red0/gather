@@ -1,5 +1,6 @@
 import { feePayload } from "@/features/expenses/model/fee-drafts";
 import { paymentPayload } from "@/features/expenses/model/payment-drafts";
+import { plannedPayload } from "@/features/expenses/model/planned-drafts";
 import { ratePayload } from "@/features/expenses/model/rate-drafts";
 import { childrenOf } from "@/features/seating/model/seating";
 
@@ -11,7 +12,7 @@ import { personPayload, toPayloadValue } from "./values";
 type Payload = Record<string, unknown>;
 
 /** Fields with an editor and state of their own. */
-const OWN_EDITOR_FIELDS = ["fees", "payments", "rate_on", "rest_rate_on", "children_count"];
+const OWN_EDITOR_FIELDS = ["fees", "payments", "planned_payments", "rate_on", "rest_rate_on", "children_count"];
 
 /** What to save for the record itself. */
 export function payloadOf(subject: Subject, form: FormState, rules: FormRules): Payload {
@@ -28,6 +29,7 @@ export function payloadOf(subject: Subject, form: FormState, rules: FormRules): 
     ...(has("fees") && { fees: feePayload(form.fees) }),
     ...(has("payments") && {
       payments: paymentPayload(form.payments),
+      planned_payments: plannedPayload(form.planned),
       rate_on: ratePayload(form.rate, "today"),
       rest_rate_on: ratePayload(form.restRate, "same"),
     }),

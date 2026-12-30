@@ -48,7 +48,10 @@ const paidShape = {
     .nullable()
     .describe("The same for what is left to pay; null for the rate above."),
   rest_rate: rate,
-  due_date: day.nullable(),
+  planned_payments: z
+    .array(z.strictObject({ due_on: day, amount: z.number(), note: text }))
+    .describe("The instalments still to pay, soonest first, in its own currency."),
+  due_date: day.nullable().describe("When what the instalments don't cover is due."),
   notes: text,
   payments: z.array(payment),
 };
@@ -58,8 +61,18 @@ const purchaseShape = {
   ...paidShape,
 };
 
+/** An instalment that isn't paid yet. */
+interface PlannedPayment {
+  due_on: string;
+  amount: number;
+  note: string | null;
+}
+
 /** A stored row as features/records/server returns it. */
-type Paid<Table> = Omit<Selectable<Table>, "amount_paid" | "fees"> & { payments: Payment[] };
+type Paid<Table> = Omit<Selectable<Table>, "amount_paid" | "fees" | "planned_payments"> & {
+  payments: Payment[];
+  planned_payments: PlannedPayment[];
+};
 type Purchase<Table> = Omit<Paid<Table>, "booking_status"> & { booking_status: BookingStatus };
 
 export const venue = z.strictObject({

@@ -11,7 +11,7 @@ out of that line with a regex. -->
 [![Release](https://github.com/1red0/gather/actions/workflows/release.yml/badge.svg)](https://github.com/1red0/gather/actions/workflows/release.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=1red0_gather)
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=1red0_gather&metric=coverage)](https://sonarcloud.io/component_measures?id=1red0_gather&metric=coverage)
-[![Latest release](https://img.shields.io/static/v1?label=release&message=v3.5.1&color=blue)](https://github.com/1red0/gather/releases/latest) <!-- x-release-please-version -->
+[![Latest release](https://img.shields.io/static/v1?label=release&message=v3.6.0&color=blue)](https://github.com/1red0/gather/releases/latest) <!-- x-release-please-version -->
 [![Deployed on Vercel](https://img.shields.io/badge/Deployed-Vercel-black?logo=vercel)](https://gather-wp.mrred.net)
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/1red0/gather?utm_source=readme&utm_medium=badge)
 
@@ -87,6 +87,9 @@ each family with their children and menus, and exports to PDF or CSV.
   add a new person. They share their guest's type, side, table and RSVP, and
   can be unlinked later. When the two had different answers, the form asks which
   one they keep. The bride and groom are added as a pair.
+- **Adding many**: "Save and add another" keeps the form open with the type,
+  side, menu and ceremonies of the guest before. The menu starts as standard. A
+  name that is on the list already is asked about before it is added again.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
   standard or vegetarian). A guest and their plus-one bring at most 10 together;
@@ -167,12 +170,18 @@ always listed first and the parents table second, whenever they were added.
 Each table has a number: the wedding party table is always table 1, and the
 others get the lowest free number or one you choose (no two tables share one). On the seating plan
 you drag guests onto tables, or tap a guest and then a table on a phone.
+The search finds guests who have a table too and shows it on the plan; a guest's
+table in the guest list opens it as well. In a table's panel on the plan you seat
+someone there, or pick a guest to move elsewhere. Two families can swap seats, also
+between full tables: drop one on the other, or use "Swap seats". If the wedding party
+table was deleted, a line says so and brings it back.
 Plus-ones and children move with their guest, and full tables refuse them,
 also when someone else gave away the last chair a moment ago. A guest who said no
 takes no chair. An RSVP answer is always accepted, even when it brings more people
 than the table has chairs; the dashboard then names the table and who answered last. The
-plan downloads as a **PDF** (the room plan, each table, who still needs a seat,
-and an A to Z list to find a seat) or as CSV.
+plan downloads as a **PDF** (the room plan, a list to set the room up from with how
+many tables and chairs and where each thing goes, each table, who still needs a seat,
+and a list by last name to find a seat) or as CSV.
 
 The **room plan** shows the tables in the room, seen from above, drawn to scale
 from their seats (round by default, the wedding party at a long table facing
@@ -205,6 +214,11 @@ Hall fees, attire, decor (unit price × quantity), entertainment and
 photo/video. For each vendor it shows what is paid, what is still owed and the
 next due date, then the gifts received and gifts minus costs. The pages of the
 venues, vendors and expenses show what is left to pay on each one too.
+
+What is still to pay can be planned: instalments with a date and an amount each,
+and a date for the rest. The dashboard, the calendar and the Budget page show each
+on its day, with an **I paid** button that has the amount and today's date filled in
+and asks when the next payment is once the last known date has come.
 
 A vendor is asked, offered, booked or turned down. Only booked ones count in the
 budget, the payments and the restaurant's team menus, so several offers can stand
@@ -562,6 +576,8 @@ in use. After 5 wrong passwords an account is locked for 15 minutes. Unknown
 usernames get the same answer as wrong passwords, so signing in reveals
 nothing about which accounts exist; signing up, and changing your username or email,
 have to say when one is taken.
+When one ends under an open page, the page stays as it is and asks for the password
+(or for signing in with Google in another tab), then does what was asked of it.
 
 ### Emails
 
@@ -781,7 +797,7 @@ otherwise. Errors look like
 | Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left; `unplaced` and `room` are only written where nothing is saved yet; answers with every table named, as it stands now, and the saved `room`), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
-| Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Each takes `booking_status` (`asked`, `offer`, `booked` or `declined`; `booked` when left out): only `booked` counts in the budget. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. Other expenses also take `link` (http or https), and need a `name` in the category `other`. |
+| Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Each takes `booking_status` (`asked`, `offer`, `booked` or `declined`; `booked` when left out): only `booked` counts in the budget. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it) and `planned_payments`: `[{ due_on, amount, note? }]`, the instalments still to pay, in the item's currency (`due_date` is for what they don't cover). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. Other expenses also take `link` (http or https), and need a `name` in the category `other`. |
 | Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it (409 at your limit), `GET /weddings/limit` (`limit`, how many you may own, null for the master account; `contact_email`), `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
 | Storage | In bytes. `GET /storage` (the open wedding's admins): `used`, `removed` (the part of it that can still be brought back), `limit`, `contact_email`. The master account only: `GET /storage/overview` (`total`, `used`, and each wedding's `used` and `limit`), `PUT /storage/overview` (`total_mb`), `PUT /weddings/{id}/storage` (`limit_mb`); both answer with the new overview. |
 | Contact | The master account only: `GET /contact`, `PUT /contact` (`name` or null, `email`): who the privacy notice names. Until it is set, the email is `SUPPORT_EMAIL`. |

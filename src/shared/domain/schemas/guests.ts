@@ -11,7 +11,7 @@ import {
   MENU_TYPES,
   RSVP_STATUSES,
 } from "../enums";
-import { money, optionalId, optionalMoney, optionalNotes, optionalPhone, phoneSchema, requiredText } from "./fields";
+import { money, optionalId, optionalMoney, optionalNotes, optionalPhone, personName, phoneSchema } from "./fields";
 
 // ---------------------------------------------------------------------------
 // Guests
@@ -23,14 +23,14 @@ export const childrenCount = z.number().int().min(0).max(MAX_CHILDREN);
 export const childrenMenus = z.array(z.enum(CHILD_MENU_TYPES)).max(MAX_CHILDREN);
 
 export const guestPartnerCreateSchema = z.strictObject({
-  name: requiredText,
+  name: personName,
   phone: optionalPhone,
   menu_type: z.enum(MENU_TYPES),
 });
 
 export const guestCreateSchema = z
   .strictObject({
-    name: requiredText,
+    name: personName,
     guest_type: z.enum(GUEST_TYPES),
     guest_side: z.enum(GUEST_SIDES),
     phone: optionalPhone,
@@ -61,7 +61,7 @@ export const guestCreateSchema = z
   });
 
 export const guestUpdateSchema = z.strictObject({
-  name: requiredText.nullish(),
+  name: personName.nullish(),
   guest_type: z.enum(GUEST_TYPES).nullish(),
   guest_side: z.enum(GUEST_SIDES).nullish(),
   phone: phoneSchema.nullish(),
@@ -88,6 +88,9 @@ export const guestPartnerAssignmentSchema = z
     (value) => (value.partner_guest_id === null) !== (value.new_partner === null),
     "Provide either an existing partner guest ID or new partner details",
   );
+
+/** Whose table a guest gets, in return for theirs. */
+export const seatSwapSchema = z.strictObject({ other_guest_id: z.number().int().positive() });
 
 export const guestRsvpUpdateSchema = z.strictObject({
   status: z.enum(RSVP_STATUSES),

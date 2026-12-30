@@ -1,7 +1,7 @@
 import type { PDFFont, RGB } from "pdf-lib";
 
 import { COLORS } from "./colors";
-import { MARGIN, PAGE_WIDTH } from "./page";
+import { MARGIN } from "./page";
 import type { Pdf } from "./pdf";
 
 export interface TextStyle {
@@ -49,7 +49,7 @@ interface LineStyle {
 
 /** A line across the page, under what was drawn last. */
 export function rule(pdf: Pdf, style: LineStyle = {}): void {
-  line(pdf, { left: MARGIN, right: PAGE_WIDTH - MARGIN, y: pdf.y, ...style });
+  line(pdf, { left: MARGIN, right: pdf.page.getWidth() - MARGIN, y: pdf.y, ...style });
 }
 
 /** A box in the app's soft colour, for a number or a table: `top` is its upper edge. */

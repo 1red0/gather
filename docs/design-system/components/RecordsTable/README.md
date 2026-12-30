@@ -4,6 +4,7 @@ Every resource list: a `list-frame` card holding a table with 44px uppercase 12p
 
 - Guests: a 16px person icon in `icon-leaf` before each name; what is under the name starts below the name, not the icon. Both of a pair say "Vine cu …"; the bride and groom say "Pereche cu …". The bride, the groom and the godparents come first, except in search results and when a column is sorted.
 - Pages: the guest list shows 25 at a time. Under it, 40px square buttons: « ‹ (first, previous), the page numbers, › » (next, last), a secondary "Arată toți" button at the end, and "1–25 din 62" in `muted` below. The whole list then has only "Arată câte 25 pe pagină" under it. The current page is `lime` with `forest` text. Up to seven pages show every number; more show the first, the last and those around the current one, with "…" between. On phones the buttons are 44px, the numbers get a row of their own and the arrows sit on both sides of the count, with "Arată toți" full width under them. No pages when everything fits on one. Search, filters, sorting and the count cover the whole list, and another page starts from the top of the list.
+- After a guest is added, the message has "Vezi în listă": it goes to their page and their row, which is `selected` until another page, search or filter is picked.
 - Sorting: one column at a time, a small arrow beside the header.
 - Done rows fade to `faint` with a line-through title.
 - An expense with receipts or photos shows a paperclip tag with their number under its name (see Attachments).

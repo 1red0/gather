@@ -37,6 +37,11 @@
 .records-table tbody tr:hover {
   background: var(--surface-hover);
 }
+/* The record that a message led to. */
+.records-table tbody tr.is-pointed,
+.records-table tbody tr.is-pointed:hover {
+  background: var(--selected);
+}
 .records-table td:first-child {
   color: var(--ink);
   font-weight: 600;

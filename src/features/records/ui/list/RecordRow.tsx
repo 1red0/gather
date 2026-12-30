@@ -7,7 +7,6 @@ import { isSpecialGuest } from "@/features/guests/model/pairs";
 import { GuestName, RsvpSelector } from "@/features/guests/ui/GuestCells";
 import { RsvpLinkButton } from "@/features/guests/ui/RsvpLinkButton";
 import type { ApiRecord } from "@/shared/client/api";
-import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest, Task, VenueChoice } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
@@ -25,6 +24,8 @@ export interface RowsProps {
   list: ResourceList;
   actions: RowActions;
   links: ReturnType<typeof useRsvpLinks>;
+  /** The record that was just pointed out. */
+  pointedId?: number | undefined;
   onOpen: (record: ApiRecord) => void;
   onDelete: (record: ApiRecord) => void;
   /** Picks a venue as the wedding's. */
@@ -82,6 +83,25 @@ const OWN_CELLS: Partial<Record<string, (props: RowProps) => ReactNode>> = {
   ),
 };
 
+/** Whether the wedding takes place at a venue; if not, a button that picks it. */
+function PickMark({ record, list, onPick }: RowProps) {
+  const { canEdit } = usePlanner();
+  const venue = record as VenueChoice;
+  if (list.isPicked(venue.id)) return <span className="pay-badge is-paid">{t("Picked")}</span>;
+  if (!canEdit) return null;
+  return (
+    <button
+      className="action-button venue-pick"
+      type="button"
+      aria-label={`${t("Pick for the wedding")}: ${venue.name}`}
+      onClick={() => onPick(venue)}
+    >
+      <NavIcon name="heart" />
+      {t("Pick for the wedding")}
+    </button>
+  );
+}
+
 function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFirst: boolean }) {
   const { config, record, list } = row;
   const Own = OWN_CELLS[field];
@@ -96,7 +116,7 @@ function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFir
       badge={
         isFirst && (
           <>
-            {list.isPicked(record.id) && <span className="pay-badge is-paid">{t("Picked")}</span>}
+            <PickMark {...row} />
             <Files {...row} />
           </>
         )
@@ -124,7 +144,7 @@ const IconAction = ({
   className = "",
   onClick,
 }: {
-  icon: "edit" | "eye" | "heart" | "trash";
+  icon: "edit" | "eye" | "trash";
   text: string;
   /** Of the record, so that the buttons of two rows sound different. */
   name: string;
@@ -143,7 +163,7 @@ const IconAction = ({
   </button>
 );
 
-function ActionsCell({ config, list, links, record, onOpen, onDelete, onPick }: RowProps) {
+function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps) {
   const { canEdit } = usePlanner();
   const name = recordName(record, config.columns);
   if (!canEdit)
@@ -163,15 +183,6 @@ function ActionsCell({ config, list, links, record, onOpen, onDelete, onPick }: 
           onCopy={() => void links.copy(record as Guest)}
         />
       )}
-      {config.key === "venues" && !list.isPicked(record.id) && (
-        <IconAction
-          icon="heart"
-          text={t("Pick for the wedding")}
-          name={name}
-          className=" pick"
-          onClick={() => onPick(record as VenueChoice)}
-        />
-      )}
       <IconAction icon="edit" text={t("Edit")} name={name} onClick={() => onOpen(record)} />
       <IconAction icon="trash" text={t("Delete")} name={name} className=" delete" onClick={() => onDelete(record)} />
     </div>
@@ -185,8 +196,10 @@ function cellClass({ config, record }: RowProps, field: string): string {
 
 /** One record of a list, a column each. */
 export function RecordRow(row: RowProps) {
+  const { record, pointedId } = row;
+  const className = [record.done === true && "is-done", record.id === pointedId && "is-pointed"].filter(Boolean);
   return (
-    <tr className={plainText(row.record.done) === "true" ? "is-done" : undefined}>
+    <tr className={className.join(" ") || undefined} data-record={record.id}>
       {row.config.columns.map(([field, label], column) => (
         <td key={field} data-label={label} className={cellClass(row, field)}>
           <FieldCell {...row} field={field} isFirst={column === 0} />

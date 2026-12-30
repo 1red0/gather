@@ -1,48 +1,18 @@
 import { choiceLabel } from "@/features/records/model/choices";
 import type { SeatingTable } from "@/shared/domain/records";
-import { t, tn } from "@/shared/i18n";
+import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 import { RadioGroup } from "@/shared/ui/RadioGroup";
 
+import { useGuestDrop } from "../../hooks/useGuestDrop";
 import type { LoadedSeating } from "../../hooks/useSeating";
 import type { RoomChanges } from "../../hooks/useRoomChanges";
 import { isLocked } from "../../model/room/items";
 import { tableShape } from "../../model/room/table-size";
-import { partyNames, seatsTaken, tableTitle, type Party } from "../../model/seating";
+import { seatsTaken, tableTitle } from "../../model/seating";
 import { RoomPanel, type PanelFrame } from "./RoomPanel";
 import { TurnButton } from "./TurnButton";
-
-function SeatHere({ table, seating, free }: { table: SeatingTable; seating: LoadedSeating; free: number }) {
-  const { selected, busy, move } = seating;
-  if (!selected || selected.tableId === table.id) return null;
-  const isFull = free < selected.seats;
-  return (
-    <button
-      className="button button-primary room-seat-here"
-      type="button"
-      disabled={busy || isFull}
-      onClick={() => move(selected.holder.id, table.id)}
-    >
-      {isFull ? t("No room") : t("Seat {name} here", { name: partyNames(selected) })}
-    </button>
-  );
-}
-
-function WhoSits({ parties }: { parties: Party[] }) {
-  if (!parties.length) return <p className="panel-empty">{t("Empty table")}</p>;
-  return (
-    <ul className="room-panel-guests">
-      {parties.map((party) => (
-        <li key={party.key}>
-          {partyNames(party)}
-          {party.children > 0 && (
-            <span className="tag tag-children">{tn(party.children, "{n} child", "{n} children")}</span>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { SeatHere, SeatSomeone, WhoSits } from "./WhoSits";
 
 interface EditProps {
   table: SeatingTable;
@@ -116,16 +86,19 @@ export function TablePanel({
 }: EditProps & { seating: LoadedSeating; canEdit: boolean; canLock: boolean; frame: PanelFrame }) {
   const { table } = edit;
   const { capacity } = table;
+  const drop = useGuestDrop(canEdit, seating.move);
   const taken = seatsTaken(seating.guests, table.id);
   const seats = t("{taken} of {capacity} seats taken", { taken, capacity });
   return (
     <RoomPanel
       frame={frame}
+      dropProps={drop.dropProps("panel", table.id)}
       title={tableTitle(table)}
       details={`${choiceLabel("table_type", table.table_type)} · ${seats}`}
     >
-      {canEdit && <SeatHere table={table} seating={seating} free={capacity - taken} />}
-      <WhoSits parties={seating.parties.filter(({ tableId }) => tableId === table.id)} />
+      {canEdit && <SeatHere table={table} seating={seating} />}
+      <WhoSits table={table} seating={seating} canEdit={canEdit} onLeave={frame.onClose} />
+      {canEdit && <SeatSomeone key={table.id} table={table} seating={seating} />}
       {canEdit && <TableActions {...edit} canLock={canLock} />}
     </RoomPanel>
   );

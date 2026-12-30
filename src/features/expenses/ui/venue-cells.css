@@ -21,6 +21,16 @@
   flex-direction: column;
   gap: 4px;
 }
+.venue-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  min-height: 34px;
+  padding: 5px 10px;
+  text-align: left;
+  white-space: normal;
+}
 .venue-main-cell strong {
   color: var(--ink);
   font-size: 0.9375rem;
