@@ -44,7 +44,7 @@ const saveEventOrCeremony: Answer = (store, { key, body }) =>
   key === "ceremony-guests" ? setCeremony(store, body) : saveEvent(store, body);
 
 const saveRoomOrTables: Answer = (store, { key, body }) =>
-  key === "tables" ? placeTables(store, body.tables as Parameters<typeof placeTables>[1]) : saveRoom(store, body);
+  key === "tables" ? placeTables(store, body) : saveRoom(store, body);
 
 /** The parts of the API that aren't lists of rows, by method and first part of the address. */
 const PAGES: Record<string, Answer> = {
@@ -69,7 +69,7 @@ const PAGES: Record<string, Answer> = {
 
 /** What can be asked about one guest, besides the guest: /guests/12/rsvp. */
 const GUEST_PARTS: Record<string, Answer> = {
-  rsvp: (store, { key, body }) => setRsvp(store, Number(key), body.status),
+  rsvp: (store, { key, body }) => setRsvp(store, Number(key), body),
   partner: (store, { method, key, body }) =>
     method === "DELETE" ? unpairGuests(store, Number(key)) : pairGuests(store, Number(key), body),
   "rsvp-link": () => {
