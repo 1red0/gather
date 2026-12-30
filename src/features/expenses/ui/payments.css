@@ -89,6 +89,37 @@
 .fee-row .amount-read {
   grid-column: 1 / -1;
 }
+/* An instalment has no currency of its own, and a button for when it is paid. */
+.payment-row.is-planned {
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.4fr) auto 36px;
+}
+.payment-row.is-planned.is-locked {
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.4fr);
+}
+.payment-paid,
+.paid-button {
+  min-height: 36px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.due-list {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+.left-cell {
+  display: inline-grid;
+  justify-items: end;
+  gap: 6px;
+}
+/* The payment that a reminder leads to. */
+.payments-table tr.is-linked {
+  background: var(--soft-strong);
+}
 @media (max-width: 640px) {
   .payment-rows {
     gap: 12px;
@@ -117,6 +148,16 @@
   }
   .payment-note {
     grid-column: 1 / -1;
+  }
+  .payment-row.is-planned {
+    grid-template-columns: minmax(0, 1fr) auto 36px;
+  }
+  .is-planned .payment-paid {
+    grid-column: 2 / 4;
+    grid-row: 2;
+  }
+  .payment-row.is-planned.is-locked {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 /* An item's exchange rate: today's or a chosen day's, with the day beside the choice. */

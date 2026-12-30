@@ -19,6 +19,13 @@
 .upcoming-list a:hover {
   background: var(--soft);
 }
+/* A payment's "I paid" stands beside its link, not in it. */
+.upcoming-list .has-paid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
 .upcoming-kind {
   padding: 3px 9px;
   border-radius: 999px;
@@ -188,6 +195,9 @@
   }
   .upcoming-list a {
     grid-template-columns: auto minmax(0, 1fr);
+  }
+  .upcoming-title {
+    white-space: normal;
   }
   .upcoming-due {
     grid-column: 2;
