@@ -3,6 +3,7 @@ import { unstable_rethrow } from "next/navigation";
 import { z } from "zod";
 
 import { runAs, type Actor } from "./actor";
+import { hidesMoney, refuseMoney, withoutMoney } from "./budget-access";
 import { HttpError, isUniqueViolation, refuse } from "@/shared/errors";
 import { refuseSavedBefore } from "./audit/saved-before";
 import { actorFor, requireUser } from "./auth/session";
@@ -88,10 +89,14 @@ async function workOnce(actor: Actor, work: () => Promise<Response>): Promise<Re
 
 /**
  * Runs a handler and serializes its result (or error) as JSON. Every API
- * route requires a signed-in user unless it passes `{ public: true }`.
+ * route requires a signed-in user unless it passes `{ public: true }`. Whoever
+ * may not see the budget gets it without its amounts.
  */
 export async function respond(work: () => Promise<unknown>, options: RespondOptions = {}): Promise<Response> {
-  return respondWith(async () => Response.json(await work()), options);
+  return respondWith(async () => {
+    const answer = await work();
+    return Response.json(hidesMoney() ? withoutMoney(answer) : answer);
+  }, options);
 }
 
 /**
@@ -141,6 +146,7 @@ export async function readJson<T extends z.ZodType>(request: Request, schema: T)
   } catch {
     throw refuse(422, "notJson");
   }
+  refuseMoney(body);
   return schema.parse(body);
 }
 

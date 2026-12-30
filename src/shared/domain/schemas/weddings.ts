@@ -1,20 +1,25 @@
 import { z } from "zod";
 
 import { REFUSALS } from "../refusals";
-import { RECEIPT_ACCESS, USER_ROLES } from "../enums";
+import { BUDGET_ACCESS, RECEIPT_ACCESS, USER_ROLES } from "../enums";
 import { MAX_STORAGE_MB } from "../storage";
 import { optionalDate, requiredText } from "./fields";
 
 /** What an account may do (Members page). */
 export const memberUpdateSchema = z
-  .strictObject({ role: z.enum(USER_ROLES).optional(), receipts: z.enum(RECEIPT_ACCESS).optional() })
-  .refine((change) => change.role !== undefined || change.receipts !== undefined, REFUSALS.nothingToChange);
+  .strictObject({
+    role: z.enum(USER_ROLES).optional(),
+    receipts: z.enum(RECEIPT_ACCESS).optional(),
+    budget: z.enum(BUDGET_ACCESS).optional(),
+  })
+  .refine((change) => Object.values(change).some((value) => value !== undefined), REFUSALS.nothingToChange);
 
 /** Someone new, whose first password the server makes, or someone who has an account. */
 export const memberCreateSchema = z.strictObject({
   username: z.string().max(256),
   role: z.enum(USER_ROLES),
   receipts: z.enum(RECEIPT_ACCESS).default("none"),
+  budget: z.enum(BUDGET_ACCESS).default("none"),
   existing_account: z.boolean().default(false),
 });
 
@@ -22,6 +27,7 @@ export const memberCreateSchema = z.strictObject({
 export const inviteCreateSchema = z.strictObject({
   role: z.enum(USER_ROLES),
   receipts: z.enum(RECEIPT_ACCESS).default("none"),
+  budget: z.enum(BUDGET_ACCESS).default("none"),
 });
 
 const weddingName = requiredText.max(80);

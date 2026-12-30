@@ -35,6 +35,26 @@ const translateField = (field: FieldConfig): FieldConfig => ({
   choices: field.choices && translateChoices(field.choices),
 });
 
+const MONEY_FIELDS = new Set([
+  "price",
+  "venue_pricing",
+  "payment_status",
+  "gift_amount",
+  "currency",
+  "drinks_price_mode",
+  "fees",
+  "payments",
+  "rate_on",
+  "rest_rate_on",
+]);
+
+/** A list's screen for someone who doesn't see what things cost: no columns or fields about it. */
+export const withoutMoney = (config: ResourceConfig): ResourceConfig => ({
+  ...config,
+  columns: config.columns.filter(([field]) => !MONEY_FIELDS.has(field)),
+  fields: config.fields.filter(({ name, money }) => !money && !MONEY_FIELDS.has(name)),
+});
+
 /** The database table of a screen whose records cost money (and can have receipts); null for the others. */
 export const paidTableOf = (key: ResourceKey): PaidTable | null =>
   PAID_TABLES.find((table) => table === key.replaceAll("-", "_")) ?? null;

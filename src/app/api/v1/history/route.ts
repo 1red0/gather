@@ -1,5 +1,6 @@
 import { currentActor } from "@/server/actor";
 import { listHistory } from "@/server/audit/history";
+import { hidesMoney } from "@/server/budget-access";
 import { getDb } from "@/server/db";
 import { parsePagination, respond } from "@/server/http";
 
@@ -17,6 +18,9 @@ export function GET(request: Request) {
   return respond(async () => {
     const { offset, limit } = parsePagination(request);
     const db = await getDb();
-    return listHistory(db, offset, limit, (currentActor().receipts ?? "none") !== "none");
+    return listHistory(db, offset, limit, {
+      receipts: (currentActor().receipts ?? "none") !== "none",
+      budget: !hidesMoney(),
+    });
   });
 }

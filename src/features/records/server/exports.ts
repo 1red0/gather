@@ -1,5 +1,6 @@
 import type { Selectable } from "kysely";
 
+import { hidesMoney } from "@/server/budget-access";
 import type { DB } from "@/server/db";
 import type { TablesTable } from "@/server/db/tables/seating";
 import { convertRon, FALLBACK_RATE, type Currency } from "@/shared/domain/currency";
@@ -68,47 +69,42 @@ function partners(guests: Guest[]): (guest: Guest) => Guest | undefined {
     guest.partner_id !== null ? byId.get(guest.partner_id) : guests.find((other) => other.partner_id === guest.id);
 }
 
-/** The guest list, with gifts in the given currency at today's rate. */
-export async function guestListCsv(db: DB, currency: Currency): Promise<string> {
+type Column = [header: string, cell: (guest: Guest) => Cell];
+
+/** The gifts in the given currency, at today's rate. */
+async function giftColumn(db: DB, currency: Currency): Promise<Column> {
   const { rate } = currency === "EUR" ? await currentRate(db) : FALLBACK_RATE;
+  return [
+    `Gift (${currency})`,
+    ({ gift_amount: gift }) => (gift == null ? null : Math.round(convertRon(gift, currency, rate) * 100) / 100),
+  ];
+}
+
+/** The guest list, with gifts in the given currency for whoever may see them. */
+export async function guestListCsv(db: DB, currency: Currency): Promise<string> {
   const { guests, tables } = await loadAll(db);
   const tableName = tableNames(tables);
   const partnerOf = partners(guests);
+  const columns: Column[] = [
+    ["Name", (guest) => guest.name],
+    ["Type", (guest) => label(guest.guest_type)],
+    ["Side", (guest) => (guest.guest_side === "none" ? "" : label(guest.guest_side))],
+    ["RSVP", (guest) => RSVP_LABEL[guest.rsvp_status]],
+    ["Menu", (guest) => label(guest.menu_type)],
+    ["Table", (guest) => (guest.table_id === null ? "" : tableName.get(guest.table_id))],
+    ["Church", (guest) => ceremonyCell(guest.attends_church, guest.church_answer)],
+    ["City Hall", (guest) => ceremonyCell(guest.attends_city_hall, guest.city_hall_answer)],
+    ["Plus-one / partner", (guest) => partnerOf(guest)?.name],
+    ["Children", (guest) => guest.children_count || ""],
+    ["Children's menus", childMenusCell],
+    ["Phone", (guest) => guest.phone],
+    ...(hidesMoney() ? [] : [await giftColumn(db, currency)]),
+    ["Notes", (guest) => guest.notes],
+    ["Guest's message", (guest) => guest.rsvp_message],
+  ];
   return toCsv(
-    [
-      "Name",
-      "Type",
-      "Side",
-      "RSVP",
-      "Menu",
-      "Table",
-      "Church",
-      "City Hall",
-      "Plus-one / partner",
-      "Children",
-      "Children's menus",
-      "Phone",
-      `Gift (${currency})`,
-      "Notes",
-      "Guest's message",
-    ],
-    guests.map((guest) => [
-      guest.name,
-      label(guest.guest_type),
-      guest.guest_side === "none" ? "" : label(guest.guest_side),
-      RSVP_LABEL[guest.rsvp_status],
-      label(guest.menu_type),
-      guest.table_id === null ? "" : tableName.get(guest.table_id),
-      ceremonyCell(guest.attends_church, guest.church_answer),
-      ceremonyCell(guest.attends_city_hall, guest.city_hall_answer),
-      partnerOf(guest)?.name,
-      guest.children_count || "",
-      childMenusCell(guest),
-      guest.phone,
-      guest.gift_amount == null ? null : Math.round(convertRon(guest.gift_amount, currency, rate) * 100) / 100,
-      guest.notes,
-      guest.rsvp_message,
-    ]),
+    columns.map(([header]) => header),
+    guests.map((guest) => columns.map(([, cell]) => cell(guest))),
   );
 }
 
