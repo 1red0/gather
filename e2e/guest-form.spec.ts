@@ -309,7 +309,7 @@ test("a new pair keeps the answer that is picked, and a name nobody was picked f
 
   await plusOne.fill("Nimeni Cunoscut");
   await save.click();
-  await expect(dialog.getByRole("alert")).toHaveText(ro("Fill in the fields marked in red."));
+  await expect(dialog.getByRole("alert")).toHaveText(ro("Check the fields marked in red."));
 
   await plusOne.fill(other);
   await dialog.getByRole("option", { name: other }).click();
