@@ -6,7 +6,7 @@ import type { GuestPartnerAssignment } from "@/shared/domain/schemas/guests";
 
 import { insertPlusOne, linkGuests } from "./create-guest";
 import { ensureChildrenFit } from "./guest-children";
-import { recordGuestChange, snapshotPair } from "./guest-history";
+import { changeSeated, recordGuestChange, snapshotPair } from "./guest-history";
 import type { Guest } from "./guest-model";
 import { answersFrom } from "./guest-pair";
 import {
@@ -61,7 +61,7 @@ export async function assignGuestPartner(
   guestId: number,
   { partner_guest_id: partnerId, new_partner: newPartner, rsvp_status: kept }: GuestPartnerAssignment,
 ): Promise<Guest> {
-  return db.transaction().execute(async (trx) => {
+  return changeSeated(db, async (trx) => {
     await ensureTableFor(trx, [guestId, partnerId]);
     const before = await snapshotPair(trx, guestId, [partnerId]);
     const found = await getGuest(trx, guestId);

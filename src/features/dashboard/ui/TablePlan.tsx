@@ -7,6 +7,8 @@ import { t, tn } from "@/shared/i18n";
 import { PanelHeading } from "@/shared/ui/Panel";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
+import { crowdedTables, type CrowdedTable } from "../model/crowded-tables";
+
 function TableSeats({ table, seated }: { table: SeatingTable; seated: number }) {
   const capacity = table.capacity || 0;
   return (
@@ -26,6 +28,15 @@ function TableSeats({ table, seated }: { table: SeatingTable; seated: number }) 
   );
 }
 
+/** A table with too many people: how many, after whose answer, and where to move them. */
+const Crowded = ({ table, extra, lastAnswer }: CrowdedTable) => (
+  <p className="inline-notice">
+    {tn(extra, "{table} has {n} person too many.", "{table} has {n} people too many.", { table: tableTitle(table) })}{" "}
+    {lastAnswer && `${t("The last answer there is from {name}.", { name: lastAnswer })} `}
+    <PlannerLink href="/seating">{t("Find them another table")}</PlannerLink>
+  </p>
+);
+
 /** How full each table is, and how many confirmed guests still need one. */
 export function TablePlan({
   tables,
@@ -44,6 +55,9 @@ export function TablePlan({
         title={t("Table plan")}
         aside={<PlannerLink href="/seating">{t("Tables & seating")}</PlannerLink>}
       />
+      {crowdedTables(tables, guests).map((crowded) => (
+        <Crowded key={crowded.table.id} {...crowded} />
+      ))}
       {tables.length ? (
         <div className="seat-list">
           {tables.map((table) => (

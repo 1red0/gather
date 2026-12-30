@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import { resource } from "@/features/records/model/resources";
 import { api, listAll } from "@/shared/client/api";
+import { failedWith } from "@/shared/client/error-text";
 import { findChangeEntry, findDeleteEntry } from "@/shared/client/undo";
 import { compareTables } from "@/shared/domain/enums";
 import type { SeatingTable, ShownGuest } from "@/shared/domain/records";
@@ -58,7 +59,13 @@ export function useSeating() {
     const noRoom = tableId === null ? null : noRoomText(party, table, guests);
     if (noRoom) return showToast(noRoom, true);
     await run(async () => {
-      await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } });
+      await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } }).catch(
+        (failure: unknown) => {
+          // Someone else gave the chairs away since this page was opened: show it as it is now.
+          if (failedWith(failure, "tableFull")) reload();
+          throw failure;
+        },
+      );
       const message = table
         ? `${partyNames(party)} → ${tableTitle(table)}`
         : t("{name} is no longer seated.", { name: itemAt(party.members, 0).name });

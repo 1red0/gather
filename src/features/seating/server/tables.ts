@@ -106,6 +106,19 @@ export async function ensureWeddingPartyTable(trx: Executor, newSeats = 0): Prom
   return true;
 }
 
+/** Gives the wedding party's table a chair for everyone there, as far as a table goes; a history entry of its own. */
+export async function fitWeddingPartyTable(trx: Executor): Promise<void> {
+  const table = await trx.selectFrom("tables").selectAll().where("table_type", "=", "wedding_party").executeTakeFirst();
+  if (!table) return;
+  const capacity = Math.min(MAX_TABLE_SEATS, await countSeated(trx, table.id));
+  if (capacity <= table.capacity) return;
+  const refs = [{ table: "tables" as const, id: table.id }];
+  await audited(trx, { action: "update", entity: "tables", refs }, async () => {
+    await trx.updateTable("tables").set({ capacity }).where("id", "=", table.id).execute();
+    return { result: undefined, summary: `Edited ${tableLabel(table)}` };
+  });
+}
+
 export const createTable = (db: DB, input: TableCreate): Promise<TableSummary> =>
   db.transaction().execute((trx) => addTable(trx, input));
 
@@ -117,7 +130,10 @@ async function newCapacity(
   wanted: number | null | undefined,
 ): Promise<number> {
   const capacity = wanted ?? (type === table.table_type ? table.capacity : DEFAULT_TABLE_CAPACITY[type]);
-  if (capacity < (await countSeated(trx, table.id))) throw refuse(409, "tableTooSmall");
+  const people = await countSeated(trx, table.id);
+  // A table with too many already can still be renamed.
+  if (capacity < table.capacity && capacity < people)
+    throw refuse(409, "tableTooSmall", { number: table.table_number, people });
   return capacity;
 }
 
