@@ -2692,7 +2692,6 @@
                     "notOnInvitation",
                     "plusOneOnlyAlone",
                     "noRsvpLink",
-                    "fullNameNeeded",
                     "tableNotFound",
                     "noSuchTable",
                     "onlyOneTable",
@@ -4089,6 +4088,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
+                    "minLength": 1,
                     "maxLength": 120
                   },
                   "menu_type": {
