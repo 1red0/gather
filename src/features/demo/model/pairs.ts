@@ -49,9 +49,21 @@ export function settle(store: DemoStore, guest: DemoGuest): void {
   for (const field of SHARED_BY_A_PAIR) partner[field] = guest[field];
 }
 
+/** The answer and the table a new pair shares: the answer picked for them, else a yes or a no before "pending". */
+function shareFrom(guest: DemoGuest, partner: DemoGuest, kept?: unknown): void {
+  const answered = guest.rsvp_status === "pending" ? partner : guest;
+  const { rsvp_status, church_answer, city_hall_answer } =
+    [guest, partner].find((one) => one.rsvp_status === kept) ?? answered;
+  if (guest.rsvp_status !== rsvp_status) Object.assign(guest, { rsvp_status, church_answer, city_hall_answer });
+  guest.table_id ??= partner.table_id;
+  for (const [ticked] of CEREMONY_ANSWERS) guest[ticked] ||= partner[ticked];
+}
+
 /** Links a plus-one, new or already on the list, to a guest. */
-export function link(store: DemoStore, guest: DemoGuest, partner: DemoGuest): void {
-  if (!find(store, "guests", partner.id)) put(store, ["guests", partner.id], partner);
+export function link(store: DemoStore, guest: DemoGuest, partner: DemoGuest, kept?: unknown): void {
+  if (find(store, "guests", partner.id)) shareFrom(guest, partner, kept);
+  else put(store, ["guests", partner.id], partner);
+  if (partner.guest_type === "godparent") guest.guest_type = "godparent";
   if (partner.gift_amount != null)
     Object.assign(guest, { gift_amount: (guest.gift_amount ?? 0) + partner.gift_amount });
   Object.assign(partner, { gift_amount: null, plus_one: false, partner_id: null });

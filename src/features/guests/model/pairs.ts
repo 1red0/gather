@@ -2,6 +2,8 @@
 import type { Guest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
+import { searchGuests } from "./guest-search";
+
 /** The guest linked to this one, in either direction. */
 export function findPartner(guest: Guest, guests: Guest[]): Guest | undefined {
   if (guest.partner_id != null) return guests.find((other) => other.id === guest.partner_id);
@@ -36,6 +38,15 @@ export function weddingPartyFirst<T extends Pick<Guest, "guest_type">>(guests: r
   const rank = (guest: T) =>
     isSpecialGuest(guest.guest_type) ? WEDDING_PARTY.indexOf(guest.guest_type) : WEDDING_PARTY.length;
   return [...guests].sort((a, b) => rank(a) - rank(b));
+}
+
+/** Why a guest with such a name can't be picked: they come with somebody already. */
+export function takenGuests(guests: Guest[], query: string): string[] {
+  if (!query.trim()) return [];
+  return searchGuests(guests, query).flatMap((guest) => {
+    const partner = findPartner(guest, guests);
+    return partner ? [t("{name} already comes with {partner}", { name: guest.name, partner: partner.name })] : [];
+  });
 }
 
 /** Who a guest can still be paired with: someone free, and for the bride only the groom. */

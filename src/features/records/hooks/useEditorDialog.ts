@@ -49,6 +49,10 @@ export function useEditorDialog(ref: RefObject<HTMLDialogElement | null>, onMiss
     ref.current?.querySelectorAll(".is-invalid [aria-invalid]").forEach((field) => {
       if (!field.matches(":invalid")) unmark(field);
     });
+    // The name field of the plus-one takes off its own mark.
+    ref.current?.querySelectorAll(".is-invalid:not(:has([aria-invalid]))").forEach((group) => {
+      group.classList.remove("is-invalid");
+    });
   });
 
   return {
