@@ -1,8 +1,8 @@
 "use client";
 
 import { useAttachments } from "@/features/attachments/hooks/useAttachments";
+import { useResource } from "@/features/records/hooks/useResource";
 import type { ResourceKey } from "@/features/records/model/resource-config";
-import { resource } from "@/features/records/model/resources";
 import { RecordEditor } from "@/features/records/ui/RecordEditor";
 import type { ApiRecord } from "@/shared/client/api";
 import type { PlannerData } from "@/shared/domain/records";
@@ -32,7 +32,7 @@ export function CalendarEditor({
   const { canEdit } = usePlanner();
   const showToast = useToast();
   const { files, reload: reloadFiles } = useAttachments();
-  const config = resource(key);
+  const config = useResource(key);
   const fields = record
     ? config.fields
     : config.fields.map((field) => (field.name === "due_date" ? { ...field, default: day } : field));

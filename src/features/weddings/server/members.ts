@@ -8,6 +8,7 @@ import { TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/temporary-pas
 import { usernameSchema } from "@/server/auth/identity-fields";
 import type { DB } from "@/server/db";
 import {
+  budgetOf,
   receiptsOf,
   type AddedMember,
   type Member,
@@ -44,6 +45,7 @@ const toApi = ({ created_by, ...row }: Row): Member => ({
   ...row,
   owner: row.id === created_by,
   receipts: receiptsOf(row),
+  budget: budgetOf(row),
   last_login_at: millis(row.last_login_at),
   temp_password_expires_at: millis(row.temp_password_expires_at),
 });
@@ -70,6 +72,7 @@ const members = (db: DB) =>
       "users.username",
       "event_members.role",
       "event_members.receipts",
+      "event_members.budget",
       "users.last_login_at",
       "users.temp_password_expires_at",
     ])
@@ -97,13 +100,13 @@ export async function listMembers(db: DB): Promise<Member[]> {
 async function addExisting(
   db: DB,
   account: { id: number },
-  { role, receipts, existing_account }: NewMember,
+  { role, receipts, budget, existing_account }: NewMember,
 ): Promise<AddedMember> {
   if (await members(db).where("users.id", "=", account.id).executeTakeFirst()) throw refuse(409, "alreadyMember");
   if (!existing_account) throw refuse(409, "usernameHasAccount");
   await db
     .insertInto("event_members")
-    .values({ event_id: currentEventId(), user_id: account.id, role, receipts, created_at: Date.now() })
+    .values({ event_id: currentEventId(), user_id: account.id, role, receipts, budget, created_at: Date.now() })
     .execute();
   return { member: toApi(await findMember(db, account.id)), password: null };
 }
@@ -121,7 +124,7 @@ export async function addMember(db: DB, input: NewMember): Promise<AddedMember> 
   const id = await insertAccount(
     db,
     { username, password_hash, temp_password_expires_at: Date.now() + TEMP_PASSWORD_MS },
-    { event_id: currentEventId(), role: input.role, receipts: input.receipts },
+    { event_id: currentEventId(), role: input.role, receipts: input.receipts, budget: input.budget },
   );
   return { member: toApi(await findMember(db, id)), password };
 }
@@ -134,14 +137,18 @@ export async function updateMember(db: DB, id: number, change: MemberChange): Pr
   if (id === currentActor().userId && role !== current.role) throw refuse(409, "ownAccessStays");
   if (isOwner(current) && role !== current.role) throw refuse(409, "ownerStaysAdmin");
   checkReceipts({ role, receipts: change.receipts });
-  const receipts = change.receipts ?? current.receipts;
+  const access = {
+    role,
+    receipts: change.receipts ?? current.receipts,
+    budget: change.budget ?? current.budget,
+  };
   await db
     .updateTable("event_members")
-    .set({ role, receipts })
+    .set(access)
     .where("user_id", "=", id)
     .where("event_id", "=", currentEventId())
     .execute();
-  return toApi({ ...current, role, receipts });
+  return toApi({ ...current, ...access });
 }
 
 /**

@@ -8,6 +8,7 @@ import {
   OWN_PASSWORD,
   pickAction,
   ro,
+  uniqueName,
 } from "./helpers";
 
 /** Removes someone from the wedding on the Members page. */
@@ -31,6 +32,9 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   await page.getByRole("button", { name: ro("Invite by link") }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel(ro("Role")).selectOption("editor");
+  // An editor usually sees the budget; this one doesn't.
+  await expect(dialog.getByLabel(ro("Can see the budget and gifts"))).toBeChecked();
+  await dialog.getByLabel(ro("Can see the budget and gifts")).uncheck();
   await dialog.getByLabel(ro("Can see receipts")).check();
   await expectNoHorizontalScroll(page);
   await dialog.getByRole("button", { name: ro("Make the link") }).click();
@@ -64,6 +68,7 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   const row = page.getByRole("listitem", { name: username });
   await expect(row.getByLabel(ro("Role"))).toHaveValue("editor");
   await expect(row.getByLabel(ro("Can see receipts"))).toBeChecked();
+  await expect(row.getByLabel(ro("Can see the budget and gifts"))).not.toBeChecked();
   await removeMember(page, username);
 
   // The link worked once.
@@ -164,4 +169,44 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
   await before.context.close();
   await next.context.close();
   await page.request.delete(`/api/v1/members/${before.id}`);
+});
+
+test("members: someone who may not see the budget finds no amount anywhere", async ({
+  page,
+  request,
+  browser,
+}, testInfo) => {
+  const item = uniqueName(testInfo, "Costum");
+  const made = await request.post("/api/v1/other-expenses", { data: { name: item, category: "rings", price: 7311 } });
+  expect(made.ok(), await made.text()).toBeTruthy();
+  const username = `e2e-fara-buget-${testInfo.project.name}-${testInfo.retry}`;
+  // The invitation is a viewer's, without the budget.
+  const { context } = await joinWedding(browser, testInfo, request, username);
+  const theirs = await context.newPage();
+
+  await theirs.goto("/other-expenses");
+  const row = theirs.getByRole("row").filter({ hasText: item });
+  await expect(row).toBeVisible();
+  await expect(row).not.toContainText("7.311");
+  await expect(theirs.getByRole("columnheader", { name: ro("Price") })).toHaveCount(0);
+  await row.getByRole("button", { name: ro("Details") }).click();
+  const dialog = theirs.getByRole("dialog");
+  await expect(dialog.locator('input[name="name"]')).toHaveValue(item);
+  await expect(dialog.locator('input[name="price"]')).toHaveCount(0);
+  await theirs.goto("/dashboard");
+  await expect(theirs.getByRole("heading", { name: ro("Coming up") })).toBeVisible();
+  await expect(theirs.locator('a[href="/expenses"]')).toHaveCount(0);
+  await theirs.goto("/expenses");
+  await expect(theirs.getByRole("heading", { name: ro("You don't see the budget") })).toBeVisible();
+  await expectNoHorizontalScroll(theirs);
+
+  // The admin shows it to them.
+  await page.goto("/members");
+  const member = page.getByRole("listitem", { name: username });
+  await member.getByLabel(ro("Can see the budget and gifts")).check();
+  await expect(page.getByText(ro("Permissions of {name} changed.", { name: username }))).toBeVisible();
+  await theirs.goto("/other-expenses");
+  await expect(theirs.getByRole("row").filter({ hasText: item })).toContainText("7.311");
+  await context.close();
+  await removeMember(page, username);
 });

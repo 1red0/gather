@@ -1,7 +1,7 @@
 /** Who a request acts for, and on which wedding. */
 import { AsyncLocalStorage } from "node:async_hooks";
 
-import type { ReceiptAccess } from "@/shared/domain/enums";
+import type { BudgetAccess, ReceiptAccess } from "@/shared/domain/enums";
 
 import { shared } from "./process-wide";
 
@@ -24,6 +24,8 @@ export interface Actor {
   master?: boolean;
   /** What they may do with the wedding's receipts; nothing when left out. */
   receipts?: ReceiptAccess;
+  /** Whether they see the budget and the gifts; not when left out (budget-access.ts). */
+  budget?: BudgetAccess;
   /** The wedding this is about: the only one whose data the database gives or changes (db/event-scope.ts). */
   eventId?: number | undefined;
 }

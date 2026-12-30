@@ -5,7 +5,7 @@ import { locale, t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 
 import type { ShownMonth } from "../hooks/useShownMonth";
-import { addMonths, CALENDAR_KINDS, monthOf, type CalendarKind } from "../model/calendar";
+import { addMonths, monthOf, type CalendarKind } from "../model/calendar";
 import { DateJump } from "./DateJump";
 
 const KIND_ICON: Record<CalendarKind, string> = { event: "rings", task: "tasks", due: "clock", paid: "check" };
@@ -25,11 +25,14 @@ function MonthButton({ label, arrow, onClick }: { label: string; arrow: string; 
 export function CalendarBar({
   shown: { month, selected, showMonth, showDay },
   today,
+  kinds,
   hidden,
   onToggleKind,
 }: {
   shown: ShownMonth;
   today: string;
+  /** What there is to show or hide. */
+  kinds: readonly CalendarKind[];
   hidden: ReadonlySet<CalendarKind>;
   onToggleKind: (kind: CalendarKind) => void;
 }) {
@@ -51,7 +54,7 @@ export function CalendarBar({
         </button>
       </div>
       <div className="calendar-kinds" role="group" aria-label={t("Show in the calendar")}>
-        {CALENDAR_KINDS.map((kind) => (
+        {kinds.map((kind) => (
           <button
             key={kind}
             type="button"

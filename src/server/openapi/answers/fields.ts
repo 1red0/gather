@@ -1,7 +1,15 @@
 /** The values that answers are made of. */
 import { z } from "zod";
 
-import { LETTERINGS, LOOKS, MATERIALS, PALETTES, RECEIPT_ACCESS, USER_ROLES } from "../../../shared/domain/enums";
+import {
+  BUDGET_ACCESS,
+  LETTERINGS,
+  LOOKS,
+  MATERIALS,
+  PALETTES,
+  RECEIPT_ACCESS,
+  USER_ROLES,
+} from "../../../shared/domain/enums";
 
 /*
  * What the API answers with, for its OpenAPI definition: the `@response` in the
@@ -29,6 +37,12 @@ export const millis = z.int().describe("Milliseconds since 1970 (UTC).");
 export const role = z.enum(USER_ROLES);
 
 export const receipts = z.enum(RECEIPT_ACCESS).describe("What they may do with the files of expenses.");
+
+export const budget = z
+  .enum(BUDGET_ACCESS)
+  .describe(
+    "Whether they see prices, payments, the budget and the guests' gifts; the answers leave them out otherwise.",
+  );
 
 export const palette = z.enum(PALETTES);
 

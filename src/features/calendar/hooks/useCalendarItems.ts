@@ -8,11 +8,11 @@ import { FALLBACK_RATE } from "@/shared/domain/currency";
 import type { PlannerData } from "@/shared/domain/records";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
-import { calendarItems, type CalendarKind } from "../model/calendar";
+import { CALENDAR_KINDS, calendarItems, type CalendarKind } from "../model/calendar";
 
 /** Everything with a date, without the kinds that are hidden. */
 export function useCalendarItems(data: PlannerData, event: WeddingDates) {
-  const { currency, exchangeRate, formatMoney } = usePlanner();
+  const { currency, exchangeRate, formatMoney, seesBudget } = usePlanner();
   const { payments } = useBudgetFigures(data);
   const [hidden, setHidden] = useState<ReadonlySet<CalendarKind>>(new Set());
   const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
@@ -24,5 +24,11 @@ export function useCalendarItems(data: PlannerData, event: WeddingDates) {
     setHidden(next);
   }
 
-  return { items: all.filter((item) => !hidden.has(item.kind)), hidden, toggleKind };
+  const kinds = CALENDAR_KINDS.filter((kind) => seesBudget || (kind !== "due" && kind !== "paid"));
+  return {
+    items: all.filter((item) => kinds.includes(item.kind) && !hidden.has(item.kind)),
+    kinds,
+    hidden,
+    toggleKind,
+  };
 }

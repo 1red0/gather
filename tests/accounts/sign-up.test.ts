@@ -95,7 +95,7 @@ describe("an account someone made themselves", () => {
       await getDb()
     )
       .insertInto("event_members")
-      .values({ event_id: TEST_EVENT_ID, user_id: id, role: "viewer", created_at: Date.now() })
+      .values({ event_id: TEST_EVENT_ID, user_id: id, role: "viewer", budget: "see", created_at: Date.now() })
       .execute();
 
     const target = { params: { id: String(id) } };

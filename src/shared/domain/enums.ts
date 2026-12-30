@@ -112,6 +112,10 @@ export type UserRole = (typeof USER_ROLES)[number];
 export const RECEIPT_ACCESS = ["none", "see", "manage"] as const;
 export type ReceiptAccess = (typeof RECEIPT_ACCESS)[number];
 
+/** Whether an account sees what things cost: prices, payments, the budget and the guests' gifts. */
+export const BUDGET_ACCESS = ["none", "see"] as const;
+export type BudgetAccess = (typeof BUDGET_ACCESS)[number];
+
 export type GuestType = (typeof GUEST_TYPES)[number];
 export type GuestSide = (typeof GUEST_SIDES)[number];
 export type MenuType = (typeof MENU_TYPES)[number];

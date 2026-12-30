@@ -43,15 +43,29 @@ export async function loadEntry(db: Executor, id: number): Promise<HistoryEntry>
   return toEntry(row);
 }
 
-/** The latest changes. Without `receipts`, nothing in them tells that an expense has files. */
+/** What of the history someone may read about. */
+interface Readable {
+  receipts: boolean;
+  budget: boolean;
+}
+
+/** The summaries that name the wedding's budget, their undo's too (features/event/server/wedding-budget.ts). */
+const BUDGET_SUMMARIES = ["%Set the wedding budget to %", "%Removed the wedding budget"];
+
+/**
+ * The latest changes. Without `receipts`, nothing in them tells that an expense
+ * has files; without `budget`, what the wedding may cost isn't among them (the
+ * other amounts are taken out of every answer: budget-access.ts).
+ */
 export async function listHistory(
   db: Executor,
   offset: number,
   limit: number,
-  receipts: boolean,
+  { receipts, budget }: Readable,
 ): Promise<HistoryEntry[]> {
   let query = db.selectFrom("audit_log").selectAll();
   if (!receipts) query = query.where("entity", "!=", "attachments");
+  if (!budget) for (const summary of BUDGET_SUMMARIES) query = query.where("summary", "not like", summary);
   const rows = await query.orderBy("id", "desc").offset(offset).limit(limit).execute();
   if (receipts) return rows.map(toEntry);
   const visible = (snaps: Snapshot[]) => snaps.filter((snap) => snap.table !== "attachments");

@@ -32,7 +32,7 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
   const today = todayIso();
   const shown = useShownMonth(today);
   const { month, selected } = shown;
-  const { items, hidden, toggleKind } = useCalendarItems(data, event);
+  const { items, kinds, hidden, toggleKind } = useCalendarItems(data, event);
   const { ticking, tick } = useTicks(data.tasks, reload);
   const move = useItemMove(reload);
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -46,7 +46,7 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
 
   return (
     <>
-      <CalendarBar shown={shown} today={today} hidden={hidden} onToggleKind={toggleKind} />
+      <CalendarBar shown={shown} today={today} kinds={kinds} hidden={hidden} onToggleKind={toggleKind} />
       <div className="calendar-layout">
         <CalendarMonth
           month={month}

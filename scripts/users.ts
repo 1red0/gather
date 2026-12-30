@@ -13,6 +13,9 @@
  *                                   let an account see the receipts of expenses, or also
  *                                   add and remove them (view-only accounts only see,
  *                                   admins always do both)
+ *   pnpm user:budget <username> none|see
+ *                                   let an account see the budget, prices, payments and
+ *                                   gifts, or hide them (admins always see them)
  *   pnpm user:owner <username>      hand the wedding over to one of its members, who
  *                                   becomes its owner and an admin
  *   pnpm user:master <username>     make this the master account, which manages every
@@ -30,18 +33,18 @@ import readline from "node:readline";
 
 import { createDb, type DB, migrateToLatest, throwIfFailed } from "@/server/db";
 import { describeDatabase, resolveDatabaseConfig } from "@/server/db/config";
-import type { ReceiptAccess } from "@/shared/domain/enums";
+import type { BudgetAccess, ReceiptAccess } from "@/shared/domain/enums";
 import { passwordSchema } from "@/server/auth/schemas";
 import { createUser } from "@/server/auth/new-accounts";
 import { deleteUser, setMaster } from "@/server/auth/master";
-import { listUsers, parseRole, setOwner, setReceiptAccess, setRole } from "@/server/auth/memberships";
+import { listUsers, parseRole, setBudgetAccess, setOwner, setReceiptAccess, setRole } from "@/server/auth/memberships";
 import { setPassword } from "@/server/auth/change-password";
 import { itemAt } from "../src/shared/item-at";
 import { runScript } from "./run-script";
 
 function usage(): never {
   console.error(
-    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:owner|user:master|user:remove <username>, pnpm user:role <username> admin|editor|viewer, pnpm user:receipts <username> none|see|manage, or pnpm user:list",
+    "Usage: pnpm user:add <username> [--viewer], pnpm user:passwd|user:owner|user:master|user:remove <username>, pnpm user:role <username> admin|editor|viewer, pnpm user:receipts <username> none|see|manage, pnpm user:budget <username> none|see, or pnpm user:list",
   );
   process.exit(1);
 }
@@ -87,7 +90,7 @@ async function readNewPassword(): Promise<string> {
 interface Asked {
   db: DB;
   username: string;
-  /** What comes after the username: a role, or what they may do with receipts. */
+  /** What comes after the username: a role, or what they may do with receipts or the budget. */
   choice: string;
   viewer: boolean;
 }
@@ -112,7 +115,7 @@ async function list({ db }: Asked): Promise<string> {
     .map((user) => {
       const lastLogin = user.lastLoginAt ? user.lastLoginAt.toISOString().slice(0, 16).replace("T", " ") : "never";
       const role = user.role === "viewer" ? "view-only" : user.role;
-      return `  ${user.username.padEnd(24)} ${role.padEnd(10)} receipts: ${user.receipts.padEnd(7)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`;
+      return `  ${user.username.padEnd(24)} ${role.padEnd(10)} receipts: ${user.receipts.padEnd(7)} budget: ${user.budget.padEnd(5)} last login: ${lastLogin}${user.locked ? "  (locked)" : ""}`;
     })
     .join("\n");
 }
@@ -151,6 +154,13 @@ const COMMANDS = new Map<string, (asked: Asked) => Promise<string>>([
     },
   ],
   [
+    "budget",
+    async ({ db, username, choice }) => {
+      await setBudgetAccess(db, username, choice as BudgetAccess);
+      return `Budget and gifts for "${username.toLowerCase()}": ${choice}.`;
+    },
+  ],
+  [
     "remove",
     async ({ db, username }) => {
       await deleteUser(db, username);
@@ -159,7 +169,7 @@ const COMMANDS = new Map<string, (asked: Asked) => Promise<string>>([
   ],
 ]);
 
-const NEED_A_CHOICE = new Set(["role", "receipts"]);
+const NEED_A_CHOICE = new Set(["role", "receipts", "budget"]);
 
 type Words = [command: string, username: string, choice: string];
 

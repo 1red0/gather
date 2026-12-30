@@ -125,7 +125,7 @@ export async function createWedding(db: DB, { name, date }: WeddingInput): Promi
       .executeTakeFirstOrThrow();
     await trx
       .insertInto("event_members")
-      .values({ event_id: event.id, user_id: userId, role: "admin", created_at })
+      .values({ event_id: event.id, user_id: userId, role: "admin", budget: "see", created_at })
       .execute();
     await runAs({ ...currentActor(), eventId: event.id }, async () => {
       await ensureWeddingPartyTable(trx);

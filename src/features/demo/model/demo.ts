@@ -20,6 +20,7 @@ const demoAccount = () => ({
   email: "demo@example.com",
   role: "editor",
   receipts: "none",
+  budget: "see",
   wedding: { id: 1, name: t("Ana & Mihai (demo)") },
   weddings: 1,
 });
