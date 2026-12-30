@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 import { CEREMONY_ANSWERS, MAX_RSVP_MESSAGE_LENGTH, MENU_TYPES } from "../enums";
-import { childrenCount, childrenMenus, fullNameSchema } from "./guests";
+import { requiredText } from "./fields";
+import { childrenCount, childrenMenus } from "./guests";
 
 /** A guest's own answer through their RSVP link. */
 export const invitationResponseSchema = z.strictObject({
@@ -25,9 +26,9 @@ export const invitationResponseSchema = z.strictObject({
   coming: z.array(z.number().int().positive()).max(20).optional(),
   /**
    * The plus-one brought by the one guest who comes alone:
-   * their full name and menu, or null for none. Left out, it stays as it was.
+   * their name (the first one is enough) and menu, or null for none. Left out, it stays as it was.
    */
-  plus_one: z.strictObject({ name: fullNameSchema, menu_type: z.enum(MENU_TYPES) }).nullish(),
+  plus_one: z.strictObject({ name: requiredText.max(120), menu_type: z.enum(MENU_TYPES) }).nullish(),
   /** A message for the couple; empty or null removes it, left out it stays as it was. */
   message: z
     .string()

@@ -5,6 +5,8 @@ export const records = {
   "Keep editing": "Continuă editarea",
   "For one piece, not for all {n}.": "Prețul unei singure bucăți, nu al tuturor celor {n}.",
   "Not paid": "Neplătit",
+  "No price": "Fără preț",
+  "Not in the budget": "Nu intră în buget",
   "{amount} paid": "{amount} plătit",
   "Left to pay: {amount}": "Rămas de plată: {amount}",
   "{n} record": "{n} în listă",
