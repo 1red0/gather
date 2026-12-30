@@ -4,8 +4,8 @@ import { cookies } from "next/headers";
 
 import type { Actor } from "../actor";
 import { getDb, type DB } from "../db";
-import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
-import { receiptsOf } from "@/shared/domain/members";
+import type { BudgetAccess, ReceiptAccess, UserRole } from "@/shared/domain/enums";
+import { budgetOf, receiptsOf } from "@/shared/domain/members";
 import { refuse } from "@/shared/errors";
 
 import { SECURE_COOKIES, SESSION_COOKIE } from "./cookie";
@@ -62,6 +62,7 @@ export interface OpenEvent {
   name: string;
   role: UserRole;
   receipts: ReceiptAccess;
+  budget: BudgetAccess;
   /** The master account in a wedding it isn't a member of: its members don't get to see who that is. */
   visiting?: true;
 }
@@ -82,7 +83,9 @@ const findSession = (db: DB, token: string) =>
     .innerJoin("users", "users.id", "sessions.user_id")
     .leftJoin("event_members", "event_members.user_id", "sessions.user_id")
     .leftJoin("events", "events.id", "event_members.event_id")
-    // All of them: a preview whose database lacks the newest column of an account must still let people in.
+    // All of them: a preview whose database lacks the newest column of either must still let people in.
+    // The account's come second, so they win where both have one, such as `id`.
+    .selectAll("event_members")
     .selectAll("users")
     .select(["sessions.id as sessionId", "sessions.expires_at", "sessions.event_id as openId"])
     .select([
@@ -122,9 +125,16 @@ function memberEvent({
   eventName: name,
   eventRole: role,
   eventReceipts,
+  budget,
 }: FoundSession): OpenEvent | null {
   if (id === null || name === null || role === null) return null;
-  return { id, name, role, receipts: receiptsOf({ role, receipts: eventReceipts ?? "none" }) };
+  return {
+    id,
+    name,
+    role,
+    receipts: receiptsOf({ role, receipts: eventReceipts ?? "none" }),
+    budget: budgetOf({ role, budget: budget ?? "none" }),
+  };
 }
 
 /** The user for a session token, or null if the session is unknown or expired, or the account is blocked. */
@@ -154,7 +164,7 @@ async function masterEvent(db: DB, eventId: number | null, memberOf: number | nu
   if (eventId === null) return null;
   const event = await db.selectFrom("events").select(["id", "name"]).where("id", "=", eventId).executeTakeFirst();
   return event
-    ? { ...event, role: "admin", receipts: "manage", ...(eventId !== memberOf && { visiting: true }) }
+    ? { ...event, role: "admin", receipts: "manage", budget: "see", ...(eventId !== memberOf && { visiting: true }) }
     : null;
 }
 
@@ -210,6 +220,7 @@ export function actorFor({ id, username, event, master }: SessionUser): Actor {
     readOnly: event.role === "viewer",
     admin: event.role === "admin",
     receipts: event.receipts,
+    budget: event.budget,
     eventId: event.id,
     ...(master && { master }),
   };

@@ -6,6 +6,7 @@ import type { StorageOverview, WeddingStorage } from "../../../shared/domain/sto
 import type { OwnWeddingLimit } from "../../../shared/domain/wedding-limit";
 import type { OpenedWedding, Wedding } from "../../../shared/domain/weddings";
 import {
+  budget,
   count,
   day,
   id,
@@ -70,6 +71,7 @@ export const member = z.strictObject({
   owner: z.boolean(),
   role,
   receipts,
+  budget,
   last_login_at: millis.nullable(),
   temp_password_expires_at: millis.nullable(),
 }) satisfies z.ZodType<Member>;
@@ -86,7 +88,7 @@ export const addedMember = z.strictObject({
     .describe("Temporary, and shown only this once; null for someone who had an account."),
 }) satisfies z.ZodType<AddedMember>;
 
-export const invite = z.strictObject({ id, role, receipts, expires_at: millis }) satisfies z.ZodType<Invite>;
+export const invite = z.strictObject({ id, role, receipts, budget, expires_at: millis }) satisfies z.ZodType<Invite>;
 
 export const newInvite = z.strictObject({
   invite,

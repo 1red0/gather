@@ -10,9 +10,18 @@ export const weddings = {
   Role: "Rol",
   "Edits everything and manages members.": "Editează tot și gestionează membrii.",
   "Edits everything, but can't manage members.": "Editează tot, dar nu gestionează membrii.",
-  "Sees everything, changes nothing.": "Vede tot, dar nu schimbă nimic.",
+  "Sees the plan, changes nothing.": "Vede planul, dar nu schimbă nimic.",
   "Only another admin can change your role.": "Rolul tău îl poate schimba doar alt administrator.",
   "Only an admin can manage members": "Doar un administrator poate gestiona membrii",
+  "Can see the budget and gifts": "Vede bugetul și darurile",
+  "Prices, payments, the budget and the guests' gifts are hidden from them everywhere.":
+    "Prețurile, plățile, bugetul și darurile invitaților îi sunt ascunse peste tot.",
+  "This account can't see the budget and the gifts": "Acest cont nu poate vedea bugetul și darurile",
+  "This change is about money, which this account can't see":
+    "Schimbarea ține de bani, iar acest cont nu îi poate vedea",
+  "You don't see the budget": "Nu vezi bugetul",
+  "An admin of the wedding can show it to you, on the Members page.":
+    "Un administrator al nunții ți-l poate arăta, din pagina Membri.",
   "Can see receipts": "Vede chitanțele",
   "Can add and remove receipts": "Adaugă și șterge chitanțe",
   "Add member": "Adaugă membru",

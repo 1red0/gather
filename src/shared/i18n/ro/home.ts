@@ -25,6 +25,10 @@ export const home = {
   "The look you like": "Aspectul care vă place",
   "Four sets of colours, vines, flowers or plain pages, calligraphic letters, light or dark.":
     "Patru palete de culori, lujeri, flori sau pagini simple, scris caligrafic, temă deschisă sau închisă.",
+  "What does it cost?": "Cât costă?",
+  "Nothing. Gather is free.": "Nimic. Gather este gratuit.",
+  "Made by Andrei": "Făcut de Andrei",
+  "Write to Andrei": "Scrie-i lui Andrei",
   "Do guests need an account?": "Au nevoie invitații de cont?",
   "No. Each guest gets a link from you, opens the invitation and answers there.":
     "Nu. Fiecare invitat primește de la tine un link, deschide invitația și răspunde acolo.",

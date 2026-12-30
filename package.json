@@ -21,6 +21,7 @@
     "user:passwd": "tsx scripts/users.ts passwd",
     "user:role": "tsx scripts/users.ts role",
     "user:receipts": "tsx scripts/users.ts receipts",
+    "user:budget": "tsx scripts/users.ts budget",
     "user:master": "tsx scripts/users.ts master",
     "user:owner": "tsx scripts/users.ts owner",
     "user:remove": "tsx scripts/users.ts remove",

@@ -121,6 +121,9 @@ export function Home({ lang }: { lang: Lang }) {
           <span className="brand-name">
             gather<span>.</span>
           </span>
+          <span>{t("Made by Andrei")}</span>
+          {/* Their address is in the privacy notice, which search engines don't list. */}
+          <a href="/privacy">{t("Write to Andrei")}</a>
           <a href="/demo/dashboard">{t("Demo")}</a>
           <a href="/login">{t("Sign in")}</a>
           <a href="/privacy">{t("Your data and privacy (GDPR)")}</a>

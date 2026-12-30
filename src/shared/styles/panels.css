@@ -113,7 +113,7 @@
   font-size: 1.5rem;
 }
 .panel-heading > a {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   color: var(--link);
   font-size: 0.875rem;
   font-weight: 650;

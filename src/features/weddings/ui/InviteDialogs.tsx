@@ -4,10 +4,10 @@ import { useRef, useState } from "react";
 
 import { api } from "@/shared/client/api";
 import type { Invite, NewInvite } from "@/shared/domain/invites";
-import { receiptsOf, type Member } from "@/shared/domain/members";
 import { locale, t } from "@/shared/i18n";
 
 import { CopyButton } from "@/shared/ui/CopyButton";
+import { useAccess } from "../hooks/useAccess";
 import { AccessFields } from "./AccessFields";
 import { ConfirmDialog, SmallDialog } from "@/shared/ui/SmallDialog";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
@@ -16,13 +16,13 @@ import { useSaving } from "@/shared/hooks/useSaving";
 /** Chooses what the invited person may do, then shows the link, the one time it can be read. */
 export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => void; onClose: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [access, setAccess] = useState<Pick<Member, "role" | "receipts">>({ role: "viewer", receipts: "none" });
+  const { access, change, chosen } = useAccess();
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const { error, saving, submit } = useSaving(async () => {
     const { invite, token } = await api<NewInvite>("/api/v1/invites", {
       method: "POST",
-      body: { role: access.role, receipts: receiptsOf(access) },
+      body: chosen,
     });
     onMade(invite);
     setUrl(`${window.location.origin}/invite/${token}`);
@@ -44,7 +44,7 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
       {(close) =>
         url === null ? (
           <form className="member-form" noValidate onSubmit={submit}>
-            <AccessFields {...access} onChange={(change) => setAccess((current) => ({ ...current, ...change }))} />
+            <AccessFields {...access} onChange={change} />
             <small className="field-hint">
               {t(
                 "Whoever opens the link first signs in or makes an account, and joins the wedding. It works once, for 7 days.",
@@ -111,6 +111,7 @@ export function OpenInvites({ invites, onCancelled }: { invites: Invite[]; onCan
                   }),
                 })}
               </small>
+              {invite.role !== "admin" && invite.budget === "see" && <small>{t("Can see the budget and gifts")}</small>}
               {invite.role !== "admin" && invite.receipts !== "none" && (
                 <small>{t(invite.receipts === "manage" ? "Can add and remove receipts" : "Can see receipts")}</small>
               )}

@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { usePlannerData } from "@/features/records/hooks/usePlannerData";
 import { FALLBACK_RATE } from "@/shared/domain/currency";
 import type { PlannerData } from "@/shared/domain/records";
@@ -65,7 +67,29 @@ function BudgetReport({
   );
 }
 
-export function Expenses() {
+const BudgetHeading = ({ children }: { children?: ReactNode }) => (
+  <div className="page-heading">
+    <div>
+      <p className="eyebrow">{t("COSTS, PAYMENTS AND GIFTS")}</p>
+      <PageTitle id="expenses-title">{t("Budget")}</PageTitle>
+      <p className="page-description">
+        {t("Estimated costs from your vendors and guest menus, what is paid, and what is still owed.")}
+      </p>
+    </div>
+    {children}
+  </div>
+);
+
+/** The page for someone who isn't given the permission, such as from a link that was sent to them. */
+const NotShown = () => (
+  <div className="empty-state list-frame">
+    <h2>{t("You don't see the budget")}</h2>
+    <p>{t("An admin of the wedding can show it to you, on the Members page.")}</p>
+  </div>
+);
+
+/** What the page holds, once everything it needs is there. */
+function BudgetContent() {
   const { data, picked, error, reload } = usePlannerData();
   const { exchangeRate } = usePlanner();
   const loaded = useWeddingBudget();
@@ -73,17 +97,10 @@ export function Expenses() {
   const canCompare = settled && (exchangeRate !== null || budget?.currency !== "EUR");
   const ready = data && picked && readyToPrice(data, exchangeRate) && canCompare;
   return (
-    <section className="page-content insight-page" aria-labelledby="expenses-title">
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">{t("COSTS, PAYMENTS AND GIFTS")}</p>
-          <PageTitle id="expenses-title">{t("Budget")}</PageTitle>
-          <p className="page-description">
-            {t("Estimated costs from your vendors and guest menus, what is paid, and what is still owed.")}
-          </p>
-        </div>
+    <>
+      <BudgetHeading>
         <ExportBudgetButton data={settled ? data : null} budget={budget} />
-      </div>
+      </BudgetHeading>
       <div className="insight-content">
         {ready ? (
           <BudgetReport data={data} picked={picked} onPicked={reload} loaded={loaded} />
@@ -91,6 +108,22 @@ export function Expenses() {
           <Loading variant="cards" rows={4} error={error} onRetry={reload} />
         )}
       </div>
+    </>
+  );
+}
+
+export function Expenses() {
+  const { seesBudget } = usePlanner();
+  return (
+    <section className="page-content insight-page" aria-labelledby="expenses-title">
+      {seesBudget ? (
+        <BudgetContent />
+      ) : (
+        <>
+          <BudgetHeading />
+          <NotShown />
+        </>
+      )}
     </section>
   );
 }
