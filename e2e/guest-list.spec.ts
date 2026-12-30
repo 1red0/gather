@@ -1,6 +1,6 @@
 /** The guest list: its pages, renaming and deleting, and its downloads. */
 import { expect, test } from "@playwright/test";
-import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, openDialog, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
 
 test("the guest list shows the mock guests", async ({ page }) => {
   await page.goto("/guests");
@@ -103,6 +103,32 @@ test("the couple renames a guest and then deletes them", async ({ page, request 
   await expect(page.getByRole("status").getByRole("button", { name: ro("Undo") })).toHaveCount(0);
   expect((await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(404);
   expect(await (await request.get("/api/v1/history?limit=100")).text()).not.toContain(name);
+});
+
+test("deleting one of a pair asks whether the plus-one goes too", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Gina");
+  const partnerName = uniqueName(testInfo, "Horia");
+  const partner = { name: partnerName, menu_type: "vegetarian" };
+  const guest = await addGuest(request, name, { plus_one: true, partner });
+  const { partner_id } = (await (await request.get(`/api/v1/guests/${guest.id}`)).json()) as { partner_id: number };
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const question = page.getByRole("dialog", { name: ro("Delete {name}?", { name }) });
+  await openDialog(
+    page
+      .getByRole("row")
+      .filter({ has: page.getByText(name, { exact: true }) })
+      .getByRole("button", { name: ro("Delete") }),
+    question,
+  );
+  await expect(question).toContainText(partnerName);
+  await expect(question.getByRole("button", { name: ro("Delete both") })).toBeVisible();
+  await expectNoHorizontalScroll(page);
+  await question.getByRole("button", { name: ro("Delete only {name}", { name }) }).click();
+  await expect(page.getByRole("status")).toContainText(ro("Guest deleted."));
+  expect((await request.get(`/api/v1/guests/${guest.id}`)).status()).toBe(404);
+  const kept: unknown = await (await request.get(`/api/v1/guests/${partner_id}`)).json();
+  expect(kept).toMatchObject({ name: partnerName, partner_id: null, menu_type: "vegetarian" });
 });
 
 test("the guest list downloads as a CSV", async ({ page }) => {
