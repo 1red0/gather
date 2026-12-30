@@ -6,6 +6,7 @@ A table card on the seating page: serif name and seat count (`tint-green-ink` wh
 - `.party-chip` is a draggable guest (or couple) with its tags; selected, it turns lime-tinted with a forest ✓ badge. Who declined has the name struck through in `muted` and a clay tag, never a faded chip.
 - The foot of the card counts the menus, each after its own drawing (`.menu-with-icon`, 12px apart).
 - A drop target gets a `leaf` border and glow.
+- With the keyboard, Enter on a guest goes to the list of tables in the bar, Escape lets go of the guest, and once seated the next guest has the focus. Each table's name is a heading.
 - On phones tables collapse to a heading that opens on tap.
 
 Source: `src/features/seating/ui/tables/TableCard.tsx`, `PartyChip.tsx`, `UnseatedPanel.tsx`.

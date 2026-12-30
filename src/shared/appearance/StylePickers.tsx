@@ -8,6 +8,7 @@ import { LETTERINGS, MATERIALS, type Lettering, type Material } from "@/shared/d
 import { translator } from "@/shared/i18n";
 
 import { useLanguage } from "./Language";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 interface PickerProps<T extends string> {
   labelledBy: string;
@@ -31,14 +32,21 @@ function SamplePicker<T extends string>({
   const t = translator(useLanguage().lang);
   const chosen = useSyncExternalStore(onThemeChoice, shown, () => null);
   return (
-    <div className="look-picker is-pair" role="radiogroup" aria-labelledby={labelledBy}>
-      {choices.map((choice) => (
-        <button key={choice} type="button" role="radio" aria-checked={chosen === choice} onClick={() => onPick(choice)}>
-          {sample(choice)}
-          {t(names[choice])}
-        </button>
-      ))}
-    </div>
+    <RadioGroup
+      className="look-picker is-pair"
+      aria-labelledby={labelledBy}
+      chosen={chosen}
+      onPick={onPick}
+      options={choices.map((choice) => ({
+        value: choice,
+        content: (
+          <>
+            {sample(choice)}
+            {t(names[choice])}
+          </>
+        ),
+      }))}
+    />
   );
 }
 

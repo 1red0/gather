@@ -2,12 +2,12 @@
 .page-footnote {
   margin: 14px 2px 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .record-count {
   margin-left: auto;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
 .filter-toggle {
@@ -25,7 +25,7 @@
   border-radius: 999px;
   color: var(--forest);
   background: var(--lime);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-variant-numeric: tabular-nums;
 }
 .filter-panel {
@@ -42,7 +42,7 @@
   display: grid;
   gap: 5px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 650;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -52,11 +52,6 @@
   width: 100%;
   min-width: 0;
   padding: 0 10px;
-  border: 1px solid var(--line-dark);
-  border-radius: var(--radius-sm);
-  color: var(--text);
-  background: var(--surface);
-  font-size: 14px;
   font-weight: 400;
   text-transform: none;
   letter-spacing: 0;
@@ -75,7 +70,7 @@
   border-radius: 999px;
   color: var(--text);
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--text-small);
   cursor: pointer;
 }
 .filter-chip:hover {
@@ -137,7 +132,7 @@
   border-radius: 50%;
   color: var(--wash-ink);
   background: var(--wash);
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 .type-none {
   color: var(--tint-neutral-ink);
@@ -206,7 +201,7 @@
   }
   .records-tasks td.cell-title {
     padding-top: 0;
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 600;
     color: var(--ink);
     text-align: left;

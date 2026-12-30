@@ -2,6 +2,7 @@ import { choiceLabel } from "@/features/records/model/choices";
 import type { SeatingTable } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 import type { LoadedSeating } from "../../hooks/useSeating";
 import type { RoomChanges } from "../../hooks/useRoomChanges";
@@ -53,21 +54,18 @@ function ShapeActions({ table, changes }: Omit<EditProps, "onEdit">) {
   const shape = tableShape(table);
   return (
     <>
-      <span className="segmented" role="radiogroup" aria-label={t("Shape")}>
-        {(["round", "long"] as const).map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="radio"
-            aria-checked={shape === value}
-            onClick={() => {
-              if (shape !== value) changes.reshapeTable(table, value);
-            }}
-          >
-            {value === "round" ? t("Round") : t("Long")}
-          </button>
-        ))}
-      </span>
+      <RadioGroup
+        className="segmented"
+        aria-label={t("Shape")}
+        chosen={shape}
+        onPick={(value) => {
+          if (shape !== value) changes.reshapeTable(table, value);
+        }}
+        options={[
+          { value: "round", content: t("Round") },
+          { value: "long", content: t("Long") },
+        ]}
+      />
       {shape === "long" && (
         <>
           <TurnButton arrow="↺" text={t("Turn left")} onClick={() => changes.turnTable(table, -45)} />

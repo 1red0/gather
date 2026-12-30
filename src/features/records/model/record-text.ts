@@ -40,6 +40,14 @@ function venuePrice(record: ApiRecord): number | null {
   return fees.length ? fees.reduce((sum, fee) => sum + fee.amount, 0) : numberOrNull(record.price_menu_standard);
 }
 
+/** What a record is called where only one word fits: its name, or its kind when it was given none. */
+export function recordName(record: ApiRecord, columns: ReadonlyArray<readonly [string, string]>): string {
+  const named = ["name", "title", "description"].find((field) => !isEmpty(record[field]));
+  if (named) return plainText(record[named]);
+  const [first] = columns;
+  return first ? (enumLabel(first[0], record[first[0]]) ?? "") : "";
+}
+
 /** Columns sorted by something other than the word or number of their own field. */
 const SORTED_BY = new Map<string, (record: ApiRecord) => unknown>([
   ["venue_summary", (record) => record.name],

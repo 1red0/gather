@@ -1,7 +1,7 @@
 /* The privacy notice. */
 .privacy-link {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .settings-group + .privacy-link {
   margin-top: 18px;
@@ -21,13 +21,13 @@
   margin-top: 8px;
 }
 .privacy-card h2 {
-  font-size: 22px;
+  font-size: 1.375rem;
 }
 .privacy-card section p,
 .privacy-card ul {
   margin: 0;
   color: var(--text);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }

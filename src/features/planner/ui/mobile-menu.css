@@ -33,16 +33,16 @@
   .mobile-bar .brand-mark {
     width: 30px;
     height: 30px;
-    font-size: 17px;
+    font-size: 1.0625rem;
   }
   .mobile-bar .brand-name {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
   .mobile-title {
     margin-left: auto;
     overflow: hidden;
     color: var(--sidebar-text);
-    font-size: 14px;
+    font-size: 0.875rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -53,7 +53,7 @@
     display: block;
     overflow: hidden;
     color: var(--on-forest-muted);
-    font-size: 12px;
+    font-size: var(--text-tiny);
     text-overflow: ellipsis;
   }
   .menu-button {

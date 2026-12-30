@@ -40,7 +40,7 @@
 }
 :root[data-lettering="script-more"] :is(.page-description, .empty-state p):not(.privacy-card *, .rsvp-page *) {
   font:
-    18px/1.4 "Gather Script Text",
+    1.125rem/1.4 "Gather Script Text",
     cursive;
   -webkit-text-stroke: 0.3px;
 }
@@ -79,7 +79,7 @@
   line-height: 1.6;
 }
 :root[data-lettering="script-all"] .money-grid .metric-card strong {
-  font-size: clamp(17px, 1.45vw, 26px);
+  font-size: clamp(1.0625rem, 1.45vw, 1.625rem);
 }
 /* Lines cut short when they don't fit also cut the tail of a last letter: room for it. */
 :root[data-lettering="script-all"]

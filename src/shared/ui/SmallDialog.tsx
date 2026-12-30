@@ -11,12 +11,15 @@ import { useAction } from "@/shared/hooks/useAction";
 /** A small dialog with a title and ×: a question, or a few fields. It can open over the editor. */
 export function SmallDialog({
   title,
+  describedBy,
   className = "",
   isDirty,
   onClose,
   children,
 }: {
   title: string;
+  /** The id of the text to read out with the title. */
+  describedBy?: string;
   /** For one that is bigger, or looks different inside. */
   className?: string;
   isDirty?: () => boolean;
@@ -31,6 +34,7 @@ export function SmallDialog({
       ref={dialogRef}
       className={`link-dialog ${className}`.trim()}
       aria-labelledby={titleId}
+      aria-describedby={describedBy}
       onClose={(event) => {
         // React passes a dialog's close on to the dialog around it, unlike the browser.
         event.stopPropagation();
@@ -70,15 +74,18 @@ export function QuestionDialog({
   onClose: () => void;
 }) {
   const { busy, error, run } = useAction();
+  const textId = useId();
 
   return (
-    <SmallDialog title={title} onClose={onClose}>
+    <SmallDialog title={title} describedBy={textId} onClose={onClose}>
       {(close) => (
         <div className="member-form">
-          {children}
+          <div className="question-text" id={textId}>
+            {children}
+          </div>
           <ErrorMessage error={error} />
           <div className={`link-dialog-actions${answers.length > 1 ? " has-choices" : ""}`}>
-            <button className="button button-secondary" type="button" onClick={close}>
+            <button className="button button-secondary" type="button" data-starts-here onClick={close}>
               {t("Cancel")}
             </button>
             {answers.map(({ label, danger, onPick }) => (

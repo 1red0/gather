@@ -1,4 +1,7 @@
+import { useRef } from "react";
+
 import { nextSort } from "@/shared/client/sort";
+import { useFocusInList } from "@/shared/hooks/useFocusPlace";
 import { t } from "@/shared/i18n";
 import { SortHeader } from "@/shared/ui/Sortable";
 
@@ -10,9 +13,14 @@ import { RowGroups } from "./RowGroups";
 export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) {
   const { config } = rows;
   const { sort } = view.choice;
+  const table = useRef<HTMLTableElement>(null);
+  useFocusInList(table);
   return (
     <div className="table-scroll">
-      <table className={`records-table records-${config.key}${config.key === "venues" ? " venue-table" : ""}`}>
+      <table
+        ref={table}
+        className={`records-table records-${config.key}${config.key === "venues" ? " venue-table" : ""}`}
+      >
         <thead>
           <tr>
             {config.columns.map(([field, label]) => (

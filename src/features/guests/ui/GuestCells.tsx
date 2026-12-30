@@ -62,12 +62,13 @@ export function GuestName({ guest }: { guest: ShownGuest }) {
 
 export function RsvpSelector({
   guest,
-  disabled,
+  saving,
   readOnly,
   onChange,
 }: {
   guest: Guest;
-  disabled: boolean;
+  /** Not disabled meanwhile: that would take the focus off it. */
+  saving: boolean;
   readOnly: boolean;
   onChange: (status: string) => void;
 }) {
@@ -88,7 +89,7 @@ export function RsvpSelector({
       </span>
     );
   }
-  return <AnswerSelect guest={guest} saving={disabled} onChange={onChange} />;
+  return <AnswerSelect guest={guest} saving={saving} onChange={onChange} />;
 }
 
 /** While it saves, the field isn't disabled: that would take the focus out of the list. */

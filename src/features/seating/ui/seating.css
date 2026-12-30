@@ -43,7 +43,7 @@
 }
 .seat-action-who span {
   color: var(--on-forest-muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .seat-action-controls {
   display: flex;
@@ -60,7 +60,7 @@
   border-radius: var(--radius-sm);
   color: var(--ink);
   background: var(--surface);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .seat-action-controls .button-primary {
   color: var(--forest);

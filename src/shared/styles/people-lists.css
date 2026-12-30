@@ -44,14 +44,14 @@
 .account-name strong {
   min-width: 0;
   color: var(--ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 .account-name small {
   flex-basis: 100%;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 /* The ⋯ button of a card or row, and the list it opens. */
 .actions-menu {
@@ -93,7 +93,7 @@
   border-radius: 5px;
   color: var(--text);
   background: transparent;
-  font-size: 14px;
+  font-size: 0.875rem;
   text-align: left;
   white-space: nowrap;
 }
@@ -125,7 +125,7 @@
   border-radius: 50%;
   color: var(--muted);
   background: transparent;
-  font-size: 22px;
+  font-size: 1.375rem;
   line-height: 1;
 }
 .icon-button:hover {

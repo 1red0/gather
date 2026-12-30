@@ -15,7 +15,7 @@ import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import type { ResourceList } from "../../hooks/useResourceList";
 import type { RowActions } from "../../hooks/useRowActions";
-import { isEmpty } from "../../model/record-text";
+import { isEmpty, recordName } from "../../model/record-text";
 import type { ResourceConfig } from "../../model/resource-config";
 import { Cell, NoteLine, PaymentCell, WebLink } from "../ListCells";
 
@@ -38,7 +38,7 @@ function TaskCheck({ task, saving, onToggle }: { task: Task; saving: boolean; on
   const { title, done } = task;
   return (
     <label className="task-check">
-      <input type="checkbox" checked={done} disabled={!canEdit || saving} onChange={onToggle} />
+      <input type="checkbox" checked={done} disabled={!canEdit} aria-busy={saving} onChange={onToggle} />
       <span className="visually-hidden">
         {done ? t('Mark "{title}" as not done', { title }) : t('Mark "{title}" as done', { title })}
       </span>
@@ -51,7 +51,7 @@ function RsvpCell({ record, actions }: RowProps) {
   return (
     <RsvpSelector
       guest={record as Guest}
-      disabled={actions.savingId === record.id}
+      saving={actions.savingId === record.id}
       readOnly={!canEdit}
       onChange={(status) => actions.updateRsvp(record as Guest, status)}
     />
@@ -107,11 +107,14 @@ const RowExtras = (row: RowProps) => (
 const IconAction = ({
   icon,
   text,
+  name,
   className = "",
   onClick,
 }: {
   icon: "edit" | "eye" | "trash";
   text: string;
+  /** Of the record, so that the buttons of two rows sound different. */
+  name: string;
   className?: string;
   onClick: () => void;
 }) => (
@@ -119,7 +122,7 @@ const IconAction = ({
     className={`action-button icon-action${className}`}
     type="button"
     title={text}
-    aria-label={text}
+    aria-label={name ? `${text}: ${name}` : text}
     onClick={onClick}
   >
     <NavIcon name={icon} />
@@ -129,10 +132,11 @@ const IconAction = ({
 
 function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps) {
   const { canEdit } = usePlanner();
+  const name = recordName(record, config.columns);
   if (!canEdit)
     return (
       <div className="row-actions">
-        <IconAction icon="eye" text={t("Details")} onClick={() => onOpen(record)} />
+        <IconAction icon="eye" text={t("Details")} name={name} onClick={() => onOpen(record)} />
       </div>
     );
   return (
@@ -146,8 +150,8 @@ function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps
           onCopy={() => void links.copy(record as Guest)}
         />
       )}
-      <IconAction icon="edit" text={t("Edit")} onClick={() => onOpen(record)} />
-      <IconAction icon="trash" text={t("Delete")} className=" delete" onClick={() => onDelete(record)} />
+      <IconAction icon="edit" text={t("Edit")} name={name} onClick={() => onOpen(record)} />
+      <IconAction icon="trash" text={t("Delete")} name={name} className=" delete" onClick={() => onDelete(record)} />
     </div>
   );
 }

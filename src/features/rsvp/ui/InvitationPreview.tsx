@@ -10,6 +10,7 @@ import { EMPTY_EVENT } from "@/shared/client/event-details";
 import type { InvitationCard } from "../model/invitation-card";
 import type { RsvpLink } from "../model/rsvp-link";
 import { useModalDialog } from "@/shared/hooks/useModalDialog";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 /*
  * The guests' invitations as samples: to pick one in Settings, and to try them on the home page.
@@ -44,13 +45,16 @@ export const SAMPLE_NAMES = "Ana & Mihai";
 
 export function GuestCountSwitch({ count, onPick }: { count: GuestCount; onPick: (count: GuestCount) => void }) {
   return (
-    <div className="segmented" role="radiogroup" aria-label={t("See it as sent to")}>
-      {([1, 2] as const).map((option) => (
-        <button key={option} type="button" role="radio" aria-checked={count === option} onClick={() => onPick(option)}>
-          {option === 1 ? t("One guest") : t("Two guests")}
-        </button>
-      ))}
-    </div>
+    <RadioGroup
+      className="segmented"
+      aria-label={t("See it as sent to")}
+      chosen={count}
+      onPick={onPick}
+      options={[
+        { value: 1, content: t("One guest") },
+        { value: 2, content: t("Two guests") },
+      ]}
+    />
   );
 }
 

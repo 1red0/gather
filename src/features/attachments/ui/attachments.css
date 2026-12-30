@@ -24,7 +24,7 @@
   flex: 1 1 0;
   min-width: 90px;
   overflow: hidden;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -37,7 +37,7 @@
 }
 .attachment small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-variant-numeric: tabular-nums;
 }
 .attachment > small:last-child {
@@ -61,7 +61,7 @@
   color: var(--danger);
 }
 .attachment-error {
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .delete-file > div {
   display: grid;
@@ -101,7 +101,7 @@
   margin: 0;
   padding: 0;
   opacity: 0;
-  font-size: 16px;
+  font-size: 1rem;
   cursor: pointer;
 }
 .file-button input::file-selector-button {

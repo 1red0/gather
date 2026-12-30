@@ -16,7 +16,7 @@
   border-radius: 999px;
   color: var(--muted);
   background: transparent;
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 700;
   letter-spacing: 0.04em;
 }

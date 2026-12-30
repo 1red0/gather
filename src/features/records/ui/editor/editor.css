@@ -44,12 +44,12 @@
   margin-bottom: 12px;
 }
 .partner-heading h3 {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .partner-heading p {
   margin: 4px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 /* Which answer a new pair keeps, under the field that picks the plus-one. */
 .partner-details .guest-combobox + .form-field {
@@ -64,12 +64,12 @@
 .pair-card p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .pair-card .pair-names {
   margin-bottom: 3px;
   color: var(--text);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .pair-card strong {
   color: var(--ink);
@@ -86,7 +86,7 @@
   border-radius: var(--radius-sm);
   color: var(--tint-green-ink);
   background: var(--tint-green);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 .partner-mode-toggle {
   width: fit-content;
@@ -112,7 +112,7 @@
   padding: 0 13px;
   border-radius: 5px;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
 }
 .partner-mode-toggle input:checked + span {
@@ -216,7 +216,7 @@
   flex: 1;
   margin: 0;
   color: var(--tint-amber-ink);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 @media (max-width: 640px) {

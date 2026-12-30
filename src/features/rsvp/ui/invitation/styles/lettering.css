@@ -36,7 +36,7 @@
 .inv-say {
   max-width: 21em;
   margin: calc(var(--W) * 0.035) 16px calc(var(--W) * 0.045);
-  font: calc(max(15px, var(--W) * 0.042)) / 1.45 var(--display);
+  font: calc(max(0.9375rem, var(--W) * 0.042)) / 1.45 var(--display);
   text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;

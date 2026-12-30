@@ -26,6 +26,7 @@
     --line-dark: #46544b;
     --line-hover: #5d6e63;
     --line-strong: #74887a;
+    --field-line: var(--line-strong);
     --line-focus: #8fa893;
     --icon-muted: #8b9a90;
     --icon-leaf: #93b189;
@@ -146,6 +147,5 @@
     --shadow-bar: 0 12px 34px color-mix(in srgb, var(--shade-deep) 55%, transparent);
     --shadow-dialog: 0 24px 80px color-mix(in srgb, var(--shade-deep) 55%, transparent);
     --shadow-card: 0 24px 70px color-mix(in srgb, var(--shade-deep) 35%, transparent);
-    --focus-glow: 0 0 0 3px color-mix(in srgb, var(--forest-ink) 16%, transparent);
   }
 }

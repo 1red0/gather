@@ -14,6 +14,8 @@ import {
 import { closeOnBack } from "@/shared/client/back-button";
 import { doNothing } from "@/shared/nothing";
 
+import { useFocusBack } from "./useFocusPlace";
+
 /**
  * Notes how wide the page's scrollbar is, for styles/base.css to keep its room
  * free while a dialog hides it. A dialog opened over another finds it gone
@@ -26,6 +28,19 @@ function noteScrollbarWidth() {
 }
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/** Opens it when it mounts; what opened it has the focus again afterwards. */
+function useOpen(ref: RefObject<HTMLDialogElement | null>) {
+  useFocusBack();
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog || dialog.open) return;
+    noteScrollbarWidth();
+    dialog.showModal();
+    // A question starts on the answer that changes nothing, not on the ×.
+    dialog.querySelector<HTMLElement>("[data-starts-here]")?.focus();
+  }, [ref]);
+}
 
 /** Plays the exit animation, then calls `onEnd` once. */
 function playExit(dialog: HTMLDialogElement, onEnd: () => void) {
@@ -54,12 +69,7 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
   const closing = useRef(false);
   const [askedToDiscard, setAskedToDiscard] = useState(false);
 
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog || dialog.open) return;
-    noteScrollbarWidth();
-    dialog.showModal();
-  }, [ref]);
+  useOpen(ref);
 
   // Once it starts closing, Back is about the page again.
   const stopBack = useRef(doNothing);

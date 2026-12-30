@@ -24,7 +24,7 @@
   border-radius: 5px;
   color: var(--text);
   background: transparent;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 .view-switch .nav-icon {
@@ -47,7 +47,7 @@
 .room-toolbar select {
   height: 40px;
   padding: 0 10px;
-  border: 1px solid var(--line-dark);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   font-weight: 600;
@@ -58,7 +58,7 @@
   gap: 6px;
   margin-left: auto;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-variant-numeric: tabular-nums;
 }
 .room-zoom-level {
@@ -69,7 +69,7 @@
   border-radius: var(--radius-sm);
   color: var(--muted);
   background: transparent;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
@@ -91,7 +91,7 @@
   display: grid;
   gap: 4px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 650;
 }
 .room-size-form input,
@@ -101,11 +101,11 @@
   min-width: 0;
   height: 38px;
   padding: 0 10px;
-  border: 1px solid var(--line-dark);
+  border: 1px solid var(--field-line);
   border-radius: var(--radius-sm);
   color: var(--ink);
   background: var(--surface);
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 .room-size-form input {
   width: 96px;
@@ -118,7 +118,7 @@
 .room-problems p {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .room-problems .link-button {
   padding: 2px 0;
@@ -161,7 +161,7 @@
 .room-turn {
   min-width: 40px;
   padding: 0 10px;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 .hint-touch {
   display: none;
@@ -187,12 +187,12 @@
 }
 .room-panel header strong {
   color: var(--ink);
-  font: 18px var(--display);
+  font: 1.125rem var(--display);
   overflow-wrap: anywhere;
 }
 .room-panel header span {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .room-panel-guests {
   display: flex;
@@ -210,7 +210,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .room-panel-actions {
   display: flex;
@@ -224,14 +224,14 @@
 .room-hint {
   margin: 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 @media (max-width: 860px) {
   .room-toolbar select,
   .room-size-form input,
   .room-feature-form input,
   .room-feature-form select {
-    font-size: 16px;
+    font-size: 1rem;
   }
   .room-toolbar select {
     flex: 1 1 100%;

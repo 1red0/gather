@@ -3,7 +3,7 @@
   overflow-wrap: anywhere;
   margin-top: 12px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 textarea.link-dialog-url {
   display: block;
@@ -25,7 +25,7 @@ textarea.link-dialog-url {
 .dialog-heading h2 {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 28px;
+  font-size: 1.75rem;
 }
 .link-dialog {
   width: min(480px, calc(100% - 28px));
@@ -40,19 +40,12 @@ textarea.link-dialog-url {
   background: var(--overlay);
 }
 .link-dialog .dialog-heading h2 {
-  font-size: 20px;
+  font-size: 1.25rem;
 }
 .link-dialog-url {
-  width: 100%;
   min-width: 0;
-  min-height: 44px;
   margin: 16px 0 14px;
-  padding: 10px 12px;
-  border: 1px solid var(--line-dark);
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  background: var(--surface);
-  font-size: 16px;
+  font-size: 1rem;
 }
 .link-dialog-actions {
   display: flex;
@@ -70,11 +63,11 @@ textarea.link-dialog-url {
   padding: 0;
   border: 0;
   opacity: 0;
-  font-size: 16px;
+  font-size: 1rem;
 }
 @media (max-width: 640px) {
   .dialog-heading h2 {
-    font-size: 24px;
+    font-size: 1.5rem;
   }
 }
 @keyframes fade-out {

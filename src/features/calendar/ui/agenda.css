@@ -2,7 +2,7 @@
 .calendar-more {
   padding: 0 7px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .calendar-agenda {
   position: sticky;
@@ -22,14 +22,14 @@
   gap: 8px;
   margin: 0 0 4px;
   color: var(--muted);
-  font: 650 13px/1.4 var(--body);
+  font: 650 var(--text-small)/1.4 var(--body);
 }
 .agenda-today {
   padding: 1px 8px;
   border-radius: 999px;
   color: var(--forest);
   background: var(--lime);
-  font-size: 12px;
+  font-size: var(--text-tiny);
 }
 .agenda-list {
   display: grid;
@@ -76,12 +76,12 @@
   overflow-wrap: anywhere;
 }
 .agenda-item strong {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 650;
 }
 .agenda-item small {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .agenda-list .is-done strong {
   color: var(--muted);

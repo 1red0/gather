@@ -33,6 +33,7 @@ export const seating = {
   "{taken} of {capacity} seats taken": "{taken} din {capacity} locuri ocupate",
   "Empty table": "Masă goală",
   "Seat here": "Așază aici",
+  "Table for {name}": "Masa pentru {name}",
   "Seat the selected guest": "Așază invitatul ales",
   "needs {n} seat": "are nevoie de {n} loc",
   "needs {n} seats": "are nevoie de {n} {de}locuri",

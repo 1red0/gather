@@ -37,7 +37,7 @@
 .history-first {
   margin: 6px 0 0;
   color: var(--tint-amber-ink);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 .history-action {
@@ -49,7 +49,7 @@
   border-radius: 999px;
   color: var(--muted);
   background: var(--soft-strong);
-  font-size: 12px;
+  font-size: var(--text-tiny);
   font-weight: 650;
 }
 .action-create {
@@ -76,11 +76,11 @@
 .history-meta {
   margin: 3px 0 0;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .history-details {
   margin-top: 6px;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 .history-details summary {
   width: fit-content;
@@ -99,7 +99,7 @@
 }
 .history-final {
   color: var(--danger);
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 650;
 }
 @media (max-width: 640px) {
