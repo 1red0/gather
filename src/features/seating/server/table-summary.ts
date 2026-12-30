@@ -73,7 +73,10 @@ export async function listAvailableTables(db: DB, offset: number, limit: number)
       eb(
         "tables.capacity",
         ">",
-        eb.selectFrom("guests").select(seatsTaken.as("count")).whereRef("guests.table_id", "=", "tables.id"),
+        eb
+          .selectFrom("guests")
+          .select(seatsTaken.$castTo<number>().as("count"))
+          .whereRef("guests.table_id", "=", "tables.id"),
       ),
     )
     .orderBy(tableTypeOrder)

@@ -36,6 +36,16 @@ function noRoomText(party: Party, table: SeatingTable | undefined, guests: Shown
   });
 }
 
+/** Seats a guest and who comes with them; `onFull` when someone else gave the chairs away since the page was opened. */
+async function sit(holderId: number, tableId: number | null, onFull: () => void): Promise<void> {
+  try {
+    await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } });
+  } catch (failure) {
+    if (failedWith(failure, "tableFull")) onFull();
+    throw failure;
+  }
+}
+
 /** The tables, who sits where, and moving guests between them. */
 export function useSeating() {
   const showToast = useToast();
@@ -59,13 +69,7 @@ export function useSeating() {
     const noRoom = tableId === null ? null : noRoomText(party, table, guests);
     if (noRoom) return showToast(noRoom, true);
     await run(async () => {
-      await api(`/api/v1/guests/${holderId}`, { method: "PATCH", body: { table_id: tableId } }).catch(
-        (failure: unknown) => {
-          // Someone else gave the chairs away since this page was opened: show it as it is now.
-          if (failedWith(failure, "tableFull")) reload();
-          throw failure;
-        },
-      );
+      await sit(holderId, tableId, reload);
       const message = table
         ? `${partyNames(party)} → ${tableTitle(table)}`
         : t("{name} is no longer seated.", { name: itemAt(party.members, 0).name });
