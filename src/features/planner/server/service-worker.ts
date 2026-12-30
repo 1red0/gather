@@ -60,14 +60,31 @@ ${inLanguage}
 if (document.cookie.split("; ").includes("${LANG_COOKIE}=en")) document.documentElement.lang = "en";
 const again = () => location.reload();
 for (const button of document.querySelectorAll("button")) button.addEventListener("click", again);
-addEventListener("online", again);
+// The browser says only once that it is online, often before anything answers. So the page asks the server itself, less
+// and less often, and opens again when it answers.
+let pause = 2000;
+let next = setTimeout(look, pause);
+async function look() {
+  try {
+    if ((await fetch("/sw.js", { method: "HEAD", cache: "no-store" })).ok) return again();
+  } catch {}
+  clearTimeout(next);
+  next = setTimeout(look, pause);
+  pause = Math.min(pause * 2, 30000);
+}
+function lookNow() {
+  pause = 1000;
+  look();
+}
+addEventListener("online", lookNow);
+document.addEventListener("visibilitychange", () => document.hidden || lookNow());
 </script>
 </body>
 </html>`;
 
-/** Nothing on the page comes from anywhere else. */
+/** Nothing on the page comes from anywhere else; it only asks Gather's own server if it answers. */
 const OFFLINE_CSP =
-  "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'";
 
 export const SERVICE_WORKER = `// Shows a page of its own when there is no internet. Saves nothing: see src/features/planner/server/service-worker.ts.
 const OFFLINE_PAGE = ${JSON.stringify(OFFLINE_PAGE)};

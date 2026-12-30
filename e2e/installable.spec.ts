@@ -1,10 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { expectNoHorizontalScroll, ro } from "./helpers";
 
-test("without internet the planner says so, and comes back by itself", async ({ page, context, browserName }) => {
-  // Playwright's WebKit doesn't take a service worker offline with its page.
-  test.skip(browserName === "webkit", "needs a browser whose service worker goes offline too");
+/** Opens a page without internet, once the service worker that answers then is at work. */
+async function goOffline(page: Page) {
   await page.goto("/guests");
   await page.evaluate(async () => {
     const { active, installing, waiting } = await navigator.serviceWorker.ready;
@@ -14,15 +13,34 @@ test("without internet the planner says so, and comes back by itself", async ({ 
         worker.addEventListener("statechange", () => worker.state === "activated" && resolve()),
       );
   });
-  await context.setOffline(true);
+  await page.context().setOffline(true);
   await page.goto("/seating");
   await expect(page.getByRole("heading", { name: ro("No connection") })).toBeVisible();
+}
+
+test("without internet the planner says so, and comes back by itself", async ({ page, context, browserName }) => {
+  // Playwright's WebKit doesn't take a service worker offline with its page.
+  test.skip(browserName === "webkit", "needs a browser whose service worker goes offline too");
+  await goOffline(page);
   await expect(page.getByRole("button", { name: ro("Try again") })).toBeVisible();
   await expectNoHorizontalScroll(page);
 
   await context.setOffline(false);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Tables & seating"));
   expect(await page.evaluate(() => caches.keys())).toEqual([]);
+});
+
+test("the planner comes back even when the browser never says that the internet is", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(browserName === "webkit", "needs a browser whose service worker goes offline too");
+  // As when a phone says it before the Wi-Fi really answers: the one time it is said is of no use.
+  await page.addInitScript(() => addEventListener("online", (event) => event.stopImmediatePropagation(), true));
+  await goOffline(page);
+  await context.setOffline(false);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(ro("Tables & seating"), { timeout: 15_000 });
 });
 
 test("Settings says how to install the app, the way this browser does it", async ({ page }, testInfo) => {
