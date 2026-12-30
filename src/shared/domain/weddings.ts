@@ -35,3 +35,10 @@ export interface OpenedWedding {
  * guests to whichever wedding another tab opened since.
  */
 export const WEDDING_HEADER = "X-Wedding";
+
+/**
+ * Names the open form that adds something. When the answer to a save gets lost,
+ * the form is sent again: the server then says what it added the first time
+ * (`savedBefore`) instead of adding it twice.
+ */
+export const SAVE_HEADER = "X-Save-Id";

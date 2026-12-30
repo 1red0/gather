@@ -5,9 +5,11 @@ import { z } from "zod";
 import { runAs, type Actor } from "./actor";
 import { hidesMoney, refuseMoney, withoutMoney } from "./budget-access";
 import { HttpError, isUniqueViolation, refuse } from "@/shared/errors";
+import { refuseSavedBefore } from "./audit/saved-before";
 import { actorFor, requireUser } from "./auth/session";
+import { getDb } from "./db";
 import { paginationSchema } from "@/shared/domain/schemas/fields";
-import { WEDDING_HEADER } from "@/shared/domain/weddings";
+import { SAVE_HEADER, WEDDING_HEADER } from "@/shared/domain/weddings";
 import { reportError, watched } from "./monitoring";
 import { refusedFields } from "./refused-fields";
 
@@ -66,9 +68,23 @@ async function signedInActor(anyWedding = false): Promise<Actor> {
   if (user.must_change_password) throw refuse(403, "chooseOwnPassword");
   if (anyWedding) return { userId: user.id, name: user.username, ...(user.master && { master: true }) };
   const actor = actorFor(user);
-  const shown = (await headers()).get(WEDDING_HEADER);
+  const sent = await headers();
+  const shown = sent.get(WEDDING_HEADER);
   if (shown !== null && shown !== String(actor.eventId)) throw refuse(409, "otherWeddingOpen");
-  return actor;
+  const saveId = sent.get(SAVE_HEADER);
+  return saveId === null ? actor : { ...actor, saveId: checkedSaveId(saveId) };
+}
+
+function checkedSaveId(saveId: string): string {
+  if (!/^[\w-]{16,64}$/.test(saveId))
+    throw new HttpError(422, `${SAVE_HEADER} must be 16-64 letters, digits or dashes`);
+  return saveId;
+}
+
+/** Does the work, unless the same form did it already. */
+async function workOnce(actor: Actor, work: () => Promise<Response>): Promise<Response> {
+  if (actor.saveId) await refuseSavedBefore(await getDb(), actor.saveId);
+  return work();
 }
 
 /**
@@ -99,7 +115,7 @@ async function answerWith(work: () => Promise<Response>, options: RespondOptions
   try {
     let actor: Actor = options.actor ?? { userId: null, name: "system" };
     if (!options.public) actor = await signedInActor(options.anyWedding);
-    response = await runAs(actor, work);
+    response = await runAs(actor, () => workOnce(actor, work));
   } catch (error) {
     // Let Next.js's own control-flow errors (e.g. "this route is dynamic")
     // through instead of turning them into a 500 response.

@@ -3,12 +3,16 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type KeyboardEvent,
   type RefObject,
   type SyntheticEvent,
 } from "react";
+
+import { closeOnBack } from "@/shared/client/back-button";
+import { doNothing } from "@/shared/nothing";
 
 /**
  * Notes how wide the page's scrollbar is, for styles/base.css to keep its room
@@ -41,7 +45,7 @@ function playExit(dialog: HTMLDialogElement, onEnd: () => void) {
 /**
  * Opens a native <dialog> as a modal when it mounts and closes it with a
  * short exit animation. The page behind doesn't scroll meanwhile
- * (styles/dialogs.css). A click on the backdrop or Escape closes it too,
+ * (styles/dialogs.css). A click on the backdrop, Escape or Back closes it too,
  * unless `isDirty()` says the form holds unsaved typing: then the dialog
  * gives a small shake and `askedToDiscard` turns true, so the dialog can say
  * why and offer Discard. The Cancel and × buttons always close.
@@ -57,9 +61,13 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
     dialog.showModal();
   }, [ref]);
 
+  // Once it starts closing, Back is about the page again.
+  const stopBack = useRef(doNothing);
+
   const close = useCallback(() => {
     const dialog = ref.current;
     if (!dialog?.open || closing.current) return;
+    stopBack.current();
     if (prefersReducedMotion()) {
       dialog.close();
       return;
@@ -81,12 +89,18 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
     setTimeout(() => dialog.classList.remove("is-nudged"), 400);
   }, [ref]);
 
-  /** Escape, or a tap outside: close, or shake when there is unsaved typing. */
+  /** Escape, Back, or a tap outside: close, or shake when there is unsaved typing. */
   const dismiss = useCallback(() => {
     if (!isDirty()) return close();
     setAskedToDiscard(true);
     nudge();
   }, [isDirty, nudge, close]);
+
+  const onBack = useEffectEvent(dismiss);
+  useEffect(() => {
+    stopBack.current = closeOnBack(onBack);
+    return () => stopBack.current();
+  }, []);
 
   const dialogProps = {
     // Escape is caught here rather than through the dialog's cancel event:

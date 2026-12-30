@@ -113,4 +113,6 @@ export interface AuditLogTable {
   before_rows: string;
   after_rows: string;
   undone_at: Millis | null;
+  /** The open form that added this, as the browser named it (SAVE_HEADER). */
+  save_id: string | null;
 }

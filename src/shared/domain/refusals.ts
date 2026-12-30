@@ -211,6 +211,7 @@ export const REFUSALS = {
   notValid: "A value is not valid",
 
   // Anything else
+  savedBefore: "This was already saved the first time",
   notJson: "Request body must be valid JSON",
   conflict: "This change conflicts with an existing record",
   goneReference: "A referenced record does not exist",
