@@ -103,6 +103,14 @@ export const recordLists = {
   "Keep flowers, lighting, and finishing touches in one place.":
     "Flori, lumini și ultimele detalii, într-un singur loc.",
   "Decor type": "Tip decor",
+  Booking: "Stadiu",
+  "Quote requested": "Ofertă cerută",
+  "Quote received": "Ofertă primită",
+  Booked: "Rezervat",
+  "Turned down": "Renunțat",
+  "Only what is booked counts in the budget. Add every offer you get, to compare them.":
+    "În buget intră doar ce e rezervat. Adaugă toate ofertele primite, ca să le compari.",
+  "What it is.": "Ce este.",
   Quantity: "Cantitate",
   "Price per piece": "Preț pe bucată",
   "Add entertainment": "Adaugă divertisment",

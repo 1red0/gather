@@ -85,6 +85,12 @@ function addVendors({ add, say, paid }: WeddingWriter): void {
     description: say("Cabină foto cu recuzită", "Photo booth with props"),
     price: 1100,
   });
+  add("entertainments", {
+    type: "music",
+    description: say("Cvartet de coarde la cocktail", "String quartet for the cocktail hour"),
+    price: 2400,
+    booking_status: "offer",
+  });
 
   add("photo_videos", {
     type: "photo_video",

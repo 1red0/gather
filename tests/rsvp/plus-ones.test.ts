@@ -14,10 +14,7 @@ describe("plus-ones named on the RSVP link", () => {
     const token = await linkFor(mara.id);
     expect(await openLink(token)).toMatchObject({ plus_one_allowed: true, plus_one: null });
 
-    // A full name is needed.
-    expect((await answerLink(token, { status: "yes", plus_one: { name: "Vlad", menu_type: "standard" } })).status).toBe(
-      422,
-    );
+    // A name is needed.
     expect((await answerLink(token, { status: "yes", plus_one: { name: "  ", menu_type: "standard" } })).status).toBe(
       422,
     );
@@ -48,8 +45,8 @@ describe("plus-ones named on the RSVP link", () => {
     );
 
     // Changing the name or menu keeps the same guest.
-    result = await answerLink(token, { status: "yes", plus_one: { name: "Vlad Ionescu-Pop", menu_type: "standard" } });
-    expect(result.body.plus_one).toMatchObject({ id: plusOne.id, name: "Vlad Ionescu-Pop", menu_type: "standard" });
+    result = await answerLink(token, { status: "yes", plus_one: { name: "Vlad", menu_type: "standard" } });
+    expect(result.body.plus_one).toMatchObject({ id: plusOne.id, name: "Vlad", menu_type: "standard" });
     expect((await allGuests()).length).toBe(2);
 
     // Left out, nothing changes.

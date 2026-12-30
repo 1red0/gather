@@ -2,6 +2,17 @@
 import { enumChoices } from "../choices";
 import type { FieldConfig } from "../resource-config";
 
+/** Whether it is booked or only an offer; asked before what it costs. */
+export const bookingField: FieldConfig = {
+  name: "booking_status",
+  label: "Booking",
+  kind: "select",
+  choices: enumChoices.booking_status,
+  default: "booked",
+  required: true,
+  hint: "Only what is booked counts in the budget. Add every offer you get, to compare them.",
+};
+
 /** The currency a venue, vendor or item is priced and paid in; asked before its prices. */
 export const currencyField: FieldConfig = {
   name: "currency",

@@ -1,6 +1,7 @@
 import type { ColumnType } from "kysely";
 
 import type { Currency } from "@/shared/domain/currency";
+import type { BookingStatus } from "@/shared/domain/enums";
 
 /**
  * Booleans are stored as INTEGER 0/1 on SQLite and BOOLEAN on Postgres.
@@ -25,6 +26,12 @@ export interface PaidItemColumns {
   due_date: ColumnType<string | null, string | null | undefined, string | null>;
   /** Private notes for the couple; never shown on RSVP links. */
   notes: ColumnType<string | null, string | null | undefined, string | null>;
+}
+
+/** What a vendor or item has besides: a venue is picked on the Event page instead. */
+export interface PurchaseColumns extends PaidItemColumns {
+  /** Null for what was saved before there was a choice: it is booked. */
+  booking_status: ColumnType<BookingStatus | null, BookingStatus | null | undefined, BookingStatus>;
 }
 
 /** Epoch milliseconds. Postgres returns BIGINT as a string, so read with Number(). */

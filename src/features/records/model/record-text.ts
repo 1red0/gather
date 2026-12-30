@@ -17,6 +17,7 @@ const ENUM_FIELDS = {
   attire_type: "attire_type",
   category: "other_expense_category",
   attire_category: "attire_category",
+  booking_status: "booking_status",
 } as const;
 
 /** Label of a fixed value; the generic "type" column belongs to entertainment or photo + video. */
