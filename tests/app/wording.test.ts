@@ -5,7 +5,7 @@ import { RO_FILES } from "@/shared/i18n/ro";
 
 /** The notice is formal, and its words are Andrei's. */
 const { privacy: _notice, ...APP } = RO_FILES;
-/** These hold what a guest reads too, who is spoken to as "voi" when there are two. */
+/** These hold what a guest reads too, who is always spoken to as "voi". */
 const FOR_GUESTS = new Set(["rsvp", "common", "guests", "server", "home"]);
 
 const textsWith = (words: RegExp, files = Object.keys(APP)) =>

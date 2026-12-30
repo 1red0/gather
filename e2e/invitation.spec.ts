@@ -75,3 +75,17 @@ test("the plants of an invitation stay clear of its words on a small phone", asy
   });
   expect(touching).toBe(0);
 });
+
+test("the answer button shows as soon as the keyboard reaches it", async ({ page, request }, testInfo) => {
+  const guest = await addGuest(request, uniqueName(testInfo, "Dana"));
+  const link = await rsvpLink(request, guest.id);
+  await page.route("**/api/rsvp/*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), card: { ...CARD, design: "wreath" } } });
+  });
+  await page.goto(link);
+  const answer = page.getByRole("button", { name: ro("Answer the invitation") });
+  await answer.focus();
+  // Its own turn comes only after some seconds.
+  await expect(answer).toHaveCSS("opacity", "1", { timeout: 1000 });
+});

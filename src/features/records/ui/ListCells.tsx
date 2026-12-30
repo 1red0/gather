@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 
 import type { ApiRecord } from "@/shared/client/api";
+import { confirmedText } from "@/features/expenses/model/guests-counted";
 import type { PaymentLine } from "@/features/expenses/model/payment-report";
 import type { VenueOption } from "@/features/expenses/model/venue-choice";
 import { daysUntil, dueLabel, formatDate, humanize, plainText } from "@/shared/client/format";
@@ -153,6 +154,7 @@ function LeftToPayCell({ line }: { line: PaymentLine }) {
       {line.remaining != null && line.remaining > 0 && (
         <small className="pay-left">{t("Left to pay: {amount}", { amount: formatMoney(line.remaining) })}</small>
       )}
+      {line.confirmed_so_far !== null && <small>{confirmedText(line.confirmed_so_far)}</small>}
       <PaidAbove line={line} />
       {line.due_date && (
         <small className={daysUntil(line.due_date) < 0 ? "is-overdue" : undefined}>{dueLabel(line.due_date)}</small>

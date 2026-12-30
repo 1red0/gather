@@ -30,6 +30,7 @@ export const shared = {
     "În acest browser s-a deschis altă nuntă. Reîncarcă pagina ca să continui",
   "Choose your own password first": "Alege-ți întâi parola",
   "Download CSV": "Descarcă pentru Excel",
+  "The file could not be downloaded. Please try again.": "Fișierul nu a putut fi descărcat. Încearcă din nou.",
   "Nothing to download yet": "Încă nu e nimic de descărcat",
   "Due today": "Termen azi",
   "Due tomorrow": "Termen mâine",

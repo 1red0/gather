@@ -12,7 +12,7 @@ type Task = PlannerData["tasks"][number];
 const task = (id: number, due_date: string | null, done = false) =>
   ({ id, title: `Task ${id}`, due_date, done }) as Task;
 const bill = (id: number, due_date: string | null, status: PaymentLine["status"], remaining: number | null) =>
-  ({ resource: "attires", id, item: `Bill ${id}`, due_date, status, remaining }) as PaymentLine;
+  ({ resource: "attires", id, item: `Bill ${id}`, due_date, status, remaining, confirmed_so_far: null }) as PaymentLine;
 const inRon = (amount: number) => `${amount} RON`;
 
 describe("what is coming up", () => {
@@ -38,12 +38,12 @@ describe("the dashboard's guest totals", () => {
     ({ id, rsvp_status, table_id, children_count }) as Guest;
 
   it("counts children with their parents, and who confirmed without a table that exists", () => {
-    const guests = [guest(1, "yes", 1, 2), guest(2, "yes", null), guest(3, "yes", 9), guest(4, "no", null, 1)];
+    const guests = [guest(1, "yes", 1, 2), guest(2, "yes", null), guest(3, "yes", 9, 2), guest(4, "no", null, 1)];
     const totals = guestTotals(guests, [{ id: 1 }] as SeatingTable[]);
-    expect(totals.coming).toMatchObject({ adults: 3, children: 2, total: 5 });
+    expect(totals.coming).toMatchObject({ adults: 3, children: 4, total: 7 });
     expect(totals.notComing.total).toBe(2);
     expect(totals.notReplied.total).toBe(0);
-    expect(totals.needsTable.map(({ id }) => id)).toEqual([2, 3]);
+    expect(totals.needsTable).toEqual({ adults: 2, children: 2, total: 4 });
   });
 });
 

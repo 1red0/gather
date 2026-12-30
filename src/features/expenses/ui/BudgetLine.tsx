@@ -13,7 +13,7 @@ export const budgetText = ({ over, left }: BudgetComparison, formatMoney: (value
     ? t("Over budget by {amount}", { amount: formatMoney(over) })
     : t("{amount} left in the budget", { amount: formatMoney(left) });
 
-/** The dashboard's line under the estimated total; nothing without a budget. */
+/** The dashboard's line under the estimated value; nothing without a budget. */
 export function BudgetLine({ total }: { total: number }) {
   const { exchangeRate, formatMoney } = usePlanner();
   const { budget } = useWeddingBudget();

@@ -44,6 +44,10 @@ function guestsNote(report: Figures["report"]): string {
   return `${guests} ${teams}`;
 }
 
+/** The venues are compared for everyone who may still come, unlike the other tables. */
+const comparedNote = () =>
+  `${t("Compare venues")}: ${t("The costs here are the estimate: guests who haven't answered are counted too.")}`;
+
 /** The PDF file's bytes. */
 export async function buildExpensesPdf(input: ExpensesPdfInput, assets: PdfAssets): Promise<Uint8Array> {
   const title = t("Wedding budget");
@@ -52,6 +56,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, assets: PdfAsset
     ...eventTitleLine(input.eventLine),
     { text: currencyNote(input) },
     { text: guestsNote(input.report) },
+    ...(input.venues.length ? [{ text: comparedNote() }] : []),
   ]);
   drawTotals(pdf, input);
   const tables = [
@@ -67,6 +72,6 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, assets: PdfAsset
 
 /** Builds the PDF and saves it through the browser's download. */
 export async function downloadExpensesPdf(input: ExpensesPdfInput): Promise<void> {
-  const bytes = await buildExpensesPdf(input, await loadPdfAssets());
+  const bytes = await buildExpensesPdf(input, await loadPdfAssets(input));
   await downloadPdfFile(bytes, t("wedding-budget-{date}.pdf", { date: input.generatedOn }));
 }

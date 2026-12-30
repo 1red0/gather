@@ -151,7 +151,15 @@
   }
   .records-table tbody {
     display: grid;
+    align-content: start;
     gap: 10px;
+  }
+  /* A long list's cards come in groups (RowGroups.tsx), without rising again when scrolled back to. */
+  .records-table tbody + tbody {
+    margin-top: 10px;
+  }
+  .records-table tbody:not(:only-of-type) > tr {
+    animation: none;
   }
   .records-table tr {
     display: grid;

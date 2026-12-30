@@ -5,7 +5,7 @@ import { useState } from "react";
 import { api } from "@/shared/client/api";
 import { t } from "@/shared/i18n";
 
-import { nothingToDownload } from "./DownloadCsvLink";
+import { nothingToDownload } from "./DownloadCsvButton";
 import { eventLine, type EventDetails } from "@/shared/client/event-details";
 import { NavIcon } from "./Icons";
 import { useToast } from "./Toast";

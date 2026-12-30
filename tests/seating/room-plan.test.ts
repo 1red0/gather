@@ -135,6 +135,8 @@ describe("room plan history in Romanian", () => {
   it("translates the summaries", () => {
     setCurrentLang("ro");
     try {
+      expect(translateSummary("Locked table 3 on the room plan")).toBe("Masa 3 a fost blocată pe planul sălii");
+      expect(translateSummary("Unlocked table 3 on the room plan")).toBe("Masa 3 a fost deblocată pe planul sălii");
       expect(translateSummary("Moved table 3 (Familia) on the room plan")).toBe(
         "Masa 3 (Familia) a fost mutată pe planul sălii",
       );

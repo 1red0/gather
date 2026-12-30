@@ -77,7 +77,7 @@ export const INVITATION_DESIGNS = [
   "flower-postcard",
 ] as const;
 export type InvitationDesign = (typeof INVITATION_DESIGNS)[number];
-export const MAX_COUPLE_NAMES = 60;
+export const MAX_COUPLE_NAMES = 80;
 export const MAX_INVITATION_MESSAGE = 160;
 
 /**

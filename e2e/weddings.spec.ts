@@ -112,7 +112,7 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   // The first guest turns on the guest list and the seating PDF, which lists who has no seat, but nothing else.
   await addGuest(theirs.request, uniqueName(testInfo, "Ana"));
   await other.goto("/guests");
-  await expect(other.getByRole("link", { name: ro("Download CSV") })).toBeVisible();
+  await expect(other.getByRole("button", { name: ro("Download CSV") })).toBeVisible();
   await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
   await other.goto("/seating");
   await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();

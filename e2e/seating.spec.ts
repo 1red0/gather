@@ -116,7 +116,7 @@ test("seating: the plan downloads as a PDF and a CSV", async ({ page }) => {
   const pdf = await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
   // With the drawings of the look (vines, unless the couple picks another); a PDF without them is plain.
   expect(pdf.includes("/Subtype /Image")).toBe(true);
-  const csv = await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+  const csv = await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
   expect(csv.toString("utf8")).toContain(MOCK_COUPLE.bride);
 });
 

@@ -3,9 +3,9 @@
 import { useToastAction } from "@/shared/hooks/useAction";
 import { t, tn } from "@/shared/i18n";
 
-import { arrangeTables } from "../model/room/arrange";
+import type { Layout } from "../model/arranging/layouts";
 import { featureName } from "../model/room/features";
-import { reshapedTable, type Moving, type TableChange } from "../model/room/items";
+import { isLocked, reshapedTable, type Moving, type TableChange } from "../model/room/items";
 import type { PlanFeature, Room, RoomPlanData, TableShape } from "../model/room/types";
 import { tableTitle } from "../model/seating";
 import type { SeatingTable } from "@/shared/domain/records";
@@ -18,12 +18,7 @@ import { useTableSpots, type ChangeRoom } from "./useTableSpots";
 
 function arrangedText(misses: number): string {
   if (!misses) return t("Tables arranged.");
-  const missing = tn(
-    misses,
-    "{n} table doesn't fit: make the room bigger.",
-    "{n} tables don't fit: make the room bigger.",
-  );
-  return `${t("Tables arranged.")} ${missing}`;
+  return tn(misses, "Tables arranged. {n} has no place yet.", "Tables arranged. {n} have no place yet.");
 }
 
 /** Everything that changes the plan. Each is shown at once, says when it failed, and can be undone. */
@@ -70,11 +65,17 @@ export function useRoomChanges(seating: LoadedSeating, data: RoomPlanData, layou
       saveTable(table, reshapedTable(table, at, shape, room), message);
     },
 
-    arrange: () => {
-      const spots = arrangeTables(tables, room, data.features);
-      const changes = spots.map(({ id, x, y, rotation }) => ({ id, x, y, rotation }));
-      void run(() => saveTables(changes, arrangedText(spots.filter(({ fits }) => !fits).length)), otherwise);
+    lockTable: (table: SeatingTable) => {
+      const at = positions.get(table.id);
+      if (!at) return;
+      const locked = !isLocked(table);
+      const title = { table: tableTitle(table) };
+      const message = locked ? t("{table} stays where it is.", title) : t("{table} can be moved again.", title);
+      saveTable(table, { id: table.id, x: at.x, y: at.y, locked }, message);
     },
+
+    /** Whether it was saved. */
+    arrange: ({ changes, off }: Layout) => run(() => saveTables(changes, arrangedText(off.length), off), otherwise),
 
     turnFeature: (feature: PlanFeature, rotation: number) =>
       saveFeature(feature, turns.feature(feature, rotation), t("{item} turned.", { item: featureName(feature) })),

@@ -14,6 +14,7 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { useSort } from "@/shared/ui/Sortable";
 import { SortableTable } from "@/shared/ui/SortableTable";
 
+import { confirmedText } from "../model/guests-counted";
 import type { PaymentLine } from "../model/payment-report";
 import { Money } from "./Money";
 
@@ -80,6 +81,17 @@ function LeftCell({ line: { remaining, own_left: own, rates } }: { line: Payment
   );
 }
 
+/** The cost and, while more guests may still say yes, for how many it is. */
+function CostWithGuests({ line: { cost, confirmed_so_far: count } }: { line: PaymentLine }) {
+  if (count === null) return <Money amount={cost} />;
+  return (
+    <span>
+      <Money amount={cost} />
+      <small className="amount-note">{confirmedText(count)}</small>
+    </span>
+  );
+}
+
 function PaymentRow({ line, files }: { line: PaymentLine; files: Attachment[] }) {
   const { formatMoney } = usePlanner();
   return (
@@ -89,7 +101,7 @@ function PaymentRow({ line, files }: { line: PaymentLine; files: Attachment[] })
         <DueCell line={line} />
       </td>
       <td data-label={t("Cost")} className="amount-cell">
-        <Money amount={line.cost} />
+        <CostWithGuests line={line} />
       </td>
       <td data-label={t("Paid")} className="amount-cell">
         <span>

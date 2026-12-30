@@ -1,4 +1,4 @@
-/** The RSVP page, which guests see: formal, "dumneavoastră". */
+/** The RSVP page, which guests see: "voi", also to one guest. */
 export const rsvp = {
   "Your guests' invitation": "Invitația pentru oaspeți",
   "What a guest sees when they open their link, before they answer. Tap one to watch it.":
@@ -8,6 +8,10 @@ export const rsvp = {
   "The date appears once you fill it in on the Event page.": "Data apare după ce o completezi pe pagina Evenimentul.",
   "Write your names, as they should stand on the invitation.":
     "Scrie numele voastre, așa cum vreți să apară pe invitație.",
+  "{n} letter left": "Mai încape {n} caracter",
+  "{n} letters left": "Mai încap {n} {de}caractere",
+  "No more fits: the most is {max} letters. Check how it ends.":
+    "Nu mai încape nimic: limita e de {max} de caractere. Verifică finalul.",
   "Save the words": "Salvează textul",
   "See it as sent to": "Vezi cum arată pentru",
   "One guest": "Un invitat",
@@ -48,7 +52,7 @@ export const rsvp = {
   "Change my answer": "Schimbați răspunsul",
   "Dear {names}": "Dragi {names}",
   "For {name}": "Pentru {name}",
-  "We're getting married and we'd love to have you with us.": "Ne căsătorim și te-am vrea tare mult lângă noi.",
+  "We're getting married and we'd love to have you with us.": "Ne căsătorim și v-am vrea tare mult lângă noi.",
   "We're getting married and we'd love to have you both with us.": "Ne căsătorim și v-am vrea tare mult lângă noi.",
   "With love, {names}": "Cu drag, {names}",
   "P.S. The cats have already picked their outfits.": "P.S. Pisicile și-au ales deja ținuta.",

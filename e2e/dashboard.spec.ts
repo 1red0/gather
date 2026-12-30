@@ -16,5 +16,5 @@ test("dashboard: counts everyone and exports the children report", async ({ page
   await expect(page.getByRole("rowheader", { name: ro("Restaurant") })).toBeVisible();
   await expectNoHorizontalScroll(page);
   await expectDownload(page, () => page.getByRole("button", { name: ro("Export PDF") }).click(), "pdf");
-  await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+  await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
 });

@@ -28,6 +28,8 @@ interface Drag {
 export interface ItemMoves {
   room: Room;
   halfOf: (item: Item) => Point;
+  /** Whether it is locked where it is: a press on it is only ever a tap. */
+  isFixed: (item: Item) => boolean;
   /** Shows an item on its way; null when it has stopped. */
   onMoving: (moving: Moving | null) => void;
   onMoved: (moving: Moving) => void;
@@ -75,7 +77,7 @@ const isFloor = (target: EventTarget, svg: SVGSVGElement | null) =>
 /** Dragging tables and room items over the plan; a press that doesn't move is a tap. */
 export function useItemDrag(
   svg: RefObject<SVGSVGElement | null>,
-  { room, halfOf, onMoving, onMoved }: ItemMoves,
+  { room, halfOf, isFixed, onMoving, onMoved }: ItemMoves,
   { onTap, onTapFloor }: { onTap: (item: Item) => void; onTapFloor: () => void },
 ) {
   const drag = useRef<Drag | null>(null);
@@ -105,8 +107,8 @@ export function useItemDrag(
       start: pointerAt(event),
       origin,
       at: null,
-      isLifted: !isTouch,
-      ...(isTouch && { hold: window.setTimeout(lift, HOLD_MS) }),
+      isLifted: !isTouch && !isFixed(item),
+      ...(isTouch && !isFixed(item) && { hold: window.setTimeout(lift, HOLD_MS) }),
     };
   }
 

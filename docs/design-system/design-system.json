@@ -104,6 +104,7 @@
     "plus.svg",
     "undo.svg",
     "redo.svg",
+    "lock.svg",
     "filter.svg",
     "list.svg",
     "plan.svg",
@@ -601,6 +602,12 @@
      "blob": "8c5b120b88c6282d33363258c6b4f00a",
      "size": 310,
      "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "797141279eac8871f5c96846ff1024ae",
+     "size": 267,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -612,8 +619,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-30T10:20:00Z",
-  "via": "GitHub · 1red0/gather (branch feature/budget-access)",
-  "note": "Members: who sees the budget and gifts is a permission of its own"
+  "at": "2026-12-30T14:45:00Z",
+  "via": "GitHub · 1red0/gather (branch bugfix/lists-and-exports)",
+  "note": "Button: a CSV download is always a button"
  }
 }

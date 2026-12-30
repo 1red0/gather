@@ -2,14 +2,15 @@ import { choiceLabel } from "@/features/records/model/choices";
 import type { SeatingTable } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
+import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 import type { LoadedSeating } from "../../hooks/useSeating";
 import type { RoomChanges } from "../../hooks/useRoomChanges";
+import { isLocked } from "../../model/room/items";
 import { tableShape } from "../../model/room/table-size";
 import { partyNames, seatsTaken, tableTitle, type Party } from "../../model/seating";
 import { RoomPanel, type PanelFrame } from "./RoomPanel";
 import { TurnButton } from "./TurnButton";
-import { RadioGroup } from "@/shared/ui/RadioGroup";
 
 function SeatHere({ table, seating, free }: { table: SeatingTable; seating: LoadedSeating; free: number }) {
   const { selected, busy, move } = seating;
@@ -49,10 +50,10 @@ interface EditProps {
   onEdit: (table: SeatingTable) => void;
 }
 
-function TableActions({ table, changes, onEdit }: EditProps) {
+function ShapeActions({ table, changes }: Omit<EditProps, "onEdit">) {
   const shape = tableShape(table);
   return (
-    <div className="room-panel-actions">
+    <>
       <RadioGroup
         className="segmented"
         aria-label={t("Shape")}
@@ -71,6 +72,27 @@ function TableActions({ table, changes, onEdit }: EditProps) {
           <TurnButton arrow="↻" text={t("Turn right")} onClick={() => changes.turnTable(table, 45)} />
         </>
       )}
+    </>
+  );
+}
+
+/** A locked table can't be turned or reshaped either. */
+function TableActions({ table, canLock, changes, onEdit }: EditProps & { canLock: boolean }) {
+  const locked = isLocked(table);
+  return (
+    <div className="room-panel-actions">
+      {!locked && <ShapeActions table={table} changes={changes} />}
+      {(locked || canLock) && (
+        <button
+          className="button button-secondary room-lock-button"
+          type="button"
+          title={t("A locked table stays where it is when you arrange the others.")}
+          onClick={() => changes.lockTable(table)}
+        >
+          <NavIcon name="lock" />
+          {locked ? t("Unlock") : t("Lock")}
+        </button>
+      )}
       <button
         className="action-button icon-action"
         type="button"
@@ -88,9 +110,10 @@ function TableActions({ table, changes, onEdit }: EditProps) {
 export function TablePanel({
   seating,
   canEdit,
+  canLock,
   frame,
   ...edit
-}: EditProps & { seating: LoadedSeating; canEdit: boolean; frame: PanelFrame }) {
+}: EditProps & { seating: LoadedSeating; canEdit: boolean; canLock: boolean; frame: PanelFrame }) {
   const { table } = edit;
   const { capacity } = table;
   const taken = seatsTaken(seating.guests, table.id);
@@ -103,7 +126,7 @@ export function TablePanel({
     >
       {canEdit && <SeatHere table={table} seating={seating} free={capacity - taken} />}
       <WhoSits parties={seating.parties.filter(({ tableId }) => tableId === table.id)} />
-      {canEdit && <TableActions {...edit} />}
+      {canEdit && <TableActions {...edit} canLock={canLock} />}
     </RoomPanel>
   );
 }

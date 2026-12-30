@@ -41,6 +41,17 @@ it("goes to the next of a list of buttons, and to the last after the end", () =>
   expect(placeIn(byId("chips"), byId("typing"))).toBeNull();
 });
 
+it("counts a table's rows, in however many bodies they are drawn", () => {
+  const row = (id: string) => `<tr><td><button id="${id}"></button></td></tr>`;
+  const rows = `<tbody>${row("row1")}${row("row2")}</tbody><tbody>${row("row3")}</tbody>`;
+  byId("chips").outerHTML = `<table id="guests"><thead>${row("sort")}</thead>${rows}</table>`;
+  const place = placeIn(byId("guests"), byId("row2"))!;
+  byId("row2").closest("tr")!.remove();
+  focusPlace(byId("guests"), place);
+  expect(document.activeElement?.id).toBe("row3");
+  expect(placeIn(byId("guests"), byId("sort"))).toBeNull();
+});
+
 it("leaves the focus alone when it is on something", () => {
   const place = placeIn(byId("chips"), byId("ana"))!;
   byId("ana").remove();

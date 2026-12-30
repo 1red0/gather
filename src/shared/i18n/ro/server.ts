@@ -1,5 +1,16 @@
 /** Messages from the API: what it refuses, and why. */
 export const server = {
+  // The headings and values of the CSV files.
+  "Plus-one / partner": "Însoțitor / partener",
+  "Guest's message": "Mesajul invitatului",
+  "Invited (no answer yet)": "Invitat (fără răspuns)",
+  child: "copil",
+  "Table name": "Numele mesei",
+  Guest: "Invitat",
+  Parent: "Părinte",
+  Partner: "Partener",
+  Child: "Copil",
+  "Children in family": "Copii în familie",
   "Enter a valid email address": "Scrie o adresă de email validă",
   "Email must be at most 254 characters": "Emailul poate avea cel mult 254 de caractere",
   "There is already an account with this email. Sign in to that one instead.":

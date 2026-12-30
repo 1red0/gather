@@ -7,6 +7,7 @@ import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 
 import { billedGuests } from "../model/billed-guests";
 import type { ExpenseReport, VenueCost } from "../model/expense-report";
+import { BothTotals } from "./BothTotals";
 
 function VenueInTotal({ venue, type, cost }: VenueCost) {
   const { formatMoney } = usePlanner();
@@ -28,7 +29,7 @@ function CalculationNote({ report }: { report: ExpenseReport }) {
   const { childrenCount, teamMenus } = report;
   return (
     <p className="calculation-note">
-      {billedGuests(report)}
+      {t("Known costs and money already paid; no unpriced items.")} {billedGuests(report)}
       {childrenCount > 0 &&
         ` ${tn(childrenCount, "{n} child comes with them and is counted at the menu their parents chose (no drinks).", "{n} children come with them and are counted at the menus their parents chose (no drinks).")}`}
       {teamMenus.total > 0 &&
@@ -37,19 +38,17 @@ function CalculationNote({ report }: { report: ExpenseReport }) {
   );
 }
 
-/** The budget page's big number, the venues in it, and what it was worked out from. */
-export function EstimatedTotal({ report }: { report: ExpenseReport }) {
-  const { exchangeRate, formatMoney } = usePlanner();
+/** The budget page's two big numbers, the venues in them, and what they were worked out from. */
+export function BudgetTotals({ report, estimate }: { report: ExpenseReport; estimate: ExpenseReport }) {
+  const { exchangeRate } = usePlanner();
   return (
     <>
       <div className="expense-total-panel">
         <div className="expense-total-copy">
-          <p className="eyebrow">{t("ESTIMATED TOTAL")}</p>
-          <strong>{formatMoney(report.total)}</strong>
-          <span>{t("Known costs and money already paid; no unpriced items.")}</span>
+          <BothTotals report={report} estimate={estimate} />
         </div>
         <div className="venue-included">
-          <span>{t("Venues in the total")}</span>
+          <span>{t("Venues in the budget so far")}</span>
           {report.venues.length ? (
             <ul>
               {report.venues.map((venue) => (

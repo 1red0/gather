@@ -10,7 +10,7 @@ import { describeChildMenus, tableTitleById } from "@/features/seating/model/sea
 import { todayIso } from "@/shared/client/format";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
-import { DownloadCsvLink } from "@/shared/ui/DownloadCsvLink";
+import { DownloadCsvButton } from "@/shared/ui/DownloadCsvButton";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 import { PanelHeading } from "@/shared/ui/Panel";
 import { PdfButton, pdfEventLine } from "@/shared/ui/PdfButton";
@@ -93,7 +93,7 @@ export function ChildrenPanel({ guests, tables }: { guests: Guest[]; tables: Sea
         title={t("Children and parents")}
         aside={
           <div className="panel-actions">
-            <DownloadCsvLink href="/api/v1/export/children" hasData={hasChildren} />
+            <DownloadCsvButton path="/api/v1/export/children" hasData={hasChildren} />
             <ExportChildrenButton guests={guests} tables={tables} hasData={hasChildren} />
           </div>
         }

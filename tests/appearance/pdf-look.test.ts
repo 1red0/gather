@@ -129,11 +129,11 @@ describe("the looks in the PDFs", () => {
     vi.resetModules();
     const { loadPdfAssets } = await import("@/shared/pdf/files");
     vi.stubGlobal("fetch", async () => new Response(null, { status: 404 }));
-    await expect(loadPdfAssets()).rejects.toThrow("DejaVuSans");
+    await expect(loadPdfAssets({})).rejects.toThrow("DejaVuSans");
     vi.stubGlobal("fetch", async (address?: string) =>
       String(address).includes("DejaVu") ? new Response(PNG) : new Response(null, { status: 404 }),
     );
-    const assets = await loadPdfAssets();
+    const assets = await loadPdfAssets({});
     expect(assets.regular).toBeInstanceOf(ArrayBuffer);
     expect(assets.art).toBeUndefined();
   });

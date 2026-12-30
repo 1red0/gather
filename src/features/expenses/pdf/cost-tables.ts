@@ -4,6 +4,7 @@ import { t } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
 import { itemAt } from "@/shared/item-at";
 
+import { confirmedText } from "../model/guests-counted";
 import { inBoth, mainAmount, money, moneyOr, type ExpensesPdfInput, type Figures, type Printed } from "./figures";
 import type { MoneyTable, TableRow } from "./money-table";
 
@@ -45,6 +46,9 @@ function nextDue({ status, due_date }: PaymentLine): string {
   return status === "partial" ? `${t("Partly paid")} · ${date}` : date;
 }
 
+const confirmedNote = ({ confirmed_so_far: count }: PaymentLine): string[] =>
+  count === null ? [] : [confirmedText(count)];
+
 const paidAboveText = (line: PaymentLine, other: PaymentLine, printed: Printed): string[] =>
   line.above > 0 ? [t("{amount} above the cost", { amount: mainAmount(money(line.above, other.above), printed) })] : [];
 
@@ -54,7 +58,7 @@ function paymentRow(line: PaymentLine, input: ExpensesPdfInput): TableRow {
   const other = otherLines.find(({ resource, id }) => resource === line.resource && id === line.id) ?? line;
   return {
     cells: [
-      [clean(line.item), ...line.rates, ...paidAboveText(line, other, input)].join(" · "),
+      [clean(line.item), ...line.rates, ...confirmedNote(line), ...paidAboveText(line, other, input)].join(" · "),
       categoryOf(line),
       nextDue(line),
       moneyOr(line.cost, other.cost, t("Not priced")),

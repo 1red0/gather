@@ -27,19 +27,19 @@ import { TablePlan } from "./TablePlan";
 function DashboardPanels({ data }: { data: PlannerData }) {
   const { formatMoney, seesBudget } = usePlanner();
   const { guests, tables } = data;
-  const { report, payments } = useBudgetFigures(data);
+  const { report, estimate, payments } = useBudgetFigures(data);
   const totals = guestTotals(guests, tables);
   return (
     <>
       <GuestMetrics totals={totals} tables={tables} />
       <ComingUp items={upcomingItems(data.tasks, seesBudget ? payments.lines : [], formatMoney)} />
       <div className="insight-grid">
-        <TablePlan tables={tables} guests={guests} needsTable={totals.needsTable.length} />
+        <TablePlan tables={tables} guests={guests} needsTable={totals.needsTable.total} />
         <RsvpSummary totals={totals} teamMenus={report.teamMenus} />
       </div>
       <PlacesPanel guests={guests} />
       <ChildrenPanel guests={guests} tables={tables} />
-      {seesBudget && <CostOverview report={report} />}
+      {seesBudget && <CostOverview report={report} estimate={estimate} />}
       <QuickLinks />
     </>
   );

@@ -50,6 +50,7 @@ import * as appLook from "./2026_12_31_app_look";
 import * as letteringAndMaterial from "./2026_12_31_lettering_and_material";
 import * as weddingBudget from "./2026_12_31_wedding_budget";
 import * as otherExpenseLink from "./2026_12_31_other_expense_link";
+import * as tableLock from "./2026_12_31_table_lock";
 import * as saveIds from "./2026_12_31_save_ids";
 import * as usedInvites from "./2027_01_01_used_invites";
 import * as budgetAccess from "./2027_01_02_budget_access";
@@ -113,6 +114,7 @@ const STEPS: Record<string, MigrationStep> = {
   "2026_12_31_lettering_and_material": letteringAndMaterial,
   "2026_12_31_wedding_budget": weddingBudget,
   "2026_12_31_other_expense_link": otherExpenseLink,
+  "2026_12_31_table_lock": tableLock,
   "2026_12_31_save_ids": saveIds,
   "2027_01_01_used_invites": usedInvites,
   "2027_01_02_budget_access": budgetAccess,

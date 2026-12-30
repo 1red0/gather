@@ -2,6 +2,7 @@ import type { SeatingTable } from "@/shared/domain/records";
 
 import type { RoomChanges } from "../../hooks/useRoomChanges";
 import type { LoadedSeating } from "../../hooks/useSeating";
+import type { Spot } from "../../model/room/arrange";
 import type { Item } from "../../model/room/items";
 import type { PlanFeature, Room } from "../../model/room/types";
 import { FeaturePanel } from "./FeaturePanel";
@@ -12,6 +13,7 @@ import { TablePanel } from "./TablePanel";
 export function SelectedPanel({
   selected,
   features,
+  spots,
   room,
   onEditTable,
   onRemove,
@@ -20,6 +22,7 @@ export function SelectedPanel({
   selected: Item | null;
   seating: LoadedSeating;
   features: PlanFeature[];
+  spots: Map<number, Spot>;
   room: Room;
   canEdit: boolean;
   changes: RoomChanges;
@@ -29,7 +32,8 @@ export function SelectedPanel({
 }) {
   const { seating, changes } = panel;
   const table = selected?.type === "table" && seating.tables.find(({ id }) => id === selected.id);
-  if (table) return <TablePanel table={table} onEdit={onEditTable} {...panel} />;
+  if (table)
+    return <TablePanel table={table} canLock={!spots.get(table.id)?.isWaiting} onEdit={onEditTable} {...panel} />;
   const feature = selected?.type === "feature" && features.find(({ id }) => id === selected.id);
   if (!feature) return null;
   return (

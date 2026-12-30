@@ -141,6 +141,6 @@ export async function buildSeatingPdf(input: SeatingPdfInput, assets: PdfAssets)
 
 /** Builds the PDF and saves it through the browser's download. */
 export async function downloadSeatingPdf(input: SeatingPdfInput): Promise<void> {
-  const bytes = await buildSeatingPdf(input, await loadPdfAssets());
+  const bytes = await buildSeatingPdf(input, await loadPdfAssets(input));
   await downloadPdfFile(bytes, t("seating-plan-{date}.pdf", { date: input.generatedOn }));
 }

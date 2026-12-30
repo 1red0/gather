@@ -25,13 +25,13 @@ export async function attachmentRefs(db: Executor, table: PaidTable, itemId: num
   return rows.map(({ id }) => ({ table: "attachments", id }));
 }
 
-/** Removes the files of a deleted item, or only those of some of its payments. */
+/** Removes the files of a deleted item, or only those of some of its payments; answers how many there were. */
 export async function detachFiles(
   db: Executor,
   table: PaidTable,
   itemId: number,
   paymentIds?: number[],
-): Promise<void> {
+): Promise<number> {
   let query = db
     .updateTable("attachments")
     .set({ removed_at: Date.now() })
@@ -39,5 +39,6 @@ export async function detachFiles(
     .where("item_id", "=", itemId)
     .where("removed_at", "is", null);
   if (paymentIds) query = query.where("payment_id", "in", paymentIds);
-  await query.execute();
+  const { numUpdatedRows } = await query.executeTakeFirst();
+  return Number(numUpdatedRows);
 }
