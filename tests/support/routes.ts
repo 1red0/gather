@@ -50,6 +50,7 @@ const ADDRESSES = {
   exportSeating: "v1/export/seating",
   guestPartner: "v1/guests/[id]/partner",
   guest: "v1/guests/[id]",
+  swapSeats: "v1/guests/[id]/swap-seats",
   rsvpLink: "v1/guests/[id]/rsvp-link",
   guestRsvp: "v1/guests/[id]/rsvp",
   guestsByExactName: "v1/guests/by-exact-name/[name]",

@@ -6,7 +6,7 @@ import { DEMO_RATE } from "./blank-rows";
 import { setCeremony } from "./ceremonies";
 import { dayFromNow } from "./dates";
 import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
-import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, unpairGuests } from "./guests";
+import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
 import { deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
 import {
@@ -74,6 +74,7 @@ const GUEST_PARTS: Record<string, Answer> = {
   rsvp: (store, { key, body }) => setRsvp(store, Number(key), body),
   partner: (store, { method, key, body }) =>
     method === "DELETE" ? unpairGuests(store, Number(key)) : pairGuests(store, Number(key), body),
+  "swap-seats": (store, { key, body }) => swapSeats(store, Number(key), Number(body.other_guest_id)),
   "rsvp-link": () => {
     throw new Error(t("The demo has no links to send. In a wedding of your own, each guest gets one."));
   },

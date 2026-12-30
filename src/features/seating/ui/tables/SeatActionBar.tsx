@@ -58,7 +58,7 @@ function useKeyboard(bar: RefObject<HTMLElement | null>, cancel: () => void) {
 /** The guest being seated: choose their table, or take them from the one they have. */
 export function SeatActionBar({ onPlan, ...bar }: BarProps & { onPlan: boolean }) {
   const { party, seating } = bar;
-  const { busy, move, clearSelected } = seating;
+  const { busy, move, clearSelected, isSwapping, startSwap } = seating;
   const [picked, setPicked] = useState("");
   const box = useRef<HTMLDivElement>(null);
   useKeyboard(box, clearSelected);
@@ -72,7 +72,15 @@ export function SeatActionBar({ onPlan, ...bar }: BarProps & { onPlan: boolean }
     >
       <div className="seat-action-who">
         <strong>{partyNames(party)}</strong>
-        <span className="seat-action-plan-hint">{t("Tap a table on the plan to seat them.")}</span>
+        {isSwapping ? (
+          <span className="seat-action-hint">
+            {onPlan
+              ? t("Open a table on the plan, then pick who they swap seats with.")
+              : t("Pick who they swap seats with.")}
+          </span>
+        ) : (
+          onPlan && <span className="seat-action-hint">{t("Tap a table on the plan to seat them.")}</span>
+        )}
         <span>{whereNow(bar)}</span>
       </div>
       <div className="seat-action-controls">
@@ -95,6 +103,9 @@ export function SeatActionBar({ onPlan, ...bar }: BarProps & { onPlan: boolean }
             {t("Unseat")}
           </button>
         )}
+        <button className="button button-secondary" type="button" aria-pressed={isSwapping} onClick={startSwap}>
+          {t("Swap seats")}
+        </button>
         <button className="icon-button" type="button" aria-label={t("Cancel")} onClick={clearSelected}>
           ×
         </button>

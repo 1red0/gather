@@ -15,6 +15,7 @@ import { ATTIRE_ICON, DECOR_ICON, GUEST_ICON, OTHER_EXPENSE_ICON, SERVICE_ICON }
 import { BadgeIcon } from "@/shared/ui/Icons";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 import { usePlanner } from "@/shared/ui/PlannerContext";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 const BADGE_FIELDS = new Set([
   "guest_type",
@@ -217,7 +218,12 @@ const SideCell = ({ value }: { value: unknown }) =>
 
 /** Who doesn't come has no place to wait for. */
 function TableCell({ guest: { table_id, table_number, rsvp_status } }: { guest: ShownGuest }) {
-  if (table_id !== null) return <>{t("Table {id}", { id: table_number ?? table_id })}</>;
+  if (table_id !== null)
+    return (
+      <PlannerLink className="table-link" href={`/seating?table=${table_id}`} title={t("See who sits there")}>
+        {t("Table {id}", { id: table_number ?? table_id })}
+      </PlannerLink>
+    );
   return <Muted>{rsvp_status === "no" ? "—" : t("No table")}</Muted>;
 }
 
