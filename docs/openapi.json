@@ -14478,11 +14478,20 @@
       "delete": {
         "operationId": "deleteGuest",
         "summary": "Delete a guest and their plus-one",
-        "description": "For good: they are erased from the history too.",
+        "description": "For good: they are erased from the history too. With `keep_plus_one` the two are separated first and only this guest\nis deleted; the other keeps their answer and seat, and the RSVP link and the gift of the two.",
         "tags": [
           "Guests"
         ],
         "parameters": [
+          {
+            "in": "query",
+            "name": "keep_plus_one",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "example": true
+          },
           {
             "in": "path",
             "name": "id",
@@ -14536,7 +14545,14 @@
             }
           },
           "409": {
-            "$ref": "#/components/responses/409"
+            "description": "The bride and groom can't be separated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
           "422": {
             "$ref": "#/components/responses/422"
