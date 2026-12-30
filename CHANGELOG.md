@@ -5,6 +5,13 @@ Versions follow `MAJOR.MINOR.PATCH`, set by the titles of the merged PRs:
 `fix!:` the major version. release-please adds each new version's section here
 in its release PR; each version has a tag and a GitHub Release.
 
+## [3.5.1](https://github.com/1red0/gather/compare/v3.5.0...v3.5.1) (2026-12-30)
+
+
+### Bug fixes
+
+* show the table layouts in the plan itself on phones and name them preset layouts ([#447](https://github.com/1red0/gather/issues/447)) ([d33643a](https://github.com/1red0/gather/commit/d33643a386f0186873c93b82b808a44bb172bfd7e523e1f80b8a3ef82bd36d88))
+
 ## [3.5.0](https://github.com/1red0/gather/compare/v3.4.0...v3.5.0) (2026-12-30)
 
 
