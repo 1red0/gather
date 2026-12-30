@@ -44,8 +44,8 @@
   .sidebar .primary-nav {
     mask-image: linear-gradient(
       transparent,
-      #000 var(--hidden-above),
-      #000 calc(100% - var(--hidden-below)),
+      var(--forest) var(--hidden-above),
+      var(--forest) calc(100% - var(--hidden-below)),
       transparent
     );
     animation: links-pass linear;
