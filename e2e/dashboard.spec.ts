@@ -30,7 +30,8 @@ test("dashboard: opens with the couple and the days left, and a number leads to 
   await addGuest(request, coming, { rsvp_status: "yes" });
   await page.goto("/dashboard");
   const top = page.getByRole("region", { name: `${MOCK_COUPLE.bride} & ${MOCK_COUPLE.groom}` });
-  await expect(top).toContainText(ro("In {n} days", { n: 200 }).replace("{de}", "de "));
+  // The mock wedding is 200 days after today in UTC; near midnight Romania is a day ahead.
+  await expect(top).toContainText(/Peste (199|200) de zile/);
   await expect(top).toContainText(MOCK_VENUES.restaurant.name);
 
   await page.getByRole("link", { name: new RegExp(`^${ro("Awaiting reply")}`) }).click();
