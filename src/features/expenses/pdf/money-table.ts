@@ -6,7 +6,7 @@ import { COLORS } from "@/shared/pdf/colors";
 import { rule } from "@/shared/pdf/draw";
 import { CONTENT_BOTTOM, CONTENT_WIDTH, MARGIN, PAGE_SPACE } from "@/shared/pdf/page";
 import { newPage, type Pdf } from "@/shared/pdf/pdf";
-import { wrapText } from "@/shared/pdf/words";
+import { fittingSize, wrapText } from "@/shared/pdf/words";
 import { itemAt } from "@/shared/item-at";
 
 import { mainAmount, otherAmount, type Money, type Printed } from "./figures";
@@ -132,16 +132,18 @@ function textLeft({ align, x, points }: Grid["columns"][number], textWidth: numb
 function drawCell(pdf: Pdf, grid: Grid, { cells, lines, font, color }: MeasuredRow, index: number): void {
   const column = itemAt(grid.columns, index);
   const y = pdf.y - PAD - SIZE + 1;
-  itemAt(lines, index).forEach((words, row) =>
+  const cell = itemAt(cells, index);
+  itemAt(lines, index).forEach((words, row) => {
+    // Words are wrapped; an amount stays in one piece, so a very long one is printed smaller.
+    const size = typeof cell === "string" ? SIZE : fittingSize(words, font, SIZE, column.points - PAD);
     pdf.page.drawText(words, {
-      x: textLeft(column, font.widthOfTextAtSize(words, SIZE)),
+      x: textLeft(column, font.widthOfTextAtSize(words, size)),
       y: y - row * LINE,
-      size: SIZE,
+      size,
       font,
       color,
-    }),
-  );
-  const cell = itemAt(cells, index);
+    });
+  });
   if (typeof cell === "string") return;
   // The other currency, smaller and lighter, under the main amount or to its left.
   const other = otherAmount(cell, grid.printed);

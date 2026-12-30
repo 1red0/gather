@@ -104,7 +104,7 @@ export const recordLists = {
     "Flori, lumini și ultimele detalii, într-un singur loc.",
   "Decor type": "Tip decor",
   Quantity: "Cantitate",
-  "Unit price": "Preț unitar",
+  "Price per piece": "Preț pe bucată",
   "Add entertainment": "Adaugă divertisment",
   "Edit entertainment": "Editează divertismentul",
   "Entertainment added.": "Divertisment adăugat.",

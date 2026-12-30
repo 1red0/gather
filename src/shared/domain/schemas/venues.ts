@@ -5,6 +5,7 @@ import { DRINKS_PRICE_MODES, VENUE_TYPES } from "../enums";
 import {
   optionalCount,
   optionalEmail,
+  money,
   optionalMoney,
   optionalNotes,
   optionalText,
@@ -19,7 +20,7 @@ export const MAX_VENUE_FEES = 30;
 
 const venueFeeSchema = z.strictObject({
   name: requiredText.max(120),
-  amount: z.number().min(0),
+  amount: money,
 });
 
 /** Stored as a JSON list in the venues.fees column; an empty list is stored as null. */

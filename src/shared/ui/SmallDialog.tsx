@@ -46,12 +46,63 @@ export function SmallDialog({
   );
 }
 
+/** One of the ways to answer a question. */
+interface Answer {
+  label: string;
+  /** For what can't be taken back. */
+  danger?: boolean;
+  onPick: () => Promise<void>;
+}
+
+/** Asks a question that has one or more answers. Closing it changes nothing. */
+export function QuestionDialog({
+  title,
+  children,
+  answers,
+  onClose,
+}: {
+  title: string;
+  children: ReactNode;
+  answers: Answer[];
+  onClose: () => void;
+}) {
+  const { busy, error, run } = useAction();
+
+  return (
+    <SmallDialog title={title} onClose={onClose}>
+      {(close) => (
+        <div className="member-form">
+          {children}
+          <ErrorMessage error={error} />
+          <div className="link-dialog-actions">
+            <button className="button button-secondary" type="button" onClick={close}>
+              {t("Cancel")}
+            </button>
+            {answers.map(({ label, danger, onPick }) => (
+              <button
+                key={label}
+                className={danger ? "button button-secondary discard-button" : "button button-primary"}
+                type="button"
+                disabled={busy}
+                aria-busy={busy}
+                onClick={() => run(onPick)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </SmallDialog>
+  );
+}
+
 /** Asks before something that Undo can't take back. */
 export function ConfirmDialog({
   title,
   text,
   action,
-  danger,
+  danger = false,
   onConfirm,
   onClose,
 }: {
@@ -62,30 +113,9 @@ export function ConfirmDialog({
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }) {
-  const { busy, error, run } = useAction();
-
   return (
-    <SmallDialog title={title} onClose={onClose}>
-      {(close) => (
-        <div className="member-form">
-          <p className="page-description">{text}</p>
-          <ErrorMessage error={error} />
-          <div className="link-dialog-actions">
-            <button className="button button-secondary" type="button" onClick={close}>
-              {t("Cancel")}
-            </button>
-            <button
-              className={danger ? "button button-secondary discard-button" : "button button-primary"}
-              type="button"
-              disabled={busy}
-              aria-busy={busy}
-              onClick={() => run(onConfirm)}
-            >
-              {action}
-            </button>
-          </div>
-        </div>
-      )}
-    </SmallDialog>
+    <QuestionDialog title={title} answers={[{ label: action, danger, onPick: onConfirm }]} onClose={onClose}>
+      <p className="page-description">{text}</p>
+    </QuestionDialog>
   );
 }
