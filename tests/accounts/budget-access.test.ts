@@ -13,7 +13,7 @@ import { at, call, ok, refusedWith } from "../support/api";
 import { idOf, signIn, signInAs, TEST_USER } from "../support/accounts";
 
 /** Amounts that nothing else in the answers looks like. */
-const AMOUNTS = ["7311", "7322", "7333", "7344", "7355", "7366"];
+const AMOUNTS = ["7311", "7322", "7333", "7344", "7355", "7366", "7377"];
 
 const GUEST = { guest_type: "friend", guest_side: "bride", menu_type: "standard" };
 
@@ -32,6 +32,7 @@ async function pricedWedding() {
       attire_category: "suit",
       price: 7333,
       payments: [{ paid_on: "2026-01-05", amount: 7344, currency: "RON" }],
+      planned_payments: [{ due_on: "2027-01-05", amount: 7377 }],
     },
   });
   const guest = await ok("guests", "POST", { body: { ...GUEST, name: "Ana Pop", gift_amount: 7355 } });
@@ -67,7 +68,8 @@ describe("someone who may not see the budget", () => {
       await ok("exportGuests", "GET"),
     ];
     const text = JSON.stringify(answers);
-    expect(AMOUNTS.filter((amount) => text.includes(amount))).toEqual([]);
+    // As whole numbers: the time of a change can hold the same digits.
+    expect(AMOUNTS.filter((amount) => new RegExp(`(?<!\\d)${amount}(?!\\d)`).test(text))).toEqual([]);
     // The rest is there.
     for (const known of ["Lake house", "Saint Mary", "Ana Pop"]) expect(text).toContain(known);
     expect(await ok("attire", "GET", at(made.suit.id))).toMatchObject({ price: null, payments: [] });

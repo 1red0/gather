@@ -1,7 +1,8 @@
 import { feeDrafts, type FeeDraft } from "@/features/expenses/model/fee-drafts";
 import { paymentDrafts, type PaymentDraft } from "@/features/expenses/model/payment-drafts";
+import { plannedDrafts, type PlannedDraft } from "@/features/expenses/model/planned-drafts";
 import { rateDraft, type RateDraft } from "@/features/expenses/model/rate-drafts";
-import { findPartner, pairingCandidates } from "@/features/guests/model/pairs";
+import { findPartner, isCouple, pairingCandidates } from "@/features/guests/model/pairs";
 import type { ApiRecord } from "@/shared/client/api";
 import { childMenusFor, type ChildMenu } from "@/shared/domain/enums";
 import type { Currency } from "@/shared/domain/currency";
@@ -26,6 +27,7 @@ export interface FormState {
   childMenus: ChildMenu[];
   fees: FeeDraft[];
   payments: PaymentDraft[];
+  planned: PlannedDraft[];
   rate: RateDraft;
   restRate: RateDraft;
   /** A new guest's plus-one, or the other half of a new couple. */
@@ -76,6 +78,7 @@ function recordState(subject: Subject) {
     childMenus: childMenusFor(Number(stored.children_count ?? 0), stored.children_menus as ChildMenu[] | undefined),
     fees: feeDrafts(stored.fees),
     payments: paymentDrafts(stored.payments),
+    planned: plannedDrafts(stored.planned_payments),
     rate: rateDraft(stored.rate_on, "today"),
     restRate: rateDraft(stored.rest_rate_on, "same"),
   };
@@ -94,4 +97,15 @@ export function initialState(subject: Subject): FormState {
     newPartner: NOBODY,
     coupleValues: partner ? { name: partner.name, menu_type: partner.menu_type, phone: partner.phone ?? "" } : NOBODY,
   };
+}
+
+/** What the next guest usually has in common with the one just added. */
+const KEPT_FOR_NEXT = ["guest_type", "guest_side", "menu_type", "attends_church", "attends_city_hall"];
+
+/** The form for the next guest. There is only one bride and one groom, so nothing is kept after them. */
+export function nextState(subject: Subject, { values }: FormState): FormState {
+  const start = initialState(subject);
+  if (isCouple(values.guest_type)) return start;
+  const kept = Object.fromEntries(KEPT_FOR_NEXT.map((name) => [name, values[name]]));
+  return { ...start, values: { ...start.values, ...kept } };
 }

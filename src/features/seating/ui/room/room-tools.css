@@ -95,6 +95,7 @@
   font-weight: 650;
 }
 .room-size-form input,
+.room-seat-someone input,
 .room-feature-form input,
 .room-feature-form select {
   width: 100%;

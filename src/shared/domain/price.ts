@@ -6,6 +6,9 @@ export const MAX_AMOUNT = 10_000_000;
 /** Most payments one item can list. */
 export const MAX_PAYMENTS = 60;
 
+/** Most instalments one item can have planned. */
+export const MAX_PLANNED_PAYMENTS = 24;
+
 const MENU_AND_DRINKS_PRICES = [
   "price_menu_standard",
   "price_menu_vegetarian",
@@ -15,11 +18,13 @@ const MENU_AND_DRINKS_PRICES = [
   "price_drinks",
 ];
 
-/** A venue's fees, as a list or as the JSON its column holds. */
-function feeAmounts(fees: unknown): unknown[] {
-  const list: unknown = typeof fees === "string" && fees ? JSON.parse(fees) : fees;
-  return Array.isArray(list) ? list.map((fee: { amount?: unknown }) => fee.amount) : [];
+/** Fees or planned payments, as a list or as the JSON their column holds. */
+function listOf(value: unknown): Array<{ amount?: unknown }> {
+  const list: unknown = typeof value === "string" && value ? JSON.parse(value) : value;
+  return Array.isArray(list) ? (list as Array<{ amount?: unknown }>) : [];
 }
+
+const feeAmounts = (fees: unknown): unknown[] => listOf(fees).map((fee) => fee.amount);
 
 /**
  * Whether an item has a price above 0, so payments can be added to it. A
@@ -56,3 +61,7 @@ export const addsUnpricedPayment = (
   item: Record<string, unknown>,
   payments: ReadonlyArray<{ id?: unknown }>,
 ) => payments.some((payment) => payment.id == null) && !hasPrice(table, item);
+
+/** The same for a payment that is only planned. */
+export const addsUnpricedPlan = (table: PaidTable, before: Record<string, unknown>, after: Record<string, unknown>) =>
+  listOf(after.planned_payments).length > listOf(before.planned_payments).length && !hasPrice(table, after);

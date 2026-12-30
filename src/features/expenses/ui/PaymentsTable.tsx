@@ -14,9 +14,12 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { useSort } from "@/shared/ui/Sortable";
 import { SortableTable } from "@/shared/ui/SortableTable";
 
+import { useLinkedLine } from "../hooks/useLinkedLine";
+import type { Due } from "../model/dues";
 import { confirmedText } from "../model/guests-counted";
-import type { PaymentLine } from "../model/payment-report";
+import { lineAnchor, type PaymentLine } from "../model/payment-report";
 import { Money } from "./Money";
+import { PaidButton } from "./PaidButton";
 
 const COLUMNS = ["item", "due_date", "cost", "paid", "remaining"] as const;
 type Column = (typeof COLUMNS)[number];
@@ -46,6 +49,22 @@ function ItemCell({ line, files }: { line: PaymentLine; files: Attachment[] }) {
   );
 }
 
+/** Each day something is due, with its amount. */
+function Instalments({ dues }: { dues: Due[] }) {
+  const { formatMoney } = usePlanner();
+  return (
+    <ul className="due-list">
+      {dues.map(({ planned, date, amount, note }) => (
+        <li key={planned ?? "rest"} className={date && daysUntil(date) < 0 ? "is-overdue" : undefined}>
+          {date ? `${formatDate(date)} (${dueLabel(date)})` : t("No date")}
+          {amount !== null && `: ${formatMoney(amount)}`}
+          {note && ` · ${note}`}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function DueDate({ date }: { date: string | null }) {
   if (!date) return <span className="cell-muted">{t("No date")}</span>;
   return (
@@ -58,10 +77,11 @@ function DueDate({ date }: { date: string | null }) {
 
 function DueCell({ line }: { line: PaymentLine }) {
   if (line.status === "paid") return <span className="pay-badge is-paid">{t("Paid")}</span>;
+  const hasPlan = line.dues.some(({ planned }) => planned !== null);
   return (
     <span className="due-cell">
       {line.status === "partial" && <span className="pay-badge is-partial">{t("Partly paid")}</span>}
-      <DueDate date={line.due_date} />
+      {hasPlan ? <Instalments dues={line.dues} /> : <DueDate date={line.due_date} />}
     </span>
   );
 }
@@ -92,10 +112,30 @@ function CostWithGuests({ line: { cost, confirmed_so_far: count } }: { line: Pay
   );
 }
 
-function PaymentRow({ line, files }: { line: PaymentLine; files: Attachment[] }) {
-  const { formatMoney } = usePlanner();
+/** What is left, with a button for paying what is due first. */
+function LeftToPay({ line, onPaid }: { line: PaymentLine; onPaid: () => void }) {
+  const [due] = line.dues;
   return (
-    <tr className={line.status === "paid" ? "is-done" : undefined}>
+    <div className="left-cell">
+      <LeftCell line={line} />
+      {due && <PaidButton toPay={{ line, due }} onSaved={onPaid} />}
+    </div>
+  );
+}
+
+interface PaymentRowProps {
+  line: PaymentLine;
+  files: Attachment[];
+  /** Whether a reminder led here. */
+  isLinked: boolean;
+  onPaid: () => void;
+}
+
+function PaymentRow({ line, files, isLinked, onPaid }: PaymentRowProps) {
+  const { formatMoney } = usePlanner();
+  const classes = [line.status === "paid" && "is-done", isLinked && "is-linked"].filter(Boolean).join(" ");
+  return (
+    <tr id={lineAnchor(line)} className={classes || undefined}>
       <ItemCell line={line} files={files} />
       <td data-label={t("Next due")}>
         <DueCell line={line} />
@@ -112,14 +152,15 @@ function PaymentRow({ line, files }: { line: PaymentLine; files: Attachment[] })
         </span>
       </td>
       <td data-label={t("Remaining")} className="amount-cell">
-        <LeftCell line={line} />
+        <LeftToPay line={line} onPaid={onPaid} />
       </td>
     </tr>
   );
 }
 
 /** Every vendor and item with what it costs, what is paid and what is still owed. */
-export function PaymentsTable({ lines }: { lines: PaymentLine[] }) {
+export function PaymentsTable({ lines, onPaid }: { lines: PaymentLine[]; onPaid: () => void }) {
+  const linked = useLinkedLine();
   const { files } = useAttachments();
   const sorting = useSort();
   const labels: Record<Column, string> = {
@@ -135,7 +176,7 @@ export function PaymentsTable({ lines }: { lines: PaymentLine[] }) {
         eyebrow={t("WHAT IS OWED")}
         icon="wallet"
         title={t("Payments")}
-        aside={<span>{t("Add payments and the next due date when editing a vendor.")}</span>}
+        aside={<span>{t("Add payments, instalments and due dates when editing a vendor.")}</span>}
       />
       <SortableTable
         className="payments-table"
@@ -144,7 +185,13 @@ export function PaymentsTable({ lines }: { lines: PaymentLine[] }) {
         empty={t("No vendors or items yet.")}
       >
         {sortItems(lines, sorting.sort, (line, column) => sortValue(line, column as Column)).map((line) => (
-          <PaymentRow key={`${line.resource}-${line.id}`} line={line} files={files} />
+          <PaymentRow
+            key={lineAnchor(line)}
+            line={line}
+            files={files}
+            isLinked={linked === lineAnchor(line)}
+            onPaid={onPaid}
+          />
         ))}
       </SortableTable>
     </section>

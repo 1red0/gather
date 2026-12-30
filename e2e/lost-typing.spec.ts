@@ -27,7 +27,7 @@ test("a guest whose answer got lost is added once", async ({ page, request }, te
     .getByRole("radiogroup", { name: ro("Menu") })
     .getByLabel(ro("Standard"))
     .check();
-  const save = dialog.getByRole("button", { name: ro("Save details") });
+  const save = dialog.getByRole("button", { name: ro("Save details"), exact: true });
   await save.click();
   await expect(dialog.getByText(ro("Could not save these details."))).toBeVisible();
   await save.click();

@@ -38,7 +38,6 @@ export const weddings = {
   "{name} was added.": "{name} face acum parte din nuntă.",
   "Stop their access": "Oprește accesul",
   "{name} was removed.": "{name} nu mai are acces la nuntă.",
-  "Password for {name}": "Parola pentru {name}",
   "Send this message to them now: the password can't be shown again.":
     "Trimite-i acum mesajul: parola nu mai poate fi afișată.",
   "Message to send": "Mesaj de trimis",

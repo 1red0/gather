@@ -166,7 +166,14 @@ export const recordLists = {
   "Used to show the price in the other currency. Payments keep the rate of their own day.":
     "La el se arată prețul în cealaltă monedă. Plățile rămân la cursul din ziua lor.",
   "Exchange rate for what is left to pay": "Cursul pentru ce a rămas de plată",
-  "Next payment due": "Termenul următoarei plăți",
+  "Planned instalments": "Rate de plătit",
+  "What you agreed to pay later, each with its date. The Dashboard and the Calendar show each one on its day, with its amount.":
+    "Ce ați stabilit să plătiți mai târziu, fiecare cu data ei. Pe Panou și în Calendar, fiecare apare la data ei, cu suma ei.",
+  "When the rest is due": "Termenul pentru rest",
+  "For what the planned instalments don't cover; all of it when there are none.":
+    "Pentru ce nu acoperă ratele de mai sus; dacă nu sunt rate, pentru tot ce a rămas.",
+  "You added a payment on or after this date. When is the next one? Clear it if there is none yet.":
+    "Ai adăugat o plată la sau după această dată. Când e următoarea? Șterge data dacă nu știi încă.",
   description: "descriere",
   quantity: "cantitate",
   title: "titlu",

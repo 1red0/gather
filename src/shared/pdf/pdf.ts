@@ -44,8 +44,13 @@ export function newPage(pdf: Pdf): void {
   Object.assign(pdf, addPage(pdf.doc, pdf.art));
 }
 
+/** A page on its side, for a wide drawing. It has no decorations: they are made for the corner of an upright page. */
+export function newWidePage(pdf: Pdf): void {
+  Object.assign(pdf, { page: pdf.doc.addPage([PAGE_HEIGHT, PAGE_WIDTH]), y: PAGE_WIDTH - MARGIN });
+}
+
 /** Nothing has been drawn on this page yet. */
-export const atPageTop = (pdf: Pdf): boolean => pdf.y >= PAGE_HEIGHT - MARGIN - 0.01;
+export const atPageTop = (pdf: Pdf): boolean => pdf.y >= pdf.page.getHeight() - MARGIN - 0.01;
 
 /** Starts a new page unless `height` more points fit on this one (or it is still empty). */
 export function ensure(pdf: Pdf, height: number): void {
