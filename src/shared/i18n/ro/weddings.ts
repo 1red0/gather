@@ -57,8 +57,15 @@ export const weddings = {
   "Works until {when}": "Valabilă până la {when}",
   "Cancel the invitation": "Anulează invitația",
   "Cancel the invitation?": "Anulezi invitația?",
-  "The link stops working at once. You can make a new one at any time.":
-    "Linkul nu mai funcționează din acest moment. Poți crea oricând altul.",
+  "The link will stop working. You can make a new one at any time.":
+    "Linkul nu va mai funcționa. Poți crea oricând altul.",
+  "Stop the link": "Oprește linkul",
+  "Keep the invitation": "Păstrează invitația",
+  "You are already in this wedding": "Ești deja în această nuntă",
+  "You joined with this link as {name}. Next time you can open Gather directly.":
+    "Ai intrat cu acest link ca {name}. Data viitoare poți deschide direct Gather.",
+  "Did you join a wedding with this link before? Then you don't need a new one.":
+    "Ai intrat deja cu acest link într-o nuntă? Atunci nu ai nevoie de altul.",
   "The invitation was cancelled.": "Invitația a fost anulată.",
   "This invitation was already used or cancelled": "Invitația a fost deja folosită sau anulată",
   "Only the master account can do this. Invite people with a link":
@@ -71,7 +78,6 @@ export const weddings = {
     "Ca administrator poți schimba tot și poți gestiona membrii.",
   "As an editor you can change everything in the plan.": "Ca editor poți schimba tot planul.",
   "As a viewer you can see everything, without changing it.": "Ca vizitator poți vedea tot, fără să schimbi ceva.",
-  "Open Gather": "Deschide Gather",
   "You can already open this wedding as {name}. The link still works for someone else.":
     "Poți deschide deja această nuntă cu contul {name}. Linkul rămâne valabil pentru altcineva.",
   "You can already open this wedding": "Poți deschide deja această nuntă",

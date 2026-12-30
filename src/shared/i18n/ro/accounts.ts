@@ -139,6 +139,7 @@ export const accounts = {
   "The account {name} is no longer blocked.": "Contul {name} nu mai este blocat.",
   "The master account can't be blocked": "Contul principal nu poate fi blocat",
   "This account is blocked. Ask whoever runs the app.": "Acest cont este blocat. Scrie-i administratorului aplicației.",
+  "This account is blocked. Write to {email}.": "Acest cont este blocat. Scrie la {email}.",
   "It starts in no wedding: they make their own, or you give them access to one. They get a temporary password that you send them.":
     "La început nu este în nicio nuntă: își creează una sau îi dai tu acces la una. Primește o parolă temporară pe care i-o trimiți tu.",
   "Account not found": "Contul nu a fost găsit",

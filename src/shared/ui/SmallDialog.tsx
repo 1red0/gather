@@ -63,11 +63,14 @@ export function QuestionDialog({
   title,
   children,
   answers,
+  keep,
   onClose,
 }: {
   title: string;
   children: ReactNode;
   answers: Answer[];
+  /** What Cancel says, where "Cancel" could mean the thing itself. */
+  keep?: string | undefined;
   onClose: () => void;
 }) {
   const { busy, error, run } = useAction();
@@ -83,7 +86,7 @@ export function QuestionDialog({
           <ErrorMessage error={error} />
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" data-starts-here onClick={close}>
-              {t("Cancel")}
+              {keep ?? t("Cancel")}
             </button>
             {answers.map(({ label, danger, onPick }) => (
               <button
@@ -109,6 +112,7 @@ export function ConfirmDialog({
   title,
   text,
   action,
+  keep,
   danger = false,
   onConfirm,
   onClose,
@@ -116,12 +120,18 @@ export function ConfirmDialog({
   title: string;
   text: string;
   action: string;
+  keep?: string;
   danger?: boolean;
   onConfirm: () => Promise<void>;
   onClose: () => void;
 }) {
   return (
-    <QuestionDialog title={title} answers={[{ label: action, danger, onPick: onConfirm }]} onClose={onClose}>
+    <QuestionDialog
+      title={title}
+      answers={[{ label: action, danger, onPick: onConfirm }]}
+      keep={keep}
+      onClose={onClose}
+    >
       <p className="page-description">{text}</p>
     </QuestionDialog>
   );

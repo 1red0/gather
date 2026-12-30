@@ -46,6 +46,9 @@ describe("an invite link", () => {
       wedding: { id: TEST_EVENT_ID },
     });
     await ok("tasks", "POST", { body: { title: "Book the band" } });
+    // Opened again from the chat where it was sent.
+    expect((await look(token)).body).toMatchObject({ username: "ana", wedding: "Nunta", joined: true, used: true });
+    expect((await accept(token)).status).toBe(404);
 
     await signUp("mihai");
     expect((await look(token)).status).toBe(404);
@@ -60,6 +63,21 @@ describe("an invite link", () => {
     await signInAs("ana");
     expect((await accept(token)).status).toBe(200);
     expect(await ok("me", "GET")).toMatchObject({ role: "admin", weddings: 2, wedding: { id: TEST_EVENT_ID } });
+  });
+
+  it("is forgotten when whoever used it leaves the wedding, and isn't on the list meanwhile", async () => {
+    const admin = new Map(cookieJar);
+    const { token } = await invite();
+    await signUp("ana");
+    await accept(token);
+    const ana = new Map(cookieJar);
+    admin.forEach((value, name) => cookieJar.set(name, value));
+    expect(await ok("invites", "GET")).toEqual([]);
+    await ok("member", "DELETE", at(await idOf("ana")));
+    cookieJar.clear();
+    ana.forEach((value, name) => cookieJar.set(name, value));
+    expect((await look(token)).status).toBe(404);
+    expect(await (await getDb()).selectFrom("event_invites").selectAll().execute()).toEqual([]);
   });
 
   it("lets in only one of two people at once", async () => {

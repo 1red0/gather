@@ -20,6 +20,7 @@ import { opened } from "./weddings";
  * sends it; whoever signs in (or up) through it first becomes a member. It
  * works once, for INVITE_DAYS, and only while the person who made it still
  * manages the wedding, so an admin who was removed leaves no way back in.
+ * Once used it only tells the person who used it that they are in already.
  *
  * Like a session, the database keeps only the token's SHA-256.
  */
@@ -34,6 +35,7 @@ const working = (db: Kysely<Database>) =>
     .selectFrom("event_invites as invite")
     .innerJoin("events", "events.id", "invite.event_id")
     .select(["invite.id", "invite.event_id", "events.name", "invite.role", "invite.receipts", "invite.expires_at"])
+    .where("invite.member_id", "is", null)
     .where("invite.expires_at", ">", Date.now())
     .where((eb) =>
       eb.or([
@@ -78,7 +80,7 @@ export async function createInvite(db: DB, access: Pick<Member, "role" | "receip
   if (userId === null) throw refuse(401, "signInFirst");
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
-  await db.deleteFrom("event_invites").where("expires_at", "<=", now).execute();
+  await db.deleteFrom("event_invites").where("expires_at", "<=", now).where("member_id", "is", null).execute();
   const row = await db
     .insertInto("event_invites")
     .values({
@@ -101,6 +103,7 @@ export async function cancelInvite(db: DB, id: number): Promise<{ ok: true }> {
     .deleteFrom("event_invites")
     .where("id", "=", id)
     .where("event_id", "=", currentEventId())
+    .where("member_id", "is", null)
     .executeTakeFirst();
   if (!Number(result.numDeletedRows)) throw refuse(404, "invitationGone");
   return { ok: true };
@@ -119,17 +122,31 @@ const isMember = async (db: Kysely<Database>, userId: number, eventId: number) =
       .executeTakeFirst(),
   );
 
+/** The wedding that someone joined through this link, if they are still in it. */
+const joinedThrough = (db: Kysely<Database>, token: string, userId: number) =>
+  db
+    .selectFrom("event_invites as invite")
+    .innerJoin("event_members as member", "member.id", "invite.member_id")
+    .innerJoin("events", "events.id", "invite.event_id")
+    .select(["events.name", "member.role", "invite.expires_at"])
+    .where("invite.token_hash", "=", hashToken(token))
+    .where("member.user_id", "=", userId)
+    .executeTakeFirst();
+
+const shown = ({ name, role, expires_at }: { name: string; role: UserRole; expires_at: number | string }) => ({
+  wedding: name,
+  role,
+  expires_at: Number(expires_at),
+});
+
 /** What a link is for, or null when it doesn't work (any more). */
 export async function getInvitation(db: DB, token: string, user: SessionUser | null): Promise<Invitation | null> {
+  const used = user && (await joinedThrough(db, token, user.id));
+  if (used) return { ...shown(used), username: user.username, joined: true, used: true };
   const invite = await findInvite(db, token);
   if (!invite) return null;
-  return {
-    wedding: invite.name,
-    role: invite.role,
-    expires_at: Number(invite.expires_at),
-    username: user?.username ?? null,
-    joined: user !== null && (Boolean(user.master) || (await isMember(db, user.id, invite.event_id))),
-  };
+  const joined = user !== null && (Boolean(user.master) || (await isMember(db, user.id, invite.event_id)));
+  return { ...shown(invite), username: user?.username ?? null, joined, used: false };
 }
 
 /** Uses a link up: the signed-in person becomes a member and the wedding opens. Null when the link doesn't work (any more). */
@@ -141,10 +158,7 @@ export async function acceptInvite(db: DB, token: string): Promise<OpenedWedding
     if (!invite) return null;
     // Opening their own link to see what it looks like must not use it up.
     if (master || (await isMember(trx, userId, invite.event_id))) throw refuse(409, "weddingAlreadyOpen");
-    // Of two people at once, only the one who deletes it gets in.
-    const used = await trx.deleteFrom("event_invites").where("id", "=", invite.id).executeTakeFirst();
-    if (!Number(used.numDeletedRows)) return null;
-    await trx
+    const { id } = await trx
       .insertInto("event_members")
       .values({
         event_id: invite.event_id,
@@ -153,7 +167,16 @@ export async function acceptInvite(db: DB, token: string): Promise<OpenedWedding
         receipts: invite.receipts,
         created_at: Date.now(),
       })
-      .execute();
+      .returning("id")
+      .executeTakeFirstOrThrow();
+    // Of two people at once, only the first gets in: the other's membership is rolled back.
+    const used = await trx
+      .updateTable("event_invites")
+      .set({ member_id: id })
+      .where("id", "=", invite.id)
+      .where("member_id", "is", null)
+      .executeTakeFirst();
+    if (!Number(used.numUpdatedRows)) throw refuse(404, "invitationNotValid");
     return invite.event_id;
   });
   return eventId === null ? null : opened(db, eventId);

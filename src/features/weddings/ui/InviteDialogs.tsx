@@ -124,8 +124,9 @@ export function OpenInvites({ invites, onCancelled }: { invites: Invite[]; onCan
       {asking && (
         <ConfirmDialog
           title={t("Cancel the invitation?")}
-          text={t("The link stops working at once. You can make a new one at any time.")}
-          action={t("Cancel the invitation")}
+          text={t("The link will stop working. You can make a new one at any time.")}
+          action={t("Stop the link")}
+          keep={t("Keep the invitation")}
           danger
           onConfirm={async () => {
             await api(`/api/v1/invites/${asking.id}`, { method: "DELETE" });

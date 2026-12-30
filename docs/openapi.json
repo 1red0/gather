@@ -2573,6 +2573,7 @@
                     "tooManyTriesOneMinute",
                     "tooManyTriesFromNetwork",
                     "accountBlocked",
+                    "accountBlockedWrite",
                     "temporaryPasswordExpired",
                     "chooseOwnPassword",
                     "passwordTooShort",
@@ -4317,6 +4318,10 @@
           "joined": {
             "type": "boolean",
             "description": "They can open this wedding already."
+          },
+          "used": {
+            "type": "boolean",
+            "description": "They joined it through this link."
           }
         },
         "required": [
@@ -4324,7 +4329,8 @@
           "role",
           "expires_at",
           "username",
-          "joined"
+          "joined",
+          "used"
         ],
         "additionalProperties": false
       },

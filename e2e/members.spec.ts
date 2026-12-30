@@ -60,6 +60,17 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   await other.goto("/members");
   await expect(other.getByRole("heading", { name: ro("Only for admins") })).toBeVisible();
 
+  // Opened again: they are in already, and signed out they are asked to sign in.
+  await other.goto(link);
+  await expect(other.getByRole("heading", { name: ro("You are already in this wedding") })).toBeVisible();
+  await expect(other.getByRole("link", { name: ro("Go to your weddings") })).toBeVisible();
+  await expectNoHorizontalScroll(other);
+  const signedOut = await otherBrowser(browser, testInfo);
+  const stranger = await signedOut.newPage();
+  await stranger.goto(link);
+  await expect(stranger.getByRole("link", { name: ro("Sign in") })).toBeVisible();
+  await signedOut.close();
+
   await page.reload();
   const row = page.getByRole("listitem", { name: username });
   await expect(row.getByLabel(ro("Role"))).toHaveValue("editor");
@@ -118,10 +129,9 @@ test("members: an invitation nobody used is cancelled", async ({ page, browser }
   await expect(waiting.getByRole("listitem")).toHaveCount(1);
   await expectNoHorizontalScroll(theirs);
   await waiting.getByRole("button", { name: ro("Cancel the invitation") }).click();
-  await theirs
-    .getByRole("dialog")
-    .getByRole("button", { name: ro("Cancel the invitation") })
-    .click();
+  const question = theirs.getByRole("dialog");
+  await expect(question.getByRole("button", { name: ro("Keep the invitation") })).toBeVisible();
+  await question.getByRole("button", { name: ro("Stop the link") }).click();
   await expect(waiting).toHaveCount(0);
   await theirs.goto(link);
   await expect(theirs.getByRole("heading", { name: ro("This link doesn't work") })).toBeVisible();

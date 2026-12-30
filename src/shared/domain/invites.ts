@@ -26,4 +26,6 @@ export interface Invitation {
   username: string | null;
   /** That person can already open the wedding, so the link does nothing for them. */
   joined: boolean;
+  /** They joined through this very link, which works for nobody else now. */
+  used: boolean;
 }

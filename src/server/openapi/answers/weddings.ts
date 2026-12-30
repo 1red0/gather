@@ -99,4 +99,5 @@ export const invitePreview = z.strictObject({
   expires_at: millis,
   username: text.describe("Who is signed in, if anyone."),
   joined: z.boolean().describe("They can open this wedding already."),
+  used: z.boolean().describe("They joined it through this link."),
 }) satisfies z.ZodType<InvitePreview>;

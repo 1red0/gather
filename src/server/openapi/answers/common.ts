@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import type { Contact } from "../../../features/privacy/server/contact";
+import type { Contact } from "../../contact";
 import type { HistoryEntry } from "../../audit/history";
 import { REFUSALS, type RefusalCode } from "../../../shared/domain/refusals";
 import { changeId, count, id, millis, text } from "./fields";

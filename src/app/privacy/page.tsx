@@ -6,7 +6,7 @@ import { PrivacyNotice } from "@/features/privacy/ui/PrivacyNotice";
 import { googleEnabled } from "@/server/auth/google";
 import { getDb } from "@/server/db";
 import { reportError } from "@/server/monitoring";
-import { readContact, serverContact } from "@/features/privacy/server/contact";
+import { readContact, serverContact } from "@/server/contact";
 
 export const metadata: Metadata = {
   title: "Confidențialitatea datelor | Gather",

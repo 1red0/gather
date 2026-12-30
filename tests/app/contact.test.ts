@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { setMaster } from "@/server/auth/master";
 import { getDb } from "@/server/db";
-import { readContact } from "@/features/privacy/server/contact";
+import { readContact } from "@/server/contact";
 
 import { call } from "../support/api";
 import { TEST_USER, signIn, signInAs } from "../support/accounts";
