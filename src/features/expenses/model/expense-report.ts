@@ -2,6 +2,7 @@ import { menuCounts } from "@/features/seating/model/seating";
 import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
+import { paidAboveRows } from "./overpaid";
 import { EXPENSE_CATEGORIES, itemCost, pricedItems, type ExpenseCategory, type PricedItem } from "./priced-items";
 import { teamMenuTotals, vendorTeams, type VendorTeam } from "./vendor-teams";
 import { venueRows } from "./venue-rows";
@@ -43,19 +44,19 @@ export interface ExpenseReport {
 
 const totalOf = (rows: ExpenseRow[]) => rows.reduce((sum, row) => sum + (row.amount ?? 0), 0);
 
-function itemRow(item: PricedItem, formatMoney: (value: number) => string): ExpenseRow {
+/** What an item costs, and what was paid beyond that. */
+function itemRows(item: PricedItem, formatMoney: (value: number) => string): ExpenseRow[] {
   const { category, subcategory, price, quantity } = item;
   const listed =
     quantity === undefined || price == null
       ? t("Listed price")
       : t("{n} × {price} each", { n: quantity, price: formatMoney(price) });
-  return {
-    category,
-    subcategory,
-    item: item.item,
-    basis: price == null ? t("Price not entered") : listed,
-    amount: itemCost(item),
-  };
+  const shown = { category, subcategory, item: item.item };
+  const amount = itemCost(item);
+  return [
+    { ...shown, basis: price == null ? t("Price not entered") : listed, amount },
+    ...paidAboveRows(shown, amount, item.record),
+  ];
 }
 
 /** Money already paid to a venue that isn't the one picked is spent all the same. */
@@ -90,6 +91,7 @@ function venueCost(venue: VenueChoice, rows: ExpenseRow[]): VenueCost {
  * options, see venue-choice.ts; only what was already paid to them counts): the
  * restaurant charges menus and drinks for every guest who replied yes (or the
  * final drinks bill, once entered), the church and City Hall the fees listed on them. Other expenses are added as listed.
+ * Whatever was paid beyond a cost is added too: it is already spent.
  */
 export function buildExpenseReport(data: PlannerData, formatMoney: (value: number) => string): ExpenseReport {
   const guests = data.guests.filter((guest) => guest.rsvp_status === "yes");
@@ -100,11 +102,14 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
   const venues = countedVenues(data);
   // Vendor teams eat at the (first) restaurant, on its bill.
   const teamRestaurant = venues.find((venue) => venueType(venue) === "restaurant");
+  const ownRows = venues.flatMap((venue) =>
+    venueRows(venue, { confirmed, menus, teams: venue === teamRestaurant ? teams : [] }, formatMoney),
+  );
+  const costs = venues.map((venue) => venueCost(venue, ownRows));
   const rows = [
-    ...pricedItems(data).map((item) => itemRow(item, formatMoney)),
-    ...venues.flatMap((venue) =>
-      venueRows(venue, { confirmed, menus, teams: venue === teamRestaurant ? teams : [] }, formatMoney),
-    ),
+    ...pricedItems(data).flatMap((item) => itemRows(item, formatMoney)),
+    ...ownRows,
+    ...costs.flatMap(({ venue, cost }) => paidAboveRows({ category: "Venue", item: venue.name }, cost, venue)),
     ...paidOptionRows(data),
     ...(teamRestaurant ? [] : unfedTeamRows(teams)),
   ];
@@ -115,7 +120,7 @@ export function buildExpenseReport(data: PlannerData, formatMoney: (value: numbe
       amount: totalOf(rows.filter((row) => row.category === name)),
     })),
     total: totalOf(rows),
-    venues: venues.map((venue) => venueCost(venue, rows)),
+    venues: costs,
     confirmedCount: confirmed,
     childrenCount: children,
     guestCount: confirmed + children,

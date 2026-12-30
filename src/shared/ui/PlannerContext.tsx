@@ -4,7 +4,9 @@ import { createContext, useContext, useMemo, useSyncExternalStore, type ReactNod
 
 import { api } from "@/shared/client/api";
 import { currencyChoice, DEFAULT_CURRENCY, onCurrencyChoice } from "@/shared/client/currency";
-import { FALLBACK_RATE, formatRonIn, type Currency, type ExchangeRate } from "@/shared/domain/currency";
+import { formatDate } from "@/shared/client/format";
+import { formatRate, formatRonIn } from "@/shared/client/money";
+import { FALLBACK_RATE, type Currency, type ExchangeRate } from "@/shared/domain/currency";
 import type { ReceiptAccess } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 import { useLoaded } from "@/shared/hooks/useLoaded";
@@ -42,13 +44,13 @@ const PlannerContext = createContext<PlannerPreferences | null>(null);
 
 /** The rate as a sentence, with its source and day. */
 export function rateNote({ rate, date, source }: ExchangeRate): string {
-  if (source === "Demo") return t("1 EUR = {rate} RON, a made-up rate for the demo.", { rate: rate.toFixed(2) });
+  if (source === "Demo") return t("1 EUR = {rate} RON, a made-up rate for the demo.", { rate: formatRate(rate, 2) });
   return source === "Fallback"
-    ? t("Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.", { rate: rate.toFixed(2) })
+    ? t("Exchange-rate provider unavailable; using fallback rate 1 EUR = {rate} RON.", { rate: formatRate(rate, 2) })
     : t("EUR/RON rate: 1 EUR = {rate} RON · {source} · {date}", {
-        rate: rate.toFixed(4),
+        rate: formatRate(rate),
         source: t(source),
-        date: String(date),
+        date: formatDate(date),
       });
 }
 

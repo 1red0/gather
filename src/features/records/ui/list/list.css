@@ -153,6 +153,13 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+.guest-message-quote {
+  margin: 0;
+}
+.guest-message-quote figcaption {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
 .guest-message-full {
   margin: 0;
   padding: 10px 12px;

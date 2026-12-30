@@ -4,7 +4,8 @@ import type { GiftSummary } from "../model/gift-summary";
 import type { PaymentReport } from "../model/payment-report";
 import type { VenueComparison } from "../model/venue-choice";
 import type { BudgetComparison } from "../model/wedding-budget";
-import { formatRonIn, type Currency } from "@/shared/domain/currency";
+import { formatRonIn } from "@/shared/client/money";
+import type { Currency } from "@/shared/domain/currency";
 
 /** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
 export interface Figures {

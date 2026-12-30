@@ -3,14 +3,13 @@ export type Choice = readonly [value: string, label: string];
 export interface FieldConfig {
   name: string;
   label: string;
-  kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "tel" | "email" | "url" | "date";
+  kind?: "text" | "select" | "textarea" | "checkbox" | "number" | "amount" | "tel" | "email" | "url" | "date";
   choices?: readonly Choice[] | undefined;
   required?: boolean;
   /** Required only while another field holds this value, with a hint of its own for then. */
   requiredWhen?: { field: string; value: string; hint: string } | undefined;
   wide?: boolean;
   integer?: boolean;
-  step?: string;
   /** Smallest and largest number allowed (numbers start at 0 otherwise). */
   min?: number;
   max?: number;
@@ -19,7 +18,7 @@ export interface FieldConfig {
   createOnly?: boolean;
   /** Shown under the field. */
   hint?: string | undefined;
-  /** A price in the record's currency, which the label then names: "Price (EUR)". */
+  /** An amount in the record's currency, which the label then names: "Price (EUR)". */
   money?: boolean;
   /** A menu's icon next to the label. */
   menuIcon?: "standard" | "vegetarian";
