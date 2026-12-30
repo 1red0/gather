@@ -154,6 +154,22 @@ describe("seating plan PDF", () => {
     expect(text).toContain("2 standard, 1 vegetarian menus");
   });
 
+  it("counts chairs with the children, and says how many menus aren't sure yet", async () => {
+    setCurrentLang("en");
+    const input = plan();
+    input.guests = input.guests.map((one) =>
+      one.id === 3 ? { ...one, children_count: 2, children_menus: ["child", "vegetarian"] } : one,
+    );
+    const [first = "", ...others] = await pageTexts(await buildSeatingPdf(input, FONTS));
+    const lines = first.split("\n").filter((words) => words.trim());
+    const after = (label: string) => lines.slice(lines.indexOf(label) + 1, lines.indexOf(label) + 4).join(" ");
+    // Five guests and two children sit at the tables: seven chairs, nothing cut off.
+    expect(after("Guests seated")).toContain("7 5 adults · 2 children");
+    expect(after("Standard menus")).toContain("5 3 confirmed, 2 awaiting");
+    expect(after("Children's menus")).toContain("2 0 confirmed, 2 awaiting");
+    expect(others.join("\n").replace(/\s+/g, " ")).toContain("(3 menus not confirmed)");
+  });
+
   it("follows the language", async () => {
     setCurrentLang("en");
     const bytes = await buildSeatingPdf(plan(), FONTS);
@@ -277,7 +293,7 @@ describe("seating plan PDF", () => {
     expect(all).toContain("Table 1 · Huge (continued)");
     for (let n = 1; n <= 120; n++) expect(count(all, `Person${String(n).padStart(3, "0")}`)).toBe(2);
     // The menu summary closes the card once, after the last guest.
-    expect(count(all, "120 standard, 0 vegetarian menus")).toBe(2); // card footer + summary box
+    expect(count(all, "120 standard, 0 vegetarian menus")).toBe(1);
   });
 
   it("does not fail on characters the font lacks, line breaks or very long names", async () => {
