@@ -1,5 +1,6 @@
 import { getEventDetails, type EventDetails } from "@/features/event/server/event";
 import {
+  coupleOnTheList,
   getInvitationCard,
   invitationPlaces,
   type InvitationCard,
@@ -8,7 +9,7 @@ import {
 import { getPalette } from "@/features/event/server/appearance";
 import type { DB } from "@/server/db";
 import { acrossEvents } from "@/server/db/event-scope";
-import { answerChangeDeadline } from "@/shared/domain/dates";
+import { answerChangeDeadline, earliestToday } from "@/shared/domain/dates";
 import {
   requiresConfirmedRsvp,
   type Ceremony,
@@ -51,6 +52,8 @@ export interface Invitation {
   palette: Palette;
   /** What the link opens with before the form; null opens the form. */
   card: InvitationCard | null;
+  /** Whose wedding it is, as they wrote it on the invitation or from the guest list; null while neither says. */
+  couple: string | null;
   /** When and where the party is: the same for every invitation. */
   event: Pick<EventDetails, "event_date" | "event_time" | "location_name" | "location_address" | "location_url">;
   /** Every place on this invitation in the order of the day: ceremonies its guests attend, then the party. */
@@ -74,18 +77,6 @@ function guestEventView(event: EventDetails): Invitation["event"] {
   const { event_date, event_time, location_name, location_address, location_url } = event;
   return { event_date, event_time, location_name, location_address, location_url };
 }
-
-/** The wedding's time zone: the deadline ends at midnight there. */
-const EVENT_TIME_ZONE = "Europe/Bucharest";
-
-/** Today's date (YYYY-MM-DD) where the wedding takes place. */
-const eventToday = (): string =>
-  new Intl.DateTimeFormat("en-CA", {
-    timeZone: EVENT_TIME_ZONE,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
 
 /** The ceremonies among these places. */
 export const ceremoniesIn = (places: InvitationPlace[]): Ceremony[] =>
@@ -123,6 +114,7 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
   const event = await getEventDetails(db);
   const answered = holder.rsvp_responded_at !== null && holder.rsvp_status !== "pending";
   const deadline = answerChangeDeadline(event.event_date);
+  const card = await getInvitationCard(db);
   const places = invitationPlaces(event, {
     church: members.some((guest) => guest.attends_church),
     city_hall: members.some((guest) => guest.attends_city_hall),
@@ -133,9 +125,10 @@ export async function toInvitation(db: Executor, found: FoundInvitation): Promis
     answered,
     change_deadline: deadline,
     // After the deadline only the couple changes answers, in the guest editor.
-    can_change: deadline === null || eventToday() <= deadline,
+    can_change: deadline === null || earliestToday() <= deadline,
     palette: await getPalette(db),
-    card: await getInvitationCard(db),
+    card,
+    couple: card?.names ?? (await coupleOnTheList(db)),
     event: guestEventView(event),
     places,
     ceremony_answers: Object.fromEntries(ceremoniesIn(places).map((kind) => [kind, sharedAnswer(members, kind)])),

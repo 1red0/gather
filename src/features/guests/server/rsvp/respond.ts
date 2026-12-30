@@ -12,7 +12,7 @@ import { applyRsvp, setCeremonyAnswer } from "../guest-rsvp";
 import { childrenColumns, getGuest, setOnGuests, type Executor } from "../guest-store";
 import { arrangeCompanions, type WhoComes } from "./companions";
 import { ceremoniesIn, toInvitation, type Invitation } from "./invitation";
-import { findInvitation, invitedMembers, rsvpPlusOne, type FoundInvitation } from "./invited";
+import { findInvitation, invitedMembers, isComingAnywhere, rsvpPlusOne, type FoundInvitation } from "./invited";
 
 const ids = (guests: Guest[]) => guests.map(({ id }) => id);
 
@@ -20,6 +20,16 @@ function ensureInTime({ can_change, answered }: Invitation): void {
   if (can_change) return;
   throw refuse(409, answered ? "rsvpClosed" : "rsvpTooLate");
 }
+
+/** Two people may have the same link open: the later answer never replaces one its sender hasn't seen. */
+function ensureSeen({ answered, responded_at }: Invitation, { seen_responded_at: seen }: InvitationResponse): void {
+  if (seen === undefined || !answered || seen === responded_at) return;
+  throw refuse(409, "rsvpAnsweredMeanwhile");
+}
+
+/** A second answer to the same link waits here for the first, so that it is checked against it. */
+const waitForOthers = (trx: Executor, token: string) =>
+  trx.updateTable("guests").set({ rsvp_token: token }).where("rsvp_token", "=", token).execute();
 
 /**
  * Who comes to at least one place: the party, or a ceremony they are invited
@@ -90,6 +100,14 @@ function answerText({ coming }: WhoComes, status: InvitationResponse["status"]):
   return status === "yes" ? "will attend" : "will attend the ceremony only";
 }
 
+/** The answer this one replaces, for the history, when it said something else. */
+function earlierNote({ answered }: Invitation, members: Guest[], answer: string): string[] {
+  if (!answered) return [];
+  const toParty = members.some(({ rsvp_status }) => rsvp_status === "yes");
+  const earlier = answerText({ coming: members.filter(isComingAnywhere), away: [] }, toParty ? "yes" : "no");
+  return earlier === answer ? [] : [`earlier answer: ${earlier}`];
+}
+
 const childrenNote = (count: number) => (count ? [`${count} ${count === 1 ? "child" : "children"}`] : []);
 
 /** Saves the message to the couple on the guest who holds the link, and says so for the history. */
@@ -106,10 +124,12 @@ export async function respondToInvitation(
   response: InvitationResponse,
 ): Promise<Invitation | null> {
   return db.transaction().execute(async (trx) => {
+    await waitForOthers(trx, token);
     const found = await findInvitation(trx, token);
     if (!found) return null;
     const invitation = await toInvitation(trx, found);
     ensureInTime(invitation);
+    ensureSeen(invitation, response);
     const who = whoComes(found, invitation, response);
     const { coming, away } = who;
     const { holder } = found;
@@ -128,14 +148,15 @@ export async function respondToInvitation(
     await setOnGuests(trx, ids(members), { rsvp_responded_at: Date.now() });
     await saveCeremonies(trx, await reopen(trx, token), coming, response);
 
+    const answer = answerText(who, response.status);
     const notes = [
       ...childrenNote(children.length),
       ...(coming.length ? away.map(({ name }) => `${name} can't attend`) : []),
       ...companions.notes,
       ...messageNotes,
+      ...earlierNote(invitation, found.members, answer),
     ];
-    const answer = [answerText(who, response.status), ...notes].join("; ");
-    const summary = `${(coming.at(0) ?? holder).name} replied through their RSVP link: ${answer}`;
+    const summary = `${(coming.at(0) ?? holder).name} replied through their RSVP link: ${[answer, ...notes].join("; ")}`;
     await recordGuestChange(trx, { action: "update", entityId: holder.id, summary, before }, [companions.addedId]);
     if (companions.removed) await forgetGoneGuests(trx, currentEventId());
     return toInvitation(trx, await reopen(trx, token));

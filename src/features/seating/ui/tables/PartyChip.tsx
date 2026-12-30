@@ -18,7 +18,7 @@ function PartyDetails({ party }: { party: Party }) {
           <span className="tag tag-veg">{vegetarian > 1 ? `${vegetarian} ${t("veg")}` : t("veg")}</span>
         )}
         {isPending && <span className="tag tag-pending">{t("awaiting reply")}</span>}
-        {party.declined && <span className="tag">{t("declined")}</span>}
+        {party.declined && <span className="tag tag-declined">{t("declined")}</span>}
       </span>
     </>
   );

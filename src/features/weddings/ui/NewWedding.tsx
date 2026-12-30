@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { isPast } from "@/shared/client/format";
 import type { OwnWeddingLimit } from "@/shared/domain/wedding-limit";
 import { useSaving } from "@/shared/hooks/useSaving";
 import { t } from "@/shared/i18n";
@@ -79,7 +80,11 @@ export function NewWeddingDialog({ onClose }: { onClose: () => void }) {
           />
           <DialogField
             label={t("Date")}
-            hint={t("You can set or change it later, on the event page.")}
+            hint={
+              isPast(date)
+                ? t("This day has passed. Is the date right?")
+                : t("You can set or change it later, on the event page.")
+            }
             name="date"
             type="date"
             value={date}

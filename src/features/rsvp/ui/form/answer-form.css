@@ -105,9 +105,6 @@
 .rsvp-after-invitation:has(.inv-sitting) {
   padding-top: calc(min(420px, 100%) * 0.14);
 }
-.rsvp-after-invitation:focus {
-  outline: 0;
-}
 .rsvp-choice,
 .rsvp-menus {
   display: grid;
@@ -140,7 +137,23 @@
   border-color: var(--forest-ink);
   background: var(--selected);
 }
+/* Long names break rather than widen the card. */
+.rsvp-page > .rsvp-card,
+.rsvp-after-invitation > .rsvp-card {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+/* Focused when it comes on screen, for screen readers; nothing to press. */
+.rsvp-card h1:focus {
+  outline: 0;
+}
+.rsvp-couple {
+  margin: 8px 0 -8px;
+  color: var(--forest-ink);
+  font: 600 1.1875rem/1.35 var(--display);
+}
 .rsvp-choice input {
+  flex: none;
   width: 18px;
   height: 18px;
   margin: 0;

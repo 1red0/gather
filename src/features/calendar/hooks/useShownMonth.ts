@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { monthOf } from "../model/calendar";
+import { addMonths, monthOf } from "../model/calendar";
 
 /** The month on screen and the day picked in it; without one, the panel beside it is about the whole month. */
 export function useShownMonth(today: string) {
@@ -20,6 +20,11 @@ export function useShownMonth(today: string) {
     /** Another month, as a whole. */
     showMonth: (next: string) => {
       setMonth(next);
+      setSelected(null);
+    },
+    /** So many months on or back, as a whole. */
+    stepMonth: (step: number) => {
+      setMonth((current) => addMonths(current, step));
       setSelected(null);
     },
     /** Picks a day, in whatever month; null for the whole month. */

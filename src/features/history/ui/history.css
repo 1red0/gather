@@ -31,6 +31,15 @@
   color: var(--muted);
   text-decoration: line-through;
 }
+.history-item.is-first {
+  background: var(--tint-amber);
+}
+.history-first {
+  margin: 6px 0 0;
+  color: var(--tint-amber-ink);
+  font-size: var(--text-small);
+  font-weight: 650;
+}
 .history-action {
   display: inline-flex;
   align-items: center;

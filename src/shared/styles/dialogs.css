@@ -1,5 +1,6 @@
 /* Dialogs: the frame, the heading and the row of buttons. */
 .link-dialog > p {
+  overflow-wrap: anywhere;
   margin-top: 12px;
   color: var(--muted);
   font-size: 0.875rem;
@@ -22,6 +23,8 @@ textarea.link-dialog-url {
   border-bottom: 1px solid var(--line);
 }
 .dialog-heading h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 1.75rem;
 }
 .link-dialog {

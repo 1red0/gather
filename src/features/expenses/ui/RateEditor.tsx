@@ -7,6 +7,7 @@ import { todayIso } from "@/shared/client/format";
 import type { ExchangeRate } from "@/shared/domain/currency";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
+import { DateInput } from "@/shared/ui/DateInput";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
@@ -75,15 +76,14 @@ export function RateEditor({
           <option value="day">{t("The rate of a chosen day")}</option>
         </select>
         {rate.mode === "day" && (
-          <input
-            type="date"
+          <DateInput
             name={name}
             aria-label={t("{label}: day", { label })}
             required
             max={today}
             {...lockProps(viewOnly, viewOnly)}
             value={rate.day}
-            onChange={(event) => onChange({ mode: "day", day: event.target.value })}
+            onChange={(day) => onChange({ mode: "day", day })}
           />
         )}
       </div>

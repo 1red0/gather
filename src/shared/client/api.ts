@@ -46,10 +46,12 @@ interface ApiInit {
   redirectOn401?: boolean;
   /** Names the form that adds a record: see SAVE_HEADER. */
   saveId?: string;
+  /** Finishes even when the page is left meanwhile; for bodies under 64 KB. */
+  keepalive?: boolean;
 }
 
 /** What goes along with a request: the body as JSON, and which wedding the page shows. */
-function requestOf({ method = "GET", body, saveId }: ApiInit): RequestInit {
+function requestOf({ method = "GET", body, saveId, keepalive = false }: ApiInit): RequestInit {
   const headers = {
     ...(body !== undefined && { "Content-Type": "application/json" }),
     ...(saveId !== undefined && { [SAVE_HEADER]: saveId }),
@@ -60,6 +62,7 @@ function requestOf({ method = "GET", body, saveId }: ApiInit): RequestInit {
     ...(Object.keys(headers).length > 0 && { headers }),
     ...(body !== undefined && { body: JSON.stringify(body) }),
     cache: "no-store",
+    ...(keepalive && { keepalive }),
   };
 }
 

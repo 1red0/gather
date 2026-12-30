@@ -31,6 +31,7 @@
 }
 .seat-action-who {
   min-width: 0;
+  max-width: 100%;
   display: grid;
   gap: 2px;
 }
@@ -52,6 +53,7 @@
 }
 .seat-action-controls select {
   min-width: 210px;
+  max-width: 100%;
   height: 42px;
   padding: 0 10px;
   border: 0;
@@ -77,6 +79,12 @@
   display: none;
 }
 @media (max-width: 1080px) {
+  /* The three buttons go under the title, which they would squeeze into a narrow column. */
+  .seating-page .page-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
   .seating-layout {
     grid-template-columns: 250px minmax(0, 1fr);
   }
@@ -130,10 +138,10 @@
     left: 10px;
     margin: 0;
   }
-  .seating-page:has(.room-panel) .seat-action-bar {
+  .seating-page:has(.show-tables .room-panel) .seat-action-bar {
     display: none;
   }
-  .seating-page:has(.room-panel) .seating-layout {
+  .seating-page:has(.show-tables .room-panel) .seating-layout {
     padding-bottom: 50vh;
   }
   .seat-action-bar.on-plan .seat-action-plan-hint {

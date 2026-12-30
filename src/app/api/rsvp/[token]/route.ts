@@ -50,7 +50,9 @@ export function GET(request: Request, { params }: RouteParams<"token">) {
  *
  * `status` is for the party and `ceremonies` for the church and City Hall. `menus` is keyed by guest id. `coming` has
  * the ids of those who come, and the others answer no; left out, everyone comes. `plus_one` is for one person who
- * comes alone. Of `children`, `children_menus`, `plus_one` and `message`, what is left out stays as it was.
+ * comes alone. Of `children`, `children_menus`, `plus_one` and `message`, what is left out stays as it was. Send the
+ * `responded_at` you got with the invitation as `seen_responded_at`, so that an answer given meanwhile isn't replaced
+ * unseen.
  *
  * @operationId answerInvitation
  * @tag RSVP
@@ -60,7 +62,7 @@ export function GET(request: Request, { params }: RouteParams<"token">) {
  * @response 200:rsvpInvitation:Done.
  * @responseSet invalid
  * @add 404:errorAnswer:The link isn't valid.
- * @add 409:errorAnswer:It is too late to answer.
+ * @add 409:errorAnswer:It is too late to answer or someone else has answered meanwhile.
  * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
  */
 export function POST(request: Request, { params }: RouteParams<"token">) {

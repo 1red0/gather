@@ -68,6 +68,9 @@
   font-size: var(--text-tiny);
   font-variant-numeric: tabular-nums;
 }
+.payment-worth.is-doubtful {
+  color: var(--warning-ink);
+}
 .payment-actions {
   display: flex;
   flex-wrap: wrap;

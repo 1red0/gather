@@ -6,7 +6,8 @@
   color: var(--danger) !important;
   font-weight: 650;
 }
-.is-drop-target {
+/* Not a table on the room plan: a CSS transform would replace the one that says where it stands. */
+.is-drop-target:not(.room-table) {
   border-color: var(--leaf) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--leaf) 25%, transparent) !important;
   transform: scale(1.01);

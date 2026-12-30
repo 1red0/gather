@@ -114,12 +114,18 @@
   padding-bottom: 9px;
   color: var(--muted);
 }
-.room-status {
+.room-status,
+.room-problems p {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-small);
 }
-.room-warning {
+.room-problems .link-button {
+  padding: 2px 0;
+  color: inherit;
+  font-size: inherit;
+}
+.room-problems .room-warning {
   color: var(--danger);
   font-weight: 650;
 }
@@ -269,10 +275,6 @@
   }
   .room-panel.is-left {
     left: 10px;
-  }
-  body:has(.room-panel) .toast {
-    top: calc(10px + env(safe-area-inset-top));
-    bottom: auto;
   }
   .room-panel {
     bottom: calc(var(--tab-bar) + 8px);

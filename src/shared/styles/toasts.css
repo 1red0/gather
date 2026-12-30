@@ -58,6 +58,7 @@
 .toast-message {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
   animation: fade 200ms ease both;
 }
 .toast-action {
@@ -101,6 +102,17 @@
 @media (max-width: 860px) {
   .toast {
     bottom: calc(var(--tab-bar) + 10px);
+  }
+}
+/* At the top while the bottom is taken: by the guest being seated, or by the room plan's panel on a phone. */
+body:has(.seat-action-bar) .toast {
+  top: calc(24px + env(safe-area-inset-top));
+  bottom: auto;
+}
+@media (max-width: 860px) {
+  body:has(:is(.seat-action-bar, .room-panel)) .toast {
+    top: calc(10px + env(safe-area-inset-top));
+    bottom: auto;
   }
 }
 @media (max-width: 640px) {

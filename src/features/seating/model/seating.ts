@@ -8,7 +8,10 @@ export const tableNumber = (table: { id: number; table_number?: unknown }): numb
   Number(table.table_number ?? table.id);
 
 /** "Table 3 · Roses", or "Table 3" for a table without a name. */
-export const tableTitle = (table: SeatingTable, name: string | null = table.name ? table.name : null): string =>
+export const tableTitle = (
+  table: Pick<SeatingTable, "id" | "table_number" | "name">,
+  name: string | null = table.name ? table.name : null,
+): string =>
   name ? `${t("Table {id}", { id: tableNumber(table) })} · ${name}` : t("Table {id}", { id: tableNumber(table) });
 
 /** The title of the table with this id, as a guest's seat is shown. */

@@ -1,6 +1,8 @@
 import { featureName } from "../../model/room/features";
 import { featureLabel } from "../../model/room/labels";
+import { featureFootprint } from "../../model/room/overlaps";
 import { metres } from "../../model/room/sizes";
+import { placeText, turnText } from "../../model/room/spoken";
 import type { PlanFeature } from "../../model/room/types";
 import { classes, ItemOnPlan, type PlanControls } from "./ItemOnPlan";
 import { PlanText } from "./PlanText";
@@ -8,13 +10,13 @@ import { PlanText } from "./PlanText";
 /** A room item on the plan, such as the bar or the dance floor. */
 export function FeatureOnPlan({
   feature,
-  outside,
+  problems,
   minLabel,
   controls,
 }: {
   feature: PlanFeature;
-  /** Whether it sticks out of the room. */
-  outside: boolean;
+  /** What is wrong with it, in words. */
+  problems: string[];
   minLabel: number;
   controls: PlanControls;
 }) {
@@ -25,9 +27,17 @@ export function FeatureOnPlan({
     <ItemOnPlan
       item={{ type: "feature", id }}
       at={{ x: feature.x, y: feature.y }}
-      className={classes({ "room-feature": true, [`kind-${kind}`]: true, "is-outside": outside })}
-      label={`${name}, ${metres(width)} × ${metres(length)} m`}
+      className={classes({ "room-feature": true, [`kind-${kind}`]: true, "is-clash": problems.length > 0 })}
+      label={[
+        name,
+        `${metres(width)} × ${metres(length)} m`,
+        ...turnText(rotation),
+        placeText(feature),
+        ...problems,
+      ].join(", ")}
       title={name}
+      shape={featureFootprint(feature)}
+      alertSize={problems.length ? minLabel : null}
       controls={controls}
     >
       <rect
