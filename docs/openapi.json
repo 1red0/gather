@@ -2584,6 +2584,7 @@
                     "priceNeeded",
                     "detailsNeeded",
                     "tooManyFees",
+                    "yearNotLikely",
                     "rateInFuture",
                     "paymentInFuture",
                     "paymentsChanged",
