@@ -13,4 +13,6 @@ export interface GuestCard extends InvitationCard {
   guests: string[];
   /** The wedding day (YYYY-MM-DD). */
   date: string | null;
+  /** There is an answer already: its button leads there. */
+  answered?: boolean;
 }

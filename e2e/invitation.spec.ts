@@ -49,6 +49,21 @@ test("a guest opens the envelope, reads the invitation and goes on to answer", a
   await expect(page.getByRole("button", { name: ro("Send my answer") })).toBeHidden();
 });
 
+test("a guest whose answer the couple noted still gets the invitation first", async ({ page, request }, testInfo) => {
+  const guest = await addGuest(request, uniqueName(testInfo, "Elena"));
+  await request.patch(`/api/v1/guests/${guest.id}/rsvp`, { data: { status: "yes" } });
+  await page.route("**/api/rsvp/*", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), card: { ...CARD, design: "wreath" } } });
+  });
+  await page.goto(await rsvpLink(request, guest.id));
+  await page.getByRole("button", { name: ro("See your answer") }).click();
+  await expect(page.getByText(ro("We noted that you are coming."))).toBeVisible();
+  await expect(page.getByRole("button", { name: ro("Change my answer") })).toBeVisible();
+  await page.getByRole("button", { name: ro("See the invitation again") }).click();
+  await expect(page.getByRole("button", { name: ro("See your answer") })).toBeVisible();
+});
+
 test("the plants of an invitation stay clear of its words on a small phone", async ({ page, request }, testInfo) => {
   const guest = await addGuest(request, uniqueName(testInfo, "Dana"));
   const link = await rsvpLink(request, guest.id);

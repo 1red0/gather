@@ -7,6 +7,9 @@ export const guests = {
   "RSVP link for {name}:": "Linkul de răspuns pentru {name}:",
   "You haven't picked an invitation yet, so links open straight at the answer form.":
     "Nu ai ales încă invitația, așa că linkurile deschid direct formularul de răspuns.",
+  "The date or the place of the party is still missing; guests won't find it on their link.":
+    "Încă lipsește data sau locul petrecerii: invitații nu le văd pe link.",
+  "Fill it in": "Completează",
   "Pick an invitation": "Alege invitația",
   "Could not create the RSVP link.": "Linkul de răspuns nu a putut fi creat.",
   "Replied {when}. Click to copy their RSVP link.": "A răspuns {when}. Apasă pentru a copia linkul de răspuns.",

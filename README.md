@@ -137,7 +137,18 @@ eleven drawings. The guest taps on to the form, and can watch it again from ther
 The form
 and the thank-you carry on the same drawing: the cats sit on their edge, or
 leaves, flowers or hearts grow along it. Someone who has already answered goes
-straight to their answer.
+straight to their answer, with a button that shows the invitation again. When the
+couple set the answer by hand (a yes on the phone), the invitation still opens
+first, and the page then says what the couple noted instead of thanking for it.
+
+The page opens in Romanian, or in English on a phone that is set to another
+language and is abroad; `?lang=en` (or `ro`) at the end of the link decides it, and
+the guest's own choice with the RO / EN switch wins.
+
+While the date or the place is missing, the page says that they will follow on the
+same link. On the wedding day it says "see you today" with the places first, and
+afterwards it thanks whoever came. A link that is cut or no longer valid says so,
+and one that couldn't be loaded can be tried again.
 
 They can answer, and change the answer, until 30 days before the wedding. After
 that the link only shows the answer the couple has, with a note asking the

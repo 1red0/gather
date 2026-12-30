@@ -79,8 +79,18 @@ test("a wrong link shows no invitation", async ({ browser }, testInfo) => {
   const context = await browser.newContext({ ...deviceOf(testInfo), storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   await page.goto("/rsvp/not-a-real-token");
-  await expect(page.getByText(ro("This RSVP link is not valid. Please ask the couple for a new one."))).toBeVisible();
+  await expect(page.getByText(ro("This link doesn't open"))).toBeVisible();
   await expect(page.getByRole("button", { name: ro("Send my answer") })).toHaveCount(0);
+  // Cut right before its code, it says the same.
+  await page.goto("/rsvp/");
+  await expect(page.getByText(ro("This link doesn't open"))).toBeVisible();
+  // One that can't be reached can be tried again.
+  await page.route("**/api/rsvp/*", (route) => route.abort());
+  await page.goto("/rsvp/another-made-up-token");
+  await expect(page.getByText(ro("The invitation couldn't be opened"))).toBeVisible();
+  await page.unroute("**/api/rsvp/*");
+  await page.getByRole("button", { name: ro("Try once more") }).click();
+  await expect(page.getByText(ro("This link doesn't open"))).toBeVisible();
   await context.close();
 });
 

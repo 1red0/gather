@@ -62,6 +62,7 @@ function answerFields({ type, rsvp = "yes", message }: Invited, number: number) 
   return {
     rsvp_message: message ?? null,
     rsvp_responded_at: answered ? Date.now() - (number + 1) * BETWEEN_ANSWERS : null,
+    rsvp_by_link: answered,
     rsvp_token: answered ? `demo-${number}` : null,
   };
 }

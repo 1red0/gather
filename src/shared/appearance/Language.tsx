@@ -14,21 +14,33 @@ import {
 import { previewFrame } from "@/shared/client/preview";
 import { currentLang, DEFAULT_LANG, isLang, LANGS, setCurrentLang, t, type Lang } from "@/shared/i18n";
 import { LANG_COOKIE } from "@/shared/i18n/cookie";
+import { guestLang } from "@/shared/i18n/guest-lang";
 import { itemAt } from "@/shared/item-at";
 import { doNothing } from "@/shared/nothing";
 
 const LanguageContext = createContext<{ lang: Lang; setLang: (lang: Lang) => void } | null>(null);
 
+/** Before anyone picks a language: Romanian, but a guest's page also goes by the link and by the phone. */
+function firstLang(): Lang {
+  const { pathname, search } = window.location;
+  if (!pathname.startsWith("/rsvp/")) return DEFAULT_LANG;
+  return guestLang({
+    asked: new URLSearchParams(search).get("lang"),
+    languages: navigator.languages,
+    timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  });
+}
+
 /** A page in the home page's frame is in that page's language, whatever this browser was set to. */
 function savedLang(): Lang {
   const frame = previewFrame()?.getAttribute("lang");
-  return isLang(frame) ? frame : readCookie();
+  return isLang(frame) ? frame : (readCookie() ?? firstLang());
 }
 
-function readCookie(): Lang {
+function readCookie(): Lang | null {
   const match = new RegExp(`(?:^|; )${LANG_COOKIE.replace(".", "\\.")}=([^;]*)`).exec(document.cookie);
   const value = match ? decodeURIComponent(itemAt(match, 1)) : null;
-  return isLang(value) ? value : DEFAULT_LANG;
+  return isLang(value) ? value : null;
 }
 
 const saveLang = (lang: Lang) => {
@@ -86,7 +98,7 @@ export function PageLanguage({ lang, children }: { lang: Lang; children: ReactNo
     const link = (event.target as Element).closest<HTMLAnchorElement>('a[href^="/"]');
     if (!link) return;
     const next = isLang(link.hreflang) ? link.hreflang : lang;
-    if (next !== readCookie()) saveLang(next);
+    if (next !== (readCookie() ?? DEFAULT_LANG)) saveLang(next);
   }
 
   return (
