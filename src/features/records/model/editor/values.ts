@@ -1,5 +1,6 @@
 import type { ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
+import { webLinkIn } from "@/shared/client/web-link";
 import { knownAmount, readAmount, typedAmount } from "@/shared/client/money";
 
 import type { FieldConfig } from "../resource-config";
@@ -41,7 +42,7 @@ export function toPayloadValue(field: FieldConfig, value: string | boolean): unk
   if (field.kind === "amount") return readAmount(raw);
   if (field.name === "table_id") return Number.parseInt(raw, 10);
   if (field.kind === "number") return field.integer ? Number.parseInt(raw, 10) : Number(raw);
-  return raw;
+  return field.kind === "url" ? webLinkIn(raw) : raw;
 }
 
 export const personPayload = ({ name, menu_type, phone }: PersonValues) => ({

@@ -94,7 +94,13 @@ interface ChangeMade {
 /** Runs a change of these rows and writes it in the history; answers with the entry's id, or null when nothing changed. */
 export function change(store: DemoStore, { action, summary, refs, work, by }: ChangeMade): number | null {
   const before = refs.map((ref) => snap(store, ref));
-  work();
+  try {
+    work();
+  } catch (refused) {
+    // As in the app, a refused change leaves nothing behind.
+    for (const { table, id, row } of before) put(store, [table, id], structuredClone(row));
+    throw refused;
+  }
   const after = refs.map((ref) => snap(store, ref));
   if (same(before, after)) return null;
   store.history.unshift({

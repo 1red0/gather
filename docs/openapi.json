@@ -2684,6 +2684,7 @@
                     "seatsRange",
                     "tableTypeNeeded",
                     "tableTooSmall",
+                    "tableFull",
                     "weddingPartySeats",
                     "weddingPartyStays",
                     "weddingPartyOnly",
@@ -2755,6 +2756,7 @@
                     "mapLink",
                     "nothingToChange",
                     "notValid",
+                    "savedBefore",
                     "notJson",
                     "conflict",
                     "goneReference",
@@ -4859,6 +4861,21 @@
           "token"
         ],
         "additionalProperties": false
+      },
+      "newRecordHeaders": {
+        "type": "object",
+        "properties": {
+          "X-Wedding": {
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "X-Save-Id": {
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "type": "string"
+          }
+        }
       },
       "ok": {
         "type": "object",
@@ -12129,6 +12146,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {
@@ -12582,6 +12610,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {
@@ -13041,6 +13080,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {
@@ -14215,6 +14265,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {
@@ -16221,6 +16282,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {
@@ -17187,6 +17259,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {
@@ -19313,6 +19396,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {
@@ -19989,6 +20083,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {
@@ -20338,6 +20443,17 @@
             },
             "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
             "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
           }
         ],
         "requestBody": {

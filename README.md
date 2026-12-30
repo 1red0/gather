@@ -161,7 +161,10 @@ always listed first and the parents table second, whenever they were added.
 Each table has a number: the wedding party table is always table 1, and the
 others get the lowest free number or one you choose (no two tables share one). On the seating plan
 you drag guests onto tables, or tap a guest and then a table on a phone.
-Plus-ones and children move with their guest, and full tables refuse them. The
+Plus-ones and children move with their guest, and full tables refuse them,
+also when someone else gave away the last chair a moment ago. A guest who said no
+takes no chair. An RSVP answer is always accepted, even when it brings more people
+than the table has chairs; the dashboard then names the table and who answered last. The
 plan downloads as a **PDF** (the room plan, each table, who still needs a seat,
 and an A to Z list to find a seat) or as CSV.
 
@@ -784,6 +787,9 @@ otherwise. Errors look like
 - A table has 2 to 15 seats: 10 unless another number is given, or 4 for the
   parents and wedding party tables. There can be only one parents table and one
   wedding party table.
+- No change seats more people at a table than it has chairs, children included and
+  guests who said no left out. Only RSVP answers can. The wedding party table gets
+  more chairs by itself, up to 15.
 - There is at most one bride and one groom. They are created as a pair, are
   each other's plus-one, and cannot be unpaired.
 - The bride, groom and godparents always RSVP yes and sit at the wedding party

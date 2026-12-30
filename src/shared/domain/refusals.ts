@@ -126,7 +126,8 @@ export const REFUSALS = {
   tableNumberRange: "A table number is from 1 to {most}",
   seatsRange: "A table has {least} to {most} seats",
   tableTypeNeeded: "Table type cannot be null",
-  tableTooSmall: "Table capacity cannot be less than its assigned guest count",
+  tableTooSmall: "{people} people sit at table {number}, children included, so it can't have fewer seats",
+  tableFull: "Table {number} has no room: it would be {people} people on {seats} chairs",
   weddingPartySeats: "The wedding party table needs at least {seats} seats for the couple and godparents",
   weddingPartyStays: "The couple and godparents sit at the wedding party table, so it stays one",
   weddingPartyOnly: "Bride, groom, and godparents must use the Wedding Party table",
@@ -210,6 +211,7 @@ export const REFUSALS = {
   notValid: "A value is not valid",
 
   // Anything else
+  savedBefore: "This was already saved the first time",
   notJson: "Request body must be valid JSON",
   conflict: "This change conflicts with an existing record",
   goneReference: "A referenced record does not exist",

@@ -61,6 +61,12 @@
 .inline-notice.add-email {
   margin: 0 0 18px;
 }
+.inline-notice + .seat-list {
+  margin-top: 16px;
+}
+.inline-notice a {
+  text-decoration: underline;
+}
 .mix-list {
   display: grid;
   gap: 10px;

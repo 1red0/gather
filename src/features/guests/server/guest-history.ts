@@ -1,7 +1,24 @@
 import { recordChange, type ChangeInput } from "@/server/audit/record";
 import { snapshot, type Snapshot } from "@/server/audit/snapshots";
 
+import { fitWeddingPartyTable } from "@/features/seating/server/tables";
+import type { DB } from "@/server/db";
+import { withSeatsFor } from "@/server/db/seats";
+
 import { findGuest, findLinkedGuest, type Executor } from "./guest-store";
+
+/**
+ * A change to guests, in a transaction: the wedding party's table gets the
+ * chairs it needs, and no other table more people than chairs.
+ */
+export const changeSeated = <T>(db: DB, work: (trx: Executor) => Promise<T>): Promise<T> =>
+  db.transaction().execute((trx) =>
+    withSeatsFor(trx, async () => {
+      const result = await work(trx);
+      await fitWeddingPartyTable(trx);
+      return result;
+    }),
+  );
 
 /** The guests with these ids, as the history names them. */
 export const guestRefs = (ids: Array<number | null | undefined>) =>

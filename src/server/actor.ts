@@ -28,6 +28,8 @@ export interface Actor {
   budget?: BudgetAccess;
   /** The wedding this is about: the only one whose data the database gives or changes (db/event-scope.ts). */
   eventId?: number | undefined;
+  /** The open form that sent this, so that it adds its record only once (audit/saved-before.ts). */
+  saveId?: string;
 }
 
 const actorStorage = shared("actor", () => new AsyncLocalStorage<Actor>());
