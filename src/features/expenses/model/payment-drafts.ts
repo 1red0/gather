@@ -1,7 +1,9 @@
+import { todayIso } from "@/shared/client/format";
 import { readAmount, typedAmount } from "@/shared/client/money";
 import type { Currency, ExchangeRate } from "@/shared/domain/currency";
 
 import type { PaymentRecord } from "./item-money";
+import type { PlannedDraft } from "./planned-drafts";
 
 /** One payment as edited: the amount stays text until the form is saved. */
 export interface PaymentDraft {
@@ -28,6 +30,20 @@ export const paymentDrafts = (payments: unknown): PaymentDraft[] =>
         saved: { rate: payment.rate ?? null, paid_on: payment.paid_on },
       }))
     : [];
+
+/** A planned instalment that was paid today. */
+export const paidDraft = ({ amount, note }: PlannedDraft, currency: Currency): PaymentDraft => ({
+  key: crypto.randomUUID(),
+  paid_on: todayIso(),
+  amount,
+  currency,
+  note,
+  saved: null,
+});
+
+/** Whether a payment added in the form was made once the next one was due: that date may be over. */
+export const reachesDue = (payments: PaymentDraft[], due: unknown): boolean =>
+  typeof due === "string" && due !== "" && payments.some(({ saved, paid_on }) => !saved && paid_on >= due);
 
 export const paymentPayload = (payments: PaymentDraft[]) =>
   payments.map(({ id, paid_on, amount, currency, note }) => ({

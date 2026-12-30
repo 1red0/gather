@@ -14,7 +14,8 @@ function addRestaurant({ add, say, paid }: WeddingWriter): void {
     price_menu_vendor: 50,
     price_drinks: 22,
     currency: "EUR",
-    due_date: dayFromNow(24),
+    planned_payments: [{ due_on: dayFromNow(24), amount: 2000, note: say("A doua rată", "Second instalment") }],
+    due_date: dayFromNow(118),
     payments: paid([75, 1500, "EUR"]),
     notes: say("Terasa acoperită e inclusă în preț.", "The covered terrace is included in the price."),
   });

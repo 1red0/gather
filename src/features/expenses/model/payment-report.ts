@@ -6,6 +6,7 @@ import type { PaidInRon, PaidRecord, PlannerData, VenueChoice } from "@/shared/d
 import { t } from "@/shared/i18n";
 
 import { buildExpenseReport, type ExpenseReport } from "./expense-report";
+import { duesOf, type Due } from "./dues";
 import { currencyOf, ownRate, restRate, ROUNDING_RON } from "./item-money";
 import { isBooked, itemCost, pricedItems, type ExpenseCategory, type PricedItem } from "./priced-items";
 import { paidAbove } from "./overpaid";
@@ -28,6 +29,9 @@ export interface PaymentLine {
   above: number;
   /** What is left in the item's own currency, when the days' rates make cost minus paid differ from it. */
   own_left: { amount: number; currency: Currency } | null;
+  /** What is still to pay, soonest first: the planned instalments and the rest. */
+  dues: Due[];
+  /** The first day something is due. */
   due_date: string | null;
   /** How many guests the cost is for, while more may still say yes; null when it doesn't depend on them. */
   confirmed_so_far: number | null;
@@ -39,6 +43,9 @@ export interface PaymentLine {
    */
   status: PaymentStatus;
 }
+
+/** Where a payment is on the Budget page: a reminder links to it. */
+export const lineAnchor = ({ resource, id }: Pick<PaymentLine, "resource" | "id">) => `pay-${resource}-${id}`;
 
 export type PaymentStatus = "paid" | "partial" | "unpaid";
 
@@ -74,10 +81,10 @@ interface Payable extends Pick<PaymentLine, "resource" | "category" | "subcatego
   soFar?: number | null;
 }
 
-/** What is not covered yet, at the rate chosen for the rest. */
-function leftToPay(cost: number, record: PaidRecord & PaidInRon) {
+/** What is not covered yet, in the prices' currency. */
+function notCovered(cost: number, record: PaidInRon) {
   const left = cost - (record.amount_paid ?? 0);
-  return left < ROUNDING_RON ? 0 : left * (record.rest_scale ?? 1);
+  return left < ROUNDING_RON ? 0 : left;
 }
 
 /** Payments keep the rate of their day, so what is left isn't always the cost minus what was paid. */
@@ -98,7 +105,9 @@ function statusOf(cost: number | null, remaining: number | null, record: PaidInR
 
 function paymentLine({ record, soFar = null, ...shown }: Payable): PaymentLine {
   const { cost } = shown;
-  const remaining = cost == null ? null : leftToPay(cost, record);
+  const left = cost == null ? null : notCovered(cost, record);
+  const remaining = left === null ? null : left * (record.rest_scale ?? 1);
+  const dues = duesOf(record, left, soFar !== null);
   return {
     ...shown,
     id: record.id,
@@ -106,7 +115,8 @@ function paymentLine({ record, soFar = null, ...shown }: Payable): PaymentLine {
     remaining,
     above: cost ? paidAbove(cost, record) : 0,
     own_left: ownLeft(cost, record, remaining),
-    due_date: record.due_date ?? null,
+    dues,
+    due_date: dues[0]?.date ?? null,
     confirmed_so_far: cost == null ? null : soFar,
     rates: chosenRates(record),
     status: statusOf(cost, remaining, record, soFar !== null),
@@ -125,6 +135,7 @@ const settledLine = (
   remaining: 0,
   above: 0,
   own_left: null,
+  dues: [],
   due_date: null,
   confirmed_so_far: null,
   rates: [],
