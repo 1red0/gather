@@ -3,6 +3,7 @@
 import { useEffect, useState, type RefObject } from "react";
 
 import { isSame, type Item } from "../model/room/items";
+import type { SeatingTab } from "./useTablesView";
 
 type Selected = Item & { byKeyboard: boolean };
 
@@ -22,10 +23,19 @@ const overlap = (a: DOMRect, b: DOMRect) =>
  * The table or room item whose panel is open. It stays in sight next to the
  * panel: on a phone the page scrolls it above the sheet; on a computer the
  * panel moves to the other side when it would cover it. Opened with the
- * keyboard, the panel takes focus.
+ * keyboard, the panel takes focus. On a phone, going to the other tab closes it.
  */
-export function useSelectedItem(svg: RefObject<SVGSVGElement | null>, panel: RefObject<HTMLElement | null>) {
+export function useSelectedItem(
+  svg: RefObject<SVGSVGElement | null>,
+  panel: RefObject<HTMLElement | null>,
+  tab: SeatingTab,
+) {
   const [selected, setSelected] = useState<Selected | null>(null);
+  const [openedOn, setOpenedOn] = useState(tab);
+  if (openedOn !== tab) {
+    setOpenedOn(tab);
+    setSelected(null);
+  }
   const [panelLeft, setPanelLeft] = useState(false);
 
   useEffect(() => {
