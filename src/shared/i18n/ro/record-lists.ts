@@ -1,5 +1,7 @@
 /** What each list page is about: its title, columns, fields and choices. */
 export const recordLists = {
+  "Your wedding takes place here, and guests see it on their links. Deleting it takes it off both.":
+    "Aici are loc nunta, iar invitații văd locația în linkurile lor. Dacă o ștergi, dispare și de acolo.",
   Family: "Familie",
   Friend: "Prieten",
   Godparent: "Naș",

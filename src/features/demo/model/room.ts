@@ -50,8 +50,8 @@ export function placeTables(store: DemoStore, { tables = [], unplaced = [] }: Pa
   const change_id = change(store, {
     action: "update",
     summary:
-      places.length === 1
-        ? `Moved ${LISTS.tables.describe(get(store, "tables", itemAt(places, 0).id))} on the room plan`
+      tables.length === 1
+        ? `Moved ${LISTS.tables.describe(get(store, "tables", itemAt(tables, 0).id))} on the room plan`
         : `Arranged ${places.length} tables on the room plan`,
     refs: places.map(({ id }) => ["tables", id]),
     work: () => places.forEach((one) => Object.assign(get(store, "tables", one.id), placed(one))),

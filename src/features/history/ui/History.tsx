@@ -2,24 +2,17 @@
 
 import { useState } from "react";
 
-import { loadAppearance } from "@/shared/appearance/wedding-appearance";
 import { t } from "@/shared/i18n";
-import { undoChange } from "@/shared/client/undo";
 
 import { EmptyArt } from "@/shared/appearance/Look";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { ConfirmDialog } from "@/shared/ui/SmallDialog";
-import { useToast } from "@/shared/ui/Toast";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
-import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { doNothing } from "@/shared/nothing";
 
-import { canBeUndone, type Entry, erasesGuest, goneFiles, isUndo } from "../model/changes";
+import { useHistory } from "../hooks/useHistory";
+import { addedGuests, canBeUndone, type Entry, goneFiles } from "../model/changes";
 import { HistoryItem } from "./HistoryItem";
-
-const PAGE = 50;
 
 function NoChanges() {
   return (
@@ -31,31 +24,42 @@ function NoChanges() {
   );
 }
 
-export function History() {
-  const showToast = useToast();
-  const canEdit = useCanEdit();
-  const [limit, setLimit] = useState(PAGE);
-  const {
-    data: entries,
-    error,
-    reload,
-  } = useLoaded<Entry[]>(`/api/v1/history?offset=0&limit=${limit}`, t("Could not load the history."));
-  const { run } = useToastAction();
-  const [busy, setBusy] = useState<number | null>(null);
-  const [asking, setAsking] = useState<Entry | null>(null);
+/** Taking back that a guest was added erases them for good, so it asks first, by name. */
+function EraseAdded({
+  names,
+  onConfirm,
+  onClose,
+}: {
+  names: string[];
+  onConfirm: () => Promise<void>;
+  onClose: () => void;
+}) {
+  const [name = "", partner] = names;
+  return (
+    <ConfirmDialog
+      title={t("Delete {name}?", { name })}
+      text={
+        partner
+          ? t(
+              "{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.",
+              { name: partner },
+            )
+          : t("Everything about them is erased, from the history too. This can't be undone.")
+      }
+      action={t("Delete permanently")}
+      danger
+      onConfirm={onConfirm}
+      onClose={onClose}
+    />
+  );
+}
 
-  async function undo(entry: Entry) {
-    // No confirmation box: an undo is itself a change that can be undone here. Only erasing a guest asks first.
-    setBusy(entry.id);
-    await run(async () => {
-      await undoChange(entry.id);
-      showToast(isUndo(entry) ? t("Change redone.") : t("Change reverted."));
-      reload();
-      // Undoing a change of the wedding's colours shows at once.
-      if (entry.entity === "event_details") await loadAppearance().catch(doNothing);
-    }, t("Could not revert this change."));
-    setBusy(null);
-  }
+export function History() {
+  const canEdit = useCanEdit();
+  const { entries, error, reload, names, busy, first, undo, hasMore, showMore } = useHistory();
+  const [asking, setAsking] = useState<Entry | null>(null);
+  // No confirmation box: an undo is itself a change that can be undone here. Only erasing a guest asks first.
+  const askOrUndo = (entry: Entry) => (addedGuests(entry).length > 0 ? setAsking(entry) : void undo(entry));
 
   const gone = goneFiles(entries ?? []);
 
@@ -81,31 +85,22 @@ export function History() {
             <HistoryItem
               key={entry.id}
               entry={entry}
+              names={names}
               busy={busy}
-              onUndo={
-                canEdit && canBeUndone(entry, gone)
-                  ? () => (erasesGuest(entry) ? setAsking(entry) : void undo(entry))
-                  : undefined
-              }
+              isFirst={entry.id === first}
+              onUndo={canEdit && canBeUndone(entry, gone) ? () => askOrUndo(entry) : undefined}
             />
           ))}
         </ol>
       )}
-      {entries?.length === limit && (
-        <button
-          className="button button-quiet load-more"
-          type="button"
-          onClick={() => setLimit((current) => current + PAGE)}
-        >
+      {hasMore && (
+        <button className="button button-quiet load-more" type="button" onClick={showMore}>
           {t("Show older changes")}
         </button>
       )}
       {asking && (
-        <ConfirmDialog
-          title={t("Delete the guest this added?")}
-          text={t("Everything about them is erased, from the history too. This can't be undone.")}
-          action={t("Delete permanently")}
-          danger
+        <EraseAdded
+          names={addedGuests(asking)}
           onConfirm={async () => {
             await undo(asking);
             setAsking(null);
