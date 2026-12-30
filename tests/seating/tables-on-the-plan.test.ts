@@ -14,6 +14,14 @@ async function addTable(fields: Record<string, unknown> = {}) {
 }
 
 describe("tables on the room plan", () => {
+  it("names the one table that was moved when the others only get the place they were shown at", async () => {
+    const [first, second] = [await addTable(), await addTable()];
+    await call("roomTables", "PUT", {
+      body: { tables: [{ id: second.id, x: 4, y: 3 }], unplaced: [{ id: first.id, x: 8, y: 3 }] },
+    });
+    expect(itemAt(await history(), 0).summary).toBe(`Moved table ${second.table_number} on the room plan`);
+  });
+
   it("moves one table, turns and reshapes it, each as one change that can be undone", async () => {
     const table = await addTable({ name: "Familia" });
     const moved = await call("roomTables", "PUT", { body: { tables: [{ id: table.id, x: 4.5, y: 3 }] } });

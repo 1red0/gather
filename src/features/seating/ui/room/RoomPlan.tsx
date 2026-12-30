@@ -7,11 +7,10 @@ import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
-import { itemAt } from "@/shared/item-at";
 
-import { useGuestDrop } from "../../hooks/useGuestDrop";
 import { usePlanControls } from "../../hooks/usePlanControls";
 import { isPhone, usePlanSpace } from "../../hooks/usePlanSpace";
+import { usePlanZoom } from "../../hooks/usePlanZoom";
 import { useRoomChanges } from "../../hooks/useRoomChanges";
 import { useRoomLayout } from "../../hooks/useRoomLayout";
 import type { LoadedSeating } from "../../hooks/useSeating";
@@ -20,16 +19,14 @@ import type { SeatingTab } from "../../hooks/useTablesView";
 import type { ChangeRoom } from "../../hooks/useTableSpots";
 import type { Moving } from "../../model/room/items";
 import { planBounds } from "../../model/room/room-size";
-import type { RoomPlanData } from "../../model/room/types";
-import { planView, ZOOMS } from "../../model/room/view";
-import { freeSeats, seatsTaken } from "../../model/seating";
-import { FeatureOnPlan } from "./FeatureOnPlan";
-import { FeaturePanel } from "./FeaturePanel";
-import { RoomFloor } from "./RoomFloor";
-import { RoomHint, RoomStatus } from "./RoomNotes";
+import { placeText, problemTexts } from "../../model/room/spoken";
+import type { PlanFeature, RoomPlanData } from "../../model/room/types";
+import { planView } from "../../model/room/view";
+import { PlanDrawing } from "./PlanDrawing";
+import { RoomHint, RoomStatus, RoomVoice } from "./RoomNotes";
+import { RoomProblems } from "./RoomProblems";
 import { RoomToolbar } from "./RoomToolbar";
-import { TableOnPlan } from "./TableOnPlan";
-import { TablePanel } from "./TablePanel";
+import { SelectedPanel } from "./SelectedPanel";
 
 interface RoomPlanProps {
   seating: LoadedSeating;
@@ -62,39 +59,49 @@ function OpenRoomPlan({
   data,
   changeRoom,
 }: RoomPlanProps & { data: RoomPlanData; changeRoom: ChangeRoom }) {
-  const { tables, guests, selected: party } = seating;
+  const { tables } = seating;
   const canEdit = useCanEdit();
   const plan = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const panel = useRef<HTMLElement>(null);
   const [moving, setMoving] = useState<Moving | null>(null);
-  const [zoom, setZoom] = useState(0);
+  const zooming = usePlanZoom(svg, canvas);
   const space = usePlanSpace(canvas);
   const layout = useRoomLayout(data, tables, moving);
-  const { room, positions, features } = layout;
-  const view = planView(planBounds(tables, positions, features, room), room, itemAt(ZOOMS, zoom), space);
+  const { room, positions, spots, resting } = layout;
+  // The edges stay where they are while something moves.
+  const view = planView(planBounds(tables, spots, resting.features, room), room, zooming.zoom, space);
   const changes = useRoomChanges(seating, data, layout, changeRoom);
   const selection = useSelectedItem(svg, panel, tab);
-  const { selected } = selection;
-  const { controls, handlers } = usePlanControls(svg, canEdit, selection, {
-    tables,
-    features: data.features,
+  const named = { tables, features: data.features };
+
+  /** The plan takes the keyboard back from the panel of what was removed. */
+  const remove = (feature: PlanFeature) =>
+    changes.removeFeature(feature, () => {
+      selection.clear();
+      svg.current?.focus({ preventScroll: true });
+    });
+  const { controls, handlers, isMovingByKeys } = usePlanControls(svg, canEdit, selection, {
+    ...named,
     room,
+    positions,
     moving,
     onMoving: setMoving,
     onMoved: changes.move,
+    onRemove: ({ id }) => {
+      const feature = data.features.find((one) => one.id === id);
+      if (feature) remove(feature);
+    },
   });
-  const drop = useGuestDrop(canEdit, seating.move);
 
   // On a phone the plan comes into view when it opens.
   useEffect(() => {
     if (isPhone()) plan.current?.scrollIntoView({ block: "start" });
   }, []);
 
-  const frame = { left: selection.panelLeft, panelRef: panel, onClose: selection.clear };
-  const table = selected?.type === "table" && tables.find(({ id }) => id === selected.id);
-  const feature = selected?.type === "feature" && data.features.find(({ id }) => id === selected.id);
+  const saying =
+    moving && isMovingByKeys ? [placeText(moving.at), ...problemTexts(moving, layout.problems, named)].join(", ") : "";
   return (
     <div className="room-plan" ref={plan}>
       <RoomToolbar
@@ -102,71 +109,37 @@ function OpenRoomPlan({
         room={room}
         hasTables={tables.length > 0}
         changes={changes}
-        onAdded={({ id }) => selection.select({ type: "feature", id })}
-        zoom={zoom}
-        onZoom={setZoom}
+        onAdded={({ id }) => selection.open({ type: "feature", id })}
+        {...zooming}
       />
       <RoomStatus layout={layout} sizeIsSaved={data.saved} canEdit={canEdit} />
       <div className="room-stage">
         <div className="room-canvas" ref={canvas}>
-          <svg
-            ref={svg}
-            className={`room-svg${canEdit ? " is-editable" : ""}`}
-            viewBox={view.viewBox}
-            {...view.pixels}
-            role="group"
-            aria-label={t("Room plan")}
-            {...handlers}
-          >
-            <RoomFloor room={room} view={view} />
-            {features.map((item) => (
-              <FeatureOnPlan
-                key={item.id}
-                feature={item}
-                outside={layout.outside.has(item.id)}
-                minLabel={view.minLabel}
-                controls={controls}
-              />
-            ))}
-            {tables.map((item) => (
-              <TableOnPlan
-                key={item.id}
-                table={item}
-                at={positions.get(item.id) ?? { x: 0, y: 0 }}
-                spot={layout.spots.get(item.id)}
-                taken={seatsTaken(guests, item.id)}
-                isClash={layout.clashes.has(item.id)}
-                canSeat={party !== null && party.tableId !== item.id && freeSeats(guests, item) >= party.seats}
-                view={view}
-                controls={controls}
-                drop={drop}
-              />
-            ))}
-          </svg>
-        </div>
-        {table && (
-          <TablePanel
-            table={table}
+          <PlanDrawing
+            svg={svg}
             seating={seating}
+            layout={layout}
+            view={view}
             canEdit={canEdit}
-            changes={changes}
-            onEdit={onEditTable}
-            frame={frame}
+            controls={controls}
+            handlers={handlers}
           />
-        )}
-        {feature && (
-          <FeaturePanel
-            key={`${feature.id}-${seating.loads}`}
-            feature={feature}
-            room={room}
-            canEdit={canEdit}
-            onSave={(some) => changes.updateFeature(feature, some)}
-            onDelete={() => changes.removeFeature(feature, selection.clear)}
-            frame={frame}
-          />
-        )}
+        </div>
+        <SelectedPanel
+          selected={selection.selected}
+          seating={seating}
+          features={data.features}
+          room={room}
+          canEdit={canEdit}
+          changes={changes}
+          onEditTable={onEditTable}
+          onRemove={remove}
+          frame={{ left: selection.panelLeft, panelRef: panel, onClose: selection.clear }}
+        />
       </div>
-      {!selected && <RoomHint canEdit={canEdit} />}
+      {canEdit && <RoomProblems {...resting} named={named} onShow={selection.open} />}
+      {!selection.selected && <RoomHint canEdit={canEdit} />}
+      <RoomVoice canEdit={canEdit} saying={saying} />
     </div>
   );
 }

@@ -35,6 +35,11 @@ export const invitationResponseSchema = z.strictObject({
     .max(MAX_RSVP_MESSAGE_LENGTH)
     .nullish()
     .transform((value) => (value === undefined ? undefined : value || null)),
+  /**
+   * `responded_at` of the invitation this answer was written on. When someone
+   * has answered since, the answer is refused; left out, it isn't checked.
+   */
+  seen_responded_at: z.int().nonnegative().nullish(),
 });
 
 export type InvitationResponse = z.infer<typeof invitationResponseSchema>;

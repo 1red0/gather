@@ -27,6 +27,8 @@ export interface RsvpLink {
   palette: Palette;
   /** What the link opens with before the form, when the couple picked something. */
   card?: InvitationCard | null;
+  /** The couple's names; null while the app doesn't know them. */
+  couple?: string | null;
   event?: EventDetails;
   /** The ceremonies this invitation's guests attend, then the party. */
   places?: InvitationPlace[];

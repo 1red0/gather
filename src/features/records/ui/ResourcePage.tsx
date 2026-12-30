@@ -8,6 +8,7 @@ import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPd
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
 import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
 import { api, type ApiRecord } from "@/shared/client/api";
+import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { DownloadCsvLink } from "@/shared/ui/DownloadCsvLink";
@@ -15,6 +16,7 @@ import { ListPages } from "@/shared/ui/ListPages";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
+import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 import { useToast } from "@/shared/ui/Toast";
 
 import { GUESTS_PER_PAGE, useListView, type ListView } from "../hooks/useListView";
@@ -74,6 +76,34 @@ function ListBody({ view, ...rows }: RowsProps & { view: ListView }) {
   return <NothingFound onClear={canClear ? () => view.change({ search: "", category: "", filters: {} }) : undefined} />;
 }
 
+/**
+ * Asks before deleting a guest, whom Undo can't bring back, and one of the wedding's places, which guests see on their
+ * links.
+ */
+function DeleteDialog({
+  record,
+  list,
+  isGuests,
+  ...rest
+}: {
+  record: ApiRecord;
+  list: ResourceList;
+  isGuests: boolean;
+  onConfirm: () => Promise<void>;
+  onClose: () => void;
+}) {
+  if (isGuests) return <EraseGuestDialog guest={record as Guest} guests={list.records as Guest[]} {...rest} />;
+  return (
+    <ConfirmDialog
+      title={t("Delete {name}?", { name: plainText(record.name) })}
+      text={t("Your wedding takes place here, and guests see it on their links. Deleting it takes it off both.")}
+      action={t("Delete")}
+      danger
+      {...rest}
+    />
+  );
+}
+
 /** The screen of one list: guests, venues, tasks and the rest, by its entry in model/resources.ts. */
 export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { canEdit } = usePlanner();
@@ -85,14 +115,17 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const actions = useRowActions(config, list);
   const links = useRsvpLinks(records as Guest[], reload);
   const [editing, setEditing] = useState<{ record: ApiRecord | null } | null>(null);
-  const [erasing, setErasing] = useState<Guest | null>(null);
+  /** What was asked to be deleted, while the page asks whether to. */
+  const [erasing, setErasing] = useState<ApiRecord | null>(null);
   const isGuests = resourceKey === "guests";
 
-  async function erase(guest: Guest) {
-    await api(`${config.endpoint}/${guest.id}`, { method: "DELETE" });
+  async function erase({ id }: ApiRecord) {
+    if (isGuests) {
+      await api(`${config.endpoint}/${id}`, { method: "DELETE" });
+      reload();
+      showToast(config.phrases.deleted);
+    } else await actions.deleteRecord(id);
     setErasing(null);
-    reload();
-    showToast(config.phrases.deleted);
   }
 
   return (
@@ -108,7 +141,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           links={links}
           // As stored, not with its amounts in RON.
           onOpen={({ id }) => setEditing({ record: records.find((record) => record.id === id) ?? null })}
-          onDelete={(record) => (isGuests ? setErasing(record as Guest) : void actions.deleteRecord(record.id))}
+          onDelete={(record) =>
+            isGuests || list.isPicked(record.id) ? setErasing(record) : void actions.deleteRecord(record.id)
+          }
         />
       </div>
       {!list.loading && view.hasPages && (
@@ -154,9 +189,10 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         />
       )}
       {erasing && (
-        <EraseGuestDialog
-          guest={erasing}
-          guests={records as Guest[]}
+        <DeleteDialog
+          record={erasing}
+          list={list}
+          isGuests={isGuests}
           onConfirm={() => erase(erasing)}
           onClose={() => setErasing(null)}
         />

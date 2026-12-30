@@ -2,12 +2,11 @@ import { useState } from "react";
 
 import { ROOM_FEATURE_KINDS } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
-import { itemAt } from "@/shared/item-at";
 
 import type { RoomChanges } from "../../hooks/useRoomChanges";
 import { kindName } from "../../model/room/features";
 import type { PlanFeature, Room } from "../../model/room/types";
-import { ZOOMS } from "../../model/room/view";
+import { zoomStep } from "../../model/room/view";
 import { RoomSizeForm } from "./RoomSizeForm";
 
 const AddItem = ({ disabled, onAdd }: { disabled: boolean; onAdd: (kind: string) => void }) => (
@@ -18,9 +17,10 @@ const AddItem = ({ disabled, onAdd }: { disabled: boolean; onAdd: (kind: string)
     <select
       id="room-add"
       value=""
-      disabled={disabled}
+      // Not disabled: the keyboard would lose its place while the item is saved.
+      aria-disabled={disabled}
       onChange={({ target }) => {
-        if (target.value) onAdd(target.value);
+        if (target.value && !disabled) onAdd(target.value);
       }}
     >
       <option value="">{t("+ Add to the room…")}</option>
@@ -34,43 +34,38 @@ const AddItem = ({ disabled, onAdd }: { disabled: boolean; onAdd: (kind: string)
 );
 
 interface ZoomProps {
-  /** Its place in ZOOMS. */
+  /** 1 shows the whole room. */
   zoom: number;
   onZoom: (zoom: number) => void;
 }
 
-const ZoomButtons = ({ zoom, onZoom }: ZoomProps) => (
-  <span className="room-zoom" role="group" aria-label={t("Zoom")}>
-    <button
-      type="button"
-      className="icon-button"
-      aria-label={t("Zoom out")}
-      disabled={zoom === 0}
-      onClick={() => onZoom(zoom - 1)}
-    >
-      −
-    </button>
-    <button
-      type="button"
-      className="room-zoom-level"
-      title={t("Fit the room")}
-      aria-label={t("Fit the room")}
-      disabled={zoom === 0}
-      onClick={() => onZoom(0)}
-    >
-      {Math.round(itemAt(ZOOMS, zoom) * 100)}%
-    </button>
-    <button
-      type="button"
-      className="icon-button"
-      aria-label={t("Zoom in")}
-      disabled={zoom === ZOOMS.length - 1}
-      onClick={() => onZoom(zoom + 1)}
-    >
-      +
-    </button>
-  </span>
-);
+/** At its last step a button stays focusable, so the keyboard keeps its place. */
+function ZoomButtons({ zoom, onZoom }: ZoomProps) {
+  const steps = [
+    { sign: "−", name: t("Zoom out"), to: zoomStep(zoom, "out"), className: "icon-button" },
+    { sign: `${Math.round(zoom * 100)}%`, name: t("Fit the room"), to: 1, className: "room-zoom-level" },
+    { sign: "+", name: t("Zoom in"), to: zoomStep(zoom, "in"), className: "icon-button" },
+  ];
+  return (
+    <span className="room-zoom" role="group" aria-label={t("Zoom")}>
+      {steps.map(({ sign, name, to, className }) => (
+        <button
+          key={name}
+          type="button"
+          className={className}
+          title={name}
+          aria-label={name}
+          aria-disabled={to === zoom}
+          onClick={() => {
+            if (to !== zoom) onZoom(to);
+          }}
+        >
+          {sign}
+        </button>
+      ))}
+    </span>
+  );
+}
 
 /** Over the plan: add an item, set the room's size, arrange the tables, and zoom. */
 export function RoomToolbar({

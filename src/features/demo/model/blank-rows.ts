@@ -1,4 +1,5 @@
 /** The tables of the demo's wedding, and what a new row of each starts as. */
+import type { PlanFeature, Room } from "@/features/seating/model/room/types";
 import type { ApiRecord } from "@/shared/client/api";
 import type { Guest, SeatingTable } from "@/shared/domain/records";
 
@@ -22,9 +23,11 @@ export type DemoTable =
 /** Rows the demo changes by the name of their fields, as the server does. */
 export type DemoGuest = Guest & ApiRecord;
 export type DemoSeatingTable = SeatingTable & ApiRecord;
-export type DemoRows = Record<Exclude<DemoTable, "guests" | "tables">, ApiRecord[]> & {
+export type DemoRows = Record<Exclude<DemoTable, "guests" | "tables" | "room_plan" | "room_features">, ApiRecord[]> & {
   guests: DemoGuest[];
   tables: DemoSeatingTable[];
+  room_plan: Array<Room & ApiRecord>;
+  room_features: Array<PlanFeature & ApiRecord>;
 };
 /** One row of a table. */
 export type DemoRow<Name extends DemoTable> = DemoRows[Name][number];

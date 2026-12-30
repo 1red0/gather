@@ -1,7 +1,7 @@
 import { getDb } from "@/server/db";
 import { roomFeatureUpdateSchema } from "@/shared/domain/schemas/room";
 import { parseId, readJson, respond, type RouteParams } from "@/server/http";
-import { deleteRoomFeature, updateRoomFeature } from "@/features/seating/server/room";
+import { deleteRoomFeature, updateRoomFeature } from "@/features/seating/server/room-features";
 
 /**
  * Change something in the room

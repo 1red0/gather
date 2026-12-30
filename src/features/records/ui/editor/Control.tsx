@@ -5,6 +5,7 @@ import { WEB_LINK_PATTERN } from "@/shared/client/web-link";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 import { AmountInput, AmountRead } from "@/shared/ui/AmountInput";
+import { DateInput } from "@/shared/ui/DateInput";
 import { MenuChoice, MenuIcon } from "@/shared/ui/MenuIcon";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
@@ -159,6 +160,22 @@ function Amount({ field, value, onChange, disabled, currency = "RON" }: ControlP
   );
 }
 
+function DateField({ field, value, onChange, disabled }: ControlProps) {
+  const viewOnly = useViewOnly();
+  return (
+    <FormField field={field}>
+      <DateInput
+        name={field.name}
+        required={field.required}
+        // Date pickers can still open on a read-only field (iOS), so lock them fully.
+        {...lockProps(viewOnly, disabled === true || viewOnly)}
+        value={String(value)}
+        onChange={onChange}
+      />
+    </FormField>
+  );
+}
+
 function TextInput({ field, value, onChange, disabled }: ControlProps) {
   const viewOnly = useViewOnly();
   return (
@@ -167,8 +184,7 @@ function TextInput({ field, value, onChange, disabled }: ControlProps) {
         type={field.kind ?? "text"}
         name={field.name}
         required={field.required}
-        // Date pickers can still open on a read-only field (iOS), so lock them fully.
-        {...lockProps(viewOnly, disabled === true || (viewOnly && field.kind === "date"))}
+        {...lockProps(viewOnly, disabled)}
         {...(field.kind === "number" && numberProps(field))}
         {...(field.kind && TEXT_RULES[field.kind]?.())}
         value={String(value)}
@@ -183,6 +199,7 @@ export function Control(props: ControlProps) {
   const { kind, name } = props.field;
   if (kind === "checkbox") return <Checkbox {...props} />;
   if (kind === "select") return name.endsWith("menu_type") ? <MenuField {...props} /> : <Select {...props} />;
+  if (kind === "date") return <DateField {...props} />;
   if (kind === "amount") return <Amount {...props} />;
   return kind === "textarea" ? <TextArea {...props} /> : <TextInput {...props} />;
 }
