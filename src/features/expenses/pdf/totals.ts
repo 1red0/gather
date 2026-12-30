@@ -91,12 +91,15 @@ function drawTotal(pdf: Pdf, { label, amount, note }: Total, printed: Printed, t
   text(pdf, clean(label), left, { size: 8, color: COLORS.muted, top: top - 7 });
   const main = mainAmount(amount, printed);
   const other = `≈ ${otherAmount(amount, printed)}`;
-  const otherLeft = pdf.bold.widthOfTextAtSize(main, 14) + 8;
-  text(pdf, main, left, { size: 14, font: pdf.bold, top: top - 18 });
-  const used = otherLeft + pdf.regular.widthOfTextAtSize(other, 9.5);
+  const natural = pdf.bold.widthOfTextAtSize(main, 14) + 8 + pdf.regular.widthOfTextAtSize(other, 9.5);
+  // Very long amounts are printed smaller, so both stay in the box.
+  const scale = Math.min(1, (WIDTH - PAD * 2) / natural);
+  const otherLeft = pdf.bold.widthOfTextAtSize(main, 14 * scale) + 8 * scale;
+  text(pdf, main, left, { size: 14 * scale, font: pdf.bold, top: top - 18 });
+  const used = otherLeft + pdf.regular.widthOfTextAtSize(other, 9.5 * scale);
   decorateNumber(pdf, { turn, right: x + WIDTH, width: WIDTH, used });
   // The other currency sits on the same baseline.
-  text(pdf, other, left + otherLeft, { size: 9.5, color: COLORS.clay, top: top - 22.5 });
+  text(pdf, other, left + otherLeft, { size: 9.5 * scale, color: COLORS.clay, top: top - 22.5 });
   text(pdf, itemAt(wrapText(note, pdf.regular, 7, WIDTH - PAD * 2), 0), left, {
     size: 7,
     color: COLORS.muted,

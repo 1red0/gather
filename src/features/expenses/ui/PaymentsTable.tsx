@@ -71,12 +71,12 @@ function LeftCell({ line: { remaining, own_left: own, rates } }: { line: Payment
   if (remaining == null) return "—";
   const amount = own && formatAmount(own.amount, own.currency);
   return (
-    <>
+    <span>
       {formatMoney(remaining)}
       {amount && (
         <small className="amount-note">{rates.length ? amount : t("{amount} at today's rate", { amount })}</small>
       )}
-    </>
+    </span>
   );
 }
 
@@ -92,10 +92,12 @@ function PaymentRow({ line, files }: { line: PaymentLine; files: Attachment[] })
         <Money amount={line.cost} />
       </td>
       <td data-label={t("Paid")} className="amount-cell">
-        {formatMoney(line.paid)}
-        {line.above > 0 && (
-          <small className="amount-note">{t("{amount} above the cost", { amount: formatMoney(line.above) })}</small>
-        )}
+        <span>
+          {formatMoney(line.paid)}
+          {line.above > 0 && (
+            <small className="amount-note">{t("{amount} above the cost", { amount: formatMoney(line.above) })}</small>
+          )}
+        </span>
       </td>
       <td data-label={t("Remaining")} className="amount-cell">
         <LeftCell line={line} />

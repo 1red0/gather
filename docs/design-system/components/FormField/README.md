@@ -41,7 +41,7 @@ A list the couple adds to one by one (a church's fees, an item's payments) is on
 
 - Payment row (`.payment-row`): date, amount, currency, note and a 36px round × in one line, 8px apart. On phones (640px and below) it becomes date and ×, amount and currency, then the note, with a `line` rule under each payment.
 - A payment in another currency than its item says under it what it counts as and the rate, 12px `muted`: "Se socotește 250,00 € · 1 EUR = 5,0100 RON".
-- Payments that add up to more than the price say so beside the total, in the total's own size in `danger`: "X". Nothing is blocked.
+- Payments that add up to more than the price say so beside the total, in `danger`: "Cu 500,00 RON mai mult decât prețul". Nothing is blocked.
 - A price's label ends with the item's currency: "Preț (EUR)".
 - A payment's receipts sit under it (see Attachments).
 - View-only accounts see the rows locked, without × or the add button.
