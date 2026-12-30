@@ -106,6 +106,8 @@ export const REFUSALS = {
   rsvpLinkNotValid: "This RSVP link is not valid. Please ask the couple for a new one.",
   rsvpClosed: "Your answer can no longer be changed here. If something has changed, please let the couple know.",
   rsvpTooLate: "The date to answer here has passed. Please let the couple know whether you can come.",
+  rsvpAnsweredMeanwhile:
+    "Someone has answered on this link since you opened it. Look at that answer before you replace it.",
   notOnInvitation: "Some of these guests are not on this invitation",
   plusOneOnlyAlone: "Only a guest who comes alone can bring a plus-one",
   noRsvpLink: "The bride, groom and godparents don't need an RSVP link",

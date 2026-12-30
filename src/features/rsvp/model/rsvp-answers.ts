@@ -33,6 +33,8 @@ export interface RsvpBody {
   ceremonies: Partial<Record<Ceremony, Answer | null>>;
   message: string | null;
   children_menus: ChildMenu[];
+  /** `responded_at` of the link this was filled in on: the server refuses it when someone answered since. */
+  seen_responded_at?: number | null;
   /** Only where the invitation allows one. */
   plus_one?: { name: string; menu_type: MenuType } | null;
 }
