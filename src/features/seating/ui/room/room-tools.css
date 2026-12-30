@@ -270,10 +270,6 @@
   .room-panel.is-left {
     left: 10px;
   }
-  body:has(.room-panel) .toast {
-    top: calc(10px + env(safe-area-inset-top));
-    bottom: auto;
-  }
   .room-panel {
     bottom: calc(var(--tab-bar) + 8px);
   }
