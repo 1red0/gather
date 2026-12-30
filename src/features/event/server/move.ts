@@ -65,7 +65,13 @@ async function askAgain(trx: Executor, guests: RowRef[]): Promise<void> {
   if (!guests.length) return;
   await trx
     .updateTable("guests")
-    .set({ rsvp_status: "pending", rsvp_responded_at: null, church_answer: null, city_hall_answer: null })
+    .set({
+      rsvp_status: "pending",
+      rsvp_responded_at: null,
+      rsvp_by_link: 0,
+      church_answer: null,
+      city_hall_answer: null,
+    })
     .where(
       "id",
       "in",

@@ -6,6 +6,7 @@ import { DEMO_RATE } from "./blank-rows";
 import { setCeremony } from "./ceremonies";
 import { dayFromNow } from "./dates";
 import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
+import { importGuests } from "./guest-import";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
 import { deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
@@ -111,10 +112,11 @@ function answerList(store: DemoStore, list: DemoList, { method, list: name, key,
 const answerChoice: Answer = (store, { method, list, body }) =>
   method === "GET" ? choice(store, list) : saveChoice(store, list, body);
 
-function answerFor({ method, list, part }: Request): Answer | undefined {
+function answerFor({ method, list, key, part }: Request): Answer | undefined {
   const page = `${method} ${list}`;
   if (page in PAGES) return PAGES[page];
   if (list in CHOICES) return answerChoice;
+  if (`${list}/${key}` === "guests/import") return (store, { body }) => importGuests(store, body);
   if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
   const plain = listNamed(list);
   return plain && ((store, request) => answerList(store, plain, request));

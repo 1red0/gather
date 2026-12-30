@@ -24,6 +24,8 @@ export interface GuestsTable {
   gift_amount: ColumnType<number | null, number | null | undefined, number | null>;
   rsvp_token: ColumnType<string | null, string | null | undefined, string | null>;
   rsvp_responded_at: ColumnType<number | string | null, number | null | undefined, number | null>;
+  /** The answer came through the RSVP link; false for one the couple set. */
+  rsvp_by_link: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
   /** Invited to the religious ceremony (everyone comes to the restaurant). */
   attends_church: ColumnType<boolean | number, 0 | 1 | undefined, 0 | 1>;
   /** Invited to the civil ceremony at City Hall. */

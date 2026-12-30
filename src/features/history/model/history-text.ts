@@ -116,6 +116,10 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     /^Added guest (.+) with plus-one (.+)$/,
     (m) => t("Added guest {a} with plus-one {b}", { a: itemAt(m, 1), b: itemAt(m, 2) }),
   ],
+  [
+    /^Imported (\d+) guests?$/,
+    (m) => tn(Number(m[1]), "Imported {n} guest from a list", "Imported {n} guests from a list"),
+  ],
   [/^Added guest (.+)$/, (m) => t("Added guest {a}", { a: itemAt(m, 1) })],
   [/^Edited guest (.+)$/, (m) => t("Edited guest {a}", { a: itemAt(m, 1) })],
   // What is left of a deletion: the guests are erased from the history.

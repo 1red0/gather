@@ -57,7 +57,13 @@ function rowsAhead({ rows }: DemoStore, today: string): Ref[] {
   );
 }
 
-const ASKED_AGAIN = { rsvp_status: "pending", rsvp_responded_at: null, church_answer: null, city_hall_answer: null };
+const ASKED_AGAIN = {
+  rsvp_status: "pending",
+  rsvp_responded_at: null,
+  rsvp_by_link: false,
+  church_answer: null,
+  city_hall_answer: null,
+};
 
 /** The wedding on another date, with what the visitor ticked to go along. */
 export function moveEvent(store: DemoStore, { move_due_dates, ask_again, ...body }: Values) {
