@@ -109,6 +109,7 @@ test("receipts: added to a saved expense, opened, removed and brought back", asy
   await edit.getByRole("button", { name: ro("Cancel") }).click();
   await expect(edit).toBeHidden();
   await expect(rowWith(page, marker).locator(".files-badge")).toContainText("2");
+  await popupsClosed(page);
 
   await page.goto("/expenses");
   await expect(rowWith(page, marker).locator(".files-badge")).toContainText("2");

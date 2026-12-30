@@ -146,6 +146,7 @@ test("members: an invitation nobody used is cancelled", async ({ page, browser }
   await expect(question.getByRole("button", { name: ro("Keep the invitation") })).toBeVisible();
   await question.getByRole("button", { name: ro("Stop the link") }).click();
   await expect(waiting).toHaveCount(0);
+  await popupsClosed(theirs);
   await theirs.goto(link);
   await expect(theirs.getByRole("heading", { name: ro("This link doesn't work") })).toBeVisible();
   await context.close();
