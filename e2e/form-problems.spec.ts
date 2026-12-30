@@ -80,7 +80,7 @@ test.describe("signing up", () => {
     await expectProblem(field("password"), ro("At least 10 characters."));
     await expectProblem(field("repeat_password"), ro("The two passwords are not the same."));
 
-    await page.getByRole("button", { name: `${ro("Show")}: ${ro("Password")}` }).click();
+    await page.getByRole("button", { name: new RegExp(`^${ro("Show")}.*${ro("Password")}$`) }).click();
     await expect(field("password")).toHaveAttribute("type", "text");
     await expect(field("password")).toHaveValue("nunta2027");
   });

@@ -1,6 +1,6 @@
 import { t } from "@/shared/i18n";
 
-import { refusalText } from "./error-text";
+import { ruleProblem } from "./rule-problem";
 
 /*
  * Which fields of a form are wrong, and why, in the app's own words: red, with
@@ -21,33 +21,9 @@ const differsFromFirst = ({ dataset, form, value }: Field) => {
 };
 const isWrong = (field: Field) => field.willValidate && (!field.validity.valid || differsFromFirst(field));
 
-/** Under a list of choices "fill this in" makes no sense. */
-const isChoice = ({ type }: Field) => type === "radio" || type === "select-one";
-
-/** What is wrong with a number or a day outside its limits. */
-function limitProblem(field: Field): string | null {
-  if (!(field instanceof HTMLInputElement)) return null;
-  const { validity, type, min, max, step } = field;
-  if (validity.rangeOverflow)
-    // Days that have a limit are of what was paid already.
-    return type === "date"
-      ? t("The day can't be in the future.")
-      : refusalText({ code: "numberTooBig", values: { most: max } });
-  if (validity.rangeUnderflow) return refusalText({ code: "numberTooSmall", values: { least: min } });
-  if (validity.stepMismatch) return step === "1" ? t("Write a whole number.") : t("Write at most two decimals.");
-  return null;
-}
-
 /** What to do about a field that is wrong; null when it looks right from here. */
-function problemOf(field: Field): string | null {
-  const { validity, dataset } = field;
-  if (validity.badInput) return field.type === "date" ? t("Write the whole date.") : t("Write a number.");
-  if (validity.valueMissing) return isChoice(field) ? t("Choose one.") : t("Fill this in.");
-  if (validity.typeMismatch) return refusalText({ code: "emailNotValid" });
-  if (validity.patternMismatch) return dataset.problem ?? null;
-  if (differsFromFirst(field)) return t("The two passwords are not the same.");
-  return limitProblem(field);
-}
+const problemOf = (field: Field): string | null =>
+  field.validity.valid && differsFromFirst(field) ? t("The two passwords are not the same.") : ruleProblem(field);
 
 /** Says under a field, or a group such as a list of payments, what its first wrong one needs. */
 function explain(place: Element) {
