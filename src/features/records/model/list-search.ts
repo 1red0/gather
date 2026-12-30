@@ -8,7 +8,9 @@ import type { FieldConfig, ResourceConfig } from "./resource-config";
 
 /** What a field shows on screen: a choice's label, a day as people write it. Empty for a tick box and for a link to another record. */
 function shownValue(field: FieldConfig, value: unknown): string {
-  if (value == null || value === "" || field.kind === "checkbox" || field.name.endsWith("_id")) return "";
+  // An answer has a filter: "da" is for the names with it, not for everyone who said yes.
+  const isLeftOut = field.kind === "checkbox" || field.name === "rsvp_status" || field.name.endsWith("_id");
+  if (value == null || value === "" || isLeftOut) return "";
   const choice = field.choices?.find(([stored]) => stored === value);
   if (choice) return choice[1];
   const text = plainText(value);

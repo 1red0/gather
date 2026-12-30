@@ -8,6 +8,7 @@ import type { GuestUpdate } from "@/shared/domain/schemas/guests";
 import { changedChildMenus, ensureChildrenFit } from "./guest-children";
 import { recordGuestChange, snapshotPair } from "./guest-history";
 import type { Guest } from "./guest-model";
+import { applyRsvp } from "./guest-rsvp";
 import {
   ensureUniqueCoupleType,
   findLinkedGuest,
@@ -24,6 +25,10 @@ interface Change {
   update: GuestUpdate;
   target: Pick<Guest, "guest_type" | "guest_side">;
 }
+
+/** A godparent becoming an ordinary guest: their yes and their seat came with the role, and go with it. */
+const leavesParty = ({ guest, target }: Pick<Change, "guest" | "target">): boolean =>
+  requiresConfirmedRsvp(guest.guest_type) && !requiresConfirmedRsvp(target.guest_type);
 
 const isGiven = (update: GuestUpdate, field: keyof GuestUpdate): boolean => update[field] !== undefined;
 
@@ -46,9 +51,10 @@ async function checkRole(trx: Executor, { guest, linked, target }: Change): Prom
 }
 
 /** Where they sit. The couple and godparents stay at the wedding party's table; `madeTable`: it was only just made. */
-async function tableAfter(trx: Executor, { guest, update, target }: Change, madeTable: boolean) {
+async function tableAfter(trx: Executor, change: Change, madeTable: boolean) {
+  const { guest, update, target } = change;
   if (!requiresConfirmedRsvp(target.guest_type))
-    return update.table_id === undefined ? guest.table_id : update.table_id;
+    return update.table_id === undefined && !leavesParty(change) ? guest.table_id : (update.table_id ?? null);
   const partyTable = await getWeddingPartyTableId(trx);
   // The form sends no table when there was none to show.
   const isAllowed = [undefined, partyTable, ...(madeTable ? [null] : [])].includes(update.table_id);
@@ -92,7 +98,8 @@ function guestAfter(change: Change, table_id: number | null): Guest {
 }
 
 /** What the linked guest takes over: the ceremonies, the table, the type and the side, each when it was changed. */
-function followed(linked: Guest, { update }: Pick<Change, "update">, guest: Guest): Guest {
+function followed(linked: Guest, change: Change, guest: Guest): Guest {
+  const { update } = change;
   const ceremoniesChanged = isGiven(update, "attends_church") || isGiven(update, "attends_city_hall");
   const ceremonies = ceremoniesChanged && {
     attends_church: guest.attends_church,
@@ -107,7 +114,7 @@ function followed(linked: Guest, { update }: Pick<Change, "update">, guest: Gues
   return {
     ...linked,
     ...ceremonies,
-    ...(isGiven(update, "table_id") && { table_id: guest.table_id }),
+    ...((isGiven(update, "table_id") || leavesParty(change)) && { table_id: guest.table_id }),
     ...(isGiven(update, "guest_type") && { guest_type: guest.guest_type }),
     ...(isGiven(update, "guest_side") && { guest_side: guest.guest_side }),
   };
@@ -123,31 +130,37 @@ async function summaryOf(trx: Executor, { linked, update }: Change, guest: Guest
   return `Seated ${guest.name}${linked ? ` and ${linked.name}` : ""} at table ${table_number}`;
 }
 
+/** Reads who is changed, and refuses what can't be. */
+async function readChange(trx: Executor, guestId: number, update: GuestUpdate): Promise<Change> {
+  if (NEVER_NULL.some((field) => update[field] === null)) throw refuse(422, "guestFieldsNeeded");
+  if (update.table_id != null && !(await tableExists(trx, update.table_id))) throw refuse(422, "noSuchTable");
+  const guest = await getGuest(trx, guestId);
+  const { guest_type, guest_side } = guest;
+  const change: Change = {
+    guest,
+    linked: await findLinkedGuest(trx, guest),
+    update,
+    target: { guest_type: update.guest_type ?? guest_type, guest_side: update.guest_side ?? guest_side },
+  };
+  await checkRole(trx, change);
+  // The form asked for an answer when the guest was still a godparent.
+  if (update.rsvp_status !== undefined && !leavesParty(change)) throw refuse(409, "answerChangedSince");
+  return change;
+}
+
 export async function updateGuest(db: DB, guestId: number, update: GuestUpdate): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
     const { guest_type } = await getGuest(trx, guestId);
     const madeTable = requiresConfirmedRsvp(update.guest_type ?? guest_type) && (await ensureWeddingPartyTable(trx));
     const before = await snapshotPair(trx, guestId);
-    if (NEVER_NULL.some((field) => update[field] === null)) throw refuse(422, "guestFieldsNeeded");
-    if (update.table_id != null && !(await tableExists(trx, update.table_id))) throw refuse(422, "noSuchTable");
-
-    const guest = await getGuest(trx, guestId);
-    const change: Change = {
-      guest,
-      linked: await findLinkedGuest(trx, guest),
-      update,
-      target: {
-        guest_type: update.guest_type ?? guest.guest_type,
-        guest_side: update.guest_side ?? guest.guest_side,
-      },
-    };
-    await checkRole(trx, change);
+    const change = await readChange(trx, guestId, update);
     const after = guestAfter(change, await tableAfter(trx, change, madeTable));
     await saveGuest(trx, after);
     if (change.linked) await saveGuest(trx, followed(change.linked, change, after));
+    if (leavesParty(change)) await applyRsvp(trx, after, update.rsvp_status ?? "pending");
 
     const summary = await summaryOf(trx, change, after);
-    await recordGuestChange(trx, { action: "update", entityId: guest.id, summary, before });
-    return getGuest(trx, guest.id);
+    await recordGuestChange(trx, { action: "update", entityId: guestId, summary, before });
+    return getGuest(trx, guestId);
   });
 }
