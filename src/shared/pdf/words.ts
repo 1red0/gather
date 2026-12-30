@@ -1,7 +1,7 @@
 import type { PDFFont } from "pdf-lib";
 
 /** Emoji, flags and what joins them: the fonts have none, and print an empty box for each. */
-const EMOJI = /[\u{1F000}-\u{1FAFF}\u{E0020}-\u{E007F}\u200D\u20E3\uFE0F]/gu;
+const EMOJI = /[\u{1F000}-\u{1FAFF}\u{E0020}-\u{E007F}]|\u200D|\u20E3|\uFE0F/gu;
 
 /** User text on one line, each accent in its letter: PDF text has no line breaks or tabs, and prints a loose accent beside. */
 export const clean = (value: string | null | undefined) =>
