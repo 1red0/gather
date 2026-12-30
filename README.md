@@ -253,7 +253,10 @@ mouse, a to-do or a payment due is dragged to another day.
 
 Every change is recorded with who made it, including answers that came through
 RSVP links. Any change can be reverted there as long as the records have not changed
-again since.
+again since; otherwise the page says what changed and marks the newer change to revert
+first. Nor is a change reverted when it no longer fits: a plus-one who comes with
+someone else now, a table whose number another table has, a table or venue deleted
+since. Bringing back a deleted venue puts it back on the event too.
 
 Guests are the exception: deleting one (their linked plus-one goes too) asks first,
 because everything about them is erased at once, from the history as well. What is
@@ -730,7 +733,7 @@ otherwise. Errors look like
 | --- | --- |
 | Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}`, `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp`, `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
 | Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
-| Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
+| Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, `moved?`: the ids that were moved, when the others only keep their place, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. Other expenses also take `link` (http or https), and need a `name` in the category `other`. |
 | Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it (409 at your limit), `GET /weddings/limit` (`limit`, how many you may own, null for the master account; `contact_email`), `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |

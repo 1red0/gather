@@ -6,8 +6,9 @@ import { forgetGoneGuests } from "../db/forget-guests";
 import { type HistoryEntry, loadEntry } from "./history";
 import { recordChange } from "./record";
 import { restoreRows } from "./restore-rows";
-import { type Executor, refKey, snapshot, type Snapshot, unchangedSince } from "./snapshots";
+import { type Executor, refKey, type Row, snapshot, type Snapshot, unchangedSince } from "./snapshots";
 import { refuseHomelessFiles, removeFilesOf } from "./undo-files";
+import { checkFits, PLACE_COLUMNS } from "./undo-rules";
 
 /** The entry to undo; throws when it can't be, or not any more. */
 async function findUndoable(db: Executor, id: number): Promise<HistoryEntry> {
@@ -32,11 +33,55 @@ async function withoutLostFiles(
   return { entry: { ...entry, before: kept(entry.before), after: kept(entry.after) }, current: kept(current) };
 }
 
-/** Throws when a row was changed again after the entry. */
-function refuseChangedAgain(entry: HistoryEntry, current: Snapshot[]): void {
+/** The last change of a row since an entry: the one to take back first. */
+async function changeSince(db: Executor, entry: HistoryEntry, { table, id }: Snapshot): Promise<number | undefined> {
+  const later = await db
+    .selectFrom("audit_log")
+    .select("id")
+    .where("id", ">", entry.id)
+    .where("undone_at", "is", null)
+    .where("after_rows", "like", `%"table":"${table}","id":${id},%`)
+    .orderBy("id", "desc")
+    .limit(1)
+    .executeTakeFirst();
+  return later?.id;
+}
+
+/** Throws when a row was changed again after the entry, naming it and the change to take back first. */
+async function refuseChangedAgain(db: Executor, entry: HistoryEntry, current: Snapshot[]): Promise<void> {
   const expected = new Map(entry.after.map((snap) => [refKey(snap), snap.row]));
-  if (current.some((snap) => !unchangedSince(snap.row, expected.get(refKey(snap)) ?? null)))
-    throw refuse(409, "changedSince");
+  const changed = current.find((snap) => !unchangedSince(snap.row, expected.get(refKey(snap)) ?? null));
+  if (!changed) return;
+  const change = await changeSince(db, entry, changed);
+  const at = change === undefined ? {} : { change };
+  const row = changed.row ?? expected.get(refKey(changed)) ?? {};
+  if (changed.table === "tables") throw refuse(409, "tableChangedSince", { number: Number(row.table_number), ...at });
+  const name = row.name ?? row.title;
+  if (typeof name === "string" && name) throw refuse(409, "namedChangedSince", { name, ...at });
+  throw refuse(409, "changedSince", at);
+}
+
+/**
+ * Deleting a venue takes it off the event too. Undoing that gives the event
+ * only its place back, and only where no other was picked since: the rest of
+ * its details have nothing to do with it.
+ */
+function withOnlyItsPlace(entry: HistoryEntry, current: Snapshot[]): HistoryEntry {
+  if (entry.entity !== "venues") return entry;
+  const event = (snaps: Snapshot[]) => snaps.find((snap) => snap.table === "event_details")?.row;
+  const [before, after, now] = [event(entry.before), event(entry.after), event(current)];
+  if (!before || !after || !now) return entry;
+  const places = PLACE_COLUMNS.filter((column) => now[column] === after[column]).map((column) => [
+    column,
+    before[column] ?? null,
+  ]);
+  const replaced = (snaps: Snapshot[], row: Row) =>
+    snaps.map((snap) => (snap.table === "event_details" ? { ...snap, row } : snap));
+  return {
+    ...entry,
+    before: replaced(entry.before, { ...now, ...Object.fromEntries(places) }),
+    after: replaced(entry.after, now),
+  };
 }
 
 /** The rows that the change created, which undoing it takes away. */
@@ -50,8 +95,10 @@ function createdRows(entry: HistoryEntry, current: Snapshot[]): Snapshot[] {
  * the caller's transaction, and records the undo as its own entry.
  */
 export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<HistoryEntry> {
-  const { entry, current } = await withoutLostFiles(db, await findUndoable(db, id));
-  refuseChangedAgain(entry, current);
+  const { entry: found, current } = await withoutLostFiles(db, await findUndoable(db, id));
+  const entry = withOnlyItsPlace(found, current);
+  await refuseChangedAgain(db, entry, current);
+  await checkFits(db, entry.before);
 
   const created = createdRows(entry, current);
   const payments = await restoreRows(db, { current, created, before: entry.before }, dialect);

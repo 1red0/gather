@@ -179,6 +179,14 @@ export const REFUSALS = {
   fileErased: "This file was deleted for good and can't be brought back",
   fileOwnerDeleted: "What this file belonged to was deleted. Bring that back first.",
   changedSince: "These records were changed again afterwards. Revert the later changes first.",
+  namedChangedSince: "{name} was changed again since then. Revert the newer change first.",
+  tableChangedSince: "Table {number} was changed again since then. Revert the newer change first.",
+  pairedSince: "{name} comes with {partner} now. Unlink them first.",
+  numberTakenSince: "Table {number} is another table now. Change its number first.",
+  parentsTableSince: "There is already another table for the parents. Delete it first.",
+  weddingTableSince: "There is already another wedding table. Delete it first.",
+  tableDeletedSince: "Table {number} was deleted since then. Bring it back first.",
+  venueDeletedSince: 'The venue "{name}" was deleted since then. Bring it back first.',
 
   // What was typed
   empty: "Must not be empty",

@@ -5,7 +5,6 @@ import type { Database, DB } from "@/server/db";
 import type { RoomFeatureRow, TableRow } from "@/server/db/tables/seating";
 import type { RoomFeatureCreate, RoomFeatureUpdate, RoomSize, TablePlacement } from "@/shared/domain/schemas/room";
 import { refuse } from "@/shared/errors";
-import { itemAt } from "@/shared/item-at";
 
 import { summarizeTables, tableLabel, type TableSummary } from "./table-summary";
 
@@ -115,10 +114,14 @@ function placedOne(item: Placement, table: TableRow): string {
   return `${isTurned && !isMoved ? "Turned" : "Moved"} ${tableLabel(table)} on the room plan`;
 }
 
-const placementSummary = (items: Placement[], tables: TableRow[]): string =>
-  items.length === 1
-    ? placedOne(itemAt(items, 0), itemAt(tables, 0))
-    : `Arranged ${items.length} tables on the room plan`;
+/** Names the one table that was moved, or counts them. */
+function placementSummary(items: Placement[], tables: TableRow[], moved: number[] = []): string {
+  const touched = items.filter((item) => moved.includes(item.id));
+  const [item, ...others] = touched.length ? touched : items;
+  const table = tables.find(({ id }) => id === item?.id);
+  if (item && table && others.length === 0) return placedOne(item, table);
+  return `Arranged ${others.length + 1} tables on the room plan`;
+}
 
 /**
  * Moves, turns or reshapes tables on the plan, as one change. Tables deleted
@@ -148,7 +151,7 @@ export async function placeTables(db: DB, input: TablePlacement): Promise<WithCh
         if (item.shape !== undefined) patch.plan_shape = item.shape;
         await trx.updateTable("tables").set(patch).where("id", "=", item.id).execute();
       }
-      const summary = placementSummary(items, existing);
+      const summary = placementSummary(items, existing, input.moved);
       return { result: undefined, summary, created: written?.created ? [written.ref] : [] };
     });
     const updated = await trx.selectFrom("tables").selectAll().where("id", "in", ids).orderBy("id").execute();

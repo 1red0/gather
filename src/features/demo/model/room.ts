@@ -38,13 +38,13 @@ const placed = ({ x, y, rotation, shape }: TablePlace) => ({
   ...(shape !== undefined && { plan_shape: shape }),
 });
 
-export function placeTables(store: DemoStore, places: TablePlace[]) {
+export function placeTables(store: DemoStore, places: TablePlace[], moved = places.map(({ id }) => id)) {
   const change_id = change(store, {
     action: "update",
     summary:
-      places.length === 1
-        ? `Moved ${LISTS.tables.describe(get(store, "tables", itemAt(places, 0).id))} on the room plan`
-        : `Arranged ${places.length} tables on the room plan`,
+      moved.length === 1
+        ? `Moved ${LISTS.tables.describe(get(store, "tables", itemAt(moved, 0)))} on the room plan`
+        : `Arranged ${moved.length} tables on the room plan`,
     refs: places.map(({ id }) => ["tables", id]),
     work: () => places.forEach((one) => Object.assign(get(store, "tables", one.id), placed(one))),
   });

@@ -54,7 +54,7 @@ export function useTableSpots(
     const room = saved ? undefined : { width: layout.room.width, length: layout.room.length };
     const result = await api<{ tables: SeatingTable[]; change_id: number | null }>("/api/v1/room/tables", {
       method: "PUT",
-      body: { tables: body, ...(room && { room }) },
+      body: { tables: body, moved: changes.map(({ id }) => id), ...(room && { room }) },
     }).catch((failure: unknown) => {
       show(before);
       if (failedWith(failure, "tableNotFound")) reload();

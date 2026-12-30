@@ -44,7 +44,9 @@ const saveEventOrCeremony: Answer = (store, { key, body }) =>
   key === "ceremony-guests" ? setCeremony(store, body) : saveEvent(store, body);
 
 const saveRoomOrTables: Answer = (store, { key, body }) =>
-  key === "tables" ? placeTables(store, body.tables as Parameters<typeof placeTables>[1]) : saveRoom(store, body);
+  key === "tables"
+    ? placeTables(store, body.tables as Parameters<typeof placeTables>[1], body.moved as number[] | undefined)
+    : saveRoom(store, body);
 
 /** The parts of the API that aren't lists of rows, by method and first part of the address. */
 const PAGES: Record<string, Answer> = {

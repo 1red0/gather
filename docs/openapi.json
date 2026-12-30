@@ -2599,6 +2599,14 @@
                     "fileErased",
                     "fileOwnerDeleted",
                     "changedSince",
+                    "namedChangedSince",
+                    "tableChangedSince",
+                    "pairedSince",
+                    "numberTakenSince",
+                    "parentsTableSince",
+                    "weddingTableSince",
+                    "tableDeletedSince",
+                    "venueDeletedSince",
                     "empty",
                     "numberTooSmall",
                     "numberNotAbove",
@@ -9223,6 +9231,16 @@
                 "y"
               ],
               "additionalProperties": false
+            }
+          },
+          "moved": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
             }
           },
           "room": {
