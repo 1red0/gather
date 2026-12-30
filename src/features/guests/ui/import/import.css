@@ -74,3 +74,8 @@
 .import-preview .import-warning {
   color: var(--tint-peach-ink);
 }
+@media (max-width: 640px) {
+  .form-field textarea.import-text {
+    min-height: 150px;
+  }
+}

@@ -24,7 +24,7 @@ const LIST = {
     one("Dan Ion", { guest_type: "family", partner: { name: "Eva  Ion", menu_type: "vegetarian" } }),
   ],
 };
-const guests = async () => (await ok("guests", "GET", { query: "limit=100" })) as unknown as object[];
+const guests = () => ok("guests", "GET", { query: "limit=100" });
 
 describe("importing a list of guests", () => {
   it("adds everyone with their plus-ones, as one change", async () => {
@@ -72,8 +72,8 @@ describe("importing a list of guests", () => {
       partner: { name: "Mara Dinu", menu_type: "standard" },
     });
     await ok("guestImport", "POST", { body: { guests: [godparents] } });
-    const [table] = (await ok("tables", "GET")) as unknown as object[];
-    expect(table).toMatchObject({ table_type: "wedding_party", occupied: 2 });
+    const tables = await ok("tables", "GET");
+    expect(tables).toMatchObject([{ table_type: "wedding_party", occupied: 2 }]);
   });
 
   it("is told in the history in the reader's language", async () => {

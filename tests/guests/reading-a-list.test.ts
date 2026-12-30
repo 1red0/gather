@@ -65,6 +65,7 @@ describe("what is written along with a name", () => {
     ["Ana Rus + Dan Pop", "Ana Rus", "Dan Pop"],
     ["Ana / Dan", "Ana", "Dan"],
     ["Alexandru Sima", "Alexandru Sima", null],
+    ["Masa 9 - 0722 334 455", "Masa 9", null],
   ])("reads the two people in %s", (text, name, partner) => {
     expect(readNameCell(text)).toMatchObject({ name, partner, tooMany: false });
   });

@@ -63,7 +63,7 @@ export function PasteStep({ list }: { list: GuestImport }) {
         <textarea
           className="import-text"
           name="list"
-          rows={9}
+          rows={6}
           autoCapitalize="words"
           autoComplete="off"
           spellCheck={false}

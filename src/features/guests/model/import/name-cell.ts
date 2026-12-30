@@ -16,7 +16,7 @@ export interface NameCell {
 /** Bullets, ticks, pictures and numbers before a name. */
 const BULLET = /^(?:[\p{Extended_Pictographic}\uFE0F\u200D•·*–—▪◦☐☑✓>-]|\d{1,3}(?:[.)]|\s)(?=\D))\s*/u;
 const CHILDREN = /(?:\+|,|\bcu|\bsi|\bși|\bwith|\band)?\s*(\d{1,2}) ?(?:copii|copil|children|child|kids)\b/iu;
-const PHONE = /\+?\d[\d ().-]{5,}\d/;
+const PHONE = /(?<![\p{L}\d])\+?\d(?:[ ().-]{0,2}\d){6,14}/u;
 const ASIDE = /\(([^()]*)\)/;
 /** "+1", for somebody whose name isn't known yet. */
 const UNNAMED = /\+ ?\d{1,2}$/;

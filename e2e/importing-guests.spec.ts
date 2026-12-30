@@ -30,9 +30,9 @@ test("a pasted list is shown, then added at once and taken back", async ({ page,
   await expect(dialog.getByRole("checkbox", { name: known })).not.toBeChecked();
   await expect(dialog.getByText(ro("Already on the list: {names}", { names: known }))).toBeVisible();
   await expectNoHorizontalScroll(page);
-  await dialog.getByRole("button", { name: ro("Add {n} guests", { n: 2 }) }).click();
+  await dialog.getByRole("button", { name: "Adaugă 2 invitați" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByText(ro("{n} guests added.", { n: 2 }))).toBeVisible();
+  await expect(page.getByText("2 invitați adăugați.")).toBeVisible();
   expect(await namesOnList(page)).toEqual(expect.arrayContaining([first, second]));
 
   await page.getByRole("button", { name: ro("Undo"), exact: true }).click();
@@ -45,7 +45,7 @@ test("a column that was read wrong can be corrected", async ({ page }) => {
   await dialog.getByLabel(ro("The list")).fill("Nume\tPorecla\nIustina Moga\tIusti\nSorin Albu\tSori");
   await dialog.getByRole("button", { name: ro("See the guests") }).click();
   await expect(dialog.getByRole("checkbox")).toHaveCount(2);
-  await dialog.getByLabel("Iusti", { exact: true }).selectOption("notes");
+  await dialog.getByRole("combobox", { name: "Iusti", exact: true }).selectOption("notes");
   await expect(dialog.getByRole("listitem").filter({ hasText: "Iustina Moga" })).toContainText("Iusti");
   await dialog.getByRole("button", { name: ro("Back to the list") }).click();
   await expect(dialog.getByLabel(ro("The list"))).toHaveValue(/Iustina Moga/);
