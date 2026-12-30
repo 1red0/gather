@@ -31,6 +31,11 @@
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+  /* One finger scrolls the page or the zoomed plan; two zoom the plan, not the page. */
+  touch-action: pan-x pan-y;
+}
+.room-svg:focus {
+  outline: none;
 }
 .room-floor {
   fill: var(--room-floor);
@@ -56,9 +61,9 @@
   outline: none;
 }
 .room-svg.is-editable .room-feature,
-.room-svg.is-editable .room-table {
+.room-svg.is-editable .room-table,
+.room-svg.is-editable .room-raised {
   cursor: grab;
-  touch-action: none;
 }
 .room-svg.is-editable .is-dragging {
   cursor: grabbing;
@@ -191,24 +196,54 @@
   stroke-width: 3.5;
   filter: drop-shadow(0 2px 4px color-mix(in srgb, var(--shade) 25%, transparent));
 }
-.room-table:focus-visible .room-tabletop,
-.room-feature:focus-visible .room-feature-shape {
+/* Around the chairs too, so it shows on a table that is red, full or selected. */
+.room-focus-ring {
+  display: none;
+  fill: none;
   stroke: var(--focus-ring);
-  stroke-width: 3.5;
-  stroke-dasharray: none;
+  stroke-width: 3;
+  pointer-events: none;
 }
-.room-table.is-dragging,
-.room-feature.is-dragging {
-  opacity: 0.85;
+:focus-visible > .room-focus-ring {
+  display: inline;
+}
+.is-dragging > .room-focus-ring {
+  display: inline;
+  stroke-dasharray: 6 4;
+}
+.room-alert {
+  pointer-events: none;
+}
+.room-alert circle {
+  fill: var(--danger);
+}
+.room-alert-mark {
+  fill: var(--surface);
+  font-family: var(--body);
+  font-weight: 800;
 }
 .room-plan {
   scroll-margin-top: 130px;
+}
+.room-angle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.room-angle input {
+  width: 58px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--line-dark);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  text-align: center;
 }
 .room-seat-here {
   width: 100%;
   justify-content: center;
 }
-.room-feature.is-outside .room-feature-shape {
+.room-feature.is-clash .room-feature-shape {
   fill: var(--room-clash);
   stroke: var(--coral);
   stroke-dasharray: 4 3;
