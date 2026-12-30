@@ -33,6 +33,8 @@ export interface FormState {
   /** A guest without a plus-one gets someone from the list, or someone new. */
   partnerMode: "existing" | "new";
   partnerGuestId: string;
+  /** Which answer the two keep, when the one picked from the list answered something else. */
+  pairAnswer: string;
   newPartner: PersonValues;
   /** The other half of the couple, changed alongside. */
   coupleValues: PersonValues;
@@ -48,6 +50,8 @@ export interface FormRules {
   locked: readonly string[];
   choices: Record<string, readonly Choice[]>;
   hints: Record<string, string | undefined>;
+  /** Fields that are saved even when they are as they were: left out, the server would decide them. */
+  always: readonly string[];
 }
 
 /** The currency amounts are shown in, and how to write one given in RON. */
@@ -86,6 +90,7 @@ export function initialState(subject: Subject): FormState {
     plusOne: NOBODY,
     partnerMode: guest && !partner && pairingCandidates(guest, guests).length > 0 ? "existing" : "new",
     partnerGuestId: "",
+    pairAnswer: "",
     newPartner: NOBODY,
     coupleValues: partner ? { name: partner.name, menu_type: partner.menu_type, phone: partner.phone ?? "" } : NOBODY,
   };
