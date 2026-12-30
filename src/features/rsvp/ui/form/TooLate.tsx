@@ -5,13 +5,14 @@ import { t } from "@/shared/i18n";
 
 import type { RsvpLink } from "../../model/rsvp-link";
 import { Places } from "./Places";
+import { WhoInvites } from "./WhoInvites";
 import { dearGuests } from "./words";
 
 /** The respond-by date has passed without an answer: the couple takes it from here. */
 export const TooLate = ({ link, switches }: { link: RsvpLink; switches: ReactNode }) => (
   <div className="rsvp-card">
     {switches}
-    <p className="eyebrow">{t("YOU'RE INVITED")}</p>
+    <WhoInvites link={link} />
     <h1>{dearGuests(link)}</h1>
     <p className="inline-notice rsvp-locked">
       {link.change_deadline

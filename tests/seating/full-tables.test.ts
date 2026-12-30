@@ -6,16 +6,7 @@ import type { Guest, SeatingTable } from "@/shared/domain/records";
 
 import { signIn } from "../support/accounts";
 import { at, call, ok } from "../support/api";
-import {
-  addGuest,
-  allGuests,
-  answerLink,
-  getGuest,
-  linkFor,
-  patchGuest,
-  type Rec,
-  weddingPartyTable,
-} from "../support/guests";
+import { addGuest, answerLink, getGuest, linkFor, patchGuest, type Rec, weddingPartyTable } from "../support/guests";
 
 beforeEach(signIn);
 
@@ -104,9 +95,9 @@ describe("a table with too many people", () => {
 
   it("comes from an answer, which is always taken, and the couple is told whose", async () => {
     const table = await crowded();
-    const now = (await tableNow(table.id)) as unknown as SeatingTable;
+    const now = (await call("table", "GET", at(table.id))).body as SeatingTable;
     expect(now).toMatchObject({ occupied: 3 });
-    const told = crowdedTables([now], (await allGuests()) as unknown as Guest[]);
+    const told = crowdedTables([now], (await call("guests", "GET")).body as Guest[]);
     expect(told).toMatchObject([{ extra: 1, lastAnswer: expect.stringMatching(/Ana Pop|Sever Pop/) }]);
   });
 

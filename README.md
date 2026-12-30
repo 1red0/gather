@@ -170,14 +170,18 @@ and an A to Z list to find a seat) or as CSV.
 
 The **room plan** shows the tables in the room, seen from above, drawn to scale
 from their seats (round by default, the wedding party at a long table facing
-the room). Drag tables to move them (or use the arrow keys), turn long tables,
+the room). Drag tables to move them (on a phone, hold one until it lifts; two
+fingers zoom), or use the keyboard: the arrows go from table to table, Space
+picks one up and puts it down. Turn long tables,
 switch a table between round and long, and drop guests from the list onto a
 table. Set the room's size and add the dance floor, stage, DJ, bar, buffet, cake
 table, candy bar, salt bar, gentlemen's corner, photo corner, entrance, walls
 (drawn without a name, to shape the room) or anything else, each with its own
 size and label. "Arrange tables" lays them out in even rows around what is in the room.
-Tables that touch each other or the dance floor, or stick out of the room, are
-marked. Every move is in the history and can be undone.
+What overlaps, sticks out of the room or blocks the entrance is marked and
+listed by name, with the narrowest way between two tables. When the room gets
+another size, doors and whatever stands at a wall stay at that wall and nothing
+is left outside. Every move is in the history and can be undone.
 
 ### Budget
 

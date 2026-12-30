@@ -106,8 +106,27 @@ export const seating = {
   "Room {width} × {length} m": "Sala {width} × {length} m",
   "size not set yet": "dimensiunea nu e setată încă",
   "{item} updated.": "{item}: modificat.",
-  "Drag tables and room items to move them, or select one and use the arrow keys. Drop guests from the list onto a table to seat them.":
-    "Trage mesele și elementele sălii ca să le muți, sau selectează unul și folosește săgețile. Trage invitații din listă pe o masă ca să-i așezi.",
+  "Drag tables and room items to move them. Drop guests from the list onto a table to seat them.":
+    "Trage mesele și elementele sălii ca să le muți. Trage invitații din listă pe o masă ca să-i așezi.",
+  "The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it. Space picks it up: the arrows move it, a metre at a time with Shift, Space puts it down and Escape puts it back. Delete removes a room item.":
+    "Săgețile trec de la o masă la alta, iar numărul unei mese duce la ea. Enter o deschide. Spațiu o ridică: săgețile o mută, câte un metru cu Shift, Spațiu o lasă jos și Escape o pune la loc. Delete scoate un element din sală.",
+  "The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it.":
+    "Săgețile trec de la o masă la alta, iar numărul unei mese duce la ea. Enter o deschide.",
+  "{x} m from the left, {y} m from the top": "la {x} m de la stânga și {y} m de sus",
+  "overlaps {items}": "se suprapune cu {items}",
+  "sticks out of the room": "iese din sală",
+  "blocks the entrance": "blochează intrarea",
+  "turned {n}°": "întoarsă la {n}°",
+  "not placed yet": "încă neașezată pe plan",
+  "Overlapping:": "Se suprapun:",
+  "Out of the room:": "Ies din sală:",
+  "Blocking the entrance:": "Blochează intrarea:",
+  "and {n} more": "și încă {n}",
+  "Narrowest way between tables: {space} m ({tables}). People need about 0.9 m.":
+    "Cel mai îngust loc de trecere între mese: {space} m ({tables}). E nevoie de cam 0,9 m.",
+  "Angle (°)": "Unghi (°)",
+  "{item} turned.": "{item}: rotit.",
+  "{item}: the change could not be saved.": "{item}: modificarea nu a putut fi salvată.",
   "Seat {name} here": "Așază aici: {name}",
   Shape: "Formă",
   Round: "Rotundă",
@@ -115,11 +134,8 @@ export const seating = {
   "Turn left": "Rotește la stânga",
   "Turn right": "Rotește la dreapta",
   Label: "Denumire",
-  Turn: "Rotește",
   "{n} table not placed yet": "{n} masă încă neașezată pe plan",
   "{n} tables not placed yet": "{n} {de}mese încă neașezate pe plan",
-  "{n} table overlaps or sticks out": "{n} masă se suprapune sau iese din sală",
-  "{n} tables overlap or stick out": "{n} {de}mese se suprapun sau ies din sală",
   "Dance floor": "Ring de dans",
   Stage: "Scenă",
   "DJ / band": "DJ / formație",
@@ -134,11 +150,9 @@ export const seating = {
   Entrance: "Intrare",
   "{n} table doesn't fit: make the room bigger.": "{n} masă nu încape: mărește sala.",
   "{n} tables don't fit: make the room bigger.": "{n} {de}mese nu încap: mărește sala.",
-  "{n} room item sticks out": "{n} element iese din sală",
-  "{n} room items stick out": "{n} {de}elemente ies din sală",
   "Fit the room": "Toată sala pe ecran",
-  "Drag a table with your finger to move it. Tap a table to see who sits there; to seat someone, tap them under Not seated first, then tap a table here.":
-    "Trage o masă cu degetul ca s-o muți. Atinge o masă ca să vezi cine stă la ea; ca să așezi pe cineva, atinge-l întâi la Fără masă, apoi atinge o masă aici.",
+  "Hold your finger on a table until it lifts, then drag it. Zoom with two fingers. Tap a table to see who sits there; to seat someone, tap them under Not seated first, then tap a table here.":
+    "Ține degetul pe o masă până se ridică, apoi trage-o. Mărește planul cu două degete. Atinge o masă ca să vezi cine stă la ea; ca să așezi pe cineva, atinge-l întâi la Fără masă, apoi atinge o masă aici.",
   "Tap a table on the plan to seat them.": "Atinge o masă pe plan ca să-i așezi.",
   "Filled chairs are taken seats. Table numbers match the table cards on the next pages.":
     "Scaunele pline sunt locuri ocupate. Numerele meselor sunt cele de pe fișele meselor din paginile următoare.",
