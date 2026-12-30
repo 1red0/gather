@@ -22,10 +22,13 @@ export function useRecordForm(about: Omit<Subject, "tables">) {
   );
   useErrorToast(error);
   const subject: Subject = { ...about, tables: tables ?? [] };
-  const [form, setForm] = useState<FormState>(() => initialState(subject));
+  const [opened] = useState<FormState>(() => initialState(subject));
+  const [form, setForm] = useState(opened);
   return {
     subject,
     form,
+    /** The form as it was when it opened. */
+    opened,
     /** Changes some of the form. */
     change: (some: Partial<FormState>) => setForm((current) => ({ ...current, ...some })),
     /** Types in a field of the record. */

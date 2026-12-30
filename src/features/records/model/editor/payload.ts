@@ -37,6 +37,22 @@ export function payloadOf(subject: Subject, form: FormState, rules: FormRules): 
 }
 
 /**
+ * What was changed since the form opened. Only that is saved: the rest may have
+ * been changed meanwhile, by the guest on their link or by someone else.
+ */
+export function changesOf(subject: Subject, form: FormState, opened: FormState, rules: FormRules): Payload {
+  // As it was stored, so a value the form decides itself is saved when it differs.
+  const before = payloadOf(subject, opened, { ...rules, hidden: [], fixed: {} });
+  return onlyChanged(payloadOf(subject, form, rules), before);
+}
+
+/** The values that aren't the same as before. */
+export const onlyChanged = (now: Payload, before: Payload): Payload =>
+  Object.fromEntries(
+    Object.entries(now).filter(([name, value]) => JSON.stringify(value) !== JSON.stringify(before[name])),
+  );
+
+/**
  * What has to be saved before two guests are paired, if anything. Pairing adds
  * the plus-one's gift to this guest's: a changed amount goes first. Fewer
  * children may be what lets the two be paired.

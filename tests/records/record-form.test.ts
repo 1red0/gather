@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { changed, pricing, rulesOf, shownField } from "@/features/records/model/editor/form-rules";
 import { initialState, type FormState, type Subject } from "@/features/records/model/editor/form-state";
 import { guestFacts } from "@/features/records/model/editor/pairing";
-import { beforePairing, payloadOf } from "@/features/records/model/editor/payload";
+import { beforePairing, changesOf, payloadOf } from "@/features/records/model/editor/payload";
 import type { ResourceKey } from "@/features/records/model/resource-config";
 import { resource } from "@/features/records/model/resources";
 import type { ApiRecord } from "@/shared/client/api";
@@ -72,6 +72,43 @@ describe("the form of a guest", () => {
       gift_amount: 250,
       children_menus: ["child"],
     });
+  });
+});
+
+describe("saving a record that is on the list already", () => {
+  const changes = (subject: Subject, form: FormState) =>
+    changesOf(subject, form, initialState(subject), rulesOf(subject, form, money));
+
+  it("sends only what was changed, so newer answers and details stay", () => {
+    const guest = aGuest(1, { phone: "0700", children_count: 1, children_menus: ["child"], table_id: 3 });
+    const subject = about("guests", guest, [guest]);
+    const form = filled(subject);
+    expect(changes(subject, form)).toEqual({});
+    const noted = { ...form, values: { ...form.values, notes: "Vine târziu" } };
+    expect(changes(subject, noted)).toEqual({ notes: "Vine târziu" });
+    const emptied = { ...form, values: { ...form.values, phone: "" }, childMenus: [] };
+    expect(changes(subject, emptied)).toEqual({ phone: null, children_menus: [] });
+  });
+
+  it("sends what follows from another choice when it isn't stored yet", () => {
+    const guest = aGuest(1, { table_id: 3 });
+    const subject = about("guests", guest, [guest]);
+    const form = filled(subject);
+    const godparent = { ...form, values: changed(subject, form.values, "guest_type", "godparent") };
+    expect(changes(subject, godparent)).toEqual({
+      guest_type: "godparent",
+      table_id: 7,
+      attends_church: true,
+      attends_city_hall: true,
+    });
+  });
+
+  it("leaves an expense's payments alone unless they were changed", () => {
+    const payment = { id: 4, paid_on: "2026-12-01", amount: 100, currency: "RON", note: null };
+    const subject = about("decorations", { id: 1, name: "Flori", price: 500, currency: "RON", payments: [payment] });
+    const form = filled(subject);
+    expect(changes(subject, { ...form, values: { ...form.values, price: "600" } })).toEqual({ price: 600 });
+    expect(changes(subject, { ...form, payments: [] })).toEqual({ payments: [] });
   });
 });
 
