@@ -19,7 +19,7 @@ test("the currency picked in the menu holds on every page and after a reload", a
     route.fulfill({ json: { rate: 5, date: "2026-12-22", source: "BNR" } }),
   );
 
-  const total = page.locator(".expense-total-copy > strong");
+  const total = page.locator(".expense-total-copy > strong:not(.estimated-value)");
   await page.goto("/expenses");
   await expect(total).toContainText("RON");
   const value = async () => Number((await total.innerText()).replace(/[^\d,]/g, "").replace(",", "."));
