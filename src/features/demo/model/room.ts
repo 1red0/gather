@@ -1,9 +1,11 @@
 /** The demo's room plan: the room, what is in it, and where the tables stand. */
+import { movedByResize } from "@/features/seating/model/room/resize";
+import type { Room } from "@/features/seating/model/room/types";
 import { plainText } from "@/shared/client/format";
 import { itemAt } from "@/shared/item-at";
 
 import { describeFeature, LISTS } from "./demo-lists";
-import { change, get, newRow, put, type DemoStore, type Values } from "./store";
+import { change, get, newRow, put, type DemoStore, type Ref, type Values } from "./store";
 import { summarize } from "./tables";
 
 export const room = ({ rows }: DemoStore) => ({
@@ -13,12 +15,23 @@ export const room = ({ rows }: DemoStore) => ({
   features: rows.room_features,
 });
 
-export function saveRoom(store: DemoStore, body: Values) {
+export function saveRoom(store: DemoStore, { width = 0, length = 0 }: Partial<Room>) {
+  const size = { width, length };
+  const { rows } = store;
+  const moved = movedByResize({ features: rows.room_features, tables: rows.tables }, room(store), size);
   const change_id = change(store, {
     action: "update",
-    summary: `Set the room size to ${plainText(body.width)} × ${plainText(body.length)} m`,
-    refs: [["room_plan", 1]],
-    work: () => Object.assign(itemAt(store.rows.room_plan, 0), body),
+    summary: `Set the room size to ${plainText(width)} × ${plainText(length)} m`,
+    refs: [
+      ["room_plan", 1],
+      ...moved.features.map(({ id }): Ref => ["room_features", id]),
+      ...moved.tables.map(({ id }): Ref => ["tables", id]),
+    ],
+    work: () => {
+      Object.assign(itemAt(rows.room_plan, 0), size);
+      for (const { id, x, y } of moved.features) Object.assign(get(store, "room_features", id), { x, y });
+      for (const one of moved.tables) Object.assign(get(store, "tables", one.id), placed(one));
+    },
   });
   return { ...room(store), change_id };
 }
@@ -50,8 +63,8 @@ export function placeTables(store: DemoStore, { tables = [], unplaced = [] }: Pa
   const change_id = change(store, {
     action: "update",
     summary:
-      places.length === 1
-        ? `Moved ${LISTS.tables.describe(get(store, "tables", itemAt(places, 0).id))} on the room plan`
+      tables.length === 1
+        ? `Moved ${LISTS.tables.describe(get(store, "tables", itemAt(tables, 0).id))} on the room plan`
         : `Arranged ${places.length} tables on the room plan`,
     refs: places.map(({ id }) => ["tables", id]),
     work: () => places.forEach((one) => Object.assign(get(store, "tables", one.id), placed(one))),
@@ -72,7 +85,8 @@ export function addFeature(store: DemoStore, body: Values) {
     refs: [["room_features", feature.id]],
     work: () => put(store, ["room_features", feature.id], feature),
   });
-  return { feature, change_id };
+  const { width, length } = room(store);
+  return { feature, room: { width, length }, change_id };
 }
 
 export function editFeature(store: DemoStore, id: number, body: Values) {

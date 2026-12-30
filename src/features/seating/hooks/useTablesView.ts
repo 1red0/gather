@@ -5,6 +5,9 @@ import { useState } from "react";
 /** The tables as cards, or on a plan of the room. */
 export type TablesView = "list" | "plan";
 
+/** Phones show the guests without a table or the tables, one at a time. */
+export type SeatingTab = "guests" | "tables";
+
 const STORED_AS = "gather.tablesView";
 
 function storedView(): TablesView {

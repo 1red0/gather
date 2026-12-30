@@ -4,6 +4,8 @@ export const event = {
   "SAVE THE DATE": "SALVAȚI DATA",
   "Could not load the event details.": "Detaliile evenimentului nu au putut fi încărcate.",
   "Event details saved.": "Detaliile evenimentului au fost salvate.",
+  "This day has passed: guests can't answer on their links any more. Is the date right?":
+    "Ziua a trecut deja, iar invitații nu mai pot răspunde prin link. Data e corectă?",
   Time: "Ora",
   "WHAT GUESTS SEE": "CE VĂD INVITAȚII",
   "Nothing set yet. Guests only see the question.": "Nimic completat încă. Invitații văd doar întrebarea.",
