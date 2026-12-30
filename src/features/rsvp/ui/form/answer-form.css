@@ -137,6 +137,12 @@
   border-color: var(--forest-ink);
   background: var(--selected);
 }
+.rsvp-card .is-missing label {
+  border-color: var(--danger-line-strong);
+}
+.rsvp-choice .field-problem {
+  grid-column: 1 / -1;
+}
 /* Long names break rather than widen the card. */
 .rsvp-page > .rsvp-card,
 .rsvp-after-invitation > .rsvp-card {

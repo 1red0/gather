@@ -130,6 +130,18 @@ function NotPickedCell({ line, option }: { line?: PaymentLine | undefined; optio
   );
 }
 
+/** An offer, or something turned down: it isn't in the budget, so nothing is left to pay. */
+function NotBookedCell({ line, status }: { line?: PaymentLine | undefined; status: unknown }) {
+  const { formatMoney } = usePlanner();
+  return (
+    <span className="pay-cell">
+      <span className="pay-badge">{enumLabel("booking_status", status)}</span>
+      <small>{t("Not in the budget")}</small>
+      {line && <small className="pay-left">{t("{amount} paid", { amount: formatMoney(line.paid) })}</small>}
+    </span>
+  );
+}
+
 function PaidAbove({ line: { above } }: { line: PaymentLine }) {
   const { formatMoney } = usePlanner();
   if (above === 0) return null;
@@ -150,7 +162,9 @@ function LeftToPayCell({ line }: { line: PaymentLine }) {
   return (
     <span className="pay-cell">
       <span className={`pay-badge${partial ? " is-partial" : ""}`}>
-        {partial ? t("{amount} paid", { amount: formatMoney(line.paid) }) : t("Not paid")}
+        {partial
+          ? t("{amount} paid", { amount: formatMoney(line.paid) })
+          : t(line.cost === null ? "No price" : "Not paid")}
       </span>
       {line.remaining != null && line.remaining > 0 && (
         <small className="pay-left">{t("Left to pay: {amount}", { amount: formatMoney(line.remaining) })}</small>
@@ -164,8 +178,17 @@ function LeftToPayCell({ line }: { line: PaymentLine }) {
   );
 }
 
-/** Where the paying of something stands. */
-export function PaymentCell({ line, option }: { line?: PaymentLine | undefined; option?: VenueOption | undefined }) {
+/** Where the paying of something stands; `booking` is a vendor's stage, which a venue doesn't have. */
+export function PaymentCell({
+  line,
+  option,
+  booking,
+}: {
+  line?: PaymentLine | undefined;
+  option?: VenueOption | undefined;
+  booking?: unknown;
+}) {
+  if (booking !== undefined && booking !== "booked") return <NotBookedCell line={line} status={booking} />;
   if (option && !option.counted) return <NotPickedCell line={line} option={option} />;
   if (!line) return <Muted />;
   return line.status === "paid" ? <PaidCell line={line} /> : <LeftToPayCell line={line} />;

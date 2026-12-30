@@ -1,6 +1,7 @@
 import type { Entertainment, PhotoVideo, PlannerData } from "@/shared/domain/records";
 
 import { entertainmentName, photoVideoName } from "./item-names";
+import { isBooked } from "./priced-items";
 
 /** An entertainment or photo + video vendor whose team eats at the restaurant. */
 export interface VendorTeam {
@@ -19,8 +20,8 @@ const teamOf = (item: string, record: Entertainment | PhotoVideo): VendorTeam =>
 
 export const vendorTeams = (data: PlannerData): VendorTeam[] =>
   [
-    ...data.entertainments.map((record) => teamOf(entertainmentName(record).item, record)),
-    ...data["photo-videos"].map((record) => teamOf(photoVideoName(record).item, record)),
+    ...data.entertainments.filter(isBooked).map((record) => teamOf(entertainmentName(record).item, record)),
+    ...data["photo-videos"].filter(isBooked).map((record) => teamOf(photoVideoName(record).item, record)),
   ].filter((team) => team.standard + team.vegetarian > 0);
 
 /** All vendor team menus together. */
