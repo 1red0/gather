@@ -72,8 +72,53 @@ const fitted = (lines: readonly string[], lettering: Lettering, max: number, wid
   Math.round(Math.min(max, width / Math.max(0.1, ...lines.map((line) => widthOf(line, lettering)))) * 1000) / 1000;
 
 /** The largest size, up to `max`, at which the longest line fits in `width` (same unit). */
-export const fittingSize = (lines: readonly string[], max: number, width: number): number =>
-  fitted(lines, SCRIPT, max, width);
+const fittingSize = (lines: readonly string[], max: number, width: number): number => fitted(lines, SCRIPT, max, width);
+
+/** The smallest lettering that is still read with ease: 16 px on a small phone. */
+const READABLE = 0.05;
+/** A name goes on at most this many lines. */
+const MOST_LINES = 3;
+
+/** The ways to put pieces of a name on this many lines, in their order. */
+function linings(pieces: readonly string[], count: number): string[][] {
+  if (count <= 1 || pieces.length <= 1) return [[pieces.join("")]];
+  return pieces.slice(1).flatMap((_, index) => {
+    const first = pieces.slice(0, index + 1).join("");
+    return linings(pieces.slice(index + 1), count - 1).map((rest) => [first, ...rest]);
+  });
+}
+
+/** How long the longest line is; a break after a hyphen counts for more, as one after a space reads better. */
+const longest = (lines: readonly string[]): number =>
+  Math.max(...lines.map((line) => widthOf(line.trimEnd(), SCRIPT))) *
+  (lines.some((line) => line.endsWith("-")) ? 1.15 : 1);
+
+/** A name on up to `count` lines, broken where that leaves the longest line shortest. */
+function broken(name: string, count: number): string[] {
+  const pieces = name.match(/(?:& )?[^\s-]+[\s-]*/g) ?? [name];
+  return linings(pieces, count).reduce((best, lines) => (longest(lines) < longest(best) ? lines : best), [name]);
+}
+
+/** A name on the fewest lines that fit in `width` at this size, up to `most`. */
+function fewestLines(name: string, size: number, width: number, most: number): string[] {
+  for (let count = 1; count < most; count++) {
+    const lines = broken(name, count);
+    if (lines.every((line) => widthOf(line.trimEnd(), SCRIPT) * size <= width)) return lines;
+  }
+  return broken(name, most);
+}
+
+/** Names as large as they fit in `width`, up to `max`: each on one line while that can be read, else the long ones on two or three. */
+export function fittingNames(names: readonly string[], max: number, width: number): { size: number; lines: string[] } {
+  let best = { size: 0, lines: [...names] };
+  for (let count = 1; count <= MOST_LINES && best.size < READABLE; count++) {
+    const lines = names.flatMap((name) => broken(name, count)).map((line) => line.trimEnd());
+    const size = fittingSize(lines, max, width);
+    if (size > best.size) best = { size, lines: names.flatMap((name) => fewestLines(name, size, width, count)) };
+  }
+  return best;
+}
+
 /** The same for one line written by hand. */
 export const handwrittenSize = (line: string, max: number, width: number): number => fitted([line], PEN, max, width);
 
@@ -84,6 +129,13 @@ export function coupleLines(names: string): [first: string, and: string, second:
   const [first, second] = [words.slice(0, at).join(" "), words.slice(at + 1).join(" ")];
   if (at < 1 || !second || /[&+]/.test(first + second)) return null;
   return [first, itemAt(words, at), second];
+}
+
+/** The couple on one line, or one under the other when that would be too small to read. */
+export function fittingCouple(names: string, max: number, width: number): { size: number; lines: string[] } {
+  const whole = fittingNames([names], max, width);
+  const couple = whole.lines.length > 1 ? coupleLines(names) : null;
+  return couple ? fittingNames([couple[0], `${couple[1]} ${couple[2]}`], max, width) : whole;
 }
 
 /** The guests one under the other: "Maria Pop", "& Ion Pop". */

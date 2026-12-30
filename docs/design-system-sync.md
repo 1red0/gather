@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798624985-b906` |
+| Artifact version | `1798637913-abf2` |
 | Synced on | 2026-12-30 |
-| Direction | repo → artifact (the permission for the budget and gifts on Members) |
-| App code it describes | branch `feature/budget-access`, from `main@b3c5422` |
+| Direction | repo → artifact (Invitations: long names, the names on the answer form) |
+| App code it describes | branch `bugfix/invitation-names`, from `main@1c34b35` |
 
 Update this table every time you sync, in either direction.
 
