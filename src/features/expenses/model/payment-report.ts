@@ -7,7 +7,7 @@ import { t } from "@/shared/i18n";
 
 import { buildExpenseReport, type ExpenseReport } from "./expense-report";
 import { currencyOf, ownRate, restRate, ROUNDING_RON } from "./item-money";
-import { itemCost, pricedItems, type ExpenseCategory } from "./priced-items";
+import { isBooked, itemCost, pricedItems, type ExpenseCategory, type PricedItem } from "./priced-items";
 import { paidAbove } from "./overpaid";
 import { paidOptions, paidShown } from "./venues";
 
@@ -113,15 +113,15 @@ function paymentLine({ record, soFar = null, ...shown }: Payable): PaymentLine {
   };
 }
 
-/** What was paid is all it costs: nothing more is owed to a venue that isn't picked. */
-const paidOptionLine = (venue: VenueChoice): PaymentLine => ({
-  resource: "venues",
-  id: venue.id,
-  category: "Venue",
-  subcategory: t("Not picked"),
-  item: venue.name,
-  cost: paidShown(venue),
-  paid: paidShown(venue),
+/** What was paid is all it costs: nothing more is owed for something that isn't picked or booked. */
+const settledLine = (
+  shown: Pick<PaymentLine, "resource" | "category" | "subcategory" | "item">,
+  record: PaidRecord & PaidInRon,
+): PaymentLine => ({
+  ...shown,
+  id: record.id,
+  cost: paidShown(record),
+  paid: paidShown(record),
   remaining: 0,
   above: 0,
   own_left: null,
@@ -130,6 +130,17 @@ const paidOptionLine = (venue: VenueChoice): PaymentLine => ({
   rates: [],
   status: "paid",
 });
+
+const paidOptionLine = (venue: VenueChoice): PaymentLine =>
+  settledLine({ resource: "venues", category: "Venue", subcategory: t("Not picked"), item: venue.name }, venue);
+
+/** What is owed for an item; an offer has a line only once something was paid for it. */
+function itemLines(priced: PricedItem): PaymentLine[] {
+  const { resource, category, subcategory, item, record } = priced;
+  const shown = { resource, category, subcategory, item };
+  if (isBooked(record)) return [paymentLine({ ...shown, cost: itemCost(priced), record })];
+  return paidShown(record) > 0 ? [settledLine({ ...shown, subcategory: t("Not booked") }, record)] : [];
+}
 
 /** Open payments by due date first, then those without a date, then the paid ones. */
 function sortKey({ status, due_date }: PaymentLine) {
@@ -157,16 +168,7 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
       }),
     ),
     ...paidOptions(data).map(paidOptionLine),
-    ...pricedItems(data).map((item) =>
-      paymentLine({
-        resource: item.resource,
-        category: item.category,
-        subcategory: item.subcategory,
-        item: item.item,
-        cost: itemCost(item),
-        record: item.record,
-      }),
-    ),
+    ...pricedItems(data).flatMap(itemLines),
   ].sort((left, right) => sortKey(left).localeCompare(sortKey(right)));
   return {
     lines,

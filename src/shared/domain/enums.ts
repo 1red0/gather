@@ -39,6 +39,11 @@ export const OTHER_EXPENSE_CATEGORIES = [
   "documents",
   "other",
 ] as const;
+/** Where the talks with a vendor stand. Only what is booked counts in the budget; the rest is there to compare. */
+export const BOOKING_STATUSES = ["asked", "offer", "booked", "declined"] as const;
+export type BookingStatus = (typeof BOOKING_STATUSES)[number];
+/** What a purchase is while nothing else was said. */
+export const DEFAULT_BOOKING: BookingStatus = "booked";
 /** What a venue is used for: the party (restaurant), the religious or the civil ceremony. */
 export const VENUE_TYPES = ["restaurant", "church", "city_hall"] as const;
 /** The ceremonies only some guests attend; everyone comes to the restaurant. */
