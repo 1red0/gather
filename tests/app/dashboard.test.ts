@@ -11,7 +11,7 @@ type Task = PlannerData["tasks"][number];
 const task = (id: number, due_date: string | null, done = false) =>
   ({ id, title: `Task ${id}`, due_date, done }) as Task;
 const bill = (id: number, due_date: string | null, status: PaymentLine["status"], remaining: number | null) =>
-  ({ resource: "attires", id, item: `Bill ${id}`, due_date, status, remaining }) as PaymentLine;
+  ({ resource: "attires", id, item: `Bill ${id}`, due_date, status, remaining, confirmed_so_far: null }) as PaymentLine;
 const inRon = (amount: number) => `${amount} RON`;
 
 describe("what is coming up", () => {

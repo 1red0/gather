@@ -47,6 +47,10 @@ function guestsNote({ guestCount, confirmedCount, childrenCount, teamMenus }: Fi
   return `${guests} ${teams}`;
 }
 
+/** The venues are compared for everyone who may still come, unlike the other tables. */
+const comparedNote = () =>
+  `${t("Compare venues")}: ${t("The costs here are the estimate: guests who haven't answered are counted too.")}`;
+
 /** The PDF file's bytes. */
 export async function buildExpensesPdf(input: ExpensesPdfInput, assets: PdfAssets): Promise<Uint8Array> {
   const title = t("Wedding budget");
@@ -55,6 +59,7 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, assets: PdfAsset
     ...eventTitleLine(input.eventLine),
     { text: currencyNote(input) },
     { text: guestsNote(input.report) },
+    ...(input.venues.length ? [{ text: comparedNote() }] : []),
   ]);
   drawTotals(pdf, input);
   const tables = [

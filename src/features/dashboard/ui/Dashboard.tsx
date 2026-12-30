@@ -25,7 +25,7 @@ import { TablePlan } from "./TablePlan";
 function DashboardPanels({ data }: { data: PlannerData }) {
   const { formatMoney, seesBudget } = usePlanner();
   const { guests, tables } = data;
-  const { report, payments } = useBudgetFigures(data);
+  const { report, estimate, payments } = useBudgetFigures(data);
   const totals = guestTotals(guests, tables);
   return (
     <>
@@ -37,7 +37,7 @@ function DashboardPanels({ data }: { data: PlannerData }) {
       </div>
       <PlacesPanel guests={guests} />
       <ChildrenPanel guests={guests} tables={tables} />
-      {seesBudget && <CostOverview report={report} />}
+      {seesBudget && <CostOverview report={report} estimate={estimate} />}
       <QuickLinks />
     </>
   );

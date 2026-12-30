@@ -198,6 +198,12 @@ was paid always shows at the rate of its day, so a cost can differ from what is
 paid plus what is left. The **PDF** export shows the chosen currency, with the other one
 beside each amount.
 
+The page and the dashboard show two figures, each with how many guests it
+counts. The **budget so far** is for the guests who said yes. The **estimated
+value** also counts those who haven't answered, with their children and menus;
+those who said no are in neither. A payment that grows with the guests says for
+how many it is.
+
 One venue of each type counts in the total: the one picked for the event, or
 the first one added until one is picked. When there are several restaurants,
 churches or City Halls, the page compares them: what each would cost, and what
@@ -206,8 +212,8 @@ it on the event page. Money already paid to a venue that isn't picked still
 counts as spent.
 
 A **total budget** can be set for the whole wedding, in RON or EUR. The page
-then shows it next to the estimated total, with what is left of it or by how
-much the costs are over; the dashboard and the PDF say it too. A budget in EUR
+then shows it next to the two figures, with what the estimate leaves of it or by
+how much it is over; the dashboard and the PDF say it too. A budget in EUR
 is compared at today's rate.
 
 The RON / EUR switch in the menu changes the amounts on every page, and is

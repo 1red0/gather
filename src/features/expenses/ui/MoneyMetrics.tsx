@@ -25,7 +25,11 @@ export function MoneyMetrics({ payments, gifts }: { payments: PaymentReport; gif
         icon="clock"
         label={t("Still to pay")}
         value={formatMoney(payments.totalRemaining)}
-        detail={t("Priced items only")}
+        detail={
+          payments.lines.some((line) => line.confirmed_so_far !== null)
+            ? t("Priced items only, for the guests confirmed so far")
+            : t("Priced items only")
+        }
         accent="metric-coral"
       />
       <MetricCard

@@ -6,6 +6,7 @@ import { t, tn } from "@/shared/i18n";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 
+import { estimateText, soFarText } from "../model/guests-counted";
 import type { ExpenseReport, VenueCost } from "../model/expense-report";
 
 function VenueInTotal({ venue, type, cost }: VenueCost) {
@@ -29,6 +30,7 @@ function CalculationNote({ report }: { report: ExpenseReport }) {
   const people = describePeople({ adults: confirmedCount, children: childrenCount, total: guestCount });
   return (
     <p className="calculation-note">
+      {t("Known costs and money already paid; no unpriced items.")}{" "}
       {t(
         "One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.",
         { n: guestCount, people },
@@ -41,19 +43,22 @@ function CalculationNote({ report }: { report: ExpenseReport }) {
   );
 }
 
-/** The budget page's big number, the venues in it, and what it was worked out from. */
-export function EstimatedTotal({ report }: { report: ExpenseReport }) {
+/** The budget page's two big numbers, the venues in them, and what they were worked out from. */
+export function BudgetTotals({ report, estimate }: { report: ExpenseReport; estimate: ExpenseReport }) {
   const { exchangeRate, formatMoney } = usePlanner();
   return (
     <>
       <div className="expense-total-panel">
         <div className="expense-total-copy">
-          <p className="eyebrow">{t("ESTIMATED TOTAL")}</p>
+          <p className="eyebrow">{t("BUDGET SO FAR")}</p>
           <strong>{formatMoney(report.total)}</strong>
-          <span>{t("Known costs and money already paid; no unpriced items.")}</span>
+          <span>{soFarText(report)}</span>
+          <p className="eyebrow">{t("ESTIMATED VALUE")}</p>
+          <strong className="expense-estimate">{formatMoney(estimate.total)}</strong>
+          <span>{estimateText(estimate, report)}</span>
         </div>
         <div className="venue-included">
-          <span>{t("Venues in the total")}</span>
+          <span>{t("Venues in the budget so far")}</span>
           {report.venues.length ? (
             <ul>
               {report.venues.map((venue) => (

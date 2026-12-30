@@ -1,3 +1,4 @@
+import { confirmedText } from "@/features/expenses/model/guests-counted";
 import type { PaymentLine } from "@/features/expenses/model/payment-report";
 import type { PlannerData } from "@/shared/domain/records";
 
@@ -6,6 +7,8 @@ export interface UpcomingItem {
   key: string;
   kind: "task" | "payment";
   title: string;
+  /** For how many guests the amount is, while more may still say yes. */
+  note?: string | undefined;
   due: string | null;
   href: string;
 }
@@ -33,6 +36,7 @@ export function upcomingItems(
       key: `pay-${line.resource}-${line.id}`,
       kind: "payment",
       title: line.remaining ? `${line.item} · ${formatMoney(line.remaining)}` : line.item,
+      note: line.confirmed_so_far === null ? undefined : confirmedText(line.confirmed_so_far),
       due: line.due_date,
       href: "/expenses",
     }));

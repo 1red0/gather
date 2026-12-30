@@ -32,6 +32,13 @@
   color: var(--ink);
   font-weight: 600;
 }
+.upcoming-title small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: normal;
+}
 .upcoming-due {
   color: var(--muted);
   font-size: 13px;
@@ -98,6 +105,9 @@
   color: var(--forest-ink);
   font: 34px/1.1 var(--figures);
   font-variant-numeric: tabular-nums;
+}
+.cost-total .cost-estimate {
+  font-size: 24px;
 }
 .cost-total span {
   color: var(--text);

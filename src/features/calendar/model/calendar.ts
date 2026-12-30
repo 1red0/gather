@@ -4,7 +4,8 @@ import { answerChangeDeadline, dateParts } from "@/shared/domain/dates";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 
-import type { PaymentReport } from "@/features/expenses/model/payment-report";
+import { confirmedText } from "@/features/expenses/model/guests-counted";
+import type { PaymentLine, PaymentReport } from "@/features/expenses/model/payment-report";
 import { recordInRon } from "@/features/expenses/model/item-money";
 import type { ResourceKey } from "@/features/records/model/resource-config";
 
@@ -71,6 +72,12 @@ export interface Money {
   format: (ron: number) => string;
 }
 
+/** What is left to pay and, while more guests may still say yes, for how many it is. */
+function dueDetail({ remaining, confirmed_so_far: count }: PaymentLine, format: Money["format"]): string | null {
+  if (!remaining) return null;
+  return count === null ? format(remaining) : `${format(remaining)}, ${confirmedText(count)}`;
+}
+
 function paymentItems(data: PlannerData, report: PaymentReport, { currency, rate, format }: Money): CalendarItem[] {
   return report.lines.flatMap((line) => {
     const { resource } = line;
@@ -83,7 +90,7 @@ function paymentItems(data: PlannerData, report: PaymentReport, { currency, rate
         kind: "due",
         date: line.due_date,
         title: line.item,
-        detail: line.remaining ? format(line.remaining) : null,
+        detail: dueDetail(line, format),
         record,
       });
     }

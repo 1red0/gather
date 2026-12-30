@@ -43,8 +43,13 @@ describe("budget PDF", () => {
       "Bugetul nunții",
       "Generat pe",
       "Sâmbătă, 12 septembrie 2027 · Conacul Bălănești, Strada Mare 1",
-      "Total estimat",
+      "Buget până acum",
+      "Pentru 2 invitați care au confirmat",
       ronText(7950),
+      // The one who hasn't answered: a menu of 300 and drinks for 100 more.
+      "Valoare estimată",
+      "Pentru 3 invitați: confirmați 2, fără răspuns 1",
+      ronText(8350),
       "Plătit până acum",
       ronText(5500),
       "Rămas de plată",
@@ -75,7 +80,7 @@ describe("budget PDF", () => {
     expect((await PDFDocument.load(bytes)).getTitle()).toBe("Wedding budget");
     for (const expected of [
       "Wedding budget",
-      "Estimated total",
+      "Budget so far",
       "Cost breakdown",
       "Payments",
       "Cost details",
@@ -165,6 +170,7 @@ describe("budget PDF", () => {
       const report = buildExpenseReport(priced, formatRon);
       return {
         report,
+        estimate: report,
         payments: buildPaymentReport(priced, report),
         budget: null,
         venues: [],
@@ -195,9 +201,9 @@ describe("budget PDF", () => {
     expect(text.replace(/\s+/g, " ")).toContain(
       `Lake Manor (the total includes ${ronText(500)} already paid to another venue)`,
     );
-    // Two menus at 100, and the total with them instead of the first one's 750, whose 500 already paid stay spent.
-    expect(text).toContain(ronText(200));
-    expect(text).toContain(ronText(7900));
+    // Three menus at 100, the guest without an answer included, and the total with them instead of the first one's 1150, whose 500 already paid stay spent.
+    expect(text).toContain(ronText(300));
+    expect(text).toContain(ronText(8000));
     expect(await pdfText(await buildExpensesPdf(input(plannerData()), FONTS))).not.toContain("Compare venues");
   });
 
@@ -245,7 +251,7 @@ describe("budget PDF", () => {
   it("puts the short sections on the first page, under the totals", async () => {
     setCurrentLang("en");
     const pages = await pageTexts(await buildExpensesPdf(input(plannerData()), FONTS));
-    for (const expected of ["Estimated total", "ONE VENUE OF EACH TYPE", "BY CATEGORY"])
+    for (const expected of ["Budget so far", "ONE VENUE OF EACH TYPE", "BY CATEGORY"])
       expect(pages[0]).toContain(expected);
     expect(pages.length).toBeLessThanOrEqual(2);
   });
