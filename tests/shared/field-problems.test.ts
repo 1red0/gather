@@ -58,10 +58,14 @@ it("marks a field only the server could refuse, with no sentence of its own", ()
   expect(problemOf("password")).toBeUndefined();
 });
 
-it("takes the sentence off a field that has taken off its own mark", () => {
+it("marks a field again that took off its own mark but is still wrong", () => {
   markWrongFields(form());
   field("name").removeAttribute("aria-invalid");
   expect(unmarkRight(form())).toBe(false);
+  expect(marked()).toContain("name");
+  field("name").removeAttribute("aria-invalid");
+  field("name").value = "Ana Test";
+  unmarkRight(form());
   expect(field("name").closest(".is-invalid")).toBeNull();
   expect(form().querySelectorAll(".field-problem")).toHaveLength(2);
 });

@@ -60,8 +60,12 @@ const marked = (form: Element) => [...form.querySelectorAll<Field>(`:is(${FIELDS
 /** Takes the marks off fields that another field's change has made right; true when none is left. */
 export function unmarkRight(form: Element): boolean {
   for (const field of marked(form)) if (!isWrong(field)) setMark(field, false);
-  // A field that takes off its own mark, as the plus-one's name does, leaves its reason behind.
-  for (const place of form.querySelectorAll(".form-field.is-invalid:not(:has([aria-invalid]))")) explain(place);
+  // The plus-one's name takes off its own mark when its list opens: it is only right once a guest is picked.
+  for (const place of form.querySelectorAll(".form-field.is-invalid:not(:has([aria-invalid]))")) {
+    const field = [...place.querySelectorAll<Field>(FIELDS)].find(isWrong);
+    if (field) setMark(field, true);
+    else explain(place);
+  }
   return marked(form).length === 0;
 }
 
