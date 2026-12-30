@@ -72,7 +72,7 @@ describe("deleting a guest", () => {
       const dan = await addGuest("Dan Mare", { menu_type: "vegetarian", children_menus: ["child"], children_count: 1 });
       await ok("guestPartner", "PATCH", at(ana.id, { partner_guest_id: dan.id }));
       await ok("guest", "PATCH", at(ana.id, { table_id: table.id, attends_church: true }));
-      const { token } = (await ok("rsvpLink", "POST", at(ana.id))) as unknown as { token: string };
+      const { token } = await ok("rsvpLink", "POST", at(ana.id));
       await ok("guestRsvp", "PATCH", at(ana.id, { status: "yes" }));
 
       const [gone, stays] = goes === "guest" ? [ana, dan] : [dan, ana];
@@ -82,8 +82,8 @@ describe("deleting a guest", () => {
       expect((await call("guest", "GET", at(gone.id))).status).toBe(404);
       const now = await ok("guest", "GET", at(stays.id));
       expect(now).toEqual({ ...was, partner_id: null, plus_one: false, gift_amount: 500, rsvp_token: token });
-      const invitation = (await ok("publicRsvp", "GET", { params: { token } })) as unknown as { guests: Rec[] };
-      expect(invitation.guests.map(({ name }) => name)).toEqual([stays.name]);
+      const invitation = await ok("publicRsvp", "GET", { params: { token } });
+      expect(invitation.guests.map((guest: { name: string }) => guest.name)).toEqual([stays.name]);
       expect(await stored()).not.toContain(gone.name);
       expect(await summaries()).toContain("Deleted 1 guest");
       await ok("guest", "DELETE", at(stays.id));
