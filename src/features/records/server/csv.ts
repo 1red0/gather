@@ -25,7 +25,8 @@ const isPhone = (text: string) => /^\+\d{2}( \d{1,3})+$/.test(text);
 
 /** Text in one line, as a row broken in two is a row lost. What a spreadsheet would run as a formula gets an apostrophe. */
 function textCell(value: string): string {
-  const text = value.replace(/\s*[\r\n]+\s*/g, " ").trim();
+  const lines = value.split(/[\r\n]/).map((line) => line.trim());
+  const text = lines.filter(Boolean).join(" ");
   return /^[=+\-@\t]/.test(text) && !isPhone(text) ? `'${text}` : text;
 }
 
