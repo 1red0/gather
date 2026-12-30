@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 
+import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
+import { AmountInput, AmountRead } from "@/shared/ui/AmountInput";
 import { MenuChoice, MenuIcon } from "@/shared/ui/MenuIcon";
 import { lockProps, useViewOnly } from "@/shared/ui/ViewOnly";
 
@@ -14,6 +16,8 @@ export interface ControlProps {
   disabled?: boolean;
   /** The empty option, when it can be picked (e.g. "No table assigned"). */
   emptyLabel?: string | undefined;
+  /** What an amount is in. */
+  currency?: Currency;
 }
 
 const className = (field: FieldConfig, more = "") => `form-field${more}${field.wide ? " is-wide" : ""}`;
@@ -114,12 +118,28 @@ function TextArea({ field, value, onChange, disabled }: ControlProps) {
   );
 }
 
-const numberProps = ({ integer, step, min, max }: FieldConfig) => ({
-  step: integer ? "1" : step,
+const numberProps = ({ integer, min, max }: FieldConfig) => ({
+  step: integer ? "1" : undefined,
   min: min ?? 0,
   max,
   inputMode: integer ? ("numeric" as const) : ("decimal" as const),
 });
+
+function Amount({ field, value, onChange, disabled, currency = "RON" }: ControlProps) {
+  const viewOnly = useViewOnly();
+  return (
+    <FormField field={field}>
+      <AmountInput
+        name={field.name}
+        required={field.required}
+        {...lockProps(viewOnly, disabled)}
+        value={String(value)}
+        onChange={onChange}
+      />
+      {!viewOnly && !disabled && <AmountRead typed={String(value)} currency={currency} />}
+    </FormField>
+  );
+}
 
 function TextInput({ field, value, onChange, disabled }: ControlProps) {
   const viewOnly = useViewOnly();
@@ -144,5 +164,6 @@ export function Control(props: ControlProps) {
   const { kind, name } = props.field;
   if (kind === "checkbox") return <Checkbox {...props} />;
   if (kind === "select") return name.endsWith("menu_type") ? <MenuField {...props} /> : <Select {...props} />;
+  if (kind === "amount") return <Amount {...props} />;
   return kind === "textarea" ? <TextArea {...props} /> : <TextInput {...props} />;
 }

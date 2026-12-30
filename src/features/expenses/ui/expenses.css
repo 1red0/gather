@@ -15,6 +15,11 @@
   font-size: clamp(20px, 1.75vw, 30px);
   overflow-wrap: anywhere;
 }
+@media (max-width: 400px) {
+  .money-grid .metric-card strong {
+    font-size: clamp(13px, 4.2vw, 20px);
+  }
+}
 .cost-label > span {
   display: inline-flex;
   align-items: center;
@@ -191,6 +196,12 @@
   color: var(--muted);
   font-size: 12px;
 }
+/* Under an amount: that more was paid than it costs, or what is left in the item's own currency. */
+.amount-note {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
 .venue-option-total .is-over {
   color: var(--danger);
 }
@@ -216,7 +227,7 @@
     padding: 20px;
   }
   .expense-total-copy strong {
-    font-size: 34px;
+    font-size: clamp(24px, 9vw, 34px);
   }
   .venue-included {
     width: 100%;
