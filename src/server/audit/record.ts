@@ -37,6 +37,7 @@ export async function recordChange(db: Executor, change: ChangeInput): Promise<n
       summary: change.summary.slice(0, SUMMARY_LENGTH),
       before_rows: JSON.stringify(pick(before)),
       after_rows: JSON.stringify(pick(after)),
+      save_id: change.action === "create" ? (actor.saveId ?? null) : null,
     })
     .returning("id")
     .executeTakeFirstOrThrow();

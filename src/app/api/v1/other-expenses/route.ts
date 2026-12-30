@@ -24,7 +24,7 @@ export const GET = routes.GET;
  *
  * @operationId createOtherExpense
  * @tag Other expenses
- * @header openWeddingHeader
+ * @header newRecordHeaders
  * @body otherExpenseCreateSchema required
  * @response 200:otherExpense:Done.
  * @responseSet wedding,invalid

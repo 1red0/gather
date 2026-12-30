@@ -29,7 +29,7 @@ export function GET(request: Request) {
  *
  * @operationId createTable
  * @tag Tables
- * @header openWeddingHeader
+ * @header newRecordHeaders
  * @body tableCreateSchema required
  * @response 200:table:Done.
  * @responseSet wedding,invalid

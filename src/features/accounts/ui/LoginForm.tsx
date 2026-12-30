@@ -15,6 +15,7 @@ import { failedWith } from "@/shared/client/error-text";
 import { GoogleResult, googleProblem } from "./GoogleSignIn";
 import { SignInCard } from "./SignInCard";
 import { useAction } from "@/shared/hooks/useAction";
+import { PasswordField } from "@/shared/ui/PasswordField";
 import { fieldText } from "@/shared/client/form-text";
 
 export function LoginForm({ google }: { google: boolean }) {
@@ -25,7 +26,6 @@ export function LoginForm({ google }: { google: boolean }) {
   const { busy, error, run } = useAction();
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
     // Read the fields themselves: what was typed or autofilled before the
     // page's script ran is in them, never in React state.
     const form = event.currentTarget;
@@ -90,10 +90,7 @@ export function LoginForm({ google }: { google: boolean }) {
         <span>{t("Username")}</span>
         <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
       </label>
-      <label className="form-field">
-        <span>{t("Password")}</span>
-        <input name="password" type="password" autoComplete="current-password" required />
-      </label>
+      <PasswordField name="password" label={t("Password")} autoComplete="current-password" required />
     </SignInCard>
   );
 }

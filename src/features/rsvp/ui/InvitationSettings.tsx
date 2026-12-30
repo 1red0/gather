@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { INVITATION_DESIGNS, MAX_COUPLE_NAMES, MAX_INVITATION_MESSAGE } from "@/shared/domain/enums";
+import { useUnsavedWarning } from "@/shared/hooks/useUnsavedWarning";
 import { t, tn } from "@/shared/i18n";
 import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 import { SettingsRow } from "@/shared/ui/SettingsRow";
@@ -152,6 +153,7 @@ function PickedPreview({
 export function InvitationSettings() {
   const invitation = useInvitation();
   const [count, setCount] = useState<GuestCount>(1);
+  useUnsavedWarning(invitation.hasUnsavedTyping);
   if (!invitation.isLoaded) return null;
   return (
     <SettingsRow
