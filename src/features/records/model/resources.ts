@@ -44,6 +44,7 @@ const MONEY_FIELDS = new Set([
   "drinks_price_mode",
   "fees",
   "payments",
+  "planned_payments",
   "rate_on",
   "rest_rate_on",
 ]);

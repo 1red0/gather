@@ -1,5 +1,6 @@
 /** The budget's costs: per category, what is owed on each item, and how each was worked out. */
 import { formatDate } from "@/shared/client/format";
+import { formatAmount } from "@/shared/client/money";
 import { t } from "@/shared/i18n";
 import { clean } from "@/shared/pdf/words";
 import { itemAt } from "@/shared/item-at";
@@ -40,9 +41,12 @@ export function categoriesTable(input: ExpensesPdfInput): MoneyTable {
 }
 
 /** "Partly paid · 12 May 2027", or that it is paid. */
-function nextDue({ status, due_date }: PaymentLine): string {
+function nextDue({ status, due_date, dues }: PaymentLine): string {
   if (status === "paid") return t("Paid");
-  const date = due_date ? formatDate(due_date) : t("No date");
+  const next = dues[0];
+  // An instalment is less than what is left, which has a column of its own.
+  const own = next?.planned != null && next.own ? ` (${formatAmount(next.own.amount, next.own.currency)})` : "";
+  const date = due_date ? `${formatDate(due_date)}${own}` : t("No date");
   return status === "partial" ? `${t("Partly paid")} · ${date}` : date;
 }
 

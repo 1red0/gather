@@ -107,11 +107,3 @@ export function fileNameOf(disposition: string | null): string | null {
   const encoded = /filename\*=UTF-8''([^;]+)/.exec(disposition ?? "")?.[1];
   return encoded ? decodeURIComponent(encoded) : (/filename="([^"]+)"/.exec(disposition ?? "")?.[1] ?? null);
 }
-
-/** Fetches a file of the app's API to hand it over. */
-export async function fetchFile(address: string): Promise<File> {
-  const response = await fetch(address);
-  if (!response.ok) throw new Error(`The file could not be fetched: ${response.status}`);
-  const blob = await response.blob();
-  return new File([blob], fileNameOf(response.headers.get("content-disposition")) ?? "gather", { type: blob.type });
-}

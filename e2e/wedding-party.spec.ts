@@ -74,3 +74,17 @@ test("seating: the wedding party table comes first and the parents' table second
   await expect(tables.nth(1)).toContainText(ro("Parents"));
   await expect(tables.nth(2)).not.toContainText(ro("Parents"));
 });
+
+test("seating: when the wedding party table is gone, a line says so and brings it back", async ({ page }) => {
+  const weddingTable = page.locator("article.seat-table").filter({ hasText: ro("Wedding party") });
+  const missing = page.getByText(ro("The wedding party table is missing, so the couple and godparents have no seat."));
+  await page.goto("/seating");
+  await expect(weddingTable).toHaveCount(1);
+  await expect(missing).toHaveCount(0);
+  await weddingTable.getByRole("button", { name: new RegExp(`^${ro("Delete")}: `) }).click();
+  await expect(missing).toBeVisible();
+  await page.getByRole("button", { name: ro("Add it back") }).click();
+  await expect(weddingTable.locator(".seat-count")).toHaveText("4/4");
+  await expect(weddingTable).toContainText(MOCK_COUPLE.bride);
+  await expect(missing).toHaveCount(0);
+});

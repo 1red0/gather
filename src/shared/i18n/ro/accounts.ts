@@ -36,6 +36,12 @@ export const accounts = {
   "Do you already sign in to Gather with a username? Then don't make a second account, which would be empty: link the one you have.":
     "Te conectezi deja la Gather cu un nume de utilizator? Atunci nu crea al doilea cont, care ar fi gol: leagă-l pe cel pe care îl ai.",
   "or make a new account": "sau creează un cont nou",
+  "You have been signed out": "Te-am deconectat",
+  "Your session has ended. Everything on this page is still here: sign in and go on from where you were.":
+    "Sesiunea s-a încheiat. Tot ce e pe pagină a rămas aici: conectează-te și continui de unde ai rămas.",
+  "Do you sign in with Google?": "Te conectezi cu Google?",
+  "Sign in on a new tab": "Conectează-te într-o filă nouă",
+  ", then come back here.": ", apoi revino aici.",
   "Delete your account": "Șterge-ți contul",
   "Delete my account": "Șterge contul meu",
   "Delete your account?": "Îți ștergi contul?",

@@ -13,7 +13,7 @@ import type {
   VenueType,
 } from "@/shared/domain/enums";
 
-import type { Millis, PaidItemColumns } from "./columns";
+import type { Millis, PaidItemColumns, PurchaseColumns } from "./columns";
 
 export interface VenuesTable extends PaidItemColumns {
   id: Generated<number>;
@@ -43,7 +43,7 @@ export interface VenuesTable extends PaidItemColumns {
   fees: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
-export interface AttiresTable extends PaidItemColumns {
+export interface AttiresTable extends PurchaseColumns {
   id: Generated<number>;
   attire_type: AttireType;
   /** Dress, suit, shoes…; "other" for anything else. */
@@ -52,7 +52,7 @@ export interface AttiresTable extends PaidItemColumns {
   price: number | null;
 }
 
-export interface DecorationsTable extends PaidItemColumns {
+export interface DecorationsTable extends PurchaseColumns {
   id: Generated<number>;
   name: string;
   description: string | null;
@@ -67,14 +67,14 @@ interface TeamMenuColumns {
   team_menus_vegetarian: ColumnType<number | null, number | null | undefined, number | null>;
 }
 
-export interface EntertainmentsTable extends PaidItemColumns, TeamMenuColumns {
+export interface EntertainmentsTable extends PurchaseColumns, TeamMenuColumns {
   id: Generated<number>;
   type: EntertainmentType;
   description: string | null;
   price: number | null;
 }
 
-export interface PhotoVideosTable extends PaidItemColumns, TeamMenuColumns {
+export interface PhotoVideosTable extends PurchaseColumns, TeamMenuColumns {
   id: Generated<number>;
   type: PhotoVideoType;
   description: string | null;
@@ -85,7 +85,7 @@ export interface PhotoVideosTable extends PaidItemColumns, TeamMenuColumns {
 }
 
 /** Costs that fit none of the vendor categories. */
-export interface OtherExpensesTable extends PaidItemColumns {
+export interface OtherExpensesTable extends PurchaseColumns {
   id: Generated<number>;
   name: string;
   /** Rings, invitations, transport…; "other" for anything else. */

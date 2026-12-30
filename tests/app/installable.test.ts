@@ -12,7 +12,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { GET as getManifest } from "@/app/manifest.webmanifest/route";
 import { GET as getWorker } from "@/app/sw.js/route";
-import { fetchFile, fileNameOf, handOver, inIphoneApp, onFileReady } from "@/shared/client/installed";
+import { downloadFromApi } from "@/shared/client/download";
+import { fileNameOf, handOver, inIphoneApp, onFileReady } from "@/shared/client/installed";
 import { downloadPdfFile } from "@/shared/pdf/files";
 import { metadata as home } from "@/app/page";
 import { metadata as login } from "@/app/login/page";
@@ -186,6 +187,9 @@ describe("files on an iPhone's Home Screen", () => {
   });
 
   it("are fetched with their name, and a refusal isn't handed over as a file", async () => {
+    vi.stubGlobal("window", new EventTarget());
+    const share = vi.fn<(data: { files: File[] }) => Promise<void>>(async () => {});
+    vi.stubGlobal("navigator", { userAgent: "iPhone", maxTouchPoints: 5, standalone: true, share });
     vi.stubGlobal(
       "fetch",
       async () =>
@@ -193,10 +197,12 @@ describe("files on an iPhone's Home Screen", () => {
           headers: { "content-type": "text/csv", "content-disposition": 'attachment; filename="guests.csv"' },
         }),
     );
-    const list = await fetchFile("/api/v1/export/guests");
+    await downloadFromApi("/api/v1/export/guests");
+    const list = itemAt(itemAt(share.mock.calls, 0)[0].files, 0);
     expect([list.name, list.type, await list.text()]).toEqual(["guests.csv", "text/csv", "a,b"]);
     vi.stubGlobal("fetch", async () => new Response("{}", { status: 403 }));
-    await expect(fetchFile("/api/v1/export/guests")).rejects.toThrow("403");
+    await expect(downloadFromApi("/api/v1/export/guests")).rejects.toMatchObject({ status: 403 });
+    expect(share).toHaveBeenCalledTimes(1);
   });
 
   it("include the PDFs made in the app", async () => {

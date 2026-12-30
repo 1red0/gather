@@ -20,6 +20,8 @@
   position: relative;
 }
 .room-canvas {
+  /* Below a phone's bar and tabs. */
+  scroll-margin-top: 130px;
   overflow: auto;
   max-height: 80vh;
   border-radius: var(--radius-sm);

@@ -2,6 +2,7 @@ import { ChildrenPicker } from "@/features/guests/ui/ChildrenPicker";
 import { t } from "@/shared/i18n";
 
 import type { Answer } from "../../model/rsvp-link";
+import { Asked } from "./Asked";
 import type { QuestionProps } from "./question";
 import { YesNo } from "./YesNo";
 
@@ -9,6 +10,7 @@ import { YesNo } from "./YesNo";
 export function ChildrenQuestion({
   answers: { bringsChildren, childMenus },
   change,
+  missing,
   withMenus,
 }: QuestionProps & { withMenus: boolean }) {
   /** "Yes" starts at one child (or what was there). */
@@ -18,8 +20,7 @@ export function ChildrenQuestion({
       childMenus: answer === "yes" && childMenus.length === 0 ? ["child"] : childMenus,
     });
   return (
-    <fieldset className="rsvp-children">
-      <legend>{t("Are you bringing children?")}</legend>
+    <Asked question="children" missing={missing} className="rsvp-children" legend={t("Are you bringing children?")}>
       <div className="rsvp-choice is-compact">
         <YesNo name="children" value={bringsChildren} label={(yes) => (yes ? t("Yes") : t("No"))} onPick={pick} />
       </div>
@@ -33,6 +34,6 @@ export function ChildrenQuestion({
           withMenus={withMenus}
         />
       )}
-    </fieldset>
+    </Asked>
   );
 }

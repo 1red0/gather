@@ -49,6 +49,7 @@ export function PartyChip({
     <button
       type="button"
       className={`party-chip${selected ? " is-selected" : ""}${party.locked ? " is-locked" : ""}${declined}`}
+      data-party={party.key}
       draggable={!party.locked}
       aria-pressed={selected}
       disabled={party.locked}

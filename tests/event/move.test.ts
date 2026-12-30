@@ -45,6 +45,26 @@ describe("moving the wedding", () => {
     expect((await getGuest(ana.id)).rsvp_status).toBe("yes");
   });
 
+  it("moves the instalments still ahead with the rest, and leaves the late ones", async () => {
+    await setEvent({});
+    const planned = (due_on: string) => ({ due_on, amount: 40, note: null });
+    const { id } = await ok("otherExpenses", "POST", {
+      body: {
+        name: "Rings",
+        price: 100,
+        planned_payments: [planned(addDays(today, -5)), planned(addDays(today, 10))],
+      },
+    });
+    const { body } = await move({ move_due_dates: true });
+    const daysOf = async () =>
+      ((await ok("otherExpense", "GET", at(id))).planned_payments as Array<{ due_on: string }>).map(
+        ({ due_on }) => due_on,
+      );
+    expect(await daysOf()).toEqual([addDays(today, -5), addDays(today, 40)]);
+    await ok("undo", "POST", at(body.change_id));
+    expect(await daysOf()).toEqual([addDays(today, -5), addDays(today, 10)]);
+  });
+
   it("leaves the rest alone when nothing is ticked, and never puts a due date in the past", async () => {
     await setEvent({});
     const task = await addTask(addDays(today, 10));

@@ -9,9 +9,11 @@ import { decorateNumber } from "./art/decorate";
 import { COLORS } from "./colors";
 import { line, rule, softBox, text, textRight } from "./draw";
 import { CONTENT_WIDTH, MARGIN, PAGE_SPACE, PAGE_WIDTH } from "./page";
-import { atPageTop, ensure, newPage, type Pdf } from "./pdf";
+import { atPageTop, ensure, newPage, newWidePage, type Pdf } from "./pdf";
 import { clean, wrapText } from "./words";
 
+/** What the heading of a section on a page of its own takes. */
+export const PAGE_HEADING_SPACE = 56;
 /** Extra room above a section that shares its page with the one before. */
 const SECTION_GAP = 14;
 /** What `followingSection` puts above a section's content: the gap and its heading. */
@@ -46,9 +48,10 @@ export function paragraph(
   }
 }
 
-/** Starts a section on a page of its own (it takes as many as it needs), with a large title that reads as the page's heading. */
-export function section(pdf: Pdf, label: string, name: string): void {
-  if (!atPageTop(pdf)) newPage(pdf);
+/** Starts a section on a page of its own (it takes as many as it needs), with a large title that reads as the page's heading; a wide one lies on its side. */
+export function section(pdf: Pdf, label: string, name: string, isWide = false): void {
+  if (isWide) newWidePage(pdf);
+  else if (!atPageTop(pdf)) newPage(pdf);
   eyebrow(pdf, label, 8);
   pdf.y -= 14;
   title(pdf, name, 20);
@@ -145,9 +148,10 @@ export function finish(pdf: Pdf, name: string): Promise<Uint8Array> {
   const style = { size: 7.5, color: COLORS.muted, top: MARGIN + 7.5 };
   pages.forEach((page, index) => {
     const onPage = { ...pdf, page };
-    line(onPage, { left: MARGIN, right: PAGE_WIDTH - MARGIN, y: MARGIN + 14 });
+    const right = page.getWidth() - MARGIN;
+    line(onPage, { left: MARGIN, right, y: MARGIN + 14 });
     text(onPage, `Gather · ${name}`, MARGIN, style);
-    textRight(onPage, t("Page {n} of {total}", { n: index + 1, total: pages.length }), PAGE_WIDTH - MARGIN, style);
+    textRight(onPage, t("Page {n} of {total}", { n: index + 1, total: pages.length }), right, style);
   });
   return pdf.doc.save();
 }

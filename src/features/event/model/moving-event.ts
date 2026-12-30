@@ -2,7 +2,7 @@
 import { todayIso } from "@/shared/client/format";
 import { addDays, daysBetween } from "@/shared/domain/dates";
 import { CEREMONIES, type Ceremony } from "@/shared/domain/enums";
-import { isAskedAgain, movesAlong } from "@/shared/domain/moving";
+import { datesAhead, isAskedAgain } from "@/shared/domain/moving";
 import type { PlannerData } from "@/shared/domain/records";
 
 import type { EventForm } from "./event-form";
@@ -14,7 +14,7 @@ export interface MoveOffer {
   days: number;
   /** The ceremonies on a day of their own, and the day each would get. */
   ceremonies: Array<{ kind: Ceremony; date: string }>;
-  /** How many due dates are still ahead: open tasks and payments. */
+  /** How many due dates are still ahead: open tasks, payments and instalments. */
   dueDates: number;
   /** How many guests answered for the old date. */
   answers: number;
@@ -47,7 +47,8 @@ const dueDatesAhead = ({ tasks, ...plan }: PlannerData): number => {
     plan["photo-videos"],
     plan["other-expenses"],
   ].flat();
-  return [...tasks, ...paid].filter((row) => movesAlong(row, todayIso())).length;
+  const today = todayIso();
+  return [...tasks, ...paid].reduce((sum, row) => sum + datesAhead(row, today), 0);
 };
 
 /** What could go along; null when nothing depends on the date yet. */

@@ -1,4 +1,5 @@
 import type { Kysely, Selectable } from "kysely";
+import { z } from "zod";
 
 import { currentActor } from "@/server/actor";
 import { type RowRef } from "@/server/audit/snapshots";
@@ -41,6 +42,20 @@ const toApi = ({ id, paid_on, amount, currency, rate, note }: PaymentRow): Payme
   rate,
   note,
 });
+
+const storedPlan = z
+  .array(z.object({ due_on: z.string(), amount: z.number(), note: z.string().nullable().catch(null) }))
+  .catch([]);
+
+/** The instalments still to pay as the API returns them: always a list. */
+export function parsePlanned(value: unknown): z.infer<typeof storedPlan> {
+  if (typeof value !== "string" || !value) return [];
+  try {
+    return storedPlan.parse(JSON.parse(value));
+  } catch {
+    return [];
+  }
+}
 
 const paymentsOf = (db: Executor, table: PaidTable, itemId: number) =>
   db.selectFrom("payments").where("item_table", "=", table).where("item_id", "=", itemId);

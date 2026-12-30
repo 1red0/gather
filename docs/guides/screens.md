@@ -8,6 +8,8 @@ There is one way to do each, and ESLint refuses the others.
 - **Do** what a form or dialog does with `useAction()` (`busy`, `error` for `<ErrorMessage>`, `run(work, otherwise)`), and what a button on a page does with `useToastAction()`, which says the failure in a toast. A dialog with one form uses `useSaving()`. No `try`/`catch` around an API call just to show its error.
 - **Undo** with `useUndoChange(reload)` for a change in the history (`change_id`, or `findChangeEntry()`), or `useUndoToast()` when putting it back takes something else.
 - **Say why** something failed with `errorText(error, otherwise)`; tell one refusal from the others with `failedWith(error, code)`.
+- **Without internet** `errorText()` says so by itself: `useAction()` adds that nothing is lost, and `useLoaded()` loads again when the connection is back. Call the server with `api()`, or with `reach()` (`src/shared/client/connection.ts`) where that doesn't fit, never with `fetch` directly.
+- **When the session ends** `api()` waits while the person signs in again on the same page (`SignInAgain`), then sends the request once more. A screen has nothing to do for it.
 - **Leave** for a page that starts afresh (another session or wedding) with `await leaveFor(path)`; the button stays busy until the browser has gone.
 - **A PDF** is a `<PdfButton make={…}>`.
 

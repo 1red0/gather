@@ -5,6 +5,8 @@ export const records = {
   "Keep editing": "Continuă editarea",
   "For one piece, not for all {n}.": "Prețul unei singure bucăți, nu al tuturor celor {n}.",
   "Not paid": "Neplătit",
+  "No price": "Fără preț",
+  "Not in the budget": "Nu intră în buget",
   "{amount} paid": "{amount} plătit",
   "Left to pay: {amount}": "Rămas de plată: {amount}",
   "{n} record": "{n} în listă",
@@ -83,6 +85,19 @@ export const records = {
   "New guest": "Invitat nou",
   "Only guests who are not paired yet are listed.": "Apar doar invitații care nu au încă însoțitor.",
   "Save details": "Salvează",
+  "Save and add another": "Salvează și adaugă altul",
+  "Added to the list: {name}. Who is next?": "Pe listă: {name}. Cine urmează?",
+  "Added to the list: {name}.": "Pe listă: {name}.",
+  "Show in the list": "Vezi în listă",
+  "Already on the list: {names}": "Există deja pe listă: {names}",
+  "If this is somebody else with the same name, add them too.":
+    "Dacă este altă persoană cu același nume, adaug-o și pe ea.",
+  "Add anyway": "Adaugă totuși",
+  "This number looks incomplete: a mobile number has 10 digits.":
+    "Numărul pare incomplet: un număr de mobil are 10 cifre.",
+  "They can change it when they answer on their RSVP link.": "Poate fi schimbat de invitat din linkul de răspuns.",
+  "Don't know their name? Leave this unticked: the guest writes it when they answer on their RSVP link.":
+    "Nu știi cum se numește? Lasă nebifat: invitatul scrie numele când răspunde din link.",
   "Restaurant only": "Doar restaurant",
   "Any ceremony": "Orice cununie",
   "Church and City Hall": "Biserică și primărie",

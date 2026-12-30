@@ -84,6 +84,8 @@ describe("changes in the demo", () => {
 
     const table = await send("POST", "tables", { table_type: "guests" });
     await send("PATCH", `guests/${added.id}`, { table_id: table.id });
+    await send("POST", `guests/${added.id}/swap-seats`, { other_guest_id: cosmin });
+    await send("POST", `guests/${added.id}/swap-seats`, { other_guest_id: cosmin });
     await send("PATCH", `tables/${table.id}`, { name: "Colegii" });
     await send("PUT", "room/tables", { tables: [{ id: table.id, x: 2, y: 3 }] });
     await send("PUT", "room/tables", {

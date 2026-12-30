@@ -26,7 +26,7 @@ export function requireBudget(): void {
   if (hidesMoney()) throw refuse(403, "noBudgetAccess");
 }
 
-const LISTS = new Set(["payments", "fees"]);
+const LISTS = new Set(["payments", "fees", "planned_payments"]);
 const isAmount = (field: string) =>
   field === "price" || field.startsWith("price_") || field === "gift_amount" || field === "budget_amount";
 

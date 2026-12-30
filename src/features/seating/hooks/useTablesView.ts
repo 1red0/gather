@@ -26,9 +26,9 @@ function storeView(view: TablesView): void {
   }
 }
 
-/** Remembered on this device. The switch shows only after the tables load, so the server's "list" is never seen. */
-export function useTablesView() {
-  const [view, setView] = useState<TablesView>(storedView);
+/** Remembered on this device. The switch shows only after the tables load, so the server's "list" is never seen. `asked` goes first, for this visit. */
+export function useTablesView(asked?: TablesView) {
+  const [view, setView] = useState<TablesView>(() => asked ?? storedView());
   const choose = (next: TablesView) => {
     setView(next);
     storeView(next);

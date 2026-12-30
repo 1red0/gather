@@ -14,7 +14,8 @@ export interface PersonValues {
   menu_type: string;
   phone: string;
 }
-export const NOBODY: PersonValues = { name: "", menu_type: "", phone: "" };
+/** The menu is the usual one until they say otherwise, here or on their RSVP link. */
+export const NOBODY: PersonValues = { name: "", menu_type: "standard", phone: "" };
 
 function startValue(field: FieldConfig, raw: unknown): string | boolean {
   if (field.kind === "checkbox") return Boolean(raw);

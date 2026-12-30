@@ -85,10 +85,15 @@ export const rsvp = {
   "I'll be there": "Vin",
   "I can't make it": "Nu pot veni",
   "Whoever comes with you joins you everywhere you said yes.": "Cei care vin cu voi vă însoțesc oriunde ați confirmat.",
+  "If someone only goes to one of the places, tell us in the message below.":
+    "Dacă cineva ajunge doar într-unul dintre locuri, spuneți-ne în mesajul de mai jos.",
   "Are you bringing a plus-one?": "Veniți cu un însoțitor?",
   "Yes, I'm bringing someone": "Da, vin cu cineva",
   "No, I'm coming alone": "Nu, vin singur(ă)",
-  "Their full name (first and last name)": "Numele complet (prenume și nume)",
+  "Their name": "Numele însoțitorului",
+  "Write their name; the first name is enough.": "Scrieți numele; e destul și prenumele.",
+  "We still need your answer here.": "Aici mai avem nevoie de răspunsul vostru.",
+  "One answer is still missing: it is marked in red above.": "Mai lipsește un răspuns: e marcat cu roșu mai sus.",
   "Their menu": "Meniul însoțitorului",
   "Who is coming?": "Cine vine?",
   "Untick whoever can't make it.": "Debifați pe cine nu poate veni.",
@@ -103,4 +108,6 @@ export const rsvp = {
   "A message for the couple (optional)": "Un mesaj pentru miri (opțional)",
   "Wishes, a question, anything you'd like us to know": "Urări, o întrebare, orice vreți să ne spuneți",
   "Your message": "Mesajul vostru",
+  "There is no internet, so your answer was NOT sent. It stays filled in here: send it again once you have signal.":
+    "Nu aveți internet, așa că răspunsul NU a fost trimis. Rămâne completat aici: trimiteți-l din nou când aveți semnal.",
 };

@@ -18,13 +18,28 @@ import { useToast } from "@/shared/ui/Toast";
 import { useGuestDrop, type GuestDrop } from "../hooks/useGuestDrop";
 import { useSeating, type LoadedSeating, type SeatingData } from "../hooks/useSeating";
 import { useTablesView, type SeatingTab, type TablesView } from "../hooks/useTablesView";
-import { isWaiting, seatsNeeded } from "../model/seating";
+import { isWaiting, seatsNeeded, type Party } from "../model/seating";
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { RoomPlan } from "./room/RoomPlan";
+import { NextGuests } from "./tables/NextGuests";
 import { SeatActionBar } from "./tables/SeatActionBar";
 import { TableCard } from "./tables/TableCard";
 import { UnseatedPanel } from "./tables/UnseatedPanel";
 import { RadioGroup } from "@/shared/ui/RadioGroup";
+
+/** A finger scrolls instead of dragging a guest, so touch screens are only told to tap. */
+const HowToSeat = () => (
+  <>
+    <span className="hint-pointer">
+      {t(
+        "Add your tables, then drag guests onto them, or tap a guest and choose a table. Plus-ones always move together.",
+      )}
+    </span>
+    <span className="hint-touch">
+      {t("Add your tables, then tap a guest and choose a table. Plus-ones always move together.")}
+    </span>
+  </>
+);
 
 function Heading({ seating: { tables, guests }, onAdd }: { seating: SeatingData; onAdd: () => void }) {
   const canEdit = useCanEdit();
@@ -34,11 +49,7 @@ function Heading({ seating: { tables, guests }, onAdd }: { seating: SeatingData;
         <p className="eyebrow">{t("A PLACE FOR EVERYONE")}</p>
         <PageTitle id="seating-title">{t("Tables & seating")}</PageTitle>
         <p className="page-description">
-          {canEdit
-            ? t(
-                "Add your tables, then drag guests onto them, or tap a guest and choose a table. Plus-ones always move together.",
-              )
-            : t("See who sits at each table, and who has no seat yet.")}
+          {canEdit ? <HowToSeat /> : t("See who sits at each table, and who has no seat yet.")}
         </p>
       </div>
       <div className="heading-actions seating-actions no-print">
@@ -129,29 +140,52 @@ function PhoneTabs({
   );
 }
 
+/** The table in the page's address (/seating?table=9), as a guest's card links to it. */
+function tableAsked(): { id: number } | null {
+  const id = Number(new URLSearchParams(window.location.search).get("table"));
+  return id ? { id } : null;
+}
+
+/** The guest who is picked and where they can go; on a phone's plan, while nobody is, who to pick next. */
+function PickedGuest({ seating, isPlan, tab }: { seating: LoadedSeating; isPlan: boolean; tab: SeatingTab }) {
+  const { selected } = seating;
+  if (selected) return <SeatActionBar key={selected.key} party={selected} seating={seating} onPlan={isPlan} />;
+  return isPlan && tab === "tables" ? <NextGuests seating={seating} /> : null;
+}
+
 function SeatingPlan({ seating, onEditTable }: EditTable & { seating: LoadedSeating }) {
   const canEdit = useCanEdit();
   const { selected, move } = seating;
-  const [tab, setTab] = useState<SeatingTab>("guests");
-  const [view, chooseView] = useTablesView();
+  const [shown, setShown] = useState(tableAsked);
+  const [tab, setTab] = useState<SeatingTab>(shown ? "tables" : "guests");
+  const [view, chooseView] = useTablesView(shown ? "plan" : undefined);
+  const isPlan = view === "plan";
   const drop = useGuestDrop(canEdit, move);
+  /** Someone picked among those without a table goes on to the plan, which a phone has on the other tab. */
+  const pick = (party: Party) => {
+    seating.pickParty(party);
+    if (isPlan) setTab("tables");
+  };
+  const showTable = (id: number) => {
+    setShown({ id });
+    setTab("tables");
+    chooseView("plan");
+  };
   return (
     <>
       <PhoneTabs seating={seating} tab={tab} onPick={setTab} />
       <div className={`seating-layout show-${tab}${selected ? " has-selection" : ""}`}>
-        <UnseatedPanel seating={seating} drop={drop} canEdit={canEdit} />
+        <UnseatedPanel seating={seating} drop={drop} canEdit={canEdit} onPick={pick} onShowTable={showTable} />
         <div className="seating-main">
           <ViewSwitch view={view} onChoose={chooseView} />
-          {view === "plan" ? (
-            <RoomPlan seating={seating} tab={tab} onEditTable={onEditTable} />
+          {isPlan ? (
+            <RoomPlan seating={seating} show={{ tab, shown }} onEditTable={onEditTable} />
           ) : (
             <TableCards seating={seating} drop={drop} onEditTable={onEditTable} />
           )}
         </div>
       </div>
-      {canEdit && selected && (
-        <SeatActionBar key={selected.key} party={selected} seating={seating} onPlan={view === "plan"} />
-      )}
+      {canEdit && <PickedGuest seating={seating} isPlan={isPlan} tab={tab} />}
     </>
   );
 }

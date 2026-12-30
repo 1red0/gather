@@ -50,6 +50,10 @@ const othersInOrder = (items: OtherExpense[]) =>
     (left, right) => OTHER_ORDER.indexOf(left.category) - OTHER_ORDER.indexOf(right.category) || left.id - right.id,
   );
 
+/** Whether something counts in the budget: an offer is there only to compare. A venue has no such choice. */
+export const isBooked = (record: PaidRecord): boolean =>
+  !("booking_status" in record) || record.booking_status === "booked";
+
 /** What the item costs; null when it has no price yet. */
 export const itemCost = ({ price, quantity = 1 }: PricedItem) => (price == null ? null : price * quantity);
 

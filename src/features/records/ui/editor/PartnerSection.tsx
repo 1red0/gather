@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { flushSync } from "react-dom";
 
 import { GuestCombobox } from "@/features/guests/ui/GuestCombobox";
@@ -14,39 +14,7 @@ import { choiceLabel } from "../../model/choices";
 import { guestsOf } from "../../model/editor/form-state";
 import { pickedHint } from "../../model/editor/picked-hint";
 import { Control } from "./Control";
-import { PersonFields } from "./PersonFields";
-
-const Section = ({ title, about, children }: { title: string; about: ReactNode; children?: ReactNode }) => (
-  <section className="partner-details">
-    <div className="partner-heading">
-      <h3>{title}</h3>
-      {about}
-    </div>
-    {children}
-  </section>
-);
-
-/** A new guest's plus-one; for the bride or the groom, the other of the two. */
-function NewPlusOne({ form, facts, change }: RecordForm) {
-  const isGroom = form.values.guest_type === "groom";
-  const fields = (nameLabel?: string) => (
-    <PersonFields nameLabel={nameLabel} values={form.plusOne} onChange={(plusOne) => change({ plusOne })} />
-  );
-  if (!facts.addingCouple)
-    return (
-      <Section title={t("Plus-one details")} about={<p>{t("They will be added as a guest and seated with you.")}</p>}>
-        {fields()}
-      </Section>
-    );
-  return (
-    <Section
-      title={isGroom ? t("Bride") : t("Groom")}
-      about={<p>{t("The bride and groom are added together and sit at the wedding table.")}</p>}
-    >
-      {fields(isGroom ? t("Bride's name") : t("Groom's name"))}
-    </Section>
-  );
-}
+import { PersonFields, Section } from "./PersonFields";
 
 /** The other half of the couple, changed alongside. */
 const OtherHalf = ({ partner, form, change }: RecordForm & { partner: Guest }) => (
@@ -200,7 +168,7 @@ function KeptAnswer({ guest, picked, form, change }: RecordForm & { guest: Guest
 
 /** Leaving the name empty saves the guest without adding anyone, so the fields are only required once started. */
 function NewPartner({ form: { newPartner }, change }: RecordForm) {
-  const started = Boolean(newPartner.name.trim() || newPartner.menu_type || newPartner.phone.trim());
+  const started = Boolean(newPartner.name.trim() || newPartner.phone.trim());
   return (
     <PersonFields
       prefix="new_partner_"
@@ -211,11 +179,10 @@ function NewPartner({ form: { newPartner }, change }: RecordForm) {
   );
 }
 
-/** Who the guest comes with, under their own fields. */
+/** Who a guest on the list comes with, under their own fields. */
 export function PartnerSection({ onUnlinked, ...form }: RecordForm & { onUnlinked: () => void }) {
   const viewOnly = useViewOnly();
-  const { guest, partner, bringsPlusOne } = form.facts;
-  if (bringsPlusOne) return <NewPlusOne {...form} />;
+  const { guest, partner } = form.facts;
   if (!guest) return null;
   if (partner && isCouple(guest.guest_type)) return <OtherHalf partner={partner} {...form} />;
   if (partner) {

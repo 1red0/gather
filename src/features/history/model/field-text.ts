@@ -85,6 +85,11 @@ function childrenText(value: unknown): string {
 const feesText = (value: unknown): string =>
   (listIn(value) as Row[]).map(({ name, amount }) => `${plainText(name)} ${plainText(amount)}`.trim()).join(", ");
 
+const planText = (value: unknown): string =>
+  (listIn(value) as Row[])
+    .map(({ due_on, amount }) => `${formatDate(plainText(due_on))}: ${plainText(amount)}`)
+    .join(", ");
+
 function otherText(value: unknown): string {
   if (typeof value !== "string") return plainText(value) || JSON.stringify(value);
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return formatDate(value);
@@ -104,6 +109,7 @@ const WRITTEN: Record<string, (value: unknown) => string> = {
   city_hall_answer: answer,
   children_menus: childrenText,
   fees: (value) => feesText(value) || "—",
+  planned_payments: (value) => planText(value) || "—",
 };
 
 /** What an id stands for. */
