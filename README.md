@@ -267,7 +267,8 @@ first. Nor is a change reverted when it no longer fits: a plus-one who comes wit
 someone else now, a table whose number another table has, a table or venue deleted
 since. Bringing back a deleted venue puts it back on the event too.
 
-Guests are the exception: deleting one (their linked plus-one goes too) asks first,
+Guests are the exception: deleting one asks first (and, for a pair, whether the plus-one
+goes too or the two are separated and the other stays),
 because everything about them is erased at once, from the history as well. What is
 left is who deleted how many guests, and when. Changes that also involved other
 guests stay, with "(deleted guest)" instead of the name, and can still be reverted.
@@ -740,7 +741,7 @@ otherwise. Errors look like
 
 | Resource | Endpoints |
 | --- | --- |
-| Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}`, `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp` (`status`, and `keep_message`: false deletes the message the guest left with the old answer), `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
+| Guests | `GET/POST /guests`, `GET/PATCH/DELETE /guests/{id}` (deletes the plus-one too, unless `?keep_plus_one=true` separates them first), `PATCH/DELETE /guests/{id}/partner`, `PATCH /guests/{id}/rsvp` (`status`, and `keep_message`: false deletes the message the guest left with the old answer), `GET /guests/by-name/{text}`, `/by-exact-name/{name}`, `/by-type/{type}`, `/by-side/{side}`, `/by-menu-type/{menu}` |
 | Tables | `GET/POST /tables`, `GET/PATCH/DELETE /tables/{id}`, `GET /tables/available`, `/tables/available/{id}`, `/tables/occupancy/{id}`, `/tables/guests/{id}` |
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left; `unplaced` and `room` are only written where nothing is saved yet; answers with every table named, as it stands now, and the saved `room`), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |

@@ -84,22 +84,33 @@ function DeleteDialog({
   record,
   list,
   isGuests,
-  ...rest
+  onConfirm,
+  onClose,
 }: {
   record: ApiRecord;
   list: ResourceList;
   isGuests: boolean;
-  onConfirm: () => Promise<void>;
+  /** Whether a guest's plus-one stays on the list. */
+  onConfirm: (keepPlusOne: boolean) => Promise<void>;
   onClose: () => void;
 }) {
-  if (isGuests) return <EraseGuestDialog guest={record as Guest} guests={list.records as Guest[]} {...rest} />;
+  if (isGuests)
+    return (
+      <EraseGuestDialog
+        guest={record as Guest}
+        guests={list.records as Guest[]}
+        onConfirm={onConfirm}
+        onClose={onClose}
+      />
+    );
   return (
     <ConfirmDialog
       title={t("Delete {name}?", { name: plainText(record.name) })}
       text={t("Your wedding takes place here, and guests see it on their links. Deleting it takes it off both.")}
       action={t("Delete")}
       danger
-      {...rest}
+      onConfirm={() => onConfirm(false)}
+      onClose={onClose}
     />
   );
 }
@@ -119,9 +130,9 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
   const isGuests = resourceKey === "guests";
 
-  async function erase({ id }: ApiRecord) {
+  async function erase({ id }: ApiRecord, keepPlusOne: boolean) {
     if (isGuests) {
-      await api(`${config.endpoint}/${id}`, { method: "DELETE" });
+      await api(`${config.endpoint}/${id}${keepPlusOne ? "?keep_plus_one=true" : ""}`, { method: "DELETE" });
       reload();
       showToast(config.phrases.deleted);
     } else await actions.deleteRecord(id);
@@ -194,7 +205,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           record={erasing}
           list={list}
           isGuests={isGuests}
-          onConfirm={() => erase(erasing)}
+          onConfirm={(keepPlusOne) => erase(erasing, keepPlusOne)}
           onClose={() => setErasing(null)}
         />
       )}
