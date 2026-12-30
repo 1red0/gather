@@ -9,7 +9,10 @@ import type { Currency } from "@/shared/domain/currency";
 
 /** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
 export interface Figures {
+  /** For the guests who said yes. */
   report: ExpenseReport;
+  /** If everyone who hasn't answered came too. */
+  estimate: ExpenseReport;
   payments: PaymentReport;
   gifts: GiftSummary;
   /** The types with several venues, compared. */

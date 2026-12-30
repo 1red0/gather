@@ -17,10 +17,10 @@ import { buildGiftSummary } from "../model/gift-summary";
 import { readyToPrice } from "../model/item-money";
 import { compareVenues, type PickedVenues } from "../model/venue-choice";
 import { compareWithBudget } from "../model/wedding-budget";
+import { BudgetTotals } from "./BudgetTotals";
 import { CostDetails } from "./CostDetails";
 import { CostShares } from "./CostShares";
 import { EstimateBasis } from "./EstimateBasis";
-import { EstimatedTotal } from "./EstimatedTotal";
 import { ExportBudgetButton } from "./ExportBudgetButton";
 import { MoneyMetrics } from "./MoneyMetrics";
 import { PaymentsTable } from "./PaymentsTable";
@@ -39,12 +39,12 @@ function BudgetReport({
   loaded: LoadedBudget;
 }) {
   const { exchangeRate } = usePlanner();
-  const { priced, report, payments } = useBudgetFigures(data);
+  const { priced, report, estimate, payments } = useBudgetFigures(data);
   const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
   return (
     <>
-      <EstimatedTotal report={report} />
-      <WeddingBudgetPanel {...loaded} total={report.total} />
+      <BudgetTotals report={report} estimate={estimate} />
+      <WeddingBudgetPanel {...loaded} soFar={report.total} estimate={estimate.total} />
       <VenueComparisonPanel
         comparisons={compareVenues(priced)}
         picked={picked}

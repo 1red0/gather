@@ -3,6 +3,7 @@ import type { PlannerData } from "@/shared/domain/records";
 
 import { buildExpenseReport } from "@/features/expenses/model/expense-report";
 import { buildGiftSummary } from "@/features/expenses/model/gift-summary";
+import { ifEveryoneComes } from "@/features/expenses/model/guests-counted";
 import { buildPaymentReport } from "@/features/expenses/model/payment-report";
 import { compareVenues } from "@/features/expenses/model/venue-choice";
 import { type ExpensesPdfInput } from "@/features/expenses/pdf/expenses-pdf";
@@ -68,6 +69,7 @@ export function input(data: PlannerData, currency: Currency = "RON"): ExpensesPd
   const report = buildExpenseReport(data, formatRon);
   const figures = {
     report,
+    estimate: buildExpenseReport(ifEveryoneComes(data), formatRon),
     payments: buildPaymentReport(data, report),
     gifts: buildGiftSummary(data, report),
     venues: compareVenues(data),

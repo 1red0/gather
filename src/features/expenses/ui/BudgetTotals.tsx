@@ -7,6 +7,7 @@ import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 
 import type { ExpenseReport, VenueCost } from "../model/expense-report";
+import { BothTotals } from "./BothTotals";
 
 function VenueInTotal({ venue, type, cost }: VenueCost) {
   const { formatMoney } = usePlanner();
@@ -29,6 +30,7 @@ function CalculationNote({ report }: { report: ExpenseReport }) {
   const people = describePeople({ adults: confirmedCount, children: childrenCount, total: guestCount });
   return (
     <p className="calculation-note">
+      {t("Known costs and money already paid; no unpriced items.")}{" "}
       {t(
         "One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.",
         { n: guestCount, people },
@@ -41,19 +43,17 @@ function CalculationNote({ report }: { report: ExpenseReport }) {
   );
 }
 
-/** The budget page's big number, the venues in it, and what it was worked out from. */
-export function EstimatedTotal({ report }: { report: ExpenseReport }) {
-  const { exchangeRate, formatMoney } = usePlanner();
+/** The budget page's two big numbers, the venues in them, and what they were worked out from. */
+export function BudgetTotals({ report, estimate }: { report: ExpenseReport; estimate: ExpenseReport }) {
+  const { exchangeRate } = usePlanner();
   return (
     <>
       <div className="expense-total-panel">
         <div className="expense-total-copy">
-          <p className="eyebrow">{t("ESTIMATED TOTAL")}</p>
-          <strong>{formatMoney(report.total)}</strong>
-          <span>{t("Known costs and money already paid; no unpriced items.")}</span>
+          <BothTotals report={report} estimate={estimate} />
         </div>
         <div className="venue-included">
-          <span>{t("Venues in the total")}</span>
+          <span>{t("Venues in the budget so far")}</span>
           {report.venues.length ? (
             <ul>
               {report.venues.map((venue) => (

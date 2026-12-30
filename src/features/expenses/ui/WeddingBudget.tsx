@@ -15,8 +15,14 @@ import { BUDGET_PATH, type LoadedBudget } from "../hooks/useWeddingBudget";
 import { compareWithBudget, type BudgetComparison } from "../model/wedding-budget";
 import { BudgetDialog } from "./BudgetDialog";
 
-/** The budget, the costs, and what is left or how far over they are. */
-function BudgetFigures({ compared, total }: { compared: BudgetComparison; total: number }) {
+/** What the wedding costs with the guests confirmed so far, and with everyone who may still come. */
+interface Totals {
+  soFar: number;
+  estimate: number;
+}
+
+/** The budget, the costs, and what the estimate leaves of it or how far over it is. */
+function BudgetFigures({ compared, soFar, estimate }: Totals & { compared: BudgetComparison }) {
   const { formatMoney } = usePlanner();
   const isOver = compared.over > 0;
   return (
@@ -30,8 +36,12 @@ function BudgetFigures({ compared, total }: { compared: BudgetComparison; total:
           <dd>{formatMoney(compared.limit)}</dd>
         </div>
         <div>
-          <dt>{t("Estimated total")}</dt>
-          <dd>{formatMoney(total)}</dd>
+          <dt>{t("Budget so far")}</dt>
+          <dd>{formatMoney(soFar)}</dd>
+        </div>
+        <div>
+          <dt>{t("Estimated value")}</dt>
+          <dd>{formatMoney(estimate)}</dd>
         </div>
         <div>
           <dt>{isOver ? t("Over budget") : t("Left in the budget")}</dt>
@@ -44,9 +54,9 @@ function BudgetFigures({ compared, total }: { compared: BudgetComparison; total:
 
 type Compared = NonNullable<ReturnType<typeof compareWithBudget>>;
 
-/** How the total stands against the budget, or what the panel is for while there is none. */
-function BudgetSoFar({ compared, total }: { compared: Compared | null; total: number }) {
-  if (compared) return <BudgetFigures compared={compared} total={total} />;
+/** How the estimate stands against the budget, or what the panel is for while there is none. */
+function BudgetOrHint({ compared, ...totals }: Totals & { compared: Compared | null }) {
+  if (compared) return <BudgetFigures compared={compared} {...totals} />;
   return (
     <p className="panel-empty">
       {t("Set how much you want to spend in all. You will see here how much is left, or how far over you are.")}
@@ -73,16 +83,16 @@ function EditBudget({ budget, reload, onClose }: { budget: WeddingBudget; reload
   return <BudgetDialog budget={budget} onSave={save} onClose={onClose} />;
 }
 
-/** How the total stands against the budget; null while there is none. */
+/** How the estimate stands against the budget; null while there is none. */
 function useCompared(budget: WeddingBudget | null, total: number) {
   const { exchangeRate } = usePlanner();
   return budget && compareWithBudget(budget, total, exchangeRate?.rate ?? FALLBACK_RATE.rate);
 }
 
 /** The budget page's panel for the wedding's total budget. */
-export function WeddingBudgetPanel({ budget, error, reload, total }: LoadedBudget & { total: number }) {
+export function WeddingBudgetPanel({ budget, error, reload, ...totals }: LoadedBudget & Totals) {
   const { canEdit } = usePlanner();
-  const compared = useCompared(budget, total);
+  const compared = useCompared(budget, totals.estimate);
   const [editing, setEditing] = useState(false);
   if (!compared && !canEdit && !error) return null;
 
@@ -95,7 +105,7 @@ export function WeddingBudgetPanel({ budget, error, reload, total }: LoadedBudge
         aside={canEdit && budget && <EditButton isSet={compared !== null} onClick={() => setEditing(true)} />}
       />
       <ErrorMessage error={error} onRetry={reload} />
-      {budget && <BudgetSoFar compared={compared} total={total} />}
+      {budget && <BudgetOrHint compared={compared} {...totals} />}
       {editing && budget && <EditBudget budget={budget} reload={reload} onClose={() => setEditing(false)} />}
     </section>
   );

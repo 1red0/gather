@@ -10,6 +10,7 @@ import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 
 import { buildExpenseReport } from "../model/expense-report";
 import { buildGiftSummary } from "../model/gift-summary";
+import { ifEveryoneComes } from "../model/guests-counted";
 import { dataInRon } from "../model/item-money";
 import { buildPaymentReport } from "../model/payment-report";
 import { compareVenues } from "../model/venue-choice";
@@ -26,12 +27,14 @@ export function ExportBudgetButton({ data, budget }: { data: PlannerData | null;
     const figuresIn = (shown: Currency) => {
       const priced = dataInRon(data, exchangeRate.rate, shown);
       const report = buildExpenseReport(priced, formatMoney);
+      const estimate = buildExpenseReport(ifEveryoneComes(priced), formatMoney);
       return {
         report,
+        estimate,
         payments: buildPaymentReport(priced, report),
         gifts: buildGiftSummary(data, report),
         venues: compareVenues(priced),
-        budget: budget && compareWithBudget(budget, report.total, exchangeRate.rate),
+        budget: budget && compareWithBudget(budget, estimate.total, exchangeRate.rate),
       };
     };
     await downloadExpensesPdf({

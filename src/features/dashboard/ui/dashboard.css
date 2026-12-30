@@ -32,6 +32,13 @@
   color: var(--ink);
   font-weight: 600;
 }
+.upcoming-title small {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  white-space: normal;
+}
 .upcoming-due {
   color: var(--muted);
   font-size: var(--text-small);
@@ -104,6 +111,12 @@
   color: var(--forest-ink);
   font: 2.125rem/1.1 var(--figures);
   font-variant-numeric: tabular-nums;
+}
+.cost-total span + .eyebrow {
+  margin-top: 10px;
+}
+.cost-total .estimated-value {
+  font-size: 24px;
 }
 .cost-total span {
   color: var(--text);

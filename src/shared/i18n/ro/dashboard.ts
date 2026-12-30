@@ -32,7 +32,6 @@ export const dashboard = {
   Plan: "Planifică",
   CHILDREN: "COPII",
   "Menus for the children coming": "Meniuri pentru copiii care vin",
-  "Known costs, including the venues": "Costuri cunoscute, cu tot cu locații",
   "Includes {venues}.": "Include {venues}.",
   "No venues yet; venue costs are excluded.": "Nicio locație încă; costurile locației nu sunt incluse.",
   "{n} seat assigned at tables": "{n} loc ocupat la mese",

@@ -9,6 +9,7 @@ import { ensure, type Pdf } from "@/shared/pdf/pdf";
 import { clean, wrapText } from "@/shared/pdf/words";
 import { itemAt } from "@/shared/item-at";
 
+import { estimateText, soFarText } from "../model/guests-counted";
 import {
   bothAmounts,
   inBoth,
@@ -51,9 +52,14 @@ function perGuest(input: ExpensesPdfInput): string {
 
 const totalsOf = (input: ExpensesPdfInput): Total[] => [
   {
-    label: t("Estimated total"),
+    label: t("Budget so far"),
     amount: inBoth(input, ({ report }) => report.total),
-    note: t("Known costs and money already paid; no unpriced items."),
+    note: soFarText(input.report),
+  },
+  {
+    label: t("Estimated value"),
+    amount: inBoth(input, ({ estimate }) => estimate.total),
+    note: estimateText(input.estimate, input.report),
   },
   ...budgetTotal(input),
   {

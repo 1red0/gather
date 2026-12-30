@@ -7,13 +7,16 @@ import { PlannerLink } from "@/shared/ui/PlannerLink";
 
 import type { UpcomingItem } from "../model/upcoming";
 
-function UpcomingRow({ kind, title, due, href }: Omit<UpcomingItem, "key">) {
+function UpcomingRow({ kind, title, note, due, href }: Omit<UpcomingItem, "key">) {
   const overdue = due !== null && daysUntil(due) < 0;
   return (
     <li>
       <PlannerLink href={href}>
         <span className={`upcoming-kind kind-${kind}`}>{kind === "task" ? t("To-do") : t("Payment")}</span>
-        <span className="upcoming-title">{title}</span>
+        <span className="upcoming-title">
+          {title}
+          {note && <small>{note}</small>}
+        </span>
         <span className={`upcoming-due${overdue ? " is-overdue" : ""}`}>
           {due ? `${formatDate(due)} · ${dueLabel(due)}` : t("No date")}
         </span>

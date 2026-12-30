@@ -90,7 +90,8 @@ export function VenueComparisonPanel({
       <p className="venue-comparison-note">
         {t(
           "Only one venue of each type is in the total: the one picked here or on the Event page, which is also the one guests see on their RSVP links.",
-        )}
+        )}{" "}
+        {t("The costs here are the estimate: guests who haven't answered are counted too.")}
       </p>
       {comparisons.map((comparison) => (
         <TypeComparison

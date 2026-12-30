@@ -7,6 +7,7 @@ import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 
 import { api } from "@/shared/client/api";
 import { buildExpenseReport } from "./expense-report";
+import { ifEveryoneComes } from "./guests-counted";
 import { paidShown, VENUE_ORDER, venueType, type VenueType } from "./venues";
 
 /** The venue picked for each type on the Event page; null while there is none. */
@@ -56,8 +57,9 @@ export interface VenueComparison {
   options: VenueOption[];
 }
 
-/** Each type with several venues, and what the wedding costs with each of them. */
-export function compareVenues(data: PlannerData): VenueComparison[] {
+/** Each type with several venues, and what the wedding is estimated to cost with each of them. */
+export function compareVenues(planned: PlannerData): VenueComparison[] {
+  const data = ifEveryoneComes(planned);
   return VENUE_ORDER.map((type) => ({ type, venues: ofType(data.venues, type) }))
     .filter(({ venues }) => venues.length > 1)
     .map(({ type, venues }) => ({
