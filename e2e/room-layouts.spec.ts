@@ -40,7 +40,7 @@ test("room plan: nothing moves until a layout is kept, and Undo puts it back", a
     await openDialog(open, dialog);
     await dialog.getByRole("radio", { name: ro("The tables I pick") }).check();
     await dialog.getByRole("checkbox", { name: ro("Table {id}", { id: table_number }), exact: true }).check();
-    await dialog.getByRole("radio", { name: new RegExp(ro("Straight rows")) }).check({ force: true });
+    await dialog.getByText(ro("Straight rows")).click();
   };
   await pickMine();
   await dialog.getByRole("button", { name: ro("Cancel") }).click();

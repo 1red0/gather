@@ -15,14 +15,22 @@ import type { Item } from "../../../model/room/items";
 import { tableNumber } from "../../../model/seating";
 import { LayoutCards } from "./LayoutCards";
 import { LayoutPreview } from "./LayoutPreview";
-import { ScopePicker } from "./ScopePicker";
+import { AboutLayouts, ScopePicker } from "./ScopePicker";
 
 /** What the picture shows, in words: also for who can't see it. */
-function resultText({ moving, missing }: Layout): string {
-  if (missing.length)
-    return t("Without a place, left beside the plan: {numbers}.", { numbers: missing.map(tableNumber).join(", ") });
-  if (!moving.size) return t("Nothing would move.");
-  return t("Light green: the tables that would move. The lock: the locked tables.");
+function Legend({ layout: { moving, missing } }: { layout: Layout }) {
+  return (
+    <p className="arrange-legend" aria-live="polite">
+      {moving.size
+        ? t("Light green: the tables that would move. The lock: the locked tables.")
+        : t("Nothing would move.")}
+      {missing.length > 0 && (
+        <strong>
+          {t("Without a place, left beside the plan: {numbers}.", { numbers: missing.map(tableNumber).join(", ") })}
+        </strong>
+      )}
+    </p>
+  );
 }
 
 /** Shows ways to lay the tables out, to choose one. Nothing moves until it is kept. */
@@ -47,8 +55,8 @@ export function ArrangeDialog({
     room,
     resting: { features },
   } = shown;
-  // A long room is as high as half the screen, not as wide as the window.
-  const fitting = Math.min(width || 320, (Math.max(260, screenHeight * 0.5) * room.width) / room.length);
+  // A long room is at most about half as high as the screen, not as wide as the window.
+  const fitting = Math.min(width || 320, (Math.max(260, screenHeight * 0.45) * room.width) / room.length);
 
   return (
     <SmallDialog title={t("Choose a layout")} className="arrange-dialog" onClose={onClose}>
@@ -56,18 +64,15 @@ export function ArrangeDialog({
         <>
           <div className="arrange-body">
             <p className="page-description">{t("Nothing moves until you keep it.")}</p>
-            <div className="arrange-top">
-              <ScopePicker arranging={arranging} />
-              <div className="arrange-preview" ref={box}>
-                <div style={{ width: fitting }}>
-                  <LayoutPreview layout={layout} room={room} features={features} width={fitting} />
-                </div>
-                <p className="arrange-legend" aria-live="polite">
-                  {resultText(layout)}
-                </p>
+            <ScopePicker arranging={arranging} />
+            <div className="arrange-preview" ref={box}>
+              <div style={{ width: fitting }}>
+                <LayoutPreview layout={layout} room={room} features={features} width={fitting} />
               </div>
+              <Legend layout={layout} />
             </div>
             <LayoutCards arranging={arranging} room={room} features={features} />
+            <AboutLayouts arranging={arranging} />
           </div>
           <div className="link-dialog-actions">
             <button className="button button-secondary" type="button" onClick={close}>

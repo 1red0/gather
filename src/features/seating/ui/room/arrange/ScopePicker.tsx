@@ -35,44 +35,44 @@ const PickTables = ({ choices, picked, pick }: Arranging) => (
   </div>
 );
 
-/** Which tables are arranged, which stay, and what is taken into account. */
+/** Which tables are arranged. */
 export function ScopePicker({ arranging }: { arranging: Arranging }) {
-  const { scope, setScope, counts, fixed, choices } = arranging;
+  const { scope, setScope, counts, choices } = arranging;
   // Picking starts from none.
   const canChoose = (one: Scope) => (one === "picked" ? choices.length > 0 : counts[one] > 0);
   return (
-    <div className="arrange-scope">
-      <fieldset>
-        <legend>{t("What do you arrange?")}</legend>
-        {SCOPES.map((one) => (
-          <label key={one}>
-            <input
-              type="radio"
-              name="arrange-scope"
-              checked={scope === one}
-              disabled={!canChoose(one)}
-              onChange={() => setScope(one)}
-            />
-            {scopeText(one, counts[one])}
-          </label>
-        ))}
-        {scope === "picked" && <PickTables {...arranging} />}
-      </fieldset>
-      <div className="arrange-about">
-        <h3>{t("They stay")}</h3>
-        <p>
-          {fixed.length ? t("Tables: {numbers}.", { numbers: numbersOf(fixed) }) : t("No table.")}{" "}
-          {t("The lock in a table's panel keeps it in its place.")}
-        </p>
-      </div>
-      <div className="arrange-about">
-        <h3>{t("Taken into account")}</h3>
-        <p>
-          {t(
-            "The couple by the stage or at a wall, the parents beside them. Free space at the entrance and in front of the stage.",
-          )}
-        </p>
-      </div>
-    </div>
+    <fieldset className="arrange-scope">
+      <legend>{t("What do you arrange?")}</legend>
+      {SCOPES.map((one) => (
+        <label key={one}>
+          <input
+            type="radio"
+            name="arrange-scope"
+            checked={scope === one}
+            disabled={!canChoose(one)}
+            onChange={() => setScope(one)}
+          />
+          {scopeText(one, counts[one])}
+        </label>
+      ))}
+      {scope === "picked" && <PickTables {...arranging} />}
+    </fieldset>
   );
 }
+
+/** Which tables stay, and what is taken into account. */
+export const AboutLayouts = ({ arranging: { fixed } }: { arranging: Arranging }) => (
+  <div className="arrange-about">
+    <h3>{t("They stay")}</h3>
+    <p>
+      {fixed.length ? t("Tables: {numbers}.", { numbers: numbersOf(fixed) }) : t("No table.")}{" "}
+      {t("The lock in a table's panel keeps it in its place.")}
+    </p>
+    <h3>{t("Taken into account")}</h3>
+    <p>
+      {t(
+        "The couple by the stage or at a wall, the parents beside them. Free space at the entrance and in front of the stage.",
+      )}
+    </p>
+  </div>
+);

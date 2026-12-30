@@ -10,20 +10,24 @@
 .arrange-body {
   min-height: 0;
   overflow-y: auto;
+  display: grid;
+  grid-template:
+    "intro preview" auto "scope preview" auto "about preview" 1fr "cards cards" auto / minmax(230px, 300px)
+    minmax(0, 1fr);
+  gap: 14px 24px;
   padding: 14px 0;
 }
-.arrange-top {
-  display: grid;
-  grid-template-columns: minmax(230px, 300px) minmax(0, 1fr);
-  gap: 24px;
-  margin: 14px 0 18px;
+.arrange-body > .page-description {
+  grid-area: intro;
+  margin: 0;
 }
 .arrange-scope {
-  display: grid;
-  align-content: start;
-  gap: 18px;
+  grid-area: scope;
 }
-.arrange-scope fieldset,
+.arrange-about {
+  grid-area: about;
+}
+.arrange-scope,
 .arrange-cards {
   min-width: 0;
   margin: 0;
@@ -39,11 +43,11 @@
   font-weight: 700;
 }
 .arrange-about p {
-  margin: 0;
+  margin: 0 0 14px;
   color: var(--muted);
   font-size: 14px;
 }
-.arrange-scope fieldset > label {
+.arrange-scope > label {
   min-height: 40px;
   display: flex;
   align-items: center;
@@ -81,6 +85,10 @@
   cursor: pointer;
 }
 .arrange-preview {
+  grid-area: preview;
+  position: sticky;
+  top: 0;
+  align-self: start;
   min-width: 0;
   display: grid;
   justify-items: center;
@@ -95,6 +103,10 @@
   color: var(--muted);
   font-size: 13px;
   text-align: center;
+}
+.arrange-legend strong {
+  display: block;
+  color: var(--tint-amber-ink);
 }
 .arrange-room {
   display: block;
@@ -122,11 +134,13 @@
   font-weight: 650;
 }
 .arrange-cards {
+  grid-area: cards;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 .arrange-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -197,9 +211,12 @@
   height: 16px;
 }
 @media (max-width: 860px) {
-  .arrange-top {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+  .arrange-preview {
+    position: static;
+  }
+  .arrange-body {
+    grid-template: "intro" auto "scope" auto "preview" auto "cards" auto "about" auto / minmax(0, 1fr);
+    row-gap: 12px;
   }
   .arrange-cards {
     grid-template-columns: repeat(3, minmax(170px, 1fr));
