@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "@/shared/client/api";
+import { failedWith } from "@/shared/client/error-text";
 import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 
@@ -29,6 +30,12 @@ export function useRoomItems(
       features: data.features.map((feature) => (feature.id === shown.id ? shown : feature)),
     }));
 
+  /** Someone else deleted the item meanwhile: the plan loads again without it. */
+  const refused = (failure: unknown): never => {
+    if (failedWith(failure, "roomItemNotFound")) reload();
+    throw failure;
+  };
+
   return {
     /** Shown at once, and put back when it can't be saved. */
     async save(feature: PlanFeature, changes: Partial<PlanFeature>, message: string) {
@@ -38,7 +45,7 @@ export function useRoomItems(
         body: changes,
       }).catch((failure: unknown) => {
         show(feature);
-        throw failure;
+        return refused(failure);
       });
       show(result.feature);
       sayUndo(message, result.change_id);
@@ -57,7 +64,7 @@ export function useRoomItems(
     },
 
     async remove(feature: PlanFeature) {
-      const result = await api<Saved>(`/api/v1/room/features/${feature.id}`, { method: "DELETE" });
+      const result = await api<Saved>(`/api/v1/room/features/${feature.id}`, { method: "DELETE" }).catch(refused);
       changeRoom((data) => ({ ...data, features: data.features.filter(({ id }) => id !== feature.id) }));
       sayUndo(t("{item} removed from the room.", { item: featureName(feature) }), result.change_id);
     },
