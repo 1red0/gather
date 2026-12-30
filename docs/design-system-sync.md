@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798624985-b906` |
+| Artifact version | `1798640081-a235` |
 | Synced on | 2026-12-30 |
-| Direction | repo → artifact (the permission for the budget and gifts on Members) |
-| App code it describes | branch `feature/budget-access`, from `main@b3c5422` |
+| Direction | repo → artifact (the budget so far and the estimate with everyone) |
+| App code it describes | branch `feature/estimate-with-everyone`, from `main@3657ab8` |
 
 Update this table every time you sync, in either direction.
 
