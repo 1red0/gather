@@ -1,4 +1,5 @@
 import type { MenuType } from "@/shared/domain/enums";
+import { formatDate } from "@/shared/client/format";
 import { t } from "@/shared/i18n";
 
 import { isForSeveral, namesOn, type RsvpLink } from "../../model/rsvp-link";
@@ -8,6 +9,8 @@ export const guestMenus = (): Array<[MenuType, string]> => [
   ["standard", t("Standard")],
   ["vegetarian", t("Vegetarian")],
 ];
+
+export const weddingDay = ({ event }: RsvpLink): string => formatDate(event?.event_date);
 
 /** No comma after the names; one guest gets the singular greeting ("Dragă"). */
 export const dearGuests = (link: RsvpLink): string =>

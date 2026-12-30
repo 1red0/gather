@@ -145,7 +145,7 @@ export async function respondToInvitation(
     // Each answers for themselves; a plus-one shares the answer of their guest.
     for (const { id } of coming) await applyRsvp(trx, await getGuest(trx, id), response.status);
     for (const { id } of away) await applyRsvp(trx, await getGuest(trx, id), "no");
-    await setOnGuests(trx, ids(members), { rsvp_responded_at: Date.now() });
+    await setOnGuests(trx, ids(members), { rsvp_responded_at: Date.now(), rsvp_by_link: 1 });
     await saveCeremonies(trx, await reopen(trx, token), coming, response);
 
     const answer = answerText(who, response.status);

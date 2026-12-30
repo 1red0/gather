@@ -3999,6 +3999,10 @@
               }
             ]
           },
+          "rsvp_by_link": {
+            "type": "boolean",
+            "description": "They answered through their RSVP link; false when the couple set the answer."
+          },
           "attends_church": {
             "type": "boolean",
             "description": "Invited to the church ceremony."
@@ -4098,6 +4102,7 @@
           "gift_amount",
           "rsvp_token",
           "rsvp_responded_at",
+          "rsvp_by_link",
           "attends_church",
           "attends_city_hall",
           "church_answer",
@@ -4272,6 +4277,125 @@
           "guest_type",
           "guest_side",
           "menu_type"
+        ],
+        "additionalProperties": false
+      },
+      "guestImportSchema": {
+        "type": "object",
+        "properties": {
+          "guests": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "guest_type": {
+                  "type": "string",
+                  "enum": [
+                    "family",
+                    "friend",
+                    "godparent"
+                  ]
+                },
+                "guest_side": {
+                  "type": "string",
+                  "enum": [
+                    "bride",
+                    "groom",
+                    "both"
+                  ]
+                },
+                "menu_type": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "vegetarian"
+                  ]
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "children_count": {
+                  "default": 0,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "rsvp_status": {
+                  "default": "pending",
+                  "type": "string",
+                  "enum": [
+                    "yes",
+                    "no",
+                    "pending"
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "partner": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "phone": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "menu_type": {
+                          "type": "string",
+                          "enum": [
+                            "standard",
+                            "vegetarian"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "menu_type"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "guest_type",
+                "guest_side",
+                "menu_type"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "guests"
         ],
         "additionalProperties": false
       },
@@ -4649,6 +4773,35 @@
           "before",
           "after",
           "undone_at"
+        ],
+        "additionalProperties": false
+      },
+      "importedGuests": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many people joined the list, plus-ones included."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "added",
+          "change_id"
         ],
         "additionalProperties": false
       },
@@ -6510,6 +6663,10 @@
                     }
                   ]
                 },
+                "rsvp_by_link": {
+                  "type": "boolean",
+                  "description": "They answered through their RSVP link; false when the couple set the answer."
+                },
                 "attends_church": {
                   "type": "boolean",
                   "description": "Invited to the church ceremony."
@@ -6609,6 +6766,7 @@
                 "gift_amount",
                 "rsvp_token",
                 "rsvp_responded_at",
+                "rsvp_by_link",
                 "attends_church",
                 "attends_city_hall",
                 "church_answer",
@@ -9772,6 +9930,10 @@
           "answered": {
             "type": "boolean"
           },
+          "answered_by_couple": {
+            "type": "boolean",
+            "description": "The couple set the answer; nobody has answered on this link."
+          },
           "change_deadline": {
             "anyOf": [
               {
@@ -10070,6 +10232,7 @@
           "guests",
           "responded_at",
           "answered",
+          "answered_by_couple",
           "change_deadline",
           "can_change",
           "palette",
@@ -16118,6 +16281,83 @@
           },
           "409": {
             "description": "The bride and groom can't be separated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/guests/import": {
+      "post": {
+        "operationId": "importGuests",
+        "summary": "Add a list of guests",
+        "description": "Adds up to 500 guests at once, each with their plus-one if they bring one: all of them, or none when one is refused.\nIt is a single change in the history. The bride and groom can't be among them.",
+        "tags": [
+          "Guests"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/guestImportSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/importedGuests"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "The wedding party table is full; or this list was added before.",
             "content": {
               "application/json": {
                 "schema": {

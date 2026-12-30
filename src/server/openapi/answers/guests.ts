@@ -13,7 +13,7 @@ import {
   RSVP_STATUSES,
 } from "../../../shared/domain/enums";
 import { placeShape } from "./event";
-import { count, day, id, millis, number, palette, text, time } from "./fields";
+import { changeId, count, day, id, millis, number, palette, text, time } from "./fields";
 
 // ---------------------------------------------------------------------------
 // Guests and tables
@@ -37,6 +37,7 @@ export const guest = z.strictObject({
   gift_amount: number.describe("In RON."),
   rsvp_token: text.describe("The last part of their RSVP link, once they have one."),
   rsvp_responded_at: millis.nullable(),
+  rsvp_by_link: z.boolean().describe("They answered through their RSVP link; false when the couple set the answer."),
   attends_church: z.boolean().describe("Invited to the church ceremony."),
   attends_city_hall: z.boolean().describe("Invited to the civil ceremony."),
   church_answer: ceremonyAnswer,
@@ -50,6 +51,11 @@ export const guest = z.strictObject({
     "The guest whose RSVP link this one answers on, after one of the pair came and the other didn't.",
   ),
 }) satisfies z.ZodType<Guest>;
+
+export const importedGuests = z.strictObject({
+  added: z.int().describe("How many people joined the list, plus-ones included."),
+  change_id: changeId,
+});
 
 export const rsvpToken = z.strictObject({ token: z.string().describe("The last part of the link, /rsvp/{token}.") });
 
@@ -70,6 +76,7 @@ export const rsvpInvitation = z.strictObject({
     .describe("The people invited on this link."),
   responded_at: millis.nullable(),
   answered: z.boolean(),
+  answered_by_couple: z.boolean().describe("The couple set the answer; nobody has answered on this link."),
   change_deadline: day.nullable().describe("The last day the link takes an answer."),
   can_change: z.boolean(),
   palette,

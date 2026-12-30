@@ -90,6 +90,11 @@ each family with their children and menus, and exports to PDF or CSV.
 - **Adding many**: "Save and add another" keeps the form open with the type,
   side, menu and ceremonies of the guest before. The menu starts as standard. A
   name that is on the list already is asked about before it is added again.
+- **Importing a list**: paste names from a chat or a note, cells copied from a
+  spreadsheet, or open a CSV file (the app's own guest list too). Gather finds
+  the columns, phones, plus-ones and children, shows everyone before adding them,
+  and leaves out who is on the list already until you tick them. What it doesn't
+  understand goes to the guest's notes. The whole list is one change, with one undo.
 - **Children** are not on the guest list but each takes a seat at their
   parents' table and counts in every total. Each child has a menu (children's,
   standard or vegetarian). A guest and their plus-one bring at most 10 together;
@@ -132,7 +137,18 @@ eleven drawings. The guest taps on to the form, and can watch it again from ther
 The form
 and the thank-you carry on the same drawing: the cats sit on their edge, or
 leaves, flowers or hearts grow along it. Someone who has already answered goes
-straight to their answer.
+straight to their answer, with a button that shows the invitation again. When the
+couple set the answer by hand (a yes on the phone), the invitation still opens
+first, and the page then says what the couple noted instead of thanking for it.
+
+The page opens in Romanian, or in English on a phone that is set to another
+language and is abroad; `?lang=en` (or `ro`) at the end of the link decides it, and
+the guest's own choice with the RO / EN switch wins.
+
+While the date or the place is missing, the page says that they will follow on the
+same link. On the wedding day it says "see you today" with the places first, and
+afterwards it thanks whoever came. A link that is cut or no longer valid says so,
+and one that couldn't be loaded can be tried again.
 
 They can answer, and change the answer, until 30 days before the wedding. After
 that the link only shows the answer the couple has, with a note asking the
