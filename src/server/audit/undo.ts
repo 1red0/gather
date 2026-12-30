@@ -3,6 +3,7 @@ import { undoSummary } from "@/shared/domain/undo-summary";
 
 import { currentEventId } from "../actor";
 import { forgetGoneGuests } from "../db/forget-guests";
+import { withSeatsFor } from "../db/seats";
 import { type HistoryEntry, loadEntry } from "./history";
 import { recordChange } from "./record";
 import { restoreRows } from "./restore-rows";
@@ -93,7 +94,11 @@ function createdRows(entry: HistoryEntry, current: Snapshot[]): Snapshot[] {
  * Puts the rows of a history entry back the way they were before it, inside
  * the caller's transaction, and records the undo as its own entry.
  */
-export async function undoChange(db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<HistoryEntry> {
+export const undoChange = (db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<HistoryEntry> =>
+  withSeatsFor(db, () => putBack(db, id, dialect));
+
+/** The undo itself, whoever gets a chair back with it. */
+async function putBack(db: Executor, id: number, dialect: "sqlite" | "postgres"): Promise<HistoryEntry> {
   const { entry: found, current } = await withoutLostFiles(db, await findUndoable(db, id));
   const entry = withOnlyItsPlace(found, current);
   await refuseChangedAgain(db, entry, current);

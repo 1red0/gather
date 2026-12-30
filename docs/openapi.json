@@ -2684,6 +2684,7 @@
                     "seatsRange",
                     "tableTypeNeeded",
                     "tableTooSmall",
+                    "tableFull",
                     "weddingPartySeats",
                     "weddingPartyStays",
                     "weddingPartyOnly",

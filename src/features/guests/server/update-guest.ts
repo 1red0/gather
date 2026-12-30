@@ -6,7 +6,7 @@ import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp } from "@/share
 import type { GuestUpdate } from "@/shared/domain/schemas/guests";
 
 import { changedChildMenus, ensureChildrenFit } from "./guest-children";
-import { recordGuestChange, snapshotPair } from "./guest-history";
+import { changeSeated, recordGuestChange, snapshotPair } from "./guest-history";
 import type { Guest } from "./guest-model";
 import { applyRsvp } from "./guest-rsvp";
 import {
@@ -149,7 +149,7 @@ async function readChange(trx: Executor, guestId: number, update: GuestUpdate): 
 }
 
 export async function updateGuest(db: DB, guestId: number, update: GuestUpdate): Promise<Guest> {
-  return db.transaction().execute(async (trx) => {
+  return changeSeated(db, async (trx) => {
     const { guest_type } = await getGuest(trx, guestId);
     const madeTable = requiresConfirmedRsvp(update.guest_type ?? guest_type) && (await ensureWeddingPartyTable(trx));
     const before = await snapshotPair(trx, guestId);
