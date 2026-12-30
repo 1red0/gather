@@ -26,8 +26,8 @@ export const tableTitleById = (
 
 /** Children coming with a guest: not on the list, but each takes a seat. */
 export const childrenOf = (guest: Guest): number => guest.children_count;
-/** Seats a guest takes: themselves and their children. */
-export const seatsOf = (guest: Guest): number => 1 + childrenOf(guest);
+/** Seats a guest takes: themselves and their children, and none once they said no. */
+export const seatsOf = (guest: Guest): number => (guest.rsvp_status === "no" ? 0 : 1 + childrenOf(guest));
 /** Seats a group of guests takes. */
 export const seatsFor = (guests: Guest[]): number => guests.reduce((sum, guest) => sum + seatsOf(guest), 0);
 

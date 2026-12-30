@@ -49,7 +49,9 @@ function numberFor(type: TableType, chosen: number, others: DemoSeatingTable[]):
 function capacityFor(store: DemoStore, table: DemoSeatingTable, type: TableType, chosen: unknown): number {
   const usual = type === table.table_type ? table.capacity : DEFAULT_TABLE_CAPACITY[type];
   const capacity = Number(chosen ?? usual);
-  if (capacity < seatsOf(seatedAt(store, table.id))) throw refuse(422, "tableTooSmall");
+  const people = seatsOf(seatedAt(store, table.id));
+  if (capacity < table.capacity && capacity < people)
+    throw refuse(409, "tableTooSmall", { number: table.table_number, people });
   return capacity;
 }
 
