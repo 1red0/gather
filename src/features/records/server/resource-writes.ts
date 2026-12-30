@@ -108,7 +108,11 @@ export async function deleteRecord(resource: SimpleResource, id: number): Promis
   return db.transaction().execute(async (trx) => {
     const existing = await findById(trx, resource, id);
     const table = paidTable(resource);
-    const refs = [{ table: resource.table, id }, ...(table ? await paidRefs(typed(trx), table, id) : [])];
+    const refs = [
+      { table: resource.table, id },
+      ...(table ? await paidRefs(typed(trx), table, id) : []),
+      ...((await resource.changedByDeleting?.(typed(trx), id)) ?? []),
+    ];
     return audited(typed(trx), { action: "delete", entity: resource.table, refs }, async () => {
       if (table) {
         await detachFiles(typed(trx), table, id);

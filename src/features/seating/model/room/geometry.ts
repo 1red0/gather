@@ -30,12 +30,6 @@ export function boxAt(center: Point, half: Point): Box {
 export const overlapBoxes = (a: Box, b: Box, gap = 0) =>
   a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
 
-export function circleTouchesBox(center: Point, radius: number, box: Box): boolean {
-  const nearestX = Math.max(box.left, Math.min(center.x, box.right));
-  const nearestY = Math.max(box.top, Math.min(center.y, box.bottom));
-  return Math.hypot(center.x - nearestX, center.y - nearestY) < radius - 0.01;
-}
-
 /** Whether a box sticks out of the room. */
 export function outsideRoom(box: Box, room: Room): boolean {
   const slack = 0.01;

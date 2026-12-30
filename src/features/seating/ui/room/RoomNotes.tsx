@@ -3,16 +3,6 @@ import { t, tn } from "@/shared/i18n";
 import type { RoomLayout } from "../../hooks/useRoomLayout";
 import { metres } from "../../model/room/sizes";
 
-/** What overlaps or sticks out, in words; "" when nothing does. */
-function clashText({ clashes, outside }: RoomLayout): string {
-  return [
-    clashes.size > 0 && tn(clashes.size, "{n} table overlaps or sticks out", "{n} tables overlap or stick out"),
-    outside.size > 0 && tn(outside.size, "{n} room item sticks out", "{n} room items stick out"),
-  ]
-    .filter(Boolean)
-    .join(", ");
-}
-
 /** The room's size and, for whoever can edit, what is left to do. */
 export function RoomStatus({
   layout,
@@ -25,17 +15,11 @@ export function RoomStatus({
 }) {
   const { room, spots } = layout;
   const unplaced = [...spots.values()].filter(({ placed }) => !placed).length;
-  const clash = clashText(layout);
   return (
     <p className="room-status" aria-live="polite">
       {t("Room {width} × {length} m", { width: metres(room.width), length: metres(room.length) })}
-      {canEdit && (
-        <>
-          {!sizeIsSaved && ` · ${t("size not set yet")}`}
-          {unplaced > 0 && ` · ${tn(unplaced, "{n} table not placed yet", "{n} tables not placed yet")}`}
-          {clash && <strong className="room-warning"> · {clash}</strong>}
-        </>
-      )}
+      {canEdit && !sizeIsSaved && ` · ${t("size not set yet")}`}
+      {canEdit && unplaced > 0 && ` · ${tn(unplaced, "{n} table not placed yet", "{n} tables not placed yet")}`}
     </p>
   );
 }
@@ -46,13 +30,11 @@ export const RoomHint = ({ canEdit }: { canEdit: boolean }) => (
     {canEdit ? (
       <>
         <span className="hint-pointer">
-          {t(
-            "Drag tables and room items to move them, or select one and use the arrow keys. Drop guests from the list onto a table to seat them.",
-          )}
+          {t("Drag tables and room items to move them. Drop guests from the list onto a table to seat them.")}
         </span>
         <span className="hint-touch">
           {t(
-            "Drag a table with your finger to move it. Tap a table to see who sits there; to seat someone, tap them under Not seated first, then tap a table here.",
+            "Hold your finger on a table until it lifts, then drag it. Zoom with two fingers. Tap a table to see who sits there; to seat someone, tap them under Not seated first, then tap a table here.",
           )}
         </span>
       </>
@@ -60,4 +42,23 @@ export const RoomHint = ({ canEdit }: { canEdit: boolean }) => (
       t("Select a table to see who sits there.")
     )}
   </p>
+);
+
+/** The id of the text that says which keys the plan answers to. */
+export const KEYS_HINT = "room-keys";
+
+/** For the keyboard, and for who hears the plan instead of seeing it: the keys, and where something is while it moves. */
+export const RoomVoice = ({ canEdit, saying }: { canEdit: boolean; saying: string }) => (
+  <>
+    <p id={KEYS_HINT} className="visually-hidden">
+      {canEdit
+        ? t(
+            "The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it. Space picks it up: the arrows move it, a metre at a time with Shift, Space puts it down and Escape puts it back. Delete removes a room item.",
+          )
+        : t("The arrow keys go from one table to the next, and a table's number goes to it. Enter opens it.")}
+    </p>
+    <p className="visually-hidden" aria-live="assertive">
+      {saying}
+    </p>
+  </>
 );

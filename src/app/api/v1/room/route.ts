@@ -21,6 +21,9 @@ export function GET() {
 /**
  * Change the room's size
  *
+ * What stands at a wall stays at that wall, and nothing is left outside: the
+ * tables and things that have to move do so in the same change.
+ *
  * @operationId setRoomSize
  * @tag Room plan
  * @header openWeddingHeader

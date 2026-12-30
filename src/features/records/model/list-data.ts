@@ -10,6 +10,8 @@ import type { PlannerData, SeatingTable, ShownGuest, Task } from "@/shared/domai
 export interface ListData {
   records: ApiRecord[];
   party?: VenueParty;
+  /** The venues picked on the Event page. */
+  picked?: number[];
 }
 
 /** Each guest with who their plus-one is and the number of their table, to show and to search by. */
@@ -29,8 +31,10 @@ async function venueList(): Promise<ListData> {
     api<PlannerData>("/api/v1/overview"),
     api<EventVenues>("/api/v1/event"),
   ]);
+  const picked = pickedVenues(event);
   return {
-    records: markOptions(venues, pickedVenues(event)),
+    records: markOptions(venues, picked),
+    picked: Object.values(picked).filter((id) => id !== null),
     party: { guests, entertainments, "photo-videos": photoVideos },
   };
 }

@@ -31,6 +31,16 @@ export const rsvp = {
   "Invitation changed.": "Invitația a fost schimbată.",
   "Something went wrong. Please try again.": "Ceva nu a mers. Încercați din nou.",
   "YOU'RE INVITED": "VĂ INVITĂM",
+  "{names} invite you": "{names} vă invită la nuntă",
+  "The wedding of {names}": "Nunta {names}",
+  "Someone has already answered": "Cineva a răspuns deja",
+  "An answer came on this link on {when}, while you were writing yours. Yours hasn't been sent.":
+    "Pe acest link a venit un răspuns pe {when}, cât timp îl scriați pe al vostru. Al vostru nu a fost trimis.",
+  "The answer that came": "Răspunsul primit",
+  "Leave that answer": "Păstrați răspunsul acesta",
+  "Replace it with mine": "Înlocuiți-l cu al meu",
+  "Someone has answered on this link since you opened it. Look at that answer before you replace it.":
+    "Între timp a răspuns cineva pe acest link. Vedeți întâi răspunsul acela, apoi îl puteți înlocui.",
   "Opening your invitation…": "Se deschide invitația…",
   "Thank you, {names}!": "Mulțumim, {names}!",
   "We can't wait to celebrate with you.": "Abia așteptăm să ne vedem!",
