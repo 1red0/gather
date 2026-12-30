@@ -66,6 +66,12 @@ export const enumChoices = {
     ["objects", "Objects"],
     ["other", "Other"],
   ],
+  booking_status: [
+    ["asked", "Quote requested"],
+    ["offer", "Quote received"],
+    ["booked", "Booked"],
+    ["declined", "Turned down"],
+  ],
   currency: [
     ["RON", "RON · lei"],
     ["EUR", "EUR · euro"],
