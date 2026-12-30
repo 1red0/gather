@@ -16,6 +16,11 @@ export const guests = {
   "Pick a guest from the list to link them.": "Alege un invitat din listă ca să-i asociezi.",
   "{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.":
     "Odată cu invitatul se șterge și {name}. Tot ce ține de amândoi se șterge, și din istoric. Nu se poate reveni.",
+  "Keep the guest's message?": "Păstrezi mesajul invitatului?",
+  "It came with the answer you are changing. It may say something you still need, such as an allergy.":
+    "A venit cu răspunsul pe care îl schimbi. Poate spune ceva de care mai ai nevoie, de exemplu o alergie.",
+  "Keep the message": "Păstrează mesajul",
+  "Delete the message": "Șterge mesajul",
   "Guest already has a plus-one": "Invitatul are deja un însoțitor",
   "Guest is already another guest's plus-one": "Invitatul este deja însoțitorul altcuiva",
   "Pair the bride and groom before assigning a couple role": "Adaugă întâi mireasa și mirele împreună",

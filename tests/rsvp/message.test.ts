@@ -75,7 +75,7 @@ describe("RSVP message", () => {
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_message: "Prima" });
   });
 
-  it("is removed when the couple changes the answer by hand, and the guest can leave a new one", async () => {
+  it("stays or goes as the couple says when they change the answer by hand, and the guest can leave a new one", async () => {
     const ana = await addGuest({
       name: "Ana Pop",
       plus_one: true,
@@ -89,11 +89,20 @@ describe("RSVP message", () => {
     await call("guestRsvp", "PATCH", { params: { id: String(ana.id) }, body: { status: "yes" } });
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_message: "Venim amândoi" });
 
-    // Changing it (from either guest of the pair) removes it.
+    // So does changing it, unless the couple says otherwise.
+    await call("guestRsvp", "PATCH", { params: { id: String(ana.id) }, body: { status: "pending" } });
+    expect(await getGuest(ana.id)).toMatchObject({ rsvp_status: "pending", rsvp_message: "Venim amândoi" });
+    await call("guestRsvp", "PATCH", { params: { id: String(ana.id) }, body: { status: "yes", keep_message: true } });
+    expect(await getGuest(ana.id)).toMatchObject({ rsvp_status: "yes", rsvp_message: "Venim amândoi" });
+
+    // Deleting it works from either guest of the pair.
     const all = (await call("guests", "GET", { query: "limit=100" })).body as Rec[];
     const dan = all.find((guest) => guest.name === "Dan Pop")!.id;
     expect(dan).not.toBe(ana.id);
-    const result = await call("guestRsvp", "PATCH", { params: { id: String(dan) }, body: { status: "no" } });
+    const result = await call("guestRsvp", "PATCH", {
+      params: { id: String(dan) },
+      body: { status: "no", keep_message: false },
+    });
     expect(result.status, JSON.stringify(result.body)).toBe(200);
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_status: "no", rsvp_message: null });
     expect(await openLink(token)).toMatchObject({ message: null });
@@ -103,7 +112,10 @@ describe("RSVP message", () => {
     expect((await call("undo", "POST", { params: { id: String(entry.id) } })).status).toBe(200);
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_status: "yes", rsvp_message: "Venim amândoi" });
 
-    await call("guestRsvp", "PATCH", { params: { id: String(ana.id) }, body: { status: "pending" } });
+    await call("guestRsvp", "PATCH", {
+      params: { id: String(ana.id) },
+      body: { status: "pending", keep_message: false },
+    });
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_message: null });
     await answer(token, { status: "yes", message: "Mesaj nou" });
     expect(await getGuest(ana.id)).toMatchObject({ rsvp_message: "Mesaj nou" });
