@@ -29,6 +29,8 @@ export interface PaymentLine {
   /** What is left in the item's own currency, when the days' rates make cost minus paid differ from it. */
   own_left: { amount: number; currency: Currency } | null;
   due_date: string | null;
+  /** How many guests the cost is for, while more may still say yes; null when it doesn't depend on them. */
+  confirmed_so_far: number | null;
   /** Its exchange rates in words, when any was chosen: one line each. */
   rates: string[];
   /**
@@ -68,8 +70,8 @@ function chosenRates(record: PaidRecord): string[] {
 
 interface Payable extends Pick<PaymentLine, "resource" | "category" | "subcategory" | "item" | "cost"> {
   record: PaidRecord & PaidInRon;
-  /** True while the cost can still grow, so that it can't be called paid. */
-  open?: boolean;
+  /** The guests it is priced for while the cost can still grow, so that it can't be called paid. */
+  soFar?: number | null;
 }
 
 /** What is not covered yet, at the rate chosen for the rest. */
@@ -94,7 +96,7 @@ function statusOf(cost: number | null, remaining: number | null, record: PaidInR
   return (record.amount_paid ?? 0) > 0 ? "partial" : "unpaid";
 }
 
-function paymentLine({ record, open = false, ...shown }: Payable): PaymentLine {
+function paymentLine({ record, soFar = null, ...shown }: Payable): PaymentLine {
   const { cost } = shown;
   const remaining = cost == null ? null : leftToPay(cost, record);
   return {
@@ -105,8 +107,9 @@ function paymentLine({ record, open = false, ...shown }: Payable): PaymentLine {
     above: cost ? paidAbove(cost, record) : 0,
     own_left: ownLeft(cost, record, remaining),
     due_date: record.due_date ?? null,
+    confirmed_so_far: cost == null ? null : soFar,
     rates: chosenRates(record),
-    status: statusOf(cost, remaining, record, open),
+    status: statusOf(cost, remaining, record, soFar !== null),
   };
 }
 
@@ -123,6 +126,7 @@ const paidOptionLine = (venue: VenueChoice): PaymentLine => ({
   above: 0,
   own_left: null,
   due_date: null,
+  confirmed_so_far: null,
   rates: [],
   status: "paid",
 });
@@ -149,7 +153,7 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
         item: venue.name,
         cost,
         record: venue,
-        open: type === "restaurant" && awaitingReplies,
+        soFar: type === "restaurant" && awaitingReplies ? report.guestCount : null,
       }),
     ),
     ...paidOptions(data).map(paidOptionLine),

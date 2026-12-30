@@ -2,7 +2,7 @@ import type { WeddingBudget } from "@/shared/domain/schemas/event";
 
 import { convert, ROUNDING_RON } from "./item-money";
 
-/** The budget against the estimated total, in RON for formatMoney. */
+/** The budget against the estimated value, in RON for formatMoney. */
 export interface BudgetComparison {
   limit: number;
   /** What can still be spent; 0 when the costs are over. */

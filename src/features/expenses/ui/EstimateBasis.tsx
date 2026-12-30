@@ -13,7 +13,12 @@ export function EstimateBasis() {
       </p>
       <p>
         {t(
-          "The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. Once the final drinks price is entered, it replaces the estimate. The church and City Hall add their fees.",
+          "The budget so far counts the guests who said yes. The estimated value also counts those who haven't answered, with their children and menus, and is the one compared with the total budget. Guests who said no are left out of both.",
+        )}
+      </p>
+      <p>
+        {t(
+          "The restaurant's menu rates multiply the guests counted for each menu, and its drinks rate multiplies the adults. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. Once the final drinks price is entered, it replaces the estimate. The church and City Hall add their fees.",
         )}
       </p>
       <p>

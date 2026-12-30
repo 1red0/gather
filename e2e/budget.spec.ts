@@ -1,6 +1,6 @@
 /** The Budget page's totals, and a venue's real price. */
 import { expect, test } from "@playwright/test";
-import { expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, expectDownload, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
 import { MOCK_VENUES } from "./mock-data";
 import { itemAt } from "../src/shared/item-at";
 
@@ -18,6 +18,21 @@ test("budget: totals include the venues, and download as a PDF", async ({ page }
   // The dress costs 4000, 1000 of it paid: its own page says what is left.
   await page.goto("/attires");
   await expect(page.getByRole("row").filter({ hasText: "Rochie exemplu" })).toContainText(/Rămas de plată: 3\.000,00/);
+});
+
+test("budget: a guest without an answer is in the estimate, not in the budget so far", async ({
+  page,
+  request,
+}, testInfo) => {
+  await addGuest(request, uniqueName(testInfo, "Invitat"));
+  for (const path of ["/expenses", "/dashboard"]) {
+    await page.goto(path);
+    await expect(page.getByText(ro("BUDGET SO FAR"))).toBeVisible();
+    await expect(page.getByText(/^Pentru \d+ (de )?invitați care au confirmat$/)).toBeVisible();
+    await expect(page.getByText(ro("ESTIMATED VALUE"))).toBeVisible();
+    await expect(page.getByText(/^Pentru \d+ (de )?invitați: confirmați \d+, fără răspuns [1-9]\d*$/)).toBeVisible();
+    await expectNoHorizontalScroll(page);
+  }
 });
 
 test("venues: the final drinks price shows the real price per person next to the estimate", async ({

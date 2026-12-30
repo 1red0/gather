@@ -48,7 +48,21 @@ export const expenses = {
   "A payment can't be dated in the future": "O plată nu poate avea o dată din viitor",
   "These payments were changed elsewhere. Reload the page and try again.":
     "Plățile au fost schimbate în altă parte. Reîncarcă pagina și încearcă din nou.",
-  "ESTIMATED TOTAL": "TOTAL ESTIMAT",
+  "BUDGET SO FAR": "BUGET PÂNĂ ACUM",
+  "Budget so far": "Buget până acum",
+  "ESTIMATED VALUE": "VALOARE ESTIMATĂ",
+  "Estimated value": "Valoare estimată",
+  "No guest has said yes yet": "Niciun invitat nu a confirmat încă",
+  "For the {n} guest who said yes": "Pentru {n} invitat care a confirmat",
+  "For the {n} guests who said yes": "Pentru {n} {de}invitați care au confirmat",
+  "The same, because everyone has answered": "La fel, pentru că au răspuns toți",
+  "For {n} guest: {yes} said yes, {waiting} not answered yet":
+    "Pentru {n} invitat: confirmați {yes}, fără răspuns {waiting}",
+  "For {n} guests: {yes} said yes, {waiting} not answered yet":
+    "Pentru {n} {de}invitați: confirmați {yes}, fără răspuns {waiting}",
+  "no guest confirmed yet": "niciun invitat confirmat încă",
+  "for the {n} guest confirmed so far": "pentru {n} invitat confirmat până acum",
+  "for the {n} guests confirmed so far": "pentru {n} {de}invitați confirmați până acum",
   "WHAT YOU PLANNED": "CÂT AI PLĂNUIT",
   "Total budget": "Buget total",
   "Set the budget": "Setează bugetul",
@@ -78,6 +92,8 @@ export const expenses = {
   "Deposits and payments entered on vendors": "Avansuri și plăți trecute la furnizori",
   "Still to pay": "Rămas de plată",
   "Priced items only": "Doar elementele cu preț",
+  "Priced items only, for the guests confirmed so far":
+    "Doar elementele cu preț, pentru invitații confirmați până acum",
   "Gifts received": "Daruri primite",
   "{n} guest with a gift recorded": "{n} invitat cu dar trecut",
   "{n} guests with a gift recorded": "{n} {de}invitați cu dar trecut",
@@ -120,10 +136,9 @@ export const expenses = {
   "Amounts in {currency}, with the {other} equivalent next to or under each one.":
     "Sume în {currency}, cu echivalentul în {other} alături sau dedesubt.",
   "Wedding budget": "Bugetul nunții",
-  "Estimated total": "Total estimat",
   Share: "Pondere",
   "wedding-budget-{date}.pdf": "buget-nunta-{date}.pdf",
-  "Venues in the total": "Locații incluse în total",
+  "Venues in the budget so far": "Locații incluse în bugetul de până acum",
   "Paid to a venue that isn't picked": "Plătit unei locații care nu e aleasă",
   "BEFORE YOU DECIDE": "ÎNAINTE SĂ ALEGI",
   "Compare venues": "Compară locațiile",
@@ -150,8 +165,12 @@ export const expenses = {
   "Priced by": "Calculat după",
   "Menus and drinks, {n} guest": "Meniuri și băuturi, {n} invitat",
   "Menus and drinks, {n} guests": "Meniuri și băuturi, {n} {de}invitați",
-  "The restaurant's menu rates multiply the standard and vegetarian yes RSVP counts, and its drinks rate multiplies confirmed guests. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. Once the final drinks price is entered, it replaces the estimate. The church and City Hall add their fees.":
-    "La restaurant, prețurile meniurilor se înmulțesc cu numărul de confirmări pentru meniul standard și cel vegetarian, iar prețul băuturilor cu invitații confirmați. Consumul mediu estimat este o aproximare; open bar-ul fix folosește prețul din contract. După ce treci prețul final al băuturilor, el înlocuiește estimarea. Biserica și primăria adaugă taxele lor.",
+  "The budget so far counts the guests who said yes. The estimated value also counts those who haven't answered, with their children and menus, and is the one compared with the total budget. Guests who said no are left out of both.":
+    "Bugetul de până acum socotește invitații care au confirmat. Valoarea estimată îi socotește și pe cei care nu au răspuns, cu copiii și meniurile lor, și ea se compară cu bugetul total. Cei care au refuzat nu intră în niciuna.",
+  "The costs here are the estimate: guests who haven't answered are counted too.":
+    "Costurile de aici sunt cele estimate: intră și invitații care nu au răspuns încă.",
+  "The restaurant's menu rates multiply the guests counted for each menu, and its drinks rate multiplies the adults. Estimated average consumption is a planning guess; fixed open-bar pricing uses the contracted rate. Once the final drinks price is entered, it replaces the estimate. The church and City Hall add their fees.":
+    "La restaurant, prețurile meniurilor se înmulțesc cu invitații socotiți la fiecare meniu, iar prețul băuturilor cu adulții. Consumul mediu estimat este o aproximare; open bar-ul fix folosește prețul din contract. După ce treci prețul final al băuturilor, el înlocuiește estimarea. Biserica și primăria adaugă taxele lor.",
   "Children · vegetarian": "Copii · vegetarian",
   "Same as standard": "Ca la standard",
   "{n} child comes with them and is counted at the menu their parents chose (no drinks).":
