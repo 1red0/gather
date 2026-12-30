@@ -96,7 +96,7 @@ const longest = (lines: readonly string[]): number =>
 /** A name on up to `count` lines, broken where that leaves the longest line shortest. */
 function broken(name: string, count: number): string[] {
   const pieces = name.match(/(?:& )?[^\s-]+[\s-]*/g) ?? [name];
-  return linings(pieces, count).reduce((best, lines) => (longest(lines) < longest(best) ? lines : best));
+  return linings(pieces, count).reduce((best, lines) => (longest(lines) < longest(best) ? lines : best), [name]);
 }
 
 /** A name on the fewest lines that fit in `width` at this size, up to `most`. */
