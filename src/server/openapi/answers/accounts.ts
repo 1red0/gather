@@ -5,6 +5,7 @@ import type { OwnAccount } from "../../../shared/domain/own-account";
 import type { UsualWeddingLimit } from "../../../shared/domain/wedding-limit";
 import type { PublicUser } from "../../auth/temporary-password";
 import {
+  budget,
   count,
   id,
   lettering,
@@ -52,6 +53,7 @@ export const me = z.strictObject({
   email: text.describe("Null until they add one."),
   role: role.describe("In the open wedding."),
   receipts,
+  budget,
   wedding: z
     .strictObject({ id, name: z.string() })
     .nullable()

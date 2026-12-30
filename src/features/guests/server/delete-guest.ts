@@ -4,11 +4,34 @@ import type { DB } from "@/server/db";
 import { forgetGoneGuests } from "@/server/db/forget-guests";
 
 import { guestRefs, recordGuestChange } from "./guest-history";
-import { findLinkedGuest, getGuest, setOnGuests } from "./guest-store";
+import type { Guest } from "./guest-model";
+import { separatePair } from "./guest-partner";
+import { findLinkedGuest, getGuest, setOnGuests, type Executor } from "./guest-store";
 
-/** Deletes a guest together with their linked partner, for good: the history forgets them too. */
-export async function deleteGuest(db: DB, guestId: number): Promise<{ ok: true }> {
+/**
+ * Separates a pair before one of them is deleted. Whoever stays takes over
+ * what the two had together on the other's row: the RSVP link and the gift.
+ */
+async function leavePlusOne(trx: Executor, guest: Guest): Promise<void> {
+  const linked = await findLinkedGuest(trx, guest);
+  if (!linked) return;
+  await separatePair(trx, guest.id, async () => {
+    // First off the one who goes: no two guests hold the same link.
+    await setOnGuests(trx, [guest.id], { rsvp_token: null });
+    await setOnGuests(trx, [linked.id], {
+      rsvp_token: linked.rsvp_token ?? guest.rsvp_token,
+      gift_amount: linked.gift_amount ?? guest.gift_amount,
+    });
+  });
+}
+
+/**
+ * Deletes a guest for good: the history forgets them too. Their linked partner
+ * goes along, unless the couple keeps them on the list (`keepPlusOne`).
+ */
+export async function deleteGuest(db: DB, guestId: number, keepPlusOne = false): Promise<{ ok: true }> {
   await db.transaction().execute(async (trx) => {
+    if (keepPlusOne) await leavePlusOne(trx, await getGuest(trx, guestId));
     const guest = await getGuest(trx, guestId);
     const linked = await findLinkedGuest(trx, guest);
     const ids = linked ? [guest.id, linked.id] : [guest.id];

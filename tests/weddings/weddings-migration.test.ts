@@ -21,11 +21,13 @@ describe("the events migration", () => {
     const db = await plain();
     const migration = migrationNamed(MIGRATION);
     const invites = migrationNamed("2026_12_27_invites");
+    const budget = migrationNamed("2027_01_02_budget_access");
     const limits = migrationNamed("2026_12_27_storage_limits");
     await signIn();
     await planWedding();
     const before = await rowsOf(TEST_EVENT_ID);
     // They build on what this one makes, so they go first and come back last.
+    await budget.down(db);
     await invites.down(db);
     await limits.down(db);
     await migration.down(db);
@@ -42,6 +44,7 @@ describe("the events migration", () => {
       await migration.up(db);
       await limits.up(db);
       await invites.up(db);
+      await budget.up(db);
     }
 
     expect(await rowsOf(TEST_EVENT_ID)).toEqual(before);
@@ -52,7 +55,8 @@ describe("the events migration", () => {
     const members = await db
       .selectFrom("event_members")
       .innerJoin("users", "users.id", "event_members.user_id")
-      .select(["users.id", "username", "event_id", "event_members.role", "event_members.receipts"])
+      .select(["users.id", "username", "event_id", "event_members.role"])
+      .select(["event_members.receipts", "event_members.budget"])
       .orderBy("event_members.id")
       .execute();
     expect(members).toEqual([
@@ -60,6 +64,8 @@ describe("the events migration", () => {
       expect.objectContaining({ username: "andrei", event_id: TEST_EVENT_ID, role: "admin", receipts: "none" }),
       expect.objectContaining({ username: "nasii", event_id: TEST_EVENT_ID, role: "viewer", receipts: "none" }),
     ]);
+    // Nobody loses sight of what they saw before there was a permission for it.
+    expect(members.map((member) => member.budget)).toEqual(["see", "see", "see"]);
     expect(event.created_by).toBe(itemAt(members, 1).id);
     // The next wedding gets a free id.
     expect(await addWedding("Nunta Irinei", OTHER)).toBeGreaterThan(TEST_EVENT_ID);

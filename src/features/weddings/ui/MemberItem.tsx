@@ -43,6 +43,7 @@ export function MemberItem({
       <AccessFields
         role={member.role}
         receipts={member.receipts}
+        budget={member.budget}
         roleLocked={member.owner || own}
         roleHint={
           member.owner ? t("The wedding's owner stays its admin") : t("Only another admin can change your role.")

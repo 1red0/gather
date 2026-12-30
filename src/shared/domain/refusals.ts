@@ -70,6 +70,8 @@ export const REFUSALS = {
   ownerOnlyHandOver: "Only the wedding's owner can hand it over",
   handOverToOther: "Choose someone else to hand the wedding over to",
   theyChoosePassword: "They have to sign in and choose their own password first",
+  noBudgetAccess: "This account can't see the budget and the gifts",
+  noBudgetUndo: "This change is about money, which this account can't see",
   viewerSeesReceipts: "A view-only account can only see receipts",
   invitationGone: "This invitation was already used or cancelled",
   invitationNotValid: "This invitation was already used, was cancelled or has expired. Ask for a new link.",

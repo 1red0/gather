@@ -115,6 +115,14 @@
 .link-dialog-actions .button {
   flex: 1;
 }
+/* Each as wide as its label, which may hold a guest's name, however long. */
+.link-dialog-actions.has-choices .button {
+  flex: 1 1 auto;
+  max-width: 100%;
+  padding-block: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .attachment .link-button {
   padding: 9px 8px;
 }

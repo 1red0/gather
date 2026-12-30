@@ -16,7 +16,7 @@ import { ToastProvider } from "@/shared/ui/Toast";
 
 import { useAccount } from "../hooks/useAccount";
 import { useMenuOpen } from "../hooks/useMenuOpen";
-import { buildMenu, currentItem } from "../model/navigation";
+import { buildMenu, currentItem, shownItems } from "../model/navigation";
 import { InstalledApp } from "./InstalledApp";
 import { MobileBar } from "./MobileBar";
 import { Sidebar } from "./Sidebar";
@@ -74,7 +74,7 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
             <PageIconContext value={current?.icon}>{children}</PageIconContext>
           </main>
           {!account.noWedding && (
-            <TabBar tabs={menu.tabs} current={current} menuOpen={menuOpen} onOpenMenu={openMenu} />
+            <TabBar tabs={shownItems(menu.tabs, account)} current={current} menuOpen={menuOpen} onOpenMenu={openMenu} />
           )}
         </div>
       </ToastProvider>

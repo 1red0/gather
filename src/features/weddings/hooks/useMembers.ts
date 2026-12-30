@@ -27,7 +27,7 @@ export function useMembers() {
   async function change({ id }: Member, permissions: MemberChange) {
     const saved = await api<Member>(`${PATH}/${id}`, { method: "PATCH", body: permissions });
     put(saved);
-    // Your own receipts permission shows or hides files on the other pages.
+    // Your own permissions show or hide files and amounts on the other pages.
     if (saved.username === username) reloadAccount();
   }
 
@@ -41,7 +41,8 @@ export function useMembers() {
     allow: (member: Member, permissions: MemberChange) =>
       run(async () => {
         await change(member, permissions);
-        const before: MemberChange = { receipts: member.receipts, ...(permissions.role && { role: member.role }) };
+        const { receipts, budget } = member;
+        const before: MemberChange = { receipts, budget, ...(permissions.role && { role: member.role }) };
         sayUndo(t("Permissions of {name} changed.", { name: member.username }), () => change(member, before));
       }),
     newPassword: async ({ id }: Member) => {
