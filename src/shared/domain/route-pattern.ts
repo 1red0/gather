@@ -48,6 +48,7 @@ const FIXED = new Set([
   "guests",
   "health",
   "history",
+  "import",
   "invitation",
   "invite",
   "invites",

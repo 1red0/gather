@@ -16,7 +16,7 @@ import { change, find, forgetGuests, get, newRow, put, type DemoStore, type Ref,
 import { saveTable } from "./tables";
 
 /** The couple and godparents sit together, so the first of them brings a table along. */
-function ensurePartyTable(store: DemoStore, seatsOfNewGuest: number): void {
+export function ensurePartyTable(store: DemoStore, seatsOfNewGuest: number): void {
   if (partyTable(store) !== null) return;
   const seats = seatsOf(partyGuests(store)) + seatsOfNewGuest;
   saveTable(store, null, {
