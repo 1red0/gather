@@ -3,7 +3,7 @@
 A table card on the seating page: serif name and seat count (`tint-green-ink` when the table is full), a row of 12px seat dots (`leaf` taken, `coral` over capacity, outlined free), then the guests as chips. The wedding-party table gets a 4px `table-red` top border, the parents' table `table-blue` (the same colours mark them in the room plan and the PDF).
 
 - In the looks with growing numbers the dots are small leaves: painted when taken, a dashed outline when free, `coral` when over (see Looks).
-- `.party-chip` is a draggable guest (or couple) with its tags; selected, it turns lime-tinted with a forest ✓ badge.
+- `.party-chip` is a draggable guest (or couple) with its tags; selected, it turns lime-tinted with a forest ✓ badge. Who declined has the name struck through in `muted` and a clay tag, never a faded chip.
 - The foot of the card counts the menus, each after its own drawing (`.menu-with-icon`, 12px apart).
 - A drop target gets a `leaf` border and glow.
 - On phones tables collapse to a heading that opens on tap.
