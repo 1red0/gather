@@ -42,8 +42,10 @@ export const seating = {
   full: "plină",
   Seat: "Așază",
   Unseat: "Scoate de la masă",
-  "Table capacity cannot be less than its assigned guest count":
-    "Capacitatea mesei nu poate fi mai mică decât numărul de invitați așezați",
+  "{people} people sit at table {number}, children included, so it can't have fewer seats":
+    "La masa {number} stau {people} persoane, cu tot cu copii, așa că nu poate avea mai puține locuri",
+  "Table {number} has no room: it would be {people} people on {seats} chairs":
+    "La masa {number} nu e loc: ar fi {people} persoane pe {seats} scaune",
   "Table type cannot be null": "Tipul mesei este obligatoriu",
   "Table not found": "Masa nu a fost găsită",
   "The room plan holds at most 200 items": "Planul sălii poate avea cel mult 200 de elemente",

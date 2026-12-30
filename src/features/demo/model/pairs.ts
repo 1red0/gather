@@ -19,8 +19,9 @@ export const partyGuests = ({ rows }: DemoStore) =>
 export const partyTable = ({ rows }: DemoStore) =>
   rows.tables.find((table) => table.table_type === "wedding_party")?.id ?? null;
 
-/** The seats these guests take, their children included. */
-export const seatsOf = (guests: DemoGuest[]) => guests.reduce((sum, guest) => sum + 1 + guest.children_count, 0);
+/** The seats these guests take, their children included; who isn't coming takes none. */
+export const seatsOf = (guests: DemoGuest[]) =>
+  guests.reduce((sum, guest) => sum + (guest.rsvp_status === "no" ? 0 : 1 + guest.children_count), 0);
 
 export function ensureChildrenFit(total: number): void {
   if (total > MAX_CHILDREN) throw refuse(422, "tooManyChildren", { total, most: MAX_CHILDREN });

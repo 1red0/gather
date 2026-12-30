@@ -29,14 +29,13 @@ test("in a low window, no bar covers what is read", async ({ page }) => {
   await page.setViewportSize({ width: 341, height: 192 });
   await page.goto("/guests");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const fixed = await page.evaluate(
-    () =>
-      [...document.querySelectorAll("body *")].filter((element) => {
-        const { position, visibility, display } = getComputedStyle(element);
-        const { height, top } = element.getBoundingClientRect();
-        const shown = visibility === "visible" && display !== "none" && height > 40 && top < innerHeight;
-        return shown && ["fixed", "sticky"].includes(position);
-      }).length,
-  );
-  expect(fixed).toBe(0);
+  // Scrolled down, what is at the window's edges moves with the page.
+  const covering = await page.evaluate(() => {
+    window.scrollTo(0, 300);
+    const stays = (element: Element | null): boolean =>
+      element !== null &&
+      (["fixed", "sticky"].includes(getComputedStyle(element).position) || stays(element.parentElement));
+    return [5, innerHeight - 5].filter((y) => stays(document.elementFromPoint(innerWidth / 2, y)));
+  });
+  expect(covering).toEqual([]);
 });

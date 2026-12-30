@@ -70,6 +70,7 @@ export function useModalDialog(ref: RefObject<HTMLDialogElement | null>, isDirty
   const [askedToDiscard, setAskedToDiscard] = useState(false);
 
   useOpen(ref);
+
   // Once it starts closing, Back is about the page again.
   const stopBack = useRef(doNothing);
 
