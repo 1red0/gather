@@ -24,8 +24,12 @@ export interface Place {
   within: number;
 }
 
+/** A table's rows, in however many bodies they are drawn; the parts of any other list. */
+const rowsOf = (list: Element): Element[] =>
+  list instanceof HTMLTableElement ? [...list.tBodies].flatMap((body) => [...body.children]) : [...list.children];
+
 export function placeIn(list: Element, control: Element): Place | null {
-  const rows = [...list.children];
+  const rows = rowsOf(list);
   const own = rows.find((row) => row.contains(control));
   return own ? { control, row: rows.indexOf(own), within: controlsIn(own).findIndex((one) => one === control) } : null;
 }
@@ -33,7 +37,8 @@ export function placeIn(list: Element, control: Element): Place | null {
 /** When focus is lost: the control again if it only moved, or the same one of the row that took its place. */
 export function focusPlace(list: Element, { control, row, within }: Place): void {
   if (!isLost()) return;
-  const next = control.isConnected ? null : list.children[Math.min(row, list.children.length - 1)];
+  const rows = rowsOf(list);
+  const next = control.isConnected ? null : rows[Math.min(row, rows.length - 1)];
   if (next instanceof HTMLElement)
     focusOn(within === -1 ? next : (controlsIn(next)[within] ?? controlsIn(next).at(-1)));
   focusAgain(control);

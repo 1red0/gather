@@ -91,6 +91,8 @@ export const history = {
   "Arranged {n} tables on the room plan": "Au fost aranjate {n} {de}mese pe planul sălii",
   "Moved {table} on the room plan": "{table} a fost mutată pe planul sălii",
   "Turned {table} on the room plan": "{table} a fost rotită pe planul sălii",
+  "Locked {table} on the room plan": "{table} a fost blocată pe planul sălii",
+  "Unlocked {table} on the room plan": "{table} a fost deblocată pe planul sălii",
   "Changed the shape of {table}": "Forma pentru {table} a fost schimbată",
   "Added {item} to the room plan": "{item}: adăugat pe planul sălii",
   "Edited {item} on the room plan": "{item}: modificat pe planul sălii",

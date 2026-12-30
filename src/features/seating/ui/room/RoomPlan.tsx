@@ -22,6 +22,7 @@ import { planBounds } from "../../model/room/room-size";
 import { placeText, problemTexts } from "../../model/room/spoken";
 import type { PlanFeature, RoomPlanData } from "../../model/room/types";
 import { planView } from "../../model/room/view";
+import { ArrangeDialog } from "./arrange/ArrangeDialog";
 import { PlanDrawing } from "./PlanDrawing";
 import { RoomHint, RoomStatus, RoomVoice } from "./RoomNotes";
 import { RoomProblems } from "./RoomProblems";
@@ -65,6 +66,7 @@ function OpenRoomPlan({
   const canvas = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const [isArranging, setIsArranging] = useState(false);
   const [moving, setMoving] = useState<Moving | null>(null);
   const zooming = usePlanZoom(svg, canvas);
   const space = usePlanSpace(canvas);
@@ -108,6 +110,7 @@ function OpenRoomPlan({
         canEdit={canEdit}
         room={room}
         hasTables={tables.length > 0}
+        onArrange={() => setIsArranging(true)}
         changes={changes}
         onAdded={({ id }) => selection.open({ type: "feature", id })}
         {...zooming}
@@ -129,6 +132,7 @@ function OpenRoomPlan({
           selected={selection.selected}
           seating={seating}
           features={data.features}
+          spots={spots}
           room={room}
           canEdit={canEdit}
           changes={changes}
@@ -139,6 +143,15 @@ function OpenRoomPlan({
       </div>
       {canEdit && <RoomProblems {...resting} named={named} onShow={selection.open} />}
       {!selection.selected && <RoomHint canEdit={canEdit} />}
+      {isArranging && (
+        <ArrangeDialog
+          seating={seating}
+          layout={layout}
+          selected={selection.selected}
+          changes={changes}
+          onClose={() => setIsArranging(false)}
+        />
+      )}
       <RoomVoice canEdit={canEdit} saying={saying} />
     </div>
   );

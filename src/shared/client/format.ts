@@ -38,10 +38,10 @@ export function formatDate(iso: string | null | undefined): string {
   });
 }
 
-/** "9 Octombrie 2027": in full and with a capital, as on a printed invitation. */
+/** "9 octombrie 2027": in full, as on an invitation. */
 export function formatInvitationDate(iso: string): string {
   const [year, month, day] = dateParts(iso);
-  return `${day} ${capitalize(new Date(year, month - 1, day).toLocaleDateString(locale(), { month: "long" }))} ${year}`;
+  return `${day} ${new Date(year, month - 1, day).toLocaleDateString(locale(), { month: "long" })} ${year}`;
 }
 
 /** The two lines of a postmark: "9 OCT" and "2027". */

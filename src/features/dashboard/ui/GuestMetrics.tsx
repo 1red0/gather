@@ -33,9 +33,9 @@ export function GuestMetrics({ totals, tables }: { totals: GuestTotals; tables: 
         art={3}
         icon="seating"
         label={t("Needs a table")}
-        value={needsTable.length}
-        detail={t("Confirmed guests without a valid table")}
-        accent={needsTable.length ? "metric-coral" : "metric-green"}
+        value={needsTable.total}
+        detail={needsTable.children ? describePeople(needsTable) : t("Confirmed guests without a valid table")}
+        accent={needsTable.total ? "metric-coral" : "metric-green"}
       />
     </div>
   );

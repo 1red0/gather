@@ -12,6 +12,7 @@ import { useAction } from "@/shared/hooks/useAction";
 export function SmallDialog({
   title,
   describedBy,
+  className = "",
   isDirty,
   onClose,
   children,
@@ -19,6 +20,8 @@ export function SmallDialog({
   title: string;
   /** The id of the text to read out with the title. */
   describedBy?: string;
+  /** For one that is bigger, or looks different inside. */
+  className?: string;
   isDirty?: () => boolean;
   onClose: () => void;
   children: (close: () => void) => ReactNode;
@@ -29,7 +32,7 @@ export function SmallDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="link-dialog"
+      className={`link-dialog ${className}`.trim()}
       aria-labelledby={titleId}
       aria-describedby={describedBy}
       onClose={(event) => {

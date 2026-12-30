@@ -7,16 +7,20 @@ import { SortHeader } from "@/shared/ui/Sortable";
 
 import type { ListView } from "../../hooks/useListView";
 import { RecordRow, type RowsProps } from "./RecordRow";
+import { RowGroups } from "./RowGroups";
 
 /** The records on this page of the list; cards on a phone (tables.css). */
 export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) {
   const { config } = rows;
   const { sort } = view.choice;
-  const body = useRef<HTMLTableSectionElement>(null);
-  useFocusInList(body);
+  const table = useRef<HTMLTableElement>(null);
+  useFocusInList(table);
   return (
     <div className="table-scroll">
-      <table className={`records-table records-${config.key}${config.key === "venues" ? " venue-table" : ""}`}>
+      <table
+        ref={table}
+        className={`records-table records-${config.key}${config.key === "venues" ? " venue-table" : ""}`}
+      >
         <thead>
           <tr>
             {config.columns.map(([field, label]) => (
@@ -31,11 +35,10 @@ export function RecordsTable({ view, ...rows }: RowsProps & { view: ListView }) 
             <th scope="col">{t("Actions")}</th>
           </tr>
         </thead>
-        <tbody ref={body}>
-          {view.page.items.map((record) => (
-            <RecordRow key={record.id} {...rows} record={record} />
-          ))}
-        </tbody>
+        <RowGroups
+          records={view.page.items}
+          row={(record) => <RecordRow key={record.id} {...rows} record={record} />}
+        />
       </table>
     </div>
   );

@@ -76,20 +76,24 @@ async function jsonOf(response: Response): Promise<unknown> {
 }
 
 /**
- * Fetches JSON from the API; throws an Error with the server's message on
- * failure. A 401 (session expired or signed out elsewhere) goes to the login
- * page unless `redirectOn401` is false.
+ * What the API answers, for this page's wedding; throws an Error with the
+ * server's message on failure. A 401 (session expired or signed out elsewhere)
+ * goes to the login page unless `redirectOn401` is false.
  */
-export async function api<T = unknown>(path: string, init: ApiInit = {}): Promise<T> {
-  if (standIn) return (await standIn(path, init.method ?? "GET", init.body)) as T;
+export async function apiResponse(path: string, init: ApiInit = {}): Promise<Response> {
   const response = await fetch(path, requestOf(init));
-  const data = await jsonOf(response);
   if (response.status === 401 && init.redirectOn401 !== false) redirectToLogin();
-  if (response.ok) return data as T;
-  const refused = refusedAnswer(response.status, data);
+  if (response.ok) return response;
+  const refused = refusedAnswer(response.status, await jsonOf(response));
   // Like the login page: nothing works until they choose a password.
   if (failedWith(refused, "chooseOwnPassword")) void leaveFor("/new-password");
   throw refused;
+}
+
+/** Fetches JSON from the API; fails like apiResponse(). */
+export async function api<T = unknown>(path: string, init: ApiInit = {}): Promise<T> {
+  if (standIn) return (await standIn(path, init.method ?? "GET", init.body)) as T;
+  return (await jsonOf(await apiResponse(path, init))) as T;
 }
 
 /** All records of a list. */

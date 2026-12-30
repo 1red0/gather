@@ -57,6 +57,10 @@
   align-items: center;
   justify-content: center;
 }
+/* Four lines of names: clear of the heart's dip above them. */
+.inv-in-heart:not(.is-roomy):has(.inv-greeting > :nth-child(4)) {
+  top: 22.5%;
+}
 .inv-in-heart.is-roomy {
   left: 13%;
   right: 11%;

@@ -2004,6 +2004,24 @@
         },
         "additionalProperties": false
       },
+      "deleted": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true
+          },
+          "files": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "additionalProperties": false
+      },
       "email": {
         "type": "object",
         "properties": {
@@ -5782,6 +5800,10 @@
                     }
                   ]
                 },
+                "plan_locked": {
+                  "type": "boolean",
+                  "description": "Whether it stays where it is when the others are arranged."
+                },
                 "occupied": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -5805,6 +5827,7 @@
                 "plan_y",
                 "plan_rotation",
                 "plan_shape",
+                "plan_locked",
                 "occupied",
                 "available_seats"
               ],
@@ -7950,6 +7973,10 @@
                     }
                   ]
                 },
+                "plan_locked": {
+                  "type": "boolean",
+                  "description": "Whether it stays where it is when the others are arranged."
+                },
                 "occupied": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -7973,6 +8000,7 @@
                 "plan_y",
                 "plan_rotation",
                 "plan_shape",
+                "plan_locked",
                 "occupied",
                 "available_seats"
               ],
@@ -9409,6 +9437,10 @@
               }
             ]
           },
+          "plan_locked": {
+            "type": "boolean",
+            "description": "Whether it stays where it is when the others are arranged."
+          },
           "occupied": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -9432,6 +9464,7 @@
           "plan_y",
           "plan_rotation",
           "plan_shape",
+          "plan_locked",
           "occupied",
           "available_seats"
         ],
@@ -9539,6 +9572,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "locked": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -9577,6 +9613,15 @@
                 "y"
               ],
               "additionalProperties": false
+            }
+          },
+          "off": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
             }
           },
           "room": {
@@ -12395,7 +12440,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -12859,7 +12904,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -13329,7 +13374,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -16547,7 +16592,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -16729,6 +16774,22 @@
         ],
         "parameters": [
           {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+            "example": "ro"
+          },
+          {
             "in": "header",
             "name": "X-Wedding",
             "required": false,
@@ -16761,6 +16822,9 @@
           },
           "409": {
             "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           }
         }
       }
@@ -16789,6 +16853,22 @@
             },
             "description": "For the gifts.",
             "example": "RON"
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+            "example": "ro"
           },
           {
             "in": "header",
@@ -16840,6 +16920,22 @@
         ],
         "parameters": [
           {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The file's language; a Romanian one has ; between its cells and a decimal comma.",
+            "example": "ro"
+          },
+          {
             "in": "header",
             "name": "X-Wedding",
             "required": false,
@@ -16872,6 +16968,9 @@
           },
           "409": {
             "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           }
         }
       }
@@ -17524,7 +17623,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }
@@ -20708,7 +20807,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/deleted"
                 }
               }
             }

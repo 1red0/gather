@@ -152,9 +152,11 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   ],
   [/^Cleared the table positions on the room plan$/, () => t("Cleared the table positions on the room plan")],
   [
-    /^(Moved|Turned) table (\d+)(?: \((.*?)\))? on the room plan$/,
+    /^(Moved|Turned|Locked|Unlocked) table (\d+)(?: \((.*?)\))? on the room plan$/,
     (m) => {
       const table = `${t("Table {id}", { id: itemAt(m, 2) })}${m[3] ? ` (${m[3]})` : ""}`;
+      if (m[1] === "Locked") return t("Locked {table} on the room plan", { table });
+      if (m[1] === "Unlocked") return t("Unlocked {table} on the room plan", { table });
       return m[1] === "Moved"
         ? t("Moved {table} on the room plan", { table })
         : t("Turned {table} on the room plan", { table });

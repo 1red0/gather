@@ -67,18 +67,20 @@ function ZoomButtons({ zoom, onZoom }: ZoomProps) {
   );
 }
 
-/** Over the plan: add an item, set the room's size, arrange the tables, and zoom. */
+/** Over the plan: add an item, set the room's size, choose a layout for the tables, and zoom. */
 export function RoomToolbar({
   canEdit,
   room,
   hasTables,
-  changes: { saving, addFeature, arrange, resizeRoom },
+  onArrange,
+  changes: { saving, addFeature, resizeRoom },
   onAdded,
   ...zoom
 }: ZoomProps & {
   canEdit: boolean;
   room: Room;
   hasTables: boolean;
+  onArrange: () => void;
   changes: RoomChanges;
   onAdded: (feature: PlanFeature) => void;
 }) {
@@ -97,7 +99,12 @@ export function RoomToolbar({
             >
               {t("Room size")}
             </button>
-            <button className="button button-secondary" type="button" disabled={saving || !hasTables} onClick={arrange}>
+            <button
+              className="button button-secondary"
+              type="button"
+              disabled={saving || !hasTables}
+              onClick={onArrange}
+            >
               {t("Arrange tables")}
             </button>
           </>

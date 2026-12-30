@@ -6,9 +6,9 @@ What a guest's RSVP link opens with, before the answer form: the couple's names,
 
 - Eleven drawings. With the cats: "Pisici în inimă", "Pisici și lujeri", "Lăbuțe de pisică", "Carte poștală cu pisici". Without: "Coroniță cu inimi", "Lujeri", "Câmp cu flori", "Inimă de flori", "Ploaie de inimi", "Plic sigilat", "Carte poștală cu coroniță".
 - **Colours:** the `invite-*` tokens only, the same in every palette and in dark, because the pieces are painted for white paper. Lettering is `invite-plum`, the sentence `invite-text`, pen lines `invite-ink`, handwriting `invite-pen`. Only the button and the cover the cats hold shut take the wedding's palette (`forest`).
-- **Lettering:** Pinyon Script for names, greeting and date; Square Peg for the back of a postcard; the serif display for the sentence. The first two are never used elsewhere in the app. Names shrink to fit; two guests get a line each.
-- **Motion:** one performance of at most six seconds: a line draws, leaves unfold along it, flowers open, words are written. A tap shows it finished. Two open on a tap ("Atinge ca să deschizi"). Under `prefers-reduced-motion` it is simply there.
-- One button, "Răspunde la invitație". On the form a quiet "Vezi din nou invitația" plays it again.
+- **Lettering:** Pinyon Script for names, greeting and date; Square Peg for the back of a postcard; the serif display for the sentence. The first two are never used elsewhere in the app. Two guests get a line each. Names shrink to fit, but not under 5% of the page's width (16px on a small phone): a longer name goes on two or three lines, broken after a space or a hyphen, and "Dragi" then sits beside the first name. The month is in lower case ("18 iulie 2027").
+- **Motion:** one performance of at most six seconds: a line draws, leaves unfold along it, flowers open, words are written. A tap shows it finished. Two open on a tap ("Atingeți ca să deschideți"). Under `prefers-reduced-motion` it is simply there.
+- One button, "Răspundeți la invitație", always visible once the keyboard reaches it. On the form a quiet "Vedeți din nou invitația" plays it again.
 
 ## On the form
 
@@ -20,7 +20,7 @@ The card after an invitation (the form and the thank-you) carries something of i
 
 ## Choosing one, in Settings
 
-- A row of the "Nunta" group (see InsightPanel): the names and the few words (FormField), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of equal height, six across (four on narrow desktops, three on phones, all twelve from 2100px), with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
+- A row of the "Nunta" group (see InsightPanel): the names and the few words (FormField, each with the letters left once few are left), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of equal height, six across (four on narrow desktops, three on phones, all twelve from 2100px), with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
 - A tap opens it full screen (`.invitation-preview`), playing, over a bar with the same switch, "Încă o dată", "Vezi formularul", "Închide" and "Folosește invitația aceasta". Choosing offers "Anulează" in the toast.
 
 ## On the home page

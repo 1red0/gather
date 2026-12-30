@@ -6,7 +6,7 @@ import type { SeatingTable } from "@/shared/domain/records";
 import { useUndoChange } from "@/shared/hooks/useUndo";
 import { useToast } from "@/shared/ui/Toast";
 
-import { withTableChange, type TableChange } from "../model/room/items";
+import { offThePlan, withTableChange, type TableChange } from "../model/room/items";
 import type { Room, RoomPlanData } from "../model/room/types";
 import type { LoadedSeating } from "./useSeating";
 import type { RoomLayout } from "./useRoomLayout";
@@ -27,10 +27,13 @@ export interface Saving {
   queue: SaveQueue;
 }
 
-/** Tables nobody placed yet are saved where they stand, so nothing jumps around afterwards. */
-const looseTables = ({ spots }: RoomLayout, changes: TableChange[]): TableChange[] =>
+/** Tables nobody placed yet are saved where they stand, so nothing jumps around afterwards. Those without a place wait on. */
+const looseTables = ({ spots }: RoomLayout, changes: TableChange[], off: number[]): TableChange[] =>
   [...spots]
-    .filter(([id, spot]) => !spot.placed && !changes.some((change) => change.id === id))
+    .filter(
+      ([id, spot]) =>
+        !spot.placed && !spot.isWaiting && !off.includes(id) && !changes.some((change) => change.id === id),
+    )
     .map(([id, { x, y }]) => ({ id, x, y }));
 
 /** Whether everything stands as this screen sent it; otherwise somebody changed the plan meanwhile. */
@@ -44,7 +47,8 @@ function isAsSent(answer: Placed, sent: TableChange[], room: Room | undefined): 
  * Saves where tables stand, shown at once. The room's suggested size is saved
  * with them. Only the tables this save touches are put back if it fails, and
  * only when they weren't moved again meanwhile. When the plan was changed on
- * another screen meanwhile, that stays and the plan reloads.
+ * another screen meanwhile, that stays and the plan reloads. Tables under
+ * `off` leave the plan: there is no place for them.
  */
 export function useTableSpots(
   { tables, setTables, reload }: LoadedSeating,
@@ -62,13 +66,14 @@ export function useTableSpots(
   };
   const unconfirmed = useUnconfirmed(show);
 
-  return async function saveTables(changes: TableChange[], message: string): Promise<void> {
-    const unplaced = looseTables(layout, changes);
+  return async function saveTables(changes: TableChange[], message: string, off: number[] = []): Promise<void> {
+    const unplaced = looseTables(layout, changes, off);
     const body = [...changes, ...unplaced];
     const byId = new Map(body.map((change) => [change.id, change]));
-    const settle = unconfirmed(tables.filter(({ id }) => byId.has(id)));
+    const settle = unconfirmed(tables.filter(({ id }) => byId.has(id) || off.includes(id)));
     setTables((current) =>
       current.map((table) => {
+        if (off.includes(table.id)) return offThePlan(table);
         const change = byId.get(table.id);
         return change ? withTableChange(table, change) : table;
       }),
@@ -77,7 +82,7 @@ export function useTableSpots(
     const send = () =>
       api<Placed>("/api/v1/room/tables", {
         method: "PUT",
-        body: { tables: changes, unplaced, ...(room && { room }) },
+        body: { tables: changes, unplaced, ...(off.length && { off }), ...(room && { room }) },
         keepalive: true,
       });
     const result = await queue.inTurn(send).catch((failure: unknown) => {
