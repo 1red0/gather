@@ -23,8 +23,8 @@ const MenusInShort = ({ menus }: { menus: MenuCounts }) => {
   return (
     <span className="seat-table-menus">
       {" "}
-      · {menus.standard} {t("std")} · {menus.vegetarian} {t("veg")}
-      {children > 0 && ` · ${children} ${t("kids")}`}
+      · {t("{n} standard", { n: menus.standard })}, {t("{n} vegetarian", { n: menus.vegetarian })}
+      {children > 0 && `, ${tn(children, "{n} child", "{n} children")}`}
     </span>
   );
 };

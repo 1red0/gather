@@ -16,11 +16,8 @@ function TableSeats({ table, seated }: { table: SeatingTable; seated: number }) 
       <div className="seat-label">
         <strong>{tableTitle(table)}</strong>
         <span>
-          {t("{available} available · {seated} / {capacity} assigned", {
-            available: table.available_seats,
-            seated,
-            capacity,
-          })}
+          {tn(table.available_seats, "{n} free seat", "{n} free seats")} ·{" "}
+          {t("{seated} / {capacity} assigned", { seated, capacity })}
         </span>
       </div>
       <TableFill capacity={capacity} taken={seated} />

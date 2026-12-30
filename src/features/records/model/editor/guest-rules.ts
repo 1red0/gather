@@ -2,7 +2,7 @@ import { isCouple, isSpecialGuest } from "@/features/guests/model/pairs";
 import { tableTitle } from "@/features/seating/model/seating";
 import { plainText } from "@/shared/client/format";
 import { knownAmount } from "@/shared/client/money";
-import { t } from "@/shared/i18n";
+import { t, tn } from "@/shared/i18n";
 
 import { choices } from "../choices";
 import type { Choice } from "../resource-config";
@@ -58,7 +58,7 @@ function guestChoices({ config, tables }: Subject, { couple, guest }: GuestFacts
   return {
     table_id: tables.map((table) => [
       String(table.id),
-      `${tableTitle(table)} · ${t("{n} available", { n: table.available_seats })}`,
+      `${tableTitle(table)} · ${tn(table.available_seats, "{n} free seat", "{n} free seats")}`,
     ]),
     guest_side: choices("guest_side").filter(([side]) => (side === "none") === couple),
     // The bride and groom are only ever added together, so nobody on the list can become one of them alone.

@@ -72,7 +72,7 @@ export function SignUpForm({ google }: { google: boolean }) {
           </p>
           <p className="login-note">
             {t(
-              "Gather keeps your username, your email, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.",
+              "Gather keeps your username, your email and what you add to your weddings, and whoever runs the app can open them. Your password is kept in a form nobody can read, not even them.",
             )}
           </p>
         </>

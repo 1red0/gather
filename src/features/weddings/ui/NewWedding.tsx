@@ -28,7 +28,7 @@ export function LimitReachedDialog({
         <div className="member-form">
           <p className="page-description">
             {t(
-              "Your account has reached its limit of weddings ({n}). To make another, delete one or hand it over to one of its members.",
+              "Your account has reached its limit of weddings ({n}). To make another, delete one or make another of its members the owner.",
               { n: limit ?? 0 },
             )}
           </p>

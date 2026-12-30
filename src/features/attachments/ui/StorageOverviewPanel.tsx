@@ -21,7 +21,7 @@ export function StorageOverviewPanel({ overview, onChange }: { overview: Storage
         total={overview.total}
         figures={[
           [t("Used"), overview.used],
-          [t("Remaining"), overview.total - overview.used],
+          [t("Free"), overview.total - overview.used],
           [t("Total"), overview.total],
           [t("Given to weddings"), given],
           [t("Left to give"), overview.total - given],

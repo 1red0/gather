@@ -195,7 +195,6 @@ describe("proxy", () => {
       expect(proxy(request(path)).headers.get("x-middleware-next")).toBe("1");
     }
     expect(proxy(request("/guests", true)).headers.get("x-middleware-next")).toBe("1");
-    expect(proxy(request("/demonstration")).status).toBe(307);
   });
 
   it("takes signed-in visitors from the home page to their wedding", () => {

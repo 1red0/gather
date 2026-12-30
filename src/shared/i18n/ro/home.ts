@@ -8,7 +8,7 @@ export const home = {
   "Your guests say how many children come, what they eat, and who they bring.":
     "Invitații spun câți copii vin, ce mănâncă și cu cine vin.",
   "Venues, attire, decor, music, photo and video: prices, contact details, payments and the next due date.":
-    "Locații, ținute, decor, muzică, foto și video: prețuri, date de contact, plăți și următoarea scadență.",
+    "Locații, ținute, decor, muzică, foto și video: prețuri, date de contact, plăți și următorul termen.",
   "RON and EUR": "Lei și euro",
   "Write each price in the currency you owe it in and see everything in either, at the National Bank of Romania's rate.":
     "Scrii fiecare preț în moneda în care îl plătești și vezi totul în lei sau în euro, la cursul BNR.",
@@ -71,7 +71,7 @@ export const home = {
   "The budget, with the total, what was paid and what is left to pay":
     "Bugetul, cu totalul, ce s-a plătit și ce a rămas de plată",
   "Menus and drinks are counted for those who said yes, so the total changes with every answer. You see what you paid, what is left and when the next payment is due.":
-    "Meniurile și băuturile se calculează pentru cei care vin, așa că totalul se schimbă cu fiecare răspuns. Vezi ce ai plătit, ce a rămas și când e următoarea scadență.",
+    "Meniurile și băuturile se calculează pentru cei care vin, așa că totalul se schimbă cu fiecare răspuns. Vezi ce ai plătit, ce a rămas și când e următorul termen.",
   "What comes next, at a glance": "Ce urmează, dintr-o privire",
   "Open the dashboard": "Deschide panoul",
   "The dashboard, with the next tasks and payments": "Panoul, cu următoarele sarcini și plăți",

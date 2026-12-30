@@ -13,10 +13,10 @@ import {
 /** Removes someone from the wedding on the Members page. */
 async function removeMember(page: Page, username: string) {
   const row = page.getByRole("listitem", { name: username });
-  await row.getByRole("button", { name: ro("Remove from the wedding") }).click();
+  await row.getByRole("button", { name: ro("Stop their access") }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: ro("Remove from the wedding") })
+    .getByRole("button", { name: ro("Stop their access") })
     .click();
   await expect(row).toHaveCount(0);
 }
@@ -152,17 +152,17 @@ test("members: the owner hands the wedding over and leaves it", async ({ page, b
   const theirs = await before.context.newPage();
   await theirs.goto("/members");
   const row = theirs.getByRole("listitem", { name: next.username });
-  await row.getByRole("button", { name: ro("Hand over the wedding") }).click();
+  await row.getByRole("button", { name: ro("Make them the owner") }).click();
   await expectNoHorizontalScroll(theirs);
   await theirs
     .getByRole("dialog")
-    .getByRole("button", { name: ro("Hand over"), exact: true })
+    .getByRole("button", { name: ro("Make them the owner"), exact: true })
     .click();
   await expect(row.getByText(ro("Owner"), { exact: true })).toBeVisible();
-  await expect(theirs.getByRole("button", { name: ro("Hand over the wedding") })).toHaveCount(0);
+  await expect(theirs.getByRole("button", { name: ro("Make them the owner") })).toHaveCount(0);
 
   await theirs.goto("/weddings");
-  const wedding = theirs.getByRole("region", { name: ro("Shared with me") }).getByRole("listitem", { name });
+  const wedding = theirs.getByRole("region", { name: ro("Other people's weddings") }).getByRole("listitem", { name });
   await pickAction(wedding, name, ro("Leave"));
   await theirs
     .getByRole("dialog")

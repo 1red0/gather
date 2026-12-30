@@ -51,7 +51,7 @@ export function useMembers() {
     },
     handOver: async ({ id, username: name }: Member) => {
       setMembers(await api<Member[]>(`${PATH}/${id}/owner`, { method: "POST" }));
-      showToast(t("The wedding is now {name}'s.", { name }));
+      showToast(t("{name} is now the wedding's owner.", { name }));
     },
     remove: async ({ id, username: name }: Member) => {
       await api(`${PATH}/${id}`, { method: "DELETE" });

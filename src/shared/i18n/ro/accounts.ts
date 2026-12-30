@@ -59,10 +59,10 @@ export const accounts = {
     "Nunțile tale s-au schimbat între timp. Închide fereastra și încearcă din nou.",
   "The master account can't be deleted": "Contul principal nu poate fi șters",
   "Confirm with Google": "Confirmă cu Google",
-  "Gather keeps your username, your email, your password in a form nobody can read, and what you add to your weddings. Whoever runs the app can open them.":
-    "Gather păstrează numele de utilizator, emailul, parola într-o formă pe care nu o poate citi nimeni și ce adaugi în nunțile tale. Administratorul aplicației le poate deschide.",
+  "Gather keeps your username, your email and what you add to your weddings, and whoever runs the app can open them. Your password is kept in a form nobody can read, not even them.":
+    "Gather păstrează numele de utilizator, emailul și ce adaugi în nunțile tale, iar administratorul aplicației le poate deschide. Parola se păstrează într-o formă pe care nu o poate citi nimeni, nici administratorul.",
   "Nothing is sent to it. It makes sure each person has only one account.":
-    "Nu se trimite nimic la el. Are grijă ca fiecare persoană să aibă un singur cont.",
+    "Nu se trimite nimic la el. Un singur cont pentru fiecare adresă de email.",
   "At least 10 characters. Keep it somewhere safe: the app can't send you a new one.":
     "Cel puțin 10 caractere. Păstreaz-o la loc sigur: aplicația nu îți poate trimite alta.",
   or: "sau",
@@ -101,14 +101,14 @@ export const accounts = {
     "Pentru toate conturile fără o limită a lor. Nimeni nu pierde nunțile pe care le are, iar tu nu ai limită.",
   "Weddings of their own: {n} of {limit}": "Nunți proprii: {n} din {limit}",
   "Change the limit of weddings": "Schimbă limita de nunți",
-  "Weddings of {name}": "Nunțile lui {name}",
+  "Weddings of {name}": "Nunți: {name}",
   "Weddings of their own, at most": "Cel mult atâtea nunți proprii",
   "Leave it empty for the usual limit, now {n}. Weddings shared with them don't count. With a lower limit they keep the ones they have.":
     "Lasă gol pentru limita obișnuită, acum {n}. Nunțile la care doar participă nu se numără. Cu o limită mai mică, le păstrează pe cele pe care le are.",
   "Limit of weddings changed.": "Limita de nunți a fost schimbată.",
   "The master account has no limit of weddings": "Contul principal nu are limită de nunți",
   "Access to weddings": "Acces la nunți",
-  "Access of {name}": "Accesul lui {name}",
+  "Access of {name}": "Acces: {name}",
   "Choose what they can do in each wedding. It is saved at once.":
     "Alege ce poate face în fiecare nuntă. Se salvează imediat.",
   "There are no weddings yet.": "Nu există încă nicio nuntă.",

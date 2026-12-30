@@ -68,7 +68,9 @@ export function ListToolbar({
           </button>
         )}
         <span className="record-count" aria-live="polite">
-          {tn(view.total, "{n} record", "{n} records")}
+          {config.key === "guests"
+            ? tn(view.total, "{n} guest", "{n} guests")
+            : tn(view.total, "{n} record", "{n} records")}
         </span>
       </div>
       {filters.length > 0 && open && <FilterPanel view={view} records={records} />}

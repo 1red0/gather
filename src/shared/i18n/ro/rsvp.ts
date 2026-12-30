@@ -73,7 +73,7 @@ export const rsvp = {
     "Ați răspuns deja. În ultimele 30 de zile dinaintea nunții răspunsul nu mai poate fi schimbat aici; dacă s-a schimbat ceva, vă rugăm să le spuneți mirilor.",
   "Keep my answer": "Păstrez răspunsul",
   "The last day to answer here was {date}. Please let the couple know whether you can come.":
-    "Ultima zi pentru răspuns aici a fost {date}. Vă rugăm să le spuneți mirilor dacă puteți veni.",
+    "Termenul de răspuns a fost {date}. Vă rugăm să le spuneți mirilor dacă puteți veni.",
   "We'll be there": "Venim",
   "We can't make it": "Nu putem veni",
   "I'll be there": "Vin",

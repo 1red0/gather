@@ -6,6 +6,7 @@ import { formatAmount } from "@/shared/client/money";
 import { LETTERING_NAMES, LOOK_NAMES, MATERIAL_NAMES } from "@/shared/appearance/look-names";
 import { featureName } from "@/features/seating/model/room/features";
 import { itemAt } from "@/shared/item-at";
+import { choiceLabel } from "@/features/records/model/choices";
 import { capitalize } from "@/shared/client/format";
 
 /**
@@ -123,7 +124,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     (m) =>
       t("Set RSVP of {a} to {b}", {
         a: itemAt(m, 1),
-        b: t(itemAt(m, 2) === "pending" ? "Awaiting reply" : capitalize(itemAt(m, 2))),
+        b: choiceLabel("rsvp_status", itemAt(m, 2)),
       }),
   ],
   [/^Removed (.+) from their table$/, (m) => t("Removed {a} from their table", { a: itemAt(m, 1) })],

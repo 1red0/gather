@@ -48,7 +48,7 @@ it("has a Romanian text for each code", () => {
 });
 
 it("fills the same values into both languages", () => {
-  const names = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((match) => match[1]).sort();
+  const names = (text: string) => [...text.matchAll(/\{(?!de\})(\w+)\}/g)].map((match) => match[1]).sort();
   expect(Object.values(REFUSALS).filter((text) => String(names(text)) !== String(names(ro[text] ?? "")))).toEqual([]);
 });
 
@@ -100,7 +100,7 @@ it("says each problem once when several fields are refused", async () => {
   );
   expect(await saidAbout(record, { name: "Sala", contact_email: "x" })).toBe("Adresa de email nu este corectă");
   expect(await saidAbout(record, { name: "Sala", notes: "x".repeat(5001) })).toBe(
-    "Textul poate avea cel mult 5000 caractere",
+    "Textul poate avea cel mult 5000 de caractere",
   );
   expect(await saidAbout(z.array(record), [{ name: "" }, { name: "", menu_type: "soup" }])).toBe(
     "Câmpul nu poate fi gol; O valoare nu este corectă",

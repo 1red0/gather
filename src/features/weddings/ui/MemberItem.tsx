@@ -75,12 +75,12 @@ function MemberActions({
       )}
       {canHandOver && !owner && (
         <button className="action-button" type="button" onClick={() => onAsk("owner")}>
-          {t("Hand over the wedding")}
+          {t("Make them the owner")}
         </button>
       )}
       {!owner && (
         <button className="action-button delete" type="button" onClick={() => onAsk("remove")}>
-          {t("Remove from the wedding")}
+          {t("Stop their access")}
         </button>
       )}
     </div>

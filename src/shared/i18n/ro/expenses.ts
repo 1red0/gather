@@ -29,8 +29,8 @@ export const expenses = {
   "BNR's rate for that day isn't available yet. Today's rate is used until it is.":
     "Cursul BNR din ziua aceea nu e disponibil încă. Până atunci se folosește cursul de azi.",
   "1 EUR = {rate} RON, from {date}": "1 EUR = {rate} RON, din {date}",
-  "Left to pay: today's rate": "Restul de plată: cursul de azi",
-  "Left to pay: 1 EUR = {rate} RON, from {date}": "Restul de plată: 1 EUR = {rate} RON, din {date}",
+  "Left to pay: today's rate": "Rămas de plată: cursul de azi",
+  "Left to pay: 1 EUR = {rate} RON, from {date}": "Rămas de plată: 1 EUR = {rate} RON, din {date}",
   "That is years ago. Is the date right?": "E de acum câțiva ani. Data e corectă?",
   "The exchange rate can't be from a future day": "Cursul valutar nu poate fi dintr-o zi viitoare",
   "Payment {n}: date": "Plata {n}: data",
@@ -75,19 +75,19 @@ export const expenses = {
   "{amount} more than the price": "Cu {amount} mai mult decât prețul",
   "{amount} at today's rate": "{amount} la cursul de azi",
   "Paid so far": "Plătit până acum",
-  "Deposits and payments entered on vendors": "Avansuri și plăți trecute la furnizori",
+  "Deposits and payments entered on vendors": "Avansuri și plăți adăugate la furnizori",
   "Still to pay": "Rămas de plată",
-  "Priced items only": "Doar elementele cu preț",
+  "Priced items only": "Doar ce are preț",
   "Gifts received": "Daruri primite",
   "{n} guest with a gift recorded": "{n} invitat cu dar trecut",
   "{n} guests with a gift recorded": "{n} {de}invitați cu dar trecut",
   "Gifts minus costs": "Daruri minus costuri",
   "No confirmed guests yet": "Încă nu sunt invitați confirmați",
-  "{amount} per confirmed guest": "{amount} de invitat confirmat",
+  "{amount} per confirmed guest": "{amount} pe invitat confirmat",
   "WHAT IS OWED": "CE MAI E DE PLĂTIT",
   "Add payments and the next due date when editing a vendor.":
     "Trece plățile și următorul termen când editezi un furnizor.",
-  Item: "Element",
+  Item: "Cheltuială",
   "Next due": "Următorul termen",
   Cost: "Cost",
   "Not priced": "Fără preț",
@@ -95,17 +95,17 @@ export const expenses = {
   "BY CATEGORY": "CUM SE ÎMPART",
   "Cost breakdown": "Costuri pe categorii",
   "HOW IT IS CALCULATED": "CUM SE CALCULEAZĂ",
-  "Estimate basis": "Baza estimării",
+  "Estimate basis": "Ce intră în estimare",
   "Prices are in each item's own currency, and those in EUR are added at today's rate, or at the rate of the day chosen for the item. Attire, entertainment, photo/video and other expenses use each record's listed price. Decor multiplies unit price by quantity; missing quantity is treated as one.":
-    "Prețurile sunt în moneda fiecărui element, iar cele în EUR se adună la cursul de azi sau la cel din ziua aleasă pentru element. Ținutele, divertismentul, foto/video și celelalte cheltuieli folosesc prețul trecut. La decor, prețul unitar se înmulțește cu cantitatea; fără cantitate se ia 1.",
+    "Fiecare preț e în moneda lui, iar cele în EUR se adună la cursul de azi sau la cel din ziua aleasă pentru cheltuiala respectivă. Ținutele, divertismentul, foto/video și celelalte cheltuieli folosesc prețul introdus. La decor, prețul pe bucată se înmulțește cu cantitatea; fără cantitate se ia 1.",
   "Guests and tables have no direct expense fields. Their counts affect the restaurant estimate only.":
     "Invitații și mesele nu au costuri proprii. Numărul lor contează doar pentru estimarea restaurantului.",
   "A payment counts at the BNR rate of the day it was made. Costs and what is left to pay are shown at today's rate, which is above, or at the rates chosen for the item.":
-    "O plată se socotește la cursul BNR din ziua în care a fost făcută. Costurile și restul de plată se arată la cursul de azi, afișat mai sus, sau la cursurile alese pentru element.",
+    "O plată se socotește la cursul BNR din ziua în care a fost făcută. Costurile și ce a rămas de plată se arată la cursul de azi, afișat mai sus, sau la cursul ales pentru fiecare cheltuială.",
   ITEMIZED: "DETALIAT",
   "Cost details": "Detalii costuri",
-  "{n} priced line item": "{n} element cu preț",
-  "{n} priced line items": "{n} {de}elemente cu preț",
+  "{n} priced line item": "{n} cheltuială cu preț",
+  "{n} priced line items": "{n} {de}cheltuieli cu preț",
   Calculation: "Calcul",
   Estimate: "Estimare",
   "No priced items yet. Add prices to attire, decor, entertainment, or photo + video records.":
@@ -114,14 +114,14 @@ export const expenses = {
   "Estimated costs from your vendors and guest menus, what is paid, and what is still owed.":
     "Costurile estimate de la furnizori și meniuri, ce s-a plătit și ce mai e de plătit.",
   "Price not entered": "Preț necompletat",
-  "Listed price": "Prețul trecut",
+  "Listed price": "Preț introdus",
   "{n} × {price} each": "{n} × {price} fiecare",
   "Rate not entered": "Preț necompletat",
   "Amounts in {currency}, with the {other} equivalent next to or under each one.":
     "Sume în {currency}, cu echivalentul în {other} alături sau dedesubt.",
   "Wedding budget": "Bugetul nunții",
   "Estimated total": "Total estimat",
-  Share: "Pondere",
+  Share: "Din total",
   "wedding-budget-{date}.pdf": "buget-nunta-{date}.pdf",
   "Venues in the total": "Locații incluse în total",
   "Paid to a venue that isn't picked": "Plătit unei locații care nu e aleasă",
@@ -145,7 +145,7 @@ export const expenses = {
   "{name} is now in the total.": "{name} e acum inclusă în total.",
   "No venues yet.": "Nicio locație încă.",
   "One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.":
-    "Se adaugă câte o locație de fiecare fel: restaurantul calculează meniuri și băuturi pentru cei {n} invitați care au confirmat ({people}); biserica și primăria adaugă taxele lor.",
+    "Se adaugă câte o locație de fiecare fel: restaurantul calculează meniuri și băuturi pentru cei {n} {de}invitați care au confirmat ({people}); biserica și primăria adaugă taxele lor.",
   "Partly paid": "Plătit parțial",
   "Priced by": "Calculat după",
   "Menus and drinks, {n} guest": "Meniuri și băuturi, {n} invitat",
@@ -179,4 +179,6 @@ export const expenses = {
   "Team menus entered on entertainment and photo + video vendors are added to the restaurant's bill, at its vendor team menu price or, when that is empty, its standard and vegetarian rates.":
     "Meniurile echipă trecute la furnizorii de divertisment și foto + video se adaugă la nota restaurantului, la prețul meniului pentru echipe sau, dacă lipsește, la prețurile meniului standard și vegetarian.",
   "Payment {n}: receipt": "Plata {n}: chitanță",
+  "One venue of each type is added: the restaurant charges menus and drinks for the {n} guest who replied yes ({people}); the church and City Hall add their fees.":
+    "Se adaugă câte o locație de fiecare fel: restaurantul calculează meniuri și băuturi pentru {n} invitat care a confirmat ({people}); biserica și primăria adaugă taxele lor.",
 };

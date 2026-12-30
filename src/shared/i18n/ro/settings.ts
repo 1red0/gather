@@ -4,7 +4,7 @@ export const settings = {
   "This is the email of your linked Google account. To change it, unlink Google first.":
     "Este emailul contului Google legat. Ca să îl schimbi, dezleagă întâi contul Google.",
   "Nothing is sent to it. It makes sure nobody, you included, makes a second account with it.":
-    "Nu se trimite nimic la el. Are grijă ca nimeni, nici tu, să nu creeze al doilea cont cu el.",
+    "Nu se trimite nimic la el. Un singur cont pentru fiecare adresă de email.",
   "Save email": "Salvează emailul",
   "Your username": "Numele tău de utilizator",
   "3-64 characters: letters, digits, dot, dash or underscore. The people in your weddings see it. If you sign in with a password, use the new one from then on.":

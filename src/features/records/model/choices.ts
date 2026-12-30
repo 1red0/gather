@@ -22,8 +22,8 @@ export const enumChoices = {
     ["vegetarian", "Vegetarian"],
   ],
   rsvp_status: [
-    ["yes", "Yes"],
-    ["no", "No"],
+    ["yes", "Coming"],
+    ["no", "Not coming"],
     ["pending", "Awaiting reply"],
   ],
   drinks_price_mode: [

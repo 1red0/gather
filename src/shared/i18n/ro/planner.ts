@@ -2,7 +2,7 @@
 export const planner = {
   Overview: "Prezentare",
   People: "Oameni",
-  Records: "Evidență",
+  Records: "Jurnal",
   "Open menu": "Deschide meniul",
   "Quick links": "Scurtături",
   "Skip to content": "Sari la conținut",

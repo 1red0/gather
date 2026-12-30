@@ -1,11 +1,11 @@
 "use client";
 
 import { choiceLabel } from "@/features/records/model/choices";
-import { describePeople } from "@/features/seating/model/seating";
 import { t, tn } from "@/shared/i18n";
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 
+import { billedGuests } from "../model/billed-guests";
 import type { ExpenseReport, VenueCost } from "../model/expense-report";
 
 function VenueInTotal({ venue, type, cost }: VenueCost) {
@@ -25,14 +25,10 @@ function VenueInTotal({ venue, type, cost }: VenueCost) {
 
 /** Who and what the restaurant's cost was worked out for, in words. */
 function CalculationNote({ report }: { report: ExpenseReport }) {
-  const { confirmedCount, childrenCount, guestCount, teamMenus } = report;
-  const people = describePeople({ adults: confirmedCount, children: childrenCount, total: guestCount });
+  const { childrenCount, teamMenus } = report;
   return (
     <p className="calculation-note">
-      {t(
-        "One venue of each type is added: the restaurant charges menus and drinks for the {n} guests who replied yes ({people}); the church and City Hall add their fees.",
-        { n: guestCount, people },
-      )}
+      {billedGuests(report)}
       {childrenCount > 0 &&
         ` ${tn(childrenCount, "{n} child comes with them and is counted at the menu their parents chose (no drinks).", "{n} children come with them and are counted at the menus their parents chose (no drinks).")}`}
       {teamMenus.total > 0 &&

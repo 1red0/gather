@@ -85,7 +85,7 @@ export function RsvpSelector({
         className="status-pill"
         aria-label={t("{role}: RSVP is always yes", { role: choiceLabel("guest_type", guest.guest_type) })}
       >
-        {t("Yes")}
+        {t("Coming")}
       </span>
     );
   }

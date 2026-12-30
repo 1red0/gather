@@ -106,7 +106,7 @@ describe("translations", () => {
 
   it("translates history summaries", () => {
     setCurrentLang("ro");
-    expect(translateSummary("Seated Ana and Mihai at table 4")).toBe("Ana și Mihai așezați la masa 4");
+    expect(translateSummary("Seated Ana and Mihai at table 4")).toBe("La masa 4: Ana și Mihai");
     expect(translateSummary('Undid: Edited venue "Hall"')).toBe("Revocat: Modificat: locația „Hall”");
     expect(translateSummary("Deleted table 2 (Family); 3 guests unseated")).toBe(
       "Șters: Masa 2 (Family); 3 invitați scoși de la masă",

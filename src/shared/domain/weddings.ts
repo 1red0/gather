@@ -10,7 +10,7 @@ export interface Wedding {
   palette: Palette;
   /** What they may do in it. */
   role: UserRole;
-  /** They own it: "My events". The others are "Shared with me". */
+  /** They own it: "My events". The others are "Other people's weddings". */
   mine: boolean;
   /** They were added to it or own it; false only for the master account, which sees the others too. */
   member: boolean;
