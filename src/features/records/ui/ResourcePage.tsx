@@ -20,10 +20,10 @@ import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 import { useToast } from "@/shared/ui/Toast";
 
 import { GUESTS_PER_PAGE, useListView, type ListView } from "../hooks/useListView";
+import { useResource } from "../hooks/useResource";
 import { useResourceList, type ResourceList } from "../hooks/useResourceList";
 import { useRowActions } from "../hooks/useRowActions";
 import type { ResourceConfig, ResourceKey } from "../model/resource-config";
-import { resource } from "../model/resources";
 import { NothingFound, NothingYet } from "./list/EmptyList";
 import { ListToolbar } from "./list/ListToolbar";
 import type { RowsProps } from "./list/RecordRow";
@@ -118,7 +118,7 @@ function DeleteDialog({
 /** The screen of one list: guests, venues, tasks and the rest, by its entry in model/resources.ts. */
 export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { canEdit } = usePlanner();
-  const config = resource(resourceKey);
+  const config = useResource(resourceKey);
   const showToast = useToast();
   const list = useResourceList(resourceKey);
   const { records, reload, reloadAll } = list;

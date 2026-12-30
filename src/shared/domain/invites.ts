@@ -1,13 +1,12 @@
-import type { ReceiptAccess, UserRole } from "./enums";
+import type { UserRole } from "./enums";
+import type { Access } from "./members";
 
 /** How long an invite link works. */
 export const INVITE_DAYS = 7;
 
 /** An invite link that nobody used yet, as the Members page lists it. The link itself can't be read again. */
-export interface Invite {
+export interface Invite extends Access {
   id: number;
-  role: UserRole;
-  receipts: ReceiptAccess;
   expires_at: number;
 }
 

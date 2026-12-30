@@ -66,6 +66,6 @@ export async function join(username: string, eventId: number, role: UserRole) {
   const db = await database();
   await db
     .insertInto("event_members")
-    .values({ event_id: eventId, user_id: await idOf(username), role, created_at: Date.now() })
+    .values({ event_id: eventId, user_id: await idOf(username), role, budget: "see", created_at: Date.now() })
     .execute();
 }

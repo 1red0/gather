@@ -63,7 +63,7 @@ describe("an account", () => {
         await getDb()
       )
         .insertInto("event_members")
-        .values({ event_id, user_id, role: "admin", created_at: 1 })
+        .values({ event_id, user_id, role: "admin", budget: "see", created_at: 1 })
         .execute();
     }
     expect((await make()).status).toBe(200);

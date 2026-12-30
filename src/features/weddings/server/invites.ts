@@ -6,9 +6,8 @@ import { currentActor, currentEventId } from "@/server/actor";
 import type { SessionUser } from "@/server/auth/session";
 import type { DB } from "@/server/db";
 import type { Database } from "@/server/db/types";
-import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
 import { INVITE_DAYS, type Invitation, type Invite, type NewInvite } from "@/shared/domain/invites";
-import { receiptsOf, type Member } from "@/shared/domain/members";
+import { type Access, budgetOf, receiptsOf } from "@/shared/domain/members";
 import type { OpenedWedding } from "@/shared/domain/weddings";
 import { refuse } from "@/shared/errors";
 
@@ -33,7 +32,8 @@ const working = (db: Kysely<Database>) =>
   db
     .selectFrom("event_invites as invite")
     .innerJoin("events", "events.id", "invite.event_id")
-    .select(["invite.id", "invite.event_id", "events.name", "invite.role", "invite.receipts", "invite.expires_at"])
+    .select(["invite.id", "invite.event_id", "events.name", "invite.expires_at"])
+    .select(["invite.role", "invite.receipts", "invite.budget"])
     .where("invite.expires_at", ">", Date.now())
     .where((eb) =>
       eb.or([
@@ -55,10 +55,11 @@ const working = (db: Kysely<Database>) =>
       ]),
     );
 
-const toApi = (row: { id: number; role: UserRole; receipts: ReceiptAccess; expires_at: number | string }): Invite => ({
+const toApi = (row: Access & { id: number; expires_at: number | string }): Invite => ({
   id: row.id,
   role: row.role,
   receipts: receiptsOf(row),
+  budget: budgetOf(row),
   expires_at: Number(row.expires_at),
 });
 
@@ -71,7 +72,7 @@ export async function listInvites(db: DB): Promise<Invite[]> {
 }
 
 /** Makes a link, whose token only this answer tells. */
-export async function createInvite(db: DB, access: Pick<Member, "role" | "receipts">): Promise<NewInvite> {
+export async function createInvite(db: DB, access: Access): Promise<NewInvite> {
   requireAdmin();
   checkReceipts(access);
   const { userId } = currentActor();
@@ -89,7 +90,7 @@ export async function createInvite(db: DB, access: Pick<Member, "role" | "receip
       created_at: now,
       expires_at: now + INVITE_MS,
     })
-    .returning(["id", "role", "receipts", "expires_at"])
+    .returning(["id", "role", "receipts", "budget", "expires_at"])
     .executeTakeFirstOrThrow();
   return { invite: toApi(row), token };
 }
@@ -151,6 +152,7 @@ export async function acceptInvite(db: DB, token: string): Promise<OpenedWedding
         user_id: userId,
         role: invite.role,
         receipts: invite.receipts,
+        budget: invite.budget,
         created_at: Date.now(),
       })
       .execute();

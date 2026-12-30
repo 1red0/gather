@@ -8,6 +8,7 @@ import { usernameSchema } from "@/server/auth/identity-fields";
 import type { DB } from "@/server/db";
 import type { Account, AccountPassword } from "@/shared/domain/accounts";
 import type { UserRole } from "@/shared/domain/enums";
+import { usualBudget } from "@/shared/domain/members";
 
 /*
  * Every account there is, whichever weddings it is in, for the master account
@@ -167,7 +168,7 @@ export async function giveAccess(db: DB, id: number, eventId: number, role: User
   await forAccess(db, id, eventId);
   await db
     .insertInto("event_members")
-    .values({ event_id: eventId, user_id: id, role, created_at: Date.now() })
+    .values({ event_id: eventId, user_id: id, role, budget: usualBudget(role), created_at: Date.now() })
     .onConflict((conflict) => conflict.columns(["user_id", "event_id"]).doUpdateSet({ role }))
     .execute();
   return findAccount(db, id);

@@ -1,7 +1,7 @@
 "use client";
 
 import { api, showsWedding } from "@/shared/client/api";
-import type { ReceiptAccess, UserRole } from "@/shared/domain/enums";
+import type { BudgetAccess, ReceiptAccess, UserRole } from "@/shared/domain/enums";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 
 interface Account {
@@ -10,6 +10,7 @@ interface Account {
   email: string | null;
   role: UserRole;
   receipts: ReceiptAccess;
+  budget: BudgetAccess;
   /** The master account. */
   master?: true;
   /** The open one; null when they are in none. */
@@ -30,6 +31,7 @@ const UNKNOWN = {
   username: null,
   email: undefined,
   receipts: "none",
+  seesBudget: true,
   wedding: null,
   severalWeddings: false,
   canEdit: false,
@@ -44,6 +46,7 @@ export interface KnownAccount {
   username: string | null;
   email: string | null | undefined;
   receipts: ReceiptAccess;
+  seesBudget: boolean;
   wedding: Account["wedding"];
   /** Can open more than one, so the open one's name is worth showing. */
   severalWeddings: boolean;
@@ -55,10 +58,11 @@ export interface KnownAccount {
   noWedding: boolean;
 }
 
-const describe = ({ username, email, receipts, role, master, wedding, weddings }: Account): KnownAccount => ({
+const describe = ({ username, email, receipts, budget, role, master, wedding, weddings }: Account): KnownAccount => ({
   username,
   email,
   receipts,
+  seesBudget: budget === "see",
   wedding,
   severalWeddings: weddings > 1,
   canEdit: role !== "viewer",

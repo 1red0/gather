@@ -2,6 +2,7 @@ import type { ColumnType, Generated } from "kysely";
 
 import type { Currency } from "@/shared/domain/currency";
 import type {
+  BudgetAccess,
   InvitationDesign,
   Lettering,
   Look,
@@ -33,6 +34,8 @@ export interface EventMembersTable {
   role: UserRole;
   /** What they may do with receipts; nothing unless it is given. */
   receipts: ColumnType<ReceiptAccess, ReceiptAccess | undefined, ReceiptAccess>;
+  /** Whether they see the budget and the gifts. */
+  budget: BudgetAccess;
   created_at: Millis;
 }
 
@@ -44,6 +47,7 @@ export interface EventInvitesTable {
   token_hash: string;
   role: UserRole;
   receipts: ReceiptAccess;
+  budget: BudgetAccess;
   /** The link works only while they manage the wedding (features/weddings/server/invites.ts). */
   created_by: number;
   created_at: Millis;

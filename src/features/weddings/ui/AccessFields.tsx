@@ -1,31 +1,30 @@
 "use client";
 
-import { type Member, receiptsOf } from "@/shared/domain/members";
+import { type Access, budgetOf, receiptsOf } from "@/shared/domain/members";
 import { t } from "@/shared/i18n";
 
-const ROLE_HINT: Record<Member["role"], string> = {
+const ROLE_HINT: Record<Access["role"], string> = {
   admin: "Edits everything and manages members.",
   editor: "Edits everything, but can't manage members.",
-  viewer: "Sees everything, changes nothing.",
+  viewer: "Sees the plan, changes nothing.",
 };
 
 /** What an account may do, as fields of the add form and of each row. */
 export function AccessFields({
   role,
   receipts,
+  budget,
   roleLocked = false,
   roleHint,
   disabled = false,
   onChange,
-}: {
-  role: Member["role"];
-  receipts: Member["receipts"];
+}: Access & {
   /** Your own access, or that of the wedding's owner. */
   roleLocked?: boolean;
   /** Why it is locked. */
   roleHint?: string;
   disabled?: boolean;
-  onChange: (change: Partial<Pick<Member, "role" | "receipts">>) => void;
+  onChange: (change: Partial<Access>) => void;
 }) {
   const locked = disabled || role === "admin";
   const allowed = receiptsOf({ role, receipts });
@@ -36,7 +35,7 @@ export function AccessFields({
         <select
           value={role}
           disabled={roleLocked || disabled}
-          onChange={(event) => onChange({ role: event.target.value as Member["role"] })}
+          onChange={(event) => onChange({ role: event.target.value as Access["role"] })}
         >
           <option value="admin">{t("Admin")}</option>
           <option value="editor">{t("Editor")}</option>
@@ -44,7 +43,21 @@ export function AccessFields({
         </select>
         <small className="field-hint">{roleLocked ? roleHint : t(ROLE_HINT[role])}</small>
       </label>
-      <div className="member-receipts">
+      <div className="member-permissions">
+        <label className="form-field checkbox-field">
+          <input
+            type="checkbox"
+            checked={budgetOf({ role, budget }) === "see"}
+            disabled={locked}
+            onChange={(event) => onChange({ budget: event.target.checked ? "see" : "none" })}
+          />
+          <span>{t("Can see the budget and gifts")}</span>
+        </label>
+        {budgetOf({ role, budget }) === "none" && (
+          <small className="field-hint">
+            {t("Prices, payments, the budget and the guests' gifts are hidden from them everywhere.")}
+          </small>
+        )}
         <label className="form-field checkbox-field">
           <input
             type="checkbox"
