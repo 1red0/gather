@@ -146,7 +146,8 @@ who has a link and who replied online.
 - The **Event** page sets the date and time of the party at the restaurant and,
   optionally, of the religious ceremony at the church and the civil ceremony at
   City Hall. Everyone goes to the restaurant; for each ceremony you tick which
-  guests are invited. Plus-ones follow their guest, and the couple and
+  guests are invited. A ceremony can also be held at a restaurant, the party's or
+  another one. Plus-ones follow their guest, and the couple and
   godparents are at both ceremonies. A preview shows what guests see.
 
 ### Seating
@@ -223,8 +224,11 @@ how many it is.
 One venue of each type counts in the total: the one picked for the event, or
 the first one added until one is picked. When there are several restaurants,
 churches or City Halls, the page compares them: what each would cost, and what
-the whole wedding would cost with it. Picking one there is the same as picking
-it on the event page. Money already paid to a venue that isn't picked still
+the whole wedding would cost with it. Picking one there, or on the venues page,
+is the same as picking it on the event page. The venues page marks the ones
+picked, and after adding the first of its type it asks whether it is the one.
+With a ceremony held at a restaurant, no church (or City Hall) counts, and the
+restaurant's menus count only if the party is there too. Money already paid to a venue that isn't picked still
 counts as spent.
 
 A **total budget** can be set for the whole wedding, in RON or EUR. The page

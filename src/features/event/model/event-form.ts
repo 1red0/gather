@@ -67,9 +67,11 @@ export const sameForm = (one: EventForm, other: EventForm): boolean => JSON.stri
 export const chosenVenue = ({ venue_id }: SlotForm, venues: Venue[]): Venue | undefined =>
   venues.find((venue) => String(venue.id) === venue_id);
 
-/** The venues to choose from for a place; the chosen one stays there even when its type changed. */
-export const venuesFor = (slot: Slot, { venue_id }: SlotForm, venues: Venue[]): Venue[] =>
-  venues.filter((venue) => venue.venue_type === slot || String(venue.id) === venue_id);
+/** The venues to choose from for a place: its own kind, and, for a ceremony, the restaurants it can be held at. */
+export const venuesFor = (slot: Slot, venues: Venue[]): { own: Venue[]; restaurants: Venue[] } => ({
+  own: venues.filter((venue) => venue.venue_type === slot),
+  restaurants: slot === "restaurant" ? [] : venues.filter((venue) => venue.venue_type === "restaurant"),
+});
 
 /** What a guest invited to everything will see once saved, in the order of the day. */
 export const invitationPreview = (form: EventForm, venues: Venue[]): InvitationPlace[] =>

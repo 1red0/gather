@@ -20,25 +20,32 @@ const slotTexts = (slot: Slot): { title: string; who: string; choose: string; no
     church: {
       title: t("Religious ceremony · Church"),
       who: t("Only the guests ticked below."),
-      choose: t("Choose a church"),
+      choose: t("Choose a church or a restaurant"),
       none: t("No church yet"),
     },
     city_hall: {
       title: t("Civil ceremony · City Hall"),
       who: t("Only the guests ticked below."),
-      choose: t("Choose a City Hall"),
+      choose: t("Choose a City Hall or a restaurant"),
       none: t("No City Hall yet"),
     },
   })[slot];
 
+const VenueOptions = ({ venues }: { venues: Venue[] }) =>
+  venues.map(({ id, name }) => (
+    <option key={id} value={String(id)}>
+      {name}
+    </option>
+  ));
+
 function VenueField({
   value,
-  options,
+  options: { own, restaurants },
   empty,
   onChange,
 }: {
   value: string;
-  options: Venue[];
+  options: ReturnType<typeof venuesFor>;
   /** The first choice: none. */
   empty: string;
   onChange: (id: string) => void;
@@ -49,13 +56,14 @@ function VenueField({
       <span>{t("Venue")}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">{empty}</option>
-        {options.map(({ id, name }) => (
-          <option key={id} value={String(id)}>
-            {name}
-          </option>
-        ))}
+        <VenueOptions venues={own} />
+        {restaurants.length > 0 && (
+          <optgroup label={t("At a restaurant")}>
+            <VenueOptions venues={restaurants} />
+          </optgroup>
+        )}
       </select>
-      {canEdit && options.length === 0 && (
+      {canEdit && own.length + restaurants.length === 0 && (
         <small className="field-hint">
           <PlannerLink href="/venues">{t("Add one on the Venues page, with this venue type.")}</PlannerLink>
         </small>
@@ -78,7 +86,7 @@ export function EventSlotFields({
 }) {
   const canEdit = useCanEdit();
   const { title, who, choose, none } = slotTexts(slot);
-  const options = venuesFor(slot, form, venues);
+  const options = venuesFor(slot, venues);
   const venue = chosenVenue(form, venues);
   const cantBeFound = venue !== undefined && !venue.address && !venue.map_url;
   return (
@@ -101,7 +109,7 @@ export function EventSlotFields({
         <VenueField
           value={form.venue_id}
           options={options}
-          empty={options.length ? choose : none}
+          empty={options.own.length + options.restaurants.length ? choose : none}
           onChange={(venue_id) => onChange({ venue_id })}
         />
       </div>

@@ -27,6 +27,8 @@ export interface RowsProps {
   links: ReturnType<typeof useRsvpLinks>;
   onOpen: (record: ApiRecord) => void;
   onDelete: (record: ApiRecord) => void;
+  /** Picks a venue as the wedding's. */
+  onPick: (venue: VenueChoice) => void;
 }
 type RowProps = RowsProps & { record: ApiRecord };
 
@@ -87,7 +89,14 @@ function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFir
       venue={record as VenueChoice}
       field={field}
       confirmedGuests={list.confirmedGuests}
-      badge={isFirst && <Files {...row} />}
+      badge={
+        isFirst && (
+          <>
+            {list.isPicked(record.id) && <span className="pay-badge is-paid">{t("Picked")}</span>}
+            <Files {...row} />
+          </>
+        )
+      }
     />
   );
 }
@@ -111,7 +120,7 @@ const IconAction = ({
   className = "",
   onClick,
 }: {
-  icon: "edit" | "eye" | "trash";
+  icon: "edit" | "eye" | "heart" | "trash";
   text: string;
   /** Of the record, so that the buttons of two rows sound different. */
   name: string;
@@ -130,7 +139,7 @@ const IconAction = ({
   </button>
 );
 
-function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps) {
+function ActionsCell({ config, list, links, record, onOpen, onDelete, onPick }: RowProps) {
   const { canEdit } = usePlanner();
   const name = recordName(record, config.columns);
   if (!canEdit)
@@ -148,6 +157,15 @@ function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps
           guests={list.records as Guest[]}
           busy={links.copying === record.id}
           onCopy={() => void links.copy(record as Guest)}
+        />
+      )}
+      {config.key === "venues" && !list.isPicked(record.id) && (
+        <IconAction
+          icon="heart"
+          text={t("Pick for the wedding")}
+          name={name}
+          className=" pick"
+          onClick={() => onPick(record as VenueChoice)}
         />
       )}
       <IconAction icon="edit" text={t("Edit")} name={name} onClick={() => onOpen(record)} />

@@ -34,7 +34,8 @@ interface RecordEditorProps {
   /** Show the record's details without letting them be changed (view-only accounts). */
   readOnly?: boolean;
   onClose: () => void;
-  onSaved: (message: string, isError?: boolean) => void | Promise<void>;
+  /** Closes the form and says how it went; `added` is a new record that is all saved. */
+  onSaved: (message: string, isError?: boolean, added?: ApiRecord) => void | Promise<void>;
   /** Something was saved, and the form stays open. */
   onChanged?: () => void;
   /** Receipts of every expense, and what to call when this form changed them. */
@@ -82,7 +83,8 @@ export function RecordEditor(props: RecordEditorProps) {
     if (!saved)
       return onSaved(t("It was saved the first time, without your last changes. Open it again to make them."), true);
     const failed = await files.sendWaiting(saved, form.payments);
-    if (failed.length === 0) return onSaved(record ? config.phrases.updated : config.phrases.added);
+    if (failed.length === 0)
+      return record ? onSaved(config.phrases.updated) : onSaved(config.phrases.added, false, saved);
     // The record itself is saved: saving again would add it twice, so close and say what is missing.
     const names = failed.join(", ");
     return onSaved(

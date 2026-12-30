@@ -41,6 +41,11 @@ export const event = {
   "Church guest list saved.": "Lista pentru biserică a fost salvată.",
   "City Hall guest list saved.": "Lista pentru primărie a fost salvată.",
   "The event venue must be a restaurant": "Locația petrecerii trebuie să fie un restaurant",
-  "The church ceremony needs a church venue": "Cununia religioasă are nevoie de o locație de tip biserică",
-  "The civil ceremony needs a City Hall venue": "Cununia civilă are nevoie de o locație de tip primărie",
+  "The religious ceremony needs a church or a restaurant":
+    "Cununia religioasă are nevoie de o biserică sau de un restaurant",
+  "The civil ceremony needs a City Hall or a restaurant":
+    "Cununia civilă are nevoie de o primărie sau de un restaurant",
+  "At a restaurant": "La restaurant",
+  "Choose a church or a restaurant": "Alege o biserică sau un restaurant",
+  "Choose a City Hall or a restaurant": "Alege o primărie sau un restaurant",
 };

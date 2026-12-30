@@ -1,7 +1,8 @@
 /**
  * Which venues count in the budget. A wedding has one place of each type: the
  * one picked on the Event page, or, before one is picked, the first added. The
- * others of that type are options, to compare with it.
+ * others of that type are options, to compare with it. With a ceremony held at
+ * a restaurant, no church (or City Hall) counts.
  */
 import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 
@@ -29,14 +30,17 @@ export const pickedVenues = (event: EventVenues): PickedVenues => ({
 const ofType = <T extends VenueChoice>(venues: T[], type: VenueType): T[] =>
   venues.filter((venue) => venueType(venue) === type).sort((left, right) => left.id - right.id);
 
+/** The venue of a type that counts; none when that ceremony is held at a restaurant. */
+function countedOf(venues: VenueChoice[], type: VenueType, picked: PickedVenues): VenueChoice | undefined {
+  const place = venues.find((venue) => venue.id === picked[type]);
+  if (place && venueType(place) === type) return place;
+  if (place && type !== "restaurant" && venueType(place) === "restaurant") return undefined;
+  return ofType(venues, type)[0];
+}
+
 /** The venues, with `is_option` on those that don't count. */
 export function markOptions(venues: VenueChoice[], picked: PickedVenues): VenueChoice[] {
-  const counted = new Set(
-    VENUE_ORDER.map((type) => {
-      const all = ofType(venues, type);
-      return (all.find((venue) => venue.id === picked[type]) ?? all[0])?.id;
-    }),
-  );
+  const counted = new Set(VENUE_ORDER.map((type) => countedOf(venues, type, picked)?.id));
   return venues.map((venue) => ({ ...venue, is_option: !counted.has(venue.id) }));
 }
 
@@ -57,11 +61,11 @@ export interface VenueComparison {
   options: VenueOption[];
 }
 
-/** Each type with several venues, and what the wedding is estimated to cost with each of them. */
-export function compareVenues(planned: PlannerData): VenueComparison[] {
+/** The venues of each type, and what the wedding is estimated to cost with each of them. */
+export function priceVenues(planned: PlannerData): VenueComparison[] {
   const data = ifEveryoneComes(planned);
   return VENUE_ORDER.map((type) => ({ type, venues: ofType(data.venues, type) }))
-    .filter(({ venues }) => venues.length > 1)
+    .filter(({ venues }) => venues.length > 0)
     .map(({ type, venues }) => ({
       type,
       options: venues.map((venue) => {
@@ -79,6 +83,10 @@ export function compareVenues(planned: PlannerData): VenueComparison[] {
       }),
     }));
 }
+
+/** The types with several venues to choose between. */
+export const compareVenues = (planned: PlannerData): VenueComparison[] =>
+  priceVenues(planned).filter(({ options }) => options.length > 1 && options.some(({ counted }) => counted));
 
 const EVENT_FIELD: Record<VenueType, string> = {
   restaurant: "venue_id",
