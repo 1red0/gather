@@ -72,7 +72,7 @@ const wreath: Draw = ({ names, date, guests }, start) => ({
       <Greeting guests={guests} start={start + 1.6} size={0.088} width={0.88} />
       <Wreath start={start}>
         <div className="inv-in-wreath">
-          <StackedNames names={names} start={start + 2.8} size={0.115} width={0.38} />
+          <StackedNames names={names} start={start + 2.8} size={0.115} width={0.46} />
           <WeddingDate date={date} start={start + 4.2} size={0.052} />
         </div>
       </Wreath>

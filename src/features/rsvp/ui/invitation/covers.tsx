@@ -1,7 +1,7 @@
 "use client";
 
 import { heart, pawLeft, pawRight } from "@/shared/appearance/invitation-art";
-import { fittingSize, guestLines } from "@/shared/appearance/vine-lines";
+import { fittingNames, guestLines } from "@/shared/appearance/vine-lines";
 import { t } from "@/shared/i18n";
 
 import { Piece } from "../art/growth";
@@ -9,12 +9,12 @@ import { share } from "./words";
 
 /** The cats hold a card shut; a tap and they pull it open. */
 export function PawDoors({ guests }: { guests: string[] }) {
-  const lines = guestLines(guests);
+  const { size, lines } = fittingNames(guestLines(guests), 0.14, 0.86);
   const cover = (
     <span className="inv-cover inv-script">
       <span style={{ fontSize: share(0.085) }}>{t("For {name}", { name: "" }).trim()}</span>
       {lines.map((line) => (
-        <span key={line} style={{ fontSize: share(fittingSize(lines, 0.14, 0.86)) }}>
+        <span key={line} style={{ fontSize: share(size) }}>
           {line}
         </span>
       ))}
@@ -40,13 +40,13 @@ export function PawDoors({ guests }: { guests: string[] }) {
 
 /** An envelope sealed with a heart; a tap and the letter comes out. */
 export function Envelope({ guests }: { guests: string[] }) {
-  const lines = guestLines(guests);
+  const { size, lines } = fittingNames(guestLines(guests), 0.115, 0.86);
   return (
     <>
       <span className="inv-script inv-addressee">
         <span style={{ fontSize: share(0.075) }}>{t("For {name}", { name: "" }).trim()}</span>
         {lines.map((line) => (
-          <span key={line} style={{ fontSize: share(fittingSize(lines, 0.115, 0.86)) }}>
+          <span key={line} style={{ fontSize: share(size) }}>
             {line}
           </span>
         ))}

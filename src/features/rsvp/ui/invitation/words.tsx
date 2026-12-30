@@ -2,7 +2,7 @@
 
 import { createContext, type ReactNode, useContext } from "react";
 
-import { coupleLines, fittingSize, guestLines } from "@/shared/appearance/vine-lines";
+import { coupleLines, fittingCouple, fittingNames, guestLines } from "@/shared/appearance/vine-lines";
 import { formatInvitationDate } from "@/shared/client/format";
 import { t } from "@/shared/i18n";
 
@@ -17,6 +17,16 @@ export const Written = ({ start, lasts, children }: { start: number; lasts: numb
     {children}
   </span>
 );
+
+/** A name, on as many lines as it was broken into, written one after the other in `lasts` seconds. */
+const Lines = ({ lines, size, start, lasts }: { lines: string[]; size: number; start: number; lasts: number }) =>
+  lines.map((line, index) => (
+    <span key={index} style={{ fontSize: share(size) }}>
+      <Written start={start + (index * lasts) / lines.length} lasts={lasts / lines.length}>
+        {line}
+      </Written>
+    </span>
+  ));
 
 /** "Dear" for one guest or several, without the names: in Romanian it changes with their number. */
 export const dear = (guests: string[]) =>
@@ -44,18 +54,28 @@ export function Greeting({
   width: number;
 }) {
   const inPage = useContext(InPage);
-  const lines = guestLines(guests);
-  const fitted = fittingSize(lines, lines.length > 1 ? size * 0.76 : size, width);
+  const several = guests.length > 1;
+  const names = guestLines(guests);
+  const most = several ? size * 0.76 : size;
+  const apart = fittingNames(names, most, width);
+  // Long names leave no room for a line that only says "Dear".
+  const isFull = apart.lines.length > 2;
+  const [first = "", ...others] = names;
+  const { size: fitted, lines } = isFull ? fittingNames([`${dear(guests)} ${first}`, ...others], most, width) : apart;
+  // A name on two lines is written in the time of one.
+  const pace = (0.6 * guests.length) / lines.length;
   const words = (
     <>
-      <span style={{ fontSize: share(lines.length > 1 ? size * 0.7 : size * 0.82) }}>
-        <Written start={start} lasts={0.6}>
-          {dear(guests)}
-        </Written>
-      </span>{" "}
+      {!isFull && (
+        <span style={{ fontSize: share(several ? size * 0.7 : size * 0.82) }}>
+          <Written start={start} lasts={0.6}>
+            {dear(guests)}
+          </Written>
+        </span>
+      )}{" "}
       {lines.map((line, index) => (
         <span key={index} style={{ fontSize: share(fitted) }}>
-          <Written start={start + 0.5 + index * 0.6} lasts={1}>
+          <Written start={start + 0.5 + index * pace} lasts={1}>
             {line}
           </Written>
         </span>
@@ -69,7 +89,7 @@ export function Greeting({
   );
 }
 
-/** The couple on one line, then the date. */
+/** The couple on one line (on more when they are long), then the date. */
 export function Names({
   names,
   date,
@@ -83,13 +103,11 @@ export function Names({
   size?: number;
   width?: number;
 }) {
-  const fitted = fittingSize([names], size, width);
+  const { size: fitted, lines } = fittingCouple(names, size, width);
   return (
     <>
-      <p className="inv-script inv-names" style={{ fontSize: share(fitted) }}>
-        <Written start={start} lasts={1.2}>
-          {names}
-        </Written>
+      <p className="inv-script inv-names">
+        <Lines lines={lines} size={fitted} start={start} lasts={1.2} />
       </p>
       <WeddingDate date={date} start={start + 0.95} size={Math.min(size * 0.7, fitted)} />
     </>
@@ -109,33 +127,27 @@ export function StackedNames({
   width: number;
 }) {
   const lines = coupleLines(names);
-  if (!lines)
+  if (!lines) {
+    const alone = fittingNames([names], size, width);
     return (
-      <p className="inv-script" style={{ fontSize: share(fittingSize([names], size, width)) }}>
-        <Written start={start} lasts={1.4}>
-          {names}
-        </Written>
+      <p className="inv-script">
+        <Lines {...alone} start={start} lasts={1.4} />
       </p>
     );
+  }
   const [first, and, second] = lines;
-  const fitted = fittingSize([first, second], size, width);
+  // Both in the size of the longer one.
+  const fitted = Math.min(fittingNames([first], size, width).size, fittingNames([second], size, width).size);
+  const each = { size: fitted, lasts: 0.8 };
   return (
     <p className="inv-script inv-stacked">
-      <span style={{ fontSize: share(fitted) }}>
-        <Written start={start} lasts={0.8}>
-          {first}
-        </Written>
-      </span>{" "}
-      <span style={{ fontSize: share(fitted * 0.52) }}>
+      <Lines lines={fittingNames([first], fitted, width).lines} {...each} start={start} />{" "}
+      <span style={{ fontSize: share(Math.max(fitted * 0.52, 0.045)) }}>
         <Written start={start + 0.7} lasts={0.3}>
           {and}
         </Written>
       </span>{" "}
-      <span style={{ fontSize: share(fitted) }}>
-        <Written start={start + 0.9} lasts={0.8}>
-          {second}
-        </Written>
-      </span>
+      <Lines lines={fittingNames([second], fitted, width).lines} {...each} start={start + 0.9} />
     </p>
   );
 }

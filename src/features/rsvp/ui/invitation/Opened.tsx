@@ -8,6 +8,7 @@ import { t } from "@/shared/i18n";
 import type { GuestCard } from "../../model/invitation-card";
 import { vars } from "../art/growth";
 import { drawingOf } from "./drawings";
+import { settle } from "./motion";
 import { invite } from "./words";
 
 /** The guest's way on to the form; only its looks in a preview. */
@@ -17,6 +18,8 @@ export const Answer = ({ start, onAnswer }: { start: number; onAnswer?: (() => v
       className="button button-primary inv-answer inv-fade"
       type="button"
       style={vars({ "--d": start })}
+      // Reached with the keyboard before its turn: it shows at once.
+      onFocus={(event) => settle(event.currentTarget)}
       onClick={onAnswer}
     >
       {t("Answer the invitation")}
