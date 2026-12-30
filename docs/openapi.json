@@ -2658,6 +2658,7 @@
                     "rsvpLinkNotValid",
                     "rsvpClosed",
                     "rsvpTooLate",
+                    "rsvpAnsweredMeanwhile",
                     "notOnInvitation",
                     "plusOneOnlyAlone",
                     "noRsvpLink",
@@ -4082,6 +4083,18 @@
               {
                 "type": "string",
                 "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seen_responded_at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               {
                 "type": "null"
@@ -8306,6 +8319,13 @@
             ],
             "description": "What the link opens with; null opens the form."
           },
+          "couple": {
+            "description": "Whose wedding it is; null while the couple is not on the guest list.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "event": {
             "type": "object",
             "properties": {
@@ -8532,6 +8552,7 @@
           "can_change",
           "palette",
           "card",
+          "couple",
           "event",
           "places",
           "ceremony_answers",
@@ -18441,7 +18462,7 @@
       "post": {
         "operationId": "answerInvitation",
         "summary": "Answer an invitation",
-        "description": "`status` is for the party and `ceremonies` for the church and City Hall. `menus` is keyed by guest id. `coming` has\nthe ids of those who come, and the others answer no; left out, everyone comes. `plus_one` is for one person who\ncomes alone. Of `children`, `children_menus`, `plus_one` and `message`, what is left out stays as it was.",
+        "description": "`status` is for the party and `ceremonies` for the church and City Hall. `menus` is keyed by guest id. `coming` has\nthe ids of those who come, and the others answer no; left out, everyone comes. `plus_one` is for one person who\ncomes alone. Of `children`, `children_menus`, `plus_one` and `message`, what is left out stays as it was. Send the\n`responded_at` you got with the invitation as `seen_responded_at`, so that an answer given meanwhile isn't replaced\nunseen.",
         "tags": [
           "RSVP"
         ],
@@ -18492,7 +18513,7 @@
             }
           },
           "409": {
-            "description": "It is too late to answer.",
+            "description": "It is too late to answer or someone else has answered meanwhile.",
             "content": {
               "application/json": {
                 "schema": {

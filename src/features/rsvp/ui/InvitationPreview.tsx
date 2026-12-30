@@ -69,6 +69,7 @@ const sampleOf = ({ date, ...card }: SampleCard, count: GuestCount): RsvpLink =>
   can_change: true,
   palette: "green",
   card,
+  couple: card.names,
   event: { ...EMPTY_EVENT, event_date: date },
   plus_one_allowed: true,
 });

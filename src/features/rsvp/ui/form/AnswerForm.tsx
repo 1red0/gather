@@ -12,6 +12,7 @@ import { MenuQuestion } from "./MenuQuestion";
 import { Places } from "./Places";
 import { PlusOneQuestion } from "./PlusOneQuestion";
 import type { QuestionProps } from "./question";
+import { WhoInvites } from "./WhoInvites";
 import { WhereQuestion } from "./WhereQuestion";
 import { WhoQuestion } from "./WhoQuestion";
 import { dearGuests } from "./words";
@@ -63,8 +64,8 @@ export function AnswerForm({
   return (
     <form className="rsvp-card" onSubmit={onSubmit}>
       {switches}
-      <p className="eyebrow">{t("YOU'RE INVITED")}</p>
-      <h1>{dearGuests(link)}</h1>
+      <WhoInvites link={link} />
+      <h1 tabIndex={-1}>{dearGuests(link)}</h1>
       <p className="page-description">
         {link.answered ? t("You have already answered; you can change it here.") : t("Will you celebrate with us?")}
       </p>

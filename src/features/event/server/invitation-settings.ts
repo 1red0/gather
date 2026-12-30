@@ -12,8 +12,8 @@ export interface InvitationCard {
   message: string | null;
 }
 
-/** The couple's names from the guest list, to start from: when both are there and they fit. */
-async function suggestedNames(db: Executor): Promise<string | null> {
+/** The couple's names from the guest list, once both are there. */
+export async function coupleOnTheList(db: Executor): Promise<string | null> {
   const couple = await db
     .selectFrom("guests")
     .select(["name", "guest_type"])
@@ -21,8 +21,13 @@ async function suggestedNames(db: Executor): Promise<string | null> {
     .orderBy("guest_type")
     .orderBy("id")
     .execute();
-  const names = couple.map((guest) => guest.name).join(" & ");
-  return couple.length === 2 && names.length <= MAX_COUPLE_NAMES ? names : null;
+  return couple.length === 2 ? couple.map((guest) => guest.name).join(" & ") : null;
+}
+
+/** The names to start the invitation from: those on the guest list, when they fit on it. */
+async function suggestedNames(db: Executor): Promise<string | null> {
+  const names = await coupleOnTheList(db);
+  return names && names.length <= MAX_COUPLE_NAMES ? names : null;
 }
 
 /** The invitation as set up; `design` is null while links open the form directly. */
