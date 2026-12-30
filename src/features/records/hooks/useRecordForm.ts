@@ -9,7 +9,7 @@ import { usePlanner } from "@/shared/ui/PlannerContext";
 
 import { changed, pricing, rulesOf } from "../model/editor/form-rules";
 import { initialState, type FormState, type Subject } from "../model/editor/form-state";
-import { guestFacts } from "../model/editor/pairing";
+import { guestFacts, unlinked } from "../model/editor/pairing";
 
 const loadTables = () => listAll("tables");
 
@@ -21,7 +21,8 @@ export function useRecordForm(about: Omit<Subject, "tables">) {
     t("Could not load existing tables."),
   );
   useErrorToast(error);
-  const subject: Subject = { ...about, tables: tables ?? [] };
+  const [isUnlinked, setUnlinked] = useState(false);
+  const subject: Subject = { ...(isUnlinked ? unlinked(about) : about), tables: tables ?? [] };
   const [opened] = useState<FormState>(() => initialState(subject));
   const [form, setForm] = useState(opened);
   return {
@@ -31,6 +32,11 @@ export function useRecordForm(about: Omit<Subject, "tables">) {
     opened,
     /** Changes some of the form. */
     change: (some: Partial<FormState>) => setForm((current) => ({ ...current, ...some })),
+    /** The guest and their plus-one were taken apart: the form goes on with what was typed in it. */
+    unlink: () => {
+      setUnlinked(true);
+      setForm((current) => ({ ...current, partnerMode: "existing" }));
+    },
     /** Types in a field of the record. */
     setValue: (name: string, value: string | boolean) =>
       setForm((current) => ({ ...current, values: changed(subject, current.values, name, value) })),

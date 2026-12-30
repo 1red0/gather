@@ -2,6 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import { foldText, searchGuests } from "@/features/guests/model/guest-search";
+import { takenGuests } from "@/features/guests/model/pairs";
+import type { Guest } from "@/shared/domain/records";
 
 const guests = [
   { id: 1, name: "Ștefan Popescu" },
@@ -62,4 +64,15 @@ describe("searchGuests", () => {
     searchGuests(guests, "");
     expect(guests).toEqual(copy);
   });
+});
+
+it("says who a guest already comes with when they can't be picked", () => {
+  const pair = [
+    { id: 1, name: "Cătălin Pop", partner_id: 2 },
+    { id: 2, name: "Aurelia Pop", partner_id: null },
+    { id: 3, name: "Dan Pop", partner_id: null },
+  ] as Guest[];
+  expect(takenGuests(pair, "catalin")).toEqual(["Cătălin Pop vine deja cu Aurelia Pop"]);
+  expect(takenGuests(pair, "dan")).toEqual([]);
+  expect(takenGuests(pair, " ")).toEqual([]);
 });

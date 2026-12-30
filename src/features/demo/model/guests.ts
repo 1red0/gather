@@ -82,7 +82,11 @@ export function editGuest(store: DemoStore, id: number, body: Values): DemoGuest
     summary: () => (onlySeated ? seatedSummary(store, guest) : `Edited guest ${guest.name}`),
     refs: pair(store, guest),
     work: () => {
+      const wasParty = requiresConfirmedRsvp(guest.guest_type);
       writeGuest(guest, body);
+      // The yes and the seat of a godparent go with the type.
+      if (wasParty && !requiresConfirmedRsvp(guest.guest_type))
+        Object.assign(guest, { rsvp_status: body.rsvp_status ?? "pending", table_id: body.table_id ?? null });
       if (partner) link(store, guest, partner);
       else settle(store, guest);
     },
@@ -125,7 +129,7 @@ export function pairGuests(store: DemoStore, id: number, body: Values): DemoGues
       ["guests", guest.id],
       ["guests", partner.id],
     ],
-    work: () => link(store, guest, partner),
+    work: () => link(store, guest, partner, body.rsvp_status),
   });
   return guest;
 }

@@ -19,6 +19,11 @@ export const guests = {
   "Pick a guest from the list to link them.": "Alege un invitat din listă ca să-i asociezi.",
   "{name} is deleted with them. Everything about both is erased, from the history too. This can't be undone.":
     "Odată cu invitatul se șterge și {name}. Tot ce ține de amândoi se șterge, și din istoric. Nu se poate reveni.",
+  "{name} already comes with {partner}": "{name} vine deja cu {partner}",
+  'Add "{name}" as a new guest': "Adaugă „{name}” ca invitat nou",
+  "Not saved yet: Enter saves it, Esc takes it back.": "Încă nesalvat: Enter salvează, Esc renunță.",
+  "The answer was changed in the meantime. Open the guest again and pick it.":
+    "Răspunsul a fost schimbat între timp. Deschide din nou invitatul și alege-l.",
   "Keep the guest's message?": "Păstrezi mesajul invitatului?",
   "It came with the answer you are changing. It may say something you still need, such as an allergy.":
     "A venit cu răspunsul pe care îl schimbi. Poate spune ceva de care mai ai nevoie, de exemplu o alergie.",

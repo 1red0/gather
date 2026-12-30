@@ -95,6 +95,7 @@ export const REFUSALS = {
   hasPlusOne: "Guest already has a plus-one",
   isPlusOne: "Guest is already another guest's plus-one",
   alreadyPaired: "Selected guest is already paired",
+  answerChangedSince: "The answer was changed in the meantime. Open the guest again and pick it.",
   notOwnPlusOne: "A guest cannot be their own plus-one",
   tooManyChildren:
     "That makes {total} children, and a guest and their plus-one can bring at most {most} together. Lower the number of children first.",
