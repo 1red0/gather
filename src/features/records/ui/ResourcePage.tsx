@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
 import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
+import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
 import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
 import { api, type ApiRecord } from "@/shared/client/api";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
@@ -146,6 +147,13 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
         />
       )}
       {links.shown && <RsvpLinkDialog {...links.shown} onClose={links.hideShown} />}
+      {actions.asking && (
+        <GuestMessageDialog
+          writers={actions.asking.writers}
+          onAnswer={actions.answerAsked}
+          onClose={actions.stopAsking}
+        />
+      )}
       {erasing && (
         <EraseGuestDialog
           guest={erasing}

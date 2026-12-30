@@ -101,13 +101,16 @@ export function deleteGuest(store: DemoStore, id: number) {
   return { ok: true };
 }
 
-export function setRsvp(store: DemoStore, id: number, status: unknown): DemoGuest {
+export function setRsvp(store: DemoStore, id: number, { status, keep_message: keep }: Values): DemoGuest {
   const guest = get(store, "guests", id);
   change(store, {
     action: "update",
     summary: `Set RSVP of ${plainText(guest.name)} to ${plainText(status)}`,
     refs: pair(store, guest),
-    work: () => settle(store, Object.assign(guest, { rsvp_status: status })),
+    work: () => {
+      settle(store, Object.assign(guest, { rsvp_status: status }));
+      if (keep === false) for (const [, one] of pair(store, guest)) get(store, "guests", one).rsvp_message = null;
+    },
   });
   return guest;
 }

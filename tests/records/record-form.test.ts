@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { pairingCandidates } from "@/features/guests/model/pairs";
-import { changed, rulesOf, shownField } from "@/features/records/model/editor/form-rules";
+import { changed, pricing, rulesOf, shownField } from "@/features/records/model/editor/form-rules";
 import { initialState, type FormState, type Subject } from "@/features/records/model/editor/form-state";
 import { guestFacts, newPairing, unlinked } from "@/features/records/model/editor/pairing";
 import { beforePairing, changesOf, payloadOf } from "@/features/records/model/editor/payload";
@@ -190,4 +190,13 @@ it("names the currency in a price's label and asks for details only where they a
   };
   expect(field("price")?.label).toContain("(EUR)");
   expect(subject.config.fields.some(({ name }) => field(name)?.requiredWhen && field(name)?.required)).toBe(true);
+});
+
+it("reads the amounts typed in a form, and says what several pieces come to", () => {
+  const subject = about("decorations", { id: 1, decoration_type: "flowers", price: 90.5, quantity: 1 });
+  expect(initialState(subject).values.price).toBe("90,5");
+  const form = filled(subject, { values: { ...initialState(subject).values, price: "2.340", quantity: "13" } });
+  expect(save(subject, form)).toMatchObject({ price: 2340, quantity: 13 });
+  expect(rulesOf(subject, form, money).hints.price).toMatch(/^13 × 2\.340,00\sRON = 30\.420,00\sRON$/);
+  expect(pricing(subject, form)).toEqual({ priced: true, price: 30_420 });
 });

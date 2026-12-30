@@ -1,5 +1,7 @@
 import { isCouple, isSpecialGuest } from "@/features/guests/model/pairs";
 import { tableTitle } from "@/features/seating/model/seating";
+import { plainText } from "@/shared/client/format";
+import { knownAmount } from "@/shared/client/money";
 import { t } from "@/shared/i18n";
 
 import { choices } from "../choices";
@@ -84,7 +86,7 @@ const otherHalfHint = (type: unknown): string =>
 
 /** Gifts are kept in RON: when the app shows euros, say so and what the amount comes to. */
 function giftInEuros(values: Values, { giftHolder }: GuestFacts, { currency, format }: GiftMoney): string | undefined {
-  const amount = giftHolder ? 0 : Number(values.gift_amount);
+  const amount = giftHolder ? 0 : (knownAmount(plainText(values.gift_amount)) ?? 0);
   if (currency !== "EUR" || !(amount > 0)) return undefined;
   return t("Typed in RON, which is {amount} at today's rate.", { amount: format(amount) });
 }

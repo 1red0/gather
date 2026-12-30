@@ -53,7 +53,8 @@ function roleFacts(guest: Guest | null, type: unknown) {
 const differ = (guest: Guest | null, picked: Guest | undefined): boolean =>
   !!guest &&
   !!picked &&
-  ![guest, picked].some(({ guest_type }) => isSpecialGuest(guest_type)) && guest.rsvp_status !== picked.rsvp_status;
+  ![guest, picked].some(({ guest_type }) => isSpecialGuest(guest_type)) &&
+  guest.rsvp_status !== picked.rsvp_status;
 
 export function guestFacts(subject: Subject, form: FormState): GuestFacts {
   const { values, partnerMode, partnerGuestId } = form;

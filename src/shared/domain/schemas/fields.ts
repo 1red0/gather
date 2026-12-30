@@ -1,6 +1,7 @@
 /** The rules a field follows, shared by the schemas of every record. */
 import { z } from "zod";
 
+import { MAX_AMOUNT } from "../price";
 import { REFUSALS, type RefusalCode } from "../refusals";
 
 // ---------------------------------------------------------------------------
@@ -42,12 +43,10 @@ export const optionalEmail = z
   .nullish()
   .transform((value) => value ?? null);
 
-export const optionalMoney = z
-  .number()
+/** A price, a fee or a gift. */
+export const money = z.number().min(0).max(MAX_AMOUNT);
 
-  .min(0)
-  .nullish()
-  .transform((value) => value ?? null);
+export const optionalMoney = money.nullish().transform((value) => value ?? null);
 
 export const optionalCount = z
   .number()

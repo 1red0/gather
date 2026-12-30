@@ -1,11 +1,14 @@
 import type { ResourceKey } from "@/features/records/model/resource-config";
 import { formatDate } from "@/shared/client/format";
+import { formatRate } from "@/shared/client/money";
+import type { Currency } from "@/shared/domain/currency";
 import type { PaidInRon, PaidRecord, PlannerData, VenueChoice } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
 import { buildExpenseReport, type ExpenseReport } from "./expense-report";
-import { ownRate, restRate, ROUNDING_RON } from "./item-money";
+import { currencyOf, ownRate, restRate, ROUNDING_RON } from "./item-money";
 import { itemCost, pricedItems, type ExpenseCategory } from "./priced-items";
+import { paidAbove } from "./overpaid";
 import { paidOptions, paidShown } from "./venues";
 
 export interface PaymentLine {
@@ -21,6 +24,10 @@ export interface PaymentLine {
   paid: number;
   /** The part of the cost not covered yet, at the rate chosen for the rest, never negative; null when not priced. */
   remaining: number | null;
+  /** What was paid above the cost; 0 when nothing was, or there is no cost yet. */
+  above: number;
+  /** What is left in the item's own currency, when the days' rates make cost minus paid differ from it. */
+  own_left: { amount: number; currency: Currency } | null;
   due_date: string | null;
   /** Its exchange rates in words, when any was chosen: one line each. */
   rates: string[];
@@ -46,7 +53,7 @@ function restRateText(record: PaidRecord, own: number | null): string[] {
   const rest = restRate(record);
   if (rest === null) return [];
   const date = formatDate(record.rest_rate_on);
-  return [t("Left to pay: 1 EUR = {rate} RON, from {date}", { rate: rest.toFixed(4), date })];
+  return [t("Left to pay: 1 EUR = {rate} RON, from {date}", { rate: formatRate(rest), date })];
 }
 
 /** The exchange rates chosen for an item, in words; none while it follows today's. */
@@ -54,7 +61,7 @@ function chosenRates(record: PaidRecord): string[] {
   const own = ownRate(record);
   const date = formatDate(record.rate_on);
   return [
-    ...(own === null ? [] : [t("1 EUR = {rate} RON, from {date}", { rate: own.toFixed(4), date })]),
+    ...(own === null ? [] : [t("1 EUR = {rate} RON, from {date}", { rate: formatRate(own), date })]),
     ...restRateText(record, own),
   ];
 }
@@ -71,19 +78,35 @@ function leftToPay(cost: number, record: PaidRecord & PaidInRon) {
   return left < ROUNDING_RON ? 0 : left * (record.rest_scale ?? 1);
 }
 
+/** Payments keep the rate of their day, so what is left isn't always the cost minus what was paid. */
+function ownLeft(
+  cost: number | null,
+  record: PaidRecord & PaidInRon,
+  remaining: number | null,
+): PaymentLine["own_left"] {
+  if (cost === null || !remaining || record.own_scale === undefined) return null;
+  if (Math.abs(cost - paidShown(record) - remaining) < ROUNDING_RON) return null;
+  return { amount: (cost - (record.amount_paid ?? 0)) * record.own_scale, currency: currencyOf(record) };
+}
+
+function statusOf(cost: number | null, remaining: number | null, record: PaidInRon, open: boolean): PaymentStatus {
+  if (cost != null && cost > 0 && remaining === 0 && !open) return "paid";
+  return (record.amount_paid ?? 0) > 0 ? "partial" : "unpaid";
+}
+
 function paymentLine({ record, open = false, ...shown }: Payable): PaymentLine {
   const { cost } = shown;
   const remaining = cost == null ? null : leftToPay(cost, record);
-  const settled = cost != null && cost > 0 && remaining === 0 && !open;
-  const unsettled = (record.amount_paid ?? 0) > 0 ? "partial" : "unpaid";
   return {
     ...shown,
     id: record.id,
     paid: paidShown(record),
     remaining,
+    above: cost ? paidAbove(cost, record) : 0,
+    own_left: ownLeft(cost, record, remaining),
     due_date: record.due_date ?? null,
     rates: chosenRates(record),
-    status: settled ? "paid" : unsettled,
+    status: statusOf(cost, remaining, record, open),
   };
 }
 
@@ -97,6 +120,8 @@ const paidOptionLine = (venue: VenueChoice): PaymentLine => ({
   cost: paidShown(venue),
   paid: paidShown(venue),
   remaining: 0,
+  above: 0,
+  own_left: null,
   due_date: null,
   rates: [],
   status: "paid",

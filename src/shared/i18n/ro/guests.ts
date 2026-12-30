@@ -21,6 +21,11 @@ export const guests = {
   "Not saved yet: Enter saves it, Esc takes it back.": "Încă nesalvat: Enter salvează, Esc renunță.",
   "The answer was changed in the meantime. Open the guest again and pick it.":
     "Răspunsul a fost schimbat între timp. Deschide din nou invitatul și alege-l.",
+  "Keep the guest's message?": "Păstrezi mesajul invitatului?",
+  "It came with the answer you are changing. It may say something you still need, such as an allergy.":
+    "A venit cu răspunsul pe care îl schimbi. Poate spune ceva de care mai ai nevoie, de exemplu o alergie.",
+  "Keep the message": "Păstrează mesajul",
+  "Delete the message": "Șterge mesajul",
   "Guest already has a plus-one": "Invitatul are deja un însoțitor",
   "Guest is already another guest's plus-one": "Invitatul este deja însoțitorul altcuiva",
   "Pair the bride and groom before assigning a couple role": "Adaugă întâi mireasa și mirele împreună",
