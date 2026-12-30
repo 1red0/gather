@@ -57,14 +57,16 @@ export const onlyChanged = (now: Payload, before: Payload): Payload =>
 /**
  * What has to be saved before two guests are paired, if anything. Pairing adds
  * the plus-one's gift to this guest's: a changed amount goes first. Fewer
- * children may be what lets the two be paired.
+ * children may be what lets the two be paired, and another table what has room for both.
  */
 export function beforePairing(subject: Subject, form: FormState, payload: Payload): Payload | null {
   const { guest } = guestFacts(subject, form);
   if (!guest || !isPairingNow(subject, form)) return null;
   const gift = payload.gift_amount ?? null;
+  const isMoving = payload.table_id !== guest.table_id && payload.guest_type === guest.guest_type;
   const first = {
     ...(gift !== guest.gift_amount && { gift_amount: gift }),
+    ...(isMoving && { table_id: payload.table_id }),
     ...(form.childMenus.length < childrenOf(guest) && { children_menus: form.childMenus }),
   };
   return Object.keys(first).length > 0 ? first : null;

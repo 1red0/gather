@@ -42,7 +42,7 @@ describe("changes in the demo", () => {
     )!;
     expect(partner.table_id).toBeNull();
     const full = (await get("tables")).find(({ occupied }) => occupied > 2)!;
-    await expect(send("PATCH", `tables/${full.id}`, { capacity: 1 })).rejects.toThrow("assigned guest count");
+    await expect(send("PATCH", `tables/${full.id}`, { capacity: 1 })).rejects.toThrow("children included");
   });
 
   it("erase a deleted guest from the history, as the app does", async () => {

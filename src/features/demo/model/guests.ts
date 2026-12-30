@@ -11,6 +11,7 @@ import {
 
 import type { DemoGuest } from "./blank-rows";
 import { ensureChildrenFit, link, pair, partnerOf, partyGuests, partyTable, seatsOf, settle } from "./pairs";
+import { withSeats } from "./seats";
 import { change, find, forgetGuests, get, newRow, put, type DemoStore, type Ref, type Values } from "./store";
 import { saveTable } from "./tables";
 
@@ -60,12 +61,13 @@ export function addGuest(store: DemoStore, body: Values): DemoGuest {
     action: "create",
     summary: () => addedSummary(guest, partner),
     refs,
-    work: () => {
-      writeGuest(guest, body);
-      put(store, ["guests", guest.id], guest);
-      if (partner) link(store, guest, partner);
-      else settle(store, guest);
-    },
+    work: () =>
+      withSeats(store, () => {
+        writeGuest(guest, body);
+        put(store, ["guests", guest.id], guest);
+        if (partner) link(store, guest, partner);
+        else settle(store, guest);
+      }),
   });
   return guest;
 }
@@ -81,15 +83,16 @@ export function editGuest(store: DemoStore, id: number, body: Values): DemoGuest
     action: "update",
     summary: () => (onlySeated ? seatedSummary(store, guest) : `Edited guest ${guest.name}`),
     refs: pair(store, guest),
-    work: () => {
-      const wasParty = requiresConfirmedRsvp(guest.guest_type);
-      writeGuest(guest, body);
-      // The yes and the seat of a godparent go with the type.
-      if (wasParty && !requiresConfirmedRsvp(guest.guest_type))
-        Object.assign(guest, { rsvp_status: body.rsvp_status ?? "pending", table_id: body.table_id ?? null });
-      if (partner) link(store, guest, partner);
-      else settle(store, guest);
-    },
+    work: () =>
+      withSeats(store, () => {
+        const wasParty = requiresConfirmedRsvp(guest.guest_type);
+        writeGuest(guest, body);
+        // The yes and the seat of a godparent go with the type.
+        if (wasParty && !requiresConfirmedRsvp(guest.guest_type))
+          Object.assign(guest, { rsvp_status: body.rsvp_status ?? "pending", table_id: body.table_id ?? null });
+        if (partner) link(store, guest, partner);
+        else settle(store, guest);
+      }),
   });
   return guest;
 }
@@ -129,7 +132,7 @@ export function pairGuests(store: DemoStore, id: number, body: Values): DemoGues
       ["guests", guest.id],
       ["guests", partner.id],
     ],
-    work: () => link(store, guest, partner, body.rsvp_status),
+    work: () => withSeats(store, () => link(store, guest, partner, body.rsvp_status)),
   });
   return guest;
 }
