@@ -22,13 +22,6 @@ export const childrenCount = z.number().int().min(0).max(MAX_CHILDREN);
 /** One menu per child; its length is the number of children. */
 export const childrenMenus = z.array(z.enum(CHILD_MENU_TYPES)).max(MAX_CHILDREN);
 
-/** A first and a last name at least: the couple needs the plus-one's full name. */
-export const fullNameSchema = z
-  .string()
-  .trim()
-  .max(120)
-  .refine((value) => /^\S+(\s+\S+)+$/.test(value), REFUSALS.fullNameNeeded);
-
 export const guestPartnerCreateSchema = z.strictObject({
   name: requiredText,
   phone: optionalPhone,

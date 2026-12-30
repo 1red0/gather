@@ -109,14 +109,19 @@ Each invitation gets a private link (one click copies it) that the guest opens
 without an account. It greets them by name, shows the date, time and map link
 of every venue they are invited to, and lets them:
 
-- answer yes or no for the party and for each ceremony they are invited to;
+- answer yes or no: one no declines everything, and after a yes they answer for
+  the party and for each ceremony they are invited to;
 - say who comes when two people are invited: both, one of them, or nobody.
   The one who stays home is marked "no" (everywhere) and unpaired, but stays
   on the link, and the two are paired again when both come;
 - choose their menu (and their partner's);
 - name a plus-one with their menu, if they come alone (also instead of the
-  partner the couple invited them with);
+  partner the couple invited them with); a first name is enough;
 - say how many children they bring and pick each child's menu.
+
+Sent before everything is answered, the form goes to the first question that is
+missing and marks it. It doesn't ask who of them goes to which place: a hint says
+to write that in the message.
 
 Before the form, the link can open with an animated invitation the couple picks
 in Settings: their names, the date, a greeting and a short message, in one of
