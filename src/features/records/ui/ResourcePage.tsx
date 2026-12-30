@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { useGuestPicks } from "@/features/guests/hooks/useGuestPicks";
+import { useGuestPicks, type GuestPicks } from "@/features/guests/hooks/useGuestPicks";
 import { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
 import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
@@ -121,6 +121,42 @@ function DeleteDialog({
   );
 }
 
+/** Under the list: its pages, what is done to the picked guests, and what can be reverted. */
+function ListEnd({
+  list,
+  view,
+  picks,
+  isGuests,
+}: {
+  list: ResourceList;
+  view: ListView;
+  picks: GuestPicks;
+  isGuests: boolean;
+}) {
+  const { canEdit } = usePlanner();
+  return (
+    <>
+      {!list.loading && view.hasPages && (
+        <ListPages
+          list={view.page}
+          total={view.total}
+          size={GUESTS_PER_PAGE}
+          onPick={view.goToPage}
+          onToggleAll={view.toggleShowAll}
+        />
+      )}
+      {picks.on && <PickedBar picks={picks} guests={list.records as Guest[]} shown={view.found} />}
+      {canEdit && (
+        <p className="page-footnote">
+          {isGuests
+            ? t("Changes are saved right away. All but deleting a guest can be reverted from History.")
+            : t("Changes are saved right away. Anything can be reverted from History.")}
+        </p>
+      )}
+    </>
+  );
+}
+
 /** The screen of one list: guests, venues, tasks and the rest, by its entry in model/resources.ts. */
 export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const { canEdit } = usePlanner();
@@ -136,7 +172,6 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
   const [erasing, setErasing] = useState<ApiRecord | null>(null);
   const isGuests = resourceKey === "guests";
   const picks = useGuestPicks(records as Guest[], reloadAll);
-  const canPick = isGuests && canEdit && records.length > 0;
 
   async function erase({ id }: ApiRecord, keepPlusOne: boolean) {
     if (isGuests) {
@@ -158,7 +193,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     <section className="page-content" aria-labelledby="page-title">
       <Heading config={config} list={list} onAdd={() => setEditing({ record: null })} />
       <ListToolbar config={config} view={view} records={records as ShownGuest[]}>
-        {canPick && !picks.on && <PickGuestsButton onClick={picks.start} />}
+        {isGuests && <PickGuestsButton picks={picks} hasGuests={records.length > 0} />}
       </ListToolbar>
       <div className="list-frame" ref={frame}>
         <ListBody
@@ -175,24 +210,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           }
         />
       </div>
-      {!list.loading && view.hasPages && (
-        <ListPages
-          list={view.page}
-          total={view.total}
-          size={GUESTS_PER_PAGE}
-          onPick={view.goToPage}
-          onToggleAll={view.toggleShowAll}
-        />
-      )}
-      {picks.on && <PickedBar picks={picks} guests={records as Guest[]} shown={view.found} />}
-      {canEdit && (
-        <p className="page-footnote">
-          {isGuests
-            ? t("Changes are saved right away. All but deleting a guest can be reverted from History.")
-            : t("Changes are saved right away. Anything can be reverted from History.")}
-        </p>
-      )}
-
+      <ListEnd list={list} view={view} picks={picks} isGuests={isGuests} />
       {editing && (
         <RecordEditor
           config={config}

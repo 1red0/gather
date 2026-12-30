@@ -6,6 +6,7 @@ import { listAll, type ApiRecord } from "@/shared/client/api";
 import type { Guest } from "@/shared/domain/records";
 import { useErrorToast, useLoaded } from "@/shared/hooks/useLoaded";
 import { t, tn } from "@/shared/i18n";
+import { usePlanner } from "@/shared/ui/PlannerContext";
 import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 
 import type { GuestPicks } from "../../hooks/useGuestPicks";
@@ -47,11 +48,15 @@ function ChangePicker({ picks, guests }: { picks: GuestPicks; guests: Guest[] })
   );
 }
 
-export const PickGuestsButton = ({ onClick }: { onClick: () => void }) => (
-  <button className="button button-secondary" type="button" onClick={onClick}>
-    {t("Pick guests")}
-  </button>
-);
+/** Starts picking several guests, for whoever may change them. */
+export function PickGuestsButton({ picks, hasGuests }: { picks: GuestPicks; hasGuests: boolean }) {
+  const { canEdit } = usePlanner();
+  return canEdit && hasGuests && !picks.on ? (
+    <button className="button button-secondary" type="button" onClick={picks.start}>
+      {t("Pick guests")}
+    </button>
+  ) : null;
+}
 
 /** Under the list while guests are being picked: how many, and what to do with them. */
 export function PickedBar({ picks, guests, shown }: { picks: GuestPicks; guests: Guest[]; shown: ApiRecord[] }) {
