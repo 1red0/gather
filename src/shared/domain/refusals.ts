@@ -108,6 +108,8 @@ export const REFUSALS = {
   rsvpLinkNotValid: "This RSVP link is not valid. Please ask the couple for a new one.",
   rsvpClosed: "Your answer can no longer be changed here. If something has changed, please let the couple know.",
   rsvpTooLate: "The date to answer here has passed. Please let the couple know whether you can come.",
+  rsvpAnsweredMeanwhile:
+    "Someone has answered on this link since you opened it. Look at that answer before you replace it.",
   notOnInvitation: "Some of these guests are not on this invitation",
   plusOneOnlyAlone: "Only a guest who comes alone can bring a plus-one",
   noRsvpLink: "The bride, groom and godparents don't need an RSVP link",
@@ -148,6 +150,7 @@ export const REFUSALS = {
   priceNeeded: "Enter the price first: payments can't be added while it is 0",
   detailsNeeded: 'Fill in the details of an expense in the "Other" category',
   tooManyFees: "At most {most} fees per venue",
+  yearNotLikely: "Check the year: a date must be between 2000 and 2100",
   rateInFuture: "The exchange rate can't be from a future day",
   paymentInFuture: "A payment can't be dated in the future",
   paymentsChanged: "These payments were changed elsewhere. Reload the page and try again.",
@@ -181,6 +184,14 @@ export const REFUSALS = {
   fileErased: "This file was deleted for good and can't be brought back",
   fileOwnerDeleted: "What this file belonged to was deleted. Bring that back first.",
   changedSince: "These records were changed again afterwards. Revert the later changes first.",
+  namedChangedSince: "{name} was changed again since then. Revert the newer change first.",
+  tableChangedSince: "Table {number} was changed again since then. Revert the newer change first.",
+  pairedSince: "{name} comes with {partner} now. Unlink them first.",
+  numberTakenSince: "Table {number} is another table now. Change its number first.",
+  parentsTableSince: "There is already another table for the parents. Delete it first.",
+  weddingTableSince: "There is already another wedding table. Delete it first.",
+  tableDeletedSince: "Table {number} was deleted since then. Bring it back first.",
+  venueDeletedSince: 'The venue "{name}" was deleted since then. Bring it back first.',
 
   // What was typed
   empty: "Must not be empty",

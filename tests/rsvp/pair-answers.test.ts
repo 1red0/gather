@@ -146,7 +146,7 @@ describe("an RSVP link for a pair", () => {
     expect(await getGuest(dan)).toMatchObject({ rsvp_status: "no", church_answer: "no", partner_id: null });
     expect(await getGuest(ioana)).toMatchObject({ rsvp_status: "no", church_answer: "no", rsvp_group_id: dan });
     expect((await lastEntry()).summary).toBe(
-      "Dan Ion replied through their RSVP link: can't attend; removed plus-one (deleted guest)",
+      "Dan Ion replied through their RSVP link: can't attend; removed plus-one (deleted guest); earlier answer: will attend",
     );
 
     // A pair still linked stays linked when neither comes.

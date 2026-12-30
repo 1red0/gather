@@ -1,5 +1,6 @@
 /** Texts of the pieces every page shares (src/shared): dates, dialogs, lists, errors, the choice of colours and look. */
 export const shared = {
+  "Check the year: a date must be between 2000 and 2100": "Verifică anul: data trebuie să fie între 2000 și 2100",
   "Clear search": "Golește căutarea",
   "Press / to search": "Apasă / pentru a căuta",
   System: "Sistem",

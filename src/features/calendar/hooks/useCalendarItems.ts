@@ -8,7 +8,7 @@ import { FALLBACK_RATE } from "@/shared/domain/currency";
 import type { PlannerData } from "@/shared/domain/records";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
-import { CALENDAR_KINDS, calendarItems, type CalendarKind } from "../model/calendar";
+import { calendarItems, kindsFor, type CalendarKind } from "../model/calendar";
 
 /** Everything with a date, without the kinds that are hidden. */
 export function useCalendarItems(data: PlannerData, event: WeddingDates) {
@@ -16,7 +16,10 @@ export function useCalendarItems(data: PlannerData, event: WeddingDates) {
   const { payments } = useBudgetFigures(data);
   const [hidden, setHidden] = useState<ReadonlySet<CalendarKind>>(new Set());
   const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
-  const all = calendarItems(data, payments, event, { currency, rate, format: formatMoney });
+  const kinds = kindsFor(seesBudget);
+  const all = calendarItems(data, payments, event, { currency, rate, format: formatMoney }).filter(({ kind }) =>
+    kinds.includes(kind),
+  );
 
   function toggleKind(kind: CalendarKind) {
     const next = new Set(hidden);
@@ -24,11 +27,12 @@ export function useCalendarItems(data: PlannerData, event: WeddingDates) {
     setHidden(next);
   }
 
-  const kinds = CALENDAR_KINDS.filter((kind) => seesBudget || (kind !== "due" && kind !== "paid"));
   return {
-    items: all.filter((item) => kinds.includes(item.kind) && !hidden.has(item.kind)),
-    kinds,
+    items: all.filter((item) => !hidden.has(item.kind)),
+    /** What the hidden kinds keep off the screen. */
+    hiddenItems: all.filter((item) => hidden.has(item.kind)),
     hidden,
     toggleKind,
+    showKinds: (shown: CalendarKind[]) => setHidden(new Set([...hidden].filter((kind) => !shown.includes(kind)))),
   };
 }

@@ -1,6 +1,7 @@
 /** The rules a field follows, shared by the schemas of every record. */
 import { z } from "zod";
 
+import { FIRST_DAY, LAST_DAY } from "../dates";
 import { MAX_AMOUNT } from "../price";
 import { REFUSALS, type RefusalCode } from "../refusals";
 
@@ -63,10 +64,9 @@ export const optionalId = z
   .transform((value) => value ?? null);
 
 /** A calendar date as YYYY-MM-DD. */
-export const optionalDate = z.iso
-  .date()
-  .nullish()
-  .transform((value) => value ?? null);
+export const day = z.iso.date().refine((value) => value >= FIRST_DAY && value <= LAST_DAY, REFUSALS.yearNotLikely);
+
+export const optionalDate = day.nullish().transform((value) => value ?? null);
 
 /** The page of a list, from the query string. */
 export const paginationSchema = z.object({

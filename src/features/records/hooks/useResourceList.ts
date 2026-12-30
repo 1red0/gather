@@ -40,7 +40,7 @@ export function useResourceList(resourceKey: ResourceKey) {
   const { files, reload: reloadFiles } = useAttachments(table !== null);
   const load = useCallback(() => loadList(resourceKey), [resourceKey]);
   const { data, setData, error, reload } = useLoaded(load, t("Could not load this list."));
-  const { records, party } = data ?? NOT_YET;
+  const { records, party, picked = [] } = data ?? NOT_YET;
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
   const awaitsRate = hasPayments && !exchangeRate && usesEur(records as PaidRecord[]);
 
@@ -75,6 +75,8 @@ export function useResourceList(resourceKey: ResourceKey) {
     payments: hasPayments ? paymentLinesFor(resourceKey, listed as PlannerData[typeof resourceKey], party) : null,
     venueOptions: resourceKey === "venues" ? venueOptionsIn(listed, party) : null,
     confirmedGuests: confirmedIn(party),
+    /** Whether the wedding takes place at this venue. */
+    isPicked: (id: number) => picked.includes(id),
   };
 }
 

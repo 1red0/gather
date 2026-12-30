@@ -538,6 +538,115 @@
         ],
         "additionalProperties": false
       },
+      "addedRoomFeature": {
+        "type": "object",
+        "properties": {
+          "feature": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "dance_floor",
+                  "stage",
+                  "dj",
+                  "bar",
+                  "buffet",
+                  "cake",
+                  "candy_bar",
+                  "salt_bar",
+                  "gentlemens_corner",
+                  "photo_corner",
+                  "entrance",
+                  "wall",
+                  "other"
+                ]
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "x": {
+                "type": "number"
+              },
+              "y": {
+                "type": "number"
+              },
+              "width": {
+                "type": "number"
+              },
+              "length": {
+                "type": "number"
+              },
+              "rotation": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "label",
+              "x",
+              "y",
+              "width",
+              "length",
+              "rotation"
+            ],
+            "additionalProperties": false
+          },
+          "room": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "width": {
+                    "type": "number",
+                    "description": "In metres, like every length here."
+                  },
+                  "length": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "width",
+                  "length"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The room's saved size; null without one."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "feature",
+          "room",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "apiDefinition": {
         "type": "object",
         "propertyNames": {
@@ -2559,6 +2668,7 @@
                     "rsvpLinkNotValid",
                     "rsvpClosed",
                     "rsvpTooLate",
+                    "rsvpAnsweredMeanwhile",
                     "notOnInvitation",
                     "plusOneOnlyAlone",
                     "noRsvpLink",
@@ -2595,6 +2705,7 @@
                     "priceNeeded",
                     "detailsNeeded",
                     "tooManyFees",
+                    "yearNotLikely",
                     "rateInFuture",
                     "paymentInFuture",
                     "paymentsChanged",
@@ -2622,6 +2733,14 @@
                     "fileErased",
                     "fileOwnerDeleted",
                     "changedSince",
+                    "namedChangedSince",
+                    "tableChangedSince",
+                    "pairedSince",
+                    "numberTakenSince",
+                    "parentsTableSince",
+                    "weddingTableSince",
+                    "tableDeletedSince",
+                    "venueDeletedSince",
                     "empty",
                     "numberTooSmall",
                     "numberNotAbove",
@@ -3958,6 +4077,18 @@
               {
                 "type": "string",
                 "maxLength": 1000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "seen_responded_at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               {
                 "type": "null"
@@ -7917,6 +8048,26 @@
             "type": "integer",
             "minimum": -3600,
             "maximum": 3600
+          },
+          "room": {
+            "type": "object",
+            "properties": {
+              "width": {
+                "type": "number",
+                "minimum": 3,
+                "maximum": 200
+              },
+              "length": {
+                "type": "number",
+                "minimum": 3,
+                "maximum": 200
+              }
+            },
+            "required": [
+              "width",
+              "length"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -8230,6 +8381,13 @@
             ],
             "description": "What the link opens with; null opens the form."
           },
+          "couple": {
+            "description": "Whose wedding it is; null while the couple is not on the guest list.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "event": {
             "type": "object",
             "properties": {
@@ -8456,6 +8614,7 @@
           "can_change",
           "palette",
           "card",
+          "couple",
           "event",
           "places",
           "ceremony_answers",
@@ -17935,7 +18094,7 @@
       "put": {
         "operationId": "setRoomSize",
         "summary": "Change the room's size",
-        "description": "",
+        "description": "What stands at a wall stays at that wall, and nothing is left outside: the\ntables and things that have to move do so in the same change.",
         "tags": [
           "Room plan"
         ],
@@ -18029,7 +18188,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/savedRoomFeature"
+                  "$ref": "#/components/schemas/addedRoomFeature"
                 }
               }
             }
@@ -18379,7 +18538,7 @@
       "post": {
         "operationId": "answerInvitation",
         "summary": "Answer an invitation",
-        "description": "`status` is for the party and `ceremonies` for the church and City Hall. `menus` is keyed by guest id. `coming` has\nthe ids of those who come, and the others answer no; left out, everyone comes. `plus_one` is for one person who\ncomes alone. Of `children`, `children_menus`, `plus_one` and `message`, what is left out stays as it was.",
+        "description": "`status` is for the party and `ceremonies` for the church and City Hall. `menus` is keyed by guest id. `coming` has\nthe ids of those who come, and the others answer no; left out, everyone comes. `plus_one` is for one person who\ncomes alone. Of `children`, `children_menus`, `plus_one` and `message`, what is left out stays as it was. Send the\n`responded_at` you got with the invitation as `seen_responded_at`, so that an answer given meanwhile isn't replaced\nunseen.",
         "tags": [
           "RSVP"
         ],
@@ -18430,7 +18589,7 @@
             }
           },
           "409": {
-            "description": "It is too late to answer.",
+            "description": "It is too late to answer or someone else has answered meanwhile.",
             "content": {
               "application/json": {
                 "schema": {

@@ -12,8 +12,8 @@ export interface PaymentDraft {
   amount: string;
   currency: Currency;
   note: string;
-  /** The rate it was saved with, and the day that rate belongs to. */
-  saved: { rate: number; paid_on: string } | null;
+  /** The day it was saved with and that day's rate; null while BNR has none. */
+  saved: { rate: number | null; paid_on: string } | null;
 }
 
 export const paymentDrafts = (payments: unknown): PaymentDraft[] =>
@@ -25,7 +25,7 @@ export const paymentDrafts = (payments: unknown): PaymentDraft[] =>
         amount: typedAmount(payment.amount),
         currency: payment.currency,
         note: payment.note ?? "",
-        saved: payment.rate == null ? null : { rate: payment.rate, paid_on: payment.paid_on },
+        saved: { rate: payment.rate ?? null, paid_on: payment.paid_on },
       }))
     : [];
 
@@ -44,6 +44,15 @@ export function rateOfPayment(
   today: string,
   rate: ExchangeRate | null,
 ): number | null {
-  if (saved?.paid_on === paid_on) return saved.rate;
+  if (saved?.paid_on === paid_on && saved.rate !== null) return saved.rate;
   return paid_on === today && rate?.source === "BNR" ? rate.rate : null;
+}
+
+/** A year mistyped is more likely than a payment made so many years ago. */
+const LONG_AGO_YEARS = 3;
+
+export function isLongAgo(day: string, today: string): boolean {
+  const year = Number(day.slice(0, 4));
+  // While it is being typed, 2026 is 0002, 0020 and 0202 first.
+  return year >= 1000 && year < Number(today.slice(0, 4)) - LONG_AGO_YEARS;
 }

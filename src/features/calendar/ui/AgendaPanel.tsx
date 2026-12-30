@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { longDate } from "@/shared/client/event-details";
 import { capitalize, formatDate } from "@/shared/client/format";
@@ -8,6 +8,19 @@ import { t, tn } from "@/shared/i18n";
 import { PanelTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
+
+/** That hidden kinds have something here too, and the way to see it. */
+export function HiddenNote({ count, onShow }: { count: number; onShow: () => void }) {
+  if (count === 0) return null;
+  return (
+    <p className="panel-note calendar-hidden-note">
+      {tn(count, "{n} item here is hidden.", "{n} items here are hidden.")}{" "}
+      <button className="link-button" type="button" onClick={onShow}>
+        {t("Show")}
+      </button>
+    </p>
+  );
+}
 
 /** Says that nothing is on the day or in the month, with the way to the nearest day that has something. */
 export function EmptyAgenda({
@@ -38,12 +51,14 @@ export function EmptyAgenda({
 
 /** The panel beside the month: the picked day or the whole month, and the button for a new task. */
 export function AgendaPanel({
+  ref,
   selected,
   undated,
   onWholeMonth,
   onAddTask,
   children,
 }: {
+  ref: Ref<HTMLElement>;
   selected: string | null;
   /** To-dos without a date, which the calendar can't show. */
   undated: number;
@@ -53,7 +68,7 @@ export function AgendaPanel({
 }) {
   const { canEdit } = usePlanner();
   return (
-    <section className="insight-panel calendar-agenda" aria-labelledby="agenda-title">
+    <section ref={ref} className="insight-panel calendar-agenda" aria-labelledby="agenda-title">
       <div className="panel-heading">
         <div>
           <PanelTitle icon={selected ? "calendar" : "list"} id="agenda-title">

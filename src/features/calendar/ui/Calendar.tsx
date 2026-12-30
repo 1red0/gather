@@ -7,8 +7,8 @@ import { useState } from "react";
 import { readyToPrice } from "@/features/expenses/model/item-money";
 import { usePlannerData } from "@/features/records/hooks/usePlannerData";
 import type { ApiRecord } from "@/shared/client/api";
-import { todayIso } from "@/shared/client/format";
 import type { PlannerData } from "@/shared/domain/records";
+import { useToday } from "@/shared/hooks/useToday";
 import { t } from "@/shared/i18n";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
@@ -16,27 +16,34 @@ import { usePlanner } from "@/shared/ui/PlannerContext";
 import { DEMO } from "@/shared/ui/PlannerLink";
 
 import { useCalendarItems } from "../hooks/useCalendarItems";
+import { useItemDrag } from "../hooks/useItemDrag";
 import { useItemMove } from "../hooks/useItemMove";
+import { useShowAgenda } from "../hooks/useShowAgenda";
 import { useShownMonth } from "../hooks/useShownMonth";
 import { useTicks } from "../hooks/useTicks";
 import { monthOf, nearestDay, type CalendarItem } from "../model/calendar";
-import { AgendaPanel, EmptyAgenda } from "./AgendaPanel";
+import { AgendaPanel, EmptyAgenda, HiddenNote } from "./AgendaPanel";
 import { CalendarAgenda } from "./CalendarAgenda";
 import { CalendarBar } from "./CalendarBar";
 import { CalendarEditor, type Editing } from "./CalendarEditor";
+import { DotLegend } from "./CalendarKinds";
 import { CalendarMonth } from "./CalendarMonth";
 
 function CalendarContent({ data, event, reload }: { data: PlannerData; event: WeddingDates; reload: () => void }) {
   const { canEdit, demo } = usePlanner();
   const router = useRouter();
-  const today = todayIso();
+  const today = useToday();
   const shown = useShownMonth(today);
   const { month, selected } = shown;
-  const { items, kinds, hidden, toggleKind } = useCalendarItems(data, event);
+  const { items, hiddenItems, hidden, toggleKind, showKinds } = useCalendarItems(data, event);
   const { ticking, tick } = useTicks(data.tasks, reload);
   const move = useItemMove(reload);
   const [editing, setEditing] = useState<Editing | null>(null);
-  const listed = items.filter((item) => (selected ? item.date === selected : monthOf(item.date) === month));
+  const drag = useItemDrag((item, day) => void move(item, day), shown.stepMonth);
+  const agenda = useShowAgenda(selected);
+  const isHere = (item: CalendarItem) => (selected ? item.date === selected : monthOf(item.date) === month);
+  const listed = items.filter(isHere);
+  const hiddenHere = hiddenItems.filter(isHere);
 
   function open({ record }: CalendarItem) {
     if (!record) return router.push(demo ? `${DEMO}/event` : "/event");
@@ -46,26 +53,31 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
 
   return (
     <>
-      <CalendarBar shown={shown} today={today} kinds={kinds} hidden={hidden} onToggleKind={toggleKind} />
+      <CalendarBar shown={shown} today={today} drag={drag} hidden={hidden} onToggleKind={toggleKind} />
       <div className="calendar-layout">
-        <CalendarMonth
-          month={month}
-          items={items}
-          today={today}
-          selected={selected}
-          canEdit={canEdit}
-          onSelect={shown.toggleDay}
-          onMonth={shown.showMonth}
-          onOpen={open}
-          onMove={(item, day) => void move(item, day)}
-        />
+        <div>
+          <CalendarMonth
+            month={month}
+            items={items}
+            today={today}
+            selected={selected}
+            canEdit={canEdit}
+            onSelect={shown.toggleDay}
+            drag={drag}
+            onMonth={shown.showMonth}
+            onStep={shown.stepMonth}
+            onOpen={open}
+          />
+          <DotLegend hidden={hidden} />
+        </div>
         <AgendaPanel
+          ref={agenda}
           selected={selected}
           undated={data.tasks.filter((task) => !task.due_date && !task.done).length}
           onWholeMonth={() => shown.showDay(null)}
           onAddTask={() => setEditing({ key: "tasks", record: null })}
         >
-          {listed.length ? (
+          {listed.length > 0 && (
             <CalendarAgenda
               items={listed}
               today={today}
@@ -74,7 +86,8 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
               onOpen={open}
               onTick={(item) => void tick(item)}
             />
-          ) : (
+          )}
+          {!listed.length && !hiddenHere.length && (
             <EmptyAgenda
               selected={selected}
               nearest={nearestDay(items, month)}
@@ -82,6 +95,7 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
               onShow={shown.toggleDay}
             />
           )}
+          <HiddenNote count={hiddenHere.length} onShow={() => showKinds(hiddenHere.map(({ kind }) => kind))} />
         </AgendaPanel>
       </div>
       {editing && (
@@ -91,6 +105,8 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
           day={selected ?? today}
           onClose={() => setEditing(null)}
           onSaved={() => {
+            // A new task is shown, whatever was hidden.
+            if (!editing.record) showKinds(["task"]);
             setEditing(null);
             reload();
           }}

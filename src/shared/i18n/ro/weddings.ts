@@ -138,6 +138,7 @@ export const weddings = {
   "Delete for good": "Șterge definitiv",
   "Give the wedding a name.": "Dă-i nunții un nume.",
   "For example the couple's names. Guests don't see it.": "De exemplu numele mirilor. Invitații nu îl văd.",
+  "This day has passed. Is the date right?": "Ziua a trecut deja. Data e corectă?",
   "You can set or change it later, on the event page.": "O poți pune sau schimba mai târziu, pe pagina Evenimentul.",
   "To confirm, type its name: {name}": "Pentru confirmare, scrie numele ei: {name}",
   "Only an admin can rename the wedding": "Doar un administrator poate redenumi nunta",
