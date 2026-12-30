@@ -834,6 +834,16 @@
               "null"
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -965,6 +975,7 @@
           "attire_category",
           "description",
           "price",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
@@ -1028,6 +1039,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -1186,6 +1206,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -1528,6 +1557,16 @@
               "other"
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -1660,6 +1699,7 @@
           "price",
           "quantity",
           "decoration_type",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
@@ -1702,7 +1742,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 0,
+                "minimum": 1,
                 "maximum": 9007199254740991
               },
               {
@@ -1734,6 +1774,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -1869,7 +1918,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 0,
+                "minimum": 1,
                 "maximum": 9007199254740991
               },
               {
@@ -1900,6 +1949,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -2099,6 +2157,16 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -2231,6 +2299,7 @@
           "price",
           "team_menus_standard",
           "team_menus_vegetarian",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
@@ -2304,6 +2373,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -2473,6 +2551,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -5071,6 +5158,16 @@
               "null"
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -5203,6 +5300,7 @@
           "description",
           "link",
           "price",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
@@ -5275,6 +5373,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -5439,6 +5546,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -6205,6 +6321,16 @@
                     "null"
                   ]
                 },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
+                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -6336,6 +6462,7 @@
                 "attire_category",
                 "description",
                 "price",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
@@ -6398,6 +6525,16 @@
                     "signage",
                     "other"
                   ]
+                },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
                 },
                 "currency": {
                   "type": "string",
@@ -6531,6 +6668,7 @@
                 "price",
                 "quantity",
                 "decoration_type",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
@@ -6596,6 +6734,16 @@
                       "type": "null"
                     }
                   ]
+                },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
                 },
                 "currency": {
                   "type": "string",
@@ -6729,6 +6877,7 @@
                 "price",
                 "team_menus_standard",
                 "team_menus_vegetarian",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
@@ -6813,6 +6962,16 @@
                       "type": "null"
                     }
                   ]
+                },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
                 },
                 "currency": {
                   "type": "string",
@@ -6949,6 +7108,7 @@
                 "price",
                 "team_menus_standard",
                 "team_menus_vegetarian",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
@@ -7003,6 +7163,16 @@
                     "number",
                     "null"
                   ]
+                },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
                 },
                 "currency": {
                   "type": "string",
@@ -7136,6 +7306,7 @@
                 "description",
                 "link",
                 "price",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
@@ -7406,6 +7577,16 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -7541,6 +7722,7 @@
           "price",
           "team_menus_standard",
           "team_menus_vegetarian",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
@@ -7639,6 +7821,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -7833,6 +8024,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
