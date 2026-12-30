@@ -7,6 +7,7 @@ import { t, tn } from "@/shared/i18n";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 
 import { ceremoniesOf, isForSeveral, namesOn, sentAnswer, type RsvpLink } from "../../model/rsvp-link";
+import { DateChanged } from "./DateChanged";
 import { Places } from "./Places";
 import { onlyAnswer, placeAnswer } from "./words";
 
@@ -43,9 +44,8 @@ function Children({ link, withMenus }: { link: RsvpLink; withMenus: boolean }) {
 /** Whether they come, at each place when there are ceremonies. */
 function WhereTheyCome({ link, title }: { link: RsvpLink; title: string }) {
   const { comesTo, toParty } = sentAnswer(link);
-  const ceremonies = ceremoniesOf(link);
   const several = isForSeveral(link);
-  if (ceremonies.length === 0)
+  if (ceremoniesOf(link).length === 0)
     return (
       <p className="rsvp-answer-title">
         {title}: <strong>{onlyAnswer(toParty, several)}</strong>
@@ -55,7 +55,7 @@ function WhereTheyCome({ link, title }: { link: RsvpLink; title: string }) {
     <>
       <p className="rsvp-answer-title">{title}:</p>
       <ul className="rsvp-answer-places">
-        {[...ceremonies, "restaurant" as const].map((kind) => (
+        {(link.places ?? []).map(({ kind }) => (
           <li key={kind} className={comesTo(kind) ? undefined : "is-declined"}>
             {t(PLACE_NAME[kind])}: <strong>{placeAnswer(comesTo(kind), several)}</strong>
           </li>
@@ -150,6 +150,7 @@ export function AnswerSent({
       <p className="page-description">
         {anywhere ? t("We can't wait to celebrate with you.") : t("We'll miss you. Thank you for letting us know.")}
       </p>
+      <DateChanged link={link} />
       <GivenAnswer link={link} title={t("Your answer")} />
       {link.message && (
         <div className="rsvp-message-sent">

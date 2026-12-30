@@ -1,10 +1,14 @@
 /** The demo wedding's own settings: when and where, the budget, the invitation and its look. */
 import type { ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
+import { daysBetween } from "@/shared/domain/dates";
+import { PAID_TABLES } from "@/shared/domain/enums";
+import { isAskedAgain, movedDate, movesAlong } from "@/shared/domain/moving";
 import { itemAt } from "@/shared/item-at";
 
+import { dayFromNow } from "./dates";
 import { CHOICES } from "./demo-lists";
-import { change, find, type DemoStore, type Values } from "./store";
+import { change, find, get, type DemoStore, type Ref, type Values } from "./store";
 
 type EventVenueIds = Record<"venue_id" | "church_venue_id" | "city_hall_venue_id", number | null>;
 
@@ -42,6 +46,39 @@ export function event(store: DemoStore) {
 export function saveEvent(store: DemoStore, body: Values) {
   setSettings(store, "Edited the event details", body);
   return event(store);
+}
+
+/** The due dates still ahead, in every list that has them. */
+function datesAhead({ rows }: DemoStore, today: string): Ref[] {
+  return (["tasks", ...PAID_TABLES] as const).flatMap((table) =>
+    rows[table]
+      .filter(({ due_date, done }) => movesAlong({ due_date: due_date as string | null, done }, today))
+      .map(({ id }): Ref => [table, id]),
+  );
+}
+
+const ASKED_AGAIN = { rsvp_status: "pending", rsvp_responded_at: null, church_answer: null, city_hall_answer: null };
+
+/** The wedding on another date, with what the visitor ticked to go along. */
+export function moveEvent(store: DemoStore, { move_due_dates, ask_again, ...body }: Values) {
+  const [before, now, today] = [plainText(settings(store).event_date), plainText(body.event_date), dayFromNow(0)];
+  const days = daysBetween(before, now);
+  const dates = move_due_dates ? datesAhead(store, today) : [];
+  const guests = ask_again ? store.rows.guests.filter(isAskedAgain) : [];
+  const change_id = change(store, {
+    action: "update",
+    summary: `Moved the wedding from ${before} to ${now}`,
+    refs: [["event_details", 1], ...dates, ...guests.map(({ id }): Ref => ["guests", id])],
+    work: () => {
+      Object.assign(settings(store), body);
+      for (const [table, id] of dates) {
+        const row = get(store, table, id);
+        Object.assign(row, { due_date: movedDate(plainText(row.due_date), days, today) });
+      }
+      for (const guest of guests) Object.assign(guest, ASKED_AGAIN);
+    },
+  });
+  return { event: event(store), change_id };
 }
 
 export const budget = (store: DemoStore) => ({

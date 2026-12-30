@@ -80,6 +80,8 @@ describe("changes in the demo", () => {
     await send("PUT", "event/ceremony-guests", { ceremony: "city_hall", guest_ids: [cosmin] });
     await send("PUT", "event", { event_time: "18:30" });
 
+    await send("POST", "event/move", { event_date: "2099-05-30", move_due_dates: true, ask_again: true });
+
     const table = await send("POST", "tables", { table_type: "guests" });
     await send("PATCH", `guests/${added.id}`, { table_id: table.id });
     await send("PATCH", `tables/${table.id}`, { name: "Colegii" });
