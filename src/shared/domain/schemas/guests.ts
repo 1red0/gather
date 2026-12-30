@@ -89,6 +89,9 @@ export const guestPartnerAssignmentSchema = z
     "Provide either an existing partner guest ID or new partner details",
   );
 
+/** Whose table a guest gets, in return for theirs. */
+export const seatSwapSchema = z.strictObject({ other_guest_id: z.number().int().positive() });
+
 export const guestRsvpUpdateSchema = z.strictObject({
   status: z.enum(RSVP_STATUSES),
   /** False deletes the message that the guest or their plus-one left with the old answer. Left out, it stays. */
