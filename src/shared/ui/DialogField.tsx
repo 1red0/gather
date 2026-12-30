@@ -7,7 +7,7 @@ export function DialogField({
   label,
   hint,
   invalid = false,
-  value = "",
+  value,
   onChange,
   ...input
 }: {
@@ -22,7 +22,7 @@ export function DialogField({
     <label className={`form-field${invalid ? " is-invalid" : ""}`}>
       <span>{label}</span>
       {input.type === "date" ? (
-        <DateInput {...props} onChange={onChange} />
+        <DateInput {...props} value={value ?? ""} onChange={onChange} />
       ) : (
         <input {...props} onChange={(event) => onChange(event.target.value)} />
       )}
