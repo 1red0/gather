@@ -198,3 +198,12 @@
 .form-field.is-invalid:not([role="group"]) > span {
   color: var(--danger);
 }
+/* How a typed amount was read, under its field. */
+.amount-read {
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.amount-read.is-wrong {
+  color: var(--danger);
+}

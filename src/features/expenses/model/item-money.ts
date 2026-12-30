@@ -1,6 +1,5 @@
 import type { PaidInRon, PaidRecord, PlannerData } from "@/shared/domain/records";
 import type { Currency, ExchangeRate } from "@/shared/domain/currency";
-import { locale } from "@/shared/i18n";
 
 /*
  * Each venue, vendor and item is priced in its own currency, and each payment
@@ -39,10 +38,6 @@ export function paidIn(record: PaidRecord, currency: Currency, ronPerEur: number
   );
 }
 
-/** An amount in its own currency, whatever the RON/EUR switch shows. */
-export const formatIn = (amount: number, currency: Currency) =>
-  new Intl.NumberFormat(locale(), { style: "currency", currency }).format(amount);
-
 const isPrice = (field: string) => field === "price" || field.startsWith("price_");
 
 const known = (day: string | null, rate: number | null): number | null => (day && rate && rate > 0 ? rate : null);
@@ -70,7 +65,8 @@ function scaleFor(currency: Currency, own: number | null, ronPerEur: number, sho
  * A record with its prices, fees and `amount_paid` in RON, scaled to be shown
  * in `shown` (see scaleFor). `amount_paid` is the part of the price that is
  * covered; `paid_shown` is the money that was handed over, which never moves.
- * `rest_scale` turns what is left into the same at the rate chosen for it.
+ * `rest_scale` turns what is left into the same at the rate chosen for it, and
+ * `own_scale` turns an amount back into the item's own currency.
  */
 export function recordInRon<R extends PaidRecord>(
   record: R,
@@ -90,6 +86,7 @@ export function recordInRon<R extends PaidRecord>(
     amount_paid: paidIn(record, currency, ronPerEur) * factor,
     paid_shown: convert(paidIn(record, shown, ronPerEur), shown, "RON", ronPerEur),
     rest_scale: scaleFor(currency, restRate(record), ronPerEur, shown) / factor,
+    own_scale: 1 / factor,
   };
 }
 

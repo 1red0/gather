@@ -3,6 +3,7 @@ export const records = {
   "Show everything": "Arată tot",
   Discard: "Renunță",
   "Keep editing": "Continuă editarea",
+  "For one piece, not for all {n}.": "Prețul unei singure bucăți, nu al tuturor celor {n}.",
   "Not paid": "Neplătit",
   "{amount} paid": "{amount} plătit",
   "Left to pay: {amount}": "Rămas de plată: {amount}",

@@ -1,7 +1,7 @@
 "use client";
 
 import { drinksDifference, type DrinksPrice } from "../model/restaurant-prices";
-import { formatIn } from "../model/item-money";
+import { formatAmount } from "@/shared/client/money";
 import type { Currency } from "@/shared/domain/currency";
 import { t, tn } from "@/shared/i18n";
 
@@ -16,7 +16,7 @@ export function DrinksComparison({
   currency: Currency;
 }) {
   if (drinks.final == null) return null;
-  const money = (value: number) => formatIn(value, currency);
+  const money = (value: number) => formatAmount(value, currency);
   const difference = drinksDifference(drinks, money);
   return (
     <div className="drinks-comparison" role="group" aria-label={t("Drinks per person")}>
