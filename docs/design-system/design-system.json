@@ -104,6 +104,7 @@
     "plus.svg",
     "undo.svg",
     "redo.svg",
+    "lock.svg",
     "filter.svg",
     "list.svg",
     "plan.svg",
@@ -601,6 +602,12 @@
      "blob": "8c5b120b88c6282d33363258c6b4f00a",
      "size": 310,
      "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "797141279eac8871f5c96846ff1024ae",
+     "size": 267,
+     "type": "image/svg+xml"
     }
    }
   }
@@ -612,8 +619,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-29T12:06:54Z",
-  "via": "GitHub · 1red0/gather (branch feature/sign-in-home-link)",
-  "note": "The sign-in card has a link to the home page"
+  "at": "2026-12-30T13:53:11Z",
+  "via": "GitHub · 1red0/gather (branch feature/table-layouts)",
+  "note": "Room plan: choosing a layout, locked tables and the lock icon; a declined guest at a table; calendar and form fields as on main"
  }
 }
