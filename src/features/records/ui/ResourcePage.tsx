@@ -135,6 +135,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           confirmedGuests={list.confirmedGuests}
           readOnly={!canEdit}
           onClose={() => setEditing(null)}
+          onChanged={reloadAll}
           files={list.files}
           onFilesChanged={list.reloadFiles}
           onSaved={(message, isError) => {

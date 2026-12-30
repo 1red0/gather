@@ -43,7 +43,9 @@ export function payloadOf(subject: Subject, form: FormState, rules: FormRules): 
 export function changesOf(subject: Subject, form: FormState, opened: FormState, rules: FormRules): Payload {
   // As it was stored, so a value the form decides itself is saved when it differs.
   const before = payloadOf(subject, opened, { ...rules, hidden: [], fixed: {} });
-  return onlyChanged(payloadOf(subject, form, rules), before);
+  const now = payloadOf(subject, form, rules);
+  const decided = Object.fromEntries(rules.always.map((name) => [name, now[name]]));
+  return { ...onlyChanged(now, before), ...decided };
 }
 
 /** The values that aren't the same as before. */

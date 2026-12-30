@@ -4,22 +4,25 @@ import { t } from "@/shared/i18n";
 
 import { choices } from "../choices";
 import type { Choice } from "../resource-config";
-import type { FormRules, FormState, GiftMoney, Subject } from "./form-state";
+import { guestOf, type FormRules, type FormState, type GiftMoney, type Subject } from "./form-state";
 import { guestFacts, type GuestFacts } from "./pairing";
 import type { Values } from "./values";
 
 export const CEREMONY_FIELDS = ["attends_church", "attends_city_hall"];
+
+/** What a godparent who becomes an ordinary guest is asked again. */
+const ASKED_AGAIN = ["rsvp_status", "table_id"];
 
 const everyCeremony = Object.fromEntries(CEREMONY_FIELDS.map((name) => [name, true]));
 
 /** What the couple, the godparents and pairs don't get to choose. */
 export function guestRules(subject: Subject, form: FormState, money: GiftMoney): Partial<FormRules> {
   const facts = guestFacts(subject, form);
-  const { couple, special, giftHolder } = facts;
+  const { couple, special, leavesParty, giftHolder } = facts;
   const weddingTable = subject.tables.find((table) => table.table_type === "wedding_party");
   return {
-    // The bride and groom don't give gifts.
-    hidden: couple ? ["gift_amount"] : [],
+    hidden: hiddenFields(facts),
+    always: leavesParty ? ASKED_AGAIN : [],
     fixed: {
       ...(special && { table_id: String(weddingTable?.id ?? ""), ...everyCeremony }),
       ...(couple && { guest_side: "none", plus_one: true }),
@@ -29,10 +32,17 @@ export function guestRules(subject: Subject, form: FormState, money: GiftMoney):
     choices: guestChoices(subject, facts),
     hints: {
       gift_amount: [giftInEuros(form.values, facts, money), giftHint(facts)].filter(Boolean).join(" ") || undefined,
-      ...(facts.addingCouple && { guest_type: otherHalfHint(form.values.guest_type) }),
+      guest_type: typeHint(form.values.guest_type, facts),
+      ...(leavesParty && { rsvp_status: t("A godparent's answer is always yes. As an ordinary guest, what is it?") }),
     },
   };
 }
+
+/** The bride and groom don't give gifts. Answers are changed in the list, or on the guest's link. */
+const hiddenFields = ({ couple, leavesParty }: GuestFacts): string[] => [
+  ...(couple ? ["gift_amount"] : []),
+  ...(leavesParty ? [] : ["rsvp_status"]),
+];
 
 const lockedFields = ({ couple, special, giftHolder, guest }: GuestFacts): string[] => [
   ...(couple ? ["guest_side", "plus_one"] : []),
@@ -53,6 +63,19 @@ function guestChoices({ config, tables }: Subject, { couple, guest }: GuestFacts
     guest_type: guest && !isCouple(guest.guest_type) ? types.filter(([type]) => !isCouple(type)) : types,
   };
 }
+
+/** What picking a type changes besides it. */
+function typeHint(type: unknown, { addingCouple, joinsParty, guest, companion }: GuestFacts): string | undefined {
+  if (addingCouple) return otherHalfHint(type);
+  if (!joinsParty || !guest) return undefined;
+  return companion
+    ? bothBecomeGodparents()
+    : t("Godparents always come: the answer becomes yes, at the wedding table.");
+}
+
+/** What happens to a pair when one of them is a godparent. */
+export const bothBecomeGodparents = (): string =>
+  t("Godparents always come: the answer of both becomes yes, at the wedding table.");
 
 const otherHalfHint = (type: unknown): string =>
   type === "groom"
@@ -78,12 +101,20 @@ function giftHint({ giftHolder, partner, picked }: GuestFacts): string | undefin
   return undefined;
 }
 
-/** Only the couple has no side, and the couple and godparents always come to both ceremonies. */
-export function followGuest(values: Values): Values {
+/**
+ * What another type fills in or clears. Only the couple has no side. The seat
+ * and the answer of a godparent came with the type, so they go with it; what
+ * was ticked or picked before is still there after a slip of the finger.
+ */
+export function followGuest(values: Values, before: Values, subject: Subject): Values {
   const side = values.guest_side === "none" ? "" : values.guest_side;
+  const leaves =
+    isSpecialGuest(guestOf(subject)?.guest_type) &&
+    isSpecialGuest(before.guest_type) &&
+    !isSpecialGuest(values.guest_type);
   return {
     ...values,
     guest_side: isCouple(values.guest_type) ? "none" : (side ?? ""),
-    ...(isSpecialGuest(values.guest_type) && everyCeremony),
+    ...(leaves && { rsvp_status: "pending", table_id: "" }),
   };
 }

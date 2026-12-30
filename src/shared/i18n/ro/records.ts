@@ -45,10 +45,20 @@ export const records = {
     "Modificările se salvează imediat. Orice poate fi revocat din Istoric.",
   "Choose {label}": "Alege: {label}",
   "Could not load existing tables.": "Mesele nu au putut fi încărcate.",
-  "Unlink {a} and {b}? Both stay on the guest list as separate guests.":
-    "Îi separi pe {a} și {b}? Amândoi rămân pe listă ca invitați separați.",
-  "Guest pairing removed.": "Invitații au fost separați.",
-  "Could not unlink these guests.": "Invitații nu au putut fi separați.",
+  "Unlink {a} and {b}?": "Îi separi pe {a} și {b}?",
+  "Both stay on the list, as separate guests. What you changed here stays, for you to save.":
+    "Amândoi rămân pe listă, ca invitați separați. Ce ai modificat aici rămâne, ca să salvezi.",
+  Unlink: "Separă",
+  "Which answer do they keep?": "Ce răspuns păstrează?",
+  "They answered differently, and a pair has one answer.":
+    "Au răspunsuri diferite, iar o pereche are un singur răspuns.",
+  "{name} moves to {other}'s table.": "{name} se mută la masa lui {other}.",
+  "Godparents always come: the answer becomes yes, at the wedding table.":
+    "Nașii vin mereu: răspunsul devine „da”, cu loc la masa mirilor.",
+  "Godparents always come: the answer of both becomes yes, at the wedding table.":
+    "Nașii vin mereu: răspunsul amândurora devine „da”, cu loc la masa mirilor.",
+  "A godparent's answer is always yes. As an ordinary guest, what is it?":
+    "Ca naș, răspunsul era mereu „da”. Ca invitat obișnuit, care este?",
   "No table assigned": "Fără masă",
   "Plus-one details": "Detalii însoțitor",
   "They will be added as a guest and seated with you.": "Va fi adăugat ca invitat și așezat la aceeași masă.",

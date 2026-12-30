@@ -4,7 +4,7 @@ import { useRef, type SubmitEvent } from "react";
 
 import { useFileEditing } from "@/features/attachments/hooks/useFileEditing";
 import { AttachmentList } from "@/features/attachments/ui/AttachmentList";
-import { api, type ApiRecord } from "@/shared/client/api";
+import type { ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import type { Attachment } from "@/shared/domain/attachments";
 import { useAction } from "@/shared/hooks/useAction";
@@ -34,6 +34,8 @@ interface RecordEditorProps {
   readOnly?: boolean;
   onClose: () => void;
   onSaved: (message: string, isError?: boolean) => void | Promise<void>;
+  /** Something was saved, and the form stays open. */
+  onChanged?: () => void;
   /** Receipts of every expense, and what to call when this form changed them. */
   files?: Attachment[];
   onFilesChanged?: () => void;
@@ -56,9 +58,6 @@ function GuestMessage({ guest, partner }: GuestFacts) {
     </div>
   );
 }
-
-const confirmUnlink = (a: string, b: string) =>
-  window.confirm(t("Unlink {a} and {b}? Both stay on the guest list as separate guests.", { a, b }));
 
 /** The dialog that adds, changes or shows one record of a list. */
 export function RecordEditor(props: RecordEditorProps) {
@@ -91,15 +90,6 @@ export function RecordEditor(props: RecordEditorProps) {
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (!readOnly) await run(save, t("Could not save these details."));
-  }
-
-  async function unlinkPartner() {
-    const { guest, partner } = facts;
-    if (!guest || !partner || !confirmUnlink(guest.name, partner.name)) return;
-    await run(async () => {
-      await api(`/api/v1/guests/${guest.id}/partner`, { method: "DELETE" });
-      await onSaved(t("Guest pairing removed."));
-    }, t("Could not unlink these guests."));
   }
 
   const fields = fieldsOf(subject)
@@ -145,7 +135,7 @@ export function RecordEditor(props: RecordEditorProps) {
               />
             ))}
             <AttachmentList editing={files} label={t("Files")} />
-            <PartnerSection {...editor} onUnlink={unlinkPartner} />
+            <PartnerSection {...editor} onUnlinked={() => props.onChanged?.()} />
           </div>
         </ViewOnlyFields>
 

@@ -80,12 +80,16 @@ export const guestUpdateSchema = z.strictObject({
   children_count: childrenCount.optional(),
   children_menus: childrenMenus.optional(),
   notes: optionalNotes.optional(),
+  /** Only when a godparent becomes an ordinary guest: the answer they and their plus-one go on with, "pending" when left out. */
+  rsvp_status: z.enum(RSVP_STATUSES).optional(),
 });
 
 export const guestPartnerAssignmentSchema = z
   .strictObject({
     partner_guest_id: optionalId,
     new_partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
+    /** Which of their two answers the pair keeps. Left out: a yes or a no goes before "pending", then the guest's own. */
+    rsvp_status: z.enum(RSVP_STATUSES).optional(),
   })
   .refine(
     (value) => (value.partner_guest_id === null) !== (value.new_partner === null),
