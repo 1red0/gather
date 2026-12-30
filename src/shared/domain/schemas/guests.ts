@@ -11,7 +11,7 @@ import {
   MENU_TYPES,
   RSVP_STATUSES,
 } from "../enums";
-import { optionalId, optionalMoney, optionalNotes, optionalPhone, phoneSchema, requiredText } from "./fields";
+import { money, optionalId, optionalMoney, optionalNotes, optionalPhone, phoneSchema, requiredText } from "./fields";
 
 // ---------------------------------------------------------------------------
 // Guests
@@ -74,7 +74,7 @@ export const guestUpdateSchema = z.strictObject({
   phone: phoneSchema.nullish(),
   table_id: z.number().int().positive().nullish(),
   menu_type: z.enum(MENU_TYPES).nullish(),
-  gift_amount: z.number().min(0).nullish(),
+  gift_amount: money.nullish(),
   attends_church: z.boolean().optional(),
   attends_city_hall: z.boolean().optional(),
   children_count: childrenCount.optional(),

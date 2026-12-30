@@ -53,7 +53,7 @@ const totalsOf = (input: ExpensesPdfInput): Total[] => [
   {
     label: t("Estimated total"),
     amount: inBoth(input, ({ report }) => report.total),
-    note: t("Known costs only; unpriced items are excluded."),
+    note: t("Known costs and money already paid; no unpriced items."),
   },
   ...budgetTotal(input),
   {

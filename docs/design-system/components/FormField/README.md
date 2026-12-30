@@ -25,18 +25,23 @@ The privacy notice is a page to read, so its card is wider (`.privacy-card`, 720
 
 ## Exchange rate
 
-An item's rate is a wide group (`.rate-row`): a select ("Cursul de azi, actualizat zilnic" / "Cursul dintr-o zi aleasă") and, for a chosen day, a date beside it (under it on phones). Below, 12px `muted` (`.rate-value`), the rate it gives: "Curs EUR/RON: 1 EUR = 5.0100 RON · BNR · 2026-12-01". What is left to pay has the same control, with "Același curs ca la preț" first.
+An item's rate is a wide group (`.rate-row`): a select ("Cursul de azi, actualizat zilnic" / "Cursul dintr-o zi aleasă") and, for a chosen day, a date beside it (under it on phones). Below, 12px `muted` (`.rate-value`), the rate it gives: "Curs EUR/RON: 1 EUR = 5,0100 RON · BNR · 1 dec. 2026". What is left to pay has the same control, with "Același curs ca la preț" first.
 
 ## Estimated and real price
 
 When a restaurant's drinks price per person is an estimate, the form also asks for the final price of all the drinks. Once it is entered, a wide `soft` box with a `line` border (`.drinks-comparison`) sits under it: "Estimat de persoană" and "Real de persoană" side by side (12px `muted` labels, 16px tabular figures), then the difference in words at 13px/650 ("Cu 8,00 RON mai puțin de persoană decât estimarea"), then a hint saying how many guests it is split between. The difference is never told by colour.
+
+## Amount
+
+A field for money is a text box with the decimal keyboard, never a number box, so it takes an amount as people write it: "5000", "5.000", "5 000,50" and "5,000.50" all work. Three digits after a point or a comma are thousands. Under it, 12px `muted` (`.amount-read`), what was understood: "= 5.000,00 RON". An amount that can't be read, or is too large, says why in the same place in `danger`, and the form isn't saved. For more than one piece of decor the hint multiplies: "13 × 2.340,00 RON = 30.420,00 RON".
 
 ## Rows of fields
 
 A list the couple adds to one by one (a church's fees, an item's payments) is one `.form-field.is-wide` group: its label, the rows, a secondary "+ Adaugă…" button with the running total beside it in `muted`, then the hint.
 
 - Payment row (`.payment-row`): date, amount, currency, note and a 36px round × in one line, 8px apart. On phones (640px and below) it becomes date and ×, amount and currency, then the note, with a `line` rule under each payment.
-- A payment in another currency than its item says under it what it counts as and the rate, 12px `muted`: "Se socotește 250,00 EUR · 1 EUR = 5.0100 RON".
+- A payment in another currency than its item says under it what it counts as and the rate, 12px `muted`: "Se socotește 250,00 € · 1 EUR = 5,0100 RON".
+- Payments that add up to more than the price say so beside the total, in the total's own size in `danger`: "X". Nothing is blocked.
 - A price's label ends with the item's currency: "Preț (EUR)".
 - A payment's receipts sit under it (see Attachments).
 - View-only accounts see the rows locked, without × or the add button.

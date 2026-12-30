@@ -4,6 +4,7 @@ import { useAttachments } from "@/features/attachments/hooks/useAttachments";
 import { FilesBadge } from "@/features/attachments/ui/FilesBadge";
 import { paidTableOf } from "@/features/records/model/resources";
 import { daysUntil, dueLabel, formatDate } from "@/shared/client/format";
+import { formatAmount } from "@/shared/client/money";
 import { sortItems } from "@/shared/client/sort";
 import type { Attachment } from "@/shared/domain/attachments";
 import { t } from "@/shared/i18n";
@@ -64,6 +65,21 @@ function DueCell({ line }: { line: PaymentLine }) {
   );
 }
 
+/** What is left, and in the item's own currency when the rates of the payments' days make the subtraction differ. */
+function LeftCell({ line: { remaining, own_left: own, rates } }: { line: PaymentLine }) {
+  const { formatMoney } = usePlanner();
+  if (remaining == null) return "—";
+  const amount = own && formatAmount(own.amount, own.currency);
+  return (
+    <>
+      {formatMoney(remaining)}
+      {amount && (
+        <small className="amount-note">{rates.length ? amount : t("{amount} at today's rate", { amount })}</small>
+      )}
+    </>
+  );
+}
+
 function PaymentRow({ line, files }: { line: PaymentLine; files: Attachment[] }) {
   const { formatMoney } = usePlanner();
   return (
@@ -77,9 +93,12 @@ function PaymentRow({ line, files }: { line: PaymentLine; files: Attachment[] })
       </td>
       <td data-label={t("Paid")} className="amount-cell">
         {formatMoney(line.paid)}
+        {line.above > 0 && (
+          <small className="amount-note">{t("{amount} above the cost", { amount: formatMoney(line.above) })}</small>
+        )}
       </td>
       <td data-label={t("Remaining")} className="amount-cell">
-        {line.remaining == null ? "—" : formatMoney(line.remaining)}
+        <LeftCell line={line} />
       </td>
     </tr>
   );

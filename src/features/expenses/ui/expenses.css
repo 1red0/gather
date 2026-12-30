@@ -191,6 +191,12 @@
   color: var(--muted);
   font-size: 12px;
 }
+/* Under an amount: that more was paid than it costs, or what is left in the item's own currency. */
+.amount-note {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
 .venue-option-total .is-over {
   color: var(--danger);
 }

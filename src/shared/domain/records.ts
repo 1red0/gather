@@ -42,6 +42,8 @@ export type PaidInRon = Partial<{
   paid_shown: number;
   /** Turns what is left into the same at the rate chosen for it. */
   rest_scale: number;
+  /** Turns its price and what covers it back into its own currency. */
+  own_scale: number;
 }>;
 
 /** Something to pay for, as the budget reads it. */

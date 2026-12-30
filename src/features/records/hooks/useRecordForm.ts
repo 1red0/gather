@@ -7,7 +7,7 @@ import { useErrorToast, useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
-import { changed, isPriced, rulesOf } from "../model/editor/form-rules";
+import { changed, pricing, rulesOf } from "../model/editor/form-rules";
 import { initialState, type FormState, type Subject } from "../model/editor/form-state";
 import { guestFacts } from "../model/editor/pairing";
 
@@ -33,7 +33,7 @@ export function useRecordForm(about: Omit<Subject, "tables">) {
       setForm((current) => ({ ...current, values: changed(subject, current.values, name, value) })),
     rules: rulesOf(subject, form, { currency, format: formatMoney }),
     facts: guestFacts(subject, form),
-    priced: isPriced(subject, form),
+    pricing: pricing(subject, form),
   };
 }
 
