@@ -1,7 +1,7 @@
 /** The details of a change in the history: words people use, in Romanian. */
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { addedGuests, changeLines, type Entry, type Listed, namesFor } from "@/features/history/model/changes";
+import { addedGuests, changeLines, type Entry, namesFor } from "@/features/history/model/changes";
 
 import { signIn } from "../support/accounts";
 import { at, call, ok } from "../support/api";
@@ -18,7 +18,7 @@ async function linesOf(summary: string): Promise<string[]> {
   );
   const all = await entries();
   const entry = all.find((one) => one.summary.startsWith(summary))!;
-  return changeLines(entry, namesFor(all, { tables, guests, venues } as Listed));
+  return changeLines(entry, namesFor(all, { tables, guests, venues }));
 }
 
 const latest = () => linesOf("");

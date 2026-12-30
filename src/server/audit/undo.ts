@@ -71,10 +71,9 @@ function withOnlyItsPlace(entry: HistoryEntry, current: Snapshot[]): HistoryEntr
   const event = (snaps: Snapshot[]) => snaps.find((snap) => snap.table === "event_details")?.row;
   const [before, after, now] = [event(entry.before), event(entry.after), event(current)];
   if (!before || !after || !now) return entry;
-  const places = PLACE_COLUMNS.filter((column) => now[column] === after[column]).map((column) => [
-    column,
-    before[column] ?? null,
-  ]);
+  const places = PLACE_COLUMNS.filter((column) => now[column] === after[column]).map(
+    (column): [string, Row[string]] => [column, before[column] ?? null],
+  );
   const replaced = (snaps: Snapshot[], row: Row) =>
     snaps.map((snap) => (snap.table === "event_details" ? { ...snap, row } : snap));
   return {
