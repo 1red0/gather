@@ -77,7 +77,7 @@ export function RecordEditor(props: RecordEditorProps) {
   });
 
   async function save() {
-    const saved = await saveRecord(subject, form, rules);
+    const saved = await saveRecord(subject, editor);
     const failed = await files.sendWaiting(saved, form.payments);
     if (failed.length === 0) return onSaved(record ? config.phrases.updated : config.phrases.added);
     // The record itself is saved: saving again would add it twice, so close and say what is missing.
