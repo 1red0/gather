@@ -16,6 +16,7 @@ import { useRoomChanges } from "../../hooks/useRoomChanges";
 import { useRoomLayout } from "../../hooks/useRoomLayout";
 import type { LoadedSeating } from "../../hooks/useSeating";
 import { useSelectedItem } from "../../hooks/useSelectedItem";
+import type { SeatingTab } from "../../hooks/useTablesView";
 import type { ChangeRoom } from "../../hooks/useTableSpots";
 import type { Moving } from "../../model/room/items";
 import { planBounds } from "../../model/room/room-size";
@@ -32,6 +33,7 @@ import { TablePanel } from "./TablePanel";
 
 interface RoomPlanProps {
   seating: LoadedSeating;
+  tab: SeatingTab;
   onEditTable: (table: SeatingTable) => void;
 }
 
@@ -55,6 +57,7 @@ export function RoomPlan(props: RoomPlanProps) {
 
 function OpenRoomPlan({
   seating,
+  tab,
   onEditTable,
   data,
   changeRoom,
@@ -72,7 +75,7 @@ function OpenRoomPlan({
   const { room, positions, features } = layout;
   const view = planView(planBounds(tables, positions, features, room), room, itemAt(ZOOMS, zoom), space);
   const changes = useRoomChanges(seating, data, layout, changeRoom);
-  const selection = useSelectedItem(svg, panel);
+  const selection = useSelectedItem(svg, panel, tab);
   const { selected } = selection;
   const { controls, handlers } = usePlanControls(svg, canEdit, selection, {
     tables,
