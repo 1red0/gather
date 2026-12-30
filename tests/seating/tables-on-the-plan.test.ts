@@ -205,6 +205,40 @@ describe("tables on the room plan", () => {
     ).toBeNull();
   });
 
+  it("locks a table where it is shown, and unlocks it", async () => {
+    const table = await addTable();
+    const body = { id: table.id, x: 4, y: 3 };
+    const isLocked = async () =>
+      ((await call("table", "GET", { params: { id: String(table.id) } })).body as { plan_locked: boolean }).plan_locked;
+    expect(await isLocked()).toBe(false);
+    const locked = await call("roomTables", "PUT", { body: { tables: [{ ...body, locked: true }] } });
+    expect(locked.body.tables).toEqual([expect.objectContaining({ plan_locked: true, plan_x: 4 })]);
+    expect(itemAt(await history(), 0).summary).toBe(`Locked table ${table.table_number} on the room plan`);
+    // Moving it doesn't unlock it.
+    await call("roomTables", "PUT", { body: { tables: [{ ...body, x: 5 }] } });
+    expect(await isLocked()).toBe(true);
+    await call("roomTables", "PUT", { body: { tables: [{ ...body, locked: false }] } });
+    expect(await isLocked()).toBe(false);
+    expect((await undo(itemAt(await history(), 0).id)).status).toBe(200);
+    expect(await isLocked()).toBe(true);
+  });
+
+  it("takes tables without a place off the plan in the same change", async () => {
+    const [kept, gone, loose] = [await addTable(), await addTable(), await addTable()];
+    const place = (id: number, x: number) => ({ id, x, y: 3 });
+    await call("roomTables", "PUT", { body: { tables: [place(kept.id, 3), place(gone.id, 8)] } });
+    const saved = await call("roomTables", "PUT", {
+      body: { tables: [place(kept.id, 6)], off: [gone.id, loose.id] },
+    });
+    expect(saved.body.tables).toEqual([
+      expect.objectContaining({ id: kept.id, plan_x: 6 }),
+      expect.objectContaining({ id: gone.id, plan_x: null, plan_y: null }),
+      expect.objectContaining({ id: loose.id, plan_x: null }),
+    ]);
+    expect((await undo(itemAt(await history(), 0).id)).status).toBe(200);
+    expect((await call("table", "GET", { params: { id: String(gone.id) } })).body).toMatchObject({ plan_x: 8 });
+  });
+
   it("clears every table position as one change", async () => {
     const a = await addTable();
     await addTable();

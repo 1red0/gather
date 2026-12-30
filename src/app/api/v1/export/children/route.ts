@@ -1,17 +1,15 @@
-import { getDb } from "@/server/db";
-import { respondWith } from "@/server/http";
-import { childrenCsv, csvResponse } from "@/features/records/server/exports";
+import { csvRoute } from "@/features/records/server/csv-route";
+import { childrenCsv } from "@/features/records/server/exports";
 
 /**
  * Download the list of children
  *
  * @operationId exportChildren
  * @tag Overview and exports
+ * @query exportQuery
  * @header openWeddingHeader
  * @response 200:csvFile:The file.
  * @responseContentType text/csv
- * @responseSet wedding
+ * @responseSet wedding,invalid
  */
-export function GET() {
-  return respondWith(async () => csvResponse("children.csv", await childrenCsv(await getDb())));
-}
+export const GET = csvRoute({ en: "children.csv", ro: "copii.csv" }, childrenCsv);

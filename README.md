@@ -82,7 +82,7 @@ each family with their children and menus, and exports to PDF or CSV.
 
 - Each guest has a type (bride, groom, godparent, family, friend), a side
   (bride's, groom's, both, none), a menu, a phone number, a table, a money gift
-  and private notes that only you see.
+  and private notes that guests never see.
 - **Plus-ones** are guests of their own: pick someone already on the list or
   add a new person. They share their guest's type, side, table and RSVP, and
   can be unlinked later. When the two had different answers, the form asks which
@@ -177,7 +177,14 @@ switch a table between round and long, and drop guests from the list onto a
 table. Set the room's size and add the dance floor, stage, DJ, bar, buffet, cake
 table, candy bar, salt bar, gentlemen's corner, photo corner, entrance, walls
 (drawn without a name, to shape the room) or anything else, each with its own
-size and label. "Arrange tables" lays them out in even rows around what is in the room.
+size and label. "Arrange tables" shows ways to lay
+them out, each drawn before anything moves: around the dance floor, in straight
+rows or staggered. Choose whether it places only the tables without a place yet,
+the ones you pick, or all but the locked ones; a table is locked in its place
+from its panel. Each way says how many tables fit, how wide the aisles are and,
+when some don't fit, what would help. The couple sits by the stage or at a wall
+with the parents beside them, and the entrance and the front of the stage stay
+free. Tables without a place wait beside the plan.
 What overlaps, sticks out of the room or blocks the entrance is marked and
 listed by name, with the narrowest way between two tables. When the room gets
 another size, doors and whatever stands at a wall stay at that wall and nothing
@@ -781,7 +788,7 @@ otherwise. Errors look like
 | History | `GET /history` (newest first), `POST /history/{id}/undo`. Deleted guests are erased from it. |
 | Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `receipts?`, `budget?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
 | RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
-| Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV). The PDFs are built in the browser. |
+| Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV; `?lang=ro` writes it in Romanian, with `;` between cells and a decimal comma, as a Romanian Excel opens it). The PDFs are built in the browser. |
 
 ### Rules the API enforces
 

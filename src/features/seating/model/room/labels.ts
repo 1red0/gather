@@ -47,6 +47,9 @@ export interface TableDrawing {
   showsCount: boolean;
 }
 
+/** How big things are on the screen. */
+type LabelSpace = Pick<PlanView, "pxPerMetre" | "minLabel">;
+
 interface TableTexts {
   number: string;
   count: string;
@@ -56,7 +59,7 @@ interface TableTexts {
  * Zoomed out, a small table is drawn just big enough to hold its number, and its chairs move out
  * with its edge so they stay visible around it.
  */
-function drawRound(table: PlanTable, { number }: TableTexts, view: PlanView): TableDrawing {
+function drawRound(table: PlanTable, { number }: TableTexts, view: LabelSpace): TableDrawing {
   const { width } = tableSize(table);
   const showsCount = width * view.pxPerMetre >= 34;
   const fitting = (width * (showsCount ? 0.34 : 0.5)) / Math.max(1, number.length * EM_PER_CHARACTER);
@@ -70,7 +73,7 @@ function drawRound(table: PlanTable, { number }: TableTexts, view: PlanView): Ta
 }
 
 /** Long tables are shallow: number and seats stand side by side on one line. */
-function drawLong(table: PlanTable, { number, count }: TableTexts, view: PlanView): TableDrawing {
+function drawLong(table: PlanTable, { number, count }: TableTexts, view: LabelSpace): TableDrawing {
   const size = tableSize(table);
   const textSize = Math.max(view.minLabel, Math.min(0.5, size.depth * 0.6));
   const width = Math.max(size.width, (number.length * EM_PER_CHARACTER + 0.8) * textSize);
@@ -87,5 +90,5 @@ function drawLong(table: PlanTable, { number, count }: TableTexts, view: PlanVie
 }
 
 /** A table with its labels: as big as the table allows, never too small to read. */
-export const tableDrawing = (table: PlanTable, texts: TableTexts, view: PlanView): TableDrawing =>
+export const tableDrawing = (table: PlanTable, texts: TableTexts, view: LabelSpace): TableDrawing =>
   tableSize(table).shape === "round" ? drawRound(table, texts, view) : drawLong(table, texts, view);

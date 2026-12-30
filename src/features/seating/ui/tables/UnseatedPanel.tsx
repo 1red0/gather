@@ -48,7 +48,7 @@ export function UnseatedPanel({
     >
       <div className="unseated-heading">
         <h2>{t("Not seated")}</h2>
-        <span className="count-pill">{seatsNeeded(waiting)}</span>
+        <span className="count-pill">{seatsNeeded(shown)}</span>
       </div>
       <RsvpFilters value={rsvp} onPick={setRsvp} />
       <SearchBox label={t("Find a guest")} placeholder={t("Find a guest...")} value={search} onChange={setSearch} />

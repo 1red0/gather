@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798640081-a235` |
+| Artifact version | `1798641915-fd85` |
 | Synced on | 2026-12-30 |
-| Direction | repo → artifact (the budget so far and the estimate with everyone) |
-| App code it describes | branch `feature/estimate-with-everyone`, from `main@3657ab8` |
+| Direction | repo → artifact (Button: a CSV download is always a button) |
+| App code it describes | branch `bugfix/lists-and-exports`, from `main@16a2a3a` |
 
 Update this table every time you sync, in either direction.
 
@@ -36,7 +36,7 @@ Assets (pictures) are stored in the artifact's asset store and named by
 - **Logos** are copied into `docs/design-system/assets/Logos/`. They are the
   app's own `src/app/icon.svg` and `src/app/apple-icon.png`; when those
   change, copy them here and upload them to the artifact.
-- **Icons** (80 SVGs) are not copied. They are drawn from the app's
+- **Icons** (81 SVGs) are not copied. They are drawn from the app's
   `src/shared/ui/icons/`, `EventInfo.tsx`, `MenuIcon.tsx` and `ThemeSwitch.tsx`, which stay
   the source. When an icon is added or changed in the app, upload the new SVG
   to the artifact's Icons group (24×24 viewBox, stroke `#203a2f`, width 1.7,

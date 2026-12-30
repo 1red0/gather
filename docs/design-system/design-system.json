@@ -619,8 +619,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-30T14:14:00Z",
-  "via": "GitHub · 1red0/gather (branch feature/estimate-with-everyone)",
-  "note": "Budget: the total so far and an estimate with everyone who may come"
+  "at": "2026-12-30T14:45:00Z",
+  "via": "GitHub · 1red0/gather (branch bugfix/lists-and-exports)",
+  "note": "Button: a CSV download is always a button"
  }
 }

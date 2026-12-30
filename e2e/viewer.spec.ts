@@ -57,7 +57,7 @@ test("guests: the list and each guest's details show, but nothing can be changed
   await dialog.getByRole("button", { name: ro("Close"), exact: true }).click();
   await expect(dialog).toHaveCount(0);
 
-  const csv = await expectDownload(page, () => page.getByRole("link", { name: ro("Download CSV") }).click(), "csv");
+  const csv = await expectDownload(page, () => page.getByRole("button", { name: ro("Download CSV") }).click(), "csv");
   expect(csv.toString("utf8")).toContain(guest);
 });
 

@@ -36,7 +36,7 @@ describe("undo and clean-up", () => {
     await ok("undo", "POST", at((await ok("history", "GET"))[0].id));
     expect(await ok("files", "GET")).toEqual([contract, receipt]);
 
-    await ok("venue", "DELETE", at(venue.id));
+    expect(await ok("venue", "DELETE", at(venue.id))).toEqual({ ok: true, files: 2 });
     expect(await ok("files", "GET")).toEqual([]);
     await ok("undo", "POST", at((await ok("history", "GET"))[0].id));
     expect(await ok("files", "GET")).toEqual([contract, receipt]);
