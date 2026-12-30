@@ -120,39 +120,62 @@ const placementSummary = (items: Placement[], tables: TableRow[]): string =>
     ? placedOne(itemAt(items, 0), itemAt(tables, 0))
     : `Arranged ${items.length} tables on the room plan`;
 
+const refTo = <T extends "tables" | "room_plan">(table: T, id: number) => ({ table, id });
+
+/**
+ * What a placement changes: the tables asked for, and those nobody placed yet
+ * where the plan showed them. A screen that is older than the saved room lays
+ * them out for another room, so it only moves what was asked for.
+ */
+function placementsOf({ tables, unplaced = [], room }: TablePlacement, existing: TableRow[], isSaved: boolean) {
+  const byId = new Map(existing.map((table) => [table.id, table]));
+  const asked = new Set(tables.map(({ id }) => id));
+  const isLoose = ({ id }: Placement) => !asked.has(id) && byId.get(id)?.plan_x === null;
+  const isOlder = room !== undefined && isSaved;
+  return [...tables.filter(({ id }) => byId.has(id)), ...(isOlder ? [] : unplaced.filter(isLoose))];
+}
+
+async function placeTable(trx: Executor, { id, x, y, rotation, shape }: Placement): Promise<void> {
+  const patch: Partial<TableRow> = { plan_x: x, plan_y: y };
+  if (rotation !== undefined) patch.plan_rotation = rotation;
+  if (shape !== undefined) patch.plan_shape = shape;
+  await trx.updateTable("tables").set(patch).where("id", "=", id).execute();
+}
+
+/** The tables as they are now, and the saved size of the room (null without one). */
+type Placed = WithChange<{ tables: TableSummary[]; room: RoomSize | null }>;
+
 /**
  * Moves, turns or reshapes tables on the plan, as one change. Tables deleted
- * meanwhile (by someone else, while the plan was open) are left out; the
- * answer lists the ones saved. Refused only when none of them is left.
+ * meanwhile (by someone else, while the plan was open) are left out. The
+ * answer lists every table named in the request that still exists, where it
+ * stands now. Refused only when there is none to place.
  */
-export async function placeTables(db: DB, input: TablePlacement): Promise<WithChange<{ tables: TableSummary[] }>> {
+export async function placeTables(db: DB, input: TablePlacement): Promise<Placed> {
   return tracked(db, async (trx, change) => {
-    const asked = input.tables.map((item) => item.id);
-    const existing = await trx.selectFrom("tables").selectAll().where("id", "in", asked).execute();
-    const known = new Set(existing.map((table) => table.id));
-    const items = input.tables.filter((item) => known.has(item.id));
+    const named = [...input.tables, ...(input.unplaced ?? [])].map(({ id }) => id);
+    const find = () => trx.selectFrom("tables").selectAll().where("id", "in", named).orderBy("id").execute();
+    const existing = await find();
+    const saved = await findRoom(trx);
+    const items = placementsOf(input, existing, saved !== undefined);
     if (items.length === 0) throw refuse(404, "tableNotFound");
 
-    const ids = items.map((item) => item.id);
-    const room = input.room ? await findRoom(trx) : undefined;
-    const refs = [
-      ...ids.map((id) => ({ table: "tables" as const, id })),
-      ...(room ? [{ table: "room_plan" as const, id: room.id }] : []),
-    ];
+    const refs = items.map(({ id }) => refTo("tables", id));
     await audited(trx, { action: "update", entity: "tables", refs, onRecorded: change.record }, async () => {
       // The room's size the tables were laid out in, saved with them.
-      const written = input.room ? await writeRoomSize(trx, input.room) : null;
-      for (const item of items) {
-        const patch: Partial<TableRow> = { plan_x: item.x, plan_y: item.y };
-        if (item.rotation !== undefined) patch.plan_rotation = item.rotation;
-        if (item.shape !== undefined) patch.plan_shape = item.shape;
-        await trx.updateTable("tables").set(patch).where("id", "=", item.id).execute();
-      }
-      const summary = placementSummary(items, existing);
-      return { result: undefined, summary, created: written?.created ? [written.ref] : [] };
+      const written = input.room && !saved ? await writeRoomSize(trx, input.room) : null;
+      for (const item of items) await placeTable(trx, item);
+      const summary = placementSummary(
+        items,
+        existing.filter(({ id }) => id === items[0]?.id),
+      );
+      return { result: undefined, summary, created: written ? [written.ref] : [] };
     });
-    const updated = await trx.selectFrom("tables").selectAll().where("id", "in", ids).orderBy("id").execute();
-    return { tables: await summarizeTables(trx, updated) };
+    const room = await findRoom(trx);
+    return {
+      tables: await summarizeTables(trx, await find()),
+      room: room ? { width: room.width, length: room.length } : null,
+    };
   });
 }
 
