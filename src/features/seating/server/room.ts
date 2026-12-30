@@ -3,7 +3,6 @@ import type { DB } from "@/server/db";
 import type { RoomFeatureRow, TableRow } from "@/server/db/tables/seating";
 import type { RoomSize, TablePlacement } from "@/shared/domain/schemas/room";
 import { refuse } from "@/shared/errors";
-import { itemAt } from "@/shared/item-at";
 
 import { movedByResize } from "../model/room/resize";
 import { roomFor } from "../model/room/room-size";
@@ -95,10 +94,14 @@ function placedOne(item: Placement, table: TableRow): string {
   return `${isTurned && !isMoved ? "Turned" : "Moved"} ${tableLabel(table)} on the room plan`;
 }
 
-const placementSummary = (items: Placement[], tables: TableRow[]): string =>
-  items.length === 1
-    ? placedOne(itemAt(items, 0), itemAt(tables, 0))
-    : `Arranged ${items.length} tables on the room plan`;
+/** Names the one table that was moved, or counts them; those that only got the place they were shown at aren't told. */
+function placementSummary(items: Placement[], { tables: asked }: TablePlacement, existing: TableRow[]): string {
+  const moved = items.filter(({ id }) => asked.some((one) => one.id === id));
+  const [item, ...others] = moved.length > 0 ? moved : items;
+  const table = existing.find(({ id }) => id === item?.id);
+  if (item && table && others.length === 0) return placedOne(item, table);
+  return `Arranged ${others.length + 1} tables on the room plan`;
+}
 
 /**
  * What a placement changes: the tables asked for, and those nobody placed yet
@@ -143,10 +146,7 @@ export async function placeTables(db: DB, input: TablePlacement): Promise<Placed
       // The room's size the tables were laid out in, saved with them.
       const written = input.room && !saved ? await writeRoomSize(trx, input.room) : null;
       for (const item of items) await placeTable(trx, item);
-      const summary = placementSummary(
-        items,
-        existing.filter(({ id }) => id === items[0]?.id),
-      );
+      const summary = placementSummary(items, input, existing);
       return { result: undefined, summary, created: written ? [written.ref] : [] };
     });
     return { tables: await summarizeTables(trx, await find()), room: sizeOf(await findRoom(trx)) };
