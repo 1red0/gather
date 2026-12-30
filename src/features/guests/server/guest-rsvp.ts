@@ -39,7 +39,7 @@ export const setCeremonyAnswer = (
 /**
  * Sets the answer of a guest and their linked partner. Only a real change
  * counts as a reply, however it arrived (RSVP link or set by hand); going back
- * to "pending" clears it.
+ * to "pending" clears it. The RSVP link says itself that the answer is the guest's own.
  */
 export async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus): Promise<void> {
   const linked = await findLinkedGuest(trx, guest);
@@ -57,7 +57,7 @@ export async function applyRsvp(trx: Executor, guest: Guest, status: RsvpStatus)
   await setOnGuests(
     trx,
     pair.map(({ id }) => id),
-    { rsvp_responded_at: isPending ? null : Date.now() },
+    { rsvp_responded_at: isPending ? null : Date.now(), rsvp_by_link: 0 },
   );
   // The answer covers the ceremonies they are invited to as well. (An RSVP
   // link sets each ceremony's own answer right after this.)
