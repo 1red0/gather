@@ -320,10 +320,8 @@ test("a new pair keeps the answer that is picked, and a name nobody was picked f
   await kept.selectOption("no");
   await save.click();
   await expect(dialog).toBeHidden();
-  const paired = (await (
-    await request.get("/api/v1/guests/by-exact-name/" + encodeURIComponent(name))
-  ).json()) as Array<Record<string, unknown>>;
-  expect(paired).toMatchObject([{ rsvp_status: "no", partner_id: id }]);
+  const paired = await request.get(`/api/v1/guests/by-exact-name/${encodeURIComponent(name)}`);
+  expect(await paired.json()).toMatchObject({ rsvp_status: "no", partner_id: id });
 });
 
 test("a name that isn't on the list is added as a new guest", async ({ page, request }, testInfo) => {

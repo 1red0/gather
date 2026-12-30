@@ -51,6 +51,10 @@
   color: var(--muted);
   font-size: 13px;
 }
+/* Which answer a new pair keeps, under the field that picks the plus-one. */
+.partner-details .guest-combobox + .form-field {
+  margin-top: 14px;
+}
 .pair-card {
   margin-top: 10px;
   padding: 12px 14px;
