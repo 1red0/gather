@@ -22,13 +22,19 @@ export function pageWedding(): number | null {
 
 /** Says which wedding the page shows, from now until it loads again. */
 export function showsWedding(id: number): void {
+  if (shown === null) keepNoting();
   shown ??= id;
-  noteWedding();
+  if (noted() !== shown) window.history.replaceState({ ...window.history.state }, "");
 }
 
-/** Puts it in the history entry of the page that is open now, which the router makes without it. */
-export function noteWedding(): void {
-  if (shown !== null && noted() !== shown) window.history.replaceState({ ...window.history.state, wedding: shown }, "");
+/** The router writes entries of its own at any time, a while after a page opened say: the note goes along in all of them. */
+function keepNoting(): void {
+  const { history } = window;
+  for (const write of ["pushState", "replaceState"] as const) {
+    const original = history[write].bind(history);
+    history[write] = (state: object | null, title, url) =>
+      original(shown === null ? state : { ...state, wedding: shown }, title, url);
+  }
 }
 
 /** Before the page is left for another wedding or account: the one that opens is the session's. */

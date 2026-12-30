@@ -49,7 +49,7 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
     if (!demo) loadAppearance().catch(() => undefined);
   }, [demo]);
 
-  useTab(pathname, current, account);
+  useTab(current, account);
 
   return (
     <PlannerProvider {...account} demo={demo} reloadAccount={reload}>

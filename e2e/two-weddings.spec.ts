@@ -8,6 +8,8 @@ test("each tab keeps its own wedding, also after a reload", async ({ browser, pa
   const { id, context } = await joinWedding(browser, testInfo, request, username);
   const couples = await context.newPage();
   await couples.goto("/tasks");
+  // It knows its wedding once it says what they may do there.
+  await expect(couples.getByText(ro("View only")).first()).toBeVisible();
   await expect(couples).toHaveTitle(/Gather$/);
 
   // Making one opens it, for the tabs that open from now on.
@@ -23,7 +25,7 @@ test("each tab keeps its own wedding, also after a reload", async ({ browser, pa
   await expect(couples.getByRole("heading", { level: 1, name: ro("Guests") })).toBeVisible();
   await couples.reload();
   await expect(couples).not.toHaveTitle(new RegExp(name));
-  await expect(couples.getByText("Maria", { exact: false }).first()).toBeVisible();
+  await expect(couples.getByText("Maria").first()).toBeVisible();
   await expect(couples.getByRole("button", { name: ro("Add guest") })).toHaveCount(0);
 
   await context.close();
