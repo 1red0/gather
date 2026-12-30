@@ -88,7 +88,14 @@ export const addedMember = z.strictObject({
     .describe("Temporary, and shown only this once; null for someone who had an account."),
 }) satisfies z.ZodType<AddedMember>;
 
-export const invite = z.strictObject({ id, role, receipts, budget, expires_at: millis }) satisfies z.ZodType<Invite>;
+export const invite = z.strictObject({
+  id,
+  name: text.describe("Who it is for."),
+  role,
+  receipts,
+  budget,
+  expires_at: millis,
+}) satisfies z.ZodType<Invite>;
 
 export const newInvite = z.strictObject({
   invite,
@@ -97,6 +104,7 @@ export const newInvite = z.strictObject({
 
 export const invitePreview = z.strictObject({
   wedding: z.string(),
+  from: text.describe("Who made the link; null for someone who isn't a member."),
   role,
   expires_at: millis,
   username: text.describe("Who is signed in, if anyone."),

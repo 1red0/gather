@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 
 import { api } from "@/shared/client/api";
-import type { Invite, NewInvite } from "@/shared/domain/invites";
+import { type Invite, MAX_INVITE_NAME, type NewInvite } from "@/shared/domain/invites";
 import { locale, t } from "@/shared/i18n";
 
 import { CopyButton } from "@/shared/ui/CopyButton";
@@ -17,12 +17,13 @@ import { useSaving } from "@/shared/hooks/useSaving";
 export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => void; onClose: () => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const { access, change, chosen } = useAccess();
+  const [name, setName] = useState("");
   const [url, setUrl] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const { error, saving, submit } = useSaving(async () => {
     const { invite, token } = await api<NewInvite>("/api/v1/invites", {
       method: "POST",
-      body: chosen,
+      body: { ...chosen, name },
     });
     onMade(invite);
     setUrl(`${window.location.origin}/invite/${token}`);
@@ -44,6 +45,17 @@ export function InviteDialog({ onMade, onClose }: { onMade: (invite: Invite) => 
       {(close) =>
         url === null ? (
           <form className="member-form" noValidate onSubmit={submit}>
+            <label className="form-field">
+              <span>{t("Who is it for? (optional)")}</span>
+              <input
+                type="text"
+                value={name}
+                maxLength={MAX_INVITE_NAME}
+                autoComplete="off"
+                onChange={(event) => setName(event.target.value)}
+              />
+              <small className="field-hint">{t("Tells your links apart here. They don't see it.")}</small>
+            </label>
             <AccessFields {...access} onChange={change} />
             <small className="field-hint">
               {t(
@@ -102,7 +114,8 @@ export function OpenInvites({ invites, onCancelled }: { invites: Invite[]; onCan
         {invites.map((invite) => (
           <li className="invite" key={invite.id}>
             <div className="account-name">
-              <strong>{t(ROLE_NAME[invite.role])}</strong>
+              <strong>{invite.name ?? t(ROLE_NAME[invite.role])}</strong>
+              {invite.name && <small>{t(ROLE_NAME[invite.role])}</small>}
               <small>
                 {t("Works until {when}", {
                   when: new Date(invite.expires_at).toLocaleString(locale(), {

@@ -4241,6 +4241,13 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
           },
+          "name": {
+            "description": "Who it is for.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -4275,6 +4282,7 @@
         },
         "required": [
           "id",
+          "name",
           "role",
           "receipts",
           "budget",
@@ -4285,6 +4293,17 @@
       "inviteCreateSchema": {
         "type": "object",
         "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -4322,6 +4341,13 @@
           "wedding": {
             "type": "string"
           },
+          "from": {
+            "description": "Who made the link; null for someone who isn't a member.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "role": {
             "type": "string",
             "enum": [
@@ -4354,6 +4380,7 @@
         },
         "required": [
           "wedding",
+          "from",
           "role",
           "expires_at",
           "username",
@@ -4816,6 +4843,13 @@
                 "minimum": -9007199254740991,
                 "maximum": 9007199254740991
               },
+              "name": {
+                "description": "Who it is for.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
               "role": {
                 "type": "string",
                 "enum": [
@@ -4850,6 +4884,7 @@
             },
             "required": [
               "id",
+              "name",
               "role",
               "receipts",
               "budget",

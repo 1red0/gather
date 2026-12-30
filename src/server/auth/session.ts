@@ -9,6 +9,7 @@ import { budgetOf, receiptsOf } from "@/shared/domain/members";
 import { refuse } from "@/shared/errors";
 
 import { SECURE_COOKIES, SESSION_COOKIE } from "./cookie";
+import { forgetExpired } from "./expired";
 import { claimMaster } from "./master";
 import { mustChange, type PublicUser } from "./temporary-password";
 
@@ -47,7 +48,7 @@ export async function createSession(
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
   const expiresAt = now + SESSION_TTL_MS;
-  await db.deleteFrom("sessions").where("expires_at", "<", now).execute();
+  await forgetExpired(db);
   await db
     .insertInto("sessions")
     .values({ id: hashToken(token), user_id: userId, created_at: now, expires_at: expiresAt, event_id: eventId })

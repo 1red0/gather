@@ -82,6 +82,10 @@ export const weddings = {
   "YOU ARE INVITED": "AI PRIMIT O INVITAȚIE",
   "Opening the invitation...": "Se deschide invitația...",
   "This link doesn't work": "Linkul nu funcționează",
+  "{name} invites you to help plan this wedding.": "{name} te invită să ajuți la planificarea acestei nunți.",
+  "Who is it for? (optional)": "Pentru cine este? (opțional)",
+  "Tells your links apart here. They don't see it.":
+    "Ca să deosebești linkurile între ele. Cine primește linkul nu vede numele.",
   "You were invited to help plan this wedding.": "Cineva te invită să ajuți la planificarea acestei nunți.",
   "As an admin you can change everything and manage members.":
     "Ca administrator poți schimba tot și poți gestiona membrii.",

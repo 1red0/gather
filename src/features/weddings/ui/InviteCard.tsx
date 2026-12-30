@@ -32,11 +32,12 @@ function titleOf(invitation: Invitation | null, error: string | null): string {
   return error ? t("This link doesn't work") : t("Opening the invitation...");
 }
 
-const About = ({ used, wedding, role }: Invitation) => (
-  <p className="page-description">
-    {used ? wedding : `${t("You were invited to help plan this wedding.")} ${t(WHAT_THEY_MAY[role])}`}
-  </p>
-);
+function About({ used, wedding, role, from }: Invitation) {
+  const invited = from
+    ? t("{name} invites you to help plan this wedding.", { name: from })
+    : t("You were invited to help plan this wedding.");
+  return <p className="page-description">{used ? wedding : `${invited} ${t(WHAT_THEY_MAY[role])}`}</p>;
+}
 
 /** What they can do with the invitation: join, or first sign in or up; nothing more for one who is in already. */
 function NextSteps({
@@ -94,10 +95,10 @@ function NextSteps({
   );
 }
 
-/** A link that doesn't work: whoever used it before finds their wedding here, once they are signed in. */
 /** Who is signed in here; refused when nobody is, which is no reason to leave the page. */
 const whoIsHere = () => api<{ username: string }>("/api/auth/me", { redirectOn401: false });
 
+/** A link that doesn't work: whoever used it before finds their wedding here, once they are signed in. */
 function BrokenLink({ next }: { next: string }) {
   const { data: session, error } = useLoaded(whoIsHere);
   if (!session && !error) return null;

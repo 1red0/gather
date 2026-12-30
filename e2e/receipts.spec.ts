@@ -152,6 +152,8 @@ test("receipts: a file can be deleted permanently, after a warning", async ({ pa
     .getByRole("button", { name: ro("Delete permanently") })
     .click();
   await expect(files(edit).getByText(ro("Deleted permanently"))).toHaveCount(2);
+  // The question takes its step out of the browser's history as it closes, which would stop a page that is opening.
+  await page.waitForFunction(() => ((history.state as { popups?: number } | null)?.popups ?? 0) <= 1);
 
   // Nothing about them can be undone from the history.
   await page.goto("/history");

@@ -46,7 +46,9 @@ describe("an invite link", () => {
       wedding: { id: TEST_EVENT_ID },
     });
     await ok("tasks", "POST", { body: { title: "Book the band" } });
-    // Opened again from the chat where it was sent.
+    // Opened again from the chat where it was sent, also when a link nobody used would be gone.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 8 * DAY });
+    await signInAs("ana");
     expect((await look(token)).body).toMatchObject({ username: "ana", wedding: "Nunta", joined: true, used: true });
     expect((await accept(token)).status).toBe(404);
 
@@ -78,6 +80,43 @@ describe("an invite link", () => {
     ana.forEach((value, name) => cookieJar.set(name, value));
     expect((await look(token)).status).toBe(404);
     expect(await (await getDb()).selectFrom("event_invites").selectAll().execute()).toEqual([]);
+  });
+
+  it("says who it is for on the list alone, and who sent it to whoever opens it", async () => {
+    const make = (name: string) => ok("invites", "POST", { body: { role: "viewer", name } });
+    const { token } = (await make("  Nașa ")) as { token: string };
+    await make("");
+    expect(await ok("invites", "GET")).toMatchObject([{ name: null }, { name: "Nașa" }]);
+    expect((await call("invites", "POST", { body: { role: "viewer", name: "a".repeat(81) } })).status).toBe(422);
+
+    await signUp("ana");
+    const seen = (await look(token)).body;
+    expect(seen).toMatchObject({ from: TEST_USER.username });
+    expect(JSON.stringify(seen)).not.toContain("Nașa");
+    await accept(token);
+    const left = await (await getDb()).selectFrom("event_invites").select(["name", "member_id"]).execute();
+    expect(left.filter(({ member_id }) => member_id !== null)).toMatchObject([{ name: null }]);
+  });
+
+  it("doesn't name the master account in a wedding it isn't part of", async () => {
+    await addWedding("Nunta Irinei", "irina");
+    await setMaster(await getDb(), "irina");
+    await signInAs("irina");
+    const { id } = ((await ok("weddings", "GET")) as Array<{ id: number; name: string }>).find(
+      ({ name }) => name === "Nunta",
+    )!;
+    await ok("openWedding", "POST", at(id));
+    const { token } = await invite();
+    cookieJar.clear();
+    expect((await look(token)).body).toMatchObject({ wedding: "Nunta", from: null });
+  });
+
+  it("is deleted with its name once it has expired, when someone signs in", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    await ok("invites", "POST", { body: { role: "viewer", name: "Nașa" } });
+    vi.setSystemTime(Date.now() + 7 * DAY + 1000);
+    await signInAs(TEST_USER.username);
+    expect(await (await getDb()).selectFrom("event_invites").select("id").execute()).toEqual([]);
   });
 
   it("lets in only one of two people at once", async () => {
@@ -233,6 +272,6 @@ it("nobody but the master account sees people they share no wedding with", async
   answers.push(await look(token));
   const text = JSON.stringify(answers);
   for (const stranger of ["irina", MASTER_USERNAME]) expect(text).not.toContain(`"${stranger}"`);
-  // A link names nobody of the wedding either, until they are in.
-  expect(JSON.stringify(answers.at(-1))).not.toContain(TEST_USER.username);
+  // Of the people in the wedding, a link names only the one who sent it.
+  expect(answers.at(-1)).toMatchObject({ body: { from: TEST_USER.username, username: null } });
 });

@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import type { Kysely } from "kysely";
 
 import { currentActor, currentEventId } from "@/server/actor";
+import { forgetExpired } from "@/server/auth/expired";
 import type { SessionUser } from "@/server/auth/session";
 import type { DB } from "@/server/db";
 import type { Database } from "@/server/db/types";
@@ -27,6 +28,9 @@ import { opened } from "./weddings";
 
 const INVITE_MS = INVITE_DAYS * 24 * 60 * 60 * 1000;
 
+/** The last moment there is: a link that was used stays as long as the membership it made. */
+const NEVER = 8.64e15;
+
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 /** The invites that still work, of every wedding. */
@@ -34,8 +38,12 @@ const working = (db: Kysely<Database>) =>
   db
     .selectFrom("event_invites as invite")
     .innerJoin("events", "events.id", "invite.event_id")
-    .select(["invite.id", "invite.event_id", "events.name", "invite.expires_at"])
-    .select(["invite.role", "invite.receipts", "invite.budget"])
+    .leftJoin("event_members as inviter", (join) =>
+      join.onRef("inviter.user_id", "=", "invite.created_by").onRef("inviter.event_id", "=", "invite.event_id"),
+    )
+    .leftJoin("users as sender", "sender.id", "inviter.user_id")
+    .select(["invite.id", "invite.event_id", "events.name as wedding", "sender.username as from", "invite.expires_at"])
+    .select(["invite.name", "invite.role", "invite.receipts", "invite.budget"])
     .where("invite.member_id", "is", null)
     .where("invite.expires_at", ">", Date.now())
     .where((eb) =>
@@ -58,8 +66,9 @@ const working = (db: Kysely<Database>) =>
       ]),
     );
 
-const toApi = (row: Access & { id: number; expires_at: number | string }): Invite => ({
+const toApi = (row: Access & Pick<Invite, "id" | "name"> & { expires_at: number | string }): Invite => ({
   id: row.id,
+  name: row.name,
   role: row.role,
   receipts: receiptsOf(row),
   budget: budgetOf(row),
@@ -69,20 +78,21 @@ const toApi = (row: Access & { id: number; expires_at: number | string }): Invit
 /** The links of the open wedding that nobody used yet, newest first. */
 export async function listInvites(db: DB): Promise<Invite[]> {
   requireAdmin();
+  await forgetExpired(db);
   return (await working(db).where("invite.event_id", "=", currentEventId()).orderBy("invite.id", "desc").execute()).map(
     toApi,
   );
 }
 
 /** Makes a link, whose token only this answer tells. */
-export async function createInvite(db: DB, access: Access): Promise<NewInvite> {
+export async function createInvite(db: DB, access: Access & { name: string | null }): Promise<NewInvite> {
   requireAdmin();
   checkReceipts(access);
   const { userId } = currentActor();
   if (userId === null) throw refuse(401, "signInFirst");
   const token = randomBytes(32).toString("base64url");
   const now = Date.now();
-  await db.deleteFrom("event_invites").where("expires_at", "<=", now).where("member_id", "is", null).execute();
+  await forgetExpired(db);
   const row = await db
     .insertInto("event_invites")
     .values({
@@ -93,7 +103,7 @@ export async function createInvite(db: DB, access: Access): Promise<NewInvite> {
       created_at: now,
       expires_at: now + INVITE_MS,
     })
-    .returning(["id", "role", "receipts", "budget", "expires_at"])
+    .returning(["id", "name", "role", "receipts", "budget", "expires_at"])
     .executeTakeFirstOrThrow();
   return { invite: toApi(row), token };
 }
@@ -130,13 +140,13 @@ const joinedThrough = (db: Kysely<Database>, token: string, userId: number) =>
     .selectFrom("event_invites as invite")
     .innerJoin("event_members as member", "member.id", "invite.member_id")
     .innerJoin("events", "events.id", "invite.event_id")
-    .select(["events.name", "member.role", "invite.expires_at"])
+    .select(["events.name as wedding", "member.role", "invite.expires_at"])
     .where("invite.token_hash", "=", hashToken(token))
     .where("member.user_id", "=", userId)
     .executeTakeFirst();
 
-const shown = ({ name, role, expires_at }: { name: string; role: UserRole; expires_at: number | string }) => ({
-  wedding: name,
+const shown = ({ wedding, role, expires_at }: { wedding: string; role: UserRole; expires_at: number | string }) => ({
+  wedding,
   role,
   expires_at: Number(expires_at),
 });
@@ -144,11 +154,11 @@ const shown = ({ name, role, expires_at }: { name: string; role: UserRole; expir
 /** What a link is for, or null when it doesn't work (any more). */
 export async function getInvitation(db: DB, token: string, user: SessionUser | null): Promise<Invitation | null> {
   const used = user && (await joinedThrough(db, token, user.id));
-  if (used) return { ...shown(used), username: user.username, joined: true, used: true };
+  if (used) return { ...shown(used), from: null, username: user.username, joined: true, used: true };
   const invite = await findInvite(db, token);
   if (!invite) return null;
   const joined = user !== null && (Boolean(user.master) || (await isMember(db, user.id, invite.event_id)));
-  return { ...shown(invite), username: user?.username ?? null, joined, used: false };
+  return { ...shown(invite), from: invite.from, username: user?.username ?? null, joined, used: false };
 }
 
 /** Uses a link up: the signed-in person becomes a member and the wedding opens. Null when the link doesn't work (any more). */
@@ -175,7 +185,7 @@ export async function acceptInvite(db: DB, token: string): Promise<OpenedWedding
     // Of two people at once, only the first gets in: the other's membership is rolled back.
     const used = await trx
       .updateTable("event_invites")
-      .set({ member_id: id })
+      .set({ member_id: id, name: null, expires_at: NEVER })
       .where("id", "=", invite.id)
       .where("member_id", "is", null)
       .executeTakeFirst();

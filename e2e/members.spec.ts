@@ -10,6 +10,7 @@ import {
   ro,
   uniqueName,
 } from "./helpers";
+import { E2E_USER } from "./user";
 
 /** Removes someone from the wedding on the Members page. */
 async function removeMember(page: Page, username: string) {
@@ -31,6 +32,8 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   await expect(page.getByRole("button", { name: ro("Add member") })).toHaveCount(0);
   await page.getByRole("button", { name: ro("Invite by link") }).click();
   const dialog = page.getByRole("dialog");
+  const forWhom = `Nașa ${testInfo.project.name}`;
+  await dialog.getByLabel(ro("Who is it for? (optional)")).fill(forWhom);
   await dialog.getByLabel(ro("Role")).selectOption("editor");
   // An editor usually sees the budget; this one doesn't.
   await expect(dialog.getByLabel(ro("Can see the budget and gifts"))).toBeChecked();
@@ -45,6 +48,10 @@ test("members: someone joins with an invite link", async ({ page, browser }, tes
   const other = await theirs.newPage();
   await other.goto(link);
   await expectNoHorizontalScroll(other);
+  await expect(
+    other.getByText(ro("{name} invites you to help plan this wedding.", { name: E2E_USER.username })),
+  ).toBeVisible();
+  await expect(page.getByText(forWhom)).toBeVisible();
   // By way of the sign-in page: the invitation isn't lost between the two.
   await other.getByRole("link", { name: ro("I already have an account") }).click();
   await expect(other).toHaveURL(/\/login\?next=/);

@@ -48,6 +48,8 @@ export interface EventInvitesTable {
   role: UserRole;
   receipts: ReceiptAccess;
   budget: BudgetAccess;
+  /** Who it is for, until it is used. */
+  name: string | null;
   /** The link works only while they manage the wedding (features/weddings/server/invites.ts). */
   created_by: number;
   created_at: Millis;
