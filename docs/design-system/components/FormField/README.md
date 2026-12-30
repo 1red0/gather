@@ -35,6 +35,10 @@ When a restaurant's drinks price per person is an estimate, the form also asks f
 
 A field for money is a text box with the decimal keyboard, never a number box, so it takes an amount as people write it: "5000", "5.000", "5 000,50" and "5,000.50" all work. Three digits after a point or a comma are thousands. Under it, 12px `muted` (`.amount-read`), what was understood: "= 5.000,00 RON". An amount that can't be read, or is too large, says why in the same place in `danger`, and the form isn't saved. For more than one piece of decor the hint multiplies: "13 × 2.340,00 RON = 30.420,00 RON".
 
+## Date
+
+The browser's own date field (`DateInput`), from 2000 to 2100. A year typed with two digits is read as one of this century when the field is left. A day that has passed is questioned where it matters, never refused: the event's days in an `.inline-notice`, a new wedding's in the hint, a payment from more than three years ago in 12px `warning-ink` under its row.
+
 ## Rows of fields
 
 A list the couple adds to one by one (a church's fees, an item's payments) is one `.form-field.is-wide` group: its label, the rows, a secondary "+ Adaugă…" button with the running total beside it in `muted`, then the hint.
