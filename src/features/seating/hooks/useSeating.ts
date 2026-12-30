@@ -9,6 +9,7 @@ import { compareTables } from "@/shared/domain/enums";
 import type { SeatingTable, ShownGuest } from "@/shared/domain/records";
 import { useToastAction } from "@/shared/hooks/useAction";
 import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useOnReturn } from "@/shared/hooks/useOnReturn";
 import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t, tn } from "@/shared/i18n";
 import { useToast } from "@/shared/ui/Toast";
@@ -38,6 +39,7 @@ function noRoomText(party: Party, table: SeatingTable | undefined, guests: Shown
 export function useSeating() {
   const showToast = useToast();
   const { data, setData, error, reload, loads } = useLoaded(loadSeating, t("Could not load the seating plan."));
+  useOnReturn(reload);
   const { tables, guests } = data ?? NOT_YET;
   const parties = useMemo(() => buildParties(guests), [guests]);
   const [selected, setSelected] = useState<Party | null>(null);

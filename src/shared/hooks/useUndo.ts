@@ -29,8 +29,12 @@ export function useUndoChange(after: () => unknown): (message: string, changeId:
   return useCallback(
     (message, changeId) => {
       const undo = async (id: number) => {
-        await undoChange(id);
-        await after();
+        try {
+          await undoChange(id);
+        } finally {
+          // Refused means that someone changed it meanwhile: that has to show too.
+          await after();
+        }
       };
       sayUndo(message, changeId === null ? null : () => undo(changeId));
     },
