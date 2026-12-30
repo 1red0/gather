@@ -3,7 +3,7 @@ import { failedWith } from "./error-text";
 import { leaveFor } from "./leave";
 import type { RecordsByKey } from "@/shared/domain/records";
 import type { Refusal } from "@/shared/domain/refusals";
-import { WEDDING_HEADER } from "@/shared/domain/weddings";
+import { SAVE_HEADER, WEDDING_HEADER } from "@/shared/domain/weddings";
 
 /** A record of any list, for what works on all of them: each field has to be checked before it is used. */
 export type ApiRecord = Record<string, unknown> & { id: number };
@@ -44,14 +44,17 @@ interface ApiInit {
   method?: string;
   body?: unknown;
   redirectOn401?: boolean;
+  /** Names the form that adds a record: see SAVE_HEADER. */
+  saveId?: string;
   /** Finishes even when the page is left meanwhile; for bodies under 64 KB. */
   keepalive?: boolean;
 }
 
 /** What goes along with a request: the body as JSON, and which wedding the page shows. */
-function requestOf({ method = "GET", body, keepalive = false }: ApiInit): RequestInit {
+function requestOf({ method = "GET", body, saveId, keepalive = false }: ApiInit): RequestInit {
   const headers = {
     ...(body !== undefined && { "Content-Type": "application/json" }),
+    ...(saveId !== undefined && { [SAVE_HEADER]: saveId }),
     ...(shownWedding !== null && { [WEDDING_HEADER]: String(shownWedding) }),
   };
   return {

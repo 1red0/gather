@@ -12,6 +12,10 @@ Read this before adding or changing an API route, or something the server refuse
 - Screens show it with `errorText(error)`, or `refusalText({ code, values })` when they find the problem themselves. Never compare sentences: use `failedWith(error, "code")`.
 - A code is part of the API: don't rename one.
 
+## A form sent twice
+
+On a bad connection a save can arrive while its answer gets lost. A form that adds a record names itself in the `X-Save-Id` header (`useAddOnce()`), the history keeps the name, and the same form sent again is refused with `savedBefore` and the id of what it added. A new route that adds a record only has to record it with `audited()` and say `@header newRecordHeaders`.
+
 ## API comments
 
 Every exported handler in `src/app/api/**/route.ts` has a `/** … */` comment that `next-openapi-gen` turns into its entry in `docs/openapi.json`. When you add or change a route, write or correct its comment, run `pnpm api:definition` and commit the file it writes. `tests/app/openapi.test.ts` fails on a missing or outdated one, and every answer a test gets through `call()` is checked against it.

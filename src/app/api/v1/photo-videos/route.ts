@@ -24,7 +24,7 @@ export const GET = routes.GET;
  *
  * @operationId createPhotoVideo
  * @tag Photo and video
- * @header openWeddingHeader
+ * @header newRecordHeaders
  * @body photoVideoCreateSchema required
  * @response 200:photoVideo:Done.
  * @responseSet wedding,invalid

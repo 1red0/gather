@@ -20,7 +20,7 @@ export const GET = routes.GET;
  *
  * @operationId createTask
  * @tag Tasks
- * @header openWeddingHeader
+ * @header newRecordHeaders
  * @body taskCreateSchema required
  * @response 200:task:Done.
  * @responseSet wedding,invalid

@@ -24,7 +24,7 @@ export const GET = routes.GET;
  *
  * @operationId createDecoration
  * @tag Decor
- * @header openWeddingHeader
+ * @header newRecordHeaders
  * @body decorationCreateSchema required
  * @response 200:decoration:Done.
  * @responseSet wedding,invalid
