@@ -11,7 +11,7 @@ import {
   PAID_TABLES,
   PHOTO_VIDEO_TYPES,
 } from "../../shared/domain/enums";
-import { WEDDING_HEADER } from "../../shared/domain/weddings";
+import { SAVE_HEADER, WEDDING_HEADER } from "../../shared/domain/weddings";
 
 /*
  * The parameters in the addresses of the API, for its OpenAPI definition: the
@@ -53,4 +53,13 @@ export const openWeddingHeader = z.object({
     .int()
     .optional()
     .describe("The id of the wedding the request is meant for: it is refused with 409 when another one is open."),
+});
+
+export const newRecordHeaders = openWeddingHeader.extend({
+  [SAVE_HEADER]: z
+    .string()
+    .optional()
+    .describe(
+      "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+    ),
 });

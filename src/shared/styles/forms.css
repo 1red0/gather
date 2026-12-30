@@ -120,6 +120,18 @@
   color: var(--muted);
   font-size: 12px;
 }
+/* What is wrong with the field above (client/field-problems.ts). */
+.field-problem {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+}
+.password-field > span {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
 .checkbox-field {
   min-height: 44px;
   flex-direction: row;
@@ -194,4 +206,8 @@
 }
 .amount-read.is-wrong {
   color: var(--danger);
+}
+/* The same sentence stands under the field once the form was sent (.field-problem). */
+.form-field:has(.field-problem) :is(.amount-read.is-wrong, .combobox-warning) {
+  display: none;
 }

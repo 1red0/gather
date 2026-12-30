@@ -77,6 +77,7 @@ export const server = {
   "A table number is from 1 to {most}": "Numărul mesei e între 1 și {most}",
   "The wedding party table needs at least {seats} seats for the couple and godparents":
     "Masa mirilor are nevoie de cel puțin {seats} locuri pentru miri și nași",
+  "This was already saved the first time": "S-a salvat deja de prima dată",
   "This change conflicts with an existing record": "Există deja ceva cu aceleași date",
   "A referenced record does not exist": "Ceva la care se face referire nu mai există",
   "Internal server error": "Eroare de server",

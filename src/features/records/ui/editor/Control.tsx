@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode } from "react";
 
+import { refusalText } from "@/shared/client/error-text";
+import { WEB_LINK_PATTERN } from "@/shared/client/web-link";
 import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 import { AmountInput, AmountRead } from "@/shared/ui/AmountInput";
@@ -126,6 +128,22 @@ const numberProps = ({ integer, min, max }: FieldConfig) => ({
   inputMode: integer ? ("numeric" as const) : ("decimal" as const),
 });
 
+/** The rules of a kind of text, and what to do about one that breaks them. */
+const TEXT_RULES: Partial<Record<NonNullable<FieldConfig["kind"]>, () => InputHTMLAttributes<HTMLInputElement>>> = {
+  tel: () => ({
+    pattern: String.raw`\s*\+?([\(\).\s\-]*[0-9]){7,15}[\(\).\s\-]*`,
+    ...{ "data-problem": refusalText({ code: "phoneDigits" }) },
+  }),
+  // Not a "url", which refuses www.example.com: https:// is added when it is saved (webLinkIn).
+  url: () => ({
+    type: "text",
+    inputMode: "url",
+    autoCapitalize: "none",
+    spellCheck: false,
+    pattern: WEB_LINK_PATTERN,
+    ...{ "data-problem": t("Write a web address, such as www.example.com.") },
+  }),
+};
 function Amount({ field, value, onChange, disabled, currency = "RON" }: ControlProps) {
   const viewOnly = useViewOnly();
   return (
@@ -168,6 +186,7 @@ function TextInput({ field, value, onChange, disabled }: ControlProps) {
         required={field.required}
         {...lockProps(viewOnly, disabled)}
         {...(field.kind === "number" && numberProps(field))}
+        {...(field.kind && TEXT_RULES[field.kind]?.())}
         value={String(value)}
         onChange={(event) => onChange(event.target.value)}
       />

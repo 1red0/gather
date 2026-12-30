@@ -35,7 +35,6 @@ export function GoogleSignUp() {
   const { busy, error, run } = useAction();
 
   async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
     const username = fieldText(new FormData(event.currentTarget), "username");
     await run(async () => {
       const { next } = await api<{ next: string }>(URL, { method: "POST", body: { username }, redirectOn401: false });
