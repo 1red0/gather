@@ -4,9 +4,10 @@ The main action control: primary (`forest` ground, `on-forest` text), secondary 
 
 - **Primary** at most once per view, for the thing the page is for ("Adaugă invitat", "Salvează"). An add action puts a lime `+` in a `<span>` before the label.
 - **Secondary** for the other page actions (export, filters); **quiet** for Cancel in dialogs.
-- Busy: set `aria-busy="true"` and change the label to "Se salvează…"; a spinner appears before it. A button with an icon (the "Exportă PDF" exports) keeps its label instead: the spinner takes the icon's place, so the button never changes size while it works.
+- Busy: set `aria-busy="true"` and change the label to "Se salvează…"; a spinner appears before it. A button with an icon (the "Descarcă PDF" downloads) keeps its label instead: the spinner takes the icon's place, so the button never changes size while it works.
 - A download with nothing to put in its file is off (`disabled`, 60% opacity) with "Încă nu e nimic de descărcat" as its `title`; it comes back by itself once there is data. A CSV link becomes a disabled button, since a link can't be off.
 - An icon only where it tells the button apart: a download, a filter ("Filtre"), a link to copy ("Invită cu un link"), the page it opens ("Mese și așezare"). Save, Cancel and Close have none.
+- One primary button in a page's heading, for what people come there to do ("+ Adaugă masă"), and it stands last; downloads are always secondary.
 - Icons inside buttons are 16px line drawings in the text colour; on primary they turn lime.
 - **Google** ("Continuă cu Google", "Leagă contul Google"): a secondary button with Google's four-colour G (`.google-mark`, 18px) before the label. The mark is the only drawing whose colours aren't tokens, because Google asks for its own; never redraw, recolour or put it on a primary button. On the sign-in and sign-up cards it is full width and 48px tall (`.login-google`).
 - Labels: verb first, sentence case, Romanian by default (English via the RO/EN switch).

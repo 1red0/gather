@@ -29,11 +29,11 @@ How much of the app is in calligraphic letters (Pinyon Script), with any look. `
 | **Litere simple** (`simple`, the default) | Nothing: titles in `font-display` and `ink`, with their eyebrow |
 | **Titluri caligrafice** (`script`) | The page's title (58px, 46px on phones, 40px up to 380px), the sign-in card's and an empty page's (46px, 40px on phones), in `plum`, and the PDFs' titles; the page's icon in `plum` at 0.6 of the title. No eyebrows above titles. Panel titles and large numbers stay in `font-display`, in `plum` |
 | **Mai mult text caligrafic** (`script-more`) | Also every heading, the app's name and a table's name, in `plum`, and the line under a title (18px). Figures, labels, buttons, tables and the menu stay plain |
-| **Tot textul caligrafic** (`script-all`) | Everything, figures too |
+| **Tot textul caligrafic** (`script-all`) | Everything but figures and signs, buttons, fields and amounts in tables, which stay plain so they can be read at a glance |
 
 Small text in script (`src/shared/appearance/lettering.css`) must stay readable:
 
-- **Size:** letters are enlarged to 142% and figures to 112%, so a font size keeps the height it has in the app's own letters. Never set script smaller than 12px before that.
+- **Size:** letters are enlarged to 142% and, in "Mai mult text caligrafic", figures to 112%, so a font size keeps the height it has in the app's own letters. Never set script smaller than 12px before that.
 - **Strokes:** a 0.3px outline thickens the thin lines, 0.55px where the app's letters are bold; no browser-made bold. `muted` text becomes `text`.
 - **Never in capitals** and never letter-spaced: eyebrows and table heads take normal case.
 - **Always plain:** emails, passwords, usernames being typed at sign-in and links to copy, the RO/EN and RON/EUR switches, signs that are buttons (×), the room plan, the privacy notice, guests' pages and the PDFs' text below the title.

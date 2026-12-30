@@ -7,7 +7,7 @@ This system is extracted from the app's code (`src/shared/styles/tokens.css` and
 ## Content fundamentals
 
 - **Romanian first.** The interface is Romanian by default with an RO/EN switch; code holds the English and `src/shared/i18n/ro/` the Romanian. Write UI text in plain, warm Romanian with full diacritics (ă, â, î, ș, ț): "Adaugă invitat", "Încă nu sunt invitați", "Pleci fără să salvezi modificările?".
-- **Plain verbs, sentence case.** Buttons start with the verb ("Salvează", "Așază aici", "Exportă PDF"). No exclamation marks, no emoji, no jargon.
+- **Plain verbs, sentence case.** Buttons start with the verb ("Salvează", "Așază aici", "Descarcă PDF"). One thing has one name everywhere: a guest's answer is "Vin", "Nu vin" or "Fără răspuns". No exclamation marks, no emoji, no jargon.
 - **Say what happens next.** Empty states and errors tell the person what to do ("Completează câmpurile marcate cu roșu."), not that something failed.
 - **Undo over confirm.** Changes are recorded in the history; a toast offers "Revocă" rather than an "Are you sure?" for most actions. Deleting a guest does ask, in a small dialog with "Șterge definitiv", because they are erased from the history too and can't come back. On the History page the same step is called "Revocă" ("Revert"), and a reverted change "Revocat".
 - **Numbers are first-class.** Counts, seats and money use tabular numerals; money is shown in RON or EUR, chosen with the switch in the menu.
