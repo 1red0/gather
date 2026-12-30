@@ -1,6 +1,7 @@
 /** A table on the room plan: its chairs, the taken ones filled, its number and how many sit at it. */
 import type { RGB } from "pdf-lib";
 
+import { liesLevel } from "../model/room/labels";
 import { chairOffsets, tableSize, TABLE_TYPE_COLORS } from "../model/room/table-size";
 import { placePoint } from "../model/room/geometry";
 import { type Point } from "../model/room/types";
@@ -17,6 +18,8 @@ export interface PlacedTable {
   table: SeatingTable;
   at: Point;
   taken: number;
+  /** Whether it stands out of the room. */
+  isOutside: boolean;
 }
 
 function drawChairs(pdf: Pdf, view: RoomView, { table, at, taken }: PlacedTable): void {
@@ -72,19 +75,20 @@ function labelLong(
 }
 
 export function drawRoomTable(pdf: Pdf, view: RoomView, placed: PlacedTable): void {
-  const { table, at, taken } = placed;
+  const { table, at, taken, isOutside } = placed;
   drawChairs(pdf, view, placed);
   const { shape, width, depth } = tableSize(table);
   const special = TABLE_TYPE_COLORS[table.table_type];
   const fill = special ? hex(special.fill) : COLORS.white;
-  const stroke = special ? hex(special.stroke) : COLORS.forest;
+  const color = special ? hex(special.stroke) : COLORS.forest;
+  const stroke = isOutside ? COLORS.coral : color;
   const center = onPage(view, at);
   const label: TableLabel = {
     number: String(tableNumber(table)),
     count: `${taken}/${table.capacity}`,
     over: taken > table.capacity,
     center,
-    color: stroke,
+    color,
   };
   if (shape === "round") {
     const diameter = width * view.scale;
@@ -93,5 +97,7 @@ export function drawRoomTable(pdf: Pdf, view: RoomView, placed: PlacedTable): vo
   }
   const box = { center: at, width, depth, rotation: table.plan_rotation ?? 0 };
   drawTurnedBox(pdf, view, box, { fill, stroke, thickness: 1 });
-  labelLong(pdf, label, { width: width * view.scale, depth: depth * view.scale });
+  // The text stays level: across a turned table there is only its depth.
+  const across = liesLevel(table) ? width : depth;
+  labelLong(pdf, label, { width: across * view.scale, depth: depth * view.scale });
 }

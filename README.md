@@ -178,8 +178,9 @@ Plus-ones and children move with their guest, and full tables refuse them,
 also when someone else gave away the last chair a moment ago. A guest who said no
 takes no chair. An RSVP answer is always accepted, even when it brings more people
 than the table has chairs; the dashboard then names the table and who answered last. The
-plan downloads as a **PDF** (the room plan, each table, who still needs a seat,
-and an A to Z list to find a seat) or as CSV.
+plan downloads as a **PDF** (the room plan, a list to set the room up from with how
+many tables and chairs and where each thing goes, each table, who still needs a seat,
+and a list by last name to find a seat) or as CSV.
 
 The **room plan** shows the tables in the room, seen from above, drawn to scale
 from their seats (round by default, the wedding party at a long table facing
