@@ -27,7 +27,7 @@ const rotation = z
 
 export const roomSizeSchema = z.strictObject({ width: roomSize, length: roomSize });
 
-/** Puts tables on the plan: each one's centre, and optionally its turn and shape. */
+/** Puts tables on the plan: each one's centre, and optionally its turn, its shape and whether it is locked there. */
 export const tablePlacementSchema = z.strictObject({
   tables: z
     .array(
@@ -37,6 +37,7 @@ export const tablePlacementSchema = z.strictObject({
         y: planCoordinate,
         rotation: rotation.optional(),
         shape: z.enum(TABLE_SHAPES).nullish(),
+        locked: z.boolean().optional(),
       }),
     )
     .min(1)
@@ -47,6 +48,8 @@ export const tablePlacementSchema = z.strictObject({
     .array(z.strictObject({ id: z.number().int().positive(), x: planCoordinate, y: planCoordinate }))
     .max(500)
     .optional(),
+  /** Tables taken off the plan: they have no place in it, and wait beside it. */
+  off: z.array(z.number().int().positive()).max(500).optional(),
   /**
    * The size the plan suggested, saved in the same change when none is saved yet. When one is, this comes from an
    * older screen: that size stays, and the tables under `unplaced` aren't placed.

@@ -79,6 +79,7 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     plan_y: null,
     plan_rotation: null,
     plan_shape: null,
+    plan_locked: false,
   },
   venues: {
     ...PAID,

@@ -11,6 +11,10 @@ export const ActionIcons = () => (
     <symbol id="icon-trash" viewBox="0 0 24 24">
       <path d="M4.5 7h15M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
     </symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24">
+      <rect x="5" y="10.5" width="14" height="9.5" rx="1.8" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </symbol>
     <symbol id="icon-link" viewBox="0 0 24 24">
       <path d="M10 14a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7L12.4 6M14 10a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l1.2-1.2" />
     </symbol>

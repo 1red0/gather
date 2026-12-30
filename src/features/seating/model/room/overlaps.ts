@@ -133,11 +133,3 @@ export function narrowestAisle(plan: OnPlan): Aisle | null {
   const narrow = ways.filter(({ space }) => space >= -SLACK && space < AISLE - SLACK);
   return narrow.reduce<Aisle | null>((least, way) => (least && least.space <= way.space ? least : way), null);
 }
-
-/** Tables need an aisle between them, not just to not touch. */
-export const tooClose = (a: Standing, b: Standing): boolean =>
-  spaceBetween(tableFootprint(a), tableFootprint(b)) < AISLE - SLACK;
-
-/** Whether a table (with its chairs) stands on a room item, or in front of a door. */
-export const tableTouchesFeature = (standing: Standing, feature: PlanFeature): boolean =>
-  touch(tableFootprint(standing), featureFootprint(feature, isDoor(feature) ? DOORWAY : 0));

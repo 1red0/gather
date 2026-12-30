@@ -5800,6 +5800,10 @@
                     }
                   ]
                 },
+                "plan_locked": {
+                  "type": "boolean",
+                  "description": "Whether it stays where it is when the others are arranged."
+                },
                 "occupied": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -5823,6 +5827,7 @@
                 "plan_y",
                 "plan_rotation",
                 "plan_shape",
+                "plan_locked",
                 "occupied",
                 "available_seats"
               ],
@@ -7968,6 +7973,10 @@
                     }
                   ]
                 },
+                "plan_locked": {
+                  "type": "boolean",
+                  "description": "Whether it stays where it is when the others are arranged."
+                },
                 "occupied": {
                   "type": "integer",
                   "minimum": -9007199254740991,
@@ -7991,6 +8000,7 @@
                 "plan_y",
                 "plan_rotation",
                 "plan_shape",
+                "plan_locked",
                 "occupied",
                 "available_seats"
               ],
@@ -9427,6 +9437,10 @@
               }
             ]
           },
+          "plan_locked": {
+            "type": "boolean",
+            "description": "Whether it stays where it is when the others are arranged."
+          },
           "occupied": {
             "type": "integer",
             "minimum": -9007199254740991,
@@ -9450,6 +9464,7 @@
           "plan_y",
           "plan_rotation",
           "plan_shape",
+          "plan_locked",
           "occupied",
           "available_seats"
         ],
@@ -9557,6 +9572,9 @@
                       "type": "null"
                     }
                   ]
+                },
+                "locked": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -9595,6 +9613,15 @@
                 "y"
               ],
               "additionalProperties": false
+            }
+          },
+          "off": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
             }
           },
           "room": {

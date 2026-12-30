@@ -17,6 +17,7 @@ export const table = z.strictObject({
   plan_y: number,
   plan_rotation: number.describe("Degrees clockwise."),
   plan_shape: z.enum(TABLE_SHAPES).nullable(),
+  plan_locked: z.boolean().describe("Whether it stays where it is when the others are arranged."),
   occupied: z.int().describe("Seats taken, children included."),
   available_seats: z.int(),
 }) satisfies z.ZodType<TableSummary & TableRow>;

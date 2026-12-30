@@ -1,6 +1,6 @@
 /** What fits in the room: sizes, distances, overlaps and the suggested layout. */
 import { beforeEach, describe, expect, it } from "vitest";
-import { arrangeTables, layoutTables } from "@/features/seating/model/room/arrange";
+import { layoutTables } from "@/features/seating/model/room/arrange";
 import { chairOffsets, tableHalfExtent, tableSize } from "@/features/seating/model/room/table-size";
 import { clampToRoom } from "@/features/seating/model/room/geometry";
 import { findProblems, narrowestAisle, tablesOverlap } from "@/features/seating/model/room/overlaps";
@@ -143,49 +143,18 @@ describe("room plan geometry", () => {
     expect(aisle(3.84)).toBeNull();
   });
 
-  it("arranges tables inside the room without touching each other or the dance floor", () => {
-    const tables = [
-      table(1, 4, { table_type: "wedding_party" }),
-      ...Array.from({ length: 11 }, (_, index) => table(index + 2, index % 2 ? 8 : 10)),
-    ];
-    const floor: PlanFeature = {
-      id: 1,
-      kind: "dance_floor",
-      label: null,
-      x: 10,
-      y: 7,
-      width: 5,
-      length: 4,
-      rotation: 0,
-    };
-    const spots = arrangeTables(tables, room, [floor]);
-    expect(spots).toHaveLength(12);
-    const positions = new Map(spots.map((spot) => [spot.id, spot]));
-    expect(problemsOf(tables, positions, room, [floor])).toEqual(none);
-    // The head table is centred along the top wall.
-    expect(positions.get(1)).toMatchObject({ x: 10 });
-    expect(positions.get(1)!.y).toBeLessThan(3);
-  });
-
-  it("says which tables found no room, and stays quick when the room is full", () => {
+  it("lines up below the room what has no place in it, and stays quick when the room is full", () => {
     const many = Array.from({ length: 80 }, (_, index) => table(index + 1, 10));
-    const floor: PlanFeature = {
-      id: 1,
-      kind: "dance_floor",
-      label: null,
-      x: 100,
-      y: 100,
-      width: 199,
-      length: 199,
-      rotation: 0,
-    };
+    const floor = item(1, "dance_floor", { x: 100, y: 100, width: 199, length: 199 });
     const started = performance.now();
-    const spots = arrangeTables(many, { width: 200, length: 200 }, [floor]);
+    const full = layoutTables(many, { width: 200, length: 200 }, [floor]);
     expect(performance.now() - started).toBeLessThan(1500);
-    expect(spots.every((spot) => !spot.fits)).toBe(true);
-    const crowded = arrangeTables(many, { width: 12, length: 10 }, []);
-    expect(crowded.filter((spot) => spot.fits).length).toBeGreaterThan(0);
-    expect(crowded.filter((spot) => !spot.fits).length).toBeGreaterThan(0);
+    expect([...full.values()].every(({ isWaiting }) => isWaiting)).toBe(true);
+    const crowded = [...layoutTables(many, { width: 12, length: 10 }, []).values()];
+    const waiting = crowded.filter(({ isWaiting }) => isWaiting);
+    expect(waiting.length).toBeGreaterThan(0);
+    expect(waiting.length).toBeLessThan(80);
+    expect(waiting.every(({ y }) => y > 10)).toBe(true);
   });
 
   it("finds room items that stick out of the room", () => {
@@ -213,7 +182,7 @@ describe("room plan geometry", () => {
     const big = suggestedRoom(many);
     expect(big.width).toBeGreaterThan(20);
     expect(big.width / big.length).toBeCloseTo(20 / 14, 0);
-    expect(problemsOf(many, new Map(arrangeTables(many, big, []).map((spot) => [spot.id, spot])), big)).toEqual(none);
+    expect(problemsOf(many, layoutTables(many, big, []), big)).toEqual(none);
     expect(suggestedRoom([table(1, 10)])).toEqual(room);
     // Only the size, never the rest of the saved plan (the API refuses unknown fields).
     expect(roomFor({ width: 20, length: 14, saved: false, features: [] }, [table(1, 10)])).toEqual(room);

@@ -104,6 +104,7 @@
     "plus.svg",
     "undo.svg",
     "redo.svg",
+    "lock.svg",
     "filter.svg",
     "list.svg",
     "plan.svg",
@@ -600,6 +601,12 @@
      "name": "calendar.svg",
      "blob": "8c5b120b88c6282d33363258c6b4f00a",
      "size": 310,
+     "type": "image/svg+xml"
+    },
+    "lock.svg": {
+     "name": "lock.svg",
+     "blob": "797141279eac8871f5c96846ff1024ae",
+     "size": 267,
      "type": "image/svg+xml"
     }
    }

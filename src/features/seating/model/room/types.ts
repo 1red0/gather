@@ -5,6 +5,7 @@ export type TableShape = "round" | "long";
 
 export interface PlanTable {
   id: number;
+  table_number?: number;
   name?: string | null;
   table_type: string;
   capacity: number;
@@ -12,6 +13,8 @@ export interface PlanTable {
   plan_y?: number | null;
   plan_rotation?: number | null;
   plan_shape?: TableShape | null;
+  /** Whether it stays where it is when the others are arranged. */
+  plan_locked?: boolean | number;
 }
 
 export interface PlanFeature {

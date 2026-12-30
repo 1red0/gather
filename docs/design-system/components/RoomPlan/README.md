@@ -7,6 +7,8 @@ The room seen from above, drawn to scale in metres. Not in the static previews: 
 - **What is selected or on its way** is drawn over everything else.
 - **Moving:** a mouse drags at once; a finger lifts a table after a 250 ms hold and scrolls the page before that; two fingers zoom. With the keyboard the plan is one Tab stop: arrows walk from thing to thing, Space picks up and puts down, Escape puts back.
 - **Turning:** ↺, the angle as a number, ↻, in one row of the panel.
+- **A locked table** carries a `forest` disc with a lock at its top left; its panel says "Unlock" and hides the shape and the turning.
+- **Choosing a layout** (`arrange/`): a wide dialog with the big picture of the chosen layout and a card for each way. Tables that would move are `lime`, the ones that stay are white, and a line under the picture says so in words. Which tables fit is a tag on the card: green when all do, amber when some don't, then with what would help. Nothing is saved before "Keep this layout". On a phone the order is question, picture, cards, notes, and the cards scroll sideways.
 - Buttons that have reached their end (zoom) use `aria-disabled`, so the keyboard keeps its place.
 
 Source: `src/features/seating/ui/room/`.
