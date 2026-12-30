@@ -5,6 +5,8 @@ import { refusalText } from "./error-text";
 /** What the browser knows about a field: its rules, and which of them its value breaks. */
 export interface CheckedField {
   type: string;
+  /** What a field that checks itself says is wrong, such as an amount. */
+  validationMessage?: string;
   validity: Partial<ValidityState>;
   dataset: Partial<Record<string, string>>;
   min?: string;
@@ -29,9 +31,10 @@ function limitProblem({ validity, type, min = "", max = "", step }: CheckedField
 
 /** What to do about the rule a field breaks; null when it breaks none. */
 export function ruleProblem(field: CheckedField): string | null {
-  const { validity, dataset, type } = field;
+  const { validity, dataset, type, validationMessage = "" } = field;
   if (validity.badInput) return type === "date" ? t("Write the whole date.") : t("Write a number.");
   if (validity.valueMissing) return isChoice(field) ? t("Choose one.") : t("Fill this in.");
+  if (validity.customError) return validationMessage;
   if (validity.typeMismatch) return refusalText({ code: "emailNotValid" });
   if (validity.patternMismatch) return dataset.problem ?? null;
   return limitProblem(field);

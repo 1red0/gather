@@ -16,18 +16,19 @@ test("each wrong field of an expense says why, until it is right", async ({ page
   const dialog = page.getByRole("dialog", { name: ro("Add attire item") });
   await openDialog(page.getByRole("button", { name: ro("Add attire item") }), dialog);
   const price = dialog.locator('input[name="price"]');
-  await price.fill("33.333");
+  await price.fill("33,33");
   await dialog.getByRole("button", { name: ro("Add payment") }).click();
   await dialog.getByLabel(ro("Payment {n}: amount", { n: 1 })).fill("10");
   const day = dialog.locator('input[type="date"][max]').first();
   await day.fill("2099-06-01");
+  await price.fill("33,3333");
   await dialog.getByRole("button", { name: ro("Save details") }).click();
 
   await expect(dialog.getByRole("alert")).toHaveText(summary);
-  await expectProblem(price, ro("Write at most two decimals."));
+  await expectProblem(price, ro("Write the amount as 5000 or 5.000,50."));
   await expectProblem(day, ro("The day can't be in the future."));
   for (const field of await dialog.locator("select[aria-invalid]").all()) await field.selectOption({ index: 1 });
-  await price.fill("33.33");
+  await price.fill("33,33");
   await expect(price).not.toHaveAttribute("aria-invalid");
   await day.fill("2026-01-10");
   await expect(dialog.locator(".field-problem")).toHaveCount(0);

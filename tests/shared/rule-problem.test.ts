@@ -23,5 +23,6 @@ it("names the limit of a number, and what a pattern asks for", () => {
   expect(broken("number", "rangeUnderflow", { min: "2" })).toContain("2");
   expect(broken("number", "stepMismatch", { step: "1" })).toBe(ro["Write a whole number."]);
   expect(broken("tel", "patternMismatch", { dataset: { problem: "7-15 cifre" } })).toBe("7-15 cifre");
+  expect(broken("text", "customError", { validationMessage: "Scrie suma" })).toBe("Scrie suma");
   expect(ruleProblem({ type: "text", validity: {}, dataset: {} })).toBeNull();
 });

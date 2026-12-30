@@ -207,3 +207,7 @@
 .amount-read.is-wrong {
   color: var(--danger);
 }
+/* The same sentence stands under the field once the form was sent (.field-problem). */
+.form-field:has(.field-problem) .amount-read.is-wrong {
+  display: none;
+}
