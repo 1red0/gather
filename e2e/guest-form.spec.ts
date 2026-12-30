@@ -261,3 +261,21 @@ test("two guests with 10 children each are linked only once they bring 10 togeth
   expect(guests.find((guest) => guest.name === name)).toMatchObject({ partner_id: id, children_count: 0 });
   expect(guests.find((guest) => guest.id === id)).toMatchObject({ children_count: 10 });
 });
+
+test("saving a guest keeps what was changed elsewhere while the form was open", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Raluca");
+  const { id } = await addGuest(request, name);
+  await page.goto("/guests");
+  await page.getByRole("searchbox").fill(name);
+  const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
+  await openDialog(page.getByRole("button", { name: ro("Edit") }), dialog);
+
+  // Meanwhile the menu and the children change, as when the guest answers on their link.
+  const newer = { menu_type: "vegetarian", children_menus: ["child", "child"] };
+  expect((await request.patch(`/api/v1/guests/${id}`, { data: newer })).ok()).toBeTruthy();
+
+  await dialog.getByLabel(ro("Private notes")).fill("Vine târziu");
+  await dialog.getByRole("button", { name: ro("Save changes") }).click();
+  await expect(dialog).toBeHidden();
+  expect(await (await request.get(`/api/v1/guests/${id}`)).json()).toMatchObject({ ...newer, notes: "Vine târziu" });
+});

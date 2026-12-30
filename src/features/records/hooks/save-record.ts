@@ -3,7 +3,7 @@ import { api, type ApiRecord } from "@/shared/client/api";
 
 import type { FormRules, FormState, Subject } from "../model/editor/form-state";
 import { guestFacts, newPairing } from "../model/editor/pairing";
-import { beforePairing, payloadOf } from "../model/editor/payload";
+import { beforePairing, changesOf, onlyChanged, payloadOf } from "../model/editor/payload";
 import { personPayload } from "../model/editor/values";
 
 const patch = (path: string, body: unknown) => api<ApiRecord>(path, { method: "PATCH", body });
@@ -17,21 +17,37 @@ async function pair(guestId: number, form: FormState): Promise<boolean> {
   return true;
 }
 
+/** A form being saved: what is in it now, and what was in it when it opened. */
+interface Filled {
+  form: FormState;
+  opened: FormState;
+  rules: FormRules;
+}
+
+/** Saves what changed in a record; one with nothing new stays as it is. */
+async function patchChanges(path: string, record: ApiRecord, changes: Record<string, unknown>): Promise<ApiRecord> {
+  return Object.keys(changes).length > 0 ? patch(path, changes) : record;
+}
+
 /** Saves the form, with a guest's plus-one before the guest and the other half of the couple after. */
-export async function saveRecord(subject: Subject, form: FormState, rules: FormRules): Promise<ApiRecord> {
+export async function saveRecord(subject: Subject, { form, opened, rules }: Filled): Promise<ApiRecord> {
   const { config, record } = subject;
   const payload = payloadOf(subject, form, rules);
   if (!record) return api<ApiRecord>(config.endpoint, { method: "POST", body: payload });
 
+  const path = `${config.endpoint}/${record.id}`;
+  const changes = changesOf(subject, form, opened, rules);
   const { guest, partner } = guestFacts(subject, form);
   if (guest && !partner) {
     const first = beforePairing(subject, form, payload);
-    if (first) await patch(`${config.endpoint}/${record.id}`, first);
+    if (first) await patch(path, first);
     // Paired, the gift is the two of them's together: this form's amount would overwrite it.
-    if (await pair(guest.id, form)) delete payload.gift_amount;
+    if (await pair(guest.id, form)) delete changes.gift_amount;
   }
-  const saved = await patch(`${config.endpoint}/${record.id}`, payload);
-  if (guest && partner && isCouple(guest.guest_type))
-    await patch(`/api/v1/guests/${partner.id}`, personPayload(form.coupleValues));
+  const saved = await patchChanges(path, record, changes);
+  if (guest && partner && isCouple(guest.guest_type)) {
+    const theirs = onlyChanged(personPayload(form.coupleValues), personPayload(opened.coupleValues));
+    await patchChanges(`/api/v1/guests/${partner.id}`, partner, theirs);
+  }
   return saved;
 }
