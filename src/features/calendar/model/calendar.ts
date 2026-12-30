@@ -5,6 +5,8 @@ import type { Currency } from "@/shared/domain/currency";
 import { t } from "@/shared/i18n";
 
 import { confirmedText } from "@/features/expenses/model/guests-counted";
+import type { Due } from "@/features/expenses/model/dues";
+import { plannedMoved } from "@/features/expenses/model/record-paid";
 import type { PaymentLine, PaymentReport } from "@/features/expenses/model/payment-report";
 import { recordInRon } from "@/features/expenses/model/item-money";
 import type { ResourceKey } from "@/features/records/model/resource-config";
@@ -29,6 +31,8 @@ export interface CalendarItem {
   moment?: "restaurant" | "church" | "city_hall" | "deadline";
   /** The task, or what is paid for. */
   record?: { resource: ResourceKey; id: number };
+  /** The planned instalments a payment due is one of, and its place among them. */
+  plan?: { of: PaidRecord; at: number };
   /** A task that is done. */
   done?: boolean;
 }
@@ -77,28 +81,36 @@ export interface Money {
 }
 
 /** What is left to pay and, while more guests may still say yes, for how many it is. */
-function dueDetail({ remaining, confirmed_so_far: count }: PaymentLine, format: Money["format"]): string | null {
-  if (!remaining) return null;
-  return count === null ? format(remaining) : `${format(remaining)}, ${confirmedText(count)}`;
+function dueDetail({ confirmed_so_far: count }: PaymentLine, due: Due, format: Money["format"]): string | null {
+  if (!due.amount) return null;
+  if (due.planned !== null) return [format(due.amount), due.note].filter(Boolean).join(" · ");
+  return count === null ? format(due.amount) : `${format(due.amount)}, ${confirmedText(count)}`;
 }
+
+/** Each day something is due for it: the planned instalments and the rest. */
+const dueItems = (line: PaymentLine, source: PaidRecord | undefined, format: Money["format"]): CalendarItem[] =>
+  line.dues.flatMap((due): CalendarItem[] => {
+    if (!due.date || line.status === "paid") return [];
+    return [
+      {
+        key: `due-${line.resource}-${line.id}${due.planned === null ? "" : `-${due.planned}`}`,
+        kind: "due",
+        date: due.date,
+        title: line.item,
+        detail: dueDetail(line, due, format),
+        record: { resource: line.resource, id: line.id },
+        ...(source && due.planned !== null && { plan: { of: source, at: due.planned } }),
+      },
+    ];
+  });
 
 function paymentItems(data: PlannerData, report: PaymentReport, { currency, rate, format }: Money): CalendarItem[] {
   return report.lines.flatMap((line) => {
     const { resource } = line;
     const record = { resource, id: line.id };
     const key = `${resource}-${line.id}`;
-    const items: CalendarItem[] = [];
-    if (line.due_date && line.status !== "paid") {
-      items.push({
-        key: `due-${key}`,
-        kind: "due",
-        date: line.due_date,
-        title: line.item,
-        detail: dueDetail(line, format),
-        record,
-      });
-    }
     const source = (data[resource] as PaidRecord[]).find(({ id }) => id === line.id);
+    const items = dueItems(line, source, format);
     if (!source) return items;
     for (const payment of source.payments) {
       // Worked out like the budget's "paid", so the two never differ.
@@ -150,6 +162,10 @@ export const itemClass = (item: CalendarItem, today: string): string =>
 
 /** What moving to another day changes: a due date. The rest is moved where it is kept. */
 export const canMove = (item: CalendarItem): boolean => item.kind === "task" || item.kind === "due";
+
+/** What to save in its record to move it to another day. */
+export const movedTo = ({ plan }: CalendarItem, day: string) =>
+  plan ? { planned_payments: plannedMoved(plan.of, plan.at, day) } : { due_date: day };
 
 const iso = (time: number) => new Date(time).toISOString().slice(0, 10);
 

@@ -12,11 +12,12 @@ import {
 import type { DemoGuest } from "./blank-rows";
 import { ensureChildrenFit, link, pair, partnerOf, partyGuests, partyTable, seatsOf, settle } from "./pairs";
 import { withSeats } from "./seats";
+import { refuse } from "@/shared/errors";
 import { change, find, forgetGuests, get, newRow, put, type DemoStore, type Ref, type Values } from "./store";
 import { saveTable } from "./tables";
 
 /** The couple and godparents sit together, so the first of them brings a table along. */
-function ensurePartyTable(store: DemoStore, seatsOfNewGuest: number): void {
+export function ensurePartyTable(store: DemoStore, seatsOfNewGuest: number): void {
   if (partyTable(store) !== null) return;
   const seats = seatsOf(partyGuests(store)) + seatsOfNewGuest;
   saveTable(store, null, {
@@ -92,6 +93,24 @@ export function editGuest(store: DemoStore, id: number, body: Values): DemoGuest
           Object.assign(guest, { rsvp_status: body.rsvp_status ?? "pending", table_id: body.table_id ?? null });
         if (partner) link(store, guest, partner);
         else settle(store, guest);
+      }),
+  });
+  return guest;
+}
+
+/** A guest and another change tables, each with who comes with them. */
+export function swapSeats(store: DemoStore, id: number, otherId: number): DemoGuest {
+  const [guest, other] = [get(store, "guests", id), get(store, "guests", otherId)];
+  if ([guest, other].some(({ guest_type }) => requiresConfirmedRsvp(guest_type))) throw refuse(422, "weddingPartyOnly");
+  change(store, {
+    action: "update",
+    summary: `Swapped the seats of ${guest.name} and ${other.name}`,
+    refs: [...pair(store, guest), ...pair(store, other)],
+    work: () =>
+      withSeats(store, () => {
+        [guest.table_id, other.table_id] = [other.table_id, guest.table_id];
+        settle(store, guest);
+        settle(store, other);
       }),
   });
   return guest;

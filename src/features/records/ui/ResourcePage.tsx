@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
 import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
+import { ImportGuestsButton } from "@/features/guests/ui/import/ImportGuestsButton";
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
 import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
 import { UsualTasksButton } from "@/features/tasks/ui/UsualTasks";
@@ -20,7 +21,8 @@ import { usePlanner } from "@/shared/ui/PlannerContext";
 import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 import { useToast } from "@/shared/ui/Toast";
 
-import { GUESTS_PER_PAGE, useListView, type ListView } from "../hooks/useListView";
+import { useListView, type ListView } from "../hooks/useListView";
+import { GUESTS_PER_PAGE } from "../hooks/usePages";
 import { useResource } from "../hooks/useResource";
 import { useResourceList, type ResourceList } from "../hooks/useResourceList";
 import { useRowActions } from "../hooks/useRowActions";
@@ -60,6 +62,7 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
         {canEdit && config.key === "tasks" && !list.loading && (
           <UsualTasksButton tasks={list.records} onAdded={list.reload} />
         )}
+        {isGuests && canEdit && <ImportGuestsButton onChanged={list.reloadAll} />}
         {canEdit && (
           <button className="button button-primary" id="add-button" type="button" onClick={onAdd}>
             <span aria-hidden="true">+</span> {config.phrases.add}
@@ -144,6 +147,13 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
     setErasing(null);
   }
 
+  /** A new guest is on the last page of the list: the message leads there. */
+  const sayAdded = ({ id, name }: ApiRecord) =>
+    showToast(t("Added to the list: {name}.", { name: plainText(name) }), false, {
+      label: t("Show in the list"),
+      onClick: () => view.showRecord(id),
+    });
+
   return (
     <section className="page-content" aria-labelledby="page-title">
       <Heading config={config} list={list} onAdd={() => setEditing({ record: null })} />
@@ -190,10 +200,11 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
           onChanged={reloadAll}
           files={list.files}
           onFilesChanged={list.reloadFiles}
-          onSaved={(message, isError) => {
+          onSaved={(message, isError, added) => {
             setEditing(null);
-            showToast(message, isError);
             reloadAll();
+            if (isGuests && added) return sayAdded(added);
+            showToast(message, isError);
           }}
         />
       )}

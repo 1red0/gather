@@ -3,6 +3,8 @@
 import { useState, type ReactNode } from "react";
 
 import { CalendarEditor } from "@/features/calendar/ui/CalendarEditor";
+import { lineAnchor } from "@/features/expenses/model/payment-report";
+import { PaidButton } from "@/features/expenses/ui/PaidButton";
 import type { ApiRecord } from "@/shared/client/api";
 import { daysUntil, dueLabel, formatDate } from "@/shared/client/format";
 import type { PlannerData } from "@/shared/domain/records";
@@ -22,24 +24,35 @@ const kindName = (kind: Kind) => {
   return kind === "task" ? t("To-do") : t("Payment");
 };
 
-/** Opens a to-do or a payment right here; the wedding's dates lead to their page, the last day for answers to who hasn't answered. */
+/** Where a row leads: a payment to its line of the budget, the last day for answers to who hasn't answered. */
+function hrefOf({ moment, toPay }: UpcomingItem): string {
+  if (toPay) return `/expenses#${lineAnchor(toPay.line)}`;
+  return moment === "deadline" ? "/guests?rsvp_status=pending" : "/event";
+}
+
+/** Opens a to-do right here; the rest lead to their page. */
 function Opener({ item, onOpen, children }: { item: UpcomingItem; onOpen: () => void; children: ReactNode }) {
-  if (item.record)
+  if (item.kind === "task")
     return (
       <button type="button" onClick={onOpen}>
         {children}
       </button>
     );
-  const href = item.moment === "deadline" ? "/guests?rsvp_status=pending" : "/event";
-  return <PlannerLink href={href}>{children}</PlannerLink>;
+  return <PlannerLink href={hrefOf(item)}>{children}</PlannerLink>;
 }
 
-function UpcomingRow({ item, onOpen }: { item: UpcomingItem; onOpen: () => void }) {
-  const { title, detail, date } = item;
+/** What a row can do: open what it is about, or show again what was paid. */
+interface Doing {
+  onOpen: (item: UpcomingItem) => void;
+  onPaid: () => void;
+}
+
+function UpcomingRow({ item, onOpen, onPaid }: { item: UpcomingItem } & Doing) {
+  const { title, detail, date, toPay } = item;
   const kind = kindOf(item);
   return (
-    <li>
-      <Opener item={item} onOpen={onOpen}>
+    <li className={toPay && "has-paid"}>
+      <Opener item={item} onOpen={() => onOpen(item)}>
         <span className={`upcoming-kind kind-${kind}`}>{kindName(kind)}</span>
         <span className="upcoming-title">
           {title}
@@ -49,22 +62,23 @@ function UpcomingRow({ item, onOpen }: { item: UpcomingItem; onOpen: () => void 
           {date ? `${formatDate(date)} · ${dueLabel(date)}` : t("No date")}
         </span>
       </Opener>
+      {toPay && <PaidButton toPay={toPay} onSaved={onPaid} />}
     </li>
   );
 }
 
-function UpcomingRows({ items, onOpen }: { items: UpcomingItem[]; onOpen: (item: UpcomingItem) => void }) {
+function UpcomingRows({ items, ...doing }: { items: UpcomingItem[] } & Doing) {
   return (
     <ul className="upcoming-list">
       {items.map((item) => (
-        <UpcomingRow key={item.key} item={item} onOpen={() => onOpen(item)} />
+        <UpcomingRow key={item.key} item={item} {...doing} />
       ))}
     </ul>
   );
 }
 
 /** What is late, on one line until it is opened, so that it doesn't push away what is next. */
-function LateItems({ items, onOpen }: { items: UpcomingItem[]; onOpen: (item: UpcomingItem) => void }) {
+function LateItems({ items, ...doing }: { items: UpcomingItem[] } & Doing) {
   const [open, setOpen] = useState(false);
   if (!items.length) return null;
   return (
@@ -72,17 +86,17 @@ function LateItems({ items, onOpen }: { items: UpcomingItem[]; onOpen: (item: Up
       <button className="link-button is-late" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         {tn(items.length, "{n} overdue", "{n} overdue items")}
       </button>
-      {open && <UpcomingRows items={items} onOpen={onOpen} />}
+      {open && <UpcomingRows items={items} {...doing} />}
     </div>
   );
 }
 
-function NextItems({ items, onOpen }: { items: UpcomingItem[]; onOpen: (item: UpcomingItem) => void }) {
+function NextItems({ items, ...doing }: { items: UpcomingItem[] } & Doing) {
   const [all, setAll] = useState(false);
   const more = items.length - SHOWN;
   return (
     <>
-      <UpcomingRows items={all ? items : items.slice(0, SHOWN)} onOpen={onOpen} />
+      <UpcomingRows items={all ? items : items.slice(0, SHOWN)} {...doing} />
       {more > 0 && (
         <button className="link-button upcoming-more" type="button" aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? t("Show fewer") : tn(more, "{n} more", "{n} more items")}
@@ -123,8 +137,8 @@ export function ComingUp({
         title={t("Coming up")}
         aside={<PlannerLink href="/calendar">{t("Open the calendar")}</PlannerLink>}
       />
-      <LateItems items={late} onOpen={open} />
-      {next.length > 0 && <NextItems items={next} onOpen={open} />}
+      <LateItems items={late} onOpen={open} onPaid={reload} />
+      {next.length > 0 && <NextItems items={next} onOpen={open} onPaid={reload} />}
       {!late.length && !next.length && <NothingAhead />}
       {opened && record && (
         <CalendarEditor

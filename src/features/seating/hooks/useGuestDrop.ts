@@ -2,8 +2,14 @@
 
 import { useState, type DragEvent } from "react";
 
-/** Moves a party (by the guest who holds it) to a table, or to none. */
-export type SeatGuest = (holderId: number, tableId: number | null) => void;
+/** Moves a party (by the guest who holds it) to a table, or to none; `ontoKey`: the party there they were dropped on. */
+export type SeatGuest = (holderId: number, tableId: number | null, ontoKey?: number) => void;
+
+/** The party under the pointer, by its chip. */
+function partyUnder(target: EventTarget): number | undefined {
+  const chip = target instanceof Element ? target.closest<HTMLElement>("[data-party]") : null;
+  return chip ? Number(chip.dataset.party) : undefined;
+}
 
 /** Puts a guest into what is being dragged. */
 export function startGuestDrag({ dataTransfer }: DragEvent, holderId: number): void {
@@ -29,7 +35,7 @@ export function useGuestDrop(canEdit: boolean, onSeat: SeatGuest) {
               event.preventDefault();
               setOver(null);
               const holderId = Number(event.dataTransfer.getData("text/plain"));
-              if (holderId) onSeat(holderId, tableId);
+              if (holderId) onSeat(holderId, tableId, partyUnder(event.target));
             },
           }
         : {},

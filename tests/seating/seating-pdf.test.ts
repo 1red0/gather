@@ -116,7 +116,7 @@ describe("seating plan PDF", () => {
     };
     const pages = await pageTexts(await buildSeatingPdf(input, FONTS));
     const text = pages.join("\n");
-    for (const expected of ["VĂZUT DE SUS", "Planul sălii", "18 × 12 m", "Ring de dans", "Fântână"])
+    for (const expected of ["VĂZUT DE SUS", "Planul sălii", "18 m", "12 m", "Ring de dans", "Fântână"])
       expect(text).toContain(expected);
     // The plan comes before the table cards.
     expect(text.indexOf("Planul sălii")).toBeLessThan(text.indexOf("LA MESE"));
@@ -251,15 +251,15 @@ describe("seating plan PDF", () => {
     ]) {
       expect(pages[0]).toContain(expected);
     }
-    // Then the room plan, the table cards and the A–Z list, each starting a page.
-    const eyebrows = ["FROM ABOVE", "AT THE TABLES", "FIND A SEAT"];
+    // Then the room plan, what to set up, the table cards and the A–Z list, each starting a page.
+    const eyebrows = ["FROM ABOVE", "TO SET UP", "AT THE TABLES", "FIND A SEAT"];
     eyebrows.forEach((eyebrow, number) => {
       const index = pages.findIndex((page) => page.includes(eyebrow));
       expect(index).toBe(number + 1);
       // The section heading is the first thing on its page.
       expect(itemAt(pages, index).trimStart().startsWith(eyebrow)).toBe(true);
     });
-    expect(pages).toHaveLength(4);
+    expect(pages).toHaveLength(5);
   });
 
   it("moves a table card that does not fit whole to the next page", async () => {

@@ -21,11 +21,16 @@ test("a guest says yes with a message, and the couple sees it", async ({ page, r
   await expectNoHorizontalScroll(guestPage);
 
   const send = guestPage.getByRole("button", { name: ro("Send my answer") });
-  await expect(send).toBeDisabled();
+  // Sent too early, it goes to what is missing and says so.
+  await send.click();
+  await expect(guestPage.getByLabel(ro("Yes, I'll be there"))).toBeFocused();
+  await expect(guestPage.getByText(ro("We still need your answer here."))).toBeVisible();
   // The message box is there from the start, before any answer.
   await expect(guestPage.getByRole("textbox", { name: ro("A message for the couple (optional)") })).toBeVisible();
   await guestPage.getByLabel(ro("Yes, I'll be there")).check();
   await guestPage.getByRole("radiogroup", { name }).getByLabel(ro("Vegetarian")).check();
+  await send.click();
+  await expect(guestPage.getByLabel(ro("Yes, I'm bringing someone"))).toBeFocused();
   await guestPage.getByLabel(ro("No, I'm coming alone")).check();
   await guestPage
     .getByRole("group", { name: ro("Are you bringing children?") })
@@ -74,8 +79,18 @@ test("a wrong link shows no invitation", async ({ browser }, testInfo) => {
   const context = await browser.newContext({ ...deviceOf(testInfo), storageState: { cookies: [], origins: [] } });
   const page = await context.newPage();
   await page.goto("/rsvp/not-a-real-token");
-  await expect(page.getByText(ro("This RSVP link is not valid. Please ask the couple for a new one."))).toBeVisible();
+  await expect(page.getByText(ro("This link doesn't open"))).toBeVisible();
   await expect(page.getByRole("button", { name: ro("Send my answer") })).toHaveCount(0);
+  // Cut right before its code, it says the same.
+  await page.goto("/rsvp/");
+  await expect(page.getByText(ro("This link doesn't open"))).toBeVisible();
+  // One that can't be reached can be tried again.
+  await page.route("**/api/rsvp/*", (route) => route.abort());
+  await page.goto("/rsvp/another-made-up-token");
+  await expect(page.getByText(ro("The invitation couldn't be opened"))).toBeVisible();
+  await page.unroute("**/api/rsvp/*");
+  await page.getByRole("button", { name: ro("Try once more") }).click();
+  await expect(page.getByText(ro("This link doesn't open"))).toBeVisible();
   await context.close();
 });
 
@@ -95,7 +110,8 @@ test("a guest invited to the church brings a plus-one and two children, then cha
   const page = await guestContext.newPage();
   await page.goto(link);
 
-  // One answer for each place: the church, then the party.
+  // One tap would do for a no; after a yes there is an answer for each place.
+  await page.getByLabel(ro("Yes, I'll be there"), { exact: true }).check();
   await page
     .getByRole("group", { name: ro("Religious ceremony") })
     .getByLabel(ro("I'll be there"))
@@ -109,7 +125,7 @@ test("a guest invited to the church brings a plus-one and two children, then cha
 
   const plusOneGroup = page.getByRole("group", { name: ro("Are you bringing a plus-one?") });
   await plusOneGroup.getByLabel(ro("Yes, I'm bringing someone")).check();
-  await page.getByLabel(ro("Their full name (first and last name)")).fill(plusOne);
+  await page.getByLabel(ro("Their name")).fill(plusOne);
   await page
     .getByRole("radiogroup", { name: ro("Their menu") })
     .getByLabel(ro("Vegetarian"))
@@ -183,20 +199,19 @@ test("on a two-person invitation the plus-one comes without the guest and brings
   const who = page.getByRole("group", { name: ro("Who is coming?") });
   await expect(who.getByLabel(name)).toBeChecked();
   await expect(who.getByLabel(partner)).toBeChecked();
-  await expect(page.getByLabel(ro("Their full name (first and last name)"))).toHaveCount(0);
+  await expect(page.getByLabel(ro("Their name"))).toHaveCount(0);
 
   // Nobody ticked: they must tick someone or say no.
   await who.getByLabel(name).uncheck();
   await who.getByLabel(partner).uncheck();
   await expect(page.getByText(ro("Tick at least one of you, or answer above that you can't make it."))).toBeVisible();
-  await expect(page.getByRole("button", { name: ro("Send my answer") })).toBeDisabled();
 
   // Only the plus-one comes, with someone else.
   await who.getByLabel(partner).check();
   await expect(page.getByRole("radiogroup", { name })).toHaveCount(0);
   const plusOneGroup = page.getByRole("group", { name: ro("Is {name} bringing someone else?", { name: partner }) });
   await plusOneGroup.getByLabel(ro("Yes, with someone else")).check();
-  await page.getByLabel(ro("Their full name (first and last name)")).fill(other);
+  await page.getByLabel(ro("Their name")).fill(other);
   await page
     .getByRole("radiogroup", { name: ro("Their menu") })
     .getByLabel(ro("Vegetarian"))
@@ -223,7 +238,7 @@ test("on a two-person invitation the plus-one comes without the guest and brings
   await expect(who.getByLabel(name)).not.toBeChecked();
   await expect(who.getByLabel(partner)).toBeChecked();
   await who.getByLabel(name).check();
-  await expect(page.getByLabel(ro("Their full name (first and last name)"))).toHaveCount(0);
+  await expect(page.getByLabel(ro("Their name"))).toHaveCount(0);
   await page.getByRole("button", { name: ro("Send my answer") }).click();
   await expect(page.getByRole("button", { name: ro("Change my answer") })).toBeVisible();
   await expect(answer.getByText(other)).toHaveCount(0);

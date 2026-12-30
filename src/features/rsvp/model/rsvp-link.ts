@@ -21,6 +21,8 @@ export interface RsvpLink {
   guests: InvitedGuest[];
   responded_at: number | null;
   answered: boolean;
+  /** The couple set that answer, from what the guests told them. */
+  answered_by_couple?: boolean;
   change_deadline: string | null;
   can_change: boolean;
   /** The wedding's colours. */

@@ -63,7 +63,7 @@ test("signed out too, an address nothing is at says so, and /en/demo is the demo
 }, testInfo) => {
   const context = await otherBrowser(browser, testInfo);
   const page = await context.newPage();
-  for (const address of ["/nu-exista", "/en/nothing", "/rsvp"]) {
+  for (const address of ["/nu-exista", "/en/nothing"]) {
     expect((await page.goto(address))?.status(), address).toBe(404);
     await expect(page.getByRole("link", { name: ro("Try the demo") })).toBeVisible();
   }

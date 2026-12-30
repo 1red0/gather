@@ -1,7 +1,7 @@
 /** Much larger text on a narrow screen, and a window with little height: everything still fits. */
 import { expect, type Page, test } from "@playwright/test";
 
-import { expectNoHorizontalScroll } from "./helpers";
+import { expectNoHorizontalScroll, ro } from "./helpers";
 
 const PAGES = ["/dashboard", "/guests", "/seating", "/expenses", "/tasks", "/event", "/calendar", "/settings"];
 
@@ -38,4 +38,16 @@ test("in a low window, no bar covers what is read", async ({ page }) => {
     return [5, innerHeight - 5].filter((y) => stays(document.elementFromPoint(innerWidth / 2, y)));
   });
   expect(covering).toEqual([]);
+});
+
+test("in a low laptop window the switches and signing out stay in sight", async ({ page, isMobile }) => {
+  test.skip(isMobile, "the phone's menu slides in");
+  await page.setViewportSize({ width: 1366, height: 600 });
+  await page.goto("/settings");
+  const menu = page.getByRole("complementary", { name: ro("Main navigation") });
+  await expect(menu.getByRole("button", { name: ro("Sign out") })).toBeInViewport({ ratio: 1 });
+  await expect(menu.getByRole("radiogroup", { name: ro("Currency") })).toBeInViewport({ ratio: 1 });
+  // The open page's own link too, although it is the last one.
+  await expect(menu.getByRole("link", { name: ro("Settings") })).toBeInViewport({ ratio: 1 });
+  await expect(menu.getByRole("link", { name: ro("Dashboard") })).not.toBeInViewport();
 });

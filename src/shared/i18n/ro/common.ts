@@ -227,8 +227,6 @@ export const common = {
   "Children coming": "Copii care vin",
   "Named on the RSVP link": "Adăugat prin link",
   "No children": "Fără copii",
-  "Please write the plus-one's full name (first and last name)":
-    "Vă rugăm să scrieți numele complet al însoțitorului (prenume și nume)",
   "{n} child": "{n} copil",
   "{n} children": "{n} {de}copii",
   "Children's menus": "Meniuri copii",
@@ -249,4 +247,8 @@ export const common = {
   Demo: "Demo",
   Calendar: "Calendar",
   "Try again": "Încearcă din nou",
+  "Password for {name}": "Parola pentru {name}",
+  "The internet connection is missing or too weak.": "Conexiunea la internet lipsește sau e prea slabă.",
+  "Nothing here is lost: try again when it is back.": "Nimic de aici nu se pierde: încearcă din nou când revine.",
+  "It loads by itself when the connection is back.": "Se încarcă singur când revine conexiunea.",
 };

@@ -10,6 +10,7 @@ import type { Lettering, Look, Material, Palette } from "@/shared/domain/enums";
 import { destinationAfterSignIn, withNext } from "@/shared/domain/paths";
 import { t } from "@/shared/i18n";
 import { leaveFor } from "@/shared/client/leave";
+import { isNoConnection } from "@/shared/client/connection";
 import { failedWith } from "@/shared/client/error-text";
 
 import { GoogleResult, googleProblem } from "./GoogleSignIn";
@@ -55,7 +56,7 @@ export function LoginForm({ google }: { google: boolean }) {
       }).catch((refused: unknown) => {
         // Nothing left to link: back to the usual form, which has the Google button.
         if (failedWith(refused, "googleExpired")) setGoogleResult(null);
-        (form.elements.namedItem("password") as HTMLInputElement).value = "";
+        if (!isNoConnection(refused)) (form.elements.namedItem("password") as HTMLInputElement).value = "";
         throw refused;
       });
       showAppearance(palette, look, lettering, material);

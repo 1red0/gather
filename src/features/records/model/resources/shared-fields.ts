@@ -2,6 +2,17 @@
 import { enumChoices } from "../choices";
 import type { FieldConfig } from "../resource-config";
 
+/** Whether it is booked or only an offer; asked before what it costs. */
+export const bookingField: FieldConfig = {
+  name: "booking_status",
+  label: "Booking",
+  kind: "select",
+  choices: enumChoices.booking_status,
+  default: "booked",
+  required: true,
+  hint: "Only what is booked counts in the budget. Add every offer you get, to compare them.",
+};
+
 /** The currency a venue, vendor or item is priced and paid in; asked before its prices. */
 export const currencyField: FieldConfig = {
   name: "currency",
@@ -28,8 +39,19 @@ export const paymentFields: FieldConfig[] = [
     wide: true,
     hint: "Each payment counts at the BNR rate of its day, so what is left to pay doesn't move with the rate.",
   },
+  {
+    name: "planned_payments",
+    label: "Planned instalments",
+    wide: true,
+    hint: "What you agreed to pay later, each with its date. The Dashboard and the Calendar show each one on its day, with its amount.",
+  },
   { name: "rest_rate_on", label: "Exchange rate for what is left to pay" },
-  { name: "due_date", label: "Next payment due", kind: "date" },
+  {
+    name: "due_date",
+    label: "When the rest is due",
+    kind: "date",
+    hint: "For what the planned instalments don't cover; all of it when there are none.",
+  },
 ];
 
 /** Menus the restaurant serves a vendor's team; priced in the budget at the restaurant's rates. */

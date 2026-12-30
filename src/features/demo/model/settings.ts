@@ -3,8 +3,8 @@ import type { ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import { daysBetween } from "@/shared/domain/dates";
 import { PAID_TABLES } from "@/shared/domain/enums";
-import { isAskedAgain, movedDate, movesAlong } from "@/shared/domain/moving";
 import { FIRST_STEPS, type FirstSteps } from "@/shared/domain/first-steps";
+import { datesAhead, isAskedAgain, movedDates } from "@/shared/domain/moving";
 import { itemAt } from "@/shared/item-at";
 
 import { dayFromNow } from "./dates";
@@ -49,22 +49,28 @@ export function saveEvent(store: DemoStore, body: Values) {
   return event(store);
 }
 
-/** The due dates still ahead, in every list that has them. */
-function datesAhead({ rows }: DemoStore, today: string): Ref[] {
+type DatedRow = ApiRecord & Parameters<typeof datesAhead>[0];
+
+/** The rows with a date still ahead, in every list that has them. */
+function rowsAhead({ rows }: DemoStore, today: string): Ref[] {
   return (["tasks", ...PAID_TABLES] as const).flatMap((table) =>
-    rows[table]
-      .filter(({ due_date, done }) => movesAlong({ due_date: due_date as string | null, done }, today))
-      .map(({ id }): Ref => [table, id]),
+    rows[table].filter((row) => datesAhead(row as DatedRow, today) > 0).map(({ id }): Ref => [table, id]),
   );
 }
 
-const ASKED_AGAIN = { rsvp_status: "pending", rsvp_responded_at: null, church_answer: null, city_hall_answer: null };
+const ASKED_AGAIN = {
+  rsvp_status: "pending",
+  rsvp_responded_at: null,
+  rsvp_by_link: false,
+  church_answer: null,
+  city_hall_answer: null,
+};
 
 /** The wedding on another date, with what the visitor ticked to go along. */
 export function moveEvent(store: DemoStore, { move_due_dates, ask_again, ...body }: Values) {
   const [before, now, today] = [plainText(settings(store).event_date), plainText(body.event_date), dayFromNow(0)];
   const days = daysBetween(before, now);
-  const dates = move_due_dates ? datesAhead(store, today) : [];
+  const dates = move_due_dates ? rowsAhead(store, today) : [];
   const guests = ask_again ? store.rows.guests.filter(isAskedAgain) : [];
   const change_id = change(store, {
     action: "update",
@@ -74,7 +80,7 @@ export function moveEvent(store: DemoStore, { move_due_dates, ask_again, ...body
       Object.assign(settings(store), body);
       for (const [table, id] of dates) {
         const row = get(store, table, id);
-        Object.assign(row, { due_date: movedDate(plainText(row.due_date), days, today) });
+        Object.assign(row, movedDates(row as DatedRow, days, today));
       }
       for (const guest of guests) Object.assign(guest, ASKED_AGAIN);
     },

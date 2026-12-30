@@ -38,10 +38,13 @@ const PAID = {
   rate: null,
   rest_rate_on: null,
   rest_rate: null,
+  planned_payments: [],
   due_date: null,
   notes: null,
   payments: [],
 };
+
+const PURCHASE = { ...PAID, booking_status: "booked" };
 
 /** Every field of a new row, before the form's own: what the API answers with (tests/demo/answers.test.ts compares them). */
 export const BLANK: Record<DemoTable, Record<string, unknown>> = {
@@ -58,6 +61,7 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     gift_amount: null,
     rsvp_token: null,
     rsvp_responded_at: null,
+    rsvp_by_link: false,
     attends_church: false,
     attends_city_hall: false,
     church_answer: null,
@@ -101,10 +105,10 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     price_drinks_total: null,
     fees: [],
   },
-  attires: { ...PAID, attire_type: "common", attire_category: "other", description: null, price: null },
-  decorations: { ...PAID, name: "", description: null, price: null, quantity: null, decoration_type: "other" },
+  attires: { ...PURCHASE, attire_type: "common", attire_category: "other", description: null, price: null },
+  decorations: { ...PURCHASE, name: "", description: null, price: null, quantity: null, decoration_type: "other" },
   entertainments: {
-    ...PAID,
+    ...PURCHASE,
     type: "other",
     description: null,
     price: null,
@@ -112,7 +116,7 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     team_menus_vegetarian: null,
   },
   photo_videos: {
-    ...PAID,
+    ...PURCHASE,
     type: "other",
     description: null,
     contact_email: null,
@@ -122,7 +126,7 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     team_menus_standard: null,
     team_menus_vegetarian: null,
   },
-  other_expenses: { ...PAID, name: "", category: "other", description: null, link: null, price: null },
+  other_expenses: { ...PURCHASE, name: "", category: "other", description: null, link: null, price: null },
   tasks: { title: "", due_date: null, done: false, notes: null },
   event_details: {},
   room_plan: { width: 20, length: 14 },

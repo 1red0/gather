@@ -4,11 +4,12 @@ import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+import { LanguageSwitch } from "@/shared/appearance/Language";
 import { QuickSwitches } from "@/shared/appearance/QuickSwitches";
 import { showPalette } from "@/shared/appearance/theme";
+import { failedWith } from "@/shared/client/error-text";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
-import { ErrorMessage } from "@/shared/ui/ErrorMessage";
 
 import { linkRequest } from "../hooks/link-request";
 import { useSending, type Post } from "../hooks/useSending";
@@ -20,10 +21,23 @@ import { AfterInvitation } from "./form/AfterInvitation";
 import { AnsweredMeanwhile } from "./form/AnsweredMeanwhile";
 import { AnswerForm } from "./form/AnswerForm";
 import { AnswerSent } from "./form/AnswerSent";
+import { CouldNotOpen, NoSuchLink } from "./form/LinkProblem";
 import { TooLate } from "./form/TooLate";
 
 /** Loaded only for a wedding that has an invitation; white like its paper meanwhile. */
 const Invitation = dynamic(() => import("./Invitation").then((module) => module.Invitation), { ssr: false });
+
+/** The link's invitation; null when there is none behind it. */
+async function invitationOf(token: string): Promise<{ link: RsvpLink | null }> {
+  try {
+    const link = await linkRequest(token);
+    showPalette(link.palette);
+    return { link };
+  } catch (failure) {
+    if (failedWith(failure, "rsvpLinkNotValid")) return { link: null };
+    throw failure;
+  }
+}
 
 /**
  * The page a guest opens from their private link to answer the invitation.
@@ -33,24 +47,29 @@ const Invitation = dynamic(() => import("./Invitation").then((module) => module.
 export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm?: boolean }) {
   const { token } = useParams<{ token: string }>();
   const open = useCallback(async () => {
-    if (sample) return sample;
+    if (sample) return { link: sample };
     // The page starts afresh in another language: they go on where they were.
     const draft = draftOf(token);
-    if (draft) return draft.link;
-    const link = await linkRequest(token);
-    showPalette(link.palette);
-    return link;
+    return draft ? { link: draft.link } : invitationOf(token);
   }, [token, sample]);
-  const { data: link, setData: setLink, error } = useLoaded(open, t("Something went wrong. Please try again."));
+  const {
+    data: found,
+    setData: setFound,
+    error,
+    reload,
+  } = useLoaded(open, t("Something went wrong. Please try again."));
 
-  if (!link)
+  if (!found && error) return <CouldNotOpen error={error} onRetry={reload} />;
+  if (!found)
     return (
       <div className="rsvp-card">
         <QuickSwitches className="card-switches" />
         <p className="eyebrow">{t("YOU'RE INVITED")}</p>
-        {error ? <ErrorMessage error={error} /> : <p className="page-description">{t("Opening your invitation…")}</p>}
+        <p className="page-description">{t("Opening your invitation…")}</p>
       </div>
     );
+  const { link } = found;
+  if (!link) return <NoSuchLink />;
   return (
     <OpenLink
       link={link}
@@ -59,7 +78,7 @@ export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm
         send: async (body) => (sample ? asIfSent(link, body) : linkRequest(token, body)),
         reopen: () => linkRequest(token),
       }}
-      onSent={setLink}
+      onSent={(sent) => setFound({ link: sent })}
       atForm={atForm}
     />
   );
@@ -69,22 +88,31 @@ export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm
 function InvitationFirst({
   link,
   card,
+  isPreview,
   onAnswer,
 }: {
   link: RsvpLink;
   card: NonNullable<RsvpLink["card"]>;
+  isPreview: boolean;
   onAnswer: () => void;
 }) {
   const guests = link.guests.map((guest) => guest.name);
   return (
     <div className="inv-screen">
-      <Invitation card={{ ...card, guests, date: link.event?.event_date ?? null }} onAnswer={onAnswer} />
+      {!isPreview && <LanguageSwitch />}
+      <Invitation
+        card={{ ...card, guests, date: link.event?.event_date ?? null, answered: link.answered }}
+        onAnswer={onAnswer}
+      />
     </div>
   );
 }
 
 /** Nobody answered yet, and it isn't too late. */
 const canAnswer = (link: RsvpLink) => !link.answered && link.can_change;
+
+/** They haven't answered here themselves: an answer the couple noted for them doesn't take the invitation away. */
+const opensAtInvitation = (link: RsvpLink) => link.can_change && (!link.answered || !!link.answered_by_couple);
 
 type Card = "form" | "meanwhile" | "answer" | "late";
 
@@ -138,10 +166,7 @@ function Answer({
       link={link}
       switches={switches}
       {...form}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit();
-      }}
+      onSubmit={() => void submit()}
       onKeep={() => setEditing(false)}
     />
   );
@@ -181,13 +206,14 @@ function OpenLink({
   const isPreview = token === null;
   const { form, editing, setEditing } = useAnswer(link, token, post, onSent);
   // The couple's invitation comes before the form, until the guest goes on to answer.
-  const { atInvitation, toForm, toInvitation } = useInvitationStep(canAnswer(link) && !atForm, isPreview);
+  const { atInvitation, toForm, toInvitation } = useInvitationStep(opensAtInvitation(link) && !atForm, isPreview);
   const card = cardOf(link, editing, form.meanwhile);
   const page = useFromTheTop(link.card && atInvitation ? "invitation" : card, isPreview);
 
-  if (atInvitation && link.card) return <InvitationFirst link={link} card={link.card} onAnswer={toForm} />;
+  if (atInvitation && link.card)
+    return <InvitationFirst link={link} card={link.card} isPreview={isPreview} onAnswer={toForm} />;
   return (
-    <AfterInvitation design={link.card?.design} page={page} onAgain={link.card && editing ? toInvitation : undefined}>
+    <AfterInvitation design={link.card?.design} page={page} onAgain={link.card ? toInvitation : undefined}>
       <Answer link={link} card={card} isPreview={isPreview} form={form} setEditing={setEditing} />
     </AfterInvitation>
   );

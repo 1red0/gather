@@ -17,7 +17,7 @@
   width: 100%;
   flex-shrink: 0;
 }
-.unseated-panel .party-list {
+.unseated-results {
   overflow-y: auto;
   margin: 0 -4px;
   padding: 0 4px 4px;
@@ -117,7 +117,7 @@
     max-height: none;
     padding: 14px;
   }
-  .unseated-panel .party-list {
+  .unseated-results {
     overflow: visible;
   }
   .unseated-heading {

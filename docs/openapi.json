@@ -862,6 +862,16 @@
               "null"
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -918,6 +928,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -928,7 +967,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -993,11 +1033,13 @@
           "attire_category",
           "description",
           "price",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -1056,6 +1098,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -1144,6 +1195,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -1216,6 +1309,15 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -1302,6 +1404,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -1556,6 +1700,16 @@
               "other"
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -1612,6 +1766,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -1622,7 +1805,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -1688,11 +1872,13 @@
           "price",
           "quantity",
           "decoration_type",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -1730,7 +1916,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 0,
+                "minimum": 1,
                 "maximum": 9007199254740991
               },
               {
@@ -1762,6 +1948,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -1850,6 +2045,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -1897,7 +2134,7 @@
             "anyOf": [
               {
                 "type": "integer",
-                "minimum": 0,
+                "minimum": 1,
                 "maximum": 9007199254740991
               },
               {
@@ -1928,6 +2165,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -2016,6 +2262,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -2127,6 +2415,16 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -2183,6 +2481,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -2193,7 +2520,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -2259,11 +2587,13 @@
           "price",
           "team_menus_standard",
           "team_menus_vegetarian",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -2332,6 +2662,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -2420,6 +2759,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -2503,6 +2884,15 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -2589,6 +2979,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -2720,7 +3152,6 @@
                     "notOnInvitation",
                     "plusOneOnlyAlone",
                     "noRsvpLink",
-                    "fullNameNeeded",
                     "tableNotFound",
                     "noSuchTable",
                     "onlyOneTable",
@@ -3543,6 +3974,10 @@
               }
             ]
           },
+          "rsvp_by_link": {
+            "type": "boolean",
+            "description": "They answered through their RSVP link; false when the couple set the answer."
+          },
           "attends_church": {
             "type": "boolean",
             "description": "Invited to the church ceremony."
@@ -3642,6 +4077,7 @@
           "gift_amount",
           "rsvp_token",
           "rsvp_responded_at",
+          "rsvp_by_link",
           "attends_church",
           "attends_city_hall",
           "church_answer",
@@ -3816,6 +4252,125 @@
           "guest_type",
           "guest_side",
           "menu_type"
+        ],
+        "additionalProperties": false
+      },
+      "guestImportSchema": {
+        "type": "object",
+        "properties": {
+          "guests": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "guest_type": {
+                  "type": "string",
+                  "enum": [
+                    "family",
+                    "friend",
+                    "godparent"
+                  ]
+                },
+                "guest_side": {
+                  "type": "string",
+                  "enum": [
+                    "bride",
+                    "groom",
+                    "both"
+                  ]
+                },
+                "menu_type": {
+                  "type": "string",
+                  "enum": [
+                    "standard",
+                    "vegetarian"
+                  ]
+                },
+                "phone": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "children_count": {
+                  "default": 0,
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10
+                },
+                "rsvp_status": {
+                  "default": "pending",
+                  "type": "string",
+                  "enum": [
+                    "yes",
+                    "no",
+                    "pending"
+                  ]
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "partner": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "phone": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "menu_type": {
+                          "type": "string",
+                          "enum": [
+                            "standard",
+                            "vegetarian"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "menu_type"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "guest_type",
+                "guest_side",
+                "menu_type"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "guests"
         ],
         "additionalProperties": false
       },
@@ -4196,6 +4751,35 @@
         ],
         "additionalProperties": false
       },
+      "importedGuests": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many people joined the list, plus-ones included."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "added",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "invitationResponseSchema": {
         "type": "object",
         "properties": {
@@ -4274,6 +4858,7 @@
                 "properties": {
                   "name": {
                     "type": "string",
+                    "minLength": 1,
                     "maxLength": 120
                   },
                   "menu_type": {
@@ -5475,6 +6060,16 @@
               "null"
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -5531,6 +6126,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -5541,7 +6165,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -5607,11 +6232,13 @@
           "description",
           "link",
           "price",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -5679,6 +6306,15 @@
               {
                 "type": "null"
               }
+            ]
+          },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
             ]
           },
           "currency": {
@@ -5767,6 +6403,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -5845,6 +6523,15 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -5931,6 +6618,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -6058,6 +6787,10 @@
                     }
                   ]
                 },
+                "rsvp_by_link": {
+                  "type": "boolean",
+                  "description": "They answered through their RSVP link; false when the couple set the answer."
+                },
                 "attends_church": {
                   "type": "boolean",
                   "description": "Invited to the church ceremony."
@@ -6157,6 +6890,7 @@
                 "gift_amount",
                 "rsvp_token",
                 "rsvp_responded_at",
+                "rsvp_by_link",
                 "attends_church",
                 "attends_city_hall",
                 "church_answer",
@@ -6466,6 +7200,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -6476,7 +7239,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -6559,6 +7323,7 @@
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -6608,6 +7373,16 @@
                     "number",
                     "null"
                   ]
+                },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
                 },
                 "currency": {
                   "type": "string",
@@ -6665,6 +7440,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -6675,7 +7479,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -6740,11 +7545,13 @@
                 "attire_category",
                 "description",
                 "price",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -6803,6 +7610,16 @@
                     "other"
                   ]
                 },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
+                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -6859,6 +7676,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -6869,7 +7715,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -6935,11 +7782,13 @@
                 "price",
                 "quantity",
                 "decoration_type",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -7001,6 +7850,16 @@
                     }
                   ]
                 },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
+                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -7057,6 +7916,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -7067,7 +7955,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -7133,11 +8022,13 @@
                 "price",
                 "team_menus_standard",
                 "team_menus_vegetarian",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -7218,6 +8109,16 @@
                     }
                   ]
                 },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
+                },
                 "currency": {
                   "type": "string",
                   "enum": [
@@ -7274,6 +8175,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -7284,7 +8214,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -7353,11 +8284,13 @@
                 "price",
                 "team_menus_standard",
                 "team_menus_vegetarian",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -7407,6 +8340,16 @@
                     "number",
                     "null"
                   ]
+                },
+                "booking_status": {
+                  "type": "string",
+                  "enum": [
+                    "asked",
+                    "offer",
+                    "booked",
+                    "declined"
+                  ],
+                  "description": "Only what is booked counts in the budget."
                 },
                 "currency": {
                   "type": "string",
@@ -7464,6 +8407,35 @@
                     "null"
                   ]
                 },
+                "planned_payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "due_on": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "note": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "due_on",
+                      "amount",
+                      "note"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The instalments still to pay, soonest first, in its own currency."
+                },
                 "due_date": {
                   "anyOf": [
                     {
@@ -7474,7 +8446,8 @@
                     {
                       "type": "null"
                     }
-                  ]
+                  ],
+                  "description": "When what the instalments don't cover is due."
                 },
                 "notes": {
                   "type": [
@@ -7540,11 +8513,13 @@
                 "description",
                 "link",
                 "price",
+                "booking_status",
                 "currency",
                 "rate_on",
                 "rate",
                 "rest_rate_on",
                 "rest_rate",
+                "planned_payments",
                 "due_date",
                 "notes",
                 "payments"
@@ -7810,6 +8785,16 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ],
+            "description": "Only what is booked counts in the budget."
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -7866,6 +8851,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -7876,7 +8890,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -7945,11 +8960,13 @@
           "price",
           "team_menus_standard",
           "team_menus_vegetarian",
+          "booking_status",
           "currency",
           "rate_on",
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -8045,6 +9062,15 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -8131,6 +9157,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -8239,6 +9307,15 @@
               }
             ]
           },
+          "booking_status": {
+            "type": "string",
+            "enum": [
+              "asked",
+              "offer",
+              "booked",
+              "declined"
+            ]
+          },
           "currency": {
             "type": "string",
             "enum": [
@@ -8325,6 +9402,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -8819,6 +9938,10 @@
           "answered": {
             "type": "boolean"
           },
+          "answered_by_couple": {
+            "type": "boolean",
+            "description": "The couple set the answer; nobody has answered on this link."
+          },
           "change_deadline": {
             "anyOf": [
               {
@@ -9130,6 +10253,7 @@
           "guests",
           "responded_at",
           "answered",
+          "answered_by_couple",
           "change_deadline",
           "can_change",
           "palette",
@@ -9594,6 +10718,20 @@
           "amount",
           "currency",
           "change_id"
+        ],
+        "additionalProperties": false
+      },
+      "seatSwapSchema": {
+        "type": "object",
+        "properties": {
+          "other_guest_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "other_guest_id"
         ],
         "additionalProperties": false
       },
@@ -10594,6 +11732,35 @@
               "null"
             ]
           },
+          "planned_payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "due_on": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                "amount": {
+                  "type": "number"
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "due_on",
+                "amount",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The instalments still to pay, soonest first, in its own currency."
+          },
           "due_date": {
             "anyOf": [
               {
@@ -10604,7 +11771,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "When what the instalments don't cover is due."
           },
           "notes": {
             "type": [
@@ -10687,6 +11855,7 @@
           "rate",
           "rest_rate_on",
           "rest_rate",
+          "planned_payments",
           "due_date",
           "notes",
           "payments"
@@ -10983,6 +12152,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -11290,6 +12501,48 @@
               ],
               "additionalProperties": false
             }
+          },
+          "planned_payments": {
+            "anyOf": [
+              {
+                "maxItems": 24,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "due_on": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 10000000
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "maxLength": 200
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "due_on",
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "due_date": {
             "anyOf": [
@@ -15307,6 +16560,83 @@
         }
       }
     },
+    "/api/v1/guests/import": {
+      "post": {
+        "operationId": "importGuests",
+        "summary": "Add a list of guests",
+        "description": "Adds up to 500 guests at once, each with their plus-one if they bring one: all of them, or none when one is refused.\nIt is a single change in the history. The bride and groom can't be among them.",
+        "tags": [
+          "Guests"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/guestImportSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/importedGuests"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "The wedding party table is full; or this list was added before.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
     "/api/v1/guests/{id}/partner": {
       "patch": {
         "operationId": "setGuestPartner",
@@ -15542,6 +16872,93 @@
           },
           "409": {
             "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/guests/{id}/swap-seats": {
+      "post": {
+        "operationId": "swapSeats",
+        "summary": "Swap the tables of two guests",
+        "description": "Each gets the other's table with their plus-one and children. One of them can be without a table: the other is then\nwithout one afterwards.",
+        "tags": [
+          "Guests"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/seatSwapSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/guest"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such guest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "One of the tables has too few chairs for who would come.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
           "422": {
             "$ref": "#/components/responses/422"

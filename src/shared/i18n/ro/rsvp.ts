@@ -45,6 +45,24 @@ export const rsvp = {
   "Replace it with mine": "Înlocuiți-l cu al meu",
   "Someone has answered on this link since you opened it. Look at that answer before you replace it.":
     "Între timp a răspuns cineva pe acest link. Vedeți întâi răspunsul acela, apoi îl puteți înlocui.",
+  "This link doesn't open": "Linkul nu se deschide",
+  "Part of it may be missing. Open it again from the message you got, or ask the couple to send it once more.":
+    "Poate că îi lipsește o parte. Deschideți-l din nou din mesajul primit sau rugați-i pe miri să vi-l mai trimită o dată.",
+  "The invitation couldn't be opened": "Invitația nu s-a putut deschide",
+  "Try once more": "Reîncercați",
+  "We'll tell you the date and the place soon, on this same link.":
+    "Data și locul vi le spunem în curând, pe același link.",
+  "We'll tell you the date soon, on this same link.": "Data v-o spunem în curând, pe același link.",
+  "We'll tell you the place soon, on this same link.": "Locul vi-l spunem în curând, pe același link.",
+  "See you today, {names}!": "Ne vedem azi, {names}!",
+  "Here is where we meet.": "Aici ne întâlnim.",
+  "Thank you for being there with us.": "Mulțumim că ați fost alături de noi.",
+  "The wedding took place on {date}.": "Nunta a avut loc pe {date}.",
+  "The wedding took place on {date}. We missed you.": "Nunta a avut loc pe {date}. Ne-ați lipsit.",
+  "The wedding is today. Please call the couple if you can come.": "Nunta este azi. Sunați-i pe miri dacă puteți veni.",
+  "We noted that you are coming.": "Am notat că veniți.",
+  "We noted that you can't come.": "Am notat că nu puteți veni.",
+  "See your answer": "Vedeți răspunsul",
   "Opening your invitation…": "Se deschide invitația…",
   "Thank you, {names}!": "Mulțumim, {names}!",
   "We can't wait to celebrate with you.": "Abia așteptăm să ne vedem!",
@@ -85,10 +103,15 @@ export const rsvp = {
   "I'll be there": "Vin",
   "I can't make it": "Nu pot veni",
   "Whoever comes with you joins you everywhere you said yes.": "Cei care vin cu voi vă însoțesc oriunde ați confirmat.",
+  "If someone only goes to one of the places, tell us in the message below.":
+    "Dacă cineva ajunge doar într-unul dintre locuri, spuneți-ne în mesajul de mai jos.",
   "Are you bringing a plus-one?": "Veniți cu un însoțitor?",
   "Yes, I'm bringing someone": "Da, vin cu cineva",
   "No, I'm coming alone": "Nu, vin singur(ă)",
-  "Their full name (first and last name)": "Numele complet (prenume și nume)",
+  "Their name": "Numele însoțitorului",
+  "Write their name; the first name is enough.": "Scrieți numele; e destul și prenumele.",
+  "We still need your answer here.": "Aici mai avem nevoie de răspunsul vostru.",
+  "One answer is still missing: it is marked in red above.": "Mai lipsește un răspuns: e marcat cu roșu mai sus.",
   "Their menu": "Meniul însoțitorului",
   "Who is coming?": "Cine vine?",
   "Untick whoever can't make it.": "Debifați pe cine nu poate veni.",
@@ -103,4 +126,6 @@ export const rsvp = {
   "A message for the couple (optional)": "Un mesaj pentru miri (opțional)",
   "Wishes, a question, anything you'd like us to know": "Urări, o întrebare, orice vreți să ne spuneți",
   "Your message": "Mesajul vostru",
+  "There is no internet, so your answer was NOT sent. It stays filled in here: send it again once you have signal.":
+    "Nu aveți internet, așa că răspunsul NU a fost trimis. Rămâne completat aici: trimiteți-l din nou când aveți semnal.",
 };

@@ -1,8 +1,8 @@
 import { t } from "@/shared/i18n";
 import { MenuChoice } from "@/shared/ui/MenuIcon";
 
-import { isFullName } from "../../model/rsvp-answers";
 import { isForSeveral } from "../../model/rsvp-link";
+import { Asked } from "./Asked";
 import type { QuestionProps } from "./question";
 import { guestMenus } from "./words";
 import { YesNo } from "./YesNo";
@@ -16,15 +16,19 @@ export function PlusOneQuestion({
   link,
   answers: { bringsPlusOne, plusOneName, plusOneMenu },
   change,
+  missing,
   guestId,
   withMenu,
 }: QuestionProps & { guestId: number | undefined; withMenu: boolean }) {
   const alone = isForSeveral(link) ? link.guests.find((guest) => guest.id === guestId) : undefined;
+  const unnamed = missing === "plus_one_name";
   return (
-    <fieldset className="rsvp-plus-one">
-      <legend>
-        {alone ? t("Is {name} bringing someone else?", { name: alone.name }) : t("Are you bringing a plus-one?")}
-      </legend>
+    <Asked
+      question="plus_one"
+      missing={missing}
+      className="rsvp-plus-one"
+      legend={alone ? t("Is {name} bringing someone else?", { name: alone.name }) : t("Are you bringing a plus-one?")}
+    >
       <div className="rsvp-choice is-compact">
         <YesNo
           name="plus_one"
@@ -34,20 +38,19 @@ export function PlusOneQuestion({
         />
       </div>
       {bringsPlusOne === "yes" && (
-        <label className="form-field">
-          <span>{t("Their full name (first and last name)")}</span>
+        <label className={`form-field${unnamed ? " is-invalid" : ""}`} data-question="plus_one_name">
+          <span>{t("Their name")}</span>
           <input
             type="text"
             name="plus_one_name"
             autoComplete="off"
             maxLength={120}
             required
+            aria-invalid={unnamed || undefined}
             value={plusOneName}
             onChange={(event) => change({ plusOneName: event.target.value })}
           />
-          {plusOneName.trim() && !isFullName(plusOneName) && (
-            <small className="field-hint">{t("Please write the plus-one's full name (first and last name)")}</small>
-          )}
+          {unnamed && <small className="field-problem">{t("Write their name; the first name is enough.")}</small>}
         </label>
       )}
       {bringsPlusOne === "yes" && withMenu && (
@@ -62,6 +65,6 @@ export function PlusOneQuestion({
           />
         </div>
       )}
-    </fieldset>
+    </Asked>
   );
 }

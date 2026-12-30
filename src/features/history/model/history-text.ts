@@ -119,6 +119,10 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     /^Added guest (.+) with plus-one (.+)$/,
     (m) => t("Added guest {a} with plus-one {b}", { a: itemAt(m, 1), b: itemAt(m, 2) }),
   ],
+  [
+    /^Imported (\d+) guests?$/,
+    (m) => tn(Number(m[1]), "Imported {n} guest from a list", "Imported {n} guests from a list"),
+  ],
   [/^Added guest (.+)$/, (m) => t("Added guest {a}", { a: itemAt(m, 1) })],
   [/^Edited guest (.+)$/, (m) => t("Edited guest {a}", { a: itemAt(m, 1) })],
   // What is left of a deletion: the guests are erased from the history.
@@ -142,6 +146,10 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
   [
     /^Seated (.+) and (.+) at table (\d+)$/,
     (m) => t("Seated {a} and {b} at table {n}", { a: itemAt(m, 1), b: itemAt(m, 2), n: itemAt(m, 3) }),
+  ],
+  [
+    /^Swapped the seats of (.+) and (.+)$/,
+    (m) => t("Swapped the seats of {a} and {b}", { a: itemAt(m, 1), b: itemAt(m, 2) }),
   ],
   [/^Seated (.+) at table (\d+)$/, (m) => t("Seated {a} at table {n}", { a: itemAt(m, 1), n: itemAt(m, 2) })],
   [

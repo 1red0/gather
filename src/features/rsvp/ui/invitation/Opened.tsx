@@ -12,7 +12,15 @@ import { settle } from "./motion";
 import { invite } from "./words";
 
 /** The guest's way on to the form; only its looks in a preview. */
-export const Answer = ({ start, onAnswer }: { start: number; onAnswer?: (() => void) | undefined }) =>
+export const Answer = ({
+  card: { answered },
+  start,
+  onAnswer,
+}: {
+  card: GuestCard;
+  start: number;
+  onAnswer?: (() => void) | undefined;
+}) =>
   onAnswer ? (
     <button
       className="button button-primary inv-answer inv-fade"
@@ -22,7 +30,7 @@ export const Answer = ({ start, onAnswer }: { start: number; onAnswer?: (() => v
       onFocus={(event) => settle(event.currentTarget)}
       onClick={onAnswer}
     >
-      {t("Answer the invitation")}
+      {answered ? t("See your answer") : t("Answer the invitation")}
     </button>
   ) : (
     <span className="button button-primary inv-answer inv-fade" style={vars({ "--d": start })}>
@@ -53,7 +61,7 @@ export function Opened({
           <p className="inv-say inv-fade" style={vars({ "--d": done })}>
             {invite(card)}
           </p>
-          <Answer start={done + 0.25} onAnswer={onAnswer} />
+          <Answer card={card} start={done + 0.25} onAnswer={onAnswer} />
         </>
       )}
     </div>
