@@ -6,6 +6,13 @@ import { isSame, itemKey, type Item } from "../model/room/items";
 import { focusItem } from "./usePlanFocus";
 import type { SeatingTab } from "./useTablesView";
 
+/** What the page asks the plan to show. */
+export interface ShownOnPlan {
+  tab: SeatingTab;
+  /** The table someone looked for; a new object each time. */
+  shown: { id: number } | null;
+}
+
 type Selected = Item & { byKeyboard: boolean };
 
 /** Where the panel's top will be once it has slid in from the bottom of a phone's screen. */
@@ -35,13 +42,18 @@ const overlap = (a: DOMRect, b: DOMRect) =>
 export function useSelectedItem(
   svg: RefObject<SVGSVGElement | null>,
   panel: RefObject<HTMLElement | null>,
-  tab: SeatingTab,
+  { tab, shown }: ShownOnPlan,
 ) {
   const [selected, setSelected] = useState<Selected | null>(null);
   const [openedOn, setOpenedOn] = useState(tab);
   if (openedOn !== tab) {
     setOpenedOn(tab);
     setSelected(null);
+  }
+  const [lastShown, setLastShown] = useState<ShownOnPlan["shown"]>(null);
+  if (lastShown !== shown) {
+    setLastShown(shown);
+    if (shown) setSelected({ type: "table", id: shown.id, byKeyboard: true });
   }
   const [panelLeft, setPanelLeft] = useState(false);
 
@@ -50,12 +62,11 @@ export function useSelectedItem(
     const item = selected && svg.current?.querySelector(`[data-item="${itemKey(selected)}"]`);
     if (!sheet || !item) return;
     if (selected.byKeyboard) sheet.focus({ preventScroll: true });
-    const style = getComputedStyle(sheet);
-    if (style.position === "fixed") {
-      scrollAbove(sheetTop(sheet, style.bottom), item.getBoundingClientRect());
-      return;
-    }
+    // In the next frame, as a plan that just opened is still being measured.
     const frame = requestAnimationFrame(() => {
+      if (selected.byKeyboard) item.scrollIntoView({ block: "center", inline: "center" });
+      const style = getComputedStyle(sheet);
+      if (style.position === "fixed") return scrollAbove(sheetTop(sheet, style.bottom), item.getBoundingClientRect());
       if (overlap(item.getBoundingClientRect(), sheet.getBoundingClientRect())) setPanelLeft((left) => !left);
     });
     return () => cancelAnimationFrame(frame);

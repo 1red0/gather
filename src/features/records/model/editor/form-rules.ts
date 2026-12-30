@@ -1,6 +1,9 @@
 import { feePayload } from "@/features/expenses/model/fee-drafts";
 import { currencyOf } from "@/features/expenses/model/item-money";
+import { reachesDue } from "@/features/expenses/model/payment-drafts";
 import { hasPrice, wholePrice } from "@/shared/domain/price";
+
+import { t } from "@/shared/i18n";
 
 import type { FieldConfig } from "../resource-config";
 import { paidTableOf } from "../resources";
@@ -22,7 +25,11 @@ export function rulesOf(subject: Subject, form: FormState, money: GiftMoney): Fo
     decorations: () => decorRules(withAmounts(subject.config.fields, form.values)),
   };
   const { key } = subject.config;
-  return { ...NO_RULES, ...(key in own && own[key as keyof typeof own]()) };
+  const rules = { ...NO_RULES, ...(key in own && own[key as keyof typeof own]()) };
+  if (!reachesDue(form.payments, form.values.due_date)) return rules;
+  // Left as it is, the date would keep saying that the payment is late.
+  const due_date = t("You added a payment on or after this date. When is the next one? Clear it if there is none yet.");
+  return { ...rules, hints: { ...rules.hints, due_date } };
 }
 
 /** The values after one change, with what it fills in or clears elsewhere. */

@@ -75,6 +75,7 @@ export const history = {
   "Removed {a} from their table": "Fără masă acum: {a}",
   "Seated {a} and {b} at table {n}": "La masa {n}: {a} și {b}",
   "Seated {a} at table {n}": "La masa {n}: {a}",
+  "Swapped the seats of {a} and {b}": "Au schimbat locurile: {a} și {b}",
   "{a} replied through their RSVP link: will attend": "{a} a răspuns prin link: vine",
   "{a} replied through their RSVP link: can't attend": "{a} a răspuns prin link: nu poate veni",
   "earlier answer: will attend": "răspunsul dinainte: vine",

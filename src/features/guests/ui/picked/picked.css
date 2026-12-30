@@ -1,35 +1,30 @@
 /* Several guests picked in the list, and the bar that changes them at once. */
 .pick-check {
+  position: relative;
+  z-index: 1;
   float: left;
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  margin: -7px 6px -7px -6px;
+  margin: -7px -22px -7px -10px;
   cursor: pointer;
 }
 .pick-check input {
   width: 18px;
   height: 18px;
+  accent-color: var(--forest-ink);
+}
+/* The box takes the place of the name's icon, so nothing moves. */
+.pick-check + .guest-name .nav-icon {
+  visibility: hidden;
 }
 .records-table tr:has(.pick-check input:checked) {
   background: var(--selected);
 }
 .picked-bar {
-  position: sticky;
   z-index: 26;
-  bottom: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: var(--radius);
   color: var(--on-forest);
-  background: var(--forest);
-  box-shadow: var(--shadow-bar);
 }
 .picked-count {
   display: flex;
@@ -41,31 +36,8 @@
   min-height: 32px;
   color: var(--lime);
 }
-.picked-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
 .picked-controls select {
-  min-width: 220px;
-  max-width: 100%;
-  height: 42px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  background: var(--surface);
-  font-size: 0.9375rem;
-}
-.picked-controls > .button-primary {
-  color: var(--forest);
-  background: var(--lime);
-}
-.picked-controls > :is(.button-secondary, .icon-button) {
-  color: var(--on-forest);
-  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
-  background: transparent;
+  width: 280px;
 }
 @media (max-width: 860px) {
   .picked-bar {

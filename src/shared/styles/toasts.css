@@ -110,7 +110,7 @@ body:has(:is(.seat-action-bar, .picked-bar)) .toast {
   bottom: auto;
 }
 @media (max-width: 860px) {
-  body:has(:is(.seat-action-bar, .picked-bar, .room-panel)) .toast {
+  body:has(:is(.seat-action-bar, .picked-bar, .next-guests, .room-panel)) .toast {
     top: calc(10px + env(safe-area-inset-top));
     bottom: auto;
   }

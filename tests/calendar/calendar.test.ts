@@ -6,6 +6,7 @@ import {
   addMonths,
   calendarItems,
   canMove,
+  movedTo,
   isLate,
   nearestDay,
   sameDayIn,
@@ -56,6 +57,24 @@ function items(data: Partial<PlannerData>, event: Partial<WeddingDates> = {}, cu
 beforeEach(() => setCurrentLang("en"));
 
 describe("what is on the calendar", () => {
+  it("has each planned instalment on its day, and moves only that one", () => {
+    const planned_payments = [
+      { due_on: "2027-05-01", amount: 300, note: "Second" },
+      { due_on: "2027-06-01", amount: 200, note: null },
+    ];
+    const dress = anAttire({ id: 1, price: 1000, due_date: "2027-07-01", planned_payments });
+    const found = items({ attires: [dress] });
+    expect(found.map(({ date, detail }) => [date, detail])).toEqual([
+      ["2027-05-01", "300 RON · Second"],
+      ["2027-06-01", "200 RON"],
+      ["2027-07-01", "500 RON"],
+    ]);
+    expect(movedTo(itemAt(found, 1), "2027-06-09")).toEqual({
+      planned_payments: [planned_payments[0], { due_on: "2027-06-09", amount: 200, note: null }],
+    });
+    expect(movedTo(itemAt(found, 2), "2027-07-09")).toEqual({ due_date: "2027-07-09" });
+  });
+
   it("has the wedding, the ceremonies and the last day for answers", () => {
     const found = items(
       {},

@@ -28,6 +28,7 @@ describe("history summaries", () => {
       "Removed Ana from their table",
       "Seated Ana and Mihai at table 4",
       "Seated Ana at table 4",
+      "Swapped the seats of Ana and Dan",
       "Ana replied through their RSVP link: will attend; 2 children; brings plus-one Mihai Pop; left a message",
       "Ana replied through their RSVP link: will attend the ceremony only; removed plus-one Mihai Pop",
       "Ana replied through their RSVP link: can't attend; plus-one renamed to Dan Pop; removed their message",

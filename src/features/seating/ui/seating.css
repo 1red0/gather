@@ -14,20 +14,7 @@
   display: none;
 }
 .seat-action-bar {
-  position: sticky;
-  z-index: 15;
-  bottom: 12px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 16px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border-radius: var(--radius);
   color: var(--on-forest-soft);
-  background: var(--forest);
-  box-shadow: var(--shadow-bar);
 }
 .seat-action-who {
   min-width: 0;
@@ -45,38 +32,12 @@
   color: var(--on-forest-muted);
   font-size: var(--text-small);
 }
-.seat-action-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+.seat-action-who .seat-action-hint {
+  color: var(--lime);
 }
-.seat-action-controls select {
-  min-width: 210px;
-  max-width: 100%;
-  height: 42px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--ink);
-  background: var(--surface);
-  font-size: 0.9375rem;
-}
-.seat-action-controls .button-primary {
+.seat-action-controls [aria-pressed="true"] {
   color: var(--forest);
   background: var(--lime);
-}
-.seat-action-controls .button-secondary {
-  color: var(--on-forest);
-  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
-  background: transparent;
-}
-.seat-action-controls .icon-button {
-  color: var(--on-forest);
-  border-color: color-mix(in srgb, var(--on-forest) 30%, transparent);
-}
-.seat-action-plan-hint {
-  display: none;
 }
 @media (max-width: 1080px) {
   /* The three buttons go under the title, which they would squeeze into a narrow column. */
@@ -138,15 +99,11 @@
     left: 10px;
     margin: 0;
   }
-  .seating-page:has(.show-tables .room-panel) .seat-action-bar {
+  .seating-page:has(.show-tables .room-panel) :is(.seat-action-bar, .next-guests) {
     display: none;
   }
   .seating-page:has(.show-tables .room-panel) .seating-layout {
     padding-bottom: 50vh;
-  }
-  .seat-action-bar.on-plan .seat-action-plan-hint {
-    display: block;
-    color: var(--lime);
   }
   .seat-action-bar.on-plan #seat-picker,
   .seat-action-bar.on-plan .seat-action-controls > .button-primary {

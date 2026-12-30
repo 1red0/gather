@@ -18,7 +18,9 @@ import { createPdf, type Pdf, type PdfAssets } from "@/shared/pdf/pdf";
 
 import { isPending, nameWithChildren, seatingSummary, type SeatedTable } from "../model/seated";
 import { drawGuestIndex } from "./guest-index";
+import { roomOnPaper } from "./room-on-paper";
 import { drawRoomPlan } from "./room-plan";
+import { drawRoomSetup } from "./room-setup";
 import { drawTableCards } from "./table-cards";
 import { drawTableTiles } from "./table-tiles";
 
@@ -127,9 +129,9 @@ export async function buildSeatingPdf(input: SeatingPdfInput, assets: PdfAssets)
   drawUnseated(pdf, seating.unseated);
 
   if (room && tables.length) {
-    // A page of its own, as large as the page allows.
-    section(pdf, t("FROM ABOVE"), t("Room plan"));
-    drawRoomPlan(pdf, tables, guests, room);
+    const plan = roomOnPaper(tables, guests, room);
+    drawRoomPlan(pdf, plan);
+    drawRoomSetup(pdf, plan);
   }
   drawTables(pdf, seating);
   if (seating.seated.length) {

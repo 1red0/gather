@@ -1,5 +1,6 @@
 import { feeDrafts, type FeeDraft } from "@/features/expenses/model/fee-drafts";
 import { paymentDrafts, type PaymentDraft } from "@/features/expenses/model/payment-drafts";
+import { plannedDrafts, type PlannedDraft } from "@/features/expenses/model/planned-drafts";
 import { rateDraft, type RateDraft } from "@/features/expenses/model/rate-drafts";
 import { everyoneComes, findPartner, isCouple, pairingCandidates } from "@/features/guests/model/pairs";
 import type { ApiRecord } from "@/shared/client/api";
@@ -26,6 +27,7 @@ export interface FormState {
   childMenus: ChildMenu[];
   fees: FeeDraft[];
   payments: PaymentDraft[];
+  planned: PlannedDraft[];
   rate: RateDraft;
   restRate: RateDraft;
   /** A new guest's plus-one, or the other half of a new couple. */
@@ -76,6 +78,7 @@ function recordState(subject: Subject) {
     childMenus: childMenusFor(Number(stored.children_count ?? 0), stored.children_menus as ChildMenu[] | undefined),
     fees: feeDrafts(stored.fees),
     payments: paymentDrafts(stored.payments),
+    planned: plannedDrafts(stored.planned_payments),
     rate: rateDraft(stored.rate_on, "today"),
     restRate: rateDraft(stored.rest_rate_on, "same"),
   };

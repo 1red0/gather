@@ -16,12 +16,16 @@ beforeEach(signIn);
 const change = (guest_ids: number[], what: object) =>
   call("pickedGuests", "PATCH", { body: { guest_ids, change: what } });
 const erase = (guest_ids: number[]) => call("pickedGuests", "DELETE", { body: { guest_ids } });
-const newTable = async (available_seats: number) =>
-  (await ok("tables", "POST", { body: { table_type: "regular", available_seats } })).id as number;
+const newTable = async (seats: number) =>
+  (await ok("tables", "POST", { body: { table_type: "guests", capacity: seats } })).id as number;
 
 /** Ana with her plus-one, and Dan. */
 async function someGuests() {
-  const ana = await addGuest({ name: "Ana Pop", partner: { name: "Barbu Pop", menu_type: "standard" } });
+  const ana = await addGuest({
+    name: "Ana Pop",
+    plus_one: true,
+    partner: { name: "Barbu Pop", menu_type: "standard" },
+  });
   const dan = await addGuest({ name: "Dan Ion" });
   const barbu = (await allGuests()).find(({ name }) => name === "Barbu Pop")!;
   return { ana: ana.id, barbu: barbu.id, dan: dan.id };
@@ -110,8 +114,8 @@ it("says each change in the history in the reader's language", () => {
   setCurrentLang("ro");
   const told = {
     "Set RSVP of 3 guests to yes": "3 invitați modificați: Vin",
-    "Set the side of 20 guests to groom": "20 de invitați modificați: Mire",
-    "Seated 3 guests at table 4": "3 invitați așezați la masa 4",
+    "Set the side of 20 guests to groom": "20 de invitați modificați: Partea mirelui",
+    "Seated 3 guests at table 4": "La masa 4: 3 invitați",
   };
   for (const [english, romanian] of Object.entries(told)) expect(translateSummary(english)).toBe(romanian);
   for (const summary of [
@@ -123,9 +127,10 @@ it("says each change in the history in the reader's language", () => {
 });
 
 it("offers every table but the couple's, with its free seats", () => {
+  setCurrentLang("en");
   const tables = [
-    { id: 1, table_type: "wedding_party", table_number: 1, name: null, available_seats: 8 },
-    { id: 2, table_type: "regular", table_number: 2, name: null, available_seats: 8 },
+    { id: 1, table_type: "wedding_party", table_number: 1, name: null, capacity: 8 },
+    { id: 2, table_type: "guests", table_number: 2, name: null, capacity: 8 },
   ] as SeatingTable[];
   const seats = changeGroups(tables, [] as Guest[]).find(({ label }) => label === "Table");
   expect(seats?.options.map(({ change: what }) => what)).toEqual([{ table_id: 2 }, { table_id: null }]);
@@ -133,7 +138,12 @@ it("offers every table but the couple's, with its free seats", () => {
 });
 
 describe("in the demo", () => {
-  type DemoGuest = { id: number; guest_type: string; partner_id: number | null; guest_side: string };
+  interface DemoGuest {
+    id: number;
+    guest_type: string;
+    partner_id: number | null;
+    guest_side: string;
+  }
   const listed = async (demo: ReturnType<typeof demoApi>) =>
     (await demo("/api/v1/guests", "GET", undefined)) as DemoGuest[];
 
@@ -141,7 +151,10 @@ describe("in the demo", () => {
     const demo = demoApi();
     const guests = await listed(demo);
     const paired = guests.find(({ guest_type, partner_id }) => guest_type === "friend" && partner_id)!;
-    const alone = guests.find(({ guest_type, partner_id }) => guest_type === "friend" && !partner_id)!;
+    const alone = guests.find(
+      ({ id, guest_type, partner_id }) =>
+        guest_type === "friend" && !partner_id && !guests.some((other) => other.partner_id === id),
+    )!;
     const guest_ids = [paired.id, alone.id];
     const answer = (await demo("/api/v1/guests/picked", "PATCH", {
       guest_ids,

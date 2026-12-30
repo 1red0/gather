@@ -34,7 +34,7 @@ export const RoomHint = ({ canEdit }: { canEdit: boolean }) => (
         </span>
         <span className="hint-touch">
           {t(
-            "Hold your finger on a table until it lifts, then drag it. Zoom with two fingers. Tap a table to see who sits there; to seat someone, tap them under Not seated first, then tap a table here.",
+            "Hold your finger on a table until it lifts, then drag it. Zoom with two fingers. Tap a table to see who sits there or to seat someone.",
           )}
         </span>
       </>

@@ -31,7 +31,7 @@ export function PATCH(request: Request) {
  * @header openWeddingHeader
  * @response 200:ok:Done.
  * @responseSet wedding,invalid
- * @openapi-override {"requestBody":{"required":true,"content":{"application/json":{"schema":{"$ref":"#/components/schemas/pickedGuestsDeleteSchema"}}}}}
+ * @openapi-override {"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"guest_ids":{"type":"array","minItems":1,"maxItems":500,"items":{"type":"integer","minimum":1}}},"required":["guest_ids"],"additionalProperties":false}}}}}
  */
 export function DELETE(request: Request) {
   return respond(async () => {
