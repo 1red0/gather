@@ -146,6 +146,7 @@ export const REFUSALS = {
   priceNeeded: "Enter the price first: payments can't be added while it is 0",
   detailsNeeded: 'Fill in the details of an expense in the "Other" category',
   tooManyFees: "At most {most} fees per venue",
+  yearNotLikely: "Check the year: a date must be between 2000 and 2100",
   rateInFuture: "The exchange rate can't be from a future day",
   paymentInFuture: "A payment can't be dated in the future",
   paymentsChanged: "These payments were changed elsewhere. Reload the page and try again.",

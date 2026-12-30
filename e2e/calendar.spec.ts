@@ -14,6 +14,7 @@ async function goToDate(page: Page, date: string) {
 test("calendar: a day shows its tasks, which are added, ticked and opened there", async ({
   page,
   request,
+  isMobile,
 }, testInfo) => {
   const title = uniqueName(testInfo, "Proba rochiei");
   await page.goto("/calendar");
@@ -47,13 +48,16 @@ test("calendar: a day shows its tasks, which are added, ticked and opened there"
     })
     .toBe(true);
 
-  // Hidden with its kind, and back.
+  // Hidden with its kind, and back. On phones the kinds are folded away.
+  if (isMobile) await page.getByRole("button", { name: ro("What to show") }).click();
   const kind = page
     .getByRole("group", { name: ro("Show in the calendar") })
     .getByRole("button", { name: ro("To-do"), exact: true });
   await kind.click();
   await expect(row).toBeHidden();
-  await kind.click();
+  await agenda.getByRole("button", { name: ro("Show"), exact: true }).click();
+  await expect(row).toBeVisible();
+  await expect(kind).toHaveAttribute("aria-pressed", "true");
   await openDialog(row.getByRole("button"), dialog);
   await expect(dialog.getByLabel(`${ro("Task")} *`)).toHaveValue(title);
   await expectNoHorizontalScroll(page);
@@ -97,4 +101,39 @@ test("calendar: the date field goes straight to a day years away, and the arrows
   await expect(page.locator(`[data-day="${year}-07-31"]`)).toBeVisible();
   await expect(page.getByLabel(ro("Go to date"))).toHaveValue(`${year}-07-01`);
   await expectNoHorizontalScroll(page);
+});
+
+test("calendar: a task held over the arrow goes to the next month", async ({ page, request, isMobile }, testInfo) => {
+  test.skip(isMobile, "Phones show dots; a task's date is changed in its form.");
+  const title = uniqueName(testInfo, "Meniul");
+  const year = Number(daysFromNow(0).slice(0, 4)) + 5;
+  const made = await request.post("/api/v1/tasks", { data: { title, due_date: `${year}-04-14` } });
+  const { id } = (await made.json()) as { id: number };
+  await page.goto("/calendar");
+  await goToDate(page, `${year}-04-14`);
+  await page.locator(`td:has([data-day="${year}-04-14"])`).getByRole("button", { name: title }).hover();
+  await page.mouse.down();
+  await page.getByRole("button", { name: ro("Next month") }).hover();
+  const target = page.locator(`td:not(.is-outside):has([data-day="${year}-05-20"])`);
+  await expect(target).toBeVisible();
+  await target.hover();
+  await target.hover();
+  await page.mouse.up();
+  await expect(target.getByRole("button", { name: title })).toBeVisible();
+  const task = (await (await request.get(`/api/v1/tasks/${id}`)).json()) as { due_date: string };
+  expect(task.due_date).toBe(`${year}-05-20`);
+});
+
+test("calendar: on a phone, a picked day's list comes into view and a day says what is on it", async ({
+  page,
+  request,
+  isMobile,
+}, testInfo) => {
+  test.skip(!isMobile, "Beside the month on wide screens.");
+  const title = uniqueName(testInfo, "Invitatiile");
+  const day = `${Number(daysFromNow(0).slice(0, 4)) + 6}-03-05`;
+  await request.post("/api/v1/tasks", { data: { title, due_date: day } });
+  await page.goto("/calendar");
+  await goToDate(page, day);
+  await expect(page.locator(".calendar-agenda").locator("strong", { hasText: title })).toBeInViewport();
 });
