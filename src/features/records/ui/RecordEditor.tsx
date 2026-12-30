@@ -79,7 +79,7 @@ export function RecordEditor(props: RecordEditorProps) {
   });
 
   async function save() {
-    const saved = await saveRecord(subject, form, rules, addOnce);
+    const saved = await saveRecord(subject, editor, addOnce);
     if (!saved)
       return onSaved(t("It was saved the first time, without your last changes. Open it again to make them."), true);
     const failed = await files.sendWaiting(saved, form.payments);
