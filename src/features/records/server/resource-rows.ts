@@ -1,6 +1,6 @@
 import type { Kysely } from "kysely";
 
-import { fillItemRates, loadPayments, type PaymentLookup } from "@/features/expenses/server/payments";
+import { fillItemRates, loadPayments, parsePlanned, type PaymentLookup } from "@/features/expenses/server/payments";
 import { type Database, getDb } from "@/server/db";
 import type { AnyDb } from "@/server/db/any-db";
 import { DEFAULT_BOOKING, PAID_TABLES, type PaidTable } from "@/shared/domain/enums";
@@ -31,8 +31,9 @@ export function shapeRow(
   if (!table || !payments) return shaped;
   // `amount_paid` is what was paid before payments had rows of their own.
   const { amount_paid: _before, ...rest } = shaped;
+  const planned_payments = parsePlanned(rest.planned_payments);
   const booking = "booking_status" in rest && { booking_status: rest.booking_status ?? DEFAULT_BOOKING };
-  return { ...rest, ...booking, payments: payments(table, Number(row.id)) };
+  return { ...rest, ...booking, planned_payments, payments: payments(table, Number(row.id)) };
 }
 
 /** One row as the API returns it. */
