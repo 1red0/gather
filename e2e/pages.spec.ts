@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { expectNoHorizontalScroll, ro } from "./helpers";
+import { expectNoHorizontalScroll, otherBrowser, ro } from "./helpers";
 
 /** Every planner page opens, shows its title with its icon from the menu, and fits the screen. */
 const PAGES: Array<[path: string, title: string]> = [
@@ -56,6 +56,21 @@ test("an address nothing is at says so in Romanian and leads home", async ({ pag
   await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
   await expectNoHorizontalScroll(page);
   await expect(page.getByRole("link", { name: ro("To the home page") })).toHaveAttribute("href", "/");
+});
+
+test("signed out too, an address nothing is at says so, and /en/demo is the demo in English", async ({
+  browser,
+}, testInfo) => {
+  const context = await otherBrowser(browser, testInfo);
+  const page = await context.newPage();
+  for (const address of ["/nu-exista", "/en/nothing", "/rsvp"]) {
+    expect((await page.goto(address))?.status(), address).toBe(404);
+    await expect(page.getByRole("link", { name: ro("Try the demo") })).toBeVisible();
+  }
+  await page.goto("/en/demo");
+  await expect(page).toHaveURL(/\/demo\/dashboard$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
+  await context.close();
 });
 
 /** On a phone the navigation sits behind the menu button. */

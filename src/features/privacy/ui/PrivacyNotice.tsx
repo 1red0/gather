@@ -1,6 +1,6 @@
 "use client";
 
-import { CardBrand } from "@/shared/ui/BrandName";
+import { HomeBrand, HomeLink } from "@/shared/appearance/HomeLink";
 import { formatDate } from "@/shared/client/format";
 import { t } from "@/shared/i18n";
 
@@ -35,7 +35,7 @@ export function PrivacyNotice({
     <main className="login-page">
       <article className="login-card privacy-card">
         <QuickSwitches className="card-switches" />
-        <CardBrand />
+        <HomeBrand />
         <p className="eyebrow">{t("YOUR DATA")}</p>
         <h1>{t("Data and privacy")}</h1>
         <p className="page-description">
@@ -51,6 +51,9 @@ export function PrivacyNotice({
         <Rights email={email} />
         <p className="login-note">{t("Last changed on {date}.", { date: formatDate(UPDATED) })}</p>
       </article>
+      <p className="login-home">
+        <HomeLink>{t("To the home page")}</HomeLink>
+      </p>
     </main>
   );
 }

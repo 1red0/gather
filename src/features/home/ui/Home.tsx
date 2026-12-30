@@ -73,6 +73,16 @@ export function Home({ lang }: { lang: Lang }) {
             <PlayingInvitation lang={lang} />
           </section>
 
+          <section className="home-screens" aria-labelledby="home-screens">
+            <h2 id="home-screens">{t("Walk through a wedding that is already planned")}</h2>
+            <p>
+              {t(
+                "Ana and Mihai don't exist, but their wedding is almost ready. Open any screen and change what you like.",
+              )}
+            </p>
+            <HomeFeatures lang={lang} />
+          </section>
+
           <section className="home-invitations" aria-labelledby="home-invitations">
             <h2 id="home-invitations">{t("An invitation your guests will want to open")}</h2>
             <p>
@@ -83,18 +93,15 @@ export function Home({ lang }: { lang: Lang }) {
             <InvitationGallery lang={lang} />
           </section>
 
-          <section className="home-screens" aria-labelledby="home-screens">
-            <h2 id="home-screens">{t("Walk through a wedding that is already planned")}</h2>
+          <HomeTexts lang={lang} />
+
+          <section className="home-invitations" aria-labelledby="home-appearance">
+            <h2 id="home-appearance">{t("Make it look like your wedding")}</h2>
             <p>
-              {t(
-                "Ana and Mihai don't exist, but their wedding is almost ready. Open any screen and change what you like.",
-              )}
+              {t("Pick what you like: this page and its pictures change at once, and the demo opens the same way.")}
             </p>
             <HomeAppearance lang={lang} />
-            <HomeFeatures lang={lang} />
           </section>
-
-          <HomeTexts lang={lang} />
 
           <section className="home-start" aria-labelledby="home-start">
             <div className="home-art">

@@ -48,8 +48,9 @@ export const home = {
   "Pick a drawing, write your names and a few words, and send each guest their link. They watch the invitation, then say whether they come, with whom and what they eat. Tap one to open it as a guest would; nothing you answer here is sent.":
     "Alegi un desen, scrii numele voastre și câteva cuvinte, apoi trimiți fiecărui invitat linkul lui. Invitatul vede invitația, apoi spune dacă vine, cu cine și ce mănâncă. Atinge una ca să o deschizi ca un invitat; răspunsurile de aici nu se trimit nicăieri.",
   "Light or dark": "Luminos sau întunecat",
-  "Pick what you like: this page and the pictures below change at once, and the demo opens the same way.":
-    "Alege ce îți place: pagina și imaginile de mai jos se schimbă pe loc, iar demo-ul se deschide la fel.",
+  "Make it look like your wedding": "Potrivește-l cu nunta voastră",
+  "Pick what you like: this page and its pictures change at once, and the demo opens the same way.":
+    "Alege ce îți place: pagina și imaginile ei se schimbă pe loc, iar demo-ul se deschide la fel.",
   "Walk through a wedding that is already planned": "Vezi o nuntă aproape gata",
   "Ana and Mihai don't exist, but their wedding is almost ready. Open any screen and change what you like.":
     "Ana și Mihai nu există, dar nunta lor e aproape gata. Deschide orice ecran și schimbă ce vrei.",

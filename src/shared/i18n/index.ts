@@ -14,7 +14,6 @@ export type Lang = "ro" | "en";
 
 export const LANGS: readonly Lang[] = ["ro", "en"];
 export const DEFAULT_LANG: Lang = "ro";
-export const LANG_COOKIE = "gather.lang";
 
 // The language being rendered. Set by <LanguageProvider> before its children
 // render; the server always renders the default language.

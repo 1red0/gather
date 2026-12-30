@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { SESSION_COOKIE } from "@/server/auth/cookie";
+import { LANG_COOKIE } from "@/shared/i18n/cookie";
 import { ROUTE_HEADER, routePattern } from "@/shared/domain/route-pattern";
 
 /**
@@ -30,11 +31,59 @@ const PUBLIC_PATHS = new Set([
 /** Guests' own RSVP pages and links that invite someone to a wedding; the routes check the link's token themselves. */
 const PUBLIC_PREFIXES = ["/demo/", "/rsvp/", "/api/rsvp/", "/invite/", "/api/invite/"];
 
-export function proxy(request: NextRequest) {
+/** The first part of every page's address that needs an account. Anything else that isn't public doesn't exist. */
+const ACCOUNT_PAGES = new Set([
+  "accounts",
+  "api-reference",
+  "attires",
+  "calendar",
+  "dashboard",
+  "decorations",
+  "entertainments",
+  "event",
+  "expenses",
+  "guests",
+  "history",
+  "members",
+  "new-password",
+  "other-expenses",
+  "photo-videos",
+  "seating",
+  "settings",
+  "tables",
+  "tasks",
+  "venues",
+  "weddings",
+]);
+
+/** "/en/demo", as people guess it from "/en": the demo, in English. */
+function englishDemo(request: NextRequest): NextResponse {
+  const response = NextResponse.redirect(new URL("/demo/dashboard", request.url));
+  response.cookies.set(LANG_COOKIE, "en", { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  return response;
+}
+
+/** For someone signed out, at an address that isn't open to everyone. */
+function turnAway(request: NextRequest): NextResponse {
   const { pathname, search } = request.nextUrl;
+  if (pathname.startsWith("/api/")) {
+    return NextResponse.json({ detail: "Authentication required" }, { status: 401 });
+  }
+
+  // The page that says so, not a sign-in form to get to it.
+  if (!ACCOUNT_PAGES.has(pathname.split("/")[1] ?? "")) return NextResponse.next();
+
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set("next", `${pathname}${search}`);
+  return NextResponse.redirect(loginUrl);
+}
+
+export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
   // Whoever is signed in comes for their wedding, not to read about the app.
   if (pathname === "/" && request.cookies.has(SESSION_COOKIE))
     return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (pathname === "/en/demo") return englishDemo(request);
   const isPublic = PUBLIC_PATHS.has(pathname) || PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix));
   if (isPublic || request.cookies.has(SESSION_COOKIE)) {
     if (!pathname.startsWith("/api/")) return NextResponse.next();
@@ -44,13 +93,7 @@ export function proxy(request: NextRequest) {
     return NextResponse.next({ request: { headers } });
   }
 
-  if (pathname.startsWith("/api/")) {
-    return NextResponse.json({ detail: "Authentication required" }, { status: 401 });
-  }
-
-  const loginUrl = new URL("/login", request.url);
-  loginUrl.searchParams.set("next", `${pathname}${search}`);
-  return NextResponse.redirect(loginUrl);
+  return turnAway(request);
 }
 
 export const config = {
