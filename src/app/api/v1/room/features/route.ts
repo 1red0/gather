@@ -1,7 +1,7 @@
 import { getDb } from "@/server/db";
 import { roomFeatureCreateSchema } from "@/shared/domain/schemas/room";
 import { readJson, respond } from "@/server/http";
-import { addRoomFeature } from "@/features/seating/server/room";
+import { addRoomFeature } from "@/features/seating/server/room-features";
 
 /**
  * Add something to the room
@@ -10,7 +10,7 @@ import { addRoomFeature } from "@/features/seating/server/room";
  * @tag Room plan
  * @header openWeddingHeader
  * @body roomFeatureCreateSchema required
- * @response 200:savedRoomFeature:Done.
+ * @response 200:addedRoomFeature:Done.
  * @responseSet wedding,invalid
  * @add 409:errorAnswer:The plan holds as many things as it can.
  */
