@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bodyOf, isComplete, startingAnswers, whatFollows } from "@/features/rsvp/model/rsvp-answers";
+import { bodyOf, firstMissing, mayPart, startingAnswers, whatFollows } from "@/features/rsvp/model/rsvp-answers";
 import { sentAnswer, type RsvpLink } from "@/features/rsvp/model/rsvp-link";
 
 const guest = (id: number, more: Partial<RsvpLink["guests"][number]> = {}): RsvpLink["guests"][number] => ({
@@ -20,7 +20,7 @@ const link = (more: Partial<RsvpLink> = {}): RsvpLink => ({
   palette: "green",
   ...more,
 });
-const place = (kind: "church" | "restaurant") => ({
+const place = (kind: "city_hall" | "church" | "restaurant") => ({
   kind,
   date: null,
   time: null,
@@ -32,46 +32,65 @@ const place = (kind: "church" | "restaurant") => ({
 describe("the form a guest fills in", () => {
   it("opens empty, with everyone ticked and the children the couple entered", () => {
     const answers = startingAnswers(link({ children_count: 2, children_menus: ["vegetarian"] }));
-    expect(answers).toMatchObject({ party: "", coming: [1, 2], bringsChildren: "yes", bringsPlusOne: "" });
+    expect(answers).toMatchObject({ comes: "", party: "", coming: [1, 2], bringsChildren: "yes", bringsPlusOne: "" });
     expect(answers.childMenus).toEqual(["vegetarian", "child"]);
   });
 
   it("opens with the last answer, its missing parts as a no", () => {
     const guests = [guest(1, { rsvp_status: "yes" }), guest(2, { rsvp_status: "no" })];
     const answers = startingAnswers(link({ answered: true, guests, plus_one_allowed: true }));
-    expect(answers).toMatchObject({ party: "yes", coming: [1], bringsChildren: "no", bringsPlusOne: "no" });
+    expect(answers).toMatchObject({
+      comes: "yes",
+      party: "yes",
+      coming: [1],
+      bringsChildren: "no",
+      bringsPlusOne: "no",
+    });
   });
 
   it("offers a plus-one only to whoever comes alone", () => {
     const invited = link({ plus_one_allowed: true });
-    const both = { ...startingAnswers(invited), party: "yes" as const };
+    const both = { ...startingAnswers(invited), comes: "yes" as const };
     expect(whatFollows(invited, both)).toMatchObject({ askWho: true, offerPlusOne: false });
     expect(whatFollows(invited, { ...both, coming: [2] })).toMatchObject({ who: [2], offerPlusOne: true });
   });
 
-  it("can be sent only once everything it asks is answered", () => {
-    const invited = link({ plus_one_allowed: true, places: [place("church"), place("restaurant")] });
-    const party = { ...startingAnswers(invited), party: "yes" as const, bringsChildren: "no" as const };
-    expect(isComplete(invited, party)).toBe(false);
-    const places = { ...party, ceremonies: { church: "no" as const } };
-    expect(isComplete(invited, places)).toBe(true);
-    expect(isComplete(invited, { ...places, coming: [] })).toBe(false);
-    const alone = { ...places, coming: [1], bringsPlusOne: "yes" as const, plusOneName: "Ana" };
-    expect(isComplete(invited, alone)).toBe(false);
-    expect(isComplete(invited, { ...alone, plusOneName: "Ana Pop" })).toBe(true);
-    expect(isComplete(invited, { ...alone, party: "no", ceremonies: { church: "no" } })).toBe(true);
+  it("asks for what is missing, from the top, until it can be sent", () => {
+    const invited = link({
+      plus_one_allowed: true,
+      places: [place("city_hall"), place("church"), place("restaurant")],
+    });
+    const answers = startingAnswers(invited);
+    expect(firstMissing(invited, answers)).toBe("comes");
+    Object.assign(answers, { comes: "yes", coming: [] });
+    expect(firstMissing(invited, answers)).toBe("answer-city_hall");
+    answers.ceremonies = { city_hall: "yes" };
+    expect(firstMissing(invited, answers)).toBe("answer-church");
+    answers.ceremonies = { city_hall: "no", church: "yes" };
+    expect(firstMissing(invited, answers)).toBe("answer-restaurant");
+    answers.party = "yes";
+    expect(firstMissing(invited, answers)).toBe("coming");
+    answers.coming = [1];
+    expect(firstMissing(invited, answers)).toBe("plus_one");
+    answers.bringsPlusOne = "yes";
+    expect(firstMissing(invited, answers)).toBe("plus_one_name");
+    answers.plusOneName = "Ana";
+    expect(firstMissing(invited, answers)).toBe("children");
+    answers.bringsChildren = "no";
+    expect(firstMissing(invited, answers)).toBeNull();
   });
 
-  it("sends a plain no everywhere when nobody comes", () => {
+  it("takes one no for every place, whatever was answered before", () => {
     const invited = link({ plus_one_allowed: true, places: [place("church"), place("restaurant")] });
     const answers = {
       ...startingAnswers(invited),
+      comes: "no" as const,
       party: "yes" as const,
       ceremonies: { church: "yes" as const },
-      coming: [],
       bringsChildren: "yes" as const,
       childMenus: ["child" as const],
     };
+    expect(firstMissing(invited, answers)).toBeNull();
     expect(bodyOf(invited, answers)).toEqual({
       status: "no",
       coming: [],
@@ -83,17 +102,37 @@ describe("the form a guest fills in", () => {
     });
   });
 
+  it("asks again about each place when someone who said no comes after all", () => {
+    const guests = [guest(1, { rsvp_status: "no", coming: false })];
+    const invited = link({ answered: true, guests, places: [place("church"), place("restaurant")] });
+    const answers = startingAnswers({ ...invited, ceremony_answers: { church: "no" } });
+    expect(answers).toMatchObject({ comes: "no", party: "", ceremonies: {} });
+    expect(firstMissing(invited, { ...answers, comes: "yes" })).toBe("answer-church");
+  });
+
+  it("knows when several people may go to different places", () => {
+    const invited = link({ places: [place("church"), place("restaurant")] });
+    const both = { ...startingAnswers(invited), comes: "yes" as const, party: "yes" as const };
+    expect(mayPart(invited, { ...both, ceremonies: { church: "yes" } })).toBe(true);
+    expect(mayPart(invited, { ...both, ceremonies: { church: "no" } })).toBe(false);
+    expect(mayPart(invited, { ...both, ceremonies: { church: "yes" }, coming: [1] })).toBe(false);
+  });
+
   it("sends the couple and godparents as coming everywhere, with only their own menus asked", () => {
     const invited = link({
       guests: [guest(1, { always_attending: true }), guest(2)],
       places: [place("church"), place("restaurant")],
     });
-    const body = bodyOf(invited, { ...startingAnswers(invited), message: "  Hello " });
+    const body = bodyOf(invited, {
+      ...startingAnswers(invited),
+      bringsChildren: "no",
+      message: "  Hello ",
+    });
     expect(body).toMatchObject({ status: "yes", coming: [1, 2], ceremonies: { church: "yes" }, message: "Hello" });
     expect(body).not.toHaveProperty("plus_one");
   });
 
-  it("sends nothing before the party is answered", () => {
+  it("sends nothing before it is answered", () => {
     expect(bodyOf(link(), startingAnswers(link()))).toBeNull();
   });
 });

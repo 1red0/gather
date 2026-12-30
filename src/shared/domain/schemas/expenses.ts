@@ -4,6 +4,7 @@ import { REFUSALS } from "../refusals";
 import {
   ATTIRE_CATEGORIES,
   ATTIRE_TYPES,
+  BOOKING_STATUSES,
   DECORATION_TYPES,
   ENTERTAINMENT_TYPES,
   OTHER_EXPENSE_CATEGORIES,
@@ -20,13 +21,19 @@ import {
 } from "./fields";
 import { paymentShape } from "./payments";
 
+/** What every vendor and item has, on top of what venues have too. */
+const purchaseShape = {
+  booking_status: z.enum(BOOKING_STATUSES).optional(),
+  ...paymentShape,
+};
+
 const attireShape = {
   attire_type: z.enum(ATTIRE_TYPES),
   attire_category: z.enum(ATTIRE_CATEGORIES),
   description: optionalText,
   price: optionalMoney,
   notes: optionalNotes,
-  ...paymentShape,
+  ...purchaseShape,
 };
 
 export const attireCreateSchema = z.strictObject({
@@ -45,10 +52,15 @@ const decorationShape = {
     .transform((value) => value ?? ""),
   description: optionalText,
   price: optionalMoney,
-  quantity: optionalCount,
+  quantity: z
+    .number()
+    .int()
+    .min(1)
+    .nullish()
+    .transform((value) => value ?? null),
   decoration_type: z.enum(DECORATION_TYPES),
   notes: optionalNotes,
-  ...paymentShape,
+  ...purchaseShape,
 };
 
 export const decorationCreateSchema = z.strictObject({
@@ -70,7 +82,7 @@ const entertainmentShape = {
   price: optionalMoney,
   ...teamMenusShape,
   notes: optionalNotes,
-  ...paymentShape,
+  ...purchaseShape,
 };
 
 export const entertainmentCreateSchema = z.strictObject(entertainmentShape);
@@ -86,7 +98,7 @@ const photoVideoShape = {
   price: optionalMoney,
   ...teamMenusShape,
   notes: optionalNotes,
-  ...paymentShape,
+  ...purchaseShape,
 };
 
 export const photoVideoCreateSchema = z.strictObject(photoVideoShape);
@@ -110,7 +122,7 @@ const otherExpenseShape = {
   link: optionalWebLink("webLink"),
   price: optionalMoney,
   notes: optionalNotes,
-  ...paymentShape,
+  ...purchaseShape,
 };
 
 /** "Other" doesn't say what the money is for, so its details can't be empty. */
