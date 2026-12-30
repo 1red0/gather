@@ -1,13 +1,14 @@
 import { refuse } from "@/shared/errors";
 import { ensureWeddingPartyTable } from "@/features/seating/server/tables";
 import type { DB } from "@/server/db";
-import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp } from "@/shared/domain/enums";
+import { isCoupleType, oppositeCoupleType, requiresConfirmedRsvp, type RsvpStatus } from "@/shared/domain/enums";
 import type { GuestPartnerAssignment } from "@/shared/domain/schemas/guests";
 
 import { insertPlusOne, linkGuests } from "./create-guest";
 import { ensureChildrenFit } from "./guest-children";
 import { recordGuestChange, snapshotPair } from "./guest-history";
 import type { Guest } from "./guest-model";
+import { answersFrom } from "./guest-pair";
 import {
   ensureUniqueCoupleType,
   findGuest,
@@ -44,11 +45,21 @@ async function checkPair(trx: Executor, guest: Guest, partner: Guest): Promise<v
   ensureChildrenFit(guest.children_count + partner.children_count);
 }
 
+/** Links the two with the answer they keep; whoever takes it over from the other counts as having replied when they did. */
+async function linkWithAnswer(trx: Executor, guest: Guest, partner: Guest, kept?: RsvpStatus): Promise<void> {
+  if ([guest, partner].some(({ guest_type }) => requiresConfirmedRsvp(guest_type)))
+    return linkGuests(trx, guest, partner, { partyTableId: await getWeddingPartyTableId(trx) });
+  await linkGuests(trx, guest, partner, { kept });
+  const { rsvp_status, rsvp_responded_at } = answersFrom(guest, partner, kept);
+  const changed = [guest, partner].filter((one) => one.rsvp_status !== rsvp_status).map(({ id }) => id);
+  await setOnGuests(trx, changed, { rsvp_responded_at });
+}
+
 /** Pairs a guest with somebody on the list or with a new plus-one. */
 export async function assignGuestPartner(
   db: DB,
   guestId: number,
-  { partner_guest_id: partnerId, new_partner: newPartner }: GuestPartnerAssignment,
+  { partner_guest_id: partnerId, new_partner: newPartner, rsvp_status: kept }: GuestPartnerAssignment,
 ): Promise<Guest> {
   return db.transaction().execute(async (trx) => {
     await ensureTableFor(trx, [guestId, partnerId]);
@@ -65,8 +76,7 @@ export async function assignGuestPartner(
     if (guest.partner_id === partner.id && partner.partner_id === guest.id) return guest;
     await checkPair(trx, guest, partner);
 
-    const special = [guest, partner].some(({ guest_type }) => requiresConfirmedRsvp(guest_type));
-    await linkGuests(trx, guest, partner, special ? await getWeddingPartyTableId(trx) : null);
+    await linkWithAnswer(trx, guest, partner, kept);
     // Paired by hand: neither stays on a link they answered on apart from a former pair.
     await leaveRsvpGroups(trx, [guest.id, partner.id]);
     const summary = `Paired ${guest.name} with ${partner.name}`;

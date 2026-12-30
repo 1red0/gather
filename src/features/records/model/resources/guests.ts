@@ -33,6 +33,7 @@ export const guests: ResourceConfig = {
   fields: [
     { name: "name", label: "Full name", required: true },
     { name: "guest_type", label: "Guest type", kind: "select", choices: enumChoices.guest_type, required: true },
+    { name: "rsvp_status", label: "RSVP", kind: "select", choices: enumChoices.rsvp_status, required: true },
     { name: "guest_side", label: "Side", kind: "select", choices: enumChoices.guest_side, required: true },
     { name: "menu_type", label: "Menu", kind: "select", choices: enumChoices.menu_type, required: true },
     { name: "phone", label: "Phone", kind: "tel" },
