@@ -16,6 +16,7 @@ import type { ResourceList } from "../../hooks/useResourceList";
 import type { RowActions } from "../../hooks/useRowActions";
 import { isEmpty, recordName } from "../../model/record-text";
 import type { ResourceConfig } from "../../model/resource-config";
+import { ContactList, GuestPhone } from "../ContactLinks";
 import { Cell, NoteLine, PaymentCell, WebLink } from "../ListCells";
 
 /** What every row of a list needs to know and do. */
@@ -100,6 +101,9 @@ function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFir
 /** Under the first column: the record's files, link and notes. */
 const RowExtras = (row: RowProps) => (
   <>
+    {row.config.key === "guests" && <GuestPhone phone={row.record.phone} />}
+    {/* Venues and photo + video have a column for them. */}
+    {row.config.columns.every(([field]) => field !== "contact_summary") && <ContactList record={row.record} />}
     {/* A venue's are on its name. */}
     {row.config.key !== "venues" && <Files {...row} />}
     <WebLink className="record-link" url={row.record.link}>

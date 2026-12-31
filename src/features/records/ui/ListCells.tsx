@@ -17,6 +17,8 @@ import { MenuIcon } from "@/shared/ui/MenuIcon";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
+import { ContactList } from "./ContactLinks";
+
 const BADGE_FIELDS = new Set([
   "guest_type",
   "table_type",
@@ -255,6 +257,7 @@ const RECORD_CELLS = new Map<string, (record: ApiRecord) => ReactNode>([
   ["ceremonies", (record) => <CeremoniesCell guest={record as Guest} />],
   ["table_id", (record) => <TableCell guest={record as ShownGuest} />],
   ["team_menus", (record) => <TeamMenusCell record={record} />],
+  ["contact_summary", (record) => <ContactList record={record} otherwise={<Muted />} />],
   ["due_date", (record) => <DueCell record={record as Task} />],
 ]);
 

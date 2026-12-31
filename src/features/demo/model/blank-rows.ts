@@ -45,7 +45,7 @@ const PAID = {
   payments: [],
 };
 
-const PURCHASE = { ...PAID, booking_status: "booked" };
+const PURCHASE = { ...PAID, booking_status: "booked", vendor_name: null, contact_phone: null, contact_email: null };
 
 /** Every field of a new row, before the form's own: what the API answers with (tests/demo/answers.test.ts compares them). */
 export const BLANK: Record<DemoTable, Record<string, unknown>> = {
@@ -120,8 +120,6 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     ...PURCHASE,
     type: "other",
     description: null,
-    contact_email: null,
-    contact_phone: null,
     contact_website: null,
     price: null,
     team_menus_standard: null,

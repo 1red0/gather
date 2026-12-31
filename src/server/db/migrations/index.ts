@@ -62,6 +62,7 @@ import * as plannedPayments from "./2027_01_05_planned_payments";
 import * as firstSteps from "./2027_01_05_first_steps";
 import * as taskAssignee from "./2027_01_06_task_assignee";
 import * as dayPlan from "./2027_01_07_day_plan";
+import * as vendorContacts from "./2027_01_06_vendor_contacts";
 import { ddlOf, type Ddl, type MigrationStep } from "./ddl";
 
 /**
@@ -133,6 +134,7 @@ const STEPS: Record<string, MigrationStep> = {
   "2027_01_05_first_steps": firstSteps,
   "2027_01_06_task_assignee": taskAssignee,
   "2027_01_07_day_plan": dayPlan,
+  "2027_01_06_vendor_contacts": vendorContacts,
 };
 
 const migration = ({ up, down }: MigrationStep, ddl: Ddl): Migration => ({

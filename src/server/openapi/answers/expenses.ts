@@ -58,6 +58,9 @@ const paidShape = {
 
 const purchaseShape = {
   booking_status: z.enum(BOOKING_STATUSES).describe("Only what is booked counts in the budget."),
+  vendor_name: text.describe("The supplier or the shop."),
+  contact_phone: text,
+  contact_email: text,
   ...paidShape,
 };
 
@@ -131,8 +134,6 @@ export const photoVideo = z.strictObject({
   id,
   type: z.enum(PHOTO_VIDEO_TYPES),
   description: text,
-  contact_email: text,
-  contact_phone: text,
   contact_website: text,
   price: number,
   ...teamMenus,
