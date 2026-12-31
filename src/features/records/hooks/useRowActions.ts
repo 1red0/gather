@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 
-import { messageWriters } from "@/features/guests/model/pairs";
+import { findPartner, messageWriters } from "@/features/guests/model/pairs";
 import { api } from "@/shared/client/api";
-import { findDeleteEntry } from "@/shared/client/undo";
+import { findChangeEntry, findDeleteEntry } from "@/shared/client/undo";
 import type { Guest, Task } from "@/shared/domain/records";
 import { useToastAction } from "@/shared/hooks/useAction";
 import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t, tn } from "@/shared/i18n";
-import { useToast } from "@/shared/ui/Toast";
 
+import { enumLabel } from "../model/record-text";
 import type { ResourceConfig } from "../model/resource-config";
 import type { ResourceList } from "./useResourceList";
 
@@ -24,9 +24,18 @@ interface AskedRsvp extends NewRsvp {
   writers: Guest[];
 }
 
-/** What can be done to a record from its row, without opening it. */
-export function useRowActions(config: ResourceConfig, { records, reload, reloadAll, showChange }: ResourceList) {
-  const showToast = useToast();
+/** "Ana and Dan: Coming", as a pair answers together. */
+function answerSaid(guest: Guest, partner: Guest | undefined, status: string): string {
+  const who = partner ? t("{a} and {b}", { a: guest.name, b: partner.name }) : guest.name;
+  return `${who}: ${enumLabel("rsvp_status", status) ?? status}`;
+}
+
+/** What can be done to a record from its row, without opening it. `keep` holds the rows that change in their place. */
+export function useRowActions(
+  config: ResourceConfig,
+  { records, reload, reloadAll, showChange }: ResourceList,
+  keep: (ids: number[]) => void,
+) {
   const { run } = useToastAction();
   const sayUndo = useUndoChange(reloadAll);
   /** The record whose answer or tick is being saved. */
@@ -37,7 +46,9 @@ export function useRowActions(config: ResourceConfig, { records, reload, reloadA
 
   async function saveRsvp({ guest, status }: NewRsvp, keep_message?: boolean) {
     await api(`/api/v1/guests/${guest.id}/rsvp`, { method: "PATCH", body: { status, keep_message } });
-    showToast(t("RSVP updated for the guest and their plus-one."));
+    const partner = findPartner(guest, records as Guest[]);
+    keep(partner ? [guest.id, partner.id] : [guest.id]);
+    sayUndo(answerSaid(guest, partner, status), await findChangeEntry("update", guest.id));
   }
 
   async function updateRsvp(guest: Guest, status: string) {
@@ -58,8 +69,9 @@ export function useRowActions(config: ResourceConfig, { records, reload, reloadA
     reload();
   }
 
-  async function toggleTask({ id, done }: Task) {
+  async function toggleTask({ id, title, done }: Task) {
     if (savingId === id) return;
+    keep([id]);
     // Tick the box right away; undo the tick if saving fails.
     showChange(id, { done: !done });
     setSavingId(id);
@@ -67,9 +79,14 @@ export function useRowActions(config: ResourceConfig, { records, reload, reloadA
       () => api(`${config.endpoint}/${id}`, { method: "PATCH", body: { done: !done } }),
       t("Could not update the task."),
     );
-    if (saved) reload();
-    else showChange(id, { done });
+    if (!saved) showChange(id, { done });
     setSavingId(null);
+    if (!saved) return;
+    reload();
+    sayUndo(
+      done ? t("Still to do: {title}", { title }) : t("Done: {title}", { title }),
+      await findChangeEntry("update", id),
+    );
   }
 
   async function deleteRecord(id: number) {
