@@ -34,6 +34,15 @@ describe("searching a list", () => {
     expect(finds("mihai")).toBe(false);
   });
 
+  it("finds a phone number however it was written", () => {
+    const written = { ...guest, phone: "+40 (722) 334-455" };
+    for (const query of ["0722", "0722334455", "722334455", "+40722334455", "40722", "(722) 334"])
+      expect(finds(query, written), query).toBe(true);
+    expect(finds("0733", written)).toBe(false);
+    expect(finds("+40722111222")).toBe(true);
+    expect(finds("0722 111")).toBe(true);
+  });
+
   it("ignores the names of fields, empty values, codes and ids", () => {
     for (const query of ["null", "false", "guest", "type", "partner_id", "4711", "88", "pending"])
       expect(finds(query), query).toBe(false);
