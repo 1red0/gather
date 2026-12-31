@@ -123,7 +123,7 @@ function OpenRoomPlan({
 
   useUndoKeys(canEdit, moving, changes);
   const copy = useCopies(canEdit, moving, selection, changes);
-  usePhoneView(plan, canvas, show, seating.selected);
+  usePhoneView(plan, canvas, show, seating.picked);
 
   const saying = spokenMove(isMovingByKeys ? moving : null, layout.problems, named);
   // Hidden, not gone, while a phone shows the layouts in its place: it keeps its zoom and its listeners.

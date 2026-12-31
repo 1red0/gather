@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 
 import type { AccountActions } from "../hooks/useAccounts";
 import { AccountAccessDialog } from "./AccountAccess";
+import { DeleteQuestion } from "./DeleteQuestion";
 import { EmailDialog } from "./EmailDialog";
 
 /** What is asked before something is done to an account. */
@@ -67,21 +68,6 @@ function BlockQuestion({ account, actions, onClose }: QuestionProps) {
       )}
       action={t("Block the account")}
       onConfirm={() => actions.block(account).then(onClose)}
-      onClose={onClose}
-    />
-  );
-}
-
-function DeleteQuestion({ account, actions, onClose }: QuestionProps) {
-  return (
-    <ConfirmDialog
-      title={t("Delete the account {name}?", { name: account.username })}
-      text={t(
-        "They can no longer sign in and leave every wedding they are in. The weddings stay, also those they own, with what they changed. This can't be undone.",
-      )}
-      action={t("Delete the account")}
-      danger
-      onConfirm={() => actions.remove(account).then(onClose)}
       onClose={onClose}
     />
   );

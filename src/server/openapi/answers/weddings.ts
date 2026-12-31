@@ -35,6 +35,7 @@ export const wedding = z.strictObject({
   member: z.boolean().describe("False only for the master account, which sees the others too."),
   owner: text,
   can_delete: z.boolean(),
+  cancelled_at: millis.nullable().describe("Null while it takes place."),
   offered_to: text.describe("Who was offered to own it and hasn't answered; only for those who may hand it over."),
   offered_to_me: z.boolean(),
 }) satisfies z.ZodType<Wedding>;

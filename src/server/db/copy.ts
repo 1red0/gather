@@ -30,6 +30,7 @@ export const BACKUP_TABLES = [
   "attachments",
   "guests",
   "tasks",
+  "day_moments",
   "event_details",
   "room_plan",
   "room_features",

@@ -34,6 +34,7 @@ export const REFUSALS = {
   ownPasswordInSettings: "Change your own password in Settings",
   ownAccountStays: "You can't remove your own account",
   weddingsChanged: "Your weddings have changed meanwhile. Close this and try again.",
+  needsNewAdmin: "A wedding would have no admin left: choose who takes it over",
 
   // Signing in with Google
   googleOff: "Signing in with Google isn't set up on this server",
@@ -52,6 +53,8 @@ export const REFUSALS = {
   noWedding: "This account isn't part of any wedding",
   noLongerMember: "You no longer have access to this wedding",
   viewOnly: "This account can only view the plan",
+  weddingCancelled: "This wedding was cancelled, so its plan can't be changed any more",
+  ownerOnlyCancel: "Only the wedding's owner can cancel it",
   weddingNotFound: "Wedding not found",
   weddingLimit: "Your account has reached its limit of weddings ({limit})",
   theirWeddingLimit: "They already own as many weddings as their account can have",
@@ -110,6 +113,7 @@ export const REFUSALS = {
 
   // RSVP links
   rsvpLinkNotValid: "This RSVP link is not valid. Please ask the couple for a new one.",
+  weddingNotHappening: "The wedding is no longer taking place",
   rsvpClosed: "Your answer can no longer be changed here. If something has changed, please let the couple know.",
   rsvpTooLate: "The date to answer here has passed. Please let the couple know whether you can come.",
   rsvpAnsweredMeanwhile:
@@ -145,6 +149,7 @@ export const REFUSALS = {
   photoVideoNotFound: "Photo/video service not found",
   expenseNotFound: "Expense not found",
   taskNotFound: "Task not found",
+  momentNotFound: "Moment not found",
   noSuchVenue: "Selected venue does not exist",
   restaurantNeeded: "The event venue must be a restaurant",
   churchNeeded: "The religious ceremony needs a church or a restaurant",

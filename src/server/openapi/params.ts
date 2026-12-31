@@ -7,6 +7,7 @@ import {
   ENTERTAINMENT_TYPES,
   GUEST_SIDES,
   GUEST_TYPES,
+  INVITATION_PLACES,
   MENU_TYPES,
   PAID_TABLES,
   PHOTO_VIDEO_TYPES,
@@ -56,6 +57,10 @@ const fileLanguage = z
   .default("en")
   .describe("The file's language; a Romanian one has ; between its cells and a decimal comma.");
 export const exportQuery = z.object({ lang: fileLanguage });
+export const placeCalendarQuery = z.object({
+  place: z.enum(INVITATION_PLACES).default("restaurant"),
+  lang: z.enum(LANGS).default("en").describe("The language of the title."),
+});
 export const guestExportQuery = z.object({
   currency: z.enum(CURRENCIES).default("RON").describe("For the gifts."),
   lang: fileLanguage,

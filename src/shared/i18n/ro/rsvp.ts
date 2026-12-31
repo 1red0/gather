@@ -55,6 +55,16 @@ export const rsvp = {
   "We'll tell you the date soon, on this same link.": "Data v-o spunem în curând, pe același link.",
   "We'll tell you the place soon, on this same link.": "Locul vi-l spunem în curând, pe același link.",
   "See you today, {names}!": "Ne vedem azi, {names}!",
+  "Add to calendar": "Adăugați în calendar",
+  "Add to calendar: {place}": "Adăugați în calendar: {place}",
+  "Questions? Call us:": "Aveți întrebări? Sunați-ne:",
+  "A phone for questions": "Telefon pentru întrebări",
+  "Everyone who opens an invitation link sees it. Leave it empty to show none.":
+    "Îl vede oricine deschide un link de invitație. Lasă-l gol ca să nu apară.",
+  "Phone (optional)": "Telefon (opțional)",
+  "Save the phone": "Salvează telefonul",
+  "Phone saved.": "Telefon salvat.",
+  "Changed the phone for guests' questions": "Telefonul pentru întrebările invitaților a fost schimbat",
   "Here is where we meet.": "Aici ne întâlnim.",
   "Thank you for being there with us.": "Mulțumim că ați fost alături de noi.",
   "The wedding took place on {date}.": "Nunta a avut loc pe {date}.",
@@ -128,4 +138,6 @@ export const rsvp = {
   "Your message": "Mesajul vostru",
   "There is no internet, so your answer was NOT sent. It stays filled in here: send it again once you have signal.":
     "Nu aveți internet, așa că răspunsul NU a fost trimis. Rămâne completat aici: trimiteți-l din nou când aveți semnal.",
+  "The wedding is no longer taking place": "Nunta nu mai are loc",
+  "You don't need to answer any more.": "Nu mai trebuie să răspundeți.",
 };

@@ -10,7 +10,7 @@ import { currentLang, t } from "@/shared/i18n";
 /** Over every page of the demo: what this is, and where to start for real. */
 export function DemoNotice() {
   return (
-    <div className="page-content demo-top no-print">
+    <div className="page-content page-top no-print">
       <p className="demo-notice">
         <span>
           {t(

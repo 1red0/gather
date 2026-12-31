@@ -69,6 +69,7 @@ beforeEach(async () => {
     "payments",
     "attachments",
     "tasks",
+    "day_moments",
     "event_details",
     "room_features",
     "room_plan",
