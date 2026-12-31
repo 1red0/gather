@@ -28,8 +28,8 @@ const PUBLIC_PATHS = new Set([
   "/api/health",
   "/api/monitoring",
 ]);
-/** Guests' own RSVP pages and links that invite someone to a wedding; the routes check the link's token themselves. */
-const PUBLIC_PREFIXES = ["/demo/", "/rsvp/", "/api/rsvp/", "/invite/", "/api/invite/"];
+/** Guests' own RSVP pages, links that invite someone to a wedding and calendars that an app follows; the routes check the link's token themselves. */
+const PUBLIC_PREFIXES = ["/demo/", "/rsvp/", "/api/rsvp/", "/invite/", "/api/invite/", "/api/calendar/"];
 
 /** The first part of every page's address that needs an account. Anything else that isn't public doesn't exist. */
 const ACCOUNT_PAGES = new Set([

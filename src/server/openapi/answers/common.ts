@@ -30,6 +30,10 @@ export const health = z.strictObject({ ok: z.literal(true), database: z.enum(["s
 export const csvFile = z.string();
 
 export const calendarFile = z.string();
+export const calendarLink = z.strictObject({ made: z.boolean() });
+export const newCalendarLink = z.strictObject({
+  token: z.string().describe("The last part of the link. It can't be read again."),
+});
 
 export const apiDefinition = z.record(z.string(), z.unknown()).describe("An OpenAPI 3.1 document.");
 
