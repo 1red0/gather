@@ -20,7 +20,10 @@ export function PaymentsForm({
 }) {
   const today = useToday();
   useEffect(() => {
-    document.getElementById("payments-label")?.scrollIntoView({ block: "center" });
+    const label = document.getElementById("payments-label");
+    // Safari scrolls back to whatever has the focus, so the payments get it.
+    label?.closest<HTMLElement>("[role=group]")?.focus({ preventScroll: true });
+    label?.scrollIntoView({ block: "center" });
   }, []);
   return <CalendarEditor editing={editing} data={data} day={today} onClose={onClose} onSaved={onSaved} />;
 }
