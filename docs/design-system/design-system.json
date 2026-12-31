@@ -619,8 +619,8 @@
  },
  "lastChange": {
   "by": "Andrei",
-  "at": "2026-12-31T00:13:00Z",
-  "via": "GitHub · 1red0/gather (branch feature/send-invitations)",
-  "note": "The Invitation page: sending each guest their link, and choosing the drawing there instead of in Settings"
+  "at": "2026-12-31T05:22:00Z",
+  "via": "GitHub · 1red0/gather (branch feature/shorter-phone-pages)",
+  "note": "Shorter pages on phones: folded rows and panels, a floating add button, downloads behind the ⋯ button"
  }
 }
