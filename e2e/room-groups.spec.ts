@@ -27,11 +27,15 @@ async function twoTables(request: APIRequestContext, testInfo: TestInfo, spots: 
         return { x: row.plan_x, y: row.plan_y };
       }),
     );
-  return { names, saved };
+  // Other tests need their places on the plan.
+  const clear = async () => {
+    for (const id of ids) await request.delete(`/api/v1/tables/${id}`);
+  };
+  return { names, saved, clear };
 }
 
 test("room plan: tables picked one by one move and line up together", async ({ page, request }, testInfo) => {
-  const { names, saved } = await twoTables(request, testInfo, [
+  const { names, saved, clear } = await twoTables(request, testInfo, [
     { x: 4, y: 7 },
     { x: 8, y: 8 },
   ]);
@@ -70,6 +74,7 @@ test("room plan: tables picked one by one move and line up together", async ({ p
   await page.keyboard.press("Escape");
   await expect(panel).toBeHidden();
   await expect(picking).toHaveAttribute("aria-pressed", "false");
+  await clear();
 });
 
 test("room plan: a box drawn with Shift picks tables, and one that is dragged takes the others along", async ({
@@ -78,7 +83,7 @@ test("room plan: a box drawn with Shift picks tables, and one that is dragged ta
   isMobile,
 }, testInfo) => {
   test.skip(isMobile, "a phone has no Shift key");
-  const { names, saved } = await twoTables(request, testInfo, [
+  const { names, saved, clear } = await twoTables(request, testInfo, [
     { x: 14, y: 4 },
     { x: 17, y: 4 },
   ]);
@@ -112,4 +117,5 @@ test("room plan: a box drawn with Shift picks tables, and one that is dragged ta
   const [first, second] = await saved();
   expect(second!.y).toBe(first!.y);
   expect(second!.x - first!.x).toBeCloseTo(3);
+  await clear();
 });

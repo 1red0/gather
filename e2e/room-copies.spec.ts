@@ -14,6 +14,8 @@ test("room plan: a pillar is put at an exact place and duplicated", async ({ pag
 
   // A comma or a point, and never out of the room.
   const [left, top] = [panel.getByLabel(ro("From the left (m)")), panel.getByLabel(ro("From the top (m)"))];
+  // On a phone they open with a tap.
+  await panel.locator(".room-place").evaluate((place: HTMLDetailsElement) => (place.open = true));
   await left.fill("1,25");
   await left.press("Enter");
   await expect(left).toHaveValue("1,25");
@@ -51,4 +53,6 @@ test("room plan: a duplicated table has as many seats, and nobody at it", async 
   await panel.focus();
   await page.keyboard.press("Control+z");
   await expect(panel).toBeHidden();
+  // Other tests need its place on the plan.
+  await request.delete(`/api/v1/tables/${id}`);
 });
