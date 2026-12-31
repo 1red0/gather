@@ -11,9 +11,15 @@ import {
   type TableType,
   WEDDING_PARTY_TABLE_NUMBER,
 } from "@/shared/domain/enums";
-import { type TableCreate, tableCreateSchema, type TableUpdate } from "@/shared/domain/schemas/tables";
+import {
+  type SeveralTables,
+  type TableCreate,
+  tableCreateSchema,
+  type TableUpdate,
+} from "@/shared/domain/schemas/tables";
 import { itemAt } from "@/shared/item-at";
 
+import { tracked, type WithChange } from "./room-changes";
 import { countSeated, type Executor, getTable, summarizeTables, tableLabel, type TableSummary } from "./table-summary";
 import { seatWeddingParty, weddingPartyGuests } from "./wedding-party";
 
@@ -123,6 +129,30 @@ export async function fitWeddingPartyTable(trx: Executor): Promise<void> {
 
 export const createTable = (db: DB, input: TableCreate): Promise<TableSummary> =>
   db.transaction().execute((trx) => addTable(trx, input));
+
+/** Adds guest tables that are all alike, with the lowest free numbers, as one change that Undo takes back at once. */
+export async function addTables(db: DB, { count, capacity }: SeveralTables): Promise<WithChange<{ added: number }>> {
+  return tracked(db, (trx, change) =>
+    audited(trx, { action: "create", entity: "tables", refs: [], onRecorded: change.record }, async () => {
+      const taken = await takenNumbers(trx, null);
+      const rows = Array.from({ length: count }, () => {
+        const table_number = lowestFree(taken);
+        taken.add(table_number);
+        return tableCreateSchema.parse({ table_number, capacity });
+      });
+      const added = await trx
+        .insertInto("tables")
+        .values(rows.map((row) => ({ ...row, table_number: Number(row.table_number) })))
+        .returning("id")
+        .execute();
+      return {
+        result: { added: added.length },
+        summary: `Added ${count} ${count === 1 ? "table" : "tables"} with ${capacity} seats each`,
+        created: added.map(({ id }) => ({ table: "tables", id })),
+      };
+    }),
+  );
+}
 
 /** The seats a changed table gets; a new type without a seat count brings that type's usual number. */
 async function newCapacity(

@@ -7,12 +7,12 @@ import { failedWith } from "@/shared/client/error-text";
 import { findChangeEntry } from "@/shared/client/undo";
 import { DEFAULT_TABLE_CAPACITY, MAX_TABLE_SEATS } from "@/shared/domain/enums";
 import type { useToastAction } from "@/shared/hooks/useAction";
-import type { useUndoChange } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 import { itemAt } from "@/shared/item-at";
 import { useToast } from "@/shared/ui/Toast";
 
 import { canTrade, noRoomText, noSwapText, type Seats } from "../model/seat-moves";
+import type { UndoSteps } from "./useUndoSteps";
 import { partyNames, seatsNeeded, tableTitleById, type Party } from "../model/seating";
 
 /** Who is picked to be seated; `isSwapping`: the next one picked changes places with them. */
@@ -24,7 +24,7 @@ export interface Picked {
 interface SeatingNow extends Seats {
   parties: Party[];
   run: ReturnType<typeof useToastAction>["run"];
-  sayUndo: ReturnType<typeof useUndoChange>;
+  sayUndo: UndoSteps["say"];
   reload: () => void;
 }
 
