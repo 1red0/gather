@@ -8,8 +8,7 @@ import { findDeleteEntry } from "@/shared/client/undo";
 import { compareTables } from "@/shared/domain/enums";
 import type { SeatingTable, ShownGuest } from "@/shared/domain/records";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useOnReturn } from "@/shared/hooks/useOnReturn";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t, tn } from "@/shared/i18n";
 
@@ -25,8 +24,7 @@ async function loadSeating() {
 
 /** The tables, who sits where, and moving guests between them. */
 export function useSeating() {
-  const { data, setData, error, reload, loads } = useLoaded(loadSeating, t("Could not load the seating plan."));
-  useOnReturn(reload);
+  const { data, setData, error, reload, loads } = useFreshLoaded(loadSeating, t("Could not load the seating plan."));
   const { tables, guests } = data ?? NOT_YET;
   const parties = useMemo(() => buildParties(guests), [guests]);
   const { busy, run } = useToastAction();

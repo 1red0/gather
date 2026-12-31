@@ -1,8 +1,7 @@
 "use client";
 
 import { api, listAll } from "@/shared/client/api";
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useOnReturn } from "@/shared/hooks/useOnReturn";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
@@ -27,8 +26,7 @@ async function loadEvent(): Promise<EventData> {
  * who comes to each ceremony. Guests see all of it on their RSVP link.
  */
 export function EventSettings() {
-  const { data, setData, error, reload } = useLoaded(loadEvent, t("Could not load the event details."));
-  useOnReturn(reload);
+  const { data, setData, error, reload } = useFreshLoaded(loadEvent, t("Could not load the event details."));
   return (
     <section className="page-content" aria-labelledby="event-title">
       <div className="page-heading">

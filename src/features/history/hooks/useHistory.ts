@@ -7,8 +7,7 @@ import { listAll } from "@/shared/client/api";
 import { undoChange } from "@/shared/client/undo";
 import { HttpError } from "@/shared/errors";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useOnReturn } from "@/shared/hooks/useOnReturn";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { doNothing } from "@/shared/nothing";
 import { useToast } from "@/shared/ui/Toast";
@@ -37,10 +36,8 @@ export function useHistory() {
     data: entries,
     error,
     reload,
-  } = useLoaded<Entry[]>(`/api/v1/history?offset=0&limit=${limit}`, t("Could not load the history."));
-  const { data: listed, reload: reloadListed } = useLoaded(loadListed, t("Could not load the history."));
-  useOnReturn(reload);
-  useOnReturn(reloadListed);
+  } = useFreshLoaded<Entry[]>(`/api/v1/history?offset=0&limit=${limit}`, t("Could not load the history."));
+  const { data: listed } = useFreshLoaded(loadListed, t("Could not load the history."));
   // The details wait for them: until then an id would read as something deleted.
   const names = useMemo(() => listed && namesFor(entries ?? [], listed), [entries, listed]);
   const { run } = useToastAction();

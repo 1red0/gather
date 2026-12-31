@@ -24,7 +24,9 @@ const isText = (field: EventTarget | null): field is HTMLInputElement | HTMLText
 /** Watches for typed text; the function it returns says whether some is still on the page. A search or a tick isn't text. */
 export function watchTyping(signal: AbortSignal): () => boolean {
   const typed = new Set<HTMLInputElement | HTMLTextAreaElement>();
-  const onInput = ({ target }: Event) => void (isText(target) && typed.add(target));
+  const onInput = ({ target }: Event) => {
+    if (isText(target)) typed.add(target);
+  };
   document.addEventListener("input", onInput, { capture: true, signal });
   return () => [...typed].some((field) => field.isConnected && field.value !== "");
 }

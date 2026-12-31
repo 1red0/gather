@@ -9,8 +9,7 @@ import { compareVenues } from "@/features/expenses/model/venue-choice";
 import type { ApiRecord } from "@/shared/client/api";
 import { FALLBACK_RATE } from "@/shared/domain/currency";
 import type { PaidRecord, PlannerData, VenueChoice } from "@/shared/domain/records";
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useOnReturn } from "@/shared/hooks/useOnReturn";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
@@ -40,8 +39,7 @@ export function useResourceList(resourceKey: ResourceKey) {
   const table = paidTableOf(resourceKey);
   const { files, reload: reloadFiles } = useAttachments(table !== null);
   const load = useCallback(() => loadList(resourceKey), [resourceKey]);
-  const { data, setData, error, reload } = useLoaded(load, t("Could not load this list."));
-  useOnReturn(reload);
+  const { data, setData, error, reload } = useFreshLoaded(load, t("Could not load this list."));
   const { records, party, picked = [] } = data ?? NOT_YET;
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
   const awaitsRate = hasPayments && !exchangeRate && usesEur(records as PaidRecord[]);

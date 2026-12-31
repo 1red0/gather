@@ -6,8 +6,7 @@ import type { WeddingDates } from "@/shared/client/event-details";
 import type { PlannerData } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useOnReturn } from "@/shared/hooks/useOnReturn";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 
 type PlannedEvent = EventVenues & WeddingDates;
 
@@ -21,7 +20,6 @@ async function loadPlan() {
 
 /** Every list with the event, for the dashboard, the calendar and the expense report. */
 export function usePlannerData() {
-  const { data: plan, error, reload } = useLoaded(loadPlan, t("Could not load the planning data."));
-  useOnReturn(reload);
+  const { data: plan, error, reload } = useFreshLoaded(loadPlan, t("Could not load the planning data."));
   return { data: plan?.data ?? null, event: plan?.event ?? null, picked: plan?.picked ?? null, error, reload };
 }

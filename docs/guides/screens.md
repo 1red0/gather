@@ -9,7 +9,7 @@ There is one way to do each, and ESLint refuses the others.
 - **Undo** with `useUndoChange(reload)` for a change in the history (`change_id`, or `findChangeEntry()`), or `useUndoToast()` when putting it back takes something else.
 - **Say why** something failed with `errorText(error, otherwise)`; tell one refusal from the others with `failedWith(error, code)`.
 - **Without internet** `errorText()` says so by itself: `useAction()` adds that nothing is lost, and `useLoaded()` loads again when the connection is back. Call the server with `api()`, or with `reach()` (`src/shared/client/connection.ts`) where that doesn't fit, never with `fetch` directly.
-- **Coming back to the page** `useOnReturn(reload)` loads what others may have changed meanwhile: every list and page has it. It waits while a dialog is open or something isn't saved. Something picked or typed outside a dialog says so with `useUnsaved(changed)`, or `useUnsavedWarning(changed)`, which also asks before the page is left.
+- **Coming back to the page** `useFreshLoaded()`, which is `useLoaded()` for what others may change, loads again: every list and page uses it. It waits while a dialog is open or something isn't saved. Something picked or typed outside a dialog says so with `useUnsaved(changed)`, or `useUnsavedWarning(changed)`, which also asks before the page is left.
 - **When the session ends** `api()` waits while the person signs in again on the same page (`SignInAgain`), then sends the request once more. A screen has nothing to do for it.
 - **Leave** for a page that starts afresh (another session or wedding) with `await leaveFor(path)`; the button stays busy until the browser has gone.
 - **A PDF** is a `<PdfButton make={…}>`.

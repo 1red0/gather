@@ -3,8 +3,7 @@
 import { api } from "@/shared/client/api";
 import type { Member, MemberChange, MemberPassword } from "@/shared/domain/members";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useOnReturn } from "@/shared/hooks/useOnReturn";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { useUndoToast } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
@@ -19,8 +18,7 @@ export function useMembers() {
   const showToast = useToast();
   const sayUndo = useUndoToast();
   const { isAdmin, username, reloadAccount } = usePlanner();
-  const { data: members, setData: setMembers, error, reload } = useLoaded<Member[]>(isAdmin ? PATH : null);
-  useOnReturn(reload);
+  const { data: members, setData: setMembers, error, reload } = useFreshLoaded<Member[]>(isAdmin ? PATH : null);
   const { busy, run } = useToastAction();
 
   const put = (saved: Member) =>

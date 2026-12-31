@@ -2,8 +2,7 @@
 
 import { api, showsWedding } from "@/shared/client/api";
 import type { BudgetAccess, ReceiptAccess, UserRole } from "@/shared/domain/enums";
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useOnReturn } from "@/shared/hooks/useOnReturn";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 
 interface Account {
   username: string;
@@ -75,7 +74,6 @@ const describe = ({ username, email, receipts, budget, role, master, wedding, we
 
 /** The signed-in account. Without an answer a 401 already went to the login page. */
 export function useAccount(): { account: KnownAccount; reload: () => void } {
-  const { data, reload } = useLoaded(loadAccount);
-  useOnReturn(reload);
+  const { data, reload } = useFreshLoaded(loadAccount);
   return { account: data ? describe(data) : UNKNOWN, reload };
 }
