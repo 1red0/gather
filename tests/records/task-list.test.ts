@@ -34,6 +34,24 @@ describe("the to-do list", () => {
     expect(taskParts(tasks).map(({ count }) => count)).toEqual([4, 1, 1]);
   });
 
+  it("has only the tasks of whoever was chosen", () => {
+    const shared = [aTask({ id: 1, assignee: "Ana, Dan" }), aTask({ id: 2, assignee: "Dan" }), aTask({ id: 3 })];
+    const of = (assignee: string) =>
+      ids(chosenRecords(shared, resource("tasks"), { ...EVERYTHING, filters: { assignee } }));
+    expect(of("is:ana")).toEqual([1]);
+    expect(of("nobody")).toEqual([3]);
+  });
+
+  it("goes by the hour within a day", () => {
+    const due_date = "2027-03-20";
+    const day = [
+      aTask({ id: 1, due_date }),
+      aTask({ id: 2, due_date, due_time: "17:00" }),
+      aTask({ id: 3, due_date, due_time: "09:30" }),
+    ];
+    expect(ids(chosenRecords(day, resource("tasks"), EVERYTHING))).toEqual([3, 2, 1]);
+  });
+
   it("has a heading for what is late, each month and what has no day", () => {
     expect([...monthHeadings(chosen(""), EVERYTHING)]).toEqual([
       [4, "Late"],

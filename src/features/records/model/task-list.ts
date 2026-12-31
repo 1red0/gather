@@ -11,9 +11,12 @@ export type TaskPart = "" | "late" | "done";
 
 const LAST = "9999";
 
+/** When a task is due, to sort by; an hour goes before a day without one. */
+const dueAt = ({ due_date, due_time }: Task) => `${due_date ?? LAST} ${due_time ?? LAST}`;
+
 /** Open tasks first, the soonest due first; tasks without a day after those with one. */
 export const byUrgency = (a: Task, b: Task): number =>
-  Number(a.done) - Number(b.done) || (a.due_date ?? LAST).localeCompare(b.due_date ?? LAST) || a.id - b.id;
+  Number(a.done) - Number(b.done) || dueAt(a).localeCompare(dueAt(b)) || a.id - b.id;
 
 const isLate = ({ done, due_date }: Task) => !done && due_date !== null && daysUntil(due_date) < 0;
 

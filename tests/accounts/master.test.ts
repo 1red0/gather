@@ -123,8 +123,10 @@ describe("every wedding", () => {
     await enterAsMaster();
     await ok("openWedding", "POST", at(other));
     // addWedding() gave it to its first member.
-    const members = await ok("memberOwner", "POST", at(await idOf("dan")));
-    expect(members).toMatchObject([
+    // At once: it does this for people who can't.
+    const given = await ok("weddingOwner", "POST", at(other, { user_id: await idOf("dan"), name: "Nunta Irinei" }));
+    expect(given).toMatchObject({ owner: "dan", offered_to: null });
+    expect(await ok("members", "GET")).toMatchObject([
       { username: "dan", owner: true, role: "admin" },
       { username: "irina", owner: false, role: "admin" },
     ]);

@@ -123,6 +123,7 @@ export function invitation(store: DemoStore) {
     design: saved.invitation_design,
     names: saved.invitation_names,
     message: saved.invitation_message,
+    phone: saved.questions_phone,
     suggested_names: null,
     event_date: saved.event_date,
   };
@@ -134,6 +135,11 @@ export function saveInvitation(store: DemoStore, body: Values) {
     invitation_names: body.names,
     invitation_message: body.message,
   });
+  return { ...body, change_id };
+}
+
+export function saveQuestionsPhone(store: DemoStore, body: Values) {
+  const change_id = setSettings(store, "Changed the phone for guests' questions", { questions_phone: body.phone });
   return { ...body, change_id };
 }
 

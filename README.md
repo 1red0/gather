@@ -154,6 +154,8 @@ if you want, a few words; then tap one of the eleven drawings to watch it as
 one guest or as two get it, see the form that follows (nothing is sent from
 there), and choose it. "No invitation" (the default)
 opens the form directly. It can be undone.
+A phone for questions, written below, is shown on every RSVP link, or on none while
+it is empty.
 
 Before the form, the link can open with an animated invitation the couple picks
 on the Invitation page: their names, the date, a greeting and a short message, in one of
@@ -168,6 +170,10 @@ first, and the page then says what the couple noted instead of thanking for it.
 The page opens in Romanian, or in English on a phone that is set to another
 language and is abroad; `?lang=en` (or `ro`) at the end of the link decides it, and
 the guest's own choice with the RO / EN switch wins.
+
+Whoever comes finds "Add to calendar" under each place they said yes to, with the
+day, the hour and the address, and the couple's phone for questions once it is
+written on the Invitation page.
 
 While the date or the place is missing, the page says that they will follow on the
 same link. On the wedding day it says "see you today" with the places first, and
@@ -187,7 +193,9 @@ who has a link and who replied online.
 - **Venues** come in three types: the restaurant (menu prices per person,
   children's menu price, drinks priced as an open bar or an estimated average
   per person, capacity, contacts), the church and City Hall (an optional fee).
-  Each has an address and a Google Maps or Waze link.
+  Each has an address and a Google Maps or Waze link. When more people come, or
+  may still come, than the restaurant holds, the venues, the event page and the
+  dashboard say so, children included.
   With an estimated drinks price you can also enter the final price of all the
   drinks: the venue then shows the real price per person (for the guests who
   replied yes) next to the estimate, and the budget uses the final price.
@@ -202,6 +210,9 @@ who has a link and who replied online.
 - A new date for the party asks what goes along with it: ceremonies on a day of
   their own, due dates still ahead, and asking the guests again. It is one change,
   with one Undo, and the RSVP links say what the date was until each guest answers.
+- **Day plan**, from the Event page, has the wedding day hour by hour: what happens, where and
+  who is in charge, among the ceremonies and the party. It downloads as a **PDF** for the vendors
+  and whoever helps.
 
 ### Seating
 
@@ -305,8 +316,10 @@ how many it is.
 
 One venue of each type counts in the total: the one picked for the event, or
 the first one added until one is picked. When there are several restaurants,
-churches or City Halls, the page compares them: what each would cost, and what
-the whole wedding would cost with it. Picking one there, or on the venues page,
+churches or City Halls, the page compares them: how many each holds, a
+restaurant's price per person, what each would cost, what is already paid, and
+what the whole wedding would cost with it. The restaurants can be compared for a
+number of guests you type, before the invitations go out. Picking one there, or on the venues page,
 is the same as picking it on the event page. The venues page marks the ones
 picked, and after adding the first of its type it asks whether it is the one.
 With a ceremony held at a restaurant, no church (or City Hall) counts, and the
@@ -348,11 +361,12 @@ Separate lists for attire (bride, groom, shared), decor (flowers, lighting,
 tableware, furniture), entertainment (music, objects) and photo/video, each
 with the supplier's name, phone and email, price, payments, due date and notes.
 Tapping a phone number, an email or a website calls, writes or opens it, for
-venues, vendors and guests alike. The to-do list tracks tasks with deadlines, in
-three parts: still to do (by month), late and finished. The dashboard shows what
-is overdue or coming up. "Add the usual list" puts what most couples have to do on
-it, from booking the church to the papers for City Hall, with dates counted back
-from the wedding.
+venues, vendors and guests alike. The to-do list tracks tasks with deadlines, with
+an hour when there is one, and who does each one, in three parts: still to do (by
+month), late and finished. It can show only yours, or somebody else's. The dashboard
+shows what is overdue or coming up. "Add the usual list" puts what most couples have
+to do on it, from booking the church to the papers for City Hall, with dates counted
+back from the wedding.
 
 A new wedding's dashboard starts with its first steps: the date, the restaurant, the
 guests, a link for your partner, the invitation and the to-dos. Each ticks itself off,
@@ -370,7 +384,9 @@ mouse, a to-do or a payment due is dragged to another day.
 ### History
 
 Every change is recorded with who made it, including answers that came through
-RSVP links. Any change can be reverted there as long as the records have not changed
+RSVP links. The page lists them by day; search by name, or show only what one person
+changed, or only guests, their answers, tables, money, tasks or the event. A guest's form
+has a link to everything about that guest. Any change can be reverted there as long as the records have not changed
 again since; otherwise the page says what changed and marks the newer change to revert
 first. Nor is a change reverted when it no longer fits: a plus-one who comes with
 someone else now, a table whose number another table has, a table or venue deleted
@@ -453,10 +469,13 @@ Removing someone takes them out of the wedding; their account stays. The first
 account is always an admin. Admins can't change their own role or remove
 themselves, nor the wedding's owner, so there always is one.
 
-To hand the wedding over, its owner uses "Hand over the wedding" next to a
-member who has already chosen their own password. The whole plan, the members and
-the RSVP links stay as they are. The new owner becomes an admin, and only they can
-hand it back; the one before stays an admin and can leave from the Weddings page.
+To hand the wedding over, its owner chooses "Hand it over" in its menu on the
+Weddings page, picks a member who has already chosen their own password, and types
+the wedding's name. That is only an offer: nothing changes until the other person
+accepts it on their own Weddings page, and either of them can end it before that.
+The whole plan, the members and the RSVP links stay as they are. The new owner
+becomes an admin, and only they can hand it back; the one before stays an admin and
+can leave from the Weddings page. The master account hands a wedding over at once.
 
 ### Master account
 
@@ -625,7 +644,7 @@ new accounts join it.
 | `pnpm user:role <name> admin\|editor\|viewer` | Change what an existing account may do. |
 | `pnpm user:receipts <name> none\|see\|manage` | Choose whether an account sees the receipts and photos of expenses, or can also add and remove them. View-only accounts can only see them; admins always do both. |
 | `pnpm user:budget <name> none\|see` | Choose whether an account sees the budget, prices, payments and gifts. Admins always do. |
-| `pnpm user:owner <name>` | Hand the wedding over to one of its members, when its owner can't do it from the Members page. |
+| `pnpm user:owner <name>` | Hand the wedding over to one of its members, when its owner can't do it from the Weddings page. |
 | `pnpm user:master <name>` | Make this the [master account](#master-account), in place of the one there is, and unblock it if it was blocked. |
 | `pnpm user:passwd <name>` | Set a new password and sign that user out everywhere. This also clears a lockout and unlinks their Google account. To change your own password while signed in, use the Settings page. |
 | `pnpm user:remove <name>` | Delete an account and its sessions. The master account can't be deleted. |
@@ -862,27 +881,28 @@ otherwise. Errors look like
 | Room plan | `GET /room` (room `width`/`length` in metres, `saved`, and `features`), `PUT /room` (`width`, `length`, 3-200 m), `PUT /room/tables` (`tables`: `[{ id, x, y, rotation?, shape? }]`, centres in metres from the top-left corner, one change; tables that no longer exist are left out, 404 when none is left; `unplaced` and `room` are only written where nothing is saved yet; answers with every table named, as it stands now, and the saved `room`), `DELETE /room/tables` (clears every position), `POST /room/features`, `PATCH/DELETE /room/features/{id}` (`kind`, `label`, `x`, `y`, `width`, `length`, `rotation`). Writes answer with the `change_id` of their history entry. Tables carry `plan_x`, `plan_y`, `plan_rotation` and `plan_shape`. |
 | Venues | `GET/POST /venues`, `GET/PATCH/DELETE /venues/{id}` |
 | Attire, decor, entertainment, photo + video | `GET/POST /attires`, `/decorations`, `/entertainments`, `/photo-videos`; `GET/PATCH/DELETE …/{id}`; `GET …/by-type/{type}`. Each takes `booking_status` (`asked`, `offer`, `booked` or `declined`; `booked` when left out): only `booked` counts in the budget; and `vendor_name`, `contact_phone` and `contact_email` for the supplier. Venues, vendors and other expenses also take `due_date` (YYYY-MM-DD), `currency` (`RON` \| `EUR`, what their prices are in), `rate_on` (the day whose BNR rate converts them; null for today's), `rest_rate_on` (the same for what is left to pay: a day, `today`, or null for the rate above) and `payments`: `[{ id?, paid_on, amount, currency, note? }]`, the whole list (left out, payments stay as they are; keep a payment's `id` to change it) and `planned_payments`: `[{ due_on, amount, note? }]`, the instalments still to pay, in the item's currency (`due_date` is for what they don't cover). Answers add each payment's `rate` (and the item's `rate` and `rest_rate`), RON for 1 EUR on its day, or null until BNR's rate is known. Other expenses also take `link` (http or https), and need a `name` in the category `other`. |
-| Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`), `POST /weddings` (`name`, `date?`) makes one and opens it (409 at your limit), `GET /weddings/limit` (`limit`, how many you may own, null for the master account; `contact_email`), `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
+| Weddings | `GET /weddings` (yours, or all of them for the master account, with `mine`, `member`, `role`, `owner`, `date`, `palette`, `can_delete`, `offered_to`, `offered_to_me`), `POST /weddings` (`name`, `date?`) makes one and opens it (409 at your limit), `GET /weddings/limit` (`limit`, how many you may own, null for the master account; `contact_email`), `POST /weddings/{id}/open`, `PATCH /weddings/{id}` (`name`; admins), `POST /weddings/{id}/leave`, `GET /weddings/{id}/owner` (the members who could take it over), `POST /weddings/{id}/owner` (`user_id`, and `name` typed again; its owner) offers it to one of them, or gives it at once for the master account, `PUT /weddings/{id}/owner` takes the offer (409 when it is over, or when you own as many as you may), `DELETE /weddings/{id}/owner` turns it down or takes it back, `DELETE /weddings/{id}` (`name`, typed again; its owner) deletes its plan, history and files for good. |
 | Storage | In bytes. `GET /storage` (the open wedding's admins): `used`, `removed` (the part of it that can still be brought back), `limit`, `contact_email`. The master account only: `GET /storage/overview` (`total`, `used`, and each wedding's `used` and `limit`), `PUT /storage/overview` (`total_mb`), `PUT /weddings/{id}/storage` (`limit_mb`); both answer with the new overview. |
 | Contact | The master account only: `GET /contact`, `PUT /contact` (`name` or null, `email`): who the privacy notice names. Until it is set, the email is `SUPPORT_EMAIL`. |
 | Accounts | The master account only (403 otherwise). `GET /accounts` (with their `email`, whether `google` is linked, their `weddings`, and their `wedding_limit`, null for the usual one), `PATCH /accounts/{id}` with `email` (null to remove it; 409 while Google is linked) or `wedding_limit` (null for the usual one) or `blocked` (true or false; 409 for the master account; the account then has `blocked_at`), `GET/PUT /accounts/limit` (`limit`: how many weddings an account may usually own), `POST /accounts` (`username`) and `POST /accounts/{id}/password` answer with the `account` and its temporary `password`, shown only this once; `DELETE /accounts/{id}`. `PUT /accounts/{id}/weddings/{weddingId}` (`role`) lets it into a wedding or changes its role there, `DELETE` takes it out; both answer with the account. |
-| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`, `budget?` = `none` or `see`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`, `budget`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). `POST /members/{id}/owner` hands the wedding over (its owner only; 409 when they own as many as they may) and answers with the members. |
+| Members | Admins only (403 otherwise). `GET /members`, `POST /members` (the master account only; `username`, `role` = `admin`, `editor` or `viewer`, `receipts?` = `none`, `see` or `manage`, `budget?` = `none` or `see`) answers with the `member` and their temporary `password`, shown only this once. For a username that has an account it answers 409 until `existing_account: true` confirms it is that person; then `password` is null. `PATCH /members/{id}` (`role`, `receipts`, `budget`), `DELETE /members/{id}`, `POST /members/{id}/password` makes a new temporary password (the master account only). |
 | Receipts and photos | `GET /attachments` (all, or one item's with `item_table` and `item_id`), `POST /attachments` (`item_table`, `item_id`, `payment_id?`, `file_name`, `content_type`, `size`) answers with the address to `PUT` the file to, then `POST /attachments/{id}/complete` checks and attaches it. `GET /attachments/{id}/content` returns the file, `DELETE /attachments/{id}` removes it, and `?permanently=true` deletes it from the storage too, for good. All need the receipts permission (403 without it). |
-| Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `done`, `notes`). `POST /tasks/many` adds up to 100 (`tasks`) as one change. |
+| Tasks | `GET/POST /tasks`, `GET/PATCH/DELETE /tasks/{id}` (`title`, `due_date`, `due_time`, `assignee`, `done`, `notes`). `POST /tasks/many` adds up to 100 (`tasks`) as one change. |
+| Day plan | `GET/POST /day-moments`, `GET/PATCH/DELETE /day-moments/{id}` (`time` HH:MM, `title`, `place`, `assignee`, `details`): what happens on the wedding day besides the ceremonies and the party, which `GET /event` has. Hours before 05:00 are the night after. |
 | Event | `GET /event`, `PUT /event` (`event_date` YYYY-MM-DD, `event_time` HH:MM and the restaurant's `venue_id`, plus optional `church_venue_id`/`church_date`/`church_time` and `city_hall_*`; all replaced at once). Each location (name, address, map link) is read from its venue, which has a `map_url` (http/https). `POST /event/move` takes the same plus `move_due_dates` and `ask_again`, and answers with the `change_id` to undo. `GET /first-steps` says which first steps of a new wedding are `done`, and `PUT /first-steps` (`hidden`) puts the list away. |
 | Wedding colours | `GET /palette`, `PUT /palette` (`palette`: `green` \| `blue` \| `red` \| `orange`). `PUT` also returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | App look | `GET /look`, `PUT /look` (`look`: `vine-numbers` \| `vine` \| `leaves` \| `numbers` \| `save-the-date` \| `plain`). `PUT` also returns `change_id`, as above. |
 | App lettering | `GET /lettering`, `PUT /lettering` (`lettering`: `simple` \| `script` \| `script-more` \| `script-all`). `PUT` also returns `change_id`, as above. |
 | App material | `GET /material`, `PUT /material` (`material`: `smooth` \| `watercolour`). `PUT` also returns `change_id`, as above. |
 | Total budget | `GET /budget`, `PUT /budget` (`amount`: more than 0, or null for no budget; `currency`: `RON` \| `EUR`). `PUT` also returns `change_id`, as above. |
-| Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
+| Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `phone`, which every RSVP link shows for questions (`PUT /invitation/contact` changes it, null for none), `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | Several guests | `PATCH /guests/picked` (`guest_ids`, `change`: one of `rsvp_status`, `guest_type`, `guest_side`, `table_id`, `attends_church`, `attends_city_hall`) changes them and their plus-ones as one entry in the history, all or none; `DELETE` with `guest_ids` deletes them for good. |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
-| History | `GET /history` (newest first), `POST /history/{id}/undo` (its `redo_id`, undone the same way, brings the change back). Deleted guests are erased from it. |
+| History | `GET /history` (newest first; `q` for a name, `actor`, `about`: `guests` \| `answers` \| `tables` \| `money` \| `tasks` \| `event`, `guest` for one guest's id), `GET /history/people` (who made changes), `POST /history/{id}/undo` (its `redo_id`, undone the same way, brings the change back). Deleted guests are erased from it. |
 | Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `name?` for who it is for, `receipts?`, `budget?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `from` (the username of who made it), `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
-| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
+| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`, and `GET /api/rsvp/{token}/calendar?place=restaurant` (or `church`, `city_hall`; `lang`) for a place as a calendar file; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV; `?lang=ro` writes it in Romanian, with `;` between cells and a decimal comma, as a Romanian Excel opens it). The PDFs are built in the browser. |
 
 ### Rules the API enforces
@@ -1006,6 +1026,7 @@ The features:
 | `expenses` | The budget: what everything costs, which venue counts, payments, the BNR exchange rate, the budget PDF |
 | `attachments` | Receipts and photos of expenses: uploading, who may see them, storage limits |
 | `calendar` | The month with to-dos, payments and the wedding's own dates |
+| `day-plan` | The wedding day hour by hour (`/event/day`) and its PDF. Its moments are saved like the other `records` |
 | `dashboard` | The summary people land on, with the first steps of a new wedding |
 | `tasks` | The ready-made list of what most couples have to do. The to-do list itself is one of the `records` |
 | `history` | The list of changes, in words. Recording and undoing them is in `src/server/audit/` |

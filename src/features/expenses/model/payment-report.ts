@@ -1,4 +1,3 @@
-import type { ResourceKey } from "@/features/records/model/resource-config";
 import { formatDate } from "@/shared/client/format";
 import { formatRate } from "@/shared/client/money";
 import type { Currency } from "@/shared/domain/currency";
@@ -13,7 +12,7 @@ import { paidAbove } from "./overpaid";
 import { paidOptions, paidShown } from "./venues";
 
 export interface PaymentLine {
-  resource: ResourceKey;
+  resource: keyof PlannerData;
   id: number;
   category: ExpenseCategory;
   /** For other expenses: their own category ("Rings"). */
@@ -192,7 +191,7 @@ export function buildPaymentReport(data: PlannerData, report: ExpenseReport): Pa
 export type VenueParty = Pick<PlannerData, "guests" | "entertainments" | "photo-videos">;
 
 /** The planner's data with only one page's records (and who the restaurant feeds) in it. */
-export const pageData = <Key extends ResourceKey>(
+export const pageData = <Key extends keyof PlannerData>(
   resource: Key,
   records: PlannerData[Key],
   party?: VenueParty,
@@ -211,7 +210,7 @@ export const pageData = <Key extends ResourceKey>(
 });
 
 /** The payments of one page's records (in RON, see recordInRon), by record id, worked out as on the budget page. */
-export function paymentLinesFor<Key extends ResourceKey>(
+export function paymentLinesFor<Key extends keyof PlannerData>(
   resource: Key,
   records: PlannerData[Key],
   party?: VenueParty,

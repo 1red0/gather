@@ -12,6 +12,8 @@ interface Saved {
   design: InvitationDesign | null;
   names: string | null;
   message: string | null;
+  /** Whom guests call with questions. */
+  phone: string | null;
   suggested_names: string | null;
   event_date: string | null;
 }
@@ -22,7 +24,14 @@ interface Typed {
   message?: string;
 }
 
-const NOTHING_SAVED: Saved = { design: null, names: null, message: null, suggested_names: null, event_date: null };
+const NOTHING_SAVED: Saved = {
+  design: null,
+  names: null,
+  message: null,
+  phone: null,
+  suggested_names: null,
+  event_date: null,
+};
 
 /** The words as they are typed, and as they would be saved. */
 function wordsOf(saved: Saved, typed: Typed) {
@@ -70,8 +79,15 @@ export function useInvitation() {
     });
   }
 
+  function showPhone(phone: string | null, changeId: number | null) {
+    setSaved((current) => current && { ...current, phone });
+    sayUndo(t("Phone saved."), changeId);
+  }
+
   return {
     isLoaded: data !== null,
+    phone: saved.phone,
+    showPhone,
     design,
     date,
     names,

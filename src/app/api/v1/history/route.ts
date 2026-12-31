@@ -1,26 +1,25 @@
-import { currentActor } from "@/server/actor";
 import { listHistory } from "@/server/audit/history";
-import { hidesMoney } from "@/server/budget-access";
+import { mayRead } from "@/server/audit/may-read";
 import { getDb } from "@/server/db";
-import { parsePagination, respond } from "@/server/http";
+import { parsePagination, parseQuery, respond } from "@/server/http";
+import { historyFilterSchema } from "@/shared/domain/history";
 
 /**
  * List changes, newest first
  *
+ * All of them, or only those that pass every filter given.
+ *
  * @operationId listHistory
  * @tag History
- * @query paginationSchema
+ * @query historyQuery
  * @header openWeddingHeader
  * @response 200:historyEntry[]:Done.
  * @responseSet wedding,invalid
  */
 export function GET(request: Request) {
   return respond(async () => {
-    const { offset, limit } = parsePagination(request);
-    const db = await getDb();
-    return listHistory(db, offset, limit, {
-      receipts: (currentActor().receipts ?? "none") !== "none",
-      budget: !hidesMoney(),
-    });
+    const page = parsePagination(request);
+    const filter = parseQuery(request, historyFilterSchema);
+    return listHistory(await getDb(), page, mayRead(), filter);
   });
 }

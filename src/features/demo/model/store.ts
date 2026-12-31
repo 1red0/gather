@@ -139,8 +139,8 @@ const readable = (one: Snap) => ({
   row: one.row && Object.fromEntries(Object.entries(one.row).filter(([, value]) => !Array.isArray(value))),
 });
 
-export const readableHistory = ({ history }: DemoStore) =>
-  history.map((entry) => ({ ...entry, before: entry.before.map(readable), after: entry.after.map(readable) }));
+export const readableHistory = (entries: Change[]) =>
+  entries.map((entry) => ({ ...entry, before: entry.before.map(readable), after: entry.after.map(readable) }));
 
 /** As in the app, whoever is deleted leaves the history too. */
 export function forgetGuests(store: DemoStore, gone: Set<number>): void {

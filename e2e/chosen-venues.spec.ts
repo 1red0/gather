@@ -46,7 +46,7 @@ test("the first church added is offered for the wedding", async ({ page }) => {
 test("a ceremony can be held at the restaurant", async ({ page }) => {
   await page.goto("/demo/event");
   const civil = page.locator(".event-slot.is-city_hall");
-  await civil.getByRole("combobox").selectOption({ label: "Grădina cu Tei" });
+  await civil.getByRole("combobox").selectOption({ label: "Grădina cu Tei · 120 de invitați" });
   await page.getByRole("button", { name: ro("Save changes"), exact: true }).click();
   await expect(page.getByText(ro("You have unsaved changes."))).toHaveCount(0);
   // Without loading the page again, which would start the demo over.

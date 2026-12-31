@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { optionalDate, optionalNotes, requiredText, updateShape } from "./fields";
+import { optionalDate, optionalName, optionalNotes, optionalTime, requiredText, updateShape } from "./fields";
 
 // ---------------------------------------------------------------------------
 // Tasks
@@ -9,6 +9,8 @@ import { optionalDate, optionalNotes, requiredText, updateShape } from "./fields
 const taskShape = {
   title: requiredText,
   due_date: optionalDate,
+  due_time: optionalTime,
+  assignee: optionalName,
   done: z.boolean().transform((value) => (value ? 1 : 0)),
   notes: optionalNotes,
 };

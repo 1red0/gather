@@ -8,6 +8,7 @@
 import { accounts } from "./accounts";
 import { attachments } from "./attachments";
 import { calendar } from "./calendar";
+import { dayPlan } from "./day-plan";
 import { common } from "./common";
 import { dashboard } from "./dashboard";
 import { demo } from "./demo";
@@ -33,6 +34,7 @@ export const RO_FILES: Record<string, Record<string, string>> = {
   accounts,
   attachments,
   calendar,
+  dayPlan,
   common,
   dashboard,
   demo,
