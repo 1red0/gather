@@ -4,6 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { DemoNotice } from "@/features/demo/ui/DemoNotice";
+import { CancelledNotice } from "@/features/weddings/ui/CancelledNotice";
 import { MenuDecor, PageDecor } from "@/shared/appearance/Look";
 import { loadAppearance } from "@/shared/appearance/wedding-appearance";
 import { t } from "@/shared/i18n";
@@ -22,6 +23,7 @@ import { BehindThePages } from "./BehindThePages";
 import { MobileBar } from "./MobileBar";
 import { Sidebar } from "./Sidebar";
 import { TabBar } from "./TabBar";
+import { ViewOnlyNote } from "./ViewOnlyNote";
 
 const shellClass = (menuOpen: boolean, demo: boolean) =>
   ["app-shell", menuOpen && "menu-open", demo && "is-demo"].filter(Boolean).join(" ");
@@ -69,6 +71,8 @@ export function PlannerShell({ demo = false, children }: { demo?: boolean; child
           <main className="main-content" id="main-content" tabIndex={-1} key={pathname}>
             <PageDecor />
             {demo && <DemoNotice />}
+            <ViewOnlyNote account={account} />
+            <CancelledNotice cancelledAt={account.cancelledAt} />
             <PageIconContext value={current?.icon}>{children}</PageIconContext>
           </main>
           {!account.noWedding && (

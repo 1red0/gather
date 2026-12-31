@@ -15,7 +15,7 @@ import { useBudgetFigures } from "../hooks/useBudgetFigures";
 import { useWeddingBudget, type LoadedBudget } from "../hooks/useWeddingBudget";
 import { buildGiftSummary } from "../model/gift-summary";
 import { readyToPrice } from "../model/item-money";
-import { compareVenues, type PickedVenues } from "../model/venue-choice";
+import type { PickedVenues } from "../model/venue-choice";
 import { compareWithBudget } from "../model/wedding-budget";
 import { BudgetTotals } from "./BudgetTotals";
 import { CostDetails } from "./CostDetails";
@@ -47,7 +47,8 @@ function BudgetReport({
       <BudgetTotals report={report} estimate={estimate} />
       <WeddingBudgetPanel {...loaded} soFar={report.total} estimate={estimate.total} />
       <VenueComparisonPanel
-        comparisons={compareVenues(priced)}
+        data={priced}
+        expected={estimate.guestCount}
         picked={picked}
         compare={(total) => loaded.budget && compareWithBudget(loaded.budget, total, rate)}
         onPicked={onChanged}

@@ -2,7 +2,9 @@
 .settings-group > .page-description {
   margin: 4px 0 14px;
 }
-.member-form .inline-notice {
+.member-form .inline-notice,
+/* Between panels, which are already apart. */
+.insight-content > .inline-notice {
   margin: 0;
 }
 .page-content {
@@ -213,4 +215,15 @@
     font-size: var(--text-tiny);
     font-weight: 600;
   }
+}
+
+/* What is said over every page: that this is the demo, or that the wedding was cancelled. */
+.page-content.page-top {
+  padding-bottom: 0;
+}
+.page-top + .page-content.page-content {
+  padding-top: 26px;
+}
+:root[data-preview] .page-top + .page-content.page-content {
+  padding-top: 44px;
 }

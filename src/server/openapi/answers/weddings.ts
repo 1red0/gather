@@ -4,7 +4,7 @@ import type { Invitation as InvitePreview, Invite, NewInvite } from "../../../sh
 import type { AddedMember, Member, MemberPassword } from "../../../shared/domain/members";
 import type { StorageOverview, WeddingStorage } from "../../../shared/domain/storage";
 import type { OwnWeddingLimit } from "../../../shared/domain/wedding-limit";
-import type { OpenedWedding, Wedding } from "../../../shared/domain/weddings";
+import type { NextOwner, OpenedWedding, Wedding } from "../../../shared/domain/weddings";
 import {
   budget,
   count,
@@ -35,7 +35,12 @@ export const wedding = z.strictObject({
   member: z.boolean().describe("False only for the master account, which sees the others too."),
   owner: text,
   can_delete: z.boolean(),
+  cancelled_at: millis.nullable().describe("Null while it takes place."),
+  offered_to: text.describe("Who was offered to own it and hasn't answered; only for those who may hand it over."),
+  offered_to_me: z.boolean(),
 }) satisfies z.ZodType<Wedding>;
+
+export const nextOwner = z.strictObject({ id, username: z.string(), role }) satisfies z.ZodType<NextOwner>;
 
 export const openedWedding = z.strictObject({
   id,

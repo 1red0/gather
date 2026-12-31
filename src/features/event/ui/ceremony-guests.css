@@ -89,6 +89,20 @@
     grid-template-columns: 1fr;
   }
 }
+.ceremony-names {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ceremony-names li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  overflow-wrap: anywhere;
+}
 .answer-tag {
   padding: 2px 8px;
   border-radius: 999px;

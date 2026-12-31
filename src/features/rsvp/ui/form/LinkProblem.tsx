@@ -23,6 +23,13 @@ export const NoSuchLink = () => (
   </Problem>
 );
 
+/** The couple cancelled it. */
+export const NoWedding = () => (
+  <Problem title={t("The wedding is no longer taking place")}>
+    <p className="page-description">{t("You don't need to answer any more.")}</p>
+  </Problem>
+);
+
 /** The link may well be right, but nothing came. */
 export const CouldNotOpen = ({ error, onRetry }: { error: string; onRetry: () => void }) => (
   <Problem title={t("The invitation couldn't be opened")}>

@@ -7,12 +7,13 @@ import { startZip } from "@/shared/client/zip";
 import type { Attachment } from "@/shared/domain/attachments";
 import type { BudgetAccess, ReceiptAccess } from "@/shared/domain/enums";
 import { downloadName } from "@/shared/domain/file-name";
-import type { PlannerData } from "@/shared/domain/records";
+import type { DayMoment, PlannerData } from "@/shared/domain/records";
 import { HttpError } from "@/shared/errors";
 import { currentLang, t } from "@/shared/i18n";
 
 import { filePlaces } from "./file-places";
 import { listCsv, paymentsCsv, suppliersCsv } from "./plan-sheets";
+import { resource } from "./resources";
 
 /** How many of the files are in, of how many. */
 export interface Progress {
@@ -30,12 +31,13 @@ const bytesOf = async (response: Response) => new Uint8Array(await response.arra
 /** The plan as the API gives it to this person: without the prices or the files they may not see. */
 async function readPlan(wedding: number) {
   const { receipts, budget } = await api<Access>("/api/auth/me", { wedding });
-  const [data, event, files] = await Promise.all([
+  const [data, day, event, files] = await Promise.all([
     api<PlannerData>("/api/v1/overview", { wedding }),
+    api<DayMoment[]>(resource("day-moments").endpoint, { wedding }),
     api<EventDetails>("/api/v1/event", { wedding }),
     receipts === "none" ? [] : api<Attachment[]>("/api/v1/attachments", { wedding }),
   ]);
-  return { data, event, files, showsMoney: budget === "see" };
+  return { data, day, event, files, showsMoney: budget === "see" };
 }
 
 /** The spreadsheets the server makes, as it makes them for the pages. */
@@ -66,7 +68,7 @@ export async function downloadEverything(
   wedding: { id: number; name: string },
   onProgress: (progress: Progress) => void,
 ): Promise<string[]> {
-  const { data, event, files, showsMoney } = await readPlan(wedding.id);
+  const { data, day, event, files, showsMoney } = await readPlan(wedding.id);
   const zip = await startZip();
   for (const [name, sheet] of await serverSheets(wedding.id)) zip.add(`${name}.csv`, sheet);
   const sheets: Array<[name: string, csv: string] | false> = [
@@ -74,6 +76,7 @@ export async function downloadEverything(
     [t("Vendors"), suppliersCsv(data, showsMoney)],
     showsMoney && [t("Payments"), paymentsCsv(data)],
     [t("To-do"), listCsv("tasks", data.tasks)],
+    [t("Day plan"), listCsv("day-moments", day)],
   ];
   for (const sheet of sheets) if (sheet) zip.add(`${sheet[0]}.csv`, new TextEncoder().encode(sheet[1]));
 

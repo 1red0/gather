@@ -8,8 +8,7 @@ import { findDeleteEntry } from "@/shared/client/undo";
 import { compareTables } from "@/shared/domain/enums";
 import type { SeatingTable, ShownGuest } from "@/shared/domain/records";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
-import { useOnReturn } from "@/shared/hooks/useOnReturn";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t, tn } from "@/shared/i18n";
 
 import { buildParties } from "../model/seating";
@@ -25,8 +24,7 @@ async function loadSeating() {
 
 /** The tables, who sits where, and moving guests between them. */
 export function useSeating() {
-  const { data, setData, error, reload, loads } = useLoaded(loadSeating, t("Could not load the seating plan."));
-  useOnReturn(reload);
+  const { data, setData, error, reload, loads } = useFreshLoaded(loadSeating, t("Could not load the seating plan."));
   const { tables, guests } = data ?? NOT_YET;
   const parties = useMemo(() => buildParties(guests), [guests]);
   const { busy, run } = useToastAction();
@@ -47,7 +45,7 @@ export function useSeating() {
       : deleted;
     await run(async () => {
       await api(`/api/v1/tables/${table.id}`, { method: "DELETE" });
-      if (seats.selected?.tableId === table.id) seats.clearSelected();
+      if (seats.picked?.parties.some(({ tableId }) => tableId === table.id)) seats.clearPicked();
       reload();
       steps.say(message, await findDeleteEntry(table.id));
     }, t("Could not delete this item."));

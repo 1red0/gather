@@ -1,11 +1,11 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { downloadFromApi, onFileSaved } from "@/shared/client/download";
 import { errorText } from "@/shared/client/error-text";
 import { inIphoneApp, isInstalledApp, onFileReady, shareFile } from "@/shared/client/installed";
+import { isInTheMiddle, watchTyping } from "@/shared/client/unsaved";
 import { t } from "@/shared/i18n";
 
 import { SmallDialog } from "@/shared/ui/SmallDialog";
@@ -32,34 +32,24 @@ function useServiceWorker() {
   }, []);
 }
 
-/** Loads the page again when the app comes back after a long time, unless something typed or open would be lost. */
+/** Loads the page again when the app comes back after a long time, a new version of it too, unless something typed or open would be lost. */
 function useFreshStart() {
-  const pathname = usePathname();
-  const typed = useRef(false);
-  useEffect(() => {
-    typed.current = false;
-  }, [pathname]);
-
   useEffect(() => {
     if (!isInstalledApp()) return;
+    const watching = new AbortController();
+    const { signal } = watching;
+    const hasTyped = watchTyping(signal);
     let hiddenAt = Date.now();
-    const onInput = () => {
-      typed.current = true;
-    };
     const onVisibility = () => {
       if (document.hidden) {
         hiddenAt = Date.now();
         return;
       }
-      const busy = typed.current || document.querySelector("dialog[open], .is-pending") !== null;
-      if (Date.now() - hiddenAt > STALE_AFTER && !busy && navigator.onLine) window.location.reload();
+      const isStale = Date.now() - hiddenAt > STALE_AFTER;
+      if (isStale && !isInTheMiddle() && !hasTyped() && navigator.onLine) window.location.reload();
     };
-    document.addEventListener("input", onInput, true);
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      document.removeEventListener("input", onInput, true);
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
+    document.addEventListener("visibilitychange", onVisibility, { signal });
+    return () => watching.abort();
   }, []);
 }
 

@@ -564,6 +564,8 @@
                   "photo_corner",
                   "entrance",
                   "wall",
+                  "round_pillar",
+                  "square_pillar",
                   "other"
                 ]
               },
@@ -655,6 +657,34 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "description": "How many tables were added."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "added",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
+      "addedTasks": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "change_id": {
             "anyOf": [
@@ -1533,6 +1563,9 @@
         },
         "additionalProperties": false
       },
+      "calendarFile": {
+        "type": "string"
+      },
       "ceremonyGuestsSchema": {
         "type": "object",
         "properties": {
@@ -1748,8 +1781,278 @@
         ],
         "additionalProperties": false
       },
+      "copiedTable": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "table_number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "table_type": {
+                "type": "string",
+                "enum": [
+                  "guests",
+                  "parents",
+                  "wedding_party"
+                ]
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "plan_x": {
+                "description": "The table's centre on the room plan, in metres; null until it is placed.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_y": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_rotation": {
+                "description": "Degrees clockwise.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_shape": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "round",
+                      "long"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "plan_locked": {
+                "type": "boolean",
+                "description": "Whether it stays where it is when the others are arranged."
+              },
+              "occupied": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Seats taken, children included."
+              },
+              "available_seats": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "table_number",
+              "name",
+              "table_type",
+              "capacity",
+              "notes",
+              "plan_x",
+              "plan_y",
+              "plan_rotation",
+              "plan_shape",
+              "plan_locked",
+              "occupied",
+              "available_seats"
+            ],
+            "additionalProperties": false
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "table",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "csvFile": {
         "type": "string"
+      },
+      "dayMoment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "time": {
+            "type": "string",
+            "description": "HH:MM. The hours before 05:00 are the night after the wedding day."
+          },
+          "title": {
+            "type": "string"
+          },
+          "place": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "details": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "time",
+          "title",
+          "place",
+          "assignee",
+          "details"
+        ],
+        "additionalProperties": false
+      },
+      "dayMomentCreateSchema": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "time",
+          "title"
+        ],
+        "additionalProperties": false
+      },
+      "dayMomentUpdateSchema": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "place": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "details": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 5000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
       },
       "decoration": {
         "type": "object",
@@ -3322,6 +3625,7 @@
                     "ownPasswordInSettings",
                     "ownAccountStays",
                     "weddingsChanged",
+                    "needsNewAdmin",
                     "googleOff",
                     "googleExpired",
                     "googleEmailTaken",
@@ -3335,6 +3639,8 @@
                     "noWedding",
                     "noLongerMember",
                     "viewOnly",
+                    "weddingCancelled",
+                    "ownerOnlyCancel",
                     "weddingNotFound",
                     "weddingLimit",
                     "theirWeddingLimit",
@@ -3353,7 +3659,8 @@
                     "ownerStaysAdmin",
                     "ownerOnlyHandOver",
                     "handOverToOther",
-                    "theyChoosePassword",
+                    "cannotOwn",
+                    "offerGone",
                     "noBudgetAccess",
                     "noBudgetUndo",
                     "viewerSeesReceipts",
@@ -3387,6 +3694,7 @@
                     "partyOneByOne",
                     "guestsNotFound",
                     "rsvpLinkNotValid",
+                    "weddingNotHappening",
                     "rsvpClosed",
                     "rsvpTooLate",
                     "rsvpAnsweredMeanwhile",
@@ -3417,6 +3725,7 @@
                     "photoVideoNotFound",
                     "expenseNotFound",
                     "taskNotFound",
+                    "momentNotFound",
                     "noSuchVenue",
                     "restaurantNeeded",
                     "churchNeeded",
@@ -3977,6 +4286,46 @@
             ]
           }
         },
+        "additionalProperties": false
+      },
+      "firstSteps": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "date",
+                "restaurant",
+                "guests",
+                "partner",
+                "invitation",
+                "tasks"
+              ]
+            }
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "The couple put the list away."
+          }
+        },
+        "required": [
+          "done",
+          "hidden"
+        ],
+        "additionalProperties": false
+      },
+      "firstStepsSchema": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hidden"
+        ],
         "additionalProperties": false
       },
       "foundExchangeRate": {
@@ -4992,6 +5341,13 @@
         ],
         "additionalProperties": false
       },
+      "historyPeople": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "A username, RSVP link or Master account."
+        }
+      },
       "importedGuests": {
         "type": "object",
         "properties": {
@@ -5233,6 +5589,13 @@
               "null"
             ]
           },
+          "phone": {
+            "description": "Whom guests call with questions, on every RSVP link.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "suggested_names": {
             "description": "The bride's and groom's, from the guest list.",
             "type": [
@@ -5257,6 +5620,7 @@
           "design",
           "names",
           "message",
+          "phone",
           "suggested_names",
           "event_date"
         ],
@@ -5555,11 +5919,25 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "cancelled_at": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991,
+                        "description": "Milliseconds since 1970 (UTC)."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "cancelled_at"
                 ],
                 "additionalProperties": false
               },
@@ -5574,6 +5952,13 @@
             "minimum": -9007199254740991,
             "maximum": 9007199254740991,
             "description": "How many weddings they can open."
+          },
+          "ask": {
+            "description": "For a viewer: the admin who can let them change the wedding.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "master": {
             "description": "Present for the master account only.",
@@ -6165,6 +6550,33 @@
             "type": "string"
           }
         }
+      },
+      "nextOwner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "editor",
+              "viewer"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "role"
+        ],
+        "additionalProperties": false
       },
       "ok": {
         "type": "object",
@@ -8967,6 +9379,19 @@
                     }
                   ]
                 },
+                "due_time": {
+                  "description": "24-hour time, as 16:30.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "assignee": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "done": {
                   "type": "boolean"
                 },
@@ -8981,6 +9406,8 @@
                 "id",
                 "title",
                 "due_date",
+                "due_time",
+                "assignee",
                 "done",
                 "notes"
               ],
@@ -9028,15 +9455,47 @@
                 "name": {
                   "type": "string"
                 },
-                "can_stay": {
-                  "type": "boolean",
-                  "description": "Whether another admin could keep it."
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "username": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "admin",
+                          "editor",
+                          "viewer"
+                        ]
+                      },
+                      "can_take": {
+                        "type": "boolean",
+                        "description": "Whether it can be left to them."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "username",
+                      "role",
+                      "can_take"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The others in it."
                 }
               },
               "required": [
                 "id",
                 "name",
-                "can_stay"
+                "members"
               ],
               "additionalProperties": false
             },
@@ -10172,6 +10631,21 @@
         ],
         "additionalProperties": false
       },
+      "questionsPhoneSchema": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "additionalProperties": false
+      },
       "roomFeatureCreateSchema": {
         "type": "object",
         "properties": {
@@ -10190,6 +10664,8 @@
               "photo_corner",
               "entrance",
               "wall",
+              "round_pillar",
+              "square_pillar",
               "other"
             ]
           },
@@ -10277,6 +10753,8 @@
               "photo_corner",
               "entrance",
               "wall",
+              "round_pillar",
+              "square_pillar",
               "other"
             ]
           },
@@ -10358,6 +10836,8 @@
                     "photo_corner",
                     "entrance",
                     "wall",
+                    "round_pillar",
+                    "square_pillar",
                     "other"
                   ]
                 },
@@ -10623,6 +11103,13 @@
             ],
             "additionalProperties": false
           },
+          "questions_phone": {
+            "description": "Whom to call with questions; null when the couple wrote no phone.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "previous_date": {
             "anyOf": [
               {
@@ -10814,6 +11301,7 @@
           "card",
           "couple",
           "event",
+          "questions_phone",
           "previous_date",
           "places",
           "ceremony_answers",
@@ -10835,6 +11323,33 @@
         },
         "required": [
           "token"
+        ],
+        "additionalProperties": false
+      },
+      "savedFirstSteps": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean",
+            "description": "The couple put the list away."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "hidden",
+          "change_id"
         ],
         "additionalProperties": false
       },
@@ -11027,6 +11542,35 @@
         ],
         "additionalProperties": false
       },
+      "savedQuestionsPhone": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "phone",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "savedRoomFeature": {
         "type": "object",
         "properties": {
@@ -11053,6 +11597,8 @@
                   "photo_corner",
                   "entrance",
                   "wall",
+                  "round_pillar",
+                  "square_pillar",
                   "other"
                 ]
               },
@@ -11149,6 +11695,8 @@
                     "photo_corner",
                     "entrance",
                     "wall",
+                    "round_pillar",
+                    "square_pillar",
                     "other"
                   ]
                 },
@@ -11645,6 +12193,39 @@
         "type": "boolean",
         "description": "Whether it has a free seat."
       },
+      "tableCopySchema": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "tableCreateSchema": {
         "type": "object",
         "properties": {
@@ -11906,6 +12487,19 @@
               }
             ]
           },
+          "due_time": {
+            "description": "24-hour time, as 16:30.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "done": {
             "type": "boolean"
           },
@@ -11920,6 +12514,8 @@
           "id",
           "title",
           "due_date",
+          "due_time",
+          "assignee",
           "done",
           "notes"
         ],
@@ -11938,6 +12534,28 @@
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
               },
               {
                 "type": "null"
@@ -11965,6 +12583,82 @@
         ],
         "additionalProperties": false
       },
+      "tasksCreateSchema": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "due_date": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "due_time": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "assignee": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "done": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tasks"
+        ],
+        "additionalProperties": false
+      },
       "taskUpdateSchema": {
         "type": "object",
         "properties": {
@@ -11978,6 +12672,28 @@
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "due_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
               },
               {
                 "type": "null"
@@ -13263,6 +13979,30 @@
           },
           "can_delete": {
             "type": "boolean"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Milliseconds since 1970 (UTC)."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while it takes place."
+          },
+          "offered_to": {
+            "description": "Who was offered to own it and hasn't answered; only for those who may hand it over.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offered_to_me": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -13274,7 +14014,10 @@
           "mine",
           "member",
           "owner",
-          "can_delete"
+          "can_delete",
+          "cancelled_at",
+          "offered_to",
+          "offered_to_me"
         ],
         "additionalProperties": false
       },
@@ -13381,6 +14124,26 @@
           }
         },
         "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "weddingOfferSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "user_id",
           "name"
         ],
         "additionalProperties": false
@@ -13686,7 +14449,7 @@
       "delete": {
         "operationId": "deleteAccount",
         "summary": "Delete an account",
-        "description": "Its weddings stay.",
+        "description": "Its weddings stay. One that would have no admin left needs a member to take it over, in `leave_weddings`.",
         "tags": [
           "Accounts"
         ],
@@ -13738,7 +14501,7 @@
             }
           },
           "409": {
-            "description": "It is your own account.",
+            "description": "It is your own account; or a wedding would have no admin.",
             "content": {
               "application/json": {
                 "schema": {
@@ -15001,6 +15764,366 @@
         }
       }
     },
+    "/api/v1/day-moments": {
+      "get": {
+        "operationId": "listDayMoments",
+        "summary": "List the moments of the wedding day",
+        "description": "The ceremonies and the party are not among them: `GET /event` has those.",
+        "tags": [
+          "Day plan"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 1
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/dayMoment"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "post": {
+        "operationId": "createDayMoment",
+        "summary": "Add a moment of the wedding day",
+        "description": "",
+        "tags": [
+          "Day plan"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dayMomentCreateSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dayMoment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/day-moments/{id}": {
+      "get": {
+        "operationId": "getDayMoment",
+        "summary": "Get a moment of the wedding day",
+        "description": "",
+        "tags": [
+          "Day plan"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dayMoment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateDayMoment",
+        "summary": "Change a moment of the wedding day",
+        "description": "Fields left out stay as they are.",
+        "tags": [
+          "Day plan"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/dayMomentUpdateSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/dayMoment"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteDayMoment",
+        "summary": "Delete a moment of the wedding day",
+        "description": "",
+        "tags": [
+          "Day plan"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such moment.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
     "/api/v1/decorations": {
       "get": {
         "operationId": "listDecorations",
@@ -16193,6 +17316,109 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/eventDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/first-steps": {
+      "get": {
+        "operationId": "getFirstSteps",
+        "summary": "Get which first steps of a new wedding are done",
+        "description": "",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/firstSteps"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setFirstSteps",
+        "summary": "Hide the list of first steps, or show it again",
+        "description": "",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/firstStepsSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedFirstSteps"
                 }
               }
             }
@@ -18080,7 +19306,7 @@
       "get": {
         "operationId": "listHistory",
         "summary": "List changes, newest first",
-        "description": "",
+        "description": "All of them, or only those that pass every filter given.",
         "tags": [
           "History"
         ],
@@ -18107,6 +19333,62 @@
               "minimum": 1,
               "maximum": 1000
             },
+            "example": 1
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Words of a name: of a guest, a table, a vendor or whatever was changed.",
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Words of a name: of a guest, a table, a vendor or whatever was changed.",
+            "example": "example"
+          },
+          {
+            "in": "query",
+            "name": "actor",
+            "required": false,
+            "schema": {
+              "description": "Who made the change, as `GET /history/people` lists them.",
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Who made the change, as `GET /history/people` lists them.",
+            "example": "example"
+          },
+          {
+            "in": "query",
+            "name": "about",
+            "required": false,
+            "schema": {
+              "description": "`answers` are the guests' own, through their RSVP links; `guests` is everything else about them.",
+              "type": "string",
+              "enum": [
+                "guests",
+                "answers",
+                "tables",
+                "money",
+                "tasks",
+                "event"
+              ]
+            },
+            "description": "`answers` are the guests' own, through their RSVP links; `guests` is everything else about them.",
+            "example": "guests"
+          },
+          {
+            "in": "query",
+            "name": "guest",
+            "required": false,
+            "schema": {
+              "description": "Only what touched this guest.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "Only what touched this guest.",
             "example": 1
           },
           {
@@ -18148,6 +19430,52 @@
           },
           "422": {
             "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/history/people": {
+      "get": {
+        "operationId": "listHistoryPeople",
+        "summary": "List who made changes",
+        "description": "The names the history can be narrowed to with `actor`.",
+        "tags": [
+          "History"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/historyPeople"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
           }
         }
       }
@@ -18865,93 +20193,6 @@
           },
           "409": {
             "description": "It is yourself or the owner.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "422": {
-            "$ref": "#/components/responses/422"
-          }
-        }
-      }
-    },
-    "/api/v1/members/{id}/owner": {
-      "post": {
-        "operationId": "handOverWedding",
-        "summary": "Hand the wedding over to a member",
-        "description": "",
-        "tags": [
-          "Members"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            "example": 123
-          },
-          {
-            "in": "header",
-            "name": "X-Wedding",
-            "required": false,
-            "schema": {
-              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
-            "example": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Done.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/member"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          },
-          "403": {
-            "description": "Only for the wedding's owner.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such member.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "They own as many weddings as they may; or still have a temporary password; or it is yourself.",
             "content": {
               "application/json": {
                 "schema": {
@@ -19808,7 +21049,7 @@
       "delete": {
         "operationId": "deleteOwnAccount",
         "summary": "Delete your own account",
-        "description": "For good, with the weddings in `delete_weddings`: at least all those that can't stay without you.",
+        "description": "For good. Each of your weddings is either deleted with it (`delete_weddings`; with its `name` typed again when others are in it) or left to one of its members (`leave_weddings`).",
         "tags": [
           "Own account"
         ],
@@ -19879,14 +21120,52 @@
                     "type": "array",
                     "maxItems": 10000,
                     "items": {
-                      "type": "integer",
-                      "exclusiveMinimum": 0,
-                      "maximum": 9007199254740991
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 200
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "leave_weddings": {
+                    "type": "array",
+                    "maxItems": 10000,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "user_id": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "user_id"
+                      ],
+                      "additionalProperties": false
                     }
                   }
                 },
                 "required": [
-                  "delete_weddings"
+                  "delete_weddings",
+                  "leave_weddings"
                 ],
                 "additionalProperties": false
               }
@@ -21523,7 +22802,7 @@
       "get": {
         "operationId": "getInvitation",
         "summary": "Get the invitation behind an RSVP link",
-        "description": "",
+        "description": "Unknown tokens count against the caller's network address.",
         "tags": [
           "RSVP"
         ],
@@ -21555,6 +22834,16 @@
           },
           "404": {
             "description": "The link isn't valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The wedding was cancelled.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21633,6 +22922,16 @@
           },
           "409": {
             "description": "It is too late to answer or someone else has answered meanwhile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The wedding was cancelled.",
             "content": {
               "application/json": {
                 "schema": {
@@ -21741,6 +23040,166 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/savedInvitation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/rsvp/{token}/calendar": {
+      "get": {
+        "operationId": "getInvitationCalendar",
+        "summary": "Get a place on an invitation for a calendar",
+        "description": "",
+        "tags": [
+          "RSVP"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "place",
+            "required": false,
+            "schema": {
+              "default": "restaurant",
+              "type": "string",
+              "enum": [
+                "restaurant",
+                "church",
+                "city_hall"
+              ]
+            },
+            "example": "restaurant"
+          },
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The language of the title.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The language of the title.",
+            "example": "ro"
+          },
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The last part of the link."
+            },
+            "description": "The last part of the link.",
+            "example": "example"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "$ref": "#/components/schemas/calendarFile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The link isn't valid or the place has no day on it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The wedding was cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          },
+          "429": {
+            "description": "Too many attempts from this network address. Try again in a few minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/invitation/contact": {
+      "put": {
+        "operationId": "setQuestionsPhone",
+        "summary": "Change the phone guests can call with questions",
+        "description": "Every RSVP link shows it; null shows none.",
+        "tags": [
+          "RSVP"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/questionsPhoneSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedQuestionsPhone"
                 }
               }
             }
@@ -22785,6 +24244,104 @@
         }
       }
     },
+    "/api/v1/tables/{id}/copy": {
+      "post": {
+        "operationId": "copyTable",
+        "summary": "Copy a table",
+        "description": "Adds a table of the same type, with as many seats, as round and turned as much, without its name, notes and guests.\nIt gets the lowest free number.",
+        "tags": [
+          "Tables"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tableCopySchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/copiedTable"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "There is only one table of this type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
     "/api/v1/tables/available/{id}": {
       "get": {
         "operationId": "isTableAvailable",
@@ -23372,6 +24929,76 @@
                 }
               }
             }
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/many": {
+      "post": {
+        "operationId": "createTasks",
+        "summary": "Add several tasks at once",
+        "description": "They are one change in the history.",
+        "tags": [
+          "Tasks"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tasksCreateSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/addedTasks"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
           },
           "409": {
             "$ref": "#/components/responses/409"
@@ -24017,6 +25644,126 @@
         }
       }
     },
+    "/api/v1/weddings/{id}/cancel": {
+      "post": {
+        "operationId": "cancelWedding",
+        "summary": "Cancel a wedding",
+        "description": "Its plan can then only be read, its RSVP links say that it no longer takes place, and it is deleted 30 days later.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "restoreWedding",
+        "summary": "Take the cancelling of a wedding back",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
     "/api/v1/weddings/{id}/leave": {
       "post": {
         "operationId": "leaveWedding",
@@ -24134,6 +25881,270 @@
           }
         }
       }
+    },
+    "/api/v1/weddings/{id}/owner": {
+      "get": {
+        "operationId": "listNextOwners",
+        "summary": "List who could take over a wedding",
+        "description": "Its members who use a password of their own and aren't blocked.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/nextOwner"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "post": {
+        "operationId": "offerWedding",
+        "summary": "Offer a wedding to one of its members",
+        "description": "They own it once they take it. From the master account it is theirs at once. The body repeats the wedding's name.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/weddingOfferSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "They own as many weddings as they may; or can't own one; or it is yourself.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "put": {
+        "operationId": "takeOfferedWedding",
+        "summary": "Take a wedding that was offered to you",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It is no longer offered to you; or you own as many weddings as you may.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "endWeddingOffer",
+        "summary": "Take back or turn down the offer of a wedding",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner and who it was offered to.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
     }
   },
   "tags": [
@@ -24145,6 +26156,9 @@
     },
     {
       "name": "Attire"
+    },
+    {
+      "name": "Day plan"
     },
     {
       "name": "Decor"

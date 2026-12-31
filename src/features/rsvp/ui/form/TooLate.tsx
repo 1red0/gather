@@ -7,6 +7,7 @@ import type { RsvpLink } from "../../model/rsvp-link";
 import { DateChanged } from "./DateChanged";
 import { phaseOf } from "../../model/wedding-day";
 import { Places } from "./Places";
+import { Questions } from "./Questions";
 import { WhoInvites } from "./WhoInvites";
 import { dearGuests, weddingDay } from "./words";
 
@@ -31,5 +32,6 @@ export const TooLate = ({ link, switches }: { link: RsvpLink; switches: ReactNod
     <p className={`inline-notice rsvp-locked${phaseOf(link) === "after" ? " is-quiet" : ""}`}>{lateText(link)}</p>
     <DateChanged link={link} />
     <Places link={link} />
+    <Questions link={link} />
   </div>
 );

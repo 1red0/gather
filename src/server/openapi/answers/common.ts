@@ -29,6 +29,8 @@ export const health = z.strictObject({ ok: z.literal(true), database: z.enum(["s
 
 export const csvFile = z.string();
 
+export const calendarFile = z.string();
+
 export const apiDefinition = z.record(z.string(), z.unknown()).describe("An OpenAPI 3.1 document.");
 
 export const contact = z.strictObject({ name: text, email: text }) satisfies z.ZodType<Contact>;
@@ -44,6 +46,8 @@ const snapshots = z.array(
     row: z.record(z.string(), z.unknown()).nullable().describe("The stored row; null when it didn't exist."),
   }),
 );
+
+export const historyPeople = z.array(z.string().describe("A username, RSVP link or Master account."));
 
 export const historyEntry = z.strictObject({
   id,

@@ -3,7 +3,7 @@
 import { api } from "@/shared/client/api";
 import type { Member, MemberChange, MemberPassword } from "@/shared/domain/members";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { useUndoToast } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
@@ -18,7 +18,7 @@ export function useMembers() {
   const showToast = useToast();
   const sayUndo = useUndoToast();
   const { isAdmin, username, reloadAccount } = usePlanner();
-  const { data: members, setData: setMembers, error, reload } = useLoaded<Member[]>(isAdmin ? PATH : null);
+  const { data: members, setData: setMembers, error, reload } = useFreshLoaded<Member[]>(isAdmin ? PATH : null);
   const { busy, run } = useToastAction();
 
   const put = (saved: Member) =>
@@ -49,10 +49,6 @@ export function useMembers() {
       const made = await api<MemberPassword>(`${PATH}/${id}/password`, { method: "POST" });
       put(made.member);
       return made;
-    },
-    handOver: async ({ id, username: name }: Member) => {
-      setMembers(await api<Member[]>(`${PATH}/${id}/owner`, { method: "POST" }));
-      showToast(t("{name} is now the wedding's owner.", { name }));
     },
     remove: async ({ id, username: name }: Member) => {
       await api(`${PATH}/${id}`, { method: "DELETE" });

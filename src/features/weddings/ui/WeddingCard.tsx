@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { storageSize } from "@/features/attachments/ui/StorageBar";
 import { PaletteStripes } from "@/shared/appearance/PalettePicker";
@@ -11,18 +12,18 @@ import { t } from "@/shared/i18n";
 import { ActionsMenu, type MenuAction } from "@/shared/ui/ActionsMenu";
 import { NavIcon } from "@/shared/ui/Icons";
 
-import { countdown } from "../model/wedding-list";
+import { countdown, deletedOn } from "../model/wedding-list";
 
 const ROLE_NAME: Record<Wedding["role"], string> = { admin: "Admin", editor: "Editor", viewer: "Viewer" };
 
 function WeddingFacts({
-  wedding: { date, mine, owner, member, role },
+  wedding: { date, mine, owner, member, role, cancelled_at },
   storage,
 }: {
   wedding: Wedding;
   storage?: StorageOverview["weddings"][number] | undefined;
 }) {
-  const left = date && countdown(date);
+  const left = date && cancelled_at === null && countdown(date);
   return (
     <>
       <p className="wedding-day">
@@ -30,6 +31,12 @@ function WeddingFacts({
         {date ? formatDate(date) : t("No date yet")}
         {left && <span>{left}</span>}
       </p>
+      {cancelled_at !== null && (
+        <p className="wedding-owner">
+          <span className="tag">{t("Cancelled")}</span>{" "}
+          {t("Deleted after {date}", { date: formatDate(deletedOn(cancelled_at)) })}
+        </p>
+      )}
       {!mine && (
         <p className="wedding-owner">
           {owner ? t("Owner: {name}", { name: owner }) : t("No owner")}
@@ -51,14 +58,17 @@ export function WeddingCard({
   isOpen,
   busy,
   storage,
-  actions,
+  menu,
+  offer,
   onOpen,
 }: {
   wedding: Wedding;
   isOpen: boolean;
   busy: boolean;
   storage?: StorageOverview["weddings"][number] | undefined;
-  actions: MenuAction[];
+  menu: MenuAction[];
+  /** What is asked about who owns it, if anything. */
+  offer: ReactNode;
   onOpen: () => void;
 }) {
   return (
@@ -66,9 +76,10 @@ export function WeddingCard({
       <PaletteStripes className="wedding-ribbon" palette={wedding.palette} />
       <div className="wedding-card-heading">
         <h3>{wedding.name}</h3>
-        <ActionsMenu label={t("More for {name}", { name: wedding.name })} actions={actions} />
+        <ActionsMenu label={t("More for {name}", { name: wedding.name })} actions={menu} />
       </div>
       <WeddingFacts wedding={wedding} storage={storage} />
+      {offer}
       <div className="wedding-card-foot">
         {isOpen ? (
           <>

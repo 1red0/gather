@@ -9,7 +9,7 @@ import { sortItems } from "@/shared/client/sort";
 import type { Attachment } from "@/shared/domain/attachments";
 import { t } from "@/shared/i18n";
 import { PanelHeading } from "@/shared/ui/Panel";
-import { usePlanner } from "@/shared/ui/PlannerContext";
+import { useCanEdit, usePlanner } from "@/shared/ui/PlannerContext";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { useSort } from "@/shared/ui/Sortable";
 import { SortableTable } from "@/shared/ui/SortableTable";
@@ -161,6 +161,7 @@ function PaymentRow({ line, files, isLinked, onPaid }: PaymentRowProps) {
 /** Every vendor and item with what it costs, what is paid and what is still owed. */
 export function PaymentsTable({ lines, onPaid }: { lines: PaymentLine[]; onPaid: () => void }) {
   const linked = useLinkedLine();
+  const canEdit = useCanEdit();
   const { files } = useAttachments();
   const sorting = useSort();
   const labels: Record<Column, string> = {
@@ -176,7 +177,7 @@ export function PaymentsTable({ lines, onPaid }: { lines: PaymentLine[]; onPaid:
         eyebrow={t("WHAT IS OWED")}
         icon="wallet"
         title={t("Payments")}
-        aside={<span>{t("Add payments, instalments and due dates when editing a vendor.")}</span>}
+        aside={canEdit && <span>{t("Add payments, instalments and due dates when editing a vendor.")}</span>}
       />
       <SortableTable
         className="payments-table"

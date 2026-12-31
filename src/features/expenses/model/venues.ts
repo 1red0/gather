@@ -12,7 +12,7 @@ export const venueType = (venue: VenueChoice): VenueType =>
 export const paidShown = (record: PaidInRon) => record.paid_shown ?? record.amount_paid ?? 0;
 
 /** The venues that count, one of each type: restaurant first, then City Hall and church. */
-export const countedVenues = (data: PlannerData) =>
+export const countedVenues = (data: Pick<PlannerData, "venues">) =>
   data.venues
     .filter((venue) => !venue.is_option)
     .sort(
@@ -20,6 +20,10 @@ export const countedVenues = (data: PlannerData) =>
         VENUE_ORDER.indexOf(venueType(left)) - VENUE_ORDER.indexOf(venueType(right)) || left.id - right.id,
     );
 
+/** The restaurant that counts: the one picked, or the first added. */
+export const countedRestaurant = (data: Pick<PlannerData, "venues">): VenueChoice | undefined =>
+  countedVenues(data).find((venue) => venueType(venue) === "restaurant");
+
 /** Venues that aren't the one picked for their type, but were paid something. */
-export const paidOptions = (data: PlannerData) =>
+export const paidOptions = (data: Pick<PlannerData, "venues">) =>
   data.venues.filter((venue) => venue.is_option && paidShown(venue) > 0);

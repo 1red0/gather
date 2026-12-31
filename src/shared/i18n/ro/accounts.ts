@@ -51,12 +51,21 @@ export const accounts = {
     "Contul principal nu poate fi șters, pentru că aplicația are mereu nevoie de unul. Mai întâi trebuie ca alt cont să devină cel principal.",
   "You can no longer sign in, and you leave the weddings of others. What you changed there stays. This can't be undone.":
     "Nu te mai poți conecta și ieși din nunțile altora. Ce ai modificat acolo rămâne. Nu se poate reveni.",
-  "Your weddings to delete too": "Nunțile tale care se șterg și ele",
-  "A ticked wedding is deleted for everyone, with its guests, receipts and history, and its RSVP links stop working.":
-    "O nuntă bifată se șterge pentru toți, cu invitații, chitanțele și istoricul ei, iar linkurile ei de răspuns nu mai funcționează.",
-  "One that isn't ticked stays with its other admins.": "Una nebifată rămâne celorlalți administratori ai ei.",
-  "One you can't untick has no other admin. To keep it, first make another of its members an admin.":
-    "Cea pe care nu o poți debifa nu are alt administrator. Ca să rămână, fă mai întâi administrator pe altcineva dintre membrii ei.",
+  "What happens to it": "Ce se întâmplă cu ea",
+  "Choose who takes it over": "Alege cine o preia",
+  "{name} takes it over": "O preia {name}",
+  "Delete it for everyone": "Șterge-o pentru toți",
+  "The whole plan stays. {name} looks after it from now on, as an admin.":
+    "Tot planul rămâne. De acum are grijă de el {name}, ca administrator.",
+  "Only you are in it, so it is deleted, with its guests, receipts and history. Its RSVP links stop working.":
+    "Doar tu ești în ea, așa că se șterge, cu invitații, chitanțele și istoricul ei. Linkurile ei de răspuns nu mai funcționează.",
+  "They lose the plan too, with its guests, receipts and history: {names}. Its RSVP links stop working.":
+    "Pierd și ei planul, cu invitații, chitanțele și istoricul lui: {names}. Linkurile de răspuns nu mai funcționează.",
+  "Who takes over {name}": "Cine preia {name}",
+  "Without them nobody could manage these weddings. Whoever you choose becomes an admin.":
+    "Fără acest cont, nimeni nu ar mai putea administra nunțile de mai jos. Cine le preia devine administrator.",
+  "A wedding would have no admin left: choose who takes it over":
+    "O nuntă ar rămâne fără administrator: alege cine o preia",
   "You have no password: you sign in with Google. First confirm with Google that it's you, then come back here.":
     "Nu ai parolă: te conectezi cu Google. Confirmă întâi cu Google că ești tu, apoi revino aici.",
   "Type your password.": "Scrie-ți parola.",

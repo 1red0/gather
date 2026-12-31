@@ -80,7 +80,7 @@ describe("the spreadsheets", () => {
   });
 
   it("have a list as its form shows it", () => {
-    expect(lines(listCsv("tasks", PLAN.tasks))[1]).toBe("Sună la fotograf;2027-01-05;Da;După 18");
+    expect(lines(listCsv("tasks", PLAN.tasks))[1]).toBe("Sună la fotograf;2027-01-05;;;Da;După 18");
   });
 });
 
@@ -103,6 +103,7 @@ describe("the ZIP", () => {
     const answers: Record<string, unknown> = {
       "/api/auth/me": access,
       "/api/v1/overview": PLAN,
+      "/api/v1/day-moments": [{ id: 1, time: "21:00", title: "Primul dans" }],
       "/api/v1/event": { event_date: "2027-06-12" },
       "/api/v1/attachments": FILES,
     };
@@ -139,6 +140,7 @@ describe("the ZIP", () => {
       "Furnizori.csv",
       "Plăți.csv",
       "De făcut.csv",
+      "Planul zilei.csv",
       "Fișiere/Casa Lac/bon.pdf",
       "Fișiere/Casa Lac/BON (2).pdf",
       "Fișiere/Verighete/inel.jpg",

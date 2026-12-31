@@ -35,6 +35,7 @@
 @import "../features/accounts/ui/sign-in.css";
 @import "../features/api-reference/ui/api-reference.css";
 @import "../features/attachments/ui/attachments.css";
+@import "../features/day-plan/ui/day-plan.css";
 @import "../features/calendar/ui/agenda.css";
 @import "../features/calendar/ui/calendar-kinds.css";
 @import "../features/calendar/ui/calendar.css";
@@ -56,6 +57,8 @@
 @import "../shared/styles/page.css";
 @import "../features/dashboard/ui/dashboard.css";
 @import "../features/dashboard/ui/wedding-header.css";
+@import "../features/dashboard/ui/first-steps.css";
+@import "../features/tasks/ui/usual-tasks.css";
 @import "../features/records/ui/list/list.css";
 @import "../features/rsvp/ui/invitation-preview.css";
 @import "../shared/styles/action-bar.css";
@@ -69,6 +72,7 @@
 @import "../features/seating/ui/tables/finding-guests.css";
 @import "../features/seating/ui/tables/table-cards.css";
 @import "../features/seating/ui/room/plan-screen.css";
+@import "../features/seating/ui/room/placing.css";
 @import "../features/settings/ui/settings.css";
 @import "../features/weddings/ui/members.css";
 @import "../features/weddings/ui/weddings.css";

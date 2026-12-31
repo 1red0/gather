@@ -8,7 +8,6 @@ import { MAX_PAYMENTS } from "@/shared/domain/price";
 import { refusalText } from "@/shared/client/error-text";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
-import { useViewOnly } from "@/shared/ui/ViewOnly";
 
 import { convert } from "../model/item-money";
 import { rateOfPayment, type PaymentDraft } from "../model/payment-drafts";
@@ -64,7 +63,6 @@ export function PaymentsEditor({
   /** Each payment's receipts. */
   files: FileEditing;
 }) {
-  const viewOnly = useViewOnly();
   const { exchangeRate } = usePlanner();
   const today = todayIso();
   const update = (index: number, change: Partial<PaymentDraft>) =>
@@ -100,21 +98,18 @@ export function PaymentsEditor({
         </ol>
       )}
       <div className="payment-actions">
-        {!viewOnly && (
-          <button
-            type="button"
-            className="button button-secondary"
-            disabled={!priced || payments.length >= MAX_PAYMENTS}
-            aria-describedby={priced ? undefined : "payments-price-needed"}
-            onClick={addPayment}
-          >
-            + {t("Add payment")}
-          </button>
-        )}
+        <button
+          type="button"
+          className="button button-secondary"
+          disabled={!priced || payments.length >= MAX_PAYMENTS}
+          aria-describedby={priced ? undefined : "payments-price-needed"}
+          onClick={addPayment}
+        >
+          + {t("Add payment")}
+        </button>
         <PaidSoFar worth={payments.map(worthOf)} currency={currency} price={price} />
-        {viewOnly && !payments.length && <small>{t("No payments yet")}</small>}
       </div>
-      {!priced && !viewOnly && (
+      {!priced && (
         <small id="payments-price-needed" className="field-hint">
           {refusalText({ code: "priceNeeded" })}
         </small>

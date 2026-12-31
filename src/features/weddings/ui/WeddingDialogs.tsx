@@ -10,12 +10,14 @@ import { ConfirmDialog } from "@/shared/ui/SmallDialog";
 
 import type { StorageLimits } from "../hooks/useStorageLimits";
 import type { WeddingActions } from "../hooks/useWeddings";
+import { HandOverDialog } from "./HandOverDialog";
 import { NameDialog } from "./NameDialog";
 import { LimitReachedDialog, NewWeddingDialog } from "./NewWedding";
 
 /** What is asked before something is done to the weddings, or to one of them. */
 export type WeddingQuestion =
-  { about: "new" | "total" } | { about: "rename" | "download" | "storage" | "leave" | "delete"; wedding: Wedding };
+  | { about: "new" | "total" }
+  | { about: "rename" | "download" | "storage" | "cancel" | "handOver" | "leave" | "delete"; wedding: Wedding };
 
 function LeaveDialog({
   wedding,
@@ -45,6 +47,41 @@ function LeaveDialog({
   );
 }
 
+/** Cancelling a wedding, or taking that back. */
+function CancelDialog({
+  wedding,
+  onCancel,
+  onClose,
+}: {
+  wedding: Wedding;
+  onCancel: (takesPlace: boolean) => Promise<void>;
+  onClose: () => void;
+}) {
+  if (wedding.cancelled_at !== null)
+    return (
+      <ConfirmDialog
+        title={t("Is {name} on again?", { name: wedding.name })}
+        text={t("The plan can be changed again, isn't deleted any more, and guests can answer on their links.")}
+        action={t("It is on again")}
+        onConfirm={() => onCancel(true)}
+        onClose={onClose}
+      />
+    );
+  return (
+    <ConfirmDialog
+      title={t("Cancel {name}?", { name: wedding.name })}
+      text={t(
+        "Guests who open their link read that the wedding is no longer taking place. For 30 days its members can still see the plan and download it, but not change it. Then it is deleted for everyone. Until then you can take this back.",
+      )}
+      action={t("Cancel the wedding")}
+      keep={t("Go back")}
+      danger
+      onConfirm={() => onCancel(false)}
+      onClose={onClose}
+    />
+  );
+}
+
 /** The dialogs about one wedding: its name, its space, leaving it and deleting it. */
 function AboutOne({
   question: { about, wedding },
@@ -64,6 +101,22 @@ function AboutOne({
         title={t("Rename the wedding")}
         action={t("Save")}
         onSave={(name) => actions.rename(wedding, name).then(onClose)}
+        onClose={onClose}
+      />
+    );
+  if (about === "cancel")
+    return (
+      <CancelDialog
+        wedding={wedding}
+        onCancel={(takesPlace) => actions.cancel(wedding, takesPlace).then(onClose)}
+        onClose={onClose}
+      />
+    );
+  if (about === "handOver")
+    return (
+      <HandOverDialog
+        wedding={wedding}
+        onOffer={(to, name) => actions.offer(wedding, to, name).then(onClose)}
         onClose={onClose}
       />
     );

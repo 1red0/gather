@@ -18,7 +18,7 @@ interface WhichWedding {
 /** What the download holds, said before it is made. */
 export const whatIsInIt = () =>
   t(
-    "One ZIP file with the guests, the tables, the suppliers, the payments and the tasks as spreadsheets, and the receipts and photos you may see.",
+    "One ZIP file with the guests, the tables, the suppliers, the payments, the tasks and the day plan as spreadsheets, and the receipts and photos you may see.",
   );
 
 function progressText(progress: Progress | null): string {

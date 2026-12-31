@@ -32,6 +32,8 @@ export interface RsvpLink {
   /** The couple's names; null while the app doesn't know them. */
   couple?: string | null;
   event?: EventDetails;
+  /** Whom to call with questions, when the couple wrote a phone. */
+  questions_phone?: string | null;
   /** The party's date before the couple changed it, until these guests answer again. */
   previous_date?: string | null;
   /** The ceremonies this invitation's guests attend, then the party. */

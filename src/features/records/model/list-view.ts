@@ -1,4 +1,5 @@
 import { weddingPartyFirst } from "@/features/guests/model/pairs";
+import { isOneOf } from "@/features/tasks/model/assignees";
 import type { ApiRecord } from "@/shared/client/api";
 import { sortItems, type SortState } from "@/shared/client/sort";
 import type { ShownGuest, Task } from "@/shared/domain/records";
@@ -32,6 +33,10 @@ export const filtersOf = ({ key, fields }: ResourceConfig): ListFilter[] => {
 export const searched = (records: ApiRecord[], config: ResourceConfig, search: string): ApiRecord[] =>
   search.trim() ? records.filter((record) => recordMatches(record, config, search)) : records;
 
+/** The tasks of whoever was chosen. */
+export const tasksOf = (tasks: ApiRecord[], { assignee }: FilterState): ApiRecord[] =>
+  assignee ? tasks.filter((task) => isOneOf(task as Task, assignee)) : tasks;
+
 /** The records to list, in order. */
 export function chosenRecords(records: ApiRecord[], config: ResourceConfig, choice: ListChoice): ApiRecord[] {
   const { category, filters, sort } = choice;
@@ -40,7 +45,7 @@ export function chosenRecords(records: ApiRecord[], config: ResourceConfig, choi
     (record) => !category || !config.filter || record[config.filter] === category,
   );
   if (config.key === "tasks") {
-    const part = (matching as Task[]).filter((task) => isInPart(task, category)).sort(byUrgency);
+    const part = (tasksOf(matching, filters) as Task[]).filter((task) => isInPart(task, category)).sort(byUrgency);
     return sortItems<ApiRecord>(part, sort, sortValue);
   }
   if (config.key !== "guests") return sortItems(matching, sort, sortValue);
