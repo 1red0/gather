@@ -59,6 +59,7 @@ import * as bookingStatus from "./2027_01_04_booking_status";
 import * as dateChanged from "./2027_01_04_date_changed";
 import * as rsvpByLink from "./2027_01_04_rsvp_by_link";
 import * as plannedPayments from "./2027_01_05_planned_payments";
+import * as questionsPhone from "./2027_01_08_questions_phone";
 import { ddlOf, type Ddl, type MigrationStep } from "./ddl";
 
 /**
@@ -127,6 +128,7 @@ const STEPS: Record<string, MigrationStep> = {
   "2027_01_04_date_changed": dateChanged,
   "2027_01_04_rsvp_by_link": rsvpByLink,
   "2027_01_05_planned_payments": plannedPayments,
+  "2027_01_08_questions_phone": questionsPhone,
 };
 
 const migration = ({ up, down }: MigrationStep, ddl: Ddl): Migration => ({

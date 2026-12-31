@@ -77,6 +77,7 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
       }),
   ],
   [/^Changed the guests' invitation$/, () => t("Changed the guests' invitation")],
+  [/^Changed the phone for guests' questions$/, () => t("Changed the phone for guests' questions")],
   [/^Removed the wedding budget$/, () => t("Removed the wedding budget")],
   [
     /^Set the wedding budget to ([\d.]+) (RON|EUR)$/,

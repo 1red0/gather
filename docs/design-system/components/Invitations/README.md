@@ -16,6 +16,7 @@ The card after an invitation (the form and the thank-you) carries something of i
 
 - **Whose wedding:** the couple's names stand above the greeting ("Ana & Mihai vă invită la nuntă") and on the thank-you ("Nunta Ana & Mihai"), in the serif display at 19px, `forest-ink` (`.rsvp-couple`). They come from the invitation's words or the guest list; while neither has them, the eyebrow says "VĂ INVITĂM".
 - **Each card starts from its top**, with the focus on its title, so that a screen reader says it. The phone's Back button goes from the form to the invitation.
+- **After a yes**, each place they come to has "Adăugați în calendar" under its map button: a quiet `forest-ink` link, 14px bold, never a second green button. "Aveți întrebări? Sunați-ne:" with the couple's phone, when they wrote one, stands above "Schimbați răspunsul".
 - **Someone else was quicker** on the same link: a card shows their answer, with "Păstrați răspunsul acesta" first and "Înlocuiți-l cu al meu" as the secondary button.
 
 ## Choosing one, in Settings

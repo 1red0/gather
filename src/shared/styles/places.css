@@ -98,6 +98,14 @@
 .event-map-link:hover {
   background: var(--forest-light);
 }
+.event-calendar-link {
+  justify-self: start;
+  width: fit-content;
+  padding: 8px 0;
+  color: var(--forest-ink);
+  font-size: 0.875rem;
+  font-weight: 650;
+}
 .ceremony-guests {
   display: grid;
   gap: 12px;

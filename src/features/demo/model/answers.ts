@@ -21,6 +21,7 @@ import {
   saveChoice,
   saveEvent,
   saveInvitation,
+  saveQuestionsPhone,
 } from "./settings";
 import { get, readableHistory, undo, type DemoStore, type Values } from "./store";
 import { allTables, deleteTable, saveTable } from "./tables";
@@ -47,6 +48,9 @@ const overview: Answer = (store) =>
 const saveEventOrCeremony: Answer = (store, { key, body }) =>
   key === "ceremony-guests" ? setCeremony(store, body) : saveEvent(store, body);
 
+const saveInvitationOrPhone: Answer = (store, { key, body }) =>
+  key === "contact" ? saveQuestionsPhone(store, body) : saveInvitation(store, body);
+
 const saveRoomOrTables: Answer = (store, { key, body }) =>
   key === "tables" ? placeTables(store, body) : saveRoom(store, body);
 
@@ -64,7 +68,7 @@ const PAGES: Record<string, Answer> = {
   "GET budget": budget,
   "PUT budget": (store, { body }) => saveBudget(store, body),
   "GET invitation": invitation,
-  "PUT invitation": (store, { body }) => saveInvitation(store, body),
+  "PUT invitation": saveInvitationOrPhone,
   "GET room": room,
   "PUT room": saveRoomOrTables,
   "POST room": (store, { body }) => addFeature(store, body),

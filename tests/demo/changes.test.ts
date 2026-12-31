@@ -143,6 +143,7 @@ describe("changes in the demo", () => {
     }
     await send("PUT", "budget", { amount: 20_000, currency: "EUR" });
     await send("PUT", "invitation", { design: "wreath", names: "Ana & Mihai", message: null });
+    await send("PUT", "invitation/contact", { phone: "0722 000 111" });
   }
 
   it("of every kind can be taken back one by one, to where the demo began", async () => {

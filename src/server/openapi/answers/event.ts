@@ -65,8 +65,11 @@ const invitationShape = {
 
 export const invitationSettings = z.strictObject({
   ...invitationShape,
+  phone: text.describe("Whom guests call with questions, on every RSVP link."),
   suggested_names: text.describe("The bride's and groom's, from the guest list."),
   event_date: day.nullable(),
 });
 
 export const savedInvitation = z.strictObject({ ...invitationShape, change_id: changeId });
+
+export const savedQuestionsPhone = z.strictObject({ phone: text, change_id: changeId });
