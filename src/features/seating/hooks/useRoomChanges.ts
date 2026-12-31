@@ -23,7 +23,7 @@ function arrangedText(misses: number): string {
 
 /** Everything that changes the plan. Each is shown at once, says when it failed, and can be undone. */
 export function useRoomChanges(seating: LoadedSeating, data: RoomPlanData, layout: RoomLayout, changeRoom: ChangeRoom) {
-  const { tables } = seating;
+  const { tables, steps } = seating;
   const { room, positions } = layout;
   const saving = { changeRoom, queue: useSaveQueue() };
   const saveTables = useTableSpots(seating, layout, data.saved, saving);
@@ -41,6 +41,10 @@ export function useRoomChanges(seating: LoadedSeating, data: RoomPlanData, layou
 
   return {
     saving: busy,
+    /** Once what is on its way is saved, as that comes first. */
+    undo: () => saving.queue.afterAll(steps.undo),
+    redo: () => saving.queue.afterAll(steps.redo),
+    next: steps.next,
 
     move: ({ type, id, at }: Moving) => {
       if (type === "table") {

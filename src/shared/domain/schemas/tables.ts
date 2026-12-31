@@ -39,6 +39,16 @@ export const tableUpdateSchema = z.strictObject({
   notes: optionalNotes.optional(),
 });
 
+/** Guest tables added at once, all alike. */
+export const MOST_TABLES_AT_ONCE = 50;
+
+export const severalTablesSchema = z.strictObject({
+  count: z.number().int().min(1).max(MOST_TABLES_AT_ONCE),
+  capacity: tableSeats,
+});
+
+export type SeveralTables = z.infer<typeof severalTablesSchema>;
+
 export type TableCreate = z.infer<typeof tableCreateSchema>;
 
 export type TableUpdate = z.infer<typeof tableUpdateSchema>;
