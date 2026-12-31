@@ -53,7 +53,7 @@ export async function startUpload(db: Executor, input: AttachmentInput): Promise
     })
     .returning("id")
     .executeTakeFirstOrThrow();
-  return { id, upload_url: url ?? `/api/v1/attachments/${id}/content` };
+  return { id, upload_url: url ?? `/api/v1/attachments/${id}/content?wedding=${currentEventId()}` };
 }
 
 /** Noted by startUpload() but not attached yet. */
