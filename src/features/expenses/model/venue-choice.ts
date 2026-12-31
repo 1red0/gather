@@ -8,7 +8,7 @@ import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 
 import { api } from "@/shared/client/api";
 import { buildExpenseReport } from "./expense-report";
-import { ifEveryoneComes } from "./guests-counted";
+import { ifEveryoneComes, ifSoManyCome } from "./guests-counted";
 import { paidShown, VENUE_ORDER, venueType, type VenueType } from "./venues";
 
 /** The venue picked for each type on the Event page; null while there is none. */
@@ -56,6 +56,10 @@ export interface VenueOption {
   cost: number | null;
   /** What the whole wedding would cost with it. */
   total: number;
+  /** What was already paid to it. */
+  paid: number;
+  /** Whether everyone the costs are for has a place; null while its capacity isn't entered. */
+  fits: boolean | null;
   /** The part of that total already paid to the other venues of its type. */
   paidElsewhere: number;
 }
@@ -65,9 +69,12 @@ export interface VenueComparison {
   options: VenueOption[];
 }
 
-/** The venues of each type, and what the wedding is estimated to cost with each of them. */
-export function priceVenues(planned: PlannerData): VenueComparison[] {
-  const data = ifEveryoneComes(planned);
+/**
+ * The venues of each type, and what the wedding is estimated to cost with each
+ * of them: for everyone who may still come, or for a number of guests.
+ */
+export function priceVenues(planned: PlannerData, guestCount: number | null = null): VenueComparison[] {
+  const data = guestCount === null ? ifEveryoneComes(planned) : ifSoManyCome(planned, guestCount);
   return VENUE_ORDER.map((type) => ({ type, venues: ofType(data.venues, type) }))
     .filter(({ venues }) => venues.length > 0)
     .map(({ type, venues }) => ({
@@ -82,6 +89,8 @@ export function priceVenues(planned: PlannerData): VenueComparison[] {
           counted: !venue.is_option,
           cost: report.venues.find((one) => one.venue.id === venue.id)?.cost ?? null,
           total: report.total,
+          paid: paidShown(venue),
+          fits: venue.capacity === null ? null : report.guestCount <= venue.capacity,
           paidElsewhere: venues.reduce((sum, other) => (other === venue ? sum : sum + paidShown(other)), 0),
         };
       }),
@@ -89,8 +98,10 @@ export function priceVenues(planned: PlannerData): VenueComparison[] {
 }
 
 /** The types with several venues to choose between. */
-export const compareVenues = (planned: PlannerData): VenueComparison[] =>
-  priceVenues(planned).filter(({ options }) => options.length > 1 && options.some(({ counted }) => counted));
+export const compareVenues = (planned: PlannerData, guestCount: number | null = null): VenueComparison[] =>
+  priceVenues(planned, guestCount).filter(
+    ({ options }) => options.length > 1 && options.some(({ counted }) => counted),
+  );
 
 const EVENT_FIELD: Record<VenueType, string> = {
   restaurant: "venue_id",

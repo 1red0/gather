@@ -25,6 +25,7 @@ import { seating } from "./seating";
 import { server } from "./server";
 import { settings } from "./settings";
 import { shared } from "./shared";
+import { tasks } from "./tasks";
 import { weddings } from "./weddings";
 
 /** The texts file by file. */
@@ -49,6 +50,7 @@ export const RO_FILES: Record<string, Record<string, string>> = {
   server,
   settings,
   shared,
+  tasks,
   weddings,
 };
 

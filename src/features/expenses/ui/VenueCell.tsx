@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 
 import { drinksDifference, drinksPrice } from "../model/restaurant-prices";
 import { choiceLabel } from "@/features/records/model/choices";
-import type { VenueChoice } from "@/shared/domain/records";
+import { placesText } from "@/features/seating/ui/CapacityWarning";
+import { tooFewPlaces } from "@/features/seating/model/venue-capacity";
+import type { Guest, VenueChoice } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
@@ -101,19 +103,32 @@ function DrinksPrices({ venue, confirmedGuests }: { venue: VenueChoice; confirme
   );
 }
 
+/** How many it holds and, for a restaurant, whether everyone fits: all the guests are invited there. */
+function CapacityCell({ venue, guests }: { venue: VenueChoice; guests: Guest[] }) {
+  if (venue.capacity === null) return <Muted />;
+  const places = venue.venue_type === "restaurant" ? tooFewPlaces(venue, guests) : null;
+  return (
+    <>
+      {tn(venue.capacity, "{n} guest", "{n} guests")}
+      {places && <span className={`venue-too-small${places.isOver ? " is-over" : ""}`}>{placesText(places)}</span>}
+    </>
+  );
+}
+
 interface VenueCellProps {
   venue: VenueChoice;
   field: string;
+  guests: Guest[];
   confirmedGuests: number;
   badge?: ReactNode;
 }
 
-export function VenueCell({ venue, field, confirmedGuests, badge }: VenueCellProps) {
+export function VenueCell({ venue, field, guests, confirmedGuests, badge }: VenueCellProps) {
   switch (field) {
     case "venue_summary":
       return <SummaryCell venue={venue} badge={badge} />;
     case "capacity":
-      return venue.capacity === null ? <Muted /> : tn(venue.capacity, "{n} guest", "{n} guests");
+      return <CapacityCell venue={venue} guests={guests} />;
     case "venue_pricing":
       if (venue.venue_type !== "restaurant") return <FeesCell venue={venue} />;
       return (

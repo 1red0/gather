@@ -1,4 +1,4 @@
-import { matchesSearch } from "@/features/guests/model/guest-search";
+import { matchesSearch } from "@/shared/domain/search";
 import { daysUntil } from "@/shared/client/format";
 import type { OwnWeddingLimit } from "@/shared/domain/wedding-limit";
 import type { Wedding } from "@/shared/domain/weddings";

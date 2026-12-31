@@ -4,11 +4,13 @@ import { ROOM_FEATURE_KINDS } from "@/shared/domain/enums";
 import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 
+import type { Group } from "../../hooks/useGroup";
 import type { RoomChanges } from "../../hooks/useRoomChanges";
 import { kindName } from "../../model/room/features";
 import type { PlanFeature, Room } from "../../model/room/types";
 import { RoomSizeForm } from "./RoomSizeForm";
 import { FullScreenButton, type FullScreen } from "./FullScreenButton";
+import { UndoButtons } from "./UndoButtons";
 import { ZoomButtons, type ZoomProps } from "./ZoomButtons";
 
 const AddItem = ({ disabled, onAdd }: { disabled: boolean; onAdd: (kind: string) => void }) => (
@@ -41,7 +43,8 @@ export function RoomToolbar({
   room,
   hasTables,
   onArrange,
-  changes: { saving, addFeature, resizeRoom },
+  changes,
+  group,
   onAdded,
   isFull,
   toggleFull,
@@ -53,10 +56,13 @@ export function RoomToolbar({
     hasTables: boolean;
     onArrange: () => void;
     changes: RoomChanges;
+    group: Group;
     onAdded: (feature: PlanFeature) => void;
   }) {
+  const { saving, addFeature, resizeRoom } = changes;
   const [sizing, setSizing] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+  // Without tables the room itself comes first.
+  const [isEditing, setIsEditing] = useState(!hasTables);
   return (
     <>
       <div className="room-toolbar no-print">
@@ -90,8 +96,19 @@ export function RoomToolbar({
             >
               {t("Preset layouts")}
             </button>
+            {hasTables && (
+              <button
+                className="button button-secondary"
+                type="button"
+                aria-pressed={group.isPicking}
+                onClick={group.togglePicking}
+              >
+                {t("Pick several")}
+              </button>
+            )}
           </div>
         )}
+        {canEdit && <UndoButtons {...changes} />}
         <ZoomButtons {...zoom} />
         <FullScreenButton isFull={isFull} toggleFull={toggleFull} />
       </div>

@@ -1,7 +1,8 @@
 import { currencyOf } from "@/features/expenses/model/item-money";
 import { tableTitle } from "@/features/seating/model/seating";
-import { plainText } from "@/shared/client/format";
+import { isoDay, plainText } from "@/shared/client/format";
 import { formatAmount } from "@/shared/client/money";
+import { RSVP_ACTOR } from "@/shared/domain/history";
 import type { Guest, SeatingTable, Venue } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
@@ -25,6 +26,17 @@ export interface Entry {
   before: Snapshot[];
   after: Snapshot[];
   undone_at: number | null;
+}
+
+/** Changes made by no member in particular; everyone else is a username. */
+const ACTOR_LABELS = new Set([RSVP_ACTOR, "Master account"]);
+
+export const actorName = (actor: string): string => (ACTOR_LABELS.has(actor) ? t(actor) : actor);
+
+/** The entries of each day, in the order they came: the newest first. */
+export function byDay(entries: Entry[]): Array<{ day: string; entries: Entry[] }> {
+  const days = Map.groupBy(entries, ({ at }) => isoDay(new Date(at)));
+  return [...days].map(([day, ofDay]) => ({ day, entries: ofDay }));
 }
 
 const rowBefore = (entry: Entry, { table, id }: Snapshot): Row | null =>

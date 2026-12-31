@@ -1,7 +1,6 @@
 import { refuse } from "@/shared/errors";
 import { currentActor, currentEventId } from "@/server/actor";
 import { hashPassword } from "@/server/auth/password";
-import { giveWedding } from "@/server/auth/memberships";
 import { insertAccount } from "@/server/auth/new-accounts";
 import { setPassword } from "@/server/auth/change-password";
 import { TEMP_PASSWORD_MS, temporaryPassword } from "@/server/auth/temporary-password";
@@ -16,8 +15,6 @@ import {
   type MemberPassword,
   type NewMember,
 } from "@/shared/domain/members";
-
-import { checkMayReceive } from "./wedding-limit";
 
 /*
  * Who has access to the wedding and what they may do in it, managed by its
@@ -149,26 +146,6 @@ export async function updateMember(db: DB, id: number, change: MemberChange): Pr
     .where("event_id", "=", currentEventId())
     .execute();
   return toApi({ ...current, ...access });
-}
-
-/**
- * Hands the wedding over to another member. The owner before stays an admin
- * and can leave; only the new owner can hand it back. When the owner's account
- * is gone, any admin says who comes next; the master account always may, also
- * past the limit of the member it goes to (wedding-limit.ts).
- */
-export async function handOver(db: DB, id: number): Promise<Member[]> {
-  requireAdmin();
-  const { userId, master } = currentActor();
-  await db.transaction().execute(async (trx) => {
-    const next = await findMember(trx, id);
-    if (!master && next.created_by !== null && next.created_by !== userId) throw refuse(403, "ownerOnlyHandOver");
-    if (id === userId) throw refuse(409, "handOverToOther");
-    if (next.temp_password_expires_at !== null) throw refuse(409, "theyChoosePassword");
-    await checkMayReceive(trx, id);
-    await giveWedding(trx, currentEventId(), id);
-  });
-  return listMembers(db);
 }
 
 /** Replaces a lost password with a temporary one and signs them out everywhere. For the master account. */

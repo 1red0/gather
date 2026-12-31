@@ -117,20 +117,20 @@ export function change(store: DemoStore, { action, summary, refs, work, by }: Ch
   return store.lastChange;
 }
 
-export function undo(store: DemoStore, id: number): Change {
+export function undo(store: DemoStore, id: number): Change & { redo_id: number | null } {
   const entry = store.history.find((one) => one.id === id);
   if (!entry) throw refuse(404, "changeNotFound");
   if (entry.undone_at !== null) throw refuse(409, "alreadyUndone");
   if (entry.after.some((then) => !same(then.row, find(store, then.table, then.id) ?? null)))
     throw refuse(409, "changedSince");
-  change(store, {
+  const redo_id = change(store, {
     action: "undo",
     summary: undoSummary(entry.summary),
     refs: entry.before.map(({ table, id: rowId }) => [table, rowId]),
     work: () => entry.before.forEach((then) => put(store, [then.table, then.id], structuredClone(then.row))),
   });
   entry.undone_at = Date.now();
-  return entry;
+  return { ...entry, redo_id };
 }
 
 /** A row as the History page lists its fields: lists inside it (payments, fees) aren't fields. */
@@ -139,8 +139,8 @@ const readable = (one: Snap) => ({
   row: one.row && Object.fromEntries(Object.entries(one.row).filter(([, value]) => !Array.isArray(value))),
 });
 
-export const readableHistory = ({ history }: DemoStore) =>
-  history.map((entry) => ({ ...entry, before: entry.before.map(readable), after: entry.after.map(readable) }));
+export const readableHistory = (entries: Change[]) =>
+  entries.map((entry) => ({ ...entry, before: entry.before.map(readable), after: entry.after.map(readable) }));
 
 /** As in the app, whoever is deleted leaves the history too. */
 export function forgetGuests(store: DemoStore, gone: Set<number>): void {

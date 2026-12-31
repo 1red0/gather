@@ -50,7 +50,7 @@ export const REFUSALS = {
 
   // Weddings, members and invitations
   noWedding: "This account isn't part of any wedding",
-  otherWeddingOpen: "Another wedding was opened in this browser. Reload the page to continue",
+  noLongerMember: "You no longer have access to this wedding",
   viewOnly: "This account can only view the plan",
   weddingNotFound: "Wedding not found",
   weddingLimit: "Your account has reached its limit of weddings ({limit})",
@@ -70,7 +70,8 @@ export const REFUSALS = {
   ownerStaysAdmin: "The wedding's owner stays its admin",
   ownerOnlyHandOver: "Only the wedding's owner can hand it over",
   handOverToOther: "Choose someone else to hand the wedding over to",
-  theyChoosePassword: "They have to sign in and choose their own password first",
+  cannotOwn: "They can't take over the wedding: they have left it, or haven't chosen their own password yet",
+  offerGone: "This wedding is no longer offered to you",
   noBudgetAccess: "This account can't see the budget and the gifts",
   noBudgetUndo: "This change is about money, which this account can't see",
   viewerSeesReceipts: "A view-only account can only see receipts",
@@ -104,6 +105,7 @@ export const REFUSALS = {
     "That makes {total} children, and a guest and their plus-one can bring at most {most} together. Lower the number of children first.",
   alwaysComes: "Bride, groom, and godparent RSVP is always yes",
   guestFieldsNeeded: "Guest fields cannot be null",
+  partyOneByOne: "The bride, the groom and the godparents are changed one by one",
   guestsNotFound: "Some of the selected guests do not exist",
 
   // RSVP links

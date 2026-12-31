@@ -1,5 +1,5 @@
 /** Moving things on the room plan: with the keyboard, with a finger, and faster than the server answers. */
-import { expect, test, type APIRequestContext, type Page, type TestInfo } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { ro, showPlan, uniqueName } from "./helpers";
 
 /** A table that stands at this spot, and how to read where it is saved. */
@@ -80,6 +80,52 @@ test("room plan: two quick moves end where the second one put the table, though 
   await expect(table).toHaveAttribute("transform", "translate(7 7)");
 });
 
+test("room plan: many moves are taken back one by one, and done again", async ({ page, request }, testInfo) => {
+  const { name, saved } = await placedTable(request, testInfo, { x: 6, y: 6 });
+  const { onPlan } = await openPlan(page);
+  const [back, again] = ["Undo the last change", "Do it again"].map((label) =>
+    page.getByRole("button", { name: ro(label), exact: true }),
+  ) as [Locator, Locator];
+  await expect(back).toHaveAttribute("aria-disabled", "true");
+  await onPlan(name).focus();
+  for (const key of ["ArrowRight", "ArrowDown", "ArrowRight"])
+    for (const press of ["Space", `Shift+${key}`, "Space"]) await page.keyboard.press(press);
+
+  // Pressed before the last move is even saved, it takes that one back.
+  await page.keyboard.press("Control+z");
+  await page.keyboard.press("Control+z");
+  await expect.poll(saved).toEqual({ x: 7, y: 6 });
+  await expect(onPlan(name)).toHaveAttribute("transform", "translate(7 6)");
+  await back.click();
+  await expect.poll(saved).toEqual({ x: 6, y: 6 });
+  await expect(back).toHaveAttribute("aria-disabled", "true");
+
+  await again.click();
+  await expect.poll(saved).toEqual({ x: 7, y: 6 });
+  await page.keyboard.press("Control+y");
+  await expect.poll(saved).toEqual({ x: 7, y: 7 });
+  await page.keyboard.press("Control+Shift+z");
+  await expect.poll(saved).toEqual({ x: 8, y: 7 });
+  await expect(again).toHaveAttribute("aria-disabled", "true");
+});
+
+test("room plan: Escape puts back what the mouse is dragging", async ({ page, request, isMobile }, testInfo) => {
+  test.skip(isMobile, "a phone has no Escape");
+  const { name, saved } = await placedTable(request, testInfo, { x: 9, y: 6 });
+  const { onPlan } = await openPlan(page);
+  const table = onPlan(name);
+  await table.evaluate((element) => element.scrollIntoView({ block: "center" }));
+  const box = (await table.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 40, box.y + box.height / 2, { steps: 4 });
+  await expect(table).not.toHaveAttribute("transform", "translate(9 6)");
+  await page.keyboard.press("Escape");
+  await expect(table).toHaveAttribute("transform", "translate(9 6)");
+  await page.mouse.up();
+  expect(await saved()).toEqual({ x: 9, y: 6 });
+});
+
 test.describe("with a finger", () => {
   test.use({ hasTouch: true });
 
@@ -115,7 +161,8 @@ test.describe("with a finger", () => {
     expect(await saved()).toEqual({ x, y: 10 });
     await expect(table).toHaveAttribute("transform", `translate(${x} 10)`);
 
-    // The finger moved the zoomed plan instead.
+    // The finger moved the zoomed plan instead. A touch that comes while that still glides only scrolls on.
+    await page.waitForTimeout(500);
     from = await middle();
     await swipe(400);
     await expect.poll(async () => (await saved()).x).toBeGreaterThan(x);

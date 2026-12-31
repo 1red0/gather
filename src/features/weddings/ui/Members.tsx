@@ -89,8 +89,6 @@ function MemberList({
 }) {
   const { isMaster, username } = usePlanner();
   if (members === null) return <Loading error={error} onRetry={reload} />;
-  /** The owner, the master account or, once the owner's account is gone, any admin. */
-  const canHandOver = isMaster || !members.some((member) => member.owner && member.username !== username);
   return (
     <ul className="member-list list-frame">
       {members.map((member) => (
@@ -99,7 +97,6 @@ function MemberList({
           member={member}
           own={member.username === username}
           busy={busy}
-          canHandOver={canHandOver}
           isMaster={isMaster}
           onChange={(change) => void allow(member, change)}
           onAsk={(about) => onAsk({ about, member })}
@@ -119,14 +116,13 @@ type Open =
 function MemberDialogs({
   open,
   setOpen,
-  loaded: { members, put, newPassword, handOver, remove },
+  loaded: { put, newPassword, remove },
 }: {
   open: Open | null;
   setOpen: (open: Open | null) => void;
   loaded: ReturnType<typeof useMembers>;
 }) {
   const showToast = useToast();
-  const { username } = usePlanner();
   const close = () => setOpen(null);
 
   /** Shows the password in place of the dialog that made it. */
@@ -146,10 +142,8 @@ function MemberDialogs({
   return (
     <MemberQuestionDialog
       question={open.question}
-      own={members?.some((member) => member.owner && member.username === username) ?? false}
       onConfirm={{
         password: async (member) => showPassword(await newPassword(member)),
-        owner: (member) => handOver(member).then(close),
         remove: (member) => remove(member).then(close),
       }}
       onClose={close}

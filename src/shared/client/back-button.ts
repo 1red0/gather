@@ -29,6 +29,9 @@ function settle(): void {
     window.history.pushState({ ...window.history.state, popups }, "");
 }
 
+/** Whether a popup is open or just closing: until then the page's address and its entry are not to be changed. */
+export const hasPopup = (): boolean => open.length > 0 || stepping || entries() > 0;
+
 /** Closes what lies above the entry the browser went back to; a popup that stays open to ask gets its entry back. */
 function onPopState(event: PopStateEvent): void {
   const wasOurs = stepping;

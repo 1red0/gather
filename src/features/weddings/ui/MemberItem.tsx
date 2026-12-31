@@ -13,7 +13,6 @@ export function MemberItem({
   member,
   own,
   busy,
-  canHandOver,
   isMaster,
   onChange,
   onAsk,
@@ -22,7 +21,6 @@ export function MemberItem({
   /** The person looking at the page. */
   own: boolean;
   busy: boolean;
-  canHandOver: boolean;
   isMaster: boolean;
   onChange: (change: MemberChange) => void;
   onAsk: (about: MemberQuestion["about"]) => void;
@@ -51,19 +49,17 @@ export function MemberItem({
         disabled={busy}
         onChange={onChange}
       />
-      {!own && <MemberActions owner={member.owner} canHandOver={canHandOver} isMaster={isMaster} onAsk={onAsk} />}
+      {!own && <MemberActions owner={member.owner} isMaster={isMaster} onAsk={onAsk} />}
     </li>
   );
 }
 
 function MemberActions({
   owner,
-  canHandOver,
   isMaster,
   onAsk,
 }: {
   owner: boolean;
-  canHandOver: boolean;
   isMaster: boolean;
   onAsk: (about: MemberQuestion["about"]) => void;
 }) {
@@ -72,11 +68,6 @@ function MemberActions({
       {isMaster && (
         <button className="action-button" type="button" onClick={() => onAsk("password")}>
           {t("Make a new password")}
-        </button>
-      )}
-      {canHandOver && !owner && (
-        <button className="action-button" type="button" onClick={() => onAsk("owner")}>
-          {t("Make them the owner")}
         </button>
       )}
       {!owner && (

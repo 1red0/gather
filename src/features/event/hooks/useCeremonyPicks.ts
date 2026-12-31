@@ -7,7 +7,7 @@ import type { Guest } from "@/shared/domain/records";
 
 import { useUnsaved } from "@/shared/hooks/useUnsaved";
 
-import { attending, idsKey, toggleWithPartner } from "../model/ceremony-guests";
+import { attending, idsKey, toggleWithPartner, withAll } from "../model/ceremony-guests";
 
 /** Who is ticked for a ceremony; starts over from the stored list when that changes (after saving, or an edit elsewhere). */
 export function useCeremonyPicks(guests: Guest[], ceremony: Ceremony) {
@@ -25,5 +25,6 @@ export function useCeremonyPicks(guests: Guest[], ceremony: Ceremony) {
     picked,
     changed,
     toggle: (guest: Guest) => setPicked((current) => toggleWithPartner(current, guest, guests)),
+    tickAll: (some: Guest[], ticked: boolean) => setPicked((current) => withAll(current, some, ticked, guests)),
   };
 }

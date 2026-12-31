@@ -22,6 +22,7 @@ export interface GuestsTable {
   table_id: number | null;
   menu_type: MenuType;
   gift_amount: ColumnType<number | null, number | null | undefined, number | null>;
+  gift_amount_eur: ColumnType<number | null, number | null | undefined, number | null>;
   rsvp_token: ColumnType<string | null, string | null | undefined, string | null>;
   rsvp_responded_at: ColumnType<number | string | null, number | null | undefined, number | null>;
   /** The answer came through the RSVP link; false for one the couple set. */

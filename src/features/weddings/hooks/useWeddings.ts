@@ -2,7 +2,8 @@
 
 import { api } from "@/shared/client/api";
 import { leaveFor } from "@/shared/client/leave";
-import type { Wedding } from "@/shared/domain/weddings";
+import type { WeddingOffer } from "@/shared/domain/schemas/weddings";
+import type { NextOwner, Wedding } from "@/shared/domain/weddings";
 import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { useUndoToast } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
@@ -10,6 +11,32 @@ import { usePlanner } from "@/shared/ui/PlannerContext";
 import { useToast } from "@/shared/ui/Toast";
 
 const PATH = "/api/v1/weddings";
+
+/** Offering a wedding, and answering an offer. `settle` asks the server and shows the wedding as it is after. */
+const ownerActions = (
+  settle: (wedding: Wedding, method: "POST" | "PUT" | "DELETE", body?: WeddingOffer) => Promise<Wedding>,
+  showToast: (message: string) => void,
+) => ({
+  /** `name` is what was typed to confirm it. The master account gives it at once. */
+  offer: async (wedding: Wedding, to: NextOwner, name: string) => {
+    const { offered_to } = await settle(wedding, "POST", { user_id: to.id, name });
+    showToast(
+      offered_to
+        ? t("{name} has to accept it now, on their Weddings page.", { name: to.username })
+        : t("{name} is now the wedding's owner.", { name: to.username }),
+    );
+  },
+  take: async (wedding: Wedding) => {
+    await settle(wedding, "PUT");
+    showToast(t("The wedding is yours now."));
+  },
+  endOffer: async (wedding: Wedding) => {
+    await settle(wedding, "DELETE");
+    showToast(
+      wedding.offered_to_me ? t("You turned it down. Nothing has changed.") : t("The wedding stays as it was."),
+    );
+  },
+});
 
 /** The person's weddings, and what they can do to one. `onGone` runs after one is no longer theirs. */
 export function useWeddings(onGone: () => void) {
@@ -36,6 +63,15 @@ export function useWeddings(onGone: () => void) {
     onGone();
   }
 
+  /** Asks about who owns one; the card shows what came of it. */
+  async function settleOwner({ id }: Wedding, method: "POST" | "PUT" | "DELETE", body?: WeddingOffer) {
+    const saved = await api<Wedding>(`${PATH}/${id}/owner`, { method, ...(body && { body }) });
+    replace(id, () => saved);
+    // Its new owner is one of its admins from now on.
+    if (id === open?.id) reloadAccount();
+    return saved;
+  }
+
   return {
     weddings,
     error,
@@ -57,7 +93,11 @@ export function useWeddings(onGone: () => void) {
       await api(`${PATH}/${wedding.id}`, { method: "DELETE", body: { name } });
       await takeAway(wedding, t("{name} was deleted.", { name: wedding.name }));
     },
+    ...ownerActions(settleOwner, showToast),
   };
 }
 
-export type WeddingActions = Pick<ReturnType<typeof useWeddings>, "rename" | "leave" | "remove">;
+export type WeddingActions = Pick<
+  ReturnType<typeof useWeddings>,
+  "rename" | "leave" | "remove" | "offer" | "take" | "endOffer"
+>;

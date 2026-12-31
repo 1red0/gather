@@ -564,6 +564,8 @@
                   "photo_corner",
                   "entrance",
                   "wall",
+                  "round_pillar",
+                  "square_pillar",
                   "other"
                 ]
               },
@@ -643,6 +645,63 @@
         "required": [
           "feature",
           "room",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
+      "addedTables": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many tables were added."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "added",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
+      "addedTasks": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "added",
           "change_id"
         ],
         "additionalProperties": false
@@ -1530,6 +1589,35 @@
         ],
         "additionalProperties": false
       },
+      "changedGuests": {
+        "type": "object",
+        "properties": {
+          "changed": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many people it was about, plus-ones included."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "changed",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "chosenAppearance": {
         "type": "object",
         "properties": {
@@ -1687,6 +1775,134 @@
         },
         "required": [
           "email"
+        ],
+        "additionalProperties": false
+      },
+      "copiedTable": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "table_number": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "table_type": {
+                "type": "string",
+                "enum": [
+                  "guests",
+                  "parents",
+                  "wedding_party"
+                ]
+              },
+              "capacity": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "notes": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "plan_x": {
+                "description": "The table's centre on the room plan, in metres; null until it is placed.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_y": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_rotation": {
+                "description": "Degrees clockwise.",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "plan_shape": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "round",
+                      "long"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "plan_locked": {
+                "type": "boolean",
+                "description": "Whether it stays where it is when the others are arranged."
+              },
+              "occupied": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Seats taken, children included."
+              },
+              "available_seats": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "id",
+              "table_number",
+              "name",
+              "table_type",
+              "capacity",
+              "notes",
+              "plan_x",
+              "plan_y",
+              "plan_rotation",
+              "plan_shape",
+              "plan_locked",
+              "occupied",
+              "available_seats"
+            ],
+            "additionalProperties": false
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "table",
+          "change_id"
         ],
         "additionalProperties": false
       },
@@ -3275,7 +3491,7 @@
                     "confirmWithGoogle",
                     "confirmBeforePassword",
                     "noWedding",
-                    "otherWeddingOpen",
+                    "noLongerMember",
                     "viewOnly",
                     "weddingNotFound",
                     "weddingLimit",
@@ -3295,7 +3511,8 @@
                     "ownerStaysAdmin",
                     "ownerOnlyHandOver",
                     "handOverToOther",
-                    "theyChoosePassword",
+                    "cannotOwn",
+                    "offerGone",
                     "noBudgetAccess",
                     "noBudgetUndo",
                     "viewerSeesReceipts",
@@ -3326,6 +3543,7 @@
                     "tooManyChildren",
                     "alwaysComes",
                     "guestFieldsNeeded",
+                    "partyOneByOne",
                     "guestsNotFound",
                     "rsvpLinkNotValid",
                     "rsvpClosed",
@@ -3920,6 +4138,46 @@
         },
         "additionalProperties": false
       },
+      "firstSteps": {
+        "type": "object",
+        "properties": {
+          "done": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "date",
+                "restaurant",
+                "guests",
+                "partner",
+                "invitation",
+                "tasks"
+              ]
+            }
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "The couple put the list away."
+          }
+        },
+        "required": [
+          "done",
+          "hidden"
+        ],
+        "additionalProperties": false
+      },
+      "firstStepsSchema": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hidden"
+        ],
+        "additionalProperties": false
+      },
       "foundExchangeRate": {
         "anyOf": [
           {
@@ -4090,7 +4348,14 @@
             ]
           },
           "gift_amount": {
-            "description": "In RON.",
+            "description": "The lei they gave.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "gift_amount_eur": {
+            "description": "The euros they gave, besides the lei.",
             "type": [
               "number",
               "null"
@@ -4217,6 +4482,7 @@
           "table_id",
           "menu_type",
           "gift_amount",
+          "gift_amount_eur",
           "rsvp_token",
           "rsvp_responded_at",
           "rsvp_by_link",
@@ -4310,6 +4576,18 @@
             ]
           },
           "gift_amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gift_amount_eur": {
             "anyOf": [
               {
                 "type": "number",
@@ -4454,6 +4732,14 @@
                     "no",
                     "pending"
                   ]
+                },
+                "attends_church": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "attends_city_hall": {
+                  "default": false,
+                  "type": "boolean"
                 },
                 "notes": {
                   "anyOf": [
@@ -4687,6 +4973,18 @@
               }
             ]
           },
+          "gift_amount_eur": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "attends_church": {
             "type": "boolean"
           },
@@ -4892,6 +5190,13 @@
           "undone_at"
         ],
         "additionalProperties": false
+      },
+      "historyPeople": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "description": "A username, RSVP link or Master account."
+        }
       },
       "importedGuests": {
         "type": "object",
@@ -6056,7 +6361,7 @@
         "type": "object",
         "properties": {
           "X-Wedding": {
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "type": "integer",
             "minimum": -9007199254740991,
             "maximum": 9007199254740991
@@ -6066,6 +6371,33 @@
             "type": "string"
           }
         }
+      },
+      "nextOwner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "username": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "admin",
+              "editor",
+              "viewer"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "role"
+        ],
+        "additionalProperties": false
       },
       "ok": {
         "type": "object",
@@ -6973,7 +7305,14 @@
                   ]
                 },
                 "gift_amount": {
-                  "description": "In RON.",
+                  "description": "The lei they gave.",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "gift_amount_eur": {
+                  "description": "The euros they gave, besides the lei.",
                   "type": [
                     "number",
                     "null"
@@ -7100,6 +7439,7 @@
                 "table_id",
                 "menu_type",
                 "gift_amount",
+                "gift_amount_eur",
                 "rsvp_token",
                 "rsvp_responded_at",
                 "rsvp_by_link",
@@ -8860,6 +9200,12 @@
                     }
                   ]
                 },
+                "assignee": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "done": {
                   "type": "boolean"
                 },
@@ -8874,6 +9220,7 @@
                 "id",
                 "title",
                 "due_date",
+                "assignee",
                 "done",
                 "notes"
               ],
@@ -9788,6 +10135,125 @@
         },
         "additionalProperties": false
       },
+      "pickedGuestsChangeSchema": {
+        "type": "object",
+        "properties": {
+          "guest_ids": {
+            "minItems": 1,
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "rsvp_status": {
+                    "type": "string",
+                    "enum": [
+                      "yes",
+                      "no",
+                      "pending"
+                    ]
+                  }
+                },
+                "required": [
+                  "rsvp_status"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "guest_type": {
+                    "type": "string",
+                    "enum": [
+                      "family",
+                      "friend"
+                    ]
+                  }
+                },
+                "required": [
+                  "guest_type"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "guest_side": {
+                    "type": "string",
+                    "enum": [
+                      "bride",
+                      "groom",
+                      "both"
+                    ]
+                  }
+                },
+                "required": [
+                  "guest_side"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "table_id": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "table_id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "attends_church": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "attends_church"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "attends_city_hall": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "attends_city_hall"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "required": [
+          "guest_ids",
+          "change"
+        ],
+        "additionalProperties": false
+      },
       "placedTables": {
         "type": "object",
         "properties": {
@@ -9964,6 +10430,8 @@
               "photo_corner",
               "entrance",
               "wall",
+              "round_pillar",
+              "square_pillar",
               "other"
             ]
           },
@@ -10051,6 +10519,8 @@
               "photo_corner",
               "entrance",
               "wall",
+              "round_pillar",
+              "square_pillar",
               "other"
             ]
           },
@@ -10132,6 +10602,8 @@
                     "photo_corner",
                     "entrance",
                     "wall",
+                    "round_pillar",
+                    "square_pillar",
                     "other"
                   ]
                 },
@@ -10612,6 +11084,33 @@
         ],
         "additionalProperties": false
       },
+      "savedFirstSteps": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean",
+            "description": "The couple put the list away."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "hidden",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "savedInvitation": {
         "type": "object",
         "properties": {
@@ -10827,6 +11326,8 @@
                   "photo_corner",
                   "entrance",
                   "wall",
+                  "round_pillar",
+                  "square_pillar",
                   "other"
                 ]
               },
@@ -10923,6 +11424,8 @@
                     "photo_corner",
                     "entrance",
                     "wall",
+                    "round_pillar",
+                    "square_pillar",
                     "other"
                   ]
                 },
@@ -11033,6 +11536,26 @@
         },
         "required": [
           "other_guest_id"
+        ],
+        "additionalProperties": false
+      },
+      "severalTablesSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 15
+          }
+        },
+        "required": [
+          "count",
+          "capacity"
         ],
         "additionalProperties": false
       },
@@ -11399,6 +11922,39 @@
         "type": "boolean",
         "description": "Whether it has a free seat."
       },
+      "tableCopySchema": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 200
+                  }
+                },
+                "required": [
+                  "x",
+                  "y"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "tableCreateSchema": {
         "type": "object",
         "properties": {
@@ -11660,6 +12216,12 @@
               }
             ]
           },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "done": {
             "type": "boolean"
           },
@@ -11674,6 +12236,7 @@
           "id",
           "title",
           "due_date",
+          "assignee",
           "done",
           "notes"
         ],
@@ -11692,6 +12255,17 @@
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
               },
               {
                 "type": "null"
@@ -11719,6 +12293,71 @@
         ],
         "additionalProperties": false
       },
+      "tasksCreateSchema": {
+        "type": "object",
+        "properties": {
+          "tasks": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "due_date": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "assignee": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "done": {
+                  "default": false,
+                  "type": "boolean"
+                },
+                "notes": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "title"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tasks"
+        ],
+        "additionalProperties": false
+      },
       "taskUpdateSchema": {
         "type": "object",
         "properties": {
@@ -11732,6 +12371,17 @@
                 "type": "string",
                 "format": "date",
                 "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 120
               },
               {
                 "type": "null"
@@ -11753,6 +12403,161 @@
             ]
           }
         },
+        "additionalProperties": false
+      },
+      "undoneEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "at": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Milliseconds since 1970 (UTC)."
+          },
+          "actor": {
+            "type": "string",
+            "description": "The username of whoever made the change, or RSVP link."
+          },
+          "action": {
+            "type": "string"
+          },
+          "entity": {
+            "type": "string"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "before": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "table": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "row": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The stored row; null when it didn't exist."
+                }
+              },
+              "required": [
+                "table",
+                "id",
+                "row"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "table": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "row": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The stored row; null when it didn't exist."
+                }
+              },
+              "required": [
+                "table",
+                "id",
+                "row"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Milliseconds since 1970 (UTC)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redo_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry of this undo; undo it to bring the change back."
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "action",
+          "entity",
+          "entity_id",
+          "summary",
+          "before",
+          "after",
+          "undone_at",
+          "redo_id"
+        ],
         "additionalProperties": false
       },
       "username": {
@@ -12862,6 +13667,16 @@
           },
           "can_delete": {
             "type": "boolean"
+          },
+          "offered_to": {
+            "description": "Who was offered to own it and hasn't answered; only for those who may hand it over.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "offered_to_me": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -12873,7 +13688,9 @@
           "mine",
           "member",
           "owner",
-          "can_delete"
+          "can_delete",
+          "offered_to",
+          "offered_to_me"
         ],
         "additionalProperties": false
       },
@@ -12980,6 +13797,26 @@
           }
         },
         "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      },
+      "weddingOfferSchema": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "user_id",
           "name"
         ],
         "additionalProperties": false
@@ -13692,12 +14529,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -13738,12 +14575,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -13782,12 +14619,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -13841,12 +14678,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -13885,12 +14722,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -13944,12 +14781,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -13988,12 +14825,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14047,12 +14884,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14091,12 +14928,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14174,12 +15011,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14224,12 +15061,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -14312,12 +15149,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14380,12 +15217,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14465,12 +15302,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14562,12 +15399,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14638,12 +15475,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14688,12 +15525,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -14776,12 +15613,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14844,12 +15681,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -14929,12 +15766,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15032,12 +15869,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15108,12 +15945,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15158,12 +15995,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -15246,12 +16083,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15314,12 +16151,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15399,12 +16236,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15496,12 +16333,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15548,12 +16385,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15599,12 +16436,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15665,12 +16502,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15709,12 +16546,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15766,12 +16603,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15811,6 +16648,109 @@
         }
       }
     },
+    "/api/v1/first-steps": {
+      "get": {
+        "operationId": "getFirstSteps",
+        "summary": "Get which first steps of a new wedding are done",
+        "description": "",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/firstSteps"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          }
+        }
+      },
+      "put": {
+        "operationId": "setFirstSteps",
+        "summary": "Hide the list of first steps, or show it again",
+        "description": "",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/firstStepsSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/savedFirstSteps"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
     "/api/v1/event/ceremony-guests": {
       "put": {
         "operationId": "setCeremonyGuests",
@@ -15825,12 +16765,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -15887,12 +16827,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -16352,12 +17292,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -16402,12 +17342,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -16490,12 +17430,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -16537,7 +17477,7 @@
       "patch": {
         "operationId": "updateGuest",
         "summary": "Change a guest",
-        "description": "Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount` and `notes` can be emptied with null.\nA guest and their plus-one bring at most 10 children together. A godparent who becomes an ordinary guest loses the\nseat at the wedding party's table, and both go on with `rsvp_status` (\"pending\" when left out).",
+        "description": "Fields left out stay as they are. Only `phone`, `table_id`, `gift_amount`, `gift_amount_eur` and `notes` can be\nemptied with null.\nA guest and their plus-one bring at most 10 children together. A godparent who becomes an ordinary guest loses the\nseat at the wedding party's table, and both go on with `rsvp_status` (\"pending\" when left out).",
         "tags": [
           "Guests"
         ],
@@ -16558,12 +17498,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -16652,12 +17592,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -16718,12 +17658,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -16781,6 +17721,144 @@
         }
       }
     },
+    "/api/v1/guests/picked": {
+      "patch": {
+        "operationId": "changePickedGuests",
+        "summary": "Change several guests",
+        "description": "Changes one thing for up to 500 guests at once: their answer, type, side, table or a ceremony. Their plus-ones follow.\nIt is a single change in the history: all of them change, or none.",
+        "tags": [
+          "Guests"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/pickedGuestsChangeSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/changedGuests"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "The table has too few chairs.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deletePickedGuests",
+        "summary": "Delete several guests",
+        "description": "For good, from the history too: up to 500 at once. A plus-one who isn't among them stays on the list.",
+        "tags": [
+          "Guests"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "guest_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                },
+                "required": [
+                  "guest_ids"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/guests/{id}/partner": {
       "patch": {
         "operationId": "setGuestPartner",
@@ -16806,12 +17884,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -16891,12 +17969,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -16968,12 +18046,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17048,12 +18126,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17134,12 +18212,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17230,12 +18308,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17292,12 +18370,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17383,12 +18461,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17475,12 +18553,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17541,7 +18619,7 @@
       "get": {
         "operationId": "listHistory",
         "summary": "List changes, newest first",
-        "description": "",
+        "description": "All of them, or only those that pass every filter given.",
         "tags": [
           "History"
         ],
@@ -17571,16 +18649,72 @@
             "example": 1
           },
           {
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "description": "Words of a name: of a guest, a table, a vendor or whatever was changed.",
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Words of a name: of a guest, a table, a vendor or whatever was changed.",
+            "example": "example"
+          },
+          {
+            "in": "query",
+            "name": "actor",
+            "required": false,
+            "schema": {
+              "description": "Who made the change, as `GET /history/people` lists them.",
+              "type": "string",
+              "maxLength": 100
+            },
+            "description": "Who made the change, as `GET /history/people` lists them.",
+            "example": "example"
+          },
+          {
+            "in": "query",
+            "name": "about",
+            "required": false,
+            "schema": {
+              "description": "`answers` are the guests' own, through their RSVP links; `guests` is everything else about them.",
+              "type": "string",
+              "enum": [
+                "guests",
+                "answers",
+                "tables",
+                "money",
+                "tasks",
+                "event"
+              ]
+            },
+            "description": "`answers` are the guests' own, through their RSVP links; `guests` is everything else about them.",
+            "example": "guests"
+          },
+          {
+            "in": "query",
+            "name": "guest",
+            "required": false,
+            "schema": {
+              "description": "Only what touched this guest.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "Only what touched this guest.",
+            "example": 1
+          },
+          {
             "in": "header",
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17613,11 +18747,57 @@
         }
       }
     },
+    "/api/v1/history/people": {
+      "get": {
+        "operationId": "listHistoryPeople",
+        "summary": "List who made changes",
+        "description": "The names the history can be narrowed to with `actor`.",
+        "tags": [
+          "History"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/historyPeople"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          }
+        }
+      }
+    },
     "/api/v1/history/{id}/undo": {
       "post": {
         "operationId": "undoChange",
         "summary": "Undo a change",
-        "description": "",
+        "description": "The undo is a change of its own, `redo_id`: undoing that one brings back what was undone.",
         "tags": [
           "History"
         ],
@@ -17638,12 +18818,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17653,7 +18833,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/historyEntry"
+                  "$ref": "#/components/schemas/undoneEntry"
                 }
               }
             }
@@ -17844,12 +19024,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17898,12 +19078,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -17964,12 +19144,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18018,12 +19198,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18112,12 +19292,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18189,12 +19369,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18281,12 +19461,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18340,93 +19520,6 @@
         }
       }
     },
-    "/api/v1/members/{id}/owner": {
-      "post": {
-        "operationId": "handOverWedding",
-        "summary": "Hand the wedding over to a member",
-        "description": "",
-        "tags": [
-          "Members"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            "example": 123
-          },
-          {
-            "in": "header",
-            "name": "X-Wedding",
-            "required": false,
-            "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
-              "type": "integer",
-              "minimum": -9007199254740991,
-              "maximum": 9007199254740991
-            },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
-            "example": 1
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Done.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/member"
-                  }
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          },
-          "403": {
-            "description": "Only for the wedding's owner.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such member.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "They own as many weddings as they may; or still have a temporary password; or it is yourself.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "422": {
-            "$ref": "#/components/responses/422"
-          }
-        }
-      }
-    },
     "/api/v1/members/{id}/password": {
       "post": {
         "operationId": "resetMemberPassword",
@@ -18452,12 +19545,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18549,12 +19642,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18599,12 +19692,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -18687,12 +19780,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18755,12 +19848,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18840,12 +19933,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18946,12 +20039,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -18995,12 +20088,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -19057,12 +20150,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -19138,12 +20231,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -19203,12 +20296,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -19580,12 +20673,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -19630,12 +20723,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -19718,12 +20811,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -19786,12 +20879,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -19871,12 +20964,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -19969,12 +21062,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20049,12 +21142,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20106,12 +21199,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20209,12 +21302,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20296,12 +21389,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20365,6 +21458,19 @@
         ],
         "parameters": [
           {
+            "in": "query",
+            "name": "wedding",
+            "required": false,
+            "schema": {
+              "description": "The same as the X-Wedding header, for a link that opens the file.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "The same as the X-Wedding header, for a link that opens the file.",
+            "example": 1
+          },
+          {
             "in": "path",
             "name": "id",
             "required": true,
@@ -20380,12 +21486,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20441,6 +21547,19 @@
         ],
         "parameters": [
           {
+            "in": "query",
+            "name": "wedding",
+            "required": false,
+            "schema": {
+              "description": "The same as the X-Wedding header, for a link that opens the file.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "description": "The same as the X-Wedding header, for a link that opens the file.",
+            "example": 1
+          },
+          {
             "in": "path",
             "name": "id",
             "required": true,
@@ -20456,12 +21575,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20538,12 +21657,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20582,12 +21701,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20641,12 +21760,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20707,12 +21826,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20774,12 +21893,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20831,12 +21950,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -20909,12 +22028,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -21106,12 +22225,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -21150,12 +22269,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -21220,12 +22339,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -21394,7 +22513,21 @@
         "tags": [
           "Sign-in"
         ],
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
         "responses": {
           "200": {
             "description": "Done.",
@@ -21486,12 +22619,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -21717,12 +22850,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -21767,12 +22900,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -21855,12 +22988,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -21923,12 +23056,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22008,12 +23141,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22091,12 +23224,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22129,6 +23262,181 @@
         }
       }
     },
+    "/api/v1/tables/several": {
+      "post": {
+        "operationId": "createTables",
+        "summary": "Add several tables",
+        "description": "Adds up to 50 guest tables with the same number of seats, each with the lowest free number. It is a single change in\nthe history.",
+        "tags": [
+          "Tables"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/severalTablesSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/addedTables"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "These tables were added before.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/tables/{id}/copy": {
+      "post": {
+        "operationId": "copyTable",
+        "summary": "Copy a table",
+        "description": "Adds a table of the same type, with as many seats, as round and turned as much, without its name, notes and guests.\nIt gets the lowest free number.",
+        "tags": [
+          "Tables"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tableCopySchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/copiedTable"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such table.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "There is only one table of this type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
     "/api/v1/tables/available/{id}": {
       "get": {
         "operationId": "isTableAvailable",
@@ -22154,12 +23462,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22248,12 +23556,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22321,12 +23629,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22404,12 +23712,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22454,12 +23762,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -22535,12 +23843,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22603,12 +23911,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22681,12 +23989,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22716,6 +24024,76 @@
                 }
               }
             }
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/tasks/many": {
+      "post": {
+        "operationId": "createTasks",
+        "summary": "Add several tasks at once",
+        "description": "They are one change in the history.",
+        "tags": [
+          "Tasks"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/tasksCreateSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/addedTasks"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
           },
           "409": {
             "$ref": "#/components/responses/409"
@@ -22764,12 +24142,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22814,12 +24192,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           },
           {
@@ -22902,12 +24280,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -22970,12 +24348,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -23055,12 +24433,12 @@
             "name": "X-Wedding",
             "required": false,
             "schema": {
-              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
               "type": "integer",
               "minimum": -9007199254740991,
               "maximum": 9007199254740991
             },
-            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
             "example": 1
           }
         ],
@@ -23462,6 +24840,270 @@
           },
           "403": {
             "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/weddings/{id}/owner": {
+      "get": {
+        "operationId": "listNextOwners",
+        "summary": "List who could take over a wedding",
+        "description": "Its members who use a password of their own and aren't blocked.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/nextOwner"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "post": {
+        "operationId": "offerWedding",
+        "summary": "Offer a wedding to one of its members",
+        "description": "They own it once they take it. From the master account it is theirs at once. The body repeats the wedding's name.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/weddingOfferSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "They own as many weddings as they may; or can't own one; or it is yourself.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "put": {
+        "operationId": "takeOfferedWedding",
+        "summary": "Take a wedding that was offered to you",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It is no longer offered to you; or you own as many weddings as you may.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "endWeddingOffer",
+        "summary": "Take back or turn down the offer of a wedding",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/wedding"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "description": "Only for the wedding's owner and who it was offered to.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
           "404": {
             "description": "No such wedding.",
