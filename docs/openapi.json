@@ -1566,6 +1566,18 @@
       "calendarFile": {
         "type": "string"
       },
+      "calendarLink": {
+        "type": "object",
+        "properties": {
+          "made": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "made"
+        ],
+        "additionalProperties": false
+      },
       "ceremonyGuestsSchema": {
         "type": "object",
         "properties": {
@@ -3666,6 +3678,7 @@
                     "viewerSeesReceipts",
                     "invitationGone",
                     "invitationNotValid",
+                    "calendarLinkNotValid",
                     "weddingAlreadyOpen",
                     "masterOnlyContact",
                     "masterOnlyDefinition",
@@ -6539,6 +6552,19 @@
         "required": [
           "event",
           "change_id"
+        ],
+        "additionalProperties": false
+      },
+      "newCalendarLink": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "The last part of the link. It can't be read again."
+          }
+        },
+        "required": [
+          "token"
         ],
         "additionalProperties": false
       },
@@ -25508,6 +25534,82 @@
         }
       }
     },
+    "/api/calendar/{token}": {
+      "get": {
+        "operationId": "followCalendar",
+        "summary": "Follow a wedding's calendar",
+        "description": "The ceremonies and the tasks and payments left, for a calendar app. Payments\nare there only when the link's owner sees the budget, and never with amounts.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lang",
+            "required": false,
+            "schema": {
+              "default": "en",
+              "description": "The language of the titles.",
+              "type": "string",
+              "enum": [
+                "ro",
+                "en"
+              ]
+            },
+            "description": "The language of the titles.",
+            "example": "ro"
+          },
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The last part of the link."
+            },
+            "description": "The last part of the link.",
+            "example": "example"
+          }
+        ],
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "The file.",
+            "content": {
+              "text/calendar": {
+                "schema": {
+                  "$ref": "#/components/schemas/calendarFile"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The link was stopped or its owner left the wedding or it is cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          },
+          "429": {
+            "description": "Too many attempts from this network address. Try again in a few minutes.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/weddings": {
       "get": {
         "operationId": "listWeddings",
@@ -25765,6 +25867,164 @@
           },
           "403": {
             "$ref": "#/components/responses/403"
+          }
+        }
+      }
+    },
+    "/api/v1/weddings/{id}/calendar": {
+      "get": {
+        "operationId": "getCalendarLink",
+        "summary": "Get whether you have a calendar link",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/calendarLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "You aren't a member of this wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "post": {
+        "operationId": "makeCalendarLink",
+        "summary": "Make your calendar link",
+        "description": "A private address for a calendar app to follow. It stops the one you had.",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/newCalendarLink"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "You aren't a member of this wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "stopCalendarLink",
+        "summary": "Stop your calendar link",
+        "description": "",
+        "tags": [
+          "Weddings"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "You aren't a member of this wedding.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
           }
         }
       }

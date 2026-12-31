@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798695992-2368` |
+| Artifact version | `1798711969-a511` |
 | Synced on | 2026-12-31 |
-| Direction | repo → artifact (the room plan and seating several guests) |
-| App code it describes | branch `feature/seat-several`, from `main@2e40e2c` |
+| Direction | repo → artifact (first steps, the day plan, guests' add to calendar, cancelled weddings, the calendar link) |
+| App code it describes | branch `feature/calendar-link`, from `main@6f1e2e1` |
 
 Update this table every time you sync, in either direction.
 

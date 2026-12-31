@@ -65,6 +65,11 @@ export function Safety({ google }: { google: boolean }) {
         </p>
         <p>
           {t(
+            "When a member follows the wedding's calendar in another app, such as Google Calendar, that app receives the wedding's name, days and places, the tasks left and what is still to be paid, without amounts, and handles them under its own privacy policy. Whoever has that link sees the same.",
+          )}
+        </p>
+        <p>
+          {t(
             "These are American companies, so some data can reach the United States. It is then protected by the EU-U.S. Data Privacy Framework or by the European Commission's standard contractual clauses.",
           )}
         </p>
