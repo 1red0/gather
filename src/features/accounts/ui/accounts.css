@@ -13,10 +13,10 @@
   color: var(--text);
   font-size: var(--text-small);
   font-weight: 650;
-}
-.own-weddings .checkbox-field > span {
-  min-width: 0;
   overflow-wrap: anywhere;
+}
+.own-weddings p {
+  margin: 0;
 }
 /* All accounts: who, their weddings, and what the master account can do. */
 .accounts-limit {

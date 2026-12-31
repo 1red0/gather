@@ -7,7 +7,9 @@ import type { OwnAccount } from "@/shared/domain/own-account";
 import { t } from "@/shared/i18n";
 import { leaveFor } from "@/shared/client/leave";
 
+import { useSettledWeddings } from "../hooks/useSettledWeddings";
 import { ConfirmWithGoogleButton } from "./GoogleSignIn";
+import { OwnWeddings } from "./OwnWeddings";
 import { Loading } from "@/shared/ui/Loading";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { SettingsRow } from "@/shared/ui/SettingsRow";
@@ -45,49 +47,6 @@ export function DeleteAccount() {
   );
 }
 
-/** The weddings that are theirs, to tick those that go with the account. One nobody else can run always goes. */
-function OwnWeddings({
-  weddings,
-  chosen,
-  disabled,
-  onToggle,
-}: {
-  weddings: OwnAccount["weddings"];
-  chosen: readonly number[];
-  disabled: boolean;
-  onToggle: (id: number) => void;
-}) {
-  return (
-    <fieldset className="own-weddings">
-      <legend>{t("Your weddings to delete too")}</legend>
-      {weddings.map(({ id, name, can_stay }) => (
-        <label className="form-field checkbox-field" key={id}>
-          <input
-            type="checkbox"
-            checked={!can_stay || chosen.includes(id)}
-            disabled={!can_stay || disabled}
-            onChange={() => onToggle(id)}
-          />
-          <span>{name}</span>
-        </label>
-      ))}
-      <small className="field-hint">
-        {t(
-          "A ticked wedding is deleted for everyone, with its guests, receipts and history, and its RSVP links stop working.",
-        )}
-      </small>
-      {weddings.some(({ can_stay }) => can_stay) && (
-        <small className="field-hint">{t("One that isn't ticked stays with its other admins.")}</small>
-      )}
-      {weddings.some(({ can_stay }) => !can_stay) && (
-        <small className="field-hint">
-          {t("One you can't untick has no other admin. To keep it, first make another of its members an admin.")}
-        </small>
-      )}
-    </fieldset>
-  );
-}
-
 function ConfirmFirst() {
   return (
     <>
@@ -103,30 +62,22 @@ function ConfirmFirst() {
 
 function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
   const { data: account, error: loadError, reload } = useLoaded<OwnAccount>("/api/auth/account");
-  /** Of the weddings that can stay, those to delete too. */
-  const [chosen, setChosen] = useState<readonly number[]>([]);
+  const settling = useSettledWeddings(account?.weddings);
   const [password, setPassword] = useState("");
   const { error, saving, submit } = useSaving(async () => {
     if (!account) return;
     if (account.has_password && !password) throw new Error(t("Type your password."));
-    const delete_weddings = account.weddings
-      .filter(({ id, can_stay }) => !can_stay || chosen.includes(id))
-      .map(({ id }) => id);
     await api("/api/auth/account", {
       method: "DELETE",
-      body: { ...(account.has_password && { current_password: password }), delete_weddings },
+      body: { ...(account.has_password && { current_password: password }), ...settling.settled },
     });
     await leaveFor("/login");
   });
 
-  const weddings = account?.weddings ?? [];
-  const toggle = (id: number) =>
-    setChosen((current) => (current.includes(id) ? current.filter((other) => other !== id) : [...current, id]));
-
   return (
     <SmallDialog
       title={t("Delete your account?")}
-      isDirty={() => saving || password !== "" || chosen.length > 0}
+      isDirty={() => saving || password !== "" || settling.isDirty}
       onClose={onClose}
     >
       {(close) =>
@@ -139,9 +90,7 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
                 "You can no longer sign in, and you leave the weddings of others. What you changed there stays. This can't be undone.",
               )}
             </p>
-            {weddings.length > 0 && (
-              <OwnWeddings weddings={weddings} chosen={chosen} disabled={saving} onToggle={toggle} />
-            )}
+            <OwnWeddings weddings={account.weddings} settling={settling} />
             {account.has_password && (
               <DialogField
                 label={t("Current password")}
@@ -158,7 +107,7 @@ function DeleteAccountDialog({ onClose }: { onClose: () => void }) {
             <DialogActions
               action={t("Delete my account")}
               saving={saving}
-              disabled={!account.has_password && !account.confirmed}
+              disabled={!settling.isReady || (!account.has_password && !account.confirmed)}
               danger
               onCancel={close}
             />

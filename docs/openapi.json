@@ -3625,6 +3625,7 @@
                     "ownPasswordInSettings",
                     "ownAccountStays",
                     "weddingsChanged",
+                    "needsNewAdmin",
                     "googleOff",
                     "googleExpired",
                     "googleEmailTaken",
@@ -9430,15 +9431,47 @@
                 "name": {
                   "type": "string"
                 },
-                "can_stay": {
-                  "type": "boolean",
-                  "description": "Whether another admin could keep it."
+                "members": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      "username": {
+                        "type": "string"
+                      },
+                      "role": {
+                        "type": "string",
+                        "enum": [
+                          "admin",
+                          "editor",
+                          "viewer"
+                        ]
+                      },
+                      "can_take": {
+                        "type": "boolean",
+                        "description": "Whether it can be left to them."
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "username",
+                      "role",
+                      "can_take"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "description": "The others in it."
                 }
               },
               "required": [
                 "id",
                 "name",
-                "can_stay"
+                "members"
               ],
               "additionalProperties": false
             },
@@ -14377,7 +14410,7 @@
       "delete": {
         "operationId": "deleteAccount",
         "summary": "Delete an account",
-        "description": "Its weddings stay.",
+        "description": "Its weddings stay. One that would have no admin left needs a member to take it over, in `leave_weddings`.",
         "tags": [
           "Accounts"
         ],
@@ -14429,7 +14462,7 @@
             }
           },
           "409": {
-            "description": "It is your own account.",
+            "description": "It is your own account; or a wedding would have no admin.",
             "content": {
               "application/json": {
                 "schema": {
@@ -20977,7 +21010,7 @@
       "delete": {
         "operationId": "deleteOwnAccount",
         "summary": "Delete your own account",
-        "description": "For good, with the weddings in `delete_weddings`: at least all those that can't stay without you.",
+        "description": "For good. Each of your weddings is either deleted with it (`delete_weddings`; with its `name` typed again when others are in it) or left to one of its members (`leave_weddings`).",
         "tags": [
           "Own account"
         ],
@@ -21048,14 +21081,52 @@
                     "type": "array",
                     "maxItems": 10000,
                     "items": {
-                      "type": "integer",
-                      "exclusiveMinimum": 0,
-                      "maximum": 9007199254740991
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "name": {
+                          "type": "string",
+                          "maxLength": 200
+                        }
+                      },
+                      "required": [
+                        "id"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "leave_weddings": {
+                    "type": "array",
+                    "maxItems": 10000,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        },
+                        "user_id": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "user_id"
+                      ],
+                      "additionalProperties": false
                     }
                   }
                 },
                 "required": [
-                  "delete_weddings"
+                  "delete_weddings",
+                  "leave_weddings"
                 ],
                 "additionalProperties": false
               }
