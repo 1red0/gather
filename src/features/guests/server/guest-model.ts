@@ -32,6 +32,8 @@ export interface Guest {
   rsvp_token: string | null;
   /** When the guest last answered through their RSVP link (epoch ms). */
   rsvp_responded_at: number | null;
+  /** The answer came through the link; false for one the couple set. */
+  rsvp_by_link: boolean;
   /** Invited to the church ceremony; everyone comes to the restaurant. */
   attends_church: boolean;
   /** Invited to the civil ceremony at City Hall. */
@@ -82,6 +84,7 @@ export function toGuest(row: GuestRow): Guest {
     gift_amount: isCoupleType(row.guest_type) ? null : row.gift_amount,
     rsvp_token: row.rsvp_token ?? null,
     rsvp_responded_at: row.rsvp_responded_at == null ? null : Number(row.rsvp_responded_at),
+    rsvp_by_link: Boolean(row.rsvp_by_link),
     attends_church: Boolean(row.attends_church),
     attends_city_hall: Boolean(row.attends_city_hall),
     church_answer: row.church_answer ?? null,

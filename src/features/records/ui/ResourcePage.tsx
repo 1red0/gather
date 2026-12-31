@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRsvpLinks } from "@/features/guests/hooks/useRsvpLinks";
 import { EraseGuestDialog } from "@/features/guests/ui/EraseGuestDialog";
 import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPdfButton";
+import { ImportGuestsButton } from "@/features/guests/ui/import/ImportGuestsButton";
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
 import { RsvpLinkDialog } from "@/features/guests/ui/RsvpLinkDialog";
 import { api, type ApiRecord } from "@/shared/client/api";
@@ -57,6 +58,7 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
       </div>
       <div className="heading-actions">
         {isGuests && <GuestDownloads list={list} />}
+        {isGuests && canEdit && <ImportGuestsButton onChanged={list.reloadAll} />}
         {canEdit && (
           <button className="button button-primary" id="add-button" type="button" onClick={onAdd}>
             <span aria-hidden="true">+</span> {config.phrases.add}

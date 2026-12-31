@@ -83,21 +83,29 @@ function newGuestValues({ partner, partner_id, children_count, children_menus, .
   };
 }
 
+/** Adds a guest and whoever comes with them; the caller writes it in the history. */
+export async function addWithPlusOne(
+  trx: Executor,
+  input: GuestCreate,
+): Promise<{ guest: Guest; plusOne: Guest | null }> {
+  checkNewGuest(input);
+  await ensureUniqueCoupleType(trx, input.guest_type);
+  const { partner } = input;
+  if (input.plus_one !== (partner !== null))
+    throw new HttpError(422, "plus_one must be true exactly when partner details are provided");
+
+  const values = newGuestValues(input);
+  const children = values.children_menus?.length ?? 0;
+  const table_id = await tableForNew(trx, input, 1 + children + (partner ? 1 : 0));
+  const guest = await insertGuest(trx, { ...values, table_id });
+  const plusOne = partner && (await insertPlusOne(trx, guest, partner));
+  if (plusOne) await linkGuests(trx, guest, plusOne, { partyTableId: table_id });
+  return { guest, plusOne };
+}
+
 export async function createGuest(db: DB, input: GuestCreate): Promise<Guest> {
   return changeSeated(db, async (trx) => {
-    checkNewGuest(input);
-    await ensureUniqueCoupleType(trx, input.guest_type);
-    const { partner } = input;
-    if (input.plus_one !== (partner !== null))
-      throw new HttpError(422, "plus_one must be true exactly when partner details are provided");
-
-    const values = newGuestValues(input);
-    const children = values.children_menus?.length ?? 0;
-    const table_id = await tableForNew(trx, input, 1 + children + (partner ? 1 : 0));
-    const guest = await insertGuest(trx, { ...values, table_id });
-    const plusOne = partner && (await insertPlusOne(trx, guest, partner));
-    if (plusOne) await linkGuests(trx, guest, plusOne, { partyTableId: table_id });
-
+    const { guest, plusOne } = await addWithPlusOne(trx, input);
     const summary = `Added guest ${guest.name}${plusOne ? ` with plus-one ${plusOne.name}` : ""}`;
     await recordGuestChange(trx, { action: "create", entityId: guest.id, summary, before: [] }, [
       guest.id,

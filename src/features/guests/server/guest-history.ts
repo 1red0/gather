@@ -35,12 +35,12 @@ export async function snapshotPair(
   return snapshot(db, guestRefs([guestId, linked?.id, ...extra]));
 }
 
-/** Records a change to guests, those in `before` and the `added` ones, so Undo can put them back. */
+/** Records a change to guests, those in `before` and the `added` ones, so Undo can put them back; answers with the entry's id. */
 export async function recordGuestChange(
   db: Executor,
   change: Pick<ChangeInput, "action" | "entityId" | "summary" | "before">,
   added: Array<number | null | undefined> = [],
-): Promise<void> {
+): Promise<number | null> {
   const after = await snapshot(db, guestRefs([...change.before.map(({ id }) => id), ...added]));
-  await recordChange(db, { ...change, entity: "guests", after });
+  return recordChange(db, { ...change, entity: "guests", after });
 }

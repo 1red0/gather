@@ -53,6 +53,8 @@ export const history = {
   "photo/video": "foto/video",
   "other expense": "cheltuiala",
   "Added guest {a} with plus-one {b}": "Invitați adăugați: {a} și {b}",
+  "Imported {n} guest from a list": "{n} invitat importat dintr-o listă",
+  "Imported {n} guests from a list": "{n} {de}invitați importați dintr-o listă",
   "Added guest {a}": "Invitat adăugat: {a}",
   "Edited guest {a}": "Invitat modificat: {a}",
   "Deleted guest {a} and plus-one {b}": "Invitați șterși: {a} și {b}",
