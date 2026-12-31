@@ -113,6 +113,7 @@ function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFir
     <VenueCell
       venue={record as VenueChoice}
       field={field}
+      guests={list.guests}
       confirmedGuests={list.confirmedGuests}
       badge={
         isFirst && (
