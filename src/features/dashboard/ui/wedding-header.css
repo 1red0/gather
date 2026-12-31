@@ -1,0 +1,33 @@
+/* Whose wedding it is and how far the day is. */
+.wedding-header {
+  display: grid;
+  gap: 10px;
+}
+.wedding-header h2 {
+  font-size: 2.125rem;
+  overflow-wrap: anywhere;
+}
+.wedding-header p {
+  margin: 0;
+}
+.wedding-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 18px;
+  color: var(--text);
+}
+.wedding-when strong {
+  color: var(--forest-ink);
+  font: 1.5rem/1.2 var(--figures);
+}
+.wedding-when a {
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wedding-next {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
