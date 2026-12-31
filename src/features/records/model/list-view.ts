@@ -27,6 +27,14 @@ export const filtersOf = ({ key, fields }: ResourceConfig): ListFilter[] => {
   return (LIST_FILTERS[key]?.() ?? []).filter((filter) => seesGifts || filter.key !== GIFT);
 };
 
+/** The filters a link opens the list with, by their own names: "?rsvp_status=pending". Anything else in it is left out. */
+export function filtersIn(address: string, config: ResourceConfig): FilterState {
+  const asked = new URLSearchParams(address);
+  return Object.fromEntries(
+    filtersOf(config).flatMap(({ key }) => (asked.get(key) ? [[key, asked.get(key) ?? ""]] : [])),
+  );
+}
+
 /** The records to list, in order. */
 export function chosenRecords(records: ApiRecord[], config: ResourceConfig, choice: ListChoice): ApiRecord[] {
   const { category, filters, sort } = choice;

@@ -8,7 +8,7 @@
   src: url("../invitation-art/pinyon-script.woff2") format("woff2");
   font-display: swap;
 }
-:root[data-lettering^="script"] :is(.page-heading h1, .login-card h1, .empty-state h2) {
+:root[data-lettering^="script"] :is(.page-heading h1, .login-card h1, .empty-state h2, .wedding-header h2) {
   padding: 0 0.1em;
   color: var(--plum);
   font-family: "Gather Script", cursive;
@@ -16,7 +16,7 @@
   line-height: 1.1;
   letter-spacing: 0;
 }
-:root[data-lettering^="script"] .empty-state h2 {
+:root[data-lettering^="script"] :is(.empty-state, .wedding-header) h2 {
   font-size: 2.875rem;
 }
 :root[data-lettering^="script"] .page-heading .page-title {

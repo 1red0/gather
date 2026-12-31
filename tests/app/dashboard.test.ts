@@ -1,52 +1,94 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { CalendarItem } from "@/features/calendar/model/calendar";
 import { guestTotals } from "@/features/dashboard/model/guest-totals";
 import { tableGroups } from "@/features/dashboard/model/table-groups";
 import { upcomingItems } from "@/features/dashboard/model/upcoming";
-import type { PaymentLine } from "@/features/expenses/model/payment-report";
+import { countdown, coupleNames, whatNeedsYou } from "@/features/dashboard/model/wedding-day";
 import type { Guest, PlannerData, SeatingTable } from "@/shared/domain/records";
 import { itemAt } from "@/shared/item-at";
 
 type Task = PlannerData["tasks"][number];
 
+const TODAY = "2027-05-01";
 const task = (id: number, due_date: string | null, done = false) =>
   ({ id, title: `Task ${id}`, due_date, done }) as Task;
-const bill = (id: number, due_date: string | null, status: PaymentLine["status"], remaining: number | null) =>
-  ({
-    resource: "attires",
-    id,
-    item: `Bill ${id}`,
-    status,
-    confirmed_so_far: null,
-    dues: [{ date: due_date, amount: remaining, own: null, note: null, planned: null }],
-  }) as Partial<PaymentLine> as PaymentLine;
-const inRon = (amount: number) => `${amount} RON`;
+const dated = (key: string, date: string, more: Partial<CalendarItem> = {}): CalendarItem => ({
+  key,
+  kind: "due",
+  date,
+  title: key,
+  detail: null,
+  ...more,
+});
+const waiting = (id: number) => ({ id, guest_type: "friend", rsvp_status: "pending" }) as Guest;
+const titles = (items: Array<{ title: string }>) => items.map(({ title }) => title);
 
 describe("what is coming up", () => {
-  it("puts open to-dos and unpaid bills together, soonest first and undated last", () => {
-    const items = upcomingItems(
-      [task(1, null), task(2, "2027-05-02"), task(3, "2027-01-01", true)],
-      [bill(1, "2027-05-01", "partial", 200), bill(2, null, "unpaid", 100), bill(3, "2027-01-01", "paid", 0)],
-      inRon,
-    );
-    expect(items.map(({ title }) => title)).toEqual(["Bill 1 · 200 RON", "Task 2", "Task 1"]);
+  const none = { tasks: [], guests: [] };
+
+  it("keeps what is late apart, so that it doesn't push away what is next", () => {
+    const late = Array.from({ length: 8 }, (_, index) => dated(`Late ${index}`, "2027-04-20"));
+    const { late: overdue, next } = upcomingItems([...late, dated("Today", TODAY)], none, TODAY);
+    expect(overdue).toHaveLength(8);
+    expect(titles(next)).toEqual(["Today"]);
   });
 
-  it("shows each instalment with its own amount and note, and leads to its line on the Budget page", () => {
-    const line = bill(1, "2027-06-01", "partial", 500);
-    line.dues.unshift({ date: "2027-05-01", amount: 200, own: null, note: "Second", planned: 0 });
-    const items = upcomingItems([], [line], inRon);
-    expect(items.map(({ title, note, due, href }) => [title, note, due, href])).toEqual([
-      ["Bill 1 · 200 RON", "Second", "2027-05-01", "/expenses#pay-attires-1"],
-      ["Bill 1 · 500 RON", undefined, "2027-06-01", "/expenses#pay-attires-1"],
+  it("has the wedding on the day itself, and leaves out what is done, paid or over", () => {
+    const items = [
+      dated("City Hall", "2027-04-30", { kind: "event", moment: "city_hall" }),
+      dated("Party", TODAY, { kind: "event", moment: "restaurant" }),
+      dated("Paid", "2027-05-02", { kind: "paid" }),
+      dated("Ticked", "2027-05-03", { kind: "task", done: true }),
+    ];
+    const { late, next } = upcomingItems(items, none, TODAY);
+    expect([titles(late), titles(next)]).toEqual([[], ["Party"]]);
+  });
+
+  it("ends with the open to-dos that have no date", () => {
+    const tasks = [task(1, null), task(2, null, true), task(3, "2027-05-02")];
+    expect(titles(upcomingItems([dated("Bill", "2027-06-01")], { tasks, guests: [] }, TODAY).next)).toEqual([
+      "Bill",
+      "Task 1",
     ]);
   });
 
-  it("leaves the amount out while it isn't known, and shows six at most", () => {
-    const bills = Array.from({ length: 8 }, (_, index) => bill(index, `2027-01-0${index + 1}`, "unpaid", null));
-    const items = upcomingItems([], bills, inRon);
-    expect(items).toHaveLength(6);
-    expect(itemAt(items, 0).title).toBe("Bill 0");
+  it("says how many haven't answered by the last day, and drops it once all have", () => {
+    const deadline = [dated("Last day", "2027-05-02", { kind: "event", moment: "deadline" })];
+    const { next } = upcomingItems(deadline, { tasks: [], guests: [waiting(1), waiting(2)] }, TODAY);
+    expect(itemAt(next, 0).detail).toBe("2 invitați fără răspuns");
+    expect(upcomingItems(deadline, none, TODAY).next).toEqual([]);
+  });
+});
+
+describe("the top of the dashboard", () => {
+  beforeEach(() => vi.useFakeTimers({ now: new Date(2027, 4, 1, 12) }));
+  afterEach(() => vi.useRealTimers());
+
+  it("counts the days to the wedding, and from it", () => {
+    expect(["2027-10-12", "2027-05-02", TODAY, "2027-04-28"].map(countdown)).toEqual([
+      "Peste 164 de zile",
+      "Nunta e mâine",
+      "Nunta e astăzi",
+      "Acum 3 zile",
+    ]);
+  });
+
+  it("names the couple once both are on the guest list, and until then the wedding", () => {
+    const bride = { name: "Ana Pop", guest_type: "bride" } as Guest;
+    const groom = { name: "Mihai Rus", guest_type: "groom" } as Guest;
+    expect(coupleNames([groom, bride], "Nunta")).toBe("Ana Pop & Mihai Rus");
+    expect(coupleNames([bride], "Nunta")).toBe("Nunta");
+  });
+
+  it("says one thing: answers about to close, then what is late, then what is next", () => {
+    const deadline = dated("Ultima zi", "2027-05-02", { kind: "event", moment: "deadline", detail: "2 fără răspuns" });
+    const bill = dated("Rochie", "2027-05-04");
+    const late = [dated("Tort", "2027-04-20"), dated("Foto", "2027-04-21")];
+    expect(whatNeedsYou({ late, next: [deadline, bill] })).toBe("Ultima zi: mâine. 2 fără răspuns.");
+    expect(whatNeedsYou({ late, next: [bill] })).toBe("2 lucruri au termenul depășit.");
+    expect(whatNeedsYou({ late: [], next: [bill] })).toBe("Urmează: Rochie, peste 3 zile.");
+    expect(whatNeedsYou({ late: [], next: [] })).toBeNull();
   });
 });
 
