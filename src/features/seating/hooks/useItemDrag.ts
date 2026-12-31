@@ -8,6 +8,7 @@ import type { Point, Room } from "../model/room/types";
 import { onPlan } from "./plan-point";
 import { useEdgeScroll } from "./useEdgeScroll";
 import { isFloor } from "./useFloorPan";
+import { useKeyFirst } from "./useKeyFirst";
 
 /** A finger or mouse that wobbles less than this, in pixels, is still a tap. */
 const TAP_WOBBLE_PX = 6;
@@ -83,6 +84,9 @@ function useTouches(svg: RefObject<SVGSVGElement | null>, drag: RefObject<Drag |
   }, [svg, drag]);
 }
 
+/** Escape puts back what is dragged; what it would do elsewhere waits. */
+const putsBack = (event: KeyboardEvent, drag: Drag | null) => event.key === "Escape" && Boolean(drag?.at);
+
 /** Where what is dragged goes, to stay under the pointer. */
 function placeUnder(
   pointer: Point,
@@ -112,6 +116,7 @@ export function useItemDrag(
     onMoving(null);
   }
   useTouches(svg, drag, letGo);
+  useKeyFirst((event) => putsBack(event, drag.current), letGo);
 
   function lift() {
     const { current } = drag;

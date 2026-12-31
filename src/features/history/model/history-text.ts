@@ -198,6 +198,13 @@ const PATTERNS: Array<[RegExp, (match: RegExpExecArray) => string]> = [
     },
   ],
   [
+    /^Added (\d+) tables? with (\d+) seats each$/,
+    (m) =>
+      tn(Number(m[1]), "Added {n} table with {seats} seats", "Added {n} tables with {seats} seats each", {
+        seats: itemAt(m, 2),
+      }),
+  ],
+  [
     /^(Added|Edited|Deleted) table (\d+)(?: \((.*?)\))?(?:; (\d+) guests? unseated)?$/,
     (m) => {
       const table = `${t("Table {id}", { id: itemAt(m, 2) })}${m[3] ? ` (${m[3]})` : ""}`;
