@@ -65,7 +65,9 @@ It needs the internet. Without it, a small service worker (`/sw.js`, from
 `src/features/planner/server/service-worker.ts`) shows a page that says so and opens the planner again when
 the connection is back. It saves no pages, no data and no old version of the app on the
 device, and leaves RSVP links, invite links and the API alone. The installed app loads
-again when it is opened after more than 30 minutes, unless something is being typed.
+again when it is opened after more than 30 minutes, unless something typed isn't saved yet.
+In every browser, coming back to an open page brings its data up to date by itself; with a
+form open, or something not saved, once that is done.
 
 In the iPhone's Home Screen app, PDFs, CSVs and receipts open through the share sheet:
 iOS gives no way back to the app from a file opened there.

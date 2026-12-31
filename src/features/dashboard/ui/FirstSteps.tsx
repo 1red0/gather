@@ -3,7 +3,7 @@
 import { api } from "@/shared/client/api";
 import { FIRST_STEPS, type FirstStep, type FirstSteps as Steps } from "@/shared/domain/first-steps";
 import { useToastAction } from "@/shared/hooks/useAction";
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 import { PanelHeading } from "@/shared/ui/Panel";
@@ -44,7 +44,7 @@ function Step({ step, done }: { step: FirstStep; done: boolean }) {
 /** What to begin a new wedding with. It ticks itself off, and goes once everything is done or the couple hides it. */
 export function FirstSteps() {
   const { canEdit, isAdmin } = usePlanner();
-  const { data, reload } = useLoaded<Steps>(canEdit ? "/api/v1/first-steps" : null);
+  const { data, reload } = useFreshLoaded<Steps>(canEdit ? "/api/v1/first-steps" : null);
   const { busy, run } = useToastAction();
   const sayUndo = useUndoChange(reload);
   // Only admins let others in.

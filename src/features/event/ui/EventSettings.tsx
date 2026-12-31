@@ -1,12 +1,13 @@
 "use client";
 
-import { useLoaded } from "@/shared/hooks/useLoaded";
+import { useFreshLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
 import { Loading } from "@/shared/ui/Loading";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { PlannerLink } from "@/shared/ui/PlannerLink";
 
+import { withCeremonySaved } from "../model/ceremony-guests";
 import { loadEvent } from "../model/event-data";
 import { EventEditor } from "./EventEditor";
 
@@ -17,7 +18,7 @@ import { EventEditor } from "./EventEditor";
  * who comes to each ceremony. Guests see all of it on their RSVP link.
  */
 export function EventSettings() {
-  const { data, error, reload } = useLoaded(loadEvent, t("Could not load the event details."));
+  const { data, setData, error, reload } = useFreshLoaded(loadEvent, t("Could not load the event details."));
   return (
     <section className="page-content" aria-labelledby="event-title">
       <div className="page-heading">
@@ -37,7 +38,17 @@ export function EventSettings() {
           </PlannerLink>
         </div>
       </div>
-      {data ? <EventEditor {...data} /> : <Loading variant="cards" rows={2} error={error} onRetry={reload} />}
+      {data ? (
+        <EventEditor
+          {...data}
+          onReloaded={setData}
+          onGuestsSaved={(ceremony, saved) =>
+            setData((current) => current && { ...current, guests: withCeremonySaved(current.guests, ceremony, saved) })
+          }
+        />
+      ) : (
+        <Loading variant="cards" rows={2} error={error} onRetry={reload} />
+      )}
     </section>
   );
 }
