@@ -94,6 +94,7 @@ const ADDRESSES = {
   availableTables: "v1/tables/available",
   tableGuests: "v1/tables/guests/[id]",
   tableOccupancy: "v1/tables/occupancy/[id]",
+  severalTables: "v1/tables/several",
   tables: "v1/tables",
   dayMoment: "v1/day-moments/[id]",
   dayMoments: "v1/day-moments",

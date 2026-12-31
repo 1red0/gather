@@ -79,6 +79,22 @@ export function saveTable(store: DemoStore, id: number | null, body: Values) {
   return summarize(store, table);
 }
 
+/** Adds tables that are all alike, as one change. */
+export function addTables(store: DemoStore, body: Values): { added: number; change_id: number | null } {
+  const { count, capacity } = body as { count: number; capacity: number };
+  const tables = Array.from({ length: count }, () => newRow(store, "tables", { capacity }));
+  const change_id = change(store, {
+    action: "create",
+    summary: `Added ${count} ${count === 1 ? "table" : "tables"} with ${capacity} seats each`,
+    refs: tables.map((table): Ref => ["tables", table.id]),
+    work: () => {
+      for (const table of tables)
+        put(store, ["tables", table.id], { ...table, table_number: firstFreeNumber(store.rows.tables) });
+    },
+  });
+  return { added: count, change_id };
+}
+
 export function deleteTable(store: DemoStore, id: number) {
   const table = get(store, "tables", id);
   const seated = seatedAt(store, id);

@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { t, tn } from "@/shared/i18n";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { SearchBox } from "@/shared/ui/SearchBox";
 
 import type { GuestDrop } from "../../hooks/useGuestDrop";
@@ -25,6 +26,12 @@ const RsvpFilters = ({ value, onPick }: { value: RsvpFilter; onPick: (value: Rsv
     onPick={onPick}
     options={RSVP_FILTERS.map(([filter, label]) => ({ value: filter, content: t(label) }))}
   />
+);
+
+const NobodyInvited = ({ canEdit }: { canEdit: boolean }) => (
+  <p className="panel-empty">
+    {t("No guests yet.")} {canEdit && <PlannerLink href="/guests">{t("Add them on the Guests page")}</PlannerLink>}
+  </p>
 );
 
 /** The guests without a table; a search finds those who have one as well. Dropping someone here takes them from theirs. */
@@ -66,18 +73,24 @@ export function UnseatedPanel({
         <span className="count-pill">{seatsNeeded(shown)}</span>
       </div>
       {canEdit && <MissingPartyTable seating={seating} />}
-      <RsvpFilters value={rsvp} onPick={setRsvp} />
-      <SearchBox label={t("Find a guest")} placeholder={t("Find a guest...")} value={search} onChange={setSearch} />
-      <div className="unseated-results">
-        <PartyList
-          parties={shown}
-          selected={seating.selected}
-          onPick={onPick}
-          canEdit={canEdit}
-          empty={isFiltered ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}
-        />
-        <SeatedMatches parties={seated} tables={seating.tables} onShowTable={onShowTable} />
-      </div>
+      {parties.length === 0 ? (
+        <NobodyInvited canEdit={canEdit} />
+      ) : (
+        <>
+          <RsvpFilters value={rsvp} onPick={setRsvp} />
+          <SearchBox label={t("Find a guest")} placeholder={t("Find a guest...")} value={search} onChange={setSearch} />
+          <div className="unseated-results">
+            <PartyList
+              parties={shown}
+              selected={seating.selected}
+              onPick={onPick}
+              canEdit={canEdit}
+              empty={isFiltered ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}
+            />
+            <SeatedMatches parties={seated} tables={seating.tables} onShowTable={onShowTable} />
+          </div>
+        </>
+      )}
       {declined > 0 && (
         <p className="panel-note">
           {tn(declined, "{n} declined invitation not shown.", "{n} declined invitations not shown.")}
