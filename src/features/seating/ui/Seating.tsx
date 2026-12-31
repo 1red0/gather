@@ -13,8 +13,8 @@ import { useToast } from "@/shared/ui/Toast";
 
 import { useGuestDrop } from "../hooks/useGuestDrop";
 import { useSeating, type LoadedSeating, type SeatingData } from "../hooks/useSeating";
-import type { SeatingTab } from "../hooks/last-view";
 import { useSeatingView, type SeatingView } from "../hooks/useSeatingView";
+import { comingTo } from "../model/picked-parties";
 import type { Party } from "../model/seating";
 import { RoomPlan } from "./room/RoomPlan";
 import { SeatingHeading } from "./SeatingHeading";
@@ -25,11 +25,16 @@ import { SeatActionBar } from "./tables/SeatActionBar";
 import { TableCards } from "./tables/TableCards";
 import { UnseatedPanel } from "./tables/UnseatedPanel";
 
-/** The guest who is picked and where they can go; on a phone's plan, while nobody is, who to pick next. */
-function PickedGuest({ seating, isPlan, tab }: { seating: LoadedSeating; isPlan: boolean; tab: SeatingTab }) {
-  const { selected } = seating;
-  if (selected) return <SeatActionBar key={selected.key} party={selected} seating={seating} onPlan={isPlan} />;
-  return isPlan && tab === "tables" ? <NextGuests seating={seating} /> : null;
+/** The guests who are picked and where they can go; on a phone's plan, while nobody is, who to pick next. */
+function PickedGuests({ seating, looks }: { seating: LoadedSeating; looks: SeatingView }) {
+  const { picked } = seating;
+  const isPlan = looks.view === "plan";
+  if (!picked) return isPlan && looks.tab === "tables" ? <NextGuests seating={seating} /> : null;
+  /** On a phone the others without a table are behind the plan. */
+  const toOthers = () => {
+    if (isPlan && comingTo(picked.parties, null).length === 0) looks.pick({ tab: "guests" });
+  };
+  return <SeatActionBar key={picked.since} picked={picked} seating={seating} shows={looks} onSeveral={toOthers} />;
 }
 
 /** The table being added (record null) or edited, or many being added. */
@@ -42,21 +47,21 @@ interface SetEditing {
 /** The guests without a seat next to the tables, as cards or on a plan of the room. */
 function SeatingPlan({ seating, looks, onEdit }: SetEditing & { seating: LoadedSeating; looks: SeatingView }) {
   const canEdit = useCanEdit();
-  const { selected, move } = seating;
+  const { picked, move } = seating;
   const [side, setSide] = useState<HTMLElement | null>(null);
   const { tab, view, shown } = looks;
   const isPlan = view === "plan";
   const drop = useGuestDrop(canEdit, move);
   const onEditTable = (record: SeatingTable) => onEdit({ record });
   /** Someone picked among those without a table goes on to the plan, which a phone has on another tab. */
-  const pick = (party: Party) => {
-    seating.pickParty(party);
-    if (isPlan) looks.toTables();
+  const pick = (party: Party, isAdding: boolean) => {
+    seating.pickParty(party, isAdding);
+    if (isPlan && !isAdding && picked?.picking !== "several") looks.toTables();
   };
   return (
     <>
       <PhoneTabs seating={seating} shows={looks} onPick={looks.pick} />
-      <div className={`seating-layout show-${tab}${selected ? " has-selection" : ""}`}>
+      <div className={`seating-layout show-${tab}${picked ? " has-selection" : ""}`}>
         <div className="seating-side">
           <div className="seating-side-panel" ref={setSide} />
           <UnseatedPanel
@@ -83,7 +88,7 @@ function SeatingPlan({ seating, looks, onEdit }: SetEditing & { seating: LoadedS
           )}
         </div>
       </div>
-      {canEdit && <PickedGuest seating={seating} isPlan={isPlan} tab={tab} />}
+      {canEdit && <PickedGuests seating={seating} looks={looks} />}
     </>
   );
 }

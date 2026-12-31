@@ -12,6 +12,7 @@ import { problemTexts } from "../../model/room/spoken";
 import type { Point } from "../../model/room/types";
 import type { PlanView } from "../../model/room/view";
 import { tableHalfExtent } from "../../model/room/table-size";
+import { wouldFit } from "../../model/picked-parties";
 import { freeSeats, seatsTaken, tableNumber } from "../../model/seating";
 import { LiftedNumber } from "./DrawnTable";
 import { FeatureOnPlan } from "./FeatureOnPlan";
@@ -56,7 +57,7 @@ export function PlanDrawing({
   view: PlanView;
   canEdit: boolean;
 } & Pick<ReturnType<typeof usePlanControls>, "controls" | "handlers" | "box">) {
-  const { tables, guests, selected: party } = seating;
+  const { tables, guests, picked } = seating;
   const { room, positions, features, problems } = layout;
   const drop = useGuestDrop(canEdit, seating.move);
   const wrongWith = (item: Item) => (canEdit ? problemTexts(item, problems, { tables, features }) : []);
@@ -92,7 +93,7 @@ export function PlanDrawing({
           spot={layout.spots.get(item.id)}
           taken={seatsTaken(guests, item.id)}
           problems={wrongWith({ type: "table", id: item.id })}
-          canSeat={party !== null && party.tableId !== item.id && freeSeats(guests, item) >= party.seats}
+          canSeat={picked !== null && wouldFit(picked.parties, item.id, freeSeats(guests, item))}
           view={view}
           controls={controls}
           drop={drop}
