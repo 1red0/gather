@@ -43,5 +43,6 @@ export function POST(_request: Request, { params }: RouteParams<"id">) {
  * @add 409:errorAnswer:You aren't a member of this wedding.
  */
 export function DELETE(_request: Request, { params }: RouteParams<"id">) {
-  return respond(async () => stopCalendarLink(await getDb(), parseId((await params).id)), { anyWedding: true });
+  const stopped = async () => stopCalendarLink(await getDb(), parseId((await params).id));
+  return respond(stopped, { anyWedding: true });
 }
