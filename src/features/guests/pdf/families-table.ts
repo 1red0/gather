@@ -17,7 +17,7 @@ const MENU_LABEL: Record<ChildMenu, string> = {
 const STATUS_LABEL = { yes: "Coming", ceremony: "Ceremony only", pending: "Awaiting reply", no: "Not coming" } as const;
 
 /** Column widths: parents, answer, table, children; the menus take the rest. */
-const COLUMNS = [150, 70, 90, 40] as const;
+const COLUMNS = [139, 70, 90, 58] as const;
 const MENUS_WIDTH = CONTENT_WIDTH - COLUMNS.reduce((sum, width) => sum + width, 0);
 const SIZE = 8.5;
 const LINE = 11;

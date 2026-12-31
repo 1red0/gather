@@ -213,3 +213,25 @@
 .form-field:has(.field-problem) :is(.amount-read.is-wrong, .combobox-warning) {
   display: none;
 }
+/* A choice between a few sentences, one under the other. */
+.radio-lines {
+  min-width: 0;
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+.radio-lines > label {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.radio-lines input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+  accent-color: var(--forest-ink);
+}

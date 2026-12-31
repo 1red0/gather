@@ -6,6 +6,7 @@ import type { VenueComparison } from "../model/venue-choice";
 import type { BudgetComparison } from "../model/wedding-budget";
 import { formatRonIn } from "@/shared/client/money";
 import type { Currency } from "@/shared/domain/currency";
+import type { AboutWedding } from "@/shared/pdf/wedding";
 
 /** The budget's figures, scaled for the currency they are shown in (see recordInRon). */
 export interface Figures {
@@ -21,7 +22,7 @@ export interface Figures {
   budget: BudgetComparison | null;
 }
 
-export interface ExpensesPdfInput extends Figures {
+export interface ExpensesPdfInput extends Figures, AboutWedding {
   /** The same figures for the other currency: items with a rate of their own convert at that rate. */
   inOther: Figures;
   /** The chosen currency: every amount is shown in it, with its equivalent in the other one. */
@@ -30,10 +31,6 @@ export interface ExpensesPdfInput extends Figures {
   ronPerEur: number;
   /** Exchange-rate sentence, as shown on the page. */
   rateNote: string;
-  /** "Saturday, 12 September 2027 · Restaurant, Street 1", when known. */
-  eventLine?: string | null;
-  /** YYYY-MM-DD. */
-  generatedOn: string;
 }
 
 /** An amount held in RON, printed in the chosen currency with the other one below or beside it. */

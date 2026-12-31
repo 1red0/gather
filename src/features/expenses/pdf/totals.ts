@@ -102,15 +102,16 @@ function drawTotal(pdf: Pdf, { label, amount, note }: Total, printed: Printed, t
   const scale = Math.min(1, (WIDTH - PAD * 2) / natural);
   const otherLeft = pdf.bold.widthOfTextAtSize(main, 14 * scale) + 8 * scale;
   text(pdf, main, left, { size: 14 * scale, font: pdf.bold, top: top - 18 });
-  const used = otherLeft + pdf.regular.widthOfTextAtSize(other, 9.5 * scale);
+  const under = itemAt(wrapText(note, pdf.regular, 7, WIDTH - PAD * 2), 0);
+  // A drawing leaves the whole note clear, not only the amount.
+  const used = Math.max(
+    otherLeft + pdf.regular.widthOfTextAtSize(other, 9.5 * scale),
+    pdf.regular.widthOfTextAtSize(under, 7),
+  );
   decorateNumber(pdf, { turn, right: x + WIDTH, width: WIDTH, used });
   // The other currency sits on the same baseline.
   text(pdf, other, left + otherLeft, { size: 9.5 * scale, color: COLORS.clay, top: top - 22.5 });
-  text(pdf, itemAt(wrapText(note, pdf.regular, 7, WIDTH - PAD * 2), 0), left, {
-    size: 7,
-    color: COLORS.muted,
-    top: top - 37,
-  });
+  text(pdf, under, left, { size: 7, color: COLORS.muted, top: top - 37 });
 }
 
 export function drawTotals(pdf: Pdf, input: ExpensesPdfInput): void {

@@ -71,7 +71,7 @@ export const seating = {
   "The room plan holds at most 200 items": "Planul sălii poate avea cel mult 200 de elemente",
   "The couple and godparents sit at the wedding party table, so it stays one":
     "Mirii și nașii stau la masa mirilor, așa că rămâne masa mirilor",
-  "seating-plan-{date}.pdf": "asezare-la-mese-{date}.pdf",
+  "seating-plan": "asezare-la-mese",
   "Guests seated": "Invitați așezați",
   "Tables in use": "Mese ocupate",
   "{used} of {total}": "{used} din {total}",

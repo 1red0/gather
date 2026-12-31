@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-import { downloadFromApi } from "@/shared/client/download";
+import { downloadFromApi, onFileSaved } from "@/shared/client/download";
 import { errorText } from "@/shared/client/error-text";
 import { inIphoneApp, isInstalledApp, onFileReady, shareFile } from "@/shared/client/installed";
 import { isInTheMiddle, watchTyping } from "@/shared/client/unsaved";
@@ -19,6 +19,7 @@ const STALE_AFTER = 30 * 60 * 1000;
 export function InstalledApp() {
   useServiceWorker();
   useFreshStart();
+  useSavedFiles();
   return <IphoneFiles />;
 }
 
@@ -50,6 +51,33 @@ function useFreshStart() {
     document.addEventListener("visibilitychange", onVisibility, { signal });
     return () => watching.abort();
   }, []);
+}
+
+/** Says that a file was downloaded and, on a phone, opens it or sends it on: phones don't show where it went. */
+function useSavedFiles() {
+  const showToast = useToast();
+  useEffect(
+    () =>
+      onFileSaved(({ file, isDownload, unreadable }) => {
+        const boxes = unreadable.length
+          ? t("Some letters can't be printed and show as empty boxes: {words}.", { words: unreadable.join(", ") })
+          : "";
+        if (!isDownload) return boxes ? showToast(boxes) : undefined;
+        const isPhone = window.matchMedia("(pointer: coarse)").matches;
+        const said = isPhone
+          ? t("Downloaded: {name}. It is in your phone's Downloads.", { name: file.name })
+          : t("Downloaded: {name}.", { name: file.name });
+        const canShare = isPhone && "canShare" in navigator && navigator.canShare({ files: [file] });
+        showToast(
+          `${said} ${boxes}`.trim(),
+          false,
+          canShare
+            ? { label: t("Open or share"), onClick: () => shareFile(file).then(doNothing, doNothing) }
+            : undefined,
+        );
+      }),
+    [showToast],
+  );
 }
 
 /** On an iPhone's Home Screen: receipts and exports go to the share sheet, as opening them would leave no way back. */

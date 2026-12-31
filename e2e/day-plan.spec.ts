@@ -26,7 +26,7 @@ test("plans the wedding day hour by hour", async ({ page }) => {
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Descarcă PDF" }).click(),
   ]);
-  expect(download.suggestedFilename()).toMatch(/^ziua-nuntii-.*\.pdf$/);
+  expect(download.suggestedFilename()).toMatch(/^ziua-nuntii-.*\d{4}\.pdf$/);
 });
 
 test("gives a task an hour once it has a day", async ({ page }) => {

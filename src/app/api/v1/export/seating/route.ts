@@ -12,4 +12,4 @@ import { seatingCsv } from "@/features/records/server/exports";
  * @responseContentType text/csv
  * @responseSet wedding,invalid
  */
-export const GET = csvRoute({ en: "seating-plan.csv", ro: "asezare-la-mese.csv" }, seatingCsv);
+export const GET = csvRoute({ en: "seating-plan", ro: "asezare-la-mese" }, seatingCsv);

@@ -10,9 +10,10 @@
  * leave pages mostly empty (the seating plan starts each section on a new page).
  */
 import { t, tn } from "@/shared/i18n";
-import { eventTitleLine, finish, titleBlock } from "@/shared/pdf/blocks";
-import { downloadPdfFile, loadPdfAssets } from "@/shared/pdf/files";
+import { finish } from "@/shared/pdf/blocks";
+import { downloadPdf } from "@/shared/pdf/files";
 import { createPdf, type PdfAssets } from "@/shared/pdf/pdf";
+import { titleBlock, titleWithWedding } from "@/shared/pdf/wedding";
 
 import { categoriesTable, detailsTable, paymentsTable } from "./cost-tables";
 import { otherCurrency, type ExpensesPdfInput, type Figures } from "./figures";
@@ -51,12 +52,11 @@ const comparedNote = () =>
 /** The PDF file's bytes. */
 export async function buildExpensesPdf(input: ExpensesPdfInput, assets: PdfAssets): Promise<Uint8Array> {
   const title = t("Wedding budget");
-  const pdf = await createPdf(title, assets);
-  titleBlock(pdf, title, input.generatedOn, [
-    ...eventTitleLine(input.eventLine),
-    { text: currencyNote(input) },
-    { text: guestsNote(input.report) },
-    ...(input.venues.length ? [{ text: comparedNote() }] : []),
+  const pdf = await createPdf(titleWithWedding(title, input), assets);
+  titleBlock(pdf, title, input, [
+    currencyNote(input),
+    guestsNote(input.report),
+    ...(input.venues.length ? [comparedNote()] : []),
   ]);
   drawTotals(pdf, input);
   const tables = [
@@ -67,11 +67,9 @@ export async function buildExpensesPdf(input: ExpensesPdfInput, assets: PdfAsset
     detailsTable(input),
   ];
   for (const table of tables) drawMoneyTable(pdf, table, input);
-  return finish(pdf, title);
+  return finish(pdf, titleWithWedding(title, input));
 }
 
 /** Builds the PDF and saves it through the browser's download. */
-export async function downloadExpensesPdf(input: ExpensesPdfInput): Promise<void> {
-  const bytes = await buildExpensesPdf(input, await loadPdfAssets(input));
-  await downloadPdfFile(bytes, t("wedding-budget-{date}.pdf", { date: input.generatedOn }));
-}
+export const downloadExpensesPdf = (input: ExpensesPdfInput): Promise<void> =>
+  downloadPdf(t("wedding-budget"), input, buildExpensesPdf);

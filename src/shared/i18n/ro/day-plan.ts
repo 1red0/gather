@@ -22,5 +22,5 @@ export const dayPlan = {
     "Apar și în PDF, deci nu scrie aici ce trebuie să știi doar tu.",
   "From The event": "De la Evenimentul",
   "The wedding day": "Ziua nunții",
-  "wedding-day-{date}.pdf": "ziua-nuntii-{date}.pdf",
+  "wedding-day": "ziua-nuntii",
 };

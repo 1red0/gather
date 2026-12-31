@@ -12,4 +12,4 @@ import { childrenCsv } from "@/features/records/server/exports";
  * @responseContentType text/csv
  * @responseSet wedding,invalid
  */
-export const GET = csvRoute({ en: "children.csv", ro: "copii.csv" }, childrenCsv);
+export const GET = csvRoute({ en: "children", ro: "copii" }, childrenCsv);
