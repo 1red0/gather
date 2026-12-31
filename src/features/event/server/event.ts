@@ -42,17 +42,17 @@ const NO_PLACE: Place = { location_name: null, location_address: null, location_
 
 const EMPTY_CEREMONY: CeremonyDetails = { venue_id: null, date: null, time: null, ...NO_PLACE };
 
-/** The venue type each slot of the event takes. */
-const SLOT_TYPE: Record<"venue_id" | "church_venue_id" | "city_hall_venue_id", VenueType> = {
-  venue_id: "restaurant",
-  church_venue_id: "church",
-  city_hall_venue_id: "city_hall",
+/** The venue types each slot of the event takes: a ceremony can also be held at a restaurant. */
+const SLOT_TYPES: Record<"venue_id" | "church_venue_id" | "city_hall_venue_id", VenueType[]> = {
+  venue_id: ["restaurant"],
+  church_venue_id: ["church", "restaurant"],
+  city_hall_venue_id: ["city_hall", "restaurant"],
 };
 
-const WRONG_VENUE: Record<VenueType, RefusalCode> = {
-  restaurant: "restaurantNeeded",
-  church: "churchNeeded",
-  city_hall: "cityHallNeeded",
+const WRONG_VENUE: Record<keyof typeof SLOT_TYPES, RefusalCode> = {
+  venue_id: "restaurantNeeded",
+  church_venue_id: "churchNeeded",
+  city_hall_venue_id: "cityHallNeeded",
 };
 
 async function loadPlaces(db: Executor, ids: Array<number | null>): Promise<Map<number, Place>> {
@@ -98,14 +98,14 @@ export async function getEventDetails(db: Executor): Promise<EventDetails> {
   };
 }
 
-/** Each chosen venue must exist and be of the right type. */
+/** Each chosen venue must exist and be of a type that fits. */
 export async function checkVenues(db: Executor, input: EventVenuesInput): Promise<void> {
-  for (const slot of Object.keys(SLOT_TYPE) as Array<keyof typeof SLOT_TYPE>) {
+  for (const slot of Object.keys(SLOT_TYPES) as Array<keyof typeof SLOT_TYPES>) {
     const id = input[slot];
     if (id == null) continue;
     const venue = await db.selectFrom("venues").select(["id", "venue_type"]).where("id", "=", id).executeTakeFirst();
     if (!venue) throw refuse(422, "noSuchVenue");
-    if (venue.venue_type !== SLOT_TYPE[slot]) throw refuse(422, WRONG_VENUE[SLOT_TYPE[slot]]);
+    if (!SLOT_TYPES[slot].includes(venue.venue_type)) throw refuse(422, WRONG_VENUE[slot]);
   }
 }
 

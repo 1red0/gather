@@ -2,11 +2,11 @@
 
 import { WeddingStoragePanel } from "@/features/attachments/ui/WeddingStoragePanel";
 import { PrivacyLink } from "@/features/privacy/ui/PrivacyLink";
-import { InvitationSettings } from "@/features/rsvp/ui/InvitationSettings";
 import { ThemeSwitch } from "@/shared/appearance/ThemeSwitch";
 import { t } from "@/shared/i18n";
 import { PageTitle } from "@/shared/ui/PageTitle";
 import { usePlanner } from "@/shared/ui/PlannerContext";
+import { PlannerLink } from "@/shared/ui/PlannerLink";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsRow";
 
 import { AccountRows } from "./account/AccountRows";
@@ -23,7 +23,15 @@ function WeddingSettings() {
       description={t("The same for everyone in it.")}
     >
       <AppearanceRows />
-      {wedding && <InvitationSettings key={wedding.id} />}
+      <SettingsRow
+        id="invitation"
+        title={t("Your guests' invitation")}
+        hint={t("What a guest sees when they open their link, before they answer.")}
+      >
+        <PlannerLink className="button button-secondary" href="/invitation">
+          {t("Open the invitation")}
+        </PlannerLink>
+      </SettingsRow>
       {isAdmin && wedding && <WeddingStoragePanel />}
     </SettingsGroup>
   );
@@ -59,7 +67,7 @@ export function Settings() {
         <div>
           <p className="eyebrow">{t("ACCOUNT")}</p>
           <PageTitle id="settings-title">{t("Settings")}</PageTitle>
-          <p className="page-description">{t("How the app and the invitations look, and how you sign in.")}</p>
+          <p className="page-description">{t("How the app looks, and how you sign in.")}</p>
         </div>
       </div>
       {canEdit && <WeddingSettings />}

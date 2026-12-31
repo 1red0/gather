@@ -73,7 +73,6 @@ export const dashboard = {
   "A first list is enough. It can change any time.": "Ajunge o primă listă. O poți schimba oricând.",
   "Your partner": "Persoana cu care te căsătorești",
   "Send them a link, so you plan together.": "Trimite un link, ca să puneți totul la cale împreună.",
-  "The invitation": "Invitația",
   "What guests see when they open their link.": "Ce văd invitații când deschid linkul.",
   "The to-dos": "De făcut",
   "Start from the usual list, with its dates.": "Pornește de la lista obișnuită, cu termene.",
