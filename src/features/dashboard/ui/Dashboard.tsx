@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { calendarItems, kindsFor } from "@/features/calendar/model/calendar";
+import { CalendarEditor } from "@/features/calendar/ui/CalendarEditor";
 import { useBudgetFigures } from "@/features/expenses/hooks/useBudgetFigures";
 import { readyToPrice } from "@/features/expenses/model/item-money";
 import { countedRestaurant } from "@/features/expenses/model/venues";
@@ -10,6 +11,7 @@ import { usePlannerData } from "@/features/records/hooks/usePlannerData";
 import { CapacityWarning } from "@/features/seating/ui/CapacityWarning";
 import type { WeddingDates } from "@/shared/client/event-details";
 import { FALLBACK_RATE } from "@/shared/domain/currency";
+import { isCoupleType } from "@/shared/domain/enums";
 import type { PlannerData } from "@/shared/domain/records";
 import { useToday } from "@/shared/hooks/useToday";
 import { t } from "@/shared/i18n";
@@ -24,12 +26,19 @@ import { upcomingItems } from "../model/upcoming";
 import { ChildrenPanel } from "./ChildrenPanel";
 import { ComingUp } from "./ComingUp";
 import { CostOverview } from "./CostOverview";
+import { FirstSteps } from "./FirstSteps";
 import { GuestMetrics } from "./GuestMetrics";
 import { PlacesPanel } from "./PlacesPanel";
 import { QuickLinks } from "./QuickLinks";
 import { RsvpSummary } from "./RsvpSummary";
 import { TablePlan } from "./TablePlan";
 import { WeddingHeader } from "./WeddingHeader";
+
+/** Whether there is anything to pay for. */
+const hasCosts = ({ venues, attires, decorations, entertainments, ...data }: PlannerData) =>
+  [venues, attires, decorations, entertainments, data["photo-videos"], data["other-expenses"]].some(
+    (list) => list.length > 0,
+  );
 
 function DashboardPanels({ data, event, reload }: { data: PlannerData; event: WeddingDates; reload: () => void }) {
   const { currency, exchangeRate, formatMoney, seesBudget } = usePlanner();
@@ -38,6 +47,8 @@ function DashboardPanels({ data, event, reload }: { data: PlannerData; event: We
   const { guests, tables } = data;
   const { report, estimate, payments } = useBudgetFigures(data);
   const totals = guestTotals(guests, tables);
+  // A new wedding has nothing to count yet: a wall of zeros says nothing.
+  const hasGuests = guests.length > 0;
   const rate = exchangeRate?.rate ?? FALLBACK_RATE.rate;
   const kinds = kindsFor(seesBudget);
   const dated = calendarItems(data, payments, event, { currency, rate, format: formatMoney });
@@ -49,16 +60,19 @@ function DashboardPanels({ data, event, reload }: { data: PlannerData; event: We
   return (
     <>
       <WeddingHeader event={event} guests={guests} upcoming={upcoming} />
-      <GuestMetrics totals={totals} tables={tables} />
+      <FirstSteps />
+      {hasGuests && <GuestMetrics totals={totals} tables={tables} />}
       {restaurant && <CapacityWarning venue={restaurant} guests={guests} withLink />}
       <ComingUp upcoming={upcoming} data={data} today={today} reload={reload} />
-      <div className="insight-grid">
-        <TablePlan tables={tables} guests={guests} needsTable={totals.needsTable.total} />
-        <RsvpSummary totals={totals} teamMenus={report.teamMenus} />
-      </div>
-      <PlacesPanel guests={guests} />
-      <ChildrenPanel guests={guests} tables={tables} />
-      {seesBudget && <CostOverview report={report} estimate={estimate} />}
+      {hasGuests && (
+        <div className="insight-grid">
+          <TablePlan tables={tables} guests={guests} needsTable={totals.needsTable.total} />
+          <RsvpSummary totals={totals} teamMenus={report.teamMenus} />
+        </div>
+      )}
+      {hasGuests && <PlacesPanel guests={guests} />}
+      {hasGuests && <ChildrenPanel guests={guests} tables={tables} />}
+      {seesBudget && hasCosts(data) && <CostOverview report={report} estimate={estimate} />}
       <QuickLinks />
     </>
   );
@@ -91,6 +105,38 @@ function AddEmailHint() {
   );
 }
 
+/** What most needs doing: guests first, then where they sit. */
+function MainAction({ data, reload }: { data: PlannerData; reload: () => void }) {
+  const { canEdit } = usePlanner();
+  const [adding, setAdding] = useState(false);
+  if (!canEdit || data.guests.some(({ guest_type }) => !isCoupleType(guest_type)))
+    return (
+      <PlannerLink className="button button-primary" href="/seating">
+        <NavIcon name="seating" />
+        {t("Tables & seating")}
+      </PlannerLink>
+    );
+  return (
+    <>
+      <button className="button button-primary" type="button" onClick={() => setAdding(true)}>
+        <span aria-hidden="true">+</span> {t("Add guest")}
+      </button>
+      {adding && (
+        <CalendarEditor
+          editing={{ key: "guests", record: null }}
+          data={data}
+          day=""
+          onClose={() => setAdding(false)}
+          onSaved={() => {
+            setAdding(false);
+            reload();
+          }}
+        />
+      )}
+    </>
+  );
+}
+
 export function Dashboard() {
   const { data, event, error, reload } = usePlannerData();
   const { exchangeRate } = usePlanner();
@@ -102,10 +148,7 @@ export function Dashboard() {
           <PageTitle id="dashboard-title">{t("Dashboard")}</PageTitle>
           <p className="page-description">{t("A quick read on your guest list, seating, and estimated costs.")}</p>
         </div>
-        <PlannerLink className="button button-primary" href="/seating">
-          <NavIcon name="seating" />
-          {t("Tables & seating")}
-        </PlannerLink>
+        {data && <MainAction data={data} reload={reload} />}
       </div>
       <AddEmailHint />
       <div className="insight-content">
