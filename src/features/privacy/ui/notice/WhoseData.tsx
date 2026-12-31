@@ -33,18 +33,22 @@ export function WhoseData({ google }: { google: boolean }) {
       <Section title={t("If you are a guest")}>
         <p>
           {t(
-            "The couple writes down your name and, if they want, your phone number, your side of the family, your table, the places you are invited to, a gift and notes. If you answer through your invitation link, Gather also keeps:",
+            "The couple writes down your name and, if they want, your phone number, your side of the family, your table, the places you are invited to, allergies or a diet, a gift and notes. If you answer through your invitation link, Gather also keeps:",
           )}
         </p>
         <ul>
           <li>{t("whether you come, and to which places, the religious ceremony included;")}</li>
-          <li>{t("your menu, and the name and menu of whoever comes with you;")}</li>
+          <li>
+            {t(
+              "your menu and, if you write them, your allergies or diet, and the name, menu and allergies or diet of whoever comes with you;",
+            )}
+          </li>
           <li>{t("how many children come with you and their menus, without their names;")}</li>
           <li>{t("your message to the couple, and when you answered.")}</li>
         </ul>
         <p>
           {t(
-            "You don't have to use the link: you can tell the couple your answer directly. If you name someone who comes with you, please let them know. Write about health, such as an allergy, only if you want the couple to know it.",
+            "You don't have to use the link: you can tell the couple your answer directly. If you name someone who comes with you, please let them know. Write about health, such as an allergy, only if you agree that the couple keeps it and tells the restaurant (GDPR, article 9(2)(a)). You can take it out on your link, or ask the couple to delete it.",
           )}
         </p>
         <p>

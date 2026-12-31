@@ -54,11 +54,15 @@ async function reopen(trx: Executor, token: string): Promise<FoundInvitation> {
   return found;
 }
 
-async function saveMenus(trx: Executor, members: Guest[], menus: InvitationResponse["menus"]): Promise<void> {
-  const answers = new Map(Object.entries(menus));
-  for (const { id } of members) {
-    const menu = answers.get(String(id));
-    if (menu) await setOnGuests(trx, [id], { menu_type: menu });
+/** What each of them eats, and what they can't. */
+async function saveMenus(trx: Executor, members: Guest[], { menus, diets }: InvitationResponse): Promise<void> {
+  const [menuOf, dietOf] = [new Map(Object.entries(menus)), new Map(Object.entries(diets))];
+  for (const { id, menu_type, diet } of members) {
+    const said = dietOf.get(String(id));
+    await setOnGuests(trx, [id], {
+      menu_type: menuOf.get(String(id)) ?? menu_type,
+      diet: said === undefined ? diet : said,
+    });
   }
 }
 
@@ -139,7 +143,7 @@ export async function respondToInvitation(
     // children come with them to every place they said yes to.
     const companions = await arrangeCompanions(trx, found, who, response.plus_one);
     const { members } = await reopen(trx, token);
-    await saveMenus(trx, members, response.menus);
+    await saveMenus(trx, members, response);
     const children = await saveChildren(trx, members, coming.at(0), { current: invitation.children_menus, response });
     const messageNotes = await saveMessage(trx, holder, response.message);
     // Each answers for themselves; a plus-one shares the answer of their guest.

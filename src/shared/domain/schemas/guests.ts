@@ -11,7 +11,16 @@ import {
   MENU_TYPES,
   RSVP_STATUSES,
 } from "../enums";
-import { money, optionalId, optionalMoney, optionalNotes, optionalPhone, personName, phoneSchema } from "./fields";
+import {
+  money,
+  optionalDiet,
+  optionalId,
+  optionalMoney,
+  optionalNotes,
+  optionalPhone,
+  personName,
+  phoneSchema,
+} from "./fields";
 
 // ---------------------------------------------------------------------------
 // Guests
@@ -26,6 +35,7 @@ export const guestPartnerCreateSchema = z.strictObject({
   name: personName,
   phone: optionalPhone,
   menu_type: z.enum(MENU_TYPES),
+  diet: optionalDiet,
 });
 
 export const guestCreateSchema = z
@@ -46,6 +56,7 @@ export const guestCreateSchema = z
     attends_city_hall: z.boolean().optional(),
     children_count: childrenCount.optional(),
     children_menus: childrenMenus.optional(),
+    diet: optionalDiet,
     notes: optionalNotes,
     partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
   })
@@ -74,6 +85,7 @@ export const guestUpdateSchema = z.strictObject({
   attends_city_hall: z.boolean().optional(),
   children_count: childrenCount.optional(),
   children_menus: childrenMenus.optional(),
+  diet: optionalDiet.optional(),
   notes: optionalNotes.optional(),
   /** Only when a godparent becomes an ordinary guest: the answer they and their plus-one go on with, "pending" when left out. */
   rsvp_status: z.enum(RSVP_STATUSES).optional(),

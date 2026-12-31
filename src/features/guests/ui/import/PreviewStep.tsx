@@ -14,6 +14,7 @@ const kindChoices = (): Array<[ColumnKind, string]> => [
   ["menu_type", t("Menu")],
   ["children", t("Children")],
   ["rsvp_status", t("RSVP")],
+  ["diet", t("Allergies or diet")],
   ["notes", t("Notes")],
   ["skip", t("Leave it out")],
 ];

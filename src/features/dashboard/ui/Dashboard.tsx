@@ -29,6 +29,7 @@ import { ComingUp } from "./ComingUp";
 import { CostOverview } from "./CostOverview";
 import { FirstSteps } from "./FirstSteps";
 import { GuestMetrics } from "./GuestMetrics";
+import { NewAnswers } from "./NewAnswers";
 import { PlacesPanel } from "./PlacesPanel";
 import { QuickLinks } from "./QuickLinks";
 import { RsvpSummary } from "./RsvpSummary";
@@ -63,6 +64,7 @@ function DashboardPanels({ data, event, reload }: { data: PlannerData; event: We
       <WeddingHeader event={event} guests={guests} upcoming={upcoming} />
       <AtAGlance data={data} event={event} totals={totals} leftToPay={payments.totalRemaining} />
       <FirstSteps />
+      <NewAnswers guests={guests} today={today} />
       {hasGuests && <GuestMetrics totals={totals} tables={tables} />}
       {restaurant && <CapacityWarning venue={restaurant} guests={guests} withLink />}
       <ComingUp upcoming={upcoming} data={data} today={today} reload={reload} />

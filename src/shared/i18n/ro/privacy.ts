@@ -33,17 +33,17 @@ export const privacy = {
   "The username, the email and a password or a Google account are needed to give you an account; without them you can't have one. The legal basis is the agreement to give you the service you asked for (GDPR, article 6(1)(b)).":
     "Numele de utilizator, emailul și o parolă sau un cont Google sunt necesare ca să ai cont; fără ele nu se poate crea. Temeiul legal este contractul prin care primești serviciul cerut (GDPR, articolul 6 alineatul (1) litera (b)).",
   "If you are a guest": "Dacă ești invitat",
-  "The couple writes down your name and, if they want, your phone number, your side of the family, your table, the places you are invited to, a gift and notes. If you answer through your invitation link, Gather also keeps:":
-    "Mirii îți trec numele și, dacă vor, numărul de telefon, din partea cui vii, masa, locurile la care ești invitat, darul și notițe. Dacă răspunzi prin linkul invitației, Gather mai păstrează:",
+  "The couple writes down your name and, if they want, your phone number, your side of the family, your table, the places you are invited to, allergies or a diet, a gift and notes. If you answer through your invitation link, Gather also keeps:":
+    "Mirii îți trec numele și, dacă vor, numărul de telefon, din partea cui vii, masa, locurile la care ești invitat, alergiile sau dieta, darul și notițe. Dacă răspunzi prin linkul invitației, Gather mai păstrează:",
   "whether you come, and to which places, the religious ceremony included;":
     "dacă vii și în ce locuri, inclusiv la cununia religioasă;",
-  "your menu, and the name and menu of whoever comes with you;":
-    "meniul tău, precum și numele și meniul persoanei care vine cu tine;",
+  "your menu and, if you write them, your allergies or diet, and the name, menu and allergies or diet of whoever comes with you;":
+    "meniul tău și, dacă le scrii, alergiile sau dieta, precum și numele, meniul și alergiile sau dieta persoanei care vine cu tine;",
   "how many children come with you and their menus, without their names;":
     "câți copii vin cu tine și meniurile lor, fără nume;",
   "your message to the couple, and when you answered.": "mesajul tău pentru miri și momentul în care ai răspuns.",
-  "You don't have to use the link: you can tell the couple your answer directly. If you name someone who comes with you, please let them know. Write about health, such as an allergy, only if you want the couple to know it.":
-    "Nu ești obligat să folosești linkul: le poți spune mirilor direct răspunsul. Dacă treci numele cuiva care vine cu tine, te rugăm să îi spui. Scrie despre sănătate, de exemplu o alergie, doar dacă vrei ca mirii să știe.",
+  "You don't have to use the link: you can tell the couple your answer directly. If you name someone who comes with you, please let them know. Write about health, such as an allergy, only if you agree that the couple keeps it and tells the restaurant (GDPR, article 9(2)(a)). You can take it out on your link, or ask the couple to delete it.":
+    "Nu ești obligat să folosești linkul: le poți spune mirilor direct răspunsul. Dacă treci numele cuiva care vine cu tine, te rugăm să îi spui. Scrie despre sănătate, de exemplu o alergie, doar dacă ești de acord ca mirii să o păstreze și să îi spună restaurantului (GDPR, articolul 9 alineatul (2) litera (a)). O poți șterge pe linkul tău sau le poți cere mirilor să o șteargă.",
   "The legal basis is the legitimate interest of the couple in organising their wedding and knowing who comes (GDPR, article 6(1)(f)).":
     "Temeiul legal este interesul legitim al mirilor de a-și organiza nunta și de a ști cine vine (GDPR, articolul 6 alineatul (1) litera (f)).",
   "If you are a supplier": "Dacă ești furnizor",
@@ -59,8 +59,8 @@ export const privacy = {
   "The legal basis is the legitimate interest in a safe app that works well (GDPR, article 6(1)(f)).":
     "Temeiul legal este interesul legitim de a avea o aplicație sigură, care funcționează bine (GDPR, articolul 6 alineatul (1) litera (f)).",
   "Who can see the data": "Cine poate vedea datele",
-  "The members of a wedding see its plan, its guests included. Receipts are seen only by those the couple allows. Members can download lists and give a supplier what it needs, such as the number of menus.":
-    "Membrii unei nunți îi văd planul, inclusiv invitații. Bonurile le văd doar cei cărora mirii le permit. Membrii pot descărca liste și pot da unui furnizor ce îi trebuie, de exemplu numărul de meniuri.",
+  "The members of a wedding see its plan, its guests included. Receipts are seen only by those the couple allows. Members can download lists and give a supplier what it needs, such as the number of menus, or who has an allergy or a diet.":
+    "Membrii unei nunți îi văd planul, inclusiv invitații. Bonurile le văd doar cei cărora mirii le permit. Membrii pot descărca liste și pot da unui furnizor ce îi trebuie, de exemplu numărul de meniuri sau cine are o alergie ori o dietă.",
   "Whoever runs the app can open any wedding and account, for example to help or to fix a problem. Nobody can read passwords.":
     "Administratorul aplicației poate deschide orice nuntă și orice cont, de exemplu ca să ajute sau să rezolve o problemă. Parolele nu le poate citi nimeni.",
   "Whoever has an invitation link sees the names and answers on that invitation, the couple's names, and what the couple wrote for their guests, so don't pass yours on.":
