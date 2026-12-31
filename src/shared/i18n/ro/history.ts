@@ -90,6 +90,8 @@ export const history = {
   "{name} can't attend": "{name} nu poate veni",
   "{a} and {b} come together": "{a} și {b} vin împreună",
   "Set the room size to {width} × {length} m": "Dimensiunea sălii a fost setată la {width} × {length} m",
+  "Added {n} table with {seats} seats": "{n} masă adăugată, locuri: {seats}",
+  "Added {n} tables with {seats} seats each": "{n} {de}mese adăugate, locuri la fiecare: {seats}",
   "Arranged {n} table on the room plan": "A fost așezată {n} masă pe planul sălii",
   "Arranged {n} tables on the room plan": "Au fost aranjate {n} {de}mese pe planul sălii",
   "Moved {table} on the room plan": "{table} a fost mutată pe planul sălii",
