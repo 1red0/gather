@@ -352,9 +352,10 @@ with the supplier's name, phone and email, price, payments, due date and notes.
 Tapping a phone number, an email or a website calls, writes or opens it, for
 venues, vendors and guests alike. The to-do list tracks tasks with deadlines, with
 an hour when there is one, and who does each one, in three parts: still to do (by
-month), late and finished. It can show only yours, or somebody else's. The dashboard shows what is overdue or coming up.
-"Add the usual list" puts what most couples have to do on it, from booking the church
-to the papers for City Hall, with dates counted back from the wedding.
+month), late and finished. It can show only yours, or somebody else's. The dashboard
+shows what is overdue or coming up. "Add the usual list" puts what most couples have
+to do on it, from booking the church to the papers for City Hall, with dates counted
+back from the wedding.
 
 A new wedding's dashboard starts with its first steps: the date, the restaurant, the
 guests, a link for your partner, the invitation and the to-dos. Each ticks itself off,
