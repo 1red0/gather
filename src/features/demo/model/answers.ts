@@ -24,7 +24,7 @@ import {
   saveInvitation,
 } from "./settings";
 import { get, readableHistory, undo, type DemoStore, type Values } from "./store";
-import { allTables, deleteTable, saveTable } from "./tables";
+import { addTables, allTables, deleteTable, saveTable } from "./tables";
 
 /** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
 interface Request {
@@ -84,11 +84,12 @@ const GUEST_PARTS: Record<string, Answer> = {
   },
 };
 
-/** What is done to several guests at once. */
-const SEVERAL_GUESTS: Partial<Record<string, Answer>> = {
+/** What is done to several guests or tables at once. */
+const SEVERAL: Partial<Record<string, Answer>> = {
   "POST guests/import": (store, { body }) => importGuests(store, body),
   "PATCH guests/picked": (store, { body }) => changePicked(store, body),
   "DELETE guests/picked": (store, { body }) => deletePicked(store, body),
+  "POST tables/several": (store, { body }) => addTables(store, body),
 };
 
 interface ListActions {
@@ -124,7 +125,7 @@ function answerFor({ method, list, key, part }: Request): Answer | undefined {
   const page = `${method} ${list}`;
   if (page in PAGES) return PAGES[page];
   if (list in CHOICES) return answerChoice;
-  const several = SEVERAL_GUESTS[`${method} ${list}/${key}`];
+  const several = SEVERAL[`${method} ${list}/${key}`];
   if (several) return several;
   if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
   const plain = listNamed(list);

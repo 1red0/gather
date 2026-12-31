@@ -22,6 +22,11 @@ export const table = z.strictObject({
   available_seats: z.int(),
 }) satisfies z.ZodType<TableSummary & TableRow>;
 
+export const addedTables = z.strictObject({
+  added: z.int().describe("How many tables were added."),
+  change_id: changeId,
+});
+
 export const tableAvailable = z.boolean().describe("Whether it has a free seat.");
 
 export const tableOccupancy = z.int().describe("Seats taken, children included.");

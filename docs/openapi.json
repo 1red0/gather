@@ -647,6 +647,35 @@
         ],
         "additionalProperties": false
       },
+      "addedTables": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "How many tables were added."
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "added",
+          "change_id"
+        ],
+        "additionalProperties": false
+      },
       "apiDefinition": {
         "type": "object",
         "propertyNames": {
@@ -11193,6 +11222,26 @@
         ],
         "additionalProperties": false
       },
+      "severalTablesSchema": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 15
+          }
+        },
+        "required": [
+          "count",
+          "capacity"
+        ],
+        "additionalProperties": false
+      },
       "signedIn": {
         "type": "object",
         "properties": {
@@ -11910,6 +11959,161 @@
             ]
           }
         },
+        "additionalProperties": false
+      },
+      "undoneEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "at": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Milliseconds since 1970 (UTC)."
+          },
+          "actor": {
+            "type": "string",
+            "description": "The username of whoever made the change, or RSVP link."
+          },
+          "action": {
+            "type": "string"
+          },
+          "entity": {
+            "type": "string"
+          },
+          "entity_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "before": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "table": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "row": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The stored row; null when it didn't exist."
+                }
+              },
+              "required": [
+                "table",
+                "id",
+                "row"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "table": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "row": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {}
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "The stored row; null when it didn't exist."
+                }
+              },
+              "required": [
+                "table",
+                "id",
+                "row"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Milliseconds since 1970 (UTC)."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "redo_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry of this undo; undo it to bring the change back."
+          }
+        },
+        "required": [
+          "id",
+          "at",
+          "actor",
+          "action",
+          "entity",
+          "entity_id",
+          "summary",
+          "before",
+          "after",
+          "undone_at",
+          "redo_id"
+        ],
         "additionalProperties": false
       },
       "username": {
@@ -17912,7 +18116,7 @@
       "post": {
         "operationId": "undoChange",
         "summary": "Undo a change",
-        "description": "",
+        "description": "The undo is a change of its own, `redo_id`: undoing that one brings back what was undone.",
         "tags": [
           "History"
         ],
@@ -17948,7 +18152,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/historyEntry"
+                  "$ref": "#/components/schemas/undoneEntry"
                 }
               }
             }
@@ -22417,6 +22621,83 @@
           },
           "409": {
             "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/tables/several": {
+      "post": {
+        "operationId": "createTables",
+        "summary": "Add several tables",
+        "description": "Adds up to 50 guest tables with the same number of seats, each with the lowest free number. It is a single change in\nthe history.",
+        "tags": [
+          "Tables"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          },
+          {
+            "in": "header",
+            "name": "X-Save-Id",
+            "required": false,
+            "schema": {
+              "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+              "type": "string"
+            },
+            "description": "A random id of 16-64 letters, digits or dashes, the same when this is sent again after a lost answer. What was added the first time isn't added twice: it is refused with 409 and the code savedBefore, whose value is its id.",
+            "example": "123"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/severalTablesSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/addedTables"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "description": "These tables were added before.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
           "422": {
             "$ref": "#/components/responses/422"

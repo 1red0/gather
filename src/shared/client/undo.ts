@@ -23,7 +23,7 @@ export async function findChangeEntry(action: "update" | "delete", entityId: num
 
 export const findDeleteEntry = (entityId: number) => findChangeEntry("delete", entityId);
 
-/** Restores what a history entry changed (the same as Undo on the History page). */
-export function undoChange(entryId: number): Promise<unknown> {
+/** Restores what a history entry changed (the same as Undo on the History page). Undoing `redo_id` brings it back. */
+export function undoChange(entryId: number): Promise<{ redo_id: number | null }> {
   return api(`/api/v1/history/${entryId}/undo`, { method: "POST" });
 }

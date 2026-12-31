@@ -10,11 +10,11 @@ import type { SeatingTable, ShownGuest } from "@/shared/domain/records";
 import { useToastAction } from "@/shared/hooks/useAction";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { useOnReturn } from "@/shared/hooks/useOnReturn";
-import { useUndoChange } from "@/shared/hooks/useUndo";
 import { t, tn } from "@/shared/i18n";
 
 import { buildParties } from "../model/seating";
 import { useSeatMoves } from "./useSeatMoves";
+import { useUndoSteps } from "./useUndoSteps";
 
 const NOT_YET: { tables: SeatingTable[] | null; guests: ShownGuest[] } = { tables: null, guests: [] };
 
@@ -30,8 +30,8 @@ export function useSeating() {
   const { tables, guests } = data ?? NOT_YET;
   const parties = useMemo(() => buildParties(guests), [guests]);
   const { busy, run } = useToastAction();
-  const sayUndo = useUndoChange(reload);
-  const seats = useSeatMoves({ tables: tables ?? [], guests, parties, run, sayUndo, reload });
+  const steps = useUndoSteps(reload);
+  const seats = useSeatMoves({ tables: tables ?? [], guests, parties, run, sayUndo: steps.say, reload });
   const setTables = useCallback(
     (change: (tables: SeatingTable[]) => SeatingTable[]) =>
       setData((current) => current && { ...current, tables: change(current.tables) }),
@@ -49,7 +49,7 @@ export function useSeating() {
       await api(`/api/v1/tables/${table.id}`, { method: "DELETE" });
       if (seats.selected?.tableId === table.id) seats.clearSelected();
       reload();
-      sayUndo(message, await findDeleteEntry(table.id));
+      steps.say(message, await findDeleteEntry(table.id));
     }, t("Could not delete this item."));
   }
 
@@ -62,6 +62,8 @@ export function useSeating() {
     /** Counts how often the page has loaded. */
     loads,
     setTables,
+    /** What was changed here, to take back and do again. */
+    steps,
     busy,
     ...seats,
     deleteTable: (table: SeatingTable) => void deleteTable(table),
