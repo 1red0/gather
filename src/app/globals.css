@@ -77,5 +77,6 @@
 @import "../shared/styles/motion.css";
 @import "../features/records/ui/editor/editor.css";
 @import "../features/guests/ui/import/import.css";
+@import "../features/records/ui/editor/sections.css";
 @import "../shared/styles/overrides.css";
 @import "../shared/styles/little-room.css";
