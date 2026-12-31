@@ -1,0 +1,34 @@
+/* A part of a long form, under its name. */
+.form-section {
+  grid-column: 1 / -1;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.form-section h3 {
+  font-size: 1.25rem;
+}
+.form-section .form-grid {
+  padding: 14px 0 0;
+}
+/* Fields few people need, behind a line that opens them. */
+.form-fold {
+  grid-column: 1 / -1;
+}
+.form-fold summary {
+  width: fit-content;
+  padding: 10px 0;
+  color: var(--link);
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+.currency-change {
+  grid-column: 1 / -1;
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin: 0;
+}
+.currency-change p {
+  margin: 0;
+}
