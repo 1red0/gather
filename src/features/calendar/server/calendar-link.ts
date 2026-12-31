@@ -1,8 +1,8 @@
 /*
  * A member's private link to the wedding's calendar, for the calendar app on
  * their phone. It belongs to their membership, so it stops when they leave or
- * are taken out, and while their account is blocked. One for each member: a
- * new one stops the one before.
+ * are taken out, and while their account is blocked or the wedding is
+ * cancelled. One for each member: a new one stops the one before.
  *
  * Like a session, the database keeps only the token's SHA-256.
  */
@@ -69,6 +69,7 @@ export async function followedCalendar(db: DB, token: string, lang: Lang): Promi
     .select(["events.id", "events.name", "member.role", "member.budget"])
     .where("link.token_hash", "=", hashToken(token))
     .where("users.blocked_at", "is", null)
+    .where("events.cancelled_at", "is", null)
     .executeTakeFirst();
   if (!owner) return null;
   const seesBudget = budgetOf(owner) === "see";

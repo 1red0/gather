@@ -22,6 +22,7 @@ describe("the events migration", () => {
     const migration = migrationNamed(MIGRATION);
     const invites = migrationNamed("2026_12_27_invites");
     const calendarLinks = migrationNamed("2027_01_09_calendar_links");
+    const cancelled = migrationNamed("2027_01_10_cancelled_weddings");
     const usedInvites = migrationNamed("2027_01_01_used_invites");
     const budget = migrationNamed("2027_01_02_budget_access");
     const dayPlan = migrationNamed("2027_01_07_day_plan");
@@ -38,6 +39,7 @@ describe("the events migration", () => {
     await dayPlan.down(db);
     await offers.down(db);
     await inviteNames.down(db);
+    await cancelled.down(db);
     await budget.down(db);
     await usedInvites.down(db);
     await invites.down(db);
@@ -58,6 +60,7 @@ describe("the events migration", () => {
       await invites.up(db);
       await usedInvites.up(db);
       await budget.up(db);
+      await cancelled.up(db);
       await dayPlan.up(db);
       await inviteNames.up(db);
       await calendarLinks.up(db);

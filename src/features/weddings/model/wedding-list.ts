@@ -1,7 +1,8 @@
 import { matchesSearch } from "@/shared/domain/search";
 import { daysUntil } from "@/shared/client/format";
+import { addDays } from "@/shared/domain/dates";
 import type { OwnWeddingLimit } from "@/shared/domain/wedding-limit";
-import type { Wedding } from "@/shared/domain/weddings";
+import { CANCELLED_DAYS, type Wedding } from "@/shared/domain/weddings";
 import { t, tn } from "@/shared/i18n";
 
 /** The weddings that match the search, by whose they are; in each group the open one leads. */
@@ -21,6 +22,10 @@ export function reachedLimit(weddings: Wedding[], own: OwnWeddingLimit | null): 
   if (!own || own.limit === null) return null;
   return weddings.filter(({ mine }) => mine).length >= own.limit ? own : null;
 }
+
+/** The last day a cancelled wedding is still there, as YYYY-MM-DD. */
+export const deletedOn = (cancelledAt: number): string =>
+  addDays(new Date(cancelledAt).toISOString().slice(0, 10), CANCELLED_DAYS);
 
 /** How far away the day is; nothing once it has passed. */
 export function countdown(date: string): string | null {

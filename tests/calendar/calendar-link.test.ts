@@ -77,6 +77,14 @@ describe("a calendar link", () => {
     expect((await follow(token)).status).toBe(404);
   });
 
+  it("stops while the wedding is cancelled", async () => {
+    const token = await makeLink();
+    await call("cancelWedding", "POST", { params });
+    expect((await follow(token)).status).toBe(404);
+    await call("cancelWedding", "DELETE", { params });
+    expect((await follow(token)).status).toBe(200);
+  });
+
   it("is only for the wedding's members, and never shows another wedding", async () => {
     await planned();
     const other = await addWedding("Altă nuntă", "vecina");

@@ -1566,18 +1566,6 @@
       "calendarFile": {
         "type": "string"
       },
-      "calendarLink": {
-        "type": "object",
-        "properties": {
-          "made": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "made"
-        ],
-        "additionalProperties": false
-      },
       "ceremonyGuestsSchema": {
         "type": "object",
         "properties": {
@@ -3651,6 +3639,8 @@
                     "noWedding",
                     "noLongerMember",
                     "viewOnly",
+                    "weddingCancelled",
+                    "ownerOnlyCancel",
                     "weddingNotFound",
                     "weddingLimit",
                     "theirWeddingLimit",
@@ -3676,7 +3666,6 @@
                     "viewerSeesReceipts",
                     "invitationGone",
                     "invitationNotValid",
-                    "calendarLinkNotValid",
                     "weddingAlreadyOpen",
                     "masterOnlyContact",
                     "masterOnlyDefinition",
@@ -3705,6 +3694,7 @@
                     "partyOneByOne",
                     "guestsNotFound",
                     "rsvpLinkNotValid",
+                    "weddingNotHappening",
                     "rsvpClosed",
                     "rsvpTooLate",
                     "rsvpAnsweredMeanwhile",
@@ -5929,11 +5919,25 @@
                   },
                   "name": {
                     "type": "string"
+                  },
+                  "cancelled_at": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991,
+                        "description": "Milliseconds since 1970 (UTC)."
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
                   "id",
-                  "name"
+                  "name",
+                  "cancelled_at"
                 ],
                 "additionalProperties": false
               },
@@ -6425,19 +6429,6 @@
         "required": [
           "event",
           "change_id"
-        ],
-        "additionalProperties": false
-      },
-      "newCalendarLink": {
-        "type": "object",
-        "properties": {
-          "token": {
-            "type": "string",
-            "description": "The last part of the link. It can't be read again."
-          }
-        },
-        "required": [
-          "token"
         ],
         "additionalProperties": false
       },
@@ -13982,6 +13973,20 @@
           "can_delete": {
             "type": "boolean"
           },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Milliseconds since 1970 (UTC)."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while it takes place."
+          },
           "offered_to": {
             "description": "Who was offered to own it and hasn't answered; only for those who may hand it over.",
             "type": [
@@ -14003,6 +14008,7 @@
           "member",
           "owner",
           "can_delete",
+          "cancelled_at",
           "offered_to",
           "offered_to_me"
         ],
@@ -22829,6 +22835,16 @@
               }
             }
           },
+          "410": {
+            "description": "The wedding was cancelled.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
           "422": {
             "$ref": "#/components/responses/422"
           },
@@ -22899,6 +22915,16 @@
           },
           "409": {
             "description": "It is too late to answer or someone else has answered meanwhile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The wedding was cancelled.",
             "content": {
               "application/json": {
                 "schema": {
@@ -23093,6 +23119,16 @@
           },
           "404": {
             "description": "The link isn't valid or the place has no day on it.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "The wedding was cancelled.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25340,82 +25376,6 @@
         }
       }
     },
-    "/api/calendar/{token}": {
-      "get": {
-        "operationId": "followCalendar",
-        "summary": "Follow a wedding's calendar",
-        "description": "The ceremonies and the tasks and payments left, for a calendar app. Payments\nare there only when the link's owner sees the budget, and never with amounts.",
-        "tags": [
-          "Weddings"
-        ],
-        "parameters": [
-          {
-            "in": "query",
-            "name": "lang",
-            "required": false,
-            "schema": {
-              "default": "en",
-              "description": "The language of the titles.",
-              "type": "string",
-              "enum": [
-                "ro",
-                "en"
-              ]
-            },
-            "description": "The language of the titles.",
-            "example": "ro"
-          },
-          {
-            "in": "path",
-            "name": "token",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "description": "The last part of the link."
-            },
-            "description": "The last part of the link.",
-            "example": "example"
-          }
-        ],
-        "security": [],
-        "responses": {
-          "200": {
-            "description": "The file.",
-            "content": {
-              "text/calendar": {
-                "schema": {
-                  "$ref": "#/components/schemas/calendarFile"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "The link was stopped or its owner left the wedding.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          },
-          "422": {
-            "$ref": "#/components/responses/422"
-          },
-          "429": {
-            "description": "Too many attempts from this network address. Try again in a few minutes.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/errorAnswer"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/weddings": {
       "get": {
         "operationId": "listWeddings",
@@ -25677,11 +25637,11 @@
         }
       }
     },
-    "/api/v1/weddings/{id}/calendar": {
-      "get": {
-        "operationId": "getCalendarLink",
-        "summary": "Get whether you have a calendar link",
-        "description": "",
+    "/api/v1/weddings/{id}/cancel": {
+      "post": {
+        "operationId": "cancelWedding",
+        "summary": "Cancel a wedding",
+        "description": "Its plan can then only be read, its RSVP links say that it no longer takes place, and it is deleted 30 days later.",
         "tags": [
           "Weddings"
         ],
@@ -25704,7 +25664,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/calendarLink"
+                  "$ref": "#/components/schemas/wedding"
                 }
               }
             }
@@ -25713,10 +25673,7 @@
             "$ref": "#/components/responses/401"
           },
           "403": {
-            "$ref": "#/components/responses/403"
-          },
-          "409": {
-            "description": "You aren't a member of this wedding.",
+            "description": "Only for the wedding's owner.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25725,50 +25682,8 @@
               }
             }
           },
-          "422": {
-            "$ref": "#/components/responses/422"
-          }
-        }
-      },
-      "post": {
-        "operationId": "makeCalendarLink",
-        "summary": "Make your calendar link",
-        "description": "A private address for a calendar app to follow. It stops the one you had.",
-        "tags": [
-          "Weddings"
-        ],
-        "parameters": [
-          {
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "minimum": 0,
-              "maximum": 9007199254740991
-            },
-            "example": 123
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Done.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/newCalendarLink"
-                }
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/401"
-          },
-          "403": {
-            "$ref": "#/components/responses/403"
-          },
-          "409": {
-            "description": "You aren't a member of this wedding.",
+          "404": {
+            "description": "No such wedding.",
             "content": {
               "application/json": {
                 "schema": {
@@ -25783,8 +25698,8 @@
         }
       },
       "delete": {
-        "operationId": "stopCalendarLink",
-        "summary": "Stop your calendar link",
+        "operationId": "restoreWedding",
+        "summary": "Take the cancelling of a wedding back",
         "description": "",
         "tags": [
           "Weddings"
@@ -25808,7 +25723,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ok"
+                  "$ref": "#/components/schemas/wedding"
                 }
               }
             }
@@ -25817,10 +25732,17 @@
             "$ref": "#/components/responses/401"
           },
           "403": {
-            "$ref": "#/components/responses/403"
+            "description": "Only for the wedding's owner.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
           },
-          "409": {
-            "description": "You aren't a member of this wedding.",
+          "404": {
+            "description": "No such wedding.",
             "content": {
               "application/json": {
                 "schema": {

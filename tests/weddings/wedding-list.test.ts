@@ -14,6 +14,7 @@ const wedding = (id: number, more: Partial<Wedding> = {}): Wedding => ({
   member: true,
   owner: "ana",
   can_delete: false,
+  cancelled_at: null,
   offered_to: null,
   offered_to_me: false,
   ...more,

@@ -4,7 +4,7 @@ import { RSVP_RULE, assertNotThrottled, clientAddress, noteFailure } from "@/ser
 import { getDb } from "@/server/db";
 import { refuse } from "@/shared/errors";
 
-import { invitationEventId } from "./invitation";
+import { weddingOfLink } from "./invitation";
 
 /** How the routes behind a guest's link answer: without an account, under a name of their own in the history. */
 export const RSVP_LINK = { public: true, actor: { userId: null, name: RSVP_ACTOR } } as const;
@@ -14,8 +14,9 @@ export async function onLink<T>(request: Request, token: string, work: () => Pro
   const db = await getDb();
   const address = clientAddress(request);
   await assertNotThrottled(db, RSVP_RULE, address);
-  const eventId = await invitationEventId(db, token);
-  const result = eventId === null ? null : await runAs({ ...RSVP_LINK.actor, eventId }, work);
+  const wedding = await weddingOfLink(db, token);
+  if (wedding && wedding.cancelled_at !== null) throw refuse(410, "weddingNotHappening");
+  const result = wedding ? await runAs({ ...RSVP_LINK.actor, eventId: wedding.id }, work) : null;
   if (result === null) {
     await noteFailure(db, RSVP_RULE, address);
     throw refuse(404, "rsvpLinkNotValid");

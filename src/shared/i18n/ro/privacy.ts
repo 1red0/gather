@@ -84,6 +84,8 @@ export const privacy = {
     "Un cont: până îl ștergi din Setări sau până îl șterge cel care administrează aplicația. Numele de utilizator rămâne în istoricul nunților la care ai lucrat.",
   "A wedding, with its guests, suppliers and receipts: until its owner deletes it, by itself or together with their account, or until whoever runs the app deletes it.":
     "O nuntă, cu invitații, furnizorii și bonurile ei: până când o șterge proprietarul ei, separat sau odată cu contul lui, sau până când o șterge cel care administrează aplicația.",
+  "One that its owner cancels is deleted once 30 days have passed, the next time someone opens the app. Until then its members can see it and download it.":
+    "Cea pe care proprietarul ei o anulează se șterge după ce trec 30 de zile, la prima deschidere a aplicației de către cineva. Până atunci, membrii ei o pot vedea și descărca.",
   "A guest: until the couple deletes them, or until whoever brought them says on the invitation link that they no longer come. Everything about them is then deleted at once and for good, from the wedding's history too. If the couple mentioned them in a note or a task, that stays until they delete it.":
     "Un invitat: până îl șterg mirii sau până când cel care îl aduce spune, prin linkul invitației, că nu mai vine. Atunci tot ce ține de el se șterge imediat și definitiv, și din istoricul nunții. Dacă mirii l-au pomenit într-o notiță sau într-o sarcină, aceasta rămâne până o șterg ei.",
   "An invitation to plan the wedding together: if whoever makes it writes who it is for, that name is kept until the link is used, stopped or expires. Whoever opens the link sees the username of the person who made it.":

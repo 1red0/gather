@@ -26,6 +26,7 @@ const FIXED = new Set([
   "by-type",
   "calendar",
   "callback",
+  "cancel",
   "ceremony-guests",
   "children",
   "complete",
