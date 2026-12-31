@@ -117,9 +117,15 @@ each family with their children and menus, and exports to PDF or CSV.
   the search box goes after the `#`, which browsers don't send to the server.
 - A guest whose answer changes stays in place, faded, until another filter is
   picked; the message names them and offers Undo.
-- **PDF** export of the whole list from A to Z with everyone's table: the
+- **PDF** export, after asking which list: everyone from A to Z with their table (the
   groom, the bride and the godparents first, in a small part of their own, then
-  everyone else. Guests who declined are left out.
+  everyone else; who hasn't answered has a `*`, who declined is left out), everyone
+  with their answer and phone, or only the guests the page shows now, in its order,
+  with the same.
+- Here and on the other pages, a file says whose wedding it is and when, in its name
+  (`lista-invitati-ilinca-matei-28-mai-2027.pdf`) and, in a PDF, under the title and at
+  the foot of each page. After a download a message names the file; on a phone it has a
+  button that opens it or sends it on.
 - Here and on the other pages, the CSV and PDF buttons are off while their file
   would have nothing in it.
 

@@ -164,7 +164,7 @@ export const expenses = {
     "Sume în {currency}, cu echivalentul în {other} alături sau dedesubt.",
   "Wedding budget": "Bugetul nunții",
   Share: "Din total",
-  "wedding-budget-{date}.pdf": "buget-nunta-{date}.pdf",
+  "wedding-budget": "buget-nunta",
   "Venues in the budget so far": "Locații incluse în bugetul de până acum",
   "Not booked": "Nerezervat",
   "Paid for something that isn't booked": "Plătit pentru ceva nerezervat",

@@ -1,9 +1,32 @@
 import { apiResponse } from "./api";
 import { fileNameOf, handOver, inIphoneApp } from "./installed";
 
+const SAVED_EVENT = "gather:file-saved";
+
+/** A file that was just given to the person. */
+export interface SavedFile {
+  file: File;
+  /** Whether the browser downloaded it, and not the share sheet, which says so itself. */
+  isDownload: boolean;
+  /** Words in it that print as empty boxes. */
+  unreadable: string[];
+}
+
+export function onFileSaved(listener: (saved: SavedFile) => void): () => void {
+  const onSaved = (event: Event) => listener((event as CustomEvent<SavedFile>).detail);
+  window.addEventListener(SAVED_EVENT, onSaved);
+  return () => window.removeEventListener(SAVED_EVENT, onSaved);
+}
+
 /** Saves a file through the browser's download, or the share sheet in the iPhone's Home Screen app. */
-export async function saveFile(file: File): Promise<void> {
-  if (inIphoneApp()) return handOver(file);
+export async function saveFile(file: File, unreadable: string[] = []): Promise<void> {
+  const isDownload = !inIphoneApp();
+  if (isDownload) download(file);
+  else await handOver(file);
+  window.dispatchEvent(new CustomEvent<SavedFile>(SAVED_EVENT, { detail: { file, isDownload, unreadable } }));
+}
+
+function download(file: File): void {
   const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;

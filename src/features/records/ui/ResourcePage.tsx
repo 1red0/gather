@@ -37,7 +37,7 @@ import { TaskParts, TasksDone } from "./list/TaskParts";
 import { RecordsTable } from "./list/RecordsTable";
 import { RecordEditor } from "./RecordEditor";
 
-function GuestDownloads({ list: { loading, records } }: { list: ResourceList }) {
+function GuestDownloads({ list: { loading, records }, shown }: { list: ResourceList; shown: ApiRecord[] }) {
   const { currency } = usePlanner();
   return (
     <>
@@ -46,12 +46,22 @@ function GuestDownloads({ list: { loading, records } }: { list: ResourceList }) 
         query={{ currency }}
         hasData={loading ? null : records.length > 0}
       />
-      <ExportGuestListPdfButton guests={loading ? null : (records as Guest[])} />
+      <ExportGuestListPdfButton guests={loading ? null : (records as ShownGuest[])} shown={shown as ShownGuest[]} />
     </>
   );
 }
 
-function Heading({ config, list, onAdd }: { config: ResourceConfig; list: ResourceList; onAdd: () => void }) {
+function Heading({
+  config,
+  list,
+  view,
+  onAdd,
+}: {
+  config: ResourceConfig;
+  list: ResourceList;
+  view: ListView;
+  onAdd: () => void;
+}) {
   const { canEdit } = usePlanner();
   const isGuests = config.key === "guests";
   return (
@@ -62,7 +72,7 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
         <p className="page-description">{config.description}</p>
       </div>
       <div className="heading-actions">
-        {isGuests && <GuestDownloads list={list} />}
+        {isGuests && <GuestDownloads list={list} shown={view.found} />}
         {isGuests && canEdit && <ImportGuestsButton guests={list.records as Guest[]} onChanged={list.reloadAll} />}
         {isGuests && (
           <PlannerLink className="button button-secondary" href="/invitation">
@@ -201,7 +211,7 @@ export function ResourcePage({ resourceKey }: { resourceKey: ResourceKey }) {
 
   return (
     <section className="page-content" aria-labelledby="page-title">
-      <Heading config={config} list={list} onAdd={() => setEditing({ record: null })} />
+      <Heading config={config} list={list} view={view} onAdd={() => setEditing({ record: null })} />
       <ListToolbar config={config} view={view} records={records as ShownGuest[]}>
         {isGuests && <PickGuestsButton picks={picks} hasGuests={records.length > 0} />}
       </ListToolbar>

@@ -79,8 +79,7 @@ test("in the iPhone's Home Screen app a list goes to the share sheet, and the ap
   }).toPass();
   await open.click();
   await expect(open).toHaveCount(0);
-  expect(await page.evaluate(() => (window as unknown as { shared: string[] }).shared)).toEqual([
-    "asezare-la-mese.csv",
-  ]);
+  const shared = await page.evaluate(() => (window as unknown as { shared: string[] }).shared);
+  expect(shared).toEqual([expect.stringMatching(/^asezare-la-mese-.+\.csv$/)]);
   await expect(page).toHaveURL(/\/seating$/);
 });
