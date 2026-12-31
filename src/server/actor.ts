@@ -18,6 +18,8 @@ export interface Actor {
   name: string;
   /** A view-only account (the godparents'): the database refuses its writes. */
   readOnly?: boolean;
+  /** The wedding was cancelled: the database refuses everybody's writes. */
+  cancelled?: boolean;
   /** May manage the wedding's members (features/weddings/server/members.ts). */
   admin?: boolean;
   /** The master account: manages every wedding, part of it or not, and every account. */

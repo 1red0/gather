@@ -27,6 +27,10 @@ function actionsFor(wedding: Wedding, hasStorage: boolean, onAsk: (question: Wed
     hasStorage && { label: t("Change the storage limit"), onClick: () => onAsk({ about: "storage", wedding }) },
     can_delete && !offered_to && { label: t("Hand it over"), onClick: () => onAsk({ about: "handOver", wedding }) },
     member && !mine && { label: t("Leave"), onClick: () => onAsk({ about: "leave", wedding }) },
+    can_delete && {
+      label: wedding.cancelled_at === null ? t("Cancel the wedding") : t("The wedding is on again"),
+      onClick: () => onAsk({ about: "cancel", wedding }),
+    },
     can_delete && { label: t("Delete"), danger: true, onClick: () => onAsk({ about: "delete", wedding }) },
   ];
   return actions.filter((action) => action !== false);

@@ -155,7 +155,7 @@ describe("sessions over time", () => {
       id: user.id,
       username: "anna",
       email: null,
-      event: { id: TEST_EVENT_ID, name: "Nunta", role: "admin", receipts: "manage", budget: "see" },
+      event: { id: TEST_EVENT_ID, name: "Nunta", role: "admin", receipts: "manage", budget: "see", cancelled_at: null },
     });
     expect(await getSessionUser(db, token)).toMatchObject({ expiresAt: later + SESSION_TTL_MS, renewed: false });
 
