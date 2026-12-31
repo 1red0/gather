@@ -19,8 +19,8 @@ export const besideName = (): ExampleGroup => ({
 export const aboveNames = (): ExampleGroup => ({
   where: t("On a line above, for everyone under it"),
   examples: [
-    [t("Side"), t("Bride's side:")],
-    [t("Guest type"), t("Friends:")],
+    [t("Side"), t("Bride's side")],
+    [t("Guest type"), t("Friends")],
   ],
 });
 
