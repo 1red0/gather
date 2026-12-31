@@ -55,6 +55,7 @@ export function addDetails({ add }: WeddingWriter): void {
     invitation_design: "flower-heart",
     invitation_names: "Ana & Mihai",
     invitation_message: null,
+    questions_phone: null,
     budget_amount: 90_000,
     budget_currency: "RON",
   });

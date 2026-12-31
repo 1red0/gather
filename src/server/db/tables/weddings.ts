@@ -91,6 +91,8 @@ export interface EventDetailsTable {
   invitation_names: ColumnType<string | null, string | null | undefined, string | null>;
   /** Their own words on it; null shows the usual ones. */
   invitation_message: ColumnType<string | null, string | null | undefined, string | null>;
+  /** Whom guests call with questions, on their RSVP links; null until it is set. */
+  questions_phone: ColumnType<string | null, string | null | undefined, string | null>;
   /** The most they want to spend in all; null until they set it. */
   budget_amount: ColumnType<number | null, number | null | undefined, number | null>;
   /** What it was typed in; null without a budget. */

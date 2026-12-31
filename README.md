@@ -154,6 +154,8 @@ if you want, a few words; then tap one of the eleven drawings to watch it as
 one guest or as two get it, see the form that follows (nothing is sent from
 there), and choose it. "No invitation" (the default)
 opens the form directly. It can be undone.
+A phone for questions, written below, is shown on every RSVP link, or on none while
+it is empty.
 
 Before the form, the link can open with an animated invitation the couple picks
 on the Invitation page: their names, the date, a greeting and a short message, in one of
@@ -168,6 +170,10 @@ first, and the page then says what the couple noted instead of thanking for it.
 The page opens in Romanian, or in English on a phone that is set to another
 language and is abroad; `?lang=en` (or `ro`) at the end of the link decides it, and
 the guest's own choice with the RO / EN switch wins.
+
+Whoever comes finds "Add to calendar" under each place they said yes to, with the
+day, the hour and the address, and the couple's phone for questions once it is
+written on the Invitation page.
 
 While the date or the place is missing, the page says that they will follow on the
 same link. On the wedding day it says "see you today" with the places first, and
@@ -888,14 +894,14 @@ otherwise. Errors look like
 | App lettering | `GET /lettering`, `PUT /lettering` (`lettering`: `simple` \| `script` \| `script-more` \| `script-all`). `PUT` also returns `change_id`, as above. |
 | App material | `GET /material`, `PUT /material` (`material`: `smooth` \| `watercolour`). `PUT` also returns `change_id`, as above. |
 | Total budget | `GET /budget`, `PUT /budget` (`amount`: more than 0, or null for no budget; `currency`: `RON` \| `EUR`). `PUT` also returns `change_id`, as above. |
-| Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
+| Guests' invitation | `GET /invitation`, `PUT /invitation` (`design`: null for none, or one of `cats-heart`, `cats-vine`, `cats-paws`, `cats-postcard`, `wreath`, `vines`, `meadow`, `flower-heart`, `hearts`, `envelope`, `flower-postcard`; `names`, up to 60 characters, needed with a design; `message`, up to 160, or null for the usual words; all replaced at once). `GET` also returns `phone`, which every RSVP link shows for questions (`PUT /invitation/contact` changes it, null for none), `suggested_names` (the bride's and groom's, from the guest list) and `event_date`; `PUT` returns `change_id`, the history entry to undo it by (null when nothing changed). |
 | Several guests | `PATCH /guests/picked` (`guest_ids`, `change`: one of `rsvp_status`, `guest_type`, `guest_side`, `table_id`, `attends_church`, `attends_city_hall`) changes them and their plus-ones as one entry in the history, all or none; `DELETE` with `guest_ids` deletes them for good. |
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
 | History | `GET /history` (newest first; `q` for a name, `actor`, `about`: `guests` \| `answers` \| `tables` \| `money` \| `tasks` \| `event`, `guest` for one guest's id), `GET /history/people` (who made changes), `POST /history/{id}/undo` (its `redo_id`, undone the same way, brings the change back). Deleted guests are erased from it. |
 | Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `name?` for who it is for, `receipts?`, `budget?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `from` (the username of who made it), `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
-| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
+| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`, and `GET /api/rsvp/{token}/calendar?place=restaurant` (or `church`, `city_hall`; `lang`) for a place as a calendar file; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV; `?lang=ro` writes it in Romanian, with `;` between cells and a decimal comma, as a Romanian Excel opens it). The PDFs are built in the browser. |
 
 ### Rules the API enforces

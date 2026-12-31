@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import {
   asEvent,
   type EventDetails,
@@ -16,15 +18,25 @@ import { PlaceIcon } from "./PlaceIcon";
  * Every place on an invitation, in the order of the day. A single place is
  * shown as before; with ceremonies each place gets a title.
  */
-export function InvitationPlaces({ places }: { places: InvitationPlace[] }) {
+export function InvitationPlaces({
+  places,
+  under = () => null,
+}: {
+  places: InvitationPlace[];
+  /** What there is to do with a place, under it. */
+  under?: (place: InvitationPlace) => ReactNode;
+}) {
   const shown = places.filter((place) => hasEventDetails(asEvent(place)));
   if (!shown.length) return null;
-  if (shown.length === 1 && itemAt(shown, 0).kind === "restaurant")
-    return <EventInfo event={asEvent(itemAt(shown, 0))} />;
+  const first = itemAt(shown, 0);
+  if (shown.length === 1 && first.kind === "restaurant")
+    return <EventInfo event={asEvent(first)}>{under(first)}</EventInfo>;
   return (
     <div className="invitation-places">
       {shown.map((place) => (
-        <EventInfo key={place.kind} event={asEvent(place)} title={t(PLACE_NAME[place.kind])} kind={place.kind} />
+        <EventInfo key={place.kind} event={asEvent(place)} title={t(PLACE_NAME[place.kind])} kind={place.kind}>
+          {under(place)}
+        </EventInfo>
       ))}
     </div>
   );
@@ -78,10 +90,12 @@ export function EventInfo({
   event,
   title,
   kind,
+  children,
 }: {
   event: EventDetails;
   title?: string;
   kind?: InvitationPlace["kind"];
+  children?: ReactNode;
 }) {
   return (
     <section className={`event-info${kind ? ` is-${kind}` : ""}`} aria-label={title ?? t("When and where")}>
@@ -93,6 +107,7 @@ export function EventInfo({
       )}
       <When event={event} />
       <Where event={event} />
+      {children}
     </section>
   );
 }

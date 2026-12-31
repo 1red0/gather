@@ -10,7 +10,7 @@ import {
   MAX_INVITATION_MESSAGE,
   PALETTES,
 } from "../enums";
-import { optionalText } from "./fields";
+import { optionalText, phoneSchema } from "./fields";
 
 export const paletteSchema = z.strictObject({ palette: z.enum(PALETTES) });
 
@@ -31,5 +31,10 @@ export const invitationSchema = z
     path: ["names"],
     error: REFUSALS.namesNeeded,
   });
+
+/** Whom guests call with questions, on every RSVP link; null for nobody. */
+export const questionsPhoneSchema = z.strictObject({ phone: phoneSchema.nullable() });
+
+export type QuestionsPhone = z.infer<typeof questionsPhoneSchema>;
 
 export type InvitationInput = z.infer<typeof invitationSchema>;
