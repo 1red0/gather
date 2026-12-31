@@ -1,7 +1,7 @@
 /** What is typed isn't lost or saved twice: a bad connection, and the phone's Back. */
 import { expect, type Page, test } from "@playwright/test";
 
-import { openDialog, ro, uniqueName } from "./helpers";
+import { addGuest, openDialog, ro, uniqueName } from "./helpers";
 
 async function openGuestForm(page: Page) {
   const dialog = page.getByRole("dialog", { name: ro("Add guest") });
@@ -80,4 +80,21 @@ test("leaving Settings asks about the words typed for the invitation", async ({ 
   leave = true;
   await page.goBack();
   await expect(page).toHaveURL(/\/dashboard$/);
+});
+
+test("what is typed in the search before the page is ready is searched, not wiped", async ({
+  page,
+  request,
+}, testInfo) => {
+  const name = uniqueName(testInfo, "Zoe");
+  await addGuest(request, name);
+  await page.route("**/*.js*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await route.continue();
+  });
+  await page.goto("/guests", { waitUntil: "commit" });
+  await page.getByRole("searchbox").fill(name);
+  await expect(page.getByRole("button", { name: ro("Clear search") })).toBeVisible();
+  await expect(page.getByRole("row").filter({ hasText: name })).toBeVisible();
+  await expect(page.getByRole("searchbox")).toHaveValue(name);
 });

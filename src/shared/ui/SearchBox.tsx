@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 
 import { hasDialog, isTyping } from "@/shared/client/keyboard";
 import { t } from "@/shared/i18n";
@@ -21,6 +21,13 @@ export function SearchBox({
   onChange: (value: string) => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // On a slow phone one can type before the page is ready: that is searched too, not wiped.
+  const keepTyped = useEffectEvent(() => {
+    const typed = inputRef.current?.value ?? "";
+    if (typed !== value) onChange(typed);
+  });
+  useLayoutEffect(() => keepTyped(), []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
