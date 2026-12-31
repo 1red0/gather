@@ -20,7 +20,7 @@ import type { RowActions } from "../../hooks/useRowActions";
 import { isEmpty, recordName } from "../../model/record-text";
 import type { ResourceConfig } from "../../model/resource-config";
 import { ContactList, GuestPhone } from "../ContactLinks";
-import { Cell, NoteLine, PaymentCell, WebLink } from "../ListCells";
+import { Cell, Muted, NoteLine, PaymentCell, WebLink } from "../ListCells";
 
 /** What every row of a list needs to know and do. */
 export interface RowsProps {
@@ -47,9 +47,10 @@ const ALWAYS_SHOWN = ["payment_status", "due_date", "done", "rsvp_status", "cere
 function TaskCheck({ task, saving, onToggle }: { task: Task; saving: boolean; onToggle: () => void }) {
   const { canEdit } = usePlanner();
   const { title, done } = task;
+  if (!canEdit) return done ? <span className="pay-badge is-paid">{t("Done")}</span> : <Muted>{t("To do")}</Muted>;
   return (
     <label className="task-check">
-      <input type="checkbox" checked={done} disabled={!canEdit} aria-busy={saving} onChange={onToggle} />
+      <input type="checkbox" checked={done} aria-busy={saving} onChange={onToggle} />
       <span className="visually-hidden">
         {done ? t('Mark "{title}" as not done', { title }) : t('Mark "{title}" as done', { title })}
       </span>

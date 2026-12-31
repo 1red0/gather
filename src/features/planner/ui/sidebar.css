@@ -124,13 +124,16 @@
   display: block;
   font-size: var(--text-tiny);
   color: var(--on-forest-muted);
+  white-space: normal;
 }
-/* Read-only details dialog: a fieldset that only disables its fields. */
-.view-only-fields {
-  min-width: 0;
+/* Above every page, for those who may only look. */
+.view-only-note {
+  position: relative;
   margin: 0;
-  padding: 0;
-  border: 0;
+  padding: 10px 16px;
+  color: var(--text);
+  background: var(--soft-strong);
+  font-size: var(--text-small);
 }
 .sign-out {
   min-height: 32px;

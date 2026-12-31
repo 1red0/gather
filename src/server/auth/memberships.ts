@@ -18,6 +18,23 @@ export function parseRole(value: string): UserRole {
   return value as UserRole;
 }
 
+/** Who can let a member do more in a wedding: its owner or, without one, its first admin. */
+export async function whoToAsk(db: DB, eventId: number): Promise<string | null> {
+  const admin = await db
+    .selectFrom("event_members")
+    .innerJoin("events", "events.id", "event_members.event_id")
+    .innerJoin("users", "users.id", "event_members.user_id")
+    .select("users.username")
+    .where("event_members.event_id", "=", eventId)
+    .where("event_members.role", "=", "admin")
+    .where("users.blocked_at", "is", null)
+    .orderBy((eb) => eb.case().when("events.created_by", "=", eb.ref("users.id")).then(0).else(1).end())
+    .orderBy("event_members.id")
+    .limit(1)
+    .executeTakeFirst();
+  return admin?.username ?? null;
+}
+
 /** The wedding the command-line scripts are about: the oldest there is. */
 export async function firstEventId(db: DB): Promise<number> {
   const id = await oldestEvent(db);
