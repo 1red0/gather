@@ -74,13 +74,13 @@ describe("an account", () => {
     await createUser(db, "ana", TEST_USER.password, { role: "editor" });
     await own("ana", 3);
     const ana = await idOf("ana");
-    expect((await call("memberOwner", "POST", at(ana))).status).toBe(409);
+    expect((await call("weddingOwner", "POST", at(TEST_EVENT_ID, { user_id: ana, name: "Nunta" }))).status).toBe(409);
     expect(
       await db.selectFrom("events").select("created_by").where("id", "=", TEST_EVENT_ID).executeTakeFirst(),
     ).toEqual({ created_by: await idOf(TEST_USER.username) });
     await setMaster(db, TEST_USER.username);
     await signInAs(TEST_USER.username);
-    expect((await call("memberOwner", "POST", at(ana))).status).toBe(200);
+    expect((await call("weddingOwner", "POST", at(TEST_EVENT_ID, { user_id: ana, name: "Nunta" }))).status).toBe(200);
   });
 });
 

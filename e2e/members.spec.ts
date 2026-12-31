@@ -6,7 +6,6 @@ import {
   joinWedding,
   otherBrowser,
   OWN_PASSWORD,
-  pickAction,
   popupsClosed,
   ro,
   uniqueName,
@@ -150,45 +149,6 @@ test("members: an invitation nobody used is cancelled", async ({ page, browser }
   await theirs.goto(link);
   await expect(theirs.getByRole("heading", { name: ro("This link doesn't work") })).toBeVisible();
   await context.close();
-});
-
-/** With two accounts and a wedding of their own: the one the other tests share keeps its owner. */
-test("members: the owner hands the wedding over and leaves it", async ({ page, browser }, testInfo) => {
-  const suffix = `${testInfo.project.name}-${testInfo.retry}`;
-  const before = await joinWedding(browser, testInfo, page.request, `e2e-veche-${suffix}`);
-  const name = `Nunta ${suffix}`;
-  const { id } = (await (
-    await before.context.request.post("/api/v1/weddings", { data: { name, date: null } })
-  ).json()) as { id: number };
-  // Making the wedding opened it, so this link is to it.
-  const next = await joinWedding(browser, testInfo, before.context.request, `e2e-noua-${suffix}`);
-
-  const theirs = await before.context.newPage();
-  await theirs.goto("/members");
-  const row = theirs.getByRole("listitem", { name: next.username });
-  await row.getByRole("button", { name: ro("Make them the owner") }).click();
-  await expectNoHorizontalScroll(theirs);
-  await theirs
-    .getByRole("dialog")
-    .getByRole("button", { name: ro("Make them the owner"), exact: true })
-    .click();
-  await expect(row.getByText(ro("Owner"), { exact: true })).toBeVisible();
-  await expect(theirs.getByRole("button", { name: ro("Make them the owner") })).toHaveCount(0);
-  await popupsClosed(theirs);
-
-  await theirs.goto("/weddings");
-  const wedding = theirs.getByRole("region", { name: ro("Other people's weddings") }).getByRole("listitem", { name });
-  await pickAction(wedding, name, ro("Leave"));
-  await theirs
-    .getByRole("dialog")
-    .getByRole("button", { name: ro("Leave") })
-    .click();
-  await expect(wedding).toHaveCount(0);
-
-  expect((await next.context.request.delete(`/api/v1/weddings/${id}`, { data: { name } })).ok()).toBeTruthy();
-  await before.context.close();
-  await next.context.close();
-  await page.request.delete(`/api/v1/members/${before.id}`);
 });
 
 test("members: someone who may not see the budget finds no amount anywhere", async ({

@@ -1,4 +1,4 @@
-import { menuCounts } from "@/features/seating/model/seating";
+import { menuCounts, type Eater } from "@/features/seating/model/seating";
 import type { PlannerData, VenueChoice } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
@@ -32,6 +32,11 @@ export interface VenueCost {
   /** Null when nothing about it is priced yet. */
   cost: number | null;
 }
+
+/** What the budget is worked out from: of the guests, only who comes and what they eat. */
+export type BudgetData = Omit<PlannerData, "guests"> & {
+  guests: Array<Eater & Pick<PlannerData["guests"][number], "rsvp_status">>;
+};
 
 export interface ExpenseReport {
   rows: ExpenseRow[];
@@ -74,7 +79,7 @@ function itemRows(item: PricedItem, formatMoney: (value: number) => string): Exp
 }
 
 /** Money already paid to a venue that isn't the one picked is spent all the same. */
-const paidOptionRows = (data: PlannerData): ExpenseRow[] =>
+const paidOptionRows = (data: Pick<PlannerData, "venues">): ExpenseRow[] =>
   paidOptions(data).map((venue) => ({
     category: "Venue",
     item: venue.name,
@@ -107,7 +112,7 @@ function venueCost(venue: VenueChoice, rows: ExpenseRow[]): VenueCost {
  * final drinks bill, once entered), the church and City Hall the fees listed on them. Other expenses are added as listed.
  * Offers that aren't booked cost nothing. Whatever was paid beyond a cost is added too: it is already spent.
  */
-export function buildExpenseReport(data: PlannerData, formatMoney: (value: number) => string): ExpenseReport {
+export function buildExpenseReport(data: BudgetData, formatMoney: (value: number) => string): ExpenseReport {
   const guests = data.guests.filter((guest) => guest.rsvp_status === "yes");
   const confirmed = guests.length;
   const children = guests.reduce((sum, guest) => sum + guest.children_count, 0);

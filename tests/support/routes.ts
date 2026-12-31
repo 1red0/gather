@@ -71,7 +71,7 @@ const ADDRESSES = {
   lettering: "v1/lettering",
   look: "v1/look",
   material: "v1/material",
-  memberOwner: "v1/members/[id]/owner",
+
   memberPassword: "v1/members/[id]/password",
   member: "v1/members/[id]",
   members: "v1/members",
@@ -106,6 +106,7 @@ const ADDRESSES = {
   venues: "v1/venues",
   leaveWedding: "v1/weddings/[id]/leave",
   openWedding: "v1/weddings/[id]/open",
+  weddingOwner: "v1/weddings/[id]/owner",
   wedding: "v1/weddings/[id]",
   weddingStorage: "v1/weddings/[id]/storage",
   ownWeddingLimit: "v1/weddings/limit",
