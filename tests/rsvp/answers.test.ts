@@ -95,11 +95,35 @@ describe("the form a guest fills in", () => {
       status: "no",
       coming: [],
       menus: {},
+      diets: {},
       ceremonies: { church: "no" },
       message: null,
       children_menus: [],
       plus_one: null,
     });
+  });
+
+  it("sends what those who come to the party can't eat, and nothing about whoever only comes to a ceremony", () => {
+    const invited = link({
+      guests: [guest(1, { diet: "nuci" }), guest(2)],
+      places: [place("church"), place("restaurant")],
+      plus_one_allowed: true,
+    });
+    const answers = {
+      ...startingAnswers(invited),
+      comes: "yes" as const,
+      party: "yes" as const,
+      ceremonies: { church: "yes" as const },
+      coming: [1],
+      bringsPlusOne: "yes" as const,
+      plusOneName: "Dan",
+      plusOneDiet: "fără gluten",
+      bringsChildren: "no" as const,
+    };
+    expect(bodyOf(invited, answers)).toMatchObject({ diets: { 1: "nuci" }, plus_one: { diet: "fără gluten" } });
+    const atChurch = bodyOf(invited, { ...answers, party: "no" });
+    expect(atChurch?.diets).toEqual({});
+    expect(atChurch?.plus_one).not.toHaveProperty("diet");
   });
 
   it("asks again about each place when someone who said no comes after all", () => {

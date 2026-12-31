@@ -1,3 +1,5 @@
+import { MAX_DIET_LENGTH } from "@/shared/domain/enums";
+
 import { enumChoices } from "../choices";
 import type { ResourceConfig } from "../resource-config";
 import { notesField } from "./shared-fields";
@@ -51,6 +53,13 @@ export const guests: ResourceConfig = {
     { name: "attends_city_hall", label: "Comes to City Hall", kind: "checkbox", default: false },
     { name: "plus_one", label: "Bringing a plus-one", kind: "checkbox", default: false, createOnly: true },
     { name: "children_count", label: "Children coming", kind: "number", integer: true, default: 0 },
+    {
+      name: "diet",
+      label: "Allergies or diet",
+      wide: true,
+      maxLength: MAX_DIET_LENGTH,
+      hint: "For the restaurant: it is on the seating PDF and CSV. The guest sees it on their link and can change it.",
+    },
     { ...notesField, hint: "Everyone with access to this wedding reads these; never shown on the guest's RSVP link." },
   ],
 };

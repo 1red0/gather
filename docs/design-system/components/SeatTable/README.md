@@ -4,6 +4,7 @@ A table card on the seating page: serif name and seat count (`tint-green-ink` wh
 
 - In the looks with growing numbers the dots are small leaves: painted when taken, a dashed outline when free, `coral` when over (see Looks).
 - `.party-chip` is a draggable guest (or couple) with its tags; selected, it turns lime-tinted with a forest ✓ badge. Who declined has the name struck through in `muted` and a clay tag, never a faded chip.
+- **Allergies and diets:** a line of their own under the tags (`.guest-diet`, `--text-small`, bold, `tint-clay-ink`), after the person's name when two come together. The same words are in the guest list, the dashboard's new answers and the seating PDF.
 - The foot of the card counts the menus, each after its own drawing (`.menu-with-icon`, 12px apart).
 - A drop target gets a `leaf` border and glow.
 - **Swapping:** "Swap seats" in the bar turns lime and the next guest that is picked changes places with this one. A guest dropped on somebody at a full table gets a toast with the same button.

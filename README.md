@@ -77,14 +77,16 @@ iOS gives no way back to the app from a file opened there.
 The whole wedding at a glance: guests on the list and RSVP answers (adults and
 children), how many are seated and who still needs a table, confirmed menu
 counts (standard, vegetarian, children's), the estimated budget, and the next
-tasks and vendor payments that are due. A **Children and parents** panel lists
+tasks and vendor payments that are due. **New answers** lists who answered on their
+link in the last 7 days, with their message and what they can't eat. A **Children and parents** panel lists
 each family with their children and menus, and exports to PDF or CSV.
 
 ### Guests
 
 - Each guest has a type (bride, groom, godparent, family, friend), a side
   (bride's, groom's, both, none), a menu, a phone number, a table, a money gift
-  and private notes that guests never see.
+  and private notes that guests never see. **Allergies or diet** (up to 200
+  characters) is for the restaurant; the guest sees it on their link and can change it.
 - **Plus-ones** are guests of their own: pick someone already on the list or
   add a new person. They share their guest's type, side, table and RSVP, and
   can be unlinked later. When the two had different answers, the form asks which
@@ -142,8 +144,8 @@ of every venue they are invited to, and lets them:
 - say who comes when two people are invited: both, one of them, or nobody.
   The one who stays home is marked "no" (everywhere) and unpaired, but stays
   on the link, and the two are paired again when both come;
-- choose their menu (and their partner's);
-- name a plus-one with their menu, if they come alone (also instead of the
+- choose their menu (and their partner's) and write allergies or a diet for each;
+- name a plus-one with their menu and what they can't eat, if they come alone (also instead of the
   partner the couple invited them with); a first name is enough;
 - say how many children they bring and pick each child's menu.
 
@@ -243,7 +245,9 @@ takes no chair. An RSVP answer is always accepted, even when it brings more peop
 than the table has chairs; the dashboard then names the table and who answered last. The
 plan downloads as a **PDF** (the room plan, a list to set the room up from with how
 many tables and chairs and where each thing goes, each table, who still needs a seat,
-and a list by last name to find a seat) or as CSV.
+and a list by last name to find a seat) or as CSV. For the kitchen, allergies and
+diets are listed on the PDF's first page and under each name at their table, and have a
+column in the CSV.
 
 The **room plan** shows the tables in the room, seen from above, drawn to scale
 from their seats (round by default, the wedding party at a long table facing
@@ -912,7 +916,7 @@ otherwise. Errors look like
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
 | History | `GET /history` (newest first; `q` for a name, `actor`, `about`: `guests` \| `answers` \| `tables` \| `money` \| `tasks` \| `event`, `guest` for one guest's id), `GET /history/people` (who made changes), `POST /history/{id}/undo` (its `redo_id`, undone the same way, brings the change back). Deleted guests are erased from it. |
 | Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `name?` for who it is for, `receipts?`, `budget?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `from` (the username of who made it), `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
-| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`, and `GET /api/rsvp/{token}/calendar?place=restaurant` (or `church`, `city_hall`; `lang`) for a place as a calendar file; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
+| RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`, and `GET /api/rsvp/{token}/calendar?place=restaurant` (or `church`, `city_hall`; `lang`) for a place as a calendar file; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `diet`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, diet, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` and `diets` (by guest id; an empty diet removes it, one left out stays), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type, diet? }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV; `?lang=ro` writes it in Romanian, with `;` between cells and a decimal comma, as a Romanian Excel opens it). The PDFs are built in the browser. |
 
 ### Rules the API enforces

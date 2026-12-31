@@ -128,10 +128,10 @@ describe("the columns of a spreadsheet", () => {
 
   it("reads the app's own list back, two who come together as one row", () => {
     const text = [
-      "Nume;Tip;Din partea cui;Răspuns;Meniu;Masă;Însoțitor / partener;Copii;Telefon;Note",
-      "Ana Pop;Familie;Partea mirelui;Vin;Vegetarian;2;Dan Pop;1;0722 334 455;alergie",
-      "Dan Pop;Familie;Partea mirelui;Vin;Vegetarian;2;Ana Pop;;0733 444 555;",
-      "Mara Stan;Mireasă;;Vin;Standard;1;;;;",
+      "Nume;Tip;Din partea cui;Răspuns;Meniu;Masă;Însoțitor / partener;Copii;Telefon;Alergii sau dietă;Note",
+      "Ana Pop;Familie;Partea mirelui;Vin;Vegetarian;2;Dan Pop;1;0722 334 455;Alergie la nuci;la geam",
+      "Dan Pop;Familie;Partea mirelui;Vin;Vegetarian;2;Ana Pop;;0733 444 555;fără gluten;",
+      "Mara Stan;Mireasă;;Vin;Standard;1;;;;;",
     ].join("\n");
     const guests = read(text);
     expect(guests).toHaveLength(2);
@@ -143,10 +143,11 @@ describe("the columns of a spreadsheet", () => {
       phone: "0722 334 455",
       children_count: 1,
       rsvp_status: "yes",
-      notes: "alergie",
+      diet: "Alergie la nuci",
+      notes: "la geam",
+      partner: { name: "Dan Pop", phone: "0733 444 555", menu_type: "vegetarian", diet: "fără gluten" },
       attends_church: true,
       attends_city_hall: false,
-      partner: { name: "Dan Pop", phone: "0733 444 555", menu_type: "vegetarian" },
     });
     expect(guests[1]?.problem).toContain("Mirii");
   });
@@ -157,6 +158,11 @@ describe("the columns of a spreadsheet", () => {
     for (const [list, reader] of Object.entries(readers))
       for (const [value, label] of choices(list as keyof typeof readers))
         if (value !== "none") expect([label, reader(label)]).toEqual([label, value]);
+  });
+
+  it("keeps an allergy too long for the restaurant's lists in the notes", () => {
+    const long = "fără lactate ".repeat(20).trim();
+    expect(read(`Nume,Alergii\nAna Pop,${long}`)[0]?.guest).toMatchObject({ diet: null, notes: long });
   });
 
   it("keeps what it can't read in the notes", () => {

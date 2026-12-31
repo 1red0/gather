@@ -56,6 +56,7 @@
 @import "../features/rsvp/ui/form/answer-form.css";
 @import "../shared/styles/page.css";
 @import "../features/dashboard/ui/dashboard.css";
+@import "../features/dashboard/ui/new-answers.css";
 @import "../features/dashboard/ui/wedding-header.css";
 @import "../features/dashboard/ui/first-steps.css";
 @import "../features/tasks/ui/usual-tasks.css";

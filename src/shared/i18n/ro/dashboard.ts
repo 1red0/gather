@@ -62,6 +62,8 @@ export const dashboard = {
   "{n} seats assigned at tables": "{n} {de}locuri ocupate la mese",
   "Vendor team menus": "Meniuri echipe furnizori",
   "WHO IS COMING": "CINE VINE",
+  "IN THE LAST {n} DAYS": "ÎN ULTIMELE {n} ZILE",
+  "New answers ({n})": "Răspunsuri noi ({n})",
   "WHERE TO BEGIN": "DE UNDE ÎNCEPI",
   "First steps": "Primii pași",
   "The first steps are hidden.": "Primii pași sunt ascunși.",

@@ -36,12 +36,14 @@ test("a guest says yes with a message, and the couple sees it", async ({ page, r
     .getByRole("group", { name: ro("Are you bringing children?") })
     .getByLabel(ro("No"))
     .check();
-  await guestPage.getByRole("textbox").fill("Abia așteptăm!");
+  await guestPage.getByRole("textbox", { name: ro("Allergies or diet (optional)") }).fill("Fără nuci");
+  await guestPage.getByRole("textbox", { name: ro("A message for the couple (optional)") }).fill("Abia așteptăm!");
   await expectNoHorizontalScroll(guestPage);
   await send.click();
 
   await expect(guestPage.getByRole("heading", { name: ro("Thank you, {names}!", { names: name }) })).toBeVisible();
   await expect(guestPage.getByText("Abia așteptăm!")).toBeVisible();
+  await expect(guestPage.getByText("Fără nuci")).toBeVisible();
   await guestContext.close();
 
   const response = await request.get(`/api/v1/guests/${guest.id}`);
@@ -49,10 +51,17 @@ test("a guest says yes with a message, and the couple sees it", async ({ page, r
     rsvp_status: "yes",
     menu_type: "vegetarian",
     rsvp_message: "Abia așteptăm!",
+    diet: "Fără nuci",
   });
+
+  await page.goto("/dashboard");
+  const answer = page.getByRole("listitem").filter({ hasText: name });
+  await expect(answer).toContainText("Abia așteptăm!");
+  await expect(answer).toContainText("Fără nuci");
 
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
+  await expect(page.getByText("Fără nuci").first()).toBeVisible();
   await expect(page.getByRole("combobox", { name: ro("RSVP for {name}", { name }) })).toHaveValue("yes");
 });
 
