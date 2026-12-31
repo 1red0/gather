@@ -14,8 +14,10 @@ import { SmallDialog } from "@/shared/ui/SmallDialog";
 function NewLink({ url, onUsed }: { url: string; onUsed: () => void }) {
   const field = useRef<HTMLInputElement>(null);
   return (
-    <>
-      <p>{t("Keep the link to yourself: whoever has it sees these days too. It can't be shown again.")}</p>
+    <div className="member-form">
+      <p className="page-description">
+        {t("Keep the link to yourself: whoever has it sees these days too. It can't be shown again.")}
+      </p>
       <input
         ref={field}
         className="link-dialog-url"
@@ -25,7 +27,7 @@ function NewLink({ url, onUsed }: { url: string; onUsed: () => void }) {
         aria-label={t("Calendar link")}
         onFocus={(event) => event.currentTarget.select()}
       />
-      <p>
+      <p className="page-description">
         {t(
           "On an iPhone or a Mac, open it in the calendar. For Google Calendar, copy it and, on a computer, add it under Other calendars, From URL.",
         )}
@@ -36,7 +38,7 @@ function NewLink({ url, onUsed }: { url: string; onUsed: () => void }) {
           {t("Open in the calendar")}
         </a>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -64,14 +66,16 @@ export function FollowDialog({ weddingId, onClose }: { weddingId: number; onClos
     <SmallDialog title={t("In your calendar")} isDirty={() => busy || (url !== null && !used)} onClose={onClose}>
       {() =>
         url === null ? (
-          <>
-            <p>
+          <div className="member-form">
+            <p className="page-description">
               {t(
                 "See the ceremonies, the tasks and the payments left in the calendar you already use, on your phone or computer. It follows what changes here, usually within a day.",
               )}
             </p>
             {data?.made && (
-              <p>{t("You have a link already. A new one stops it, in every calendar that follows it.")}</p>
+              <p className="page-description">
+                {t("You have a link already. A new one stops it, in every calendar that follows it.")}
+              </p>
             )}
             <ErrorMessage error={error ?? failed} />
             <div className="link-dialog-actions">
@@ -95,7 +99,7 @@ export function FollowDialog({ weddingId, onClose }: { weddingId: number; onClos
                 {data?.made ? t("Make a new link") : t("Make the link")}
               </button>
             </div>
-          </>
+          </div>
         ) : (
           <NewLink url={url} onUsed={() => setUsed(true)} />
         )
