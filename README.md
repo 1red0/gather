@@ -187,7 +187,9 @@ who has a link and who replied online.
 - **Venues** come in three types: the restaurant (menu prices per person,
   children's menu price, drinks priced as an open bar or an estimated average
   per person, capacity, contacts), the church and City Hall (an optional fee).
-  Each has an address and a Google Maps or Waze link.
+  Each has an address and a Google Maps or Waze link. When more people come, or
+  may still come, than the restaurant holds, the venues, the event page and the
+  dashboard say so, children included.
   With an estimated drinks price you can also enter the final price of all the
   drinks: the venue then shows the real price per person (for the guests who
   replied yes) next to the estimate, and the budget uses the final price.
@@ -304,8 +306,10 @@ how many it is.
 
 One venue of each type counts in the total: the one picked for the event, or
 the first one added until one is picked. When there are several restaurants,
-churches or City Halls, the page compares them: what each would cost, and what
-the whole wedding would cost with it. Picking one there, or on the venues page,
+churches or City Halls, the page compares them: how many each holds, a
+restaurant's price per person, what each would cost, what is already paid, and
+what the whole wedding would cost with it. The restaurants can be compared for a
+number of guests you type, before the invitations go out. Picking one there, or on the venues page,
 is the same as picking it on the event page. The venues page marks the ones
 picked, and after adding the first of its type it asks whether it is the one.
 With a ceremony held at a restaurant, no church (or City Hall) counts, and the

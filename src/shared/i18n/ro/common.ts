@@ -83,6 +83,11 @@ export const common = {
   Delete: "Șterge",
   Actions: "Acțiuni",
   "Not set": "Necompletat",
+  "Room for {capacity}, {coming} coming, {invited} invited": "Încap {capacity}, vin {coming}, invitați {invited}",
+  "{name} is too small for everyone who comes.": "{name}: nu încap toți cei care vin.",
+  "{name} is too small if those who haven't answered come too.":
+    "{name}: nu încap toți dacă vin și cei care n-au răspuns.",
+  "See the venues": "Vezi locațiile",
   "No date": "Fără dată",
   Yes: "Da",
   No: "Nu",
