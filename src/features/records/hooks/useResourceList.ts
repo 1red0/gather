@@ -5,7 +5,7 @@ import { useCallback, useMemo } from "react";
 import { useAttachments } from "@/features/attachments/hooks/useAttachments";
 import { pageData, paymentLinesFor } from "@/features/expenses/model/payment-report";
 import { recordInRon, usesEur } from "@/features/expenses/model/item-money";
-import { compareVenues } from "@/features/expenses/model/venue-choice";
+import { priceVenues, type PickedVenues } from "@/features/expenses/model/venue-choice";
 import type { ApiRecord } from "@/shared/client/api";
 import { FALLBACK_RATE } from "@/shared/domain/currency";
 import type { PaidRecord, PlannerData, VenueChoice } from "@/shared/domain/records";
@@ -20,10 +20,12 @@ import { useResource } from "./useResource";
 
 const NOT_YET: ListData = { records: [] };
 
+const NONE_PICKED: PickedVenues = { restaurant: null, church: null, city_hall: null };
+
 /** The venues of a list by id, with what each would cost and whether it counts. */
 const venueOptionsIn = (listed: ApiRecord[], party: ListData["party"]) =>
   new Map(
-    compareVenues(pageData("venues", listed as VenueChoice[], party)).flatMap(({ options }) =>
+    priceVenues(pageData("venues", listed as VenueChoice[], party)).flatMap(({ options }) =>
       options.map((option) => [option.venue.id, option] as const),
     ),
   );
@@ -40,7 +42,7 @@ export function useResourceList(resourceKey: ResourceKey) {
   const { files, reload: reloadFiles } = useAttachments(table !== null);
   const load = useCallback(() => loadList(resourceKey), [resourceKey]);
   const { data, setData, error, reload } = useFreshLoaded(load, t("Could not load this list."));
-  const { records, party, picked = [] } = data ?? NOT_YET;
+  const { records, party, picked = NONE_PICKED } = data ?? NOT_YET;
   // Amounts in EUR wait for today's rate instead of showing at a wrong one first.
   const awaitsRate = hasPayments && !exchangeRate && usesEur(records as PaidRecord[]);
 
@@ -76,7 +78,8 @@ export function useResourceList(resourceKey: ResourceKey) {
     venueOptions: resourceKey === "venues" ? venueOptionsIn(listed, party) : null,
     confirmedGuests: confirmedIn(party),
     /** Whether the wedding takes place at this venue. */
-    isPicked: (id: number) => picked.includes(id),
+    isPicked: (id: number) => Object.values(picked).includes(id),
+    picked,
   };
 }
 

@@ -18,10 +18,15 @@ The card after an invitation (the form and the thank-you) carries something of i
 - **Each card starts from its top**, with the focus on its title, so that a screen reader says it. The phone's Back button goes from the form to the invitation.
 - **Someone else was quicker** on the same link: a card shows their answer, with "Păstrați răspunsul acesta" first and "Înlocuiți-l cu al meu" as the secondary button.
 
-## Choosing one, in Settings
+## Choosing one, on the Invitation page
 
-- A row of the "Nunta" group (see InsightPanel): the names and the few words (FormField, each with the letters left once few are left), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of equal height, six across (four on narrow desktops, three on phones, all twelve from 2100px), with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
+- The second panel of the page "Invitația" (its own link under "Oameni"; Settings has a row with a button that leads there): the names and the few words (FormField, each with the letters left once few are left), a "Un invitat" / "Doi invitați" switch (`.segmented`), then `.invitation-picker`, cards of equal height, six across (four on narrow desktops, three on phones, all twelve from 2100px), with the finished drawing in small and its name. The one in use has the `forest-ink` outline on `selected`, like a palette. "Fără invitație" comes first.
 - A tap opens it full screen (`.invitation-preview`), playing, over a bar with the same switch, "Încă o dată", "Vezi formularul", "Închide" and "Folosește invitația aceasta". Choosing offers "Anulează" in the toast.
+
+## Sending it
+
+- The page's first panel: "De trimis", "Trimise" and "Au răspuns" with their counts (`.segmented`), then one line for each guest or pair (`.sending-list`): the names, the phone number under them in `muted`, and "Trimite" (secondary, small) at the end. Ten lines at first, then "Arată toți".
+- The dialog "Invitația pentru …" opens from there and from the link button on the guest list: Română / English, the message in a field that can be changed, and the buttons at the bottom, WhatsApp as the primary one, last. Where the phone has a share button of its own, "Trimite altfel" stands beside it. Good to know (no drawing picked yet, no number WhatsApp knows) is a quiet notice.
 
 ## On the home page
 
@@ -29,4 +34,4 @@ The card after an invitation (the form and the thank-you) carries something of i
 - Further down, all eleven in the same `.invitation-picker`, without "Fără invitație". The preview's bar ends in "Creează un cont" instead of choosing.
 - Only an invitation that is a page of its own has its greeting as the page's title (`h1`); in another page it is plain text.
 
-Source: `src/features/rsvp/ui/Invitation.tsx`, `invitation/` (what it shows), `art/` (the drawings), `form/` (the form after it), `InvitationPreview.tsx`, `InvitationSettings.tsx`, `HomeInvitations.tsx`, `RsvpForm.tsx`, `src/features/rsvp/ui/invitation.css`, `src/shared/appearance/vine-lines.ts`.
+Source: `src/features/rsvp/ui/Invitation.tsx`, `invitation/` (what it shows), `art/` (the drawings), `form/` (the form after it), `InvitationPreview.tsx`, `InvitationSettings.tsx`, `HomeInvitations.tsx`, `RsvpForm.tsx`, `src/features/guests/ui/invitations/` (sending it), `src/shared/styles/sending.css`, `src/features/rsvp/ui/invitation.css`, `src/shared/appearance/vine-lines.ts`.
