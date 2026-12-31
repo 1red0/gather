@@ -169,6 +169,16 @@ export async function joinWedding(browser: Browser, testInfo: TestInfo, request:
   return { id, username, context };
 }
 
+/** Types in the search box of a list, again until the page is ready: what is typed before that is lost. */
+export async function searchFor(page: Page, text: string) {
+  const box = page.getByRole("searchbox").first();
+  await expect(async () => {
+    await box.fill("");
+    await box.fill(text);
+    await expect(page.getByRole("button", { name: ro("Clear search") }).first()).toBeVisible({ timeout: 1000 });
+  }).toPass();
+}
+
 /** Picks an action from the ⋯ menu of a wedding's card or an account's row. */
 export async function pickAction(item: Locator, name: string, action: string) {
   await item.getByRole("button", { name: ro("More for {name}", { name }) }).click();

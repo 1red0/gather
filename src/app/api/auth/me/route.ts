@@ -1,5 +1,5 @@
 import { countEvents } from "@/server/auth/memberships";
-import { requireUser } from "@/server/auth/session";
+import { askedWedding, requireUser } from "@/server/auth/session";
 import { getDb } from "@/server/db";
 import { respond } from "@/server/http";
 
@@ -8,13 +8,14 @@ import { respond } from "@/server/http";
  *
  * @operationId getMe
  * @tag Sign-in
+ * @header openWeddingHeader
  * @response 200:me:Done.
  * @responseSet account
  */
 export function GET() {
   return respond(
     async () => {
-      const { id, username, event, master, email, must_change_password } = await requireUser();
+      const { id, username, event, master, email, must_change_password } = await requireUser(await askedWedding());
       return {
         id,
         username,
