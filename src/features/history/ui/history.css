@@ -3,6 +3,11 @@
   margin: 16px auto 0;
   display: flex;
 }
+.history-day {
+  margin: 20px 0 8px;
+  color: var(--ink);
+  font-size: 1rem;
+}
 .history-list {
   display: grid;
   margin: 0;

@@ -1,6 +1,6 @@
 "use client";
 
-import { foldText } from "@/features/guests/model/guest-search";
+import { foldText } from "@/shared/domain/search";
 import { listAll } from "@/shared/client/api";
 import { useLoaded } from "@/shared/hooks/useLoaded";
 import { t } from "@/shared/i18n";

@@ -74,6 +74,17 @@ describe("the room in the seating PDF", () => {
     expect((await onPlanPage(plan())).some(({ text }) => text.startsWith("Out of the room"))).toBe(false);
   });
 
+  it("draws pillars without a name, and lists them with their size", async () => {
+    const pillars = plan([
+      feature(1, "round_pillar", { width: 0.5, length: 0.5 }),
+      feature(2, "square_pillar", { x: 14, width: 0.6, length: 0.6 }),
+    ]);
+    expect((await onPlanPage(pillars)).filter(({ text }) => text.includes("pillar"))).toEqual([]);
+    const list = itemAt(await pageTexts(await buildSeatingPdf(pillars, FONTS)), 2).replace(/\s+/g, " ");
+    for (const expected of ["Round pillar", "Ø 0.5 m", "Square pillar", "0.6 × 0.6 m"])
+      expect(list).toContain(expected);
+  });
+
   it("cuts a long name on one line and leaves out emoji", async () => {
     const label = `Corner of the grandparents 👰🎉 ${"and friends ".repeat(3)}`.trim();
     const texts = await onPlanPage(plan([feature(1, "other", { label, width: 1.5, length: 0.6 })]));
