@@ -55,21 +55,13 @@ interface TableTexts {
   count: string;
 }
 
-/**
- * Zoomed out, a small table is drawn just big enough to hold its number, and its chairs move out
- * with its edge so they stay visible around it.
- */
+/** Never bigger than it is, or neighbours would touch; zoomed out, a long number may reach over its edge. */
 function drawRound(table: PlanTable, { number }: TableTexts, view: LabelSpace): TableDrawing {
   const { width } = tableSize(table);
   const showsCount = width * view.pxPerMetre >= 34;
   const fitting = (width * (showsCount ? 0.34 : 0.5)) / Math.max(1, number.length * EM_PER_CHARACTER);
   const textSize = Math.max(view.minLabel, Math.min(0.62, fitting));
-  const radius = Math.max(width / 2, textSize * (0.42 + 0.3 * number.length));
-  const chairs = chairOffsets(table).map(({ x, y }) => {
-    const further = (radius - width / 2) / Math.hypot(x, y) + 1;
-    return { x: x * further, y: y * further };
-  });
-  return { shape: "round", width: radius * 2, depth: radius * 2, chairs, textSize, showsCount };
+  return { shape: "round", width, depth: width, chairs: chairOffsets(table), textSize, showsCount };
 }
 
 /** Whether a long table lies about level, so a text can go along it. */
@@ -82,18 +74,12 @@ export function liesLevel({ plan_rotation }: Pick<PlanTable, "plan_rotation">): 
 function drawLong(table: PlanTable, { number, count }: TableTexts, view: LabelSpace): TableDrawing {
   const size = tableSize(table);
   const textSize = Math.max(view.minLabel, Math.min(0.5, size.depth * 0.6));
-  const width = Math.max(size.width, (number.length * EM_PER_CHARACTER + 0.8) * textSize);
-  const depth = Math.max(size.depth, textSize * 1.35);
-  const chairs = chairOffsets(table).map(({ x, y }) => ({
-    x: (x * width) / size.width,
-    y: y + Math.sign(y) * ((depth - size.depth) / 2),
-  }));
   // Labels stay upright: across a turned long table, only its depth is left for them.
-  const across = liesLevel(table) ? width : depth;
+  const across = liesLevel(table) ? size.width : size.depth;
   const textWidth = (number.length + 0.7 + count.length * 0.75) * EM_PER_CHARACTER * textSize;
-  return { shape: "long", width, depth, chairs, textSize, showsCount: textWidth <= across * 0.92 };
+  return { ...size, chairs: chairOffsets(table), textSize, showsCount: textWidth <= across * 0.92 };
 }
 
-/** A table with its labels: as big as the table allows, never too small to read. */
+/** A table with its labels: the texts as big as the table allows, never too small to read. */
 export const tableDrawing = (table: PlanTable, texts: TableTexts, view: LabelSpace): TableDrawing =>
   tableSize(table).shape === "round" ? drawRound(table, texts, view) : drawLong(table, texts, view);

@@ -24,3 +24,16 @@ export function nextStop(key: string, from: Point, stops: Stop[]): Stop | null {
 export const stopNumbered = (typed: string, stops: Stop[]): Stop | undefined =>
   stops.find(({ number }) => String(number) === typed) ??
   stops.find(({ number }) => number !== undefined && String(number).startsWith(typed));
+
+/** The table a finger that just missed was for: the nearest one whose edge is within `reach` metres. */
+export function tableNear(at: Point, stops: Stop[], halfOf: (item: Item) => Point, reach: number): Stop | null {
+  const away = (stop: Stop) => {
+    const half = halfOf(stop);
+    return Math.hypot(
+      Math.max(0, Math.abs(at.x - stop.at.x) - half.x),
+      Math.max(0, Math.abs(at.y - stop.at.y) - half.y),
+    );
+  };
+  const near = stops.filter((stop) => stop.type === "table" && away(stop) <= reach);
+  return near.sort((a, b) => away(a) - away(b))[0] ?? null;
+}

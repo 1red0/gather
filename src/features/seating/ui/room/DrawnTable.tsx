@@ -1,5 +1,6 @@
 import type { TableDrawing } from "../../model/room/labels";
 import { placePoint } from "../../model/room/geometry";
+import type { Point } from "../../model/room/types";
 import { PlanText, TEXT_UNIT } from "./PlanText";
 
 function TableTop({ drawing: { shape, width, depth } }: { drawing: TableDrawing }) {
@@ -78,6 +79,28 @@ export function DrawnTable({
       </g>
       <Texts {...texts} />
     </>
+  );
+}
+
+/** Over the finger that drags a table, which hides it: its number, as big on every zoom. */
+export function LiftedNumber({
+  at,
+  above,
+  number,
+  pixel,
+}: {
+  at: Point;
+  above: number;
+  number: string;
+  pixel: number;
+}) {
+  return (
+    <g className="room-lifted" transform={`translate(${at.x} ${at.y - above - 34 * pixel})`} aria-hidden="true">
+      <circle r={22 * pixel} />
+      <PlanText className="room-lifted-number" size={20 * pixel}>
+        {number}
+      </PlanText>
+    </g>
   );
 }
 
