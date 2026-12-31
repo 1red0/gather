@@ -22,3 +22,10 @@ export const taskCreateSchema = z.strictObject({
 });
 
 export const taskUpdateSchema = z.strictObject(updateShape(taskShape));
+
+/** More than anyone picks from a list at once. */
+const MOST_AT_ONCE = 100;
+
+export const tasksCreateSchema = z.strictObject({ tasks: z.array(taskCreateSchema).min(1).max(MOST_AT_ONCE) });
+
+export type NewTask = z.infer<typeof taskCreateSchema>;

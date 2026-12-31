@@ -28,24 +28,27 @@ export const cancelWedding = (db: DB, id: number) => setCancelled(db, id, Date.n
 /** The wedding takes place after all. */
 export const restoreWedding = (db: DB, id: number) => setCancelled(db, id, null);
 
+/** Deletes one, unless that was taken back since. */
+const eraseOverdue = (db: DB, id: number, over: number) =>
+  db.transaction().execute(async (trx) => {
+    // Written as it is, so that nobody takes it back while it is being deleted.
+    const still = await trx
+      .updateTable("events")
+      .set((eb) => ({ name: eb.ref("name") }))
+      .where("id", "=", id)
+      .where("cancelled_at", "<=", over)
+      .executeTakeFirst();
+    if (Number(still.numUpdatedRows)) await eraseWeddings(trx, [id]);
+  });
+
 /** Deletes the weddings cancelled long enough ago. One that can't be deleted now is tried again the next time. */
 export async function eraseCancelled(db: DB): Promise<void> {
   const over = Date.now() - CANCELLED_MS;
-  const overdue = await db.selectFrom("events").select("id").where("cancelled_at", "<=", over).execute();
-  for (const { id } of overdue) {
-    try {
-      await db.transaction().execute(async (trx) => {
-        // It may have been taken back since.
-        const still = await trx
-          .updateTable("events")
-          .set((eb) => ({ cancelled_at: eb.ref("cancelled_at") }))
-          .where("id", "=", id)
-          .where("cancelled_at", "<=", over)
-          .executeTakeFirst();
-        if (Number(still.numUpdatedRows)) await eraseWeddings(trx, [id]);
-      });
-    } catch (error) {
-      reportError("Could not delete a cancelled wedding", error);
-    }
+  try {
+    const overdue = await db.selectFrom("events").select("id").where("cancelled_at", "<=", over).execute();
+    for (const { id } of overdue) await eraseOverdue(db, id, over);
+  } catch (error) {
+    // Nobody is kept out of the app for it.
+    reportError("Could not delete a cancelled wedding", error);
   }
 }

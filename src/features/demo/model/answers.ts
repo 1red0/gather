@@ -8,13 +8,15 @@ import { dayFromNow } from "./dates";
 import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
 import { importGuests } from "./guest-import";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
-import { deleteRow, saveRow } from "./plain-rows";
+import { addTasks, deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
 import {
   appearance,
   budget,
   choice,
   event,
+  firstSteps,
+  hideFirstSteps,
   invitation,
   moveEvent,
   saveBudget,
@@ -65,6 +67,8 @@ const PAGES: Record<string, Answer> = {
   "POST event": (store, { body }) => moveEvent(store, body),
   "PATCH event": saveEventOrCeremony,
   "PUT event": saveEventOrCeremony,
+  "GET first-steps": firstSteps,
+  "PUT first-steps": (store, { body }) => hideFirstSteps(store, body),
   "GET budget": budget,
   "PUT budget": (store, { body }) => saveBudget(store, body),
   "GET invitation": invitation,
@@ -119,6 +123,7 @@ const answerChoice: Answer = (store, { method, list, body }) =>
 /** Many added in one go. */
 const AT_ONCE: Partial<Record<string, Answer>> = {
   "guests/import": (store, { body }) => importGuests(store, body),
+  "tasks/many": (store, { body }) => addTasks(store, body),
   "tables/several": (store, { body }) => addTables(store, body),
 };
 

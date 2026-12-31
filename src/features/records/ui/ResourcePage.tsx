@@ -8,6 +8,7 @@ import { ExportGuestListPdfButton } from "@/features/guests/ui/ExportGuestListPd
 import { ImportGuestsButton } from "@/features/guests/ui/import/ImportGuestsButton";
 import { GuestMessageDialog } from "@/features/guests/ui/GuestMessageDialog";
 import { SendInvitationDialog } from "@/features/guests/ui/invitations/SendInvitationDialog";
+import { UsualTasksButton } from "@/features/tasks/ui/UsualTasks";
 import { api, type ApiRecord } from "@/shared/client/api";
 import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest } from "@/shared/domain/records";
@@ -60,6 +61,9 @@ function Heading({ config, list, onAdd }: { config: ResourceConfig; list: Resour
       </div>
       <div className="heading-actions">
         {isGuests && <GuestDownloads list={list} />}
+        {canEdit && config.key === "tasks" && !list.loading && (
+          <UsualTasksButton tasks={list.records} onAdded={list.reload} />
+        )}
         {isGuests && canEdit && <ImportGuestsButton onChanged={list.reloadAll} />}
         {isGuests && (
           <PlannerLink className="button button-secondary" href="/invitation">
