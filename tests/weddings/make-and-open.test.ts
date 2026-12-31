@@ -4,7 +4,7 @@ import { createUser } from "@/server/auth/new-accounts";
 import { setPassword } from "@/server/auth/change-password";
 import { getDb } from "@/server/db";
 import { WEDDING_HEADER } from "@/shared/domain/weddings";
-import { call, ok, at, cookieJar } from "../support/api";
+import { call, ok, at, cookieJar, refusedWith } from "../support/api";
 import { TEST_USER, TEST_EVENT_ID, signIn, signInAs, addWedding, idOf, join } from "../support/accounts";
 
 const names = (weddings: Array<{ name: string }>) => weddings.map(({ name }) => name);
@@ -153,16 +153,49 @@ describe("the owner of a wedding", () => {
   });
 });
 
-describe("a tab that still shows the wedding that was open before", () => {
-  it("is refused, so nothing lands in the wrong wedding", async () => {
-    const headers = (id: number) => ({ [WEDDING_HEADER]: String(id) });
-    await ok("tasks", "POST", { body: { title: "First" }, headers: headers(TEST_EVENT_ID) });
+describe("a tab that shows another wedding than the one opened last", () => {
+  const inWedding = (id: number) => ({ headers: { [WEDDING_HEADER]: String(id) } });
+
+  it("goes on with its own, and so does the other tab", async () => {
     const { id } = await ok("weddings", "POST", { body: { name: "A doua" } });
-    const stale = await call("tasks", "POST", { body: { title: "Lost" }, headers: headers(TEST_EVENT_ID) });
-    expect(stale).toMatchObject({ status: 409, body: { detail: expect.stringContaining("Another wedding") } });
-    expect(await ok("tasks", "GET", { headers: headers(id) })).toEqual([]);
-    // Choosing a wedding works from such a tab too.
-    await ok("openWedding", "POST", { ...at(TEST_EVENT_ID), headers: headers(id) });
+    await ok("tasks", "POST", { body: { title: "First" }, ...inWedding(TEST_EVENT_ID) });
+    expect(await ok("tasks", "GET")).toEqual([]);
+    expect(await ok("tasks", "GET", inWedding(id))).toEqual([]);
+    expect(await ok("tasks", "GET", inWedding(TEST_EVENT_ID))).toMatchObject([{ title: "First" }]);
+    expect(await ok("me", "GET", inWedding(TEST_EVENT_ID))).toMatchObject({ wedding: { id: TEST_EVENT_ID } });
+    expect(await ok("me", "GET")).toMatchObject({ wedding: { id } });
+  });
+
+  it("has there the role of that wedding, not of the one opened last", async () => {
+    await createUser(await getDb(), "nasa", TEST_USER.password, { role: "viewer" });
+    await signInAs("nasa");
+    await ok("weddings", "POST", { body: { name: "Nunta mea" } });
+    expect(await ok("me", "GET", inWedding(TEST_EVENT_ID))).toMatchObject({ role: "viewer" });
+    const added = await call("tasks", "POST", { body: { title: "Not here" }, ...inWedding(TEST_EVENT_ID) });
+    expect(added).toMatchObject({ status: 403, body: refusedWith("viewOnly") });
+  });
+
+  it("is refused a wedding that isn't theirs, or no longer", async () => {
+    const other = await addWedding("Nunta Irinei", "irina");
+    for (const id of [other, 999_999, "1 or 1=1", "99999999999999999999"])
+      expect(await call("tasks", "GET", inWedding(id as number))).toMatchObject({
+        status: 403,
+        body: refusedWith("noLongerMember"),
+      });
+    await join(TEST_USER.username, other, "editor");
+    await ok("tasks", "GET", inWedding(other));
+    await ok("leaveWedding", "POST", { ...at(other), ...inWedding(other) });
+    expect((await call("tasks", "GET", inWedding(other))).status).toBe(403);
+    // Who they are is still answered, with a wedding that is theirs.
+    expect(await ok("me", "GET", inWedding(other))).toMatchObject({ wedding: { id: TEST_EVENT_ID } });
+  });
+
+  it("is any wedding for the master account", async () => {
+    const other = await addWedding("Nunta Irinei", "irina");
+    await (await getDb()).updateTable("users").set({ master: 0 }).execute();
+    await (await getDb()).updateTable("users").set({ master: 1 }).where("username", "=", TEST_USER.username).execute();
+    expect(await ok("me", "GET", inWedding(other))).toMatchObject({ role: "admin", wedding: { id: other } });
+    expect(await ok("me", "GET", inWedding(999_999))).toMatchObject({ wedding: { id: TEST_EVENT_ID } });
   });
 });
 
