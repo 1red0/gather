@@ -12,7 +12,7 @@
 }
 @media (max-width: 900px) {
   .venue-detail-list,
-  .venue-contact-list,
+  .contact-list,
   .pay-cell,
   .due-cell {
     align-items: flex-end;

@@ -264,3 +264,19 @@
     text-align: center;
   }
 }
+/* A phone number, and under it the ways to use it. */
+.phone-field {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-width: 0;
+}
+.phone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.phone-actions .button {
+  min-height: 36px;
+  padding: 6px 12px;
+}
