@@ -25,8 +25,8 @@ export const decorations: ResourceConfig = {
   filterLabel: "Decor type",
   filterOptions: enumChoices.decoration_type,
   columns: [
-    ["decoration_type", "Category"],
     ["name", "Details"],
+    ["decoration_type", "Category"],
     ["quantity", "Quantity"],
     ["price", "Price per piece"],
     ["payment_status", "Payment"],

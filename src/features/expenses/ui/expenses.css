@@ -142,7 +142,6 @@
   color: var(--on-forest-muted);
   font-weight: 400;
 }
-.calculation-note,
 .exchange-rate-status {
   margin: -6px 2px 0;
   color: var(--muted);
@@ -186,7 +185,7 @@
 .venue-comparison .panel-heading {
   padding-bottom: 6px;
 }
-.venue-comparison-note {
+.expense-lines .panel-note {
   margin: 0;
   padding: 0 22px 12px;
   color: var(--muted);
@@ -244,7 +243,7 @@
 }
 @media (max-width: 900px) {
   /* One edge for the title, the sorting and the cards. */
-  .expense-lines :is(.panel-heading, .venue-comparison-note, .venue-comparison-type h3) {
+  .expense-lines :is(.panel-heading, .panel-note, .venue-comparison-type h3) {
     padding-right: 16px;
     padding-left: 16px;
   }

@@ -4,6 +4,8 @@ import { hasBudget } from "@/features/records/model/downloads";
 import type { Currency } from "@/shared/domain/currency";
 import type { PlannerData } from "@/shared/domain/records";
 import type { WeddingBudget } from "@/shared/domain/schemas/event";
+import { t } from "@/shared/i18n";
+import { MoreActions } from "@/shared/ui/MoreActions";
 import { MakePdfButton, type MakePdf } from "@/shared/ui/PdfButton";
 import { rateNote, usePlanner } from "@/shared/ui/PlannerContext";
 
@@ -46,5 +48,9 @@ export function ExportBudgetButton({ data, budget }: { data: PlannerData | null;
     });
   };
 
-  return <MakePdfButton hasData={data && hasBudget(data, budget)} ready={exchangeRate !== null} make={make} />;
+  return (
+    <MoreActions label={t("More for the budget")}>
+      <MakePdfButton hasData={data && hasBudget(data, budget)} ready={exchangeRate !== null} make={make} />
+    </MoreActions>
+  );
 }

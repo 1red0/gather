@@ -41,7 +41,7 @@
 .button-primary:hover {
   background: var(--forest-light);
 }
-.button-primary > span {
+.button-primary > span:not(.button-label) {
   color: var(--lime);
   font-size: 1.25rem;
   font-weight: 400;

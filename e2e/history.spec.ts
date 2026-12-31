@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { addGuest, expectNoHorizontalScroll, ro, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, ro, unfold, uniqueName } from "./helpers";
 import { MOCK_VENUES } from "./mock-data";
 
 /** The history: taking changes back, and what it says when one can't be. */
@@ -68,7 +68,8 @@ test("history: a guest's own changes, from their form, then searched and filtere
 
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
-  await page
+  const row = await unfold(page.getByRole("row").filter({ hasText: name }).first());
+  await row
     .getByRole("button", { name: new RegExp(`^${ro("Edit")}: `) })
     .first()
     .click();

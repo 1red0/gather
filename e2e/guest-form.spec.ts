@@ -1,6 +1,6 @@
 /** Adding and changing a guest through the form, and what it refuses. */
 import { expect, test, type Page } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, openDialog, ro, uniqueName } from "./helpers";
+import { addGuest, expectNoHorizontalScroll, openDialog, ro, uniqueName, unfold } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 import { REFUSALS } from "../src/shared/domain/refusals";
 
@@ -10,7 +10,7 @@ async function openGuest(page: Page, name: string) {
   await page.getByRole("searchbox").fill(name);
   const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
   const row = page.getByRole("row").filter({ hasText: name }).first();
-  await openDialog(row.getByRole("button", { name: ro("Edit") }), dialog);
+  await openDialog((await unfold(row)).getByRole("button", { name: ro("Edit") }), dialog);
   return dialog;
 }
 
@@ -204,11 +204,7 @@ test("the bride's details have no gift, a guest's do", async ({ page }) => {
   ]) {
     await page.getByRole("searchbox").fill(name);
     await openDialog(
-      page
-        .getByRole("row")
-        .filter({ hasText: name })
-        .first()
-        .getByRole("button", { name: ro("Edit") }),
+      (await unfold(page.getByRole("row").filter({ hasText: name }).first())).getByRole("button", { name: ro("Edit") }),
       dialog,
     );
     await expect(dialog.getByLabel(ro("Phone")).first()).toBeVisible();
@@ -225,10 +221,7 @@ test("a guest on the list can't be made a bride or groom alone", async ({ page, 
   await page.getByRole("searchbox").fill(name);
   const dialog = page.getByRole("dialog");
   await openDialog(
-    page
-      .getByRole("row")
-      .filter({ hasText: name })
-      .getByRole("button", { name: ro("Edit") }),
+    (await unfold(page.getByRole("row").filter({ hasText: name }))).getByRole("button", { name: ro("Edit") }),
     dialog,
   );
   const type = dialog.getByLabel(ro("Guest type"));
@@ -247,10 +240,7 @@ test("two guests with 10 children each are linked only once they bring 10 togeth
   await page.getByRole("searchbox").fill(name);
   const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
   await openDialog(
-    page
-      .getByRole("row")
-      .filter({ hasText: name })
-      .getByRole("button", { name: ro("Edit") }),
+    (await unfold(page.getByRole("row").filter({ hasText: name }))).getByRole("button", { name: ro("Edit") }),
     dialog,
   );
 
@@ -279,10 +269,7 @@ test("saving a guest keeps what was changed elsewhere while the form was open", 
   await page.getByRole("searchbox").fill(name);
   const dialog = page.getByRole("dialog", { name: ro("Edit guest") });
   await openDialog(
-    page
-      .getByRole("row")
-      .filter({ hasText: name })
-      .getByRole("button", { name: ro("Edit") }),
+    (await unfold(page.getByRole("row").filter({ hasText: name }))).getByRole("button", { name: ro("Edit") }),
     dialog,
   );
 

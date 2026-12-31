@@ -45,10 +45,16 @@ export async function rsvpLink(request: APIRequestContext, guestId: number): Pro
 /** Fails when the page is wider than the screen (the iPhone layout bugs). */
 export async function expectNoHorizontalScroll(page: Page) {
   // clientWidth is the screen's width; on a phone, innerWidth grows with the page.
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
-  expect(overflow, "the page scrolls sideways").toBeLessThanOrEqual(1);
+  const { overflow, outside } = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    const edge = (element: Element) => Math.round(element.getBoundingClientRect().right + window.scrollX);
+    const named = (element: Element) => `${element.tagName}.${element.getAttribute("class") ?? ""} to ${edge(element)}`;
+    return {
+      overflow: scrollWidth - clientWidth,
+      outside: [...document.querySelectorAll("body *")].filter((element) => edge(element) > clientWidth + 1).map(named),
+    };
+  });
+  expect(overflow, `the page scrolls sideways; past its edge: ${outside.join(", ")}`).toBeLessThanOrEqual(1);
 }
 
 /**
@@ -194,10 +200,28 @@ export async function pickAction(item: Locator, name: string, action: string) {
   await item.getByRole("button", { name: action, exact: true }).click();
 }
 
+/** The button of the main menu: in the bar at the bottom of a phone, or in the one on top; none on desktop. */
+export const menuButton = (page: Page) => page.locator(".tab-bar button, .menu-button").filter({ visible: true });
+
+/** On a phone a guest's row is two lines, and a tap shows the rest of it; elsewhere it is all there. */
+export async function unfold(row: Locator): Promise<Locator> {
+  await expect(row).toBeVisible();
+  const toggle = row.locator('.row-toggle[aria-expanded="false"]');
+  if (await toggle.isVisible()) await toggle.press("Enter");
+  return row;
+}
+
+/** On a phone the buttons of a page's heading are behind ⋯; elsewhere they are side by side. */
+export async function openMore(page: Page) {
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  const toggle = page.locator('.more-toggle[aria-expanded="false"]');
+  if (await toggle.isVisible()) await toggle.click();
+}
+
 /** The main menu: always there on desktop, behind a button on a phone. */
 export async function openMenu(page: Page) {
   const menu = page.getByRole("complementary", { name: ro("Main navigation") });
-  const button = page.getByRole("button", { name: ro("Open menu") });
+  const button = menuButton(page);
   if (await button.isVisible()) {
     const link = menu.getByRole("link").first();
     await expect(async () => {

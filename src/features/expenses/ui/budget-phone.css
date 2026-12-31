@@ -1,0 +1,105 @@
+/* The Budget page on phones: the figures first, each payment on two lines, the details folded. */
+.payment-metrics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gift-metrics {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.payments-table .item-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.show-paid {
+  display: flex;
+  width: calc(100% - 32px);
+  margin: 0 16px 16px;
+  justify-content: center;
+}
+.insight-panel.is-folded .panel-heading {
+  margin: 0;
+}
+.expense-lines.is-folded .panel-heading {
+  padding-bottom: 18px;
+}
+@media (max-width: 640px) {
+  .payment-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .payment-metrics > :last-child {
+    grid-column: 1 / -1;
+  }
+  .payment-metrics .metric-card,
+  .gift-metrics .metric-card {
+    gap: 3px;
+    padding: 12px 14px;
+  }
+  .panel-heading:has(> [aria-expanded]) {
+    flex-wrap: nowrap;
+  }
+}
+@media (max-width: 900px) {
+  .payments-table tbody tr {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 12px;
+    padding: 10px 14px;
+  }
+  .payments-table td {
+    padding: 0;
+    border: 0;
+  }
+  /* All of a payment opens it, but for its own buttons. */
+  .payments-table tbody tr {
+    position: relative;
+  }
+  .payments-table .item-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .payments-table :is(.paid-button, .files-badge) {
+    position: relative;
+    z-index: 1;
+  }
+  .payments-table td::before,
+  .payments-table .amount-cell:not(.left-to-pay),
+  .payments-table :is(.item-link small, .due-list li + li, .pay-badge.is-partial) {
+    display: none;
+  }
+  .payments-table .due-to-pay {
+    grid-area: 2 / 1;
+    justify-content: flex-start;
+    color: var(--muted);
+    font-size: var(--text-small);
+    text-align: left;
+  }
+  .payments-table .due-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 6px;
+  }
+  .payments-table .due-cell small {
+    font-size: inherit;
+  }
+  /* What is left stands beside the name, and the button beside the date. */
+  .payments-table .left-to-pay,
+  .payments-table .left-cell {
+    display: contents;
+  }
+  .payments-table .left-cell > :first-child {
+    grid-area: 1 / 2;
+    justify-self: end;
+    font-weight: 650;
+    text-align: right;
+  }
+  .payments-table .left-cell .paid-button {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+}

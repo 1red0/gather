@@ -39,7 +39,6 @@ export const seating = {
   "The tables were added the first time.": "Mesele au fost adăugate de prima dată.",
   "No guests yet.": "Încă nu ai invitați.",
   "Add them on the Guests page": "Adaugă-i pe pagina Invitați",
-  Show: "Arată",
   "Not seated": "Fără masă",
   "Guests without a table": "Invitați fără masă",
   "Filter by RSVP": "Filtrează după răspuns",

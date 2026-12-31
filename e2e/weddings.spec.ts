@@ -11,6 +11,7 @@ import {
   ro,
   rsvpLink,
   uniqueName,
+  openMore,
 } from "./helpers";
 
 /** The open wedding's name in the menu, which leads to the Weddings page. */
@@ -164,11 +165,13 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
 
   for (const address of ["/guests", "/seating"]) {
     await other.goto(address);
+    await openMore(other);
     await expect(off("Download CSV")).toBeDisabled();
     await expect(off("Export PDF")).toBeDisabled();
     await expectNoHorizontalScroll(other);
   }
   await other.goto("/expenses");
+  await openMore(other);
   await expect(off("Export PDF")).toBeDisabled();
   // The dashboard of a new wedding has first steps in place of its reports.
   await other.goto("/dashboard");
@@ -178,6 +181,7 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   // The first guest turns on the guest list and the seating PDF, which lists who has no seat, but nothing else.
   await addGuest(theirs.request, uniqueName(testInfo, "Ana"));
   await other.goto("/guests");
+  await openMore(other);
   await expect(other.getByRole("button", { name: ro("Download CSV") })).toBeVisible();
   await expect(other.getByRole("button", { name: ro("Export PDF") })).toBeEnabled();
   await other.goto("/seating");
@@ -220,6 +224,7 @@ test("a cancelled wedding can only be looked at, and guests read that it no long
   await expectNoHorizontalScroll(other);
 
   await other.goto("/guests");
+  await openMore(other);
   await expect(other.getByRole("button", { name: ro("Download CSV") })).toBeVisible();
   await expect(other.getByRole("button", { name: ro("Add guest") })).toHaveCount(0);
   await expectNoHorizontalScroll(other);

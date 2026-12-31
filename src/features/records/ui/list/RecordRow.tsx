@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { FilesBadge } from "@/features/attachments/ui/FilesBadge";
 import { VenueCell } from "@/features/expenses/ui/VenueCell";
@@ -9,6 +9,7 @@ import { GuestName, RsvpSelector } from "@/features/guests/ui/GuestCells";
 import { PickCheck } from "@/features/guests/ui/picked/PickCheck";
 import { RsvpLinkButton } from "@/features/guests/ui/RsvpLinkButton";
 import type { ApiRecord } from "@/shared/client/api";
+import { plainText } from "@/shared/client/format";
 import type { Guest, ShownGuest, Task, VenueChoice } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 import { NavIcon } from "@/shared/ui/Icons";
@@ -115,7 +116,11 @@ function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFir
   const Own = OWN_CELLS[field];
   if (Own) return <Own {...row} />;
   if (config.key === "guests" && field === "name") return <GuestName guest={record as ShownGuest} />;
-  if (config.key !== "venues") return <Cell record={record} field={field} />;
+  if (config.key !== "venues") {
+    // Nothing more to say about it than what kind of thing it is.
+    const isNameless = isFirst && isEmpty(record[field]);
+    return isNameless ? recordName(record, config.columns) : <Cell record={record} field={field} />;
+  }
   return (
     <VenueCell
       venue={record as VenueChoice}
@@ -201,23 +206,41 @@ function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps
   );
 }
 
-function cellClass({ config, record }: RowProps, field: string): string {
+function cellClass({ config, record }: RowProps, field: string, isFirst: boolean): string {
   if (config.key === "venues") return `cell-${field} venue-cell`;
-  return `cell-${field}${isEmpty(record[field]) && !ALWAYS_SHOWN.includes(field) ? " is-empty" : ""}`;
+  const hidden = !isFirst && isEmpty(record[field]) && !ALWAYS_SHOWN.includes(field);
+  return `cell-${field}${hidden ? " is-empty" : ""}`;
 }
+
+/** On a phone a guest is two lines, and a tap anywhere on them shows the rest (guest-cells.css). */
+const FoldButton = ({ name, open, onToggle }: { name: string; open: boolean; onToggle: () => void }) => (
+  <button
+    className="row-toggle"
+    type="button"
+    aria-expanded={open}
+    aria-label={t("More about {name}", { name })}
+    onClick={onToggle}
+  />
+);
 
 /** One record of a list, a column each. */
 export function RecordRow(row: RowProps) {
-  const { record, pointedId, staying } = row;
+  const { config, record, pointedId, staying } = row;
+  const [open, setOpen] = useState(false);
+  const folds = config.key === "guests";
   const className = [
     record.done === true && "is-done",
     record.id === pointedId && "is-pointed",
     staying?.has(record.id) && "is-staying",
+    open && "is-open",
   ].filter(Boolean);
   return (
     <tr className={className.join(" ") || undefined} data-record={record.id}>
-      {row.config.columns.map(([field, label], column) => (
-        <td key={field} data-label={label} className={cellClass(row, field)}>
+      {config.columns.map(([field, label], column) => (
+        <td key={field} data-label={label} className={cellClass(row, field, column === 0)}>
+          {column === 0 && folds && (
+            <FoldButton name={plainText(record.name)} open={open} onToggle={() => setOpen(!open)} />
+          )}
           {column === 0 && row.picks && <PickCheck picks={row.picks} record={record} />}
           <FieldCell {...row} field={field} isFirst={column === 0} />
           {column === 0 && <RowExtras {...row} />}

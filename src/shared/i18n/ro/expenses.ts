@@ -109,8 +109,6 @@ export const expenses = {
   "No confirmed guests yet": "Încă nu sunt invitați confirmați",
   "{amount} per confirmed guest": "{amount} pe invitat confirmat",
   "WHAT IS OWED": "CE MAI E DE PLĂTIT",
-  "Add payments, instalments and due dates when editing a vendor.":
-    "Trece plățile, ratele și termenele când editezi un furnizor.",
   "I paid": "Am plătit",
   "I paid: {name}": "Am plătit: {name}",
   "Paid: {name}": "Plată: {name}",
@@ -130,6 +128,14 @@ export const expenses = {
   "Plan an instalment": "Planifică o rată",
   "Planned: {amount}": "Planificat: {amount}",
   Item: "Cheltuială",
+  "Next payment": "Următoarea plată",
+  "Nothing with a due date": "Nimic cu termen",
+  "Press an item to see its payments, instalments and due dates.":
+    "Apasă pe o cheltuială ca să vezi plățile, ratele și termenele.",
+  "Show {n} paid item": "Arată și {n} cheltuială plătită",
+  "Show {n} paid items": "Arată și {n} {de}cheltuieli plătite",
+  "Hide what is paid": "Ascunde ce e plătit",
+  "More for the budget": "Mai multe pentru buget",
   "Next due": "Următorul termen",
   Cost: "Cost",
   "Not priced": "Fără preț",
