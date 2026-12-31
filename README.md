@@ -385,7 +385,7 @@ mouse, a to-do or a payment due is dragged to another day.
 follows: the ceremonies, the party, the last day for answers, the tasks left and, for
 members who see the budget, the payments left, without amounts. Each member has one
 link, view-only members too; it is shown once, a new one stops the one before, and it
-stops by itself when they leave the wedding.
+stops by itself when they leave the wedding or it is cancelled.
 
 ### History
 

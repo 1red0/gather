@@ -20,7 +20,7 @@ import { LANGS } from "@/shared/i18n";
  * @response 200:calendarFile:The file.
  * @responseContentType text/calendar
  * @responseSet invalid
- * @add 404:errorAnswer:The link was stopped, its owner left the wedding or the wedding is cancelled.
+ * @add 404:errorAnswer:The link was stopped or its owner left the wedding or it is cancelled.
  * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
  */
 export function GET(request: Request, { params }: RouteParams<"token">) {
