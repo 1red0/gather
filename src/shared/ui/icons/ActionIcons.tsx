@@ -55,6 +55,12 @@ export const ActionIcons = () => (
     <symbol id="icon-list" viewBox="0 0 24 24">
       <path d="M9 6.5h11M9 12h11M9 17.5h11M4.5 6.5h.1M4.5 12h.1M4.5 17.5h.1" />
     </symbol>
+    <symbol id="icon-expand" viewBox="0 0 24 24">
+      <path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" />
+    </symbol>
+    <symbol id="icon-shrink" viewBox="0 0 24 24">
+      <path d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5" />
+    </symbol>
     <symbol id="icon-plan" viewBox="0 0 24 24">
       <rect x="3.5" y="4.5" width="17" height="15" rx="1.5" />
       <circle cx="8.8" cy="9.8" r="2" />

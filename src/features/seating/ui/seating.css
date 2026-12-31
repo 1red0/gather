@@ -100,7 +100,7 @@
     z-index: 10;
     top: 66px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, auto);
     gap: 4px;
     margin-bottom: 12px;
     padding: 4px;

@@ -4,16 +4,15 @@ import { t } from "@/shared/i18n";
 
 import type { GuestDrop } from "../../hooks/useGuestDrop";
 
-/** Where the panel stands, and how it closes. */
+/** How the panel is found, and how it closes. */
 export interface PanelFrame {
-  left: boolean;
   panelRef: RefObject<HTMLElement | null>;
   onClose: () => void;
 }
 
-/** The panel about the selected table or room item; a sheet from the bottom on a phone. */
+/** The panel about the selected table or room item: over the list of guests, beside a plan that fills the screen, or a sheet from the bottom on a phone. */
 export const RoomPanel = ({
-  frame: { left, panelRef, onClose },
+  frame: { panelRef, onClose },
   title,
   details,
   dropProps,
@@ -26,13 +25,7 @@ export const RoomPanel = ({
   dropProps?: ReturnType<GuestDrop["dropProps"]>;
   children?: ReactNode;
 }) => (
-  <section
-    className={`room-panel${left ? " is-left" : ""}`}
-    aria-label={title}
-    ref={panelRef}
-    tabIndex={-1}
-    {...dropProps}
-  >
+  <section className="room-panel" aria-label={title} ref={panelRef} tabIndex={-1} {...dropProps}>
     <header>
       <div>
         <strong>{title}</strong>
