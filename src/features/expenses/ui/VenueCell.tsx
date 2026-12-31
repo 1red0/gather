@@ -7,7 +7,7 @@ import type { VenueChoice } from "@/shared/domain/records";
 import { t, tn } from "@/shared/i18n";
 
 import { PlaceIcon } from "@/shared/ui/PlaceIcon";
-import { NavIcon } from "@/shared/ui/Icons";
+import { ContactList } from "@/features/records/ui/ContactLinks";
 import { Cell, Muted, WebLink } from "@/features/records/ui/ListCells";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 
@@ -101,39 +101,6 @@ function DrinksPrices({ venue, confirmedGuests }: { venue: VenueChoice; confirme
   );
 }
 
-/** An address too long for its column breaks before the @, not in its last letters. */
-const EmailText = ({ email }: { email: string }) => {
-  const at = email.lastIndexOf("@");
-  return (
-    <span>
-      {email.slice(0, at)}
-      <wbr />
-      {email.slice(at)}
-    </span>
-  );
-};
-
-function ContactCell({ venue }: { venue: VenueChoice }) {
-  const contacts = (
-    [
-      ["mail", venue.contact_email],
-      ["phone", venue.contact_phone],
-      ["web", venue.contact_website],
-    ] as const
-  ).filter(([, contact]) => contact);
-  if (!contacts.length) return <Muted>{t("No contact details")}</Muted>;
-  return (
-    <div className="venue-contact-list">
-      {contacts.map(([icon, contact]) => (
-        <span key={icon}>
-          <NavIcon name={icon} />
-          {icon === "mail" ? <EmailText email={contact ?? ""} /> : contact}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 interface VenueCellProps {
   venue: VenueChoice;
   field: string;
@@ -156,7 +123,7 @@ export function VenueCell({ venue, field, confirmedGuests, badge }: VenueCellPro
         </div>
       );
     case "contact_summary":
-      return <ContactCell venue={venue} />;
+      return <ContactList record={venue} otherwise={<Muted>{t("No contact details")}</Muted>} />;
     default:
       return <Cell record={venue} field={field} />;
   }
