@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   addGuest,
   expectNoHorizontalScroll,
+  expectZip,
   joinWedding,
   openMenu,
   OWN_PASSWORD,
@@ -76,6 +77,20 @@ test("weddings: a member makes their own, switches between the two and deletes i
   await pickAction(own, name, ro("Delete"));
   dialog = other.getByRole("dialog");
   const confirm = dialog.getByRole("button", { name: ro("Delete for good") });
+  // A copy of that wedding, although another one is open.
+  const copy = await expectZip(other, () => dialog.getByRole("button", { name: ro("Download everything") }).click());
+  expect(Object.keys(copy)).toEqual([
+    "Invitați.csv",
+    "Așezarea la mese.csv",
+    "Copii.csv",
+    "Mese.csv",
+    "Furnizori.csv",
+    "Plăți.csv",
+    "De făcut.csv",
+    "Planul zilei.csv",
+  ]);
+  expect(new TextDecoder().decode(copy["Invitați.csv"])).not.toContain("Maria");
+  await expectNoHorizontalScroll(other);
   await expect(confirm).toBeDisabled();
   await dialog.getByRole("textbox").fill(name);
   await confirm.click();

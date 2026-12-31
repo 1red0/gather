@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import type { Wedding } from "@/shared/domain/weddings";
 import { useSaving } from "@/shared/hooks/useSaving";
@@ -39,6 +39,7 @@ export function NameDialog({
   wedding,
   title,
   text,
+  children,
   action,
   deleting = false,
   onSave,
@@ -47,6 +48,8 @@ export function NameDialog({
   wedding: Wedding;
   title: string;
   text?: string;
+  /** Between the text and the field. */
+  children?: ReactNode;
   action: string;
   deleting?: boolean;
   onSave: (name: string) => Promise<void>;
@@ -62,6 +65,7 @@ export function NameDialog({
       {(close) => (
         <form className="member-form" noValidate onSubmit={submit}>
           {text && <p className="page-description">{text}</p>}
+          {children}
           <WeddingNameField confirming={deleting ? wedding : undefined} value={name} onChange={setName} />
           <ErrorMessage error={error} />
           <DialogActions

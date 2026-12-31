@@ -2,6 +2,7 @@
 
 import { WeddingStoragePanel } from "@/features/attachments/ui/WeddingStoragePanel";
 import { PrivacyLink } from "@/features/privacy/ui/PrivacyLink";
+import { DownloadEverything, whatIsInIt } from "@/features/records/ui/DownloadEverything";
 import { ThemeSwitch } from "@/shared/appearance/ThemeSwitch";
 import { t } from "@/shared/i18n";
 import { PageTitle } from "@/shared/ui/PageTitle";
@@ -14,7 +15,7 @@ import { AppContact } from "./AppContact";
 import { AppearanceRows } from "./wedding/AppearanceRows";
 
 function WeddingSettings() {
-  const { isAdmin, wedding } = usePlanner();
+  const { demo, isAdmin, wedding } = usePlanner();
   return (
     <SettingsGroup
       id="wedding-settings"
@@ -33,6 +34,11 @@ function WeddingSettings() {
         </PlannerLink>
       </SettingsRow>
       {isAdmin && wedding && <WeddingStoragePanel />}
+      {!demo && wedding && (
+        <SettingsRow id="everything" title={t("A copy of the whole plan")} hint={whatIsInIt()}>
+          <DownloadEverything wedding={wedding} />
+        </SettingsRow>
+      )}
     </SettingsGroup>
   );
 }

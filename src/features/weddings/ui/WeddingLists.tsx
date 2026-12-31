@@ -24,6 +24,7 @@ function actionsFor(wedding: Wedding, hasStorage: boolean, onAsk: (question: Wed
   const { role, member, mine, can_delete, offered_to } = wedding;
   const actions: Array<MenuAction | false> = [
     role === "admin" && { label: t("Rename"), onClick: () => onAsk({ about: "rename", wedding }) },
+    { label: t("Download everything"), onClick: () => onAsk({ about: "download", wedding }) },
     hasStorage && { label: t("Change the storage limit"), onClick: () => onAsk({ about: "storage", wedding }) },
     can_delete && !offered_to && { label: t("Hand it over"), onClick: () => onAsk({ about: "handOver", wedding }) },
     member && !mine && { label: t("Leave"), onClick: () => onAsk({ about: "leave", wedding }) },

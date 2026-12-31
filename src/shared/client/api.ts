@@ -36,13 +36,15 @@ interface ApiInit {
   redirectOn401?: boolean;
   /** Names the form that adds a record: see SAVE_HEADER. */
   saveId?: string;
+  /** Another wedding than the one the page shows. */
+  wedding?: number;
   /** Finishes even when the page is left meanwhile; for bodies under 64 KB. */
   keepalive?: boolean;
 }
 
 /** What goes along with a request: the body as JSON, and which wedding the page shows. */
-function requestOf({ method = "GET", body, saveId, keepalive = false }: ApiInit): RequestInit {
-  const wedding = pageWedding();
+function requestOf({ method = "GET", body, saveId, wedding: named, keepalive = false }: ApiInit): RequestInit {
+  const wedding = named ?? pageWedding();
   const headers = {
     ...(body !== undefined && { "Content-Type": "application/json" }),
     ...(saveId !== undefined && { [SAVE_HEADER]: saveId }),

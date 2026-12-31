@@ -141,6 +141,20 @@ export const records = {
     "S-a salvat de prima dată, fără ultimele tale modificări. Deschide din nou și fă-le acolo.",
   "Saved, but these files could not be added: {names}. Open it again to add them.":
     "S-a salvat, dar aceste fișiere nu au putut fi adăugate: {names}. Deschide din nou ca să le adaugi.",
+  // A copy of the whole plan (records/model/everything.ts).
+  "wedding-plan": "planul-nuntii",
+  List: "Listă",
+  "Other details": "Alte detalii",
+  "To pay": "De plătit",
+  "RON for 1 EUR": "RON pentru 1 EUR",
+  Note: "Notiță",
+  "Download everything": "Descarcă tot",
+  "One ZIP file with the guests, the tables, the suppliers, the payments, the tasks and the day plan as spreadsheets, and the receipts and photos you may see.":
+    "Un singur fișier ZIP cu invitații, mesele, furnizorii, plățile, lista de făcut și planul zilei, ca tabele, și cu bonurile și pozele pe care ai voie să le vezi.",
+  "Gathering the lists…": "Se adună listele…",
+  "File {number} of {total}…": "Fișierul {number} din {total}…",
+  "These files could not be read and are missing from it: {names}.":
+    "Aceste fișiere nu au putut fi citite și lipsesc din ZIP: {names}.",
   "To do": "De făcut",
   "Files of payment {n}": "Fișierele plății {n}",
 };

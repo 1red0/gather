@@ -235,3 +235,10 @@
   margin: 0;
   accent-color: var(--forest-ink);
 }
+/* What a long download is doing, under its button. */
+.download-everything > .field-hint {
+  margin: 0;
+}
+.download-everything > .field-hint:not(:empty) {
+  margin-top: 8px;
+}
