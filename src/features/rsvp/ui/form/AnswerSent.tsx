@@ -7,6 +7,7 @@ import { t, tn } from "@/shared/i18n";
 import { MenuIcon } from "@/shared/ui/MenuIcon";
 
 import { ceremoniesOf, isForSeveral, namesOn, sentAnswer, type RsvpLink } from "../../model/rsvp-link";
+import { DateChanged } from "./DateChanged";
 import { type Phase, phaseOf } from "../../model/wedding-day";
 import { Places } from "./Places";
 import { dearGuests, onlyAnswer, placeAnswer, weddingDay } from "./words";
@@ -56,7 +57,7 @@ function WhereTheyCome({ link, title }: { link: RsvpLink; title: string }) {
     <>
       <p className="rsvp-answer-title">{title}:</p>
       <ul className="rsvp-answer-places">
-        {[...ceremonies, "restaurant" as const].map((kind) => (
+        {(link.places ?? []).map(({ kind }) => (
           <li key={kind} className={comesTo(kind) ? undefined : "is-declined"}>
             {t(PLACE_NAME[kind])}: <strong>{placeAnswer(comesTo(kind), several)}</strong>
           </li>
@@ -196,6 +197,7 @@ export function AnswerSent({
       {link.couple && <p className="rsvp-couple">{t("The wedding of {names}", { names: link.couple })}</p>}
       <h1 tabIndex={-1}>{title}</h1>
       <p className="page-description">{text}</p>
+      <DateChanged link={link} />
       <Details link={link} phase={phase} onChange={onChange} />
     </div>
   );

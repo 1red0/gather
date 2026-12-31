@@ -3581,6 +3581,123 @@
         },
         "additionalProperties": false
       },
+      "eventMoveSchema": {
+        "type": "object",
+        "properties": {
+          "event_date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "event_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "venue_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "church_venue_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "church_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "church_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city_hall_venue_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city_hall_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "city_hall_time": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "move_due_dates": {
+            "type": "boolean",
+            "description": "Move the open tasks and the payments still ahead by as many days."
+          },
+          "ask_again": {
+            "type": "boolean",
+            "description": "Everyone who answered gets back to no answer yet."
+          }
+        },
+        "required": [
+          "event_date",
+          "move_due_dates",
+          "ask_again"
+        ],
+        "additionalProperties": false
+      },
       "eventVenuesSchema": {
         "type": "object",
         "properties": {
@@ -5445,6 +5562,225 @@
             ]
           }
         },
+        "additionalProperties": false
+      },
+      "movedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "object",
+            "properties": {
+              "event_date": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "event_time": {
+                "description": "24-hour time, as 16:30.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "venue_id": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": -9007199254740991,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "location_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "location_address": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "location_url": {
+                "description": "A map link.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "church": {
+                "type": "object",
+                "properties": {
+                  "venue_id": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Null for the event's date."
+                  },
+                  "time": {
+                    "description": "24-hour time, as 16:30.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location_address": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location_url": {
+                    "description": "A map link.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "venue_id",
+                  "date",
+                  "time",
+                  "location_name",
+                  "location_address",
+                  "location_url"
+                ],
+                "additionalProperties": false
+              },
+              "city_hall": {
+                "type": "object",
+                "properties": {
+                  "venue_id": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": -9007199254740991,
+                        "maximum": 9007199254740991
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "date": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Null for the event's date."
+                  },
+                  "time": {
+                    "description": "24-hour time, as 16:30.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location_name": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location_address": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "location_url": {
+                    "description": "A map link.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "venue_id",
+                  "date",
+                  "time",
+                  "location_name",
+                  "location_address",
+                  "location_url"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "event_date",
+              "event_time",
+              "venue_id",
+              "location_name",
+              "location_address",
+              "location_url",
+              "church",
+              "city_hall"
+            ],
+            "additionalProperties": false
+          },
+          "change_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The history entry to undo it by; null when nothing changed."
+          }
+        },
+        "required": [
+          "event",
+          "change_id"
+        ],
         "additionalProperties": false
       },
       "newGoogleAccount": {
@@ -9822,6 +10158,19 @@
             ],
             "additionalProperties": false
           },
+          "previous_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The party's date before it was changed, until these guests answer again."
+          },
           "places": {
             "type": "array",
             "items": {
@@ -10000,6 +10349,7 @@
           "card",
           "couple",
           "event",
+          "previous_date",
           "places",
           "ceremony_answers",
           "children_count",
@@ -15265,6 +15615,65 @@
                   "items": {
                     "$ref": "#/components/schemas/guest"
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      }
+    },
+    "/api/v1/event/move": {
+      "post": {
+        "operationId": "moveEvent",
+        "summary": "Move the wedding to another date",
+        "description": "Replaces when and where the wedding is, as PUT /event does. The due dates still ahead can move by as many days,\nand the guests who answered can be asked again. All of it is one change in the history.",
+        "tags": [
+          "Event"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: it is refused with 409 when another one is open.",
+            "example": 1
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/eventMoveSchema"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/movedEvent"
                 }
               }
             }

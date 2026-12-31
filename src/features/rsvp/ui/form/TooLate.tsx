@@ -4,6 +4,7 @@ import { formatDate } from "@/shared/client/format";
 import { t } from "@/shared/i18n";
 
 import type { RsvpLink } from "../../model/rsvp-link";
+import { DateChanged } from "./DateChanged";
 import { phaseOf } from "../../model/wedding-day";
 import { Places } from "./Places";
 import { WhoInvites } from "./WhoInvites";
@@ -28,6 +29,7 @@ export const TooLate = ({ link, switches }: { link: RsvpLink; switches: ReactNod
     <WhoInvites link={link} />
     <h1>{dearGuests(link)}</h1>
     <p className={`inline-notice rsvp-locked${phaseOf(link) === "after" ? " is-quiet" : ""}`}>{lateText(link)}</p>
+    <DateChanged link={link} />
     <Places link={link} />
   </div>
 );

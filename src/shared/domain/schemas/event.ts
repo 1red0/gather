@@ -3,7 +3,7 @@ import { z } from "zod";
 import { REFUSALS } from "../refusals";
 import { CURRENCIES } from "../currency";
 import { MAX_AMOUNT } from "../price";
-import { optionalDate, optionalId, optionalTime } from "./fields";
+import { day, optionalDate, optionalId, optionalTime } from "./fields";
 
 /** The restaurant (venue_id) is where everyone goes; the ceremonies are optional. */
 export const eventDetailsSchema = z.strictObject({
@@ -19,6 +19,15 @@ export const eventDetailsSchema = z.strictObject({
 });
 
 export type EventDetailsInput = z.infer<typeof eventDetailsSchema>;
+
+/** The event with its new date, and what goes along with it. */
+export const eventMoveSchema = eventDetailsSchema.extend({
+  event_date: day,
+  move_due_dates: z.boolean().describe("Move the open tasks and the payments still ahead by as many days."),
+  ask_again: z.boolean().describe("Everyone who answered gets back to no answer yet."),
+});
+
+export type EventMoveInput = z.infer<typeof eventMoveSchema>;
 
 const pickedVenue = z.number().int().positive().nullable().optional();
 
