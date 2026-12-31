@@ -28,11 +28,12 @@ function MissingNotice({ missing }: { missing: Missing }) {
 }
 
 /** The phone's own list of apps to send with; nothing on browsers without one. */
-function ShareButton({ text }: { text: string }) {
+function ShareButton({ text, onShared }: { text: string; onShared: () => void }) {
   if (typeof navigator === "undefined" || typeof navigator.share !== "function") return null;
   const share = async () => {
     try {
       await navigator.share({ text });
+      onShared();
     } catch {
       // Closed the share sheet: nothing to do.
     }
@@ -44,7 +45,7 @@ function ShareButton({ text }: { text: string }) {
   );
 }
 
-type SendInvitationDialogProps = Pick<RsvpLinks, "patterns" | "keepPattern"> &
+type SendInvitationDialogProps = Pick<RsvpLinks, "patterns" | "keepPattern" | "markSent"> &
   NonNullable<RsvpLinks["shown"]> & { onClose: () => void };
 
 /**
@@ -58,6 +59,7 @@ export function SendInvitationDialog({
   missing,
   patterns,
   keepPattern,
+  markSent,
   onClose,
 }: SendInvitationDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -71,6 +73,10 @@ export function SendInvitationDialog({
   function keep() {
     const pattern = patternOf(message, to, lang);
     if (pattern !== null && message !== usual(lang)) keepPattern(lang, pattern);
+  }
+  function sent() {
+    keep();
+    void markSent();
   }
   function pickLang(picked: Lang) {
     keep();
@@ -106,7 +112,13 @@ export function SendInvitationDialog({
         />
         <label className="form-field">
           <span>{t("Message")}</span>
-          <textarea ref={field} rows={8} value={message} onChange={(event) => setMessage(event.target.value)} />
+          <textarea
+            ref={field}
+            rows={8}
+            value={message}
+            onChange={(event) => setMessage(event.target.value)}
+            onCopy={sent}
+          />
           <small className="field-hint">
             {hasChat(to)
               ? t("Change it as you like. Nothing is sent until you press Send in WhatsApp.")
@@ -114,15 +126,15 @@ export function SendInvitationDialog({
           </small>
         </label>
         <div className="link-dialog-actions has-choices">
-          <ShareButton text={message} />
-          <CopyButton text={to.url} label={t("Copy only the link")} quiet />
-          <CopyButton text={message} label={t("Copy message")} source={field} onCopied={keep} quiet />
+          <ShareButton text={message} onShared={sent} />
+          <CopyButton text={to.url} label={t("Copy only the link")} onCopied={() => void markSent()} quiet />
+          <CopyButton text={message} label={t("Copy message")} source={field} onCopied={sent} quiet />
           <a
             className="button button-primary"
             href={whatsAppUrl(to, message)}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={keep}
+            onClick={sent}
           >
             {t("Send on WhatsApp")}
           </a>

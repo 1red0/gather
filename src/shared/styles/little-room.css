@@ -51,7 +51,7 @@
   .insight-content,
   .children-stats,
   .form-grid,
-  .upcoming-list :is(a, button) {
+  .upcoming-list :is(a, button):not(.paid-button) {
     grid-template-columns: minmax(0, 1fr);
   }
   .login-card,

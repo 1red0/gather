@@ -42,9 +42,10 @@ export const untyped = (db: Executor) => db as unknown as AnyDb;
 
 /**
  * Columns left out of history: RSVP link tokens are access keys, not planning
- * data, and are never restored by an undo. Nor does a row ever change wedding.
+ * data, and are never restored by an undo; nor does it take back that a link
+ * was sent. And a row never changes wedding.
  */
-const UNTRACKED_COLUMNS = new Set(["rsvp_token", "event_id"]);
+const UNTRACKED_COLUMNS = new Set(["rsvp_token", "rsvp_sent", "event_id"]);
 
 /** Values as they compare across drivers: booleans as 0/1, bigints as numbers. */
 export function normalizeRow(row: Row): Row {

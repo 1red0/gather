@@ -8,6 +8,18 @@ import { history } from "../support/history";
 beforeEach(signIn);
 
 describe("RSVP links", () => {
+  it("counts as sent once it was sent, not when it was made, for both who share it", async () => {
+    const guest = await addGuest({ name: "Radu", plus_one: true, partner: { name: "Elena", menu_type: "standard" } });
+    const both = [guest.id, guest.partner_id as number];
+    const sent = async () => Promise.all(both.map(async (id) => (await getGuest(id)).rsvp_sent));
+    const params = { id: String(guest.id) };
+    await call("rsvpLink", "POST", { params });
+    expect(await sent()).toEqual([false, false]);
+    expect((await call("rsvpLink", "PUT", { params })).body).toEqual({ ok: true });
+    expect(await sent()).toEqual([true, true]);
+    expect((await call("rsvpLink", "PUT", { params: { id: "99999" } })).status).toBe(404);
+  });
+
   it("lets a guest answer for themselves and their plus-one without an account", async () => {
     const guest = await addGuest({ name: "Radu", plus_one: true, partner: { name: "Elena", menu_type: "standard" } });
     const partnerId = guest.partner_id as number;

@@ -19,7 +19,7 @@
 .upcoming-list li + li {
   border-top: 1px solid var(--line);
 }
-.upcoming-list :is(a, button) {
+.upcoming-list :is(a, button):not(.paid-button) {
   width: 100%;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -31,7 +31,7 @@
   background: none;
   text-align: left;
 }
-.upcoming-list :is(a, button):hover {
+.upcoming-list :is(a, button):not(.paid-button):hover {
   background: var(--soft);
 }
 /* A payment's "I paid" stands beside its link, not in it. */
@@ -216,7 +216,7 @@ a.mix-row:hover > span {
   .cost-list {
     grid-template-columns: 1fr;
   }
-  .upcoming-list :is(a, button) {
+  .upcoming-list :is(a, button):not(.paid-button) {
     grid-template-columns: auto minmax(0, 1fr);
   }
   .upcoming-title {
@@ -282,7 +282,7 @@ a.mix-row:hover > span {
   transform: translateY(-1px);
 }
 @media (max-width: 640px) {
-  .upcoming-list :is(a, button):active,
+  .upcoming-list :is(a, button):not(.paid-button):active,
   .quick-links a:active {
     background: var(--soft);
   }

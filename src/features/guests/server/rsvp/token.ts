@@ -34,3 +34,13 @@ export async function ensureRsvpToken(db: DB, guestId: number): Promise<{ token:
     return { token };
   });
 }
+
+/** Notes that the couple sent this guest their link; whoever shares it has it too. */
+export async function markRsvpSent(db: DB, guestId: number): Promise<{ ok: true }> {
+  await db.transaction().execute(async (trx) => {
+    const guest = await getGuest(trx, guestId);
+    const linked = await findLinkedGuest(trx, guest);
+    await setOnGuests(trx, linked ? [guest.id, linked.id] : [guest.id], { rsvp_sent: 1 });
+  });
+  return { ok: true };
+}

@@ -87,7 +87,7 @@ export async function insertGuest(db: Executor, values: NewGuest): Promise<Guest
 
 export async function saveGuest(db: Executor, guest: Guest): Promise<void> {
   // The RSVP link fields are managed by their own functions (rsvp/).
-  const { id, rsvp_token, rsvp_responded_at, rsvp_by_link, rsvp_message, rsvp_group_id, ...values } = guest;
+  const { id, rsvp_token, rsvp_responded_at, rsvp_by_link, rsvp_sent, rsvp_message, rsvp_group_id, ...values } = guest;
   // The couple and godparents are at both ceremonies whatever was asked.
   const special = requiresConfirmedRsvp(values.guest_type);
   const [church, cityHall] = [values.attends_church || special, values.attends_city_hall || special];

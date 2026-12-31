@@ -4548,6 +4548,10 @@
             "type": "boolean",
             "description": "They answered through their RSVP link; false when the couple set the answer."
           },
+          "rsvp_sent": {
+            "type": "boolean",
+            "description": "The couple sent, copied or shared their invitation."
+          },
           "attends_church": {
             "type": "boolean",
             "description": "Invited to the church ceremony."
@@ -4656,6 +4660,7 @@
           "rsvp_token",
           "rsvp_responded_at",
           "rsvp_by_link",
+          "rsvp_sent",
           "attends_church",
           "attends_city_hall",
           "church_answer",
@@ -7650,6 +7655,10 @@
                   "type": "boolean",
                   "description": "They answered through their RSVP link; false when the couple set the answer."
                 },
+                "rsvp_sent": {
+                  "type": "boolean",
+                  "description": "The couple sent, copied or shared their invitation."
+                },
                 "attends_church": {
                   "type": "boolean",
                   "description": "Invited to the church ceremony."
@@ -7758,6 +7767,7 @@
                 "rsvp_token",
                 "rsvp_responded_at",
                 "rsvp_by_link",
+                "rsvp_sent",
                 "attends_church",
                 "attends_city_hall",
                 "church_answer",
@@ -23411,6 +23421,74 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/rsvpToken"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/401"
+          },
+          "403": {
+            "$ref": "#/components/responses/403"
+          },
+          "404": {
+            "description": "No such guest.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/errorAnswer"
+                }
+              }
+            }
+          },
+          "409": {
+            "$ref": "#/components/responses/409"
+          },
+          "422": {
+            "$ref": "#/components/responses/422"
+          }
+        }
+      },
+      "put": {
+        "operationId": "markGuestRsvpLinkSent",
+        "summary": "Note that a guest's RSVP link was sent, for them and whoever shares it",
+        "description": "",
+        "tags": [
+          "RSVP"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "example": 123
+          },
+          {
+            "in": "header",
+            "name": "X-Wedding",
+            "required": false,
+            "schema": {
+              "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+            "example": 1
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ok"
                 }
               }
             }

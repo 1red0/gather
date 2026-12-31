@@ -64,6 +64,7 @@ export const BLANK: Record<DemoTable, Record<string, unknown>> = {
     rsvp_token: null,
     rsvp_responded_at: null,
     rsvp_by_link: false,
+    rsvp_sent: false,
     attends_church: false,
     attends_city_hall: false,
     church_answer: null,

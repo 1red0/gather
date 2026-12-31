@@ -13,6 +13,8 @@ test("payments: a reminder is written down as paid, with the amount and today fi
     await expect(reminder).toBeVisible({ timeout: 1000 });
   }).toPass();
   await openDialog(reminder.getByRole("button", { name: /^Am plătit/ }), dialog);
+  // The row it was opened from doesn't push its parts off the screen.
+  await expect(dialog.getByRole("button", { name: ro("Save payment") })).toBeInViewport();
   // The band's 1.800 €, 500 € of it already paid.
   const amount = dialog.getByLabel(ro("Amount"));
   await expect(amount).toHaveValue("1300");

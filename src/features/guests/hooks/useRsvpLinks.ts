@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { api } from "@/shared/client/api";
 import type { WeddingDates } from "@/shared/client/event-details";
@@ -61,6 +61,7 @@ export function useRsvpLinks(guests: Guest[], onMade: () => void) {
   const [opening, setOpening] = useState<number | null>(null);
   const [shown, setShown] = useState<(AboutLinks & { to: Addressee }) | null>(null);
   const [patterns, setPatterns] = useState<Patterns>({});
+  const opened = useRef<Guest | null>(null);
 
   async function open(guest: Guest) {
     if (opening !== null) return;
@@ -69,6 +70,7 @@ export function useRsvpLinks(guests: Guest[], onMade: () => void) {
       const partner = findPartner(guest, guests);
       const [{ token, isNew }, about] = await Promise.all([tokenOf(guest, partner), aboutLinks()]);
       if (isNew) onMade();
+      opened.current = guest;
       setShown({
         ...about,
         to: {
@@ -81,10 +83,22 @@ export function useRsvpLinks(guests: Guest[], onMade: () => void) {
     setOpening(null);
   }
 
+  /** Its link was sent, or copied to be sent: noted once, for the guest whose link is open. */
+  async function markSent() {
+    const guest = opened.current;
+    if (!guest || guest.rsvp_sent) return;
+    await run(async () => {
+      await api(`/api/v1/guests/${guest.id}/rsvp-link`, { method: "PUT" });
+      opened.current = null;
+      onMade();
+    }, t("Could not save these details."));
+  }
+
   return {
     opening,
     open,
     shown,
+    markSent,
     close: () => setShown(null),
     patterns,
     keepPattern: (lang: Lang, pattern: string) => setPatterns((current) => ({ ...current, [lang]: pattern })),
