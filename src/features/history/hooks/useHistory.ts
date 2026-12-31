@@ -13,8 +13,7 @@ import { doNothing } from "@/shared/nothing";
 import { useToast } from "@/shared/ui/Toast";
 
 import { type Entry, isUndo, type Listed, namesFor } from "../model/changes";
-
-const PAGE = 50;
+import { useHistoryFilter } from "./useHistoryFilter";
 
 /** The lists whose records the entries mention by id. */
 async function loadListed(): Promise<Listed> {
@@ -28,15 +27,11 @@ function changeInTheWay(failure: unknown): number | null {
   return typeof change === "number" ? change : null;
 }
 
-/** The latest changes, and taking one back. */
-export function useHistory() {
+/** The latest changes, at first only one guest's when `guest` is their id, and taking one back. */
+export function useHistory(guest: string) {
   const showToast = useToast();
-  const [limit, setLimit] = useState(PAGE);
-  const {
-    data: entries,
-    error,
-    reload,
-  } = useLoaded<Entry[]>(`/api/v1/history?offset=0&limit=${limit}`, t("Could not load the history."));
+  const filter = useHistoryFilter(guest);
+  const { data: entries, error, reload } = useLoaded<Entry[]>(filter.path, t("Could not load the history."));
   const { data: listed } = useLoaded(loadListed, t("Could not load the history."));
   // The details wait for them: until then an id would read as something deleted.
   const names = useMemo(() => listed && namesFor(entries ?? [], listed), [entries, listed]);
@@ -46,16 +41,20 @@ export function useHistory() {
   /** The entry that has to be taken back before the one that was just refused. */
   const [first, setFirst] = useState<number | null>(null);
 
+  const firstIsShown = entries?.some(({ id }) => id === first) ?? false;
   useEffect(() => {
-    if (first !== null) document.getElementById(`change-${first}`)?.scrollIntoView({ block: "center" });
-  }, [first]);
+    if (first !== null && firstIsShown) document.getElementById(`change-${first}`)?.scrollIntoView({ block: "center" });
+  }, [first, firstIsShown]);
 
   async function undo(entry: Entry) {
     setBusy(entry.id);
     setFirst(null);
     await run(async () => {
       await undoChange(entry.id).catch((failure: unknown) => {
-        setFirst(changeInTheWay(failure));
+        const inTheWay = changeInTheWay(failure);
+        setFirst(inTheWay);
+        // It has to be seen to be taken back, whatever was searched for.
+        if (inTheWay !== null && !entries?.some(({ id }) => id === inTheWay)) filter.clear();
         throw failure;
       });
       showToast(isUndo(entry) ? t("Change redone.") : t("Change reverted."));
@@ -74,7 +73,7 @@ export function useHistory() {
     busy,
     first,
     undo,
-    hasMore: entries?.length === limit,
-    showMore: () => setLimit((current) => current + PAGE),
+    filter,
+    hasMore: entries?.length === filter.limit,
   };
 }
