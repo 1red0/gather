@@ -28,4 +28,5 @@ export function listHistory(store: DemoStore, query: URLSearchParams) {
   return readableHistory(store.history.filter(isAskedFor));
 }
 
-export const listActors = ({ history }: DemoStore): string[] => [...new Set(history.map(({ actor }) => actor))].sort();
+export const listActors = ({ history }: DemoStore): string[] =>
+  [...new Set(history.map(({ actor }) => actor))].sort((left, right) => left.localeCompare(right));

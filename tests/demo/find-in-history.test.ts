@@ -20,7 +20,9 @@ describe("the demo's history", () => {
   it("is narrowed by who, what and name", async () => {
     const all = await found("");
     const people = (await api("/api/v1/history/people", "GET", undefined)) as string[];
-    expect(people).toEqual([...new Set(all.map(({ actor }) => actor))].sort());
+    expect(people).toEqual(
+      [...new Set(all.map(({ actor }) => actor))].sort((left, right) => left.localeCompare(right)),
+    );
     for (const actor of people)
       expect(await found(`actor=${encodeURIComponent(actor)}`)).toEqual(all.filter((entry) => entry.actor === actor));
 
