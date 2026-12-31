@@ -60,9 +60,9 @@ test("Back closes a form instead of leaving the page, and asks once something is
   await expect(page).toHaveURL(/\/dashboard$/);
 });
 
-test("leaving Settings asks about the words typed for the invitation", async ({ page }) => {
+test("leaving the invitation asks about the words typed for the invitation", async ({ page }) => {
   await page.goto("/dashboard");
-  await page.goto("/settings");
+  await page.goto("/invitation");
   const names = page.getByLabel(ro("Your names"));
   await names.fill("Ana & Constantin");
   const asked: string[] = [];
@@ -75,7 +75,7 @@ test("leaving Settings asks about the words typed for the invitation", async ({ 
   await expect.poll(() => asked).toEqual([ro("Leave without saving your changes?")]);
   await page.goBack();
   await expect.poll(() => asked).toHaveLength(2);
-  await expect(page).toHaveURL(/\/settings$/);
+  await expect(page).toHaveURL(/\/invitation$/);
   await expect(names).toHaveValue("Ana & Constantin");
   leave = true;
   await page.goBack();
