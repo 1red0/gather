@@ -67,6 +67,7 @@ export const common = {
   Weddings: "Nunți",
   "More for {name}": "Mai multe pentru {name}",
   Today: "Astăzi",
+  Yesterday: "Ieri",
   "Owner: {name}": "Proprietar: {name}",
   "Delete {name}?": "Ștergi {name}?",
   Create: "Creează",

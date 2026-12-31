@@ -1,3 +1,4 @@
+import { SINGLE_TABLE_TYPES } from "@/shared/domain/enums";
 import { choiceLabel } from "@/features/records/model/choices";
 import type { SeatingTable } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
@@ -7,9 +8,12 @@ import { RadioGroup } from "@/shared/ui/RadioGroup";
 import { useGuestDrop } from "../../hooks/useGuestDrop";
 import type { LoadedSeating } from "../../hooks/useSeating";
 import type { RoomChanges } from "../../hooks/useRoomChanges";
+import type { Spot } from "../../model/room/arrange";
 import { isLocked } from "../../model/room/items";
 import { tableShape } from "../../model/room/table-size";
 import { seatsTaken, tableTitle } from "../../model/seating";
+import { CopyButton } from "./CopyButton";
+import { PlaceFields } from "./PlaceFields";
 import { RoomPanel, type PanelFrame } from "./RoomPanel";
 import { TurnButton } from "./TurnButton";
 import { SeatHere, SeatSomeone, WhoSits } from "./WhoSits";
@@ -18,9 +22,10 @@ interface EditProps {
   table: SeatingTable;
   changes: RoomChanges;
   onEdit: (table: SeatingTable) => void;
+  onCopy: () => void;
 }
 
-function ShapeActions({ table, changes }: Omit<EditProps, "onEdit">) {
+function ShapeActions({ table, changes }: Pick<EditProps, "table" | "changes">) {
   const shape = tableShape(table);
   return (
     <>
@@ -47,7 +52,7 @@ function ShapeActions({ table, changes }: Omit<EditProps, "onEdit">) {
 }
 
 /** A locked table can't be turned or reshaped either. */
-function TableActions({ table, canLock, changes, onEdit }: EditProps & { canLock: boolean }) {
+function TableActions({ table, canLock, changes, onEdit, onCopy }: EditProps & { canLock: boolean }) {
   const locked = isLocked(table);
   return (
     <div className="room-panel-actions">
@@ -63,6 +68,7 @@ function TableActions({ table, canLock, changes, onEdit }: EditProps & { canLock
           {locked ? t("Unlock") : t("Lock")}
         </button>
       )}
+      {!SINGLE_TABLE_TYPES.includes(table.table_type) && <CopyButton onCopy={onCopy} />}
       <button
         className="action-button icon-action"
         type="button"
@@ -80,10 +86,10 @@ function TableActions({ table, canLock, changes, onEdit }: EditProps & { canLock
 export function TablePanel({
   seating,
   canEdit,
-  canLock,
+  spot,
   frame,
   ...edit
-}: EditProps & { seating: LoadedSeating; canEdit: boolean; canLock: boolean; frame: PanelFrame }) {
+}: EditProps & { seating: LoadedSeating; canEdit: boolean; spot: Spot | undefined; frame: PanelFrame }) {
   const { table } = edit;
   const { capacity } = table;
   const drop = useGuestDrop(canEdit, seating.move);
@@ -99,7 +105,10 @@ export function TablePanel({
       {canEdit && <SeatHere table={table} seating={seating} />}
       <WhoSits table={table} seating={seating} canEdit={canEdit} onLeave={frame.onClose} />
       {canEdit && <SeatSomeone key={table.id} table={table} seating={seating} />}
-      {canEdit && <TableActions {...edit} canLock={canLock} />}
+      {canEdit && spot && !spot.isWaiting && !isLocked(table) && (
+        <PlaceFields at={spot} onMove={(at) => edit.changes.moveTo({ type: "table", id: table.id }, at)} />
+      )}
+      {canEdit && <TableActions {...edit} canLock={!spot?.isWaiting} />}
     </RoomPanel>
   );
 }

@@ -8,6 +8,7 @@ import { dayFromNow } from "./dates";
 import { CHOICES, LISTS, listNamed, type DemoList } from "./demo-lists";
 import { importGuests } from "./guest-import";
 import { addGuest, deleteGuest, editGuest, pairGuests, setRsvp, swapSeats, unpairGuests } from "./guests";
+import { listActors, listHistory } from "./history-list";
 import { changePicked, deletePicked } from "./picked-guests";
 import { addTasks, deleteRow, saveRow } from "./plain-rows";
 import { addFeature, deleteFeature, editFeature, placeTables, room, saveRoom } from "./room";
@@ -26,8 +27,8 @@ import {
   saveInvitation,
   saveQuestionsPhone,
 } from "./settings";
-import { get, readableHistory, undo, type DemoStore, type Values } from "./store";
-import { addTables, allTables, deleteTable, saveTable } from "./tables";
+import { get, undo, type DemoStore, type Values } from "./store";
+import { addTables, allTables, copyTable, deleteTable, saveTable } from "./tables";
 
 /** The address without /api/v1, split: /guests/12/partner is list "guests", key "12", part "partner". */
 interface Request {
@@ -61,7 +62,7 @@ const saveRoomOrTables: Answer = (store, { key, body }) =>
 const PAGES: Record<string, Answer> = {
   "GET overview": overview,
   "GET exchange-rate": () => ({ rate: DEMO_RATE, date: dayFromNow(0), source: "Demo" }) satisfies ExchangeRate,
-  "GET history": readableHistory,
+  "GET history": (store, { key, query }) => (key === "people" ? listActors(store) : listHistory(store, query)),
   "POST history": (store, { key }) => undo(store, Number(key)),
   "GET appearance": appearance,
   "GET event": event,
@@ -91,6 +92,13 @@ const GUEST_PARTS: Record<string, Answer> = {
     throw new Error(t("The demo has no links to send. In a wedding of your own, each guest gets one."));
   },
 };
+
+/** And about one table: /tables/3/copy. */
+const TABLE_PARTS: Record<string, Answer> = {
+  copy: (store, { key, body }) => copyTable(store, Number(key), body),
+};
+
+const PARTS: Partial<Record<string, Record<string, Answer>>> = { guests: GUEST_PARTS, tables: TABLE_PARTS };
 
 /** What is done to several guests, tasks or tables at once. */
 const SEVERAL: Partial<Record<string, Answer>> = {
@@ -136,7 +144,7 @@ function answerFor({ method, list, key, part }: Request): Answer | undefined {
   if (list in CHOICES) return answerChoice;
   const several = SEVERAL[`${method} ${list}/${key}`];
   if (several) return several;
-  if (part) return list === "guests" ? GUEST_PARTS[part] : undefined;
+  if (part) return PARTS[list]?.[part];
   const plain = listNamed(list);
   return plain && ((store, request) => answerList(store, plain, request));
 }
