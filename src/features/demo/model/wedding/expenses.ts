@@ -67,6 +67,8 @@ function addVendors({ add, say, paid }: WeddingWriter): void {
   add("entertainments", {
     type: "music",
     description: say("Formația, 5 ore", "The band, 5 hours"),
+    vendor_name: say("Formația Exemplu", "The Example Band"),
+    contact_email: "formatia@example.com",
     price: 1800,
     currency: "EUR",
     team_menus_standard: 4,

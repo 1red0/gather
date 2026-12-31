@@ -1,63 +1,42 @@
-/** Getting a guest's private RSVP link, also where the browser's copy fails. */
-import { expect, test } from "@playwright/test";
-import { addGuest, expectNoHorizontalScroll, ro, rsvpLink, uniqueName } from "./helpers";
+/** Sending guests their private RSVP links. */
+import { expect, type Page, test } from "@playwright/test";
+import { addGuest, expectNoHorizontalScroll, popupsClosed, ro, rsvpLink, uniqueName } from "./helpers";
 import { MOCK_COUPLE } from "./mock-data";
 
-test("the couple gets a guest's private RSVP link", async ({ page, request }, testInfo) => {
-  const name = uniqueName(testInfo, "Lavinia");
-  await addGuest(request, name);
+/** The row of a guest, found by their name. */
+async function rowOf(page: Page, name: string) {
   await page.goto("/guests");
   await page.getByRole("searchbox").fill(name);
-  await page
-    .getByRole("row")
-    .filter({ hasText: name })
-    .getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })
-    .click();
-  // Copied straight away where the browser allows it, otherwise shown with its own Copy button.
-  const copied = page
-    .getByRole("status")
-    .filter({ hasText: ro("RSVP link for {name} copied. Send it by message or email.", { name }) });
-  const dialog = page.getByRole("dialog", { name: ro("RSVP link for {name}:", { name }) });
-  await expect(copied.or(dialog)).toBeVisible();
-  if (await dialog.isVisible()) {
-    await expect(dialog.getByRole("textbox", { name: ro("RSVP link") })).toHaveValue(/\/rsvp\/[\w-]{20,}$/);
-    await expectNoHorizontalScroll(page);
-    await dialog.getByRole("button", { name: ro("Close dialog") }).click();
-    await expect(dialog).toBeHidden();
-  }
-});
+  return page.getByRole("row").filter({ hasText: name });
+}
+const linkButton = new RegExp(`^${ro("RSVP link")}`);
+const dialogFor = (page: Page, name: string) =>
+  page.getByRole("dialog", { name: ro("Invitation for {names}", { names: name }) });
 
-test("a first RSVP link shows up even when the browser never finishes the copy", async ({
-  page,
-  request,
-}, testInfo) => {
-  // Some browsers leave a copy started on the tap pending while the link is
-  // still being made: the list must refresh and the link must still be shown.
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      configurable: true,
-      value: { write: () => new Promise(() => {}), writeText: () => Promise.reject(new Error("NotAllowedError")) },
-    });
-    Object.defineProperty(document, "execCommand", { value: () => false });
-  });
-  const name = uniqueName(testInfo, "Sorina");
-  await addGuest(request, name);
-  await page.goto("/guests");
-  await page.getByRole("searchbox").fill(name);
-  const row = page.getByRole("row").filter({ hasText: name });
+test("a guest's link comes in a message ready for their WhatsApp chat", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Lavinia");
+  await addGuest(request, name, { phone: "0712 345 678" });
+  const row = await rowOf(page, name);
   await row.getByRole("button", { name: `${ro("RSVP link")}: ${name}. ${ro("No link yet")}` }).click();
-  const dialog = page.getByRole("dialog", { name: ro("RSVP link for {name}:", { name }) });
-  await expect(dialog.getByRole("textbox", { name: ro("RSVP link") })).toHaveValue(/\/rsvp\/[\w-]{20,}$/);
+  const dialog = dialogFor(page, name);
+  const message = dialog.getByRole("textbox");
+  await expect(message).toHaveValue(new RegExp(`${name}[^]*/rsvp/[\\w-]{20,}`));
+  await expectNoHorizontalScroll(page);
+  const whatsApp = dialog.getByRole("link", { name: ro("Send on WhatsApp") });
+  await expect(whatsApp).toHaveAttribute("href", /^https:\/\/wa\.me\/40712345678\?text=.*rsvp/);
+  await dialog.getByRole("radio", { name: "English" }).click();
+  await expect(message).toHaveValue(/\?lang=en/);
+  await message.fill("Come and dance");
+  await expect(whatsApp).toHaveAttribute("href", /text=Come%20and%20dance$/);
   await dialog.getByRole("button", { name: ro("Close dialog") }).click();
+  await expect(dialog).toBeHidden();
+  // The list knows of the link at once.
   await expect(
     row.getByRole("button", { name: `${ro("RSVP link")}: ${name}. ${ro("Link created, no online reply")}` }),
   ).toBeVisible();
 });
 
-test("a guest's RSVP link is copied on the first tap where the Clipboard API never answers", async ({
-  page,
-  request,
-}, testInfo) => {
+test("a guest's link is copied where the Clipboard API never answers", async ({ page, request }, testInfo) => {
   // Chrome on iPhone holds Clipboard API calls until the app approves them.
   await page.addInitScript(() => {
     const never = () => new Promise(() => {});
@@ -68,23 +47,45 @@ test("a guest's RSVP link is copied on the first tap where the Clipboard API nev
     });
   });
   const name = uniqueName(testInfo, "Ilinca");
+  await addGuest(request, name);
+  const row = await rowOf(page, name);
+  await row.getByRole("button", { name: linkButton }).click();
+  const dialog = dialogFor(page, name);
+  await dialog.getByRole("button", { name: ro("Copy only the link") }).click();
+  await expect(dialog.getByRole("button", { name: ro("Copied") })).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("data-copied", /^http[^ ]*\/rsvp\/[\w-]{20,}$/);
+  await dialog.getByRole("button", { name: ro("Copy message") }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-copied", new RegExp(`${name}[^]*/rsvp/`));
+});
+
+test("the invitation page says who still has to be sent theirs", async ({ page, request }, testInfo) => {
+  const name = uniqueName(testInfo, "Sorina");
   const guest = await addGuest(request, name);
-  const { token } = (await (await request.post(`/api/v1/guests/${guest.id}/rsvp-link`)).json()) as { token: string };
   await page.goto("/guests");
-  await page.getByRole("searchbox").fill(name);
-  // Nothing to wait for: the link is already in the list.
-  await page.route("**/rsvp-link", (route) => route.abort());
   await page
-    .getByRole("row")
-    .filter({ hasText: name })
-    .getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })
+    .getByRole("main")
+    .getByRole("link", { name: ro("The invitation") })
     .click();
-  await expect(
-    page
-      .getByRole("status")
-      .filter({ hasText: ro("RSVP link for {name} copied. Send it by message or email.", { name }) }),
-  ).toBeVisible();
-  await expect(page.locator("html")).toHaveAttribute("data-copied", new RegExp(`/rsvp/${token}$`));
+  const step = (label: string) => page.getByRole("radio", { name: new RegExp(`^${ro(label)}`) });
+  const row = page.locator(".sending-list li").filter({ hasText: name });
+  const showAll = page.getByRole("button", { name: ro("Show all") });
+  await expect(step("To send")).toBeChecked();
+  if (await showAll.isVisible()) await showAll.click();
+  await row.getByRole("button").click();
+  await expect(dialogFor(page, name)).toBeVisible();
+  await dialogFor(page, name)
+    .getByRole("button", { name: ro("Close dialog") })
+    .click();
+  await expect(row).toHaveCount(0);
+  await step("Sent").click();
+  if (await showAll.isVisible()) await showAll.click();
+  await expect(row).toBeVisible();
+
+  await request.patch(`/api/v1/guests/${guest.id}/rsvp`, { data: { status: "yes" } });
+  await page.reload();
+  await step("Answered").click();
+  if (await showAll.isVisible()) await showAll.click();
+  await expect(row).toBeVisible();
 });
 
 test("the couple and godparents get no RSVP link", async ({ page }) => {
@@ -93,7 +94,7 @@ test("the couple and godparents get no RSVP link", async ({ page }) => {
   // The bride's row and the groom's (shown as her partner).
   const rows = page.getByRole("row").filter({ hasText: MOCK_COUPLE.bride });
   await expect(rows).toHaveCount(2);
-  await expect(rows.getByRole("button", { name: new RegExp(`^${ro("RSVP link")}`) })).toHaveCount(0);
+  await expect(rows.getByRole("button", { name: linkButton })).toHaveCount(0);
   await expect(rows.first().getByRole("button", { name: ro("Edit") })).toBeVisible();
 });
 
@@ -121,12 +122,14 @@ test("changing an answer by hand asks what happens to the guest's message", asyn
   // Gone from the page, not only hidden: a question asked in between would go with it.
   await expect(page.locator("dialog")).toHaveCount(0);
   await expect(answer).toHaveValue("yes");
+  await popupsClosed(page);
 
   await answer.selectOption("no");
   await dialog.getByRole("button", { name: ro("Keep the message") }).click();
   await expect(dialog).toBeHidden();
   await expect(answer).toHaveValue("no");
   expect(await saved()).toMatchObject({ rsvp_status: "no", rsvp_message: message });
+  await popupsClosed(page);
 
   await answer.selectOption("pending");
   await dialog.getByRole("button", { name: ro("Delete the message") }).click();

@@ -16,8 +16,10 @@ export const settings = {
   "You have no password: you sign in with Google. To add one, first confirm with Google that it's you.":
     "Nu ai parolă: te conectezi cu Google. Ca să adaugi una, confirmă întâi cu Google că ești tu.",
   ACCOUNT: "CONT",
-  "How the app and the invitations look, and how you sign in.":
-    "Cum arată aplicația și invitațiile și cum te conectezi.",
+  "How the app looks, and how you sign in.": "Cum arată aplicația și cum intri în cont.",
+  "What a guest sees when they open their link, before they answer.":
+    "Ce vede un invitat când își deschide linkul, înainte să răspundă.",
+  "Open the invitation": "Deschide invitația",
   "The wedding": "Nunta",
   "The same for everyone in it.": "La fel pentru toată lumea din nuntă.",
   "Your account": "Contul tău",

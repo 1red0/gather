@@ -1,6 +1,6 @@
 /** Venue types (restaurant, church, City Hall), and picking the event's venues. */
 import { beforeEach, describe, expect, it } from "vitest";
-import { call } from "../support/api";
+import { call, refusedWith } from "../support/api";
 import { signIn } from "../support/accounts";
 import { addVenue, EVENT } from "./ceremonies";
 
@@ -34,6 +34,18 @@ describe("picking the event's venues", () => {
       venue_id: null,
       church: { venue_id: church.id },
     });
+  });
+
+  it("takes a restaurant for a ceremony too, but no church for the civil one or the party", async () => {
+    const hall = await addVenue({ name: "Grand Ballroom" });
+    const church = await addVenue({ name: "St. Nicholas", venue_type: "church" });
+    const both = await pick({ venue_id: hall.id, city_hall_venue_id: hall.id, church_venue_id: hall.id });
+    expect(both.body).toMatchObject({
+      venue_id: hall.id,
+      church: { venue_id: hall.id, location_name: "Grand Ballroom" },
+      city_hall: { venue_id: hall.id },
+    });
+    expect((await pick({ city_hall_venue_id: church.id })).body).toMatchObject(refusedWith("cityHallNeeded"));
   });
 
   it("refuses a venue of another type, one that isn't there, and an empty change", async () => {

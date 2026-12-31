@@ -1,16 +1,19 @@
 import type { RefObject } from "react";
 
+import type { SeatingTable } from "@/shared/domain/records";
 import { t } from "@/shared/i18n";
 
 import { useGuestDrop } from "../../hooks/useGuestDrop";
 import type { usePlanControls } from "../../hooks/usePlanControls";
 import type { RoomLayout } from "../../hooks/useRoomLayout";
 import type { LoadedSeating } from "../../hooks/useSeating";
-import { itemKey, type Item } from "../../model/room/items";
+import { itemKey, type Item, type Moving } from "../../model/room/items";
 import { problemTexts } from "../../model/room/spoken";
 import type { Point } from "../../model/room/types";
 import type { PlanView } from "../../model/room/view";
-import { freeSeats, seatsTaken } from "../../model/seating";
+import { tableHalfExtent } from "../../model/room/table-size";
+import { freeSeats, seatsTaken, tableNumber } from "../../model/seating";
+import { LiftedNumber } from "./DrawnTable";
 import { FeatureOnPlan } from "./FeatureOnPlan";
 import { RaisedItem } from "./ItemOnPlan";
 import { RoomFloor } from "./RoomFloor";
@@ -20,6 +23,20 @@ import { TableOnPlan } from "./TableOnPlan";
 /** Where something on the plan is now; undefined once it is gone. */
 const placeOf = ({ type, id }: Item, { positions, features }: RoomLayout): Point | undefined =>
   type === "table" ? positions.get(id) : features.find((feature) => feature.id === id);
+
+/** The number of the table under a finger, over it. */
+function LiftedTable({ moving, tables, view }: { moving: Moving | null; tables: SeatingTable[]; view: PlanView }) {
+  const table = moving?.byFinger && moving.type === "table" && tables.find(({ id }) => id === moving.id);
+  if (!table) return null;
+  return (
+    <LiftedNumber
+      at={moving.at}
+      above={tableHalfExtent(table).y}
+      number={String(tableNumber(table))}
+      pixel={1 / view.pxPerMetre}
+    />
+  );
+}
 
 /** The room seen from above, with everything in it. */
 export function PlanDrawing({
@@ -87,6 +104,7 @@ export function PlanDrawing({
           {...(raised.type === "table" && { dropProps: drop.dropProps(itemKey(raised), raised.id) })}
         />
       )}
+      <LiftedTable moving={controls.moving} tables={tables} view={view} />
     </svg>
   );
 }

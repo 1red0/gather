@@ -29,7 +29,9 @@ const filter = (records: ShownGuest[], state: FilterState) => names(applyFilters
 
 describe("the filters in a link to a list", () => {
   it("are the list's own ones; the rest of the address is left out", () => {
-    expect(listIn("?rsvp_status=pending&table_id=&utm=x", resource("guests")).choice.filters).toEqual({ rsvp_status: "pending" });
+    expect(listIn("?rsvp_status=pending&table_id=&utm=x", resource("guests")).choice.filters).toEqual({
+      rsvp_status: "pending",
+    });
     expect(listIn("?rsvp_status=pending", resource("tasks")).choice.filters).toEqual({});
   });
 });

@@ -1,17 +1,21 @@
 "use client";
 
-import type { KeyboardEvent, MouseEvent, PointerEvent, RefObject } from "react";
+import { useEffect, type KeyboardEvent, type MouseEvent, type PointerEvent } from "react";
 
 import type { SeatingTable } from "@/shared/domain/records";
 
-import { halfExtentOf, isLocked, isSame, type Item, type Moving } from "../model/room/items";
+import { halfExtentOf, isLocked, isSame, itemKey, type Item, type Moving } from "../model/room/items";
 import type { PlanFeature, Point } from "../model/room/types";
-import type { Stop } from "../model/room/walk";
+import { tableNear, type Stop } from "../model/room/walk";
 import { tableNumber } from "../model/seating";
+import { onPlan } from "./plan-point";
 import { useArrowMoves } from "./useArrowMoves";
-import { useItemDrag, type ItemMoves } from "./useItemDrag";
+import { useFloorPan } from "./useFloorPan";
+import { useItemDrag, type ItemMoves, type PlanRefs } from "./useItemDrag";
 import { usePlanFocus } from "./usePlanFocus";
 import type { useSelectedItem } from "./useSelectedItem";
+
+type Selection = ReturnType<typeof useSelectedItem>;
 
 interface Plan extends Omit<ItemMoves, "halfOf" | "isFixed"> {
   tables: SeatingTable[];
@@ -35,7 +39,7 @@ const stopsOn = ({ tables, features, positions }: Plan): Stop[] => [
 function keysOf(
   { type, id, at }: Moving,
   canEdit: boolean,
-  { toggle, clear }: ReturnType<typeof useSelectedItem>,
+  { selected, toggle, clear }: Selection,
   {
     arrows,
     isFixed,
@@ -52,19 +56,58 @@ function keysOf(
   return {
     Enter: isHeld ? arrows.save : open,
     " ": canEdit && !isFixed(item) ? () => (isHeld ? arrows.save() : arrows.pickUp(item, at)) : open,
-    Escape: isHeld ? arrows.putBack : clear,
+    // With nothing to close or put back, the key is for what is around the plan.
+    ...((isHeld || selected) && { Escape: isHeld ? arrows.putBack : clear }),
     ...(canEdit && type === "feature" && { Delete: remove, Backspace: remove }),
   };
 }
 
+/** A finger that misses a table by less than this, in pixels, still taps it. */
+const MISSED_PX = 16;
+
+/** The plan scrolls along with what the keyboard moves. */
+function useFollow({ svg }: PlanRefs, moving: Moving | null) {
+  const key = moving && itemKey(moving);
+  const { x, y } = moving?.at ?? {};
+  useEffect(() => {
+    if (key)
+      svg.current?.querySelector(`[data-item="${key}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [svg, key, x, y]);
+}
+
+/** Dragging what is on the plan, and the plan itself by its floor. */
+function usePointer(refs: PlanRefs, moves: ItemMoves, stops: Stop[], { toggle, clear }: Selection) {
+  const tapFloor = (event: PointerEvent) => {
+    const at = onPlan(refs.svg.current, { x: event.clientX, y: event.clientY });
+    const reach = onPlan(refs.svg.current, { x: event.clientX + MISSED_PX, y: event.clientY }).x - at.x;
+    const missed = event.pointerType === "touch" && tableNear(at, stops, moves.halfOf, reach);
+    if (missed) toggle({ type: "table", id: missed.id });
+    else clear();
+  };
+  const drag = useItemDrag(refs, moves, { onTap: (item) => toggle(item), onTapFloor: tapFloor });
+  const pan = useFloorPan(refs.canvas);
+  return {
+    start: drag.start,
+    handlers: {
+      onPointerDown: pan.start,
+      onPointerMove(event: PointerEvent) {
+        pan.move(event);
+        drag.handlers.onPointerMove(event);
+      },
+      onPointerUp(event: PointerEvent) {
+        if (!pan.end()) drag.handlers.onPointerUp(event);
+      },
+      onPointerCancel() {
+        pan.end();
+        drag.handlers.onPointerCancel();
+      },
+    },
+  };
+}
+
 /** Selecting and moving what is on the plan, by mouse, finger or keyboard. */
-export function usePlanControls(
-  svg: RefObject<SVGSVGElement | null>,
-  canEdit: boolean,
-  selection: ReturnType<typeof useSelectedItem>,
-  plan: Plan,
-) {
-  const { selected, toggle, clear } = selection;
+export function usePlanControls(refs: PlanRefs, canEdit: boolean, selection: Selection, plan: Plan) {
+  const { selected, toggle } = selection;
   const isFixed = ({ type, id }: Item) =>
     type === "table" && plan.tables.some((table) => table.id === id && isLocked(table));
   const moves: ItemMoves = {
@@ -72,15 +115,17 @@ export function usePlanControls(
     isFixed,
     halfOf: (item) => halfExtentOf(item, plan.tables, plan.features),
   };
-  const drag = useItemDrag(svg, moves, { onTap: (item) => toggle(item), onTapFloor: clear });
+  const stops = stopsOn(plan);
+  const pointer = usePointer(refs, moves, stops, selection);
   const arrows = useArrowMoves(moves);
-  const { stop, onFocus, walk } = usePlanFocus(svg, stopsOn(plan));
+  const { stop, onFocus, walk } = usePlanFocus(refs.svg, stops);
+  useFollow(refs, arrows.isMoving ? plan.moving : null);
 
   const movesWithArrows = (item: Item) => canEdit && !isFixed(item) && (arrows.isHeld(item) || isSame(selected, item));
 
   return {
     /** For the plan itself. */
-    handlers: drag.handlers,
+    handlers: pointer.handlers,
     isMovingByKeys: arrows.isMoving,
     /** For each thing on it. */
     controls: {
@@ -93,7 +138,7 @@ export function usePlanControls(
       onPress(event: PointerEvent, item: Item, at: Point) {
         if (!canEdit || event.button !== 0) return;
         arrows.save();
-        drag.start(event, item, at);
+        pointer.start(event, item, at);
       },
       /** Viewers select with a click; so do screen readers, whose clicks come without a pointer. */
       onClick(event: MouseEvent, item: Item) {

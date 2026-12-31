@@ -15,6 +15,7 @@ import {
 import {
   type EventForm,
   invitationPreview,
+  type Slot,
   type SlotForm,
   toPayload,
   venuesFor,
@@ -41,10 +42,14 @@ describe("the event form", () => {
     expect(sent).toMatchObject({ event_date: "2027-06-12", event_time: null, venue_id: 1, church_venue_id: null });
   });
 
-  it("offers a place's own venues, and the chosen one even when its type changed", () => {
-    const ids = (slot: SlotForm) => venuesFor("church", slot, VENUES).map((venue) => venue.id);
-    expect(ids(EMPTY)).toEqual([2]);
-    expect(ids({ ...EMPTY, venue_id: "1" })).toEqual([1, 2]);
+  it("offers a ceremony its own venues and the restaurants, and the party only restaurants", () => {
+    const ids = (slot: Slot) => {
+      const { own, restaurants } = venuesFor(slot, VENUES);
+      return [own, restaurants].map((venues) => venues.map((venue) => venue.id));
+    };
+    expect(ids("church")).toEqual([[2], [1]]);
+    expect(ids("city_hall")).toEqual([[], [1]]);
+    expect(ids("restaurant")).toEqual([[1], []]);
   });
 
   it("previews the party always, the ceremonies once something is typed, on the party's date unless they have one", () => {

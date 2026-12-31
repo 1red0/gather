@@ -39,7 +39,11 @@ const buildGroups = (): NavGroup[] => [
   },
   {
     title: t("People"),
-    items: [resourceItem("guests"), { href: "/seating", label: t("Tables & seating"), icon: "seating" }],
+    items: [
+      resourceItem("guests"),
+      { href: "/invitation", label: t("The invitation"), icon: "invitations" },
+      { href: "/seating", label: t("Tables & seating"), icon: "seating" },
+    ],
   },
   {
     title: t("Vendors"),

@@ -34,6 +34,10 @@ export interface PaidItemColumns {
 export interface PurchaseColumns extends PaidItemColumns {
   /** Null for what was saved before there was a choice: it is booked. */
   booking_status: ColumnType<BookingStatus | null, BookingStatus | null | undefined, BookingStatus>;
+  /** Who it is from, and how to reach them. */
+  vendor_name: ColumnType<string | null, string | null | undefined, string | null>;
+  contact_phone: ColumnType<string | null, string | null | undefined, string | null>;
+  contact_email: ColumnType<string | null, string | null | undefined, string | null>;
 }
 
 /** Epoch milliseconds. Postgres returns BIGINT as a string, so read with Number(). */

@@ -2,9 +2,6 @@
 export const guests = {
   "{role}: RSVP is always yes": "{role}: răspunsul este mereu „da”",
   "RSVP for {name}": "Răspuns: {name}",
-  "RSVP link for {name} copied. Send it by message or email.":
-    "Linkul de răspuns pentru {name} a fost copiat. Trimite-l prin mesaj sau email.",
-  "RSVP link for {name}:": "Linkul de răspuns pentru {name}:",
   "You haven't picked an invitation yet, so links open straight at the answer form.":
     "Nu ai ales încă invitația, așa că linkurile deschid direct formularul de răspuns.",
   "The date or the place of the party is still missing; guests won't find it on their link.":
@@ -12,10 +9,11 @@ export const guests = {
   "Fill it in": "Completează",
   "Pick an invitation": "Alege invitația",
   "Could not create the RSVP link.": "Linkul de răspuns nu a putut fi creat.",
-  "Replied {when}. Click to copy their RSVP link.": "A răspuns {when}. Apasă pentru a copia linkul de răspuns.",
-  "Link created, no reply yet. Click to copy it again.":
-    "Link creat, încă fără răspuns. Apasă pentru a-l copia din nou.",
-  "Copy a private link the guest can use to answer": "Copiază un link privat prin care invitatul poate răspunde",
+  "Replied {when}. Click for their RSVP link.": "A răspuns {when}. Apasă pentru linkul de răspuns.",
+  "Link created, no reply yet. Click to send it again.":
+    "Link creat, încă fără răspuns. Apasă pentru a-l trimite din nou.",
+  "Send them the invitation, with a private link to answer on":
+    "Trimite-i invitația, cu un link privat prin care poate răspunde",
   "Partner of {name}": "Pereche cu {name}",
   "Comes with {name}": "Vine cu {name}",
   Clear: "Golește",
@@ -138,4 +136,37 @@ export const guests = {
   "The bride and groom don't give gifts": "Mirii nu dau daruri",
   "A couple's gift is recorded on the guest who brings the plus-one":
     "Darul unui cuplu se trece la invitatul care vine cu însoțitorul",
+  "FOR YOUR GUESTS": "PENTRU INVITAȚI",
+  "The invitation": "Invitația",
+  "Send each guest their link, and choose the invitation it opens with.":
+    "Trimite fiecărui invitat linkul lui și alege invitația cu care se deschide.",
+  "Send the invitations": "Trimite invitațiile",
+  "One link for each guest, or for two who come together. They answer on it.":
+    "Un link pentru fiecare invitat sau pentru doi care vin împreună. Tot pe el răspund.",
+  "How it looks": "Cum arată",
+  "The same for all your guests. Links already sent change too.":
+    "Aceeași pentru toți invitații. Se schimbă și la cei care au deja linkul.",
+  Invitations: "Invitații",
+  "To send": "De trimis",
+  Sent: "Trimise",
+  Answered: "Au răspuns",
+  Send: "Trimite",
+  "Send again": "Trimite din nou",
+  "Every guest has their link.": "Toți invitații au linkul lor.",
+  "Nobody is waiting to answer.": "Nu așteaptă nimeni să răspundă.",
+  "No answers yet.": "Încă niciun răspuns.",
+  "There is nobody to invite yet.": "Încă nu e nimeni de invitat.",
+  "Add guests to the list": "Adaugă invitați pe listă",
+  "Invitation for {names}": "Invitația pentru {names}",
+  "Language of the message": "Limba mesajului",
+  Message: "Mesajul",
+  "Change it as you like. Nothing is sent until you press Send in WhatsApp.":
+    "Schimbă-l cum vrei. Nu pleacă nimic până nu apeși pe trimitere în WhatsApp.",
+  "There is no phone number WhatsApp knows for them on the list: you pick the chat there.":
+    "Pe listă nu e un număr pe care WhatsApp să-l recunoască: alegi conversația acolo.",
+  "Send on WhatsApp": "Trimite pe WhatsApp",
+  "Send another way": "Trimite altfel",
+  "Copy only the link": "Copiază doar linkul",
+  "Hello, {names}! We're getting married and we'd love to have you with us. Your invitation, where you can also answer: {link}":
+    "Bună, {names}! Ne căsătorim și ne-am bucura să fiți alături de noi. Invitația voastră, unde ne puteți și răspunde: {link}",
 };

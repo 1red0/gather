@@ -4,11 +4,6 @@
 }
 .venue-main-cell,
 .venue-detail-list,
-.venue-contact-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 /* The venue's type drawing, as on the Event page, beside its name and address. */
 .venue-main-cell {
   flex-direction: row;
@@ -21,18 +16,22 @@
   flex-direction: column;
   gap: 4px;
 }
+.venue-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: auto;
+  min-height: 34px;
+  padding: 5px 10px;
+  text-align: left;
+  white-space: normal;
+}
 .venue-main-cell strong {
   color: var(--ink);
   font-size: 0.9375rem;
   overflow-wrap: anywhere;
 }
-.venue-contact-list > span {
-  display: flex;
-  align-items: flex-start;
-  gap: 7px;
-}
-.venue-main-cell > div > span,
-.venue-contact-list span {
+.venue-main-cell > div > span {
   color: var(--muted);
   font-size: var(--text-small);
   overflow-wrap: anywhere;
