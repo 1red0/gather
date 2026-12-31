@@ -7,7 +7,13 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildExpenseReport } from "@/features/expenses/model/expense-report";
 import { buildPaymentReport } from "@/features/expenses/model/payment-report";
-import { compareVenues, markOptions, pickVenue, type PickedVenues } from "@/features/expenses/model/venue-choice";
+import {
+  compareVenues,
+  isFirstOfType,
+  markOptions,
+  pickVenue,
+  type PickedVenues,
+} from "@/features/expenses/model/venue-choice";
 import { itemAt } from "@/shared/item-at";
 import { aGuest, aVenue, anEntertainment } from "../support/records";
 import { sentJson } from "../support/requests";
@@ -57,8 +63,24 @@ describe("the venue that counts", () => {
   });
 
   it("ignores a picked venue that is gone or of another type", () => {
-    expect(counted(wedding({ restaurant: 99, church: 1 }))).toEqual(["Lac", "Sector 1", "Sf. Ana"]);
+    expect(counted(wedding({ restaurant: 99, church: 5 }))).toEqual(["Lac", "Sector 1", "Sf. Ana"]);
   });
+
+  it("is no church when the religious ceremony is held at a restaurant, whose menus count only for the party", () => {
+    const data = wedding({ restaurant: 2, church: 1 });
+    expect(counted(data)).toEqual(["Deal", "Sector 1"]);
+    expect(report(data).total).toBe(2 * 200 + 2 * 50 + 1000 + 150);
+    expect(compareVenues(data).map(({ type }) => type)).toEqual(["restaurant"]);
+  });
+});
+
+it("only the first venue of a type whose place is free is offered for the wedding", () => {
+  const church = itemAt(VENUES, 2);
+  const restaurants = VENUES.slice(0, 2);
+  expect(isFirstOfType(church, restaurants, NONE)).toBe(true);
+  expect(isFirstOfType(church, VENUES.slice(3), NONE)).toBe(false);
+  // The religious ceremony is at the restaurant already.
+  expect(isFirstOfType(church, restaurants, { ...NONE, church: 1 })).toBe(false);
 });
 
 describe("comparing venues", () => {

@@ -29,6 +29,8 @@ export interface RowsProps {
   pointedId?: number | undefined;
   onOpen: (record: ApiRecord) => void;
   onDelete: (record: ApiRecord) => void;
+  /** Picks a venue as the wedding's. */
+  onPick: (venue: VenueChoice) => void;
 }
 type RowProps = RowsProps & { record: ApiRecord };
 
@@ -82,6 +84,25 @@ const OWN_CELLS: Partial<Record<string, (props: RowProps) => ReactNode>> = {
   ),
 };
 
+/** Whether the wedding takes place at a venue; if not, a button that picks it. */
+function PickMark({ record, list, onPick }: RowProps) {
+  const { canEdit } = usePlanner();
+  const venue = record as VenueChoice;
+  if (list.isPicked(venue.id)) return <span className="pay-badge is-paid">{t("Picked")}</span>;
+  if (!canEdit) return null;
+  return (
+    <button
+      className="action-button venue-pick"
+      type="button"
+      aria-label={`${t("Pick for the wedding")}: ${venue.name}`}
+      onClick={() => onPick(venue)}
+    >
+      <NavIcon name="heart" />
+      {t("Pick for the wedding")}
+    </button>
+  );
+}
+
 function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFirst: boolean }) {
   const { config, record, list } = row;
   const Own = OWN_CELLS[field];
@@ -93,7 +114,14 @@ function FieldCell({ field, isFirst, ...row }: RowProps & { field: string; isFir
       venue={record as VenueChoice}
       field={field}
       confirmedGuests={list.confirmedGuests}
-      badge={isFirst && <Files {...row} />}
+      badge={
+        isFirst && (
+          <>
+            <PickMark {...row} />
+            <Files {...row} />
+          </>
+        )
+      }
     />
   );
 }
@@ -155,8 +183,8 @@ function ActionsCell({ config, list, links, record, onOpen, onDelete }: RowProps
         <RsvpLinkButton
           guest={record as Guest}
           guests={list.records as Guest[]}
-          busy={links.copying === record.id}
-          onCopy={() => void links.copy(record as Guest)}
+          busy={links.opening === record.id}
+          onOpen={() => void links.open(record as Guest)}
         />
       )}
       <IconAction icon="edit" text={t("Edit")} name={name} onClick={() => onOpen(record)} />
