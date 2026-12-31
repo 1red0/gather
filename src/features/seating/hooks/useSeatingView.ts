@@ -7,13 +7,13 @@ import { useTablesView } from "./useTablesView";
 
 /** The table in the page's address (/seating?table=9), as a guest's card links to it. */
 function tableAsked(): { id: number } | null {
-  if (typeof window === "undefined") return null;
   const id = Number(new URLSearchParams(window.location.search).get("table"));
   return id ? { id } : null;
 }
 
 /**
- * What the seating page shows, and the table it brings into view. With nobody
+ * What the seating page shows once its tables are here (before that, the address
+ * may still be the page's that led here), and the table it brings into view. With nobody
  * invited yet, a phone starts with the tables instead of an empty list of guests.
  */
 export function useSeatingView(hasGuests: boolean) {

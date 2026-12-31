@@ -209,6 +209,9 @@ from their seats (round by default, the wedding party at a long table facing
 the room). It moves like a map: drag the empty floor to look around, zoom with two
 fingers or with Ctrl and the mouse wheel, and give it the whole screen with one
 button (a phone turned on its side does so by itself). It opens where you left it.
+The arrows over the plan (or Ctrl+Z and Ctrl+Y) take back what you changed on the
+page since you opened it, one step at a time, and do it again; Escape puts back
+what you are dragging.
 Drag tables to move them (on a phone, hold one until it lifts), or use the keyboard: the arrows go from table to table, Space
 picks one up and puts it down. Turn long tables,
 switch a table between round and long, and drop guests from the list onto a
@@ -835,7 +838,7 @@ otherwise. Errors look like
 | Ceremonies | `PUT /event/ceremony-guests` (`ceremony`: `church` \| `city_hall`, `guest_ids`) sets exactly who attends that ceremony. |
 | Overview | `GET /overview` returns everything the dashboard and budget need in one call. |
 | Exchange rate | `GET /exchange-rate` returns today's RON per euro: `{ "rate", "date", "source" }`, `source` being `BNR`, `ECB` or `Fallback` (a fixed rate, `date` null, when neither can be reached). `?date=YYYY-MM-DD` returns BNR's rate for that day, or null when it can't be had. |
-| History | `GET /history` (newest first), `POST /history/{id}/undo`. Deleted guests are erased from it. |
+| History | `GET /history` (newest first), `POST /history/{id}/undo` (its `redo_id`, undone the same way, brings the change back). Deleted guests are erased from it. |
 | Invite links | Admins only: `GET /invites` (those not used yet), `POST /invites` (`role`, `name?` for who it is for, `receipts?`, `budget?`) answers with the `invite` and its `token`, shown only this once; `DELETE /invites/{id}` cancels one. The link is `/invite/{token}`. `GET /api/invite/{token}` is public and answers with the `wedding`'s name, `from` (the username of who made it), `role`, `expires_at`, the signed-in `username` (or null) and `joined` (they can open it already); `POST` makes the signed-in person a member, opens the wedding and uses the link up. A link that no longer works answers 404. |
 | RSVP links | `POST /guests/{id}/rsvp-link` returns the invitation's token. Public, no session: `GET/POST /api/rsvp/{token}`; the answer includes the event and venue details. `GET` returns the invitation: `guests` (the people invited, each with `id`, `name`, `menu_type`, `rsvp_status`, `always_attending` and `coming`, true when they come to the party or to a ceremony, and for everyone before the first answer), `ceremony_answers`, `children_count`/`children_menus`, `plus_one_allowed` (true on every ordinary invitation: whoever comes alone may bring one), `plus_one` (`{ id, name, menu_type, with_guest_id }`, the plus-one named on the link and the guest who brings them, or null), `message` and `card` (the couple's invitation: `{ design, names, message }`, or null). `POST` takes `status`, `ceremonies`, `menus` (by guest id), `coming` (the ids of the people invited who come; the others answer no; left out, everyone comes), `children`/`children_menus`, `plus_one` (`{ name, menu_type }` or null, only when one person comes) and `message` |
 | Exports | `GET /export/guests` (`?currency=EUR` gives the gifts in euros), `GET /export/seating`, `GET /export/children` (CSV; `?lang=ro` writes it in Romanian, with `;` between cells and a decimal comma, as a Romanian Excel opens it). The PDFs are built in the browser. |

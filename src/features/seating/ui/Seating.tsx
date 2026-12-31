@@ -7,7 +7,6 @@ import { RecordEditor } from "@/features/records/ui/RecordEditor";
 import { listAll } from "@/shared/client/api";
 import { compareTables } from "@/shared/domain/enums";
 import type { SeatingTable } from "@/shared/domain/records";
-import { useUndoChange } from "@/shared/hooks/useUndo";
 import { Loading } from "@/shared/ui/Loading";
 import { useCanEdit } from "@/shared/ui/PlannerContext";
 import { useToast } from "@/shared/ui/Toast";
@@ -33,20 +32,22 @@ function PickedGuest({ seating, isPlan, tab }: { seating: LoadedSeating; isPlan:
   return isPlan && tab === "tables" ? <NextGuests seating={seating} /> : null;
 }
 
-interface BodyProps {
-  looks: SeatingView;
-  onEditTable: (table: SeatingTable) => void;
-  onAddSeveral: () => void;
+/** The table being added (record null) or edited, or many being added. */
+type Editing = { record: SeatingTable | null } | "several" | null;
+
+interface SetEditing {
+  onEdit: (editing: Editing) => void;
 }
 
 /** The guests without a seat next to the tables, as cards or on a plan of the room. */
-function SeatingPlan({ seating, looks, onEditTable, onAddSeveral }: BodyProps & { seating: LoadedSeating }) {
+function SeatingPlan({ seating, looks, onEdit }: SetEditing & { seating: LoadedSeating; looks: SeatingView }) {
   const canEdit = useCanEdit();
   const { selected, move } = seating;
   const [side, setSide] = useState<HTMLElement | null>(null);
   const { tab, view, shown } = looks;
   const isPlan = view === "plan";
   const drop = useGuestDrop(canEdit, move);
+  const onEditTable = (record: SeatingTable) => onEdit({ record });
   /** Someone picked among those without a table goes on to the plan, which a phone has on another tab. */
   const pick = (party: Party) => {
     seating.pickParty(party);
@@ -77,7 +78,7 @@ function SeatingPlan({ seating, looks, onEditTable, onAddSeveral }: BodyProps & 
               shown={shown}
               onEditTable={onEditTable}
               onDraw={() => looks.pick({ tab: "tables", view: "plan" })}
-              onAddSeveral={onAddSeveral}
+              onAddSeveral={() => onEdit("several")}
             />
           )}
         </div>
@@ -85,12 +86,6 @@ function SeatingPlan({ seating, looks, onEditTable, onAddSeveral }: BodyProps & 
       {canEdit && <PickedGuest seating={seating} isPlan={isPlan} tab={tab} />}
     </>
   );
-}
-
-function SeatingBody({ seating, ...props }: BodyProps & { seating: SeatingData }) {
-  const { tables, error, reload } = seating;
-  if (!tables) return <Loading variant="cards" rows={3} error={error} onRetry={reload} />;
-  return <SeatingPlan seating={{ ...seating, tables }} {...props} />;
 }
 
 /** The form for one table: a new one (record null) or one to change. A new one is shown at once where it stands. */
@@ -127,23 +122,13 @@ function TableEditor({
   );
 }
 
-export function Seating() {
-  const seating = useSeating();
+/** Once the tables are here: them, the guests without a seat, and the form that is open. */
+function OpenSeating({ seating, editing, onEdit }: SetEditing & { seating: LoadedSeating; editing: Editing }) {
   const looks = useSeatingView(seating.guests.length > 0);
-  // The table being added (record null) or edited, or many being added.
-  const [editing, setEditing] = useState<{ record: SeatingTable | null } | "several" | null>(null);
-  const sayAdded = useUndoChange(seating.reload);
-  const close = () => setEditing(null);
-  const addSeveral = () => setEditing("several");
+  const close = () => onEdit(null);
   return (
-    <section className="page-content seating-page" aria-labelledby="seating-title">
-      <SeatingHeading seating={seating} onAdd={() => setEditing({ record: null })} onAddSeveral={addSeveral} />
-      <SeatingBody
-        seating={seating}
-        looks={looks}
-        onEditTable={(record) => setEditing({ record })}
-        onAddSeveral={addSeveral}
-      />
+    <>
+      <SeatingPlan seating={seating} looks={looks} onEdit={onEdit} />
       {editing === "several" && (
         <AddTablesDialog
           onClose={close}
@@ -151,12 +136,32 @@ export function Seating() {
             close();
             looks.toTables();
             seating.reload();
-            sayAdded(message, changeId);
+            seating.steps.say(message, changeId);
           }}
         />
       )}
       {editing !== null && editing !== "several" && (
         <TableEditor record={editing.record} seating={seating} onShow={looks.showTable} onClose={close} />
+      )}
+    </>
+  );
+}
+
+export function Seating() {
+  const seating = useSeating();
+  const { tables, error, reload } = seating;
+  const [editing, setEditing] = useState<Editing>(null);
+  return (
+    <section className="page-content seating-page" aria-labelledby="seating-title">
+      <SeatingHeading
+        seating={seating}
+        onAdd={() => setEditing({ record: null })}
+        onAddSeveral={() => setEditing("several")}
+      />
+      {tables ? (
+        <OpenSeating seating={{ ...seating, tables }} editing={editing} onEdit={setEditing} />
+      ) : (
+        <Loading variant="cards" rows={3} error={error} onRetry={reload} />
       )}
     </section>
   );

@@ -9,6 +9,7 @@ import { kindName } from "../../model/room/features";
 import type { PlanFeature, Room } from "../../model/room/types";
 import { RoomSizeForm } from "./RoomSizeForm";
 import { FullScreenButton, type FullScreen } from "./FullScreenButton";
+import { UndoButtons } from "./UndoButtons";
 import { ZoomButtons, type ZoomProps } from "./ZoomButtons";
 
 const AddItem = ({ disabled, onAdd }: { disabled: boolean; onAdd: (kind: string) => void }) => (
@@ -41,7 +42,7 @@ export function RoomToolbar({
   room,
   hasTables,
   onArrange,
-  changes: { saving, addFeature, resizeRoom },
+  changes,
   onAdded,
   isFull,
   toggleFull,
@@ -55,6 +56,7 @@ export function RoomToolbar({
     changes: RoomChanges;
     onAdded: (feature: PlanFeature) => void;
   }) {
+  const { saving, addFeature, resizeRoom } = changes;
   const [sizing, setSizing] = useState(false);
   // Without tables the room itself comes first.
   const [isEditing, setIsEditing] = useState(!hasTables);
@@ -93,6 +95,7 @@ export function RoomToolbar({
             </button>
           </div>
         )}
+        {canEdit && <UndoButtons {...changes} />}
         <ZoomButtons {...zoom} />
         <FullScreenButton isFull={isFull} toggleFull={toggleFull} />
       </div>
