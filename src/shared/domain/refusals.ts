@@ -80,6 +80,7 @@ export const REFUSALS = {
   viewerSeesReceipts: "A view-only account can only see receipts",
   invitationGone: "This invitation was already used or cancelled",
   invitationNotValid: "This invitation was already used, was cancelled or has expired. Ask for a new link.",
+  calendarLinkNotValid: "This calendar link doesn't work any more",
   weddingAlreadyOpen: "You can already open this wedding",
   masterOnlyContact: "Only the master account can change the contact",
   masterOnlyDefinition: "Only the master account can read the API reference",

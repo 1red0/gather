@@ -21,6 +21,7 @@ describe("the events migration", () => {
     const db = await plain();
     const migration = migrationNamed(MIGRATION);
     const invites = migrationNamed("2026_12_27_invites");
+    const calendarLinks = migrationNamed("2027_01_09_calendar_links");
     const cancelled = migrationNamed("2027_01_10_cancelled_weddings");
     const usedInvites = migrationNamed("2027_01_01_used_invites");
     const budget = migrationNamed("2027_01_02_budget_access");
@@ -34,6 +35,7 @@ describe("the events migration", () => {
     await db.deleteFrom("day_moments").execute();
     const before = await rowsOf(TEST_EVENT_ID);
     // They build on what this one makes, so they go first and come back last.
+    await calendarLinks.down(db);
     await dayPlan.down(db);
     await offers.down(db);
     await inviteNames.down(db);
@@ -61,6 +63,7 @@ describe("the events migration", () => {
       await cancelled.up(db);
       await dayPlan.up(db);
       await inviteNames.up(db);
+      await calendarLinks.up(db);
       await offers.up(db);
     }
 

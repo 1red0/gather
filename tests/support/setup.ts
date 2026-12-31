@@ -78,6 +78,7 @@ beforeEach(async () => {
     "app_texts",
     "audit_log",
     "throttle_events",
+    "calendar_links",
     "event_invites",
     "event_members",
     "events",

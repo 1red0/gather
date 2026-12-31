@@ -137,3 +137,23 @@ test("calendar: on a phone, a picked day's list comes into view and a day says w
   await goToDate(page, day);
   await expect(page.locator(".calendar-agenda").locator("strong", { hasText: title })).toBeInViewport();
 });
+
+test("a member follows the wedding from their own calendar", async ({ page, request }) => {
+  await page.goto("/calendar");
+  const open = page.getByRole("button", { name: ro("In your calendar") });
+  const dialog = page.getByRole("dialog", { name: ro("In your calendar") });
+  await expect(async () => {
+    await open.click();
+    await expect(dialog).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await dialog.getByRole("button", { name: new RegExp(`^(${ro("Make the link")}|${ro("Make a new link")})$`) }).click();
+  const url = await dialog.getByLabel(ro("Calendar link")).inputValue();
+  await expect(dialog.getByRole("link", { name: ro("Open in the calendar") })).toHaveAttribute(
+    "href",
+    url.replace(/^https?:/, "webcal:"),
+  );
+  await expectNoHorizontalScroll(page);
+  const file = await request.get(url);
+  expect(file.headers()["content-type"]).toContain("text/calendar");
+  expect(await file.text()).toContain("BEGIN:VCALENDAR");
+});

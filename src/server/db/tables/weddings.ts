@@ -62,6 +62,15 @@ export interface EventInvitesTable {
   member_id: number | null;
 }
 
+/** Members' links to follow the calendar from an app of their own (features/calendar/server/calendar-link.ts). */
+export interface CalendarLinksTable {
+  id: Generated<number>;
+  /** Whose it is (event_members): it goes when they leave. */
+  member_id: number;
+  /** SHA-256 (hex) of the token in the link. */
+  token_hash: string;
+}
+
 /** The wedding's date, time and venue (a single row per wedding). */
 export interface EventDetailsTable {
   id: Generated<number>;

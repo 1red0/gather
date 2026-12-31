@@ -28,6 +28,7 @@ import { CalendarBar } from "./CalendarBar";
 import { CalendarEditor, type Editing } from "./CalendarEditor";
 import { DotLegend } from "./CalendarKinds";
 import { CalendarMonth } from "./CalendarMonth";
+import { FollowDialog } from "./FollowDialog";
 
 function CalendarContent({ data, event, reload }: { data: PlannerData; event: WeddingDates; reload: () => void }) {
   const { canEdit, demo } = usePlanner();
@@ -119,7 +120,8 @@ function CalendarContent({ data, event, reload }: { data: PlannerData; event: We
 
 export function Calendar() {
   const { data, event, error, reload } = usePlannerData();
-  const { exchangeRate } = usePlanner();
+  const { exchangeRate, wedding, demo } = usePlanner();
+  const [following, setFollowing] = useState(false);
   return (
     <section className="page-content" aria-labelledby="calendar-title">
       <div className="page-heading">
@@ -130,7 +132,15 @@ export function Calendar() {
             {t("What is coming up and what has passed: the wedding, to-dos and payments. Pick a day to see it.")}
           </p>
         </div>
+        {wedding && !demo && (
+          <div className="heading-actions">
+            <button className="button button-secondary" type="button" onClick={() => setFollowing(true)}>
+              {t("In your calendar")}
+            </button>
+          </div>
+        )}
       </div>
+      {following && wedding && <FollowDialog weddingId={wedding.id} onClose={() => setFollowing(false)} />}
       {data && event && readyToPrice(data, exchangeRate) ? (
         <CalendarContent data={data} event={event} reload={reload} />
       ) : (

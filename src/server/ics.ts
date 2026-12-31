@@ -72,14 +72,25 @@ const entryLines = (entry: CalendarEntry, now: number): string[] => [
   "END:VEVENT",
 ];
 
-/** The whole file. */
-export function toIcs(entries: CalendarEntry[], now = Date.now()): string {
+/** For a calendar that is followed: its name, and to look for news every few hours. */
+const followedLines = (name: string) => [
+  `X-WR-CALNAME:${escaped(name)}`,
+  "REFRESH-INTERVAL;VALUE=DURATION:PT6H",
+  "X-PUBLISHED-TTL:PT6H",
+];
+
+/** The whole file; with a name, one that an app follows. */
+export function toIcs(
+  entries: CalendarEntry[],
+  { name, now = Date.now() }: { name?: string; now?: number } = {},
+): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
     "PRODID:-//Gather//Wedding planner//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
+    ...(name === undefined ? [] : followedLines(name)),
     ...entries.flatMap((entry) => entryLines(entry, now)),
     "END:VCALENDAR",
   ];
