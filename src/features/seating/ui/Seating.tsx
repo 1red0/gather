@@ -17,7 +17,8 @@ import { useToast } from "@/shared/ui/Toast";
 
 import { useGuestDrop, type GuestDrop } from "../hooks/useGuestDrop";
 import { useSeating, type LoadedSeating, type SeatingData } from "../hooks/useSeating";
-import { useTablesView, type SeatingTab, type TablesView } from "../hooks/useTablesView";
+import type { LastView, SeatingTab, TablesView } from "../hooks/last-view";
+import { useTablesView } from "../hooks/useTablesView";
 import { isWaiting, seatsNeeded, type Party } from "../model/seating";
 import { ExportSeatingPdfButton } from "./ExportSeatingPdfButton";
 import { RoomPlan } from "./room/RoomPlan";
@@ -119,23 +120,38 @@ function TableCards({ seating, drop, onEditTable }: EditTable & { seating: Loade
   );
 }
 
+/** A phone shows one at a time: who has no table, the tables, or the plan. */
 function PhoneTabs({
   seating,
-  tab,
+  shows: { tab, view },
   onPick,
 }: {
   seating: LoadedSeating;
-  tab: SeatingTab;
-  onPick: (tab: SeatingTab) => void;
+  shows: LastView;
+  onPick: (change: Partial<LastView>) => void;
 }) {
+  const tabs = [
+    {
+      name: t("Not seated"),
+      count: seatsNeeded(seating.parties.filter(isWaiting)),
+      isOpen: tab === "guests",
+      to: { tab: "guests" },
+    },
+    {
+      name: t("Tables"),
+      count: seating.tables.length,
+      isOpen: tab === "tables" && view === "list",
+      to: { tab: "tables", view: "list" },
+    },
+    { name: t("Floor plan"), isOpen: tab === "tables" && view === "plan", to: { tab: "tables", view: "plan" } },
+  ] as const;
   return (
     <div className="seating-tabs no-print" role="tablist" aria-label={t("Show")}>
-      <button type="button" role="tab" aria-selected={tab === "guests"} onClick={() => onPick("guests")}>
-        {t("Not seated")} <span>{seatsNeeded(seating.parties.filter(isWaiting))}</span>
-      </button>
-      <button type="button" role="tab" aria-selected={tab === "tables"} onClick={() => onPick("tables")}>
-        {t("Tables")} <span>{seating.tables.length}</span>
-      </button>
+      {tabs.map(({ name, isOpen, to, ...rest }) => (
+        <button key={name} type="button" role="tab" aria-selected={isOpen} onClick={() => onPick(to)}>
+          {name} {"count" in rest && <span>{rest.count}</span>}
+        </button>
+      ))}
     </div>
   );
 }
@@ -157,29 +173,32 @@ function SeatingPlan({ seating, onEditTable }: EditTable & { seating: LoadedSeat
   const canEdit = useCanEdit();
   const { selected, move } = seating;
   const [shown, setShown] = useState(tableAsked);
-  const [tab, setTab] = useState<SeatingTab>(shown ? "tables" : "guests");
-  const [view, chooseView] = useTablesView(shown ? "plan" : undefined);
+  const [side, setSide] = useState<HTMLElement | null>(null);
+  const [shows, show] = useTablesView(shown ? { view: "plan", tab: "tables" } : undefined);
+  const { tab, view } = shows;
   const isPlan = view === "plan";
   const drop = useGuestDrop(canEdit, move);
-  /** Someone picked among those without a table goes on to the plan, which a phone has on the other tab. */
+  /** Someone picked among those without a table goes on to the plan, which a phone has on another tab. */
   const pick = (party: Party) => {
     seating.pickParty(party);
-    if (isPlan) setTab("tables");
+    if (isPlan) show({ tab: "tables" });
   };
   const showTable = (id: number) => {
     setShown({ id });
-    setTab("tables");
-    chooseView("plan");
+    show({ tab: "tables", view: "plan" });
   };
   return (
     <>
-      <PhoneTabs seating={seating} tab={tab} onPick={setTab} />
+      <PhoneTabs seating={seating} shows={shows} onPick={show} />
       <div className={`seating-layout show-${tab}${selected ? " has-selection" : ""}`}>
-        <UnseatedPanel seating={seating} drop={drop} canEdit={canEdit} onPick={pick} onShowTable={showTable} />
+        <div className="seating-side">
+          <div className="seating-side-panel" ref={setSide} />
+          <UnseatedPanel seating={seating} drop={drop} canEdit={canEdit} onPick={pick} onShowTable={showTable} />
+        </div>
         <div className="seating-main">
-          <ViewSwitch view={view} onChoose={chooseView} />
+          <ViewSwitch view={view} onChoose={(chosen) => show({ view: chosen })} />
           {isPlan ? (
-            <RoomPlan seating={seating} show={{ tab, shown }} onEditTable={onEditTable} />
+            <RoomPlan seating={seating} show={{ tab, shown }} side={side} onEditTable={onEditTable} />
           ) : (
             <TableCards seating={seating} drop={drop} onEditTable={onEditTable} />
           )}

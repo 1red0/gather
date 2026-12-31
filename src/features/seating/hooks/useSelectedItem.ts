@@ -4,7 +4,7 @@ import { useEffect, useState, type RefObject } from "react";
 
 import { isSame, itemKey, type Item } from "../model/room/items";
 import { focusItem } from "./usePlanFocus";
-import type { SeatingTab } from "./useTablesView";
+import type { SeatingTab } from "./last-view";
 
 /** What the page asks the plan to show. */
 export interface ShownOnPlan {
@@ -29,13 +29,9 @@ function giveFocusBack(panel: HTMLElement | null, svg: SVGSVGElement | null, ite
   if (item && panel?.contains(document.activeElement)) focusItem(svg, item, { preventScroll: true });
 }
 
-const overlap = (a: DOMRect, b: DOMRect) =>
-  a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
-
 /**
- * The table or room item whose panel is open. It stays in sight next to the
- * panel: on a phone the page scrolls it above the sheet; on a computer the
- * panel moves to the other side when it would cover it. Opened with the
+ * The table or room item whose panel is open. It stays in sight: on a phone the
+ * page scrolls it above the sheet; elsewhere the panel is beside the plan. Opened with the
  * keyboard, the panel takes focus, and closing it gives the focus back. On a
  * phone, going to the other tab closes it.
  */
@@ -55,7 +51,6 @@ export function useSelectedItem(
     setLastShown(shown);
     if (shown) setSelected({ type: "table", id: shown.id, byKeyboard: true });
   }
-  const [panelLeft, setPanelLeft] = useState(false);
 
   useEffect(() => {
     const sheet = panel.current;
@@ -64,10 +59,10 @@ export function useSelectedItem(
     if (selected.byKeyboard) sheet.focus({ preventScroll: true });
     // In the next frame, as a plan that just opened is still being measured.
     const frame = requestAnimationFrame(() => {
-      if (selected.byKeyboard) item.scrollIntoView({ block: "center", inline: "center" });
+      const place = selected.byKeyboard ? "center" : "nearest";
+      item.scrollIntoView({ block: place, inline: place });
       const style = getComputedStyle(sheet);
-      if (style.position === "fixed") return scrollAbove(sheetTop(sheet, style.bottom), item.getBoundingClientRect());
-      if (overlap(item.getBoundingClientRect(), sheet.getBoundingClientRect())) setPanelLeft((left) => !left);
+      if (style.position === "fixed") scrollAbove(sheetTop(sheet, style.bottom), item.getBoundingClientRect());
     });
     return () => cancelAnimationFrame(frame);
   }, [selected, svg, panel]);
@@ -75,8 +70,9 @@ export function useSelectedItem(
   useEffect(() => {
     const sheet = panel.current;
     if (!selected || !sheet) return;
-    const onKey = ({ key }: KeyboardEvent) => {
-      if (key !== "Escape") return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
       giveFocusBack(sheet, svg.current, selected);
       setSelected(null);
     };
@@ -86,7 +82,6 @@ export function useSelectedItem(
 
   return {
     selected,
-    panelLeft,
     /** Opens it and takes the keyboard to its panel. */
     open: (item: Item) => setSelected({ ...item, byKeyboard: true }),
     toggle: (item: Item, byKeyboard = false) =>
