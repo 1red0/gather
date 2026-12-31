@@ -139,7 +139,7 @@
 }
 
 /* Things you can open lift a little under the pointer. */
-.upcoming-list a,
+.upcoming-list :is(a, button),
 .quick-links a,
 .panel-heading > a,
 .item-link,
