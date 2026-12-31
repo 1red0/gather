@@ -1,6 +1,6 @@
 import { enumChoices } from "../choices";
 import type { ResourceConfig } from "../resource-config";
-import { bookingField, currencyField, rateField, paymentFields, notesField } from "./shared-fields";
+import { bookingField, contactFields, currencyField, rateField, paymentFields, notesField } from "./shared-fields";
 
 export const attires: ResourceConfig = {
   key: "attires",
@@ -45,8 +45,9 @@ export const attires: ResourceConfig = {
       name: "description",
       label: "Details",
       wide: true,
-      hint: "Optional, such as the shop, model or colour. Leave empty if the category says it all.",
+      hint: "Optional, such as the model or colour. Leave empty if the category says it all.",
     },
+    ...contactFields,
     bookingField,
     currencyField,
     rateField,
