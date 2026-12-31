@@ -59,6 +59,7 @@ const ADDRESSES = {
   guestsByName: "v1/guests/by-name/[name]",
   guestsBySide: "v1/guests/by-side/[side]",
   guestsByType: "v1/guests/by-type/[type]",
+  pickedGuests: "v1/guests/picked",
   guestImport: "v1/guests/import",
   guests: "v1/guests",
   undo: "v1/history/[id]/undo",
