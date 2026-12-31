@@ -33,4 +33,17 @@ export const calendar = {
   "{n} to-dos have no date, so they aren't here.": "{n} {de}sarcini nu au dată, așa că nu apar aici.",
   "Moved to {date}.": "Mutat pe {date}.",
   "Could not move this item.": "Nu a putut fi mutat.",
+  "In your calendar": "În calendarul tău",
+  "See the ceremonies, the tasks and the payments left in the calendar you already use, on your phone or computer. It follows what changes here, usually within a day.":
+    "Vezi cununiile, sarcinile și plățile rămase în calendarul pe care îl folosești deja, pe telefon sau pe calculator. Se actualizează după ce schimbi aici, de obicei într-o zi.",
+  "You have a link already. A new one stops it, in every calendar that follows it.":
+    "Ai deja un link. Unul nou îl oprește, în toate calendarele care îl urmăresc.",
+  "Make a new link": "Creează un link nou",
+  "Keep the link to yourself: whoever has it sees these days too. It can't be shown again.":
+    "Păstrează linkul pentru tine: oricine îl are vede și el aceste zile. Nu mai poate fi afișat încă o dată.",
+  "Calendar link": "Linkul calendarului",
+  "On an iPhone or a Mac, open it in the calendar. For Google Calendar, copy it and, on a computer, add it under Other calendars, From URL.":
+    "Pe iPhone sau Mac, deschide-l în calendar. Pentru Google Calendar, copiază-l și, pe un calculator, adaugă-l la Alte calendare, De la adresa URL.",
+  "Open in the calendar": "Deschide în calendar",
+  "This calendar link doesn't work any more": "Linkul acestui calendar nu mai este valid",
 };
