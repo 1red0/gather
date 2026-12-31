@@ -21,20 +21,21 @@ import { AfterInvitation } from "./form/AfterInvitation";
 import { AnsweredMeanwhile } from "./form/AnsweredMeanwhile";
 import { AnswerForm } from "./form/AnswerForm";
 import { AnswerSent } from "./form/AnswerSent";
-import { CouldNotOpen, NoSuchLink } from "./form/LinkProblem";
+import { CouldNotOpen, NoSuchLink, NoWedding } from "./form/LinkProblem";
 import { TooLate } from "./form/TooLate";
 
 /** Loaded only for a wedding that has an invitation; white like its paper meanwhile. */
 const Invitation = dynamic(() => import("./Invitation").then((module) => module.Invitation), { ssr: false });
 
 /** The link's invitation; null when there is none behind it. */
-async function invitationOf(token: string): Promise<{ link: RsvpLink | null }> {
+async function invitationOf(token: string): Promise<{ link: RsvpLink | null; cancelled?: true }> {
   try {
     const link = await linkRequest(token);
     showPalette(link.palette);
     return { link };
   } catch (failure) {
     if (failedWith(failure, "rsvpLinkNotValid")) return { link: null };
+    if (failedWith(failure, "weddingNotHappening")) return { link: null, cancelled: true };
     throw failure;
   }
 }
@@ -46,7 +47,7 @@ async function invitationOf(token: string): Promise<{ link: RsvpLink | null }> {
  */
 export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm?: boolean }) {
   const { token } = useParams<{ token: string }>();
-  const open = useCallback(async () => {
+  const open = useCallback(async (): ReturnType<typeof invitationOf> => {
     if (sample) return { link: sample };
     // The page starts afresh in another language: they go on where they were.
     const draft = draftOf(token);
@@ -68,7 +69,8 @@ export function RsvpForm({ sample, atForm = false }: { sample?: RsvpLink; atForm
         <p className="page-description">{t("Opening your invitation…")}</p>
       </div>
     );
-  const { link } = found;
+  const { link, cancelled } = found;
+  if (cancelled) return <NoWedding />;
   if (!link) return <NoSuchLink />;
   return (
     <OpenLink

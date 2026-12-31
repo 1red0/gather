@@ -7,7 +7,7 @@ import type { Database } from "@/server/db/types";
 import type { NextOwner, Wedding } from "@/shared/domain/weddings";
 import { refuse } from "@/shared/errors";
 
-import { checkMayMake, checkMayReceive } from "./wedding-limit";
+import { checkMayMake, checkMayReceive, mayReceive } from "./wedding-limit";
 import { findWedding } from "./weddings";
 
 /*
@@ -74,6 +74,21 @@ export async function offerWedding(
     }
     return findWedding(trx, eventId);
   });
+}
+
+/**
+ * Leaves the wedding of an account that is being deleted to another member. They
+ * manage it from now on, and own it too unless they own as many as they may: it
+ * then has no owner, and its admins look after it.
+ */
+export async function leaveWeddingTo(trx: Executor, eventId: number, userId: number): Promise<void> {
+  if (await mayReceive(trx, userId)) return giveWedding(trx, eventId, userId);
+  await trx
+    .updateTable("event_members")
+    .set({ role: "admin" })
+    .where("event_id", "=", eventId)
+    .where("user_id", "=", userId)
+    .execute();
 }
 
 /** Takes the wedding that was offered to the signed-in person. */

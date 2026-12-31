@@ -181,6 +181,25 @@ export const weddings = {
   "Choose someone else to hand the wedding over to": "Alege pe altcineva ca proprietar",
   "You are the only admin of this wedding, so you can't leave it":
     "Ești singurul administrator al nunții, așa că nu poți ieși din ea",
+  "This wedding was cancelled. Its plan can be seen and downloaded until {date}, then it is deleted.":
+    "Această nuntă a fost anulată. Planul se poate vedea și descărca până pe {date}, apoi se șterge.",
+  Cancelled: "Anulată",
+  "Deleted after {date}": "Se șterge după {date}",
+  "Cancel the wedding": "Anulează nunta",
+  "The wedding is on again": "Nunta are loc totuși",
+  "Cancel {name}?": "Anulezi {name}?",
+  "Guests who open their link read that the wedding is no longer taking place. For 30 days its members can still see the plan and download it, but not change it. Then it is deleted for everyone. Until then you can take this back.":
+    "Invitații care își deschid linkul citesc că nunta nu mai are loc. Timp de 30 de zile, membrii pot vedea și descărca planul, dar nu îl mai pot modifica. Apoi se șterge pentru toți. Până atunci te poți răzgândi.",
+  "Go back": "Înapoi",
+  "Is {name} on again?": "{name} are loc totuși?",
+  "The plan can be changed again, isn't deleted any more, and guests can answer on their links.":
+    "Planul se poate modifica din nou și nu se mai șterge, iar invitații pot răspunde pe linkurile lor.",
+  "It is on again": "Are loc totuși",
+  "The wedding is cancelled.": "Nunta a fost anulată.",
+  "The wedding is on again.": "Nunta are loc totuși.",
+  "This wedding was cancelled, so its plan can't be changed any more":
+    "Această nuntă a fost anulată, așa că planul nu mai poate fi modificat",
+  "Only the wedding's owner can cancel it": "Doar proprietarul nunții o poate anula",
   "Only the wedding's owner can delete it": "Doar proprietarul nunții o poate șterge",
   "This isn't the wedding's name": "Acesta nu este numele nunții",
   "The wedding's files could not be deleted from the storage. Try again.":

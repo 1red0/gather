@@ -42,12 +42,13 @@ interface Row extends Pick<Wedding, "id" | "name" | "date" | "owner" | "offered_
   created_by: number | null;
   role: Wedding["role"] | null;
   offered_at: string | number | null;
+  cancelled_at: string | number | null;
 }
 
 /** What a person may know of a wedding, and do with it. */
 const asSeenBy =
   (userId: number, master: boolean) =>
-  ({ id, name, date, palette, role: given, owner, created_by, offered_at, offered_to }: Row): Wedding => {
+  ({ id, name, date, palette, role: given, owner, created_by, cancelled_at, offered_at, offered_to }: Row): Wedding => {
     const role = master || given === null ? "admin" : given;
     const mine = created_by === userId;
     const can_delete = master || mine || (created_by === null && role === "admin");
@@ -61,6 +62,7 @@ const asSeenBy =
       member: given !== null,
       owner,
       can_delete,
+      cancelled_at: cancelled_at === null ? null : Number(cancelled_at),
       offered_to: can_delete ? offered_to : null,
       offered_to_me: offered_at !== null,
     };
@@ -80,6 +82,7 @@ export async function listWeddings(db: Executor): Promise<Wedding[]> {
       "events.id",
       "events.name",
       "events.created_by",
+      "events.cancelled_at",
       "event_members.role",
       "event_members.offered_at",
       "users.username as owner",

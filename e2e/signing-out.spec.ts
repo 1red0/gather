@@ -19,6 +19,8 @@ test("signing out ends the session", async ({ browser }, testInfo) => {
   await page.getByRole("button", { name: ro("Sign in") }).click();
   await expect(page).toHaveURL(/\/dashboard$/);
 
+  // The name is there once the page is live: a click before that is lost.
+  await expect(page.locator(".user-name")).toContainText(E2E_USER.username);
   const menu = menuButton(page);
   if (await menu.isVisible()) await menu.click();
   await page.getByRole("button", { name: ro("Sign out") }).click();

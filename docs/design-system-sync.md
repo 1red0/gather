@@ -16,10 +16,10 @@ The rules agents follow are in `docs/guides/screens.md`, under "Design system".
 
 | | |
 | --- | --- |
-| Artifact version | `1798694515-fe4e` |
+| Artifact version | `1798695992-2368` |
 | Synced on | 2026-12-31 |
-| Direction | repo → artifact (shorter pages on phones) |
-| App code it describes | branch `feature/shorter-phone-pages`, from `main@fc077a4` |
+| Direction | repo → artifact (the room plan and seating several guests) |
+| App code it describes | branch `feature/seat-several`, from `main@2e40e2c` |
 
 Update this table every time you sync, in either direction.
 

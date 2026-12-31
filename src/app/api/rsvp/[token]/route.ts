@@ -20,6 +20,7 @@ import { respondToInvitation } from "@/features/guests/server/rsvp/respond";
  * @response 200:rsvpInvitation:Done.
  * @responseSet invalid
  * @add 404:errorAnswer:The link isn't valid.
+ * @add 410:errorAnswer:The wedding was cancelled.
  * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
  */
 export function GET(request: Request, { params }: RouteParams<"token">) {
@@ -47,6 +48,7 @@ export function GET(request: Request, { params }: RouteParams<"token">) {
  * @responseSet invalid
  * @add 404:errorAnswer:The link isn't valid.
  * @add 409:errorAnswer:It is too late to answer or someone else has answered meanwhile.
+ * @add 410:errorAnswer:The wedding was cancelled.
  * @add 429:errorAnswer:Too many attempts from this network address. Try again in a few minutes.
  */
 export function POST(request: Request, { params }: RouteParams<"token">) {

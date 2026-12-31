@@ -8,6 +8,7 @@ import {
   OWN_PASSWORD,
   pickAction,
   ro,
+  rsvpLink,
   uniqueName,
   openMore,
 } from "./helpers";
@@ -176,6 +177,56 @@ test("downloads: the CSV and PDF buttons stay off until there is something to do
   await expect(off("Export PDF")).toBeDisabled();
   await expectNoHorizontalScroll(other);
 
+  await theirs.close();
+  await page.request.delete(`/api/v1/members/${id}`);
+});
+
+test("a cancelled wedding can only be looked at, and guests read that it no longer takes place", async ({
+  page,
+  browser,
+}, testInfo) => {
+  const { id, context: theirs } = await joinWedding(
+    browser,
+    testInfo,
+    page.request,
+    `e2e-anulata-${testInfo.project.name}-${testInfo.retry}`,
+  );
+  const name = uniqueName(testInfo, "Nunta");
+  const made = await theirs.request.post("/api/v1/weddings", { data: { name, date: "2099-06-12" } });
+  expect(made.ok(), await made.text()).toBeTruthy();
+  const guest = await addGuest(theirs.request, uniqueName(testInfo, "Ana"));
+  const link = await rsvpLink(theirs.request, guest.id);
+
+  const other = await theirs.newPage();
+  await other.goto("/weddings");
+  const own = other.getByRole("region", { name: ro("My events") }).getByRole("listitem", { name });
+  await pickAction(own, name, ro("Cancel the wedding"));
+  await other
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("Cancel the wedding") })
+    .click();
+  await expect(own).toContainText(ro("Cancelled"));
+  await expectNoHorizontalScroll(other);
+
+  await other.goto("/guests");
+  await openMore(other);
+  await expect(other.getByRole("button", { name: ro("Download CSV") })).toBeVisible();
+  await expect(other.getByRole("button", { name: ro("Add guest") })).toHaveCount(0);
+  await expectNoHorizontalScroll(other);
+
+  const guestPage = await theirs.newPage();
+  await guestPage.goto(link);
+  await expect(guestPage.getByRole("heading", { name: ro("The wedding is no longer taking place") })).toBeVisible();
+
+  await other.goto("/weddings");
+  await pickAction(own, name, ro("The wedding is on again"));
+  await other
+    .getByRole("dialog")
+    .getByRole("button", { name: ro("It is on again") })
+    .click();
+  await expect(own).not.toContainText(ro("Cancelled"));
+  await guestPage.reload();
+  await expect(guestPage.getByRole("button", { name: ro("Send my answer") })).toBeVisible();
   await theirs.close();
   await page.request.delete(`/api/v1/members/${id}`);
 });

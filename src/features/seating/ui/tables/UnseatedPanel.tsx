@@ -45,7 +45,7 @@ export function UnseatedPanel({
   seating: SeatingData;
   drop: GuestDrop;
   canEdit: boolean;
-  onPick: (party: Party) => void;
+  onPick: (party: Party, isAdding: boolean) => void;
   onShowTable: (id: number) => void;
 }) {
   const { parties } = seating;
@@ -82,7 +82,7 @@ export function UnseatedPanel({
           <div className="unseated-results">
             <PartyList
               parties={shown}
-              selected={seating.selected}
+              picked={seating.picked}
               onPick={onPick}
               canEdit={canEdit}
               empty={isFiltered ? t("No unseated guest matches.") : t("Everyone who is coming has a seat.")}

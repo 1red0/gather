@@ -2,6 +2,7 @@
 
 import { api } from "@/shared/client/api";
 import type { Account, AccountPassword } from "@/shared/domain/accounts";
+import type { SettledWeddings } from "@/shared/domain/own-account";
 import type { UsualWeddingLimit } from "@/shared/domain/wedding-limit";
 import { useToastAction } from "@/shared/hooks/useAction";
 import { useLoaded } from "@/shared/hooks/useLoaded";
@@ -9,6 +10,8 @@ import { useUndoToast } from "@/shared/hooks/useUndo";
 import { t } from "@/shared/i18n";
 import { usePlanner } from "@/shared/ui/PlannerContext";
 import { useToast } from "@/shared/ui/Toast";
+
+import { leftWithoutAdmin } from "../model/left-without-admin";
 
 const PATH = "/api/v1/accounts";
 
@@ -69,9 +72,13 @@ export function useAccounts() {
       // The notice on the dashboard goes by it.
       if (saved.master) reloadAccount();
     },
-    remove: async ({ id, username: name }: Account) => {
-      await api(`${PATH}/${id}`, { method: "DELETE" });
+    /** The weddings that would have nobody to manage them if it were deleted. */
+    leftWithout: (account: Account) => leftWithoutAdmin(accounts ?? [], account),
+    remove: async ({ id, username: name }: Account, leave_weddings: SettledWeddings["leave_weddings"]) => {
+      await api(`${PATH}/${id}`, { method: "DELETE", body: { leave_weddings } });
       setAccounts((current) => current?.filter((other) => other.id !== id) ?? null);
+      // Whoever took over a wedding is its admin now.
+      if (leave_weddings.length) reload();
       showToast(t("The account {name} was deleted.", { name }));
     },
   };

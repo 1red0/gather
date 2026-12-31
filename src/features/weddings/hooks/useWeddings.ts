@@ -80,6 +80,13 @@ export function useWeddings(onGone: () => void) {
       await saveName(wedding.id, name);
       sayUndo(t("Wedding renamed."), () => saveName(wedding.id, wedding.name));
     },
+    /** With `takesPlace`, it is on again. */
+    cancel: async (wedding: Wedding, takesPlace = false) => {
+      const saved = await api<Wedding>(`${PATH}/${wedding.id}/cancel`, { method: takesPlace ? "DELETE" : "POST" });
+      replace(wedding.id, () => saved);
+      if (wedding.id === open?.id) reloadAccount();
+      showToast(t(takesPlace ? "The wedding is on again." : "The wedding is cancelled."));
+    },
     leave: async (wedding: Wedding) => {
       await api(`${PATH}/${wedding.id}/leave`, { method: "POST" });
       const message = t("You left {name}.", { name: wedding.name });
@@ -99,5 +106,5 @@ export function useWeddings(onGone: () => void) {
 
 export type WeddingActions = Pick<
   ReturnType<typeof useWeddings>,
-  "rename" | "leave" | "remove" | "offer" | "take" | "endOffer"
+  "rename" | "cancel" | "leave" | "remove" | "offer" | "take" | "endOffer"
 >;
