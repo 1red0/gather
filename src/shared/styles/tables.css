@@ -37,6 +37,15 @@
 .records-table tbody tr:hover {
   background: var(--surface-hover);
 }
+/* A month of the to-do list, over its tasks. */
+.records-table .row-heading th {
+  height: 40px;
+  color: var(--ink);
+  background: var(--soft);
+  font-size: var(--text-small);
+  letter-spacing: 0;
+  text-transform: none;
+}
 /* The record that a message led to. */
 .records-table tbody tr.is-pointed,
 .records-table tbody tr.is-pointed:hover {
@@ -48,6 +57,11 @@
 }
 .records-table tr.is-done td {
   color: var(--faint);
+}
+/* No longer what was chosen, and only here until something else is. */
+.records-table tr.is-staying td {
+  color: var(--muted);
+  background: var(--soft);
 }
 .cell-muted {
   color: var(--muted) !important;
@@ -177,6 +191,26 @@
   }
   .records-table tbody tr:hover {
     background: var(--surface);
+  }
+  .records-table tbody tr.is-staying,
+  .records-table tbody tr.is-staying:hover {
+    background: var(--soft);
+  }
+  .records-table tr.row-heading,
+  .records-table tbody tr.row-heading:hover {
+    display: block;
+    padding: 8px 2px 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .records-table .row-heading th {
+    display: block;
+    height: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 0.9375rem;
   }
   .records-table td,
   .venue-table td.venue-cell {

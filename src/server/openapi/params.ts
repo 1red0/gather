@@ -44,6 +44,9 @@ export const googleCallbackQuery = z.object({
   error: z.string().optional(),
 });
 export const attachmentsQuery = z.object({ item_table: z.enum(PAID_TABLES).optional(), item_id: id.optional() });
+export const fileQuery = z.object({
+  wedding: id.optional().describe("The same as the X-Wedding header, for a link that opens the file."),
+});
 export const deletionQuery = z.object({ permanently: z.boolean().optional() });
 export const guestDeletionQuery = z.object({ keep_plus_one: z.boolean().optional() });
 export const rateQuery = z.object({ date: z.iso.date().optional() });
@@ -61,7 +64,9 @@ export const openWeddingHeader = z.object({
   [WEDDING_HEADER]: z
     .int()
     .optional()
-    .describe("The id of the wedding the request is meant for: it is refused with 409 when another one is open."),
+    .describe(
+      "The id of the wedding the request is meant for: one of those the account can open, or it is refused with 403. Without it, the one that was opened last.",
+    ),
 });
 
 export const newRecordHeaders = openWeddingHeader.extend({

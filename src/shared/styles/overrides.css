@@ -48,6 +48,7 @@
   .filter-control select,
   .filter-field select,
   .seat-action-controls select,
+  .picked-controls select,
   .rsvp-select,
   .rsvp-message textarea,
   .link-dialog-url {
