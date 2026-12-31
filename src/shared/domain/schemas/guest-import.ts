@@ -20,6 +20,8 @@ const importedGuestSchema = z.strictObject({
   children_count: childrenCount.default(0),
   rsvp_status: z.enum(RSVP_STATUSES).default("pending"),
   diet: optionalDiet,
+  attends_church: z.boolean().default(false),
+  attends_city_hall: z.boolean().default(false),
   notes: optionalNotes,
   partner: guestPartnerCreateSchema.nullish().transform((value) => value ?? null),
 });

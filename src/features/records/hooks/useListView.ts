@@ -33,6 +33,8 @@ export function useListView(resourceKey: ResourceKey, records: ApiRecord[]) {
       setFilter: (key: string, value: string) => change({ filters: { ...choice.filters, [key]: value } }),
       filters,
       activeFilters: activeFilterCount(filters, choice.filters),
+      /** The records on all its pages. */
+      found,
       total: found.length,
       ...pages,
       /** Goes to a record in the whole list, which may still be loading. */

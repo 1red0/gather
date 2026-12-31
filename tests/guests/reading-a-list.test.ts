@@ -13,7 +13,13 @@ import { itemAt } from "@/shared/item-at";
 
 afterEach(() => setCurrentLang("ro"));
 
-const DEFAULTS: Defaults = { guest_type: "friend", guest_side: "both", menu_type: "standard" };
+const DEFAULTS: Defaults = {
+  guest_type: "friend",
+  guest_side: "both",
+  menu_type: "standard",
+  attends_church: true,
+  attends_city_hall: false,
+};
 
 function read(text: string): ReadGuest[] {
   const { rows, kinds } = columnsOf(rowsOf(text));
@@ -140,6 +146,8 @@ describe("the columns of a spreadsheet", () => {
       diet: "Alergie la nuci",
       notes: "la geam",
       partner: { name: "Dan Pop", phone: "0733 444 555", menu_type: "vegetarian", diet: "fără gluten" },
+      attends_church: true,
+      attends_city_hall: false,
     });
     expect(guests[1]?.problem).toContain("Mirii");
   });
