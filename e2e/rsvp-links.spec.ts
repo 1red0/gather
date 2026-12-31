@@ -55,7 +55,7 @@ test("a guest's link is copied where the Clipboard API never answers", async ({ 
   await expect(dialog.getByRole("button", { name: ro("Copied") })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-copied", /^http[^ ]*\/rsvp\/[\w-]{20,}$/);
   await dialog.getByRole("button", { name: ro("Copy message") }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-copied", new RegExp(`${name}[^]*/rsvp/`));
+  await expect(page.locator("html")).toHaveAttribute("data-copied", /^Bună! [^]*\/rsvp\//);
 });
 
 test("the invitation page says who still has to be sent theirs", async ({ page, request }, testInfo) => {
